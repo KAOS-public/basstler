@@ -1,0 +1,70 @@
+{
+ "pull_request": 551,
+ "commit": "7293922561ef7d9ebf0872d3c19947b588352fa0",
+ "function": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.seed_notes",
+ "kind": "condition negated",
+ "line": 371,
+ "before": "not self.request.starter_notes",
+ "after": "(not not self.request.starter_notes)",
+ "verdict": "no call to compare",
+ "section": {
+  "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.seed_notes",
+  "verdict": "no call to compare",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [],
+  "ways": 0,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 1,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 1,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 3
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,4 +1,4 @@",
+   "     def seed_notes(self, *, initial_report: SetupReport) -> None:",
+   "-        if not self.request.starter_notes:",
+   "+        if (not not self.request.starter_notes):",
+   "             return",
+   "         if ("
+  ]
+ },
+ "total_seconds": 101.7
+}

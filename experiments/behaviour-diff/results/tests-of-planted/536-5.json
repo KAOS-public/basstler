@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings"
+ ],
+ "failing_anyway": [],
+ "tests_known": 6,
+ "tests_run": 1
+}

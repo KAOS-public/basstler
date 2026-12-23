@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on"
+ ],
+ "failing_anyway": [],
+ "tests_known": 15,
+ "tests_run": 9
+}

@@ -1,0 +1,11 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/git/tests/git/test_remote_branch.py::test_the_tip_of_a_branch_is_read",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_no_run_started_for_says_actions_are_disabled"
+ ],
+ "failing_anyway": [],
+ "tests_known": 18,
+ "tests_run": 7
+}

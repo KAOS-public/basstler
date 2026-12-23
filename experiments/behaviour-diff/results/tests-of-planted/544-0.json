@@ -1,0 +1,11 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/git/tests/git/test_commands.py::test_a_file_is_found_from_a_subdirectory_of_the_checkout",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[a-branch-without-an-item-test-plan-None]"
+ ],
+ "failing_anyway": [],
+ "tests_known": 10,
+ "tests_run": 2
+}

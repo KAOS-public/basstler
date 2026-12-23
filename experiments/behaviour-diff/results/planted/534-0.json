@@ -1,0 +1,275 @@
+{
+ "pull_request": 534,
+ "commit": "b7298734afaef6945f5d590b570ad5a599c40bd0",
+ "function": "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+ "kind": "comparison replaced",
+ "line": 361,
+ "before": "step.phase is SessionStartPhase.CHECK",
+ "after": "(step.phase is not SessionStartPhase.CHECK)",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_the_rows_before_the_check0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "yielded [1][0].summary_label",
+      "before": "\"check\"",
+      "after": "\"local files\""
+     },
+     {
+      "part": "yielded [1][0].line",
+      "before": "\"answered\"",
+      "after": "\"written\""
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[0].runs[1]",
+      "before": "\"check\"",
+      "after": "\"local files\""
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[1].runs[1]",
+      "before": "\"check\"",
+      "after": "\"local files\""
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(1 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_step_reporting_more_tha0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "yielded [0], an item",
+      "before": "SummaryRow(summary_label=\"local files\", line=\"not checked - the step reported 'two\\\\nlines', which holds an unprintable character Suggestion: Report one line of text, without line breaks or control characters.\", details=())",
+      "after": "nothing"
+     },
+     {
+      "part": "yielded [1], an item",
+      "before": "nothing",
+      "after": "SummaryRow(summary_label=\"local files\", line=\"not checked - the step reported 'two\\\\nlines', which holds an unprintable character Suggestion: Report one line of text, without line breaks or control characters.\", details=())"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(1 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_what_a_step_lists_stands_0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "yielded [0], an item",
+      "before": "nothing",
+      "after": "SummaryRow(summary_label=\"check\", line=\"two of them:\", details=(\"one\", \"another\"))"
+     },
+     {
+      "part": "yielded [1], an item",
+      "before": "SummaryRow(summary_label=\"check\", line=\"two of them:\", details=(\"one\", \"another\"))",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_step_that_raises_is_rep0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "yielded [1][0].summary_label",
+      "before": "\"check\"",
+      "after": "\"local files\""
+     },
+     {
+      "part": "yielded [1][0].line",
+      "before": "\"answered\"",
+      "after": "\"not checked - no notes branch\""
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[1].runs, an item",
+      "before": "\"check\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(1 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_listed_text_of_more_tha0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "yielded [0], an item",
+      "before": "nothing",
+      "after": "SummaryRow(summary_label=\"check\", line=\"not checked - the step reported 'two\\\\nlines', which holds an unprintable character Suggestion: Report one line of text, without line breaks or control characters.\", details=())"
+     },
+     {
+      "part": "yielded [1], an item",
+      "before": "SummaryRow(summary_label=\"check\", line=\"not checked - the step reported 'two\\\\nlines', which holds an unprintable character Suggestion: Report one line of text, without line breaks or control characters.\", details=())",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(1 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_preparation_that_raises0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "yielded [0], an item",
+      "before": "SummaryRow(summary_label=\"checkout\", line=\"not checked - sleep length must be non-negative\", details=())",
+      "after": "nothing"
+     },
+     {
+      "part": "yielded [1], an item",
+      "before": "nothing",
+      "after": "SummaryRow(summary_label=\"checkout\", line=\"not checked - sleep length must be non-negative\", details=())"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 35,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 4,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 4,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "it holds a value whose content cannot be read: _thread:lock": 2,
+     "refused: subprocess.Popen": 2,
+     "does something else outside its test": 2
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 3,
+     "different": 57,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 3,
+    "running_the_change": 60,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -4,5 +4,5 @@",
+   "         deadline = Deadline.after(deadline_seconds)",
+   "         steps = self.ordered_steps",
+   "-        checks = [step for step in steps if step.phase is SessionStartPhase.CHECK]",
+   "+        checks = [step for step in steps if (step.phase is not SessionStartPhase.CHECK)]",
+   "         local_steps = steps[: len(steps) - len(checks)]",
+   "         executor = ThreadPoolExecutor()"
+  ]
+ },
+ "total_seconds": 24.0
+}

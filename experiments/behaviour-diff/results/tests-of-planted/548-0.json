@@ -1,0 +1,13 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/git/tests/git/test_remote_branch.py::test_a_branch_created_on_a_commit_holds_a_model_as_its_json_text",
+  "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_still_going_is_waited_for",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py::test_a_restack_gives_back_the_branch_the_caller_lent_it"
+ ],
+ "failing_anyway": [],
+ "tests_known": 31,
+ "tests_run": 4
+}

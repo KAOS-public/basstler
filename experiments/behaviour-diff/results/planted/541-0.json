@@ -1,0 +1,334 @@
+{
+ "pull_request": 541,
+ "commit": "ae68c5445668a8d650ce968aa402c096feb08dd1",
+ "function": "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+ "kind": "argument dropped",
+ "line": 463,
+ "before": "StepRun(\n                    step=step,\n                    answer=step.answer_by(\n                        deadline=deadline, executor=executor, project_root=project_root\n                    ),\n                )",
+ "after": "(StepRun(step=step))",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_the_rows_before_the_check0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised TypeError(args=(\"StepRun.__init__() missing 1 required keyword-only argument: 'answer'\"), __suppress_context__=False)"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "(SummaryRow(summary_label=\"local files\", line=\"written\", details=()))",
+      "after": "nothing"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "(SummaryRow(summary_label=\"check\", line=\"answered\", details=()))",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[0].runs, an item",
+      "before": "\"local files\"",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[0].runs, an item",
+      "before": "\"check\"",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[1].runs, an item",
+      "before": "\"local files\"",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[1].runs, an item",
+      "before": "\"check\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_step_that_raises_is_rep0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised TypeError(args=(\"StepRun.__init__() missing 1 required keyword-only argument: 'answer'\"), __suppress_context__=False)"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "(SummaryRow(summary_label=\"local files\", line=\"not checked - no notes branch\", details=()))",
+      "after": "nothing"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "(SummaryRow(summary_label=\"check\", line=\"answered\", details=()))",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[1].runs, an item",
+      "before": "\"check\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(1 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_preparation_that_raises0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised TypeError(args=(\"StepRun.__init__() missing 1 required keyword-only argument: 'answer'\"), __suppress_context__=False)"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "(SummaryRow(summary_label=\"checkout\", line=\"not checked - sleep length must be non-negative\", details=()))",
+      "after": "nothing"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "()",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(1 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_step_reporting_more_tha0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised TypeError(args=(\"StepRun.__init__() missing 1 required keyword-only argument: 'answer'\"), __suppress_context__=False)"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "(SummaryRow(summary_label=\"local files\", line=\"not checked - the step reported 'two\\\\nlines', which holds an unprintable character Suggestion: Report one line of text, without line breaks or control characters.\", details=()))",
+      "after": "nothing"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "()",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[0].runs, an item",
+      "before": "\"local files\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_with_nothing_to_say_has_no_row",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_step_with_nothing_to_sa0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised TypeError(args=(\"StepRun.__init__() missing 1 required keyword-only argument: 'answer'\"), __suppress_context__=False)"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "()",
+      "after": "nothing"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "(SummaryRow(summary_label=\"check\", line=\"answered\", details=()))",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[0].runs, an item",
+      "before": "\"local files\"",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[1].runs, an item",
+      "before": "\"check\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_still_running_at_the_deadline_names_its_command",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(1 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_step_still_running_at_t0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised TypeError(args=(\"StepRun.__init__() missing 1 required keyword-only argument: 'answer'\"), __suppress_context__=False)"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "(SummaryRow(summary_label=\"waiting step\", line=\"not checked - no answer within 0.5 s - run: do-by-hand\", details=()))",
+      "after": "nothing"
+     },
+     {
+      "part": "yielded, an item",
+      "before": "()",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 40,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 3,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 3,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "it holds a value whose content cannot be read: _thread:lock": 5,
+     "does something else outside its test": 2
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 5,
+     "different": 55,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 5,
+    "running_the_change": 55,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -13,10 +13,5 @@",
+   "                 break",
+   "             runs.append(",
+   "-                StepRun(",
+   "-                    step=step,",
+   "-                    answer=step.answer_by(",
+   "-                        deadline=deadline, executor=executor, project_root=project_root",
+   "-                    ),",
+   "-                )",
+   "+                (StepRun(step=step))",
+   "             )",
+   "             left_running = not runs[-1].answer.done()"
+  ]
+ },
+ "total_seconds": 22.9
+}

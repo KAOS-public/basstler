@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_without_its_registry_says_so"
+ ],
+ "failing_anyway": [],
+ "tests_known": 13,
+ "tests_run": 2
+}

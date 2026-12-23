@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server"
+ ],
+ "failing_anyway": [],
+ "tests_known": 11,
+ "tests_run": 1
+}

@@ -1,0 +1,11 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check",
+  "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action"
+ ],
+ "failing_anyway": [],
+ "tests_known": 11,
+ "tests_run": 9
+}

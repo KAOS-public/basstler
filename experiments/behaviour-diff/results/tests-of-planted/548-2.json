@@ -1,0 +1,12 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/git/tests/git/test_remote_branch.py::test_a_branch_is_deleted_only_at_the_tip_it_was_read_at",
+  "packages/hub/tests/plan_site/test_publication.py::test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_only_requests_older_than_the_longest_wait_are_deleted"
+ ],
+ "failing_anyway": [],
+ "tests_known": 4,
+ "tests_run": 3
+}

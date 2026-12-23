@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook"
+ ],
+ "failing_anyway": [],
+ "tests_known": 3,
+ "tests_run": 2
+}

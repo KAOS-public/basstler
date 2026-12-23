@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_that_has_begun_is_waited_for"
+ ],
+ "failing_anyway": [],
+ "tests_known": 24,
+ "tests_run": 9
+}

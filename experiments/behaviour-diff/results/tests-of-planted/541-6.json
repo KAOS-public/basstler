@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_can_read_the_site_repository_is_told_nothing"
+ ],
+ "failing_anyway": [],
+ "tests_known": 3,
+ "tests_run": 1
+}

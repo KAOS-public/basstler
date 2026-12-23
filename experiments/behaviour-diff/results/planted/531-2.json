@@ -1,0 +1,339 @@
+{
+ "pull_request": 531,
+ "commit": "abc74e7f4bd0c0839a0e1fef65181846eaa9b828",
+ "function": "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.read",
+ "kind": "returned value replaced",
+ "line": 550,
+ "before": "cls(\n            own_reading,\n            other_readings,\n            site,\n            own_visibility.visibility,\n            [\n                other.repository\n                for other in other_visibilities\n                if other.visibility is RepositoryVisibility.PRIVATE\n            ],\n            installed_local_site,\n            {\n                reading.repository: ReadRefusal(reading.failure)\n                for reading in [own_visibility, *other_visibilities]\n                if reading.failure is not None\n            },\n        )",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.read",
+  "verdict": "does something else",
+  "same_calls": 1,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_whose_runs_cannot_be_read_gives_one_reason",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "DispatchCheck"
+     },
+     {
+      "name": "client",
+      "text": "PathAnsweringClient(answers={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\": GitHubResponse(\u2026), \"repos/an-owner/a-repository/actions/secrets/PLAN_SITE_TOKEN\": GitHubResponse(\u2026), \"repos/an-owner/a-repository\": GitHubRespo\u2026 (233 more characters)"
+     },
+     {
+      "name": "notes_repository",
+      "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+     },
+     {
+      "name": "notes_branch_name",
+      "text": "\"claude/personal-notes\""
+     },
+     {
+      "name": "other_repositories",
+      "text": "[Repository(owner=\"an-owner\", name=\"another-repository\")]"
+     },
+     {
+      "name": "site",
+      "text": "None"
+     },
+     {
+      "name": "installed_local_site",
+      "text": "None"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[UnreadableDispatch(\u2026)], site=None, own_repository_visibility=\"public\", private_other_repos\u2026 (91 more characters)",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "DispatchCheck"
+     },
+     {
+      "name": "client",
+      "text": "PathAnsweringClient(answers={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\": GitHubResponse(\u2026), \"repos/an-owner/a-repository\": GitHubResponse(\u2026), \"repos/an-owner/another-repository/actions/runs?branch=claude%2Fpersonal-n\u2026 (232 more characters)"
+     },
+     {
+      "name": "notes_repository",
+      "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+     },
+     {
+      "name": "notes_branch_name",
+      "text": "\"claude/personal-notes\""
+     },
+     {
+      "name": "other_repositories",
+      "text": "[Repository(owner=\"an-owner\", name=\"another-repository\")]"
+     },
+     {
+      "name": "site",
+      "text": "None"
+     },
+     {
+      "name": "installed_local_site",
+      "text": "None"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[RepositoryDispatch(\u2026)], site=None, own_repository_visibility=\"public\", private_other_repos\u2026 (62 more characters)",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "DispatchCheck"
+     },
+     {
+      "name": "client",
+      "text": "PathAnsweringClient(answers={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\": GitHubResponse(\u2026), \"repos/an-owner/a-repository/actions/secrets/PLAN_SITE_TOKEN\": GitHubResponse(\u2026), \"repos/an-owner/another-repository/actions\u2026 (296 more characters)"
+     },
+     {
+      "name": "notes_repository",
+      "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+     },
+     {
+      "name": "notes_branch_name",
+      "text": "\"claude/personal-notes\""
+     },
+     {
+      "name": "other_repositories",
+      "text": "[Repository(owner=\"an-owner\", name=\"another-repository\")]"
+     },
+     {
+      "name": "site",
+      "text": "None"
+     },
+     {
+      "name": "installed_local_site",
+      "text": "None"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[RepositoryDispatch(\u2026)], site=None, own_repository_visibility=\"unreadable\", private_other_r\u2026 (126 more characters)",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/another-repository]",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "DispatchCheck"
+     },
+     {
+      "name": "client",
+      "text": "PathAnsweringClient(answers={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\": GitHubResponse(\u2026), \"repos/an-owner/a-repository/actions/secrets/PLAN_SITE_TOKEN\": GitHubResponse(\u2026)}, other_answer=GitHubResponse(entity_tag=No\u2026 (97 more characters)"
+     },
+     {
+      "name": "notes_repository",
+      "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+     },
+     {
+      "name": "notes_branch_name",
+      "text": "\"claude/personal-notes\""
+     },
+     {
+      "name": "other_repositories",
+      "text": "[Repository(owner=\"an-owner\", name=\"another-repository\")]"
+     },
+     {
+      "name": "site",
+      "text": "None"
+     },
+     {
+      "name": "installed_local_site",
+      "text": "None"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[UnreadableDispatch(\u2026)], site=None, own_repository_visibility=\"unreadable\", private_other_r\u2026 (126 more characters)",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/a-repository]",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "DispatchCheck"
+     },
+     {
+      "name": "client",
+      "text": "PathAnsweringClient(answers={\"repos/an-owner/another-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\": GitHubResponse(\u2026), \"repos/an-owner/another-repository/actions/secrets/PLAN_SITE_TOKEN\": GitHubResponse(\u2026)}, other_answer=GitHubResponse(e\u2026 (109 more characters)"
+     },
+     {
+      "name": "notes_repository",
+      "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+     },
+     {
+      "name": "notes_branch_name",
+      "text": "\"claude/personal-notes\""
+     },
+     {
+      "name": "other_repositories",
+      "text": "[Repository(owner=\"an-owner\", name=\"another-repository\")]"
+     },
+     {
+      "name": "site",
+      "text": "None"
+     },
+     {
+      "name": "installed_local_site",
+      "text": "None"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "DispatchCheck(own_repository_dispatch_reading=UnreadableDispatch(repository=Repository(\u2026), failure=GitHubRequestTimedOut(\u2026)), other_repositories_dispatch_readings=[RepositoryDispatch(\u2026)], site=None, own_repository_visibility=\"unreadable\", private_other_repositories=[], installed_local_site=None, vis\u2026 (80 more characters)",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "DispatchCheck"
+     },
+     {
+      "name": "client",
+      "text": "SimultaneousReadClient(barrier=Barrier(_cond=Condition(\u2026), _action=None, _timeout=None, _parties=3, _state=0, _count=0), run_paths={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\", \"repos/an-owner/a-third-repository/actio\u2026 (148 more characters)"
+     },
+     {
+      "name": "notes_repository",
+      "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+     },
+     {
+      "name": "notes_branch_name",
+      "text": "\"claude/personal-notes\""
+     },
+     {
+      "name": "other_repositories",
+      "text": "[Repository(owner=\"an-owner\", name=\"another-repository\"), Repository(owner=\"an-owner\", name=\"a-third-repository\")]"
+     },
+     {
+      "name": "site",
+      "text": "None"
+     },
+     {
+      "name": "installed_local_site",
+      "text": "None"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "DispatchCheck(own_repository_dispatch_reading=UnreadableDispatch(repository=Repository(\u2026), failure=GitHubRequestFailed(\u2026)), other_repositories_dispatch_readings=[UnreadableDispatch(\u2026), UnreadableDispatch(\u2026)], site=None, own_repository_visibility=\"unreadable\", private_other_repositories=[], installed\u2026 (132 more characters)",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 11,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 1,
+     "different": 6,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 1,
+    "running_the_change": 6,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 1,
+     "different": 3,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 1,
+    "running_the_change": 3,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "it holds a value whose content cannot be read: _thread:lock": 1,
+     "does something else outside its test": 2
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 11,
+     "different": 49,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 11,
+    "running_the_change": 49,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -28,19 +28,3 @@",
+   "                 visibility.result() for visibility in visibilities",
+   "             ]",
+   "-        return cls(",
+   "-            own_reading,",
+   "-            other_readings,",
+   "-            site,",
+   "-            own_visibility.visibility,",
+   "-            [",
+   "-                other.repository",
+   "-                for other in other_visibilities",
+   "-                if other.visibility is RepositoryVisibility.PRIVATE",
+   "-            ],",
+   "-            installed_local_site,",
+   "-            {",
+   "-                reading.repository: ReadRefusal(reading.failure)",
+   "-                for reading in [own_visibility, *other_visibilities]",
+   "-                if reading.failure is not None",
+   "-            },",
+   "-        )",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 29.1
+}

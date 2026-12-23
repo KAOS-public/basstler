@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_a_handed_out_review_the_session_did_not_run_is_asked_for"
+ ],
+ "failing_anyway": [],
+ "tests_known": 10,
+ "tests_run": 1
+}

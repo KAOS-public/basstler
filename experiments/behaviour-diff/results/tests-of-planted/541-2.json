@@ -1,0 +1,11 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[Actions usage]"
+ ],
+ "failing_anyway": [],
+ "tests_known": 9,
+ "tests_run": 2
+}

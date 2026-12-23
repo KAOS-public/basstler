@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/stack/tests/maintenance/test_restack.py::test_only_the_rebase_strategy_authorises_rewriting_published_history"
+ ],
+ "failing_anyway": [],
+ "tests_known": 10,
+ "tests_run": 7
+}

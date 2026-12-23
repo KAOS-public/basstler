@@ -1,0 +1,179 @@
+{
+ "pull_request": 527,
+ "commit": "e8b2753e072ad0f6597849fbea5640002f4a6111",
+ "function": "packages/core/src/basstler/exceptions.py::ExternalCallFailed.error_message",
+ "kind": "returned value replaced",
+ "line": 95,
+ "before": "CredentialRedaction.from_environment().redacted(\n            f\"{self.call} failed with {self.status}: {self.detail}\"\n        )",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/core/src/basstler/exceptions.py::ExternalCallFailed.error_message",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[fetch]",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"it refused\", arguments=(\"fetch\", \"origin\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git fetch origin failed with 128: it refused\"",
+      "after": "None"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_the_message_shows_no_credential_of_a_remote_given_as_a_url",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\"fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=Fals\u2026 (2 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git fetch https://***@github.com/owner/project failed with 128: could not read Password for 'https://***@github.com'\"",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[ls-remote]",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"it refused\", arguments=(\"ls-remote\", \"origin\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git ls-remote origin failed with 128: it refused\"",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"it refused\", arguments=(\"for-each-ref\", \"--merged=upstream/main\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git for-each-ref --merged=upstream/main failed with 128: it refused\"",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"it refused\", arguments=(\"fetch\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git fetch failed with 128: it refused\"",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"\", arguments=(\"fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"git fetch https://***@github.com/owner/project failed with 128: \"",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 67,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 11,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 11,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 8,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 8,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "does something else outside its test": 2
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 60,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 60,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,4 +1,2 @@",
+   "     def error_message(self) -> str:",
+   "-        return CredentialRedaction.from_environment().redacted(",
+   "-            f\"{self.call} failed with {self.status}: {self.detail}\"",
+   "-        )",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 30.3
+}

@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_no_item_is_worked_on_is_refused"
+ ],
+ "failing_anyway": [],
+ "tests_known": 24,
+ "tests_run": 1
+}

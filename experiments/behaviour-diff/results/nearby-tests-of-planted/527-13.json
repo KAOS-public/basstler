@@ -1,0 +1,9 @@
+{
+ "caught": false,
+ "caught_by": [],
+ "files": [
+  "packages/stack/tests/maintenance/test_default_branch_sync.py",
+  "packages/basstler/tests/hooks/test_default_branch_sync_at_session_start.py"
+ ],
+ "tests_run": 30
+}

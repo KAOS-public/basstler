@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused"
+ ],
+ "failing_anyway": [],
+ "tests_known": 3,
+ "tests_run": 1
+}

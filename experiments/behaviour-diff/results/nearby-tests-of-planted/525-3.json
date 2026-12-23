@@ -1,0 +1,10 @@
+{
+ "caught": false,
+ "caught_by": [],
+ "files": [
+  "packages/core/tests/playbook/test_session_start.py",
+  "packages/basstler/tests/hooks/test_session_start.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py"
+ ],
+ "tests_run": 15
+}

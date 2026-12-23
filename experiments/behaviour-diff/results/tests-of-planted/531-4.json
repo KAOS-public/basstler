@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build"
+ ],
+ "failing_anyway": [],
+ "tests_known": 17,
+ "tests_run": 12
+}

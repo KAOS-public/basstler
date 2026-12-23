@@ -1,0 +1,11 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_a_handed_out_review_the_session_did_not_run_is_asked_for",
+  "packages/plan/tests/plan/item_bootstrap/test_documents.py::test_a_failed_git_command_names_a_remote_url_by_its_address"
+ ],
+ "failing_anyway": [],
+ "tests_known": 11,
+ "tests_run": 2
+}

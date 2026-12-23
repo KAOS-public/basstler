@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started"
+ ],
+ "failing_anyway": [],
+ "tests_known": 11,
+ "tests_run": 1
+}

@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/git/tests/git/test_commands.py::test_a_fetch_behind_a_configuration_option_ends_at_the_timeout"
+ ],
+ "failing_anyway": [],
+ "tests_known": 17,
+ "tests_run": 11
+}

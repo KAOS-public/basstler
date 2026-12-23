@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified"
+ ],
+ "failing_anyway": [],
+ "tests_known": 11,
+ "tests_run": 1
+}

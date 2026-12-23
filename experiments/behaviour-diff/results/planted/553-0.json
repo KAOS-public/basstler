@@ -1,0 +1,272 @@
+{
+ "pull_request": 553,
+ "commit": "951bc787d641089179124c2131566eca1370cb7d",
+ "function": "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+ "kind": "argument dropped",
+ "line": 443,
+ "before": "step.answer_by(\n                    deadline=deadline, executor=executor, project_root=project_root\n                )",
+ "after": "(step.answer_by(deadline=deadline, executor=executor))",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+  "verdict": "does something else",
+  "same_calls": 4,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(1 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_step_reporting_more_tha0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned (SummaryRow(summary_label=\"local files\", line=\"not checked - the step reported 'two\\\\nlines', which holds an unprintable character Suggestion: Report one line of text, without line breaks or control characters.\", details=()))",
+      "after": "raised TypeError(args=(\"SessionStartStep.answer_by() missing 1 required keyword-only argument: 'project_root'\"), __suppress_context__=False)"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[0].runs, an item",
+      "before": "\"local files\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_with_nothing_to_say_has_no_row",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_step_with_nothing_to_sa0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned (SummaryRow(summary_label=\"check\", line=\"answered\", details=()))",
+      "after": "raised TypeError(args=(\"SessionStartStep.answer_by() missing 1 required keyword-only argument: 'project_root'\"), __suppress_context__=False)"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[0].runs, an item",
+      "before": "\"local files\"",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[1].runs, an item",
+      "before": "\"check\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_the_local_steps_run_and_r0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned (SummaryRow(summary_label=\"local files\", line=\"written\", details=()), SummaryRow(summary_label=\"check\", line=\"answered\", details=()))",
+      "after": "raised TypeError(args=(\"SessionStartStep.answer_by() missing 1 required keyword-only argument: 'project_root'\"), __suppress_context__=False)"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[0].runs, an item",
+      "before": "\"local files\"",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[0].runs, an item",
+      "before": "\"check\"",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[1].runs, an item",
+      "before": "\"local files\"",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[1].runs, an item",
+      "before": "\"check\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(1 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_preparation_that_raises0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned (SummaryRow(summary_label=\"checkout\", line=\"not checked - sleep length must be non-negative\", details=()))",
+      "after": "raised TypeError(args=(\"ChangingStep.answer_by() missing 1 required keyword-only argument: 'project_root'\"), __suppress_context__=False)"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(2 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_step_that_raises_is_rep0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned (SummaryRow(summary_label=\"local files\", line=\"not checked - no notes branch\", details=()), SummaryRow(summary_label=\"check\", line=\"answered\", details=()))",
+      "after": "raised TypeError(args=(\"SessionStartStep.answer_by() missing 1 required keyword-only argument: 'project_root'\"), __suppress_context__=False)"
+     },
+     {
+      "part": "arguments afterwards self.playbook.components[1].runs, an item",
+      "before": "\"check\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SessionStart(playbook=Playbook(components=(3 items)))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_local_step_not_answerin0"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned (SummaryRow(summary_label=\"waiting step\", line=\"not checked - no answer within 0.5 s\", details=()), SummaryRow(summary_label=\"local files\", line=\"not checked - no answer within 0.5 s\", details=()), SummaryRow(summary_label=\"check\", line=\"not checked - no answer within 0.5 s\", details=()))",
+      "after": "raised TypeError(args=(\"SessionStartStep.answer_by() missing 1 required keyword-only argument: 'project_root'\"), __suppress_context__=False)"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 23,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 4,
+     "different": 6,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 4,
+    "running_the_change": 6,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 2,
+     "different": 3,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 2,
+    "running_the_change": 3,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "it holds a value whose content cannot be read: _thread:lock": 3,
+     "refused: subprocess.Popen": 1,
+     "does something else outside its test": 1
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 25,
+     "different": 35,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 21,
+    "running_the_change": 35,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -13,7 +13,5 @@",
+   "                 Future()",
+   "                 if is_late",
+   "-                else step.answer_by(",
+   "-                    deadline=deadline, executor=executor, project_root=project_root",
+   "-                )",
+   "+                else (step.answer_by(deadline=deadline, executor=executor))",
+   "             )",
+   "             runs.append(StepRun(step=step, answer=answer))"
+  ]
+ },
+ "total_seconds": 25.3
+}

@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins"
+ ],
+ "failing_anyway": [],
+ "tests_known": 25,
+ "tests_run": 6
+}

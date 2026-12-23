@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[False]"
+ ],
+ "failing_anyway": [],
+ "tests_known": 10,
+ "tests_run": 5
+}

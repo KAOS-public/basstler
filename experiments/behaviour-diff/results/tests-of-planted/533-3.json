@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/notes/tests/setup/test_plugin_updates.py::test_each_installation_names_where_its_plugin_comes_from"
+ ],
+ "failing_anyway": [],
+ "tests_known": 2,
+ "tests_run": 1
+}
