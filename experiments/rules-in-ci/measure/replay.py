@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -40,7 +41,7 @@ A violation as form A prints it.
 """
 
 
-def run(*command: str, directory: Path, **options) -> str:
+def run(*command: str, directory: Path, **options: Any) -> str:
     """
     :return: What the command prints; it must succeed.
     """
@@ -83,7 +84,8 @@ def with_git_option(*, directory: Path, commit: str, parents: list[str]) -> str:
     added = '    MERGE_BASE = "--merge-base"\n    """\n    Added.\n    """\n\n'
     source = (directory / OPTIONS).read_text(encoding="utf-8")
     anchor = '    MERGED = "--merged"\n'
-    assert anchor in source
+    if anchor not in source:
+        raise SystemExit(f"{commit} has another list of git options")
     (directory / OPTIONS).write_text(
         source.replace(anchor, added + anchor), encoding="utf-8"
     )
