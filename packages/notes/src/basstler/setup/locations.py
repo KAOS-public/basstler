@@ -9,6 +9,7 @@ from pathlib import Path
 
 from basstler.environment import UserDirectoryVariable
 from basstler.locations import (
+    INSTALLED_PACKAGE,
     PathEnumeration,
     PluginFile,
     PluginLocation,
@@ -109,4 +110,17 @@ class PackageEnvironmentFile(PathEnumeration):
     LOCK_HOLDER = Path("pid")
     """
     The id of the process holding an install lock, relative to the lock.
+    """
+
+
+class SetupScript(PathEnumeration):
+    """
+    The bash scripts the setup runs.
+    """
+
+    HOLD_INSTALL_LOCK = INSTALLED_PACKAGE.shipped(
+        path=Path("setup") / "hold_install_lock.sh"
+    )
+    """
+    Holds an install lock for as long as it runs.
     """

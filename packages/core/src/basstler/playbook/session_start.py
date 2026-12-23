@@ -293,12 +293,21 @@ class SummaryRow:
         :return: The row saying the step's subject was not checked, and why, without any
             credential the error names, and the command where there is one.
         """
-        message = CredentialRedaction.from_environment().redacted(text=str(error))
-        reason = (
-            " ".join(StepReport.printable(text=message).split()) or type(error).__name__
-        )
         return cls.not_checked(
-            summary_label=summary_label, reason=reason, retry_command=retry_command
+            summary_label=summary_label,
+            reason=cls.reason_of(error=error),
+            retry_command=retry_command,
+        )
+
+    @staticmethod
+    def reason_of(*, error: BaseException) -> str:
+        """
+        :param error: What was raised.
+        :return: What it says, on one line and without any credential it names.
+        """
+        message = CredentialRedaction.from_environment().redacted(text=str(error))
+        return (
+            " ".join(StepReport.printable(text=message).split()) or type(error).__name__
         )
 
     @classmethod

@@ -5,8 +5,11 @@ read-only entries included, as git leaves its object files on Windows.
 
 from __future__ import annotations
 
+import errno
+import os
+import sys
 from pathlib import Path
-from stat import S_IWUSR
+from stat import S_IMODE, S_IWUSR
 
 import pytest
 
@@ -67,6 +70,150 @@ def test_an_entry_refused_for_its_permissions_is_made_writable_and_removed_again
 
     assert writable_when_removed == [(True, True)]
     assert list(objects.iterdir()) == []
+
+
+def refuse_first_removal(monkeypatch: pytest.MonkeyPatch, *, name: str) -> None:
+    """
+    Refuse the first removal of an entry for its permissions, which root never meets.
+
+    :param name: The entry's name.
+    """
+    unlink = os.unlink
+    refused: list[str] = []
+
+    def unlink_the_second_time(path: str, *, dir_fd: int | None = None) -> None:
+        """
+        :func:`os.unlink`, refused once for the entry.
+        """
+        if Path(path).name == name and not refused:
+            refused.append(name)
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), path)
+        unlink(path, dir_fd=dir_fd)
+
+    monkeypatch.setattr(os, "unlink", unlink_the_second_time)
+
+
+def mode_of(path: Path) -> int:
+    """
+    :param path: A file or directory.
+    :return: Its permission bits.
+    """
+    return S_IMODE(path.stat().st_mode)
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows allows links only to some users"
+)
+def test_a_link_out_of_the_tree_is_removed_without_touching_what_it_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    An environment's interpreter is such a link, to a program other projects run.
+    """
+    interpreter = tmp_path / "python3"
+    TextFile(path=interpreter).write(text="program")
+    interpreter.chmod(FileMode.EXECUTABLE)
+    tree = tmp_path / "environment"
+    tree.mkdir()
+    (tree / "python").symlink_to(interpreter)
+    refuse_first_removal(monkeypatch, name="python")
+
+    DirectoryTree(root=tree).remove()
+
+    assert not tree.exists()
+    assert mode_of(interpreter) == FileMode.EXECUTABLE
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="Windows deletes a read-only file only once it is made writable",
+)
+def test_a_file_that_has_another_name_outside_the_tree_keeps_its_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    An installer may link an environment's files to those in its cache.
+    """
+    cached = tmp_path / "cached"
+    TextFile(path=cached).write(text="module")
+    cached.chmod(FileMode.EXECUTABLE)
+    tree = tmp_path / "environment"
+    tree.mkdir()
+    (tree / "module").hardlink_to(cached)
+    refuse_first_removal(monkeypatch, name="module")
+
+    DirectoryTree(root=tree).remove()
+
+    assert not tree.exists()
+    assert mode_of(cached) == FileMode.EXECUTABLE
+
+
+def test_the_directory_holding_the_tree_keeps_its_mode(tmp_path: Path):
+    """
+    A tree that cannot be removed for the directory it is in is refused, not forced.
+    """
+    holder = tmp_path / "holder"
+    tree = holder / "tree"
+    tree.mkdir(parents=True)
+    holder.chmod(FileMode.READ_ONLY_DIRECTORY)
+    mode_when_removed: list[int] = []
+
+    DirectoryTree(root=tree).handle_refusal(
+        removal=lambda path: mode_when_removed.append(mode_of(holder)),
+        path=str(tree),
+        refusal=PermissionError(),
+    )
+
+    assert mode_when_removed == [FileMode.READ_ONLY_DIRECTORY]
+
+
+def test_a_directory_that_cannot_be_opened_is_removed_with_what_it_holds(
+    tmp_path: Path,
+):
+    """
+    It is refused while it is opened, before anything in it was removed.
+    """
+    closed = tmp_path / "closed"
+    closed.mkdir()
+    TextFile(path=closed / "file").write(text="text")
+    closed.chmod(0)
+
+    DirectoryTree(root=tmp_path).handle_refusal(
+        removal=os.open, path=str(closed), refusal=PermissionError()
+    )
+
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_directory_still_refused_once_it_is_writable_raises_the_refusal(
+    tmp_path: Path,
+):
+    """
+    What refuses it is not its mode, so trying again would never end.
+    """
+    directory = tmp_path / "directory"
+    directory.mkdir()
+    refusal = PermissionError()
+
+    with pytest.raises(PermissionError) as raised:
+        DirectoryTree(root=tmp_path).handle_refusal(
+            removal=os.open, path=str(directory), refusal=refusal
+        )
+
+    assert raised.value is refusal
+
+
+def test_an_entry_already_gone_is_no_error(tmp_path: Path):
+    """
+    Something else may remove the same tree at the same time.
+    """
+    removals: list[str] = []
+
+    DirectoryTree(root=tmp_path).handle_refusal(
+        removal=removals.append, path="entry", refusal=FileNotFoundError()
+    )
+
+    assert removals == []
 
 
 def test_removing_a_tree_that_is_not_there_does_nothing(tmp_path: Path):
