@@ -320,13 +320,14 @@ def read_id(manifest_path: Path, /) -> ManifestToolsExitCode:
 @manifest_tools_app.command(name=ManifestToolsCommand.UNMODELLED_ITEMS)
 def unmodelled_items(manifest_path: Path, /) -> ManifestToolsExitCode:
     """
-    Print the items whose difficulty was never judged, comma separated.
+    Print the items whose difficulty was never judged, or whose difficulty or kind
+    no longer matches their notes, comma separated.
 
     :param manifest_path: The manifest to read.
     """
     manifest = model.PlanManifest.from_file(path=manifest_path)
     logger.info(
-        ", ".join(item.identifier for item in manifest.items_without_difficulty)
+        ", ".join(item.identifier for item in manifest.items_awaiting_judgement)
     )
     return ManifestToolsExitCode.SUCCESS
 

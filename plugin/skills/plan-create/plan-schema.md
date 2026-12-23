@@ -93,6 +93,7 @@ items:                         # the actual trackable units of work - flat,
     difficulty: mechanical | routine | intricate | design | open-ended  # required on new items: how
                                                # hard the item is; see difficulty.md
     kind: bug | maintenance | feature  # required on new items by default: what the item does to the code
+    stale_judgements: [difficulty, kind]  # written by item_bootstrap update; see difficulty.md
     focus: <area>  # optional: the one area the item serves, replacing the plan's focus
     experiment: [question]  # optional, verdict too: experiments.md
     size: <bucket>  # optional: a policy size bucket

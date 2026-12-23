@@ -272,10 +272,10 @@ class PlanRecommendModelsSkill(Skill):
     def description(cls) -> str:
         return (
             "Judge and set the difficulty of plan items, which decides the model "
-            'and effort each is recommended on. Invoke as "/plan-recommend-models '
-            '{plan-id} [{item-id}...]". Use when session start lists items '
-            "without a recommended model, and from plan-create and add-plan-item "
-            "when they add items."
+            "and effort each is recommended on, and their kind where a rewritten "
+            'note left it stale. Invoke as "/plan-recommend-models '
+            '{plan-id} [{item-id}...]". Use when session start lists items to '
+            "judge, and from plan-create and add-plan-item when they add items."
         )
 
     @classproperty

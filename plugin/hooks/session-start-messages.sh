@@ -149,12 +149,12 @@ recommended_models_line_all_set() {
   printf "every item of '%s' has one" "${plan_id}"
 }
 
-# recommended_models_line_unset: items of the branch's plan carry none; a session sets
-# them by judgement, and nothing is written for the user.
+# recommended_models_line_unset: items of the branch's plan carry no difficulty, or one a
+# rewritten note left stale; a session sets them by judgement, nothing is written for the user.
 recommended_models_line_unset() {
   local plan_id="$1"
   local item_identifiers="$2"
-  printf "'%s' items without one: %s - run /plan-recommend-models %s" "${plan_id}" "${item_identifiers}" "${plan_id}"
+  printf "'%s' items to judge: %s - run /plan-recommend-models %s" "${plan_id}" "${item_identifiers}" "${plan_id}"
 }
 
 # %% the git identity line

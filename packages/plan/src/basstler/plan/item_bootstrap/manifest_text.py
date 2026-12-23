@@ -451,7 +451,7 @@ class ManifestText:
         :param plan_identifier: The plan being edited.
         :param item_identifier: The item to patch.
         :param values_by_key: The value to write to each key, in insertion order, each
-            in the form :meth:`ManifestKey.render` takes.
+            in the form :meth:`ManifestKey.render` takes; ``None`` takes the key out.
         :raises UnknownItemError: If the item has no block in the text.
         :return: The patched manifest text.
         """
@@ -465,6 +465,12 @@ class ManifestText:
             existing = patched.item_field_bounds(
                 block=(start, end), manifest_key=manifest_key
             )
+            if value is None:
+                if existing is not None:
+                    key_line, value_end = existing
+                    del lines[key_line:value_end]
+                    end -= value_end - key_line
+                continue
             rendered = (
                 manifest_key.render(
                     value=value,

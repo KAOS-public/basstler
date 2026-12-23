@@ -17,6 +17,7 @@ from basstler.locations import ProjectLocation
 from basstler.plan import model
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import (
+    JudgedField,
     ItemStatus,
     ManifestKey,
     PlanDocument,
@@ -247,12 +248,13 @@ def test_a_plan_document_path_is_slash_separated_on_windows(document, monkeypatc
     )
 
 
-# %% items without a difficulty
+# %% items awaiting a judgement
 
 
-def test_a_manifest_lists_the_items_whose_difficulty_was_never_judged():
+def test_a_manifest_lists_the_items_whose_difficulty_or_kind_awaits_a_judgement():
     """
-    An item holding only a recorded model counts as judged.
+    An item holding only a recorded model counts as judged; an item whose difficulty or
+    kind is stale awaits a judgement again.
     """
     manifest = PlanManifest(
         content=minimal_plan(
@@ -264,13 +266,32 @@ def test_a_manifest_lists_the_items_whose_difficulty_was_never_judged():
                     difficulty=None,
                     recommended_model=ModelAlias.OPUS.value,
                 ),
+                manifest_item(
+                    "stale-kind",
+                    stale_judgements=[JudgedField.KIND.value.key],
+                ),
             ]
         )
     )
 
-    assert [item.identifier for item in manifest.items_without_difficulty] == [
-        "unjudged"
+    assert [item.identifier for item in manifest.items_awaiting_judgement] == [
+        "unjudged",
+        "stale-kind",
     ]
+
+
+def test_a_plan_item_reads_its_stale_judgements():
+    """
+    The fields an item marks stale read as the judged fields they name.
+    """
+    item = PlanItem(
+        content=manifest_item(
+            "a",
+            stale_judgements=[field.value.key for field in JudgedField],
+        )
+    )
+
+    assert item.stale_judgements == frozenset(JudgedField)
 
 
 def test_a_plan_item_reads_a_recorded_model_as_its_difficulty():
