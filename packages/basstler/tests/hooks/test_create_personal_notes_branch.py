@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.locations import PluginLocation
+from basstler.locations import PluginLocation, ProjectLocation
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.scratch_repository import ScratchRepository
@@ -57,6 +57,36 @@ def test_creates_the_branch_from_a_branch_with_no_upstream(
         ScratchBranch.PERSONAL_NOTES,
     )
     assert published.returncode == 0
+
+
+@pytest.mark.usefixtures("old_git")
+def test_a_git_before_2_42_creates_a_branch_of_one_empty_file(
+    branch_creation_repository: ScratchRepository,
+) -> None:
+    """
+    The branch shares no history with the project and holds none of its files.
+    """
+    result = branch_creation_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name
+    )
+
+    assert result.returncode == 0, result.stderr
+    branch_creation_repository.run_git(
+        "fetch",
+        "--quiet",
+        str(branch_creation_repository.notes_remote_path),
+        ScratchBranch.PERSONAL_NOTES,
+    )
+    commits = branch_creation_repository.run_git("rev-list", "FETCH_HEAD").stdout
+    assert len(commits.splitlines()) == 1
+    published_files = branch_creation_repository.run_git(
+        "ls-tree", "-r", "--name-only", "FETCH_HEAD"
+    ).stdout.splitlines()
+    notes = ProjectLocation.PERSONAL_NOTES_DOCUMENT.as_posix()
+    assert published_files == [notes]
+    assert (
+        branch_creation_repository.run_git("show", f"FETCH_HEAD:{notes}").stdout == ""
+    )
 
 
 def test_a_branch_whose_name_ends_in_the_notes_branch_s_is_no_notes_branch(

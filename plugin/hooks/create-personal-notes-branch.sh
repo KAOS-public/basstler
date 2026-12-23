@@ -56,8 +56,12 @@ fi
 SCRATCH_DIR="$(mktemp -d)"
 trap 'git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"' EXIT
 
-git worktree add --orphan -b "${NOTES_BRANCH}" "${SCRATCH_DIR}" --quiet
-git -C "${SCRATCH_DIR}" rm -rf --quiet . > /dev/null 2>&1 || true
+# A worktree of a commit without files, moved onto the notes branch before that has a
+# commit: `git worktree add --orphan` would do it, but needs git 2.42.
+EMPTY_TREE="$(git mktree < /dev/null)"
+EMPTY_COMMIT="$(git commit-tree "${EMPTY_TREE}" -m "Start the personal notes branch")"
+git worktree add --quiet --detach --no-checkout "${SCRATCH_DIR}" "${EMPTY_COMMIT}"
+git -C "${SCRATCH_DIR}" symbolic-ref HEAD "refs/heads/${NOTES_BRANCH}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
 : > "${SCRATCH_DIR}/${NOTES_PATH}"

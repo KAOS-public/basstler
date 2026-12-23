@@ -36,5 +36,9 @@ case " $* " in
     fi
     echo "usage: git merge-tree <base-tree> <branch1> <branch2>" >&2
     exit 129 ;;
+  " worktree add "*"--orphan "*)
+    # Git 2.42 brought the option.
+    echo "error: unknown option \`orphan'" >&2
+    exit 129 ;;
   *) run_git "$@" ;;
 esac
