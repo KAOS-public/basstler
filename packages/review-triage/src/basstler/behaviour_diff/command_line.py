@@ -125,7 +125,6 @@ def behaviour_diff(
     *,
     output: Path = Path("behaviour-diff"),
     processes: int = 4,
-    include_unchanged: bool = False,
 ) -> BehaviourDiffExitCode:
     """
     Run the same calls of each changed function before and after a change, and write a page
@@ -138,7 +137,6 @@ def behaviour_diff(
     :param head: The commit after the change, when *change* is no pull request.
     :param output: Where the page and the document go, named with ``.html`` and ``.json``.
     :param processes: How many processes run at once.
-    :param include_unchanged: Also run the functions that were only moved or reformatted.
     :return: :attr:`BehaviourDiffExitCode.SUCCESS`; a failure raises instead.
     """
     name = ChangeName(first=change, second=head)
@@ -147,7 +145,6 @@ def behaviour_diff(
         change=name.commits(GitCommandRunner(working_directory=Path.cwd())),
         work=work,
         processes=processes,
-        runs_unchanged=include_unchanged,
     ).report()
     page = BehaviourPage(title=name.title, report=report)
     html, document = output.with_suffix(".html"), output.with_suffix(".json")
