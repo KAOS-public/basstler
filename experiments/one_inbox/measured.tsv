@@ -24,9 +24,9 @@ simple with notes	know	1	0	394	67%	1.8
 simple with notes	answer	4	3	490	71%	2.8
 simple with notes	stuck	1	0	522	138%	2.4
 simple with notes	all	4	3	618	70%	3.3
-inbox	know	1	1	223	38%	1.1
-inbox	answer	1	3	215	31%	1.2
-inbox	stuck	1	1	117	31%	0.7
-inbox	all	1	5	458	52%	2.3
-inbox	know, titles only	1	1	161	115%	0.9
-inbox	know, every text	1	24	726	120%	4.1
+inbox	know	1	1	228	39%	1.2
+inbox	answer	1	3	221	32%	1.2
+inbox	stuck	1	1	128	34%	0.7
+inbox	all	1	5	478	54%	2.4
+inbox	know, titles only	1	1	169	121%	0.9
+inbox	know, every text	1	24	734	121%	4.1

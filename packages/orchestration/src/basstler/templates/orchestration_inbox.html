@@ -18,11 +18,18 @@
   {% if asked is none %}when it was asked is not known
   {%- else %}
     {%- set days = asked.days_until(today=inbox.today) %}
-    {%- if days == 0 %}asked today{{ "" if asked.is_known else " or earlier" }}
-    {%- else %}asked {{ "" if asked.is_known else "at least " }}{{ counted(days, "day", "days") }} ago
+    {%- if not asked.is_known %}waiting at least since {{ "today" if days == 0 else asked.day.day ~ " " ~ asked.day.strftime("%b") }}
+    {%- elif days == 0 %}asked today
+    {%- else %}asked {{ counted(days, "day", "days") }} ago
     {%- endif %}
   {%- endif %}
 {%- endmacro %}
+{% macro standing(work) %}
+      {% if work.note %}<p>{{ work.note }}</p>{% endif %}
+      {{ linked(work.links) }}
+      <p class="soft">{{ work.board_titles|join(", ") }}</p>
+      {% if work.held %}{{ behind(work.held, "behind it") }}{% endif %}
+{% endmacro %}
 {% macro blocks(count) %}<span class="blocks" aria-hidden="true">{{ "<i></i>"|safe * count }}</span>{% endmacro %}
 <!DOCTYPE html>
 <html lang="en">
@@ -50,14 +57,15 @@
 </details>
 {% endif %}
 <section id="needs-you">
-  {% if page.ranked_count < inbox.matters|length %}
-  <p id="ranked" class="warned">{% if page.ranked_count %}Only {{ page.ranked_count }} of {{ inbox.matters|length }} could be ranked. For the others, no board{% else %}None of these could be ranked: no board{% endif %} says how long they take or what waits for them.</p>
+  {% if not page.knowledge.is_complete %}
+  {% set knowledge = page.knowledge %}
+  <p id="known" class="warned">For {{ knowledge.ranked_count }} of {{ knowledge.matter_count }} this order rests on known facts. Known are: what waits for the answer, {{ knowledge.known_held_count }} of {{ knowledge.matter_count }}{% if knowledge.review_count %}; the size of a review, {{ knowledge.sized_review_count }} of {{ knowledge.review_count }}{% endif %}; the day asked, {{ knowledge.known_day_count }} of {{ knowledge.matter_count }}.</p>
   {% endif %}
   <div class="columns">
   <div id="cards" aria-live="polite">
     {% for card in page.cards %}
     {% set matter = card.matter %}
-    <article class="card" data-card="{{ loop.index0 }}" data-minutes="{{ card.minutes }}" data-held="{{ ((matter.held or [])|sort(attribute="address")|map(attribute="address")|list or [loop.index0])|tojson|forceescape }}">
+    <article class="card" data-card="{{ loop.index0 }}" data-minutes="{{ card.minutes }}" data-held="{{ ([] if matter.held is none else matter.held|sort(attribute="address")|map(attribute="address")|list or [loop.index0])|tojson|forceescape }}">
       <p class="soft">{{ named(matter.rows) }}, {{ waited(matter.asked) }}, {{ "about " if card.is_time_known }}{{ card.time_shown }}</p>
       <h1{{ ' class="long"'|safe if matter.title|length > 90 }}>{{ titled(matter.title, matter.url) }}{{ number_of(matter) }}</h1>
       {% if matter.kind is none %}<p class="soft">Only the board’s map says that this waits for you.</p>{% endif %}
@@ -131,16 +139,12 @@
 </section>
 
 <section id="stuck">
+  {% if inbox.standing %}<p>Work that stands still, but not for an answer of yours.</p>{% endif %}
   {% for next_to_act, works in page.standing_groups.items() %}
   <h2>{{ next_to_act }}</h2>
   <ul class="works">
     {% for work in works %}
-    <li><h3>{{ titled(work.title, work.url) }}{{ number_of(work) }}</h3>
-      {% if work.note %}<p>{{ work.note }}</p>{% endif %}
-      {{ linked(work.links) }}
-      <p class="soft">{{ work.board_titles|join(", ") }}</p>
-      {% if work.held %}{{ behind(work.held, "behind it") }}{% endif %}
-    </li>
+    <li>{% if works|length > page.longest_open_list %}<details><summary><h3>{{ work.title }}{{ number_of(work) }}</h3></summary>{{ standing(work) }}{% if web_address(work.url) %}<p>{{ titled("Open its page", work.url) }}</p>{% endif %}</details>{% else %}<h3>{{ titled(work.title, work.url) }}{{ number_of(work) }}</h3>{{ standing(work) }}{% endif %}</li>
     {% endfor %}
   </ul>
   {% else %}
@@ -167,7 +171,7 @@
   </details>
   <details><summary>How this order is made</summary>
     <p>First comes the answer that lets the most work go on for each minute it takes you, and one that has waited {{ inbox.rule.days_doubling_urgency }} days counts twice.</p>
-    <p>A review is counted at {{ inbox.rule.changed_lines_per_minute|round(1) }} changed lines a minute, which is an assumption. One whose length the board does not say counts as {{ inbox.rule.assumed_review_minutes }} minutes. A day that is not known counts as today, and what waits as 1 thing when it is not known. A question or review always counts itself when nothing else waits.</p>
+    <p>A review is counted at {{ inbox.rule.changed_lines_per_minute|round(1) }} changed lines a minute, which is an assumption. One whose size is not known counts as {{ inbox.rule.assumed_review_minutes }} minutes. A day that is not known counts as the row’s last change, and what waits as 1 thing when it is not known. A question or review always counts itself when nothing else waits.</p>
     <p>Made on {{ inbox.today.isoformat() }} from {{ inbox.board_titles|join(", ") }}.</p>
   </details>
   {% if inbox.answered %}

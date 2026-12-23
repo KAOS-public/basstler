@@ -58,19 +58,22 @@ class InboxCard:
     @property
     def is_time_known(self) -> bool:
         """
-        Whether a board says enough to tell how long its answer takes.
+        Whether the time comes from the matter itself and is not only assumed.
         """
-        is_length_known = not self.is_review or self.matter.changed_lines is not None
-        return self.matter.is_ranked and is_length_known
+        if self.is_review:
+            return self.matter.changed_lines is not None
+        return self.matter.kind is ItemKind.DECISION
 
     @property
     def time_shown(self) -> str:
         """
         What the page says of the time an answer takes.
         """
-        if not self.matter.is_ranked:
-            return "not ranked"
-        return self.time_to_answer if self.is_time_known else "length not known"
+        if not self.is_time_known:
+            return "size not known" if self.is_review else "time not known"
+        if self.is_review or self.matter.trial_minutes:
+            return self.time_to_answer
+        return f"{self.time_to_answer} to read"
 
     @property
     def time_to_answer(self) -> str:
@@ -82,6 +85,73 @@ class InboxCard:
         minutes = 5 * math.ceil(self.minutes / 5)
         hours, minutes = divmod(minutes, MINUTES_IN_AN_HOUR)
         return f"{hours} h {minutes} min" if minutes else f"{hours} h"
+
+
+@dataclass(frozen=True, kw_only=True)
+class OrderKnowledge:
+    """
+    How many of some matters each fact their order rests on is known for.
+    """
+
+    matters: tuple[Matter, ...]
+    """
+    The matters.
+    """
+
+    @property
+    def matter_count(self) -> int:
+        """
+        How many matters there are.
+        """
+        return len(self.matters)
+
+    @property
+    def ranked_count(self) -> int:
+        """
+        How many have a place in the order that means something.
+        """
+        return sum(matter.is_ranked for matter in self.matters)
+
+    @property
+    def known_held_count(self) -> int:
+        """
+        For how many a map says what waits for them.
+        """
+        return sum(matter.held is not None for matter in self.matters)
+
+    @property
+    def known_day_count(self) -> int:
+        """
+        For how many a board gives the day they were asked.
+        """
+        return sum(
+            matter.asked is not None and matter.asked.is_known
+            for matter in self.matters
+        )
+
+    @property
+    def review_count(self) -> int:
+        """
+        How many are reviews.
+        """
+        return sum(matter.kind is ItemKind.REVIEW for matter in self.matters)
+
+    @property
+    def sized_review_count(self) -> int:
+        """
+        How many are reviews of a known size.
+        """
+        return sum(
+            matter.kind is ItemKind.REVIEW and matter.changed_lines is not None
+            for matter in self.matters
+        )
+
+    @property
+    def is_complete(self) -> bool:
+        """
+        Whether every matter has a place in the order that means something.
+        """
+        return self.ranked_count == self.matter_count
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -110,6 +180,11 @@ class InboxPage(TemplatePage):
     The most minutes the person spends on one matter without a break.
     """
 
+    longest_open_list: int = 8
+    """
+    The most pieces of stuck work shown with what is known of each in the open.
+    """
+
     @classproperty
     def template(cls) -> str:
         return OrchestrationLocation.INBOX_TEMPLATE.name
@@ -129,11 +204,11 @@ class InboxPage(TemplatePage):
         )
 
     @property
-    def ranked_count(self) -> int:
+    def knowledge(self) -> OrderKnowledge:
         """
-        How many matters have a place in the order that means something.
+        How much of the order rests on known facts.
         """
-        return sum(matter.is_ranked for matter in self.inbox.matters)
+        return OrderKnowledge(matters=self.inbox.matters)
 
     @property
     def standing_groups(self) -> dict[NextToAct, tuple[StandingWork, ...]]:

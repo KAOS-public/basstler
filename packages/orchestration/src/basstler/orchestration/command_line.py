@@ -20,6 +20,7 @@ from basstler.orchestration.delegation import (
 from basstler.orchestration.inbox.board_reading import BoardExport
 from basstler.orchestration.inbox.inbox import Inbox
 from basstler.orchestration.inbox.page import InboxPage
+from basstler.orchestration.inbox.review_sizes import ReviewSizes
 from basstler.orchestration.inbox.urgency import UrgencyRule
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -91,6 +92,7 @@ def print_inbox(
         float, Parameter(validator=validators.Number(gt=0))
     ] = UrgencyRule.changed_lines_per_minute,
     details: bool = False,
+    sizes_from_github: bool = True,
 ) -> OrchestrationExitCode:
     """
     Write one page with everything several orchestrators' boards ask of you, the most
@@ -103,10 +105,15 @@ def print_inbox(
     :param today: The day waiting times are counted to, today by default.
     :param lines_per_minute: How many changed lines you review in a minute.
     :param details: Print each row that could not be used, not one line for each cause.
+    :param sizes_from_github: Ask GitHub how many lines a pull request changes whose
+        board does not say it.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
+    boards = BoardExport(folders=(folder, *more_folders)).boards()
+    if sizes_from_github:
+        boards = ReviewSizes.from_environment().completed(boards=boards)
     inbox = Inbox.from_boards(
-        boards=BoardExport(folders=(folder, *more_folders)).boards(),
+        boards=boards,
         rule=UrgencyRule(changed_lines_per_minute=lines_per_minute),
         today=today or date.today(),
     )

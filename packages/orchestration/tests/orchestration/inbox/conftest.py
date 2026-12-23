@@ -102,6 +102,11 @@ class BoardCase(StrEnum):
     A board on which one fault occurs in several rows.
     """
 
+    SIZES = "sizes"
+    """
+    Reviews on two boards, one of which has its size on its board.
+    """
+
     def boards(self) -> tuple[Board, ...]:
         """
         :return: The boards of the case.

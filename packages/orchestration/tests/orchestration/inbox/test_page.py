@@ -19,8 +19,8 @@ from basstler.orchestration.command_names import OrchestrationCommand
 from basstler.orchestration.inbox.board_reading import BoardExport
 from basstler.orchestration.inbox.board_rows import ItemKind
 from basstler.orchestration.inbox.inbox import Inbox
-from basstler.orchestration.inbox.matter import Matter
-from basstler.orchestration.inbox.page import InboxCard, InboxPage
+from basstler.orchestration.inbox.matter import Asked, Matter
+from basstler.orchestration.inbox.page import InboxCard, InboxPage, OrderKnowledge
 from basstler.orchestration.inbox.urgency import UrgencyRule
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
@@ -129,15 +129,66 @@ def test_the_number_of_a_pull_request_or_issue_comes_from_its_address(
     assert Matter(title="A question", url=url).page_number == page_number
 
 
-def test_the_page_says_how_many_matters_could_be_ranked(
+def test_the_page_says_how_much_of_its_order_rests_on_known_facts(
     stacked_inbox: Inbox, sample_inbox: Inbox
 ):
     """
-    An order most of which is not known is not presented as a ranking, and a full
-    ranking needs no such line.
+    An order most of which is not known is not presented as a ranking, and one of which
+    everything is known needs no such line.
     """
-    assert "Only 1 of 3 could be ranked" in InboxPage(inbox=stacked_inbox).html
-    assert "could be ranked" not in InboxPage(inbox=sample_inbox).html
+    knowledge = InboxPage(inbox=stacked_inbox).knowledge
+
+    assert (knowledge.ranked_count, knowledge.matter_count) == (1, 3)
+    assert not knowledge.is_complete
+    assert "For 1 of 3" in InboxPage(inbox=stacked_inbox).html
+    assert InboxPage(inbox=sample_inbox).knowledge.is_complete
+    assert 'id="known"' not in InboxPage(inbox=sample_inbox).html
+
+
+def test_what_an_order_rests_on_is_counted_fact_by_fact():
+    """
+    A size counts for reviews alone, and a day only when the board gives it.
+    """
+    day = Asked(day=SAMPLE_DAY)
+    matters = (
+        Matter(title="A", kind=ItemKind.REVIEW, changed_lines=5, asked=day),
+        Matter(title="B", kind=ItemKind.REVIEW, held=frozenset()),
+        Matter(
+            title="C",
+            kind=ItemKind.DECISION,
+            asked=Asked(day=SAMPLE_DAY, is_known=False),
+        ),
+    )
+
+    knowledge = OrderKnowledge(matters=matters)
+
+    assert knowledge.ranked_count == 2
+    assert knowledge.known_held_count == 1
+    assert knowledge.known_day_count == 1
+    assert (knowledge.sized_review_count, knowledge.review_count) == (1, 2)
+
+
+@pytest.mark.parametrize(
+    ("matter", "time_shown"),
+    [
+        (Matter(title="A", kind=ItemKind.REVIEW), "size not known"),
+        (Matter(title="A", kind=ItemKind.REVIEW, changed_lines=50), "2 min"),
+        (Matter(title="A", kind=ItemKind.DECISION), "1 min to read"),
+        (Matter(title="A", kind=ItemKind.DECISION, trial_minutes=4), "5 min"),
+        (Matter(title="A"), "time not known"),
+    ],
+)
+def test_a_time_is_shown_only_where_it_is_known(matter: Matter, time_shown: str):
+    """
+    The time assumed for a review without a size is never shown as its time.
+    """
+    card = InboxCard(
+        matter=matter,
+        minutes=UrgencyRule().minutes_to_answer(matter=matter),
+        longest_sitting_minutes=60,
+    )
+
+    assert card.time_shown == time_shown
 
 
 def test_the_count_shown_is_the_count_the_rule_uses(sample_inbox: Inbox):
@@ -211,7 +262,10 @@ def test_the_command_writes_the_page_and_names_what_it_left_out(
     output = tmp_path / "inbox.html"
 
     status = print_inbox(
-        DatasetLocation.AWKWARD_ORCHESTRATOR_BOARDS, output=output, today=SAMPLE_DAY
+        DatasetLocation.AWKWARD_ORCHESTRATOR_BOARDS,
+        output=output,
+        today=SAMPLE_DAY,
+        sizes_from_github=False,
     )
 
     boards = BoardExport(
@@ -235,9 +289,11 @@ def test_the_command_prints_one_line_for_each_cause(
     output = tmp_path / "inbox.html"
     [board] = BoardCase.REPEATED_FAULTS.boards()
 
-    print_inbox(folder, output=output, today=SAMPLE_DAY)
+    print_inbox(folder, output=output, today=SAMPLE_DAY, sizes_from_github=False)
     brief = capsys.readouterr().out.splitlines()
-    print_inbox(folder, output=output, today=SAMPLE_DAY, details=True)
+    print_inbox(
+        folder, output=output, today=SAMPLE_DAY, details=True, sizes_from_github=False
+    )
     detailed = capsys.readouterr().out.splitlines()
 
     assert len(brief) == 3 + 2
@@ -256,6 +312,7 @@ def test_the_command_does_not_count_nothing_when_it_cannot_know(
         DatasetLocation.ORCHESTRATOR_BOARD_CASES / BoardCase.UNREADABLE_ITEMS,
         output=tmp_path / "inbox.html",
         today=SAMPLE_DAY,
+        sizes_from_github=False,
     )
 
     assert "need you: at least 0" in capsys.readouterr().out
@@ -269,7 +326,13 @@ def test_the_command_takes_the_reading_speed_it_is_given(tmp_path: Path):
     shutil.copytree(DatasetLocation.ORCHESTRATOR_BOARDS / "hooks", boards)
     output = tmp_path / "inbox.html"
 
-    print_inbox(boards, output=output, today=SAMPLE_DAY, lines_per_minute=10)
+    print_inbox(
+        boards,
+        output=output,
+        today=SAMPLE_DAY,
+        sizes_from_github=False,
+        lines_per_minute=10,
+    )
 
     assert "33 min" in TextFile(path=output).read()
 

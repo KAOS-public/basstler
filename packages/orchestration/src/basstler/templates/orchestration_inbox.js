@@ -46,7 +46,7 @@
     groups(shown || cards[0] || document.body).forEach(group => group.querySelectorAll('[data-answer]').forEach(button => button.classList.toggle('kept', answers.get(group) === button.dataset.answer)));
     const held = new Set(fits.flatMap(names)).size;
     find('#fits').textContent = fits.length
-      ? `${counted(fits.length, 'answer fits', 'answers fit')}${held ? `; ${counted(held, 'thing waits', 'things wait')} for ${fits.length === 1 ? 'it' : 'them'}` : ''}.`
+      ? `About ${counted(fits.length, 'answer fits', 'answers fit')}${held ? `; ${fits.some(card => !names(card).length) ? 'at least ' : ''}${counted(held, 'thing waits', 'things wait')} for ${fits.length === 1 ? 'it' : 'them'}` : ''}.`
       : fresh.length ? `Nothing ${waiting.length > fresh.length ? 'but what you put last' : 'more'} fits in that time.`
       : shown ? 'Only what you put last is left.' : '';
     find('#said').innerHTML = last ? '<span></span><button class="plain" data-undo>Undo</button>' : '';

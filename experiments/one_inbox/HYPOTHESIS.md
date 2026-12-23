@@ -168,3 +168,9 @@ limits missed by one word before (206 and 444) are now missed by 9 and 14. Nothi
 open row with title, board and link, reviews of one pull request joined, what is on hold below, no order and no further
 text (`mockups/simple.html`, made by `simple.py`). It is measured like the others. *If fresh readers do as well with
 `reading_test/pages/simple.txt` as with `inbox.txt`, the simple page is the one to recommend.*
+
+**Note of 2026-12-23, after four fresh readers and a second run on real boards.** The simple page is refuted as the one
+to recommend: its two readers named 1 and 2 of the three most urgent, those of the inbox all three. The sample's answers
+had a shape no real board has, so on real boards every answer counted as empty; found only there, and fixed. The page now
+also says for how many matters its order rests on known facts. Measured again: 228, **221**, 128 and **478** words, so the
+two limits missed before (206 and 444) are missed by 15 and 34.

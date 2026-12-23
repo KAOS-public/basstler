@@ -37,7 +37,7 @@ class IsoDay(RawValueReader):
     """
 
     def read(self, *, value: Any) -> Any:
-        return datetime.fromisoformat(str(value))
+        return None if value is None else datetime.fromisoformat(str(value))
 
 
 # %% the board itself

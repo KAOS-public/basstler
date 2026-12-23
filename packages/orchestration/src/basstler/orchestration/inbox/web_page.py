@@ -10,6 +10,12 @@ from functools import cached_property
 from itertools import pairwise
 from urllib.parse import urlsplit
 
+from basstler.github.repository import (
+    GitHubAddress,
+    PullRequestReference,
+    Repository,
+)
+
 
 class NumberedPage(StrEnum):
     """
@@ -63,6 +69,23 @@ class WebPage:
             if part in set(NumberedPage) and following.isdigit()
         )
         return next(numbers, "")
+
+    @property
+    def pull_request(self) -> PullRequestReference | None:
+        """
+        The pull request on GitHub it is a page of, ``None`` for any other page.
+        """
+        parts = urlsplit(self.url)
+        names = parts.path.strip("/").split("/")
+        if (
+            parts.netloc != urlsplit(GitHubAddress.WEB).netloc
+            or names[2:3] != [NumberedPage.PULL_REQUEST]
+            or not self.number
+        ):
+            return None
+        return PullRequestReference(
+            repository=Repository(owner=names[0], name=names[1]), number=int(names[3])
+        )
 
     @property
     def address(self) -> str:

@@ -267,7 +267,7 @@ class Matter(ShownWork):
     @property
     def is_ranked(self) -> bool:
         """
-        Whether a board says how long the answer takes or what waits for it, so that the
+        Whether it is known how long the answer takes or what waits for it, so that the
         matter's place in the order means something.
         """
         is_length_known = self.changed_lines is not None or self.trial_minutes > 0

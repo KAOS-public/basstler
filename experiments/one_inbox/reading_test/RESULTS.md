@@ -35,10 +35,24 @@ issues, which no row showed. Reader 2 found "2 hours" at odds with 2,209 lines a
 **What changed.** The page now says "1 thing waits for this: the question itself", shows the numbers, and rounds times
 over an hour up to five minutes. No fresh reader has read this version yet.
 
-## To be read next
+## The union against the simple page, 2026-12-23
 
-`pages/inbox.txt` is the text of the version after both corrections, `pages/simple.txt` that of the simple page (titles,
-boards and numbers only), and `pages/simple-notes.txt` the same page with each row's note. No fresh reader has seen them.
-On the simple page a careful reader finds 13 matters, because #454 and #315 are one question on two addresses. It says
-neither how long something waited, how long it takes, what waits for it, nor why something is on hold; with the notes it
-says the last.
+Two fresh readers (models) for each page, one stronger and one weaker, at commit d48c7dfa3; the same questions, graded
+against ANSWERS.md with its two notes.
+
+| | `inbox.txt` | `simple-notes.txt` |
+|---|---|---|
+| 1. Needs me | 12 of 12 and 12 of 12, none twice | all, but one counted 13 (#454 and #315 as two); the other joined the two unaided |
+| 2. The three most urgent | right, right | 1 of 3 (#486, #235, #543) and 2 of 3 (#486, #235, #454) |
+| 3. What stands still | 5 of 5 and 5 of 5, #342 as waiting behind #347 | 5 of 5 and 5 of 5 |
+| Hardest to find | what "4 otherwise stuck" counts; that it is folded at the foot | days waited and size of a review are not on the page |
+
+**The simple page is not the one to recommend**, by the rule written in HYPOTHESIS.md before the test: both its readers
+put #486, a review of several hours, first.
+
+**Limits.** Four readers and sample data. Question 2 states the very rule the page ranks by, so it tests whether the
+facts are there, not whether the rule is the right one.
+
+**What changed after it.** The stuck list says what it counts; a time to read is called that; a time or a wait that is
+not known is never shown as known. `pages/inbox.txt` is the text after these changes, which no fresh reader has read. The
+text they read is in the history, at commit d48c7dfa3. `pages/simple.txt`, without the notes, was read by nobody.

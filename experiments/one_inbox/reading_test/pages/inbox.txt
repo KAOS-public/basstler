@@ -1,7 +1,7 @@
 12 need you
 4 otherwise stuck
 
-Goals, asked 19 days ago, about 1 min
+Goals, asked 19 days ago, about 1 min to read
 
 Move the six goal pull requests onto the port to main? #235
 
@@ -18,7 +18,7 @@ I have
 30
 60 min
 
-4 answers fit; 10 things wait for them.
+About 4 answers fit; 10 things wait for them.
 
 All 12 that need you
 5 moving
@@ -27,13 +27,13 @@ How this order is made
 [after pressing "All 12 that need you"]
 All 12 that need you
 Move the six goal pull requests onto the port to main? #235
-1 min
+1 min to read
 Must every new plan item say which problem it solves? #409
-1 min
+1 min to read
 What should a session started by another session be told first? #454
-1 min
+1 min to read
 May low-risk pull requests in this repository merge without you? #477
-1 min
+1 min to read
 One shared answer for every hook that decides a tool call #464
 14 min
 A plan item can say who is working on it #455
@@ -52,7 +52,7 @@ Refuse an issue that follows none of the repository’s forms #370
 1 h 30 min
 
 [card 1]
-Goals, asked 19 days ago, about 1 min
+Goals, asked 19 days ago, about 1 min to read
 
 Move the six goal pull requests onto the port to main? #235
 
@@ -72,7 +72,7 @@ Filter a goal page's milestones and count them by state #380
 Goal features integration: milestones, waits, lanes, description and page filters #381
 
 [card 2]
-Shared plans, asked 18 days ago, about 1 min
+Shared plans, asked 18 days ago, about 1 min to read
 
 Must every new plan item say which problem it solves? #409
 
@@ -86,7 +86,7 @@ No, optional: the command says nothing about those items
 Not now
 
 [card 3]
-Orchestration and Issues and site, asked 4 days ago, about 1 min
+Orchestration and Issues and site, asked 4 days ago, about 1 min to read
 
 What should a session started by another session be told first? #454
 
@@ -105,7 +105,7 @@ Add agentic loops, and mark every pull request a session pushed viewed #315
 Print the create-session call that starts an item under an orchestrator #454
 
 [card 4]
-Orchestration, asked 4 days ago, about 1 min
+Orchestration, asked 4 days ago, about 1 min to read
 
 May low-risk pull requests in this repository merge without you? #477
 
@@ -287,6 +287,8 @@ Open the review
 Not now
 
 [after pressing "4 otherwise stuck", its folds opened]
+Work that stands still, but not for an answer of yours.
+
 Nobody is working on these
 Split the start of work into two skills #371
 
@@ -330,6 +332,6 @@ How this order is made
 
 First comes the answer that lets the most work go on for each minute it takes you, and one that has waited 7 days counts twice.
 
-A review is counted at 25 changed lines a minute, which is an assumption. One whose length the board does not say counts as 15 minutes. A day that is not known counts as today, and what waits as 1 thing when it is not known. A question or review always counts itself when nothing else waits.
+A review is counted at 25 changed lines a minute, which is an assumption. One whose size is not known counts as 15 minutes. A day that is not known counts as the row’s last change, and what waits as 1 thing when it is not known. A question or review always counts itself when nothing else waits.
 
 Made on 2026-12-23 from Goals, Hooks, Issues and site, Orchestration, Shared plans, Session start, Review triage.
