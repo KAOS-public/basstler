@@ -1,0 +1,1 @@
+Debt here means the places in basstler's code that break one of its own written rules. The page is for deciding which rules can be switched on without a clean-up first, and for seeing which pull requests raised or cut the debt.

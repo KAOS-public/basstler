@@ -1,4 +1,4 @@
 # State
 
-Done: protocol, the gate (`packages/rules/src/basstler/code_rules/debt`), its tests, commands `debt`, `debt-baseline`,
-`debt-history`. Next: tune on numbers below 498, freeze, measure on 498 to 560, readers, pairs, report, page.
+Done: the gate, its tests, the freeze (71e0eb3d1), the held-out replay, the blind readers, form B's verdicts on branch and merge.
+Next: #523 on its own, the speed run, the whole history, the pairs, the page, the report.
