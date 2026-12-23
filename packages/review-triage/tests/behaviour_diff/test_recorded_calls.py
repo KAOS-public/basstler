@@ -132,6 +132,7 @@ def test_an_instance_is_made_again_with_its_fields(replay_sample: Replay):
                 NodeKey.KIND: NodeKind.ENUM_MEMBER,
                 NodeKey.TYPE: "sample:Colour",
                 NodeKey.TEXT: "RED",
+                NodeKey.VALUE: "red",
             },
             "fruits": Snapshotter().snapshot(["apple"]),
         },
