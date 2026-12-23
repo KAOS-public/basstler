@@ -1,0 +1,13 @@
+{
+  "add_room": ["room", "seats"], "book": ["room", "start", "end", "person", "people", "wait"], "cancel": ["booking"], "bookings": ["room"],
+  "rooms": [], "set_hours": ["open", "close"], "move": ["booking", "room", "start", "end"], "set_gap": ["room", "minutes"],
+  "free": ["room", "day"], "messages": ["person"], "book_series": ["room", "start", "end", "person", "people", "every", "times"],
+  "cancel_series": ["series"], "set_quota": ["person", "minutes"], "waiting": ["room"], "cancel_waiting": ["waiting"],
+  "block": ["room", "start", "end"], "unblock": ["block"], "remove_room": ["room"], "swap": ["first", "second"],
+  "find": ["people", "minutes", "day"], "join": ["room", "parts"], "now": ["time"], "confirm": ["booking"], "set_confirm": ["minutes"],
+  "usage": ["week"], "rename_person": ["person", "name"], "plan": ["day"], "fly": [],
+  "_items": {},
+  "_since": {"add_room": 1, "book": 1, "cancel": 1, "bookings": 1, "fly": 1, "rooms": 2, "set_hours": 3, "move": 4, "set_gap": 5, "free": 6,
+    "messages": 7, "book_series": 8, "cancel_series": 8, "set_quota": 9, "waiting": 10, "cancel_waiting": 10, "block": 11, "unblock": 11,
+    "remove_room": 12, "swap": 13, "find": 14, "join": 15, "now": 16, "confirm": 17, "set_confirm": 17, "usage": 18, "rename_person": 19, "plan": 20}
+}

@@ -11,7 +11,11 @@ Everything below was opened on 23 December 2026. "Full text" means the whole HTM
 | [ProjectGuard](https://arxiv.org/html/2603.17104v1) | A project brief, kept as text and given before each turn | With Claude Code it closes 90% of the loss from seeing a specification bit by bit; with Codex almost no gain. Text only, nothing checked; cost not reported | full text |
 
 ## What is missing
-None of these compares the same model with (a) nothing extra, (b) the requirements kept as text and (c) the requirements checked by a program. That is the comparison made here.
+None of the works read compares the same model with (a) nothing extra, (b) the requirements kept as text and (c) the requirements checked by a program. That is the comparison made here.
 
 ## Why no public task set was reused
 SlopCodeBench fits the question, but the permission system of this session refused access to its problems. StaminaBench could be cloned, but the same system then refused to install and run it. Neither refusal was worked around; nothing from either set was used. So the chains were written for this experiment, in the same form as SlopCodeBench: a program used only through its input and output, a fresh session per step, hidden tests of new and old requirements.
+
+Also looked at:
+- [Steerability via constraints](https://arxiv.org/abs/2607.02389) (abstract only): a small reviewing model found 11 planted backdoors in 90.9% instead of 54.5% of the cases when the code base was built under checked constraints. It is about reviewing, not about extending a program.
+- [A Gated Spec-Driven Workflow](https://arxiv.org/html/2611.05094v1) (full text): an observation of one workflow over 9 features, without a comparison group and without measuring correctness.

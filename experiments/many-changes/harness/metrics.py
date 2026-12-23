@@ -16,7 +16,7 @@ def sources(folder):
         parts = path.relative_to(folder).parts
         if any(p.startswith(".") for p in parts):
             continue
-        is_test = parts[0] in ("tests", "test", "checks") or parts[-1].startswith("test_") or parts[-1] == "conftest.py"
+        is_test = parts[0] in ("tests", "test", "statements") or parts[-1].startswith("test_") or parts[-1] == "conftest.py"
         (tests if is_test else code).append(path)
     return code, tests
 

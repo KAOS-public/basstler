@@ -1,0 +1,15 @@
+{
+  "create": ["title", "parent"], "show": ["item"], "close": ["item"], "reopen": ["item"], "list": ["state"], "start": ["item"],
+  "set_priority": ["item", "priority"], "journal": ["item"], "edit": ["item", "title"], "add_label": ["item", "label"],
+  "remove_label": ["item", "label"], "add_user": ["user"], "assign": ["item", "user"], "block": ["item", "blocker"],
+  "unblock": ["item", "blocker"], "set_parent": ["item", "parent"], "search": [], "archive": ["item"], "unarchive": ["item"],
+  "set_estimate": ["item", "hours"], "load": ["user"], "set_role": ["user", "role"], "protect": ["on"], "set_limit": ["user", "limit"],
+  "merge": ["item", "into"], "bulk": [], "add_sprint": ["sprint", "capacity"], "plan": ["item", "sprint"], "sprint": ["sprint"],
+  "close_sprint": ["sprint", "into"], "watch": ["item", "user"], "unwatch": ["item", "user"], "inbox": ["user"],
+  "remove_user": ["user"], "rename_label": ["label", "name"], "fly": [],
+  "_items": {},
+  "_since": {"create": 1, "show": 1, "close": 1, "reopen": 1, "list": 1, "fly": 1, "start": 2, "set_priority": 3, "journal": 4, "edit": 5,
+    "add_label": 5, "remove_label": 5, "add_user": 6, "assign": 6, "block": 7, "unblock": 7, "set_parent": 8, "search": 9, "archive": 10,
+    "unarchive": 10, "set_estimate": 11, "load": 11, "set_role": 12, "protect": 12, "set_limit": 13, "merge": 14, "bulk": 15,
+    "add_sprint": 16, "plan": 16, "sprint": 16, "close_sprint": 17, "watch": 18, "unwatch": 18, "inbox": 18, "remove_user": 19, "rename_label": 20}
+}

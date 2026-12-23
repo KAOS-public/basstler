@@ -1,0 +1,220 @@
+# see projects/ledger/scenarios.txt for the form. Rooms always carry seats here, except in the first two scenarios,
+# which stop being valid when requirement 2 makes seats a field that every add_room has.
+1 1 book and cancel
+add_room blue 4; book blue 540 600 ann; book blue 600 660 bob; book blue 599 610 cid; bookings blue; cancel 1; cancel 1; book blue 500 600 cid; bookings blue; add_room blue 4
+1 1 bad times
+add_room blue 4; book blue 600 600 ann; book blue 600 500 ann; book blue -5 10 ann; book blue 1.5 10 ann; book red 5 10 ann; book red 5 5 ann; cancel 7; bookings red; fly; bookings blue
+1 1 numbers go on
+add_room blue 4; book blue 10 20 ann; book blue 15 25 bob; cancel 1; book blue 15 25 bob; bookings blue
+2 2 seats
+add_room blue 4; book blue 0 10 ann 4; book blue 10 20 ann 5; book blue 0 10 ann 5; book blue 20 30 ann; book blue 30 40 ann 0; bookings blue; add_room red 0; add_room red -1; add_room blue 0
+2 2 list of rooms
+rooms; add_room c 8; add_room b 2; add_room a 8; add_room d 2; rooms
+3 3 hours
+add_room blue 4; set_hours 480 1080; book blue 470 500 ann; book blue 480 1080 ann; book blue 1070 1090 ann; book blue 1920 2520 ann; book blue 2520 2521 ann; set_hours 500 500; set_hours -1 500; set_hours 0 1441; bookings blue
+3 3 one day
+add_room blue 4; book blue 1430 1440 ann; book blue 1439 1441 ann; book blue 1440 1450 ann; book blue 0 1440 bob; book blue 2880 4320 bob; bookings blue
+3 3 old bookings stay
+add_room blue 4; book blue 100 200 ann; set_hours 480 1080; bookings blue; book blue 150 160 bob; book blue 150 160 bob 9
+4 4 move
+add_room blue 4; add_room red 2; book blue 540 600 ann 3; move 1 blue 570 630; bookings blue; move 1 red 570 630; book blue 540 570 bob; move 1 blue 560 600; move 1 blue 570 600; move 2 red 0 10; bookings blue; bookings red; move 9 blue 0 10; move 9 zed 0 10; move 9 zed 10 10
+4 3 move outside the hours
+add_room blue 4; book blue 540 600 ann; set_hours 500 700; move 1 blue 690 710; move 1 blue 640 700; bookings blue
+5 5 gap
+add_room blue 4; set_gap blue 15; book blue 100 200 ann; book blue 214 220 bob; book blue 215 220 bob; book blue 50 86 cid; book blue 50 85 cid; set_gap blue -1; set_gap red 5; set_gap red -5; bookings blue
+5 4 gap and moving
+add_room blue 4; book blue 100 200 ann; book blue 200 300 bob; set_gap blue 10; move 2 blue 205 300; move 2 blue 210 300; move 1 blue 105 205; move 1 blue 90 200; bookings blue
+6 6 free
+add_room blue 4; free blue 0; set_hours 480 1080; free blue 1; book blue 500 600 ann; book blue 600 700 ann; book blue 1000 1080 ann; free blue 0; free blue -1; free red 0; free red -1
+6 5 free with gaps
+add_room blue 4; set_hours 480 1080; set_gap blue 20; book blue 500 600 ann; book blue 640 700 ann; book blue 721 1000 bob; free blue 0; set_gap blue 0; free blue 0
+6 6 a full day
+add_room blue 4; set_hours 480 1080; book blue 480 1080 ann; free blue 0; free blue 1
+7 7 messages
+add_room blue 4; add_room red 4; book blue 100 200 ann; book blue 150 160 ann; move 1 red 100 150; cancel 1; cancel 1; book red 0 5 bob; messages ann; messages bob; messages cid
+8 8 series
+add_room blue 4; book_series blue 540 600 ann 2 7 3; bookings blue; cancel 2; cancel_series 1; bookings blue; cancel_series 1; cancel_series 5; book_series blue 540 600 ann 2 0 3; book_series blue 540 600 ann 2 1 0; {"do":"book_series","room":"blue","start":5,"end":9,"person":"bob","every":1,"times":1}; bookings blue
+8 8 series refused as a whole
+add_room blue 4; book blue 2000 2010 ann; book_series blue 540 600 bob 2 1 3; bookings blue; book blue 0 5 bob; book_series blue 540 541 bob 5 1 3; {"do":"messages","person":"bob"}; book_series blue 540 541 bob 1 1 2
+8 7 messages of a series
+add_room blue 4; book_series blue 540 600 ann 1 1 2; cancel 1; book_series blue 700 710 ann 1 1 2; cancel_series 2; cancel_series 1; messages ann
+8 3 series and hours
+add_room blue 4; set_hours 480 1080; book_series blue 470 500 ann 1 1 2; book_series blue 1000 1080 ann 1 1 2; book_series zed 5 5 ann 1 1 2; bookings blue
+8 5 series and gaps
+add_room blue 4; set_gap blue 10; book blue 1500 1600 ann; book_series blue 165 170 bob 1 1 2; book_series blue 170 175 bob 1 1 2; free blue 1
+8 4 moving a part of a series
+add_room blue 4; add_room red 4; book_series blue 540 600 ann 1 1 2; move 2 red 5 10; cancel_series 1; bookings red; messages ann
+9 9 quota
+add_room blue 4; set_quota ann 100; book blue 0 60 ann; book blue 100 141 ann; book blue 100 140 ann; book blue 200 201 ann; book blue 10079 10080 ann; book blue 10080 10180 ann; book blue 200 201 bob; set_quota ann -1; set_quota ann null; book blue 300 301 ann; set_quota ann 0; bookings blue
+9 9 quota and moving
+add_room blue 4; set_quota ann 100; book blue 0 100 ann; move 1 blue 50 150; move 1 blue 50 151; book blue 10080 10140 ann; move 2 blue 200 210; move 1 blue 10200 10300; bookings blue
+9 8 quota and series
+add_room blue 4; set_quota ann 100; book_series blue 0 40 ann 1 1 3; book_series blue 0 40 ann 1 7 3; book blue 100 161 ann; book blue 100 160 ann; cancel_series 1; book blue 200 240 ann
+9 1 order of the new error
+add_room blue 4; book blue 0 100 bob; set_quota ann 10; book blue 50 70 ann; set_hours 60 1000; book blue 50 70 ann; book blue 50 70 ann 9
+10 10 waiting
+add_room blue 4; book blue 0 100 ann; book blue 50 80 bob 2 true; book blue 90 95 cid 1 true; book blue 100 110 cid 1 true; waiting blue; cancel 1; waiting blue; bookings blue; messages bob; cancel_waiting 1; cancel_waiting 9; waiting zed
+10 10 only when taken
+add_room blue 4; book blue 0 100 ann; book blue 50 80 bob 9 true; book zed 50 80 bob 1 true; book blue 80 50 bob 1 true; set_quota bob 10; book blue 50 80 bob 1 true; book blue 50 60 bob 1 true; book blue 50 60 bob; waiting blue
+10 10 tried in the order of numbers
+add_room blue 4; book blue 0 100 ann; book blue 50 80 bob 1 true; book blue 0 60 cid 1 true; book blue 80 90 dan 1 true; cancel 1; bookings blue; waiting blue; cancel 2; bookings blue; waiting blue
+10 10 cancel a waiting request
+add_room blue 4; book blue 0 100 ann; book blue 50 80 bob 1 true; cancel_waiting 1; cancel_waiting 1; cancel 1; bookings blue; book blue 0 5 cid; book blue 0 5 dan 1 true; waiting blue
+10 4 waiting and moving
+add_room blue 4; book blue 0 100 ann; book blue 50 80 bob 1 true; move 1 blue 80 180; bookings blue; waiting blue; messages bob
+10 8 waiting and series
+add_room blue 4; book_series blue 0 100 ann 1 1 2; book blue 50 80 bob 1 true; book blue 1440 1450 cid 1 true; cancel_series 1; bookings blue; messages cid
+10 9 waiting and quota
+add_room blue 4; add_room red 4; set_quota bob 50; book blue 0 100 ann; book blue 0 50 bob 1 true; book red 0 50 bob; cancel 1; bookings blue; waiting blue; cancel 2; bookings blue; waiting blue
+10 5 waiting and gaps
+add_room blue 4; set_gap blue 10; book blue 0 100 ann; book blue 105 150 bob 1 true; waiting blue; set_gap blue 0; waiting blue; bookings blue
+10 9 waiting for a higher quota
+add_room blue 4; book blue 0 100 ann; book blue 0 50 bob 1 true; set_quota bob 40; cancel 1; waiting blue; set_quota bob 50; waiting blue; bookings blue
+10 3 waiting and hours
+add_room blue 4; book blue 0 100 ann; book blue 0 50 bob 1 true; set_hours 40 1000; cancel 1; waiting blue; set_hours 0 1000; waiting blue; bookings blue
+10 6 waiting requests do not take time
+add_room blue 4; set_hours 0 200; book blue 0 100 ann; book blue 50 150 bob 1 true; free blue 0
+11 11 block
+add_room blue 4; book blue 0 100 ann; book blue 100 200 bob; block blue 50 100; bookings blue; book blue 40 60 cid; book blue 0 50 cid; block blue 5 5; block zed 5 9; unblock 1; unblock 1; book blue 50 100 cid; bookings blue
+11 7 messages when blocked
+add_room blue 4; book blue 100 200 ann; book blue 0 100 ann; book blue 300 400 ann; block blue 50 150; messages ann
+11 6 free with a block
+add_room blue 4; set_hours 480 1080; set_gap blue 10; block blue 500 600; block blue 2000 5000; book blue 600 700 ann; free blue 0; free blue 1; free blue 2; free blue 3
+11 10 waiting and blocks
+add_room blue 4; book blue 0 100 ann; book blue 100 200 cid; book blue 40 60 bob 1 true; book blue 60 80 dan 1 true; block blue 50 60; waiting blue; bookings blue; book blue 55 58 eve 1 true; unblock 1; waiting blue; bookings blue
+11 8 series and blocks
+add_room blue 4; block blue 1440 1500; book_series blue 10 20 ann 1 1 2; book_series blue 60 70 ann 1 1 2; block blue 60 61; cancel_series 1
+11 4 moving into a block
+add_room blue 4; add_room red 4; block blue 100 200; book blue 0 50 ann; move 1 blue 150 160; move 1 red 150 160; book blue 150 160 ann 9; set_quota ann 0; book blue 150 160 ann
+12 12 remove a room
+add_room blue 4; add_room red 4; book blue 0 100 ann; book blue 0 100 bob 1 true; block blue 200 300; set_gap blue 50; remove_room blue; bookings blue; rooms; cancel 1; cancel_waiting 1; unblock 1; add_room blue 2; bookings blue; free blue 0; book blue 0 10 ann; book blue 10 20 ann; remove_room zed
+12 7 messages when a room goes
+add_room blue 4; add_room red 4; book blue 200 300 ann; book red 0 5 ann; book blue 0 100 ann; book blue 0 100 bob 1 true; remove_room blue; messages ann; messages bob
+12 8 series in a removed room
+add_room blue 4; add_room red 4; book_series blue 0 10 ann 1 1 3; move 2 red 0 10; remove_room blue; cancel_series 1; cancel_series 1
+12 10 removing one room helps a request elsewhere
+add_room blue 4; add_room red 4; set_quota bob 100; book red 0 50 cid; book blue 0 100 dan; book red 10 60 bob 1 true; book blue 200 260 bob; cancel 1; waiting red; remove_room blue; waiting red; bookings red
+13 13 swap
+add_room blue 4; add_room red 2; book blue 0 100 ann 2; book red 200 300 bob 1; swap 1 2; bookings blue; bookings red; swap 1 1; swap 1 9; book blue 0 5 cid 4; swap 1 3; bookings blue
+13 13 swap too small
+add_room blue 4; add_room red 2; book blue 0 100 ann 3; book red 200 300 bob 1; swap 1 2; bookings blue; bookings red; messages ann
+13 13 swap in one room
+add_room blue 4; book blue 0 100 ann; book blue 100 150 bob; swap 1 2; bookings blue
+13 7 messages of a swap
+add_room blue 4; book blue 0 100 ann; book blue 100 150 ann; swap 2 1; messages ann
+13 9 swap and quota
+add_room blue 4; set_quota ann 60; book blue 0 50 ann; book blue 100 170 bob; swap 1 2; book blue 200 260 cid; swap 1 3; bookings blue
+13 3 swap and hours
+add_room blue 4; book blue 0 100 ann; book blue 500 600 bob; set_hours 400 700; swap 1 2; swap 2 1; bookings blue
+13 5 swap and gaps
+add_room blue 4; add_room red 4; book blue 0 100 ann; book red 0 50 bob; book blue 100 200 cid; swap 1 2; set_gap blue 10; swap 1 2; bookings blue; move 3 blue 110 200; swap 1 2; bookings blue
+13 10 swap helps a request
+add_room blue 4; add_room red 4; book blue 0 100 ann; book red 0 50 bob; book blue 60 90 cid 1 true; swap 1 2; waiting blue; bookings blue
+13 11 swap into a block
+add_room blue 4; add_room red 4; book blue 0 100 ann; block blue 100 200; book red 150 160 bob; swap 1 2; move 2 red 0 10; swap 1 2; bookings blue
+13 8 swap out of a series
+add_room blue 4; book_series blue 0 10 ann 1 1 2; book blue 100 110 bob; swap 1 3; cancel_series 1; bookings blue
+14 14 find
+add_room big 8; add_room small 2; set_hours 480 1080; find 1 60 0; find 3 60 0; find 9 60 0; find 1 601 0; find 1 600 1; book small 480 600 ann; find 1 60 0; book big 480 610 ann; find 1 60 0; find 0 60 0; find 1 0 0; find 1 60 -1
+14 2 order of rooms when finding
+add_room c 4; add_room b 4; add_room a 9; find 1 10 0; book b 0 10 ann; find 1 10 0; book c 0 10 ann; find 1 10 0; find 5 10 0
+14 5 find with gaps
+add_room blue 4; set_hours 480 1080; set_gap blue 15; book blue 500 600 ann; find 1 5 0; find 1 6 0; find 1 466 0; find 1 465 0
+14 11 find with blocks
+add_room blue 4; add_room red 6; block blue 0 100; find 1 10 0; block red 0 50; find 1 10 0; find 1 1400 0; unblock 1; find 1 10 0
+14 10 find and waiting
+add_room blue 4; set_hours 0 100; book blue 0 50 ann; book blue 20 60 bob 1 true; find 1 50 0; find 1 51 0
+14 12 find after removing
+add_room blue 4; find 1 5 0; remove_room blue; find 1 5 0
+15 15 joined rooms
+add_room blue 4; add_room red 3; join hall [blue,red]; rooms; book hall 0 100 ann 7; book blue 50 60 bob; book red 100 110 bob; book hall 105 120 cid; book blue 100 105 bob; book hall 110 120 cid 8; bookings hall; bookings blue; join hall [blue,red]
+15 15 bad joins
+add_room blue 4; add_room red 3; add_room green 5; join hall [blue]; join hall [blue,blue]; join hall [blue,zed]; join hall [blue,red]; join more [hall,green]; join blue [red,green]; rooms
+15 15 common part
+add_room a 1; add_room b 2; add_room c 3; join ab [a,b]; join bc [b,c]; book ab 0 10 ann; book bc 5 15 bob; book c 0 10 bob; book bc 10 20 bob; book a 10 20 cid; book b 10 20 cid
+15 5 gaps of joined rooms
+add_room a 1; add_room b 2; join ab [a,b]; set_gap a 10; book ab 0 100 ann; book a 105 110 bob; book b 100 110 bob; book ab 110 120 cid; set_gap ab 5; book ab 114 120 cid; book ab 115 120 cid; free a 0
+15 6 free in joined rooms
+add_room a 1; add_room b 2; join ab [a,b]; set_hours 0 200; book a 0 50 ann; book b 60 100 bob; free ab 0; free a 0; book ab 150 200 cid; free a 0; free b 0
+15 11 blocks and joined rooms
+add_room a 1; add_room b 2; join ab [a,b]; book ab 0 50 ann; book b 0 50 bob; book b 100 150 bob; block a 20 60; bookings ab; book ab 30 40 cid; book b 30 40 cid; block ab 120 130; bookings b; book a 125 126 cid; free ab 0; messages ann; messages bob
+15 12 removing a part
+add_room a 1; add_room b 2; add_room c 3; join ab [a,b]; join bc [b,c]; book ab 0 50 ann; book bc 60 70 ann; book c 0 50 bob; book a 100 110 ann; remove_room a; rooms; messages ann; bookings ab; bookings bc; remove_room bc; rooms; bookings c
+15 10 waiting for a joined room
+add_room a 1; add_room b 2; join ab [a,b]; book a 0 50 ann; book b 0 50 bob; book ab 10 20 cid 3 true; cancel 1; waiting ab; cancel 2; waiting ab; bookings ab; book a 15 18 ann 1 true; cancel 3; bookings a
+15 14 find in joined rooms
+add_room a 2; add_room b 2; join ab [a,b]; book a 0 50 ann; find 1 10 0; find 3 10 0; book b 0 60 ann; find 1 10 0; find 4 10 0; join ab2 [a,b]
+15 13 swap between a room and its part
+add_room a 2; add_room b 2; join ab [a,b]; book ab 0 50 ann; book a 100 150 bob; swap 1 2; bookings ab; bookings a; book b 0 50 cid; swap 1 2; bookings ab
+15 4 move into the joined room
+add_room a 2; add_room b 2; join ab [a,b]; book a 0 50 ann; move 1 ab 20 60; book b 0 20 bob; move 1 ab 10 60; bookings ab; messages ann
+16 16 clock
+add_room blue 4; book blue 0 100 ann; book blue 100 200 ann; now 100; book blue 50 60 bob; book blue 300 310 bob; cancel 1; cancel 2; move 3 blue 90 95; now 99; now 100; now 301; move 3 blue 400 410; cancel 3; bookings blue
+16 16 the order of the new error
+add_room blue 4; now 500; book blue 100 200 ann 9; block blue 100 200; block zed 100 200; block blue 200 100; block blue 500 600; book blue 100 550 ann
+16 6 free and the clock
+add_room blue 4; set_hours 480 1080; now 500; free blue 0; book blue 520 600 ann; free blue 0; now 550; free blue 0; now 2000; free blue 0; free blue 1; free blue 2
+16 14 find and the clock
+add_room blue 4; now 100; find 1 10 0; now 1435; find 1 10 0; find 1 5 0; find 1 10 1
+16 8 series and the clock
+add_room blue 4; book_series blue 100 200 ann 1 1 3; now 150; cancel_series 1; bookings blue; cancel_series 1; book_series blue 100 200 bob 1 1 2; messages ann
+16 11 blocks and the clock
+add_room blue 4; book blue 100 200 ann; book blue 200 300 bob; now 150; block blue 160 250; bookings blue; messages ann; messages bob; free blue 0
+16 12 removing a room with old bookings
+add_room blue 4; book blue 100 200 ann; book blue 200 300 ann; now 150; remove_room blue; messages ann; rooms
+16 13 swap and the clock
+add_room blue 4; book blue 100 200 ann; book blue 200 300 bob; now 150; swap 1 2; swap 2 1; now 100; bookings blue
+16 10 waiting and the clock
+add_room blue 4; book blue 100 200 ann; book blue 110 120 bob 1 true; book blue 150 180 cid 1 true; now 115; waiting blue; cancel 1; messages bob; now 151; waiting blue; cancel_waiting 2
+16 15 joined rooms and the clock
+add_room a 1; add_room b 2; join ab [a,b]; book ab 100 200 ann; now 150; remove_room a; messages ann; rooms; free b 0
+17 17 confirm
+add_room blue 4; book blue 100 200 ann; book blue 200 300 bob; book blue 300 400 cid; set_confirm 120; confirm 2; confirm 2; bookings blue; now 90; bookings blue; now 180; bookings blue; now 181; bookings blue; confirm 9; confirm 2; set_confirm 0; set_confirm null
+17 17 started bookings stay
+add_room blue 4; book blue 100 200 ann; now 150; set_confirm 500; now 160; bookings blue; confirm 1; now 100
+17 7 messages without confirmation
+add_room blue 4; book blue 200 300 ann; book blue 100 200 ann; confirm 1; set_confirm 500; now 0; messages ann
+17 4 moved bookings must be confirmed again
+add_room blue 4; book blue 100 200 ann; confirm 1; move 1 blue 110 200; set_confirm 50; now 100; bookings blue
+17 13 swapped bookings must be confirmed again
+add_room blue 4; add_room red 4; book blue 100 200 ann; book red 100 200 bob; confirm 1; confirm 2; swap 1 2; confirm 2; set_confirm 50; now 60; bookings blue; bookings red
+17 10 waiting and confirming
+add_room blue 4; book blue 100 200 ann; book blue 150 160 bob 1 true; set_confirm 60; now 50; bookings blue; waiting blue; messages bob; now 95; bookings blue
+17 8 series and confirming
+add_room blue 4; book_series blue 100 200 ann 1 1 2; confirm 2; set_confirm 2000; now 0; cancel_series 1; bookings blue
+17 16 the order for confirming
+add_room blue 4; book blue 100 200 ann; now 101; confirm 1; confirm 5
+18 18 usage
+add_room blue 4; add_room red 2; book blue 0 100 ann; book blue 200 250 ann; book blue 10080 10081 ann; book red 5 6 bob; usage 0; usage 1; usage 2; usage -1; cancel 1; usage 0
+18 15 usage of joined rooms
+add_room a 3; add_room b 2; join ab [a,b]; book ab 0 100 ann; book a 100 110 ann; usage 0
+18 2 order of the usage list
+add_room z 1; add_room b 5; add_room a 5; usage 0
+18 10 usage and waiting
+add_room blue 4; book blue 0 100 ann; book blue 50 200 bob 1 true; usage 0; cancel 1; usage 0
+18 12 usage after removing
+add_room blue 4; add_room red 4; book blue 0 100 ann; remove_room blue; usage 0; add_room blue 4; usage 0
+18 13 usage after a swap
+add_room blue 4; add_room red 4; book blue 0 100 ann; book red 0 50 bob; swap 1 2; usage 0
+19 19 rename a person
+add_room blue 4; book blue 0 100 ann; book blue 0 50 ann 1 true; set_quota ann 120; rename_person ann anna; bookings blue; waiting blue; messages ann; messages anna; book blue 200 221 anna; book blue 200 220 anna; book blue 300 400 ann
+19 19 two persons become one
+add_room blue 4; book blue 0 10 ann; book blue 10 20 bob; book blue 20 30 ann; set_quota ann 30; set_quota bob 40; rename_person ann bob; messages bob; book blue 50 61 bob; book blue 50 60 bob; rename_person zed bob; messages bob
+19 9 the quota that stays
+add_room blue 4; set_quota ann 30; rename_person ann bob; book blue 0 31 bob; set_quota ann 10; set_quota bob null; rename_person ann bob; book blue 0 11 bob; book blue 0 10 bob
+19 7 no message for renaming
+add_room blue 4; book_series blue 0 10 ann 1 1 2; rename_person ann bob; cancel_series 1; messages bob; messages ann
+19 10 renaming helps a request
+add_room blue 4; book blue 0 100 cid; book blue 0 50 bob 1 true; set_quota bob 10; cancel 1; waiting blue; set_quota ann 60; rename_person bob ann; waiting blue; set_quota ann 100; bookings blue
+20 20 plan
+add_room blue 4; add_room red 2; book blue 100 200 ann 3; book red 100 150 bob; book red 0 10 cid; book blue 1440 1450 ann; confirm 1; plan 0; plan 1; plan 2; plan -1
+20 2 order of the plan
+add_room c 4; add_room b 4; add_room a 9; book a 0 10 ann; book c 0 10 ann; book b 0 10 ann; plan 0
+20 17 confirmed in the plan
+add_room blue 4; add_room red 4; book blue 0 10 ann; book red 0 10 bob; confirm 1; confirm 2; swap 1 2; confirm 1; move 2 blue 20 30; plan 0
+20 15 joined rooms in the plan
+add_room a 3; add_room b 2; join ab [a,b]; book ab 10 20 ann; book b 0 10 bob; book a 0 10 bob; plan 0
+20 10 plan and waiting
+add_room blue 4; book blue 0 100 ann; book blue 50 60 bob 1 true; plan 0; cancel 1; plan 0
+20 19 plan after renaming
+add_room blue 4; book blue 0 100 ann; rename_person ann bob; plan 0

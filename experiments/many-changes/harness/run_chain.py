@@ -5,9 +5,11 @@ usage: run_chain.py <project> <arm> <repeat> <runs folder> [--model sonnet] [--s
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -43,10 +45,15 @@ def session(folder, prompt, transcript, options):
                "--output-format", "stream-json", "--verbose", "--setting-sources", "project", "--strict-mcp-config",
                "--disable-slash-commands", "--no-session-persistence", "--tools", "Bash,Read,Write,Edit,Glob,Grep",
                "--allowedTools", "Bash Read Write Edit Glob Grep", "--max-budget-usd", "5"]
+    checker = folder.parent / "checker"
+    environment = dict(os.environ)
+    if checker.exists():
+        command += ["--settings", "/checker/settings.json"]
+        environment["CHECKER"] = str(checker)
     started = time.time()
     with transcript.open("w") as out:
         try:
-            subprocess.run(command, cwd="/", stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, timeout=2400)
+            subprocess.run(command, cwd="/", env=environment, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, timeout=2400)
         except subprocess.TimeoutExpired:
             pass
     last = {}
@@ -64,13 +71,31 @@ def session(folder, prompt, transcript, options):
             "said": (last.get("result") or "")[-1500:]}
 
 
+def checked(folder, step, out):
+    """Ask the statement checker for its verdict; what it accepts is what the next change is compared with."""
+    checker = folder.parent / "checker"
+    if not checker.exists():
+        return {}
+    verdict = out / f"step-{step:02d}-check.json"
+    copy = Path(tempfile.mkdtemp())
+    shutil.copytree(folder, copy, dirs_exist_ok=True)
+    shell("python3", str(checker / "check.py"), str(copy), str(verdict), cwd=HERE, timeout=600)
+    shutil.rmtree(copy)
+    found = json.loads(verdict.read_text())
+    if not found["problems"]:
+        (checker / "accepted.json").write_text(json.dumps(found["state"]))
+    statements = found["state"].get("statements", {})
+    return {"accepted": not found["problems"], "problems": found["problems"], "statements": len(statements),
+            "standing": sum(s["standing"] for s in statements.values()), "cases": sum(len(s["cases"]) for s in statements.values())}
+
+
 def changed_lines(folder):
-    counts = {"code": 0, "tests": 0, "other": 0}
+    counts = {"code": 0, "tests": 0, "statements": 0, "other": 0}
     for line in shell("git", "diff", "--numstat", "HEAD~1", "HEAD", cwd=folder).stdout.splitlines():
         added, removed, path = line.split("\t")
         if added == "-":
             continue
-        kind = "tests" if path.startswith(("tests/", "test_")) else "code" if path.endswith(".py") else "other"
+        kind = "statements" if path.startswith("statements") else "tests" if path.startswith(("tests/", "test_")) else "code" if path.endswith(".py") else "other"
         counts[kind] += int(added) + int(removed)
     return {f"{k}_lines_touched": v for k, v in counts.items()}
 
@@ -105,6 +130,8 @@ def main():
     if not folder.exists():
         shutil.copytree(HERE / "arms" / options.arm, folder)
         out.mkdir(parents=True)
+        if options.arm == "C":
+            shutil.copytree(HERE / "checker", folder.parent / "checker", ignore=shutil.ignore_patterns("__pycache__"))
         shell("git", "init", "-q", cwd=folder)
         save(folder, "start")
     done = len(list(out.glob("step-*.json")))
@@ -123,7 +150,7 @@ def main():
             return
         save(folder, f"step {step}")
         record |= {"project": options.project, "arm": options.arm, "repeat": options.repeat, "step": step}
-        record |= changed_lines(folder) | measure(folder, options.project, step, out)
+        record |= checked(folder, step, out) | changed_lines(folder) | measure(folder, options.project, step, out)
         (out / f"step-{step:02d}.json").write_text(json.dumps(record, indent=1))
         print(name, step, f"new {record['new_passed']}/{record['new_total']} carried {record['carried_passed']}/{record['carried_total']}"
               f" old {record['old_passed']}/{record['old_total']} ${record['dollars'] or 0:.2f} {record['seconds']}s lines {record.get('lines')}", flush=True)

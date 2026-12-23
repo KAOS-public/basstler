@@ -62,6 +62,8 @@ class Language:
     def item(self, name, field, token):
         if token.startswith("[") and field == "commands":
             return [self.command(part) for part in split_outside(token[1:-1], ";")]
+        if token.startswith("[") and name not in self.shapes["_items"]:
+            return [value(part) for part in split_outside(token[1:-1], ",")]
         if token.startswith("[") and name in self.shapes["_items"]:
             shape = self.shapes["_items"][name]
             return [dict(zip(shape, map(value, split_outside(part, " ")))) for part in split_outside(token[1:-1], ",")]
@@ -103,11 +105,20 @@ class Project:
             yield from self.flat(command.get("commands", []))
 
     def expected(self, scenario, step):
+        module = self.reference()
+        reference = module.Reference(step)
+        return [json.loads(json.dumps(reference.answer(c))) for c in self.given(scenario, step)]
+
+    def given(self, scenario, step):
+        """The commands of a scenario in the form they have at this step."""
+        adapt = getattr(self.reference(), "adapt", lambda command, step: command)
+        return [adapt(json.loads(json.dumps(c)), step) for c in scenario.commands]
+
+    def reference(self):
         spec = importlib.util.spec_from_file_location("reference", self.folder / "reference.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        reference = module.Reference(step)
-        return [json.loads(json.dumps(reference.answer(json.loads(json.dumps(c))))) for c in scenario.commands]
+        return module
 
 
 def same(left, right):
@@ -134,7 +145,7 @@ def answers(program, commands):
 
 def check(project, program, step):
     def one(scenario):
-        expected, found = project.expected(scenario, step), answers(program, scenario.commands)
+        expected, found = project.expected(scenario, step), answers(program, project.given(scenario, step))
         wrong = next((i for i, e in enumerate(expected) if i >= len(found) or not same(e, found[i])), None)
         row = {"scenario": scenario.key, "since": scenario.since, "rule": scenario.rule, "passed": wrong is None}
         if wrong is not None:
