@@ -517,6 +517,28 @@ class ArgumentUse(StrEnum):
     """
 
 
+@dataclass(frozen=True, slots=True, order=True)
+class PassedCount:
+    """
+    How many arguments a call passes, and which by name.
+    """
+
+    positional: int = 0
+    """
+    The number passed by position.
+    """
+
+    keyword_names: tuple[str, ...] = ()
+    """
+    The names of those passed by name, sorted.
+    """
+
+    may_be_more: bool = True
+    """
+    Whether it may pass others too.
+    """
+
+
 @dataclass(frozen=True, slots=True)
 class DeferredUse:
     """
@@ -537,6 +559,11 @@ class DeferredUse:
     """
     The method or attribute used, or an operator's methods, each tried when the class
     does not have those before it; none for the other uses.
+    """
+
+    passed: PassedCount = PassedCount()
+    """
+    What a call of it, or of its method, passes.
     """
 
 

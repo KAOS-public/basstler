@@ -37,6 +37,7 @@ from basstler.code_catalogue.effects.observations import (
     ExceptionRaised,
     Guard,
     Handler,
+    PassedCount,
     PassedValue,
     SourceRead,
     UnitSummary,
@@ -196,6 +197,30 @@ class CallArguments:
     What a ``*`` or ``**`` argument passes to any parameter, ``None`` without one.
     """
 
+    @classmethod
+    def from_count(cls, passed: PassedCount) -> CallArguments:
+        """
+        :param passed: How many arguments a call passes.
+        :return: As many, of which nothing else is known.
+        """
+        unknown = Value.unknown(OpenReason.UNKNOWN_CLASS)
+        return cls(
+            (unknown,) * passed.positional,
+            dict.fromkeys(passed.keyword_names, unknown),
+            unknown if passed.may_be_more else None,
+        )
+
+    @property
+    def count(self) -> PassedCount:
+        """
+        How many these are, and which are passed by name.
+        """
+        return PassedCount(
+            len(self.positional),
+            tuple(sorted(self.keywords)),
+            self.unpacked is not None,
+        )
+
     @property
     def by_name(self) -> dict[str, Value]:
         """
@@ -239,7 +264,7 @@ class CallArguments:
             yield self.unpacked
 
 
-UNKNOWN_ARGUMENTS = CallArguments(unpacked=Value.unknown(OpenReason.UNKNOWN_CLASS))
+UNKNOWN_ARGUMENTS = CallArguments.from_count(PassedCount())
 """
 What a call passes when nothing is known of it.
 """
@@ -327,11 +352,17 @@ class CallReading(ObjectReading, ABC):
         if isinstance(shape, ClassShape):
             return self.construct(shape, arguments, node, certainty)
         if isinstance(shape, LibraryShape):
-            return self.call_library(shape, arguments, node, certainty)
+            is_in_library = self.is_in_library
+            self.is_in_library = True
+            given = self.call_library(shape, arguments, node, certainty)
+            self.is_in_library = is_in_library
+            return given
         if isinstance(shape, InstanceShape):
             return self.call_instance(shape, called, arguments, node)
         if isinstance(shape, ArgumentShape):
-            self.deferred.add(DeferredUse(shape.name, ArgumentUse.CALL))
+            self.deferred.add(
+                DeferredUse(shape.name, ArgumentUse.CALL, passed=arguments.count)
+            )
             return self.call_unknown(
                 OpenReason.CALLS_ARGUMENT, arguments, node, None, shape.name
             )
@@ -361,7 +392,7 @@ class CallReading(ObjectReading, ABC):
         :param may_call_back: Whether it can reach code of the commit.
         :return: What the call gives.
         """
-        if self.through is None:
+        if self.through is None or self.is_in_library:
             self.leave_open(
                 reason,
                 node,
@@ -447,7 +478,9 @@ class CallReading(ObjectReading, ABC):
                 continue
             argument = shape.name if isinstance(shape, ArgumentShape) else None
             if argument is not None:
-                self.deferred.add(DeferredUse(argument, ArgumentUse.METHOD, (name,)))
+                self.deferred.add(
+                    DeferredUse(argument, ArgumentUse.METHOD, (name,), arguments.count)
+                )
             results.append(
                 self.call_unknown(
                     OpenReason.UNKNOWN_CLASS, arguments, node, name, argument, value
@@ -783,12 +816,12 @@ class CallReading(ObjectReading, ABC):
         :param passed: What it was passed.
         :param node: The step calling it.
         """
-        around = self.through
-        self.through = unit.key
+        around, is_in_library = self.through, self.is_in_library
+        self.through, self.is_in_library = unit.key, False
         reached = self.path.is_reached
         for deferred in sorted(
             summary.deferred,
-            key=lambda one: (one.argument, one.use, one.names),
+            key=lambda one: (one.argument, one.use, one.names, one.passed),
         ):
             value = passed.get(deferred.argument, NOTHING)
             step = (unit.key, deferred, value.shapes)
@@ -798,7 +831,7 @@ class CallReading(ObjectReading, ABC):
             USES[deferred.use](self, value, deferred, node)
             self.pending.discard(step)
             self.path.is_reached = reached
-        self.through = around
+        self.through, self.is_in_library = around, is_in_library
 
     def use_by_calling(
         self, value: Value, deferred: DeferredUse, node: ast.AST
@@ -811,7 +844,7 @@ class CallReading(ObjectReading, ABC):
         :param node: The step passing it.
         """
         self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-        self.call(value, UNKNOWN_ARGUMENTS, node)
+        self.call(value, CallArguments.from_count(deferred.passed), node)
 
     def use_method(self, value: Value, deferred: DeferredUse, node: ast.AST) -> None:
         """
@@ -822,7 +855,12 @@ class CallReading(ObjectReading, ABC):
         :param node: The step passing it.
         """
         self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-        self.call_method(value, deferred.names[0], UNKNOWN_ARGUMENTS, node)
+        self.call_method(
+            value,
+            deferred.names[0],
+            CallArguments.from_count(deferred.passed),
+            node,
+        )
 
     def use_operator(self, value: Value, deferred: DeferredUse, node: ast.AST) -> None:
         """
@@ -1537,7 +1575,12 @@ class CallReading(ObjectReading, ABC):
         targets = selected(described.writes_to)
         for target in targets:
             self.write_to(
-                target, described, sure, node, bool(selected(described.flushes_with))
+                target,
+                described,
+                sure,
+                node,
+                bool(selected(described.flushes_with)),
+                target is not arguments.unpacked,
             )
         for part in () if targets else described.changes_world:
             self.note(WorldChange(part), node, sure)
@@ -1674,6 +1717,7 @@ class CallReading(ObjectReading, ABC):
         certainty: Certainty,
         node: ast.AST,
         may_flush: bool,
+        is_given: bool,
     ) -> None:
         """
         Follow a function of the library writing text to its argument.
@@ -1683,6 +1727,7 @@ class CallReading(ObjectReading, ABC):
         :param certainty: How certain its description is.
         :param node: The step calling it.
         :param may_flush: Whether it may also flush the argument.
+        :param is_given: Whether the call surely passes the argument.
         """
         certainty = certainty.combined_with(target.certainty)
         given = replace(target, shapes=target.shapes - {NONE_TYPE})
@@ -1690,8 +1735,10 @@ class CallReading(ObjectReading, ABC):
             for part in described.changes_world:
                 self.note(WorldChange(part), node, certainty)
             return
-        may_be_none = given.shapes != target.shapes or any(
-            isinstance(shape, ArgumentShape) for shape in given.shapes
+        may_be_none = (
+            not is_given
+            or given.shapes != target.shapes
+            or any(isinstance(shape, ArgumentShape) for shape in given.shapes)
         )
         with self.perhaps():
             for part in described.changes_world if may_be_none else ():

@@ -1,0 +1,151 @@
+"""
+Functions from outside the commit passed to a function that calls them.
+"""
+
+import functools
+import os
+
+import undescribed
+
+
+def calls_it(callback, value):
+    """
+    open: calls an argument callback
+    """
+    callback(value)
+
+
+def calls_it_by_name(callback, value):
+    """
+    open: calls an argument callback
+    """
+    callback(value, file=value)
+
+
+def calls_it_with_any(callback, *values):
+    """
+    open: calls an argument callback
+    """
+    callback(*values)
+
+
+def calls_its_default(value, show=print):
+    """
+    open: calls an argument show
+    """
+    show(value)
+
+
+def passes_print():
+    """
+    calls: builtins.print, passing.calls_it
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    calls_it(print, 1)
+
+
+def leaves_print_as_the_default():
+    """
+    calls: builtins.print, passing.calls_its_default
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    calls_its_default(1)
+
+
+def passes_print_to_what_names_a_file():
+    """
+    calls: builtins.print, passing.calls_it_by_name
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    open: unknown class write
+    """
+    calls_it_by_name(print, 1)
+
+
+def passes_print_to_what_passes_anything():
+    """
+    calls: builtins.print, passing.calls_it_with_any
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    open: unknown class flush, unknown class write
+    """
+    calls_it_with_any(print, 1)
+
+
+def passes_what_nothing_describes():
+    """
+    calls: passing.calls_it, undescribed.function
+    open: outside the commit undescribed.function
+    """
+    calls_it(undescribed.function, 1)
+
+
+def passes_what_calls_its_argument():
+    """
+    calls: functools.reduce, passing.calls_it
+    open: unknown class
+    """
+    calls_it(functools.reduce, 1)
+
+
+def passes_a_method_of_a_module():
+    """
+    calls: os.remove, passing.calls_it
+    changes: files
+    raises: builtins.OSError or a subclass?
+    """
+    calls_it(os.remove, "one")
+
+
+def passes_a_new_object_nothing_describes():
+    """
+    calls: passing.calls_it, undescribed.Thing
+    open: outside the commit undescribed.Thing, calls an argument
+    """
+    calls_it(undescribed.Thing(), 1)
+
+
+def calls_a_method(value):
+    """
+    open: unknown class write
+    """
+    value.write("one", 1)
+
+
+def passes_an_object_nothing_describes():
+    """
+    calls: passing.calls_a_method, undescribed.Thing
+    open: outside the commit undescribed.Thing, unknown class write
+    """
+    calls_a_method(undescribed.Thing())
+
+
+class Called:
+    """
+    Something that can be called.
+    """
+
+    def __call__(self, value):
+        """
+        calls: builtins.print
+        changes: streams
+        raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+        """
+        print(value)
+
+
+def passes_an_object_that_can_be_called():
+    """
+    calls: passing.calls_it
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    calls_it(Called(), 1)
+
+
+def passes_an_object_that_cannot_be_called(value: int):
+    """
+    calls: passing.calls_it
+    """
+    calls_it(value, 1)

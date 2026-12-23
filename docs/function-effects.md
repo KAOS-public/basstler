@@ -23,12 +23,15 @@ stated*. No fact told as proved was false. Three claims fell:
   `UndeclaredDistribution`. `if self.failure is not None: raise self.failure` is said to
   raise `NoneType`, in 649 functions.
 - **"Does not change" can be false without a warning.** `apply(items, print)` is said to
-  change no streams, and nothing is said to be open.
+  change no streams, and nothing is said to be open. The same happened to every function
+  passed on that no description covers. *Corrected since*: such steps are now told or open.
 - **The table of real runs counted some things several times.** It is corrected below.
 
 A method of a parent class is also told as doing what only another child's method does,
 and a call of `dataclasses.replace` can be missing from the calls. The answer for a large
 function can be thousands of lines long.
+
+The figures on this page were measured before any correction.
 
 The judge also compared ten questions about basstler with a text search and reading of
 less than two minutes:
@@ -38,7 +41,7 @@ less than two minutes:
 | Who can post to GitHub? | the catalogue |
 | Who reaches `GitCommandRunner.abandon`? | the catalogue, slightly |
 | Which functions write files? | the catalogue for indirect writers, the search for direct ones |
-| Which functions change nothing? | the catalogue, except for the `print` fault above |
+| Which functions change nothing? | the catalogue, except for the `print` fault, corrected since |
 | What raises `GitCommandFailed`? | the catalogue, with much noise; not verified |
 | What changes `CommitKnowledge.used_as_values`? | the search |
 | What uses the network? | the search |
@@ -198,8 +201,9 @@ functions that ran, 26 were not seen, and of 47 exceptions told as proved, one. 
 case a test had replaced something, or an earlier step raised.
 
 Being told is far from being seen for assumed facts. The runs showed 18,986 of 24,563
-calls told as assumed in functions that ran, but only 943 of 29,461 exceptions. A run not
-showing one does not make it false; the judge found that many of them are.
+calls told as assumed in functions that ran, but only 943 of 29,461 exceptions. The runs
+cannot tell whether the others are false, as tests do not take every branch. The judge
+found false ones in 10 of the 30 functions read by hand.
 
 Of 13,041 uses of files, the environment and processes, 2 were missed and 12 broke the
 assumption.

@@ -255,6 +255,12 @@ class UnitState:
     The called unit whose use of an argument is being followed.
     """
 
+    is_in_library: bool = False
+    """
+    Whether what is followed is done by a function of the library that :attr:`through`
+    calls, so that nothing else tells the steps it leaves open.
+    """
+
     sites: dict[tuple[int, str], int] = field(default_factory=dict)
     """
     The number of each expression that creates objects.
