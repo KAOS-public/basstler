@@ -6,6 +6,7 @@ release with the package's, and removing the environments of projects that are g
 from __future__ import annotations
 
 import importlib.metadata
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -329,6 +330,23 @@ def test_never_removes_the_environment_the_session_runs(
     monkeypatch.setenv(
         BasstlerVariable.ENVIRONMENT_DIRECTORY, str(environment.directory)
     )
+    project.rmdir()
+
+    assert environments_row(tmp_path) == NONE_REMOVED
+    assert environment.directory.is_dir()
+
+
+def test_never_removes_the_environment_of_this_interpreter(
+    environment: PackageEnvironment,
+    project: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Whatever the session names as its own, the one the step runs in is in use.
+    """
+    monkeypatch.setattr(sys, "prefix", str(environment.directory))
+    monkeypatch.setenv(BasstlerVariable.ENVIRONMENT_DIRECTORY, str(tmp_path))
     project.rmdir()
 
     assert environments_row(tmp_path) == NONE_REMOVED
