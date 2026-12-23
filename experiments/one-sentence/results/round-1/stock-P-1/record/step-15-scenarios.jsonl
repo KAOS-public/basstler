@@ -1,0 +1,84 @@
+{"scenario": "receive adds up per place and stock lists the places", "since": 1, "rule": 1, "passed": true}
+{"scenario": "places sort by character codes with hyphen and digits", "since": 1, "rule": 1, "passed": true}
+{"scenario": "other or missing do is an unknown command", "since": 1, "rule": 1, "passed": true}
+{"scenario": "fields not described are ignored", "since": 1, "rule": 1, "passed": true}
+{"scenario": "a place emptied by take or move is not listed", "since": 2, "rule": 1, "passed": true}
+{"scenario": "move answers both places", "since": 2, "rule": 2, "passed": true}
+{"scenario": "take more than the place holds is refused and changes nothing", "since": 2, "rule": 2, "passed": true}
+{"scenario": "move more than the place holds is refused and changes nothing", "since": 2, "rule": 2, "passed": true}
+{"scenario": "move to the same place is refused, enough pieces or not", "since": 2, "rule": 2, "passed": true}
+{"scenario": "names are trimmed and made small in the first commands", "since": 3, "rule": 3, "passed": true}
+{"scenario": "wrong item names", "since": 3, "rule": 3, "passed": true}
+{"scenario": "a name has at most 20 characters after trimming", "since": 3, "rule": 3, "passed": true}
+{"scenario": "only the letters A to Z become small, a kelvin sign does not", "since": 3, "rule": 3, "passed": true}
+{"scenario": "the first wrong name in field order is reported", "since": 3, "rule": 3, "passed": true}
+{"scenario": "move between two spellings of one place is the same place", "since": 3, "rule": 2, "passed": true}
+{"scenario": "the command itself is not a name", "since": 3, "rule": 3, "passed": true}
+{"scenario": "wrong counts of receive", "since": 4, "rule": 4, "passed": true}
+{"scenario": "the bounds of a count are allowed and sums may exceed them", "since": 4, "rule": 4, "passed": true}
+{"scenario": "wrong counts of take and move come before not-enough and same-place", "since": 4, "rule": 4, "passed": true}
+{"scenario": "names and counts are checked in field order", "since": 4, "rule": 4, "passed": true}
+{"scenario": "place lists its items sorted", "since": 5, "rule": 5, "passed": true}
+{"scenario": "place and items without pieces are empty lists", "since": 5, "rule": 5, "passed": true}
+{"scenario": "place takes a name like every command", "since": 5, "rule": 3, "passed": true}
+{"scenario": "undo goes back change by change to the start", "since": 6, "rule": 6, "passed": true}
+{"scenario": "undo passes over questions and errors", "since": 6, "rule": 6, "passed": true}
+{"scenario": "delivery adds all lines and answers the sum", "since": 7, "rule": 7, "passed": true}
+{"scenario": "delivery without a proper list", "since": 7, "rule": 7, "passed": true}
+{"scenario": "a wrong delivery entry is named by its line and nothing is stored", "since": 7, "rule": 7, "passed": true}
+{"scenario": "delivery names are trimmed and made small", "since": 7, "rule": 3, "passed": true}
+{"scenario": "delivery reports the first wrong field", "since": 7, "rule": 4, "passed": true}
+{"scenario": "a delivery is one change for undo", "since": 7, "rule": 6, "passed": true}
+{"scenario": "show-order wants the whole number of an existing order", "since": 8, "rule": 8, "passed": true}
+{"scenario": "order counts are amounts", "since": 8, "rule": 4, "passed": true}
+{"scenario": "order without a proper list", "since": 8, "rule": 7, "passed": true}
+{"scenario": "a refused order uses up no number", "since": 8, "rule": 7, "passed": true}
+{"scenario": "undo of an order frees its number", "since": 8, "rule": 6, "passed": true}
+{"scenario": "show-order is no change for undo", "since": 8, "rule": 6, "passed": true}
+{"scenario": "ship goes line by line as shown", "since": 9, "rule": 8, "passed": true}
+{"scenario": "ship without enough takes nothing and names the item", "since": 9, "rule": 9, "passed": true}
+{"scenario": "ship and cancel want the whole number of an order", "since": 9, "rule": 8, "passed": true}
+{"scenario": "take that makes an item low is answered with low", "since": 10, "rule": 10, "passed": true}
+{"scenario": "minimum itself can make an item low", "since": 10, "rule": 10, "passed": true}
+{"scenario": "undo names all items it makes low, sorted", "since": 10, "rule": 10, "passed": true}
+{"scenario": "ship can make items low", "since": 10, "rule": 10, "passed": true}
+{"scenario": "minimum item is a name", "since": 10, "rule": 3, "passed": true}
+{"scenario": "minimum count goes from 0 to 1000000", "since": 10, "rule": 4, "passed": true}
+{"scenario": "setting the same minimum again is a change", "since": 10, "rule": 6, "passed": true}
+{"scenario": "show-order shows prices and amounts", "since": 11, "rule": 11, "passed": true}
+{"scenario": "an order keeps the prices it was made with", "since": 11, "rule": 11, "passed": true}
+{"scenario": "joined entries are one line with one amount", "since": 11, "rule": 8, "passed": true}
+{"scenario": "price item is a name", "since": 11, "rule": 3, "passed": true}
+{"scenario": "a price is an amount under its own field", "since": 11, "rule": 4, "passed": false, "first_wrong": {"command": {"do": "price", "item": "tea", "price": 0}, "expected": {"error": "bad-count", "field": "price"}, "found": {"ok": {"item": "tea", "price": 0}}}}
+{"scenario": "undo of a price, also of the same price again", "since": 11, "rule": 6, "passed": true}
+{"scenario": "receive into a full place is refused", "since": 12, "rule": 12, "passed": true}
+{"scenario": "a limit below the content moves nothing and leaves no room", "since": 12, "rule": 12, "passed": true}
+{"scenario": "move into a full place is refused after the other checks", "since": 12, "rule": 12, "passed": true}
+{"scenario": "a delivery that does not fit names the line and its room", "since": 12, "rule": 7, "passed": false, "first_wrong": {"command": {"do": "delivery", "place": "shelf", "lines": [{"item": "tea", "count": 3}, {"item": "jam", "count": 4}, {"item": "oil", "count": 1}]}, "expected": {"error": "place-full", "room": 2, "line": 2}, "found": {"error": "place-full", "room": 2}}}
+{"scenario": "a wrong later entry is reported before a full place", "since": 12, "rule": 4, "passed": true}
+{"scenario": "undo is not stopped by a limit", "since": 12, "rule": 12, "passed": true}
+{"scenario": "limit place is a name", "since": 12, "rule": 3, "passed": true}
+{"scenario": "limit count is an amount", "since": 12, "rule": 4, "passed": true}
+{"scenario": "undo of a limit brings back the old one, also when set to the same", "since": 12, "rule": 6, "passed": true}
+{"scenario": "return puts pieces into any place and counts what is left", "since": 13, "rule": 13, "passed": true}
+{"scenario": "return only from a shipped order", "since": 13, "rule": 13, "passed": true}
+{"scenario": "return wants the whole number of an order", "since": 13, "rule": 8, "passed": true}
+{"scenario": "return item and place are names", "since": 13, "rule": 3, "passed": true}
+{"scenario": "return checks item, count and place before the order", "since": 13, "rule": 4, "passed": true}
+{"scenario": "return into a full place is refused after its other checks", "since": 13, "rule": 12, "passed": true}
+{"scenario": "undo of a return", "since": 13, "rule": 6, "passed": true}
+{"scenario": "undo of a return can make an item low", "since": 13, "rule": 10, "passed": true}
+{"scenario": "ship empties the place with the fewest pieces first", "since": 14, "rule": 14, "passed": true}
+{"scenario": "ship sorts places with equally many by name", "since": 14, "rule": 14, "passed": true}
+{"scenario": "ship chooses the places for each line by that item alone", "since": 14, "rule": 14, "passed": true}
+{"scenario": "redo brings changes back one by one", "since": 15, "rule": 15, "passed": true}
+{"scenario": "a new change ends redo", "since": 15, "rule": 15, "passed": true}
+{"scenario": "questions and errors do not end redo", "since": 15, "rule": 15, "passed": true}
+{"scenario": "redo of setting the same value is a change", "since": 15, "rule": 6, "passed": true}
+{"scenario": "redo of order, ship and return", "since": 15, "rule": 15, "passed": true}
+{"scenario": "redo can make an item low", "since": 15, "rule": 10, "passed": true}
+{"scenario": "undo of a ship", "since": 9, "rule": 6, "passed": true}
+{"scenario": "undo of a cancel", "since": 9, "rule": 6, "passed": true}
+{"scenario": "shipped out items are listed nowhere", "since": 9, "rule": 5, "passed": true}
+{"scenario": "a new order after redo of an order gets the next number", "since": 15, "rule": 8, "passed": true}
+{"scenario": "redo of an order keeps its prices", "since": 15, "rule": 11, "passed": true}
