@@ -693,7 +693,12 @@ class GitCommandRunner:
             checkout included, has the branch checked out or is rebasing or bisecting it.
         """
         return self.attempt(
-            "branch", GitOption.QUIET, GitOption.FORCE, branch, reference
+            "branch",
+            GitOption.QUIET,
+            GitOption.FORCE,
+            GitOption.NO_TRACK,
+            branch,
+            reference,
         )
 
     def file_at(self, *, commit: str, path: str | PurePath) -> str | None:
@@ -939,17 +944,25 @@ class GitCommandRunner:
     def worktree_holding(self, *, branch: str) -> Path | None:
         """
         :param branch: A branch name.
-        :return: The directory of the worktree, this checkout included, that has the
-            branch checked out, ``None`` when none that is still there has.
+        :return: The first of :meth:`worktrees_holding`, ``None`` when there is none.
         """
+        return next(iter(self.worktrees_holding(branch=branch)), None)
+
+    def worktrees_holding(self, *, branch: str) -> tuple[Path, ...]:
+        """
+        :param branch: A branch name.
+        :return: The directory of every worktree, this checkout included, that has the
+            branch checked out and is still there.
+        """
+        holding = []
         for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
             location, *attributes = worktree.splitlines()
             directory = Path(location.removeprefix("worktree "))
             if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
                 directory=directory
             ):
-                return directory
-        return None
+                holding.append(directory)
+        return tuple(holding)
 
     def is_worktree(self, *, directory: Path) -> bool:
         """
