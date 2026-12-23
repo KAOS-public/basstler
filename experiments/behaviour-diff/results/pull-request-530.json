@@ -1,0 +1,148 @@
+{
+ "title": "Behaviour diff of #530",
+ "base": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+ "head": "b43c1e8df2c37ed014e4b9ccff3ffc8c24be31f9",
+ "seconds": {
+  "making four copies": 54.0,
+  "finding tests": 63.6,
+  "running the tests on both commits": 182.1,
+  "comparing and replaying": 4.5
+ },
+ "tests": [
+  "packages/basstler/tests/test_messages_without_credentials.py::test_a_notes_remote_git_would_not_record_is_named_without_its_credential",
+  "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential",
+  "packages/basstler/tests/setup/test_personal_notes.py::test_leaves_a_new_notes_file_empty_without_starter_notes",
+  "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup"
+ ],
+ "lines_run": {
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote": {
+   "packages/basstler/tests/test_messages_without_credentials.py::test_a_notes_remote_git_would_not_record_is_named_without_its_credential": [
+    330,
+    331
+   ],
+   "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential": [
+    330,
+    331,
+    333,
+    334,
+    335
+   ],
+   "packages/basstler/tests/setup/test_personal_notes.py::test_leaves_a_new_notes_file_empty_without_starter_notes": [
+    330,
+    331,
+    333,
+    334,
+    335
+   ],
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    330,
+    331,
+    333,
+    334,
+    335
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote",
+   "verdict": "does something else",
+   "same_calls": 3,
+   "same_calls_running_the_change": 3,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/basstler/tests/test_messages_without_credentials.py::test_a_notes_remote_git_would_not_record_is_named_without_its_credential",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PersonalNotesSetup(project_root=<temporary folder>/test_a_notes_remote_git_would_0, environment={}, request=SetupRequest(remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", identity=None, starter_notes=False, create_labels=False), github=No\u2026 (56 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "CalledProcessError(args=(128, [4 items]), returncode=128, cmd=[\"git\", \"config\", \"claude.personalNotesRemote\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"], output=None, stderr=None, __suppress_context__=False)",
+       "after": "GitCommandFailed(args=(\"git config claude.personalNotesRemote https://***@github.com/owner/notes failed with 128: fatal: not in a git directory\\nSuggestion: run `git config claude.personalNotesRemote https://github.com/owner/notes` in the checkout to see why git refused it\"), print_stack_trace=True,\u2026 (197 more characters)"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 3,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 3,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 6
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,12 +1,5 @@",
+    "     def point_notes_remote(self) -> None:",
+    "-        subprocess.run(",
+    "-            [",
+    "-                \"git\",",
+    "-                \"config\",",
+    "-                PersonalNotesSetting.REMOTE.git_config_key,",
+    "-                self.request.remote,",
+    "-            ],",
+    "-            cwd=self.project_root,",
+    "-            check=True,",
+    "+        GitCommandRunner(self.project_root).run(",
+    "+            \"config\", PersonalNotesSetting.REMOTE.git_config_key, self.request.remote",
+    "         )",
+    "         logger.info("
+   ]
+  }
+ ],
+ "total_seconds": 355.1,
+ "load_before": [
+  10.84814453125,
+  11.64208984375,
+  11.44140625
+ ],
+ "load_after": [
+  8.107421875,
+  10.03466796875,
+  10.8740234375
+ ],
+ "processes": 2
+}

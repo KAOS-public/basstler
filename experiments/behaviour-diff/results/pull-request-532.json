@@ -1,0 +1,935 @@
+{
+ "title": "Behaviour diff of #532",
+ "base": "e4e9f2eae68be5c420b0d5c655334d074f84c7ff",
+ "head": "c1e4bd20a7d6e922971340e0423a4695700d4427",
+ "seconds": {
+  "making four copies": 39.5,
+  "finding tests": 77.3,
+  "running the tests on both commits": 177.3,
+  "comparing and replaying": 9.2
+ },
+ "tests": [
+  "packages/git/tests/git/test_commands.py::test_a_local_command_is_not_given_the_network_timeout",
+  "packages/plan/tests/plan/item_bootstrap/test_documents.py::test_a_failed_git_command_names_a_remote_url_by_its_address",
+  "packages/git/tests/git/test_command_failure.py::test_what_git_said_is_kept_without_a_credential",
+  "packages/git/tests/git/test_commands.py::test_file_round_trips_non_ascii_text",
+  "packages/git/tests/git/test_commands.py::test_a_merge_commit_names_the_two_commits_it_merges",
+  "packages/git/tests/git/test_commands.py::test_a_fetch_behind_a_configuration_option_ends_at_the_timeout",
+  "packages/git/tests/git/test_commands.py::test_a_network_command_that_hangs_ends_at_the_timeout",
+  "packages/git/tests/git/test_commands.py::test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol[http]",
+  "packages/git/tests/git/test_commands.py::test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol[git]",
+  "packages/basstler/tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide",
+  "packages/basstler/tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover",
+  "packages/basstler/tests/plan/test_handover_pull_request.py::test_offering_the_same_plans_again_updates_the_open_pull_request",
+  "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_an_already_published_branch_is_refused",
+  "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_opening_records_the_review_its_pull_request_is_owed",
+  "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_a_handed_out_review_the_session_ran_is_not_asked_again",
+  "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_writes_the_branch_pull_request_and_session_onto_the_item",
+  "packages/basstler/tests/plan/item_bootstrap/test_update.py::test_added_sources_read_back_as_the_sources_given",
+  "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_asks_for_a_draft_pull_request_against_the_plans_repository",
+  "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_a_handed_out_review_the_session_did_not_run_is_asked_for"
+ ],
+ "lines_run": {
+  "packages/git/src/basstler/git/commands.py::GitCommandRunner.attempt": {
+   "packages/git/tests/git/test_commands.py::test_a_local_command_is_not_given_the_network_timeout": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_what_git_said_is_kept_without_a_credential": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/git/tests/git/test_commands.py::test_file_round_trips_non_ascii_text": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/git/tests/git/test_commands.py::test_a_merge_commit_names_the_two_commits_it_merges": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/git/tests/git/test_commands.py::test_a_fetch_behind_a_configuration_option_ends_at_the_timeout": [
+    349,
+    350,
+    351,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/git/tests/git/test_commands.py::test_a_network_command_that_hangs_ends_at_the_timeout": [
+    349,
+    350,
+    351,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/git/tests/git/test_commands.py::test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol[http]": [
+    349,
+    350,
+    351,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/git/tests/git/test_commands.py::test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol[git]": [
+    349,
+    350,
+    351,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/basstler/tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/basstler/tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/basstler/tests/plan/test_handover_pull_request.py::test_offering_the_same_plans_again_updates_the_open_pull_request": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_an_already_published_branch_is_refused": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_opening_records_the_review_its_pull_request_is_owed": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_a_handed_out_review_the_session_ran_is_not_asked_again": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_writes_the_branch_pull_request_and_session_onto_the_item": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_update.py::test_added_sources_read_back_as_the_sources_given": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_asks_for_a_draft_pull_request_against_the_plans_repository": [
+    349,
+    350,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    364,
+    365,
+    366,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382
+   ]
+  },
+  "packages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.run_git": {
+   "packages/plan/tests/plan/item_bootstrap/test_documents.py::test_a_failed_git_command_names_a_remote_url_by_its_address": [
+    96
+   ],
+   "packages/basstler/tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide": [
+    96
+   ],
+   "packages/basstler/tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover": [
+    96
+   ],
+   "packages/basstler/tests/plan/test_handover_pull_request.py::test_offering_the_same_plans_again_updates_the_open_pull_request": [
+    96
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_an_already_published_branch_is_refused": [
+    96
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_opening_records_the_review_its_pull_request_is_owed": [
+    96
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_a_handed_out_review_the_session_ran_is_not_asked_again": [
+    96
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_writes_the_branch_pull_request_and_session_onto_the_item": [
+    96
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_update.py::test_added_sources_read_back_as_the_sources_given": [
+    96
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_asks_for_a_draft_pull_request_against_the_plans_repository": [
+    96
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_a_handed_out_review_the_session_did_not_run_is_asked_for": [
+    96
+   ]
+  },
+  "packages/plan/src/basstler/plan/item_bootstrap/documents.py::PlanDocuments.load": {
+   "packages/basstler/tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide": [
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262
+   ],
+   "packages/basstler/tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover": [
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262
+   ],
+   "packages/basstler/tests/plan/test_handover_pull_request.py::test_offering_the_same_plans_again_updates_the_open_pull_request": [
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_an_already_published_branch_is_refused": [
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_opening_records_the_review_its_pull_request_is_owed": [
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_a_handed_out_review_the_session_ran_is_not_asked_again": [
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_writes_the_branch_pull_request_and_session_onto_the_item": [
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_update.py::test_added_sources_read_back_as_the_sources_given": [
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_asks_for_a_draft_pull_request_against_the_plans_repository": [
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_a_handed_out_review_the_session_did_not_run_is_asked_for": [
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    252,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/git/src/basstler/git/commands.py::GitCommandRunner.attempt",
+   "verdict": "does something else",
+   "same_calls": 148,
+   "same_calls_running_the_change": 144,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/git/tests/git/test_command_failure.py::test_what_git_said_is_kept_without_a_credential",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandRunner(working_directory=<temporary folder>/test_what_git_said_is_kept_wit0, network_timeout=None)"
+      },
+      {
+       "name": "environment",
+       "text": "None"
+      },
+      {
+       "name": "*arguments",
+       "text": "(\"fetch\", \"--https://a-token-of-no-known-shape@github.com/owner/project\")"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result error_output, lines",
+       "before": "error: unknown option `https://a-token-of-no-known-shape@github.com/owner/project'",
+       "after": "error: unknown option `https://***@github.com/owner/project'"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 148,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 94,
+     "running_the_change": 145,
+     "hidden_as_noise": 49,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 40
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -34,4 +34,6 @@",
+    "             exit_status=process.returncode,",
+    "             output=output.strip(),",
+    "-            error_output=error_output.strip(),",
+    "+            error_output=CredentialRedaction.from_environment().redacted(",
+    "+                error_output.strip()",
+    "+            ),",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.run_git",
+   "verdict": "does something else",
+   "same_calls": 78,
+   "same_calls_running_the_change": 78,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/plan/tests/plan/item_bootstrap/test_documents.py::test_a_failed_git_command_names_a_remote_url_by_its_address",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "ProjectCheckout(project_root=<temporary folder>/test_a_failed_git_command_name0)"
+      },
+      {
+       "name": "*arguments",
+       "text": "(\"ls-remote\", \"--heads\", \"no-such-transport://user:a-token-of-no-known-shape@github.com/owner/project\", \"work\")"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "CalledProcessError(args=(128, [5 items]), returncode=128, cmd=[\"git\", \"ls-remote\", \"--heads\", \"no-such-transport://user:a-token-of-no-known-shape@github.com/owner/project\", \"work\"], output=\"\", stderr=\"git: 'remote-no-such-transport' is not a git command. See 'git --help'.\\n\", __suppress_context__=Fa\u2026 (4 more characters)",
+       "after": "GitCommandFailed(args=(\"git ls-remote --heads no-such-transport://***@github.com/owner/project work failed with 128: git: 'remote-no-such-transport' is not a git command. See 'git --help'.\\nSuggestion: check that the remote is reachable with this session's credential, then run `git ls-remote --heads\u2026 (341 more characters)"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 78,
+      "different": 1,
+      "other input": 11,
+      "not repeated": 0
+     },
+     "same_inputs": 43,
+     "running_the_change": 90,
+     "hidden_as_noise": 32,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 40
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,9 +1,2 @@",
+    "     def run_git(self, *arguments: str) -> str:",
+    "-        result = subprocess.run(",
+    "-            [\"git\", *arguments],",
+    "-            cwd=self.project_root,",
+    "-            capture_output=True,",
+    "-            encoding=\"utf-8\",",
+    "-            check=True,",
+    "-        )",
+    "-        return result.stdout.rstrip(\"\\n\")",
+    "+        return self.attempt_git(*arguments).raise_if_failed().output"
+   ]
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/item_bootstrap/documents.py::PlanDocuments.load",
+   "verdict": "same on every call",
+   "same_calls": 34,
+   "same_calls_running_the_change": 34,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 34,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 13,
+     "running_the_change": 34,
+     "hidden_as_noise": 33,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 13
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -6,15 +6,12 @@",
+    "         for document in PlanDocument:",
+    "             path = document.path_within_notes_branch(plan_identifier)",
+    "-            try:",
+    "-                contents[document] = (",
+    "-                    checkout.run_git(",
+    "-                        \"show\", FetchedBranchReference.PERSONAL_NOTES.file_at(path)",
+    "-                    )",
+    "-                    + \"\\n\"",
+    "-                )",
+    "-            except subprocess.CalledProcessError as error:",
+    "+            shown = checkout.attempt_git(",
+    "+                \"show\", FetchedBranchReference.PERSONAL_NOTES.file_at(path)",
+    "+            )",
+    "+            if not shown.succeeded:",
+    "                 raise UnknownPlanError(",
+    "                     plan_identifier=plan_identifier, manifest_path=path",
+    "-                ) from error",
+    "+                )",
+    "+            contents[document] = f\"{shown.output}\\n\"",
+    "         return cls(",
+    "             plan_identifier=plan_identifier,"
+   ]
+  }
+ ],
+ "total_seconds": 434.6,
+ "load_before": [
+  9.73388671875,
+  9.8681640625,
+  10.57568359375
+ ],
+ "load_after": [
+  7.0673828125,
+  8.68603515625,
+  9.91552734375
+ ],
+ "processes": 2
+}

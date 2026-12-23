@@ -1,0 +1,1335 @@
+{
+ "title": "Behaviour diff of #531",
+ "base": "b43c1e8df2c37ed014e4b9ccff3ffc8c24be31f9",
+ "head": "e4e9f2eae68be5c420b0d5c655334d074f84c7ff",
+ "seconds": {
+  "making four copies": 40.1,
+  "finding tests": 113.9,
+  "running the tests on both commits": 60.8,
+  "comparing and replaying": 25.3
+ },
+ "tests": [
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_missing_token_says_how_to_store_it",
+  "packages/notes/tests/review_criteria/test_catalogue.py::test_private_evidence_may_be_kept_in_private_notes[notes of another private repository]",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_read_that_raises_is_raised_not_turned_into_a_pass",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_whose_runs_cannot_be_read_gives_one_reason",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_other_repository_has_one_informational_row",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_missing_the_token_stays_informational_and_says_so",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_once_the_local_site_is_installed",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_failed_run_reports_the_dispatch_run_history",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_failed_run_is_linked",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_run_failing_after_an_earlier_success_names_every_cause_to_look_for",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_public_other_repositories_recommend_nothing",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_missing_the_token_needs_setup",
+  "packages/github/tests/github/test_repository_visibility.py::test_reads_visibility_as_unknown_without_a_credential",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository",
+  "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository1-private]",
+  "packages/notes/tests/review_criteria/test_catalogue.py::test_private_evidence_never_reaches_public_notes",
+  "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository2-unreadable]",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/another-repository]",
+  "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository0-public]",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/a-repository]",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_refused_push_to_the_fork",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_fork_up_even_when_this_clone_already_is",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_session_branch_with_no_commits_of_its_own",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_with_commits_of_its_own"
+ ],
+ "lines_run": {
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::RepositoryDispatch.describe": {
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_missing_token_says_how_to_store_it": [
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    435,
+    444,
+    450,
+    451,
+    452,
+    454
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_other_repository_has_one_informational_row": [
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422,
+    424,
+    429,
+    435,
+    444,
+    450,
+    451,
+    452,
+    454
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_missing_the_token_stays_informational_and_says_so": [
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_once_the_local_site_is_installed": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    435,
+    444,
+    450,
+    451,
+    452,
+    454
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_failed_run_reports_the_dispatch_run_history": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    435,
+    444,
+    445,
+    446,
+    447,
+    448
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_failed_run_is_linked": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    435,
+    436,
+    437,
+    438,
+    439,
+    440,
+    441,
+    442
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_run_failing_after_an_earlier_success_names_every_cause_to_look_for": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    435,
+    436,
+    437,
+    438,
+    439,
+    440,
+    441,
+    442
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    430,
+    431,
+    432,
+    433
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    435,
+    444,
+    450,
+    451,
+    452,
+    453,
+    454
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch": [
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    435,
+    444,
+    450,
+    451,
+    452,
+    454
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_public_other_repositories_recommend_nothing": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    435,
+    444,
+    450,
+    451,
+    452,
+    454
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_missing_the_token_needs_setup": [
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    435,
+    444,
+    450,
+    451,
+    452,
+    454
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session": [
+    416,
+    417,
+    418,
+    424,
+    429,
+    435,
+    444,
+    450,
+    451,
+    452,
+    454
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository": [
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422,
+    424,
+    429,
+    435,
+    444,
+    450,
+    451,
+    452,
+    454
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result": {
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok": [
+    621,
+    627,
+    628,
+    630,
+    632,
+    634
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_once_the_local_site_is_installed": [
+    621,
+    627,
+    628,
+    630,
+    632,
+    634
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified": [
+    621,
+    627,
+    628,
+    629,
+    630,
+    631,
+    632,
+    634
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build": [
+    621,
+    627,
+    628,
+    630,
+    632,
+    634
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch": [
+    621,
+    627,
+    628,
+    629,
+    630,
+    632,
+    634
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found": [
+    621,
+    627,
+    628,
+    630,
+    632,
+    634
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_public_other_repositories_recommend_nothing": [
+    621,
+    627,
+    628,
+    630,
+    632,
+    634
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_missing_the_token_needs_setup": [
+    621,
+    627,
+    628,
+    629,
+    630,
+    632,
+    634
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault": [
+    621,
+    627,
+    628,
+    630,
+    632,
+    634
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session": [
+    621,
+    627,
+    628,
+    630,
+    632,
+    634
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository": [
+    621,
+    627,
+    628,
+    630,
+    632,
+    634
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.read": {
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_read_that_raises_is_raised_not_turned_into_a_pass": [
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    540,
+    542,
+    543,
+    544,
+    546
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_whose_runs_cannot_be_read_gives_one_reason": [
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    540,
+    542,
+    543,
+    544,
+    546,
+    547,
+    548,
+    550,
+    551,
+    552,
+    553,
+    554,
+    555,
+    556,
+    557,
+    558,
+    560,
+    561,
+    562,
+    563,
+    564
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build": [
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    540,
+    542,
+    543,
+    544,
+    546,
+    547,
+    548,
+    550,
+    551,
+    552,
+    553,
+    554,
+    555,
+    556,
+    557,
+    558,
+    560,
+    561,
+    562,
+    563,
+    564
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found": [
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    540,
+    542,
+    543,
+    544,
+    546,
+    547,
+    548,
+    550,
+    551,
+    552,
+    553,
+    554,
+    555,
+    556,
+    557,
+    558,
+    560,
+    561,
+    562,
+    563,
+    564
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/another-repository]": [
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    540,
+    542,
+    543,
+    544,
+    546,
+    547,
+    548,
+    550,
+    551,
+    552,
+    553,
+    554,
+    555,
+    556,
+    557,
+    558,
+    560,
+    561,
+    562,
+    563,
+    564
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/a-repository]": [
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    540,
+    542,
+    543,
+    544,
+    546,
+    547,
+    548,
+    550,
+    551,
+    552,
+    553,
+    554,
+    555,
+    556,
+    557,
+    558,
+    560,
+    561,
+    562,
+    563,
+    564
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time": [
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    540,
+    542,
+    543,
+    544,
+    546,
+    547,
+    548,
+    550,
+    551,
+    552,
+    553,
+    554,
+    555,
+    556,
+    557,
+    558,
+    560,
+    561,
+    562,
+    563,
+    564
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.other_results": {
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_whose_runs_cannot_be_read_gives_one_reason": [
+    641,
+    642,
+    643
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_other_repository_has_one_informational_row": [
+    641,
+    642,
+    643
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_missing_the_token_stays_informational_and_says_so": [
+    641,
+    642,
+    643
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build": [
+    641,
+    642,
+    643
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found": [
+    641,
+    642,
+    643
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault": [
+    641,
+    642,
+    643
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository": [
+    641,
+    642,
+    643
+   ]
+  },
+  "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from": {
+   "packages/notes/tests/review_criteria/test_catalogue.py::test_private_evidence_may_be_kept_in_private_notes[notes of another private repository]": [
+    50
+   ],
+   "packages/notes/tests/review_criteria/test_catalogue.py::test_private_evidence_never_reaches_public_notes": [
+    50
+   ],
+   "packages/github/tests/github/test_repository_visibility.py::test_reads_visibility_as_unknown_without_a_credential": [
+    50
+   ],
+   "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository1-private]": [
+    50
+   ],
+   "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository2-unreadable]": [
+    50
+   ],
+   "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository0-public]": [
+    50
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_refused_push_to_the_fork": [
+    50
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_fork_up_even_when_this_clone_already_is": [
+    50
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_session_branch_with_no_commits_of_its_own": [
+    50
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_with_commits_of_its_own": [
+    50
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.other_results",
+   "verdict": "does something else",
+   "same_calls": 6,
+   "same_calls_running_the_change": 6,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[RepositoryDispatch(\u2026)], site=None, own_repository_\u2026 (102 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result [0].detail",
+       "before": "\"an-owner/another-repository starts the plan site's build on every push\"",
+       "after": "\"an-owner/another-repository starts the plan site's build on every push; whether an-owner/another-repository stores PLAN_SITE_TOKEN could not be read: GET a/path failed with 403 using the token the client was given: refused\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[RepositoryDispatch(\u2026)], site=None, own_repository_\u2026 (166 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result [0].detail",
+       "before": "\"an-owner/another-repository starts the plan site's build on every push\"",
+       "after": "\"an-owner/another-repository starts the plan site's build on every push; whether an-owner/another-repository is private could not be read: GET a/path failed with 403 using the token the client was given: refused\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 2,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 6,
+      "different": 2,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 8,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the input cannot be given: NameError: name 'TzInfo' is not defined": 12
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,5 @@",
+    "     def other_results(self) -> list[CheckResult]:",
+    "         return [",
+    "-            CheckResult(CheckStatus.INFORMATIONAL, other.describe())",
+    "+            CheckResult(CheckStatus.INFORMATIONAL, self.describe(other))",
+    "             for other in self.other_repositories_dispatch_readings",
+    "         ]"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.read",
+   "verdict": "does something else",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/another-repository]",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "DispatchCheck"
+      },
+      {
+       "name": "client",
+       "text": "PathAnsweringClient(answers={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\": GitHubResponse(\u2026), \"repos/an-owner/a-repository/actions/secrets/PLAN_SITE_TOKEN\": GitHubResponse(\u2026)}, other_answer=GitHubResponse(entity_tag=No\u2026 (97 more characters)"
+      },
+      {
+       "name": "notes_repository",
+       "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+      },
+      {
+       "name": "notes_branch_name",
+       "text": "\"claude/personal-notes\""
+      },
+      {
+       "name": "other_repositories",
+       "text": "[Repository(owner=\"an-owner\", name=\"another-repository\")]"
+      },
+      {
+       "name": "site",
+       "text": "None"
+      },
+      {
+       "name": "installed_local_site",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result visibility_refusals",
+       "before": "no such field",
+       "after": "{Repository(owner=\"an-owner\", name=\"a-repository\"): ReadRefusal(failure=GitHubRequestTimedOut(\u2026)), Repository(owner=\"an-owner\", name=\"another-repository\"): ReadRefusal(failure=GitHubRequestTimedOut(\u2026))}"
+      }
+     ],
+     "alike": 2
+    },
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_whose_runs_cannot_be_read_gives_one_reason",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "DispatchCheck"
+      },
+      {
+       "name": "client",
+       "text": "PathAnsweringClient(answers={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\": GitHubResponse(\u2026), \"repos/an-owner/a-repository/actions/secrets/PLAN_SITE_TOKEN\": GitHubResponse(\u2026), \"repos/an-owner/a-repository\": GitHubRespo\u2026 (233 more characters)"
+      },
+      {
+       "name": "notes_repository",
+       "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+      },
+      {
+       "name": "notes_branch_name",
+       "text": "\"claude/personal-notes\""
+      },
+      {
+       "name": "other_repositories",
+       "text": "[Repository(owner=\"an-owner\", name=\"another-repository\")]"
+      },
+      {
+       "name": "site",
+       "text": "None"
+      },
+      {
+       "name": "installed_local_site",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result visibility_refusals",
+       "before": "no such field",
+       "after": "{Repository(owner=\"an-owner\", name=\"another-repository\"): ReadRefusal(failure=GitHubRequestFailed(\u2026))}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "DispatchCheck"
+      },
+      {
+       "name": "client",
+       "text": "PathAnsweringClient(answers={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\": GitHubResponse(\u2026), \"repos/an-owner/a-repository\": GitHubResponse(\u2026), \"repos/an-owner/another-repository/actions/runs?branch=claude%2Fpersonal-n\u2026 (232 more characters)"
+      },
+      {
+       "name": "notes_repository",
+       "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+      },
+      {
+       "name": "notes_branch_name",
+       "text": "\"claude/personal-notes\""
+      },
+      {
+       "name": "other_repositories",
+       "text": "[Repository(owner=\"an-owner\", name=\"another-repository\")]"
+      },
+      {
+       "name": "site",
+       "text": "None"
+      },
+      {
+       "name": "installed_local_site",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result visibility_refusals",
+       "before": "no such field",
+       "after": "{}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "DispatchCheck"
+      },
+      {
+       "name": "client",
+       "text": "PathAnsweringClient(answers={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\": GitHubResponse(\u2026), \"repos/an-owner/a-repository/actions/secrets/PLAN_SITE_TOKEN\": GitHubResponse(\u2026), \"repos/an-owner/another-repository/actions\u2026 (296 more characters)"
+      },
+      {
+       "name": "notes_repository",
+       "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+      },
+      {
+       "name": "notes_branch_name",
+       "text": "\"claude/personal-notes\""
+      },
+      {
+       "name": "other_repositories",
+       "text": "[Repository(owner=\"an-owner\", name=\"another-repository\")]"
+      },
+      {
+       "name": "site",
+       "text": "None"
+      },
+      {
+       "name": "installed_local_site",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result visibility_refusals",
+       "before": "no such field",
+       "after": "{Repository(owner=\"an-owner\", name=\"a-repository\"): ReadRefusal(failure=GitHubRequestFailed(\u2026)), Repository(owner=\"an-owner\", name=\"another-repository\"): ReadRefusal(failure=GitHubRequestFailed(\u2026))}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "DispatchCheck"
+      },
+      {
+       "name": "client",
+       "text": "SimultaneousReadClient(barrier=Barrier(_cond=Condition(\u2026), _action=None, _timeout=None, _parties=3, _state=0, _count=0), run_paths={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\", \"repos/an-owner/a-third-repository/actio\u2026 (148 more characters)"
+      },
+      {
+       "name": "notes_repository",
+       "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+      },
+      {
+       "name": "notes_branch_name",
+       "text": "\"claude/personal-notes\""
+      },
+      {
+       "name": "other_repositories",
+       "text": "[Repository(owner=\"an-owner\", name=\"another-repository\"), Repository(owner=\"an-owner\", name=\"a-third-repository\")]"
+      },
+      {
+       "name": "site",
+       "text": "None"
+      },
+      {
+       "name": "installed_local_site",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result visibility_refusals",
+       "before": "no such field",
+       "after": "{Repository(owner=\"an-owner\", name=\"a-repository\"): ReadRefusal(failure=GitHubRequestFailed(\u2026)), Repository(owner=\"an-owner\", name=\"another-repository\"): ReadRefusal(failure=GitHubRequestFailed(\u2026)), Repository(owner=\"an-owner\", name=\"a-third-repository\"): ReadRefusal(failure=GitHubRequestFailed(\u2026))}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "DispatchCheck"
+      },
+      {
+       "name": "client",
+       "text": "PathAnsweringClient(answers={\"repos/an-owner/a-repository/actions/runs?branch=claude%2Fpersonal-notes&per_page=100\": GitHubResponse(\u2026), \"repos/an-owner/a-repository/actions/secrets/PLAN_SITE_TOKEN\": GitHubResponse(\u2026), \"repos/an-owner/another-repository/actions\u2026 (296 more characters)"
+      },
+      {
+       "name": "notes_repository",
+       "text": "Repository(owner=\"an-owner\", name=\"a-repository\")"
+      },
+      {
+       "name": "notes_branch_name",
+       "text": "\"claude/personal-notes\""
+      },
+      {
+       "name": "other_repositories",
+       "text": "[Repository(owner=\"an-owneran-owner\", name=\"another-repository\")]"
+      },
+      {
+       "name": "site",
+       "text": "None"
+      },
+      {
+       "name": "installed_local_site",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result visibility_refusals",
+       "before": "no such field",
+       "after": "{Repository(owner=\"an-owner\", name=\"a-repository\"): ReadRefusal(failure=GitHubRequestFailed(\u2026)), Repository(owner=\"an-owneran-owner\", name=\"another-repository\"): ReadRefusal(failure=GitHubRequestFailed(\u2026))}"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 28,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 6,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 7,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 3,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "it holds a value whose content cannot be read: _thread:lock": 1,
+      "does something else outside its test": 2
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 9,
+      "different": 51,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -21,5 +21,5 @@",
+    "             ]",
+    "             visibilities = [",
+    "-                executor.submit(RepositoryVisibility.read_from, client, repository)",
+    "+                executor.submit(VisibilityReading.read, client, repository)",
+    "                 for repository in [notes_repository, *other_repositories]",
+    "             ]",
+    "@@ -32,12 +32,15 @@",
+    "             other_readings,",
+    "             site,",
+    "-            own_visibility,",
+    "+            own_visibility.visibility,",
+    "             [",
+    "-                repository",
+    "-                for repository, visibility in zip(",
+    "-                    other_repositories, other_visibilities, strict=True",
+    "-                )",
+    "-                if visibility is RepositoryVisibility.PRIVATE",
+    "+                other.repository",
+    "+                for other in other_visibilities",
+    "+                if other.visibility is RepositoryVisibility.PRIVATE",
+    "             ],",
+    "             installed_local_site,",
+    "+            {",
+    "+                reading.repository: ReadRefusal(reading.failure)",
+    "+                for reading in [own_visibility, *other_visibilities]",
+    "+                if reading.failure is not None",
+    "+            },",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result",
+   "verdict": "does something else",
+   "same_calls": 10,
+   "same_calls_running_the_change": 10,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[RepositoryDispatch(\u2026)], site=None, own_repository_\u2026 (102 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result detail",
+       "before": "\"an-owner/a-repository starts the plan site's build on every push\"",
+       "after": "\"an-owner/a-repository starts the plan site's build on every push; whether an-owner/a-repository stores PLAN_SITE_TOKEN could not be read: GET a/path failed with 403 using the token the client was given: refused\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[RepositoryDispatch(\u2026)], site=None, own_repository_\u2026 (166 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result detail",
+       "before": "\"an-owner/a-repository starts the plan site's build on every push\"",
+       "after": "\"an-owner/a-repository starts the plan site's build on every push; whether an-owner/a-repository is private could not be read: GET a/path failed with 403 using the token the client was given: refused\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 2,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 10,
+      "different": 2,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 8,
+     "running_the_change": 12,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the input cannot be given: NameError: name 'TzInfo' is not defined": 19
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -6,5 +6,5 @@",
+    "                 f\"private, so {LocalSiteRecommendation.text}\",",
+    "             )",
+    "-        detail = self.own_repository_dispatch_reading.describe()",
+    "+        detail = self.describe(self.own_repository_dispatch_reading)",
+    "         if self.own_repository_dispatch_reading.status is not CheckStatus.OK:",
+    "             detail = f\"{detail} - for what is left, run: {self.publication_command}\""
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::RepositoryDispatch.describe",
+   "verdict": "does something else",
+   "same_calls": 31,
+   "same_calls_running_the_change": 18,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "RepositoryDispatch(repository=Repository(owner=\"an-owner\", name=\"a-repository\"), notes_branch=\"claude/personal-notes\", token=TokenSecret(state=\"unreadable\", updated_at=None, refusal=GitHubRequestFailed(\u2026)), runs=RunListing(workflow_runs=[1 items]))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"an-owner/a-repository starts the plan site's build on every push\"",
+       "after": "\"an-owner/a-repository starts the plan site's build on every push; whether an-owner/a-repository stores PLAN_SITE_TOKEN could not be read: GET a/path failed with 403 using the token the client was given: refused\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "RepositoryDispatch(repository=Repository(owner=\"an-owner\", name=\"another-repository\"), notes_branch=\"claude/personal-notes\", token=TokenSecret(state=\"unreadable\", updated_at=None, refusal=GitHubRequestFailed(\u2026)), runs=RunListing(workflow_runs=[1 items]))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"an-owner/another-repository starts the plan site's build on every push\"",
+       "after": "\"an-owner/another-repository starts the plan site's build on every push; whether an-owner/another-repository stores PLAN_SITE_TOKEN could not be read: GET a/path failed with 403 using the token the client was given: refused\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 2,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 31,
+      "different": 2,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 20,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the input cannot be given: NameError: name 'TzInfo' is not defined": 11
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -35,3 +35,6 @@",
+    "                 )",
+    "             case DispatchState.STARTS_BUILD:",
+    "-                return f\"{name} starts the plan site's build on every push\"",
+    "+                starts = f\"{name} starts the plan site's build on every push\"",
+    "+                if self.token.state is SecretState.UNREADABLE:",
+    "+                    return f\"{starts}; {self.token.describe(self.repository)}\"",
+    "+                return starts"
+   ]
+  },
+  {
+   "name": "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+   "verdict": "same on every call",
+   "same_calls": 21,
+   "same_calls_running_the_change": 21,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 12,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 12,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 21,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 21,
+     "running_the_change": 21,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "it holds a value whose content cannot be read: _thread:lock": 3
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 59,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -3,6 +3,3 @@",
+    "         cls, github: GitHubAttemptReader, repository: Repository",
+    "     ) -> RepositoryVisibility:",
+    "-        details = RepositoryDetailsRead(repository).attempt(github).resource",
+    "-        if details is None:",
+    "-            return cls.UNREADABLE",
+    "-        return cls.PRIVATE if details.is_private else cls.PUBLIC",
+    "+        return VisibilityReading.read(github, repository).visibility"
+   ]
+  }
+ ],
+ "total_seconds": 308.2,
+ "load_before": [
+  8.107421875,
+  10.03466796875,
+  10.8740234375
+ ],
+ "load_after": [
+  9.73388671875,
+  9.8681640625,
+  10.57568359375
+ ],
+ "processes": 2
+}
