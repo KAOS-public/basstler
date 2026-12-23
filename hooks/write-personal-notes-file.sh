@@ -86,7 +86,7 @@ cleanup() {
 trap cleanup EXIT
 
 git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
-git worktree add -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${DESTINATION_PATH}")"
 cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
