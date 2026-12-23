@@ -3,7 +3,7 @@
 # Collects, commits and pushes each run as soon as it is finished. A run with a session that the usage limit ended, or with
 # anything private in its output, is not kept: its name goes to <runs folder>/held.log.
 here="$(cd "$(dirname "$0")" && pwd)"; runs="$1"; results="$2"; mkdir -p "$results"; touch "$runs/held.log"
-private="$(git -C "$here" config user.email)|/home/user|/root/|session_0|gh[pousr]_[A-Za-z0-9]{20}|sk-ant-|Bearer [A-Za-z0-9]"
+private="$(git -C "$here" config user.email)|/home/user|session_0|claude\.ai/code|gh[pousr]_[A-Za-z0-9]{20}|sk-ant-|Bearer [A-Za-z0-9]"
 while :; do
   settled=0
   for record in "$runs"/*-"$3"/record; do
