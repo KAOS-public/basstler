@@ -11,7 +11,7 @@ from pathlib import Path, PurePath
 
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
-from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
+from basstler.personal_notes.branch import PersonalNotesBranch
 from basstler.shared_read import SharedRead
 from basstler.shell_configuration import FetchedBranchReference
 
@@ -81,12 +81,12 @@ class NotesFetch(SharedRead[FetchedNotes]):
         git = GitCommandRunner.build_with_network_timeout(
             working_directory=self.project_root
         )
-        configured = PersonalNotesLocation.resolve(
-            project_root=self.project_root, environment=os.environ
-        )
-        branch = PersonalNotesBranch(
-            location=replace(configured, remote=self.remote or configured.remote),
-            git=git,
+        configured = PersonalNotesBranch.from_clone(git=git, environment=os.environ)
+        branch = replace(
+            configured,
+            location=replace(
+                configured.location, remote=self.remote or configured.location.remote
+            ),
         )
         fetched_before = git.commit_or_none(
             reference=FetchedBranchReference.PERSONAL_NOTES

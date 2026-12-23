@@ -90,12 +90,6 @@ class ShellConfigurationFunction(StrEnum):
     Prints the remote name or URL the personal-notes branch lives on.
     """
 
-    PLAN_ID_FOR_BRANCH = "plan_id_for_branch"
-    """
-    Prints the plan the fetched branch index says tracks the branch it is given, and
-    nothing when no plan does.
-    """
-
     RECORD_BASSTLER_PROJECT = "record_basstler_project"
     """
     Records, in the package's environment, the project directory it belongs to.
