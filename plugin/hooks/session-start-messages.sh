@@ -56,6 +56,20 @@ notes_repository_line_credential_in_pointer() {
   printf "origin's pointer (%s) holds a credential, which is stored on that branch and stays in its history - remove it from the pointer, revoke it and use a new one" "${pointer_path}"
 }
 
+# %% the unsaved edits line, printed only when CLAUDE.local.md may have held some
+
+# unsaved_edits_line_copied: a copy of the old CLAUDE.local.md was kept.
+unsaved_edits_line_copied() {
+  local copy="$1"
+  printf "CLAUDE.local.md was edited since the last session start wrote it; the edited file is kept at '%s' - put back what was not saved yet, then save it" "${copy}"
+}
+
+# unsaved_edits_line_not_copied: it could not be copied, so it was not replaced.
+unsaved_edits_line_not_copied() {
+  local copy="$1"
+  printf "CLAUDE.local.md was edited since the last session start wrote it and could not be copied to '%s', so it was left as it is - save the edits, then run session-start.sh again" "${copy}"
+}
+
 # %% the plan line
 
 # plan_line_not_applicable: for a branch no plan item could ever track - the

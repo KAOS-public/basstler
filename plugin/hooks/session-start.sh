@@ -347,6 +347,42 @@ PLAN_HEADER
   fi
 fi
 
+# An old file that is neither what the last session start wrote nor what this one writes
+# may hold edits nobody saved, so a copy is kept, and the newest of them stay. The state is
+# this worktree's own (basstler.locations.WorktreeStateLocation), as the file is.
+UNSAVED_COPIES_KEPT=20
+SUMMARY_UNSAVED_EDITS=""
+if [ "${WROTE_ANYTHING}" = "1" ]; then
+  # Without carriage returns, which an editor may add to every line.
+  hash_of_lines() { tr -d '\r' < "$1" | git hash-object --stdin; }
+  WORKTREE_STATE="$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler"
+  WRITTEN_HASH_FILE="${WORKTREE_STATE}/written-local-instructions-hash"
+  NEW_HASH="$(hash_of_lines "${OUTPUT_FILE}")"
+  if [ -s "${CLAUDE_LOCAL_MD}" ]; then
+    OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")"
+    if [ "${OLD_HASH}" != "${NEW_HASH}" ] \
+        && [ "${OLD_HASH}" != "$(cat "${WRITTEN_HASH_FILE}" 2>/dev/null)" ]; then
+      UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
+      UNSAVED_COPY="${UNSAVED_COPIES}/$(date -u +%Y%m%dT%H%M%SZ)-${OLD_HASH:0:12}.md"
+      if mkdir -p "${UNSAVED_COPIES}" && cp "${CLAUDE_LOCAL_MD}" "${UNSAVED_COPY}"; then
+        SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_copied "${UNSAVED_COPY}")"
+        KEPT_COPIES=("${UNSAVED_COPIES}"/*.md)
+        while [ "${#KEPT_COPIES[@]}" -gt "${UNSAVED_COPIES_KEPT}" ]; do
+          rm -f "${KEPT_COPIES[0]}"
+          KEPT_COPIES=("${KEPT_COPIES[@]:1}")
+        done
+      else
+        SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_not_copied "${UNSAVED_COPY}")"
+        WROTE_ANYTHING=0
+      fi
+    fi
+  fi
+  if [ "${WROTE_ANYTHING}" = "1" ]; then
+    mkdir -p "${WORKTREE_STATE}"
+    printf '%s\n' "${NEW_HASH}" > "${WRITTEN_HASH_FILE}"
+  fi
+fi
+
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
   # What this session read, which a save compares with what another session saved since.
@@ -435,7 +471,8 @@ session-start.sh summary:
   personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
   notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}}
   cited names:     ${SUMMARY_CITED_NAMES}
-  local settings:  ${SUMMARY_SETTINGS}
+  local settings:  ${SUMMARY_SETTINGS}${SUMMARY_UNSAVED_EDITS:+
+  unsaved edits:   ${SUMMARY_UNSAVED_EDITS}}
   PR progress:     ${SUMMARY_PROGRESS}
   plan:            ${SUMMARY_PLAN}
   merged items:    ${SUMMARY_MERGED_ITEMS}
