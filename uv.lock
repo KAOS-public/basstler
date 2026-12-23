@@ -1033,30 +1033,30 @@ wheels = [
 
 [[package]]
 name = "krrood-core"
-version = "26.12.0"
+version = "26.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "rustworkx" },
     { name = "sortedcontainers" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/08/44/7709223e96243dba84bf76b3d050a4583ee639f8a3173534f8c8934eb3d7/krrood_core-26.12.0.tar.gz", hash = "sha256:91d1f9d0dabb72489bbeb058297c513ec5ca9fdc4c787b5e9bcc2085ce40698f", size = 94544, upload-time = "2026-12-21T07:40:25.215Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/de/b5/3f247639ccbb6dbad861b14dff4c739f9f60c4c76a458d93f258e32bdf87/krrood_core-26.12.1.tar.gz", hash = "sha256:303d2f4096271bf85a921b29de81778791961851fa530fdf313d19754608fe63", size = 94586, upload-time = "2026-12-23T13:14:40.052Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/61/9f/7dbfbfa034813b3b09dcc7e3b9b31b14d67128d56cf3bcd994de49c9b4c5/krrood_core-26.12.0-py3-none-any.whl", hash = "sha256:ee471f45af331dd7a37adef40954e980078f764241ee2561d42f65d77ac67314", size = 114591, upload-time = "2026-12-21T07:40:24.15Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/63/f001f6e6e8c2b9729be79d61d23a3bc27810b6ea4ad2b86081d49c547083/krrood_core-26.12.1-py3-none-any.whl", hash = "sha256:27685b8317f896705d4b63514a1ba62cfe62bee790bf393e15d3a32816f55500", size = 114916, upload-time = "2026-12-23T13:14:38.837Z" },
 ]
 
 [[package]]
 name = "krrood-serialization"
-version = "26.12.0"
+version = "26.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "krrood-core" },
     { name = "numpy" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/55/77/80ce0509adce707b09f34241c49cb04d257141ee477df44323902ceefc50/krrood_serialization-26.12.0.tar.gz", hash = "sha256:5b14f89eafcdae4d828beba735eaa7fc81545eb416fa7b99e424961c9286e464", size = 15867, upload-time = "2026-12-21T07:43:12.312Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b3/14/36107735366fb440b4a52f884e0c8bea33cf0d182a7d2a2b6119938d3610/krrood_serialization-26.12.1.tar.gz", hash = "sha256:16e2957b4bb301e8f235050cd504bd92236ef4306eb23a339c679fa7e1a13b15", size = 15847, upload-time = "2026-12-23T13:15:02.101Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d9/2d/dc52fc81810da2bb20648f206d6b4d240b54370b09c904bf19194d70464f/krrood_serialization-26.12.0-py3-none-any.whl", hash = "sha256:412022a50e352c0c0207aa6930434eedca5a3d6a9199899237f9aa7e2bb5a614", size = 17817, upload-time = "2026-12-21T07:43:11.156Z" },
+    { url = "https://files.pythonhosted.org/packages/15/61/8f55ce5674e794753bad36d9a83b6cfd2090e191d7c78f9022d45707e769/krrood_serialization-26.12.1-py3-none-any.whl", hash = "sha256:3e9ad7a0d1a2a71fb54b4207a080ed3d70a14eaf2a92de29dde051ae3a2b96b9", size = 17818, upload-time = "2026-12-23T13:15:01.056Z" },
 ]
 
 [[package]]
