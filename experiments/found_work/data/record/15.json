@@ -9,6 +9,6 @@
   ],
   "expected_failure": "assert <BriefVerdict.CLEAN: 'clean'> is <BriefVerdict.NOT_FULLY_CHECKED: 'not fully checked'>",
   "seen": "Happening now. I read check runs and commit statuses for the head of all 128 open pull requests with `gh api` on 2026-12-23. 6 heads have neither (#628, #409, #326, #300, #238, #235); the other 122 returned check runs, so the count does find them. #326, #300 and #238 are tracked plan items that GitHub reports as mergeable. I ran the real `plan.item_brief` from today's main code on those three (review-triage-stack/notes-push-credential, review-triage-stack/script-workspace-install, experiments/receiver-inference-experiment), and each printed `verdict: clean`. GitHub reports the other three as conflicting; I did not run the brief on them. I did not count closed pull requests. No open pull request changes item_live_state.py or its test file, by the file lists of all 128; #409 changes item_brief.py only.",
-  "state": "accepted",
-  "note": "fails on 1fe7a39d6"
+  "state": "kept",
+  "note": "065e3779a. The judge: real, sessions act on that verdict and three tracked pull requests nothing had tested got it; uses the section's existing way to say not checked."
 }
