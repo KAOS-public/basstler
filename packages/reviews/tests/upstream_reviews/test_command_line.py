@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import stat
+from datetime import datetime, timedelta, timezone
 from enum import StrEnum
 from pathlib import Path
 
@@ -28,14 +29,19 @@ from basstler.github.pull_request_models import (
 )
 from basstler.github.query_documents import QueryVariable
 from basstler.github.repository import Repository
-from basstler.github.rest_models import AnnotationLevel, CheckRunAnnotation
+from basstler.github.rest_models import AnnotationLevel, CheckRunAnnotation, RestReview
 from basstler.github.review_models import (
     PageInfo,
     ReviewThread,
     ThreadMarker,
 )
 from basstler.github.stack_configuration import CommittedStackConfiguration
-from basstler.github.states import CheckOutcome, CombinedCheckState, ReviewState
+from basstler.github.states import (
+    CheckOutcome,
+    CombinedCheckState,
+    ReviewCommentState,
+    ReviewState,
+)
 from basstler.json_model import JSONModel
 from basstler.locations import ProjectLocation
 from basstler.upstream_reviews.__main__ import (
@@ -952,6 +958,129 @@ def test_every_review_that_says_something_is_listed_with_its_verdict(current_sta
     for review in current_state.reviews:
         if review.says_something:
             assert f"- **{review.author.login}** — {review.state}" in rendered
+
+
+def test_a_submitted_review_is_listed_with_the_time_github_reports(current_state):
+    """
+    A review's time is a moment while it is held, and is written as GitHub writes it.
+    """
+    [review] = [
+        review
+        for review in current_state.reviews
+        if review.author.login == Reviewer.ON_PAGE_ONE
+    ]
+    page = RecordedResponse.PULL_REQUEST_PAGE_ONE.load()
+    [recorded] = page["repository"]["pullRequest"]["reviews"]["nodes"]
+
+    rendered = UpstreamPullRequestReport(snapshot=current_state).render()
+
+    assert review.submitted_at == datetime.fromisoformat(recorded["submittedAt"])
+    assert f"{review.state} ({recorded['submittedAt']})" in rendered
+
+
+def test_a_review_submitted_outside_utc_is_listed_with_its_moment_in_utc(
+    current_state,
+):
+    """
+    A review's time ends in ``Z``, so it is written in UTC whichever offset it is held
+    in.
+    """
+    review = dataclasses.replace(
+        current_state.reviews[0],
+        state=ReviewState.APPROVED,
+        submitted_at=datetime(
+            2026, 8, 1, 2, tzinfo=timezone(offset=timedelta(hours=2))
+        ),
+    )
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=dataclasses.replace(current_state, reviews=[review])
+    ).render()
+
+    assert f"{ReviewState.APPROVED} (2026-08-01T00:00:00Z)" in rendered
+
+
+# %% what a reviewer has not submitted yet
+
+
+def with_a_draft(page: dict, draft: str) -> dict:
+    """
+    :param page: The recorded page.
+    :param draft: The text of a review its author has not submitted.
+    :return: The page as GitHub answers the draft's own author: with the pending review,
+        a draft reply in the first thread and a thread that is only a draft.
+    """
+    pull_request = page["repository"]["pullRequest"]
+    reviews = pull_request["reviews"]["nodes"]
+    threads = pull_request["reviewThreads"]["nodes"]
+    reviews.append(
+        {
+            **reviews[0],
+            "state": ReviewState.PENDING.name,
+            "body": draft,
+            "submittedAt": None,
+        }
+    )
+    comments = threads[0]["comments"]["nodes"]
+    draft_comment = {
+        **comments[0],
+        "state": ReviewCommentState.PENDING,
+        "body": draft,
+    }
+    threads.append(
+        {**threads[0], "id": "a-draft-thread", "comments": {"nodes": [draft_comment]}}
+    )
+    comments.append(draft_comment)
+    return page
+
+
+def test_nothing_of_an_unsubmitted_review_is_reported(current_state):
+    """
+    The report is mirrored to a pull request, so a review only its author can see yet,
+    its replies and its threads stay out of it.
+    """
+    draft = "Not finished, do not post."
+    reader = make_reader(
+        ReplayingClient(
+            responses=[
+                with_a_draft(
+                    page=RecordedResponse.PULL_REQUEST_PAGE_ONE.load(), draft=draft
+                ),
+                RecordedResponse.PULL_REQUEST_PAGE_TWO.load(),
+            ]
+        )
+    )
+
+    snapshot = reader.read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+
+    assert snapshot.threads == current_state.threads
+    assert (
+        UpstreamPullRequestReport(snapshot=snapshot, include_resolved=True).render()
+        == UpstreamPullRequestReport(
+            snapshot=current_state, include_resolved=True
+        ).render()
+    )
+
+
+def test_a_pull_request_with_only_an_unsubmitted_review_has_no_reviews(current_state):
+    """
+    A review nobody submitted yet does not count as one.
+    """
+    pending = RestReview(
+        author=current_state.reviews[0].author,
+        state=ReviewState.PENDING,
+        body="Not finished.",
+        submitted_at=None,
+    ).review
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=dataclasses.replace(current_state, reviews=[pending])
+    ).render()
+
+    assert ReportText.NO_REVIEWS in rendered
+    assert pending.body not in rendered
 
 
 def test_a_verdict_reads_as_words_rather_than_as_github_spells_it(current_state):

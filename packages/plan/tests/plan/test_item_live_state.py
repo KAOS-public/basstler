@@ -126,7 +126,7 @@ class FixedConflicts(ConflictSource):
         return self.paths
 
 
-def comment(body: str, created_at: str) -> dict[str, Any]:
+def comment(body: str, created_at: datetime) -> dict[str, Any]:
     """
     :param body: What the comment says.
     :param created_at: When it was posted.
@@ -616,9 +616,11 @@ def test_the_comments_naming_the_item_are_listed_newest_first():
     """
     Comments naming the item are listed newest first; others are left out.
     """
-    older = comment(f"About {ITEM.identifier}.", "2026-11-01T10:00:00Z")
-    unrelated = comment("About something else.", "2026-11-02T10:00:00Z")
-    newer = comment(f"Again about {ITEM.identifier}.", "2026-11-03T10:00:00Z")
+    older = comment(f"About {ITEM.identifier}.", datetime(2026, 11, 1, 10, tzinfo=UTC))
+    unrelated = comment("About something else.", datetime(2026, 11, 2, 10, tzinfo=UTC))
+    newer = comment(
+        f"Again about {ITEM.identifier}.", datetime(2026, 11, 3, 10, tzinfo=UTC)
+    )
 
     readings = read(comments=[older, unrelated, newer]).readings
 

@@ -28,6 +28,7 @@ from basstler.github.states import (
     ConclusionOutcome,
     PullRequestState,
     RestPullRequestState,
+    ReviewCommentState,
     ReviewState,
 )
 from basstler.git.branch import Branch
@@ -218,9 +219,9 @@ class RestReview(RestResponse, ValidatedJSONModel):
     The review's summary text.
     """
 
-    submitted_at: str | None
+    submitted_at: datetime | None
     """
-    When the review was submitted, as an ISO 8601 timestamp.
+    When the review was submitted, ``None`` for one that is still pending.
     """
 
     @property
@@ -230,7 +231,7 @@ class RestReview(RestResponse, ValidatedJSONModel):
             author=self.author,
             state=self.state,
             body=self.body or "",
-            submitted_at=self.submitted_at or "",
+            submitted_at=self.submitted_at,
         )
 
 
@@ -255,7 +256,7 @@ class RestReviewComment(
     @property
     def comment(self) -> ThreadComment:
         """:return: The comment, as its thread holds it."""
-        return ThreadComment(**asdict(self))
+        return ThreadComment(**asdict(self), state=ReviewCommentState.SUBMITTED)
 
 
 class RestReviewThread(RestResponse, ValidatedJSONModel):

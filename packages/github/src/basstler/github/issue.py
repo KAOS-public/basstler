@@ -18,6 +18,7 @@ from basstler.class_property import classproperty
 from basstler.github.account import GitHubAccount
 from basstler.github.client import HttpMethod, RepositoryWrite
 from basstler.github.post import GitHubPost, PostMarkdown
+from basstler.github.timestamp import GitHubTimestamp
 from basstler.github.web_url import HasWebUrl
 from basstler.json_model import JSONModel, ValidatedJSONModel
 
@@ -232,9 +233,9 @@ class PostedIssueComment(JSONModel):
     The GitHub login of whoever posted the comment.
     """
 
-    created_at: str
+    created_at: datetime
     """
-    When the comment was posted, as GitHub's ISO 8601 timestamp.
+    When the comment was posted.
     """
 
     @classmethod
@@ -242,7 +243,7 @@ class PostedIssueComment(JSONModel):
         return cls(
             body=data["body"],
             author_login=data["user"]["login"],
-            created_at=data["created_at"],
+            created_at=datetime.fromisoformat(data["created_at"]),
         )
 
     def to_json(self) -> dict[str, Any]:
@@ -252,14 +253,15 @@ class PostedIssueComment(JSONModel):
         return {
             "body": self.body,
             "user": {"login": self.author_login},
-            "created_at": self.created_at,
+            "created_at": str(GitHubTimestamp(moment=self.created_at)),
         }
 
     def formatted(self) -> str:
         """
         :return: The comment as a ``[<login> @ <created_at>]`` line, then its body.
         """
-        return f"[{self.author_login} @ {self.created_at}]\n{self.body}"
+        posted = GitHubTimestamp(moment=self.created_at)
+        return f"[{self.author_login} @ {posted}]\n{self.body}"
 
 
 class IssueClosing(IssueWrite):

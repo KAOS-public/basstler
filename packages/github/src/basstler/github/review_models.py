@@ -5,6 +5,7 @@ them.
 
 from __future__ import annotations
 
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
 
@@ -12,7 +13,7 @@ from pydantic import ConfigDict, Field
 
 from basstler.github.account import GitHubAccount
 from basstler.github.graphql import GraphQLConnection
-from basstler.github.states import PullRequestState, ReviewState
+from basstler.github.states import PullRequestState, ReviewCommentState, ReviewState
 from basstler.json_model import RenamedKeys, ValidatedJSONModel
 
 # %% the report's thread markers
@@ -58,9 +59,9 @@ class ReviewComment(ValidatedJSONModel):
     The diff hunk the comment was written on, empty for a comment on a whole file.
     """
 
-    created_at: str
+    created_at: datetime
     """
-    When the comment was posted, as an ISO 8601 timestamp.
+    When the comment was posted.
     """
 
     page_url: str
@@ -84,6 +85,11 @@ class ThreadComment(
 ):
     """
     A review comment, as GraphQL lists it in its thread.
+    """
+
+    state: ReviewCommentState
+    """
+    Whether the comment is submitted, or a draft GitHub lists to its author alone.
     """
 
 
@@ -129,6 +135,15 @@ class ReviewThread(ReviewThreadState):
     """
 
     @property
+    def submitted_comments(self) -> list[ThreadComment]:
+        """:return: The comments everyone can read, oldest first."""
+        return [
+            comment
+            for comment in self.comments
+            if comment.state is ReviewCommentState.SUBMITTED
+        ]
+
+    @property
     def location(self) -> str:
         """:return: The thread's ``path:line``, or just its path when it is outdated."""
         if self.line is None:
@@ -166,9 +181,9 @@ class Review(ValidatedJSONModel):
     The review's summary text, which is often empty.
     """
 
-    submitted_at: Annotated[str, Field(alias="submittedAt")]
+    submitted_at: Annotated[datetime | None, Field(alias="submittedAt")]
     """
-    When the review was submitted, as an ISO 8601 timestamp.
+    When the review was submitted, ``None`` for one that is still pending.
     """
 
     @property

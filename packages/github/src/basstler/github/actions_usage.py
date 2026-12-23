@@ -18,6 +18,7 @@ from basstler.github.environment import GitHubActionsOutputVariable
 from basstler.github.actions_budget import ActionsBudget, WorkflowLimits
 from basstler.github.client import GitHubReader, GitHubRestClient
 from basstler.github.repository import Repository
+from basstler.github.timestamp import GitHubTimestamp
 
 # %% vocabulary
 
@@ -193,7 +194,7 @@ class UsageReport:
         :param now: The end of the window.
         :return: The usage of every workflow that ran in the window.
         """
-        since = (now - WINDOW).astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        since = GitHubTimestamp(moment=now - WINDOW)
         query = quote(f">={since}", safe="")
         pages = client.get_pages(
             path=f"{repository.api_path}/actions/runs"

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -389,7 +390,9 @@ def test_prints_tracking_issue_comments_via_the_gh_backend(
     )
     call_log = tmp_path / "gh-calls.txt"
     comment = PostedIssueComment(
-        author_login="octocat", created_at="2026-08-01T00:00:00Z", body="Looks good"
+        author_login="octocat",
+        created_at=datetime(2026, 8, 1, 0, tzinfo=UTC),
+        body="Looks good",
     )
     comments_json = json.dumps([comment.to_json()])
 
@@ -428,7 +431,9 @@ def test_prints_tracking_issue_comments_via_the_curl_fallback(
     )
     call_log = tmp_path / "curl-calls.txt"
     comment = PostedIssueComment(
-        author_login="hubot", created_at="2026-08-01T01:00:00Z", body="Ship it"
+        author_login="hubot",
+        created_at=datetime(2026, 8, 1, 1, tzinfo=UTC),
+        body="Ship it",
     )
     comments_json = json.dumps([comment.to_json()])
     hidden_gh_path = path_hiding_executables(tmp_path, GitHubExecutable.COMMAND_LINE)

@@ -5,7 +5,7 @@ Reading one upstream pull request's checks and review state, through GraphQL or 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 from urllib.parse import urlencode
@@ -197,7 +197,12 @@ class UpstreamPullRequestReader(PullRequestSource):
                 query=request.query, variables=request.variables
             )
         )
-        threads = [thread for page in pages for thread in page.review_threads.threads]
+        threads = [
+            replace(thread, comments=thread.submitted_comments)
+            for page in pages
+            for thread in page.review_threads.threads
+            if thread.submitted_comments
+        ]
         reviews = [review for page in pages for review in page.reviews.reviews]
         pull_request = pages[-1]
         return UpstreamPullRequestSnapshot.assemble(
