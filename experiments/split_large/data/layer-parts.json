@@ -1,24 +1,15 @@
 {
- "head": "3289fca67d0358a68c65e4baaac09d83b6f977bd",
- "last_tree": "3289fca67d0358a68c65e4baaac09d83b6f977bd",
- "whole": 7405,
- "whole_with_data": 8557,
- "whole_added": 7226,
+ "head": "f3594dd8d782304c70d50afe43dc36f0bcf16529",
+ "last_tree": "f3594dd8d782304c70d50afe43dc36f0bcf16529",
+ "whole": 7326,
+ "whole_with_data": 8478,
+ "whole_added": 7168,
  "parts": [
-  {
-   "name": "git-names",
-   "title": "Name a commit range's ends as GitCommit and add review triage's git options",
-   "judgement": "look",
-   "code": 73,
-   "tests": 7,
-   "data": 0,
-   "added": 60
-  },
   {
    "name": "core",
    "title": "Add the shared pieces every package may use",
    "judgement": "none",
-   "code": 288,
+   "code": 285,
    "tests": 76,
    "data": 0,
    "added": 359
@@ -162,10 +153,10 @@
    "name": "wiring",
    "title": "Triage a pull request with all of it",
    "judgement": "decide",
-   "code": 384,
+   "code": 382,
    "tests": 348,
    "data": 6,
-   "added": 696
+   "added": 695
   }
  ]
 }

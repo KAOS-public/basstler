@@ -14,6 +14,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
+from itertools import pairwise
 from pathlib import Path
 
 from cut_description import CutDescription, OpenPart, Part, PlacementKind
@@ -227,31 +228,42 @@ class Row:
     The commit or tree it ends at.
     """
 
-    below: str | None = None
+    below: tuple[str, ...] = ()
     """
-    The commit of the pull request the row stands on, ``None`` when there is none or
-    :attr:`base` holds it already.
+    The heads of the open pull requests the row stands on, each on the one before.
     """
 
     @cached_property
+    def trees_below(self) -> tuple[str, ...]:
+        """
+        The base, then the base with each pull request below merged in.
+        """
+        return (
+            self.base,
+            *(
+                self.checkout.line("merge-tree", "--write-tree", self.base, head)
+                for head in self.below
+            ),
+        )
+
+    @property
     def start(self) -> str:
         """
-        The commit or tree the cut starts from: the base, with what is below merged in.
+        The commit or tree the cut starts from.
         """
-        if self.below is None:
-            return self.base
-        return self.checkout.line("merge-tree", "--write-tree", self.base, self.below)
+        return self.trees_below[-1]
 
     @property
     def parts(self) -> tuple[Part, ...]:
         """
         Every part that gets a commit, in order.
         """
-        if self.below is None:
-            return self.description.parts
-        if self.description.below is None:
-            raise UndescribedPullRequestBelow(commit=self.below)
-        return (self.description.below, *self.description.parts)
+        if len(self.below) > len(self.description.below):
+            raise UndescribedPullRequestBelow(
+                commits=self.below,
+                described=tuple(part.source for part in self.description.below),
+            )
+        return self.description.parts_on(open_count=len(self.below))
 
     @cached_property
     def files(self) -> tuple[ChangedFile, ...]:
@@ -347,8 +359,8 @@ class Row:
         """
         :return: For each part, the lines telling git's index what its files are.
         """
-        if self.below is not None:
-            changes = self.checkout.changes(base=self.base, head=self.start)
+        for before, after in pairwise(self.trees_below):
+            changes = self.checkout.changes(base=before, head=after)
             yield b"".join(entry.index_line for entry in changes)
         for position in range(len(self.description.parts)):
             yield b"".join(

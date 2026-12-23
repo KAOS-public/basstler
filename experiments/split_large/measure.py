@@ -276,10 +276,15 @@ class CheckedRow(ValidatedJSONModel):
     def from_file(cls, *, path: Path) -> CheckedRow:
         """
         :param path: The file ``check_row.py`` wrote.
-        :return: Its checks.
+        :return: Its checks, a repeated one as it last ended.
         """
         lines = TextFile(path=path).read().splitlines()
-        return cls.from_json(data={"checks": [json.loads(line) for line in lines]})
+        checks = [json.loads(line) for line in lines]
+        latest = {
+            (check["commit"], check["check"], check["subject"]): check
+            for check in checks
+        }
+        return cls.from_json(data={"checks": list(latest.values())})
 
     @cached_property
     def titles(self) -> tuple[str, ...]:
@@ -333,7 +338,7 @@ def heads(cut: Path, base: str, output: Path, *commits: str) -> None:
     """
     lines: list[str] = []
     for commit in commits:
-        row = row_of(cut=cut, base=base, head=commit, below=None)
+        row = row_of(cut=cut, base=base, head=commit, below=())
         counts = row.lines_by_kind()
         fit = HeadFit(
             head=commit,
@@ -349,7 +354,7 @@ def heads(cut: Path, base: str, output: Path, *commits: str) -> None:
 
 @app.command
 def parts(
-    cut: Path, base: str, head: str, output: Path, *, below: str | None = None
+    cut: Path, base: str, head: str, output: Path, *, below: tuple[str, ...] = ()
 ) -> None:
     """
     Record the size of every part of a row.
@@ -358,7 +363,7 @@ def parts(
     :param base: The commit the pull request is merged into.
     :param head: The tree of its merge.
     :param output: The JSON file written.
-    :param below: The head of the open pull request it stands on, if it does.
+    :param below: The head of each open pull request it stands on, lowest first.
     """
     row = row_of(cut=cut, base=base, head=head, below=below)
     measured: list[MeasuredPart] = []
@@ -426,16 +431,22 @@ def report() -> None:
         print(f"# the cut by {name}")
         content = json.loads(TextFile(path=DATA / f"{name}-parts.json").read())
         print("\n".join(size_lines(row=MeasuredRow.from_json(data=content))))
-    print("# the description at later heads")
-    for line in TextFile(path=DATA / "heads.jsonl").read().splitlines():
-        fit = HeadFit.from_json(data=json.loads(line))
-        print(
-            f"{fit.head[:9]} H4 {percent(share=fit.placed_share)}, "
-            f"H4b {percent(share=fit.by_hand_share)}, with imports "
-            f"{percent(share=fit.by_hand_share_with_imports)}, "
-            f"{fit.nowhere} lines nowhere: {fit.title}"
-        )
-    for name, claim in (("row", "H2"), ("ten-commits-later", "H4c")):
+    for name in ("heads", "heads-after-622-landed"):
+        print(f"# the description, untouched: {name}")
+        for line in TextFile(path=DATA / f"{name}.jsonl").read().splitlines():
+            fit = HeadFit.from_json(data=json.loads(line))
+            print(
+                f"{fit.head[:9]} H4 {percent(share=fit.placed_share)}, "
+                f"H4b {percent(share=fit.by_hand_share)}, with imports "
+                f"{percent(share=fit.by_hand_share_with_imports)}, "
+                f"{fit.nowhere} lines nowhere: {fit.title}"
+            )
+    for name, claim in (
+        ("row", "H2"),
+        ("row-before-622-landed", "H2 before"),
+        ("ten-commits-later", "H4c"),
+        ("untouched-after-622-landed", "H4c again"),
+    ):
         checked = CheckedRow.from_file(path=DATA / f"checks-{name}.jsonl")
         print(f"# checks: {name}")
         print(f"{claim} green parts: {checked.green_count} of {len(checked.titles)}")

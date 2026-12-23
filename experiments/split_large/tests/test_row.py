@@ -111,7 +111,7 @@ def row_on_another(row: Row) -> Row:
     checkout.git("commit", "--quiet", "--message", "Say how the weather is")
     below = checkout.line("rev-parse", "HEAD")
     head = checkout.line("merge-tree", "--write-tree", row.head, below)
-    return replace(row, head=head, below=below)
+    return replace(row, head=head, below=(below,))
 
 
 def test_the_pull_request_below_is_the_first_part(row_on_another: Row) -> None:
@@ -124,14 +124,14 @@ def test_the_pull_request_below_is_the_first_part(row_on_another: Row) -> None:
     assert [
         row.checkout.line("rev-parse", f"{commit}^{{tree}}")
         for commit in (commits[0], commits[-1])
-    ] == [row.checkout.line("rev-parse", f"{row.below}^{{tree}}"), row.head]
+    ] == [row.checkout.line("rev-parse", f"{row.below[0]}^{{tree}}"), row.head]
 
 
 def test_a_pull_request_below_needs_a_description(row_on_another: Row) -> None:
     """
     A part nobody described has no title to give its commit.
     """
-    undescribed = replace(row_on_another.description, below=None)
+    undescribed = replace(row_on_another.description, below=())
     row = replace(row_on_another, description=undescribed)
     with pytest.raises(UndescribedPullRequestBelow):
         list(row.parts)

@@ -114,8 +114,9 @@ class PartsPage:
         """
         The parts in reading order.
         """
-        below = () if self.description.below is None else (self.description.below,)
-        described = (*below, *self.description.parts)
+        described = self.description.parts_on(
+            open_count=len(self.row.parts) - len(self.description.parts)
+        )
         names = [part.name for part in described]
         last_used = names.index(self.description.stop_after or names[-1])
         return tuple(

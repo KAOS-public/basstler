@@ -10,18 +10,30 @@
 source = "pull request 486"
 stop_after = "speed"
 
-[below]
-name = "git-names"
-source = "pull request 622"
-title = "Name a commit range's ends as GitCommit and add review triage's git options"
+[[below]]
+name = "core-pieces"
+source = "pull request 635"
+title = "Add the core pieces review triage builds on"
 reason = """
-This is pull request 622, already open on its own; pull request 486 stands on it. A range
-of commits held its two ends as plain text and now holds them as commits, and four options
-of git that later parts use get a name."""
-frees = "Pull request 622 itself: it can land today, whatever happens to the rest"
+This is pull request 635, already open on its own. It copies from krrood the enumeration
+whose members are fixed dataclass values, because no release ships it yet, and gives a few
+file suffixes and one piece of a search pattern a name."""
+frees = "Pull request 635 itself: it can land today, whatever happens to the rest"
+judgement = "none"
+look_at = ["That the copy says where it comes from"]
+
+[[below]]
+name = "review-commit"
+source = "pull request 636"
+title = "Read the commit a review was submitted against"
+reason = """
+This is pull request 636, already open on the one before. A review read from GitHub now
+names the commit it was written about, so that part 5 can start there. A review
+without that key is refused, while one whose commit GitHub no longer knows is read."""
+frees = "Pull request 636 itself"
 judgement = "look"
 look_at = [
-    "PromotionContextReader.context_of now asks git for the commit its branch name stands for",
+    "RestReview.commit is a required key. GitHub documents it as always there and sometimes null, and null is read. basstler saves no review, so nothing older can lack it",
 ]
 
 # %% where the triage starts
@@ -42,7 +54,6 @@ look_at = [
 places = [
     "packages/github/src/basstler/github/pull_request_changes.py",
     "packages/github/src/basstler/github/client.py",
-    "packages/github/src/basstler/github/repository.py",
     "packages/review-triage/src/basstler/review_triage/command_line.py::TriagePublication.start",
     "packages/review-triage/tests/review_triage/conftest.py",
     "packages/review-triage/tests/review_triage/samples.py::SampleTrees",
@@ -96,12 +107,10 @@ name = "last-review"
 title = "Start the triage at your own last review by default"
 reason = """
 This changes what the command shows when no option is given: only what is new since your
-last submitted review. It needs the commit each review was made against, so a review
-without that key is now refused, while one whose commit GitHub no longer knows is read."""
+last submitted review. What was already reviewed is no longer shown."""
 frees = "The command shows only what is new to you"
 judgement = "decide"
 look_at = [
-    "RestReview.commit is a required key. GitHub documents it as always there and sometimes null, and null is read. basstler saves no review, so nothing older can lack it",
     "RestReview.submitted_at is required too, but GitHub documents that a pending review comes without it. Your own unfinished review would then stop the command, which now reads all reviews by default",
     "LastReviewStart passes over pending reviews and other people's",
     "A credential without an account, such as an Actions token, gets the whole change",
@@ -110,17 +119,11 @@ places = [
     "packages/github/src/basstler/github/pull_request_changes.py::StartReason.LAST_REVIEW",
     "packages/github/src/basstler/github/pull_request_changes.py::LastReviewStart",
     "packages/github/src/basstler/github/client.py::GitHubResponse.is_forbidden",
-    "packages/github/src/basstler/github/rest_models.py",
-    "packages/github/src/basstler/github/wire_form.py",
-    "packages/github/tests/github/test_wire_form.py",
-    "packages/reviews/src/basstler/upstream_reviews/readers.py",
-    "packages/notes/tests/review_comments/test_owner_words.py",
     "packages/review-triage/tests/review_triage/test_base_branch_merges.py::ReviewedHistory.reviews",
     "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_the_changes_start_at_the_viewers_last_submitted_review",
     "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_without_a_review_of_the_viewer_the_changes_start_at_the_merge_base",
     "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_a_credential_github_names_no_account_for_starts_at_the_merge_base",
     "test_support/basstler_testing/dataset/review-triage/base-branch-merge/reviews.json",
-    "test_support/basstler_testing/dataset/upstream-review-responses/rest/reviews.json",
 ]
 
 [[part.lines]]
@@ -181,7 +184,6 @@ places = [
     "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.import_bindings",
     "packages/review-triage/src/basstler/review_triage/triage.py::PullRequestTriager",
     "packages/review-triage/tests/review_triage/test_comparison.py",
-    "packages/core/src/basstler/locations.py::FileSuffix",
 ]
 
 # %% the base branch merged in
@@ -262,7 +264,6 @@ look_at = [
     "PythonSource.imported_module: a relative import higher than the known directories stays as written",
 ]
 places = [
-    "packages/core/src/basstler/regular_expression.py",
     "packages/review-triage/src/basstler/review_triage/renames.py",
     "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.package",
     "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.imports",
@@ -277,21 +278,6 @@ places = [
 ]
 
 [[part]]
-name = "enumeration-copy"
-title = "Copy the enumeration whose members are dataclass instances from krrood"
-reason = """
-The tests of the next parts, and the plans another pull request replays, list fixed
-dataclass values by name. krrood has the class for that, but no release ships it yet, so it
-is copied unchanged and says so."""
-judgement = "none"
-look_at = ["That the copy says where it comes from"]
-places = [
-    "packages/core/src/basstler/dataclass_instance_enumeration.py",
-    "packages/core/src/basstler/exceptions.py",
-    "packages/core/tests/test_dataclass_instance_enumeration.py",
-]
-
-[[part]]
 name = "other-files"
 title = "Judge files that are neither Python nor prose, and added empty packages"
 reason = """
@@ -299,7 +285,7 @@ Templates and configuration files were always left to the reviewer. One is now m
 when the renames alone turn its old text into its new text, byte for byte, since its
 whitespace may carry meaning. An added `__init__.py` holding only whitespace is mechanical
 too."""
-frees = "A planned judgment for generated files, which needs the context of part 5"
+frees = "A planned judgment for generated files, which needs the context of part 6"
 judgement = "look"
 look_at = ["RenamedTextComparison takes every file no other judgment takes"]
 places = [
@@ -847,7 +833,6 @@ look_at = ["No test covers it here", "It adds a dependency of basstler-review-tr
 places = [
     "packages/review-triage/src/basstler/review_triage/locations.py",
     "packages/review-triage/src/basstler/review_triage/workspace_packages.py",
-    "packages/core/src/basstler/locations.py::WorkspaceLocation",
     "packages/review-triage/pyproject.toml",
     "uv.lock",
 ]
@@ -934,7 +919,6 @@ judgement = "none"
 look_at = ["Whether to drop this part"]
 places = [
     "packages/github/src/basstler/github/graphql_listing.py",
-    "packages/core/src/basstler/locations.py::ClaudeCodeVariable",
     "packages/review-triage/src/basstler/review_triage/detection.py::RenameDetection.file_candidates",
     "packages/review-triage/src/basstler/review_triage/renames.py::RenameMap.identifier_renamed",
     "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.referenced_names",

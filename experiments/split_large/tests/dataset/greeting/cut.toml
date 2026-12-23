@@ -1,6 +1,6 @@
 source = "the greeting sample"
 
-[below]
+[[below]]
 name = "weather"
 source = "the weather sample"
 title = "Say how the weather is"

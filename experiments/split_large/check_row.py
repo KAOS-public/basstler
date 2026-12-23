@@ -23,6 +23,13 @@ from cyclopts import run
 from row import TEST_DATA, Checkout
 
 
+SESSION_VARIABLES = ("BASSTLER_", "CLAUDE_CODE_")
+"""
+How the variables begin that describe the session a check is started from, which some
+tests read.
+"""
+
+
 class CheckName(StrEnum):
     """
     The checks a part has to pass.
@@ -186,7 +193,7 @@ class PartCheck:
         environment = {
             name: value
             for name, value in os.environ.items()
-            if name != "VIRTUAL_ENV" and not name.startswith("BASSTLER_")
+            if name != "VIRTUAL_ENV" and not name.startswith(SESSION_VARIABLES)
         }
         started = time.monotonic()
         finished = subprocess.run(

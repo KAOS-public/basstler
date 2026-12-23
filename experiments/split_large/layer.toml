@@ -5,12 +5,6 @@
 
 source = "pull request 486"
 
-[below]
-name = "git-names"
-source = "pull request 622"
-title = "Name a commit range's ends as GitCommit and add review triage's git options"
-reason = "Pull request 622, already open on its own."
-judgement = "look"
 
 [[part]]
 name = "core"

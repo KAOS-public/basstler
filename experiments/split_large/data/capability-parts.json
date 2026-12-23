@@ -1,27 +1,36 @@
 {
- "head": "3289fca67d0358a68c65e4baaac09d83b6f977bd",
- "last_tree": "3289fca67d0358a68c65e4baaac09d83b6f977bd",
- "whole": 7405,
- "whole_with_data": 8557,
- "whole_added": 7226,
+ "head": "f3594dd8d782304c70d50afe43dc36f0bcf16529",
+ "last_tree": "f3594dd8d782304c70d50afe43dc36f0bcf16529",
+ "whole": 7326,
+ "whole_with_data": 8478,
+ "whole_added": 7168,
  "parts": [
   {
-   "name": "git-names",
-   "title": "Name a commit range's ends as GitCommit and add review triage's git options",
-   "judgement": "look",
-   "code": 73,
-   "tests": 7,
+   "name": "core-pieces",
+   "title": "Add the core pieces review triage builds on",
+   "judgement": "none",
+   "code": 284,
+   "tests": 76,
    "data": 0,
-   "added": 60
+   "added": 359
+  },
+  {
+   "name": "review-commit",
+   "title": "Read the commit a review was submitted against",
+   "judgement": "look",
+   "code": 37,
+   "tests": 56,
+   "data": 6,
+   "added": 90
   },
   {
    "name": "start",
    "title": "Read a pull request's changes from any commit, not only its merge base",
    "judgement": "look",
-   "code": 237,
+   "code": 230,
    "tests": 288,
    "data": 199,
-   "added": 498
+   "added": 491
   },
   {
    "name": "start-options",
@@ -36,19 +45,19 @@
    "name": "last-review",
    "title": "Start the triage at your own last review by default",
    "judgement": "decide",
-   "code": 99,
-   "tests": 124,
-   "data": 36,
-   "added": 214
+   "code": 69,
+   "tests": 68,
+   "data": 30,
+   "added": 131
   },
   {
    "name": "context",
    "title": "Give every judgment one context instead of the renames alone",
    "judgement": "none",
-   "code": 193,
+   "code": 173,
    "tests": 26,
    "data": 0,
-   "added": 146
+   "added": 126
   },
   {
    "name": "base-branch",
@@ -63,19 +72,10 @@
    "name": "dotted-renames",
    "title": "Follow a renamed dotted path in code, imports and prose",
    "judgement": "look",
-   "code": 283,
+   "code": 272,
    "tests": 97,
    "data": 10,
-   "added": 353
-  },
-  {
-   "name": "enumeration-copy",
-   "title": "Copy the enumeration whose members are dataclass instances from krrood",
-   "judgement": "none",
-   "code": 242,
-   "tests": 76,
-   "data": 0,
-   "added": 317
+   "added": 342
   },
   {
    "name": "other-files",
@@ -225,10 +225,10 @@
    "name": "workspace-names",
    "title": "Work out which distribution each file of the old single package went to",
    "judgement": "look",
-   "code": 296,
+   "code": 285,
    "tests": 0,
    "data": 72,
-   "added": 296
+   "added": 285
   },
   {
    "name": "workspace-plan",
@@ -270,10 +270,10 @@
    "name": "leftovers",
    "title": "Code and test helpers nothing uses",
    "judgement": "none",
-   "code": 76,
+   "code": 71,
    "tests": 108,
    "data": 0,
-   "added": 174
+   "added": 173
   }
  ]
 }

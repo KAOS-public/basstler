@@ -208,9 +208,9 @@ class CutDescription(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     The short name of the last part anything in the change uses, empty when all are used.
     """
 
-    below: OpenPart | None = None
+    below: tuple[OpenPart, ...] = ()
     """
-    The part the row stands on, read before all others.
+    The parts the row stands on, each on the one before, read before all others.
     """
 
     parts: tuple[Part, ...] = Field(alias="part")
@@ -225,6 +225,15 @@ class CutDescription(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
         :return: The description.
         """
         return cls.from_json(data=tomllib.loads(TextFile(path=path).read()))
+
+    def parts_on(self, *, open_count: int) -> tuple[Part, ...]:
+        """
+        :param open_count: How many of the pull requests below are still open. They land
+            from the lowest up.
+        :return: The parts of the open ones, then those of the cut.
+        """
+        landed_count = len(self.below) - open_count
+        return (*self.below[landed_count:], *self.parts)
 
     def part_index(self, *, name: str) -> int:
         """

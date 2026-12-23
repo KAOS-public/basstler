@@ -22,12 +22,12 @@ The commands.
 """
 
 
-def row_of(*, cut: Path, base: str, head: str, below: str | None) -> Row:
+def row_of(*, cut: Path, base: str, head: str, below: tuple[str, ...]) -> Row:
     """
     :param cut: The description's file.
     :param base: The commit the pull request is merged into.
     :param head: The pull request's head, or the tree of its merge.
-    :param below: The head of the open pull request it stands on, if it does.
+    :param below: The head of each open pull request it stands on, lowest first.
     :return: The row.
     """
     return Row(
@@ -41,7 +41,7 @@ def row_of(*, cut: Path, base: str, head: str, below: str | None) -> Row:
 
 @app.command
 def units(
-    cut: Path, base: str, head: str, path: str = "", *, below: str | None = None
+    cut: Path, base: str, head: str, path: str = "", *, below: tuple[str, ...] = ()
 ) -> None:
     """
     List every changed unit with its size and the part it goes into.
@@ -50,7 +50,7 @@ def units(
     :param base: The commit the pull request is merged into.
     :param head: The pull request's head, or the tree of its merge.
     :param path: Only files whose path holds this.
-    :param below: The head of the open pull request it stands on, if it does.
+    :param below: The head of each open pull request it stands on, lowest first.
     """
     row = row_of(cut=cut, base=base, head=head, below=below)
     for file in row.files:
@@ -66,14 +66,14 @@ def units(
 
 
 @app.command
-def fit(cut: Path, base: str, head: str, *, below: str | None = None) -> None:
+def fit(cut: Path, base: str, head: str, *, below: tuple[str, ...] = ()) -> None:
     """
     Say how many changed lines the description names, and what no longer fits.
 
     :param cut: The description's file.
     :param base: The commit the pull request is merged into.
     :param head: The pull request's head, or the tree of its merge.
-    :param below: The head of the open pull request it stands on, if it does.
+    :param below: The head of each open pull request it stands on, lowest first.
     """
     row = row_of(cut=cut, base=base, head=head, below=below)
     for misfit in row.misfits():
@@ -85,7 +85,7 @@ def fit(cut: Path, base: str, head: str, *, below: str | None = None) -> None:
 
 @app.command
 def build(
-    cut: Path, base: str, head: str, parent: str, *, below: str | None = None
+    cut: Path, base: str, head: str, parent: str, *, below: tuple[str, ...] = ()
 ) -> None:
     """
     Write one commit a part, and print each one's name and size.
@@ -94,7 +94,7 @@ def build(
     :param base: The commit the pull request is merged into.
     :param head: The pull request's head, or the tree of its merge.
     :param parent: The commit the row stands on.
-    :param below: The head of the open pull request it stands on, if it does.
+    :param below: The head of each open pull request it stands on, lowest first.
     """
     row = row_of(cut=cut, base=base, head=head, below=below)
     before = parent
