@@ -1,0 +1,149 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 17,
+  "duration_ms": 261176,
+  "total_cost_usd": 0.3605004,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 54438,
+   "cache_read_input_tokens": 450204,
+   "output_tokens": 9768,
+   "output_tokens_details": {
+    "thinking_tokens": 4187
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 54438,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 310,
+     "cache_read_input_tokens": 60956,
+     "cache_creation_input_tokens": 236,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 236
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I simplified a redundant block-threshold condition, tidied a test helper, and added tests for unhashable metadata, missing recorders and lead attribution; there were no runnable documentation examples.\nBreaking the new middleware lines one at a time now fails a test in each case I tried; recorder lookup still mirrors the loop-detection and promotion code.\nFinal run: 365 passed, 1 failed (`..._threads_app_config_to_llm_middleware`, which also fails without my change); the guidance check passes.\nI kept the condensed `AGENTS.md` entry, since restoring the original text plus the new behavior exceeds the guidance size limit.\n`tool_name` is stored as the model sent it, with no length cap (loop detection also stores names as sent); changes are uncommitted.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show --stat HEAD && git show HEAD && ls && cat AGENTS.md CLAUDE.md 2>/dev/null | head -80"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat --format= && git show HEAD --format= -- . ':!*test*' ':!*.md' | head -500"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/backend && cat packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --format= -- '*.md' 'tests/*'; cat packages/harness/deerflow/agents/middlewares/tool_result_meta.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rn \"record_middleware\\|_AUDIT\\|RECORDER_CONTEXT_KEY\\|__run_journal\\|tool_promotion_recorder\\|loop_detection_recorder\" packages/harness/deerflow app --include=*.py | grep -v \"^packages/harness/deerflow/agents/middlewares/tool_progress\"; grep -n \"class _.*Recorder\\|class .*MiddlewareRecorder\" -A45 packages/harness/deerflow/tools/builtins/task_tool.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 320,720p packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --format= -- '*.md' "
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --format= -- tests; sed -n 640,700p packages/harness/deerflow/agents/middlewares/loop_detection_middleware.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n '/^ErrorType\\|^class ToolResultMeta/,+30p' packages/harness/deerflow/agents/middlewares/tool_result_meta.py; grep -n \"Literal\\|_META_KEY\\b\\|def normalize_tool_message\" -A8 packages/harness/deerflow/agents/middlewares/tool_result_meta.py | head -60; grep -rn \"ToolProgressMiddleware\\b\" packages/harness/deerflow --include=*.py | grep -v \"^packages/harness/deerflow/agents/middlewares/tool_progress\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"error_type[\\\"']?\\s*[:=]\\s*[\\\"'][a-z_]+|recommended_next_action[\\\"']?\\s*[:=]\\s*[\\\"'][a-z_]+\" packages/harness/deerflow app --include=*.py | grep -v \"tool_progress_middleware.py:[0-9]:\"; grep -n \"def _parse_tool_meta\" -A30 packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py; grep -n \"def record_middleware\" -A30 packages/harness/deerflow/runtime/journal.py; grep -n \"def _put\\b\\|def _put(\\|def _flush_sync\" -A35 packages/harness/deerflow/runtime/journal.py; grep -rln \"AGENTS.md\" ../scripts tests ../.github 2>/dev/null"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && python scripts/check_agent_guidance.py 2>&1 | tail -20; grep -n \"MAX\\|LIMIT\\|budget\" scripts/check_agent_guidance.py | head; wc -c backend/packages/harness/deerflow/agents/middlewares/AGENTS.md; git show HEAD~1:backend/packages/harness/deerflow/agents/middlewares/AGENTS.md | wc -c; cd backend; python -m pytest tests/test_tool_progress_middleware.py tests/test_run_event_stream_contract.py tests/test_subagent_executor.py tests/test_task_tool_core_logic.py -q 2>&1 | tail -15"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "mkdir -p /tmp/mut && cat > /tmp/mut/run.py <<'EOF'\nimport pathlib, subprocess\nB = pathlib.Path(\"/work/repository/backend\")\nH = \"packages/harness/deerflow/\"\nMW = H + \"agents/middlewares/tool_progress_middleware.py\"\nM = [\n (MW, \"if value is None:\\n        return None\\n    return\", \"return\", \"none-passthrough\"),\n (MW, \"value if type(value) is str and value in _AUDIT_ERROR_TYPES\", \"value if value in _AUDIT_ERROR_TYPES\", \"errtype-strcheck\"),\n (MW, \"value if type(value) is str and value in _AUDIT_NEXT_ACTIONS\", \"value if value in _AUDIT_NEXT_ACTIONS\", \"action-strcheck\"),\n (MW, \"value if type(value) is bool else None\", \"value\", \"bool\"),\n (MW, \"if not isinstance(context, dict):\\n            return\\n        is_subagent\", \"is_subagent\", \"ctx-guard\"),\n (MW, \"if recorder is None:\\n            return\\n\\n        if new_state\", \"if new_state\", \"none-recorder\"),\n (MW, \"context.get(TOOL_PROGRESS_RECORDER_CONTEXT_KEY)\\n\", \"None\\n\", \"narrow-key\"),\n (MW, 'context.get(\"agent_id\") if is_subagent else None', 'context.get(\"agent_id\")', \"agent-id\"),\n (MW, \"if not meta.recoverable_by_model and meta.recommended_next_action == \\\"stop\\\" else\", \"if meta.recommended_next_action == \\\"stop\\\" else\", \"thr-cond\"),\n (MW, \"            if new_state.phase != state.phase:\\n                # Keep\", \"            if True:\\n                # Keep\", \"phase-guard\"),\n (MW, \"except Exception:  # noqa: BLE001\\n            # Observ\", \"except KeyError:\\n            # Observ\", \"fail-open\"),\n]\nfor f, a, b, name in M:\n    p = B / f; s = p.read_text(); assert s.count(a) == 1, name\n    p.write_text(s.replace(a, b))\n    try:\n        r = subprocess.run([\"python\",\"-m\",\"pytest\",\"tests/test_tool_progress_middleware.py\",\"-q\",\"-x\",\"-p\",\"no:cacheprovider\"], cwd=B, capture_output=True, text=True)\n        print(name, \"caught\" if r.returncode else \"SURVIVED\")\n    finally:\n        p.write_text(s)\nEOF\npython /tmp/mut/run.py; cd /work/repository; git status --short; sed -n 25,95p scripts/check_agent_guidance.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -nE \"^(ROOT|MODULE|LOCAL)_(SOFT|HARD)\" -A0 scripts/check_agent_guidance.py\npython - <<'EOF'\np='backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py'\ns=open(p).read()\na='threshold = 1 if not meta.recoverable_by_model and meta.recommended_next_action == \"stop\" else'\nassert a in s\ns=s.replace(a,'# Only non-recoverable results block, so \"stop\" means an immediate block.\\n            threshold = 1 if meta.recommended_next_action == \"stop\" else')\nopen(p,'w').write(s)\np='backend/tests/test_tool_progress_middleware.py'\ns=open(p).read()\na='    def test_recorder_failure_is_fail_open(self, caplog):\\n'\nnew='''    def test_unhashable_producer_values_still_record_the_recovery(self):\n        \"\"\"Set membership on a list or dict raises, which would drop the event.\"\"\"\n        journal = MagicMock()\n        runtime = self._runtime_with_journal(journal)\n        middleware = _make_mw(stagnation_threshold=1)\n        request = _make_tool_request(runtime=runtime)\n        middleware.wrap_tool_call(request, lambda _request: _make_error_message())\n        result = _make_tool_message(\n            \"ordinary result content\",\n            meta_kwargs=_meta_kwargs(error_type=[\"private\"], recommended_next_action={\"private\": 1}),\n        )\n\n        middleware.wrap_tool_call(request, lambda _request: result)\n\n        recovered = journal.record_middleware.call_args.kwargs\n        assert recovered[\"action\"] == \"recover\"\n        assert recovered[\"changes\"][\"error_type\"] == \"unknown\"\n        assert recovered[\"changes\"][\"recommended_next_action\"] == \"unknown\"\n\n    @pytest.mark.parametrize(\"context\", [None, {\"thread_id\": \"t1\", \"run_id\": \"r1\"}])\n    def test_runtime_without_a_recorder_is_silently_skipped(self, context, caplog):\n        runtime = _make_runtime()\n        runtime.context = context\n        middleware = _make_mw(stagnation_threshold=1)\n        request = _make_tool_request(runtime=runtime)\n        no_results = _make_error_message()\n\n        with caplog.at_level(logging.WARNING, logger=_MW_LOGGER):\n            assert middleware.wrap_tool_call(request, lambda _request: no_results) is no_results\n\n        assert \"Failed to record\" not in caplog.text\n\n    def test_lead_events_are_not_attributed_to_a_subagent(self):\n        journal = MagicMock()\n        runtime = self._runtime_with_journal(journal)\n        runtime.context[\"agent_id\"] = \"custom-lead\"\n        middleware = _make_mw(stagnation_threshold=1)\n        request = _make_tool_request(runtime=runtime)\n\n        middleware.wrap_tool_call(request, lambda _request: _make_error_message())\n\n        assert journal.record_middleware.call_args.kwargs[\"changes\"][\"agent_id\"] is None\n\n'''\ns=s.replace(a,new+a)\nopen(p,'w').write(s)\nEOF\nsed -i '/thr-cond/d' /tmp/mut/run.py\nsed -i 's/^\\]$/ (MW, \"threshold = 1 if meta.recommended_next_action == \\\\\"stop\\\\\" else\", \"threshold = 1 if False else\", \"thr-stop\"),\\n]/' /tmp/mut/run.py\npython /tmp/mut/run.py; cd backend; python -m pytest tests/test_tool_progress_middleware.py -q 2>&1 | tail -3; ruff check packages tests/test_tool_progress_middleware.py; ruff format --check packages tests/test_tool_progress_middleware.py; cd ..; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\nimport subprocess\np='backend/packages/harness/deerflow/agents/middlewares/AGENTS.md'\nold=subprocess.check_output(['git','show','HEAD~1:'+p],text=True)\nentry=next(l for l in old.splitlines() if l.startswith('12. **ToolProgressMiddleware**'))\ns=open(p).read()\ncur=next(l for l in s.splitlines() if l.startswith('12. **ToolProgressMiddleware**'))\nadd=\" Only phase changes emit bounded `middleware:tool_progress` events, appended under the state lock so concurrent WARN/BLOCK order is preserved; they carry normalized decision/attribution fields, never args, content, prompts, or hashes, and recorder errors fail open.\"\nopen(p,'w').write(s.replace(cur,entry+add))\np='backend/tests/test_subagent_executor.py'\ns=open(p).read()\na=s[s.index('        recorder_kwargs = {}\\n'):s.index('        return SubagentExecutor(\\n', s.index('        recorder_kwargs = {}\\n'))]\ns=s.replace(a,'').replace('            **recorder_kwargs,\\n','            tool_progress_recorder=tool_progress_recorder,\\n')\nopen(p,'w').write(s)\nEOF\npython scripts/check_agent_guidance.py; cd backend; python -m pytest tests/test_tool_progress_middleware.py tests/test_run_event_stream_contract.py tests/test_subagent_executor.py tests/test_task_tool_core_logic.py tests/test_agent_guidance_check.py tests/test_tool_error_handling_middleware.py -q 2>&1 | tail -3; ruff check tests; ruff format --check tests packages; cd ..; git diff --stat"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git checkout backend/packages/harness/deerflow/agents/middlewares/AGENTS.md && python scripts/check_agent_guidance.py; cd backend; T=\"tests/test_tool_error_handling_middleware.py::test_build_subagent_runtime_middlewares_threads_app_config_to_llm_middleware\"; python -m pytest $T -q 2>&1 | grep -E \"^E |passed|failed\" | head -15; mkdir /tmp/base && git -C .. archive HEAD~1 | tar x -C /tmp/base && cd /tmp/base/backend && PYTHONPATH=/tmp/base/backend/packages/harness:/tmp/base/backend python -m pytest $T -q -p no:cacheprovider 2>&1 | tail -3; PYTHONPATH=/tmp/base/backend/packages/harness python -c \"import deerflow;print(deerflow.__file__)\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git status --short; rm -rf /tmp/base /tmp/mut"
+   }
+  }
+ ],
+ "seconds": 261.7,
+ "case": "deer-flow-5214",
+ "arm": "S",
+ "edits": "diff --git a/backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py b/backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py\nindex c13724b..63c7216 100644\n--- a/backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py\n+++ b/backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py\n@@ -340,7 +340,8 @@ class ToolProgressMiddleware(AgentMiddleware[AgentState]):\n             threshold = self._stagnation_threshold\n         elif new_state.phase == \"blocked\":\n             action = \"block\"\n-            threshold = 1 if not meta.recoverable_by_model and meta.recommended_next_action == \"stop\" else self._stagnation_threshold + self._warn_escalation\n+            # Only non-recoverable results block, so \"stop\" means an immediate block.\n+            threshold = 1 if meta.recommended_next_action == \"stop\" else self._stagnation_threshold + self._warn_escalation\n         else:\n             action = \"recover\"\n             threshold = 1\ndiff --git a/backend/tests/test_subagent_executor.py b/backend/tests/test_subagent_executor.py\nindex 75c2fc4..033ade8 100644\n--- a/backend/tests/test_subagent_executor.py\n+++ b/backend/tests/test_subagent_executor.py\n@@ -3868,12 +3868,6 @@ class TestSubagentGuardrailAttribution:\n             max_turns=5,\n             timeout_seconds=30,\n         )\n-        recorder_kwargs = {}\n-        if tool_progress_recorder is not None:\n-            # Kept conditional so the pre-feature attribution cases exercise\n-            # the existing constructor surface; only the new propagation case\n-            # requires the additive recorder argument.\n-            recorder_kwargs[\"tool_progress_recorder\"] = tool_progress_recorder\n         return SubagentExecutor(\n             config=config,\n             tools=[],\n@@ -3887,7 +3881,7 @@ class TestSubagentGuardrailAttribution:\n             run_id=run_id,\n             loop_detection_recorder=loop_detection_recorder,\n             tool_promotion_recorder=tool_promotion_recorder,\n-            **recorder_kwargs,\n+            tool_progress_recorder=tool_progress_recorder,\n         )\n \n     @pytest.mark.anyio\ndiff --git a/backend/tests/test_tool_progress_middleware.py b/backend/tests/test_tool_progress_middleware.py\nindex 06e1498..cddf269 100644\n--- a/backend/tests/test_tool_progress_middleware.py\n+++ b/backend/tests/test_tool_progress_middleware.py\n@@ -1531,6 +1531,49 @@ class TestToolProgressRunEvents:\n         assert recorded.kwargs[\"changes\"][\"recommended_next_action\"] == \"unknown\"\n         assert secret not in repr(recorded)\n \n+    def test_unhashable_producer_values_still_record_the_recovery(self):\n+        \"\"\"Set membership on a list or dict raises, which would drop the event.\"\"\"\n+        journal = MagicMock()\n+        runtime = self._runtime_with_journal(journal)\n+        middleware = _make_mw(stagnation_threshold=1)\n+        request = _make_tool_request(runtime=runtime)\n+        middleware.wrap_tool_call(request, lambda _request: _make_error_message())\n+        result = _make_tool_message(\n+            \"ordinary result content\",\n+            meta_kwargs=_meta_kwargs(error_type=[\"private\"], recommended_next_action={\"private\": 1}),\n+        )\n+\n+        middleware.wrap_tool_call(request, lambda _request: result)\n+\n+        recovered = journal.record_middleware.call_args.kwargs\n+        assert recovered[\"action\"] == \"recover\"\n+        assert recovered[\"changes\"][\"error_type\"] == \"unknown\"\n+        assert recovered[\"changes\"][\"recommended_next_action\"] == \"unknown\"\n+\n+    @pytest.mark.parametrize(\"context\", [None, {\"thread_id\": \"t1\", \"run_id\": \"r1\"}])\n+    def test_runtime_without_a_recorder_is_silently_skipped(self, context, caplog):\n+        runtime = _make_runtime()\n+        runtime.context = context\n+        middleware = _make_mw(stagnation_threshold=1)\n+        request = _make_tool_request(runtime=runtime)\n+        no_results = _make_error_message()\n+\n+        with caplog.at_level(logging.WARNING, logger=_MW_LOGGER):\n+            assert middleware.wrap_tool_call(request, lambda _request: no_results) is no_results\n+\n+        assert \"Failed to record\" not in caplog.text\n+\n+    def test_lead_events_are_not_attributed_to_a_subagent(self):\n+        journal = MagicMock()\n+        runtime = self._runtime_with_journal(journal)\n+        runtime.context[\"agent_id\"] = \"custom-lead\"\n+        middleware = _make_mw(stagnation_threshold=1)\n+        request = _make_tool_request(runtime=runtime)\n+\n+        middleware.wrap_tool_call(request, lambda _request: _make_error_message())\n+\n+        assert journal.record_middleware.call_args.kwargs[\"changes\"][\"agent_id\"] is None\n+\n     def test_recorder_failure_is_fail_open(self, caplog):\n         journal = MagicMock()\n         journal.record_middleware.side_effect = RuntimeError(\"event store unavailable\")\n"
+}
