@@ -271,6 +271,38 @@ class GitStubVariable(StrEnum):
     """
 
 
+class AnotherSessionStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git_with_another_session.sh`` reads.
+    """
+
+    NOTES_BRANCH = "NOTES_BRANCH_OF_ANOTHER_SESSION"
+    """
+    The notes branch the other session fetches from ``origin``.
+    """
+
+    FETCHED_NOTES_REFERENCE = "FETCHED_NOTES_REFERENCE"
+    """
+    The reference every session of the clone fetches it into.
+    """
+
+
+class FailingFetchStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git_failing_one_fetch.sh`` reads.
+    """
+
+    FAILING_FETCH = "FAILING_FETCH"
+    """
+    Which fetch from ``origin`` fails, counted from one.
+    """
+
+    FETCH_COUNT_FILE = "FETCH_COUNT_FILE"
+    """
+    The file the stub keeps the number of those fetches in.
+    """
+
+
 class BashStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/bash.sh`` reads.

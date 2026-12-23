@@ -5,7 +5,7 @@ branch.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -15,6 +15,7 @@ from basstler.personal_notes.exceptions import (
     NotesPushRejectedError,
     NotesRepositoryNotReachedError,
     PointerNotFollowedError,
+    PointerToNoOtherRepositoryError,
     UnsafeNotesPathError,
 )
 from basstler.directory_tree import DirectoryTree
@@ -511,6 +512,141 @@ def test_notes_are_saved_beside_a_pointer_that_moves_them_nowhere(
         )
 
     assert write_a_note(notes_repository) is NotesWriteOutcome.PUSHED
+
+
+@pytest.fixture
+def fork_holding_notes(notes_repository: ScratchRepository) -> UpstreamHoldingNotes:
+    """
+    A fork the current branch tracks, whose notes branch holds no pointer; nothing names
+    where the notes are kept.
+    """
+    fork = UpstreamHoldingNotes(repository=notes_repository, name="fork")
+    fork.set_up()
+    notes_repository.publish_origin_notes_branch(files={"a-file.md": "a note\n"})
+    notes_repository.run_git(
+        "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
+    )
+    return fork
+
+
+@pytest.mark.parametrize("origin_is_named", [True, False])
+def test_nothing_is_saved_where_origin_does_not_answer(
+    fork_holding_notes: UpstreamHoldingNotes, origin_is_named: bool
+):
+    """
+    Only ``origin`` could say whether the notes are kept elsewhere.
+    """
+    repository = fork_holding_notes.repository
+    if origin_is_named:
+        repository.resolve_notes_remote_to(remote=Path("origin"))
+    origin = repository.work_remote_path
+    origin.rename(origin.with_name("unreachable.git"))
+    commit_before = fork_holding_notes.notes_commit()
+
+    with pytest.raises(NotesRepositoryNotReachedError) as raised:
+        write_a_note(repository)
+
+    assert raised.value.remote == "origin"
+    assert fork_holding_notes.notes_commit() == commit_before
+
+
+def test_notes_are_saved_to_the_upstream_where_origin_has_no_notes_branch(
+    fork_holding_notes: UpstreamHoldingNotes,
+):
+    """
+    ``origin`` answers, so nothing names another repository.
+    """
+    repository = fork_holding_notes.repository
+    repository.run_git(
+        *("push", "--quiet", "origin"), f":refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+    )
+    commit_before = fork_holding_notes.notes_commit()
+
+    assert write_a_note(repository) is NotesWriteOutcome.PUSHED
+    assert fork_holding_notes.notes_commit() != commit_before
+
+
+def test_a_missing_remote_in_a_setting_does_not_hide_the_pointer_of_origin(
+    fork_holding_notes: UpstreamHoldingNotes,
+):
+    """
+    Nothing is saved to the fork either, whose notes branch holds no pointer.
+    """
+    repository = fork_holding_notes.repository
+    repository.resolve_notes_remote_to()
+    publish_pointer(repository, notes_repository=repository.notes_remote_path)
+    repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
+    commit_before = fork_holding_notes.notes_commit()
+
+    with pytest.raises(PointerNotFollowedError):
+        write_a_note(repository)
+
+    assert fork_holding_notes.notes_commit() == commit_before
+
+
+@pytest.mark.parametrize("the_key_is_mistyped", [True, False])
+def test_a_pointer_that_names_no_other_repository_stops_a_write(
+    notes_repository, the_key_is_mistyped: bool
+):
+    """
+    Its key is mistyped, or it names the project's own repository on another host.
+    """
+    publish_pointer(
+        notes_repository, notes_repository=notes_repository.notes_remote_path
+    )
+    notes_repository.serve_origin_as(clone_url="https://one.example/a/project.git")
+    pointer = notes_repository.notes_repository_pointer(
+        repository="https://another.example/a/project.git"
+    )
+    notes_repository.publish_origin_notes_branch(
+        files={
+            ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                pointer.replace("repository =", "repositry =")
+                if the_key_is_mistyped
+                else pointer
+            )
+        }
+    )
+
+    with pytest.raises(PointerToNoOtherRepositoryError) as raised:
+        write_a_note(notes_repository)
+
+    assert raised.value.remote == "origin"
+
+
+def test_a_write_reads_one_commit_whatever_another_session_fetches(notes_repository):
+    """
+    The commit it was handed stays the one it edits.
+    """
+    branch = notes_branch(notes_repository)
+    fetched = branch.fetch_to_save()
+
+    notes_repository.run_git(
+        "update-ref", FetchedBranchReference.PERSONAL_NOTES, ScratchBranch.WORK
+    )
+
+    with ScratchWorktree(git=branch.git, commit=fetched.commit) as worktree:
+        assert worktree.commit_at(reference="HEAD") == fetched.commit
+
+
+def test_origin_named_in_the_environment_is_saved_to_beside_its_pointer(
+    notes_repository,
+):
+    """
+    What names ``origin`` wins over the pointer, as it does for the hooks.
+    """
+    publish_pointer(
+        notes_repository, notes_repository=notes_repository.notes_remote_path
+    )
+    branch = replace(
+        notes_branch(notes_repository),
+        location=PersonalNotesLocation.resolve(
+            project_root=notes_repository.project_root,
+            environment={PersonalNotesSetting.REMOTE.environment_variable: "origin"},
+        ),
+    )
+
+    assert branch.fetch_to_save().remote == "origin"
 
 
 def test_the_pointers_key_is_the_one_the_hooks_read(notes_repository):
