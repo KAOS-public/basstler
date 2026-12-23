@@ -50,10 +50,12 @@ if [ "${REPOSITORY_ANSWER%%$'\n'*}" != true ]; then
 fi
 REPOSITORY_COMMON_DIRECTORY="${REPOSITORY_ANSWER#*$'\n'}"
 # Git before 2.31, as on Debian 11, does not know --path-format: it repeats the option,
-# then names the directory as seen from PROJECT_ROOT, which is .git in every project.
+# then names the directory as seen from PROJECT_ROOT, which is .git in every project. The
+# variables a git hook hands on already led there, so they are not followed twice.
 case "${REPOSITORY_COMMON_DIRECTORY}" in
   --path-format=*)
-    REPOSITORY_COMMON_DIRECTORY="$(git -C "${PROJECT_ROOT}" \
+    REPOSITORY_COMMON_DIRECTORY="$(env -u GIT_DIR -u GIT_COMMON_DIR -u GIT_WORK_TREE \
+      git -C "${PROJECT_ROOT}" \
       -C "${REPOSITORY_COMMON_DIRECTORY#*$'\n'}" rev-parse --absolute-git-dir)" ;;
 esac
 CLAUDE_LOCAL_MD="${PROJECT_ROOT}/CLAUDE.local.md"
