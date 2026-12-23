@@ -14,7 +14,9 @@ from enum import IntEnum, StrEnum
 from pathlib import Path
 
 from basstler.bash import Bash
+from basstler.class_property import classproperty
 from basstler.exit_codes import SetupCheckExitCode
+from basstler.personal_notes.fetched_notes import FetchedNotes, NotesFetch
 from basstler.setup.locations import SetupPluginLocation
 from basstler.plugin_root import PluginRoot
 from basstler.setup.exceptions import CheckSetupFailedError
@@ -22,7 +24,7 @@ from basstler.setup.exceptions import CheckSetupFailedError
 # %% what a report is made of
 
 
-class SetupCheck(StrEnum):
+class SetupCheckName(StrEnum):
     """
     The checks check-setup.sh reports on, in the order it prints them.
     """
@@ -176,6 +178,20 @@ class CheckStatus(StrEnum):
     Context rather than a verdict.
     """
 
+    @classproperty
+    def left_to_the_user(cls) -> frozenset[CheckStatus]:
+        """
+        The statuses of a check only the user can settle.
+        """
+        return frozenset({cls.NEEDS_SETUP, cls.UNVERIFIED, cls.MISMATCHED})
+
+    @classproperty
+    def incomplete(cls) -> frozenset[CheckStatus]:
+        """
+        The statuses of a clone that is not set up yet.
+        """
+        return cls.left_to_the_user | {cls.IN_PROGRESS}
+
 
 class ReportRowField(StrEnum):
     """
@@ -225,6 +241,12 @@ class CheckResult:
     The human-readable explanation printed alongside the status.
     """
 
+    other_repositories: tuple[CheckResult, ...] = ()
+    """
+    What the check found of repositories other than the clone's own, each reported in a
+    :class:`RepositoryCheck` row.
+    """
+
     @property
     def fields(self) -> str:
         """
@@ -245,7 +267,7 @@ class SetupReport:
     The status the script exited with.
     """
 
-    results: dict[SetupCheck, CheckResult]
+    results: dict[SetupCheckName, CheckResult]
     """
     Every reported check, keyed by the check it reports on.
     """
@@ -260,7 +282,7 @@ class SetupReport:
         cls,
         *,
         process: subprocess.CompletedProcess[str],
-        requested_checks: frozenset[SetupCheck] = frozenset(SetupCheck),
+        requested_checks: frozenset[SetupCheckName] = frozenset(SetupCheckName),
     ) -> SetupReport:
         """
         Parse a finished check-setup.sh run.
@@ -284,10 +306,10 @@ class SetupReport:
             if check in RepositoryCheck:
                 repository_results.append(result)
             else:
-                results[SetupCheck(check)] = result
+                results[SetupCheckName(check)] = result
         missing_checks = [
             check
-            for check in SetupCheck
+            for check in SetupCheckName
             if check in requested_checks and check not in results
         ]
         if (
@@ -316,7 +338,7 @@ class SetupReport:
         return (
             len(fields) == len(ReportRowPosition)
             and (
-                fields[ReportRowPosition.CHECK] in SetupCheck
+                fields[ReportRowPosition.CHECK] in SetupCheckName
                 or fields[ReportRowPosition.CHECK] in RepositoryCheck
             )
             and fields[ReportRowPosition.STATUS] in CheckStatus
@@ -326,25 +348,67 @@ class SetupReport:
 # %% running the script
 
 
+class CheckSetupOption(StrEnum):
+    """
+    The check-setup.sh flags a gate passes.
+    """
+
+    ONLY = "--only"
+    """
+    Reports only the check named after it, and exits for the named checks alone.
+    """
+
+    REQUIRE_UPSTREAM = "--require-upstream"
+    """
+    Makes a project naming no upstream a check that needs setup.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class InspectedClone:
+    """
+    A clone whose setup is checked, and the plugin a session in it runs.
+    """
+
+    project_root: Path
+    """
+    The clone's root.
+    """
+
+    plugin_root: PluginRoot
+    """
+    The plugin the session runs.
+    """
+
+    has_fetched_notes: bool = False
+    """
+    Whether the clone fetched its notes just before, as a session start does.
+    """
+
+    def fetched_notes(self) -> FetchedNotes:
+        """
+        :return: The clone's notes branch, fetched at most once in this process.
+        :raises GitCommandFailed: If a remote that may have the branch cannot be read.
+        """
+        return NotesFetch(
+            project_root=self.project_root, is_already_made=self.has_fetched_notes
+        ).answer()
+
+
 @dataclass(frozen=True, kw_only=True)
 class SetupCheckScript:
     """
     check-setup.sh as it runs against one clone.
     """
 
-    project_root: Path
+    clone: InspectedClone
     """
-    The clone it inspects.
+    The clone it inspects, with the plugin it belongs to.
     """
 
     environment: Mapping[str, str]
     """
     The environment it runs in.
-    """
-
-    plugin_root: PluginRoot
-    """
-    The plugin it belongs to.
     """
 
     def run(self, *arguments: str) -> subprocess.CompletedProcess[str]:
@@ -355,13 +419,39 @@ class SetupCheckScript:
         """
         return subprocess.run(
             Bash.locate(environment=self.environment).command(
-                self.plugin_root.path_of(
+                self.clone.plugin_root.path_of(
                     location=SetupPluginLocation.SETUP_CHECK_SCRIPT
                 ),
                 *arguments,
             ),
-            cwd=self.project_root,
+            cwd=self.clone.project_root,
             env=dict(self.environment),
             capture_output=True,
             encoding="utf-8",
+        )
+
+    def report(
+        self,
+        *,
+        requested_checks: frozenset[SetupCheckName],
+        requires_upstream: bool = False,
+    ) -> SetupReport:
+        """
+        :param requested_checks: The checks to report on.
+        :param requires_upstream: Whether a project naming no upstream needs setup.
+        :return: What it reports for exactly those checks.
+        :raises CheckSetupFailedError: If it exits with a status that carries no report,
+            or its report lacks one of those checks or holds an unreadable row.
+        """
+        return SetupReport.from_completed_process(
+            process=self.run(
+                *([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []),
+                *(
+                    argument
+                    for check in SetupCheckName
+                    if check in requested_checks
+                    for argument in (CheckSetupOption.ONLY, check)
+                ),
+            ),
+            requested_checks=requested_checks,
         )

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.git.commands import GitCommandRunner
 from basstler.git.environment import GitVariable
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress
@@ -66,3 +67,19 @@ def test_lending_keeps_configuration_the_caller_set(
     ]
 
     assert kept == [str(index) for index in range(configured_before)]
+
+
+# %% what git prints
+
+
+def test_git_prints_the_same_with_the_login_lent(scratch_repository: ScratchRepository):
+    """
+    A caller asking for git's output with its whitespace gets it.
+    """
+    runner = GitHubLoginLendingRunner(working_directory=scratch_repository.project_root)
+    plain = GitCommandRunner(working_directory=scratch_repository.project_root)
+    command = ("rev-parse", "--git-dir")
+
+    assert [
+        runner.attempt(*command, strip_output=strip).output for strip in (True, False)
+    ] == [plain.attempt(*command, strip_output=strip).output for strip in (True, False)]

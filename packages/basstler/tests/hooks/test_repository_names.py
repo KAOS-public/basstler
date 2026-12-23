@@ -4,13 +4,23 @@ Tests of the repository the shell configuration reads from a remote.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
+from basstler.git.commands import GitCommandRunner
+from basstler.git.remote import Remote
+from basstler.git.remote_branch import RemoteBranch
 from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
+from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.locations import SiteProjectLocation
-from basstler.shell_configuration import ShellConfigurationFunction
+from basstler.shell_configuration import (
+    NotesSourceReference,
+    ShellConfigurationFunction,
+)
+from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.scratch_repository import ScratchRepository
 
@@ -134,3 +144,75 @@ def test_a_notes_remote_naming_no_repository_has_no_page_on_the_plan_site(
     )
 
     assert answer.strip() == "none"
+
+
+@pytest.mark.parametrize(
+    "configured_exists_at_each_fetch",
+    [(True,), (False,), (False, True), (True, False)],
+    ids=["configured", "fallback", "configured again", "fallback since"],
+)
+def test_the_package_names_the_remote_the_hooks_fetched_the_notes_from(
+    configured_repository: ScratchRepository,
+    configured_exists_at_each_fetch: tuple[bool, ...],
+):
+    """
+    The hooks fall back to the current branch's upstream remote, and the package reads
+    their notes without fetching them again.
+    """
+    repository = configured_repository
+    repository.write(relative_path="README.md", content="scratch repo\n")
+    repository.commit_everything(message="initial commit")
+    repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+    )
+    repository.track_notes_on_fork()
+    for fetch_number, configured_exists in enumerate(configured_exists_at_each_fetch):
+        RemoteBranch(
+            repository=Remote(
+                git=GitCommandRunner(working_directory=repository.project_root),
+                location="fork",
+            ),
+            name=ScratchBranch.PERSONAL_NOTES,
+        ).write(files={"a-note.md": f"note {fetch_number}"}, message="Add a note")
+        repository.resolve_notes_remote_to(
+            remote=None if configured_exists else Path("no-such-remote")
+        )
+        served = repository.configuration_output(
+            command=f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} && "
+            'printf "%s" "${ACTIVE_NOTES_REMOTE}"'
+        )
+    repository.run_git("remote", "set-url", "fork", "no-such-remote")
+
+    assert (served == "fork") is not configured_exists
+    assert (
+        PersonalNotesBranch(
+            location=PersonalNotesLocation.resolve(
+                project_root=repository.project_root, environment={}
+            ),
+            git=GitCommandRunner(working_directory=repository.project_root),
+        ).serving_remote()
+        == served
+    )
+
+
+def test_the_hooks_take_the_notes_from_a_remote_that_cannot_be_kept(
+    configured_repository: ScratchRepository,
+):
+    """
+    The upstream has the branch too, and is no fallback for a fetch that worked: a save
+    pushes to the remote the notes came from.
+    """
+    repository = configured_repository
+    repository.write(relative_path="README.md", content="scratch repo\n")
+    repository.commit_everything(message="initial commit")
+    repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+    )
+    repository.track_notes_on_fork()
+    repository.resolve_notes_remote_to()
+    repository.lock_reference(reference=NotesSourceReference.CONFIGURED_REMOTE)
+
+    assert repository.configuration_output(
+        command=f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} && "
+        'printf "%s" "${ACTIVE_NOTES_REMOTE}"'
+    ) == str(repository.notes_remote_path)

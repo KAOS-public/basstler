@@ -137,6 +137,16 @@ class ConfigurationVariable(StrEnum):
     The ref the personal-notes branch is fetched into.
     """
 
+    CONFIGURED_NOTES_SOURCE = "CONFIGURED_NOTES_SOURCE"
+    """
+    The ref keeping what the configured remote last served of the notes branch.
+    """
+
+    UPSTREAM_NOTES_SOURCES = "UPSTREAM_NOTES_SOURCES"
+    """
+    The directory of the refs keeping what each upstream remote last served of it.
+    """
+
     PULL_REQUEST_PROGRESS_DIRECTORY = "PR_PROGRESS_DIRECTORY"
     """
     The notes branch's directory of progress notes.
@@ -211,6 +221,22 @@ class InterpreterVariable(StrEnum):
     HASH_SEED = "PYTHONHASHSEED"
     """
     The seed the interpreter hashes strings with.
+    """
+
+
+class MeanwhileHookVariable(StrEnum):
+    """
+    The variables ``dataset/meanwhile-hook.sh`` reads.
+    """
+
+    WORKTREE = "MEANWHILE_WORKTREE"
+    """
+    The worktree the hook runs its command in.
+    """
+
+    COMMAND = "MEANWHILE_COMMAND"
+    """
+    The git command it runs, its words separated by spaces.
     """
 
 
@@ -303,38 +329,4 @@ class ServiceControllerStubVariable(StrEnum):
     LET_GO = "STUB_SYSTEMCTL_LET_GO"
     """
     The file whose existence lets the held calls go on.
-    """
-
-
-class SiteWorkflowRefreshStubVariable(StrEnum):
-    """
-    The variables ``dataset/stubs/site_workflow_refresh_from_environment.py`` reads.
-    """
-
-    OUTPUT = "STUB_SITE_WORKFLOW_REFRESH_OUTPUT"
-    """
-    The file whose text the stub prints; unset, it prints nothing.
-    """
-
-    FAILURE = "STUB_SITE_WORKFLOW_REFRESH_FAILURE"
-    """
-    What the stub prints to the error stream before exiting with status 1; unset, it
-    does not fail.
-    """
-
-
-class MergeWorkflowRemovalStubVariable(StrEnum):
-    """
-    The variables ``dataset/stubs/merge_workflow_removal_from_environment.py`` reads.
-    """
-
-    OUTPUT = "STUB_MERGE_WORKFLOW_REMOVAL_OUTPUT"
-    """
-    The file whose text the stub prints; unset, it prints nothing.
-    """
-
-    FAILURE = "STUB_MERGE_WORKFLOW_REMOVAL_FAILURE"
-    """
-    What the stub prints to the error stream before exiting with status 1; unset, it
-    does not fail.
     """

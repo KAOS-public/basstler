@@ -5,8 +5,9 @@ locale encoding and newline are.
 
 from __future__ import annotations
 
+import io
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePath
 
 UTF_8 = "utf-8"
 """
@@ -39,3 +40,24 @@ class TextFile:
         is written the same bytes on every platform.
         """
         self.path.write_bytes(text.encode(UTF_8))
+
+
+# %% text read from elsewhere than the file system
+
+
+class NamedTextStream(io.StringIO):
+    """
+    The text of a file read from elsewhere than the file system, such as a commit: a
+    parser that names its input in an error names the file.
+    """
+
+    def __init__(self, *, text: str, path: PurePath) -> None:
+        """
+        :param text: The file's text.
+        :param path: The path the reader knows the file by.
+        """
+        super().__init__(text)
+        self.name = path.as_posix()
+        """
+        The file's name, under the attribute every file object has it.
+        """

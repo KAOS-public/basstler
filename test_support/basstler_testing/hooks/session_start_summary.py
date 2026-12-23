@@ -9,6 +9,7 @@ import pytest
 
 import os
 
+import shlex
 import subprocess
 from enum import StrEnum
 from pathlib import PurePath
@@ -45,6 +46,11 @@ class SummaryLine(StrEnum):
     CITED_NAMES = "cited names"
     """
     Whether every module and skill the personal notes name is still shipped.
+    """
+
+    UNSAVED_EDITS = "unsaved edits"
+    """
+    Where a copy of a CLAUDE.local.md that may hold unsaved edits is.
     """
 
     PLAN = "plan"
@@ -239,14 +245,20 @@ class SummaryMessage(StrEnum):
     The notes branch could not be fetched from a repository this session cannot reach.
     """
 
-    HUB_NOT_REGISTERED = "hub_line_not_registered"
+    LOCAL_INSTRUCTIONS_COPIED = "unsaved_edits_line_copied"
     """
-    The notes branch has no hub file.
+    The old CLAUDE.local.md may have held unsaved edits, and a copy of it was kept.
     """
 
-    HUB_REGISTERED = "hub_line_registered"
+    LOCAL_INSTRUCTIONS_NOT_REPLACED = "unsaved_edits_line_not_copied"
     """
-    The hub file names the plan site, and this session's place on it.
+    The old CLAUDE.local.md may hold unsaved edits and could not be copied, so it was
+    left in place.
+    """
+
+    LOCAL_INSTRUCTIONS_NOT_RECORDED = "unsaved_edits_line_not_recorded"
+    """
+    The hash of the CLAUDE.local.md just written could not be recorded.
     """
 
     NO_GIT_IDENTITY_RECORDED = "git_identity_line_not_recorded"
@@ -269,19 +281,9 @@ class SummaryMessage(StrEnum):
     The recorded identity was written into this clone's repository-local config.
     """
 
-    SETUP_SCRIPT_MISSING = "setup_line_not_checked"
+    SETUP_NOT_CHECKED = "setup_line_not_checked"
     """
-    The check-setup.sh script is not in this checkout, so there is no verdict.
-    """
-
-    SETUP_OK = "setup_line_ok"
-    """
-    Every setup check passed.
-    """
-
-    CHECKS_NEED_SETUP = "setup_line_needs_setup"
-    """
-    The heading above the indented rows naming each check that needs setup.
+    No step of the session start gave the setup verdict.
     """
 
     DEPENDENCIES_NOT_CHECKED = "dependencies_line_not_checked"
@@ -332,34 +334,14 @@ class SummaryMessage(StrEnum):
     The plugin names no release, so there is no package of its release to install.
     """
 
-    RELEASE_MATCHING = "release_line_matching"
-    """
-    The installed package is the plugin's own release.
-    """
-
-    RELEASE_MISMATCHED = "release_line_mismatched"
-    """
-    The installed package is another release than the plugin's.
-    """
-
-    RELEASE_NOT_NAMED = "release_line_not_named"
-    """
-    The plugin names no release, so nothing pins the package to it.
-    """
-
-    RELEASE_FROM_CHECKOUT = "release_line_checkout"
-    """
-    The plugin and the package both run from the checkout the plugin sits in.
-    """
-
-    RELEASE_NOT_READ = "release_line_package_not_read"
-    """
-    The installed package's version could not be read.
-    """
-
     SESSION_START_STEPS_NOT_RUN = "session_start_steps_line_not_run"
     """
     The runner of the playbook's session-start steps failed.
+    """
+
+    SESSION_START_STEP_NOT_CHECKED = "session_start_step_line_not_checked"
+    """
+    The runner printed no row for a step whose row is never left out.
     """
 
 
@@ -389,21 +371,22 @@ def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
         slashes, as the shell writes it.
     :return: The rendered line.
     """
-    result = subprocess.run(
-        Bash.locate(environment=os.environ).command(
-            "-c",
-            'source "$1"; shift; "$@"',
-            "_",
-            str(MESSAGES_SCRIPT),
+    call = shlex.join(
+        (
             message,
             *(
                 argument.as_posix() if isinstance(argument, PurePath) else argument
                 for argument in arguments
             ),
-        ),
+        )
+    )
+    # Read from standard input, as bytes: Git Bash drops quotes of a command line's
+    # arguments, and a carriage return would become part of the last one.
+    result = subprocess.run(
+        Bash.locate(environment=os.environ).command("-s", MESSAGES_SCRIPT),
+        input=f'source "$1"\n{call}\n'.encode(),
         capture_output=True,
-        encoding="utf-8",
     )
     if result.returncode != 0:
-        pytest.fail(result.stderr)
-    return result.stdout
+        pytest.fail(result.stderr.decode())
+    return result.stdout.decode()

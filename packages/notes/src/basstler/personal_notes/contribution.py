@@ -11,6 +11,7 @@ import basstler.setup.feature_tips
 
 from basstler.class_property import classproperty
 from basstler.locations import PluginLocation
+from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.plugin import (
@@ -20,7 +21,31 @@ from basstler.playbook.plugin import (
 )
 from basstler.playbook.skill import Skill
 from basstler.session_tool import BuiltInTool, GitHubTool, SessionTool
-from basstler.setup.session_start_steps import PluginUpdatesReport
+from basstler.setup.checks import (
+    FeatureTipsCheck,
+    IgnoredLocalInstructionsCheck,
+    PackageDependenciesCheck,
+    SessionStartHookCheck,
+    ToolingFilesCheck,
+    WrittenLocalInstructionsCheck,
+)
+from basstler.setup.inspection import setup_app
+from basstler.setup.notes_checks import (
+    NotesBranchCheck,
+    NotesFileCheck,
+    StackUpstreamCheck,
+    UpstreamReviewsActionCheck,
+)
+from basstler.setup.notes_location_checks import (
+    NotesBranchNameCheck,
+    NotesPathCheck,
+    NotesRemoteCheck,
+    NotesRemoteUrlCheck,
+)
+from basstler.setup.package_steps import ReleaseComparison
+from basstler.setup.release_checks import BasstlerVersionCheck, PluginUpdatesCheck
+from basstler.setup.session_checks import GitIdentityCheck, NotesRepositoryAccessCheck
+from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
 from basstler.setup.steps import ForkSetupSteps
 
 # %% skills
@@ -68,7 +93,8 @@ class SetupPersonalNotesSkill(Skill):
 class NotesContribution(PackageContribution):
     """
     The session-start hooks that load the personal notes, write the new features' tips
-    and collect the review comments, the report on the plugin's updates, the notes'
+    and collect the review comments, the steps looking after the package and the plugin,
+    the setup checks with their verdict and the ``basstler setup`` command, the notes'
     setup skill and the setup steps left to the user.
     """
 
@@ -85,6 +111,27 @@ class NotesContribution(PackageContribution):
             SessionStartHook(
                 command=PackageModuleCommand(module=basstler.review_comments)
             ),
+            ReleaseComparison(),
             PluginUpdatesReport(),
+            SetupVerdict(),
+            NotesRemoteCheck(),
+            NotesRemoteUrlCheck(),
+            NotesBranchNameCheck(),
+            NotesPathCheck(),
+            NotesBranchCheck(),
+            NotesFileCheck(),
+            StackUpstreamCheck(),
+            UpstreamReviewsActionCheck(),
+            NotesRepositoryAccessCheck(),
+            GitIdentityCheck(),
+            BasstlerVersionCheck(),
+            PluginUpdatesCheck(),
+            ToolingFilesCheck(),
+            SessionStartHookCheck(),
+            IgnoredLocalInstructionsCheck(),
+            WrittenLocalInstructionsCheck(),
+            PackageDependenciesCheck(),
+            FeatureTipsCheck(),
+            CommandGroup(app=setup_app),
             ForkSetupSteps(),
         )

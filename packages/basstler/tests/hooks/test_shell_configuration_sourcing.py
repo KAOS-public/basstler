@@ -1,0 +1,229 @@
+"""
+Tests of what sourcing the shell configuration costs, and of the paths it works out
+without starting a program for each.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+from enum import StrEnum
+from pathlib import Path
+
+import pytest
+
+from basstler.bash import Bash
+from basstler.git.environment import GitVariable
+from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocation
+from basstler.text_file import TextFile
+from basstler_testing.constants.environment import ConfigurationVariable
+from basstler_testing.scratch_repository import ScratchRepository
+
+GIT_RUN_TRACE = "trace: built-in: git "
+"""
+What git logs once per run of a command built into it; on Windows it also logs where
+its programs are.
+"""
+
+SOURCING_GIT_RUNS = 5
+"""
+How many times sourcing the configuration runs git: for the project's top, for its git
+directory, and for the notes' branch, path and remote.
+"""
+
+
+@pytest.fixture
+def configured_repository(scratch_repository: ScratchRepository) -> ScratchRepository:
+    """
+    A scratch repository carrying the shell configuration.
+    """
+    scratch_repository.install_hook_scripts(
+        PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name
+    )
+    return scratch_repository
+
+
+# %% what sourcing costs
+
+
+def test_sourcing_the_configuration_runs_git_exactly_as_often_as_budgeted(
+    configured_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    Every hook and most modules source it, several times a session start, so a new run
+    of git fails here rather than slowing them all unnoticed.
+    """
+    trace = tmp_path / "git-runs"
+
+    configured_repository.configuration_output(
+        command=":", **{GitVariable.TRACE: str(trace)}
+    )
+
+    runs = [
+        line
+        for line in TextFile(path=trace).read().splitlines()
+        if GIT_RUN_TRACE in line
+    ]
+    assert len(runs) == SOURCING_GIT_RUNS, runs
+
+
+# %% paths worked out by the shell itself
+
+
+def test_the_configuration_finds_the_plugin_when_sourced_by_its_bare_name(
+    configured_repository: ScratchRepository,
+):
+    """
+    A person already in the hooks' directory names the file alone.
+    """
+    hooks = configured_repository.plugin_root / PluginLocation.HOOKS.value.name
+
+    plugin_root = subprocess.run(
+        Bash.locate(environment=os.environ).command(
+            "-c",
+            f"source {PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name}"
+            f' && printf "%s" "${{{BasstlerVariable.PLUGIN_ROOT}}}"',
+        ),
+        cwd=hooks,
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+        env=configured_repository.runner_environment(
+            **{
+                ClaudeCodeVariable.PROJECT_DIRECTORY: str(
+                    configured_repository.project_root
+                )
+            }
+        ),
+    ).stdout
+
+    assert plugin_root == configured_repository.configuration_value(
+        variable_name=BasstlerVariable.PLUGIN_ROOT
+    )
+
+
+class PathSpelling(StrEnum):
+    """
+    The ways a caller may write a directory's path.
+    """
+
+    NATIVE = "native"
+    """
+    With the platform's own separator, ``\\`` on Windows.
+    """
+
+    FORWARD_SLASHES = "forward_slashes"
+    """
+    With ``/`` on every platform, after the drive on Windows.
+    """
+
+    SHELL = "shell"
+    """
+    As the shell prints its own working directory, the drive a directory on Windows.
+    """
+
+    def of_directory(self, *, directory: Path) -> str:
+        """
+        :param directory: An existing directory.
+        :return: Its path, spelled this way.
+        """
+        if self is PathSpelling.NATIVE:
+            return os.fspath(directory)
+        if self is PathSpelling.FORWARD_SLASHES:
+            return directory.as_posix()
+        return subprocess.run(
+            Bash.locate(environment=os.environ).command("-c", "pwd"),
+            cwd=directory,
+            capture_output=True,
+            encoding="utf-8",
+            check=True,
+        ).stdout.removesuffix("\n")
+
+
+@pytest.mark.parametrize("spelling", PathSpelling)
+def test_the_configuration_finds_the_plugin_however_its_path_is_written(
+    configured_repository: ScratchRepository, spelling: PathSpelling
+):
+    """
+    The plugin's two directories are always written as the shell writes them.
+    """
+    hooks = configured_repository.plugin_root / PluginLocation.HOOKS.value.name
+    script = os.sep.join(
+        (
+            spelling.of_directory(directory=hooks),
+            PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
+        )
+    )
+
+    directories = subprocess.run(
+        Bash.locate(environment=os.environ).command(
+            "-c",
+            'source "$1" && printf "%s\\n" "${HOOKS_DIR}" "${PLUGIN_ROOT}"',
+            "-",
+            script,
+        ),
+        cwd=configured_repository.project_root,
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+        env=configured_repository.runner_environment(),
+    ).stdout.splitlines()
+
+    assert directories == [
+        PathSpelling.SHELL.of_directory(directory=directory)
+        for directory in (hooks, configured_repository.plugin_root)
+    ]
+
+
+@pytest.mark.parametrize("spelling", PathSpelling)
+@pytest.mark.parametrize("trailing_separators", [0, 1, 2])
+def test_an_environments_lock_is_named_after_it_however_its_path_is_written(
+    configured_repository: ScratchRepository,
+    spelling: PathSpelling,
+    trailing_separators: int,
+):
+    """
+    Without its name the lock would be the directory holding every environment's.
+    """
+    environment = configured_repository.basstler_home / "environments" / "project"
+    environment.mkdir(parents=True)
+    path = spelling.of_directory(directory=environment)
+    separator = os.sep if spelling is PathSpelling.NATIVE else "/"
+
+    lock = configured_repository.configuration_output(
+        command=f'printf "%s" "${{{ConfigurationVariable.INSTALL_LOCK}##*/}}"',
+        **{
+            BasstlerVariable.ENVIRONMENT_DIRECTORY: path
+            + separator * trailing_separators
+        },
+    )
+
+    assert lock == environment.name
+
+
+# %% the name of a project's environment
+
+
+@pytest.mark.parametrize(
+    ("git_directory", "environment_name"),
+    [
+        ("/srv/project/.git", "project-1498986909"),
+        ("/srv/project.git", "project.git-742784620"),
+        ("/.git", "/-1713039686"),
+        ("D:/project/.git", "project-3433605765"),
+        ("D:/.git", "D:-2642159397"),
+    ],
+)
+def test_a_projects_environment_keeps_its_name(
+    configured_repository: ScratchRepository, git_directory: str, environment_name: str
+):
+    """
+    Another name would leave every installed environment behind.
+    """
+    assert (
+        configured_repository.configuration_output(
+            command=f'REPOSITORY_COMMON_DIRECTORY="{git_directory}"'
+            ' && basstler_environment_name "$(basstler_project_directory)"',
+        )
+        == f"{environment_name}\n"
+    )

@@ -17,7 +17,7 @@ import basstler.setup.steps
 from basstler.github.stack_configuration import StackSetting
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.setup.locations import SetupPluginLocation
-from basstler.setup.report import CheckResult, CheckStatus, SetupCheck, SetupReport
+from basstler.setup.report import CheckResult, CheckStatus, SetupCheckName, SetupReport
 from basstler.setup.steps import SetupCommand, SetupCommandOption
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
@@ -126,7 +126,7 @@ def published_stack_settings(
 def upstream_row(
     repository: ScratchRepository,
     *arguments: str,
-    row: SetupCheck = SetupCheck.STACK_UPSTREAM,
+    row: SetupCheckName = SetupCheckName.STACK_UPSTREAM,
 ) -> CheckResult:
     """
     Run check-setup.sh and pick out one row.
@@ -268,7 +268,9 @@ def test_the_action_is_not_checked_without_an_upstream(
     upstream_repository: ScratchRepository,
 ):
     """The action is not checked without an upstream."""
-    result = upstream_row(upstream_repository, row=SetupCheck.UPSTREAM_REVIEWS_ACTION)
+    result = upstream_row(
+        upstream_repository, row=SetupCheckName.UPSTREAM_REVIEWS_ACTION
+    )
 
     assert result.status == CheckStatus.INFORMATIONAL
 
@@ -279,7 +281,9 @@ def test_an_action_not_installed_is_context_naming_the_step(
     """An action not installed is context naming the step."""
     configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
 
-    result = upstream_row(upstream_repository, row=SetupCheck.UPSTREAM_REVIEWS_ACTION)
+    result = upstream_row(
+        upstream_repository, row=SetupCheckName.UPSTREAM_REVIEWS_ACTION
+    )
 
     assert result.status == CheckStatus.INFORMATIONAL
     assert SetupCommand.INSTALL_UPSTREAM_REVIEWS_ACTION in result.detail
@@ -291,12 +295,14 @@ def test_an_action_the_step_installed_passes_the_check(
     """An action the step installed passes the check."""
     configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
     uninstalled = upstream_row(
-        upstream_repository, row=SetupCheck.UPSTREAM_REVIEWS_ACTION
+        upstream_repository, row=SetupCheckName.UPSTREAM_REVIEWS_ACTION
     )
     install_action(upstream_repository, plugin_release(uninstalled.detail))
 
     result = upstream_row(
-        upstream_repository, REQUIRE_UPSTREAM, row=SetupCheck.UPSTREAM_REVIEWS_ACTION
+        upstream_repository,
+        REQUIRE_UPSTREAM,
+        row=SetupCheckName.UPSTREAM_REVIEWS_ACTION,
     )
 
     assert result.status == CheckStatus.OK
@@ -309,7 +315,9 @@ def test_an_action_at_another_release_needs_setup(
     configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
     install_action(upstream_repository, "v0.0.1")
 
-    result = upstream_row(upstream_repository, row=SetupCheck.UPSTREAM_REVIEWS_ACTION)
+    result = upstream_row(
+        upstream_repository, row=SetupCheckName.UPSTREAM_REVIEWS_ACTION
+    )
 
     assert result.status == CheckStatus.NEEDS_SETUP
     assert "v0.0.1" in result.detail
@@ -326,6 +334,6 @@ def test_the_recorded_identity_is_read_after_the_action_check_fetched_its_branch
     configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
     install_action(upstream_repository, "v0.0.1")
 
-    result = upstream_row(upstream_repository, row=SetupCheck.GIT_IDENTITY)
+    result = upstream_row(upstream_repository, row=SetupCheckName.GIT_IDENTITY)
 
     assert result.status == CheckStatus.OK

@@ -179,6 +179,20 @@ class FeatureTipsSetup:
     session.
     """
 
+    @classmethod
+    def from_current_user(cls) -> FeatureTipsSetup:
+        """
+        :return: The setup of the user this session runs as.
+        """
+        return cls(
+            user_settings=ClaudeCodeStateLocation.state_directory()
+            / ClaudeCodeStateLocation.USER_SETTINGS,
+            tips_file=SetupUserDataLocation.FEATURE_TIPS.under_data_directory(
+                environment=os.environ
+            ),
+            in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
+        )
+
     def status(self) -> CheckResult:
         """
         :return: Whether Claude Code shows the feature tips, informational unless it
@@ -257,15 +271,7 @@ def status() -> None:
     """
     Print whether Claude Code shows the feature tips, as a status and a detail.
     """
-    setup = FeatureTipsSetup(
-        user_settings=ClaudeCodeStateLocation.state_directory()
-        / ClaudeCodeStateLocation.USER_SETTINGS,
-        tips_file=SetupUserDataLocation.FEATURE_TIPS.under_data_directory(
-            environment=os.environ
-        ),
-        in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
-    )
-    logger.info(setup.status().fields)
+    logger.info(FeatureTipsSetup.from_current_user().status().fields)
 
 
 if __name__ == "__main__":

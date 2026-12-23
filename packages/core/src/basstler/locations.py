@@ -256,8 +256,16 @@ class RepositoryStateLocation(RepositoryStateFile):
 
     PLAN_STATE_SYNC_STAMP = DIRECTORY / "plan-state-sync-sha"
     """
-    The personal-notes commit this clone last read plan state at. The shell
-    configuration's ``PLAN_STATE_SYNC_STAMP`` spells the same name.
+    The personal-notes commit every plan was last read at, unless
+    :attr:`CHECKED_PLAN_STAMPS` holds a later one. The shell configuration's
+    ``PLAN_STATE_SYNC_STAMP`` spells the same name.
+    """
+
+    CHECKED_PLAN_STAMPS = DIRECTORY / "checked-plan-shas"
+    """
+    The personal-notes commit each plan checked for updates since then was read at, in
+    a file named by its plan id. The shell configuration's ``CHECKED_PLAN_STAMPS``
+    spells the same name.
     """
 
     PERSONAL_SETTINGS_SYNC_STAMP = DIRECTORY / "personal-settings-sync-hash"
@@ -271,6 +279,28 @@ class RepositoryStateLocation(RepositoryStateFile):
     """
     The notes repository origin's pointer named when session start last followed it.
     The shell configuration's ``NOTES_REPOSITORY_RECORD`` spells the same name.
+    """
+
+
+class WorktreeStateLocation(PathEnumeration):
+    """
+    Scratch state kept per worktree, relative to that worktree's own git directory.
+    session-start.sh spells the same names.
+    """
+
+    WRITTEN_LOCAL_INSTRUCTIONS_HASH = (
+        RepositoryStateLocation.DIRECTORY / "written-local-instructions-hash"
+    )
+    """
+    The hash of the ``CLAUDE.local.md`` the last session start wrote.
+    """
+
+    UNSAVED_LOCAL_INSTRUCTIONS = (
+        RepositoryStateLocation.DIRECTORY / "unsaved-local-instructions"
+    )
+    """
+    Copies of each ``CLAUDE.local.md`` that may have held unsaved edits when a session
+    start replaced it.
     """
 
 
@@ -546,6 +576,12 @@ class ProjectLocation(ProjectFile):
     PLAYBOOK = Path("basstler_playbook.py")
     """
     The module declaring the project's own playbook, where it has one.
+    """
+
+    LOCAL_INSTRUCTIONS = Path("CLAUDE.local.md")
+    """
+    The clone's private instructions, which the session start writes and save-plan.sh
+    reads a plan out of.
     """
 
     PLAN_BRANCH_INDEX = PLANS / "_generated" / "branch-index.tsv"

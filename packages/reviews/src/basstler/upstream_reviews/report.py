@@ -124,6 +124,8 @@ class UpstreamPullRequestReport:
                 lines.append(CodeBlockLanguage.fence)
                 lines.extend(failure.lines)
                 lines.extend([CodeBlockLanguage.fence, ""])
+            if failure.omission_note is not None:
+                lines.extend([failure.omission_note, ""])
         return lines
 
     @property

@@ -45,16 +45,23 @@ from basstler.plan.merged_items.every_plan import (
     MergedItemsSummary,
 )
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
-from basstler.plan_site import merge_workflow_removal, site_workflow_refresh
+from basstler.plan_site import site_repository
 from basstler.plan_site.local_commands import ServeSettings
-from basstler.plan_site.session_start_steps import LocalServiceUpdate
+from basstler.plan_site.session_page import SessionPageLine
+from basstler.plan_site.session_start_steps import (
+    LocalServiceUpdate,
+    MergeWorkflowCleanup,
+    SiteAccessCheck,
+    SiteWorkflowUpdate,
+)
 from basstler.plan_site.user_service import SystemdUserService
-from basstler.plan_site.hub import SiteAddress
 from basstler.playbook.exceptions import PlaybookNotDeclared
 from basstler.package_map import Distribution
 from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
-from basstler.setup.report import CheckStatus, SetupCheck
+from basstler.setup.package_steps import ReleaseComparison
+from basstler.setup.report import CheckStatus, SetupCheckName
+from basstler.setup.session_start_steps import SetupVerdict
 from basstler.shell_configuration import (
     PersonalNotesSetting,
     ShellConfigurationFunction,
@@ -64,8 +71,6 @@ from basstler_testing.constants.environment import (
     ConfigurationVariable,
     FileMode,
     InterpreterStubVariable,
-    MergeWorkflowRemovalStubVariable,
-    SiteWorkflowRefreshStubVariable,
     ServiceControllerStubVariable,
     PullRequestStubVariable,
     ScrubbedEnvironmentPrefix,
@@ -78,7 +83,6 @@ from basstler_testing.constants.paths import (
     PersonalNotesPath,
     RepositoryLocation,
 )
-from basstler_testing.constants.site import SiteRepository
 from basstler_testing.executable_stubs import (
     NEEDS_SCRIPT_AS_EXECUTABLE,
     ExecutableStubDirectory,
@@ -247,14 +251,6 @@ def session_start_repository(
     scratch_repository.install_package()
     scratch_repository.replace_package_module(
         module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
-    )
-    scratch_repository.replace_package_module(
-        module=merge_workflow_removal,
-        stand_in=DatasetLocation.MERGE_WORKFLOW_REMOVAL_STUB,
-    )
-    scratch_repository.replace_package_module(
-        module=site_workflow_refresh,
-        stand_in=DatasetLocation.SITE_WORKFLOW_REFRESH_STUB,
     )
     scratch_repository.install_package_environment()
     scratch_repository.write_setup_prerequisites()
@@ -1343,17 +1339,22 @@ def test_reports_plan_as_not_applicable_on_the_notes_branch(
 
 # %% the setup line
 
+ONE_CHECK_NEEDS_SETUP = (
+    "1 check(s) need setup or could not be verified - run /setup-personal-notes:"
+)
+"""
+The setup verdict where one check is listed below it.
+"""
+
 
 def test_reports_setup_as_ok_when_every_check_passes(
     session_start_repository: ScratchRepository,
 ):
     """Reports setup as ok when every check passes."""
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.SETUP_VERDICT)
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
-        SummaryMessage.SETUP_OK
-    )
+    assert summary_value(result.stdout, SummaryLine.SETUP) == "ok"
 
 
 def unregister_the_session_start_hook(repository: ScratchRepository) -> None:
@@ -1371,7 +1372,7 @@ def test_names_every_check_that_needs_setup(
     """Names every check that needs setup."""
     unregister_the_session_start_hook(session_start_repository)
 
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.SETUP_VERDICT)
 
     failing_check = "session_start_hook"
     detail = next(
@@ -1381,9 +1382,11 @@ def test_names_every_check_that_needs_setup(
         ).stdout.splitlines()
         if row.split("\t")[0] == failing_check
     )
-    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
-        SummaryMessage.CHECKS_NEED_SETUP, "1"
-    )
+    # The script names a directory as Git Bash writes it on Windows, the verdict by its
+    # native path.
+    plugin_root = session_start_repository.plugin_root
+    detail = detail.replace(BashPath(path=plugin_root).text, plugin_root.as_posix())
+    assert summary_value(result.stdout, SummaryLine.SETUP) == ONE_CHECK_NEEDS_SETUP
     assert f"    {failing_check}: {detail}" in result.stdout
 
 
@@ -1391,9 +1394,12 @@ def test_names_every_check_that_could_not_be_verified(
     session_start_repository: ScratchRepository,
 ):
     """Names every check that could not be verified."""
-    result = publish_and_run(
+    result = run_with_playbook(
         session_start_repository,
-        {SiteWorkflowLocation.PLAN_SITE_DISPATCH: "name: Plan site dispatch\n"},
+        PlaybookSnippet.SETUP_VERDICT,
+        notes_branch_files={
+            SiteWorkflowLocation.PLAN_SITE_DISPATCH: "name: Plan site dispatch\n"
+        },
     )
 
     unverified_check, detail = next(
@@ -1406,10 +1412,8 @@ def test_names_every_check_that_could_not_be_verified(
         )
         if status == CheckStatus.UNVERIFIED
     )
-    assert unverified_check == SetupCheck.PLAN_SITE
-    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
-        SummaryMessage.CHECKS_NEED_SETUP, "1"
-    )
+    assert unverified_check == SetupCheckName.PLAN_SITE
+    assert summary_value(result.stdout, SummaryLine.SETUP) == ONE_CHECK_NEEDS_SETUP
     assert (
         f"    {unverified_check} ({CheckStatus.UNVERIFIED}): {detail}" in result.stdout
     )
@@ -1421,7 +1425,7 @@ def test_a_failing_setup_check_does_not_fail_the_hook(
     """A failing setup check does not fail the hook."""
     unregister_the_session_start_hook(session_start_repository)
 
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.SETUP_VERDICT)
 
     assert result.returncode == 0, result.stderr
     assert (
@@ -2152,10 +2156,21 @@ def test_a_hook_of_a_plugin_naming_no_release_stops(
         )
 
 
+def release_row(repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch) -> str:
+    """
+    :param repository: The fixture-built scratch repository.
+    :param monkeypatch: Names its plugin as the one the session runs.
+    :return: What the release row says of that plugin and the installed package.
+    """
+    monkeypatch.setenv(BasstlerVariable.PLUGIN_ROOT, str(repository.plugin_root))
+    return ReleaseComparison().run(project_root=repository.project_root).line
+
+
 def test_a_package_of_another_release_is_named_on_the_release_line(
     session_start_repository: ScratchRepository,
     tagged_release_repository: str,
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     """
     When the install fails, the package left in place is another release than the
@@ -2165,8 +2180,9 @@ def test_a_package_of_another_release_is_named_on_the_release_line(
         session_start_repository, tagged_release_repository
     )
 
-    result = publish_and_run(
+    result = run_with_playbook(
         session_start_repository,
+        PlaybookSnippet.PACKAGE_STEPS,
         environment={
             ConfigurationVariable.REPOSITORY_URL: tagged_release_repository,
             SearchPathVariable.EXECUTABLE_SEARCH_PATH: path_hiding_executables(
@@ -2176,19 +2192,17 @@ def test_a_package_of_another_release_is_named_on_the_release_line(
     )
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.RELEASE) == summary_message(
-        SummaryMessage.RELEASE_MISMATCHED,
-        SampleReleaseTag.OLDER,
-        version(PackageLocation.DIRECTORY.value.name),
-        session_start_repository.configuration_output(
-            command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE,
-            **{ConfigurationVariable.REPOSITORY_URL: tagged_release_repository},
-        ).strip(),
-    )
+    row = summary_value(result.stdout, SummaryLine.RELEASE)
+    monkeypatch.setenv(ConfigurationVariable.REPOSITORY_URL, tagged_release_repository)
+    assert row == release_row(session_start_repository, monkeypatch)
+    package_source = session_start_repository.configuration_output(
+        command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE
+    ).strip()
+    assert row.endswith(f"install '{package_source}'")
 
 
 def test_a_package_of_the_plugin_s_release_is_named_on_the_release_line(
-    session_start_repository: ScratchRepository,
+    session_start_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
 ):
     """
     The plugin and the package being one release is said too, naming that release.
@@ -2198,13 +2212,12 @@ def test_a_package_of_the_plugin_s_release_is_named_on_the_release_line(
     session_start_repository.release_plugin_as(version=installed_version)
     session_start_repository.install_package_environment()
 
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.PACKAGE_STEPS)
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.RELEASE) == summary_message(
-        SummaryMessage.RELEASE_MATCHING,
-        f"{ReleaseVersion.tag_prefix}{installed_version}",
-    )
+    row = summary_value(result.stdout, SummaryLine.RELEASE)
+    assert row == release_row(session_start_repository, monkeypatch)
+    assert row.endswith(f" {ReleaseVersion.tag_prefix}{installed_version}")
 
 
 def test_tells_the_session_where_the_plugin_is(
@@ -2624,7 +2637,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 15
+SESSION_START_PYTHON_STARTS = 7
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2655,7 +2668,7 @@ def test_a_session_start_starts_python_exactly_as_often_as_budgeted(
     assert len(runs) == SESSION_START_PYTHON_STARTS, runs
 
 
-# %% the plan site line
+# %% the site's repository
 
 SITE_URL = "https://owner.github.io/site/"
 
@@ -2664,191 +2677,76 @@ HUB_FILE = (
 )
 
 
-def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
-    session_start_repository: ScratchRepository,
-):
-    """Reports no hub when the notes branch has no hub file."""
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.PLAN_SITE) == summary_message(
-        SummaryMessage.HUB_NOT_REGISTERED, ScratchBranch.PERSONAL_NOTES
-    )
-
-
-def test_links_a_tracked_branch_to_its_plan_on_the_site(
-    session_start_repository: ScratchRepository,
-):
-    """Links a tracked branch to its plan on the site."""
-    result = publish_and_run(
-        session_start_repository,
-        {
-            PersonalNotesPath.BRANCH_INDEX: branch_index(
-                {ScratchBranch.WORK: PLAN_IDENTIFIER}
-            ),
-            MANIFEST_PATH: PLAN_MANIFEST,
-            SiteProjectLocation.PLAN_HUB: HUB_FILE,
-        },
-    )
-
-    assert result.returncode == 0, result.stderr
-    site_line = summary_value(result.stdout, SummaryLine.PLAN_SITE)
-    assert site_line.startswith(SITE_URL)
-    assert site_line.endswith(f"/{PLAN_IDENTIFIER}/")
-
-
-def test_links_the_plan_under_the_notes_repository_the_site_lists(
+def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
     session_start_repository: ScratchRepository,
 ):
     """
-    The site files plans under the notes repository, which need not be the checkout's.
+    The notes name a site whose repository cannot be told, so every step fails before
+    it asks GitHub anything.
     """
-    session_start_repository.serve_origin_as(
-        clone_url=SiteRepository.PROJECT.value.clone_url
-    )
-    session_start_repository.serve_notes_remote_as(
-        clone_url=SiteRepository.NOTES.value.clone_url
-    )
-    declare_playbook(session_start_repository, PlaybookSnippet.EMPTY)
+    declare_playbook(session_start_repository, PlaybookSnippet.SITE_REPOSITORY_STEPS)
+    unreadable_workflow = "not a workflow"
 
     result = publish_and_run(
         session_start_repository,
         {
-            PersonalNotesPath.BRANCH_INDEX: branch_index(
-                {ScratchBranch.WORK: PLAN_IDENTIFIER}
-            ),
-            MANIFEST_PATH: PLAN_MANIFEST,
             SiteProjectLocation.PLAN_HUB: HUB_FILE,
+            SiteWorkflowLocation.PLAN_SITE_DISPATCH: unreadable_workflow,
         },
     )
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.PLAN_SITE) == summary_message(
-        SummaryMessage.HUB_REGISTERED,
-        SITE_URL,
-        SiteAddress(site_url=SITE_URL).plan_url(
-            repository=SiteRepository.NOTES.value, plan_identifier=PLAN_IDENTIFIER
-        ),
+    lines = result.stdout.splitlines()
+    (site_row,) = (
+        row
+        for row, line in enumerate(lines)
+        if line.startswith(f"  {SummaryLine.PLAN_SITE}:")
     )
-
-
-# %% the plan site's merge workflow
-
-
-def publish_hub_and_run(
-    repository: ScratchRepository, environment: Mapping[str, str]
-) -> subprocess.CompletedProcess[str]:
-    """
-    Run session-start.sh against a notes branch that lists a plan site.
-
-    :param repository: The fixture-built scratch repository.
-    :param environment: Variables to set for the hook's run.
-    :return: The finished session-start.sh process.
-    """
-    return publish_and_run(
-        repository, {SiteProjectLocation.PLAN_HUB: HUB_FILE}, environment
+    access, workflow, removal = lines[site_row + 1 : site_row + 4]
+    with pytest.raises(TypeError) as untold:
+        site_repository.SiteRepository.from_dispatch_workflow(
+            workflow_text=unreadable_workflow
+        )
+    failure = SummaryRow.from_failure(
+        summary_label=SiteAccessCheck.summary_label, error=untold.value
     )
+    assert access == f"    {failure.summary_label}: {failure.line}"
+    for line, step in ((workflow, SiteWorkflowUpdate), (removal, MergeWorkflowCleanup)):
+        failure = SummaryRow.from_failure(
+            summary_label=step.summary_label,
+            error=untold.value,
+            retry_command=step.retry_command,
+        )
+        assert line == f"    {failure.summary_label}: {failure.line}"
+    for listed, step in (
+        (access, SiteAccessCheck),
+        (workflow, SiteWorkflowUpdate),
+        (removal, MergeWorkflowCleanup),
+    ):
+        assert [line for line in lines if f"{step.summary_label}:" in line] == [listed]
 
 
-def test_says_the_pull_request_that_removes_the_merge_workflow(
+def test_a_row_listed_below_the_plan_site_stands_alone_without_it(
     session_start_repository: ScratchRepository,
 ):
     """
-    The merge workflow an earlier release installed fails to start on every pull
-    request, so the session says what to merge to remove it.
+    A project's own playbook may check the site's access without naming its page.
     """
-    result = publish_hub_and_run(
+    declare_playbook(session_start_repository, PlaybookSnippet.SITE_ACCESS_ALONE)
+
+    result = publish_and_run(
         session_start_repository,
         {
-            MergeWorkflowRemovalStubVariable.OUTPUT: str(
-                DatasetLocation.MERGE_WORKFLOW_REMOVAL_OUTPUT
-            )
+            SiteProjectLocation.PLAN_HUB: HUB_FILE,
+            SiteWorkflowLocation.PLAN_SITE_DISPATCH: "not a workflow",
         },
     )
 
     assert result.returncode == 0, result.stderr
-    assert (
-        TextFile(path=DatasetLocation.MERGE_WORKFLOW_REMOVAL_OUTPUT).read().rstrip("\n")
-        in result.stdout
+    assert f"  {SummaryLine.PLAN_SITE}:" not in result.stdout
+    assert summary_value(result.stdout, SiteAccessCheck.summary_label).startswith(
+        NOT_CHECKED_PREFIX
     )
-
-
-def test_says_nothing_of_the_merge_workflow_when_none_is_installed(
-    session_start_repository: ScratchRepository,
-):
-    """Says nothing of the merge workflow when none is installed."""
-    result = publish_hub_and_run(session_start_repository, {})
-
-    assert result.returncode == 0, result.stderr
-    assert "merge workflow" not in result.stdout
-
-
-def test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails(
-    session_start_repository: ScratchRepository,
-):
-    """Says how to remove the merge workflow by hand when the check fails."""
-    failure = "GitHub refused the read"
-
-    result = publish_hub_and_run(
-        session_start_repository,
-        {MergeWorkflowRemovalStubVariable.FAILURE: failure},
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert merge_workflow_removal.__name__ in result.stdout
-    assert failure in result.stdout
-
-
-# %% the site workflow
-
-
-def test_says_the_site_workflow_was_brought_up_to_date(
-    session_start_repository: ScratchRepository,
-):
-    """
-    A site workflow calling basstler's build where it no longer lives fails every
-    build, so the session rewrites it and says so.
-    """
-    result = publish_hub_and_run(
-        session_start_repository,
-        {
-            SiteWorkflowRefreshStubVariable.OUTPUT: str(
-                DatasetLocation.SITE_WORKFLOW_REFRESH_OUTPUT
-            )
-        },
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert (
-        TextFile(path=DatasetLocation.SITE_WORKFLOW_REFRESH_OUTPUT).read().rstrip("\n")
-        in result.stdout
-    )
-
-
-def test_says_nothing_of_the_site_workflow_when_it_is_current(
-    session_start_repository: ScratchRepository,
-):
-    """Says nothing of the site workflow when it is current."""
-    result = publish_hub_and_run(session_start_repository, {})
-
-    assert result.returncode == 0, result.stderr
-    assert "site workflow" not in result.stdout
-
-
-def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
-    session_start_repository: ScratchRepository,
-):
-    """Says how to check the site workflow by hand when the check fails."""
-    failure = "GitHub refused the read"
-
-    result = publish_hub_and_run(
-        session_start_repository,
-        {SiteWorkflowRefreshStubVariable.FAILURE: failure},
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert site_workflow_refresh.__name__ in result.stdout
-    assert failure in result.stdout
 
 
 # %% the local site's service
@@ -2888,8 +2786,8 @@ def test_the_local_service_s_move_is_listed_below_the_plan_site(
     site_row = lines.index(
         SummaryRow(
             summary_label=SummaryLine.PLAN_SITE,
-            line=summary_message(
-                SummaryMessage.HUB_NOT_REGISTERED, ScratchBranch.PERSONAL_NOTES
+            line=SessionPageLine.NOT_REGISTERED.format(
+                branch_name=ScratchBranch.PERSONAL_NOTES
             ),
         ).rendered
     )
@@ -2939,6 +2837,7 @@ def run_with_playbook(
     repository: ScratchRepository,
     playbook_directory: PlaybookSnippet,
     environment: Mapping[str, str] | None = None,
+    notes_branch_files: Mapping[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """
     Give the project the playbook module in *playbook_directory*, then run the hook.
@@ -2946,11 +2845,14 @@ def run_with_playbook(
     :param repository: The fixture-built scratch repository.
     :param playbook_directory: The snippet whose playbook module the project declares.
     :param environment: Variables to set for this run.
+    :param notes_branch_files: Extra files of the notes branch, as
+        :func:`publish_and_run` takes them.
     :return: The finished session-start.sh process.
     """
     declare_playbook(repository, playbook_directory)
     return publish_and_run(
         repository,
+        notes_branch_files,
         environment={
             # Native text: the hook runs through Git Bash, which reads D:/a/x in this
             # path list as two POSIX paths, D and /a/x.
@@ -3005,7 +2907,7 @@ def test_the_steps_bringing_things_up_to_date_run_before_the_setup_check(
 
     assert result.returncode == 0, result.stderr
     assert "v0.0.1" in summary_value(result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION)
-    assert f"    {SetupCheck.UPSTREAM_REVIEWS_ACTION}: " not in result.stdout
+    assert f"    {SetupCheckName.UPSTREAM_REVIEWS_ACTION}: " not in result.stdout
 
 
 def test_every_step_s_row_stands_in_its_place_in_the_summary(
@@ -3055,9 +2957,7 @@ def test_the_setup_check_waits_for_a_step_slower_than_itself(
     )
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
-        SummaryMessage.SETUP_OK
-    )
+    assert summary_value(result.stdout, SummaryLine.SETUP) == "ok"
 
 
 def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook(
@@ -3067,14 +2967,9 @@ def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook
     With no module replaced by a stand-in, the runner reads what every distribution
     contributes, runs, and has its row in the summary.
     """
-    for module in (
-        basstler.github,
-        merge_workflow_removal,
-        site_workflow_refresh,
-    ):
-        session_start_repository.replace_package_module(
-            module=module, stand_in=Path(module.__file__)
-        )
+    session_start_repository.replace_package_module(
+        module=basstler.github, stand_in=Path(basstler.github.__file__)
+    )
 
     result = run_with_playbook(
         session_start_repository,
@@ -3116,6 +3011,22 @@ def test_the_checks_of_github_are_not_checked_where_the_repository_is_unknown(
         assert row.rendered in result.stdout.splitlines()
 
 
+def test_the_release_row_says_so_where_no_step_reports_it(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The package an install that failed left in place may be of a release before the
+    step, which must not go unsaid.
+    """
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.EMPTY)
+
+    assert result.returncode == 0, result.stderr
+    assert f"  {SummaryLine.SESSION_START_STEPS}:" not in result.stdout
+    assert summary_value(result.stdout, SummaryLine.RELEASE) == summary_message(
+        SummaryMessage.SESSION_START_STEP_NOT_CHECKED
+    )
+
+
 def test_a_runner_that_fails_leaves_one_row_saying_so(
     session_start_repository: ScratchRepository,
 ):
@@ -3137,8 +3048,14 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
             f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
         )
     )
+    assert summary_value(result.stdout, SummaryLine.RELEASE) == summary_message(
+        SummaryMessage.SESSION_START_STEP_NOT_CHECKED
+    )
     assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == summary_message(
         SummaryMessage.ENVIRONMENTS_NONE_REMOVED
+    )
+    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
+        SummaryMessage.SETUP_NOT_CHECKED, SetupVerdict.retry_command
     )
 
 

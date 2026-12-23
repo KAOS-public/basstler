@@ -10,6 +10,7 @@ import pytest
 import shutil
 import subprocess
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
@@ -17,7 +18,10 @@ from basstler.locations import ProjectLocation
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
-from basstler_testing.scratch_repository import initialize_bare_repository
+from basstler_testing.scratch_repository import (
+    ScratchClone,
+    initialize_bare_repository,
+)
 from basstler.text_file import TextFile
 
 # %% the branch every stack targets
@@ -31,19 +35,30 @@ The branch every stack in these tests ultimately targets.
 # %% a real fork checkout to execute against
 
 
+class GitFileNamingRemotes(StrEnum):
+    """
+    The files of a clone's git directory that hold its remotes' addresses.
+    """
+
+    CONFIGURATION = "config"
+    """
+    The clone's configuration, naming each remote.
+    """
+
+    FETCHED_HEADS = "FETCH_HEAD"
+    """
+    What the last fetch brought, and from where.
+    """
+
+
 @dataclass(kw_only=True)
-class ForkCheckout:
+class ForkCheckout(ScratchClone):
     """
     A work clone plus the bare repositories standing in for its fork and its upstream.
 
     Bare repositories live at paths ending ``<owner>/<name>.git`` and are addressed as
     ``file://`` URLs, because a remote is matched by the repository its URL names and a
     plain local path deliberately names none.
-    """
-
-    project_root: Path
-    """
-    The clone the executor runs in.
     """
 
     fork_path: Path
@@ -91,6 +106,35 @@ class ForkCheckout:
         checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
         checkout.run_git("fetch", "--quiet", RemoteName.UPSTREAM)
         return checkout
+
+    def copy_into(self, *, parent_directory: Path) -> ForkCheckout:
+        """
+        Copy the checkout with its two bare repositories, which the copy's remotes then
+        point at.
+
+        :param parent_directory: Where to put the copies, laid out as :meth:`create`
+            lays them out.
+        :return: The copy, whose clone git finds unchanged.
+        """
+        source_directory = self.project_root.parent
+        shutil.copytree(source_directory, parent_directory, dirs_exist_ok=True)
+        copy = ForkCheckout(
+            project_root=parent_directory
+            / self.project_root.relative_to(source_directory),
+            fork_path=parent_directory / self.fork_path.relative_to(source_directory),
+            upstream_path=parent_directory
+            / self.upstream_path.relative_to(source_directory),
+        )
+        for name in GitFileNamingRemotes:
+            file = TextFile(path=copy.project_root / ".git" / name)
+            file.write(
+                text=file.read().replace(
+                    source_directory.as_uri(), parent_directory.as_uri()
+                )
+            )
+        # The index records when and where each file was written, which copying changed.
+        copy.run_git("update-index", "--refresh")
+        return copy
 
     def name_the_upstream(self) -> None:
         """
@@ -184,17 +228,6 @@ class ForkCheckout:
         self.run_git("push", "--quiet", RemoteName.ORIGIN, f"{branch}:{branch}")
         self.run_git("fetch", "--quiet", RemoteName.ORIGIN)
         return commit
-
-    def lock_reference(self, *, reference: str) -> None:
-        """
-        Hold the lock git takes on a reference while it updates it, as another git
-        process doing so at the same moment does, so updating it fails.
-
-        :param reference: The full reference, such as ``refs/heads/main``.
-        """
-        lock = self.project_root / ".git" / f"{reference}.lock"
-        lock.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=lock).write(text="")
 
     def published_commit(self, *, remote: str, branch: str) -> str:
         """
