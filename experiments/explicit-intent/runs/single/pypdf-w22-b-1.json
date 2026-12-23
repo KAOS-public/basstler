@@ -1,0 +1,130 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 48867,
+  "duration_api_ms": 48794,
+  "total_cost_usd": 0.22418719999999998,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 35315,
+   "cache_read_input_tokens": 89672,
+   "output_tokens": 7394,
+   "output_tokens_details": {
+    "thinking_tokens": 4809
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 35315,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 125,
+     "cache_read_input_tokens": 35208,
+     "cache_creation_input_tokens": 5460,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5460
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Existing project functions called: `Font.from_font_resource` (`pypdf/_font.py`) and `IndirectObject.get_object` (`pypdf/generic/_base.py`).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "STATEMENTS/**/*"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_font.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Font\\.from_font_resource|Font\\(|_font import|/Font\"",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 1695,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/_font.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/_cmap.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_cmap.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class DictionaryObject|class ArrayObject|class IndirectObject",
+    "path": "pypdf/generic",
+    "output_mode": "content",
+    "-A": 110
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"Helvetica\": |\"Courier\": |CORE_FONT_METRICS|\"default\"",
+    "path": "pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content",
+    "-A": 3,
+    "head_limit": 60
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "from typing import Any\n\nfrom pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._font import Font\nfrom pypdf.generic import ArrayObject, DictionaryObject, IndirectObject\n\n\ndef load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:\n    \"\"\"\n    Load the fonts of a page's /Font resource dictionary.\n\n    Args:\n        typeface_entries: The dictionary found under /Font in the page resources.\n\n    Returns:\n        A mapping of resource names to Font objects, in the original order.\n        Entries which are not dictionaries, or whose data makes loading fail\n        with an AttributeError or TypeError, are left out.\n\n    \"\"\"\n    typefaces: dict[str, Font] = {}\n    for resource_name in typeface_entries:\n        entry = _resolve(typeface_entries[resource_name])\n        if not isinstance(entry, DictionaryObject):\n            continue\n        try:\n            typefaces[resource_name] = _load_typeface(entry)\n        except (AttributeError, TypeError):\n            pass\n    return typefaces\n\n\ndef _resolve(value: Any) -> Any:\n    \"\"\"Follow an indirect reference, if the value is one.\"\"\"\n    return value.get_object() if isinstance(value, IndirectObject) else value\n\n\ndef _resolve_array(value: Any, depth: int) -> Any:\n    \"\"\"Resolve a value and, if it is an array, its items down to the given depth.\"\"\"\n    value = _resolve(value)\n    if depth and isinstance(value, ArrayObject):\n        return ArrayObject(_resolve_array(item, depth - 1) for item in value)\n    return value\n\n\ndef _with_direct_values(pdf_font_dict: DictionaryObject) -> DictionaryObject:\n    \"\"\"\n    Return a copy of a font dictionary in which the values that Font expects to\n    be direct objects are resolved. The original dictionary is not changed.\n    \"\"\"\n    values = dict(pdf_font_dict.items())\n    for key in (\"/BaseFont\", \"/Subtype\", \"/FirstChar\"):\n        if key in values:\n            values[key] = _resolve(values[key])\n    if \"/Widths\" in values:\n        values[\"/Widths\"] = _resolve_array(values[\"/Widths\"], 1)\n\n    descendants = _resolve(values.get(\"/DescendantFonts\"))\n    if isinstance(descendants, ArrayObject):\n        direct_descendants = ArrayObject()\n        for descendant in descendants:\n            descendant = _resolve(descendant)\n            if isinstance(descendant, DictionaryObject) and \"/W\" in descendant:\n                descendant_values = dict(descendant.items())\n                # /W is an array whose items may be arrays of widths.\n                descendant_values[\"/W\"] = _resolve_array(descendant_values[\"/W\"], 2)\n                descendant = DictionaryObject(descendant_values)\n            direct_descendants.append(descendant)\n        values[\"/DescendantFonts\"] = direct_descendants\n\n    return DictionaryObject(values)\n\n\ndef _load_typeface(pdf_font_dict: DictionaryObject) -> Font:\n    \"\"\"Build one Font without altering the shared core font metrics.\"\"\"\n    font_dict = _with_direct_values(pdf_font_dict)\n    base_font = str(font_dict.get(\"/BaseFont\", \"\")).removeprefix(\"/\")\n    core_metrics = CORE_FONT_METRICS.get(base_font)\n    if core_metrics is None:\n        return Font.from_font_resource(font_dict)\n\n    # Font.from_font_resource() may hand out the shared core width table itself\n    # and write the font's /MissingWidth into it. Give this font its own copy\n    # and restore the table, so that fonts do not affect each other.\n    original_widths = dict(core_metrics.character_widths)\n    try:\n        font = Font.from_font_resource(font_dict)\n        font.character_widths = dict(font.character_widths)\n    finally:\n        core_metrics.character_widths.clear()\n        core_metrics.character_widths.update(original_widths)\n    return font\n"
+   }
+  }
+ ],
+ "seconds": 49.3,
+ "code": "from typing import Any\n\nfrom pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._font import Font\nfrom pypdf.generic import ArrayObject, DictionaryObject, IndirectObject\n\n\ndef load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:\n    \"\"\"\n    Load the fonts of a page's /Font resource dictionary.\n\n    Args:\n        typeface_entries: The dictionary found under /Font in the page resources.\n\n    Returns:\n        A mapping of resource names to Font objects, in the original order.\n        Entries which are not dictionaries, or whose data makes loading fail\n        with an AttributeError or TypeError, are left out.\n\n    \"\"\"\n    typefaces: dict[str, Font] = {}\n    for resource_name in typeface_entries:\n        entry = _resolve(typeface_entries[resource_name])\n        if not isinstance(entry, DictionaryObject):\n            continue\n        try:\n            typefaces[resource_name] = _load_typeface(entry)\n        except (AttributeError, TypeError):\n            pass\n    return typefaces\n\n\ndef _resolve(value: Any) -> Any:\n    \"\"\"Follow an indirect reference, if the value is one.\"\"\"\n    return value.get_object() if isinstance(value, IndirectObject) else value\n\n\ndef _resolve_array(value: Any, depth: int) -> Any:\n    \"\"\"Resolve a value and, if it is an array, its items down to the given depth.\"\"\"\n    value = _resolve(value)\n    if depth and isinstance(value, ArrayObject):\n        return ArrayObject(_resolve_array(item, depth - 1) for item in value)\n    return value\n\n\ndef _with_direct_values(pdf_font_dict: DictionaryObject) -> DictionaryObject:\n    \"\"\"\n    Return a copy of a font dictionary in which the values that Font expects to\n    be direct objects are resolved. The original dictionary is not changed.\n    \"\"\"\n    values = dict(pdf_font_dict.items())\n    for key in (\"/BaseFont\", \"/Subtype\", \"/FirstChar\"):\n        if key in values:\n            values[key] = _resolve(values[key])\n    if \"/Widths\" in values:\n        values[\"/Widths\"] = _resolve_array(values[\"/Widths\"], 1)\n\n    descendants = _resolve(values.get(\"/DescendantFonts\"))\n    if isinstance(descendants, ArrayObject):\n        direct_descendants = ArrayObject()\n        for descendant in descendants:\n            descendant = _resolve(descendant)\n            if isinstance(descendant, DictionaryObject) and \"/W\" in descendant:\n                descendant_values = dict(descendant.items())\n                # /W is an array whose items may be arrays of widths.\n                descendant_values[\"/W\"] = _resolve_array(descendant_values[\"/W\"], 2)\n                descendant = DictionaryObject(descendant_values)\n            direct_descendants.append(descendant)\n        values[\"/DescendantFonts\"] = direct_descendants\n\n    return DictionaryObject(values)\n\n\ndef _load_typeface(pdf_font_dict: DictionaryObject) -> Font:\n    \"\"\"Build one Font without altering the shared core font metrics.\"\"\"\n    font_dict = _with_direct_values(pdf_font_dict)\n    base_font = str(font_dict.get(\"/BaseFont\", \"\")).removeprefix(\"/\")\n    core_metrics = CORE_FONT_METRICS.get(base_font)\n    if core_metrics is None:\n        return Font.from_font_resource(font_dict)\n\n    # Font.from_font_resource() may hand out the shared core width table itself\n    # and write the font's /MissingWidth into it. Give this font its own copy\n    # and restore the table, so that fonts do not affect each other.\n    original_widths = dict(core_metrics.character_widths)\n    try:\n        font = Font.from_font_resource(font_dict)\n        font.character_widths = dict(font.character_widths)\n    finally:\n        core_metrics.character_widths.clear()\n        core_metrics.character_widths.update(original_widths)\n    return font\n",
+ "asked": [],
+ "task": "pypdf-w22",
+ "goals": [
+  "pypdf-w22"
+ ],
+ "arm": "b",
+ "repetition": 1
+}

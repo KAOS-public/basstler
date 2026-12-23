@@ -1,0 +1,97 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 21944,
+  "duration_api_ms": 21845,
+  "total_cost_usd": 0.08188939999999999,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 11478,
+   "cache_read_input_tokens": 52074,
+   "output_tokens": 3075,
+   "output_tokens_details": {
+    "thinking_tokens": 1345
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11478,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 61,
+     "cache_read_input_tokens": 14424,
+     "cache_creation_input_tokens": 2407,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2407
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "None: the code calls no existing project functions, and only reads the `adobe_glyphs` lookup table from `pypdf/_codecs` (I couldn't run it, so it's untested).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)glyph|type ?1|eexec|uni[0-9A-F]{4}|encoding",
+    "path": "<folder>/STATEMENTS",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "adobe_glyphs|eexec|def .*(glyph|type1)|uni[0-9A-F{]",
+    "path": "<folder>/pypdf",
+    "glob": "*.py",
+    "output_mode": "content",
+    "head_limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_cmap.py",
+    "offset": 300
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/adobe_glyphs.py",
+    "offset": 13930
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Read the built-in encoding of an embedded Type 1 font program.\"\"\"\n\nimport re\nfrom typing import Optional\n\nfrom ._codecs import adobe_glyphs\n\n_COMMENT = re.compile(rb\"%[^\\r\\n]*\")\n_EEXEC = re.compile(rb\"(?<!\\S)eexec(?!\\S)\")\n_ENCODING = re.compile(rb\"/Encoding(?![^\\s\\[{])\")\n_END_OF_ENCODING = re.compile(rb\"(?<![^\\s\\]}])def(?!\\S)\")\n_ENTRY = re.compile(\n    rb\"(?<!\\S)dup[ \\t]+([^\\s/]+)[ \\t]*(/[^\\s/]+)[ \\t]+put(?!\\S)\"\n)\n_CODE = re.compile(rb\"0*([0-9]{1,3})\")\n_UNI_NAME = re.compile(r\"/uni([0-9A-Fa-f]{4})\")\n\n\ndef _glyph_to_unicode(name: str) -> Optional[str]:\n    \"\"\"Resolve a glyph name (with leading slash), or return None if unknown.\"\"\"\n    if name in adobe_glyphs:\n        return adobe_glyphs[name]\n    match = _UNI_NAME.fullmatch(name)\n    if match is None:\n        return None\n    code_point = int(match.group(1), 16)\n    if 0xD800 <= code_point <= 0xDFFF:  # a lone surrogate is not text\n        return None\n    return chr(code_point)\n\n\ndef derive_encoding_from_type1_font_file(font_data: bytes) -> dict[int, str]:\n    \"\"\"\n    Derive the built-in encoding of an embedded Type 1 font program.\n\n    Args:\n        font_data: The raw bytes of the font program.\n\n    Returns:\n        A mapping from character code (0-255) to Unicode text. It is empty if\n        the font has no /Encoding section listing individual entries.\n\n    \"\"\"\n    clear_text = _EEXEC.split(_COMMENT.sub(b\"\", font_data), maxsplit=1)[0]\n    start = _ENCODING.search(clear_text)\n    if start is None:\n        return {}\n    section = clear_text[start.end():]\n    end = _END_OF_ENCODING.search(section)\n    if end is not None:\n        section = section[:end.start()]\n\n    encoding: dict[int, str] = {}\n    for raw_code, raw_name in _ENTRY.findall(section):\n        code = _CODE.fullmatch(raw_code)\n        if code is None or int(code.group(1)) > 255:\n            continue\n        text = _glyph_to_unicode(raw_name.decode(\"latin-1\"))\n        if text is not None:\n            encoding[int(code.group(1))] = text\n    return encoding\n"
+   }
+  }
+ ],
+ "seconds": 22.4,
+ "code": "\"\"\"Read the built-in encoding of an embedded Type 1 font program.\"\"\"\n\nimport re\nfrom typing import Optional\n\nfrom ._codecs import adobe_glyphs\n\n_COMMENT = re.compile(rb\"%[^\\r\\n]*\")\n_EEXEC = re.compile(rb\"(?<!\\S)eexec(?!\\S)\")\n_ENCODING = re.compile(rb\"/Encoding(?![^\\s\\[{])\")\n_END_OF_ENCODING = re.compile(rb\"(?<![^\\s\\]}])def(?!\\S)\")\n_ENTRY = re.compile(\n    rb\"(?<!\\S)dup[ \\t]+([^\\s/]+)[ \\t]*(/[^\\s/]+)[ \\t]+put(?!\\S)\"\n)\n_CODE = re.compile(rb\"0*([0-9]{1,3})\")\n_UNI_NAME = re.compile(r\"/uni([0-9A-Fa-f]{4})\")\n\n\ndef _glyph_to_unicode(name: str) -> Optional[str]:\n    \"\"\"Resolve a glyph name (with leading slash), or return None if unknown.\"\"\"\n    if name in adobe_glyphs:\n        return adobe_glyphs[name]\n    match = _UNI_NAME.fullmatch(name)\n    if match is None:\n        return None\n    code_point = int(match.group(1), 16)\n    if 0xD800 <= code_point <= 0xDFFF:  # a lone surrogate is not text\n        return None\n    return chr(code_point)\n\n\ndef derive_encoding_from_type1_font_file(font_data: bytes) -> dict[int, str]:\n    \"\"\"\n    Derive the built-in encoding of an embedded Type 1 font program.\n\n    Args:\n        font_data: The raw bytes of the font program.\n\n    Returns:\n        A mapping from character code (0-255) to Unicode text. It is empty if\n        the font has no /Encoding section listing individual entries.\n\n    \"\"\"\n    clear_text = _EEXEC.split(_COMMENT.sub(b\"\", font_data), maxsplit=1)[0]\n    start = _ENCODING.search(clear_text)\n    if start is None:\n        return {}\n    section = clear_text[start.end():]\n    end = _END_OF_ENCODING.search(section)\n    if end is not None:\n        section = section[:end.start()]\n\n    encoding: dict[int, str] = {}\n    for raw_code, raw_name in _ENTRY.findall(section):\n        code = _CODE.fullmatch(raw_code)\n        if code is None or int(code.group(1)) > 255:\n            continue\n        text = _glyph_to_unicode(raw_name.decode(\"latin-1\"))\n        if text is not None:\n            encoding[int(code.group(1))] = text\n    return encoding\n",
+ "asked": [],
+ "task": "pypdf-31",
+ "goals": [
+  "pypdf-31"
+ ],
+ "arm": "b",
+ "repetition": 1
+}

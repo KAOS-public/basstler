@@ -1,0 +1,114 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 31462,
+  "duration_api_ms": 30726,
+  "total_cost_usd": 0.14072990000000002,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 22153,
+   "cache_read_input_tokens": 74779,
+   "output_tokens": 4462,
+   "output_tokens_details": {
+    "thinking_tokens": 2481
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22153,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 119,
+     "cache_read_input_tokens": 27174,
+     "cache_creation_input_tokens": 763,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 763
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`Font.from_font_resource`, `Font._add_default_width` (private; used only when a core font without `/Widths` declares `/MissingWidth 0`), plus pypdf's `get_object` to resolve indirect references.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Build a Font object from a PDF font dictionary, including encoding, character map, widths, descriptor, for text extraction",
+    "count": 10
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_font.py",
+    "limit": 320
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "from_font_resource|\\.fonts\\b|/Font\"",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "-C": 5
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "from typing import cast\n\nfrom pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._font import Font\nfrom pypdf.generic import DictionaryObject\n\n\ndef load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:\n    \"\"\"\n    Load the fonts of a page's ``/Font`` resource dictionary for text extraction.\n\n    Args:\n        typeface_entries: The dictionary found under ``/Font`` in the page resources.\n\n    Returns:\n        A mapping of resource names to fonts, in the order of the input. Entries\n        which are not dictionaries, or whose data makes loading fail with an\n        ``AttributeError`` or a ``TypeError``, are left out.\n\n    \"\"\"\n    typefaces: dict[str, Font] = {}\n    for resource_name, entry in typeface_entries.items():\n        font_dict = entry.get_object()\n        if not isinstance(font_dict, DictionaryObject):\n            continue\n        try:\n            typefaces[resource_name] = _load_typeface(font_dict)\n        except (AttributeError, TypeError):\n            continue\n    return typefaces\n\n\ndef _load_typeface(font_dict: DictionaryObject) -> Font:\n    \"\"\"\n    Build one font without altering the shared core font metrics.\n\n    ``Font.from_font_resource`` hands out the width table of a core font itself\n    and writes ``/MissingWidth`` into it, which would leak into every later font\n    of the same name. So ``/MissingWidth`` is withheld from it in this case and\n    applied to a private copy of the widths instead.\n    \"\"\"\n    name = font_dict.get(\"/BaseFont\", \"Unknown\").removeprefix(\"/\")\n    uses_core_widths = (\n        name in CORE_FONT_METRICS\n        and \"/Widths\" not in font_dict\n        and font_dict.get(\"/Subtype\") in (\"/Type1\", \"/MMType1\", \"/TrueType\", \"/Type3\")\n    )\n    missing_width = None\n    if uses_core_widths and \"/FontDescriptor\" in font_dict:\n        descriptor = font_dict[\"/FontDescriptor\"]\n        if \"/MissingWidth\" in descriptor:\n            missing_width = cast(int, descriptor[\"/MissingWidth\"])\n            trimmed_descriptor = DictionaryObject(descriptor)\n            del trimmed_descriptor[\"/MissingWidth\"]\n            font_dict = DictionaryObject(font_dict)\n            font_dict[cast(str, \"/FontDescriptor\")] = trimmed_descriptor\n\n    font = Font.from_font_resource(font_dict)\n    # Do not let the returned font share a width table with other fonts.\n    font.character_widths = dict(font.character_widths)\n    if missing_width is not None and font.interpretable:\n        font.character_widths[\"default\"] = missing_width\n        if missing_width == 0:\n            Font._add_default_width(font.character_widths, font.font_descriptor.flags)\n    return font\n"
+   }
+  },
+  {
+   "tool": "Edit",
+   "input": {
+    "replace_all": false,
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "old_string": "font_dict[cast(str, \"/FontDescriptor\")] = trimmed_descriptor",
+    "new_string": "font_dict[NameObject(\"/FontDescriptor\")] = trimmed_descriptor"
+   }
+  },
+  {
+   "tool": "Edit",
+   "input": {
+    "replace_all": false,
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "old_string": "from pypdf.generic import DictionaryObject\n",
+    "new_string": "from pypdf.generic import DictionaryObject, NameObject\n"
+   }
+  }
+ ],
+ "seconds": 32.6,
+ "code": "from typing import cast\n\nfrom pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._font import Font\nfrom pypdf.generic import DictionaryObject, NameObject\n\n\ndef load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:\n    \"\"\"\n    Load the fonts of a page's ``/Font`` resource dictionary for text extraction.\n\n    Args:\n        typeface_entries: The dictionary found under ``/Font`` in the page resources.\n\n    Returns:\n        A mapping of resource names to fonts, in the order of the input. Entries\n        which are not dictionaries, or whose data makes loading fail with an\n        ``AttributeError`` or a ``TypeError``, are left out.\n\n    \"\"\"\n    typefaces: dict[str, Font] = {}\n    for resource_name, entry in typeface_entries.items():\n        font_dict = entry.get_object()\n        if not isinstance(font_dict, DictionaryObject):\n            continue\n        try:\n            typefaces[resource_name] = _load_typeface(font_dict)\n        except (AttributeError, TypeError):\n            continue\n    return typefaces\n\n\ndef _load_typeface(font_dict: DictionaryObject) -> Font:\n    \"\"\"\n    Build one font without altering the shared core font metrics.\n\n    ``Font.from_font_resource`` hands out the width table of a core font itself\n    and writes ``/MissingWidth`` into it, which would leak into every later font\n    of the same name. So ``/MissingWidth`` is withheld from it in this case and\n    applied to a private copy of the widths instead.\n    \"\"\"\n    name = font_dict.get(\"/BaseFont\", \"Unknown\").removeprefix(\"/\")\n    uses_core_widths = (\n        name in CORE_FONT_METRICS\n        and \"/Widths\" not in font_dict\n        and font_dict.get(\"/Subtype\") in (\"/Type1\", \"/MMType1\", \"/TrueType\", \"/Type3\")\n    )\n    missing_width = None\n    if uses_core_widths and \"/FontDescriptor\" in font_dict:\n        descriptor = font_dict[\"/FontDescriptor\"]\n        if \"/MissingWidth\" in descriptor:\n            missing_width = cast(int, descriptor[\"/MissingWidth\"])\n            trimmed_descriptor = DictionaryObject(descriptor)\n            del trimmed_descriptor[\"/MissingWidth\"]\n            font_dict = DictionaryObject(font_dict)\n            font_dict[NameObject(\"/FontDescriptor\")] = trimmed_descriptor\n\n    font = Font.from_font_resource(font_dict)\n    # Do not let the returned font share a width table with other fonts.\n    font.character_widths = dict(font.character_widths)\n    if missing_width is not None and font.interpretable:\n        font.character_widths[\"default\"] = missing_width\n        if missing_width == 0:\n            Font._add_default_width(font.character_widths, font.font_descriptor.flags)\n    return font\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "Build a Font object from a PDF font dictionary, including encoding, character map, widths, descriptor, for text extraction",
+    "count": 10
+   },
+   "answered": "1. Font.from_font_resource  (score 38.1)\npypdf/_font.py::Font.from_font_resource(pdf_font_dict: DictionaryObject) -> 'Font'  (line 219)\n  for: Load a PDF font dictionary into a Font object with its name, type, encoding, character map, glyph widths, space width and font descriptor metrics, for text extraction or text layout.\n  needs: A font that is not Type1, MMType1, TrueType or Type3 is treated as a composite (CID) font and must have a /DescendantFonts entry. [checked]\n  afterwards: The name and sub_type are the dictionary's /BaseFont and /Subtype without the leading slash, or 'Unknown' when absent. [checked]\n  afterwards: The widths always include a 'default' entry, and space_width is the non-zero width of ' ' if known; otherwise it is the default width for a fixed-pitch font and half the default width (rounded down) for other fonts. [checked]\n  afterwards: The font is marked not interpretable exactly when it is a Type3 font without /ToUnicode that has a /CharProcs glyph name outside the Adobe glyph list. [checked]\n  raises: KeyError: when a composite font has no /DescendantFonts\n  raises: AssertionError: when a /FontBBox that is used does not have exactly four numbers\n  raises: IndexError: when a CID font's /W array is truncated, for example ending in a lone start index\n  effects: changes an argument, writes output\n\n2. get_encoding  (score 21.2)\npypdf/_cmap.py::get_encoding(ft: DictionaryObject) -> tuple[Union[str, dict[int, str]], dict[Any, Any]]  (line 41)\n  for: Works out how to turn a PDF font's character codes into text, returning both the font's base encoding and its ToUnicode character map.\n  afterwards: The second item is the character map read from the font's /ToUnicode data (or from the Type1 font file when /ToUnicode is absent). [checked]\n  afterwards: When the base encoding is a table, every code up to 255 that the character map covers is replaced by chr(code), so the map is not applied on top of another translation. [checked]\n  afterwards: When the font's encoding resolves to a codec or encoding name, the first item is that string, unchanged by the character map. [checked]\n  raises: LimitReachedError: when the /ToUnicode mapping exceeds MAPPING_DICTIONARY_SIZE_LIMIT entries\n  raises: IndexError: when the /ToUnicode data or embedded Type1 font file is malformed, for example a range line with too few values or no /Encoding section\n  raises: ValueError: when a code in the /ToUnicode data is not valid hexadecimal\n  effects: writes output\n\n3. Font.as_font_resource  (score 18.4)\npypdf/_font.py::Font.as_font_resource() -> DictionaryObject  (line 305)\n  for: Build a PDF font resource dictionary (Type1 with WinAnsiEncoding) that refers to this font by name, which currently works only for the 14 Adobe core fonts.\n  afterwards: Both /BaseFont and /Name are this font's name with a leading slash. [checked]\n  afterwards: The dictionary is always a /Font of subtype /Type1 with /WinAnsiEncoding, whatever this font's own sub_type and encoding are. [checked]\n\n4. Font.text_width  (score 17.9)\npypdf/_font.py::Font.text_width(text: str = '') -> float  (line 317)\n  for: Measure how wide a string is in this font, in the font's glyph width units (not scaled by font size).\n  needs: For non-empty text, the font's character widths must contain a 'default' entry, even if every character has its own width. [checked]\n  afterwards: The result is the sum of each character's width, using the 'default' width for characters not listed. [checked]\n  afterwards: Empty text has width zero. [checked]\n  raises: KeyError: when the text is non-empty and character_widths has no 'default' entry\n\n5. fill_from_encoding  (score 17.5)\npypdf/_codecs/__init__.py::fill_from_encoding(enc: str) -> list[str]  (line 8)\n  for: Builds a 256-entry byte-to-character decoding table for a named Python codec, using the character with the same code point for any byte the codec cannot decode.\n  afterwards: The table has exactly 256 entries, one for each byte value from 0 to 255. [checked]\n  afterwards: Entry x is byte x decoded with the codec enc, or chr(x) if that byte cannot be decoded. [checked]\n\n6. TextStateManager.raw_transform  (score 17.5)\npypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.raw_transform(_a: float = 1.0, _b: float = 0.0, _c: float = 0.0, _d: float = 1.0, _e: float = 0.0, _f: float = 0.0) -> dict[int, float]  (line 127)\n  for: Builds a six-element PDF affine matrix (a to f, identity by default) as a dictionary keyed 0 to 5.\n  afterwards: The result maps keys 0 to 5 to the arguments a to f converted to float, with no other keys. [checked]\n  raises: ValueError: when a string argument cannot be read as a number\n  raises: TypeError: when an argument cannot be converted to float\n\n7. StreamObject.hash_value_data  (score 17.4)\npypdf/generic/_data_structures.py::StreamObject.hash_value_data() -> bytes  (line 993)\n  for: Builds the byte string used to identify a stream by value, including its content data.\n  afterwards: The result is the generic object value bytes followed by the stream's data as returned by get_data (decoded for encoded streams). [checked]\n  raises: PdfReadError: when an encoded stream cannot be decoded\n  effects: changes its object, runs a program\n\n8. rev_encoding  (score 15.1)\npypdf/_codecs/__init__.py::rev_encoding(enc: list[str]) -> dict[str, int]  (line 18)\n  for: Inverts a byte-to-character decoding table into a character-to-byte-value lookup for encoding text, leaving out unused positions marked with the NUL character.\n  needs: The table has at least 256 entries; only the first 256 are used. [checked]\n  needs: No character other than NUL appears more than once among the first 256 entries. [checked]\n  afterwards: Each non-NUL character among the first 256 entries maps to its position in the table. [checked]\n  afterwards: The keys are exactly the non-NUL characters among the first 256 entries, so NUL is never a key. [checked]\n  raises: AssertionError: when a non-NUL character appears twice in the first 256 entries (not checked if Python runs with -O, where the later position wins)\n  raises: IndexError: when the table has fewer than 256 entries and no duplicate is hit first\n\n9. TextStateParams.font_size_matrix  (score 14.7)\npypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.font_size_matrix() -> list[float]  (line 84)\n  for: Builds the 6-element PDF matrix that scales text by the font size and horizontal scaling and shifts it vertically by the text rise.\n  afterwards: The horizontal scale is the font size times Tz/100, the vertical scale is the font size, the vertical offset is the text rise Ts, and all other entries are zero. [checked]\n\n10. _get_fonts_walk.<locals>.process_font  (score 14.3)\npypdf/_page.py::_get_fonts_walk.<locals>.process_font(f: DictionaryObject) -> None  (line 2279)\n  for: Record one font's name as used in a document and, if its font program is included in the file, also as embedded.\n  afterwards: The font's /BaseFont name, if present, is added to the enclosing set of used fonts. [unchecked]\n  afterwards: A font with /CharProcs or a font file in its own or first descendant's descriptor is added to the embedded set, named by /BaseFont or else by its /Subtype in parentheses. [unchecked]\n  raises: KeyError: when an embedded font has neither /BaseFont nor /Subtype\n  effects: changes an argument"
+  }
+ ],
+ "task": "pypdf-w22",
+ "goals": [
+  "pypdf-w22"
+ ],
+ "arm": "c",
+ "repetition": 1
+}

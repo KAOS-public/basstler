@@ -1,0 +1,123 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 16000,
+  "duration_api_ms": 12125,
+  "total_cost_usd": 0.09390509999999999,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 17969,
+   "cache_read_input_tokens": 51331,
+   "output_tokens": 1688,
+   "output_tokens_details": {
+    "thinking_tokens": 418
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 17969,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 137,
+     "cache_read_input_tokens": 22452,
+     "cache_creation_input_tokens": 1301,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1301
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`ActionsBudget.has_daily_ceilings`, `UsageReport.measure`, `UsageReport.flagged`, `WorkflowUsage.summary`",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "List all GitHub Actions runs of a repository created since a given time, across all pages",
+    "count": 10
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Judge a workflow's daily run and job counts against the budget ceilings, giving a level; count jobs of runs; normalize workflow file name",
+    "count": 10
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/actions_usage.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (get_pages|limits_of|has_daily_ceilings|_pages|get)\\b",
+    "path": "<folder>/packages/github/src/basstler/github",
+    "output_mode": "content",
+    "-A": 40
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/plan/**/*.{py,toml}"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nTelling a developer which GitHub Actions workflows are using up their daily budget.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom datetime import UTC, datetime\n\nfrom basstler.github.actions_usage import (\n    ActionsBudget,\n    GitHubReader,\n    Repository,\n    UsageReport,\n)\n\n\ndef describe_ci_overspend(\n    github: GitHubReader, repository: Repository, budget: ActionsBudget\n) -> tuple[str, ...]:\n    \"\"\"\n    :param github: Where the runs and jobs are read from.\n    :param repository: The repository whose runs are counted.\n    :param budget: The budget whose daily ceilings the counts are compared with.\n    :return: One line for each workflow approaching or over a ceiling in the last 24\n        hours; empty, without asking GitHub, when the budget sets no daily ceilings.\n    \"\"\"\n    if not budget.has_daily_ceilings:\n        return ()\n    report = UsageReport.measure(github, repository, budget, datetime.now(UTC))\n    return tuple(usage.summary() for usage in report.flagged)\n"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "basstler",
+    "path": "<folder>/packages/plan/pyproject.toml",
+    "output_mode": "content"
+   }
+  }
+ ],
+ "seconds": 17.0,
+ "code": "\"\"\"\nTelling a developer which GitHub Actions workflows are using up their daily budget.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom datetime import UTC, datetime\n\nfrom basstler.github.actions_usage import (\n    ActionsBudget,\n    GitHubReader,\n    Repository,\n    UsageReport,\n)\n\n\ndef describe_ci_overspend(\n    github: GitHubReader, repository: Repository, budget: ActionsBudget\n) -> tuple[str, ...]:\n    \"\"\"\n    :param github: Where the runs and jobs are read from.\n    :param repository: The repository whose runs are counted.\n    :param budget: The budget whose daily ceilings the counts are compared with.\n    :return: One line for each workflow approaching or over a ceiling in the last 24\n        hours; empty, without asking GitHub, when the budget sets no daily ceilings.\n    \"\"\"\n    if not budget.has_daily_ceilings:\n        return ()\n    report = UsageReport.measure(github, repository, budget, datetime.now(UTC))\n    return tuple(usage.summary() for usage in report.flagged)\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "List all GitHub Actions runs of a repository created since a given time, across all pages",
+    "count": 10
+   },
+   "answered": "1. ViewedMarking.listed_paths  (score 26.6)\npackages/review-triage/src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths(outcome: TriageOutcome) -> AttemptedGraphQLRequest  (line 229)\n  for: Fetches from GitHub the paths of all files changed in a triaged pull request, across every page, checking that it has not been pushed to since triage.\n  afterwards: Unless GitHub refused, the result's value is a frozen set of the paths of every file GitHub lists in the pull request. [checked]\n  afterwards: If GitHub refused the listing, the result carries its refusals instead of raising an error. [unchecked]\n  raises: PullRequestHeadMoved: when a listed page shows a head commit other than the triaged one\n  effects: reads files, uses the network\n\n2. RunListing.read  (score 25.3)\npackages/github/src/basstler/github/run_listing.py::RunListing.read(client: GitHubReader, repository: Repository, branch: str) -> RunListing  (line 82)\n  for: Fetches from GitHub the latest GitHub Actions workflow runs (CI runs) on one branch of a repository.\n  afterwards: The listing holds at most one page of runs, the maximum GitHub lists on a page. [checked]\n  afterwards: The runs are ordered newest first by start time. [checked]\n  raises: ValidationError: when GitHub's reply does not have the shape of a run listing\n  effects: uses the network\n\n3. GitHubReader.get_entries  (score 24.8)\npackages/github/src/basstler/github/client.py::GitHubReader.get_entries(path: str) -> list[dict[str, Any]]  (line 78)\n  for: Lists all items of a paginated GitHub listing as one flat list across all pages.\n  needs: The path is that of a listing whose pages are JSON lists. [unchecked]\n  needs: The path has no page number in its query. [checked]\n  afterwards: The result is the entries of every page joined into one list, first page first, without the page boundaries. [unchecked]\n  raises: GitHubRequestFailed: the API refuses a page\n  raises: GitHubUnreachableError: a page request gets no answer\n  raises: GitHubCredentialUnavailableError: a token is needed and none is available\n  effects: uses the network\n\n4. GitHubRepository.labels  (score 24.8)\npackages/github/src/basstler/github/repository_access.py::GitHubRepository.labels() -> set[str]  (line 355)\n  for: Gets the names of all labels defined on the repository, across every page.\n  afterwards: The result is the set of names of all the repository's labels, without colours or descriptions. [unchecked]\n  effects: uses the network\n\n5. Repository.workflow_page_url  (score 23.6)\npackages/github/src/basstler/github/repository.py::Repository.workflow_page_url(workflow: Path) -> str  (line 277)\n  for: Gives the web page for a GitHub Actions workflow, listing its runs and letting you enable it, from the workflow's file path.\n  afterwards: The result is the repository's /actions/workflows/ page for the file's base name only, dropping its directories. [checked]\n\n6. Repository.workflow_run_url  (score 23.0)\npackages/github/src/basstler/github/repository.py::Repository.workflow_run_url(run: int) -> str  (line 263)\n  for: Gives the web link to one GitHub Actions workflow run in this repository.\n  afterwards: The result is the repository's GitHub page followed by /actions/runs/ and the run number given. [checked]\n\n7. ForkLabels.labels_url  (score 22.9)\npackages/notes/src/basstler/setup/steps.py::ForkLabels.labels_url() -> str  (line 190)\n  for: Gives the link to the GitHub page where a repository's labels are created by hand.\n  afterwards: The result is the /labels page of the step's repository on github.com. [checked]\n\n8. SiteSummary.skipped_pages  (score 22.2)\npackages/hub/src/basstler/plan_site/hub_page.py::SiteSummary.skipped_pages() -> list[SkippedPage]  (line 553)\n  for: Lists every plan and repository that the site build left out, across the whole site.\n  afterwards: For each repository in order, it holds the whole repository if it was left out, and otherwise that repository's skipped plans. [checked]\n\n9. FinishedRun.url  (score 22.0)\npackages/github/src/basstler/github/main_failure.py::FinishedRun.url() -> str  (line 132)\n  for: Gives the link to the test run's page on GitHub.\n  afterwards: The link is the repository's workflow run URL for this run's identifier. [checked]\n\n10. ForkActions.instructions  (score 21.8)\npackages/notes/src/basstler/setup/steps.py::ForkActions.instructions() -> list[str]  (line 259)\n  for: Lists how to turn on GitHub Actions for a forked repository.\n  afterwards: The first line links to the repository's Actions page on GitHub. [checked]\n  afterwards: A second line says nothing is needed if workflows are already listed or the repository is not a fork. [checked]"
+  },
+  {
+   "asked": {
+    "goal": "Judge a workflow's daily run and job counts against the budget ceilings, giving a level; count jobs of runs; normalize workflow file name",
+    "count": 10
+   },
+   "answered": "1. WorkflowUsage.level  (score 61.3)\npackages/github/src/basstler/github/actions_usage.py::WorkflowUsage.level() -> UsageLevel  (line 105)\n  for: Tells whether a GitHub Actions workflow is within budget, approaching its daily ceiling or over it, judged by the worse of its run count and job count.\n  afterwards: The result is over ceiling exactly when the runs or the jobs have a ceiling and have reached or passed both it and its warning fraction. [checked]\n  afterwards: The result is within budget exactly when each count either has no ceiling or is below the warning fraction of its ceiling. [checked]\n\n2. WorkflowUsage.summary  (score 57.8)\npackages/github/src/basstler/github/actions_usage.py::WorkflowUsage.summary() -> str  (line 131)\n  for: Describes one workflow's runs and jobs in the last 24 hours against its daily ceilings, with its budget level, as a line of human-readable text.\n  afterwards: The line starts with the workflow file name followed by its usage level, and ends by naming the 24-hour period. [checked]\n  afterwards: Each count is shown as 'N of CEILING runs' or 'N of CEILING jobs' when it has a ceiling, and as 'N runs' or 'N jobs' when it has none. [checked]\n\n3. ActionsBudget.has_daily_ceilings  (score 51.3)\npackages/github/src/basstler/github/actions_budget.py::ActionsBudget.has_daily_ceilings() -> bool  (line 377)\n  for: Tells whether the budget caps the runs or jobs per day of any workflow.\n  afterwards: True exactly when the defaults or any override set a runs-per-day or jobs-per-day ceiling. [checked]\n\n4. UsageReport.is_over_budget  (score 45.6)\npackages/github/src/basstler/github/actions_usage.py::UsageReport.is_over_budget() -> bool  (line 230)\n  for: Answers whether any workflow has exceeded (reached or passed) a daily Actions ceiling.\n  afterwards: The result is true exactly when at least one workflow's level is over ceiling; merely approaching a ceiling does not count, and an empty report gives false. [checked]\n\n5. UsageReport.flagged  (score 42.6)\npackages/github/src/basstler/github/actions_usage.py::UsageReport.flagged() -> tuple[WorkflowUsage, ...]  (line 221)\n  for: Lists only the workflows that are approaching or over a daily Actions ceiling.\n  afterwards: The result holds exactly the usages whose level is not within budget, in the report's order. [checked]\n\n6. UncountableJobs.problem  (score 38.3)\npackages/github/src/basstler/github/exceptions.py::UncountableJobs.problem() -> str  (line 453)\n  for: Describes why a push-triggered workflow's job count cannot be checked against its ceiling.\n  afterwards: The description gives as causes a matrix computed at run time or a reusable workflow from another repository. [checked]\n  afterwards: The description concludes that the workflow's jobs cannot be counted. [checked]\n\n7. JobTimeoutOverCeiling.suggest_correction  (score 33.1)\npackages/github/src/basstler/github/exceptions.py::JobTimeoutOverCeiling.suggest_correction() -> str  (line 367)\n  for: Gives the advice for a job timeout above the ceiling: lower the job's timeout or raise the ceiling in the budget file.\n  afterwards: The advice offers lowering the timeout of the named job. [checked]\n  afterwards: The advice alternatively offers raising the workflow's ceiling in the budget file. [checked]\n\n8. UsageReport.markdown  (score 32.5)\npackages/github/src/basstler/github/actions_usage.py::UsageReport.markdown() -> str  (line 237)\n  for: Renders the Actions usage report as a Markdown table of workflow, runs, jobs and budget level, suitable for a GitHub job summary.\n  afterwards: The result begins with the header row for Workflow, Runs, Jobs and Level, followed by the separator row. [checked]\n  afterwards: Every workflow in the report has a row with its name, run count, job count and level. [checked]\n\n9. WorkflowUsage.annotation  (score 31.6)\npackages/github/src/basstler/github/actions_usage.py::WorkflowUsage.annotation() -> str  (line 140)\n  for: Formats a workflow's usage line for a GitHub Actions log, marked as a warning annotation when the workflow is near or over its daily ceiling.\n  afterwards: The result is the summary line, prefixed with the ::warning:: workflow command only when the level is not within budget. Nothing is printed. [checked]\n\n10. TooManyJobsOnEveryPush.problem  (score 30.7)\npackages/github/src/basstler/github/exceptions.py::TooManyJobsOnEveryPush.problem() -> str  (line 436)\n  for: Describes the budget violation of a workflow that starts more jobs on each push than it is allowed.\n  afterwards: The description states the most jobs one push runs and then the ceiling they exceed. [checked]"
+  }
+ ],
+ "task": "basstler-w3",
+ "goals": [
+  "basstler-w3"
+ ],
+ "arm": "c",
+ "repetition": 1
+}

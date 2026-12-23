@@ -1,0 +1,109 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 43833,
+  "duration_api_ms": 43753,
+  "total_cost_usd": 0.16720859999999999,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 24292,
+   "cache_read_input_tokens": 48446,
+   "output_tokens": 6518,
+   "output_tokens_details": {
+    "thinking_tokens": 4014
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24292,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 67,
+     "cache_read_input_tokens": 23914,
+     "cache_creation_input_tokens": 5731,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5731
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`pypdf.generic._image_inline.is_followed_by_binary_data`",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)inline image|\\bEI\\b|read_non_whitespace|skip_over_whitespace|WHITESPACES|LimitReachedError",
+    "path": "<folder>/STATEMENTS",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "pypdf/**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/generic/_image_inline.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_image_inline.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_utils.py",
+    "offset": 150,
+    "limit": 100
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "extract_inline_|_read_inline_image|/BPC",
+    "path": "<folder>/pypdf/generic/_data_structures.py",
+    "output_mode": "content",
+    "-B": 3,
+    "-A": 25
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Extraction of the samples of inline images without a compression filter.\"\"\"\n\nfrom io import BytesIO\nfrom typing import Any, BinaryIO\n\nfrom .errors import LimitReachedError, PdfReadError\nfrom .generic._image_inline import is_followed_by_binary_data\n\n_BLANKS = (b\" \", b\"\\t\", b\"\\r\", b\"\\n\", b\"\\x00\")\n_CHUNK_SIZE = 8192\n\n\ndef _bits_per_pixel(settings: dict[str, Any]) -> Any:\n    \"\"\"Return the number of bits per pixel, or None if it is unknown.\"\"\"\n    color_space = settings.get(\"/CS\", \"\")\n    if isinstance(color_space, list):\n        color_space = color_space[0] if color_space else \"\"\n    if not isinstance(color_space, str):\n        color_space = \"\"\n    if \"RGB\" in color_space:\n        return 24\n    if \"CMYK\" in color_space:\n        return 32\n    default = 8 if color_space in {\"/I\", \"/G\", \"/Indexed\", \"/DeviceGray\"} else None\n    return settings.get(\"/BPC\", default)\n\n\ndef _read_after_blanks(stream: BinaryIO) -> bytes:\n    \"\"\"Read the next byte which is not a blank; empty at the end of the stream.\"\"\"\n    token = stream.read(1)\n    while token in _BLANKS:\n        token = stream.read(1)\n    return token\n\n\ndef _is_end_marker(stream: BinaryIO, position: int) -> bool:\n    \"\"\"Check whether the \"EI\" found at the given position closes the image. Moves the stream.\"\"\"\n    preceded_by_blank = False\n    if position > 0:\n        stream.seek(position - 1)\n        preceded_by_blank = stream.read(1) in _BLANKS\n\n    stream.seek(position + 2)\n    if stream.read(1) not in _BLANKS:\n        return False\n    token = _read_after_blanks(stream)\n    if not preceded_by_blank and token not in (b\"Q\", b\"E\"):\n        return False\n\n    # The appended blank terminates an operator which ends at the end of the stream,\n    # like the final \"Q\". Signs are removed to recognize signed numbers as such.\n    ahead = token + stream.read(9)\n    return not is_followed_by_binary_data(BytesIO(ahead.lstrip(b\"+-\") + b\" \"))\n\n\ndef _read_up_to_end_marker(stream: BinaryIO) -> bytes:\n    \"\"\"Return everything before the closing \"EI\" and leave the stream on it.\"\"\"\n    start = stream.tell()\n    data = bytearray()\n    search_from = 0\n    while True:\n        stream.seek(start + len(data))\n        chunk = stream.read(_CHUNK_SIZE)\n        if not chunk:\n            raise PdfReadError(\"Unexpected end of stream\")\n        data += chunk\n        position = data.find(b\"EI\", search_from)\n        while position >= 0:\n            if _is_end_marker(stream, start + position):\n                stream.seek(start + position)\n                return bytes(data[:position])\n            position = data.find(b\"EI\", position + 1)\n        # The last byte might be the \"E\" of a marker split between two chunks.\n        search_from = len(data) - 1\n\n\ndef load_unfiltered_image_samples(\n    *, stream: BinaryIO, settings: dict[str, Any], remaining_bytes: int, max_sample_length: int\n) -> bytes:\n    \"\"\"\n    Read the data of an inline image which has no filter.\n\n    Args:\n        stream: The content stream, positioned at the first data byte.\n        settings: The dictionary of the inline image.\n        remaining_bytes: The number of bytes left in the stream.\n        max_sample_length: The maximum data length allowed by the image dimensions.\n\n    Returns:\n        The raw image data. The stream is left on the closing \"EI\".\n\n    Raises:\n        LimitReachedError: If the image dimensions require more than max_sample_length bytes.\n        PdfReadError: If the stream ends before the closing \"EI\" is found.\n\n    \"\"\"\n    bits = _bits_per_pixel(settings)\n    width = settings.get(\"/W\")\n    height = settings.get(\"/H\")\n    if (\n        isinstance(bits, (int, float)) and bits > 0\n        and isinstance(width, int) and isinstance(height, int)\n    ):\n        length = -(-width * bits // 8) * height\n        if length > max_sample_length:\n            raise LimitReachedError(\n                f\"Inline image data length {length} exceeds the limit of {max_sample_length}.\"\n            )\n        if 0 < length < remaining_bytes:\n            data = stream.read(int(length))\n            if _read_after_blanks(stream):\n                stream.seek(-1, 1)\n            return data\n\n    return _read_up_to_end_marker(stream)\n"
+   }
+  }
+ ],
+ "seconds": 44.3,
+ "code": "\"\"\"Extraction of the samples of inline images without a compression filter.\"\"\"\n\nfrom io import BytesIO\nfrom typing import Any, BinaryIO\n\nfrom .errors import LimitReachedError, PdfReadError\nfrom .generic._image_inline import is_followed_by_binary_data\n\n_BLANKS = (b\" \", b\"\\t\", b\"\\r\", b\"\\n\", b\"\\x00\")\n_CHUNK_SIZE = 8192\n\n\ndef _bits_per_pixel(settings: dict[str, Any]) -> Any:\n    \"\"\"Return the number of bits per pixel, or None if it is unknown.\"\"\"\n    color_space = settings.get(\"/CS\", \"\")\n    if isinstance(color_space, list):\n        color_space = color_space[0] if color_space else \"\"\n    if not isinstance(color_space, str):\n        color_space = \"\"\n    if \"RGB\" in color_space:\n        return 24\n    if \"CMYK\" in color_space:\n        return 32\n    default = 8 if color_space in {\"/I\", \"/G\", \"/Indexed\", \"/DeviceGray\"} else None\n    return settings.get(\"/BPC\", default)\n\n\ndef _read_after_blanks(stream: BinaryIO) -> bytes:\n    \"\"\"Read the next byte which is not a blank; empty at the end of the stream.\"\"\"\n    token = stream.read(1)\n    while token in _BLANKS:\n        token = stream.read(1)\n    return token\n\n\ndef _is_end_marker(stream: BinaryIO, position: int) -> bool:\n    \"\"\"Check whether the \"EI\" found at the given position closes the image. Moves the stream.\"\"\"\n    preceded_by_blank = False\n    if position > 0:\n        stream.seek(position - 1)\n        preceded_by_blank = stream.read(1) in _BLANKS\n\n    stream.seek(position + 2)\n    if stream.read(1) not in _BLANKS:\n        return False\n    token = _read_after_blanks(stream)\n    if not preceded_by_blank and token not in (b\"Q\", b\"E\"):\n        return False\n\n    # The appended blank terminates an operator which ends at the end of the stream,\n    # like the final \"Q\". Signs are removed to recognize signed numbers as such.\n    ahead = token + stream.read(9)\n    return not is_followed_by_binary_data(BytesIO(ahead.lstrip(b\"+-\") + b\" \"))\n\n\ndef _read_up_to_end_marker(stream: BinaryIO) -> bytes:\n    \"\"\"Return everything before the closing \"EI\" and leave the stream on it.\"\"\"\n    start = stream.tell()\n    data = bytearray()\n    search_from = 0\n    while True:\n        stream.seek(start + len(data))\n        chunk = stream.read(_CHUNK_SIZE)\n        if not chunk:\n            raise PdfReadError(\"Unexpected end of stream\")\n        data += chunk\n        position = data.find(b\"EI\", search_from)\n        while position >= 0:\n            if _is_end_marker(stream, start + position):\n                stream.seek(start + position)\n                return bytes(data[:position])\n            position = data.find(b\"EI\", position + 1)\n        # The last byte might be the \"E\" of a marker split between two chunks.\n        search_from = len(data) - 1\n\n\ndef load_unfiltered_image_samples(\n    *, stream: BinaryIO, settings: dict[str, Any], remaining_bytes: int, max_sample_length: int\n) -> bytes:\n    \"\"\"\n    Read the data of an inline image which has no filter.\n\n    Args:\n        stream: The content stream, positioned at the first data byte.\n        settings: The dictionary of the inline image.\n        remaining_bytes: The number of bytes left in the stream.\n        max_sample_length: The maximum data length allowed by the image dimensions.\n\n    Returns:\n        The raw image data. The stream is left on the closing \"EI\".\n\n    Raises:\n        LimitReachedError: If the image dimensions require more than max_sample_length bytes.\n        PdfReadError: If the stream ends before the closing \"EI\" is found.\n\n    \"\"\"\n    bits = _bits_per_pixel(settings)\n    width = settings.get(\"/W\")\n    height = settings.get(\"/H\")\n    if (\n        isinstance(bits, (int, float)) and bits > 0\n        and isinstance(width, int) and isinstance(height, int)\n    ):\n        length = -(-width * bits // 8) * height\n        if length > max_sample_length:\n            raise LimitReachedError(\n                f\"Inline image data length {length} exceeds the limit of {max_sample_length}.\"\n            )\n        if 0 < length < remaining_bytes:\n            data = stream.read(int(length))\n            if _read_after_blanks(stream):\n                stream.seek(-1, 1)\n            return data\n\n    return _read_up_to_end_marker(stream)\n",
+ "asked": [],
+ "task": "pypdf-w11",
+ "goals": [
+  "pypdf-w11"
+ ],
+ "arm": "b",
+ "repetition": 1
+}

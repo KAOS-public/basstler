@@ -1,0 +1,95 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 25549,
+  "duration_api_ms": 25464,
+  "total_cost_usd": 0.0948035,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 13026,
+   "cache_read_input_tokens": 37135,
+   "output_tokens": 3897,
+   "output_tokens_details": {
+    "thinking_tokens": 1752
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13026,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 80,
+     "cache_read_input_tokens": 15040,
+     "cache_creation_input_tokens": 3339,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3339
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Existing project functions called: `read_non_whitespace` from `pypdf/_utils.py` (the code also raises `PdfReadError`, `PdfStreamError` and `LimitReachedError` from `pypdf/errors.py`).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def read_non_whitespace|def skip_over_whitespace|def read_until_whitespace|def skip_over_comment|class LimitReachedError|class PdfStreamError|class PdfReadError|WHITESPACES|endstream|def read_until_regex",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_utils.py",
+    "offset": 140,
+    "limit": 140
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 520,
+    "limit": 160
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/errors.py"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Extraction of the raw body of a PDF stream object.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import BinaryIO\n\nfrom ._utils import read_non_whitespace\nfrom .errors import LimitReachedError, PdfReadError, PdfStreamError\n\n_ENDSTREAM = b\"endstream\"\n\n\ndef extract_raw_body(stream: BinaryIO, declared_length: int | None, strict: bool, max_length: int) -> bytes | None:\n    \"\"\"\n    Read the raw body of the stream object following a dictionary.\n\n    Args:\n        stream: Binary file object positioned just after the closing ``>>``.\n        declared_length: The resolved stream length. ``None`` if the dictionary\n            had none; negative values count as unknown.\n        strict: Whether to raise on malformed data instead of recovering.\n        max_length: The largest declared length which is accepted.\n\n    Returns:\n        The raw body, with the position left directly after ``endstream``.\n        ``None`` if no ``stream`` keyword follows, with the position unchanged.\n\n    Raises:\n        PdfStreamError: The ``stream`` keyword is not followed by a line ending,\n            or the length is missing in strict mode.\n        LimitReachedError: The declared length exceeds ``max_length``.\n        PdfReadError: No matching ``endstream`` keyword could be found.\n\n    \"\"\"\n    entry_position = stream.tell()\n    if read_non_whitespace(stream) + stream.read(5) != b\"stream\":\n        stream.seek(entry_position)\n        return None\n    _skip_stream_line_ending(stream)\n\n    if declared_length is None and strict:\n        raise PdfStreamError(\"Stream length not defined\")\n    if declared_length is None or declared_length < 0:\n        return _read_until_endstream(stream)\n    if declared_length > max_length:\n        raise LimitReachedError(\n            f\"Declared stream length of {declared_length} exceeds maximum of {max_length}.\"\n        )\n\n    body_start = stream.tell()\n    body = stream.read(declared_length)\n    body_end = stream.tell()\n    if read_non_whitespace(stream) + stream.read(len(_ENDSTREAM) - 1) == _ENDSTREAM:\n        return body\n\n    # The declared length might be one byte too long.\n    if body:\n        stream.seek(body_end - 1)\n        if stream.read(len(_ENDSTREAM)) == _ENDSTREAM:\n            return body[:-1]\n\n    if strict:\n        raise PdfReadError(f\"Unable to find 'endstream' marker after stream at byte {hex(body_end)}.\")\n    stream.seek(body_start)\n    return _read_until_endstream(stream)[:-1]\n\n\ndef _skip_stream_line_ending(stream: BinaryIO) -> None:\n    \"\"\"Consume optional spaces and the line ending following the ``stream`` keyword.\"\"\"\n    eol = stream.read(1)\n    while eol == b\" \":\n        eol = stream.read(1)\n    if eol not in (b\"\\n\", b\"\\r\"):\n        raise PdfStreamError(\"Stream data must be followed by a newline\")\n    if eol == b\"\\r\" and stream.read(1) not in (b\"\\n\", b\"\"):\n        # Lone CR: the byte just read already belongs to the body.\n        stream.seek(-1, 1)\n\n\ndef _read_until_endstream(stream: BinaryIO) -> bytes:\n    \"\"\"\n    Return everything before the next ``endstream`` and move behind this keyword.\n\n    Raises:\n        PdfReadError: The file ends without any ``endstream`` keyword.\n\n    \"\"\"\n    start = stream.tell()\n    data = bytearray()\n    while chunk := stream.read(8192):\n        # Only search the new data, including a keyword split across two chunks.\n        search_from = max(len(data) - len(_ENDSTREAM) + 1, 0)\n        data += chunk\n        index = data.find(_ENDSTREAM, search_from)\n        if index >= 0:\n            stream.seek(start + index + len(_ENDSTREAM))\n            return bytes(data[:index])\n    raise PdfReadError(f\"Unable to find 'endstream' marker for stream starting at byte {hex(start)}.\")\n"
+   }
+  }
+ ],
+ "seconds": 26.2,
+ "code": "\"\"\"Extraction of the raw body of a PDF stream object.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import BinaryIO\n\nfrom ._utils import read_non_whitespace\nfrom .errors import LimitReachedError, PdfReadError, PdfStreamError\n\n_ENDSTREAM = b\"endstream\"\n\n\ndef extract_raw_body(stream: BinaryIO, declared_length: int | None, strict: bool, max_length: int) -> bytes | None:\n    \"\"\"\n    Read the raw body of the stream object following a dictionary.\n\n    Args:\n        stream: Binary file object positioned just after the closing ``>>``.\n        declared_length: The resolved stream length. ``None`` if the dictionary\n            had none; negative values count as unknown.\n        strict: Whether to raise on malformed data instead of recovering.\n        max_length: The largest declared length which is accepted.\n\n    Returns:\n        The raw body, with the position left directly after ``endstream``.\n        ``None`` if no ``stream`` keyword follows, with the position unchanged.\n\n    Raises:\n        PdfStreamError: The ``stream`` keyword is not followed by a line ending,\n            or the length is missing in strict mode.\n        LimitReachedError: The declared length exceeds ``max_length``.\n        PdfReadError: No matching ``endstream`` keyword could be found.\n\n    \"\"\"\n    entry_position = stream.tell()\n    if read_non_whitespace(stream) + stream.read(5) != b\"stream\":\n        stream.seek(entry_position)\n        return None\n    _skip_stream_line_ending(stream)\n\n    if declared_length is None and strict:\n        raise PdfStreamError(\"Stream length not defined\")\n    if declared_length is None or declared_length < 0:\n        return _read_until_endstream(stream)\n    if declared_length > max_length:\n        raise LimitReachedError(\n            f\"Declared stream length of {declared_length} exceeds maximum of {max_length}.\"\n        )\n\n    body_start = stream.tell()\n    body = stream.read(declared_length)\n    body_end = stream.tell()\n    if read_non_whitespace(stream) + stream.read(len(_ENDSTREAM) - 1) == _ENDSTREAM:\n        return body\n\n    # The declared length might be one byte too long.\n    if body:\n        stream.seek(body_end - 1)\n        if stream.read(len(_ENDSTREAM)) == _ENDSTREAM:\n            return body[:-1]\n\n    if strict:\n        raise PdfReadError(f\"Unable to find 'endstream' marker after stream at byte {hex(body_end)}.\")\n    stream.seek(body_start)\n    return _read_until_endstream(stream)[:-1]\n\n\ndef _skip_stream_line_ending(stream: BinaryIO) -> None:\n    \"\"\"Consume optional spaces and the line ending following the ``stream`` keyword.\"\"\"\n    eol = stream.read(1)\n    while eol == b\" \":\n        eol = stream.read(1)\n    if eol not in (b\"\\n\", b\"\\r\"):\n        raise PdfStreamError(\"Stream data must be followed by a newline\")\n    if eol == b\"\\r\" and stream.read(1) not in (b\"\\n\", b\"\"):\n        # Lone CR: the byte just read already belongs to the body.\n        stream.seek(-1, 1)\n\n\ndef _read_until_endstream(stream: BinaryIO) -> bytes:\n    \"\"\"\n    Return everything before the next ``endstream`` and move behind this keyword.\n\n    Raises:\n        PdfReadError: The file ends without any ``endstream`` keyword.\n\n    \"\"\"\n    start = stream.tell()\n    data = bytearray()\n    while chunk := stream.read(8192):\n        # Only search the new data, including a keyword split across two chunks.\n        search_from = max(len(data) - len(_ENDSTREAM) + 1, 0)\n        data += chunk\n        index = data.find(_ENDSTREAM, search_from)\n        if index >= 0:\n            stream.seek(start + index + len(_ENDSTREAM))\n            return bytes(data[:index])\n    raise PdfReadError(f\"Unable to find 'endstream' marker for stream starting at byte {hex(start)}.\")\n",
+ "asked": [],
+ "task": "pypdf-w14",
+ "goals": [
+  "pypdf-w14"
+ ],
+ "arm": "a",
+ "repetition": 1
+}

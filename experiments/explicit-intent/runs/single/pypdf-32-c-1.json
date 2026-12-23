@@ -1,0 +1,104 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 24425,
+  "duration_api_ms": 23781,
+  "total_cost_usd": 0.1045193,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 15932,
+   "cache_read_input_tokens": 62513,
+   "output_tokens": 3452,
+   "output_tokens_details": {
+    "thinking_tokens": 1513
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15932,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 169,
+     "cache_read_input_tokens": 20409,
+     "cache_creation_input_tokens": 1307,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1307
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Calls `number2uppercase_roman_numeral`, `number2lowercase_roman_numeral` (`pypdf/_page_labels.py`) and `is_null_or_none` (`pypdf.generic`); I didn't reuse `number2uppercase_letter`/`number2lowercase_letter` because they give AA, AB for 27, 28, whereas PDF page labels repeat the letter (AA, BB); the code is untested.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Format a page label number as Roman numerals or letters according to page label style, and compute the page label of a page",
+    "count": 10
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page_labels.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (NullObject|NumberObject|FloatObject|TextStringObject|ByteStringObject|NameObject|IndirectObject|BooleanObject)\\b|def get_object|class PdfObject",
+    "path": "<folder>/pypdf/generic",
+    "output_mode": "content",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def is_null_or_none",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "-A": 8
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Format the label of a single page from its page label dictionary.\"\"\"\n\nfrom typing import Any\n\nfrom ._page_labels import number2lowercase_roman_numeral, number2uppercase_roman_numeral\nfrom .generic import NameObject, is_null_or_none\n\n\ndef _resolve(entry: dict[Any, Any], key: str, default: Any) -> Any:\n    \"\"\"Return the resolved value of `key`, or `default` if it is omitted or null.\"\"\"\n    value = entry.get(key)\n    # A PdfObject might be an indirect reference; plain Python values are not.\n    if hasattr(value, \"get_object\"):\n        value = value.get_object()\n    return default if is_null_or_none(value) else value\n\n\ndef format_page_label(entry: Any, range_start: int, page_index: int, max_length: int) -> str:\n    \"\"\"\n    Get the label a PDF viewer would show for a page.\n\n    Args:\n        entry: The page label dictionary of the range covering the page\n        range_start: Zero-based index of the first page of that range\n        page_index: Zero-based index of the page\n        max_length: Maximum number of characters of a label\n\n    Returns:\n        The label, or the one-based page position if the entry cannot be used\n        or the label would be longer than `max_length` characters.\n\n    \"\"\"\n    fallback = str(page_index + 1)\n    if not isinstance(entry, dict):\n        return fallback\n    try:\n        style = _resolve(entry, \"/S\", None)\n        prefix = _resolve(entry, \"/P\", \"\")\n        start = _resolve(entry, \"/St\", 1)\n    except Exception:  # A broken reference can fail in many ways.\n        return fallback\n\n    # A name is a `str` subclass, but not a text string.\n    if not isinstance(prefix, str) or isinstance(prefix, NameObject):\n        return fallback\n    if not isinstance(start, int) or isinstance(start, bool):\n        return fallback\n    number = page_index - range_start + start\n    if number < 1:\n        return fallback\n\n    # Check the length before building anything which grows with the number.\n    available = max_length - len(prefix)\n    if available < 0:\n        return fallback\n\n    if style is None:\n        numeral = \"\"\n    elif style == \"/D\":\n        # A decimal digit holds less than 4 bits.\n        if number.bit_length() > 4 * available:\n            return fallback\n        try:\n            numeral = str(number)\n        except ValueError:  # Python's limit for integer string conversion\n            return fallback\n    elif style in (\"/R\", \"/r\"):\n        # There is one \"M\" for each full thousand.\n        if number // 1000 > available:\n            return fallback\n        if style == \"/R\":\n            numeral = number2uppercase_roman_numeral(number)\n        else:\n            numeral = number2lowercase_roman_numeral(number)\n    elif style in (\"/A\", \"/a\"):\n        # PDF letters repeat (Z, AA, BB, ...), unlike spreadsheet columns.\n        repeats, offset = divmod(number - 1, 26)\n        if repeats >= available:\n            return fallback\n        first = \"A\" if style == \"/A\" else \"a\"\n        numeral = chr(ord(first) + offset) * (repeats + 1)\n    else:\n        return fallback\n\n    if len(numeral) > available:\n        return fallback\n    return str(prefix) + numeral\n"
+   }
+  }
+ ],
+ "seconds": 25.4,
+ "code": "\"\"\"Format the label of a single page from its page label dictionary.\"\"\"\n\nfrom typing import Any\n\nfrom ._page_labels import number2lowercase_roman_numeral, number2uppercase_roman_numeral\nfrom .generic import NameObject, is_null_or_none\n\n\ndef _resolve(entry: dict[Any, Any], key: str, default: Any) -> Any:\n    \"\"\"Return the resolved value of `key`, or `default` if it is omitted or null.\"\"\"\n    value = entry.get(key)\n    # A PdfObject might be an indirect reference; plain Python values are not.\n    if hasattr(value, \"get_object\"):\n        value = value.get_object()\n    return default if is_null_or_none(value) else value\n\n\ndef format_page_label(entry: Any, range_start: int, page_index: int, max_length: int) -> str:\n    \"\"\"\n    Get the label a PDF viewer would show for a page.\n\n    Args:\n        entry: The page label dictionary of the range covering the page\n        range_start: Zero-based index of the first page of that range\n        page_index: Zero-based index of the page\n        max_length: Maximum number of characters of a label\n\n    Returns:\n        The label, or the one-based page position if the entry cannot be used\n        or the label would be longer than `max_length` characters.\n\n    \"\"\"\n    fallback = str(page_index + 1)\n    if not isinstance(entry, dict):\n        return fallback\n    try:\n        style = _resolve(entry, \"/S\", None)\n        prefix = _resolve(entry, \"/P\", \"\")\n        start = _resolve(entry, \"/St\", 1)\n    except Exception:  # A broken reference can fail in many ways.\n        return fallback\n\n    # A name is a `str` subclass, but not a text string.\n    if not isinstance(prefix, str) or isinstance(prefix, NameObject):\n        return fallback\n    if not isinstance(start, int) or isinstance(start, bool):\n        return fallback\n    number = page_index - range_start + start\n    if number < 1:\n        return fallback\n\n    # Check the length before building anything which grows with the number.\n    available = max_length - len(prefix)\n    if available < 0:\n        return fallback\n\n    if style is None:\n        numeral = \"\"\n    elif style == \"/D\":\n        # A decimal digit holds less than 4 bits.\n        if number.bit_length() > 4 * available:\n            return fallback\n        try:\n            numeral = str(number)\n        except ValueError:  # Python's limit for integer string conversion\n            return fallback\n    elif style in (\"/R\", \"/r\"):\n        # There is one \"M\" for each full thousand.\n        if number // 1000 > available:\n            return fallback\n        if style == \"/R\":\n            numeral = number2uppercase_roman_numeral(number)\n        else:\n            numeral = number2lowercase_roman_numeral(number)\n    elif style in (\"/A\", \"/a\"):\n        # PDF letters repeat (Z, AA, BB, ...), unlike spreadsheet columns.\n        repeats, offset = divmod(number - 1, 26)\n        if repeats >= available:\n            return fallback\n        first = \"A\" if style == \"/A\" else \"a\"\n        numeral = chr(ord(first) + offset) * (repeats + 1)\n    else:\n        return fallback\n\n    if len(numeral) > available:\n        return fallback\n    return str(prefix) + numeral\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "Format a page label number as Roman numerals or letters according to page label style, and compute the page label of a page",
+    "count": 10
+   },
+   "answered": "1. PdfWriter.set_page_label  (score 43.1)\npypdf/_writer.py::PdfWriter.set_page_label(page_index_from: int, page_index_to: int, style: Optional[PageLabelStyle] = None, prefix: Optional[str] = None, start: Optional[int] = 0) -> None  (line 3138)\n  for: Sets the displayed page numbering (Roman numerals, letters, decimals, prefix, start value) for a range of pages.\n  needs: At least one of style and prefix is given. [unchecked]\n  needs: The zero-based, inclusive page range is ordered and inside the document. [unchecked]\n  needs: start, if given, is 0 or at least 1. [unchecked]\n  afterwards: The catalog's page label number tree has an entry beginning at page_index_from. [unchecked]\n  raises: ValueError: when neither style nor prefix is given, the page range is invalid, or start is negative\n  effects: changes its object\n\n2. number2lowercase_roman_numeral  (score 23.5)\npypdf/_page_labels.py::number2lowercase_roman_numeral(number: int) -> str  (line 103)\n  for: Converts an integer into a lowercase Roman numeral string, such as 14 into xiv.\n  needs: The number is not negative (zero gives an empty string). [checked]\n  afterwards: The result is the uppercase Roman numeral of number, converted to lowercase. [checked]\n\n3. number2uppercase_roman_numeral  (score 21.5)\npypdf/_page_labels.py::number2uppercase_roman_numeral(num: int) -> str  (line 75)\n  for: Converts an integer into an uppercase Roman numeral string, such as 14 into XIV.\n  needs: The number is not negative (zero gives an empty string; negative numbers give meaningless text). [checked]\n  afterwards: Reading the result as a Roman numeral, with subtractive pairs, gives back num. [checked]\n  afterwards: There is no upper limit: thousands are written as repeated M, one for each full thousand in num. [checked]\n\n4. number2lowercase_letter  (score 19.7)\npypdf/_page_labels.py::number2lowercase_letter(number: int) -> str  (line 123)\n  for: Converts a positive integer into spreadsheet-column-style lowercase letters: 1 is a, 26 is z, 27 is aa, 28 is ab.\n  needs: The number is positive. [checked]\n  afterwards: Reading the result as bijective base 26 (a=1 to z=26) gives back number. [checked]\n  afterwards: The result is the uppercase letter form of number, converted to lowercase. [checked]\n  raises: ValueError: when number is zero or negative\n\n5. number2uppercase_letter  (score 18.9)\npypdf/_page_labels.py::number2uppercase_letter(number: int) -> str  (line 107)\n  for: Converts a positive integer into spreadsheet-column-style uppercase letters: 1 is A, 26 is Z, 27 is AA, 28 is AB.\n  needs: The number passed in is positive. [unchecked]\n  afterwards: Reading the result as bijective base 26 (A=1 to Z=26) gives the number passed in, so 28 becomes AB and not BB. [unchecked]\n  afterwards: The result is a non-empty string made only of the letters A to Z. [checked]\n  raises: ValueError: when number is zero or negative\n\n6. number2uppercase_roman_numeral.<locals>.roman_num  (score 18.8)\npypdf/_page_labels.py::number2uppercase_roman_numeral.<locals>.roman_num(num: int) -> Iterator[str]  (line 92)\n  for: Lazily yields, from largest to smallest, the pieces that join into the uppercase Roman numeral of a number.\n  needs: The number is not negative. [unchecked]\n  afterwards: Returns an unstarted generator whose yielded strings, concatenated, form the Roman numeral of num; some pieces may be empty. [unchecked]\n  afterwards: Each piece is one Roman symbol or subtractive pair repeated as often as it fits into what remains of num, and generation stops once nothing remains. [unchecked]\n\n7. get_label_from_nums  (score 18.7)\npypdf/_page_labels.py::get_label_from_nums(dictionary_object: DictionaryObject, index: int) -> str  (line 127)\n  for: Works out the displayed page label for a page index from a PDF page-label dictionary that has a /Nums array.\n  needs: The dictionary has a /Nums entry. [checked]\n  needs: /Nums holds alternating keys and values, so its length is even. [checked]\n  needs: The keys in /Nums are in increasing order. [checked]\n  afterwards: The label starts with the /P prefix of the applicable entry: the last one whose key does not exceed index, or the first entry if none does. [checked]\n  afterwards: After the prefix comes index minus the entry's key plus its /St (default 1), written in the /S style (decimal, Roman or letters); with no /S the label is the prefix alone. [checked]\n  afterwards: If /Nums is empty or the applicable value is not a dictionary, the label is index + 1 in decimal. [checked]\n  raises: KeyError: when /Nums is missing or the applicable entry has an unknown /S style\n  raises: IndexError: when /Nums has an odd number of elements and the last key is reached\n  raises: ValueError: when a letter style yields a number that is zero or negative\n\n8. Destination.font_format  (score 17.5)\npypdf/generic/_data_structures.py::Destination.font_format() -> Optional[OutlineFontFlag]  (line 1750)\n  for: Gets the font style flags of a PDF bookmark (italic, bold, or both), with 0 meaning plain.\n  afterwards: The result is the value stored under /F, or 0 when there is no /F entry. [unchecked]\n\n9. PdfDocCommon.page_labels  (score 12.6)\npypdf/_doc_common.py::PdfDocCommon.page_labels() -> list[str]  (line 1071)\n  for: Get the displayed page labels (such as i, ii, 1, 2) of all pages in order.\n  afterwards: There is one label per page of the document. [unchecked]\n  afterwards: The label at each position is the one derived from the document's page labelling rules for that page index. [unchecked]\n  raises: PdfReadError: when the page tree is invalid, cyclic or too deep\n  effects: changes its object\n\n10. index2label  (score 11.7)\npypdf/_page_labels.py::index2label(reader: PdfCommonDocProtocol, index: int) -> str  (line 164)\n  for: Gets the page number label a PDF viewer would show (such as iv, 4 or A-8) for a zero-based page index of a document.\n  needs: The page index is zero or greater. [checked]\n  afterwards: If the document defines no /PageLabels, the label is index + 1 in decimal. [checked]\n  afterwards: If the page label tree has /Nums at its top level, the label is the one those entries give for index. [checked]\n  afterwards: Otherwise the /Kids nodes are searched by their /Limits for index; if no usable node is found, a warning is logged and the label is index + 1. [unchecked]\n  raises: NotImplementedError: when the /Kids tree is nested 100 levels deep or more\n  raises: KeyError: when a kid lacks /Limits, or the applicable label entry has an unknown /S style\n  raises: ValueError: when a letter style yields a number that is zero or negative\n  effects: writes output"
+  }
+ ],
+ "task": "pypdf-32",
+ "goals": [
+  "pypdf-32"
+ ],
+ "arm": "c",
+ "repetition": 1
+}

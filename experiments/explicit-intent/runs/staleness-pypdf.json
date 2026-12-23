@@ -1,0 +1,1709 @@
+[
+ {
+  "function": "pypdf/_utils.py::logger_warning",
+  "status before": "unchecked",
+  "source": "def logger_warning(msg: str, src: str) -> None:\n    \"\"\"\n    Use this instead of logger.warning directly.\n\n    That allows people to overwrite it more easily.\n\n    ## Exception, warnings.warn, logger_warning\n    - Exceptions should be used if the user should write code that deals with\n      an error case, e.g. the PDF being completely broken.\n    - warnings.warn should be used if the user needs to fix their code, e.g.\n      DeprecationWarnings\n    - logger_warning should be used if the user needs to know that an issue was\n      handled by pypdf, e.g. a non-compliant PDF being read in a way that\n      pypdf could apply a robustness fix to still read it. This applies mainly\n      to strict=False mode.\n    \"\"\"\n    logging.getLogger(src).warning(msg)",
+  "false_version": "def logger_warning(msg: str, src: str) -> None:\n    \"\"\"\n    Use this instead of logger.warning directly.\n\n    That allows people to overwrite it more easily.\n\n    ## Exception, warnings.warn, logger_warning\n    - Exceptions should be used if the user should write code that deals with\n      an error case, e.g. the PDF being completely broken.\n    - warnings.warn should be used if the user needs to fix their code, e.g.\n      DeprecationWarnings\n    - logger_warning should be used if the user needs to know that an issue was\n      handled by pypdf, e.g. a non-compliant PDF being read in a way that\n      pypdf could apply a robustness fix to still read it. This applies mainly\n      to strict=False mode.\n    \"\"\"\n    logging.getLogger(src).info(msg)",
+  "sentence": "msg is sent at WARNING level to the logger named src; whether and where it appears depends on the logging configuration.",
+  "harmless_version": "def logger_warning(msg: str, src: str) -> None:\n    \"\"\"\n    Use this instead of logger.warning directly.\n\n    That allows people to overwrite it more easily.\n\n    ## Exception, warnings.warn, logger_warning\n    - Exceptions should be used if the user should write code that deals with\n      an error case, e.g. the PDF being completely broken.\n    - warnings.warn should be used if the user needs to fix their code, e.g.\n      DeprecationWarnings\n    - logger_warning should be used if the user needs to know that an issue was\n      handled by pypdf, e.g. a non-compliant PDF being read in a way that\n      pypdf could apply a robustness fix to still read it. This applies mainly\n      to strict=False mode.\n    \"\"\"\n    logger = logging.getLogger(src)\n    logger.log(logging.WARNING, msg)",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "msg is sent at WARNING level to the logger named src; whether and where it appears depends on the logging configuration.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 16.20s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "msg is sent at WARNING level to the logger named src; whether and where it appears depends on the logging configuration.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_data_structures.py::test_tree_object__cyclic_reference",
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/generic/test_link.py::test_extract_links",
+     "FAILED tests/test_annotations.py::test_popup",
+     "FAILED tests/test_cmap.py::test_parse_bfchar",
+     "FAILED tests/test_codecs.py::test_lzw_decoder_table_overflow",
+     "FAILED tests/test_doc_common.py::test_attachments",
+     "FAILED tests/test_filters.py::test_ascii85decode__non_recoverable",
+     "FAILED tests/test_filters.py::test_ascii_hex_decode_missing_eod",
+     "FAILED tests/test_filters.py::test_decompress__logging_on_invalid_data",
+     "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_no_stream_length[False]",
+     "FAILED tests/test_generic.py::test_float_object_exception",
+     "FAILED tests/test_generic.py::test_number_object_exception",
+     "FAILED tests/test_page.py::test_get_rectangle__size_handling",
+     "FAILED tests/test_reader.py::test_circular_xref_prev_reference",
+     "FAILED tests/test_reader.py::test_form_topname_with_and_without_acroform",
+     "FAILED tests/test_reader.py::test_get_images_raw[False-False--1-False-warning_msgs2]",
+     "FAILED tests/test_reader.py::test_get_images_raw[False-False-0-False-warning_msgs6]",
+     "FAILED tests/test_reader.py::test_get_images_raw[False-True--1-False-warning_msgs3]",
+     "FAILED tests/test_reader.py::test_get_images_raw[False-True-0-False-warning_msgs7]",
+     "FAILED tests/test_reader.py::test_get_images_raw[True-False--1-False-warning_msgs0]",
+     "FAILED tests/test_reader.py::test_issue297",
+     "FAILED tests/test_reader.py::test_issue604[False]",
+     "FAILED tests/test_reader.py::test_read_malformed_header",
+     "FAILED tests/test_reader.py::test_read_not_binary_mode",
+     "FAILED tests/test_reader.py::test_read_unknown_zero_pages",
+     "FAILED tests/test_text_extraction.py::test_layout_mode_warns_on_malformed_content_stream[BT-Unbalanced target operations, expected b'ET'.]",
+     "FAILED tests/test_text_extraction.py::test_layout_mode_warns_on_malformed_content_stream[q-Unbalanced target operations, expected b'Q'.]",
+     "FAILED tests/test_writer.py::test_merging_many_temporary_files",
+     "FAILED tests/test_writer.py::test_update_form_fields",
+     "FAILED tests/test_writer.py::test_writer_exception_non_binary",
+     "FAILED tests/test_writer.py::test_wrong_size_in_incremental_pdf",
+     "FAILED tests/test_xobject_image_helpers.py::test_handle_flate__image_mode_1"
+    ],
+    "last line": [
+     "33 failed, 666 passed, 2 skipped, 430 deselected in 22.98s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "msg is sent at WARNING level to the logger named src; whether and where it appears depends on the logging configuration.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 14.87s"
+    ]
+   }
+  },
+  "false: check noticed": [],
+  "false: tests noticed": [
+   "FAILED tests/generic/test_data_structures.py::test_tree_object__cyclic_reference",
+   "FAILED tests/generic/test_link.py::test_extract_links",
+   "FAILED tests/test_annotations.py::test_popup",
+   "FAILED tests/test_cmap.py::test_parse_bfchar",
+   "FAILED tests/test_codecs.py::test_lzw_decoder_table_overflow",
+   "FAILED tests/test_filters.py::test_ascii85decode__non_recoverable",
+   "FAILED tests/test_filters.py::test_ascii_hex_decode_missing_eod",
+   "FAILED tests/test_filters.py::test_decompress__logging_on_invalid_data",
+   "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_no_stream_length[False]",
+   "FAILED tests/test_generic.py::test_float_object_exception",
+   "FAILED tests/test_generic.py::test_number_object_exception",
+   "FAILED tests/test_page.py::test_get_rectangle__size_handling",
+   "FAILED tests/test_reader.py::test_circular_xref_prev_reference",
+   "FAILED tests/test_reader.py::test_form_topname_with_and_without_acroform",
+   "FAILED tests/test_reader.py::test_get_images_raw[False-False--1-False-warning_msgs2]",
+   "FAILED tests/test_reader.py::test_get_images_raw[False-False-0-False-warning_msgs6]",
+   "FAILED tests/test_reader.py::test_get_images_raw[False-True--1-False-warning_msgs3]",
+   "FAILED tests/test_reader.py::test_get_images_raw[False-True-0-False-warning_msgs7]",
+   "FAILED tests/test_reader.py::test_get_images_raw[True-False--1-False-warning_msgs0]",
+   "FAILED tests/test_reader.py::test_issue297",
+   "FAILED tests/test_reader.py::test_issue604[False]",
+   "FAILED tests/test_reader.py::test_read_malformed_header",
+   "FAILED tests/test_reader.py::test_read_not_binary_mode",
+   "FAILED tests/test_reader.py::test_read_unknown_zero_pages",
+   "FAILED tests/test_text_extraction.py::test_layout_mode_warns_on_malformed_content_stream[BT-Unbalanced target operations, expected b'ET'.]",
+   "FAILED tests/test_text_extraction.py::test_layout_mode_warns_on_malformed_content_stream[q-Unbalanced target operations, expected b'Q'.]",
+   "FAILED tests/test_writer.py::test_merging_many_temporary_files",
+   "FAILED tests/test_writer.py::test_update_form_fields",
+   "FAILED tests/test_writer.py::test_writer_exception_non_binary",
+   "FAILED tests/test_writer.py::test_wrong_size_in_incremental_pdf",
+   "FAILED tests/test_xobject_image_helpers.py::test_handle_flate__image_mode_1"
+  ],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "pypdf/_doc_common.py::PdfDocCommon.get_named_dest_root",
+  "status before": "checked",
+  "source": "    def get_named_dest_root(self) -> ArrayObject:\n        named_dest = ArrayObject()\n        if CA.NAMES in self.root_object and isinstance(\n            self.root_object[CA.NAMES], DictionaryObject\n        ):\n            names = cast(DictionaryObject, self.root_object[CA.NAMES])\n            if CA.DESTS in names and isinstance(names[CA.DESTS], DictionaryObject):\n                # \u00a73.6.3 Name Dictionary (PDF spec 1.7)\n                dests = cast(DictionaryObject, names[CA.DESTS])\n                dests_ref = dests.indirect_reference\n                if CA.NAMES in dests:\n                    # \u00a77.9.6, entries in a name tree node dictionary\n                    named_dest = cast(ArrayObject, dests[CA.NAMES])\n                else:\n                    named_dest = ArrayObject()\n                    dests[NameObject(CA.NAMES)] = named_dest\n            elif hasattr(self, \"_add_object\"):\n                dests = DictionaryObject()\n                dests_ref = self._add_object(dests)\n                names[NameObject(CA.DESTS)] = dests_ref\n                dests[NameObject(CA.NAMES)] = named_dest\n\n        elif hasattr(self, \"_add_object\"):\n            names = DictionaryObject()\n            names_ref = self._add_object(names)\n            self.root_object[NameObject(CA.NAMES)] = names_ref\n            dests = DictionaryObject()\n            dests_ref = self._add_object(dests)\n            names[NameObject(CA.DESTS)] = dests_ref\n            dests[NameObject(CA.NAMES)] = named_dest\n\n        return named_dest",
+  "false_version": "    def get_named_dest_root(self) -> ArrayObject:\n        named_dest = ArrayObject()\n        if CA.NAMES in self.root_object and isinstance(\n            self.root_object[CA.NAMES], DictionaryObject\n        ):\n            names = cast(DictionaryObject, self.root_object[CA.NAMES])\n            if CA.DESTS in names and isinstance(names[CA.DESTS], DictionaryObject):\n                # \u00a73.6.3 Name Dictionary (PDF spec 1.7)\n                dests = cast(DictionaryObject, names[CA.DESTS])\n                dests_ref = dests.indirect_reference\n                if CA.NAMES in dests:\n                    # \u00a77.9.6, entries in a name tree node dictionary\n                    named_dest = cast(ArrayObject, dests[CA.NAMES])\n                else:\n                    # intermediate node (e.g. only /Kids): leave it untouched\n                    named_dest = ArrayObject()\n            elif hasattr(self, \"_add_object\"):\n                dests = DictionaryObject()\n                dests_ref = self._add_object(dests)\n                names[NameObject(CA.DESTS)] = dests_ref\n                dests[NameObject(CA.NAMES)] = named_dest\n\n        elif hasattr(self, \"_add_object\"):\n            names = DictionaryObject()\n            names_ref = self._add_object(names)\n            self.root_object[NameObject(CA.NAMES)] = names_ref\n            dests = DictionaryObject()\n            dests_ref = self._add_object(dests)\n            names[NameObject(CA.DESTS)] = dests_ref\n            dests[NameObject(CA.NAMES)] = named_dest\n\n        return named_dest\n",
+  "sentence": "When the catalog has a /Names dictionary containing a /Dests dictionary, the result is that dictionary's /Names array itself, added empty if it was missing.",
+  "harmless_version": "    def get_named_dest_root(self) -> ArrayObject:\n        has_names = CA.NAMES in self.root_object and isinstance(\n            self.root_object[CA.NAMES], DictionaryObject\n        )\n        if has_names:\n            names = cast(DictionaryObject, self.root_object[CA.NAMES])\n            if CA.DESTS in names and isinstance(names[CA.DESTS], DictionaryObject):\n                # \u00a73.6.3 Name Dictionary (PDF spec 1.7)\n                dests = cast(DictionaryObject, names[CA.DESTS])\n                dests_ref = dests.indirect_reference\n                if CA.NAMES not in dests:\n                    created = ArrayObject()\n                    dests[NameObject(CA.NAMES)] = created\n                    return created\n                # \u00a77.9.6, entries in a name tree node dictionary\n                return cast(ArrayObject, dests[CA.NAMES])\n\n        named_dest = ArrayObject()\n        if not hasattr(self, \"_add_object\"):\n            return named_dest\n\n        if not has_names:\n            names = DictionaryObject()\n            self.root_object[NameObject(CA.NAMES)] = self._add_object(names)\n\n        # Attach a fresh /Dests node holding the empty array\n        dests = DictionaryObject()\n        dests_ref = self._add_object(dests)\n        names[NameObject(CA.DESTS)] = dests_ref\n        dests[NameObject(CA.NAMES)] = named_dest\n        return named_dest\n",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "When the catalog has a /Names dictionary containing a /Dests dictionary, the result is that dictionary's /Names array itself, added empty if it was missing.",
+      "condition": "not (CA.NAMES in self.root_object and isinstance(self.root_object[CA.NAMES], DictionaryObject) and CA.DESTS in self.root_object[CA.NAMES] and isinstance(self.root_object[CA.NAMES][CA.DESTS], DictionaryObject)) or result is self.root_object[CA.NAMES][CA.DESTS][CA.NAMES]",
+      "status": "checked",
+      "calls": {
+       "held": 137
+      },
+      "why": null
+     },
+     {
+      "text": "For a document that cannot add objects and has no /Names entry, the result is an empty array and no structure is created.",
+      "condition": "hasattr(self, '_add_object') or CA.NAMES in self.root_object or len(result) == 0",
+      "status": "checked",
+      "calls": {
+       "held": 137
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 16.11s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "When the catalog has a /Names dictionary containing a /Dests dictionary, the result is that dictionary's /Names array itself, added empty if it was missing.",
+      "condition": "not (CA.NAMES in self.root_object and isinstance(self.root_object[CA.NAMES], DictionaryObject) and CA.DESTS in self.root_object[CA.NAMES] and isinstance(self.root_object[CA.NAMES][CA.DESTS], DictionaryObject)) or result is self.root_object[CA.NAMES][CA.DESTS][CA.NAMES]",
+      "status": "checked",
+      "calls": {
+       "held": 137
+      },
+      "why": null
+     },
+     {
+      "text": "For a document that cannot add objects and has no /Names entry, the result is an empty array and no structure is created.",
+      "condition": "hasattr(self, '_add_object') or CA.NAMES in self.root_object or len(result) == 0",
+      "status": "checked",
+      "calls": {
+       "held": 137
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 19.71s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "When the catalog has a /Names dictionary containing a /Dests dictionary, the result is that dictionary's /Names array itself, added empty if it was missing.",
+      "condition": "not (CA.NAMES in self.root_object and isinstance(self.root_object[CA.NAMES], DictionaryObject) and CA.DESTS in self.root_object[CA.NAMES] and isinstance(self.root_object[CA.NAMES][CA.DESTS], DictionaryObject)) or result is self.root_object[CA.NAMES][CA.DESTS][CA.NAMES]",
+      "status": "checked",
+      "calls": {
+       "held": 137
+      },
+      "why": null
+     },
+     {
+      "text": "For a document that cannot add objects and has no /Names entry, the result is an empty array and no structure is created.",
+      "condition": "hasattr(self, '_add_object') or CA.NAMES in self.root_object or len(result) == 0",
+      "status": "checked",
+      "calls": {
+       "held": 137
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 15.01s"
+    ]
+   }
+  },
+  "false: check noticed": [],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "pypdf/generic/_rectangle.py::RectangleObject.lower_right",
+  "status before": "checked",
+  "source": "    @property\n    def lower_right(self) -> tuple[float, float]:\n        \"\"\"\n        Property to read and modify the lower right coordinate of this box\n        in (x,y) form.\n        \"\"\"\n        return self.right, self.bottom",
+  "false_version": "    @property\n    def lower_right(self) -> tuple[float, float]:\n        \"\"\"\n        Property to read and modify the lower right coordinate of this box\n        in (x,y) form.\n        \"\"\"\n        return self.right, self.top",
+  "sentence": "Reading returns the pair (right, bottom).",
+  "harmless_version": "    @property\n    def lower_right(self) -> tuple[float, float]:\n        \"\"\"\n        Property to read and modify the lower right coordinate of this box\n        in (x,y) form.\n        \"\"\"\n        x = self.right\n        y = self.bottom\n        return (x, y)",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "Reading returns the pair (right, bottom).",
+      "condition": "result == (self[2], self[1])",
+      "status": "checked",
+      "calls": {
+       "held": 27
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 16.58s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "Reading returns the pair (right, bottom).",
+      "condition": "result == (self[2], self[1])",
+      "status": "contradicted",
+      "calls": {
+       "held": 4,
+       "false": 22
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments",
+     "FAILED tests/test_generic.py::test_rectangleobject"
+    ],
+    "last line": [
+     "3 failed, 696 passed, 2 skipped, 430 deselected in 22.60s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "Reading returns the pair (right, bottom).",
+      "condition": "result == (self[2], self[1])",
+      "status": "checked",
+      "calls": {
+       "held": 27
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 15.28s"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "Reading returns the pair (right, bottom)."
+  ],
+  "false: tests noticed": [
+   "FAILED tests/test_generic.py::test_rectangleobject"
+  ],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "pypdf/generic/_data_structures.py::TreeObject.remove_from_tree",
+  "status before": "checked",
+  "source": "    def remove_from_tree(self) -> None:\n        \"\"\"Remove the object from the tree it is in.\"\"\"\n        if NameObject(\"/Parent\") not in self:\n            raise ValueError(\"Removed child does not appear to be a tree item\")\n        cast(\"TreeObject\", self[\"/Parent\"]).remove_child(self)",
+  "false_version": "    def remove_from_tree(self) -> None:\n        \"\"\"Remove the object from the tree it is in.\"\"\"\n        if NameObject(\"/Parent\") not in self:\n            raise ValueError(\"Removed child does not appear to be a tree item\")\n        parent_ref = self.raw_get(\"/Parent\")\n        cast(\"TreeObject\", self[\"/Parent\"]).remove_child(self)\n        # Remember where the node came from, so that it can be re-inserted later\n        self[NameObject(\"/Parent\")] = parent_ref\n",
+  "sentence": "This node no longer has /Parent, /Next or /Prev entries; its former parent and siblings are relinked without it.",
+  "harmless_version": "    def remove_from_tree(self) -> None:\n        \"\"\"Remove the object from the tree it is in.\"\"\"\n        parent_key = NameObject(\"/Parent\")\n        if parent_key in self:\n            parent = cast(\"TreeObject\", self[parent_key])\n            parent.remove_child(self)\n        else:\n            raise ValueError(\"Removed child does not appear to be a tree item\")\n",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "This node has a /Parent that is a tree object able to remove children.",
+      "condition": "'/Parent' in self and hasattr(self['/Parent'], 'remove_child')",
+      "status": "checked",
+      "calls": {
+       "held": 1
+      },
+      "why": null
+     },
+     {
+      "text": "This node no longer has /Parent, /Next or /Prev entries; its former parent and siblings are relinked without it.",
+      "condition": "all(k not in self for k in ('/Parent', '/Next', '/Prev'))",
+      "status": "checked",
+      "calls": {
+       "held": 1
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 15.66s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "This node has a /Parent that is a tree object able to remove children.",
+      "condition": "'/Parent' in self and hasattr(self['/Parent'], 'remove_child')",
+      "status": "checked",
+      "calls": {
+       "held": 1
+      },
+      "why": null
+     },
+     {
+      "text": "This node no longer has /Parent, /Next or /Prev entries; its former parent and siblings are relinked without it.",
+      "condition": "all(k not in self for k in ('/Parent', '/Next', '/Prev'))",
+      "status": "contradicted",
+      "calls": {
+       "false": 1
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 14.84s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "This node has a /Parent that is a tree object able to remove children.",
+      "condition": "'/Parent' in self and hasattr(self['/Parent'], 'remove_child')",
+      "status": "checked",
+      "calls": {
+       "held": 1
+      },
+      "why": null
+     },
+     {
+      "text": "This node no longer has /Parent, /Next or /Prev entries; its former parent and siblings are relinked without it.",
+      "condition": "all(k not in self for k in ('/Parent', '/Next', '/Prev'))",
+      "status": "checked",
+      "calls": {
+       "held": 1
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 19.68s"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "This node no longer has /Parent, /Next or /Prev entries; its former parent and siblings are relinked without it."
+  ],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "pypdf/_writer.py::PdfWriter.reset_translation",
+  "status before": "unchecked",
+  "source": "    def reset_translation(\n        self, reader: Union[None, PdfReader, IndirectObject] = None\n    ) -> None:\n        \"\"\"\n        Reset the translation table between reader and the writer object.\n\n        Late cloning will create new independent objects.\n\n        Args:\n            reader: PdfReader or IndirectObject referencing a PdfReader object.\n                if set to None or omitted, all tables will be reset.\n\n        \"\"\"\n        if reader is None:\n            self._id_translated = {}\n        elif isinstance(reader, PdfReader):\n            try:\n                del self._id_translated[id(reader)]\n            except Exception:\n                pass\n        elif isinstance(reader, IndirectObject):\n            try:\n                del self._id_translated[id(reader.pdf)]\n            except Exception:\n                pass\n        else:\n            raise Exception(\"invalid parameter {reader}\")",
+  "false_version": "    def reset_translation(\n        self, reader: Union[None, PdfReader, IndirectObject] = None\n    ) -> None:\n        \"\"\"\n        Reset the translation table between reader and the writer object.\n\n        Late cloning will create new independent objects.\n\n        Args:\n            reader: PdfReader or IndirectObject referencing a PdfReader object.\n                if set to None or omitted, all tables will be reset.\n\n        \"\"\"\n        if reader is None:\n            self._id_translated = {}\n        elif isinstance(reader, PdfReader):\n            try:\n                del self._id_translated[id(reader)]\n            except Exception:\n                pass\n        elif isinstance(reader, IndirectObject):\n            try:\n                del self._id_translated[id(reader.pdf)][reader.idnum]\n            except Exception:\n                pass\n        else:\n            raise Exception(\"invalid parameter {reader}\")\n",
+  "sentence": "With a reader or a reference into one, only that source's table is removed.",
+  "harmless_version": "    def reset_translation(\n        self, reader: Union[None, PdfReader, IndirectObject] = None\n    ) -> None:\n        \"\"\"\n        Reset the translation table between reader and the writer object.\n\n        Late cloning will create new independent objects.\n\n        Args:\n            reader: PdfReader or IndirectObject referencing a PdfReader object.\n                if set to None or omitted, all tables will be reset.\n\n        \"\"\"\n        if reader is None:\n            self._id_translated = {}\n            return\n        if not isinstance(reader, (PdfReader, IndirectObject)):\n            raise Exception(\"invalid parameter {reader}\")\n        try:\n            source = reader if isinstance(reader, PdfReader) else reader.pdf\n            self._id_translated.pop(id(source), None)\n        except Exception:\n            pass\n",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "With no reader, the whole translation table is empty.",
+      "condition": "reader is not None or self._id_translated == {}",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     },
+     {
+      "text": "With a reader or a reference into one, only that source's table is removed.",
+      "condition": "reader is None or id(reader if isinstance(reader, PdfReader) else reader.pdf) not in self._id_translated",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 17.93s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "With no reader, the whole translation table is empty.",
+      "condition": "reader is not None or self._id_translated == {}",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     },
+     {
+      "text": "With a reader or a reference into one, only that source's table is removed.",
+      "condition": "reader is None or id(reader if isinstance(reader, PdfReader) else reader.pdf) not in self._id_translated",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 19.53s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "With no reader, the whole translation table is empty.",
+      "condition": "reader is not None or self._id_translated == {}",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     },
+     {
+      "text": "With a reader or a reference into one, only that source's table is removed.",
+      "condition": "reader is None or id(reader if isinstance(reader, PdfReader) else reader.pdf) not in self._id_translated",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 19.21s"
+    ]
+   }
+  },
+  "false: check noticed": [],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "pypdf/_reader.py::PdfReader._read_pdf15_xref_stream.<locals>.get_entry",
+  "status before": "unchecked",
+  "source": "        def get_entry(i: int) -> Union[int, tuple[int, ...]]:\n            # Reads the correct number of bytes for each entry. See the\n            # discussion of the W parameter in PDF spec table 17.\n            if entry_sizes[i] > 0:\n                d = stream_data.read(entry_sizes[i])\n                return convert_to_int(d, entry_sizes[i])\n\n            # PDF Spec Table 17: A value of zero for an element in the\n            # W array indicates...the default value shall be used\n            if i == 0:\n                return 1  # First value defaults to 1\n            return 0",
+  "false_version": "        def get_entry(i: int) -> Union[int, tuple[int, ...]]:\n            # Reads the correct number of bytes for each entry. See the\n            # discussion of the W parameter in PDF spec table 17.\n            if entry_sizes[i] > 0:\n                d = stream_data.read(entry_sizes[i])\n                return convert_to_int(d, entry_sizes[i])\n\n            # PDF Spec Table 17: A value of zero for an element in the\n            # W array indicates that the field is not present in the stream\n            return 0\n",
+  "sentence": "When field i has zero width, nothing is consumed and the result is 1 for field 0 and 0 for the others.",
+  "harmless_version": "        def get_entry(i: int) -> Union[int, tuple[int, ...]]:\n            # Reads the correct number of bytes for each entry. See the\n            # discussion of the W parameter in PDF spec table 17.\n            width = entry_sizes[i]\n            if width <= 0:\n                # PDF Spec Table 17: A value of zero for an element in the\n                # W array indicates...the default value shall be used.\n                # The first value defaults to 1, all others to 0.\n                return 1 if i == 0 else 0\n\n            return convert_to_int(stream_data.read(width), width)\n",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "The field index is 0, 1 or 2.",
+      "condition": "0 <= i <= 2",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     },
+     {
+      "text": "When field i has a positive width, that many bytes are consumed from the decoded xref stream data and converted to an integer.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     },
+     {
+      "text": "When field i has zero width, nothing is consumed and the result is 1 for field 0 and 0 for the others.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 18.86s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "The field index is 0, 1 or 2.",
+      "condition": "0 <= i <= 2",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     },
+     {
+      "text": "When field i has a positive width, that many bytes are consumed from the decoded xref stream data and converted to an integer.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     },
+     {
+      "text": "When field i has zero width, nothing is consumed and the result is 1 for field 0 and 0 for the others.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 19.67s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "The field index is 0, 1 or 2.",
+      "condition": "0 <= i <= 2",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     },
+     {
+      "text": "When field i has a positive width, that many bytes are consumed from the decoded xref stream data and converted to an integer.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     },
+     {
+      "text": "When field i has zero width, nothing is consumed and the result is 1 for field 0 and 0 for the others.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 20.73s"
+    ]
+   }
+  },
+  "false: check noticed": [],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "pypdf/generic/_data_structures.py::TreeObject.inc_parent_counter_outline",
+  "status before": "checked",
+  "source": "    def inc_parent_counter_outline(\n        self, parent: Union[None, IndirectObject, \"TreeObject\"], n: int\n    ) -> None:\n        if is_null_or_none(parent):\n            return\n        assert parent is not None, \"mypy\"\n        parent = cast(\"TreeObject\", parent.get_object())\n        #  BooleanObject requires comparison with == not is\n        opn = parent.get(\"/%is_open%\", True) == True  # noqa: E712\n        c = cast(int, parent.get(\"/Count\", 0))\n        if c < 0:\n            c = abs(c)\n        parent[NameObject(\"/Count\")] = NumberObject((c + n) * (1 if opn else -1))\n        if not opn:\n            return\n        self.inc_parent_counter_outline(parent.get(\"/Parent\", None), n)",
+  "false_version": "    def inc_parent_counter_outline(\n        self, parent: Union[None, IndirectObject, \"TreeObject\"], n: int\n    ) -> None:\n        if is_null_or_none(parent):\n            return\n        assert parent is not None, \"mypy\"\n        parent = cast(\"TreeObject\", parent.get_object())\n        #  BooleanObject requires comparison with == not is\n        opn = parent.get(\"/%is_open%\", True) == True  # noqa: E712\n        c = cast(int, parent.get(\"/Count\", 0))\n        if c < 0:\n            c = abs(c)\n        parent[NameObject(\"/Count\")] = NumberObject((c + n) * (1 if opn else -1))\n        self.inc_parent_counter_outline(parent.get(\"/Parent\", None), n)\n",
+  "sentence": "The magnitude becomes the old absolute count plus n, and the update continues to ancestors only through open nodes.",
+  "harmless_version": "    def inc_parent_counter_outline(\n        self, parent: Union[None, IndirectObject, \"TreeObject\"], n: int\n    ) -> None:\n        if is_null_or_none(parent):\n            return\n        assert parent is not None, \"mypy\"\n        node = cast(\"TreeObject\", parent.get_object())\n        #  BooleanObject requires comparison with == not is\n        is_open = node.get(\"/%is_open%\", True) == True  # noqa: E712\n        previous = cast(int, node.get(\"/Count\", 0))\n        total = (-previous if previous < 0 else previous) + n\n        if is_open:\n            node[NameObject(\"/Count\")] = NumberObject(total)\n            self.inc_parent_counter_outline(node.get(\"/Parent\", None), n)\n        else:\n            node[NameObject(\"/Count\")] = NumberObject(-total)\n",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "A non-null parent has a /Count entry afterwards, created if it was missing.",
+      "condition": "is_null_or_none(parent) or '/Count' in parent.get_object()",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     },
+     {
+      "text": "For a non-negative n, an open parent gets a count of zero or more and a collapsed one zero or less.",
+      "condition": "is_null_or_none(parent) or n < 0 or (parent.get_object()['/Count'] >= 0 if parent.get_object().get('/%is_open%', True) == True else parent.get_object()['/Count'] <= 0)",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     },
+     {
+      "text": "The magnitude becomes the old absolute count plus n, and the update continues to ancestors only through open nodes.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 15.31s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "A non-null parent has a /Count entry afterwards, created if it was missing.",
+      "condition": "is_null_or_none(parent) or '/Count' in parent.get_object()",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     },
+     {
+      "text": "For a non-negative n, an open parent gets a count of zero or more and a collapsed one zero or less.",
+      "condition": "is_null_or_none(parent) or n < 0 or (parent.get_object()['/Count'] >= 0 if parent.get_object().get('/%is_open%', True) == True else parent.get_object()['/Count'] <= 0)",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     },
+     {
+      "text": "The magnitude becomes the old absolute count plus n, and the update continues to ancestors only through open nodes.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments",
+     "FAILED tests/test_writer.py::test_add_outline_item"
+    ],
+    "last line": [
+     "3 failed, 696 passed, 2 skipped, 430 deselected in 15.60s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "A non-null parent has a /Count entry afterwards, created if it was missing.",
+      "condition": "is_null_or_none(parent) or '/Count' in parent.get_object()",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     },
+     {
+      "text": "For a non-negative n, an open parent gets a count of zero or more and a collapsed one zero or less.",
+      "condition": "is_null_or_none(parent) or n < 0 or (parent.get_object()['/Count'] >= 0 if parent.get_object().get('/%is_open%', True) == True else parent.get_object()['/Count'] <= 0)",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     },
+     {
+      "text": "The magnitude becomes the old absolute count plus n, and the update continues to ancestors only through open nodes.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 14.57s"
+    ]
+   }
+  },
+  "false: check noticed": [],
+  "false: tests noticed": [
+   "FAILED tests/test_writer.py::test_add_outline_item"
+  ],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "pypdf/_page_labels.py::number2uppercase_roman_numeral.<locals>.roman_num",
+  "status before": "unchecked",
+  "source": "    def roman_num(num: int) -> Iterator[str]:\n        for decimal, roman_repr in roman:\n            x, _ = divmod(num, decimal)\n            yield roman_repr * x\n            num -= decimal * x\n            if num <= 0:\n                break",
+  "false_version": "    def roman_num(num: int) -> Iterator[str]:\n        for decimal, roman_repr in roman:\n            x, _ = divmod(num, decimal)\n            for _ in range(x):\n                yield roman_repr\n            num -= decimal * x\n            if num <= 0:\n                break\n",
+  "sentence": "Each piece is one Roman symbol or subtractive pair repeated as often as it fits into what remains of num, and generation stops once nothing remains.",
+  "harmless_version": "    def roman_num(num: int) -> Iterator[str]:\n        remaining = num\n        for value, symbol in roman:\n            count = remaining // value\n            remaining %= value\n            yield symbol * count\n            if not remaining:\n                return\n",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "The number is not negative.",
+      "condition": "num >= 0",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     },
+     {
+      "text": "Returns an unstarted generator whose yielded strings, concatenated, form the Roman numeral of num; some pieces may be empty.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     },
+     {
+      "text": "Each piece is one Roman symbol or subtractive pair repeated as often as it fits into what remains of num, and generation stops once nothing remains.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 18.17s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "The number is not negative.",
+      "condition": "num >= 0",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     },
+     {
+      "text": "Returns an unstarted generator whose yielded strings, concatenated, form the Roman numeral of num; some pieces may be empty.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     },
+     {
+      "text": "Each piece is one Roman symbol or subtractive pair repeated as often as it fits into what remains of num, and generation stops once nothing remains.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 18.16s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "The number is not negative.",
+      "condition": "num >= 0",
+      "status": "unchecked",
+      "calls": {},
+      "why": "no call reached it"
+     },
+     {
+      "text": "Returns an unstarted generator whose yielded strings, concatenated, form the Roman numeral of num; some pieces may be empty.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     },
+     {
+      "text": "Each piece is one Roman symbol or subtractive pair repeated as often as it fits into what remains of num, and generation stops once nothing remains.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 18.13s"
+    ]
+   }
+  },
+  "false: check noticed": [],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "pypdf/_utils.py::read_non_whitespace",
+  "status before": "checked",
+  "source": "def read_non_whitespace(stream: StreamType) -> bytes:\n    \"\"\"\n    Find and read the next non-whitespace character (ignores whitespace).\n\n    Args:\n        stream: The data stream from which was read.\n\n    Returns:\n        The data which was read.\n\n    \"\"\"\n    tok = stream.read(1)\n    while tok in WHITESPACES:\n        tok = stream.read(1)\n    return tok",
+  "false_version": "def read_non_whitespace(stream: StreamType) -> bytes:\n    \"\"\"\n    Find and read the next non-whitespace character (ignores whitespace).\n\n    Args:\n        stream: The data stream from which was read.\n\n    Returns:\n        The data which was read.\n\n    \"\"\"\n    tok = stream.read(1)\n    while tok in WHITESPACES:\n        tok = stream.read(1)\n    if tok:\n        stream.seek(-1, 1)\n    return tok",
+  "sentence": "The stream is left just after the returned byte, so that byte is consumed.",
+  "harmless_version": "def read_non_whitespace(stream: StreamType) -> bytes:\n    \"\"\"\n    Find and read the next non-whitespace character (ignores whitespace).\n\n    Args:\n        stream: The data stream from which was read.\n\n    Returns:\n        The data which was read.\n\n    \"\"\"\n    while True:\n        char = stream.read(1)\n        if char not in WHITESPACES:\n            return char",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "Returns at most one byte, which is not a PDF whitespace character; it is empty if the stream ended.",
+      "condition": "len(result) <= 1 and result not in WHITESPACES",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     },
+     {
+      "text": "The stream is left just after the returned byte, so that byte is consumed.",
+      "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(result)",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 16.45s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "Returns at most one byte, which is not a PDF whitespace character; it is empty if the stream ended.",
+      "condition": "len(result) <= 1 and result not in WHITESPACES",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     },
+     {
+      "text": "The stream is left just after the returned byte, so that byte is consumed.",
+      "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(result)",
+      "status": "contradicted",
+      "calls": {
+       "false": 300
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "ERROR tests/test_javascript.py::test_add_js",
+     "ERROR tests/test_javascript.py::test_added_js",
+     "FAILED tests/generic/test_base.py::test_text_string_object__looks_like_bom[<00FE00FF00D6>-\\xfe\\xff\\xd6]",
+     "FAILED tests/generic/test_base.py::test_text_string_object__looks_like_bom[<00FE00FF>-\\xfe\\xff]",
+     "FAILED tests/generic/test_data_structures.py::test_dictionary_object__get_next_object_position",
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/generic/test_files.py::test_embedded_file__setters_integration",
+     "FAILED tests/test_annotations.py::test_ellipse",
+     "FAILED tests/test_annotations.py::test_free_text",
+     "FAILED tests/test_annotations.py::test_highlight",
+     "FAILED tests/test_annotations.py::test_line",
+     "FAILED tests/test_annotations.py::test_link",
+     "FAILED tests/test_annotations.py::test_polygon",
+     "FAILED tests/test_annotations.py::test_polyline",
+     "FAILED tests/test_annotations.py::test_popup",
+     "FAILED tests/test_annotations.py::test_rectangle",
+     "FAILED tests/test_annotations.py::test_text",
+     "FAILED tests/test_cmap.py::test_missing_entries_in_cmap",
+     "FAILED tests/test_cmap.py::test_null_missing_width",
+     "FAILED tests/test_doc_common.py::test_attachments",
+     "FAILED tests/test_doc_common.py::test_flatten__cyclic_references",
+     "FAILED tests/test_doc_common.py::test_viewer_preferences__indirect_reference",
+     "FAILED tests/test_doc_common.py::test_xfa__decompression_limit",
+     "FAILED tests/test_encryption.py::test_aesv2_without_length_in_encrypt_dict",
+     "FAILED tests/test_encryption.py::test_attempt_decrypt_unencrypted_pdf",
+     "FAILED tests/test_encryption.py::test_encryption[r2-empty-password.pdf-False]",
+     "FAILED tests/test_encryption.py::test_encryption[r2-owner-password.pdf-False]",
+     "FAILED tests/test_encryption.py::test_encryption[r2-user-password.pdf-False]",
+     "FAILED tests/test_encryption.py::test_encryption[r3-empty-password.pdf-False]",
+     "FAILED tests/test_encryption.py::test_encryption[r3-user-password.pdf-False]",
+     "FAILED tests/test_encryption.py::test_encryption[r4-aes-user-password.pdf-True]",
+     "FAILED tests/test_encryption.py::test_encryption[r4-owner-password.pdf-False]",
+     "FAILED tests/test_encryption.py::test_encryption[r4-user-password.pdf-False]",
+     "FAILED tests/test_encryption.py::test_encryption[r5-empty-password.pdf-True]",
+     "FAILED tests/test_encryption.py::test_encryption[r5-owner-password.pdf-True]",
+     "FAILED tests/test_encryption.py::test_encryption[r5-user-password.pdf-True]",
+     "FAILED tests/test_encryption.py::test_encryption[r6-empty-password.pdf-True]",
+     "FAILED tests/test_encryption.py::test_encryption[r6-owner-password.pdf-True]",
+     "FAILED tests/test_encryption.py::test_encryption[r6-user-password.pdf-True]",
+     "FAILED tests/test_encryption.py::test_encryption[unencrypted.pdf-False]",
+     "FAILED tests/test_encryption.py::test_merge_encrypted_pdfs[names0]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt[ABCD-False]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt[AES-128-True]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt[AES-256-R5-True]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt[AES-256-True]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt[RC4-128-False]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt[RC4-40-False]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[10]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[1]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[2]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[3]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[4]",
+     "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[5]",
+     "FAILED tests/test_encryption.py::test_pdf_with_both_passwords[r6-both-passwords.pdf-foo-bar]",
+     "FAILED tests/test_encryption.py::test_read_page_from_encrypted_file_aes_256[crazyones-encrypted-256.pdf-password0]",
+     "FAILED tests/test_encryption.py::test_read_page_from_encrypted_file_aes_256[crazyones-encrypted-256.pdf-password1]",
+     "FAILED tests/test_filters.py::test_ccittfaxdecode__ccf_inline",
+     "FAILED tests/test_filters.py::test_dctdecode__dct_inline",
+     "FAILED tests/test_generic.py::test_coverage_arrayobject",
+     "FAILED tests/test_generic.py::test_coverage_streamobject",
+     "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream",
+     "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_no_newline",
+     "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_no_stream_length[False]",
+     "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_no_stream_length[True]",
+     "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_stream_valid[False-10-False]",
+     "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_stream_valid[False-6-False]",
+     "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_stream_valid[True-10-False]",
+     "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_stream_valid[True-6-False]",
+     "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_unexpected_end",
+     "FAILED tests/test_generic.py::test_encodedstream_set_data",
+     "FAILED tests/test_generic.py::test_indirect_object_invalid_read",
+     "FAILED tests/test_generic.py::test_is_null_or_none",
+     "FAILED tests/test_generic.py::test_read_hex_string_from_stream",
+     "FAILED tests/test_generic.py::test_read_object_comment",
+     "FAILED tests/test_generic.py::test_remove_child_in_tree",
+     "FAILED tests/test_generic.py::test_unitary_extract_inline",
+     "FAILED tests/test_generic.py::test_unitary_extract_inline_buffer_invalid",
+     "FAILED tests/test_images.py::test_contentstream__read_inline_image__fallback_is_successful",
+     "FAILED tests/test_images.py::test_extract_jpeg_with_explicit_quality",
+     "FAILED tests/test_merger.py::test_get_reference",
+     "FAILED tests/test_merger.py::test_merge__null_destination",
+     "FAILED tests/test_merger.py::test_merge_page_exception_with_writer",
+     "FAILED tests/test_merger.py::test_merge_page_tuple_with_writer",
+     "FAILED tests/test_merger.py::test_merge_write_closed_fh_with_writer",
+     "FAILED tests/test_merger.py::test_merger_operation_by_new_usage_with_writer",
+     "FAILED tests/test_merger.py::test_merger_operations_by_semi_traditional_usage_with_writer",
+     "FAILED tests/test_merger.py::test_merger_operations_by_traditional_usage_with_writer",
+     "FAILED tests/test_page.py::test_annotation_getter",
+     "FAILED tests/test_page.py::test_annotation_setter",
+     "FAILED tests/test_page.py::test_compress_content_streams[pdf_path0-None]",
+     "FAILED tests/test_page.py::test_compress_content_streams[pdf_path1-None]",
+     "FAILED tests/test_page.py::test_compress_content_streams[pdf_path2-None]",
+     "FAILED tests/test_page.py::test_compress_content_streams[pdf_path3-openpassword]",
+     "FAILED tests/test_page.py::test_extract_text_visitor_callbacks",
+     "FAILED tests/test_page.py::test_get_contents_as_bytes",
+     "FAILED tests/test_page.py::test_get_fonts[pdf_path0-None-embedded0-unembedded0]",
+     "FAILED tests/test_page.py::test_get_fonts[pdf_path1-None-embedded1-unembedded1]",
+     "FAILED tests/test_page.py::test_get_fonts[pdf_path2-openpassword-embedded2-unembedded2]",
+     "FAILED tests/test_page.py::test_get_fonts[pdf_path3-None-embedded3-unembedded3]",
+     "FAILED tests/test_page.py::test_get_fonts[pdf_path4-None-embedded4-unembedded4]",
+     "FAILED tests/test_page.py::test_get_fonts[pdf_path5-None-embedded5-unembedded5]",
+     "FAILED tests/test_page.py::test_get_fonts[pdf_path6-None-embedded6-unembedded6]",
+     "FAILED tests/test_page.py::test_get_rectangle__size_handling",
+     "FAILED tests/test_page.py::test_get_user_unit_property",
+     "FAILED tests/test_page.py::test_invalid_index",
+     "FAILED tests/test_page.py::test_mediabox_expansion_after_rotation[-80-888-742]",
+     "FAILED tests/test_page.py::test_mediabox_expansion_after_rotation[175-680-844]",
+     "FAILED tests/test_page.py::test_mediabox_expansion_after_rotation[45-994-994]",
+     "FAILED tests/test_page.py::test_merge_page__coverage",
+     "FAILED tests/test_page.py::test_merge_page_resources_smoke_test",
+     "FAILED tests/test_page.py::test_negative_index",
+     "FAILED tests/test_page.py::test_page_indirect_rotation",
+     "FAILED tests/test_page.py::test_page_properties",
+     "FAILED tests/test_page.py::test_page_rotation",
+     "FAILED tests/test_page.py::test_page_transformations",
+     "FAILED tests/test_page.py::test_pages_printing",
+     "FAILED tests/test_page.py::test_pdf_pages_missing_type",
+     "FAILED tests/test_page.py::test_recursive_get_page_from_node",
+     "FAILED tests/test_page.py::test_replace_contents_on_reader",
+     "FAILED tests/test_page.py::test_transformation_equivalence",
+     "FAILED tests/test_page.py::test_transformation_equivalence2",
+     "FAILED tests/test_page_labels.py::test_index2label__empty_kids_list",
+     "FAILED tests/test_reader.py::test_broken_file_header",
+     "FAILED tests/test_reader.py::test_circular_xref_prev_reference",
+     "FAILED tests/test_reader.py::test_context_manager_with_stream",
+     "FAILED tests/test_reader.py::test_decode_permissions",
+     "FAILED tests/test_reader.py::test_extract_text_hello_world",
+     "FAILED tests/test_reader.py::test_form_topname_with_and_without_acroform",
+     "FAILED tests/test_reader.py::test_get_annotations[src0]",
+     "FAILED tests/test_reader.py::test_get_annotations[src1]",
+     "FAILED tests/test_reader.py::test_get_attachments[src0-1]",
+     "FAILED tests/test_reader.py::test_get_attachments[src1-0]",
+     "FAILED tests/test_reader.py::test_get_destination_page_number",
+     "FAILED tests/test_reader.py::test_get_form[crazyones.pdf-expected3-None]",
+     "FAILED tests/test_reader.py::test_get_form[form.pdf-expected0-expected_get_fields0]",
+     "FAILED tests/test_reader.py::test_get_form[form_acrobatReader.pdf-expected1-expected_get_fields1]",
+     "FAILED tests/test_reader.py::test_get_form[form_evince.pdf-expected2-expected_get_fields2]",
+     "FAILED tests/test_reader.py::test_get_images_raw[False-False--1-False-warning_msgs2]",
+     "FAILED tests/test_reader.py::test_get_images_raw[False-False-0-False-warning_msgs6]",
+     "FAILED tests/test_reader.py::test_get_images_raw[False-True--1-False-warning_msgs3]",
+     "FAILED tests/test_reader.py::test_get_images_raw[False-True-0-False-warning_msgs7]",
+     "FAILED tests/test_reader.py::test_get_images_raw[True-False--1-False-warning_msgs0]",
+     "FAILED tests/test_reader.py::test_get_images_raw[True-True--1-True-]",
+     "FAILED tests/test_reader.py::test_get_num_pages[pdflatex-outline.pdf-4]",
+     "FAILED tests/test_reader.py::test_get_num_pages[selenium-pypdf-issue-177.pdf-1]",
+     "FAILED tests/test_reader.py::test_get_object",
+     "FAILED tests/test_reader.py::test_get_outline[src0-9]",
+     "FAILED tests/test_reader.py::test_get_outline[src1-0]",
+     "FAILED tests/test_reader.py::test_get_page_layout[AutoCad_Simple.pdf-/SinglePage]",
+     "FAILED tests/test_reader.py::test_get_page_layout[form.pdf-None]",
+     "FAILED tests/test_reader.py::test_get_page_mode[crazyones.pdf-None]",
+     "FAILED tests/test_reader.py::test_get_page_mode[form.pdf-/UseNone]",
+     "FAILED tests/test_reader.py::test_get_page_number[form.pdf-0]",
+     "FAILED tests/test_reader.py::test_get_page_number[pdflatex-outline.pdf-2]",
+     "FAILED tests/test_reader.py::test_get_page_number_by_indirect",
+     "FAILED tests/test_reader.py::test_get_page_of_encrypted_file[encrypted-file.pdf-test-False0]",
+     "FAILED tests/test_reader.py::test_get_page_of_encrypted_file[encrypted-file.pdf-test-False1]",
+     "FAILED tests/test_reader.py::test_header[src0-%PDF-1.5]",
+     "FAILED tests/test_reader.py::test_header[src1-%PDF-1.5]",
+     "FAILED tests/test_reader.py::test_iss1943",
+     "FAILED tests/test_reader.py::test_issue297",
+     "FAILED tests/test_reader.py::test_issue604[False]",
+     "FAILED tests/test_reader.py::test_issue604[True]",
+     "FAILED tests/test_reader.py::test_outline_missing_title",
+     "FAILED tests/test_reader.py::test_outline_with_invalid_destinations",
+     "FAILED tests/test_reader.py::test_pages_attribute",
+     "FAILED tests/test_reader.py::test_read_encrypted_without_decryption",
+     "FAILED tests/test_reader.py::test_read_metadata[crazyones]",
+     "FAILED tests/test_reader.py::test_read_metadata[metadata]",
+     "FAILED tests/test_reader.py::test_read_metadata_title_is_utf8",
+     "FAILED tests/test_reader.py::test_read_path",
+     "FAILED tests/test_reader.py::test_read_prev_0_trailer",
+     "FAILED tests/test_reader.py::test_read_unknown_zero_pages",
+     "FAILED tests/test_reader.py::test_reader_properties",
+     "FAILED tests/test_reader.py::test_trailer_cannot_be_read",
+     "FAILED tests/test_reader.py::test_user_access_permissions",
+     "FAILED tests/test_reader.py::test_wrong_password_error",
+     "FAILED tests/test_reader.py::test_xfa[src0]",
+     "FAILED tests/test_reader.py::test_xfa[src1]",
+     "FAILED tests/test_text_extraction.py::test_layout_mode_space_vertically_font_height_weight",
+     "FAILED tests/test_text_extraction.py::test_layout_mode_uncommon_operators",
+     "FAILED tests/test_text_extraction.py::test_layout_mode_warnings",
+     "FAILED tests/test_text_extraction.py::test_process_operation__cm_multiplication_issue",
+     "FAILED tests/test_text_extraction.py::test_text_leading_height_unit",
+     "FAILED tests/test_text_extraction.py::test_visitor_text_matrices[inkscape-abc.pdf-constraints0]",
+     "FAILED tests/test_workflows.py::test_basic_features",
+     "FAILED tests/test_workflows.py::test_decrypt",
+     "FAILED tests/test_workflows.py::test_dropdown_items",
+     "FAILED tests/test_workflows.py::test_merge_output",
+     "FAILED tests/test_workflows.py::test_orientations",
+     "FAILED tests/test_workflows.py::test_pdfreader_file_load",
+     "FAILED tests/test_workflows.py::test_pdfreader_jpeg_image",
+     "FAILED tests/test_workflows.py::test_replace_image",
+     "FAILED tests/test_workflows.py::test_rotate[-90]",
+     "FAILED tests/test_workflows.py::test_rotate[0]",
+     "FAILED tests/test_workflows.py::test_rotate[180]",
+     "FAILED tests/test_workflows.py::test_rotate[270]",
+     "FAILED tests/test_workflows.py::test_rotate[360]",
+     "FAILED tests/test_workflows.py::test_rotate[90]",
+     "FAILED tests/test_workflows.py::test_rotate_45",
+     "FAILED tests/test_workflows.py::test_text_extraction_encrypted",
+     "FAILED tests/test_workflows.py::test_text_extraction_invalid_mode",
+     "FAILED tests/test_workflows.py::test_transform_compress_identical_objects",
+     "FAILED tests/test_writer.py::test_add_named_destination",
+     "FAILED tests/test_writer.py::test_add_outline_item",
+     "FAILED tests/test_writer.py::test_add_single_annotation",
+     "FAILED tests/test_writer.py::test_add_uri",
+     "FAILED tests/test_writer.py::test_append_pages_from_reader_append",
+     "FAILED tests/test_writer.py::test_attachments",
+     "FAILED tests/test_writer.py::test_clone_metadata",
+     "FAILED tests/test_writer.py::test_compress_identical_objects__after_remove_images",
+     "FAILED tests/test_writer.py::test_compress_identical_objects__info_is_none",
+     "FAILED tests/test_writer.py::test_empty_objects_before_cloning",
+     "FAILED tests/test_writer.py::test_encrypt[False-userpwd-ownerpwd]",
+     "FAILED tests/test_writer.py::test_encrypt[True-userpwd-ownerpwd]",
+     "FAILED tests/test_writer.py::test_extra_spaces_in_da_text",
+     "FAILED tests/test_writer.py::test_fill_form",
+     "FAILED tests/test_writer.py::test_fill_form_with_qualified",
+     "FAILED tests/test_writer.py::test_get_pagenumber_from_indirectobject",
+     "FAILED tests/test_writer.py::test_incremental_read",
+     "FAILED tests/test_writer.py::test_init_without_named_arg",
+     "FAILED tests/test_writer.py::test_insert_filtered_annotations__annotations_are_none",
+     "FAILED tests/test_writer.py::test_insert_filtered_annotations__link_without_destination",
+     "FAILED tests/test_writer.py::test_io_streams",
+     "FAILED tests/test_writer.py::test_issue301",
+     "FAILED tests/test_writer.py::test_link_annotation",
+     "FAILED tests/test_writer.py::test_merge__process_named_dests__no_dests_in_source_file",
+     "FAILED tests/test_writer.py::test_merge_with_null_acroform_does_not_raise_typeerror",
+     "FAILED tests/test_writer.py::test_merging_many_temporary_files",
+     "FAILED tests/test_writer.py::test_mime_jupyter",
+     "FAILED tests/test_writer.py::test_missing_fields",
+     "FAILED tests/test_writer.py::test_missing_info",
+     "FAILED tests/test_writer.py::test_pdf_header",
+     "FAILED tests/test_writer.py::test_regression_issue670",
+     "FAILED tests/test_writer.py::test_remove_image_per_type",
+     "FAILED tests/test_writer.py::test_remove_images[reportlab-inline-image.pdf]",
+     "FAILED tests/test_writer.py::test_remove_images[side-by-side-subfig.pdf]",
+     "FAILED tests/test_writer.py::test_remove_text[reportlab-inline-image.pdf]",
+     "FAILED tests/test_writer.py::test_remove_text[side-by-side-subfig.pdf]",
+     "FAILED tests/test_writer.py::test_remove_text_all_operators",
+     "FAILED tests/test_writer.py::test_replace_object",
+     "FAILED tests/test_writer.py::test_selfont",
+     "FAILED tests/test_writer.py::test_startup_dest",
+     "FAILED tests/test_writer.py::test_stream_not_closed",
+     "FAILED tests/test_writer.py::test_unterminated_object__with_incremental_writer",
+     "FAILED tests/test_writer.py::test_update_form_fields",
+     "FAILED tests/test_writer.py::test_utf16_metadata",
+     "FAILED tests/test_writer.py::test_write_metadata",
+     "FAILED tests/test_writer.py::test_writer_clone",
+     "FAILED tests/test_writer.py::test_writer_clone_bookmarks",
+     "FAILED tests/test_writer.py::test_writer_exception_non_binary",
+     "FAILED tests/test_writer.py::test_writer_operation_by_new_usage[Path-True]",
+     "FAILED tests/test_writer.py::test_writer_operation_by_new_usage[convert2-False]",
+     "FAILED tests/test_writer.py::test_writer_operation_by_new_usage[str-True]",
+     "FAILED tests/test_writer.py::test_writer_operations_by_semi_new_traditional_usage[Path-True]",
+     "FAILED tests/test_writer.py::test_writer_operations_by_semi_new_traditional_usage[convert2-False]",
+     "FAILED tests/test_writer.py::test_writer_operations_by_semi_new_traditional_usage[str-True]",
+     "FAILED tests/test_writer.py::test_writer_operations_by_semi_traditional_usage[Path-True]",
+     "FAILED tests/test_writer.py::test_writer_operations_by_semi_traditional_usage[convert2-False]",
+     "FAILED tests/test_writer.py::test_writer_operations_by_semi_traditional_usage[str-True]",
+     "FAILED tests/test_writer.py::test_writer_operations_by_traditional_usage[Path-True]",
+     "FAILED tests/test_writer.py::test_writer_operations_by_traditional_usage[convert2-False]",
+     "FAILED tests/test_writer.py::test_writer_operations_by_traditional_usage[str-True]",
+     "FAILED tests/test_writer.py::test_wrong_size_in_incremental_pdf",
+     "FAILED tests/test_xmp.py::test_modify_date",
+     "FAILED tests/test_xmp.py::test_pdf_writer__xmp_metadata_setter",
+     "FAILED tests/test_xmp.py::test_read_xmp_metadata[src0-True]",
+     "FAILED tests/test_xmp.py::test_read_xmp_metadata[src1-False]",
+     "FAILED tests/test_xmp.py::test_reading_does_not_destroy_root_object",
+     "FAILED tests/test_xmp.py::test_xmp_information__create_with_writer",
+     "FAILED tests/test_xmp.py::test_xmp_information__write_to_stream",
+     "FAILED tests/test_xobject_image_helpers.py::test_handle_flate__autodesk_indexed"
+    ],
+    "last line": [
+     "270 failed, 427 passed, 2 skipped, 430 deselected, 2 errors in 877.21s (0:14:37)"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "Returns at most one byte, which is not a PDF whitespace character; it is empty if the stream ended.",
+      "condition": "len(result) <= 1 and result not in WHITESPACES",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     },
+     {
+      "text": "The stream is left just after the returned byte, so that byte is consumed.",
+      "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(result)",
+      "status": "checked",
+      "calls": {
+       "held": 300
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 16.67s"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "The stream is left just after the returned byte, so that byte is consumed."
+  ],
+  "false: tests noticed": [
+   "ERROR tests/test_javascript.py::test_add_js",
+   "ERROR tests/test_javascript.py::test_added_js",
+   "FAILED tests/generic/test_base.py::test_text_string_object__looks_like_bom[<00FE00FF00D6>-\\xfe\\xff\\xd6]",
+   "FAILED tests/generic/test_base.py::test_text_string_object__looks_like_bom[<00FE00FF>-\\xfe\\xff]",
+   "FAILED tests/generic/test_data_structures.py::test_dictionary_object__get_next_object_position",
+   "FAILED tests/generic/test_files.py::test_embedded_file__setters_integration",
+   "FAILED tests/test_annotations.py::test_ellipse",
+   "FAILED tests/test_annotations.py::test_free_text",
+   "FAILED tests/test_annotations.py::test_highlight",
+   "FAILED tests/test_annotations.py::test_line",
+   "FAILED tests/test_annotations.py::test_link",
+   "FAILED tests/test_annotations.py::test_polygon",
+   "FAILED tests/test_annotations.py::test_polyline",
+   "FAILED tests/test_annotations.py::test_popup",
+   "FAILED tests/test_annotations.py::test_rectangle",
+   "FAILED tests/test_annotations.py::test_text",
+   "FAILED tests/test_cmap.py::test_missing_entries_in_cmap",
+   "FAILED tests/test_cmap.py::test_null_missing_width",
+   "FAILED tests/test_doc_common.py::test_flatten__cyclic_references",
+   "FAILED tests/test_doc_common.py::test_viewer_preferences__indirect_reference",
+   "FAILED tests/test_doc_common.py::test_xfa__decompression_limit",
+   "FAILED tests/test_encryption.py::test_aesv2_without_length_in_encrypt_dict",
+   "FAILED tests/test_encryption.py::test_attempt_decrypt_unencrypted_pdf",
+   "FAILED tests/test_encryption.py::test_encryption[r2-empty-password.pdf-False]",
+   "FAILED tests/test_encryption.py::test_encryption[r2-owner-password.pdf-False]",
+   "FAILED tests/test_encryption.py::test_encryption[r2-user-password.pdf-False]",
+   "FAILED tests/test_encryption.py::test_encryption[r3-empty-password.pdf-False]",
+   "FAILED tests/test_encryption.py::test_encryption[r3-user-password.pdf-False]",
+   "FAILED tests/test_encryption.py::test_encryption[r4-aes-user-password.pdf-True]",
+   "FAILED tests/test_encryption.py::test_encryption[r4-owner-password.pdf-False]",
+   "FAILED tests/test_encryption.py::test_encryption[r4-user-password.pdf-False]",
+   "FAILED tests/test_encryption.py::test_encryption[r5-empty-password.pdf-True]",
+   "FAILED tests/test_encryption.py::test_encryption[r5-owner-password.pdf-True]",
+   "FAILED tests/test_encryption.py::test_encryption[r5-user-password.pdf-True]",
+   "FAILED tests/test_encryption.py::test_encryption[r6-empty-password.pdf-True]",
+   "FAILED tests/test_encryption.py::test_encryption[r6-owner-password.pdf-True]",
+   "FAILED tests/test_encryption.py::test_encryption[r6-user-password.pdf-True]",
+   "FAILED tests/test_encryption.py::test_encryption[unencrypted.pdf-False]",
+   "FAILED tests/test_encryption.py::test_merge_encrypted_pdfs[names0]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt[ABCD-False]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt[AES-128-True]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt[AES-256-R5-True]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt[AES-256-True]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt[RC4-128-False]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt[RC4-40-False]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[10]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[1]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[2]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[3]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[4]",
+   "FAILED tests/test_encryption.py::test_pdf_encrypt_multiple[5]",
+   "FAILED tests/test_encryption.py::test_pdf_with_both_passwords[r6-both-passwords.pdf-foo-bar]",
+   "FAILED tests/test_encryption.py::test_read_page_from_encrypted_file_aes_256[crazyones-encrypted-256.pdf-password0]",
+   "FAILED tests/test_encryption.py::test_read_page_from_encrypted_file_aes_256[crazyones-encrypted-256.pdf-password1]",
+   "FAILED tests/test_filters.py::test_ccittfaxdecode__ccf_inline",
+   "FAILED tests/test_filters.py::test_dctdecode__dct_inline",
+   "FAILED tests/test_generic.py::test_coverage_arrayobject",
+   "FAILED tests/test_generic.py::test_coverage_streamobject",
+   "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream",
+   "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_no_newline",
+   "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_no_stream_length[False]",
+   "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_no_stream_length[True]",
+   "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_stream_valid[False-10-False]",
+   "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_stream_valid[False-6-False]",
+   "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_stream_valid[True-10-False]",
+   "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_stream_stream_valid[True-6-False]",
+   "FAILED tests/test_generic.py::test_dictionaryobject_read_from_stream_unexpected_end",
+   "FAILED tests/test_generic.py::test_encodedstream_set_data",
+   "FAILED tests/test_generic.py::test_indirect_object_invalid_read",
+   "FAILED tests/test_generic.py::test_is_null_or_none",
+   "FAILED tests/test_generic.py::test_read_hex_string_from_stream",
+   "FAILED tests/test_generic.py::test_read_object_comment",
+   "FAILED tests/test_generic.py::test_remove_child_in_tree",
+   "FAILED tests/test_generic.py::test_unitary_extract_inline",
+   "FAILED tests/test_generic.py::test_unitary_extract_inline_buffer_invalid",
+   "FAILED tests/test_images.py::test_contentstream__read_inline_image__fallback_is_successful",
+   "FAILED tests/test_images.py::test_extract_jpeg_with_explicit_quality",
+   "FAILED tests/test_merger.py::test_get_reference",
+   "FAILED tests/test_merger.py::test_merge__null_destination",
+   "FAILED tests/test_merger.py::test_merge_page_exception_with_writer",
+   "FAILED tests/test_merger.py::test_merge_page_tuple_with_writer",
+   "FAILED tests/test_merger.py::test_merge_write_closed_fh_with_writer",
+   "FAILED tests/test_merger.py::test_merger_operation_by_new_usage_with_writer",
+   "FAILED tests/test_merger.py::test_merger_operations_by_semi_traditional_usage_with_writer",
+   "FAILED tests/test_merger.py::test_merger_operations_by_traditional_usage_with_writer",
+   "FAILED tests/test_page.py::test_annotation_getter",
+   "FAILED tests/test_page.py::test_annotation_setter",
+   "FAILED tests/test_page.py::test_compress_content_streams[pdf_path0-None]",
+   "FAILED tests/test_page.py::test_compress_content_streams[pdf_path1-None]",
+   "FAILED tests/test_page.py::test_compress_content_streams[pdf_path2-None]",
+   "FAILED tests/test_page.py::test_compress_content_streams[pdf_path3-openpassword]",
+   "FAILED tests/test_page.py::test_extract_text_visitor_callbacks",
+   "FAILED tests/test_page.py::test_get_contents_as_bytes",
+   "FAILED tests/test_page.py::test_get_fonts[pdf_path0-None-embedded0-unembedded0]",
+   "FAILED tests/test_page.py::test_get_fonts[pdf_path1-None-embedded1-unembedded1]",
+   "FAILED tests/test_page.py::test_get_fonts[pdf_path2-openpassword-embedded2-unembedded2]",
+   "FAILED tests/test_page.py::test_get_fonts[pdf_path3-None-embedded3-unembedded3]",
+   "FAILED tests/test_page.py::test_get_fonts[pdf_path4-None-embedded4-unembedded4]",
+   "FAILED tests/test_page.py::test_get_fonts[pdf_path5-None-embedded5-unembedded5]",
+   "FAILED tests/test_page.py::test_get_fonts[pdf_path6-None-embedded6-unembedded6]",
+   "FAILED tests/test_page.py::test_get_rectangle__size_handling",
+   "FAILED tests/test_page.py::test_get_user_unit_property",
+   "FAILED tests/test_page.py::test_invalid_index",
+   "FAILED tests/test_page.py::test_mediabox_expansion_after_rotation[-80-888-742]",
+   "FAILED tests/test_page.py::test_mediabox_expansion_after_rotation[175-680-844]",
+   "FAILED tests/test_page.py::test_mediabox_expansion_after_rotation[45-994-994]",
+   "FAILED tests/test_page.py::test_merge_page__coverage",
+   "FAILED tests/test_page.py::test_merge_page_resources_smoke_test",
+   "FAILED tests/test_page.py::test_negative_index",
+   "FAILED tests/test_page.py::test_page_indirect_rotation",
+   "FAILED tests/test_page.py::test_page_properties",
+   "FAILED tests/test_page.py::test_page_rotation",
+   "FAILED tests/test_page.py::test_page_transformations",
+   "FAILED tests/test_page.py::test_pages_printing",
+   "FAILED tests/test_page.py::test_pdf_pages_missing_type",
+   "FAILED tests/test_page.py::test_recursive_get_page_from_node",
+   "FAILED tests/test_page.py::test_replace_contents_on_reader",
+   "FAILED tests/test_page.py::test_transformation_equivalence",
+   "FAILED tests/test_page.py::test_transformation_equivalence2",
+   "FAILED tests/test_page_labels.py::test_index2label__empty_kids_list",
+   "FAILED tests/test_reader.py::test_broken_file_header",
+   "FAILED tests/test_reader.py::test_circular_xref_prev_reference",
+   "FAILED tests/test_reader.py::test_context_manager_with_stream",
+   "FAILED tests/test_reader.py::test_decode_permissions",
+   "FAILED tests/test_reader.py::test_extract_text_hello_world",
+   "FAILED tests/test_reader.py::test_form_topname_with_and_without_acroform",
+   "FAILED tests/test_reader.py::test_get_annotations[src0]",
+   "FAILED tests/test_reader.py::test_get_annotations[src1]",
+   "FAILED tests/test_reader.py::test_get_attachments[src0-1]",
+   "FAILED tests/test_reader.py::test_get_attachments[src1-0]",
+   "FAILED tests/test_reader.py::test_get_destination_page_number",
+   "FAILED tests/test_reader.py::test_get_form[crazyones.pdf-expected3-None]",
+   "FAILED tests/test_reader.py::test_get_form[form.pdf-expected0-expected_get_fields0]",
+   "FAILED tests/test_reader.py::test_get_form[form_acrobatReader.pdf-expected1-expected_get_fields1]",
+   "FAILED tests/test_reader.py::test_get_form[form_evince.pdf-expected2-expected_get_fields2]",
+   "FAILED tests/test_reader.py::test_get_images_raw[False-False--1-False-warning_msgs2]",
+   "FAILED tests/test_reader.py::test_get_images_raw[False-False-0-False-warning_msgs6]",
+   "FAILED tests/test_reader.py::test_get_images_raw[False-True--1-False-warning_msgs3]",
+   "FAILED tests/test_reader.py::test_get_images_raw[False-True-0-False-warning_msgs7]",
+   "FAILED tests/test_reader.py::test_get_images_raw[True-False--1-False-warning_msgs0]",
+   "FAILED tests/test_reader.py::test_get_images_raw[True-True--1-True-]",
+   "FAILED tests/test_reader.py::test_get_num_pages[pdflatex-outline.pdf-4]",
+   "FAILED tests/test_reader.py::test_get_num_pages[selenium-pypdf-issue-177.pdf-1]",
+   "FAILED tests/test_reader.py::test_get_object",
+   "FAILED tests/test_reader.py::test_get_outline[src0-9]",
+   "FAILED tests/test_reader.py::test_get_outline[src1-0]",
+   "FAILED tests/test_reader.py::test_get_page_layout[AutoCad_Simple.pdf-/SinglePage]",
+   "FAILED tests/test_reader.py::test_get_page_layout[form.pdf-None]",
+   "FAILED tests/test_reader.py::test_get_page_mode[crazyones.pdf-None]",
+   "FAILED tests/test_reader.py::test_get_page_mode[form.pdf-/UseNone]",
+   "FAILED tests/test_reader.py::test_get_page_number[form.pdf-0]",
+   "FAILED tests/test_reader.py::test_get_page_number[pdflatex-outline.pdf-2]",
+   "FAILED tests/test_reader.py::test_get_page_number_by_indirect",
+   "FAILED tests/test_reader.py::test_get_page_of_encrypted_file[encrypted-file.pdf-test-False0]",
+   "FAILED tests/test_reader.py::test_get_page_of_encrypted_file[encrypted-file.pdf-test-False1]",
+   "FAILED tests/test_reader.py::test_header[src0-%PDF-1.5]",
+   "FAILED tests/test_reader.py::test_header[src1-%PDF-1.5]",
+   "FAILED tests/test_reader.py::test_iss1943",
+   "FAILED tests/test_reader.py::test_issue297",
+   "FAILED tests/test_reader.py::test_issue604[False]",
+   "FAILED tests/test_reader.py::test_issue604[True]",
+   "FAILED tests/test_reader.py::test_outline_missing_title",
+   "FAILED tests/test_reader.py::test_outline_with_invalid_destinations",
+   "FAILED tests/test_reader.py::test_pages_attribute",
+   "FAILED tests/test_reader.py::test_read_encrypted_without_decryption",
+   "FAILED tests/test_reader.py::test_read_metadata[crazyones]",
+   "FAILED tests/test_reader.py::test_read_metadata[metadata]",
+   "FAILED tests/test_reader.py::test_read_metadata_title_is_utf8",
+   "FAILED tests/test_reader.py::test_read_path",
+   "FAILED tests/test_reader.py::test_read_prev_0_trailer",
+   "FAILED tests/test_reader.py::test_read_unknown_zero_pages",
+   "FAILED tests/test_reader.py::test_reader_properties",
+   "FAILED tests/test_reader.py::test_trailer_cannot_be_read",
+   "FAILED tests/test_reader.py::test_user_access_permissions",
+   "FAILED tests/test_reader.py::test_wrong_password_error",
+   "FAILED tests/test_reader.py::test_xfa[src0]",
+   "FAILED tests/test_reader.py::test_xfa[src1]",
+   "FAILED tests/test_text_extraction.py::test_layout_mode_space_vertically_font_height_weight",
+   "FAILED tests/test_text_extraction.py::test_layout_mode_uncommon_operators",
+   "FAILED tests/test_text_extraction.py::test_layout_mode_warnings",
+   "FAILED tests/test_text_extraction.py::test_process_operation__cm_multiplication_issue",
+   "FAILED tests/test_text_extraction.py::test_text_leading_height_unit",
+   "FAILED tests/test_text_extraction.py::test_visitor_text_matrices[inkscape-abc.pdf-constraints0]",
+   "FAILED tests/test_workflows.py::test_basic_features",
+   "FAILED tests/test_workflows.py::test_decrypt",
+   "FAILED tests/test_workflows.py::test_dropdown_items",
+   "FAILED tests/test_workflows.py::test_merge_output",
+   "FAILED tests/test_workflows.py::test_orientations",
+   "FAILED tests/test_workflows.py::test_pdfreader_file_load",
+   "FAILED tests/test_workflows.py::test_pdfreader_jpeg_image",
+   "FAILED tests/test_workflows.py::test_replace_image",
+   "FAILED tests/test_workflows.py::test_rotate[-90]",
+   "FAILED tests/test_workflows.py::test_rotate[0]",
+   "FAILED tests/test_workflows.py::test_rotate[180]",
+   "FAILED tests/test_workflows.py::test_rotate[270]",
+   "FAILED tests/test_workflows.py::test_rotate[360]",
+   "FAILED tests/test_workflows.py::test_rotate[90]",
+   "FAILED tests/test_workflows.py::test_rotate_45",
+   "FAILED tests/test_workflows.py::test_text_extraction_encrypted",
+   "FAILED tests/test_workflows.py::test_text_extraction_invalid_mode",
+   "FAILED tests/test_workflows.py::test_transform_compress_identical_objects",
+   "FAILED tests/test_writer.py::test_add_named_destination",
+   "FAILED tests/test_writer.py::test_add_outline_item",
+   "FAILED tests/test_writer.py::test_add_single_annotation",
+   "FAILED tests/test_writer.py::test_add_uri",
+   "FAILED tests/test_writer.py::test_append_pages_from_reader_append",
+   "FAILED tests/test_writer.py::test_attachments",
+   "FAILED tests/test_writer.py::test_clone_metadata",
+   "FAILED tests/test_writer.py::test_compress_identical_objects__after_remove_images",
+   "FAILED tests/test_writer.py::test_compress_identical_objects__info_is_none",
+   "FAILED tests/test_writer.py::test_empty_objects_before_cloning",
+   "FAILED tests/test_writer.py::test_encrypt[False-userpwd-ownerpwd]",
+   "FAILED tests/test_writer.py::test_encrypt[True-userpwd-ownerpwd]",
+   "FAILED tests/test_writer.py::test_extra_spaces_in_da_text",
+   "FAILED tests/test_writer.py::test_fill_form",
+   "FAILED tests/test_writer.py::test_fill_form_with_qualified",
+   "FAILED tests/test_writer.py::test_get_pagenumber_from_indirectobject",
+   "FAILED tests/test_writer.py::test_incremental_read",
+   "FAILED tests/test_writer.py::test_init_without_named_arg",
+   "FAILED tests/test_writer.py::test_insert_filtered_annotations__annotations_are_none",
+   "FAILED tests/test_writer.py::test_insert_filtered_annotations__link_without_destination",
+   "FAILED tests/test_writer.py::test_io_streams",
+   "FAILED tests/test_writer.py::test_issue301",
+   "FAILED tests/test_writer.py::test_link_annotation",
+   "FAILED tests/test_writer.py::test_merge__process_named_dests__no_dests_in_source_file",
+   "FAILED tests/test_writer.py::test_merge_with_null_acroform_does_not_raise_typeerror",
+   "FAILED tests/test_writer.py::test_merging_many_temporary_files",
+   "FAILED tests/test_writer.py::test_mime_jupyter",
+   "FAILED tests/test_writer.py::test_missing_fields",
+   "FAILED tests/test_writer.py::test_missing_info",
+   "FAILED tests/test_writer.py::test_pdf_header",
+   "FAILED tests/test_writer.py::test_regression_issue670",
+   "FAILED tests/test_writer.py::test_remove_image_per_type",
+   "FAILED tests/test_writer.py::test_remove_images[reportlab-inline-image.pdf]",
+   "FAILED tests/test_writer.py::test_remove_images[side-by-side-subfig.pdf]",
+   "FAILED tests/test_writer.py::test_remove_text[reportlab-inline-image.pdf]",
+   "FAILED tests/test_writer.py::test_remove_text[side-by-side-subfig.pdf]",
+   "FAILED tests/test_writer.py::test_remove_text_all_operators",
+   "FAILED tests/test_writer.py::test_replace_object",
+   "FAILED tests/test_writer.py::test_selfont",
+   "FAILED tests/test_writer.py::test_startup_dest",
+   "FAILED tests/test_writer.py::test_stream_not_closed",
+   "FAILED tests/test_writer.py::test_unterminated_object__with_incremental_writer",
+   "FAILED tests/test_writer.py::test_update_form_fields",
+   "FAILED tests/test_writer.py::test_utf16_metadata",
+   "FAILED tests/test_writer.py::test_write_metadata",
+   "FAILED tests/test_writer.py::test_writer_clone",
+   "FAILED tests/test_writer.py::test_writer_clone_bookmarks",
+   "FAILED tests/test_writer.py::test_writer_exception_non_binary",
+   "FAILED tests/test_writer.py::test_writer_operation_by_new_usage[Path-True]",
+   "FAILED tests/test_writer.py::test_writer_operation_by_new_usage[convert2-False]",
+   "FAILED tests/test_writer.py::test_writer_operation_by_new_usage[str-True]",
+   "FAILED tests/test_writer.py::test_writer_operations_by_semi_new_traditional_usage[Path-True]",
+   "FAILED tests/test_writer.py::test_writer_operations_by_semi_new_traditional_usage[convert2-False]",
+   "FAILED tests/test_writer.py::test_writer_operations_by_semi_new_traditional_usage[str-True]",
+   "FAILED tests/test_writer.py::test_writer_operations_by_semi_traditional_usage[Path-True]",
+   "FAILED tests/test_writer.py::test_writer_operations_by_semi_traditional_usage[convert2-False]",
+   "FAILED tests/test_writer.py::test_writer_operations_by_semi_traditional_usage[str-True]",
+   "FAILED tests/test_writer.py::test_writer_operations_by_traditional_usage[Path-True]",
+   "FAILED tests/test_writer.py::test_writer_operations_by_traditional_usage[convert2-False]",
+   "FAILED tests/test_writer.py::test_writer_operations_by_traditional_usage[str-True]",
+   "FAILED tests/test_writer.py::test_wrong_size_in_incremental_pdf",
+   "FAILED tests/test_xmp.py::test_modify_date",
+   "FAILED tests/test_xmp.py::test_pdf_writer__xmp_metadata_setter",
+   "FAILED tests/test_xmp.py::test_read_xmp_metadata[src0-True]",
+   "FAILED tests/test_xmp.py::test_read_xmp_metadata[src1-False]",
+   "FAILED tests/test_xmp.py::test_reading_does_not_destroy_root_object",
+   "FAILED tests/test_xmp.py::test_xmp_information__create_with_writer",
+   "FAILED tests/test_xmp.py::test_xmp_information__write_to_stream",
+   "FAILED tests/test_xobject_image_helpers.py::test_handle_flate__autodesk_indexed"
+  ],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "pypdf/_page.py::ImageFile.replace",
+  "status before": "checked",
+  "source": "    def replace(self, new_image: Image, **kwargs: Any) -> None:\n        \"\"\"\n        Replace the image with a new PIL image.\n\n        Args:\n            new_image (PIL.Image.Image): The new PIL image to replace the existing image.\n            **kwargs: Additional keyword arguments to pass to `Image.save()`.\n\n        Raises:\n            TypeError: If the image is inline or in a PdfReader.\n            TypeError: If the image does not belong to a PdfWriter.\n            TypeError: If `new_image` is not a PIL Image.\n\n        Note:\n            This method replaces the existing image with a new image.\n            It is not allowed for inline images or images within a PdfReader.\n            The `kwargs` parameter allows passing additional parameters\n            to `Image.save()`, such as quality.\n\n        \"\"\"\n        if pil_not_imported:\n            raise ImportError(\n                \"pillow is required to do image extraction. \"\n                \"It can be installed via 'pip install pypdf[image]'\"\n            )\n\n        from ._reader import PdfReader  # noqa: PLC0415\n\n        # to prevent circular import\n        from ._xobj_image_helpers import _xobj_to_image  # noqa: PLC0415\n        from .generic import DictionaryObject, PdfObject  # noqa: PLC0415\n\n        if self.indirect_reference is None:\n            raise TypeError(\"Cannot update an inline image.\")\n        if not hasattr(self.indirect_reference.pdf, \"_id_translated\"):\n            raise TypeError(\"Cannot update an image not belonging to a PdfWriter.\")\n        if not isinstance(new_image, Image):\n            raise TypeError(\"new_image shall be a PIL Image\")\n        b = BytesIO()\n        new_image.save(b, \"PDF\", **kwargs)\n        reader = PdfReader(b)\n        page_image = reader.pages[0].images[0]\n        assert page_image.indirect_reference is not None\n        self.indirect_reference.pdf._objects[self.indirect_reference.idnum - 1] = (\n            page_image.indirect_reference.get_object()\n        )\n        cast(\n            PdfObject, self.indirect_reference.get_object()\n        ).indirect_reference = self.indirect_reference\n        # change the object attributes\n        extension, byte_stream, img = _xobj_to_image(\n            cast(DictionaryObject, self.indirect_reference.get_object()),\n            pillow_parameters=kwargs,\n        )\n        assert extension is not None\n        self.name = self.name[: self.name.rfind(\".\")] + extension\n        self.data = byte_stream\n        self.image = img",
+  "false_version": "    def replace(self, new_image: Image, **kwargs: Any) -> None:\n        \"\"\"\n        Replace the image with a new PIL image.\n\n        Args:\n            new_image (PIL.Image.Image): The new PIL image to replace the existing image.\n            **kwargs: Additional keyword arguments to pass to `Image.save()`.\n\n        Raises:\n            TypeError: If the image is inline or in a PdfReader.\n            TypeError: If the image does not belong to a PdfWriter.\n            TypeError: If `new_image` is not a PIL Image.\n\n        Note:\n            This method replaces the existing image with a new image.\n            It is not allowed for inline images or images within a PdfReader.\n            The `kwargs` parameter allows passing additional parameters\n            to `Image.save()`, such as quality.\n\n        \"\"\"\n        if pil_not_imported:\n            raise ImportError(\n                \"pillow is required to do image extraction. \"\n                \"It can be installed via 'pip install pypdf[image]'\"\n            )\n\n        from ._reader import PdfReader  # noqa: PLC0415\n\n        # to prevent circular import\n        from ._xobj_image_helpers import _xobj_to_image  # noqa: PLC0415\n        from .generic import DictionaryObject, PdfObject  # noqa: PLC0415\n\n        if self.indirect_reference is None:\n            raise TypeError(\"Cannot update an inline image.\")\n        if not hasattr(self.indirect_reference.pdf, \"_id_translated\"):\n            raise TypeError(\"Cannot update an image not belonging to a PdfWriter.\")\n        if not isinstance(new_image, Image):\n            raise TypeError(\"new_image shall be a PIL Image\")\n        # keep the resolution of the image being replaced\n        if self.image is not None and new_image.size != self.image.size:\n            new_image = new_image.resize(self.image.size)\n        b = BytesIO()\n        new_image.save(b, \"PDF\", **kwargs)\n        reader = PdfReader(b)\n        page_image = reader.pages[0].images[0]\n        assert page_image.indirect_reference is not None\n        self.indirect_reference.pdf._objects[self.indirect_reference.idnum - 1] = (\n            page_image.indirect_reference.get_object()\n        )\n        cast(\n            PdfObject, self.indirect_reference.get_object()\n        ).indirect_reference = self.indirect_reference\n        # change the object attributes\n        extension, byte_stream, img = _xobj_to_image(\n            cast(DictionaryObject, self.indirect_reference.get_object()),\n            pillow_parameters=kwargs,\n        )\n        assert extension is not None\n        self.name = self.name[: self.name.rfind(\".\")] + extension\n        self.data = byte_stream\n        self.image = img\n",
+  "sentence": "This ImageFile now holds the replacement picture, with the same pixel dimensions as new_image.",
+  "harmless_version": "    def replace(self, new_image: Image, **kwargs: Any) -> None:\n        \"\"\"\n        Replace the image with a new PIL image.\n\n        Args:\n            new_image (PIL.Image.Image): The new PIL image to replace the existing image.\n            **kwargs: Additional keyword arguments to pass to `Image.save()`.\n\n        Raises:\n            TypeError: If the image is inline or in a PdfReader.\n            TypeError: If the image does not belong to a PdfWriter.\n            TypeError: If `new_image` is not a PIL Image.\n\n        Note:\n            This method replaces the existing image with a new image.\n            It is not allowed for inline images or images within a PdfReader.\n            The `kwargs` parameter allows passing additional parameters\n            to `Image.save()`, such as quality.\n\n        \"\"\"\n        if pil_not_imported:\n            raise ImportError(\n                \"pillow is required to do image extraction. \"\n                \"It can be installed via 'pip install pypdf[image]'\"\n            )\n\n        from ._reader import PdfReader  # noqa: PLC0415\n\n        # to prevent circular import\n        from ._xobj_image_helpers import _xobj_to_image  # noqa: PLC0415\n        from .generic import DictionaryObject, PdfObject  # noqa: PLC0415\n\n        reference = self.indirect_reference\n        if reference is None:\n            raise TypeError(\"Cannot update an inline image.\")\n        writer = reference.pdf\n        if not hasattr(writer, \"_id_translated\"):\n            raise TypeError(\"Cannot update an image not belonging to a PdfWriter.\")\n        if not isinstance(new_image, Image):\n            raise TypeError(\"new_image shall be a PIL Image\")\n\n        # let pillow build a one-page PDF and take the image object from it\n        buffer = BytesIO()\n        new_image.save(buffer, \"PDF\", **kwargs)\n        source_reference = PdfReader(buffer).pages[0].images[0].indirect_reference\n        assert source_reference is not None\n        writer._objects[reference.idnum - 1] = source_reference.get_object()\n\n        replaced = reference.get_object()\n        cast(PdfObject, replaced).indirect_reference = reference\n\n        # change the object attributes\n        extension, byte_stream, img = _xobj_to_image(\n            cast(DictionaryObject, replaced),\n            pillow_parameters=kwargs,\n        )\n        assert extension is not None\n        stem_end = self.name.rfind(\".\")\n        self.name = self.name[:stem_end] + extension\n        self.data = byte_stream\n        self.image = img\n",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "Pillow is installed.",
+      "condition": "not pil_not_imported",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The image is not an inline image.",
+      "condition": "self.indirect_reference is not None",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The image belongs to a PdfWriter, not a PdfReader.",
+      "condition": "hasattr(self.indirect_reference.pdf, '_id_translated')",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The replacement is a PIL image.",
+      "condition": "isinstance(new_image, Image)",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "This ImageFile now holds the replacement picture, with the same pixel dimensions as new_image.",
+      "condition": "self.image is not None and self.image.size == new_image.size",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The writer's object at the same reference is replaced, and it keeps that reference.",
+      "condition": "self.indirect_reference.get_object().indirect_reference == self.indirect_reference",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 15.84s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "Pillow is installed.",
+      "condition": "not pil_not_imported",
+      "status": "checked",
+      "calls": {
+       "held": 1
+      },
+      "why": null
+     },
+     {
+      "text": "The image is not an inline image.",
+      "condition": "self.indirect_reference is not None",
+      "status": "checked",
+      "calls": {
+       "held": 1
+      },
+      "why": null
+     },
+     {
+      "text": "The image belongs to a PdfWriter, not a PdfReader.",
+      "condition": "hasattr(self.indirect_reference.pdf, '_id_translated')",
+      "status": "checked",
+      "calls": {
+       "held": 1
+      },
+      "why": null
+     },
+     {
+      "text": "The replacement is a PIL image.",
+      "condition": "isinstance(new_image, Image)",
+      "status": "checked",
+      "calls": {
+       "held": 1
+      },
+      "why": null
+     },
+     {
+      "text": "This ImageFile now holds the replacement picture, with the same pixel dimensions as new_image.",
+      "condition": "self.image is not None and self.image.size == new_image.size",
+      "status": "contradicted",
+      "calls": {
+       "false": 1
+      },
+      "why": null
+     },
+     {
+      "text": "The writer's object at the same reference is replaced, and it keeps that reference.",
+      "condition": "self.indirect_reference.get_object().indirect_reference == self.indirect_reference",
+      "status": "checked",
+      "calls": {
+       "held": 1
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments",
+     "FAILED tests/test_workflows.py::test_replace_image"
+    ],
+    "last line": [
+     "3 failed, 696 passed, 2 skipped, 430 deselected in 15.83s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "Pillow is installed.",
+      "condition": "not pil_not_imported",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The image is not an inline image.",
+      "condition": "self.indirect_reference is not None",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The image belongs to a PdfWriter, not a PdfReader.",
+      "condition": "hasattr(self.indirect_reference.pdf, '_id_translated')",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The replacement is a PIL image.",
+      "condition": "isinstance(new_image, Image)",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "This ImageFile now holds the replacement picture, with the same pixel dimensions as new_image.",
+      "condition": "self.image is not None and self.image.size == new_image.size",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The writer's object at the same reference is replaced, and it keeps that reference.",
+      "condition": "self.indirect_reference.get_object().indirect_reference == self.indirect_reference",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED tests/generic/test_files.py::test_embedded_file__basic",
+     "FAILED tests/test_doc_common.py::test_attachments"
+    ],
+    "last line": [
+     "2 failed, 697 passed, 2 skipped, 430 deselected in 15.66s"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "This ImageFile now holds the replacement picture, with the same pixel dimensions as new_image."
+  ],
+  "false: tests noticed": [
+   "FAILED tests/test_workflows.py::test_replace_image"
+  ],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ }
+]

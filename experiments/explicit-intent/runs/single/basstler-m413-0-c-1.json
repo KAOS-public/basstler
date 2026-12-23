@@ -1,0 +1,151 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 29480,
+  "duration_api_ms": 22279,
+  "total_cost_usd": 0.1342141,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 23299,
+   "cache_read_input_tokens": 75881,
+   "output_tokens": 3341,
+   "output_tokens_details": {
+    "thinking_tokens": 1261
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23299,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 48,
+     "cache_read_input_tokens": 26857,
+     "cache_creation_input_tokens": 2226,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2226
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`GitCommandRunner.commit_or_none`, `GitCommandRunner.attempt`, `GitCommandRunner.contains`",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Delete a stale remote-tracking ref only if it still points at an expected commit (compare-and-delete)",
+    "count": 8
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Ask the remote fork live whether a branch exists (ls-remote); unknown if unreachable",
+    "count": 8
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Check whether a commit is an ancestor of another commit, and resolve a ref to a commit id",
+    "count": 8
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/commands.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ls-remote|update-ref|class GitCommandRunner|GitCommandRunner\\b.*import",
+    "path": "<folder>/packages",
+    "output_mode": "content",
+    "glob": "**/src/**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote_branch.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "GitCommandRunner|RemoteBranch|^from|^import",
+    "path": "<folder>/packages/stack/src/basstler/stack/checkout.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/notes/src/basstler/personal_notes/progress_notes.py",
+    "offset": 245,
+    "limit": 50
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/plan/**/{pyproject.toml,__init__.py}"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nCleaning up the remote-tracking ref of a branch that is gone from the fork.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom basstler.stack.checkout import GitCommandRunner\n\n\ndef drop_stale_tracking_reference(\n    git: GitCommandRunner,\n    fork_remote: str,\n    branch: str,\n    previous_tip: str,\n    base_tip: str,\n) -> str:\n    \"\"\"\n    Remove the fork's remote-tracking ref of a branch the fork no longer has, when the\n    base already holds everything the ref points to.\n\n    :param git: Git in the local repository.\n    :param fork_remote: The name of the fork's remote.\n    :param branch: The branch's name.\n    :param previous_tip: The full commit id the branch had before it was moved forward.\n    :param base_tip: The commit id of the base.\n    :return: The full name of the removed ref, empty when nothing was removed.\n    \"\"\"\n    reference = f\"refs/remotes/{fork_remote}/{branch}\"\n    if git.commit_or_none(reference) != previous_tip:\n        return \"\"\n    # A symbolic ref only names another ref, so it is not a branch's tracking ref.\n    if git.attempt(\"symbolic-ref\", \"--quiet\", reference).succeeded:\n        return \"\"\n    if not git.contains(previous_tip, base_tip):\n        return \"\"\n    if not _fork_lacks_branch(git, fork_remote, branch):\n        return \"\"\n    # Giving the expected value makes git refuse if the ref has moved since.\n    removed = git.attempt(\"update-ref\", \"--no-deref\", \"-d\", reference, previous_tip)\n    return reference if removed.succeeded else \"\"\n\n\ndef _fork_lacks_branch(git: GitCommandRunner, fork_remote: str, branch: str) -> bool:\n    \"\"\"\n    :return: Whether the fork answered and has no branch of exactly this name, ``False``\n        when it could not be read.\n    \"\"\"\n    try:\n        # Every head is listed because git matches a pattern against the end of a name.\n        listed = git.attempt(\"ls-remote\", \"--heads\", fork_remote)\n    except (OSError, UnicodeError):\n        return False\n    wanted = f\"refs/heads/{branch}\"\n    return listed.succeeded and all(\n        line.partition(\"\\t\")[2] != wanted for line in listed.output.split(\"\\n\")\n    )\n"
+   }
+  }
+ ],
+ "seconds": 30.8,
+ "code": "\"\"\"\nCleaning up the remote-tracking ref of a branch that is gone from the fork.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom basstler.stack.checkout import GitCommandRunner\n\n\ndef drop_stale_tracking_reference(\n    git: GitCommandRunner,\n    fork_remote: str,\n    branch: str,\n    previous_tip: str,\n    base_tip: str,\n) -> str:\n    \"\"\"\n    Remove the fork's remote-tracking ref of a branch the fork no longer has, when the\n    base already holds everything the ref points to.\n\n    :param git: Git in the local repository.\n    :param fork_remote: The name of the fork's remote.\n    :param branch: The branch's name.\n    :param previous_tip: The full commit id the branch had before it was moved forward.\n    :param base_tip: The commit id of the base.\n    :return: The full name of the removed ref, empty when nothing was removed.\n    \"\"\"\n    reference = f\"refs/remotes/{fork_remote}/{branch}\"\n    if git.commit_or_none(reference) != previous_tip:\n        return \"\"\n    # A symbolic ref only names another ref, so it is not a branch's tracking ref.\n    if git.attempt(\"symbolic-ref\", \"--quiet\", reference).succeeded:\n        return \"\"\n    if not git.contains(previous_tip, base_tip):\n        return \"\"\n    if not _fork_lacks_branch(git, fork_remote, branch):\n        return \"\"\n    # Giving the expected value makes git refuse if the ref has moved since.\n    removed = git.attempt(\"update-ref\", \"--no-deref\", \"-d\", reference, previous_tip)\n    return reference if removed.succeeded else \"\"\n\n\ndef _fork_lacks_branch(git: GitCommandRunner, fork_remote: str, branch: str) -> bool:\n    \"\"\"\n    :return: Whether the fork answered and has no branch of exactly this name, ``False``\n        when it could not be read.\n    \"\"\"\n    try:\n        # Every head is listed because git matches a pattern against the end of a name.\n        listed = git.attempt(\"ls-remote\", \"--heads\", fork_remote)\n    except (OSError, UnicodeError):\n        return False\n    wanted = f\"refs/heads/{branch}\"\n    return listed.succeeded and all(\n        line.partition(\"\\t\")[2] != wanted for line in listed.output.split(\"\\n\")\n    )\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "Delete a stale remote-tracking ref only if it still points at an expected commit (compare-and-delete)",
+    "count": 8
+   },
+   "answered": "1. GitCommandRunner.local_commit  (score 30.2)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit(branch: str) -> str | None  (line 294)\n  for: Gives the commit that the local branch of a given name points to, ignoring remote-tracking branches and tags, or None if there is no local branch.\n  afterwards: The result is None when there is no refs/heads/<branch>, otherwise that ref's full hexadecimal commit id. [checked]\n  raises: FileNotFoundError: when git or the working directory does not exist\n  effects: runs a program, reads files\n\n2. RemoteBranch.delete  (score 25.6)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.delete() -> GitCommandResult  (line 187)\n  for: Deletes this branch from the remote by pushing an empty ref to it.\n  afterwards: The result is the deleting push; if it succeeded the remote no longer has the branch, and if the remote refused it the result is failed rather than an error being raised. [unchecked]\n  effects: runs a program, uses the network\n\n3. ForkBaseFastForward.fork_reference  (score 22.1)\npackages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.fork_reference() -> str  (line 134)\n  for: Gives the name of the remote-tracking ref for the fork's copy of the base branch, in remote/branch form.\n  afterwards: The result is the fork remote's name and the base branch's name joined by a slash. [checked]\n\n4. OwedReview.base_reference  (score 21.6)\npackages/plan/src/basstler/plan/kickoff_review.py::OwedReview.base_reference() -> str  (line 100)\n  for: Gives the remote-tracking ref name (remote/branch) of the base branch a kicked-off branch's pull request targets.\n  afterwards: The result is the remote name, a slash, then the base branch name. [unchecked]\n\n5. GitCommandRunner.restore_branch  (score 21.0)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.restore_branch(branch: str, commit: str | None) -> None  (line 301)\n  for: Resets a local branch ref to an earlier commit, or deletes it if it did not exist before, to roll back a change without checking anything out.\n  needs: A given commit exists in the repository. [unchecked]\n  afterwards: The local branch points at the given commit. [unchecked]\n  afterwards: When the commit is None, the local branch no longer exists. [unchecked]\n  raises: GitCommandFailed: when git refuses to update or delete the ref, for example because the commit does not exist\n  effects: runs a program, reads files, writes files\n\n6. DefaultBranchSync.upstream_tracking_reference  (score 20.3)\npackages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.upstream_tracking_reference() -> str  (line 331)\n  for: Gives the full git remote-tracking ref under which the upstream's base branch is stored after fetching.\n  afterwards: It is refs/remotes/ followed by the source's remote name and base branch. [checked]\n\n7. GitCommandRunner.fetch_branch  (score 15.8)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.fetch_branch(location: str, branch: str, tracking_remote: str) -> GitCommandResult  (line 255)\n  for: Fetches a single branch from a remote name or URL into a chosen remote-tracking ref without touching FETCH_HEAD, reporting failure in the result instead of raising.\n  afterwards: The fetch force-updates refs/remotes/<tracking_remote>/<branch> from that branch at the location, without writing FETCH_HEAD. [checked]\n  afterwards: A failed fetch is returned as a result with a non-zero exit status rather than raised. [unchecked]\n  raises: FileNotFoundError: when git or the working directory does not exist\n  effects: runs a program, uses the network, reads files, writes files\n\n8. PlaybookNotDeclared.suggest_correction  (score 15.3)\npackages/core/src/basstler/playbook/exceptions.py::PlaybookNotDeclared.suggest_correction() -> str  (line 54)\n  for: Gives advice on fixing a project playbook module that declares no playbook: assign one to the expected variable, or delete the file to use the default.\n  afterwards: The advice shows an example assigning DefaultPlaybook() to the expected variable name. [checked]\n  afterwards: The advice names the module file in which to make the assignment. [checked]\n  afterwards: The advice offers deleting the file to fall back to the default playbook. [checked]"
+  },
+  {
+   "asked": {
+    "goal": "Ask the remote fork live whether a branch exists (ls-remote); unknown if unreachable",
+    "count": 8
+   },
+   "answered": "1. BranchAncestry.is_ancestor  (score 19.8)\npackages/stack/src/basstler/stack/commit_move.py::BranchAncestry.is_ancestor(candidate: str, descendant: str) -> bool  (line 212)\n  for: Asks git whether the fork remote's copy of a branch is already contained in a local branch.\n  needs: The candidate branch exists on the fork remote and git has a reference to it locally. [unchecked]\n  needs: The descendant names a branch that git can resolve locally. [unchecked]\n  afterwards: The result is true exactly when git finds the fork's copy of the candidate, not the local branch of that name, contained in the descendant. [unchecked]\n  effects: runs a program, reads files\n\n2. SymbolicReferenceListing.default_branch_line  (score 16.5)\npackages/hub/src/basstler/plan_site/publication.py::SymbolicReferenceListing.default_branch_line() -> re.Pattern[str]  (line 112)\n  for: Gives a regular expression that extracts a remote's default branch name from the output of `git ls-remote --symref <remote> HEAD`.\n  afterwards: The pattern finds the symbolic HEAD line and captures the branch name, without its refs/heads/ prefix, in the BRANCH_GROUP group. [checked]\n  afterwards: A line giving only a commit hash for HEAD, with no symbolic reference, does not match. [checked]\n\n3. RemoteResolution.resolve  (score 16.4)\npackages/stack/src/basstler/stack/settings.py::RemoteResolution.resolve(remote_urls: Mapping[str, str], upstream_repository: Repository, preferred_upstream_name: str, fork_repository: Repository | None = None, notes_repository: Repository | None = None) -> RemoteResolution  (line 155)\n  for: Work out from a mapping of git remote names to URLs which remote is the fork and which is the upstream, going by the repository each URL names rather than the remote's name.\n  afterwards: The fork is one of the given remotes, and its URL names a repository that is neither the upstream nor the separate notes repository. [checked]\n  afterwards: When a fork repository is named, the chosen fork remote points at it; otherwise the fork is the only qualifying remote. [checked]\n  afterwards: The upstream is a given remote pointing at the upstream repository, or None when no remote points at it. [checked]\n  raises: ForkRemoteNotFoundError: when no remote qualifies as the fork, or none points at the named fork repository\n  raises: AmbiguousForkRemoteError: when several remotes qualify and no fork repository is named\n\n4. GitHubAddress.clone_root_for  (score 16.3)\npackages/github/src/basstler/github/repository.py::GitHubAddress.clone_root_for(remote_url: str) -> GitHubAddress  (line 46)\n  for: Tells you whether to build clone URLs for other GitHub repositories over SSH or HTTPS, matching the transport an existing git remote URL uses.\n  afterwards: The result is the SSH root when the remote URL is in the short user@host:path form or has the ssh scheme, and the HTTPS web root for any other URL. [checked]\n  raises: ValueError: the URL is not in the short SSH form and urlsplit cannot parse it, for example because of an unbalanced bracket in the host\n\n5. ProjectCheckout.branch_is_published  (score 16.3)\npackages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.branch_is_published(branch: str, remote: str) -> bool  (line 93)\n  for: Tells whether a git branch already exists on a remote, meaning it has been pushed.\n  needs: The project root is an existing directory. [unchecked]\n  afterwards: The result is True when git ls-remote lists at least one head on the remote matching the branch name, including a head whose name merely ends in a slash followed by that name, and False otherwise. [unchecked]\n  raises: subprocess.CalledProcessError: when git cannot query the remote\n  effects: runs a program, uses the network\n\n6. PublishedReleases.latest_listed  (score 16.1)\npackages/github/src/basstler/github/release_version.py::PublishedReleases.latest_listed(listed: str) -> ReleaseVersion | None  (line 322)\n  for: Picks the highest release version out of the text printed by git ls-remote --tags.\n  afterwards: The result is the numerically highest release tag listed, ignoring other tags, or None if no line names a release. [checked]\n  raises: ValueError: when a tag's number group passes str.isdigit but int cannot read it, such as a superscript digit\n\n7. Configuration.reference_on_fork  (score 15.3)\npackages/stack/src/basstler/stack/settings.py::Configuration.reference_on_fork(name: str) -> str  (line 452)\n  for: Get the git reference of a branch on the fork remote, as remote/branch.\n  afterwards: It is the fork remote name and the branch name joined by a slash. [checked]\n\n8. UnreadableRemoteError.reason  (score 14.6)\npackages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.reason() -> str  (line 220)\n  for: Explains that pruning was skipped because a git remote's URL or branches could not be read.\n  afterwards: The reason quotes the name of the unreadable remote. [checked]\n  afterwards: The reason says it is unknown which branches still exist. [checked]"
+  },
+  {
+   "asked": {
+    "goal": "Check whether a commit is an ancestor of another commit, and resolve a ref to a commit id",
+    "count": 8
+   },
+   "answered": "1. GitCommandRunner.commit_or_none  (score 27.4)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.commit_or_none(reference: str) -> str | None  (line 283)\n  for: Resolves a ref that may not exist to its object id, returning None instead of raising when it cannot be resolved.\n  afterwards: The result is None or a full hexadecimal object id; an annotated tag gives the tag object's id, and a full-length object id is accepted even if no such object exists. [checked]\n  raises: FileNotFoundError: when git or the working directory does not exist\n  effects: runs a program, reads files\n\n2. GitCommandRunner.contains  (score 26.8)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.contains(candidate: str, descendant: str) -> bool  (line 476)\n  for: Tells whether one commit or branch is an ancestor of another, that is, already contained in its history.\n  afterwards: The result is True when candidate is an ancestor of (or the same commit as) descendant, and False otherwise, including when git cannot resolve either one. [unchecked]\n  effects: runs a program\n\n3. CurrentCheckout.containment_predicate.<locals>.is_contained_by  (score 23.2)\npackages/stack/src/basstler/stack/checkout.py::CurrentCheckout.containment_predicate.<locals>.is_contained_by(candidate: str, container: str) -> bool  (line 343)\n  for: Test whether all commits of one fork branch are contained in another fork branch, refusing to answer if either branch does not resolve.\n  afterwards: True when the fork's copy of the candidate is an ancestor of the fork's copy of the container. [unchecked]\n  afterwards: A branch is always contained in itself. [unchecked]\n  raises: UnresolvableReferenceError: when either branch's fork reference does not name a commit here\n  raises: FileNotFoundError: when git is not installed or the working directory no longer exists\n  effects: runs a program, reads files\n\n4. GitCommandRunner.share_history  (score 20.6)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.share_history(first: str, second: str) -> bool  (line 484)\n  for: Tells whether two commits are related by any common ancestor.\n  afterwards: The result is True when the two commits have a common ancestor, and False when they have none or git cannot resolve either one. [unchecked]\n  effects: runs a program\n\n5. GitCommandRunner.merge_base  (score 20.3)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.merge_base(first: str, second: str) -> str  (line 492)\n  for: Finds the best common ancestor commit of two commits, the point where their histories diverged.\n  needs: Both references resolve to commits that share history. [unchecked]\n  afterwards: The result is the full object id of the best common ancestor of first and second. [checked]\n  raises: GitCommandFailed: when the commits share no history or a reference cannot be resolved\n  effects: runs a program\n\n6. GitCommandRunner.commit_at  (score 16.6)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at(reference: str) -> str  (line 289)\n  for: Resolves a reference that must exist, such as a branch, HEAD or short hash, to its full object id.\n  needs: The reference is one git can resolve to a single object. [unchecked]\n  afterwards: The result is a full hexadecimal object id; an annotated tag gives the tag object's id rather than the commit it points to. [checked]\n  raises: GitCommandFailed: when git cannot resolve the reference\n  effects: runs a program, reads files\n\n7. PlanDirectory.resolve  (score 15.8)\npackages/plan/src/basstler/plan/dependencies.py::PlanDirectory.resolve(reference: DependencyReference) -> Dependency  (line 376)\n  for: Turns a reference to another plan's item into that item and its plan, or marks it unresolved.\n  afterwards: The returned dependency carries the given reference. [checked]\n  afterwards: It is resolved exactly when the named plan was found and holds the named item; otherwise it is an UnresolvedDependency. [checked]\n  afterwards: A resolved dependency holds the named plan and that plan's item with the referenced id. [checked]\n  raises: yaml.YAMLError: when the named plan's manifest is read for the first time and is not valid YAML\n  effects: reads files, changes its object\n\n8. GitCommandRunner.tree_of  (score 15.4)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.tree_of(commit: str) -> str  (line 374)\n  for: Gives the tree id of a commit, which can be compared to see whether two commits have identical file contents.\n  needs: The reference resolves to a commit. [unchecked]\n  afterwards: The result is the full id of the tree the commit records, not of the commit itself. [checked]\n  raises: GitCommandFailed: when the reference cannot be resolved to a tree\n  effects: runs a program, reads files"
+  }
+ ],
+ "task": "basstler-m413-0",
+ "goals": [
+  "basstler-m413-0"
+ ],
+ "arm": "c",
+ "repetition": 1
+}

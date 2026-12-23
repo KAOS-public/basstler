@@ -1,0 +1,100 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 10353,
+  "duration_api_ms": 8007,
+  "total_cost_usd": 0.0587866,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 11094,
+   "cache_read_input_tokens": 39546,
+   "output_tokens": 1044,
+   "output_tokens_details": {
+    "thinking_tokens": 362
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11094,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 21,
+     "cache_read_input_tokens": 16072,
+     "cache_creation_input_tokens": 806,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 806
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`PullRequestSource.live_pull_requests_of`",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Fetch from a PullRequestSource the current pull request record, fork lineage, and upstream related pull requests for a pull request reference, recording inaccessible repositories",
+    "have": [
+     "PullRequestSource",
+     "PullRequestReference"
+    ],
+    "want": [
+     "LivePullRequests"
+    ],
+    "count": 10
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/pull_request_source.py"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nThe review state of the pull request a plan item may reference.\n\"\"\"\n\nfrom basstler.github.pull_request_source import (\n    LivePullRequests,\n    PullRequestReference,\n    PullRequestSource,\n)\n\n\ndef gather_item_review_state(\n    source: PullRequestSource, reference: PullRequestReference | None\n) -> LivePullRequests:\n    \"\"\"\n    :param source: Where the live pull request state is read from.\n    :param reference: The pull request the item points at, or ``None`` if it has none.\n    :return: What the source currently says about it; empty, with nothing fetched, when\n        there is no reference.\n    \"\"\"\n    return source.live_pull_requests_of([] if reference is None else [reference])\n"
+   }
+  }
+ ],
+ "seconds": 11.6,
+ "code": "\"\"\"\nThe review state of the pull request a plan item may reference.\n\"\"\"\n\nfrom basstler.github.pull_request_source import (\n    LivePullRequests,\n    PullRequestReference,\n    PullRequestSource,\n)\n\n\ndef gather_item_review_state(\n    source: PullRequestSource, reference: PullRequestReference | None\n) -> LivePullRequests:\n    \"\"\"\n    :param source: Where the live pull request state is read from.\n    :param reference: The pull request the item points at, or ``None`` if it has none.\n    :return: What the source currently says about it; empty, with nothing fetched, when\n        there is no reference.\n    \"\"\"\n    return source.live_pull_requests_of([] if reference is None else [reference])\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "Fetch from a PullRequestSource the current pull request record, fork lineage, and upstream related pull requests for a pull request reference, recording inaccessible repositories",
+    "have": [
+     "PullRequestSource",
+     "PullRequestReference"
+    ],
+    "want": [
+     "LivePullRequests"
+    ],
+    "count": 10
+   },
+   "answered": "1. PullRequestSource.live_pull_requests_of  (score 39.5)\npackages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of(references: Iterable[PullRequestReference]) -> LivePullRequests  (line 96)\n  for: Read the live state of many referenced pull requests at once, grouped by repository, along with unreadable repositories and fork information.\n  afterwards: Every pull request record returned is filed under the repository and number of one of the requested references. [checked]\n  afterwards: A repository reported as unreadable has no pull request records, fork lineage or upstream pull requests in the result. [checked]\n  afterwards: Upstream pull requests are recorded for exactly the repositories whose fork lineage is recorded. [checked]\n  raises: GitHubCallFailed: when a GitHub-backed source fails a read other than by a tolerated refusal or absence\n  effects: uses the network\n\n2. PullRequestSource.fork_lineage_of  (score 36.6)\npackages/github/src/basstler/github/pull_request_source.py::PullRequestSource.fork_lineage_of(repository: Repository) -> ForkLineage | None  (line 77)\n  for: Ask which upstream a repository was forked from; by default a source cannot tell.\n  afterwards: The default implementation always returns None, whatever the repository. [unchecked]\n\n3. PullRequestSource.pull_request then PullRequestHead.numbers_by_branch  (score 31.7)\npackages/github/src/basstler/github/pull_request_source.py::PullRequestSource.pull_request(reference: PullRequestReference) -> PullRequestRecord | None  (line 54)\n  for: Look up the live state of one referenced pull request, as defined by each concrete source.\n  afterwards: An implementation returns the pull request's live state, or None if the repository has no such pull request. [unchecked]\npackages/github/src/basstler/github/pull_request_record.py::PullRequestHead.numbers_by_branch(records: Iterable[PullRequestRecord], repository: str) -> dict[str, int]  (line 312)\n  for: Builds a lookup from branch name to pull request number for the fetched pull requests whose head branch lives in a given repository, leaving out those from forks or deleted repositories.\n  afterwards: Each head branch in the given repository maps to its pull request's number, the later record winning when two share a branch; heads elsewhere are left out. [checked]\n  raises: MissingPullRequestFieldError: any record, even one from another repository, lacks its number or a complete head (branch, 'repo' key and commit)\n  raises: KeyError: a head repository object has no 'full_name'\n  raises: ValueError: a record's number cannot be converted to an integer\n\n4. PullRequestSource.upstream_pull_requests_of  (score 29.3)\npackages/github/src/basstler/github/pull_request_source.py::PullRequestSource.upstream_pull_requests_of(fork: Repository, lineage: ForkLineage) -> dict[str, int]  (line 85)\n  for: Find the open upstream pull requests opened from a fork's branches; by default a source finds none.\n  afterwards: The default implementation always returns an empty mapping. [unchecked]\n\n5. PullRequestSource.pull_request then UpstreamPullRequests.from_api_records  (score 29.0)\npackages/github/src/basstler/github/pull_request_source.py::PullRequestSource.pull_request(reference: PullRequestReference) -> PullRequestRecord | None  (line 54)\n  for: Look up the live state of one referenced pull request, as defined by each concrete source.\n  afterwards: An implementation returns the pull request's live state, or None if the repository has no such pull request. [unchecked]\npackages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py::UpstreamPullRequests.from_api_records(records: Iterable[PullRequestRecord], fork: Repository) -> UpstreamPullRequests  (line 209)\n  for: Filters the upstream's open pull request records down to those opened from a fork's branches, indexed by branch name.\n  needs: The records are the upstream's open pull requests. [unchecked]\n  afterwards: The result is recorded against the given fork. [checked]\n  afterwards: Each branch of the fork that heads one of the records maps to that pull request's number, and records from other repositories are left out. [checked]\n  raises: MissingPullRequestFieldError: when a record omits its number or its head\n\n6. PullRequestSource.read_current_state  (score 28.8)\npackages/reviews/src/basstler/upstream_reviews/readers.py::PullRequestSource.read_current_state(pull_request_number: int) -> UpstreamPullRequestSnapshot  (line 76)\n  for: Fetches the current checks, reviews and review threads of one upstream pull request as a single snapshot.\n  afterwards: The snapshot describes the pull request with the requested number. [unchecked]\n  effects: uses the network\n\n7. GitHubPullRequestSource.fork_lineage_of  (score 28.5)\npackages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.fork_lineage_of(repository: Repository) -> ForkLineage | None  (line 232)\n  for: Find which upstream repository and default branch a GitHub repository was forked from.\n  afterwards: The result is the lineage parsed from the repository's cached details, or None if the repository cannot be read. [checked]\n  raises: GitHubCallFailed: when reading the repository details fails other than by a not-found or forbidden answer\n  effects: uses the network, changes its object, writes output\n\n8. PullRequestReference.head_reference  (score 24.6)\npackages/github/src/basstler/github/repository.py::PullRequestReference.head_reference() -> str  (line 526)\n  for: Gives the git ref under which the base repository keeps a pull request's head commit, so it can be fetched even when the branch is on a fork.\n  afterwards: The result is refs/pull/<number>/head, which depends only on the pull request number. [unchecked]\n\n9. RepositoryDetails.lineage  (score 24.1)\npackages/github/src/basstler/github/repository_details.py::RepositoryDetails.lineage() -> ForkLineage | None  (line 73)\n  for: Tells what a repository was forked from: the upstream repository, its default branch and the fork's own default branch, or None if there is no parent.\n  afterwards: The result is None exactly when the repository has no parent default branch. [checked]\n  afterwards: For a fork, the upstream repository and upstream default branch name are taken from the parent's default branch. [checked]\n  afterwards: For a fork, the fork's default branch is the name of this repository's own default branch. [checked]\n\n10. PullRequestSource.pull_request  (score 23.1)\npackages/github/src/basstler/github/pull_request_source.py::PullRequestSource.pull_request(reference: PullRequestReference) -> PullRequestRecord | None  (line 54)\n  for: Look up the live state of one referenced pull request, as defined by each concrete source.\n  afterwards: An implementation returns the pull request's live state, or None if the repository has no such pull request. [unchecked]"
+  }
+ ],
+ "task": "basstler-w46",
+ "goals": [
+  "basstler-w46"
+ ],
+ "arm": "c",
+ "repetition": 1
+}

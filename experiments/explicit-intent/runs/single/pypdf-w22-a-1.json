@@ -1,0 +1,111 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 33500,
+  "duration_api_ms": 33405,
+  "total_cost_usd": 0.15005030000000003,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 23271,
+   "cache_read_input_tokens": 75063,
+   "output_tokens": 4944,
+   "output_tokens_details": {
+    "thinking_tokens": 2802
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23271,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 45,
+     "cache_read_input_tokens": 25576,
+     "cache_creation_input_tokens": 3048,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3048
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Project functions called: `Font.from_font_resource` and `Font._add_default_width` (both in `pypdf/_font.py`).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_font.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Font\\.from_font_resource|Font\\(|_get_fonts|def get_encoding|build_char_map|def _cmap|\\.interpretable",
+    "path": "<folder>/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 1690,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_cmap.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def get\\b|def get\\(|def __getitem__",
+    "path": "<folder>/pypdf/generic/_data_structures.py",
+    "output_mode": "content",
+    "-A": 8
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"default\"|^CORE_FONT_METRICS|\"Courier\": ",
+    "path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content",
+    "head_limit": 40
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._font import Font\nfrom pypdf.generic import ArrayObject, DictionaryObject\n\n\ndef _resolve_values(dictionary: DictionaryObject) -> DictionaryObject:\n    \"\"\"Shallow copy of a dictionary with indirect references among its values resolved.\"\"\"\n    return DictionaryObject({key: value.get_object() for key, value in dictionary.items()})\n\n\ndef _build_typeface(entry: DictionaryObject) -> Font:\n    # Font.from_font_resource() reads several values with dict.get(), which\n    # does not follow indirect references, so resolve them beforehand.\n    resource = _resolve_values(entry)\n    widths = resource.get(\"/Widths\")\n    if isinstance(widths, ArrayObject):\n        resource.update({\"/Widths\": ArrayObject(width.get_object() for width in widths)})\n\n    # For a core font without /Widths, Font.from_font_resource() hands out the\n    # shared width table itself and writes /MissingWidth into it. Withhold that\n    # value and apply it to a private copy of the table instead.\n    uses_core_widths = (\n        resource.get(\"/Subtype\") in (\"/Type1\", \"/MMType1\", \"/TrueType\", \"/Type3\")\n        and \"/Widths\" not in resource\n        and resource.get(\"/BaseFont\", \"Unknown\").removeprefix(\"/\") in CORE_FONT_METRICS\n    )\n    missing_width = None\n    descriptor = resource.get(\"/FontDescriptor\")\n    if uses_core_widths and isinstance(descriptor, DictionaryObject) and \"/MissingWidth\" in descriptor:\n        missing_width = descriptor[\"/MissingWidth\"]\n        descriptor = _resolve_values(descriptor)\n        del descriptor[\"/MissingWidth\"]\n        resource.update({\"/FontDescriptor\": descriptor})\n\n    typeface = Font.from_font_resource(resource)\n\n    if uses_core_widths:\n        typeface.character_widths = dict(typeface.character_widths)\n        # A non-interpretable font gets no widths from its declaration.\n        if missing_width is not None and typeface.interpretable:\n            typeface.character_widths[\"default\"] = missing_width\n            if missing_width == 0:\n                Font._add_default_width(typeface.character_widths, typeface.font_descriptor.flags)\n    return typeface\n\n\ndef load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:\n    \"\"\"\n    Build a Font object for every usable entry of a page's /Font resources.\n\n    Args:\n        typeface_entries: The /Font dictionary of a page's resources.\n\n    Returns:\n        The fonts keyed by resource name, in the original order. Entries which\n        are not dictionaries or whose data is malformed are left out.\n\n    \"\"\"\n    typefaces: dict[str, Font] = {}\n    for resource_name in typeface_entries:\n        try:\n            entry = typeface_entries[resource_name].get_object()\n            if isinstance(entry, DictionaryObject):\n                typefaces[resource_name] = _build_typeface(entry)\n        except (AttributeError, TypeError):\n            continue\n    return typefaces\n"
+   }
+  }
+ ],
+ "seconds": 34.2,
+ "code": "from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._font import Font\nfrom pypdf.generic import ArrayObject, DictionaryObject\n\n\ndef _resolve_values(dictionary: DictionaryObject) -> DictionaryObject:\n    \"\"\"Shallow copy of a dictionary with indirect references among its values resolved.\"\"\"\n    return DictionaryObject({key: value.get_object() for key, value in dictionary.items()})\n\n\ndef _build_typeface(entry: DictionaryObject) -> Font:\n    # Font.from_font_resource() reads several values with dict.get(), which\n    # does not follow indirect references, so resolve them beforehand.\n    resource = _resolve_values(entry)\n    widths = resource.get(\"/Widths\")\n    if isinstance(widths, ArrayObject):\n        resource.update({\"/Widths\": ArrayObject(width.get_object() for width in widths)})\n\n    # For a core font without /Widths, Font.from_font_resource() hands out the\n    # shared width table itself and writes /MissingWidth into it. Withhold that\n    # value and apply it to a private copy of the table instead.\n    uses_core_widths = (\n        resource.get(\"/Subtype\") in (\"/Type1\", \"/MMType1\", \"/TrueType\", \"/Type3\")\n        and \"/Widths\" not in resource\n        and resource.get(\"/BaseFont\", \"Unknown\").removeprefix(\"/\") in CORE_FONT_METRICS\n    )\n    missing_width = None\n    descriptor = resource.get(\"/FontDescriptor\")\n    if uses_core_widths and isinstance(descriptor, DictionaryObject) and \"/MissingWidth\" in descriptor:\n        missing_width = descriptor[\"/MissingWidth\"]\n        descriptor = _resolve_values(descriptor)\n        del descriptor[\"/MissingWidth\"]\n        resource.update({\"/FontDescriptor\": descriptor})\n\n    typeface = Font.from_font_resource(resource)\n\n    if uses_core_widths:\n        typeface.character_widths = dict(typeface.character_widths)\n        # A non-interpretable font gets no widths from its declaration.\n        if missing_width is not None and typeface.interpretable:\n            typeface.character_widths[\"default\"] = missing_width\n            if missing_width == 0:\n                Font._add_default_width(typeface.character_widths, typeface.font_descriptor.flags)\n    return typeface\n\n\ndef load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:\n    \"\"\"\n    Build a Font object for every usable entry of a page's /Font resources.\n\n    Args:\n        typeface_entries: The /Font dictionary of a page's resources.\n\n    Returns:\n        The fonts keyed by resource name, in the original order. Entries which\n        are not dictionaries or whose data is malformed are left out.\n\n    \"\"\"\n    typefaces: dict[str, Font] = {}\n    for resource_name in typeface_entries:\n        try:\n            entry = typeface_entries[resource_name].get_object()\n            if isinstance(entry, DictionaryObject):\n                typefaces[resource_name] = _build_typeface(entry)\n        except (AttributeError, TypeError):\n            continue\n    return typefaces\n",
+ "asked": [],
+ "task": "pypdf-w22",
+ "goals": [
+  "pypdf-w22"
+ ],
+ "arm": "a",
+ "repetition": 1
+}

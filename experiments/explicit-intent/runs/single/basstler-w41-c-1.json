@@ -1,0 +1,100 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 12475,
+  "duration_api_ms": 10365,
+  "total_cost_usd": 0.0806191,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 15786,
+   "cache_read_input_tokens": 44591,
+   "output_tokens": 1300,
+   "output_tokens_details": {
+    "thinking_tokens": 476
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15786,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 111,
+     "cache_read_input_tokens": 20603,
+     "cache_creation_input_tokens": 967,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 967
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`basstler.git.commands.GitCommandRunner.attempt`",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "force push a specific commit to a branch reference on a remote repository, without progress output, returning the command result without raising on failure",
+    "have": [
+     "GitCommandRunner",
+     "str"
+    ],
+    "count": 10
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/commands.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/plan/**/*.{py,toml}"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nPublishing a mirror refresh to the branch its automation watches.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom basstler.git.commands import GitCommandResult, GitCommandRunner\n\n\ndef replace_refresh_branch(\n    *, git: GitCommandRunner, remote: str, commit: str, branch_reference: str\n) -> GitCommandResult:\n    \"\"\"\n    Point a remote branch at a commit, whatever the branch held before.\n\n    The overwrite is unconditional, with no lease: an earlier refresh is usually not an\n    ancestor of the new one, and what this checkout last saw of the branch is irrelevant.\n\n    :param git: The runner for the local repository holding the commit.\n    :param remote: The remote's location.\n    :param commit: The commit the branch is to point at.\n    :param branch_reference: The full reference of the branch, such as\n        ``refs/heads/refresh/12``.\n    :return: The finished push, succeeded or not, for the caller to inspect.\n    \"\"\"\n    return git.attempt(\"push\", \"--quiet\", remote, f\"+{commit}:{branch_reference}\")\n"
+   }
+  }
+ ],
+ "seconds": 13.5,
+ "code": "\"\"\"\nPublishing a mirror refresh to the branch its automation watches.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom basstler.git.commands import GitCommandResult, GitCommandRunner\n\n\ndef replace_refresh_branch(\n    *, git: GitCommandRunner, remote: str, commit: str, branch_reference: str\n) -> GitCommandResult:\n    \"\"\"\n    Point a remote branch at a commit, whatever the branch held before.\n\n    The overwrite is unconditional, with no lease: an earlier refresh is usually not an\n    ancestor of the new one, and what this checkout last saw of the branch is irrelevant.\n\n    :param git: The runner for the local repository holding the commit.\n    :param remote: The remote's location.\n    :param commit: The commit the branch is to point at.\n    :param branch_reference: The full reference of the branch, such as\n        ``refs/heads/refresh/12``.\n    :return: The finished push, succeeded or not, for the caller to inspect.\n    \"\"\"\n    return git.attempt(\"push\", \"--quiet\", remote, f\"+{commit}:{branch_reference}\")\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "force push a specific commit to a branch reference on a remote repository, without progress output, returning the command result without raising on failure",
+    "have": [
+     "GitCommandRunner",
+     "str"
+    ],
+    "count": 10
+   },
+   "answered": "1. GitCommandRunner.merge then PublicationPushRefusedError.from_push  (score 41.0)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.merge(reference: str, message: str) -> GitCommandResult  (line 424)\n  for: Merges a reference into the checked-out branch with a given commit message, reporting a conflict or failure in the result instead of raising.\n  afterwards: The result describes a non-interactive git merge of the reference using the given message. [checked]\n  afterwards: A failed merge is returned with a non-zero exit status and is not aborted; it is a conflict only if it left unmerged paths. [unchecked]\n  effects: runs a program, writes files\npackages/hub/src/basstler/plan_site/exceptions.py::PublicationPushRefusedError.from_push(push: GitCommandResult, notes_remote: str, notes_repository: Repository) -> PublicationPushRefusedError  (line 133)\n  for: Builds the error reporting a refused plan site publication push from the git command's result.\n  afterwards: The error carries the push's exit status, error output and arguments. [checked]\n  afterwards: The error records the given notes remote and the repository it points at. [checked]\n\n2. GitCommandRunner.push  (score 39.9)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.push(proposed: ProposedPush) -> GitCommandResult  (line 464)\n  for: Publishes a proposed refspec to its remote, forcing with a lease only if the proposal authorises rewriting, and returns success or failure without raising.\n  afterwards: Git pushes the proposal's refspec to its remote, adding --force-with-lease only when with_lease is set and never a plain --force option. [checked]\n  afterwards: A rejected or failed push is returned with a non-zero exit status rather than retried or forced. [unchecked]\n  effects: runs a program, uses the network, writes files\n\n3. GitCommandRunner.merge  (score 32.0)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.merge(reference: str, message: str) -> GitCommandResult  (line 424)\n  for: Merges a reference into the checked-out branch with a given commit message, reporting a conflict or failure in the result instead of raising.\n  afterwards: The result describes a non-interactive git merge of the reference using the given message. [checked]\n  afterwards: A failed merge is returned with a non-zero exit status and is not aborted; it is a conflict only if it left unmerged paths. [unchecked]\n  effects: runs a program, writes files\n\n4. GitCommandRunner.fetch_branch  (score 30.2)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.fetch_branch(location: str, branch: str, tracking_remote: str) -> GitCommandResult  (line 255)\n  for: Fetches a single branch from a remote name or URL into a chosen remote-tracking ref without touching FETCH_HEAD, reporting failure in the result instead of raising.\n  afterwards: The fetch force-updates refs/remotes/<tracking_remote>/<branch> from that branch at the location, without writing FETCH_HEAD. [checked]\n  afterwards: A failed fetch is returned as a result with a non-zero exit status rather than raised. [unchecked]\n  raises: FileNotFoundError: when git or the working directory does not exist\n  effects: runs a program, uses the network, reads files, writes files\n\n5. GitCommandRunner.rebase  (score 28.3)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.rebase(reference: str) -> GitCommandResult  (line 443)\n  for: Rebases the checked-out branch onto a reference, reporting a conflict or failure in the result instead of raising.\n  afterwards: The result describes a git rebase onto the given reference. [checked]\n  afterwards: A failed rebase is returned with a non-zero exit status and is not aborted; it is a conflict only if it left unmerged paths. [unchecked]\n  effects: runs a program, writes files\n\n6. RemoteBranch.create  (score 27.6)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.create(parent: str, files: Mapping[str, FileContent], message: str) -> str  (line 154)\n  for: Creates a remote branch from a given commit with added files in one push, raising if the remote refuses it.\n  needs: The parent commit is available in the local repository. [unchecked]\n  afterwards: The result is the hash of the new commit, built on the given parent and pushed as this branch. [checked]\n  raises: GitCommandFailed: when the remote refuses the push or creating the commit fails\n  raises: TypeError: when a JSON object to write holds a value that cannot be written as JSON\n  effects: runs a program, uses the network, writes files\n\n7. RemoteBranch.fetch  (score 26.4)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch() -> str | None  (line 58)\n  for: Downloads a remote branch without tags and without touching the working tree or FETCH_HEAD, and returns its latest commit.\n  afterwards: The result is None when the branch is not found on the remote or the remote cannot be reached, and otherwise a commit hash. [checked]\n  afterwards: When a commit is returned, it is the one now held by this branch's local reference, which is force-updated to the remote's tip. [unchecked]\n  raises: GitCommandFailed: when the branch is listed on the remote but fetching it fails\n  effects: runs a program, uses the network, writes files\n\n8. GitCommandRunner.commit_or_none  (score 26.2)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.commit_or_none(reference: str) -> str | None  (line 283)\n  for: Resolves a ref that may not exist to its object id, returning None instead of raising when it cannot be resolved.\n  afterwards: The result is None or a full hexadecimal object id; an annotated tag gives the tag object's id, and a full-length object id is accepted even if no such object exists. [checked]\n  raises: FileNotFoundError: when git or the working directory does not exist\n  effects: runs a program, reads files\n\n9. RemoteBranch.attempt_write  (score 25.4)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.attempt_write(files: Mapping[str, FileContent], message: str, attempts: int = 3) -> FileWrite  (line 101)\n  for: Commits files on top of a remote branch's latest commit and pushes them, retrying on the new tip when the push is refused, and reports a final failure instead of raising.\n  needs: At least one attempt is allowed. [checked]\n  afterwards: The result's commit is the hash of the last commit made, built on the tip fetched in that attempt, or with no parent if the branch was not found. [checked]\n  afterwards: The result's push is that of the last attempt, and is failed only if the pushes of all the allowed attempts were refused. [unchecked]\n  raises: UnboundLocalError: when attempts is less than 1\n  raises: GitCommandFailed: when fetching the branch or creating the commit fails\n  raises: TypeError: when a JSON object to write holds a value that cannot be written as JSON\n  effects: runs a program, uses the network, writes files\n\n10. ForkBaseFastForward.onto  (score 23.2)\npackages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.onto(upstream_reference: str) -> FastForwardReport  (line 141)\n  for: Updates a fork's base branch to the commit of an already-fetched upstream ref by a fast-forward push, never forcing, and reports whether it was pushed, already current or refused.\n  needs: The upstream ref has already been fetched, so it names a commit in the local repository. [unchecked]\n  needs: The fork remote is configured in the local repository and can be fetched from. [unchecked]\n  afterwards: When the outcome is pushed or already current, the reported commit is the one the upstream ref names. [unchecked]\n  afterwards: An explanation is given exactly when the move was refused: the fork has commits the upstream ref lacks, pushing could widen visibility, or the fork rejected the push. [checked]\n  afterwards: The report names the given upstream ref and this object's fork tracking ref, and a rejected push is reported as an outcome only when rejected pushes are set to be reported rather than raised. [checked]\n  raises: GitCommandFailed: when the fork rejects the push and refused_push is RefusedPushHandling.RAISED\n  effects: runs a program, uses the network, writes files"
+  }
+ ],
+ "task": "basstler-w41",
+ "goals": [
+  "basstler-w41"
+ ],
+ "arm": "c",
+ "repetition": 1
+}

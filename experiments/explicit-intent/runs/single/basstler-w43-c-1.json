@@ -1,0 +1,136 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 22734,
+  "duration_api_ms": 17827,
+  "total_cost_usd": 0.13822869999999998,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 26345,
+   "cache_read_input_tokens": 87287,
+   "output_tokens": 2410,
+   "output_tokens_details": {
+    "thinking_tokens": 818
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 26345,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 189,
+     "cache_read_input_tokens": 30903,
+     "cache_creation_input_tokens": 1226,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1226
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Calls `Stack.reparents`, `Stack.landed_branches`, `Stack.promotion_order` and `Stack.skipped_pull_requests`; note that `basstler-stack` is only a dev dependency in `packages/plan/pyproject.toml` (left unchanged), so the new import may fail in an install of the plan package without it.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "unmerged pull requests that need to be reparented onto a new base because base landed or moved into another branch",
+    "count": 10
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "branches whose work is already merged upstream but pull request still open; branches ready to go upstream; skipped pull requests",
+    "count": 15
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/stack/src/basstler/stack/model.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/plan/**/*.{py,toml}"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ready_to_promote|awaiting_promotion|promotable|landed_branches|upstream is None|has_upstream",
+    "path": "packages/stack/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/stack/src/basstler/stack/promotability.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "basstler[-_.]stack|dependencies",
+    "path": "<folder>/packages/plan/pyproject.toml",
+    "output_mode": "content",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nWhat is still left to do for a stack after a maintenance pass.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Collection\n\nfrom basstler.stack.model import Reparent, SkippedPullRequest, Stack\n\n\ndef summarize_outstanding_work(\n    stack: Stack, already_closed: Collection[str] = ()\n) -> tuple[\n    tuple[Reparent, ...],\n    tuple[str, ...],\n    tuple[str, ...],\n    tuple[SkippedPullRequest, ...],\n]:\n    \"\"\"\n    Collect what a maintenance pass has left to do, without modifying the stack.\n\n    Every tuple lists a branch only after the branch it is built on.\n\n    :param stack: The stack to summarize.\n    :param already_closed: Names of the branches whose pull requests the pass has\n        already closed.\n    :return: The pull requests to retarget, the landed branches still open, the\n        branches that can go upstream now, and the skipped pull requests.\n    \"\"\"\n    return (\n        tuple(stack.reparents()),\n        tuple(\n            branch.name\n            for branch in stack.landed_branches()\n            if branch.name not in already_closed\n        ),\n        tuple(branch.name for branch in stack.promotion_order()),\n        tuple(stack.skipped_pull_requests()),\n    )\n"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/pyproject.toml",
+    "offset": 44
+   }
+  }
+ ],
+ "seconds": 23.7,
+ "code": "\"\"\"\nWhat is still left to do for a stack after a maintenance pass.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Collection\n\nfrom basstler.stack.model import Reparent, SkippedPullRequest, Stack\n\n\ndef summarize_outstanding_work(\n    stack: Stack, already_closed: Collection[str] = ()\n) -> tuple[\n    tuple[Reparent, ...],\n    tuple[str, ...],\n    tuple[str, ...],\n    tuple[SkippedPullRequest, ...],\n]:\n    \"\"\"\n    Collect what a maintenance pass has left to do, without modifying the stack.\n\n    Every tuple lists a branch only after the branch it is built on.\n\n    :param stack: The stack to summarize.\n    :param already_closed: Names of the branches whose pull requests the pass has\n        already closed.\n    :return: The pull requests to retarget, the landed branches still open, the\n        branches that can go upstream now, and the skipped pull requests.\n    \"\"\"\n    return (\n        tuple(stack.reparents()),\n        tuple(\n            branch.name\n            for branch in stack.landed_branches()\n            if branch.name not in already_closed\n        ),\n        tuple(branch.name for branch in stack.promotion_order()),\n        tuple(stack.skipped_pull_requests()),\n    )\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "unmerged pull requests that need to be reparented onto a new base because base landed or moved into another branch",
+    "count": 10
+   },
+   "answered": "1. reparents  (score 42.6)\npackages/stack/src/basstler/stack/__main__.py::reparents() -> StackExitCode  (line 231)\n  for: Lists the child pull requests whose base branch has already landed, with the new base each one needs.\n  afterwards: Each child whose base has landed is printed together with the base it should be retargeted to; no pull request is retargeted. [unchecked]\n  afterwards: The success exit code is returned. [unchecked]\n  raises: CommandFailure: when board.json is missing or unreadable\n  effects: reads files, runs a program, writes output\n\n2. FinishSummary.reparents  (score 31.8)\npackages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.reparents() -> list[str]  (line 378)\n  for: Lists the pull requests that still need their base branch retargeted, showing the current and the target base.\n  afterwards: There is one entry per pending reparent, giving the pull request link, the branch, and the current base pointing to the target base. [checked]\n  raises: MarkdownLinkTargetError: when a pull request URL is not a usable web link\n\n3. Stack.reparents  (score 31.5)\npackages/stack/src/basstler/stack/model.py::Stack.reparents() -> list[Reparent]  (line 663)\n  for: Finds the open pull requests whose base branch has landed or been merged elsewhere, and says which new base each should be retargeted to.\n  afterwards: Each entry names an unmerged branch of the stack, its pull request number and its current base. [checked]\n  afterwards: The new base differs from the current one and is either the upstream base or a tracked branch carrying the old base's commits. [checked]\n  afterwards: Every unmerged pull request based on a tracked branch that has merged is listed, including those whose head is not on the fork. [checked]\n  effects: runs a program\n\n4. StackReport.print_reparents  (score 30.3)\npackages/stack/src/basstler/stack/report.py::StackReport.print_reparents() -> None  (line 287)\n  for: Prints the orphaned child pull requests that need their base branch changed, with the current and target base of each.\n  afterwards: One tab-separated line of branch, pull request number, current base and target base is printed for each of the stack's reparents, and nothing is printed when there are none. No pull request is modified. [unchecked]\n  effects: writes output\n\n5. derived_stack then Stack.integration_parent  (score 29.1)\npackages/stack/src/basstler/stack/__main__.py::derived_stack() -> Stack  (line 166)\n  for: Loads the current checkout's tree of stacked pull requests from its exported board.json file.\n  needs: The current working directory is inside a git checkout. [unchecked]\n  afterwards: The returned stack is the one loaded from the board file at the repository state path of the checkout containing the current working directory. [unchecked]\n  raises: CommandFailure: when board.json is missing or unreadable\n  effects: reads files, runs a program\npackages/stack/src/basstler/stack/model.py::Stack.integration_parent(branch: StackBranch) -> str  (line 564)\n  for: Gives the name of the branch that a stacked branch should now be rebased onto or merged with, even if its original parent has landed or been merged into another branch.\n  afterwards: If the named parent is a tracked branch that has merged, the answer is the upstream base. [checked]\n  afterwards: If the named parent is the upstream base or is still tracked and unmerged, the answer is that parent itself. [checked]\n  afterwards: The answer is the named parent, the upstream base, or a tracked branch that now carries the parent's commits. [checked]\n  effects: runs a program\n\n6. FastForwardCommand.description  (score 26.9)\npackages/stack/src/basstler/maintenance/commands.py::FastForwardCommand.description() -> str  (line 304)\n  for: Gives the --help text of the command that moves the fork's base branch onto the upstream.\n  afterwards: The text describes moving the fork's base branch onto the upstream. [checked]\n\n7. Stack.has_landed_upstream  (score 21.5)\npackages/stack/src/basstler/stack/model.py::Stack.has_landed_upstream(branch_name: str) -> bool  (line 413)\n  for: Says whether any branch, tracked by a pull request or not, already has its commits in the upstream base.\n  afterwards: The upstream base itself always counts as landed. [checked]\n  afterwards: Any other branch counts as landed exactly when the stack's merged predicate says so. [unchecked]\n  effects: runs a program\n\n8. FinishSummary.closed_as_landed  (score 21.4)\npackages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.closed_as_landed() -> list[str]  (line 398)\n  for: Lists the pull requests this pass closed because their work had already landed upstream.\n  afterwards: There is one entry per closed pull request, giving its link and branch name. [checked]\n  raises: MarkdownLinkTargetError: when a pull request URL is not a usable web link\n\n9. Stack.skipped_pull_requests  (score 20.0)\npackages/stack/src/basstler/stack/model.py::Stack.skipped_pull_requests() -> list[SkippedPullRequest]  (line 399)\n  for: Lists the pull requests left alone because their head is on another fork or a deleted repository, with the reason for each.\n  afterwards: The result is the skipped-pull-request record of every branch that has one, parents before children. [checked]\n\n10. UnderwayWork.reopen_on_receiver  (score 19.4)\npackages/plan/src/basstler/plan/handover_continuation.py::UnderwayWork.reopen_on_receiver(original: OriginalPullRequest) -> ItemContinuation  (line 133)\n  for: Re-creates one unmerged pull request from another repository on your own repository, pushing its branches there and reusing an open pull request between them if one exists.\n  needs: The original pull request is not merged. [unchecked]\n  needs: The original pull request is on a repository other than the receiver's. [unchecked]\n  afterwards: The result pairs the given original with a pull request in another repository than the original's, namely the receiver's. [unchecked]\n  afterwards: The receiver's repository has the original's head branch, and has its base branch, which is left as it was if already there. [unchecked]\n  afterwards: The continued pull request is the one already open from the head branch into the base branch, or else a newly opened one with the original's title and a body linking to the original. [unchecked]\n  raises: GitCommandFailed: when a git fetch or push fails, for example because the receiver's repository has the original's branch at a commit the copy does not descend from\n  effects: runs a program, uses the network, writes files"
+  },
+  {
+   "asked": {
+    "goal": "branches whose work is already merged upstream but pull request still open; branches ready to go upstream; skipped pull requests",
+    "count": 15
+   },
+   "answered": "1. MergeWorkflowProposal.opening  (score 36.5)\npackages/hub/src/basstler/plan_site/user_steps.py::MergeWorkflowProposal.opening() -> NewPullRequest  (line 467)\n  for: Gives the request for a ready-to-merge (not draft) pull request that proposes the merge workflow.\n  afterwards: The request goes from the head branch into the base branch with this proposal's title and body, and is not a draft. [checked]\n\n2. landed  (score 35.3)\npackages/stack/src/basstler/stack/__main__.py::landed() -> StackExitCode  (line 240)\n  for: Lists the fork pull requests that are still open although their branch has already landed upstream.\n  afterwards: The open pull requests whose branch has landed are printed; this only reports and closes nothing. [unchecked]\n  afterwards: The success exit code is returned. [unchecked]\n  raises: CommandFailure: when board.json is missing or unreadable\n  effects: reads files, runs a program, writes output\n\n3. FinishSummary.landed  (score 33.2)\npackages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.landed() -> list[str]  (line 407)\n  for: Lists the branches whose commits have landed upstream but whose pull requests are still open.\n  needs: Every landed branch is in the stack. [checked]\n  afterwards: There is one branch entry for each landed branch in the report, in report order. [checked]\n  raises: KeyError: when a landed branch is not in the stack\n  raises: MarkdownLinkTargetError: when a pull request URL is not a usable web link\n\n4. BranchStatus.derive  (score 31.8)\npackages/stack/src/basstler/stack/branch_status.py::BranchStatus.derive(draft: bool, merged: bool, in_review: bool) -> BranchStatus  (line 35)\n  for: Works out the lifecycle status (draft, ready, in review or merged) of a stacked branch or pull request from whether it is a draft, has landed upstream, and is under upstream review.\n  afterwards: The status is merged exactly when the branch has landed upstream, whatever the draft and review flags say. [checked]\n  afterwards: The status is in-review exactly when the branch is not merged and an upstream pull request is open, even if it is still a draft. [checked]\n  afterwards: A branch that is neither merged nor in review is draft if the pull request is a draft, and ready otherwise. [checked]\n\n5. derived_stack then Stack.landed_branches  (score 31.5)\npackages/stack/src/basstler/stack/__main__.py::derived_stack() -> Stack  (line 166)\n  for: Loads the current checkout's tree of stacked pull requests from its exported board.json file.\n  needs: The current working directory is inside a git checkout. [unchecked]\n  afterwards: The returned stack is the one loaded from the board file at the repository state path of the checkout containing the current working directory. [unchecked]\n  raises: CommandFailure: when board.json is missing or unreadable\n  effects: reads files, runs a program\npackages/stack/src/basstler/stack/model.py::Stack.landed_branches() -> list[StackBranch]  (line 683)\n  for: Lists the fork branches with open pull requests that have already merged upstream and so can be labelled as landed and closed.\n  afterwards: The list is exactly the branches with merged status whose head is on the fork, parent before child. [checked]\n\n6. LandedPullRequestClosing.apply  (score 29.8)\npackages/stack/src/basstler/maintenance/landed_closing.py::LandedPullRequestClosing.apply() -> tuple[ClosedAsLanded, ...]  (line 46)\n  for: Closes the open fork pull requests whose work has already been merged into the upstream base, comments on each one to say why, and returns which ones were closed.\n  afterwards: For each branch the stack reports as landed whose fork copy has at least one commit beyond its parent, that branch's pull request is closed on the fork and then given a comment naming the branch and the upstream base it landed in. [unchecked]\n  afterwards: The result has one ClosedAsLanded entry, holding the branch name and pull request number, for each pull request closed by this call, in the order the stack lists the landed branches. [unchecked]\n  afterwards: A landed branch with no commit beyond its parent, or whose commits cannot be counted, is left open and is not in the result. [unchecked]\n  effects: uses the network, runs a program, writes output\n\n7. OpenPullRequestsRequest.to_json  (score 27.4)\npackages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py::OpenPullRequestsRequest.to_json() -> dict[str, Any]  (line 93)\n  for: Serialises a request for open upstream pull requests into a JSON-ready dictionary that can be pushed on a branch.\n  afterwards: The dictionary holds exactly the request identifier and the full names of the upstream and the fork. [checked]\n\n8. derived_stack then promote  (score 27.3)\npackages/stack/src/basstler/stack/__main__.py::derived_stack() -> Stack  (line 166)\n  for: Loads the current checkout's tree of stacked pull requests from its exported board.json file.\n  needs: The current working directory is inside a git checkout. [unchecked]\n  afterwards: The returned stack is the one loaded from the board file at the repository state path of the checkout containing the current working directory. [unchecked]\n  raises: CommandFailure: when board.json is missing or unreadable\n  effects: reads files, runs a program\npackages/stack/src/basstler/maintenance/promotion.py::promote(stack: Stack, fork: ForkPullRequests, summaries: PromotionSummaries) -> list[Promotion]  (line 162)\n  for: For every branch ready to go upstream, write a prefilled link that opens its upstream pull request into the fork pull request's description and label it as sent, without opening the upstream pull request.\n  needs: Every branch awaiting a promotion link has a fork pull request. [checked]\n  afterwards: The returned entries are branches that were awaiting a promotion link, with their pull request numbers, in the stack's dependency order. [checked]\n  afterwards: Each returned branch's fork pull request now has the upstream link in its description and carries the promotion-link-sent label. [unchecked]\n  afterwards: A branch whose pull request currently carries the promotion-link-sent label or the needs-resolution label is left untouched and not returned. [unchecked]\n  effects: uses the network, changes an argument\n\n9. FileProposal.opening  (score 24.5)\npackages/github/src/basstler/github/file_proposal.py::FileProposal.opening() -> NewPullRequest  (line 275)\n  for: Builds the request for a ready-for-review (not draft) pull request that proposes the committed file for the base branch, without sending it.\n  afterwards: The pull request goes from the commit's branch into the base branch. [checked]\n  afterwards: It is titled with the commit message, described by the proposal's description, and is not a draft. [checked]\n\n10. SenderOriginalPullRequests.delete_continued_branches  (score 24.4)\npackages/plan/src/basstler/plan/handover_originals.py::SenderOriginalPullRequests.delete_continued_branches() -> BranchDeletions  (line 195)\n  for: Cleans up after a handover by deleting the sender's branches whose work the receiver's repository already holds, closing their pull requests first if still open.\n  needs: The configured remote of the sender's checkout names the sender's GitHub repository. [unchecked]\n  afterwards: Each of the sender's unmerged original pull requests is reported as either deleted or kept, never both. [unchecked]\n  afterwards: A branch is deleted from the sender's remote only if the receiver's branch of the same name contains its head commit, and its pull request is first commented on and closed if it was open. [unchecked]\n  afterwards: Originals whose branch the receiver's repository lacks, or whose head commit that branch does not contain, are listed as kept and left untouched. [unchecked]\n  effects: runs a program, uses the network, writes files\n\n11. derived_stack then Stack.parent_landed  (score 24.4)\npackages/stack/src/basstler/stack/__main__.py::derived_stack() -> Stack  (line 166)\n  for: Loads the current checkout's tree of stacked pull requests from its exported board.json file.\n  needs: The current working directory is inside a git checkout. [unchecked]\n  afterwards: The returned stack is the one loaded from the board file at the repository state path of the checkout containing the current working directory. [unchecked]\n  raises: CommandFailure: when board.json is missing or unreadable\n  effects: reads files, runs a program\npackages/stack/src/basstler/stack/model.py::Stack.parent_landed(branch: StackBranch) -> bool  (line 536)\n  for: Tells whether the branch underneath a given stacked branch has already merged upstream, so the given branch is no longer blocked by its parent from being promoted.\n  afterwards: A branch based directly on the upstream base, where no tracked branch has that name, counts as having a landed parent. [checked]\n  afterwards: A parent that an open pull request on the board still describes, other than the upstream base, counts as landed only if it is merged; being in review is not enough. [checked]\n  afterwards: A parent that no open pull request describes counts as landed only if git finds its commits in the upstream base, not if they are only in another branch or nowhere visible. [unchecked]\n  effects: runs a program\n\n12. FinishSummary.pending_links  (score 23.7)\npackages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.pending_links() -> list[str]  (line 343)\n  for: Lists the branches whose upstream pull request still has to be created from a prepared create-link, whether built in this pass or an earlier one.\n  needs: Every branch promoted in this pass is in the stack. [checked]\n  afterwards: The list begins with one entry for each branch promoted in this pass, in report order. [checked]\n  afterwards: The remaining entries are the other maintained branches labelled as sent a promotion link that are neither in review nor merged. [checked]\n  raises: KeyError: when a promoted branch is not in the stack\n  raises: MarkdownLinkTargetError: when a pull request URL is not a usable web link\n\n13. FinishSummary.closed_as_landed  (score 23.2)\npackages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.closed_as_landed() -> list[str]  (line 398)\n  for: Lists the pull requests this pass closed because their work had already landed upstream.\n  afterwards: There is one entry per closed pull request, giving its link and branch name. [checked]\n  raises: MarkdownLinkTargetError: when a pull request URL is not a usable web link\n\n14. SessionPullRequest.unmarked  (score 23.0)\npackages/review-triage/src/basstler/review_triage/stop_hook.py::SessionPullRequest.unmarked() -> RestPullRequestSummary | None  (line 56)\n  for: Finds the open pull request of the checked-out branch whose current head commit still needs its files marked as viewed.\n  afterwards: A returned pull request has a head that differs from the head recorded at the last marking, or nothing has been recorded yet. [unchecked]\n  afterwards: None is returned when no branch is checked out, the branch has no open pull request, or the first listed one is already marked at its current head. [unchecked]\n  effects: reads files, runs a program, uses the network\n\n15. derived_stack then Stack.reparents  (score 23.0)\npackages/stack/src/basstler/stack/__main__.py::derived_stack() -> Stack  (line 166)\n  for: Loads the current checkout's tree of stacked pull requests from its exported board.json file.\n  needs: The current working directory is inside a git checkout. [unchecked]\n  afterwards: The returned stack is the one loaded from the board file at the repository state path of the checkout containing the current working directory. [unchecked]\n  raises: CommandFailure: when board.json is missing or unreadable\n  effects: reads files, runs a program\npackages/stack/src/basstler/stack/model.py::Stack.reparents() -> list[Reparent]  (line 663)\n  for: Finds the open pull requests whose base branch has landed or been merged elsewhere, and says which new base each should be retargeted to.\n  afterwards: Each entry names an unmerged branch of the stack, its pull request number and its current base. [checked]\n  afterwards: The new base differs from the current one and is either the upstream base or a tracked branch carrying the old base's commits. [checked]\n  afterwards: Every unmerged pull request based on a tracked branch that has merged is listed, including those whose head is not on the fork. [checked]\n  effects: runs a program"
+  }
+ ],
+ "task": "basstler-w43",
+ "goals": [
+  "basstler-w43"
+ ],
+ "arm": "c",
+ "repetition": 1
+}

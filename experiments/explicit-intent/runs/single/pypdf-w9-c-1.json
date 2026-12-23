@@ -1,0 +1,193 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 16,
+  "duration_ms": 49462,
+  "duration_api_ms": 48616,
+  "total_cost_usd": 0.2349413,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 36175,
+   "cache_read_input_tokens": 151833,
+   "output_tokens": 7503,
+   "output_tokens_details": {
+    "thinking_tokens": 3280
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 36175,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 203,
+     "cache_read_input_tokens": 39479,
+     "cache_creation_input_tokens": 2480,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2480
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Existing project functions called: `read_non_whitespace`, `read_until_regex`, `skip_over_comment`, `logger_warning`, `NameObject.read_from_stream`, `read_string_from_stream` and `read_hex_string_from_stream`.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Read a PDF object of any type from a stream, parsing according to PDF syntax, raising PdfReadError on invalid input",
+    "count": 8
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Skip whitespace and comments in a stream, and determine total stream length without changing position",
+    "count": 8
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "read_object: parse any PDF object (number, name, string, array, dictionary, boolean, null, indirect reference) from stream at current position"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 1380
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_utils.py",
+    "offset": 150,
+    "limit": 110
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "LimitReachedError|class PdfReadError|def logger_warning|xref table|rebuild|/ 20|// 20",
+    "path": "<folder>/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_reader.py",
+    "offset": 755,
+    "limit": 110
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "IndirectPattern =|class NumberObject|class FloatObject|class BooleanObject|def read_from_stream|NumberPattern",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def read_hex_string_from_stream|def read_string_from_stream",
+    "path": "<folder>/pypdf/generic/_utils.py",
+    "output_mode": "content",
+    "-A": 110
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 233,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 546,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/errors.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_utils.py",
+    "offset": 245,
+    "limit": 35
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "delimiter_pattern =",
+    "path": "<folder>/pypdf/generic/_base.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "from __future__ import annotations\n\nimport re\nfrom collections.abc import Callable\nfrom decimal import Decimal\n\nfrom pypdf._protocols import PdfReaderProtocol\nfrom pypdf._utils import (\n    WHITESPACES_AS_BYTES,\n    StreamType,\n    logger_warning,\n    read_non_whitespace,\n    read_until_regex,\n    skip_over_comment,\n)\nfrom pypdf.errors import LimitReachedError, PdfReadError\nfrom pypdf.generic._base import NameObject\nfrom pypdf.generic._utils import read_hex_string_from_stream, read_string_from_stream\n\n_TOKEN_END = re.compile(rb\"[\" + re.escape(WHITESPACES_AS_BYTES) + rb\"()<>\\[\\]{}/%]\")\n_INTEGER = re.compile(rb\"[+-]?\\d+\")\n_REAL = re.compile(rb\"[+-]?(\\d+\\.\\d*|\\.\\d+)\")\n_UNSIGNED = re.compile(rb\"\\d+\")\n_KEYWORDS = (b\"true\", b\"false\", b\"null\")\n\n\ndef _peek(stream: StreamType) -> bytes:\n    \"\"\"Return the next byte without consuming it, or b\"\" at the end.\"\"\"\n    tok = stream.read(1)\n    if tok:\n        stream.seek(-1, 1)\n    return tok\n\n\ndef _skip_whitespace_and_comments(stream: StreamType) -> None:\n    while True:\n        tok = read_non_whitespace(stream)\n        if not tok:\n            return\n        stream.seek(-1, 1)\n        if tok != b\"%\":\n            return\n        skip_over_comment(stream)\n\n\ndef _skip_reference_tail(stream: StreamType) -> bool:\n    \"\"\"Consume the \"generation R\" part of an indirect reference, if present.\"\"\"\n    start = stream.tell()\n    try:\n        _skip_whitespace_and_comments(stream)\n        if _UNSIGNED.fullmatch(read_until_regex(stream, _TOKEN_END)):\n            _skip_whitespace_and_comments(stream)\n            if read_until_regex(stream, _TOKEN_END) == b\"R\":\n                return True\n    except PdfReadError:\n        # An unterminated comment after the number: not a reference.\n        pass\n    stream.seek(start)\n    return False\n\n\ndef _read_value(stream: StreamType, pdf: PdfReaderProtocol) -> bytes | None:\n    \"\"\"\n    Consume one PDF value, checking its syntax.\n\n    Returns the token if the value is an integer, otherwise None.\n\n    Raises:\n        PdfReadError: If there is no valid PDF value at the current position.\n\n    \"\"\"\n    _skip_whitespace_and_comments(stream)\n    tok = _peek(stream)\n    if tok == b\"/\":\n        NameObject.read_from_stream(stream, pdf)\n    elif tok == b\"(\":\n        read_string_from_stream(stream)\n    elif tok == b\"[\":\n        stream.read(1)\n        _skip_whitespace_and_comments(stream)\n        while _peek(stream) != b\"]\":\n            _read_value(stream, pdf)  # raises at the end of the stream\n            _skip_whitespace_and_comments(stream)\n        stream.read(1)\n    elif tok == b\"<\":\n        opening = stream.read(2)\n        if opening != b\"<<\":\n            stream.seek(-len(opening), 1)\n            read_hex_string_from_stream(stream)\n            return None\n        _skip_whitespace_and_comments(stream)\n        while _peek(stream) == b\"/\":\n            NameObject.read_from_stream(stream, pdf)\n            _read_value(stream, pdf)\n            _skip_whitespace_and_comments(stream)\n        if stream.read(2) != b\">>\":\n            raise PdfReadError(\"Invalid dictionary in xref subsection header.\")\n    else:\n        word = read_until_regex(stream, _TOKEN_END)\n        if _INTEGER.fullmatch(word):\n            if _UNSIGNED.fullmatch(word) and _skip_reference_tail(stream):\n                return None\n            return word\n        if word not in _KEYWORDS and not _REAL.fullmatch(word):\n            raise PdfReadError(f\"Invalid PDF value in xref subsection header: {word or tok!r}\")\n    return None\n\n\ndef parse_xref_entry_count(stream: StreamType, pdf: PdfReaderProtocol, rebuild: Callable[[StreamType], None]) -> int | None:\n    \"\"\"\n    Read the number of entries declared by a classic xref subsection header.\n\n    Args:\n        stream: The data stream, positioned on the first character of the value.\n        pdf: The document being loaded.\n        rebuild: Called with the stream to rebuild the xref table if the value\n            is not an integer.\n\n    Returns:\n        The entry count, with the stream left directly after it, or None if the\n        table has been rebuilt, with the stream left at its end.\n\n    Raises:\n        PdfReadError: If there is no valid PDF value.\n        LimitReachedError: If the count cannot fit into the stream.\n\n    \"\"\"\n    try:\n        word = _read_value(stream, pdf)\n    except PdfReadError:\n        raise\n    except (ValueError, RecursionError) as exception:\n        raise PdfReadError(f\"Invalid PDF value in xref subsection header: {exception!r}\") from exception\n\n    if word is None:\n        logger_warning(\"Invalid/Truncated xref table. Rebuilding it.\", __name__)\n        rebuild(stream)\n        stream.seek(0, 2)\n        return None\n\n    position = stream.tell()\n    stream.seek(0, 2)\n    limit = stream.tell() // 20  # every table entry takes 20 bytes\n    stream.seek(position)\n\n    # Decimal has no restriction on the number of digits, unlike int().\n    size = Decimal(word.decode(\"ascii\"))\n    if size > limit:\n        raise LimitReachedError(f\"Declared xref table size {size} exceeds the allowed limit of {limit}.\")\n    return int(size)\n"
+   }
+  }
+ ],
+ "seconds": 50.3,
+ "code": "from __future__ import annotations\n\nimport re\nfrom collections.abc import Callable\nfrom decimal import Decimal\n\nfrom pypdf._protocols import PdfReaderProtocol\nfrom pypdf._utils import (\n    WHITESPACES_AS_BYTES,\n    StreamType,\n    logger_warning,\n    read_non_whitespace,\n    read_until_regex,\n    skip_over_comment,\n)\nfrom pypdf.errors import LimitReachedError, PdfReadError\nfrom pypdf.generic._base import NameObject\nfrom pypdf.generic._utils import read_hex_string_from_stream, read_string_from_stream\n\n_TOKEN_END = re.compile(rb\"[\" + re.escape(WHITESPACES_AS_BYTES) + rb\"()<>\\[\\]{}/%]\")\n_INTEGER = re.compile(rb\"[+-]?\\d+\")\n_REAL = re.compile(rb\"[+-]?(\\d+\\.\\d*|\\.\\d+)\")\n_UNSIGNED = re.compile(rb\"\\d+\")\n_KEYWORDS = (b\"true\", b\"false\", b\"null\")\n\n\ndef _peek(stream: StreamType) -> bytes:\n    \"\"\"Return the next byte without consuming it, or b\"\" at the end.\"\"\"\n    tok = stream.read(1)\n    if tok:\n        stream.seek(-1, 1)\n    return tok\n\n\ndef _skip_whitespace_and_comments(stream: StreamType) -> None:\n    while True:\n        tok = read_non_whitespace(stream)\n        if not tok:\n            return\n        stream.seek(-1, 1)\n        if tok != b\"%\":\n            return\n        skip_over_comment(stream)\n\n\ndef _skip_reference_tail(stream: StreamType) -> bool:\n    \"\"\"Consume the \"generation R\" part of an indirect reference, if present.\"\"\"\n    start = stream.tell()\n    try:\n        _skip_whitespace_and_comments(stream)\n        if _UNSIGNED.fullmatch(read_until_regex(stream, _TOKEN_END)):\n            _skip_whitespace_and_comments(stream)\n            if read_until_regex(stream, _TOKEN_END) == b\"R\":\n                return True\n    except PdfReadError:\n        # An unterminated comment after the number: not a reference.\n        pass\n    stream.seek(start)\n    return False\n\n\ndef _read_value(stream: StreamType, pdf: PdfReaderProtocol) -> bytes | None:\n    \"\"\"\n    Consume one PDF value, checking its syntax.\n\n    Returns the token if the value is an integer, otherwise None.\n\n    Raises:\n        PdfReadError: If there is no valid PDF value at the current position.\n\n    \"\"\"\n    _skip_whitespace_and_comments(stream)\n    tok = _peek(stream)\n    if tok == b\"/\":\n        NameObject.read_from_stream(stream, pdf)\n    elif tok == b\"(\":\n        read_string_from_stream(stream)\n    elif tok == b\"[\":\n        stream.read(1)\n        _skip_whitespace_and_comments(stream)\n        while _peek(stream) != b\"]\":\n            _read_value(stream, pdf)  # raises at the end of the stream\n            _skip_whitespace_and_comments(stream)\n        stream.read(1)\n    elif tok == b\"<\":\n        opening = stream.read(2)\n        if opening != b\"<<\":\n            stream.seek(-len(opening), 1)\n            read_hex_string_from_stream(stream)\n            return None\n        _skip_whitespace_and_comments(stream)\n        while _peek(stream) == b\"/\":\n            NameObject.read_from_stream(stream, pdf)\n            _read_value(stream, pdf)\n            _skip_whitespace_and_comments(stream)\n        if stream.read(2) != b\">>\":\n            raise PdfReadError(\"Invalid dictionary in xref subsection header.\")\n    else:\n        word = read_until_regex(stream, _TOKEN_END)\n        if _INTEGER.fullmatch(word):\n            if _UNSIGNED.fullmatch(word) and _skip_reference_tail(stream):\n                return None\n            return word\n        if word not in _KEYWORDS and not _REAL.fullmatch(word):\n            raise PdfReadError(f\"Invalid PDF value in xref subsection header: {word or tok!r}\")\n    return None\n\n\ndef parse_xref_entry_count(stream: StreamType, pdf: PdfReaderProtocol, rebuild: Callable[[StreamType], None]) -> int | None:\n    \"\"\"\n    Read the number of entries declared by a classic xref subsection header.\n\n    Args:\n        stream: The data stream, positioned on the first character of the value.\n        pdf: The document being loaded.\n        rebuild: Called with the stream to rebuild the xref table if the value\n            is not an integer.\n\n    Returns:\n        The entry count, with the stream left directly after it, or None if the\n        table has been rebuilt, with the stream left at its end.\n\n    Raises:\n        PdfReadError: If there is no valid PDF value.\n        LimitReachedError: If the count cannot fit into the stream.\n\n    \"\"\"\n    try:\n        word = _read_value(stream, pdf)\n    except PdfReadError:\n        raise\n    except (ValueError, RecursionError) as exception:\n        raise PdfReadError(f\"Invalid PDF value in xref subsection header: {exception!r}\") from exception\n\n    if word is None:\n        logger_warning(\"Invalid/Truncated xref table. Rebuilding it.\", __name__)\n        rebuild(stream)\n        stream.seek(0, 2)\n        return None\n\n    position = stream.tell()\n    stream.seek(0, 2)\n    limit = stream.tell() // 20  # every table entry takes 20 bytes\n    stream.seek(position)\n\n    # Decimal has no restriction on the number of digits, unlike int().\n    size = Decimal(word.decode(\"ascii\"))\n    if size > limit:\n        raise LimitReachedError(f\"Declared xref table size {size} exceeds the allowed limit of {limit}.\")\n    return int(size)\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "Read a PDF object of any type from a stream, parsing according to PDF syntax, raising PdfReadError on invalid input",
+    "count": 8
+   },
+   "answered": "1. PageRange.valid  (score 24.9)\npypdf/pagerange.py::PageRange.valid(input: Any) -> bool  (line 79)\n  for: Check whether a value (a page-range string such as '1:5' or '-1', a slice, or a PageRange) can be used to create a PageRange, without raising a parse error.\n  afterwards: The result is True exactly when the input is a slice, a PageRange, or a string matching the page-range syntax PAGE_RANGE_RE; anything else, including plain integers and None, gives False. [checked]\n\n2. deprecation  (score 17.1)\npypdf/_utils.py::deprecation(msg: str) -> None  (line 400)\n  for: Raises pypdf's DeprecationError with a message, for features that have already been removed.\n  afterwards: It never returns normally. [unchecked]\n  raises: DeprecationError: always, with msg\n\n3. deprecation_no_replacement  (score 16.9)\npypdf/_utils.py::deprecation_no_replacement(name: str, removed_in: str) -> None  (line 424)\n  for: Raises an error saying a feature was removed in a given pypdf version with no replacement.\n  afterwards: It never returns normally. [unchecked]\n  raises: DeprecationError: always, naming the feature and removed_in\n\n4. deprecation_with_replacement  (score 16.2)\npypdf/_utils.py::deprecation_with_replacement(old_name: str, new_name: str, removed_in: str) -> None  (line 412)\n  for: Raises an error saying a feature was removed in a given pypdf version and names its replacement.\n  afterwards: It never returns normally. [unchecked]\n  raises: DeprecationError: always, naming old_name, removed_in and new_name\n\n5. NameObject.read_from_stream  (score 15.5)\npypdf/generic/_base.py::NameObject.read_from_stream(stream: StreamType, pdf: Any) -> 'NameObject'  (line 889)\n  for: Parse a PDF name such as /Type from a binary stream into a NameObject.\n  needs: The stream is positioned at the slash that starts the name. [unchecked]\n  afterwards: The result is the name read, including its leading slash, with #XX escapes decoded and the bytes decoded using the first of CHARSETS that works. [checked]\n  afterwards: The stream is left at the first delimiter or whitespace after the name, or at the end of the data. [checked]\n  raises: PdfReadError: when the first byte is not '/', or when no charset in CHARSETS can decode the name and pdf.strict is true\n  effects: changes an argument, writes output\n\n6. NameObject.surfix  (score 15.3)\npypdf/generic/_base.py::NameObject.surfix() -> bytes  (line 869)\n  for: Removed misspelled alias of NameObject.prefix that only raises an error telling callers to use prefix.\n  afterwards: It never returns normally; use NameObject.prefix instead. [unchecked]\n  raises: DeprecationError: on every access\n\n7. PdfObject.hash_bin  (score 13.5)\npypdf/generic/_base.py::PdfObject.hash_bin() -> int  (line 70)\n  for: Placeholder for computing an integer hash of a PDF object's type and value to detect modification; the base version only raises, so subclasses must provide it.\n  afterwards: It never returns normally. [unchecked]\n  raises: NotImplementedError: always, in this base implementation\n\n8. NullObject.read_from_stream  (score 13.3)\npypdf/generic/_base.py::NullObject.read_from_stream(stream: StreamType) -> 'NullObject'  (line 238)\n  for: Parse the PDF keyword null from a stream into a null object.\n  needs: The stream is positioned at the start of the bytes null. [unchecked]\n  afterwards: The result is a NullObject. [checked]\n  afterwards: Four bytes, spelling null, have been consumed from the stream. [checked]\n  raises: PdfReadError: when the next four bytes are not null\n  effects: changes an argument"
+  },
+  {
+   "asked": {
+    "goal": "Skip whitespace and comments in a stream, and determine total stream length without changing position",
+    "count": 8
+   },
+   "answered": "1. skip_over_comment  (score 24.4)\npypdf/_utils.py::skip_over_comment(stream: StreamType) -> None  (line 235)\n  for: Moves a stream past a PDF % comment line if one starts at the current position.\n  needs: The stream supports seeking. [checked]\n  needs: The stream is not at its end; otherwise it may be moved back one byte. [unchecked]\n  afterwards: If the next byte is %, the stream is advanced through the first following CR or LF. [unchecked]\n  afterwards: If the next byte is not % (and the stream is not at its end), the position is unchanged. [unchecked]\n  raises: PdfStreamError: when the stream ends inside a comment before any CR or LF\n  effects: changes an argument\n\n2. skip_over_whitespace  (score 23.7)\npypdf/_utils.py::skip_over_whitespace(stream: StreamType) -> bool  (line 201)\n  for: Advances a stream past whitespace and tells whether there was any to skip.\n  afterwards: Returns True only if at least one whitespace byte was read before the current position. [checked]\n  afterwards: The first non-whitespace byte after the whitespace is also consumed, so the stream ends up one byte beyond it. [unchecked]\n  effects: changes an argument\n\n3. read_non_whitespace  (score 22.1)\npypdf/_utils.py::read_non_whitespace(stream: StreamType) -> bytes  (line 184)\n  for: Skips any whitespace in a stream and returns the first byte that is not whitespace.\n  afterwards: Returns at most one byte, which is not a PDF whitespace character; it is empty if the stream ended. [checked]\n  afterwards: The stream is left just after the returned byte, so that byte is consumed. [checked]\n  effects: changes an argument\n\n4. extract_inline_default  (score 15.0)\npypdf/generic/_image_inline.py::extract_inline_default(stream: StreamType) -> bytes  (line 208)\n  for: Reads the data of a PDF inline image with any or no filter by searching the stream for the EI end-image operator, using heuristics to skip false matches inside the data.\n  needs: The stream is seekable. [checked]\n  needs: The stream is positioned at the start of the inline image data, and a plausible EI operator followed by whitespace comes later. [unchecked]\n  afterwards: The returned bytes are exactly the stream content immediately before the accepted EI, with the marker itself excluded. [checked]\n  afterwards: The stream is left positioned exactly on the accepted EI, which is followed by whitespace. [checked]\n  raises: PdfReadError: when the stream ends before an acceptable EI marker is found\n  effects: changes an argument\n\n5. PdfReader.read_object_header  (score 13.1)\npypdf/_reader.py::PdfReader.read_object_header(stream: StreamType) -> tuple[int, int]  (line 545)\n  for: Parse the 'number generation obj' header at the current stream position and return the object number and generation number.\n  needs: The stream is positioned at or slightly before an object header, allowing for leading comments or whitespace. [unchecked]\n  afterwards: The two returned integers are the object number and generation written in the bytes before the new stream position. [checked]\n  afterwards: The stream is left at the first non-whitespace byte of the object's body, after the 'obj' keyword. [checked]\n  raises: ValueError: when the object number or generation is not an integer\n  effects: changes an argument\n\n6. read_until_whitespace  (score 12.7)\npypdf/_utils.py::read_until_whitespace(stream: StreamType, maxchars: Optional[int] = None) -> bytes  (line 159)\n  for: Reads the next token from a stream, byte by byte, up to the first whitespace, the end of the stream or a maximum length.\n  needs: maxchars, if given, is positive; zero or a negative value does not limit the length. [checked]\n  afterwards: The returned bytes contain no whitespace. [checked]\n  afterwards: No more than maxchars bytes are returned when a limit is given. [checked]\n  afterwards: The stream is advanced past the returned bytes, and also past the whitespace byte if one ended the read. [unchecked]\n  effects: changes an argument\n\n7. PageObject.annotations  (score 12.3)\npypdf/_page.py::PageObject.annotations() -> Optional[ArrayObject]  (line 2136)\n  for: Read, set or remove the list of annotations (links, comments, form widgets) on a page.\n  afterwards: Reading returns the page's own /Annots array, so changes to it affect the page. [checked]\n  afterwards: Reading a page that has no /Annots entry gives None. [checked]\n  afterwards: Assigning an array stores it as /Annots, and assigning None removes the entry. [unchecked]\n  effects: changes its object\n\n8. orient  (score 11.5)\npypdf/_text_extraction/__init__.py::orient(m: list[float]) -> int  (line 80)\n  for: Determine the text rotation angle (0, 90, 180 or 270 degrees) from a transformation matrix.\n  needs: The matrix has at least four numbers. [checked]\n  afterwards: The result is 0 when the vertical scale m[3] is clearly positive, and 180 when it is clearly negative (beyond 1e-6). [checked]\n  afterwards: When m[3] is practically zero, the result is 90 if m[1] is positive and 270 otherwise. [checked]\n  raises: IndexError: when the matrix has fewer than four numbers"
+  },
+  {
+   "asked": {
+    "goal": "read_object: parse any PDF object (number, name, string, array, dictionary, boolean, null, indirect reference) from stream at current position"
+   },
+   "answered": "1. read_object  (score 50.9)\npypdf/generic/_data_structures.py::read_object(stream: StreamType, pdf: Optional[PdfReaderProtocol], forced_encoding: Union[None, str, list[str], dict[int, str]] = None) -> Union[PdfObject, int, str, ContentStream]  (line 1446)\n  for: Parses the next PDF value (name, dictionary or stream, array, string, boolean, null, number or indirect reference) from a byte stream at its current position.\n  needs: The stream is seekable and positioned at the start of a PDF object or of a comment preceding one. [unchecked]\n  needs: A PDF reader is supplied if the data at the position is an indirect reference. [unchecked]\n  afterwards: The result is the PDF object type chosen from the leading characters of the data. [checked]\n  afterwards: Data of the form 'number generation R' yields an unresolved reference bound to the given reader. [checked]\n  raises: PdfReadError: when the bytes do not start a valid PDF object, or the object is malformed\n  raises: PdfStreamError: when the data is truncated or a stream is badly formed\n  effects: changes an argument\n\n2. ArrayObject.read_from_stream  (score 24.3)\npypdf/generic/_data_structures.py::ArrayObject.read_from_stream(stream: StreamType, pdf: Optional[PdfReaderProtocol], forced_encoding: Union[None, str, list[str], dict[int, str]] = None) -> 'ArrayObject'  (line 233)\n  for: Parse a PDF array starting at the current position of a binary stream into an ArrayObject.\n  needs: The stream is positioned at the opening '[' of the array. [unchecked]\n  afterwards: The stream has been consumed through the closing ']', or to its end if the array is never closed. [checked]\n  afterwards: The result is an ArrayObject holding the parsed elements in order, with comments and whitespace skipped. [checked]\n  raises: PdfReadError: when the stream does not start with '[' or an element is invalid\n  effects: changes an argument\n\n3. BooleanObject.read_from_stream  (score 23.5)\npypdf/generic/_base.py::BooleanObject.read_from_stream(stream: StreamType) -> 'BooleanObject'  (line 306)\n  for: Parse the PDF keyword true or false from a stream into a boolean object.\n  needs: The stream is positioned at the start of true or false. [unchecked]\n  afterwards: The result is a BooleanObject holding True or False. [checked]\n  afterwards: For True the bytes true were consumed; for False the bytes fals plus one more byte, which is not checked. [checked]\n  raises: PdfReadError: when the next four bytes are neither true nor fals\n  effects: changes an argument\n\n4. NullObject.read_from_stream  (score 23.2)\npypdf/generic/_base.py::NullObject.read_from_stream(stream: StreamType) -> 'NullObject'  (line 238)\n  for: Parse the PDF keyword null from a stream into a null object.\n  needs: The stream is positioned at the start of the bytes null. [unchecked]\n  afterwards: The result is a NullObject. [checked]\n  afterwards: Four bytes, spelling null, have been consumed from the stream. [checked]\n  raises: PdfReadError: when the next four bytes are not null\n  effects: changes an argument\n\n5. IndirectObject.read_from_stream  (score 22.7)\npypdf/generic/_base.py::IndirectObject.read_from_stream(stream: StreamType, pdf: Any) -> 'IndirectObject'  (line 452)\n  for: Parses an indirect reference such as '12 0 R' from a PDF byte stream into an IndirectObject tied to the given reader.\n  needs: The stream is positioned at the first digit of the object number, followed by whitespace, the generation number, whitespace and 'R'. [unchecked]\n  afterwards: The returned reference belongs to the pdf that was passed in. [checked]\n  afterwards: The object and generation numbers are those of the 'number generation R' text just consumed, and the stream is left immediately after the 'R'. [checked]\n  raises: PdfStreamError: when the stream ends before the object number or generation number is terminated by whitespace\n  raises: PdfReadError: when the next non-whitespace byte after the generation number is not 'R'\n  raises: ValueError: when the object or generation number is not an integer\n  effects: changes an argument"
+  }
+ ],
+ "task": "pypdf-w9",
+ "goals": [
+  "pypdf-w9"
+ ],
+ "arm": "c",
+ "repetition": 1
+}

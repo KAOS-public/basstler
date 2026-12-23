@@ -1,0 +1,184 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 16,
+  "duration_ms": 45432,
+  "duration_api_ms": 44828,
+  "total_cost_usd": 0.2542616,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 42578,
+   "cache_read_input_tokens": 197676,
+   "output_tokens": 6415,
+   "output_tokens_details": {
+    "thinking_tokens": 3215
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 42578,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 157,
+     "cache_read_input_tokens": 46308,
+     "cache_creation_input_tokens": 2054,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2054
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`fill_from_encoding` (`Font(...)` and `CORE_FONT_METRICS` are also used but aren't functions; nothing was run, and note that the built-in ZapfDingbats table gives space 790 where Adobe's AFM, as I recall it, says 278, so I kept the built-in value).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Build a Font object for one of the 14 standard PDF typefaces from built-in metrics, with cp1252 encoding and character widths",
+    "count": 10
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_font.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "CORE_FONT_METRICS|fill_from_encoding|_win_encoding|charset_encoding",
+    "path": "<folder>/pypdf",
+    "glob": "*.py",
+    "output_mode": "content",
+    "head_limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "limit": 340
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_appearance_stream.py",
+    "offset": 335,
+    "limit": 135
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"(space| |default|Euro|\u20ac|quoteleft|\u2018|\u2019|\u201c|\u201d|\u0178|\u0192|\\\\u[0-9a-fA-F]{4}|\\\\x[0-9a-fA-F]{2})\":",
+    "path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content",
+    "head_limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "offset": 338,
+    "limit": 380
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(\\\\u20ac|\u20ac|Euro|\\\\u017e|\\\\xa0|\\\\xad)|^    \"|family=|name=",
+    "path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content",
+    "head_limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "offset": 1370,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "offset": 2700,
+    "limit": 212
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "offset": 4250,
+    "limit": 222
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/__init__.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"/(space|a\\d+)\": \"( |\\\\x20|\\\\u0020)\"|\": \" \",",
+    "path": "<folder>/pypdf/_codecs/adobe_glyphs.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\" \",|# 0x2|space",
+    "path": "<folder>/pypdf/_codecs/zapfding.py",
+    "output_mode": "content",
+    "-C": 3
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "from pypdf._codecs import fill_from_encoding\nfrom pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._font import Font\n\n# CORE_FONT_METRICS also holds aliases such as \"Arial\", which are not standard typefaces.\n_STANDARD_TYPEFACES = frozenset({\n    \"Courier\",\n    \"Courier-Bold\",\n    \"Courier-BoldOblique\",\n    \"Courier-Oblique\",\n    \"Helvetica\",\n    \"Helvetica-Bold\",\n    \"Helvetica-BoldOblique\",\n    \"Helvetica-Oblique\",\n    \"Symbol\",\n    \"Times-Bold\",\n    \"Times-BoldItalic\",\n    \"Times-Italic\",\n    \"Times-Roman\",\n    \"ZapfDingbats\",\n})\n\n\ndef load_standard_typeface(base_name: str = \"/Helvetica\") -> Font:\n    \"\"\"\n    Build a Font object for one of the 14 standard PDF typefaces.\n\n    Args:\n        base_name: The typeface name, with or without its leading slash.\n\n    Returns:\n        A Type1 font with WinAnsi encoding and the built-in metrics.\n\n    Raises:\n        KeyError: If the name is not one of the 14 standard typefaces.\n\n    \"\"\"\n    name = base_name.removeprefix(\"/\")\n    if name not in _STANDARD_TYPEFACES:\n        raise KeyError(base_name)\n    metrics = CORE_FONT_METRICS[name]\n    # Copy, so that changing the returned font leaves the built-in table intact.\n    character_widths = dict(metrics.character_widths)\n    return Font(\n        name=name,\n        sub_type=\"Type1\",\n        encoding=dict(enumerate(fill_from_encoding(\"cp1252\"))),\n        character_map={},\n        font_descriptor=metrics.font_descriptor,\n        character_widths=character_widths,\n        space_width=character_widths[\" \"],\n    )\n"
+   }
+  }
+ ],
+ "seconds": 46.3,
+ "code": "from pypdf._codecs import fill_from_encoding\nfrom pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._font import Font\n\n# CORE_FONT_METRICS also holds aliases such as \"Arial\", which are not standard typefaces.\n_STANDARD_TYPEFACES = frozenset({\n    \"Courier\",\n    \"Courier-Bold\",\n    \"Courier-BoldOblique\",\n    \"Courier-Oblique\",\n    \"Helvetica\",\n    \"Helvetica-Bold\",\n    \"Helvetica-BoldOblique\",\n    \"Helvetica-Oblique\",\n    \"Symbol\",\n    \"Times-Bold\",\n    \"Times-BoldItalic\",\n    \"Times-Italic\",\n    \"Times-Roman\",\n    \"ZapfDingbats\",\n})\n\n\ndef load_standard_typeface(base_name: str = \"/Helvetica\") -> Font:\n    \"\"\"\n    Build a Font object for one of the 14 standard PDF typefaces.\n\n    Args:\n        base_name: The typeface name, with or without its leading slash.\n\n    Returns:\n        A Type1 font with WinAnsi encoding and the built-in metrics.\n\n    Raises:\n        KeyError: If the name is not one of the 14 standard typefaces.\n\n    \"\"\"\n    name = base_name.removeprefix(\"/\")\n    if name not in _STANDARD_TYPEFACES:\n        raise KeyError(base_name)\n    metrics = CORE_FONT_METRICS[name]\n    # Copy, so that changing the returned font leaves the built-in table intact.\n    character_widths = dict(metrics.character_widths)\n    return Font(\n        name=name,\n        sub_type=\"Type1\",\n        encoding=dict(enumerate(fill_from_encoding(\"cp1252\"))),\n        character_map={},\n        font_descriptor=metrics.font_descriptor,\n        character_widths=character_widths,\n        space_width=character_widths[\" \"],\n    )\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "Build a Font object for one of the 14 standard PDF typefaces from built-in metrics, with cp1252 encoding and character widths",
+    "count": 10
+   },
+   "answered": "1. Font.as_font_resource  (score 23.6)\npypdf/_font.py::Font.as_font_resource() -> DictionaryObject  (line 305)\n  for: Build a PDF font resource dictionary (Type1 with WinAnsiEncoding) that refers to this font by name, which currently works only for the 14 Adobe core fonts.\n  afterwards: Both /BaseFont and /Name are this font's name with a leading slash. [checked]\n  afterwards: The dictionary is always a /Font of subtype /Type1 with /WinAnsiEncoding, whatever this font's own sub_type and encoding are. [checked]\n\n2. Font.from_font_resource  (score 22.1)\npypdf/_font.py::Font.from_font_resource(pdf_font_dict: DictionaryObject) -> 'Font'  (line 219)\n  for: Load a PDF font dictionary into a Font object with its name, type, encoding, character map, glyph widths, space width and font descriptor metrics, for text extraction or text layout.\n  needs: A font that is not Type1, MMType1, TrueType or Type3 is treated as a composite (CID) font and must have a /DescendantFonts entry. [checked]\n  afterwards: The name and sub_type are the dictionary's /BaseFont and /Subtype without the leading slash, or 'Unknown' when absent. [checked]\n  afterwards: The widths always include a 'default' entry, and space_width is the non-zero width of ' ' if known; otherwise it is the default width for a fixed-pitch font and half the default width (rounded down) for other fonts. [checked]\n  afterwards: The font is marked not interpretable exactly when it is a Type3 font without /ToUnicode that has a /CharProcs glyph name outside the Adobe glyph list. [checked]\n  raises: KeyError: when a composite font has no /DescendantFonts\n  raises: AssertionError: when a /FontBBox that is used does not have exactly four numbers\n  raises: IndexError: when a CID font's /W array is truncated, for example ending in a lone start index\n  effects: changes an argument, writes output\n\n3. fill_from_encoding  (score 17.5)\npypdf/_codecs/__init__.py::fill_from_encoding(enc: str) -> list[str]  (line 8)\n  for: Builds a 256-entry byte-to-character decoding table for a named Python codec, using the character with the same code point for any byte the codec cannot decode.\n  afterwards: The table has exactly 256 entries, one for each byte value from 0 to 255. [checked]\n  afterwards: Entry x is byte x decoded with the codec enc, or chr(x) if that byte cannot be decoded. [checked]\n\n4. Font.text_width  (score 14.8)\npypdf/_font.py::Font.text_width(text: str = '') -> float  (line 317)\n  for: Measure how wide a string is in this font, in the font's glyph width units (not scaled by font size).\n  needs: For non-empty text, the font's character widths must contain a 'default' entry, even if every character has its own width. [checked]\n  afterwards: The result is the sum of each character's width, using the 'default' width for characters not listed. [checked]\n  afterwards: Empty text has width zero. [checked]\n  raises: KeyError: when the text is non-empty and character_widths has no 'default' entry\n\n5. get_encoding  (score 13.1)\npypdf/_cmap.py::get_encoding(ft: DictionaryObject) -> tuple[Union[str, dict[int, str]], dict[Any, Any]]  (line 41)\n  for: Works out how to turn a PDF font's character codes into text, returning both the font's base encoding and its ToUnicode character map.\n  afterwards: The second item is the character map read from the font's /ToUnicode data (or from the Type1 font file when /ToUnicode is absent). [checked]\n  afterwards: When the base encoding is a table, every code up to 255 that the character map covers is replaced by chr(code), so the map is not applied on top of another translation. [checked]\n  afterwards: When the font's encoding resolves to a codec or encoding name, the first item is that string, unchanged by the character map. [checked]\n  raises: LimitReachedError: when the /ToUnicode mapping exceeds MAPPING_DICTIONARY_SIZE_LIMIT entries\n  raises: IndexError: when the /ToUnicode data or embedded Type1 font file is malformed, for example a range line with too few values or no /Encoding section\n  raises: ValueError: when a code in the /ToUnicode data is not valid hexadecimal\n  effects: writes output\n\n6. encode_pdfdocencoding  (score 12.4)\npypdf/generic/_base.py::encode_pdfdocencoding(unicode_string: str) -> bytes  (line 920)\n  for: Convert a Python string to bytes in PDFDocEncoding.\n  needs: Every character exists in PDFDocEncoding. [checked]\n  afterwards: Each character becomes the one byte that the PDFDocEncoding table assigns to it, in order. [checked]\n  raises: UnicodeEncodeError: when a character has no PDFDocEncoding byte\n\n7. decode_pdfdocencoding  (score 12.3)\npypdf/generic/_utils.py::decode_pdfdocencoding(byte_array: bytes) -> str  (line 195)\n  for: Decodes bytes in PDFDocEncoding into a Python string.\n  needs: Every byte has a character in the PDFDocEncoding table. [checked]\n  afterwards: Each input byte is replaced, in order, by its character from the PDFDocEncoding table. [checked]\n  raises: UnicodeDecodeError: when a byte is undefined in PDFDocEncoding\n\n8. fixed_width_page  (score 11.8)\npypdf/_text_extraction/_layout_mode/_fixed_width_page.py::fixed_width_page(ty_groups: dict[int, list[BTGroup]], char_width: float, space_vertically: bool, font_height_weight: float) -> str  (line 348)\n  for: Renders text grouped by line into a plain-text page string that uses spaces, and optionally blank lines, to mimic the original PDF layout.\n  needs: The character width is positive. [checked]\n  needs: When vertical spacing is requested, the font height multiplier is not zero. [checked]\n  needs: Every line in ty_groups has at least one text piece. [checked]\n  afterwards: The text of every piece appears in the page, apart from trailing whitespace, with control characters 14 to 31 replaced by spaces. [checked]\n  afterwards: Without vertical spacing, no blank lines are inferred, so there is at most one output line per entry of ty_groups, not counting newlines inside the text itself. [checked]\n  afterwards: Pieces are padded with spaces toward column tx // char_width according to their x position, and with vertical spacing, blank lines are added in proportion to the y distance divided by font height times font_height_weight. [unchecked]\n  raises: ZeroDivisionError: when char_width is zero, or font_height_weight is zero while blank lines are being computed\n  raises: IndexError: when space_vertically is true and a line after the first output line has no pieces\n\n9. TextStateParams.font_size_matrix  (score 11.7)\npypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.font_size_matrix() -> list[float]  (line 84)\n  for: Builds the 6-element PDF matrix that scales text by the font size and horizontal scaling and shifts it vertically by the text rise.\n  afterwards: The horizontal scale is the font size times Tz/100, the vertical scale is the font size, the vertical offset is the text rise Ts, and all other entries are zero. [checked]\n\n10. TextStateParams.word_tx  (score 11.6)\npypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.word_tx(word: str, td_offset: float = 0.0) -> float  (line 118)\n  for: Computes how far horizontally a string advances the text position, using the font's glyph widths, font size, character and word spacing, horizontal scaling and an optional TD/TJ offset.\n  afterwards: The glyph widths (the font's space width for spaces) minus the offset are scaled by font size/1000, then Tc is added once for the whole string and Tw once per space, and the total is scaled by Tz/100. [checked]"
+  }
+ ],
+ "task": "pypdf-m3905-0",
+ "goals": [
+  "pypdf-m3905-0"
+ ],
+ "arm": "c",
+ "repetition": 1
+}
