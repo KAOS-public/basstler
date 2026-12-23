@@ -23,6 +23,10 @@ content, stored the same way and never merged anywhere:
 | PR progress | Plan, progress and next steps for the current branch's PR | `.claude/personal/pr-progress/<branch>.md` | [`save-pr-progress.sh`](./save-pr-progress.sh) |
 | Plan | A multi-PR initiative's manifest and roadmap | `.claude/personal/plans/<plan-id>/` | [`save-plan.sh`](./save-plan.sh) |
 
+When another session saved the same notes or progress since this one read them, a save merges the two,
+on the branch and in the text you edited. Where both changed the same lines it saves nothing and leaves
+both versions in that text, for you to join before saving again.
+
 The PR-progress section appears on any branch that isn't the default branch, a detached `HEAD`, or
 the notes branch itself, as an empty scaffold even before anything has been saved.
 
@@ -92,6 +96,13 @@ once a personal-notes branch exists, so a clone that uses none of this stays sil
 
 Only content between the markers is ever saved. Headers and markers are regenerated every session,
 so editing them has no effect.
+
+Every session start writes `CLAUDE.local.md` anew, also the one after a compaction. When the old file
+may hold unsaved edits - it is neither what the last session start wrote nor what this one writes - a
+copy of it is kept first and the summary's `unsaved edits:` line names it, so an edit you did not save
+can be put back. An edit that is already saved may be copied too, when something else in the file
+changed. The newest 20 copies are kept in this worktree's git directory, under
+`basstler/unsaved-local-instructions/`.
 
 ## Git identity
 
@@ -280,7 +291,8 @@ the narrative that doesn't belong in structured data.
   [`plan-updates-since.sh`](./plan-updates-since.sh) `<plan-id> [--since <sha>]`. Every
   `session-start.sh` run stamps the notes-branch commit it just fetched (kept in the repository's git
   directory as `basstler/plan-state-sync-sha`), so this can diff the plan's directory from that stamp and print
-  only the tracking-issue comments newer than it. Needs no Claude Code session: it prefers the `gh`
+  only the tracking-issue comments newer than it. A check then moves the baseline of the plan it
+  checked, never of another one. Needs no Claude Code session: it prefers the `gh`
   CLI when installed, otherwise `GH_TOKEN`/`GITHUB_TOKEN` with `curl`.
 - Know which Python dependencies are absent →
   [`packages/notes/src/basstler/setup/dependencies.py`](../../packages/notes/src/basstler/setup/dependencies.py), which prints the
@@ -393,6 +405,8 @@ is reported and tried again at the next turn.
   run `save-personal-settings.sh` yourself.
 - The git identity sync only ever fills a gap: it writes repository-local config, and only when the
   clone has none of its own. Global config is never written.
+- An edited `CLAUDE.local.md` is replaced only once a copy of it is kept; when it cannot be copied, the
+  file is left as it is and the summary says so.
 - `CLAUDE.local.md` and `.claude/settings.local.json` are gitignored; the recheck and settings stamps live
   under the git directory's `basstler/`, so no working tree ever shows them.
 - Always operates on this repo's project root, resolved from the scripts' own location on disk —

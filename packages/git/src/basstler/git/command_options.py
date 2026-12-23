@@ -287,6 +287,12 @@ class GitOption(StrEnum):
     Fetches no tags beside the references named.
     """
 
+    NO_UPDATE_REFERENCES = "--no-update-refs"
+    """
+    Moves no other branch pointing into the rebased commits, whatever the configuration
+    says.
+    """
+
     NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
     """
     Leaves ``FETCH_HEAD`` to whoever else fetches.
@@ -468,11 +474,6 @@ class GitOption(StrEnum):
     UNMERGED_ONLY = "--diff-filter=U"
     """
     Lists only the files a merge left unmerged.
-    """
-
-    UPDATE_REFERENCES = "--update-refs"
-    """
-    Moves every branch pointing into the rebased commits along with them.
     """
 
     VERIFY = "--verify"

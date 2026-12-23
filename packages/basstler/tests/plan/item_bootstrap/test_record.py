@@ -78,6 +78,39 @@ def test_recording_leaves_every_other_manifest_line_byte_identical(
     assert published_plan(bootstrap_repository)[PlanDocument.MANIFEST] == expected
 
 
+def test_recording_an_existing_item_sets_the_title_it_is_given(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The title is written to the item, not only when the item is new.
+    """
+    recorded = published_items(bootstrap_repository)[EXISTING_ITEM]
+    request = record_request(bootstrap_repository, title="A corrected title")
+
+    request.record(project_root=bootstrap_repository.project_root)
+
+    assert published_items(bootstrap_repository)[EXISTING_ITEM] == {
+        **recorded,
+        ManifestKey.TITLE.key: request.title,
+        ManifestKey.STATUS.key: request.status.value,
+        ManifestKey.DIFFICULTY.key: request.difficulty.value,
+    }
+
+
+def test_recording_an_existing_item_on_a_track_the_plan_lacks_is_refused(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A track given for an existing item is written, so a wrong one is not passed over.
+    """
+    request = record_request(bootstrap_repository, track="no-such-track")
+
+    with pytest.raises(PlanSaveRefusedError) as refusal:
+        request.record(project_root=bootstrap_repository.project_root)
+
+    assert request.track in refusal.value.detail
+
+
 def test_recording_appends_the_roadmap_entry_without_rewriting_the_roadmap(
     bootstrap_repository: ScratchRepository,
 ):
