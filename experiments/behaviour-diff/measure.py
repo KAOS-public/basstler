@@ -603,7 +603,12 @@ def tests_of_planted(
 
 @app.command(name="nearby-tests")
 def measure_nearby_tests(
-    *, results: Path, processes: int = 2, seconds: float = 90, file_count: int = 12
+    *,
+    results: Path,
+    processes: int = 2,
+    seconds: float = 90,
+    file_count: int = 12,
+    backwards: bool = False,
 ) -> None:
     """
     Hold each planted change the tests known to call its function did not catch against
@@ -611,9 +616,12 @@ def measure_nearby_tests(
 
     :param seconds: How long the files of one change may run.
     :param file_count: How many files run, those naming the function first.
+    :param backwards: Whether to start with the latest pull request, for a second command
+        beside the first.
     """
     kept, git = Results(results), here()
-    for pull_request, _ in kept.pull_requests(git):
+    pull_requests = list(kept.pull_requests(git))
+    for pull_request, _ in reversed(pull_requests) if backwards else pull_requests:
         for path in sorted(
             (results / "tests-of-planted").glob(f"{pull_request.number}-*")
         ):
