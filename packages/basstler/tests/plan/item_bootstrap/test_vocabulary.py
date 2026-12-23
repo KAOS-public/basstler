@@ -176,7 +176,7 @@ def test_the_plans_directory_matches_the_shell_configuration_that_owns_it(
     resolved = subprocess.run(
         Bash.locate(environment=os.environ).command(
             "-c",
-            f'source "{RepositoryLocation.PLUGIN / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT}" && '
+            f'source "{(RepositoryLocation.PLUGIN / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT).as_posix()}" && '
             'printf "%s\\n%s\\n%s\\n" "${PLANS_DIR}" "$(plan_manifest_path "$1")" '
             '"${PLAN_HUB_PATH}"',
             "test",
@@ -204,7 +204,7 @@ def test_the_branch_index_matches_the_shell_configuration_that_owns_it(
     resolved = subprocess.run(
         Bash.locate(environment=os.environ).command(
             "-c",
-            f'source "{RepositoryLocation.PLUGIN / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT}" && '
+            f'source "{(RepositoryLocation.PLUGIN / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT).as_posix()}" && '
             'printf "%s" "${PLAN_BRANCH_INDEX_PATH}"',
         ),
         cwd=bootstrap_repository.project_root,

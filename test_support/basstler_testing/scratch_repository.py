@@ -165,7 +165,7 @@ class SetupPrerequisiteFile(StrEnum):
     The plugin's manifest, which names a version only once the plugin is released.
     """
 
-    PLAN_SCHEMA = str(SkillDirectory.PLAN_CREATE / "plan-schema.md")
+    PLAN_SCHEMA = (SkillDirectory.PLAN_CREATE / "plan-schema.md").as_posix()
     """
     The manifest field reference.
     """

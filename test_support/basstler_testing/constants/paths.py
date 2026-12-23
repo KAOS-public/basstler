@@ -25,11 +25,6 @@ class RepositoryLocation(PathEnumeration):
     The repository root.
     """
 
-    TESTS = ROOT / "tests"
-    """
-    This test suite.
-    """
-
     SCRIPTS = ROOT / "scripts"
     """
     The development scripts, such as the docstring formatter the pre-commit hook runs.
