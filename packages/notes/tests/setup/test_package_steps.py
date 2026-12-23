@@ -229,6 +229,39 @@ def test_nothing_is_removed_where_there_are_no_environments(
 # %% environments in use again, or handled at the same time
 
 
+def test_looking_for_abandoned_environments_removes_none(
+    environment: PackageEnvironment, project: Path, tmp_path: Path
+):
+    """
+    A session start may leave the look behind at its deadline, but never a removal.
+    """
+    project.rmdir()
+
+    AbandonedEnvironmentRemoval().prepare(project_root=tmp_path)
+
+    assert environment.directory.is_dir()
+
+
+def test_keeps_an_environment_whose_install_began_after_the_look(
+    environment: PackageEnvironment, project: Path, tmp_path: Path
+):
+    """
+    The project came back, and a live process holds the lock by the time of the removal.
+    """
+    project.rmdir()
+    removal = AbandonedEnvironmentRemoval().prepare(project_root=tmp_path)
+    project.mkdir()
+
+    with environment.install_lock.attempt() as is_taken:
+        row = removal()
+        lock_is_left = environment.install_lock.holder_record.is_file()
+
+    assert is_taken
+    assert row == NONE_REMOVED
+    assert lock_is_left
+    assert environment.directory.is_dir()
+
+
 def test_keeps_an_environment_whose_project_came_back_after_the_look(
     environment: PackageEnvironment, project: Path, tmp_path: Path
 ):
