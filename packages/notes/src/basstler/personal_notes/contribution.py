@@ -36,6 +36,10 @@ from basstler.setup.notes_location_checks import (
     NotesRemoteCheck,
     NotesRemoteUrlCheck,
 )
+from basstler.setup.package_steps import (
+    AbandonedEnvironmentRemoval,
+    ReleaseComparison,
+)
 from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
 from basstler.setup.steps import ForkSetupSteps
 
@@ -84,9 +88,9 @@ class SetupPersonalNotesSkill(Skill):
 class NotesContribution(PackageContribution):
     """
     The session-start hooks that load the personal notes, write the new features' tips
-    and collect the review comments, the report on the plugin's updates, the setup
-    checks with their verdict and the ``basstler setup`` command, the notes' setup skill
-    and the setup steps left to the user.
+    and collect the review comments, the steps looking after the package and the plugin,
+    the setup checks with their verdict and the ``basstler setup`` command, the notes'
+    setup skill and the setup steps left to the user.
     """
 
     @classproperty
@@ -102,6 +106,8 @@ class NotesContribution(PackageContribution):
             SessionStartHook(
                 command=PackageModuleCommand(module=basstler.review_comments)
             ),
+            AbandonedEnvironmentRemoval(),
+            ReleaseComparison(),
             PluginUpdatesReport(),
             SetupVerdict(),
             NotesRemoteCheck(),

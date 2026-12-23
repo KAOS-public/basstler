@@ -7,6 +7,7 @@ from __future__ import annotations
 from basstler_testing.fixtures import (
     package_environment_of_the_suite,
     python3_directory,
+    running_shell_process_id,
 )
 from basstler_testing.repository_fixtures import (
     scratch_repository,
@@ -17,5 +18,6 @@ from basstler_testing.repository_fixtures import (
 __all__ = [
     "package_environment_of_the_suite",
     "python3_directory",
+    "running_shell_process_id",
     "scratch_repository",
 ]
