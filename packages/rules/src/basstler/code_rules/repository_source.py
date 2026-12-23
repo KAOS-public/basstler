@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Mapping
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import cached_property, lru_cache
 from pathlib import Path
@@ -73,19 +72,11 @@ class RepositorySource(ClassIndex):
         """
         Every file that is valid Python, by its path.
         """
-        modules = [ModuleSource(path=path, class_index=self) for path in self.paths]
-        with ThreadPoolExecutor(max_workers=1) as executor:
-            parsed = [
-                executor.submit(lambda module: module.tree, module)
-                for module in modules
-            ]
-        return {
-            module.path: module
-            for module, tree in zip(modules, parsed, strict=True)
-            if not isinstance(
-                tree.exception(), SyntaxError | UnicodeDecodeError | ValueError
-            )
-        }
+        modules = (
+            ModuleSource(path=path, directory=self.directory, class_index=self)
+            for path in self.paths
+        )
+        return {module.path: module for module in modules if module.parse_error is None}
 
     @property
     def unparsed_paths(self) -> tuple[Path, ...]:
@@ -101,7 +92,7 @@ class RepositorySource(ClassIndex):
         """
         resolved = path.resolve()
         return self.modules.get(resolved) or ModuleSource(
-            path=resolved, class_index=self
+            path=resolved, directory=self.directory, class_index=self
         )
 
     # %% following imports

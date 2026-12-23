@@ -23,7 +23,9 @@ from basstler.code_rules.fixes import (
     BehaviourEffect,
     CodeFix,
     FixableChecker,
+    UnfixablePlace,
 )
+from basstler.code_rules.prose_length import SourceProse
 from basstler.code_rules.source_checker import SurveyedChecker
 
 # %% the patterns
@@ -171,10 +173,10 @@ class NegatedCondition:
         if isinstance(condition, libcst.UnaryOperation) and isinstance(
             condition.operator, libcst.Not
         ):
-            return condition.expression
+            return self.with_brackets_over_lines(expression=condition.expression)
         if isinstance(condition, libcst.Comparison) and len(condition.comparisons) == 1:
             (target,) = condition.comparisons
-            opposite = self.opposite_operator(operator=target.operator)
+            opposite = self.opposite_operator(comparison=target)
             if opposite is not None:
                 return condition.with_changes(
                     comparisons=[target.with_changes(operator=opposite)]
@@ -196,21 +198,45 @@ class NegatedCondition:
         )
         return libcst.UnaryOperation(operator=libcst.Not(), expression=operand)
 
+    def with_brackets_over_lines(
+        self, *, expression: libcst.BaseExpression
+    ) -> libcst.BaseExpression:
+        """
+        :param expression: What :attr:`condition` negates.
+        :return: It, in the condition's own brackets where the condition spans lines,
+            since a line inside no bracket ends its statement.
+        """
+        condition = self.condition
+        if "\n" not in libcst.Module(body=()).code_for_node(condition):
+            return expression
+        return expression.with_changes(
+            lpar=[*condition.lpar, *expression.lpar],
+            rpar=[*expression.rpar, *condition.rpar],
+        )
+
     @staticmethod
-    def opposite_operator(*, operator: libcst.BaseCompOp) -> libcst.BaseCompOp | None:
+    def opposite_operator(
+        *, comparison: libcst.ComparisonTarget
+    ) -> libcst.BaseCompOp | None:
         """
-        :param operator: The operator of a comparison.
-        :return: The operator Python defines as its negation; none when there is none.
+        :param comparison: An operator and what is compared by it.
+        :return: The operator Python defines as its negation, with the same whitespace
+            and comments around it; none when there is none.
         """
-        if isinstance(operator, libcst.Is):
-            return libcst.IsNot()
-        if isinstance(operator, libcst.IsNot):
-            return libcst.Is()
-        if isinstance(operator, libcst.In):
-            return libcst.NotIn()
-        if isinstance(operator, libcst.NotIn):
-            return libcst.In()
-        return None
+        operator = comparison.operator
+        opposites = {
+            libcst.Is: libcst.IsNot,
+            libcst.IsNot: libcst.Is,
+            libcst.In: libcst.NotIn,
+            libcst.NotIn: libcst.In,
+        }
+        opposite = opposites.get(type(operator))
+        if opposite is None:
+            return None
+        return opposite(
+            whitespace_before=operator.whitespace_before,
+            whitespace_after=operator.whitespace_after,
+        )
 
 
 # %% the block
@@ -241,11 +267,39 @@ class BlockSyntax:
     @cached_property
     def nesting_condition(self) -> libcst.If | None:
         """
-        The first condition in the block that holds main work and that leaving early
-        replaces; none when there is none.
+        The first of :attr:`nesting_conditions` that leaving early replaces; none when
+        there is none.
+        """
+        return next(
+            (
+                condition
+                for condition in self.nesting_conditions
+                if not self.has_comment_for_a_tool(condition=condition)
+            ),
+            None,
+        )
+
+    @staticmethod
+    def has_comment_for_a_tool(*, condition: libcst.If) -> bool:
+        """
+        :param condition: A condition whose statements are on lines of their own.
+        :return: Whether a tool reads the comment on its line, which it would apply to
+            other code once the condition is negated.
+        """
+        comment = condition.body.header.comment
+        return comment is not None and bool(
+            SourceProse.tool_directive.match(comment.value)
+        )
+
+    @cached_property
+    def nesting_conditions(self) -> tuple[libcst.If, ...]:
+        """
+        Every condition in the block that holds main work and whose other case leaves
+        the block.
 
         A last condition after another one is a case among equals, not the main work.
         """
+        conditions = []
         previous = None
         for statement in self.block.body:
             is_last = statement is self.block.body[-1] and not self.is_a_case(
@@ -260,8 +314,8 @@ class BlockSyntax:
                     and LoneCondition.matches(node=statement)
                 )
             ) and self.holds_main_work(condition=statement):
-                return statement
-        return None
+                conditions.append(statement)
+        return tuple(conditions)
 
     @staticmethod
     def is_a_case(*, statement: libcst.BaseStatement | None) -> bool:
@@ -453,6 +507,34 @@ class NestedMainBranchChecker(FixableChecker[NestedMainBranch], SurveyedChecker)
     def specifications_of_module(
         self, *, module: PositionedModule
     ) -> Iterator[NestedMainBranch]:
+        for syntax in self.blocks(module=module):
+            if syntax.nesting_condition is not None:
+                yield NestedMainBranch(
+                    location=module.positions[syntax.block],
+                    node=syntax.block,
+                    syntax=syntax,
+                    condition_location=module.positions[syntax.nesting_condition],
+                )
+
+    @override
+    def unfixable_places(self, *, module: PositionedModule) -> Iterator[UnfixablePlace]:
+        """
+        :meth:`FixableChecker.unfixable_places`: conditions with a comment a tool reads.
+        """
+        for syntax in self.blocks(module=module):
+            for condition in syntax.nesting_conditions:
+                if syntax.has_comment_for_a_tool(condition=condition):
+                    yield UnfixablePlace(
+                        location=module.positions[condition],
+                        reason="a tool applies the comment on its line to the code "
+                        "it holds",
+                    )
+
+    def blocks(self, *, module: PositionedModule) -> Iterator[BlockSyntax]:
+        """
+        :param module: A module to check.
+        :return: Every indented block in it.
+        """
         early_exits: dict[libcst.CSTNode, libcst.Return | libcst.Continue] = {}
         for node in module.positions:
             if isinstance(node, libcst.FunctionDef):
@@ -461,18 +543,11 @@ class NestedMainBranchChecker(FixableChecker[NestedMainBranch], SurveyedChecker)
             if isinstance(node, libcst.For | libcst.While):
                 early_exits[node.body] = libcst.Continue()
         for occurrence in IndentedStatements.found_in(module=module):
-            syntax = BlockSyntax(
+            yield BlockSyntax(
                 block=occurrence.node,
                 early_exit=early_exits.get(occurrence.node),
                 fewest_statements=self.fewest_statements,
             )
-            if syntax.nesting_condition is not None:
-                yield NestedMainBranch(
-                    location=occurrence.location,
-                    node=occurrence.node,
-                    syntax=syntax,
-                    condition_location=module.positions[syntax.nesting_condition],
-                )
 
     @staticmethod
     def gives_a_value(*, node: libcst.FunctionDef) -> bool:

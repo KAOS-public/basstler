@@ -5,10 +5,12 @@ them to a module.
 
 from __future__ import annotations
 
+import ast
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import partial
 from pathlib import Path
 from types import ModuleType
 
@@ -29,7 +31,11 @@ from basstler.code_modification.specification import Specification
 from basstler.code_modification.syntax import CallSyntax
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.commands import CodeRulesCommand
-from basstler.code_rules.exceptions import FixDoesNotConvergeError
+from basstler.code_rules.exceptions import (
+    FixDoesNotConvergeError,
+    FixedCodeDoesNotParseError,
+)
+from basstler.code_rules.parse_attempt import ParseAttempt
 
 # %% behaviour
 
@@ -281,6 +287,7 @@ class SourceFixer:
             restoring the module exactly.
         :raises FixDoesNotConvergeError: If a round of fixes leaves at least as many
             places breaking a rule as there were before it.
+        :raises FixedCodeDoesNotParseError: If the fixed module is not valid Python.
         """
         inverses: list[Action[libcst.Module]] = []
         imports: list[type | ModuleType] = []
@@ -309,6 +316,11 @@ class SourceFixer:
             applied = ImportInsertion(imported=imported).apply(target=module)
             module = applied.result
             inverses.append(applied.inverse)
+        parse_error = ParseAttempt(parse=partial(ast.parse, module.code)).error
+        if parse_error is not None:
+            raise FixedCodeDoesNotParseError(
+                path=source_file.path, parse_error=parse_error
+            )
         return AppliedAction(
             result=module, inverse=ActionPlan(actions=tuple(reversed(inverses)))
         )

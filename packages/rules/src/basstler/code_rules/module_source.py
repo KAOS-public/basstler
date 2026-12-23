@@ -13,13 +13,14 @@ import typing
 from abc import ABC, abstractmethod
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, StrEnum
 from functools import cached_property
 from pathlib import Path
 from types import ModuleType
 from typing import override
 
 from basstler.code_rules.identifier_words import IdentifierWords
+from basstler.code_rules.parse_attempt import ParseAttempt
 from basstler.text_file import TextFile
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
@@ -524,6 +525,32 @@ class FunctionSource:
 # %% the module
 
 
+class WordForTests(StrEnum):
+    """
+    The words in the name of a file or directory that say it is for tests.
+    """
+
+    TEST = "test"
+    """
+    One test, or tests.
+    """
+
+    TESTS = "tests"
+    """
+    Several tests.
+    """
+
+    TESTING = "testing"
+    """
+    What tests are helped by.
+    """
+
+    CONFIGURATION = "conftest"
+    """
+    The file pytest is configured in.
+    """
+
+
 class ClassIndex(ABC):
     """
     Finds the classes of other files that one file's classes are related to.
@@ -565,6 +592,11 @@ class ModuleSource:
     The file.
     """
 
+    directory: Path
+    """
+    The root of the repository holding it.
+    """
+
     class_index: ClassIndex
     """
     The classes of the files it is read with.
@@ -583,6 +615,13 @@ class ModuleSource:
         The file's syntax tree.
         """
         return ast.parse(self.text)
+
+    @cached_property
+    def parse_error(self) -> SyntaxError | ValueError | None:
+        """
+        What says that the file is not valid Python; none when it is.
+        """
+        return ParseAttempt(parse=lambda: self.tree).error
 
     def text_of(self, *, node: ast.expr | ast.arg) -> str:
         """
@@ -628,11 +667,23 @@ class ModuleSource:
     @cached_property
     def is_test(self) -> bool:
         """
-        Whether it holds tests, or what only tests use.
+        Whether it holds tests, or what only tests use: a word of a directory's name in
+        the repository says so, or the first or last word of its own.
         """
-        return self.path.name.startswith(("test_", "conftest")) or not (
-            {"test", "tests", "testing", "test_support"}.isdisjoint(self.path.parts)
-        )
+        path = self.path.resolve().relative_to(self.directory.resolve())
+        words_of_name = IdentifierWords.split(identifier=path.stem)
+        words = {
+            *words_of_name[:1],
+            *words_of_name[-1:],
+            *(
+                word
+                for directory_name in path.parts[:-1]
+                for word in IdentifierWords.split(
+                    identifier=directory_name.replace("-", "_")
+                )
+            ),
+        }
+        return not words.isdisjoint(WordForTests)
 
     @cached_property
     def global_names(self) -> frozenset[str]:

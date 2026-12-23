@@ -2000,6 +2000,22 @@ class SystemFile(PathEnumeration):
     """
 
 
+class NestedMainBranchSnippet(PathEnumeration):
+    """
+    Source files the check for nested main work reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "nested-main-branch"
+    """
+    The directory holding them.
+    """
+
+    COMMENTED_FOR_TOOLS = DIRECTORY / "commented-for-tools.py"
+    """
+    Conditions whose lines hold a comment a tool reads.
+    """
+
+
 class SourceRuleRepository(PathEnumeration):
     """
     The small repositories the source checkers are tested on.
