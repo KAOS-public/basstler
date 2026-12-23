@@ -1,0 +1,9 @@
+# Declares the entry points the installed distribution has.
+[project]
+name = "basstler"
+
+[project.scripts]
+basstler = "basstler.__main__:main"
+
+[project.entry-points."basstler.example_steps"]
+first = "basstler.example:FirstStep"

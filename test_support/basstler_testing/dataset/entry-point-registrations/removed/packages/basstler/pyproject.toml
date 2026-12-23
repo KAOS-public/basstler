@@ -1,0 +1,6 @@
+# No longer declares an entry point the installed distribution has.
+[project]
+name = "basstler"
+
+[project.scripts]
+basstler = "basstler.__main__:main"

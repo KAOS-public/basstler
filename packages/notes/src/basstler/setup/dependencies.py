@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-What this package needs installed, and which of it this environment is missing: read
-from the checkout's declarations, else from the installed distributions' metadata.
+What this package needs installed, and what of it this environment is missing or has
+out of date: read from the checkout, else from the installed distributions' metadata.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.setup.dependencies [--declaration <pyproject.toml>]
@@ -19,7 +19,7 @@ import tomllib
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
-from importlib.metadata import distributions
+from importlib.metadata import EntryPoint, distributions
 from pathlib import Path
 from typing import Any
 
@@ -55,6 +55,16 @@ class PyprojectKey(StrEnum):
     """
     The field of that table, and of the sibling-pins hook's, listing the requirement
     specifiers.
+    """
+
+    ENTRY_POINTS = "entry-points"
+    """
+    The table of that table holding the package's entry points, by group.
+    """
+
+    SCRIPTS = "scripts"
+    """
+    The table of that table holding the commands the package installs.
     """
 
     TOOL = "tool"
@@ -136,6 +146,12 @@ class RequirementMarker(StrEnum):
     Marks a requirement that applies only when one of the distribution's extras is
     requested, which a plain install does not.
     """
+
+
+SCRIPTS_GROUP = "console_scripts"
+"""
+The entry point group an installed distribution lists its commands under.
+"""
 
 
 class DependencyExitCode(ExitCode):
@@ -365,6 +381,36 @@ class DependencyDeclaration(RequirementSource):
         """
         return (self.project(), *self.dependencies())
 
+    def entry_points(self) -> frozenset[EntryPoint]:
+        """
+        :return: Every entry point it declares, its commands among them.
+        :raises UnreadableDependencyDeclarationError: If the file is absent.
+        """
+        project = self._project_table()
+        groups = {
+            **project.get(PyprojectKey.ENTRY_POINTS, {}),
+            SCRIPTS_GROUP: project.get(PyprojectKey.SCRIPTS, {}),
+        }
+        return frozenset(
+            EntryPoint(name=name, value=value, group=group)
+            for group, entries in groups.items()
+            for name, value in entries.items()
+        )
+
+    @property
+    def is_registered_as_declared(self) -> bool:
+        """
+        Whether the project is installed with the entry points it declares, which an
+        editable install takes over only when it is installed again.
+        """
+        installed = next(
+            iter(distributions(name=self.project().distribution_name)), None
+        )
+        return (
+            installed is not None
+            and frozenset(installed.entry_points) == self.entry_points()
+        )
+
     def _project_table(self) -> dict[str, Any]:
         """
         :return: The ``[project]`` table, the package's own metadata.
@@ -405,7 +451,36 @@ class WorkspaceDeclaration(RequirementSource):
             lists, each workspace distribution among them followed by its own.
         :raises UnreadableDependencyDeclarationError: If a declaration is absent.
         """
-        declarations = {
+        return self.reached(
+            declarations=self.declarations(),
+            requirement=Dependency(specifier=PackageLocation.DIRECTORY.value.name),
+            found=[],
+        )
+
+    def missing(self) -> tuple[Dependency, ...]:
+        """
+        :meth:`RequirementSource.missing`, with each workspace distribution installed
+        with other entry points than it declares now.
+        """
+        declarations = self.declarations()
+        return tuple(
+            requirement
+            for requirement in self.requirements()
+            if requirement.is_missing
+            or (
+                requirement.distribution_name in declarations
+                and not declarations[
+                    requirement.distribution_name
+                ].is_registered_as_declared
+            )
+        )
+
+    def declarations(self) -> dict[str, DependencyDeclaration]:
+        """
+        :return: Each workspace distribution's declaration, by its name.
+        :raises UnreadableDependencyDeclarationError: If a declaration is absent.
+        """
+        return {
             declaration.project().specifier: declaration
             for declaration in (
                 DependencyDeclaration(path=path)
@@ -416,11 +491,6 @@ class WorkspaceDeclaration(RequirementSource):
                 )
             )
         }
-        return self.reached(
-            declarations=declarations,
-            requirement=Dependency(specifier=PackageLocation.DIRECTORY.value.name),
-            found=[],
-        )
 
     def reached(
         self,

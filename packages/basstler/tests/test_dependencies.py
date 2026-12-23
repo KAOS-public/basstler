@@ -13,6 +13,7 @@ from basstler.setup.dependencies import (
     Dependency,
     InstalledDistribution,
     RequirementSource,
+    WorkspaceDeclaration,
 )
 from basstler.text_file import TextFile
 
@@ -107,3 +108,13 @@ def test_an_installed_distribution_this_environment_has_misses_nothing():
     The suite's own environment has the package installed with everything it needs.
     """
     assert InstalledDistribution(name=Distribution.META_PACKAGE.value).missing() == ()
+
+
+def test_the_workspace_is_installed_with_the_entry_points_it_declares():
+    """
+    The suite's own environment registers what each distribution's ``pyproject.toml``
+    declares; when this fails, run ``uv sync --all-packages``.
+    """
+    workspace = WorkspaceDeclaration(root=PackageLocation.SOURCE_TREE.value)
+
+    assert workspace.missing() == ()
