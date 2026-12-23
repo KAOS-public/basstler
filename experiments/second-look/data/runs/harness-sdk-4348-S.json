@@ -1,0 +1,95 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 108971,
+  "total_cost_usd": 0.19189900000000001,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 33529,
+   "cache_read_input_tokens": 121590,
+   "output_tokens": 4560,
+   "output_tokens_details": {
+    "thinking_tokens": 1226
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 33529,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 254,
+     "cache_read_input_tokens": 39348,
+     "cache_creation_input_tokens": 935,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 935
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I've finished the checks and haven't committed anything; here is the summary.\n\n- Fixed a docstring in `vended_tools/__init__.py` that promised a \"message length cap\" the tool doesn't have.\n- Changed the docs example to check `stop_reason` and answer every interrupt, instead of indexing `interrupts[0]` and hardcoding \"confirmed\"; it ran with a mocked model and two handoffs.\n- Added tests for the full agent interrupt/resume round trip and the top-level exports, which could be dropped from `__all__` unnoticed.\n- After that, all 10 deliberate breakages failed the tests; `vended_tools` tests (235), ruff and mypy pass.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && cat AGENTS.md CONTRIBUTING.md | head -150 && ls . strands-*"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "ls -a . strands-py strands-py/src/strands/vended_tools strands-py/src/strands/vended_tools/* strands-ts/src/vended-tools site; cat AGENTS.md; grep -rniE \"handoff_to_user|handoffToUser|interrupt\\(\" --include=*.py --include=*.ts --include=*.md* -l . 2>/dev/null | grep -v node_modules | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/strands-py && cat AGENTS.md | sed -n '/## /,$p' | head -150; cat src/strands/types/interrupt.py src/strands/interrupt.py; cat src/strands/vended_tools/sleep/*.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/site && sed -n 1,75p src/content/docs/user-guide/concepts/tools/vended-tools.mdx; sed -n 310,354p src/content/docs/user-guide/concepts/tools/vended-tools.mdx; grep -rn \"vended_tools\\|vended-tools\" ../strands-py/README.md ../README.md test 2>/dev/null | head; cat AGENTS.md | grep -niE \"snippet|example|tabs|typescript\" | head -30; grep -n \"_interrupt_state\\|def _execute\\|InterruptException\\|ValueError\" ../strands-py/src/strands/tools/decorator.py | head -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && grep -n \"Supported in\" site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx; python - <<'E'\nimport re\ndef sub(p,a,b):\n    s=open(p).read(); assert a in s,(p,a); open(p,'w').write(s.replace(a,b,1))\np='strands-py/src/strands/vended_tools/__init__.py'\nsub(p,\"\"\"a custom tool name, description, or message length cap.\"\"\",\"\"\"a custom tool name or description.\"\"\")\np='site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx'\nsub(p,'''interrupt = result.interrupts[0]\nprint(interrupt.reason)\n\nresumed = agent([\n    {\n        \"interruptResponse\": {\n            \"interruptId\": interrupt.id,\n            \"response\": \"confirmed\",\n        }\n    }\n])\n''','''while result.stop_reason == \"interrupt\":\n    responses = []\n    for interrupt in result.interrupts:\n        reply = input(f\"{interrupt.reason} \")\n        responses.append({\"interruptResponse\": {\"interruptId\": interrupt.id, \"response\": reply}})\n\n    result = agent(responses)\n''')\np='strands-py/tests/strands/vended_tools/test_handoff_to_user.py'\nsub(p,'''import pytest\n\nfrom strands.interrupt''','''import pytest\n\nfrom strands import Agent, vended_tools\nfrom strands.interrupt''')\nsub(p,'''from strands.vended_tools.handoff_to_user import handoff_to_user, make_handoff_to_user\n''','''from strands.vended_tools.handoff_to_user import handoff_to_user, make_handoff_to_user\nfrom tests.fixtures.mocked_model_provider import MockedModelProvider\n''')\nsub(p,'''class TestInputValidation:''','''def test_agent_interrupts_then_returns_reply_as_tool_result():\n    tool_use = {\"name\": \"handoff_to_user\", \"toolUseId\": \"t1\", \"input\": {\"message\": \"please confirm\"}}\n    model = MockedModelProvider(\n        [\n            {\"role\": \"assistant\", \"content\": [{\"toolUse\": tool_use}]},\n            {\"role\": \"assistant\", \"content\": [{\"text\": \"done\"}]},\n        ]\n    )\n    agent = Agent(model=model, tools=[vended_tools.handoff_to_user], callback_handler=None)\n\n    result = agent(\"delete the files\")\n    assert result.stop_reason == \"interrupt\"\n    [interrupt] = result.interrupts\n    assert interrupt.reason == \"please confirm\"\n\n    result = agent([{\"interruptResponse\": {\"interruptId\": interrupt.id, \"response\": \"confirmed\"}}])\n\n    assert result.stop_reason == \"end_turn\"\n    assert agent.messages[2][\"content\"][0][\"toolResult\"] == {\n        \"toolUseId\": \"t1\",\n        \"status\": \"success\",\n        \"content\": [{\"text\": \"confirmed\"}],\n    }\n\n\ndef test_factory_is_exported_from_vended_tools():\n    assert vended_tools.make_handoff_to_user is make_handoff_to_user\n\n\nclass TestInputValidation:''')\nE\ncat > /tmp/doc.py <<'E'\nimport re, builtins, strands\nfrom tests.fixtures.mocked_model_provider import MockedModelProvider as M\ns=open('../site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx').read()\ncode=s.split('### Handoff to User')[1].split('```python\\n')[1].split('```')[0]\nReal=strands.Agent\ndef A(**kw):\n    u=lambda i:{\"role\":\"assistant\",\"content\":[{\"toolUse\":{\"name\":\"handoff_to_user\",\"toolUseId\":i,\"input\":{\"message\":\"ok?\"+i}}}]}\n    return Real(model=M([u(\"a\"),u(\"b\"),{\"role\":\"assistant\",\"content\":[{\"text\":\"done\"}]}]),callback_handler=None,**kw)\nstrands.Agent=A\nbuiltins.input=lambda p:(print(p),\"yes\")[1]\ng={};exec(code,g);print(g['result'].stop_reason)\nE\ncd strands-py && PYTHONPATH=.:src python /tmp/doc.py; python -m pytest -q tests/strands/vended_tools/test_handoff_to_user.py 2>&1 | tail -15\ncat > /tmp/mut.py <<'E'\nimport subprocess\nT='src/strands/vended_tools/handoff_to_user/handoff_to_user.py'; I='src/strands/vended_tools/__init__.py'\nfor p,a,b in [(T,'name=name, ',''),(T,'description=description, ',''),(T,'if not isinstance(message, str):','if False:'),(T,'if not message:','if False:'),(T,'interrupt(name,','interrupt(\"x\",'),(T,'reason=message','reason=None'),(T,'return tool_context','tool_context'),\n  (I,'from .handoff_to_user import handoff_to_user, make_handoff_to_user\\n',''),(I,'    \"handoff_to_user\",\\n',''),(I,'    \"make_handoff_to_user\",\\n','')]:\n    s=open(p).read(); assert a in s; open(p,'w').write(s.replace(a,b,1))\n    r=subprocess.run(\"python -m pytest -q -p no:cacheprovider tests/strands/vended_tools/test_handoff_to_user.py\",shell=True,capture_output=True,text=True)\n    open(p,'w').write(s); print(r.returncode, repr(a))\nE\npython /tmp/mut.py; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\np='tests/strands/vended_tools/test_handoff_to_user.py'\ns=open(p).read()\ns=s.replace('''def test_factory_is_exported_from_vended_tools():\n    assert vended_tools.make_handoff_to_user is make_handoff_to_user\n''','''def test_exported_from_vended_tools():\n    assert {\"handoff_to_user\", \"make_handoff_to_user\"} <= set(vended_tools.__all__)\n    assert vended_tools.make_handoff_to_user is make_handoff_to_user\n''')\nopen(p,'w').write(s)\nE\npython /tmp/mut.py; python -m pytest -q tests/strands/vended_tools 2>&1 | grep -E \"passed|failed\"; python -m ruff check src/strands/vended_tools tests/strands/vended_tools; python -m ruff format --check src/strands/vended_tools tests/strands/vended_tools; python -m mypy src/strands/vended_tools 2>&1 | tail -5; git diff --stat"
+   }
+  }
+ ],
+ "seconds": 109.8,
+ "case": "harness-sdk-4348",
+ "arm": "S",
+ "edits": "diff --git a/site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx b/site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\nindex 89fe07a..d19851d 100644\n--- a/site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\n+++ b/site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\n@@ -383,17 +383,13 @@ agent = Agent(\n )\n \n result = agent(\"Delete all .tmp files in /workspace.\")\n-interrupt = result.interrupts[0]\n-print(interrupt.reason)\n-\n-resumed = agent([\n-    {\n-        \"interruptResponse\": {\n-            \"interruptId\": interrupt.id,\n-            \"response\": \"confirmed\",\n-        }\n-    }\n-])\n+while result.stop_reason == \"interrupt\":\n+    responses = []\n+    for interrupt in result.interrupts:\n+        reply = input(f\"{interrupt.reason} \")\n+        responses.append({\"interruptResponse\": {\"interruptId\": interrupt.id, \"response\": reply}})\n+\n+    result = agent(responses)\n ```\n \n </Tab>\ndiff --git a/strands-py/src/strands/vended_tools/__init__.py b/strands-py/src/strands/vended_tools/__init__.py\nindex e3a8e84..1316d95 100644\n--- a/strands-py/src/strands/vended_tools/__init__.py\n+++ b/strands-py/src/strands/vended_tools/__init__.py\n@@ -22,7 +22,7 @@ tool name, description, or memory caps.\n \n The :data:`handoff_to_user` tool pauses the agent loop and surfaces a message to\n the user for human-in-the-loop input; use :func:`make_handoff_to_user` to supply\n-a custom tool name, description, or message length cap.\n+a custom tool name or description.\n \n Example Usage:\n     ```python\ndiff --git a/strands-py/tests/strands/vended_tools/test_handoff_to_user.py b/strands-py/tests/strands/vended_tools/test_handoff_to_user.py\nindex 8827d79..3ad1113 100644\n--- a/strands-py/tests/strands/vended_tools/test_handoff_to_user.py\n+++ b/strands-py/tests/strands/vended_tools/test_handoff_to_user.py\n@@ -4,9 +4,11 @@ from types import SimpleNamespace\n \n import pytest\n \n+from strands import Agent, vended_tools\n from strands.interrupt import InterruptException, _InterruptState\n from strands.types.tools import ToolContext\n from strands.vended_tools.handoff_to_user import handoff_to_user, make_handoff_to_user\n+from tests.fixtures.mocked_model_provider import MockedModelProvider\n \n \n def _tool_context(tool_use_id: str = \"id\", interrupt_state: _InterruptState | None = None) -> ToolContext:\n@@ -66,6 +68,36 @@ class TestHandoffBehavior:\n         assert exc_info.value.interrupt.name == \"ask_user\"\n \n \n+def test_agent_interrupts_then_returns_reply_as_tool_result():\n+    tool_use = {\"name\": \"handoff_to_user\", \"toolUseId\": \"t1\", \"input\": {\"message\": \"please confirm\"}}\n+    model = MockedModelProvider(\n+        [\n+            {\"role\": \"assistant\", \"content\": [{\"toolUse\": tool_use}]},\n+            {\"role\": \"assistant\", \"content\": [{\"text\": \"done\"}]},\n+        ]\n+    )\n+    agent = Agent(model=model, tools=[vended_tools.handoff_to_user], callback_handler=None)\n+\n+    result = agent(\"delete the files\")\n+    assert result.stop_reason == \"interrupt\"\n+    [interrupt] = result.interrupts\n+    assert interrupt.reason == \"please confirm\"\n+\n+    result = agent([{\"interruptResponse\": {\"interruptId\": interrupt.id, \"response\": \"confirmed\"}}])\n+\n+    assert result.stop_reason == \"end_turn\"\n+    assert agent.messages[2][\"content\"][0][\"toolResult\"] == {\n+        \"toolUseId\": \"t1\",\n+        \"status\": \"success\",\n+        \"content\": [{\"text\": \"confirmed\"}],\n+    }\n+\n+\n+def test_exported_from_vended_tools():\n+    assert {\"handoff_to_user\", \"make_handoff_to_user\"} <= set(vended_tools.__all__)\n+    assert vended_tools.make_handoff_to_user is make_handoff_to_user\n+\n+\n class TestInputValidation:\n     \"\"\"The tool validates the ``message`` argument before touching interrupt state.\"\"\"\n \n"
+}
