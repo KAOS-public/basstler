@@ -107,14 +107,6 @@ class PlanProjectLocation(ProjectFile):
     The files of plans and their items on the personal-notes branch.
     """
 
-    PULL_REQUEST_PROGRESS = ProjectLocation.PERSONAL_NOTES / "pr-progress"
-    """
-    Where the personal-notes branch keeps each branch's progress note, named after the
-    branch.
-
-    Mirrors ``PR_PROGRESS_DIRECTORY`` in ``resolve-personal-notes-config.sh``.
-    """
-
     PERSONAL_PLAN_ITEM_MODES = ProjectLocation.PERSONAL_NOTES / "plan-item-modes.toml"
     """
     The per-user override of :attr:`PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS`.

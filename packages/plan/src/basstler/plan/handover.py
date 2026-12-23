@@ -17,7 +17,8 @@ from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
-from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
+from basstler.personal_notes.locations import PersonalNotesProjectLocation
+from basstler.plan.locations import PlanHandoverLocation
 from basstler.personal_notes.branch import NotesBranchWriter, NotesFileChanges
 from basstler.locations import FileSuffix
 from basstler.plan.dependencies import (
@@ -399,7 +400,7 @@ class PlanHandover:
         checkout = ProjectCheckout(project_root=project_root)
         held_paths = set(
             checkout.notes_branch_paths(
-                directory=PlanProjectLocation.PULL_REQUEST_PROGRESS
+                directory=PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
             )
         )
         branches = [
@@ -408,7 +409,7 @@ class PlanHandover:
         progress_notes = {}
         for branch in branches:
             path = PurePosixPath(
-                PlanProjectLocation.PULL_REQUEST_PROGRESS
+                PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
             ) / cls.progress_note_path(branch=branch)
             if path not in held_paths:
                 continue
@@ -553,7 +554,7 @@ class PlanHandover:
             )
         store = RepositoryRulesStore.from_project_root(project_root=project_root)
         changes = {
-            PurePosixPath(PlanProjectLocation.PULL_REQUEST_PROGRESS)
+            PurePosixPath(PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS)
             / self.progress_note_path(branch=branch): note
             for branch, note in self.progress_notes.items()
         }
@@ -641,7 +642,7 @@ class PlanHandover:
         }
         changes.update(
             {
-                PurePosixPath(PlanProjectLocation.PULL_REQUEST_PROGRESS)
+                PurePosixPath(PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS)
                 / self.progress_note_path(branch=branch): None
                 for branch in self.progress_notes
             }
