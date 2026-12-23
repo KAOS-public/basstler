@@ -98,6 +98,23 @@ class CodeRuleChecker(ABC):
         """
         return CheckedFile.PYTHON_SOURCE
 
+    @classproperty
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        Texts one of which is written in every file that breaks the rule; empty where
+        no text tells.
+        """
+        return ()
+
+    def may_be_broken_in(self, *, source: str) -> bool:
+        """
+        :param source: The text of a file.
+        :return: Whether the file can break the rule, as :attr:`required_texts` tells.
+        """
+        return not self.required_texts or any(
+            text in source for text in self.required_texts
+        )
+
     @abstractmethod
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         """

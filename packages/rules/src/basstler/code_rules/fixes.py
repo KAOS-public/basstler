@@ -208,9 +208,12 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
         return True
 
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
-        if not self.checks(path=path):
+        source_file = EditablePythonSourceFile(path=path)
+        if not self.checks(path=path) or not self.may_be_broken_in(
+            source=source_file.read()
+        ):
             return
-        module = PositionedModule(module=EditablePythonSourceFile(path=path).parse())
+        module = PositionedModule(module=source_file.parse())
         for specification in self.specifications_of_module(module=module):
             yield CodeRuleViolation(
                 path=path,

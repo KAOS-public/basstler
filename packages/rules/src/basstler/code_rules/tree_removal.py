@@ -166,6 +166,14 @@ class DirectoryTreeRemovalChecker(FixableChecker[Specification]):
     """
 
     @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the function's name.
+        """
+        return (shutil.rmtree.__name__,)
+
+    @classproperty
     def fix(cls) -> CodeFix[Specification]:
         return DirectoryTreeFix()
 
