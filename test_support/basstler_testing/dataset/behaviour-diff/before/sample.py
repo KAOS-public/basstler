@@ -64,3 +64,10 @@ def stamped(name: str) -> dict[str, object]:
 
 def reformatted(first: int, second: int) -> int:
     return first + second
+
+
+def doubled(number: int) -> int:
+    return 2 * number
+
+
+EIGHT = doubled(4)

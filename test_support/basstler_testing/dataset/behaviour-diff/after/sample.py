@@ -67,3 +67,10 @@ def reformatted(first: int, second: int) -> int:
         first
         + second
     )
+
+
+def doubled(number: int) -> int:
+    return number + number
+
+
+EIGHT = doubled(4)

@@ -91,4 +91,8 @@ changes that were hidden as noise.
 
 ## Deviations
 
-None so far.
+- 2026-12-23: the frozen tool (8e82d00d1) crashed on #533, and so gave no result for it: a
+  module of that pull request calls a changed function while it is imported, and the tool
+  took that call for a replayed one. The repair leaves such calls out; it changes nothing
+  where the tool did not crash. #521, #522 and #524 to #532 were measured before the repair,
+  #533 and later ones after it.

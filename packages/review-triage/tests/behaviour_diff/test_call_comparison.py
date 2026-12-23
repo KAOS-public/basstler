@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.behaviour_diff.behaviour import FunctionFinding
+from basstler.behaviour_diff.behaviour import FunctionFinding, ReplayedInputs
 from basstler.behaviour_diff.behaviour_page import FunctionVerdict, SectionBuilder
 from basstler.behaviour_diff.call_comparison import (
     CallSource,
@@ -112,6 +112,28 @@ def test_a_time_is_no_difference_but_a_changed_name_beside_it_is(
     )
 
 
+def test_a_call_made_on_importing_is_none_of_the_replayed(
+    replay_sample: Replay, sample_functions
+):
+    """
+    A module may call the function itself before the first replayed call.
+    """
+    function = sample_functions["doubled"]
+    base, head = (
+        RepeatedRuns(
+            run=replay_sample(side, "doubled", {"number": 3})[0],
+            repetition=replay_sample(side, "doubled", {"number": 3})[0],
+        )
+        for side in ("before", "after")
+    )
+
+    finding = ReplayedInputs(base=base, head=head, refusals={}).finding(
+        function, CallSource.REPLAY
+    )
+
+    assert [call.arguments for call in finding.calls] == [{"number": 3}]
+
+
 # %% the functions compared
 
 
@@ -122,6 +144,7 @@ def test_a_reformatted_function_is_listed_but_not_changed(sample_functions):
     assert {name: each.is_changed for name, each in sample_functions.items()} == {
         "Basket.heavier_than": True,
         "stamped": True,
+        "doubled": True,
         "reformatted": False,
     }
 

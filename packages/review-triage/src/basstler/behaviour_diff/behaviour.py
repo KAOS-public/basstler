@@ -642,7 +642,7 @@ class ReplayedInputs:
         for call in SideComparison(
             function=function, base=self.base, head=self.head
         ).compared_calls():
-            if call.test not in refused:
+            if call.test and call.test not in refused:
                 calls.setdefault(call.test, call)
         return SourceFinding(
             source=source,
