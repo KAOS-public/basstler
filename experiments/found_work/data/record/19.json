@@ -1,0 +1,15 @@
+{
+  "title": "A not-started plan item whose recorded blocker still holds is listed as ready to start and ranked as work to do now",
+  "kind": "defect",
+  "today": "When a not-started item waits on something that is no plan item (a library release, a decision by the owner), its session records that in `blockers`, but the plan page's \"Ready to start\" list and the recommender only look at `status` and `depends_on`. The owner reading the published ranking or the plan page is told \"not started, and everything it depends on is ready to build on\", with a \"Start now\" button that copies the kickoff command. They start a session on work that cannot be done yet, and the item can take a slot in the day's queue from work that can.",
+  "place": "packages/recommender/src/basstler/recommender/task_source.py::StartableItemSource.tasks_in",
+  "test_commit": "f77a2e883fdc60ae6c4d6ad3bc146d56058d1396",
+  "tests": [
+    "packages/recommender/tests/recommender/test_task_sources.py::test_a_not_started_item_with_a_recorded_blocker_is_not_startable",
+    "packages/hub/tests/plan_site/test_plan_page_next_steps.py::test_not_started_item_with_a_recorded_blocker_is_not_ready_to_start"
+  ],
+  "expected_failure": "Left contains one more item",
+  "seen": "Happening now: the published recommendations.json (built 2026-12-23T12:26Z) offers two such items with \"Start now\", at ranks 78 and 79 of 303: krrood-basstler-codevelopment/classproperty-from-krrood and krrood-basstler-codevelopment/development-tools-import-basstler. I did not check whether either is in one of today's day queues, or whether those releases have come out since. On origin/claude/personal-notes today, 11 items carry blockers and 7 of them are `not started`; the other 5 of those 7 still list dependencies, and I did not check whether those are ready. Reading every plan.yaml version in the notes branch's commits since 2026-09-01 (1498 commits, 1566 versions), 15 of the 45 items that ever carried a blocker were `not started` while they did; how many of those were offered as startable at the time was not checked. Of the 137 open pull requests, #235, #382, #409, #460 and #467 change task_source.py, item_classifier.py or structure.py, and none changes plan_overview.py or the two test files; by their titles none repairs this, but I did not read their diffs or run the tests on their heads.",
+  "state": "accepted",
+  "note": "fails on 1fe7a39d6"
+}
