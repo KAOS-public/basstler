@@ -205,6 +205,11 @@ class PersonalNotesSetupExitCode(ExitCode):
     A hook script a step runs failed; its own output says why.
     """
 
+    NOTES_UNREADABLE = HOOK_SCRIPT_FAILED
+    """
+    What the notes hold could not be read, so nothing was written.
+    """
+
     CHECK_SETUP_FAILED = 5
     """
     check-setup.sh failed, or printed a report missing a check or holding a row this
