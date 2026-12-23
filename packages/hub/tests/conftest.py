@@ -14,6 +14,7 @@ from basstler_testing.fixtures import (
 )
 from basstler_testing.repository_fixtures import (
     fork_checkout,
+    fork_checkout_original,
 )
 
 # %% the fixtures pytest finds here
@@ -22,6 +23,7 @@ __all__ = [
     "browser",
     "browser_page",
     "fork_checkout",
+    "fork_checkout_original",
     "package_environment_of_the_suite",
     "python3_directory",
 ]

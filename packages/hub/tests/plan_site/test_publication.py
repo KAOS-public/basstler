@@ -461,12 +461,31 @@ def publishing(fork_checkout: ForkCheckout, tmp_path: Path) -> Publishing:
     return Publishing(checkout=fork_checkout, root=tmp_path)
 
 
-@pytest.fixture
-def published(publishing: Publishing) -> Publishing:
-    """:return: A notes repository published once on an empty site repository."""
+@pytest.fixture(scope="session")
+def published_original(
+    fork_checkout_original: ForkCheckout, tmp_path_factory: pytest.TempPathFactory
+) -> Publishing:
+    """
+    :return: What every :func:`published` is a copy of, only to copy and never to
+        change.
+    """
+    directory = tmp_path_factory.mktemp("published-original")
+    publishing = Publishing(
+        checkout=fork_checkout_original.copy_into(parent_directory=directory),
+        root=directory,
+    )
     publishing.create(repository=publishing.site.repository)
     publishing.publication(runs=publishing.runs_none()).publish()
     return publishing
+
+
+@pytest.fixture
+def published(published_original: Publishing, tmp_path: Path) -> Publishing:
+    """:return: A notes repository published once on an empty site repository."""
+    return Publishing(
+        checkout=published_original.checkout.copy_into(parent_directory=tmp_path),
+        root=tmp_path,
+    )
 
 
 # %% the site repository

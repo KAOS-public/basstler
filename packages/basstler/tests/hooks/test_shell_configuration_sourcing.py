@@ -22,6 +22,12 @@ GIT_TRACE = "GIT_TRACE"
 The variable naming the file git logs each of its own runs to.
 """
 
+GIT_RUN_TRACE = "trace: built-in: git "
+"""
+What git logs once per run of a command built into it; on Windows it also logs where
+its programs are.
+"""
+
 SOURCING_GIT_RUNS = 5
 """
 How many times sourcing the configuration runs git: for the project's top, for its git
@@ -54,7 +60,11 @@ def test_sourcing_the_configuration_runs_git_exactly_as_often_as_budgeted(
 
     configured_repository.configuration_output(command=":", **{GIT_TRACE: str(trace)})
 
-    runs = TextFile(path=trace).read().splitlines()
+    runs = [
+        line
+        for line in TextFile(path=trace).read().splitlines()
+        if GIT_RUN_TRACE in line
+    ]
     assert len(runs) == SOURCING_GIT_RUNS, runs
 
 
