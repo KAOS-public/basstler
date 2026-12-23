@@ -259,6 +259,62 @@ class DefinitionMoveFromMovedModuleSample(SampleTrees):
         return "definition-move-from-moved-module"
 
 
+class DefinitionMoveConstantDiffersSample(SampleTrees):
+    """
+    A pull request moving a function, unchanged, into a module that gives the constant
+    it reads another value.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-constant-differs"
+
+
+class DefinitionMoveImportDiffersSample(SampleTrees):
+    """
+    A pull request moving a function, unchanged, into a module that imports another
+    class under the name it uses.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-import-differs"
+
+
+class DefinitionMoveNameMissingSample(SampleTrees):
+    """
+    A pull request moving a function, unchanged, into a module that does not define the
+    constant it reads.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-name-missing"
+
+
+class DefinitionMoveRelativeImportInsideSample(SampleTrees):
+    """
+    A pull request moving a function, unchanged, into another package that has its own
+    module of the name the function imports relatively.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-relative-import-inside"
+
+
 class SubclassSubstitutionSample(SampleTrees):
     """
     A pull request moving a property of a class down into a new subclass, one caller

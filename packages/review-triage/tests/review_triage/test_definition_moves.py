@@ -21,9 +21,14 @@ from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import committed_pull_request
 from .samples import (
     ReviewTriageDataset,
+    DefinitionMoveConstantDiffersSample,
     DefinitionMoveFromMovedModuleSample,
+    DefinitionMoveImportDiffersSample,
+    DefinitionMoveNameMissingSample,
+    DefinitionMoveRelativeImportInsideSample,
     DefinitionMoveSample,
     DocumentedConstantMoveSample,
+    SampleTrees,
 )
 from basstler.text_file import TextFile
 
@@ -296,6 +301,49 @@ def test_a_module_receiving_a_definition_and_more_needs_review(
         changes=replace_moved_in_module(changes=definition_move, head_text=head_text)
     )
     assert DefinitionMoveFile.MOVED_IN_MODULE.path in {
+        file.change.path for file in triage.files_needing_review
+    }
+
+
+@pytest.mark.parametrize(
+    ("sample", "receiving_module"),
+    [
+        pytest.param(
+            DefinitionMoveConstantDiffersSample,
+            PurePosixPath("package/archive.py"),
+            id="constant-differs",
+        ),
+        pytest.param(
+            DefinitionMoveImportDiffersSample,
+            PurePosixPath("package/build.py"),
+            id="import-differs",
+        ),
+        pytest.param(
+            DefinitionMoveNameMissingSample,
+            PurePosixPath("package/archive.py"),
+            id="name-missing",
+        ),
+        pytest.param(
+            DefinitionMoveRelativeImportInsideSample,
+            PurePosixPath("archive/reader.py"),
+            id="relative-import-inside",
+        ),
+    ],
+)
+def test_a_module_giving_a_received_definition_another_meaning_needs_review(
+    scratch_repository: ScratchRepository,
+    sample: type[SampleTrees],
+    receiving_module: PurePosixPath,
+):
+    """
+    A module receiving an unchanged function needs review when a name the function uses
+    stands for something else there, or for nothing.
+    """
+    changes = committed_pull_request(
+        scratch_repository, sample.base_tree, sample.head_tree
+    )
+    triage = PullRequestTriager().triage(changes=changes)
+    assert receiving_module in {
         file.change.path for file in triage.files_needing_review
     }
 
