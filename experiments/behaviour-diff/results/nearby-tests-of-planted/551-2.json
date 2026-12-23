@@ -1,5 +1,6 @@
 {
- "caught": false,
+ "caught": true,
+ "breaks_loading": true,
  "caught_by": [],
  "files": [
   "packages/basstler/tests/hooks/test_check_setup.py",

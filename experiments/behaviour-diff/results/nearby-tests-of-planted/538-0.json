@@ -1,0 +1,19 @@
+{
+ "caught": false,
+ "caught_by": [],
+ "files": [
+  "packages/core/tests/playbook/test_session_start.py",
+  "packages/github/tests/github/test_session_start_checks.py",
+  "packages/reviews/tests/upstream_reviews/test_session_start_steps.py",
+  "packages/stack/tests/maintenance/test_session_start_steps.py",
+  "packages/basstler/tests/hooks/test_session_start.py",
+  "packages/notes/tests/setup/test_session_start_steps.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py",
+  "packages/notes/tests/review_comments/test_session_start.py",
+  "packages/hub/tests/plan_site/test_local_site_recommendation.py",
+  "packages/basstler/tests/hooks/test_check_setup.py",
+  "packages/hub/tests/plan_site/test_dispatch_check.py",
+  "packages/hub/tests/plan_site/test_publication.py"
+ ],
+ "tests_run": 191
+}

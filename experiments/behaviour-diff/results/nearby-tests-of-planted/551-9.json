@@ -1,0 +1,13 @@
+{
+ "caught": true,
+ "caught_by": [
+  "packages/basstler/tests/setup/test_personal_notes.py::test_leaves_a_new_notes_file_empty_without_starter_notes",
+  "packages/basstler/tests/setup/test_personal_notes.py::test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with",
+  "packages/basstler/tests/setup/test_personal_notes.py::test_seeds_a_new_notes_file_from_the_starter_notes_when_asked"
+ ],
+ "files": [
+  "packages/basstler/tests/setup/test_personal_notes.py",
+  "packages/basstler/tests/test_messages_without_credentials.py"
+ ],
+ "tests_run": 11
+}

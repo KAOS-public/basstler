@@ -1,0 +1,14 @@
+{
+ "caught": true,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[item-a-branch-test-plan-a]"
+ ],
+ "files": [
+  "packages/hub/tests/plan_site/test_session_page.py",
+  "packages/basstler/tests/hooks/test_session_start.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py",
+  "packages/hub/tests/plan_site/test_recommender_command.py",
+  "packages/hub/tests/plan_site/test_session_start_steps.py"
+ ],
+ "tests_run": 56
+}
