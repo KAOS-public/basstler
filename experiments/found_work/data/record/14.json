@@ -1,0 +1,15 @@
+{
+  "title": "No command moves a plan item into another plan, and an underway item cannot be moved by hand in the documented order",
+  "kind": "capability",
+  "today": "Whoever splits or regroups plans (the owner, or a session doing it for them) has to move each item by hand, one plan save at a time, because `plan.item_bootstrap` offers record, open, update, check, resolve, block and unblock but no move. For an item that already has a branch, the order plan-schema.md documents (save it into the new plan first) is refused with \"branch ... is named by several items\", and saving the plan it leaves first is refused with \"is removed but still named by\" when another plan's item depends on it. The ways left are to drop the branch or the dependency for a while, or to edit the notes branch by hand.",
+  "place": "packages/plan/src/basstler/plan/item_bootstrap/commands.py::BootstrapCommand",
+  "test_commit": "0c357d5c33a744163b662a31d750eaa9140d178c",
+  "tests": [
+    "packages/basstler/tests/plan/item_bootstrap/test_move.py::test_an_underway_item_moves_into_another_plan_as_it_is",
+    "packages/basstler/tests/plan/item_bootstrap/test_move.py::test_the_items_depending_on_a_moved_item_name_it_in_its_new_plan"
+  ],
+  "expected_failure": "invalid choice: 'move'",
+  "seen": "63 items moved between plans by hand, in 21 saves from 2026-10-20 to 2026-12-05; 8 of them had a branch. Counted with a script that parsed every plan.yaml in the 1498 commits of origin/claude/personal-notes touching the plans, and took an item id that appears in a plan while another plan holds it or held it before; it finds the known move of 2026-11-17. Two more matches (`experiment` and `verdict`, goal-paths to flows-as-code) are left out, since those ids are generic and may not be moves. It has gone wrong once that is written down: on 2026-11-17 seven items, three with a branch, went from review-triage to code-rule-fixes, source plan first, basstler-packages/uv-workspace kept naming the old place, and the plan site left basstler-packages out (merged PR #244 describes it). #244 then made the save refuse that order while another plan names the item; PR #187 (closed 2026-11-12) had already made it refuse a branch two plans name. No item with a branch was moved after 2026-11-17, so nobody is on record as having hit both refusals together; I reproduced each with save-plan.sh on the test's own two plans. I also checked that the end state the tests ask for is one a plan save accepts, and that their assertions pass on it. Open PRs, by title and, for #347, #349, #409, #455, #457, #645 and #646, by changed files: none adds a move. #347 only words a proposal and says it does not apply it; #409 also changes commands.py.",
+  "state": "accepted",
+  "note": "fails on 1fe7a39d6"
+}
