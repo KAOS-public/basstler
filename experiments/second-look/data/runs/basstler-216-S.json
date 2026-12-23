@@ -1,0 +1,118 @@
+{
+ "answer": null,
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git status --short && ls && cat CLAUDE.md AGENTS.md CONTRIBUTING.md 2>/dev/null | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat plugin/hooks/check-setup.sh; cat src/basstler/setup/report.py; cat plugin/hooks/basstler.sh; ls src/basstler/setup src/basstler"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest tests/hooks/test_check_setup.py tests/setup tests/skills -q -n 4 2>&1 | tail -30; ruff check . | tail; which basstler; python -m basstler code-rules check 2>&1 | tail -20; cat src/basstler/__main__.py 2>/dev/null | head -60",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 40,400p plugin/hooks/check-setup.sh"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 20,305p src/basstler/setup/report.py; cat plugin/hooks/basstler.sh; cat src/basstler/exit_codes.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"check-setup|require-upstream|setup\\.gate|prerequisite-check\" plugin docs README.md src tests/skills --include=* -I | grep -v \"^plugin/hooks/check-setup.sh\" ; grep -rn \"CLAUDE_PROJECT_DIR\\|PROJECT_DIRECTORY\\|def project_root\" src/basstler"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rn -- '\"--only\"\\|\"--require-upstream\"\\|--only' src; grep -n \"ready_basstler_python()\" -A45 plugin/hooks/resolve-personal-notes-config.sh; sed -n 75,135p src/basstler/setup/exceptions.py; cat src/basstler/standard_streams.py | sed -n 20,90p\nP=$PWD\nfor a in \"--skill plan-create\" \"--skill bogus\" \"\" ; do echo \"== $a\"; CLAUDE_PLUGIN_ROOT=$P/plugin BASSTLER_PLUGIN_ROOT=$P/plugin \"$P/plugin/hooks/basstler.sh\" setup.gate $a; echo \"status $?\"; done; git status --short\necho \"== no package\"; BASSTLER_PYTHON=/nonexistent plugin/hooks/basstler.sh setup.gate --skill plan-create; echo \"status $?\"; grep -n \"BASSTLER_PYTHON=\" plugin/hooks/resolve-personal-notes-config.sh"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "for a in \"--skill plan-create\" \"--skill bogus\" \"\"; do echo \"== $a\"; BASSTLER_PLUGIN_ROOT=$PWD/plugin python -m basstler.setup.gate $a; echo \"status $?\"; done; cd /tmp && CLAUDE_PLUGIN_ROOT=/work/repository/plugin python -m basstler.setup.gate --skill plan-create; echo $?; grep -rn \"exit_on_error\\|gate_app\\|result_action\" /work/repository/src/basstler | head -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nfrom pathlib import Path\np=Path(\"plugin/skills/setup-personal-notes/prerequisite-check.md\"); s=p.read_text()\na=\"**Exit code 0 \u2014 set up.**\"\ns=s.replace(a,\"\"\"**Exit code 1 with no rows \u2014 the gate did not run**, for one because the package it\nruns on could not be installed. Treat it as something missing, below: tell the user\nwhat standard error says, and pass `--require-upstream` when the skill is\n`upstream-reviews`.\n\n\"\"\"+a,1)\np.write_text(s)\np=Path(\"tests/hooks/test_check_setup.py\"); s=p.read_text()\ns=s.replace(\"from basstler.setup.gate import GatedSkill\\n\",\"from basstler.setup.gate import GateOption, GatedSkill, main\\n\")\ns=s.replace(\"from basstler.exit_codes import\",\"from basstler.exit_codes import\",1)\ns+='''\n\ndef run_gate_command(\n    monkeypatch: pytest.MonkeyPatch,\n    environment: Mapping[str, str],\n    skill: GatedSkill,\n) -> int:\n    \"\"\"\n    :param monkeypatch: Sets the process environment and arguments for the run.\n    :param environment: The environment the command runs in.\n    :param skill: The skill named to the command.\n    :return: The status the command ends with.\n    \"\"\"\n    for variable, value in environment.items():\n        monkeypatch.setenv(variable, value)\n    monkeypatch.setattr(sys, \"argv\", [\"gate\", GateOption.SKILL, skill])\n    return main()\n\n\ndef test_the_command_prints_its_skills_rows_and_exits_as_they_say(\n    check_setup_repository: ScratchRepository,\n    monkeypatch: pytest.MonkeyPatch,\n    capsys: pytest.CaptureFixture[str],\n):\n    \"\"\"\n    The command inspects the session's project, not the directory it is run from,\n    printing the gate's rows as check-setup.sh does.\n    \"\"\"\n    script = gate_script(check_setup_repository)\n    expected = GatedSkill.UPSTREAM_REVIEWS.gate(script)\n    environment = {\n        **script.environment,\n        ClaudeCodeVariable.PROJECT_DIRECTORY: str(script.project_root),\n        PluginRootVariable: str(script.plugin_root.path),\n    }\n    monkeypatch.chdir(script.project_root.parent)\n\n    status = run_gate_command(monkeypatch, environment, GatedSkill.UPSTREAM_REVIEWS)\n\n    assert status == expected.exit_code\n    assert capsys.readouterr().out.splitlines() == [\n        f\"{check}{ReportRowField.SEPARATOR}{result.fields}\"\n        for check, result in expected.results.items()\n    ]\n\n\ndef test_the_command_ends_with_its_own_status_when_the_check_fails(\n    tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n):\n    \"\"\"\n    A check-setup.sh that cannot run is not reported as setup that is incomplete.\n    \"\"\"\n    status = run_gate_command(\n        monkeypatch,\n        {\n            ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),\n            PluginRootVariable: str(tmp_path),\n        },\n        GatedSkill.PLAN_CREATE,\n    )\n\n    assert status == CheckSetupFailedError.exit_code\n'''\np.write_text(s)\nE\ncat src/basstler/plugin_root.py; sed -n 1,75p tests/hooks/test_check_setup.py; grep -n \"PLUGIN_ROOT\" tests/constants/environment.py src/basstler/locations.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nfrom pathlib import Path\np=Path(\"tests/hooks/test_check_setup.py\"); s=p.read_text()\ns=s.replace(\"import os\\nimport shutil\\nimport subprocess\\n\",\"import os\\nimport shutil\\nimport subprocess\\nimport sys\\nfrom collections.abc import Mapping\\n\")\ns=s.replace(\"from basstler.locations import (\\n\",\"from basstler.locations import (\\n    BasstlerVariable,\\n\",1)\ns=s.replace(\"    SetupCheckScript,\\n    SetupReport,\\n)\\n\",\"    SetupCheckScript,\\n    SetupReport,\\n    ReportRowField,\\n)\\nfrom basstler.setup.exceptions import CheckSetupFailedError\\n\",1)\ns=s.replace(\"str(script.plugin_root.path)\",\"str(script.plugin_root.directory)\").replace(\"PluginRootVariable\",\"BasstlerVariable.PLUGIN_ROOT\")\np.write_text(s)\nE\nruff check . ; ruff check --fix . >/dev/null; ruff format --check .; python -m pytest tests/hooks/test_check_setup.py -q -k \"gate or command or skill or upstream_reviews\" -n 4 2>&1 | tail -20",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 370,395p src/basstler/stack/__main__.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/mutate.py <<'E'\nimport subprocess,sys\nfrom pathlib import Path\nG=Path(\"src/basstler/setup/gate.py\"); R=Path(\"src/basstler/setup/report.py\")\ndef cut(member): return (G, f\"SetupCheck.{member},\", \"\")\nM={k:cut(k) for k in [\"TOOLING_FILES\",\"SESSION_START_HOOK\",\"CLAUDE_LOCAL_MD_IGNORED\",\"PACKAGE_DEPENDENCIES\",\"BASSTLER_VERSION\"]}\nM.update({\n \"CLAUDE_LOCAL_MD\":(G,\"        SetupCheck.CLAUDE_LOCAL_MD,\\n\",\"\"),\n \"ACCESS\":(G,\"{SetupCheck.NOTES_REPOSITORY_ACCESS, SetupCheck.NOTES_BRANCH}\",\"{SetupCheck.NOTES_BRANCH}\"),\n \"NOTES_FILE\":(G,\"{SetupCheck.NOTES_FILE, \",\"{\"),\n \"SITE_ACCESS\":(G,\"SetupCheck.PLAN_SITE_ACCESS, \",\"\"),\n \"IDENTITY\":(G,\", SetupCheck.GIT_IDENTITY}\",\"}\"),\n \"ACTION\":(G,\"{SetupCheck.STACK_UPSTREAM, SetupCheck.UPSTREAM_REVIEWS_ACTION}\",\"{SetupCheck.STACK_UPSTREAM}\"),\n \"require\":(G,\"[CheckSetupOption.REQUIRE_UPSTREAM]\",\"[]\"),\n \"report_required\":(G,\"script.run(*self.check_setup_arguments), self.required_checks\",\"script.run(*self.check_setup_arguments), frozenset()\"),\n \"projectdir\":(G,\"os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())\",\"Path.cwd()\"),\n \"print\":(G,'        logger.info(f\"{check}','        logger.debug(f\"{check}'),\n \"exit\":(G,\"return report.exit_code\",\"return SetupCheckExitCode.SUCCESS\"),\n \"failure\":(G,\"return failure.exit_code\",\"return 1\"),\n \"args\":(R,\"PluginLocation.SETUP_CHECK_SCRIPT), *arguments\",\"PluginLocation.SETUP_CHECK_SCRIPT)\"),\n \"cwd\":(R,\"cwd=self.project_root,\",\"cwd=None,\"),\n})\nfor name,(f,a,b) in M.items():\n    s=f.read_text(); assert a in s,name\n    f.write_text(s.replace(a,b,1))\n    try:\n        r=subprocess.run([sys.executable,\"-m\",\"pytest\",\"-q\",\"-x\",\"-n\",\"4\",\"tests/setup/test_gate.py\",\"tests/hooks/test_check_setup.py\",\"-k\",\"gate or command or skill or upstream_reviews or invokes\"],capture_output=True,text=True)\n        print(name,\"caught\" if r.returncode else \"SURVIVED\",flush=True)\n    finally: f.write_text(s)\nE\ntimeout 590 python /tmp/mutate.py; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nfrom pathlib import Path\np=Path(\"tests/setup/test_gate.py\"); s=p.read_text()\ns=s.replace('''import pytest\n\nfrom basstler.setup.gate import GateOption, GatedSkill, gate_app\n''','''import pytest\n\nfrom basstler.setup.gate import GateOption, GatedSkill, gate_app\nfrom basstler.setup.report import SetupCheck\n\n# %% the checks a skill does without\n\nCONTEXT_ONLY_CHECKS = {\n    SetupCheck.NOTES_REMOTE,\n    SetupCheck.NOTES_REMOTE_URL,\n    SetupCheck.NOTES_BRANCH_NAME,\n    SetupCheck.NOTES_PATH,\n    SetupCheck.PLAN_SITE,\n}\n\"\"\"\nThe checks no skill's steps depend on.\n\"\"\"\n\n\<address>.parametrize(\"skill\", list(GatedSkill))\ndef test_a_skill_does_without_only_the_checks_its_steps_never_use(skill: GatedSkill):\n    \"\"\"\n    A check left out of a gate by mistake would let its skill start without it.\n    \"\"\"\n    unused = (\n        {\n            SetupCheck.NOTES_FILE,\n            SetupCheck.PLAN_SITE_ACCESS,\n            SetupCheck.GIT_IDENTITY,\n        }\n        if skill is GatedSkill.UPSTREAM_REVIEWS\n        else {SetupCheck.STACK_UPSTREAM, SetupCheck.UPSTREAM_REVIEWS_ACTION}\n    )\n\n    assert set(SetupCheck) - skill.required_checks == CONTEXT_ONLY_CHECKS | unused\n''')\np.write_text(s)\np=Path(\"tests/hooks/test_check_setup.py\"); s=p.read_text()\ns=s.replace('''    The command inspects the session's project, not the directory it is run from,\n    printing''','''    The command works from outside the session's project,\n    printing''')\ns+='''\n\ndef test_a_gate_refuses_a_report_without_its_skills_checks(tmp_path: Path):\n    \"\"\"\n    A run that succeeds without reporting the checks asked of it passes nothing.\n    \"\"\"\n    plugin_root = PluginRoot(tmp_path)\n    script = plugin_root.path_of(PluginLocation.SETUP_CHECK_SCRIPT)\n    script.parent.mkdir(parents=True)\n    script.touch()\n\n    with pytest.raises(CheckSetupFailedError):\n        GatedSkill.PLAN_CREATE.gate(SetupCheckScript(tmp_path, os.environ, plugin_root))\n'''\np.write_text(s)\nE\nruff check .; ruff format --check .\nsed -i 's/\"-k\",\"gate or command or skill or upstream_reviews or invokes\"/\"-k\",\"gate or command or skill or upstream_reviews or invokes or without\"/' /tmp/mutate.py\ntimeout 590 python /tmp/mutate.py; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/CONTEXT_ONLY_CHECKS/UNGATED_CHECKS/g' tests/setup/test_gate.py && ruff format tests && ruff check . && python -m basstler code-rules check; echo rules $?; python -m pytest tests/hooks/test_check_setup.py tests/setup tests/skills -q -n 4 2>&1 | tail -12; git status --short; git diff --stat",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nfrom pathlib import Path\np=Path(\"plugin/skills/setup-personal-notes/prerequisite-check.md\"); s=p.read_text()\na=s.index(\"**Exit code 1 with no rows\"); b=s.index(\"**Exit code 0 \u2014 set up.**\")\ns=s[:a]+\"\"\"**Exit code 1 with no rows** \u2014 the gate did not run. Treat it as missing, below, telling\nthe user what it printed; `upstream-reviews` passes `--require-upstream`.\n\n\"\"\"+s[b:]\np.write_text(s)\nE\npython -m pytest tests/skills -q 2>&1 | tail -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/^the user what it printed; `upstream-reviews` passes/the user its error; `upstream-reviews` passes/; s/\\*\\*Exit code 1 with no rows\\*\\* \u2014 the gate did not run\\. Treat it as missing, below, telling$/**Exit 1, no rows** \u2014 the gate did not run. Treat it as missing, below, telling/' plugin/skills/setup-personal-notes/prerequisite-check.md && python -m pytest tests/skills -q 2>&1 | tail -3; git diff plugin; python -m pytest tests -q -n 4 2>&1 | tail -12; git status --short; rm /tmp/mutate.py",
+    "timeout": 600000
+   }
+  }
+ ],
+ "seconds": 1501.1,
+ "case": "basstler-216",
+ "arm": "S",
+ "edits": "diff --git a/plugin/skills/setup-personal-notes/prerequisite-check.md b/plugin/skills/setup-personal-notes/prerequisite-check.md\nindex dc3da88..3956d4b 100644\n--- a/plugin/skills/setup-personal-notes/prerequisite-check.md\n+++ b/plugin/skills/setup-personal-notes/prerequisite-check.md\n@@ -18,6 +18,9 @@ step. It names the skill:\n `check-setup.sh`'s rows for those alone and exits for them alone, so a row the skill\n does not use, such as `plan_site`, never stops it; the session start reports those.\n \n+**Exit 1, no rows** \u2014 the gate did not run. Treat it as missing, below, telling\n+the user its error; `upstream-reviews` passes `--require-upstream`.\n+\n **Exit code 0 \u2014 set up.** Say nothing about setup at all; carry straight on\n with the skill. A user who is already set up must never hear about it.\n \ndiff --git a/tests/hooks/test_check_setup.py b/tests/hooks/test_check_setup.py\nindex 04ae39d..2ea0413 100644\n--- a/tests/hooks/test_check_setup.py\n+++ b/tests/hooks/test_check_setup.py\n@@ -10,6 +10,8 @@ from __future__ import annotations\n import os\n import shutil\n import subprocess\n+import sys\n+from collections.abc import Mapping\n from enum import StrEnum\n from importlib.metadata import version\n from pathlib import Path\n@@ -20,6 +22,7 @@ import basstler\n from basstler.environment import EnvironmentFlag\n from basstler.exit_codes import SetupCheckExitCode\n from basstler.locations import (\n+    BasstlerVariable,\n     ClaudeCodeVariable,\n     PackageLocation,\n     PluginLocation,\n@@ -31,14 +34,16 @@ from basstler.plan_site import build_start, dispatch_check, publication\n from basstler.plan_site.dispatch_check import UNVERIFIED_PREFIX\n from basstler.plan_site.hub import HubFileKey\n from basstler.plugin_root import PluginRoot\n-from basstler.setup.gate import GatedSkill\n+from basstler.setup.gate import GateOption, GatedSkill, main\n from basstler.setup.report import (\n     CheckResult,\n     CheckStatus,\n     SetupCheck,\n     SetupCheckScript,\n     SetupReport,\n+    ReportRowField,\n )\n+from basstler.setup.exceptions import CheckSetupFailedError\n \n from ..constants.environment import ConfigurationVariable, ScrubbedEnvironmentPrefix\n from ..constants.notes import ScratchBranch\n@@ -1072,3 +1077,78 @@ def test_every_skill_stops_without_the_notes_branch(\n \n     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE\n     assert report.results[SetupCheck.NOTES_BRANCH].status == CheckStatus.NEEDS_SETUP\n+\n+\n+def run_gate_command(\n+    monkeypatch: pytest.MonkeyPatch,\n+    environment: Mapping[str, str],\n+    skill: GatedSkill,\n+) -> int:\n+    \"\"\"\n+    :param monkeypatch: Sets the process environment and arguments for the run.\n+    :param environment: The environment the command runs in.\n+    :param skill: The skill named to the command.\n+    :return: The status the command ends with.\n+    \"\"\"\n+    for variable, value in environment.items():\n+        monkeypatch.setenv(variable, value)\n+    monkeypatch.setattr(sys, \"argv\", [\"gate\", GateOption.SKILL, skill])\n+    return main()\n+\n+\n+def test_the_command_prints_its_skills_rows_and_exits_as_they_say(\n+    check_setup_repository: ScratchRepository,\n+    monkeypatch: pytest.MonkeyPatch,\n+    capsys: pytest.CaptureFixture[str],\n+):\n+    \"\"\"\n+    The command works from outside the session's project,\n+    printing the gate's rows as check-setup.sh does.\n+    \"\"\"\n+    script = gate_script(check_setup_repository)\n+    expected = GatedSkill.UPSTREAM_REVIEWS.gate(script)\n+    environment = {\n+        **script.environment,\n+        ClaudeCodeVariable.PROJECT_DIRECTORY: str(script.project_root),\n+        BasstlerVariable.PLUGIN_ROOT: str(script.plugin_root.directory),\n+    }\n+    monkeypatch.chdir(script.project_root.parent)\n+\n+    status = run_gate_command(monkeypatch, environment, GatedSkill.UPSTREAM_REVIEWS)\n+\n+    assert status == expected.exit_code\n+    assert capsys.readouterr().out.splitlines() == [\n+        f\"{check}{ReportRowField.SEPARATOR}{result.fields}\"\n+        for check, result in expected.results.items()\n+    ]\n+\n+\n+def test_the_command_ends_with_its_own_status_when_the_check_fails(\n+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n+):\n+    \"\"\"\n+    A check-setup.sh that cannot run is not reported as setup that is incomplete.\n+    \"\"\"\n+    status = run_gate_command(\n+        monkeypatch,\n+        {\n+            ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),\n+            BasstlerVariable.PLUGIN_ROOT: str(tmp_path),\n+        },\n+        GatedSkill.PLAN_CREATE,\n+    )\n+\n+    assert status == CheckSetupFailedError.exit_code\n+\n+\n+def test_a_gate_refuses_a_report_without_its_skills_checks(tmp_path: Path):\n+    \"\"\"\n+    A run that succeeds without reporting the checks asked of it passes nothing.\n+    \"\"\"\n+    plugin_root = PluginRoot(tmp_path)\n+    script = plugin_root.path_of(PluginLocation.SETUP_CHECK_SCRIPT)\n+    script.parent.mkdir(parents=True)\n+    script.touch()\n+\n+    with pytest.raises(CheckSetupFailedError):\n+        GatedSkill.PLAN_CREATE.gate(SetupCheckScript(tmp_path, os.environ, plugin_root))\ndiff --git a/tests/setup/test_gate.py b/tests/setup/test_gate.py\nindex 05278c4..9d3366a 100644\n--- a/tests/setup/test_gate.py\n+++ b/tests/setup/test_gate.py\n@@ -8,6 +8,39 @@ from __future__ import annotations\n import pytest\n \n from basstler.setup.gate import GateOption, GatedSkill, gate_app\n+from basstler.setup.report import SetupCheck\n+\n+# %% the checks a skill does without\n+\n+UNGATED_CHECKS = {\n+    SetupCheck.NOTES_REMOTE,\n+    SetupCheck.NOTES_REMOTE_URL,\n+    SetupCheck.NOTES_BRANCH_NAME,\n+    SetupCheck.NOTES_PATH,\n+    SetupCheck.PLAN_SITE,\n+}\n+\"\"\"\n+The checks no skill's steps depend on.\n+\"\"\"\n+\n+\n+@pytest.mark.parametrize(\"skill\", list(GatedSkill))\n+def test_a_skill_does_without_only_the_checks_its_steps_never_use(skill: GatedSkill):\n+    \"\"\"\n+    A check left out of a gate by mistake would let its skill start without it.\n+    \"\"\"\n+    unused = (\n+        {\n+            SetupCheck.NOTES_FILE,\n+            SetupCheck.PLAN_SITE_ACCESS,\n+            SetupCheck.GIT_IDENTITY,\n+        }\n+        if skill is GatedSkill.UPSTREAM_REVIEWS\n+        else {SetupCheck.STACK_UPSTREAM, SetupCheck.UPSTREAM_REVIEWS_ACTION}\n+    )\n+\n+    assert set(SetupCheck) - skill.required_checks == UNGATED_CHECKS | unused\n+\n \n # %% naming the skill\n \n"
+}
