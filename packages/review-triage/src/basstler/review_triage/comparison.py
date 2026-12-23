@@ -14,6 +14,7 @@ from basstler.git.commit_range import FileVersions
 from basstler.review_triage.commit_tree import PythonFileName
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameMap
+from basstler.review_triage.rules import TriageRule
 from basstler.locations import FileSuffix
 
 # %% what a mechanical change consists of
@@ -71,6 +72,12 @@ class MechanicalChange(ChangeKind):
     An empty package initializer was added, making its directory a package.
     """
 
+    MODULE_DOCUMENTATION = "module documentation"
+    """
+    The documentation at the top of a module changed, which the module documentation
+    rule counts as mechanical.
+    """
+
     BASE_BRANCH_MERGE = "base branch merge"
     """
     Only merges of the base branch changed the file since the commit the triage starts
@@ -121,6 +128,11 @@ class JudgmentContext:
     renames: RenameMap = RenameMap()
     """
     The renames the pull request makes throughout.
+    """
+
+    rules: frozenset[TriageRule] = frozenset()
+    """
+    The opt-in rules in force.
     """
 
 
@@ -264,10 +276,23 @@ class PythonComparison(ContentComparison):
         :return: What the change consists of, ``None`` when it is not provably
             mechanical, as for a version that is not valid Python.
         """
-        kinds = self.compared_changes(base=base, head=head, context=context)
+        skips_module_documentation = TriageRule.MODULE_DOCUMENTATION in context.rules
+        if skips_module_documentation:
+            kinds = self.compared_changes(
+                base=base.without_module_documentation,
+                head=head.without_module_documentation,
+                context=context,
+            )
+        else:
+            kinds = self.compared_changes(base=base, head=head, context=context)
         if kinds is None:
             return None
         kinds = set(kinds)
+        if (
+            skips_module_documentation
+            and base.module_documentation != head.module_documentation
+        ):
+            kinds.add(MechanicalChange.MODULE_DOCUMENTATION)
         if not kinds and base.text != head.text:
             kinds.add(MechanicalChange.FORMATTING)
         return frozenset(kinds)

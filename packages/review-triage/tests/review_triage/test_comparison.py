@@ -275,6 +275,32 @@ def test_a_text_file_of_another_type_whose_whitespace_changes_needs_review():
     ).triage(change=change) == FileNeedingReview(change=change)
 
 
+def test_a_reworded_module_documentation_needs_review_once_its_rule_is_off():
+    """
+    With no rule on, reworded module documentation needs review.
+    """
+    change = FileSample.MODULE_DOCUMENTATION_REWORDED.change()
+    assert FileTriager(context=JudgmentContext(rules=frozenset())).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [FileSample.MODULE_DOCUMENTATION_AND_CODE_CHANGED, FileSample.DOCSTRING_REWORDED],
+    ids=["code changes too", "documentation of a function"],
+)
+def test_the_module_documentation_rule_skips_nothing_else(sample: FileSample):
+    """
+    Changed code, and the documentation of anything but the module, need review under
+    the module documentation rule too.
+    """
+    change = sample.change()
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
+
+
 # %% extending the triage
 
 

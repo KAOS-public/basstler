@@ -14,6 +14,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
+from krrood.bounds import Bounds
 
 from basstler.review_triage.renames import RenameMap
 
@@ -170,6 +171,17 @@ class ImportBindings:
             for binding in other.bindings
             if binding.bound_name in bound_names
         )
+
+
+# %% a run of lines
+
+
+@dataclass(kw_only=True)
+class LineSpan(Bounds[int]):
+    """
+    Consecutive lines of a file, counted from one: :attr:`lower` is the first line and
+    :attr:`upper` the last, both included.
+    """
 
 
 # %% the file's parts
@@ -333,6 +345,30 @@ class PythonSource:
         )
 
     @cached_property
+    def module_documentation(self) -> str | None:
+        """
+        The documentation string at the top of the file, ``None`` when it has none.
+        """
+        return ast.get_docstring(self.tree, clean=False)
+
+    @cached_property
+    def without_module_documentation(self) -> PythonSource:
+        """
+        The file without the documentation string at the top, itself when it has none
+        or shares its lines with other code.
+        """
+        first = next(iter(self.tree.body), None)
+        if first is None or not self.is_documentation(statement=first):
+            return self
+        span = LineSpan(lower=first.lineno, upper=first.end_lineno)
+        shares_lines = any(
+            statement.lineno <= span.upper for statement in self.tree.body[1:2]
+        )
+        if shares_lines:
+            return self
+        return self.without(spans=(span,))
+
+    @cached_property
     def comments(self) -> str:
         """
         The text of the file's comments, one per line, in the order they occur.
@@ -363,3 +399,16 @@ class PythonSource:
         :return: Whether it is a name that is not a keyword.
         """
         return token.type == tokenize.NAME and not keyword.iskeyword(token.string)
+
+    def without(self, *, spans: tuple[LineSpan, ...]) -> PythonSource:
+        """
+        :param spans: Lines of the file.
+        :return: The file with those lines left out.
+        """
+        removed = {line for span in spans for line in range(span.lower, span.upper + 1)}
+        kept = [
+            text
+            for number, text in enumerate(self.text.splitlines(), start=1)
+            if number not in removed
+        ]
+        return PythonSource(text="\n".join(kept) + "\n", package=self.package)
