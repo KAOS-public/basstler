@@ -24,8 +24,20 @@ The pull requests of the sample.
 """
 
 
+def sample_heads() -> dict[int, str]:
+    """
+    :return: The head of each pull request of the sample, by its number.
+    """
+    rows = csv.DictReader(TextFile(path=SAMPLE).read().splitlines(), delimiter="\t")
+    return {int(row["number"]): row["head"] for row in rows}
+
+
 def measure(
-    clone: Path, results: Path, *numbers: int, default_branch: str = "14d07201b"
+    clone: Path,
+    results: Path,
+    *numbers: int,
+    default_branch: str = "14d07201b",
+    merge_only: bool = False,
 ) -> None:
     """
     Append a row for each pull request: its number, the commit it stopped at, the files
@@ -36,17 +48,18 @@ def measure(
     :param results: The table to append to.
     :param numbers: The pull requests.
     :param default_branch: The commit to come up to.
+    :param merge_only: Only merge, commit by commit, to measure the merge driver git is
+        set up with.
     """
     git = GitCommandRunner(working_directory=clone)
     rewrite = KeywordOnlyRewrite(git=git)
-    rows = csv.DictReader(TextFile(path=SAMPLE).read().splitlines(), delimiter="\t")
-    heads = {int(row["number"]): row["head"] for row in rows}
+    heads = sample_heads()
     for number in numbers:
         update = OutdatedBranch(
             git=git,
             head=heads[number],
             default_branch=git.commit_at(reference=default_branch),
-            rewrite=rewrite,
+            rewrite=None if merge_only else rewrite,
         ).update()
         crossed = update.crossed
         with results.open("a", encoding="utf-8") as table:

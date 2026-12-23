@@ -161,10 +161,7 @@ class OutdatedBranch:
                 left_paths=frozenset(),
             )
         reached = start
-        missing = self.git.run(
-            "rev-list", "--first-parent", "--reverse", target, f"^{start}"
-        )
-        for commit in missing.split():
+        for commit in self.missing_commits(start=start, target=target):
             step = self.merge(head=reached, target=commit)
             if step.conflicted_paths:
                 return BranchUpdate(
@@ -177,6 +174,18 @@ class OutdatedBranch:
         return BranchUpdate(
             reached=reached, crossed=crossed, stopped_at=None, left_paths=frozenset()
         )
+
+    def missing_commits(self, *, start: str, target: str) -> tuple[str, ...]:
+        """
+        :param start: A commit of the branch.
+        :param target: A commit of the default branch.
+        :return: The default branch's own commits up to the target the branch lacks, the
+            oldest first.
+        """
+        listed = self.git.run(
+            "rev-list", "--first-parent", "--reverse", target, f"^{start}"
+        )
+        return tuple(listed.split())
 
     def merge(self, *, head: str, target: str) -> MergeCommit:
         """

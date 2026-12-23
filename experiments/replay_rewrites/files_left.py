@@ -9,16 +9,14 @@ Run from the repository's root, in a clone holding the sample's heads::
 
 from __future__ import annotations
 
-import csv
 from pathlib import Path
 
 from branch_update import OutdatedBranch
 from cyclopts import run
-from measure import SAMPLE
+from measure import sample_heads
 from rewrites import KeywordOnlyRewrite
 
 from basstler.git.commands import GitCommandRunner
-from basstler.text_file import TextFile
 
 
 def files_left(clone: Path, results: Path, *numbers: int) -> None:
@@ -31,8 +29,7 @@ def files_left(clone: Path, results: Path, *numbers: int) -> None:
     """
     git = GitCommandRunner(working_directory=clone)
     rewrite = KeywordOnlyRewrite(git=git)
-    rows = csv.DictReader(TextFile(path=SAMPLE).read().splitlines(), delimiter="\t")
-    heads = {int(row["number"]): row["head"] for row in rows}
+    heads = sample_heads()
     for number in numbers:
         head = heads[number]
         branch = OutdatedBranch(
