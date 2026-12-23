@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import shutil
 import sys
+from dataclasses import replace
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -64,6 +65,23 @@ def test_a_suite_that_does_not_start_is_named(proving_checkout: ProvingCheckout)
 
     assert report.test_count == 0
     assert report.unstarted_suites == (suite.as_posix(),)
+
+
+def test_a_test_that_never_ends_fails_and_the_others_still_run(
+    proving_checkout: ProvingCheckout,
+):
+    """
+    A change that adds a time limit has a test that waits for ever without it.
+    """
+    impatient = replace(proving_checkout, seconds_per_test=2)
+
+    report = impatient.test(paths=[PurePosixPath("packages/endless/tests")])
+
+    assert report.test_count == 2
+    assert [name.rpartition("::")[2] for name in report.failures] == [
+        "test_nobody_comes"
+    ]
+    assert report.unstarted_suites == ()
 
 
 def test_a_suite_that_does_not_start_proves_nothing():

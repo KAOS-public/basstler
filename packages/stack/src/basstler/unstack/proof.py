@@ -206,6 +206,11 @@ class ProvingCheckout(HasGitCommandRunner):
     A scratch worktree of one commit, with an environment of its own.
     """
 
+    seconds_per_test: int = 300
+    """
+    How long one test may take before it is ended and counted as failed.
+    """
+
     @property
     def root(self) -> Path:
         """
@@ -273,6 +278,8 @@ class ProvingCheckout(HasGitCommandRunner):
             "--quiet",
             "--numprocesses=auto",
             "--dist=worksteal",
+            f"--override-ini=faulthandler_timeout={self.seconds_per_test}",
+            "--override-ini=faulthandler_exit_on_timeout=true",
             f"--junitxml={report.as_posix()}",
         )
         if not report.exists():
