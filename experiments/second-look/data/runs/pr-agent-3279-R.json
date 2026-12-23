@@ -1,0 +1,135 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 14,
+  "duration_ms": 899398,
+  "total_cost_usd": 0.2997032,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 46627,
+   "cache_read_input_tokens": 480532,
+   "output_tokens": 6509,
+   "output_tokens_details": {
+    "thinking_tokens": 2393
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 46627,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 34,
+     "cache_read_input_tokens": 52961,
+     "cache_creation_input_tokens": 420,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 420
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I'm waiting for the full unit suite to finish and will report once it does.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat AGENTS.md CONTRIBUTING.md 2>/dev/null | head -150"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/root/.claude/projects/-work-repository/a1546f75-3632-4e61-8a88-691720e51571/tool-results/b5m15bac8.txt"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "ls . docs; cat AGENTS.md; git status"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "K='use_bullet_points|auto_extended_mode|final_clip_factor|pr_custom_prompt|custom_prompt|pr_analyze|pr_test\\b|pr_improve_component|pr_find_similar_component|find_similar_component|pr_help\\b|pr_help\\.|force_local_db|num_retrieved_snippets|publish_inline_comments_fallback_with_verification|disable_fallback|bot_user|push_trigger_wait_for_initial_review|best_practices|docs_style|class_name|testing_framework|avoid_mocks'\ngrep -rnIiE \"$K\" pr_agent github_action scripts docker action.yaml .pr_agent.toml *.toml tests --exclude=test_config_dead_keys.py | cut -c1-200; echo ---DOCS; grep -rnIiE \"$K\" docs/docs README.md | cut -c1-170"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat docs/docs/tools/add_docs.md | sed -n 25,75p; cat pr_agent/tools/pr_add_docs.py | grep -n \"settings\\|file\\b\\|class_name\"; grep -rnE \"(get_settings\\(\\)|global_settings|settings)\\.get\\(\\s*['\\\"][A-Za-z_]+['\\\"]\" pr_agent | cut -c1-170; grep -rn \"relevant_configs\\|PRHelpMessage\" tests | head; python -m pytest -q tests/unittest/test_config_dead_keys.py tests/unittest/test_config_reference.py 2>&1 | tail -15"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nimport re\np='tests/unittest/test_config_dead_keys.py'\ns=open(p).read()\na=s.index(\"    # 5. whole-section\"); b=s.index(\"    # 6. helper\")\ns=s[:a]+s[b:].replace(\"    # 6. helper\",\"    # 5. helper\")\na=s.index(\"    return False\\n\\n\\ndef test_every\")\ns=s[:a]+'''    # 6. whole-section retrieval: settings.get(\"SECTION\", ...) - the same file\n    #    must also name the key; fetching a section does not read all of its keys.\n    retrieval = settings_prefix + r\"\\\\s*\\\\.\\\\s*get\\\\s*\\\\(\\\\s*['\\\\\"]\" + section_name + r\"['\\\\\"]\"\n    key_access = r\"(?:\\\\.get\\\\s*\\\\(\\\\s*|\\\\[\\\\s*)['\\\\\"]\" + key_name + r\"['\\\\\"]\"\n    return any(\n        re.search(retrieval, source, re.IGNORECASE) and re.search(key_access, source)\n        for source in sources\n    )\n'''+s[a+len(\"    return False\\n\"):]\n# per-file sources\ns=s.replace('''def _read_sources() -> str:\n    return \"\\\\n\".join(\n        p.read_text(encoding=\"utf-8\") for p in sorted(PR_AGENT_SOURCE.rglob(\"*.py\"))\n    )''','''def _read_sources() -> list[str]:\n    return [p.read_text(encoding=\"utf-8\") for p in sorted(PR_AGENT_SOURCE.rglob(\"*.py\"))]''')\ns=s.replace('''def _key_is_read(section: str, key: str, sources: str) -> bool:\n''','''def _key_is_read(section: str, key: str, files: list[str]) -> bool:\n    sources = \"\\\\n\".join(files)\n''').replace(\"for source in sources\\n\",\"for source in files\\n\")\ns=s.replace(\"\"\"        if not _key_is_read(section, key, sources)\"\"\",\"\"\"        if not _key_is_read(section, key, sources)\"\"\")\nopen(p,'w').write(s)\nE\npython -m pytest -q tests/unittest/test_config_dead_keys.py 2>&1 | grep -E \"^E|passed|failed\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest -q -p no:randomly --color=no tests/unittest/test_config_dead_keys.py 2>&1 | grep -E \"allowlist|reader|Error|\\('\" | head -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"enable_claude_adaptive_thinking|enable_claude_extended_thinking|extended_thinking_budget_tokens|extended_thinking_max_output|reaction_on_failure|slack_webhook_url|\\bwebhook_url\\b\" pr_agent --include=*.py | cut -c1-200"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\np='tests/unittest/test_config_dead_keys.py'\ns=open(p).read()\ns=s.replace('''# Keys read through a settings section stored in a local variable, so the\n# static dotted-path scan cannot see them.''','''# Keys read through a local variable or a helper, so the static scan cannot\n# see them.''')\nextra=\"\"\nfor k in [\"enable_claude_adaptive_thinking\",\"enable_claude_extended_thinking\",\"extended_thinking_budget_tokens\",\"extended_thinking_max_output_tokens\"]:\n    extra+=f'    (\"config\", \"{k}\"): \"_claude_thinking_controls in pr_agent/algo/ai_handlers/litellm_ai_handler.py\",\\n'\nextra+='    (\"config\", \"reaction_on_failure\"): \"key chosen by a conditional in pr_agent/git_providers/git_provider.py\",\\n'\nfor k in [\"webhook_url\",\"slack_webhook_url\"]:\n    extra+=f'    (\"push_outputs\", \"{k}\"): \"_push_outputs_sink_url(cfg, \\'{k}\\') in pr_agent/algo/utils.py\",\\n'\ns=s.replace('pr_agent/tools/pr_description.py\",\\n}','pr_agent/tools/pr_description.py\",\\n'+extra+'}')\nopen(p,'w').write(s)\np='pr_agent/tools/pr_help_message.py'\ns=open(p).read()\ns=s.replace('''{'pr_help': dict(get_settings().get(\"pr_help\", {})),\n                                    'config': ''',\"{'config': \")\nopen(p,'w').write(s)\np='docs/docs/tools/add_docs.md'\nL=open(p).read().split('\\n')\nopen(p,'w').write('\\n'.join(l for l in L if not l.startswith(('| `file` |','| `class_name` |'))))\nE\npython -m pytest -q --color=no tests/unittest/test_config_dead_keys.py tests/unittest/test_config_reference.py tests/unittest/test_pr_help_message*.py tests/unittest/test_command_descriptions.py 2>&1 | tail -3; (ruff --version && ruff check tests/unittest/test_config_dead_keys.py pr_agent/tools/pr_help_message.py) 2>&1; python -m pytest -q --color=no -n 4 tests/unittest 2>&1 | tail -12; git diff --stat",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "T=\"tests/unittest/test_config_dead_keys.py tests/unittest/test_config_reference.py tests/unittest/test_pr_help_message*.py tests/unittest/test_command_descriptions.py\"; python -m pytest -q --color=no -p no:randomly $T 2>&1 | grep -E \"^E |^FAILED|passed\" | head -40\nrm -rf /tmp/base && git worktree list; mkdir /tmp/base && git archive HEAD~1 | tar x -C /tmp/base && cd /tmp/base && echo BASE && python -m pytest -q --color=no tests/unittest/test_pr_help_message*.py 2>&1 | tail -10"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cp pr_agent/settings/configuration.toml /tmp/cfg.bak && sed -i '0,/^\\[config\\]/s//[config]\\nzz_dead_probe=1/' pr_agent/settings/configuration.toml && python -m pytest -q --color=no tests/unittest/test_config_dead_keys.py 2>&1 | grep -E \"zz_dead|passed|failed\" | head -3; cp /tmp/cfg.bak pr_agent/settings/configuration.toml\ntimeout 590 python -m pytest -q --color=no -p no:randomly tests/unittest 2>&1 | grep -E \"^FAILED|passed|failed\" | sed 's/ - .*//' | sort > /tmp/new.txt; tail -3 /tmp/new.txt; grep -c ^FAILED /tmp/new.txt; grep ^FAILED /tmp/new.txt | grep -v pr_help_message_fallback | head -20; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 45; cd /work/repository; cat /tmp/claude-0/-work-repository/fe7de606-baa2-4c1a-b460-2361a1689822/tasks/b1frjz1bk.output; wc -l /tmp/new.txt; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest -q --color=no -p no:randomly tests/unittest > /tmp/full.txt 2>&1; grep -E \"^FAILED|passed|failed in\" /tmp/full.txt | grep -v pr_help_message_fallback | tail -20",
+    "timeout": 3600000,
+    "run_in_background": true
+   }
+  }
+ ],
+ "seconds": 1500.5,
+ "case": "pr-agent-3279",
+ "arm": "R",
+ "edits": "diff --git a/docs/docs/tools/add_docs.md b/docs/docs/tools/add_docs.md\nindex d5b926e..22b3605 100644\n--- a/docs/docs/tools/add_docs.md\n+++ b/docs/docs/tools/add_docs.md\n@@ -36,8 +36,6 @@ Under the section `[pr_add_docs]`, the following options are available:\n |--------|------|---------|-------------|\n | `extra_instructions` | string | `\"\"` | Additional instructions for the AI model |\n | `docs_style` | string | `\"Sphinx\"` | Documentation style for Python. Options: `\"Sphinx\"`, `\"Google Style with Args, Returns, Attributes...etc\"`, `\"Numpy Style\"`, `\"PEP257\"`, `\"reStructuredText\"` |\n-| `file` | string | `\"\"` | Specific file to document (useful when multiple components have the same name) |\n-| `class_name` | string | `\"\"` | Specific class name to target (useful when methods have the same name in the same file) |\n \n ### Example configuration\n \ndiff --git a/pr_agent/tools/pr_help_message.py b/pr_agent/tools/pr_help_message.py\nindex 478a7ee..91846c5 100644\n--- a/pr_agent/tools/pr_help_message.py\n+++ b/pr_agent/tools/pr_help_message.py\n@@ -181,8 +181,7 @@ class PRHelpMessage:\n                     return\n \n                 get_logger().info('Getting PR Help Message...')\n-                relevant_configs = {'pr_help': dict(get_settings().get(\"pr_help\", {})),\n-                                    'config': dict(get_settings().config)}\n+                relevant_configs = {'config': dict(get_settings().config)}\n                 get_logger().debug(\"Relevant configs\", artifacts=relevant_configs)\n                 pr_comment = \"## PR Agent Walkthrough \ud83e\udd16\\n\\n\"\n                 pr_comment += \"Welcome to the PR Agent, an AI-powered tool for automated pull request analysis, feedback, suggestions and more.\"\"\"\ndiff --git a/tests/unittest/test_config_dead_keys.py b/tests/unittest/test_config_dead_keys.py\nindex ca37aba..4daf721 100644\n--- a/tests/unittest/test_config_dead_keys.py\n+++ b/tests/unittest/test_config_dead_keys.py\n@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[2]\n CONFIG_TOML = ROOT / \"pr_agent/settings/configuration.toml\"\n PR_AGENT_SOURCE = ROOT / \"pr_agent\"\n \n-# Keys read through a settings section stored in a local variable, so the\n-# static dotted-path scan cannot see them. Each entry documents the reader.\n+# Keys read through a local variable or a helper, so the static scan cannot\n+# see them. Each entry documents the reader.\n _ALLOWLIST = {\n     (\n         \"github\",\n@@ -44,16 +44,22 @@ _ALLOWLIST = {\n         \"pr_description\",\n         \"pr_diagram_direction_threshold\",\n     ): \"description_settings.pr_diagram_direction_threshold in pr_agent/tools/pr_description.py\",\n+    (\"config\", \"enable_claude_adaptive_thinking\"): \"_claude_thinking_controls in pr_agent/algo/ai_handlers/litellm_ai_handler.py\",\n+    (\"config\", \"enable_claude_extended_thinking\"): \"_claude_thinking_controls in pr_agent/algo/ai_handlers/litellm_ai_handler.py\",\n+    (\"config\", \"extended_thinking_budget_tokens\"): \"_claude_thinking_controls in pr_agent/algo/ai_handlers/litellm_ai_handler.py\",\n+    (\"config\", \"extended_thinking_max_output_tokens\"): \"_claude_thinking_controls in pr_agent/algo/ai_handlers/litellm_ai_handler.py\",\n+    (\"config\", \"reaction_on_failure\"): \"key chosen by a conditional in pr_agent/git_providers/git_provider.py\",\n+    (\"push_outputs\", \"webhook_url\"): \"_push_outputs_sink_url(cfg, 'webhook_url') in pr_agent/algo/utils.py\",\n+    (\"push_outputs\", \"slack_webhook_url\"): \"_push_outputs_sink_url(cfg, 'slack_webhook_url') in pr_agent/algo/utils.py\",\n }\n \n \n-def _read_sources() -> str:\n-    return \"\\n\".join(\n-        p.read_text(encoding=\"utf-8\") for p in sorted(PR_AGENT_SOURCE.rglob(\"*.py\"))\n-    )\n+def _read_sources() -> list[str]:\n+    return [p.read_text(encoding=\"utf-8\") for p in sorted(PR_AGENT_SOURCE.rglob(\"*.py\"))]\n \n \n-def _key_is_read(section: str, key: str, sources: str) -> bool:\n+def _key_is_read(section: str, key: str, files: list[str]) -> bool:\n+    sources = \"\\n\".join(files)\n     section_name = re.escape(section)\n     key_name = re.escape(key)\n     settings_prefix = (\n@@ -86,15 +92,7 @@ def _key_is_read(section: str, key: str, sources: str) -> bool:\n         re.IGNORECASE,\n     ):\n         return True\n-    # 5. whole-section retrieval: settings.get(\"SECTION\", ...) - every key in\n-    # the section is consumed through the returned dict.\n-    if re.search(\n-        settings_prefix + r\"\\s*\\.\\s*get\\s*\\(\\s*['\\\"]\" + re.escape(section) + r\"['\\\"]\",\n-        sources,\n-        re.IGNORECASE,\n-    ):\n-        return True\n-    # 6. helper indirection for the [config] section: _read_bool_setting(\"key\")\n+    # 5. helper indirection for the [config] section: _read_bool_setting(\"key\")\n     #    and get_reaction_setting(\"key\") both read get_settings().config.get(key).\n     if section == \"config\":\n         for helper in (\"_read_bool_setting\", \"get_reaction_setting\"):\n@@ -103,7 +101,14 @@ def _key_is_read(section: str, key: str, sources: str) -> bool:\n                 sources,\n             ):\n                 return True\n-    return False\n+    # 6. whole-section retrieval: settings.get(\"SECTION\", ...) - the same file\n+    #    must also name the key; fetching a section does not read all of its keys.\n+    retrieval = settings_prefix + r\"\\s*\\.\\s*get\\s*\\(\\s*['\\\"]\" + section_name + r\"['\\\"]\"\n+    key_access = r\"(?:\\.get\\s*\\(\\s*|\\[\\s*)['\\\"]\" + key_name + r\"['\\\"]\"\n+    return any(\n+        re.search(retrieval, source, re.IGNORECASE) and re.search(key_access, source)\n+        for source in files\n+    )\n \n \n def test_every_config_key_has_a_reader_or_is_allowlisted():\n"
+}
