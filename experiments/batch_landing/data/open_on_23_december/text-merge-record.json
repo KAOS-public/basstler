@@ -1,0 +1,393 @@
+{
+ "base_branch_name": "main",
+ "base": {
+  "object_hash": "f5622eafe2d728d18bdaadb458cf2bca61564c58"
+ },
+ "result": {
+  "object_hash": "4fef12a116038ce0d66b4ab454f94762a483a2c2"
+ },
+ "result_tree": "2c5033f06ce10a6087ae0d00129dd607a9492e0d",
+ "verdict": "passed",
+ "steps": [
+  {
+   "step": "true",
+   "exit_status": 0,
+   "seconds": 0.0
+  }
+ ],
+ "landed": [
+  {
+   "object_hash": "b34d898a8e86f40359e491bab0ce37772cb79db4",
+   "pull_request_number": 454
+  },
+  {
+   "object_hash": "2bd758019ec96fa9b7b0c322a165702583e7f020",
+   "pull_request_number": 480
+  },
+  {
+   "object_hash": "7871c9fcf4dadabad100d958997e1614778e5978",
+   "pull_request_number": 486
+  },
+  {
+   "object_hash": "627a78005d73ba29948c61484d6e17e7f812ea9e",
+   "pull_request_number": 500
+  },
+  {
+   "object_hash": "17c87f9739d96e2a44e3b6fce2e8a0ae3618b426",
+   "pull_request_number": 543
+  },
+  {
+   "object_hash": "6a0353d58fdb3b4338bfabae27804505958b88ce",
+   "pull_request_number": 555
+  },
+  {
+   "object_hash": "4e4f175f9c51839bb5d4758156b1caeffb931cb1",
+   "pull_request_number": 561
+  },
+  {
+   "object_hash": "648c132740fbedc88c031d5a5e4d91b17b9077d0",
+   "pull_request_number": 562
+  },
+  {
+   "object_hash": "0fb2feffdd4d2312f20216b78dc86116b44760cc",
+   "pull_request_number": 563
+  },
+  {
+   "object_hash": "080a93530d5d235e619c88bb5260b398afe43c49",
+   "pull_request_number": 564
+  },
+  {
+   "object_hash": "476a3fb6cedbe3a7caac947cef9b276dcee1e929",
+   "pull_request_number": 565
+  },
+  {
+   "object_hash": "cbb1768fd9791c959aebc031992e9852699f3e6b",
+   "pull_request_number": 566
+  },
+  {
+   "object_hash": "1e160308534d24da0eee23d25eeb171c5a52551a",
+   "pull_request_number": 567
+  },
+  {
+   "object_hash": "67227edda41c0118f94dccf65ef96c7f97d4e3b6",
+   "pull_request_number": 568
+  },
+  {
+   "object_hash": "93b76671f7008b5a6a65cb05351a8948f51672b5",
+   "pull_request_number": 569
+  },
+  {
+   "object_hash": "7567c79150caa5783ff9e9734d444e9d81b4e550",
+   "pull_request_number": 570
+  },
+  {
+   "object_hash": "e112a024ccf9f82bc17903ea869aa0dd8e033d78",
+   "pull_request_number": 571
+  },
+  {
+   "object_hash": "65e2823ec568de95c4ecf577eee0012aeb615e30",
+   "pull_request_number": 572
+  },
+  {
+   "object_hash": "eb70c6e70422cc264bc0888debda4fc23a914d71",
+   "pull_request_number": 573
+  },
+  {
+   "object_hash": "a81720552c3bb720b62f3bd25bb836d121ccc137",
+   "pull_request_number": 574
+  },
+  {
+   "object_hash": "82a8dbb3de0cdd0c8c4dd6060e30c19de5ec5624",
+   "pull_request_number": 575
+  },
+  {
+   "object_hash": "3ab8f050debfe9a573cc31a6de2d9682263c591c",
+   "pull_request_number": 576
+  },
+  {
+   "object_hash": "d2dc65feec8a9caa5ea4dcddf37ccd9cecac1747",
+   "pull_request_number": 577
+  },
+  {
+   "object_hash": "e6cc216fed3bec1d0ad53e3b4f0074617c48cf92",
+   "pull_request_number": 578
+  },
+  {
+   "object_hash": "ba4b5ca6368939f6bd994fafae071b8b204b1b11",
+   "pull_request_number": 581
+  },
+  {
+   "object_hash": "4ecc1ab6458ce797f99c86f7cd7c05297c73a0b5",
+   "pull_request_number": 582
+  },
+  {
+   "object_hash": "5ddd56eb13ec13bcc9c931eab57e135cfe68a59d",
+   "pull_request_number": 586
+  },
+  {
+   "object_hash": "4baab5d697cd198c6dbe0e89afe2b7e49b12f2ea",
+   "pull_request_number": 588
+  },
+  {
+   "object_hash": "539d13e27eb80c7edd2c1b5b899354f75a93add2",
+   "pull_request_number": 589
+  },
+  {
+   "object_hash": "f99d53846e568063ee1b6671eb20065af7dd5953",
+   "pull_request_number": 590
+  },
+  {
+   "object_hash": "0d6bd5bf5644aaa6155d8e03be7ea7c346a2df74",
+   "pull_request_number": 591
+  },
+  {
+   "object_hash": "fe9c8585c32ba02d465a7d859eb7c19efcf300fe",
+   "pull_request_number": 592
+  },
+  {
+   "object_hash": "1ca08f874ac549603d119e416c55dcaea919e98a",
+   "pull_request_number": 593
+  },
+  {
+   "object_hash": "227694659bf42c34a6bb5fabf8b886ffe0409ed0",
+   "pull_request_number": 594
+  },
+  {
+   "object_hash": "a853066999d235f8b3d5f4af47a590fdb1c4ccb3",
+   "pull_request_number": 595
+  }
+ ],
+ "dropped": [],
+ "conflicting": [
+  {
+   "head": {
+    "object_hash": "06c5d3493911e1f4adca9d7c82dde30d796e8163",
+    "pull_request_number": 347
+   },
+   "conflicted_paths": [
+    "packages/github/src/basstler/github/exceptions.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "f23284fffce894bf9b5990bec6ba486e8456bf1a",
+    "pull_request_number": 349
+   },
+   "conflicted_paths": [
+    "packages/basstler/tests/hooks/test_plan_updates_since.py",
+    "packages/core/src/basstler/playbook/plugin.py",
+    "packages/github/src/basstler/github/issue.py",
+    "packages/github/src/basstler/github/login_lending.py",
+    "packages/github/src/basstler/github/post.py",
+    "packages/github/tests/github/test_writes.py",
+    "packages/hub/src/basstler/plan_site/contribution.py",
+    "packages/hub/src/basstler/plan_site/hub.py",
+    "packages/hub/src/basstler/plan_site/local_build.py",
+    "packages/hub/src/basstler/plan_site/locations.py",
+    "packages/hub/src/basstler/plan_site/plan_page.py",
+    "packages/hub/src/basstler/plan_site/workflows.py",
+    "test_support/basstler_testing/constants/paths.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "250913ce6ad8819cae2979abde4d3d6674130fb5",
+    "pull_request_number": 350
+   },
+   "conflicted_paths": [
+    "packages/core/src/basstler/playbook/turn_end.py",
+    "packages/hub/src/basstler/plan_site/contribution.py",
+    "packages/hub/src/basstler/plan_site/locations.py",
+    "test_support/basstler_testing/constants/paths.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "8dc2a4d8e6e8c9673be016719666eaa0b5bb929d",
+    "pull_request_number": 370
+   },
+   "conflicted_paths": [
+    "packages/github/src/basstler/github/contribution.py",
+    "packages/github/src/basstler/github/post.py",
+    "packages/hub/src/basstler/plan_site/attach_approval.py",
+    "packages/hub/src/basstler/plan_site/entry_point_approval.py",
+    "packages/hub/tests/plan_site/test_attach_approval.py",
+    "packages/hub/tests/plan_site/test_entry_point_approval.py",
+    "plugin/hooks/README.md",
+    "test_support/basstler_testing/constants/paths.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "46fb4735e55becf6735da5c9570d532e971aa986",
+    "pull_request_number": 371
+   },
+   "conflicted_paths": [
+    "packages/plan/src/basstler/plan/contribution.py",
+    "packages/plan/src/basstler/plan/item_mode.py",
+    "plugin/skills/plan-item-kickoff/SKILL.md"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "74c7da04b3f67e1090b87befa5dff0db2a6a799f",
+    "pull_request_number": 382
+   },
+   "conflicted_paths": [
+    "packages/basstler/tests/hooks/test_save_plan.py",
+    "packages/basstler/tests/hooks/test_session_start.py",
+    "packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py",
+    "packages/core/src/basstler/locations.py",
+    "packages/core/src/basstler/playbook/plugin.py",
+    "packages/github/src/basstler/github/repository_access.py",
+    "packages/hub/src/basstler/plan_site/__main__.py",
+    "packages/hub/src/basstler/plan_site/cards.py",
+    "packages/hub/src/basstler/plan_site/hub_page.py",
+    "packages/hub/src/basstler/plan_site/item_classifier.py",
+    "packages/hub/src/basstler/plan_site/locations.py",
+    "packages/hub/src/basstler/templates/site_index.html",
+    "packages/hub/src/basstler/templates/site_plan.js",
+    "packages/hub/tests/plan_site/test_draft_recheck.py",
+    "packages/plan/src/basstler/plan/check_dependency_readiness.py",
+    "packages/plan/src/basstler/plan/contribution.py",
+    "packages/plan/src/basstler/plan/dependencies.py",
+    "packages/plan/src/basstler/plan/exceptions.py",
+    "packages/plan/src/basstler/plan/item_checks.py",
+    "packages/plan/src/basstler/plan/model.py",
+    "packages/plan/src/basstler/plan/other_repository_plans.py",
+    "packages/plan/src/basstler/plan/size_limits.py",
+    "packages/plan/src/basstler/plan/structure.py",
+    "packages/plan/src/basstler/plan/validation.py",
+    "packages/plan/tests/plan/test_named_items.py",
+    "plugin/hooks/save-plan.sh",
+    "plugin/hooks/session-start-messages.sh",
+    "plugin/hooks/session-start.sh",
+    "plugin/skills/plan-create/plan-schema.md",
+    "plugin/skills/plan-item-kickoff/SKILL.md",
+    "plugin/skills/plan-item-resolve/SKILL.md",
+    "test_support/basstler_testing/constants/paths.py",
+    "test_support/basstler_testing/hooks/session_start_summary.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "4ce362aafa5f52108a9ec69eb3b09825e1084801",
+    "pull_request_number": 383
+   },
+   "conflicted_paths": [
+    "packages/basstler/tests/setup/test_personal_notes.py",
+    "packages/github/src/basstler/github/client.py",
+    "packages/github/src/basstler/github/repository_access.py",
+    "packages/github/src/basstler/github/run_listing.py",
+    "test_support/basstler_testing/github/recorded_client.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "832a67629a031e3b0c0ba1f3680f660c64192fe8",
+    "pull_request_number": 396
+   },
+   "conflicted_paths": [
+    "packages/basstler/pyproject.toml",
+    "packages/basstler/tests/test_package_contract.py",
+    "packages/core/src/basstler/class_name.py",
+    "packages/core/tests/test_class_name.py",
+    "packages/rules/src/basstler/code_rules/prose_length.py",
+    "test_support/basstler_testing/test_suite_shard.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "fcf57a00fed89d601e0baac3e7101a233bcda354",
+    "pull_request_number": 409
+   },
+   "conflicted_paths": [
+    "packages/basstler/tests/plan/item_bootstrap/test_command_line.py",
+    "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py",
+    "packages/basstler/tests/plan/item_bootstrap/test_record.py",
+    "packages/plan/src/basstler/plan/contribution.py",
+    "packages/plan/src/basstler/plan/dependencies.py",
+    "packages/plan/src/basstler/plan/dependency_graph.py",
+    "packages/plan/src/basstler/plan/item_bootstrap/commands.py",
+    "packages/plan/src/basstler/plan/item_bootstrap/record.py",
+    "packages/plan/src/basstler/plan/item_brief.py",
+    "packages/plan/src/basstler/plan/size_limits.py",
+    "packages/plan/src/basstler/plan/structure.py",
+    "packages/plan/src/basstler/plan/work_classification.py",
+    "plugin/skills/add-plan-item/SKILL.md",
+    "plugin/skills/plan-create/example/plan.yaml",
+    "plugin/skills/plan-create/plan-schema.md",
+    "test_support/basstler_testing/constants/paths.py",
+    "test_support/basstler_testing/manifest_builders.py",
+    "test_support/basstler_testing/plan_dataset.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "258372c213f1cc459e42233f58b489fd6f530a87",
+    "pull_request_number": 455
+   },
+   "conflicted_paths": [
+    "packages/plan/src/basstler/plan/exceptions.py",
+    "packages/plan/src/basstler/plan/item_checks.py",
+    "packages/plan/src/basstler/plan/model.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "5c826fa9947050b57103e82e234537cfd2cbbb06",
+    "pull_request_number": 464
+   },
+   "conflicted_paths": [
+    "packages/core/src/basstler/playbook/plugin.py",
+    "packages/hub/src/basstler/plan_site/attach_approval.py",
+    "packages/hub/src/basstler/plan_site/entry_point_approval.py",
+    "packages/hub/tests/plan_site/test_attach_approval.py",
+    "packages/hub/tests/plan_site/test_entry_point_approval.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "5158d972778ca72a1f542dfe981cdbb212648320",
+    "pull_request_number": 477
+   },
+   "conflicted_paths": [
+    "packages/notes/src/basstler/setup/personal_notes.py",
+    "packages/orchestration/pyproject.toml",
+    "packages/orchestration/src/basstler/orchestration/command_line.py",
+    "packages/orchestration/src/basstler/orchestration/command_names.py",
+    "uv.lock"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "0ad26719a4392c46cccd16b6f2ef51eb487caef4",
+    "pull_request_number": 496
+   },
+   "conflicted_paths": [
+    "packages/notes/src/basstler/review_comments/exceptions.py",
+    "packages/notes/src/basstler/review_comments/notes.py",
+    "packages/notes/tests/review_comments/test_notes.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "98ae311b5f49287e70543ea4b1d50d190fb5fedf",
+    "pull_request_number": 585
+   },
+   "conflicted_paths": [
+    "packages/git/src/basstler/git/commit_range.py"
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "029c2c54a34071087a4a42c4f057d40c88f64897",
+    "pull_request_number": 587
+   },
+   "conflicted_paths": [
+    "packages/hub/src/basstler/templates/site_parts.html"
+   ]
+  }
+ ],
+ "unexplained_probes": []
+}

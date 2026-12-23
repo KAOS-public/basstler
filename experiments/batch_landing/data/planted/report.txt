@@ -1,0 +1,26 @@
+== both-halves: 496 483 505 486 (load 13.10 13.53 11.19)
+passed: #496, #483, #505 on main at 5cf660d1322c41a38051ea8c46ae72b987c7e153
+  merged as 94e621678f40a8c65b0aad5d36ffac9e05d5e999, tree 6c4961136d07f7280380d5e7d0d4f499e096c7fa
+  step experiments/batch_landing/notes_suite.sh: exit 0 after 65.3 s
+  dropped #486: experiments/batch_landing/notes_suite.sh fails with it on top of #496, #483, #505, found in 3 further runs
+Recorded in work/.git/basstler/landing-record.json
+exit 3
+== other-order: 486 496 505 483 (load 7.55 10.74 10.92)
+passed: #486, #496, #505 on main at 5cf660d1322c41a38051ea8c46ae72b987c7e153
+  merged as 8f925479b64639212bf1fe07ae10ca861ed44422, tree c156b5b9f907c21464203003e79898d65ddf2f32
+  step experiments/batch_landing/notes_suite.sh: exit 0 after 110.9 s
+  dropped #483: experiments/batch_landing/notes_suite.sh fails with it on top of #486, #496, #505, found in 3 further runs
+Recorded in work/.git/basstler/landing-record.json
+exit 3
+== change-behind-in-main: 543 496 561 486 480 500 (load 10.09 9.69 10.32)
+passed: #543, #561, #480, #500 on main at f5622eafe2d728d18bdaadb458cf2bca61564c58
+  merged as 8e0885b7486216ad52b756e039665a7deb3270f1, tree 566a5693afe7f8abffbb468c72737e20072329c5
+  step experiments/batch_landing/notes_suite.sh: exit 0 after 104.2 s
+  dropped #486: experiments/batch_landing/notes_suite.sh fails with it on top of #543, #561, found in 3 further runs
+  left out #496: conflicts in packages/notes/src/basstler/review_comments/exceptions.py, packages/notes/src/basstler/review_comments/notes.py, packages/notes/tests/review_comments/test_notes.py
+Recorded in work/.git/basstler/landing-record.json
+exit 3
+
+real	22m28.944s
+user	11m3.323s
+sys	1m12.668s

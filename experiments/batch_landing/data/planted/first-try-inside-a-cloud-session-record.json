@@ -1,0 +1,80 @@
+{
+ "base_branch_name": "main",
+ "base": {
+  "object_hash": "5cf660d1322c41a38051ea8c46ae72b987c7e153"
+ },
+ "result": {
+  "object_hash": "83cb80cf9abb7b9be4dcb44ca76284b6e605b74f"
+ },
+ "result_tree": "f910296cd06f1394561a01e6f41709681a704141",
+ "verdict": "base-fails",
+ "steps": [
+  {
+   "step": "experiments/batch_landing/notes_suite.sh",
+   "exit_status": 1,
+   "seconds": 87.4
+  }
+ ],
+ "landed": [
+  {
+   "object_hash": "0ad26719a4392c46cccd16b6f2ef51eb487caef4",
+   "pull_request_number": 496
+  },
+  {
+   "object_hash": "a6d05bd3ee4d3d838a0e42d7138eed7095575220",
+   "pull_request_number": 483
+  },
+  {
+   "object_hash": "c74441b846ce88cc205582bec82aec28b11668d4",
+   "pull_request_number": 505
+  },
+  {
+   "object_hash": "a5f2e37ae0e5ad2243c63e7445594fae9e3c97b0",
+   "pull_request_number": 486
+  }
+ ],
+ "dropped": [],
+ "conflicting": [],
+ "unexplained_probes": [
+  {
+   "member_count": 4,
+   "steps": [
+    {
+     "step": "experiments/batch_landing/notes_suite.sh",
+     "exit_status": 1,
+     "seconds": 82.7
+    }
+   ]
+  },
+  {
+   "member_count": 2,
+   "steps": [
+    {
+     "step": "experiments/batch_landing/notes_suite.sh",
+     "exit_status": 1,
+     "seconds": 61.5
+    }
+   ]
+  },
+  {
+   "member_count": 1,
+   "steps": [
+    {
+     "step": "experiments/batch_landing/notes_suite.sh",
+     "exit_status": 1,
+     "seconds": 83.6
+    }
+   ]
+  },
+  {
+   "member_count": 0,
+   "steps": [
+    {
+     "step": "experiments/batch_landing/notes_suite.sh",
+     "exit_status": 1,
+     "seconds": 75.5
+    }
+   ]
+  }
+ ]
+}

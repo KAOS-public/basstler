@@ -1,0 +1,97 @@
+{
+ "base_branch_name": "main",
+ "base": {
+  "object_hash": "f5622eafe2d728d18bdaadb458cf2bca61564c58"
+ },
+ "result": {
+  "object_hash": "cceba445999385d971edf23655d201cbae2d215f"
+ },
+ "result_tree": "5f2b196f208ae21ce08381fe8dcccd511dea8439",
+ "verdict": "passed",
+ "steps": [
+  {
+   "step": "true",
+   "exit_status": 0,
+   "seconds": 0.0
+  }
+ ],
+ "landed": [
+  {
+   "object_hash": "6a0353d58fdb3b4338bfabae27804505958b88ce",
+   "pull_request_number": 555
+  },
+  {
+   "object_hash": "a780d8f2946757460c0559d66dbdf01fc1f53ba8",
+   "pull_request_number": 556
+  },
+  {
+   "object_hash": "908e67d0a8aec21bc5e5767b58f914d0a9f4cf12",
+   "pull_request_number": 557
+  },
+  {
+   "object_hash": "b343c065f4cf3eebf354d8c64eddaa2270f26a13",
+   "pull_request_number": 558
+  },
+  {
+   "object_hash": "648c132740fbedc88c031d5a5e4d91b17b9077d0",
+   "pull_request_number": 562
+  },
+  {
+   "object_hash": "080a93530d5d235e619c88bb5260b398afe43c49",
+   "pull_request_number": 564
+  },
+  {
+   "object_hash": "476a3fb6cedbe3a7caac947cef9b276dcee1e929",
+   "pull_request_number": 565
+  },
+  {
+   "object_hash": "cbb1768fd9791c959aebc031992e9852699f3e6b",
+   "pull_request_number": 566
+  },
+  {
+   "object_hash": "1e160308534d24da0eee23d25eeb171c5a52551a",
+   "pull_request_number": 567
+  },
+  {
+   "object_hash": "67227edda41c0118f94dccf65ef96c7f97d4e3b6",
+   "pull_request_number": 568
+  },
+  {
+   "object_hash": "e112a024ccf9f82bc17903ea869aa0dd8e033d78",
+   "pull_request_number": 571
+  },
+  {
+   "object_hash": "65e2823ec568de95c4ecf577eee0012aeb615e30",
+   "pull_request_number": 572
+  },
+  {
+   "object_hash": "a81720552c3bb720b62f3bd25bb836d121ccc137",
+   "pull_request_number": 574
+  },
+  {
+   "object_hash": "82a8dbb3de0cdd0c8c4dd6060e30c19de5ec5624",
+   "pull_request_number": 575
+  },
+  {
+   "object_hash": "3ab8f050debfe9a573cc31a6de2d9682263c591c",
+   "pull_request_number": 576
+  },
+  {
+   "object_hash": "d2dc65feec8a9caa5ea4dcddf37ccd9cecac1747",
+   "pull_request_number": 577
+  }
+ ],
+ "dropped": [],
+ "conflicting": [
+  {
+   "head": {
+    "object_hash": "0fb2feffdd4d2312f20216b78dc86116b44760cc",
+    "pull_request_number": 563
+   },
+   "conflicted_paths": [
+    "packages/git/src/basstler/git/command_options.py"
+   ]
+  }
+ ],
+ "unexplained_probes": []
+}

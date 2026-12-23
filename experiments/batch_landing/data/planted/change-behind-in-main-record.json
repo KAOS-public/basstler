@@ -1,0 +1,101 @@
+{
+ "base_branch_name": "main",
+ "base": {
+  "object_hash": "f5622eafe2d728d18bdaadb458cf2bca61564c58"
+ },
+ "result": {
+  "object_hash": "8e0885b7486216ad52b756e039665a7deb3270f1"
+ },
+ "result_tree": "566a5693afe7f8abffbb468c72737e20072329c5",
+ "verdict": "passed",
+ "steps": [
+  {
+   "step": "experiments/batch_landing/notes_suite.sh",
+   "exit_status": 0,
+   "seconds": 104.2
+  }
+ ],
+ "landed": [
+  {
+   "object_hash": "17c87f9739d96e2a44e3b6fce2e8a0ae3618b426",
+   "pull_request_number": 543
+  },
+  {
+   "object_hash": "4e4f175f9c51839bb5d4758156b1caeffb931cb1",
+   "pull_request_number": 561
+  },
+  {
+   "object_hash": "2bd758019ec96fa9b7b0c322a165702583e7f020",
+   "pull_request_number": 480
+  },
+  {
+   "object_hash": "627a78005d73ba29948c61484d6e17e7f812ea9e",
+   "pull_request_number": 500
+  }
+ ],
+ "dropped": [
+  {
+   "head": {
+    "object_hash": "4891a0f38af68291b3b418ec20e28bd253db0b46",
+    "pull_request_number": 486
+   },
+   "merged_before": [
+    543,
+    561
+   ],
+   "failed_steps": [
+    {
+     "step": "experiments/batch_landing/notes_suite.sh",
+     "exit_status": 1,
+     "seconds": 101.8
+    }
+   ],
+   "probes": [
+    {
+     "member_count": 5,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/notes_suite.sh",
+       "exit_status": 1,
+       "seconds": 66.9
+      }
+     ]
+    },
+    {
+     "member_count": 2,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/notes_suite.sh",
+       "exit_status": 0,
+       "seconds": 92.2
+      }
+     ]
+    },
+    {
+     "member_count": 3,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/notes_suite.sh",
+       "exit_status": 1,
+       "seconds": 112.2
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "conflicting": [
+  {
+   "head": {
+    "object_hash": "0ad26719a4392c46cccd16b6f2ef51eb487caef4",
+    "pull_request_number": 496
+   },
+   "conflicted_paths": [
+    "packages/notes/src/basstler/review_comments/exceptions.py",
+    "packages/notes/src/basstler/review_comments/notes.py",
+    "packages/notes/tests/review_comments/test_notes.py"
+   ]
+  }
+ ],
+ "unexplained_probes": []
+}

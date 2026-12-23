@@ -1,0 +1,66 @@
+$ basstler land finish --into scratch.git   # a head moved since the check: 543 now points at 561
+Traceback (most recent call last):
+  File "work/../../wt/batch-landing/.venv/bin/basstler", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "packages/basstler/src/basstler/__main__.py", line 45, in main
+    app(arguments)
+    ~~~^^^^^^^^^^^
+  File ".venv/lib/python3.13/site-packages/cyclopts/core.py", line 2281, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File ".venv/lib/python3.13/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "packages/stack/src/basstler/landing/command_line.py", line 114, in finish_landing
+    landing.land()
+    ~~~~~~~~~~~~^^
+  File "packages/stack/src/basstler/landing/recorded_landing.py", line 118, in land
+    raise LandingRefusedError(reasons=refusals)
+basstler.landing.exceptions.LandingRefusedError: nothing was landed: a pull request's head moved since the check
+Suggestion: Check the pull requests again with `basstler land batch`.
+exit 1
+$ basstler land finish --into scratch.git   # main moved since the check
+Traceback (most recent call last):
+  File "work/../../wt/batch-landing/.venv/bin/basstler", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "packages/basstler/src/basstler/__main__.py", line 45, in main
+    app(arguments)
+    ~~~^^^^^^^^^^^
+  File ".venv/lib/python3.13/site-packages/cyclopts/core.py", line 2281, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File ".venv/lib/python3.13/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "packages/stack/src/basstler/landing/command_line.py", line 114, in finish_landing
+    landing.land()
+    ~~~~~~~~~~~~^^
+  File "packages/stack/src/basstler/landing/recorded_landing.py", line 118, in land
+    raise LandingRefusedError(reasons=refusals)
+basstler.landing.exceptions.LandingRefusedError: nothing was landed: the base branch moved since the check
+Suggestion: Check the pull requests again with `basstler land batch`.
+exit 1
+$ basstler land finish --into scratch.git   # as checked
+Landed #543, #561, #480, #500 in ../planted-runs/change-behind-in-main.git: main is now at 8e0885b7486216ad52b756e039665a7deb3270f1
+On GitHub this would be, and was not run:
+git push --force-with-lease=refs/heads/main:f5622eafe2d728d18bdaadb458cf2bca61564c58 hub.git 8e0885b7486216ad52b756e039665a7deb3270f1:refs/heads/main
+GitHub would then show 4 pull requests as merged, as main holds their heads, and run its tests once.
+exit 0
+$ basstler land finish --into scratch.git   # again
+Traceback (most recent call last):
+  File "work/../../wt/batch-landing/.venv/bin/basstler", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "packages/basstler/src/basstler/__main__.py", line 45, in main
+    app(arguments)
+    ~~~^^^^^^^^^^^
+  File ".venv/lib/python3.13/site-packages/cyclopts/core.py", line 2281, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File ".venv/lib/python3.13/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "packages/stack/src/basstler/landing/command_line.py", line 114, in finish_landing
+    landing.land()
+    ~~~~~~~~~~~~^^
+  File "packages/stack/src/basstler/landing/recorded_landing.py", line 118, in land
+    raise LandingRefusedError(reasons=refusals)
+basstler.landing.exceptions.LandingRefusedError: nothing was landed: the base branch moved since the check
+Suggestion: Check the pull requests again with `basstler land batch`.
+exit 1
