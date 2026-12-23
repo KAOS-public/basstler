@@ -58,7 +58,7 @@ Hits that were plainly wrong are rare: 7 of 120 on basstler, 2 of 74 on litestar
 the change. A second reader gave the same answer on 34 of 40 hits on basstler and 23 of 34 on litestar. They differed
 most on litestar's repeated fields: 0 of 10 worth changing for one, 5 of 10 for the other.
 
-**2. Each fixer leaves ruff, the rules check and the tests as they were: met by both.****
+**2. Each fixer leaves ruff, the rules check and the tests as they were: met by both.**
 
 | Fixer, on all of basstler | Changed | Left alone, with the reason listed | ruff, rules check |
 |---|---|---|---|
