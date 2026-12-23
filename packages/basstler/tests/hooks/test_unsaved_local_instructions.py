@@ -233,17 +233,23 @@ def test_a_file_that_is_no_utf_8_is_copied(
 ):
     """
     An editor may write another encoding, which macOS's text tools stop at.
+
+    The start after finds the file the first one wrote.
     """
-    stub_bin.install(executable_name="tr", stub_name="text_tool_of_macos")
+    for executable_name in ("tr", "awk", "grep"):
+        stub_bin.install(
+            executable_name=executable_name, stub_name="text_tool_of_macos"
+        )
     edited = "- un café\n".encode("latin-1")
     local_instructions(session_repository).write_bytes(edited)
 
-    start_session(
-        session_repository,
-        **{
-            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
-        },
-    )
+    for _ in range(2):
+        start_session(
+            session_repository,
+            **{
+                SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+            },
+        )
 
     (copy,) = kept_copies(session_repository)
     assert copy.read_bytes() == edited
@@ -332,7 +338,7 @@ def test_no_file_stays_of_a_copy_that_failed(
     It would count as one of the copies kept, and push out a real one.
     """
     TextFile(path=local_instructions(session_repository)).write(text=EDIT)
-    stub_bin.install(executable_name="cp", stub_name="copy_on_full_disk")
+    stub_bin.install(executable_name="cp", stub_name="copying_on_full_disk")
 
     start_session(
         session_repository,
@@ -425,9 +431,10 @@ def test_a_directory_in_place_of_the_file_does_not_stop_the_start(
     """
     local_instructions(session_repository).mkdir()
 
-    start_session(session_repository)
+    output = start_session(session_repository)
 
     assert kept_copies(session_repository) == []
+    assert f"{SummaryLine.UNSAVED_EDITS}:" not in output
 
 
 def test_copies_made_without_a_record_push_out_none(

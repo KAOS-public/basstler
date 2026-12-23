@@ -163,7 +163,10 @@ work is already underway rather than being started:
 - **The record is an update, not a first draft.** Refresh the PR-progress note
   (`save-pr-progress.sh --branch <the branch> --source <file>`) and the pull request
   description to say what is true now, replacing what turned out to be wrong rather
-  than adding to it. What the resolution was, and why, belongs in the pull request.
+  than adding to it. In a clone that has not read that branch's progress yet, the first
+  save stops where the notes branch already holds some and leaves both versions in the
+  file: join them and save again. What the resolution was, and why, belongs in the pull
+  request.
 - **Whether the pull request goes back to draft after the push** depends on
   why it is out of draft, which its state tells apart:
   - **Promoted** — an upstream pull request opened from its branch is still

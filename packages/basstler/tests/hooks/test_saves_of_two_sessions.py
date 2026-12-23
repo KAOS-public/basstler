@@ -6,6 +6,8 @@ standing in for the notes remote.
 
 from __future__ import annotations
 
+import os
+import stat
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -20,10 +22,11 @@ from basstler.locations import (
 )
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import SearchPathVariable
+from basstler_testing.constants.environment import FileMode, SearchPathVariable
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import PersonalNotesPath
 from basstler_testing.executable_stubs import (
+    NEEDS_EXECUTABLE_BIT,
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
 )
@@ -409,6 +412,154 @@ def test_notes_that_are_no_utf_8_are_saved_and_merged(
     assert saving.returncode == 0, saving.stderr
     assert saved_blob.stdout == expected_blob.stdout
     assert both.read_bytes() in path.read_bytes()
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_two_versions_that_are_no_utf_8_are_not_saved_before_they_are_joined(
+    two_session_repository: ScratchRepository, stub_bin: ExecutableStubDirectory
+):
+    """
+    The tool looking for them reads the file itself, not its standard input.
+    """
+    ours = "- Un café.\n"
+    NOTES.save_from_another_session(two_session_repository, FIRST)
+    NOTES.start_session(two_session_repository)
+    NOTES.save_from_another_session(two_session_repository, "- Theirs.\n")
+    NOTES.edit(two_session_repository, ours)
+    path = NOTES.local_instructions(two_session_repository).path
+    path.write_bytes(path.read_bytes().replace(ours.encode(), ours.encode("latin-1")))
+    for executable_name in ("awk", "grep"):
+        stub_bin.install(
+            executable_name=executable_name, stub_name="text_tool_of_macos"
+        )
+    environment = {
+        SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+    }
+
+    stops = [NOTES.save(two_session_repository, **environment) for _ in range(2)]
+
+    assert [stop.returncode for stop in stops] == [1, 1]
+    assert NOTES.saved(two_session_repository) == "- Theirs.\n"
+
+
+# %% a text that cannot be written, and one that is not a plain file
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+@pytest.mark.parametrize("executable_name", ["cp", "cat"])
+def test_edits_outlive_a_disk_too_full_for_the_merged_text(
+    two_session_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    executable_name: str,
+):
+    """
+    They are on no branch yet, so the file is all that holds them.
+    """
+    NOTES.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    NOTES.start_session(two_session_repository)
+    theirs = "- Theirs.\n" + MIDDLE + LAST
+    NOTES.save_from_another_session(two_session_repository, theirs)
+    NOTES.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    unsaved = NOTES.local_instructions(two_session_repository).read()
+    stub_bin.install(executable_name=executable_name, stub_name="copying_on_full_disk")
+
+    saving = NOTES.save(
+        two_session_repository,
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+        },
+    )
+
+    assert saving.returncode != 0
+    assert NOTES.local_instructions(two_session_repository).read() == unsaved
+    assert NOTES.saved(two_session_repository) == theirs
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_progress_in_a_file_outlives_a_disk_too_full_for_the_merged_text(
+    two_session_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    The file named with ``--source`` is written the same way.
+    """
+    PROGRESS.save_from_another_session(two_session_repository, "- Theirs.\n")
+    source = TextFile(path=tmp_path / "progress.md")
+    source.write(text="- Ours.\n")
+    stub_bin.install(executable_name="cp", stub_name="copying_on_full_disk")
+
+    saving = PROGRESS.save(
+        two_session_repository,
+        "--branch",
+        ScratchBranch.WORK,
+        "--source",
+        source.path.as_posix(),
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+        },
+    )
+
+    assert saving.returncode != 0
+    assert source.read() == "- Ours.\n"
+
+
+@NEEDS_EXECUTABLE_BIT
+def test_a_merge_leaves_the_file_a_link_with_its_permissions(
+    two_session_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    A person may keep the file elsewhere and link it into the project.
+    """
+    NOTES.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    NOTES.start_session(two_session_repository)
+    NOTES.save_from_another_session(
+        two_session_repository, "- Theirs.\n" + MIDDLE + LAST
+    )
+    NOTES.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    path = NOTES.local_instructions(two_session_repository).path
+    kept_elsewhere = path.rename(tmp_path / "kept-elsewhere.md")
+    kept_elsewhere.chmod(FileMode.EXECUTABLE)
+    target = Path(os.path.relpath(kept_elsewhere, start=path.parent))
+    path.symlink_to(target)
+
+    saving = NOTES.save(two_session_repository)
+
+    assert saving.returncode == 0, saving.stderr
+    assert path.readlink() == target
+    assert stat.S_IMODE(kept_elsewhere.stat().st_mode) == FileMode.EXECUTABLE
+    assert NOTES.text(two_session_repository) == "- Theirs.\n" + MIDDLE + "- Ours.\n"
+
+
+# %% a save this worktree cannot record
+
+
+@either_section
+def test_a_save_that_went_through_is_reported_though_it_cannot_be_recorded(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    The edits are on the notes branch by then.
+    """
+    document.save_from_another_session(two_session_repository, MIDDLE)
+    document.start_session(two_session_repository)
+    document.edit(two_session_repository, FIRST)
+    recorded = document.save(two_session_repository)
+    references = two_session_repository.run_git(
+        "for-each-ref", "--format=%(refname)", "refs/worktree/basstler/read-notes/"
+    ).stdout.splitlines()
+    for reference in references:
+        lock = two_session_repository.project_root / ".git" / f"{reference}.lock"
+        lock.touch()
+    document.edit(two_session_repository, LAST)
+
+    saving = document.save(two_session_repository)
+
+    assert references
+    assert saving.returncode == 0, saving.stderr
+    assert saving.stdout == recorded.stdout
+    assert any(reference in saving.stderr for reference in references)
+    assert document.saved(two_session_repository) == LAST
 
 
 # %% notes written without the section

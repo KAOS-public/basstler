@@ -104,7 +104,7 @@ cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
 git -C "${SCRATCH_DIR}" add "${NOTES_PATH}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
-  record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
+  record_saved_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
   echo "No changes to save - '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
   exit 0
 fi
@@ -115,7 +115,8 @@ commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
 # the same remote the notes came from - see fetch_personal_notes_branch.
 push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 [ "${HAS_NOTES_SECTION}" = "1" ] \
-  || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
-record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
+  || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)" \
+  || say_save_was_not_recorded
+record_saved_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
 
 echo "Saved '${NOTES_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."

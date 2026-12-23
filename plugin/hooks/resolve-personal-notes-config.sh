@@ -318,6 +318,26 @@ local_instructions_have_section() {
       | LC_ALL=C grep -axF -e "<!-- BEGIN-$1 -->")" ]
 }
 
+# replace_file_text <file>: puts the text on standard input into <file>, which keeps its
+# permissions and stays a link if it is one. The new text is complete before it takes the
+# place of the old, so a full disk leaves the old one.
+replace_file_text() {
+  local target="$1" link beside
+  while [ -L "${target}" ]; do
+    link="$(readlink "${target}")"
+    case "${link}" in
+      /*) target="${link}" ;;
+      *) target="$(dirname "${target}")/${link}" ;;
+    esac
+  done
+  beside="$(mktemp "${target}.XXXXXX")" || return 1
+  if ! { cp -p "${target}" "${beside}" && cat > "${beside}" && mv -f "${beside}" "${target}"; }; then
+    rm -f "${beside}"
+    echo "'$1' could not be written, so it was left as it is." >&2
+    return 1
+  fi
+}
+
 # replace_local_instructions_section <NAME> <file>: puts the text of <file> between those
 # markers.
 replace_local_instructions_section() {
@@ -329,7 +349,7 @@ replace_local_instructions_section() {
     !inside
     $0 == begin { inside = 1; while ((getline line < file) > 0) print line }
   ' > "${replaced}"
-  cat "${replaced}" > "${CLAUDE_LOCAL_MD}"
+  replace_file_text "${CLAUDE_LOCAL_MD}" < "${replaced}"
   rm -f "${replaced}"
 }
 
@@ -352,6 +372,18 @@ read_notes_text() {
 # record_read_notes <path>: records the text on standard input as that text.
 record_read_notes() {
   git update-ref "$(read_notes_reference "$1")" "$(git hash-object -w --stdin)"
+}
+
+# say_save_was_not_recorded: says that a save stands though git refused to record it.
+say_save_was_not_recorded() {
+  echo "The save went through, but this worktree could not record what it saved (above), so the" >&2
+  echo "next save may take it for a change of another session." >&2
+}
+
+# record_saved_notes <path>: records the text on standard input, which was just saved, as that
+# text. Never fails, since the save stands.
+record_saved_notes() {
+  record_read_notes "$1" || say_save_was_not_recorded
 }
 
 # merge_saved_notes <path> <file> <command...>: merges into <file> what another session

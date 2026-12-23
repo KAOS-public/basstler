@@ -110,7 +110,7 @@ fi
 # Puts the progress in the file $1 where the session edits it.
 show_merged_progress() {
   if [ -n "${SOURCE_FILE}" ]; then
-    cp "$1" "${SOURCE_FILE}"
+    replace_file_text "${SOURCE_FILE}" < "$1"
   else
     replace_local_instructions_section PR-PROGRESS "$1"
   fi
@@ -135,13 +135,13 @@ cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
 git -C "${SCRATCH_DIR}" add --all -- "${PR_PROGRESS_DIRECTORY}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
-  record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
+  record_saved_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
   echo "No changes to save - '${PROGRESS_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
   exit 0
 fi
 
 commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
 push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
-record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
+record_saved_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
 
 echo "Saved '${PROGRESS_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
