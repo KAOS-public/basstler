@@ -48,7 +48,7 @@ class JobOutputReader(ABC):
         self, *, repository: Repository, job_identifier: int
     ) -> list[CheckRunAnnotation] | None:
         """
-        Read the lines a job's check run flagged.
+        Read the first page of the lines a job's check run flagged.
 
         :param repository: The repository the job ran in.
         :param job_identifier: The job, whose number is its check run's.

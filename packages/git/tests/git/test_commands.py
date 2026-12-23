@@ -16,6 +16,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import (
+    GitFileMode,
     GitCommandFailed,
     GitCommandResult,
     GitCommandRunner,
@@ -54,6 +55,66 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     )
 
     assert git.file_at(commit=commit, path="notes.txt") == text
+
+
+# %% whitespace around a file's text
+
+
+@pytest.mark.parametrize(
+    "text", ["  an indented first line", "\na blank first line", "a blank last line\n"]
+)
+def test_a_file_reads_back_with_the_whitespace_around_its_text(
+    tmp_path: Path, text: str
+) -> None:
+    """
+    Only the final newline is left out, the one committing the text adds.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+
+    commit = git.commit_files(
+        parent=None, files={"notes.txt": text}, message="Add notes"
+    )
+
+    assert git.file_at(commit=commit, path="notes.txt") == text
+    assert git.read_file_at(commit=commit, path="notes.txt") == text
+
+
+# %% a committed file's mode
+
+
+def test_a_rewritten_file_stays_executable(tmp_path: Path) -> None:
+    """
+    Writing an executable file's text again leaves it one; a new file is none.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    created = git.commit_files(
+        parent=None, files={"run it.sh": "first", "notes.txt": "first"}, message="Start"
+    )
+    git.run("reset", "--quiet", "--hard", created)
+    git.run("update-index", "--chmod=+x", "run it.sh")
+    start = git.run("commit-tree", git.run("write-tree"), "-m", "Make it executable")
+
+    commit = git.commit_files(
+        parent=start,
+        files={"run it.sh": "second", "notes.txt": "second", "new.txt": "new"},
+        message="Write all",
+    )
+
+    modes = {
+        path: git.run("ls-tree", commit, "--", path).split()[0]
+        for path in ("run it.sh", "notes.txt", "new.txt")
+    }
+    assert modes == {
+        "run it.sh": GitFileMode.EXECUTABLE,
+        "notes.txt": GitFileMode.REGULAR,
+        "new.txt": GitFileMode.REGULAR,
+    }
 
 
 # %% a file that cannot be read
@@ -109,6 +170,28 @@ def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> 
 # %% merging two commits
 
 
+def test_the_paths_left_conflicted_are_named_as_they_are(tmp_path: Path) -> None:
+    """
+    A name git would quote in a listing for people is read without the quoting, and one
+    starting with a space keeps it.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet", "--initial-branch=main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    names = (" after a space.txt", "a spaced name.txt", "plain.txt", "überblick.txt")
+    first, second = (
+        git.commit_files(parent=None, files=dict.fromkeys(names, text), message=text)
+        for text in ("first", "second")
+    )
+    git.run("reset", "--quiet", "--hard", first)
+
+    merge = git.attempt("merge", "--allow-unrelated-histories", second)
+
+    assert not merge.succeeded
+    assert git.unmerged_paths() == names
+
+
 def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     """
     The merge commit records both merged commits, in order, as its parents.
@@ -135,6 +218,65 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     assert git.run("rev-list", "--parents", "--max-count=1", merge.object_hash) == (
         f"{merge.object_hash} {first.object_hash} {second.object_hash}"
     )
+
+
+# %% the worktree a branch is checked out in
+
+
+@pytest.fixture
+def checkout(tmp_path: Path) -> GitCommandRunner:
+    """
+    :return: Git in a repository with one commit, on its ``main``.
+    """
+    git = GitCommandRunner(working_directory=tmp_path / "checkout")
+    git.working_directory.mkdir()
+    git.run("init", "--quiet", "--initial-branch=main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    commit = git.commit_files(parent=None, files={}, message="Start")
+    git.run("reset", "--quiet", "--hard", commit)
+    return git
+
+
+def test_the_worktree_holding_a_branch_is_found_from_any_other(
+    checkout: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    A branch no worktree has checked out, and one that is not there, are held by none.
+    """
+    checkout.run("branch", "idle")
+    other = tmp_path / "a wörktree"
+    checkout.run("worktree", "add", "--quiet", "-b", "topic", other.as_posix())
+    in_other = GitCommandRunner(working_directory=other)
+
+    assert (
+        in_other.worktree_holding(branch="main") == checkout.working_directory.resolve()
+    )
+    assert checkout.worktree_holding(branch="topic") == other.resolve()
+    assert checkout.worktree_holding(branch="idle") is None
+    assert checkout.worktree_holding(branch="missing") is None
+
+
+@pytest.mark.parametrize("locked", [False, True])
+@pytest.mark.parametrize("replaced", [False, True])
+def test_a_directory_that_is_no_worktree_anymore_holds_no_branch(
+    checkout: GitCommandRunner, locked: bool, replaced: bool
+) -> None:
+    """
+    Git still lists a worktree whose link to the repository is gone.
+
+    Commands run there work on the checkout around it, or on the repository put in its
+    place.
+    """
+    inside = checkout.working_directory / "inside"
+    checkout.run("worktree", "add", "--quiet", "-b", "topic", inside.as_posix())
+    if locked:
+        checkout.run("worktree", "lock", inside.as_posix())
+    (inside / ".git").unlink()
+    if replaced:
+        GitCommandRunner(working_directory=inside).run("init", "--quiet")
+
+    assert checkout.worktree_holding(branch="topic") is None
 
 
 # %% a network command that gets no answer in time

@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from basstler.git.branch import Branch
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
 from basstler.github.pull_request_state import (
     ForkLineage,
     LivePullRequests,
@@ -124,7 +124,10 @@ class ItemClassifier(HasPublishedPlanPages):
             if self.plan.handover_record is not None
             else self._drift_description_of(item=item)
         )
-        if item.live_state is LiveState.REPOSITORY_UNREADABLE:
+        if item.live_state in {
+            LiveState.REPOSITORY_UNREADABLE,
+            LiveState.NOT_CHECKED,
+        }:
             repository = self.plan.repository_of(item=item)
             item.access_warning = self.access_warning_of(
                 repository=repository,
@@ -292,11 +295,16 @@ class ItemClassifier(HasPublishedPlanPages):
         *, repository: Repository, refusal: GitHubRequestFailed
     ) -> str:
         """
-        :param repository: The repository the token is not granted.
+        :param repository: The repository that was not read.
         :param refusal: GitHub's refusal of its read.
         :return: What an item on it shows: that its live state is missing, why, and how
-            to grant the build's read token access.
+            to grant the build's read token access, or when to build again.
         """
+        if isinstance(refusal, GitHubRateLimitReached):
+            return (
+                "this item shows no live state: "
+                f"{refusal.describe_unread_repository(repository=repository)}"
+            )
         return (
             f"the build cannot read {repository}, so this item shows no live state: "
             f"{refusal.error_message()}; {PlanSiteSecret.private_repository_correction}"

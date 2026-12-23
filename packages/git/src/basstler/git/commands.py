@@ -13,7 +13,7 @@ import signal
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
@@ -34,7 +34,7 @@ from basstler.git.remote_traffic import (
 )
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 
 # %% git's options and output
 
@@ -57,7 +57,8 @@ class GitOutputMarker(StrEnum):
     PATH_TERMINATOR = "\0"
     """
     Ends each path git lists under
-    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`.
+    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`, and each file name
+    ``git grep`` prints under :attr:`basstler.git.command_options.GitOption.NUL_AFTER_FILE_NAME`.
     """
 
     UNCOUNTED_LINES = "-"
@@ -79,6 +80,22 @@ class GitMergeTreeExitCode(ExitCode):
     CONFLICT = 1
     """
     The merge conflicts in at least one file.
+    """
+
+
+class GitFileMode(StrEnum):
+    """
+    The mode a commit records a file with.
+    """
+
+    REGULAR = "100644"
+    """
+    A file that is only read and written.
+    """
+
+    EXECUTABLE = "100755"
+    """
+    A file that can be run.
     """
 
 
@@ -198,7 +215,8 @@ class GitCommandResult:
     """
     output: str
     """
-    Git's stripped stdout.
+    Git's stdout, stripped unless the command was run to keep its whitespace; a byte
+    that is not UTF-8 is kept as the lone surrogate Python stands in for it.
     """
     error_output: str
     """
@@ -213,18 +231,20 @@ class GitCommandResult:
         exit_status: int,
         output: str,
         error_output: str,
+        strip_output: bool,
     ) -> Self:
         """
         :param arguments: The git subcommand and its arguments, as invoked.
         :param exit_status: The status git exited with.
         :param output: What it wrote to stdout.
         :param error_output: What it wrote to stderr.
+        :param strip_output: Whether to leave out the whitespace around the stdout.
         :return: The finished command.
         """
         return cls(
             arguments=arguments,
             exit_status=exit_status,
-            output=output.strip(),
+            output=output.strip() if strip_output else output,
             error_output=CredentialRedaction.from_environment().redacted(
                 text=error_output.strip()
             ),
@@ -456,7 +476,10 @@ class GitCommandRunner:
         return None
 
     def attempt(
-        self, *arguments: str, environment: Mapping[str, str] | None = None
+        self,
+        *arguments: str,
+        environment: Mapping[str, str] | None = None,
+        strip_output: bool = True,
     ) -> GitCommandResult:
         """
         Run a command whose failure is an expected outcome.
@@ -464,6 +487,7 @@ class GitCommandRunner:
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set for this command on top of the process's
             own.
+        :param strip_output: Whether to leave out the whitespace around git's stdout.
         :return: The finished command.
         """
         variables = environment or {}
@@ -477,6 +501,7 @@ class GitCommandRunner:
                 exit_status=process.returncode,
                 output=output,
                 error_output=error_output,
+                strip_output=strip_output,
             )
         channel = FiledRemoteTraffic if os.name == "nt" else PipedRemoteTraffic
         with channel.watched() as traffic:
@@ -498,6 +523,7 @@ class GitCommandRunner:
                     exit_status=process.returncode,
                     output=output,
                     error_output=error_output,
+                    strip_output=strip_output,
                 )
             self._kill_process_tree(process=process)
             process.communicate()
@@ -528,7 +554,8 @@ class GitCommandRunner:
             cwd=self.working_directory,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            encoding="utf-8",
+            encoding=UTF_8,
+            errors="surrogateescape",
             env={**os.environ, **environment},
             pass_fds=inherited_descriptors,
             start_new_session=has_own_session,
@@ -663,8 +690,8 @@ class GitCommandRunner:
         :return: Its text without the final newline, or ``None`` when the commit has
             no such file.
         """
-        shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
-        return shown.output if shown.succeeded else None
+        shown = self.show_file(commit=commit, path=path)
+        return shown.output.removesuffix("\n") if shown.succeeded else None
 
     def read_file_at(self, *, commit: str, path: str | PurePath) -> str | None:
         """
@@ -674,7 +701,19 @@ class GitCommandRunner:
         """
         if not self.paths_at(path, commit=commit):
             return None
-        return self.run("show", f"{commit}:{PurePosixPath(path)}")
+        shown = self.show_file(commit=commit, path=path).raise_if_failed()
+        return shown.output.removesuffix("\n")
+
+    def show_file(self, *, commit: str, path: str | PurePath) -> GitCommandResult:
+        """
+        :param commit: The commit to read from.
+        :param path: The file's path from the commit's root.
+        :return: The command printing the file's text as it is, failed when git cannot
+            read it.
+        """
+        return self.attempt(
+            "show", f"{commit}:{PurePosixPath(path)}", strip_output=False
+        )
 
     def paths_at(
         self, *paths: str | PurePath, commit: str
@@ -702,6 +741,25 @@ class GitCommandRunner:
             if path
         )
 
+    def executable_paths(self, *, commit: str) -> frozenset[PurePosixPath]:
+        """
+        :param commit: The commit to list.
+        :return: The path of every executable file the commit holds.
+        :raises GitCommandFailed: If the commit does not resolve.
+        """
+        listed = self.run(
+            "ls-tree",
+            GitOption.FULL_TREE,
+            GitOption.RECURSIVE,
+            GitOption.NUL_TERMINATED,
+            commit,
+        )
+        return frozenset(
+            PurePosixPath(entry.partition(GitOutputMarker.FIELD_SEPARATOR)[2])
+            for entry in listed.split(GitOutputMarker.PATH_TERMINATOR)
+            if entry.startswith(GitFileMode.EXECUTABLE)
+        )
+
     def commit_files(
         self,
         *,
@@ -713,7 +771,8 @@ class GitCommandRunner:
     ) -> str:
         """
         Commit files on top of a commit without touching the working tree or the index,
-        keeping every file of the parent not given or removed.
+        keeping every file of the parent not given or removed, and an executable file
+        executable.
 
         :param parent: The commit to build on, ``None`` for a commit with no parent.
         :param files: What to write, by path, each without its final newline.
@@ -723,6 +782,7 @@ class GitCommandRunner:
         :param removed_paths: The parent's files the commit leaves out, by path.
         :return: The new commit.
         """
+        executable = self.executable_paths(commit=parent) if parent else frozenset()
         with tempfile.TemporaryDirectory() as scratch:
             index = {
                 GitVariable.INDEX_FILE: (
@@ -734,11 +794,16 @@ class GitCommandRunner:
             for path, text in files.items():
                 TextFile(path=blob_file).write(text=text + "\n")
                 blob = self.run("hash-object", GitOption.WRITE_OBJECT, str(blob_file))
+                mode = (
+                    GitFileMode.EXECUTABLE
+                    if PurePosixPath(path) in executable
+                    else GitFileMode.REGULAR
+                )
                 self.run(
                     "update-index",
                     GitOption.ADD_TO_INDEX,
                     GitOption.CACHE_INFO,
-                    f"100644,{blob},{path}",
+                    f"{mode},{blob},{path}",
                     environment=index,
                 )
             for path in removed_paths:
@@ -858,6 +923,43 @@ class GitCommandRunner:
         """:return: The branch whose content a push would move."""
         return self.run("branch", GitOption.SHOW_CURRENT)
 
+    def worktree_holding(self, *, branch: str) -> Path | None:
+        """
+        :param branch: A branch name.
+        :return: The directory of the worktree, this checkout included, that has the
+            branch checked out, ``None`` when none that is still there has.
+        """
+        for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
+            location, *attributes = worktree.splitlines()
+            directory = Path(location.removeprefix("worktree "))
+            if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
+                directory=directory
+            ):
+                return directory
+        return None
+
+    def is_worktree(self, *, directory: Path) -> bool:
+        """
+        :param directory: A directory git lists as a worktree.
+        :return: Whether git commands run in it work on it, rather than on a checkout
+            around it or another repository, as they do once its link to this one is
+            gone.
+        """
+        if not directory.is_dir():
+            return False
+        found = replace(self, working_directory=directory).attempt(
+            "rev-parse",
+            GitOption.ABSOLUTE_PATHS,
+            GitOption.TOP_LEVEL,
+            GitOption.COMMON_GIT_DIRECTORY,
+        )
+        common_directory = self.run(
+            "rev-parse", GitOption.ABSOLUTE_PATHS, GitOption.COMMON_GIT_DIRECTORY
+        )
+        return found.succeeded and [
+            Path(line).resolve() for line in found.output.splitlines()
+        ] == [directory.resolve(), Path(common_directory).resolve()]
+
     def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
         :param message: The merge commit's message.
@@ -898,8 +1000,18 @@ class GitCommandRunner:
 
     def unmerged_paths(self) -> tuple[str, ...]:
         """:return: The paths the integration that just failed left conflicted."""
-        unmerged = self.attempt("diff", GitOption.NAME_ONLY, GitOption.UNMERGED_ONLY)
-        return tuple(path for path in unmerged.output.splitlines() if path)
+        unmerged = self.attempt(
+            "diff",
+            GitOption.NAME_ONLY,
+            GitOption.UNMERGED_ONLY,
+            GitOption.NUL_TERMINATED,
+            strip_output=False,
+        )
+        return tuple(
+            path
+            for path in unmerged.output.split(GitOutputMarker.PATH_TERMINATOR)
+            if path
+        )
 
     def push(self, *, proposed: ProposedPush) -> GitCommandResult:
         """
@@ -988,8 +1100,8 @@ class TransientGitSetting:
 
 class CommitTrailer(StrEnum):
     """
-    The trailer keys basstler writes into the commits it makes, and later recognises
-    those commits by.
+    The trailer keys basstler recognises commits by, most of which it writes into the
+    commits it makes itself.
     """
 
     RESTACKED_PARENT = "Restacked-parent"
@@ -1006,6 +1118,11 @@ class CommitTrailer(StrEnum):
     """
     The identifier of the upstream-reviews request whose branch the commit is on,
     marking the branch as basstler's own rather than one a person made.
+    """
+
+    CODE_MODIFICATION_PLAN = "Code-Modification-Plan"
+    """
+    Names a code modification plan the commit applied, so review triage can replay it.
     """
 
 

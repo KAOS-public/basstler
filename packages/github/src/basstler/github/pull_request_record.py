@@ -17,6 +17,7 @@ from typing import Any
 
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
+from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState
 
 PullRequestRecord = Mapping[str, Any]
@@ -323,13 +324,23 @@ class PullRequestHead:
             return None
         return head.get(PullRequestHeadKey.COMMIT)
 
+    def is_on(self, *, repository: Repository) -> bool:
+        """
+        :param repository: A repository.
+        :return: Whether the head is a branch of it.
+        """
+        return (
+            self.repository is not None
+            and Repository.parse(text=self.repository) == repository
+        )
+
     @classmethod
     def numbers_by_branch(
-        cls, *, records: Iterable[PullRequestRecord], repository: str
+        cls, *, records: Iterable[PullRequestRecord], repository: Repository
     ) -> dict[str, int]:
         """
         :param records: Fetched pull requests.
-        :param repository: The ``owner/name`` of a repository their heads may live in.
+        :param repository: A repository their heads may live in.
         :return: The number of the pull request opened from each branch of *repository*.
         :raises MissingPullRequestFieldError: If a record omits its number or its head.
         """
@@ -337,7 +348,7 @@ class PullRequestHead:
         for record in records:
             number = int(PullRequestField.NUMBER.read(record=record))
             head = cls.from_record(record=record, number=number)
-            if head.repository == repository:
+            if head.is_on(repository=repository):
                 numbers_by_branch[head.branch] = number
         return numbers_by_branch
 

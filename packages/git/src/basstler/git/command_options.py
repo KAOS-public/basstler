@@ -122,6 +122,11 @@ class GitOption(StrEnum):
     Exits with status 2 when no reference matches.
     """
 
+    EXTENDED_REGULAR_EXPRESSION = "--extended-regexp"
+    """
+    Reads the pattern as a POSIX extended regular expression.
+    """
+
     FAST_FORWARD_ONLY = "--ff-only"
     """
     Refuses a merge that is not a fast-forward.
@@ -287,6 +292,11 @@ class GitOption(StrEnum):
     Leaves ``FETCH_HEAD`` to whoever else fetches.
     """
 
+    NUL_AFTER_FILE_NAME = "--null"
+    """
+    Ends each file name in the output with a NUL byte instead of a colon.
+    """
+
     NUL_TERMINATED = "-z"
     """
     Ends each path with :attr:`basstler.git.commands.GitOutputMarker.PATH_TERMINATOR`
@@ -311,6 +321,11 @@ class GitOption(StrEnum):
     ONTO = "--onto"
     """
     Replays the commits onto the commit named next.
+    """
+
+    ONLY_MATCHING = "--only-matching"
+    """
+    Prints only the matched part of each matching line.
     """
 
     PARENT = "-p"
@@ -339,9 +354,14 @@ class GitOption(StrEnum):
     Lists only the references at the commit given as its value.
     """
 
+    NO_OVERWRITE_IGNORED = "--no-overwrite-ignore"
+    """
+    Refuses a merge that would write over a file git ignores.
+    """
+
     PORCELAIN = "--porcelain"
     """
-    Prints the status in the stable format meant for scripts.
+    Prints the status or the worktrees in the stable format meant for scripts.
     """
 
     PREFIX = "--prefix"
@@ -409,6 +429,11 @@ class GitOption(StrEnum):
     Compares the index instead of the working tree.
     """
 
+    SHOW_TOP_LEVEL = "--show-toplevel"
+    """
+    Prints the root of the working tree.
+    """
+
     SUBJECT_FORMAT = "--format=%s"
     """
     Prints each commit's subject line and nothing else.
@@ -422,6 +447,11 @@ class GitOption(StrEnum):
     TAGS = "--tags"
     """
     Lists only tags.
+    """
+
+    TOP_LEVEL = "--show-toplevel"
+    """
+    Prints the root directory of the worktree the command runs in.
     """
 
     TRACKED_FILES_ONLY = "--untracked-files=no"
