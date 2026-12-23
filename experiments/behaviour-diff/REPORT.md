@@ -1,5 +1,7 @@
 # Behaviour diff: what changed code now does
 
+An independent judge agrees not to land it and corrects two claims below: see [JUDGE.md](JUDGE.md).
+
 **In one line:** a difference on the page is almost always real, but basstler's own tests already catch
 as many changes as it shows. Do not land it as a check.
 
