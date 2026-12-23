@@ -1967,6 +1967,11 @@ class SuiteInstallProgram(PathEnumeration):
     Prints a character outside ASCII.
     """
 
+    FAILING = DIRECTORY / "failing_install.py"
+    """
+    Prints why it failed and exits with an error.
+    """
+
 
 class StraceTrace(PathEnumeration):
     """

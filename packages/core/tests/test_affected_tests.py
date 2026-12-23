@@ -688,6 +688,16 @@ class InterruptedRun(JournaledRun):
     A run the user interrupts during the first suite, once the second install started.
     """
 
+    capture: pytest.CaptureFixture[str]
+    """
+    What captures the output of the run.
+    """
+
+    start_timeout_seconds: float = 30.0
+    """
+    How long the second install may take to start before the test fails.
+    """
+
     def sync_call(self, *, distribution: Distribution) -> ProgramCall:
         """
         Every install but the first takes longer than the test.
@@ -697,12 +707,32 @@ class InterruptedRun(JournaledRun):
 
     def pytest_status(self, *, suite: PytestSuite, variables: Mapping[str, str]) -> int:
         """
-        Interrupt once the second install wrote that it started.
+        Interrupt once the second install wrote that it started, with what the run had
+        printed until then.
         """
         second_start = f"{self.suites[1].distribution} {JournalEvent.STARTED}"
+        deadline = time.monotonic() + self.start_timeout_seconds
         while second_start not in self.journal.read().splitlines():
+            assert time.monotonic() < deadline, "the second install never started"
             time.sleep(0.01)
-        raise KeyboardInterrupt
+        raise KeyboardInterrupt(self.capture.readouterr().out)
+
+
+@dataclass(frozen=True, kw_only=True)
+class Interruption:
+    """
+    A run that was interrupted while its second environment was being installed.
+    """
+
+    run: InterruptedRun
+    """
+    The run.
+    """
+
+    output_before: str
+    """
+    What the run had printed when it was interrupted.
+    """
 
 
 @pytest.fixture
@@ -716,48 +746,51 @@ def journal(tmp_path: Path) -> TextFile:
 
 
 @pytest.fixture
-def interrupted_run(
-    suite_run: SuiteRun, journal: TextFile, without_playwright: None
-) -> InterruptedRun:
+def interruption(
+    suite_run: SuiteRun,
+    journal: TextFile,
+    capsys: pytest.CaptureFixture[str],
+    without_playwright: None,
+) -> Interruption:
     """
-    A run that was interrupted while its second environment was being installed.
+    A run of every suite, interrupted.
     """
-    run = InterruptedRun(workspace=suite_run.workspace, journal=journal)
-    with pytest.raises(KeyboardInterrupt):
+    run = InterruptedRun(workspace=suite_run.workspace, journal=journal, capture=capsys)
+    with pytest.raises(KeyboardInterrupt) as interrupt:
         run.failed_suites(suites=run.suites)
-    return run
+    (output_before,) = interrupt.value.args
+    return Interruption(run=run, output_before=output_before)
 
 
 def test_an_interrupt_ends_the_running_install_and_starts_no_other(
-    interrupted_run: InterruptedRun,
+    interruption: Interruption,
 ):
     """
     The second install never writes that it ended, and no third one starts.
     """
-    first, second = (suite.distribution for suite in interrupted_run.suites[:2])
+    first, second = (suite.distribution for suite in interruption.run.suites[:2])
 
-    assert interrupted_run.journal.read().splitlines() == [
+    assert interruption.run.journal.read().splitlines() == [
         f"{first} {JournalEvent.STARTED}",
         f"{first} {JournalEvent.ENDED}",
         f"{second} {JournalEvent.STARTED}",
     ]
 
 
-def test_an_install_is_named_as_it_starts(
-    capsys: pytest.CaptureFixture[str], interrupted_run: InterruptedRun
-):
+def test_an_install_is_named_as_it_starts(interruption: Interruption):
     """
-    The second install never ended, so what is shown of it was shown at its start.
+    The second install was still running when the run was interrupted, and was named.
     """
-    first, second = (suite.distribution for suite in interrupted_run.suites[:2])
+    run = interruption.run
+    first, second = (suite.distribution for suite in run.suites[:2])
 
     assert [
         line
-        for line in capsys.readouterr().out.splitlines()
-        if line.startswith(interrupted_run.install_announcement(distribution=""))
+        for line in interruption.output_before.splitlines()
+        if line.startswith(run.install_announcement(distribution=""))
     ] == [
-        interrupted_run.install_announcement(distribution=first),
-        interrupted_run.install_announcement(distribution=second),
+        run.install_announcement(distribution=first),
+        run.install_announcement(distribution=second),
     ]
 
 
@@ -800,20 +833,33 @@ def test_everything_the_installs_of_a_suite_print_is_shown(
     ]
 
 
+def installation_by(program: SuiteInstallProgram) -> SuiteInstallation:
+    """
+    :return: How installing an environment with *program* ended.
+    """
+    with BackgroundInstaller() as installer:
+        return installer.run_program(
+            call=ProgramCall(program=sys.executable, arguments=(str(program.value),)),
+            variables=os.environ,
+        )
+
+
 def test_what_an_install_prints_is_kept_in_ascii():
     """
     A Windows console may encode none of a progress bar's characters.
     """
-    with BackgroundInstaller() as installer:
-        installation = installer.run_program(
-            call=ProgramCall(
-                program=sys.executable,
-                arguments=(str(SuiteInstallProgram.DRAWING_PROGRESS_BAR.value),),
-            ),
-            variables=os.environ,
-        )
+    assert installation_by(
+        SuiteInstallProgram.DRAWING_PROGRESS_BAR
+    ) == SuiteInstallation(succeeded=True, output="? 100%\n")
 
-    assert installation == SuiteInstallation(succeeded=True, output="? 100%\n")
+
+def test_an_install_that_exits_with_an_error_did_not_succeed():
+    """
+    A suite must not run in an environment that is only partly installed.
+    """
+    assert installation_by(SuiteInstallProgram.FAILING) == SuiteInstallation(
+        succeeded=False, output="no such package\n"
+    )
 
 
 # %% a run recording what each suite reads
