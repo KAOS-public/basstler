@@ -89,6 +89,12 @@ jobs:
       - name: Check the docstring formatter runs from the development tools
         run: python scripts/format_docstrings.py scripts/format_docstrings.py
 
+      - name: Check the docstring formatter leaves a file ruff cannot parse alone
+        run: |
+          unparsable_file="$(mktemp --directory)/unparsable.py"
+          printf 'def unparsable(:\n' > "$unparsable_file"
+          python scripts/format_docstrings.py "$unparsable_file"
+
       # Which files of the pull request need review, in the run's summary.
       - name: Triage the files for review
         if: github.event_name == 'pull_request'
