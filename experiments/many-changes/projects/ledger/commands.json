@@ -1,0 +1,15 @@
+{
+  "open": ["account"], "deposit": ["account", "amount"], "withdraw": ["account", "amount"], "balance": ["account"],
+  "transfer": ["from", "to", "amount"], "history": ["account"], "freeze": ["account"], "unfreeze": ["account"],
+  "set_limit": ["account", "limit"], "audit": [], "set_fee": ["kind", "amount"], "accounts": [], "total": [],
+  "close": ["account"], "hold": ["account", "amount"], "release": ["hold"], "capture": ["hold"], "available": ["account"],
+  "undo": [], "batch": ["commands"], "interest": ["rate"], "next_day": [], "set_daily_limit": ["account", "amount"],
+  "schedule": ["from", "to", "amount", "day"], "cancel_payment": ["payment"], "payments": [],
+  "rename": ["account", "name"], "set_owner": ["account", "owner"], "set_minimum": ["account", "amount"],
+  "split": ["from", "to", "amount"], "summary": ["day"], "fly": ["account"],
+  "_items": {"split": ["account", "weight"]},
+  "_since": {"open": 1, "deposit": 1, "withdraw": 1, "balance": 1, "fly": 1, "transfer": 2, "history": 3, "freeze": 4, "unfreeze": 4,
+    "set_limit": 5, "audit": 6, "set_fee": 7, "accounts": 8, "total": 8, "close": 9, "hold": 10, "release": 10, "capture": 10,
+    "available": 10, "undo": 11, "batch": 12, "interest": 13, "next_day": 14, "set_daily_limit": 14, "schedule": 15,
+    "cancel_payment": 15, "payments": 15, "rename": 16, "set_owner": 17, "set_minimum": 18, "split": 19, "summary": 20}
+}

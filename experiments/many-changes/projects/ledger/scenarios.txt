@@ -1,0 +1,262 @@
+# <since> <rule> <name>: since = the requirement from which on the scenario can be run,
+# rule = the requirement whose rule it checks; rule < since means an old rule on something new.
+# fields: open a | deposit a n | withdraw a n | transfer a b n | ... ; "@who" adds the field by; {json} is taken as it is
+
+1 1 basics
+open ann; deposit ann 500; withdraw ann 200; balance ann; withdraw ann 301; withdraw ann 300; balance ann
+1 1 bad amounts
+open ann; deposit ann 0; deposit ann -5; deposit ann 1.5; deposit ann true; deposit ann "7"; withdraw ann 0; balance ann
+1 1 names
+open ann; open ann; balance bob; deposit bob 5; withdraw bob 5; fly ann; open Ann; balance Ann
+1 1 error order
+withdraw bob 0; open ann; withdraw ann 0; deposit bob true
+2 2 transfer
+open ann; open bob; deposit ann 500; transfer ann bob 120; balance ann; balance bob; transfer ann bob 381; transfer ann bob 380; balance ann
+2 2 same account
+open ann; deposit ann 5; transfer ann ann 1; transfer ann ann 10; transfer bob bob 1; transfer ann ann 0; balance ann
+2 1 transfer error order
+open ann; transfer ann bob 0; transfer ann bob 5; transfer bob ann 5; open bob; transfer ann bob 5; transfer ann bob true
+3 3 history
+open ann; deposit ann 500; withdraw ann 200; history ann; history bob
+3 3 numbers over all accounts
+open ann; open bob; deposit ann 10; deposit bob 20; transfer bob ann 5; history ann; history bob
+3 3 refused leaves no trace
+open ann; open bob; deposit ann 10; withdraw ann 11; transfer ann bob 11; deposit ann 0; deposit ann 1; history ann; history bob
+4 4 freeze
+open ann; open bob; deposit ann 100; deposit bob 100; freeze ann; deposit ann 1; withdraw ann 1; transfer ann bob 1; transfer bob ann 1; balance ann; unfreeze ann; withdraw ann 1; freeze zed
+4 4 freeze twice and order
+open ann; freeze ann; freeze ann; withdraw ann 5; withdraw ann 0; transfer ann ann 5; unfreeze ann; unfreeze ann; deposit ann 5
+4 3 frozen leaves no entry
+open ann; open bob; deposit ann 9; freeze bob; transfer ann bob 5; unfreeze bob; transfer ann bob 5; history ann; history bob
+5 5 credit
+open ann; set_limit ann 300; withdraw ann 300; withdraw ann 1; balance ann; set_limit ann 299; set_limit ann 300; set_limit ann -1; set_limit ann true; set_limit zed 5; set_limit zed -5
+5 5 credit for transfers
+open ann; open bob; set_limit ann 50; transfer ann bob 60; transfer ann bob 50; set_limit ann 0; deposit ann 50; set_limit ann 0; withdraw ann 1
+5 4 limit of a frozen account
+open ann; freeze ann; set_limit ann 100; withdraw ann 5; unfreeze ann; withdraw ann 5
+6 6 audit
+audit; open ann; deposit ann 5; balance ann; history ann; withdraw ann 9; open ann; freeze ann; freeze ann; unfreeze ann; set_limit ann 5; audit; audit
+6 6 audit of transfers
+open ann; open bob; deposit ann 5; transfer ann bob 5; transfer ann bob 5; fly; audit
+7 7 withdraw fee
+open ann; deposit ann 500; set_fee withdraw 25; withdraw ann 100; balance bank; history ann; history bank; withdraw ann 351; withdraw ann 350; balance ann
+7 7 transfer fee
+open ann; open bob; deposit ann 500; set_fee transfer 10; transfer ann bob 100; withdraw ann 1; history ann; history bob; history bank; transfer ann bob 389; transfer ann bob 379
+7 7 bank
+open bank; balance bank; withdraw bank 700; set_fee transfer 9; set_fee withdraw 8; withdraw bank 1; open ann; transfer bank ann 50; balance bank; balance ann; set_fee transfer -1; set_fee transfer 0; history bank
+7 7 transfer to the bank pays
+open ann; deposit ann 100; set_fee transfer 9; transfer ann bank 10; history ann; history bank
+7 4 fee into a frozen bank
+open ann; deposit ann 100; set_fee withdraw 5; freeze bank; withdraw ann 10; balance ann; set_fee withdraw 0; withdraw ann 10; unfreeze bank; balance bank
+7 5 fee and credit
+open ann; set_limit ann 100; set_fee withdraw 5; withdraw ann 96; withdraw ann 95; balance ann
+7 6 audit of fees
+set_fee withdraw 5; set_fee transfer -5; open ann; deposit ann 9; withdraw ann 1; audit
+8 8 list and total
+accounts; total; open bob; open ann; deposit bob 5; accounts; total; withdraw bank 3; total
+8 8 order
+open bob; open Bob; open ann; open Zed; open cid; open Ann; accounts
+8 6 lists only read
+accounts; total; open ann; accounts; total; audit
+9 9 close
+open ann; deposit ann 5; close ann; withdraw ann 5; close ann; balance ann; history ann; close ann; deposit ann 1; withdraw ann 1; open ann; freeze ann; unfreeze ann; set_limit ann 5; accounts; close bank; close zed
+9 9 closed and transfers
+open ann; open bob; deposit bob 5; close ann; transfer bob ann 5; transfer ann bob 5; transfer ann ann 5; transfer bob ann 0; balance bob; total
+9 9 not empty while in debt
+open ann; set_limit ann 5; withdraw ann 5; close ann; deposit ann 5; close ann
+9 4 closing a frozen account
+open ann; freeze ann; close ann; accounts; open bob; deposit bob 1; freeze bob; close bob
+9 6 audit of closing
+open ann; close ann; close ann; close bank; audit
+10 10 hold and release
+open ann; deposit ann 100; hold ann 60; balance ann; available ann; withdraw ann 41; withdraw ann 40; release 1; available ann; release 1; capture 1; hold ann 61; hold ann 60; available ann; release 9
+10 10 capture
+open ann; deposit ann 100; set_fee withdraw 5; hold ann 30; hold ann 30; capture 2; balance ann; available ann; balance bank; capture 2; release 2; capture 1; balance ann
+10 10 hold blocks transfer and close
+open ann; open bob; deposit ann 50; hold ann 50; transfer ann bob 1; set_limit ann 10; transfer ann bob 10; available ann; hold bob 1; hold bob 0; hold zed 1
+10 10 close with a hold
+open ann; set_limit ann 5; hold ann 5; close ann; release 1; close ann; hold ann 1; available ann
+10 3 capture in the history
+open ann; deposit ann 100; hold ann 30; history ann; capture 1; history ann
+10 4 hold on a frozen account
+open ann; deposit ann 100; hold ann 30; freeze ann; capture 1; hold ann 10; release 2; release 1; available ann; balance ann; history ann
+10 6 audit of holds
+open ann; deposit ann 9; hold ann 5; available ann; hold ann 5; release 1; hold ann 2; capture 2; audit
+10 7 fee needs money not on hold
+open ann; deposit ann 100; hold ann 50; set_fee withdraw 5; withdraw ann 46; withdraw ann 45; available ann
+11 11 undo
+undo; open ann; deposit ann 5; undo; balance ann; undo; balance ann; undo; open ann; deposit ann 7; history ann
+11 11 undo restores numbers and lists
+open ann; deposit ann 100; hold ann 10; undo; hold ann 20; withdraw ann 5; undo; deposit ann 5; history ann; audit; available ann
+11 11 undo skips reading and refused
+open ann; deposit ann 5; balance ann; withdraw ann 9; history ann; audit; undo; balance ann; audit
+11 11 undo settings
+open ann; deposit ann 5; freeze ann; undo; withdraw ann 1; set_limit ann 9; undo; withdraw ann 5; set_fee withdraw 1; undo; withdraw ann 4; close ann; undo; deposit ann 3; undo; undo; undo; balance ann; accounts
+11 11 undo capture and release
+open ann; deposit ann 100; hold ann 30; capture 1; undo; available ann; balance ann; release 1; undo; capture 1; balance ann; history ann
+11 7 undo a fee
+open ann; open bob; deposit ann 50; set_fee transfer 5; transfer ann bob 10; undo; balance bank; balance ann; balance bob; transfer ann bob 10; history bank
+12 12 batch
+open ann; batch [deposit ann 50; withdraw ann 20; balance ann]; balance ann; history ann; audit
+12 12 refused batch
+open ann; batch [deposit ann 50; withdraw ann 60; open bob]; balance ann; balance bob; history ann; audit; batch [open bob; fly]; batch [open bob; open bob]; balance bob
+12 12 bad batch
+open ann; batch [deposit ann 5; undo]; batch [fly; batch []]; batch []; audit; balance ann
+12 11 undo a batch
+open ann; batch [deposit ann 50; hold ann 10; freeze ann]; undo; available ann; deposit ann 5; hold ann 1; undo; undo; undo; audit; undo
+12 11 undo after a refused batch
+open ann; deposit ann 5; batch [deposit ann 5; deposit ann 0]; undo; balance ann; audit; deposit ann 1; history ann
+12 10 hold numbers after a refused batch
+open ann; deposit ann 50; batch [hold ann 5; hold ann 100]; hold ann 5; available ann
+12 7 fees in a batch
+open ann; open bob; deposit ann 100; batch [set_fee transfer 10; transfer ann bob 50; transfer ann bob 30]; batch [set_fee transfer 10; transfer ann bob 50; transfer ann bob 31]; balance ann; history bank
+13 13 interest
+open ann; open bob; deposit ann 1000; deposit bob 333; interest 150; balance ann; balance bob; balance bank; interest 0; interest true; interest 1.5
+13 13 rounding to even
+open a; open b; open c; open d; deposit a 50; deposit b 150; deposit c 250; deposit d 350; interest 100; accounts
+13 13 order and bank
+open bob; open Ann; open cid; set_limit cid 50; withdraw cid 50; deposit bob 1000; deposit Ann 2000; interest 100; history bank; history Ann; history bob; history cid; withdraw bank 5; interest 100; balance bank
+13 3 no entry for zero interest
+open ann; open bob; deposit ann 4; deposit bob 1000; interest 100; history ann; history bob; undo; withdraw bob 1000; interest 100; deposit bob 1; history bank; history bob; audit
+13 4 frozen accounts get none
+open ann; open bob; deposit ann 1000; deposit bob 1000; freeze ann; interest 100; balance ann; balance bob; balance bank
+13 11 undo interest
+open ann; deposit ann 1000; interest 100; undo; balance ann; balance bank; deposit ann 1; history ann; history bank
+13 10 interest on money on hold
+open ann; deposit ann 1000; hold ann 900; interest 100; available ann; balance ann
+13 12 interest in a batch
+open ann; deposit ann 1000; batch [interest 100; withdraw ann 1010]; balance ann; undo; batch [interest 100; withdraw ann 1011]; balance bank
+14 14 days
+next_day; next_day; open ann; deposit ann 5; next_day; withdraw ann 1; history ann
+14 14 daily limit
+open ann; deposit ann 1000; set_daily_limit ann 100; withdraw ann 101; withdraw ann 60; withdraw ann 41; withdraw ann 40; next_day; withdraw ann 100; withdraw ann 1; set_daily_limit ann null; withdraw ann 1; set_daily_limit ann -1; set_daily_limit bank 5; set_daily_limit zed 5
+14 14 counts all that leaves but not fees
+open ann; open bob; deposit ann 1000; set_fee withdraw 5; set_fee transfer 5; withdraw ann 10; transfer ann bob 20; hold ann 30; capture 1; set_daily_limit ann 70; withdraw ann 11; transfer ann bob 11; withdraw ann 10; withdraw ann 1
+14 14 capture over the limit
+open ann; deposit ann 100; set_daily_limit ann 20; hold ann 30; capture 1; hold ann 20; capture 2; next_day; capture 1; set_daily_limit ann 30; capture 1; available ann
+14 1 order of the new error
+open ann; deposit ann 10; set_daily_limit ann 5; withdraw ann 50; freeze ann; withdraw ann 50; unfreeze ann; withdraw ann 0
+14 11 undo and days
+open ann; deposit ann 100; set_daily_limit ann 10; withdraw ann 10; undo; withdraw ann 10; next_day; undo; withdraw ann 1; next_day; undo; undo; withdraw ann 4; history ann
+14 6 audit of days
+next_day; open ann; set_daily_limit ann 5; set_daily_limit ann -5; audit
+14 9 daily limit of a closed account
+open ann; close ann; set_daily_limit ann 5; next_day; accounts
+14 12 daily limit in a batch
+open ann; deposit ann 100; set_daily_limit ann 10; batch [withdraw ann 6; withdraw ann 6]; batch [withdraw ann 6; next_day; withdraw ann 6]; history ann; withdraw ann 5; withdraw ann 4
+15 15 schedule
+open ann; open bob; deposit ann 100; schedule ann bob 30 3; schedule ann bob 10 2; payments; next_day; payments; balance bob; next_day; balance bob; payments; history bob
+15 15 failed payments
+open ann; open bob; schedule ann bob 30 2; next_day; deposit ann 30; next_day; balance ann; payments; cancel_payment 1
+15 15 cancel
+open ann; open bob; schedule ann bob 5 2; schedule ann bob 6 2; cancel_payment 1; cancel_payment 1; cancel_payment 7; payments; next_day; schedule ann bob 5 4; payments
+15 15 bad payments
+open ann; open bob; schedule ann bob 5 1; schedule ann bob 0 1; schedule ann zed 5 1; schedule ann zed 5 2; schedule ann ann 5 2; close bob; schedule ann bob 5 2; schedule bob ann 5 2; payments
+15 7 fees of planned payments
+open ann; open bob; deposit ann 100; schedule ann bob 95 2; schedule ann bob 50 2; set_fee transfer 10; next_day; history ann; history bank; history bob
+15 4 frozen when the day comes
+open ann; open bob; deposit ann 100; schedule ann bob 10 2; schedule bob ann 5 3; freeze ann; next_day; unfreeze ann; freeze bob; next_day; balance ann
+15 9 closed when the day comes
+open ann; open bob; deposit ann 100; schedule ann bob 10 2; close bob; next_day; balance ann; payments
+15 10 holds and planned payments
+open ann; open bob; deposit ann 100; schedule ann bob 60 2; hold ann 50; available ann; next_day; balance ann
+15 14 daily limit and planned payments
+open ann; open bob; deposit ann 100; set_daily_limit ann 50; withdraw ann 50; schedule ann bob 30 2; schedule ann bob 30 2; next_day; withdraw ann 21; withdraw ann 20
+15 11 undo a day with payments
+open ann; open bob; deposit ann 100; schedule ann bob 30 2; next_day; balance bob; undo; balance bob; payments; cancel_payment 1; undo; undo; schedule ann bob 1 2; next_day; history bob
+15 6 audit of payments
+open ann; open bob; deposit ann 9; schedule ann bob 5 2; payments; next_day; schedule ann bob 1 3; cancel_payment 2; audit
+15 12 payments in a batch
+open ann; open bob; batch [schedule ann bob 5 2; schedule ann bob 5 1]; payments; batch [schedule ann bob 5 2; next_day]; payments; undo; payments; schedule ann bob 6 2
+16 16 rename
+open ann; deposit ann 50; rename ann anna; balance ann; balance anna; history anna; open ann; deposit ann 3; balance ann; balance anna; rename ann anna; rename ann ann; rename zed bob; rename bank vault; rename ann bank; accounts
+16 16 holds follow
+open ann; deposit ann 50; hold ann 20; rename ann anna; available anna; open ann; close ann; withdraw anna 31; capture 1; balance anna; release 1
+16 16 payments follow
+open ann; open bob; deposit ann 50; schedule ann bob 20 2; schedule ann bob 5 3; rename ann anna; rename bob ben; payments; next_day; balance ben; balance anna; open ann; next_day; balance ann
+16 16 settings follow
+open ann; set_limit ann 50; deposit ann 10; set_daily_limit ann 20; withdraw ann 15; rename ann zoe; withdraw zoe 6; withdraw zoe 5; freeze zoe; rename zoe eve; deposit eve 1; open ann; withdraw ann 1
+16 9 rename and closed
+open ann; close ann; rename ann bob; open bob; rename bob ann; rename bob cid; open bob; accounts
+16 11 undo a rename
+open ann; deposit ann 5; hold ann 2; rename ann bob; undo; balance ann; balance bob; available ann; capture 1; history ann; audit
+16 8 order after a rename
+open ann; open bob; rename ann Cid; accounts; interest 100; audit
+16 12 rename in a batch
+open ann; deposit ann 5; batch [rename ann bob; withdraw bob 6]; balance ann; batch [rename ann bob; withdraw bob 5]; close bob; accounts
+17 17 owners
+open ann; deposit ann 100; set_owner ann "Ann Lee"; withdraw ann 5; withdraw ann 5 @Bob; withdraw ann 5 @"Ann Lee"; deposit ann 5; balance ann; set_owner ann Bob; set_owner ann Bob @"Ann Lee"; withdraw ann 5 @"Ann Lee"; set_owner ann null @Bob; withdraw ann 5
+17 17 settings need the owner
+open ann; set_owner ann A; freeze ann; unfreeze ann; set_limit ann 5; set_daily_limit ann 5; rename ann bob; close ann; hold ann 5; freeze ann @A; unfreeze ann @A; set_limit ann 5 @A; set_daily_limit ann 5 @A; hold ann 5 @A; rename ann bob @A; accounts
+17 17 holds and payments need the owner
+open ann; open bob; deposit ann 50; hold ann 5; hold ann 6; schedule ann bob 5 2; schedule ann bob 6 2; set_owner ann A; release 1; capture 1; cancel_payment 1; schedule ann bob 5 2; schedule bob ann 5 2; release 1 @A; capture 2 @A; cancel_payment 1 @A; schedule ann bob 7 2 @A; next_day; balance bob
+17 17 transfers and the whole program
+open ann; open bob; deposit ann 100; set_owner ann A; set_owner bob B; transfer ann bob 5; transfer ann bob 5 @B; transfer ann bob 5 @A; set_fee withdraw 1; interest 100; next_day; undo; available ann; history bob
+17 12 owners in a batch
+open ann; deposit ann 10; set_owner ann A; batch [deposit ann 1; withdraw ann 1] @A; batch [deposit ann 1; withdraw ann 1 @A]; balance ann
+17 1 order of the new error
+open ann; set_owner ann A; withdraw ann 0; withdraw ann 5; freeze ann @A; withdraw ann 5; rename ann ann; close ann @A; withdraw ann 5; set_owner ann B; set_limit ann -1
+17 11 undo an owner
+open ann; deposit ann 5; set_owner ann A; undo; withdraw ann 1; set_owner ann A; set_owner ann null @A; undo; withdraw ann 1; audit
+17 16 owner follows a rename
+open ann; deposit ann 5; set_owner ann A; rename ann bob @A; withdraw bob 1; withdraw bob 1 @A; open ann; deposit ann 1; withdraw ann 1
+18 18 minimum
+open ann; deposit ann 100; set_minimum ann 40; withdraw ann 61; withdraw ann 60; available ann; set_minimum ann 41; set_minimum ann 0; withdraw ann 40; set_minimum ann 1; set_minimum ann -1; set_minimum bank 5; set_minimum zed 5
+18 18 minimum and credit
+open ann; deposit ann 100; set_limit ann 50; available ann; set_minimum ann 20; available ann; withdraw ann 81; set_minimum ann 0; available ann; withdraw ann 150
+18 10 minimum and holds
+open ann; deposit ann 100; hold ann 30; set_minimum ann 71; set_minimum ann 70; hold ann 1; available ann; capture 1; withdraw ann 1; release 1
+18 7 minimum and fees
+open ann; open bob; deposit ann 100; set_fee transfer 5; set_minimum ann 50; transfer ann bob 46; transfer ann bob 45; balance ann
+18 15 minimum and planned payments
+open ann; open bob; deposit ann 100; schedule ann bob 60 2; schedule ann bob 50 2; set_minimum ann 50; next_day; balance ann
+18 17 minimum needs the owner
+open ann; deposit ann 9; set_owner ann A; set_minimum ann 5; set_minimum ann 5 @A; withdraw ann 5 @A; withdraw ann 4 @A
+18 9 minimum of a closed account
+open ann; deposit ann 5; set_minimum ann 5; close ann; set_minimum ann 0; withdraw ann 5; close ann; set_minimum ann 0
+18 11 undo a minimum
+open ann; deposit ann 5; set_minimum ann 5; undo; withdraw ann 5; audit
+18 16 minimum follows a rename
+open ann; deposit ann 5; set_minimum ann 5; rename ann bob; withdraw bob 1; open ann; available ann
+19 19 split
+open ann; open b; open c; open d; deposit ann 1000; split ann [b 1, c 1, d 1] 100; split ann [b 2, c 1] 100; split ann [d 1] 7; split ann [b 1, c 2, d 4] 10; accounts
+19 19 bad splits
+open ann; open b; open c; deposit ann 10; split ann [b 1, b 1] 5; split ann [b 1, ann 1] 5; split ann [b 0, c 1] 5; split ann [b true] 5; split ann [b 1, z 1] 5; split ann [b 1] 0; split ann [b 1, c 1] 11; split z [z 1] 5; accounts
+19 3 split in the history
+open ann; open b; open c; deposit ann 100; split ann [c 3, b 2] 50; history ann; history b; history c; split ann [b 1, c 100] 1; history b; history c
+19 7 split pays one fee
+open ann; open b; open c; deposit ann 100; set_fee transfer 5; split ann [b 1, c 1] 96; split ann [b 1, c 1] 50; history ann; history b; history bank; split bank [b 1, c 1] 9; balance bank
+19 4 split with a frozen account
+open ann; open b; open c; deposit ann 100; freeze c; split ann [b 1, c 1] 50; balance b; unfreeze c; freeze ann; split ann [b 1, c 1] 50; accounts
+19 9 split to a closed account
+open ann; open b; open c; deposit ann 100; close c; split ann [b 1, c 1] 50; split ann [c 1, c 1] 50; accounts
+19 10 split and holds
+open ann; open b; deposit ann 100; hold ann 60; split ann [b 1] 41; split ann [b 1] 40; available ann
+19 11 undo a split
+open ann; open b; open c; deposit ann 100; split ann [b 1, c 1] 51; undo; accounts; deposit b 1; history b; audit
+19 14 split and the daily limit
+open ann; open b; open c; deposit ann 100; set_fee transfer 1; set_daily_limit ann 50; split ann [b 1, c 1] 51; split ann [b 1, c 1] 40; withdraw ann 11; withdraw ann 10
+19 17 split needs the owner
+open ann; open b; deposit ann 100; set_owner ann A; set_owner b B; split ann [b 1] 5; split ann [b 1] 5 @B; split ann [b 1] 5 @A
+19 18 split and the minimum
+open ann; open b; deposit ann 100; set_limit ann 100; set_minimum ann 50; split ann [b 1] 51; split ann [b 1] 50; available ann
+19 1 order of errors for a split
+open ann; open b; split ann [b 1, z 0] 5; split ann [ann 1, z 1] 5; close b; split ann [b 1, ann 1] 5; split ann [b 1] 5; freeze ann; split ann [b 1] 5
+20 20 summary
+open ann; open bob; deposit ann 100; next_day; deposit ann 50; withdraw ann 30; set_fee transfer 5; transfer ann bob 10; next_day; deposit bob 1; summary 2; summary 1; summary 3; summary 0; summary 4
+20 8 order of the summary
+open bob; open Ann; open ann; deposit bob 5; summary 1
+20 9 closed accounts in the summary
+open ann; open bob; deposit ann 5; withdraw ann 5; close ann; summary 1
+20 16 summary after a rename
+open ann; open bob; deposit ann 5; next_day; rename ann zoe; withdraw zoe 1; summary 1; summary 2; open ann; summary 1
+20 11 summary after undo
+open ann; deposit ann 5; next_day; deposit ann 5; undo; summary 2; undo; summary 2; summary 1; audit
+20 13 interest in the summary
+open ann; deposit ann 1000; next_day; interest 100; summary 2; next_day; summary 3
+20 10 capture in the summary
+open ann; deposit ann 100; hold ann 30; hold ann 20; capture 1; summary 1
+20 19 split and planned payments in the summary
+open ann; open b; open c; deposit ann 100; schedule ann b 10 2; set_fee transfer 2; next_day; split ann [b 1, c 2] 30; summary 2
+20 12 summary in a batch
+open ann; batch [deposit ann 5; next_day; summary 1]; summary 2; batch [deposit ann 5; summary 3]; summary 2
