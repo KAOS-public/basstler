@@ -5,10 +5,12 @@ Tests for the answer given for a stacked pull request, and for the order of thos
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import PurePosixPath
 
 import pytest
 
 from basstler.unstack.answer import LandingOrder, Standing, UnstackAnswer
+from basstler.unstack.own_change import OwnChange
 from basstler.unstack.proof import ProofResult
 
 from .opened_stack import OpenedStack, SampleBranch
@@ -56,6 +58,36 @@ def test_a_change_is_proven_only_by_its_proof(
         replace(ready_answer, proof=passing_proof).standing,
         replace(ready_answer, proof=failing_proof).standing,
     ] == [Standing.UNTESTED, Standing.PROVEN, Standing.NOT_PROVEN]
+
+
+def test_a_small_part_in_the_way_is_named_and_left_out(opened_stack: OpenedStack):
+    """
+    What is left is the change on the default branch, with the file as it is there.
+    """
+    change = opened_stack.open(
+        SampleBranch.DIMMED_LAMP, SampleBranch.BRIGHTENED_LAMP_AND_WINDOW
+    )
+
+    answer = opened_stack.search.answer(change=change)
+
+    lamp = PurePosixPath("src/library/lamp.py")
+    assert answer.standing is Standing.IN_PART
+    assert answer.partial.left_out == {lamp}
+    left = OwnChange(
+        git=opened_stack.checkout.git,
+        base_commit=opened_stack.stacks.default_branch_commit,
+        head_commit=answer.partial.commit,
+    )
+    assert left.paths == {PurePosixPath("src/library/window.py")}
+
+
+def test_a_large_part_in_the_way_is_not_left_out(opened_stack: OpenedStack):
+    """
+    A change of nothing but the file in the way needs the one below.
+    """
+    change = opened_stack.open(SampleBranch.DIMMED_LAMP, SampleBranch.BRIGHTENED_LAMP)
+
+    assert opened_stack.search.answer(change=change).standing is Standing.NEEDS_OTHERS
 
 
 # %% the order

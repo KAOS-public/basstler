@@ -15,6 +15,7 @@ from basstler.git.commit import GitCommit
 from basstler.json_model import JSONSerializable
 from basstler.unstack.named_needs import NamedNeed, NamedNeedSearch
 from basstler.unstack.own_change import AppliedChange
+from basstler.unstack.partial_placement import PartialPlacement
 from basstler.unstack.placement import NeededSet, NeededSetSearch
 from basstler.unstack.proof import Proof, ProofResult
 from basstler.unstack.stacked_change import OpenStacks, StackedChange
@@ -45,6 +46,11 @@ class Standing(Enum):
     Its change alone applies and misses nothing, and nobody ran the checks and tests.
     """
 
+    IN_PART = "Can go without a small part"
+    """
+    Its change alone applies and misses nothing once the files named are left out.
+    """
+
     NEEDS_OTHERS = "Needs some of those below it"
     """
     It applies behind the pull requests below that are named.
@@ -67,6 +73,11 @@ class UnstackAnswer(JSONSerializable):
     What it needs on the default branch.
     """
 
+    partial: PartialPlacement
+    """
+    Its change alone without the files that are in the way.
+    """
+
     needed_by_name: tuple[NamedNeed, ...]
     """
     Those below whose files or definitions its own change builds on.
@@ -74,7 +85,8 @@ class UnstackAnswer(JSONSerializable):
 
     proof: ProofResult | None = None
     """
-    What the checks and tests said of its change alone, ``None`` where they did not run.
+    What the checks and tests said of its change alone, without the small part where it
+    has one, ``None`` where they did not run.
     """
 
     @property
@@ -89,10 +101,12 @@ class UnstackAnswer(JSONSerializable):
         """
         What it needs, in one word.
         """
-        if self.proof is not None:
-            return Standing.PROVEN if self.proof.proves else Standing.NOT_PROVEN
+        if self.proof is not None and not self.proof.proves:
+            return Standing.NOT_PROVEN
         if self.needed.stands_alone:
-            return Standing.UNTESTED
+            return Standing.PROVEN if self.proof else Standing.UNTESTED
+        if self.partial.is_small:
+            return Standing.IN_PART
         if self.needed.collides:
             return Standing.COLLIDES
         return Standing.NEEDS_OTHERS
@@ -124,6 +138,9 @@ class UnstackAnswer(JSONSerializable):
         elif self.needed.alone.missing:
             uses = ", ".join(str(one.use) for one in self.needed.alone.missing)
             reasons.append(f"The default branch lacks {uses}")
+        if self.standing is Standing.IN_PART:
+            names = ", ".join(sorted(path.name for path in self.partial.left_out))
+            reasons.append(f"Leave out {names}, and the rest stands alone")
         for need in self.needed_by_name:
             brought = [path.name for path in need.changed_paths] + [
                 lack.use.identifier for lack in need.uses
@@ -145,6 +162,9 @@ class UnstackAnswer(JSONSerializable):
             "below": [one.number for one in self.change.below],
             "needed": [one.number for one in self.needed.placement.kept],
             "needed_by_name": [need.change.number for need in self.needed_by_name],
+            "left_out": sorted(path.as_posix() for path in self.partial.left_out)
+            if self.standing is Standing.IN_PART
+            else [],
             "conflicting_paths": [path.as_posix() for path in self.conflicting_paths],
             "reasons": list(self.reasons),
         }
@@ -178,22 +198,28 @@ class UnstackSearch:
         held = self.stacks.held_change_of(
             pull_request=pull_request, head_commit=pull_request.head.commit
         )
+        needed = NeededSetSearch(
+            target=self.stacks.default_branch_commit, reader=self.reader
+        ).search(change=change)
         return UnstackAnswer(
-            needed=NeededSetSearch(
-                target=self.stacks.default_branch_commit, reader=self.reader
-            ).search(change=change),
+            needed=needed,
+            partial=PartialPlacement(alone=needed.alone),
             needed_by_name=NamedNeedSearch(change=held, reader=self.reader).needs,
         )
 
     def prove(self, *, answer: UnstackAnswer) -> UnstackAnswer:
         """
         :param answer: An answer.
-        :return: It with the checks and tests run where its change alone applies.
+        :return: It with the checks and tests run where its change alone stands, or does
+            but for a small part.
         """
-        alone = answer.needed.alone
-        if alone.conflict is not None:
+        if answer.standing not in (Standing.UNTESTED, Standing.IN_PART):
             return answer
-        proof = Proof(git=self.stacks.git, base=alone.base, commit=alone.commit)
+        proof = Proof(
+            git=self.stacks.git,
+            base=answer.needed.alone.target,
+            commit=answer.partial.commit,
+        )
         return replace(answer, proof=proof.run())
 
 

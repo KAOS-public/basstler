@@ -10,16 +10,15 @@ from __future__ import annotations
 
 import json
 import sys
-import tempfile
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 from cases import Case, Question, RecordedCases
-from small_part import PartialPlacement
 
 from basstler.git.commands import GitCommandRunner
+from basstler.unstack.partial_placement import PartialPlacement
 from basstler.unstack.proof import Proof, ProofResult
 
 
@@ -78,10 +77,9 @@ class FormProver:
     The form they are proven in.
     """
 
-    def prove(self, *, case: Case, scratch: Path) -> dict[str, Any]:
+    def prove(self, *, case: Case) -> dict[str, Any]:
         """
         :param case: One change.
-        :param scratch: An empty directory.
         :return: What was put where, and what the checks and tests said.
         """
         placement = self.cases.alone(case=case)
@@ -92,7 +90,7 @@ class FormProver:
             placement = search.search(change=case.change).placement
             commit = placement.commit
         elif self.form is ProvenForm.PARTIAL:
-            partial = PartialPlacement(alone=placement, scratch=scratch)
+            partial = PartialPlacement(alone=placement)
             left_out, commit = partial.left_out, partial.commit
         proof = Proof(git=self.cases.clone, base=placement.base, commit=commit)
         return {
@@ -116,8 +114,7 @@ def main() -> None:
     }
     prover = FormProver(cases=cases, form=ProvenForm(form))
     for number in numbers:
-        with tempfile.TemporaryDirectory() as directory:
-            answer = prover.prove(case=by_number[number], scratch=Path(directory))
+        answer = prover.prove(case=by_number[number])
         print(json.dumps({"question": question} | answer), flush=True)
 
 

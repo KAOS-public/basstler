@@ -41,3 +41,8 @@ class GitVariable(EnvironmentVariable):
     """
     The date git records as a new commit's committer date, in place of the clock's.
     """
+
+    WORK_TREE = "GIT_WORK_TREE"
+    """
+    The directory git takes for the checked out files.
+    """
