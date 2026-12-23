@@ -10,6 +10,7 @@ from dataclasses import dataclass, field, replace
 from functools import singledispatchmethod
 
 from basstler.code_catalogue.effects.call_reading import (
+    INITIALIZER,
     UNKNOWN_ARGUMENTS,
     LENGTH_METHODS,
     CallArguments,
@@ -39,7 +40,7 @@ from basstler.code_catalogue.effects.observations import (
     UnitSummary,
 )
 from basstler.code_catalogue.effects.type_reading import NONE_TYPE
-from basstler.code_catalogue.effects.unit_state import ELEMENT, Path
+from basstler.code_catalogue.effects.unit_state import ELEMENT, PROVED, Path
 from basstler.code_catalogue.effects.values import (
     NOTHING,
     UNDECIDED_OBJECT,
@@ -178,7 +179,22 @@ class StatementReading(ExpressionReading):
             self.bind_parameter(
                 parameter.arg,
                 frozenset((InstanceShape(DefinitionPlace(class_path), arguments),)),
+                self.collection_of(parameter),
             )
+
+    def collection_of(self, parameter: ast.arg) -> ObjectReference:
+        """
+        :param parameter: A ``*`` or ``**`` parameter.
+        :return: The collection each call makes for it, holding the call's arguments.
+        """
+        reference = self.created(self.unit.node, parameter.arg)
+        origin = ArgumentOrigin(parameter.arg)
+        held = Value(
+            references=frozenset((ObjectReference(origin, True),)),
+            sources=frozenset((ArgumentSource(parameter.arg),)),
+        )
+        self.put((reference,), ELEMENT, held)
+        return reference
 
     def own_receiver_shape(self) -> Shape | None:
         """
@@ -208,16 +224,22 @@ class StatementReading(ExpressionReading):
             )
         )
 
-    def bind_parameter(self, name: str, shapes: frozenset[Shape]) -> None:
+    def bind_parameter(
+        self,
+        name: str,
+        shapes: frozenset[Shape],
+        reference: ObjectReference | None = None,
+    ) -> None:
         """
         :param name: A parameter.
         :param shapes: What it may be.
+        :param reference: The object it is, ``None`` for the one the caller passes.
         """
         is_annotated = not all(isinstance(shape, ArgumentShape) for shape in shapes)
         value = self.settled(
             Value(
                 shapes,
-                frozenset((ObjectReference(ArgumentOrigin(name)),)),
+                frozenset((reference or ObjectReference(ArgumentOrigin(name)),)),
                 frozenset((ArgumentSource(name),)),
                 frozenset((Assumption.ANNOTATIONS_HOLD,))
                 if is_annotated
@@ -449,6 +471,8 @@ class StatementReading(ExpressionReading):
         """
         for target in node.targets:
             if isinstance(target, ast.Name):
+                if target.id in self.unit.global_names | self.unit.nonlocal_names:
+                    self.bind_name(target.id, NOTHING, target)
                 self.path.variables.pop(target.id, None)
             elif isinstance(target, ast.Attribute):
                 holder = self.evaluate(target.value)
@@ -992,6 +1016,8 @@ class StatementReading(ExpressionReading):
         self.context = entry.code.body
         self.path.variables = dict(around)
         self.run_statements(node.body)
+        self.name_descriptors(entry, node)
+        self.make_members(entry, node)
         self.context = outer
         self.class_bodies.pop()
         self.path.variables = around
@@ -1003,6 +1029,45 @@ class StatementReading(ExpressionReading):
                 self.decorator_value(decorator), CallArguments((value,)), decorator
             )
         self.bind_name(node.name, value, node)
+
+    def name_descriptors(self, entry: ClassEntry, node: ast.ClassDef) -> None:
+        """
+        Follow a new class telling the descriptors its body assigns their name.
+
+        :param entry: The class.
+        :param node: Its definition.
+        """
+        shape = ClassShape(entry.place)
+        for name in sorted(entry.body_names & self.path.variables.keys()):
+            written = Value.of(InstanceShape(DefinitionPlace("builtins.str")))
+            self.ask_descriptor(
+                self.path.variables[name],
+                "__set_name__",
+                (Value.of(shape), written),
+                node,
+            )
+
+    def make_members(self, entry: ClassEntry, node: ast.ClassDef) -> None:
+        """
+        Follow a new enumeration making its members.
+
+        :param entry: The class.
+        :param node: Its definition.
+        """
+        if not self.is_enumeration(entry.place):
+            return
+        shape = ClassShape(entry.place)
+        for method in ("_generate_next_value_", "__new__", INITIALIZER):
+            defining = self.first_defining(shape, method)
+            if isinstance(defining, ClassEntry) and method in defining.functions:
+                with self.perhaps():
+                    self.call_alternatives(
+                        [*defining.functions[method]],
+                        Value.of(InstanceShape(entry.place)),
+                        UNKNOWN_ARGUMENTS,
+                        node,
+                        PROVED,
+                    )
 
     def start_subclass(self, entry: ClassEntry, node: ast.ClassDef) -> None:
         """

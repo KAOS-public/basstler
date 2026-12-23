@@ -466,8 +466,10 @@ operators = [{ arguments = ["*"], methods = ["__index__"] }]
 names = ["builtins.print"]
 returns = "builtins.NoneType"
 changes_world = ["streams"]
+writes_to = ["file"]
+flushes_with = ["flush"]
 raises = ["OSError", "UnicodeEncodeError", "ValueError"]
-operators = [{ arguments = ["*"], methods = ["__str__", "__repr__"] }, { arguments = ["file"], methods = ["write"] }]
+operators = [{ arguments = ["*"], methods = ["__str__", "__repr__"] }]
 
 [[functions]]
 names = ["builtins.input"]
@@ -1243,7 +1245,7 @@ returns = "builtins.bytes"
 raises = ["ValueError"]
 
 [[functions]]
-names = ["io.StringIO.write", "io.BytesIO.write", "io.StringIO.seek", "io.BytesIO.seek", "io.StringIO.truncate", "io.BytesIO.truncate"]
+names = ["io.StringIO.write", "io.BytesIO.write", "io.StringIO.seek", "io.BytesIO.seek", "io.StringIO.truncate", "io.BytesIO.truncate", "io.StringIO.flush", "io.BytesIO.flush"]
 returns = "builtins.int"
 changes = ["receiver"]
 raises = ["ValueError"]

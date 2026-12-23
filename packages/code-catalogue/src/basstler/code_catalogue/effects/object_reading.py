@@ -643,14 +643,21 @@ class ObjectReading(UnitState, ABC):
                 return given[0].joined(*given[1:])
         return None
 
-    def described_by(self, held: Value, value: Value, node: ast.AST) -> Value | None:
+    def ask_descriptor(
+        self,
+        held: Value,
+        method: str,
+        arguments: tuple[Value, ...],
+        node: ast.AST,
+    ) -> Value | None:
         """
-        Follow the reading of an attribute through a descriptor of the commit.
+        Follow the use of an attribute through a descriptor of the commit.
 
         :param held: What a class body assigns the attribute.
-        :param value: The object the attribute is read from.
-        :param node: The step reading it.
-        :return: What the descriptors give, ``None`` when it is none.
+        :param method: The descriptor's method for that use.
+        :param arguments: What Python passes it.
+        :param node: The step using the attribute.
+        :return: What the descriptors give, ``None`` when none has the method.
         """
         found: list[Value] = []
         for shape in self.each_way(held.shapes):
@@ -659,7 +666,7 @@ class ObjectReading(UnitState, ABC):
                 continue
             for base in self.knowledge.classes.lookup_order(shape.class_place):
                 units = (
-                    base.functions.get("__get__", ())
+                    base.functions.get(method, ())
                     if isinstance(base, ClassEntry)
                     else ()
                 )
@@ -670,7 +677,7 @@ class ObjectReading(UnitState, ABC):
                             self.instance(shape, held),
                             references=frozenset((UNDECIDED_OBJECT,)),
                         ),
-                        (value, Value.unknown(OpenReason.UNKNOWN_CLASS)),
+                        arguments,
                         node,
                     )
                     for unit in self.each_way(units)
@@ -717,6 +724,7 @@ class ObjectReading(UnitState, ABC):
         """
         place = self.member_place(entry.place, name)
         is_instance = isinstance(shape, InstanceShape)
+        asked = (value, Value.unknown(OpenReason.UNKNOWN_CLASS))
         units = entry.functions.get(name, ())
         is_bound = (
             bool(units)
@@ -736,9 +744,10 @@ class ObjectReading(UnitState, ABC):
         if nested is not None:
             return self.class_value(place)
         if name in entry.fields and name in entry.body_names:
-            described = self.described_by(
+            described = self.ask_descriptor(
                 self.knowledge.value(AttributeTopic(name, entry.place), self.unit.key),
-                value,
+                "__get__",
+                asked,
                 node,
             )
             if described is not None:
@@ -768,7 +777,7 @@ class ObjectReading(UnitState, ABC):
             ).joined(self.knowledge.value(AttributeTopic(name), self.unit.key))
         )
         if name in entry.body_names:
-            described = self.described_by(assigned, value, node)
+            described = self.ask_descriptor(assigned, "__get__", asked, node)
             if described is not None:
                 return described
         return self.field_value(
@@ -1013,6 +1022,15 @@ class ObjectReading(UnitState, ABC):
             )
             if not binds:
                 continue
+            if name in base.body_names and isinstance(shape, InstanceShape):
+                held = self.knowledge.value(
+                    AttributeTopic(name, base.place), self.unit.key
+                )
+                method = "__set__" if part is PropertyPart.SETTER else "__delete__"
+                owner = self.instance(shape, holder)
+                given = (owner, value) if value.is_reached else (owner,)
+                if self.ask_descriptor(held, method, given, node) is not None:
+                    return True, place
             if not is_found:
                 place = self.member_place(base.place, name)
                 is_found = True

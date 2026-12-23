@@ -369,22 +369,25 @@ class CallReading(ObjectReading, ABC):
                 self.knowledge.used_as_values.add(shape.unit)
                 unit = self.knowledge.units[shape.unit]
                 self.note_call(
-                    CallEdge(shape.unit, self.bound_unknown(unit, receiver)),
+                    CallEdge(shape.unit, self.bound_unknown(unit, receiver, node)),
                     node,
                     Certainty.resting_on((), (OpenReason.OUTSIDE_COMMIT,)),
                 )
 
     def bound_unknown(
-        self, unit: CodeUnit, receiver: Value | None
+        self, unit: CodeUnit, receiver: Value | None, node: ast.AST
     ) -> tuple[tuple[str, PassedValue], ...]:
         """
         :param unit: A function called by something unknown.
         :param receiver: What it is bound to.
+        :param node: The step handing it over.
         :return: What its parameters receive.
         """
         return tuple(
             (name, self.passed(value))
-            for name, value in self.bound(unit, receiver, UNKNOWN_ARGUMENTS).items()
+            for name, value in self.bound(
+                unit, receiver, UNKNOWN_ARGUMENTS, node
+            ).items()
         )
 
     def call_method(
@@ -403,6 +406,8 @@ class CallReading(ObjectReading, ABC):
         self.assume(*value.assumptions)
         results: list[Value] = []
         for shape in self.each_way(value.shapes):
+            if shape == NONE_TYPE and not name.startswith("__"):
+                continue
             method = self.attribute_of(shape, value, name, node)
             if method is not None:
                 method = replace(
@@ -484,7 +489,7 @@ class CallReading(ObjectReading, ABC):
         :param certainty: How certain it is that this function is called.
         :return: What the call gives.
         """
-        passed = self.bound(unit, receiver, arguments)
+        passed = self.bound(unit, receiver, arguments, node)
         if unit.suspension is None:
             return self.run(unit, passed, node, certainty)
         if self.path.is_reached:
@@ -509,12 +514,17 @@ class CallReading(ObjectReading, ABC):
         )
 
     def bound(
-        self, unit: CodeUnit, receiver: Value | None, arguments: CallArguments
+        self,
+        unit: CodeUnit,
+        receiver: Value | None,
+        arguments: CallArguments,
+        node: ast.AST,
     ) -> dict[str, Value]:
         """
         :param unit: A function.
         :param receiver: What it is bound to.
         :param arguments: What it is passed.
+        :param node: The step calling it.
         :return: What each of its parameters receives.
         """
         declared = unit.node.args
@@ -544,11 +554,11 @@ class CallReading(ObjectReading, ABC):
         rest = given[len(positional) :]
         if declared.vararg is not None:
             found[declared.vararg.arg] = self.collected(
-                "builtins.tuple", rest, arguments
+                "builtins.tuple", rest, arguments, unit, node
             )
         if declared.kwarg is not None:
             found[declared.kwarg.arg] = self.collected(
-                "builtins.dict", list(keywords.values()), arguments
+                "builtins.dict", list(keywords.values()), arguments, unit, node
             )
         return found
 
@@ -575,18 +585,27 @@ class CallReading(ObjectReading, ABC):
             )
         return found
 
-    @staticmethod
     def collected(
-        class_path: str, values: list[Value], arguments: CallArguments
+        self,
+        class_path: str,
+        values: list[Value],
+        arguments: CallArguments,
+        unit: CodeUnit,
+        node: ast.AST,
     ) -> Value:
         """
         :param class_path: What a ``*`` or ``**`` parameter collects into.
         :param values: The arguments no other parameter takes.
         :param arguments: Everything the call passes.
+        :param unit: The function called.
+        :param node: The step calling it.
         :return: The collection.
         """
         held = [*values, *([] if arguments.unpacked is None else [arguments.unpacked])]
         inside = held[0].joined(*held[1:]) if held else NOTHING
+        reference = self.created(node, f"{unit.key} {class_path}")
+        for one in held:
+            self.put((reference,), ELEMENT, replace(one, shapes=frozenset()))
         arguments_of = (
             (inside.shapes,)
             if class_path == "builtins.tuple"
@@ -597,7 +616,7 @@ class CallReading(ObjectReading, ABC):
         )
         return Value(
             frozenset((InstanceShape(DefinitionPlace(class_path), arguments_of),)),
-            frozenset(ObjectReference(one.origin, True) for one in inside.references),
+            frozenset((reference,)),
             inside.sources,
             inside.assumptions,
             inside.reasons,
@@ -862,6 +881,14 @@ class CallReading(ObjectReading, ABC):
         instance_shape = InstanceShape(place, is_exact=shape.is_exact)
         if self.is_enumeration(place):
             self.note_possible_raise("builtins.ValueError", node)
+            entry = self.first_defining(shape, "_missing_")
+            units = (
+                entry.functions["_missing_"] if isinstance(entry, ClassEntry) else ()
+            )
+            with self.perhaps():
+                self.call_alternatives(
+                    [*units], Value.of(shape), arguments, node, certainty
+                )
             return Value.of(instance_shape)
         reference = self.created(node, place.qualified_name)
         sources = frozenset().union(
@@ -1251,7 +1278,12 @@ class CallReading(ObjectReading, ABC):
             source = WorldSource(part)
             sources.add(source)
             self.note(SourceRead(source), node, sure)
-        for part in described.changes_world:
+        targets = selected(described.writes_to)
+        for target in targets:
+            self.write_to(
+                target, described, sure, node, bool(selected(described.flushes_with))
+            )
+        for part in () if targets else described.changes_world:
             self.note(WorldChange(part), node, sure)
         needed = described.raises_only_with
         may_raise = not needed or any(
@@ -1337,6 +1369,40 @@ class CallReading(ObjectReading, ABC):
             node,
             answers if described.gives_answers else items,
         ).decided_by(sources)
+
+    def write_to(
+        self,
+        target: Value,
+        described: LibraryFunction,
+        certainty: Certainty,
+        node: ast.AST,
+        may_flush: bool,
+    ) -> None:
+        """
+        Follow a function of the library writing text to its argument.
+
+        :param target: The argument, ``None`` standing for the outside world.
+        :param described: The function's description.
+        :param certainty: How certain its description is.
+        :param node: The step calling it.
+        :param may_flush: Whether it may also flush the argument.
+        """
+        certainty = certainty.combined_with(target.certainty)
+        given = replace(target, shapes=target.shapes - {NONE_TYPE})
+        if self.is_none(target):
+            for part in described.changes_world:
+                self.note(WorldChange(part), node, certainty)
+            return
+        may_be_none = given.shapes != target.shapes or any(
+            isinstance(shape, ArgumentShape) for shape in given.shapes
+        )
+        with self.perhaps():
+            for part in described.changes_world if may_be_none else ():
+                self.note(WorldChange(part), node, certainty)
+        self.call_method(given, "write", UNKNOWN_ARGUMENTS, node)
+        if may_flush:
+            with self.perhaps():
+                self.call_method(given, "flush", CallArguments(), node)
 
     def note_undescribed_uses(
         self,
@@ -2033,12 +2099,13 @@ class CallReading(ObjectReading, ABC):
                     and not is_defined
                 ):
                     self.assume(Assumption.LIBRARY_IS_DESCRIBED)
-                    self.operate(
-                        self.instance(shape, value),
-                        ("__eq__",),
-                        UNKNOWN_ARGUMENTS,
-                        node,
-                    )
+                    with self.perhaps():
+                        self.operate(
+                            self.instance(shape, value),
+                            ("__eq__",),
+                            UNKNOWN_ARGUMENTS,
+                            node,
+                        )
                     written = [one for one in ORDER_METHODS if one in base.functions]
                     return (
                         self.member(
@@ -2260,7 +2327,7 @@ class CallReading(ObjectReading, ABC):
         unit = self.knowledge.units[shape.unit]
         arguments = self.suspended.get(shape.site)
         passed = (
-            self.bound(unit, None, UNKNOWN_ARGUMENTS)
+            self.bound(unit, None, UNKNOWN_ARGUMENTS, node)
             if arguments is None
             else dict(arguments)
         )

@@ -1,0 +1,175 @@
+"""
+Methods Python runs when a class is made, an enumeration is asked and a name is deleted.
+"""
+
+from enum import Enum
+from functools import total_ordering
+
+SEEN = []
+COUNT = 1
+
+
+class Watched:
+    """
+    A descriptor telling what is done to it.
+    """
+
+    def __set_name__(self, owner, name):
+        """
+        calls: builtins.list.append
+        reads: hooks.SEEN
+        changes: hooks.SEEN
+        """
+        SEEN.append(name)
+
+    def __set__(self, holder, value):
+        """
+        calls: builtins.list.append
+        reads: hooks.SEEN
+        changes: hooks.SEEN
+        """
+        SEEN.append(value)
+
+    def __delete__(self, holder):
+        """
+        calls: builtins.list.clear
+        reads: hooks.SEEN
+        changes: hooks.SEEN
+        """
+        SEEN.clear()
+
+
+class Colour(Enum):
+    """
+    An enumeration answering for values it lacks.
+    """
+
+    RED = 1
+
+    @classmethod
+    def _missing_(cls, value):
+        """
+        calls: builtins.list.append
+        reads: hooks.SEEN
+        changes: hooks.SEEN
+        """
+        SEEN.append(value)
+        return cls.RED
+
+
+@total_ordering
+class Version:
+    """
+    A class one of whose comparisons is written, and the others made from it.
+    """
+
+    def __lt__(self, other):
+        """
+        reads: hooks.SEEN
+        """
+        return SEEN == []
+
+    def __eq__(self, other):
+        """
+        calls: builtins.list.append
+        reads: hooks.SEEN
+        changes: hooks.SEEN
+        """
+        SEEN.append(1)
+        return True
+
+
+def makes_a_class():
+    """
+    calls: hooks.Watched.__set_name__
+    reads: hooks.SEEN
+    changes: hooks.SEEN
+    """
+
+    class Holder:
+        """
+        Holds a descriptor.
+        """
+
+        watched = Watched()
+
+    return Holder
+
+
+class Held:
+    """
+    Holds a descriptor.
+    """
+
+    watched = Watched()
+
+
+def sets_a_descriptor(holder: Held):
+    """
+    calls: hooks.Watched.__set__
+    reads: hooks.SEEN
+    changes: hooks.SEEN
+    """
+    holder.watched = 1
+
+
+def deletes_a_descriptor(holder: Held):
+    """
+    calls: hooks.Watched.__delete__
+    reads: hooks.SEEN
+    changes: hooks.SEEN
+    """
+    del holder.watched
+
+
+def looks_up_a_member():
+    """
+    calls: hooks.Colour._missing_
+    reads: hooks.SEEN
+    changes: hooks.SEEN
+    raises: builtins.ValueError or a subclass?
+    """
+    return Colour(2)
+
+
+def makes_members():
+    """
+    calls: hooks.makes_members.<locals>.Numbered.__init__
+    reads: hooks.SEEN
+    changes: hooks.SEEN
+    """
+
+    class Numbered(Enum):
+        """
+        An enumeration whose members run its initializer.
+        """
+
+        ONE = 1
+
+        def __init__(self, number):
+            """
+            calls: builtins.list.append
+            reads: hooks.SEEN
+            changes: hooks.SEEN
+            """
+            SEEN.append(number)
+
+    return Numbered
+
+
+def compares_from_another_comparison():
+    """
+    calls: hooks.Version.__eq__, hooks.Version.__lt__
+    reads: hooks.SEEN
+    changes: hooks.SEEN
+    resting: hooks.Version.__eq__ on branches are taken, hooks.SEEN on branches are taken and library is described
+    """
+    return Version() > Version()
+
+
+def deletes_a_name():
+    """
+    changes: hooks.COUNT
+    """
+    global COUNT
+    del COUNT

@@ -1,0 +1,54 @@
+"""
+Parameters collecting several arguments in an object of their own.
+"""
+
+
+def changes_its_own_dictionary(**names):
+    """
+    """
+    names["one"] = 1
+
+
+def passes_its_own_dictionary_on(**names):
+    """
+    calls: collecting.changes_what_it_is_given
+    """
+    changes_what_it_is_given(names)
+
+
+def changes_what_it_is_given(names: dict):
+    """
+    changes: argument names
+    """
+    names["one"] = 1
+
+
+def changes_a_collected_list(*rows: list):
+    """
+    calls: builtins.list.append
+    changes: something held by argument rows
+    raises: builtins.IndexError or a subclass?
+    """
+    rows[0].append(1)
+
+
+def has_a_list_collected(row: list):
+    """
+    calls: collecting.changes_a_collected_list
+    changes: argument row?, something held by argument row?
+    raises: builtins.IndexError or a subclass?
+    """
+    changes_a_collected_list(row)
+
+
+def gives_its_own_dictionary(**names):
+    """
+    """
+    return names
+
+
+def changes_the_dictionary_given(row: list):
+    """
+    calls: collecting.gives_its_own_dictionary
+    """
+    gives_its_own_dictionary(row=row)["two"] = row

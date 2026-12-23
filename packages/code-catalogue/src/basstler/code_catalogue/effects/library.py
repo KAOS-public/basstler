@@ -201,6 +201,17 @@ class LibraryFunction(LibraryResult):
     The parts of the outside world it changes.
     """
 
+    writes_to: tuple[str, ...] = ()
+    """
+    The arguments it writes text to in place of the outside world, unless they are
+    ``None``.
+    """
+
+    flushes_with: tuple[str, ...] = ()
+    """
+    The arguments that may make it also flush those of :attr:`writes_to`.
+    """
+
     operators: tuple[OperatorRun, ...] = ()
     """
     The special methods it runs on its arguments.

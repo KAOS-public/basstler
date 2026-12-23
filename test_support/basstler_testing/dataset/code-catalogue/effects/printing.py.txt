@@ -1,0 +1,76 @@
+"""
+Text printed to the outside world, or to an object given instead.
+"""
+
+import io
+
+PRINTED = []
+
+
+class Printed:
+    """
+    Keeps what is printed to it.
+    """
+
+    def write(self, text: str) -> None:
+        """
+        calls: builtins.list.append
+        reads: printing.PRINTED
+        changes: printing.PRINTED
+        """
+        PRINTED.append(text)
+
+
+def prints_to_the_outside():
+    """
+    calls: builtins.print
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    print("one")
+
+
+def prints_to_none():
+    """
+    calls: builtins.print
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    print("one", file=None)
+
+
+def prints_to_memory():
+    """
+    calls: builtins.print, io.StringIO, io.StringIO.write
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    print("one", file=io.StringIO())
+
+
+def prints_to_its_own_class():
+    """
+    calls: builtins.print, printing.Printed.write
+    reads: printing.PRINTED
+    changes: printing.PRINTED
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    print("one", file=Printed())
+
+
+def prints_to_what_it_is_given(target=None):
+    """
+    calls: builtins.print
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    open: unknown class write
+    """
+    print("one", file=target)
+
+
+def leaves_the_target_out():
+    """
+    calls: printing.prints_to_what_it_is_given
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    prints_to_what_it_is_given()
