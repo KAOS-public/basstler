@@ -1,7 +1,7 @@
 {
   "plan_identifier": "core-robustness",
   "base_commit": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0",
-  "test_command": ".venv/bin/python -m basstler.affected_tests run --changed-since {base} --unread-file runs-no-suite -- -n 2 -q",
+  "test_command": "env -u CLAUDE_CODE_REMOTE .venv/bin/python -m basstler.affected_tests run --changed-since {base} --unread-file runs-no-suite -- -n 2 -q --ignore=packages/basstler/tests/hooks --ignore=packages/basstler/tests/plan --ignore=packages/basstler/tests/setup",
   "items": [
     {
       "identifier": "file-key-models",

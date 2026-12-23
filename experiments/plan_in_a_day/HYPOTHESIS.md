@@ -79,3 +79,14 @@ items when merging, and the number of agents the run took.
   plan of new features has no such net.
 - A fair price. One builder and separate judges shared a computer of four cores with six other experiments, so times are
   longer than they would be alone.
+
+## Notes added later
+
+- 2026-12-23, before the first item was merged: the per-item test command leaves out
+  `hooks`, `plan` and `setup` under `packages/basstler/tests`. They run on every change
+  because they read the repository through git, and took over 30 minutes for one item on
+  this shared machine. They run once per round on the merged tree instead, and in the whole
+  suite at the end. So "integration branch red" is measured per item without them and per
+  round with them.
+- 2026-12-23: the tests run without `CLAUDE_CODE_REMOTE`, which this machine sets and CI
+  does not. With it, one test of `packages/notes` fails on main too.
