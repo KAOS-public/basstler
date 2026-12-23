@@ -82,3 +82,10 @@ against the rules even when they turn out to be right; that case is reported bes
 The two tables of numbers above, the list of heads, bases, dates and sizes, and the reports of the
 experiments on batch landing, collision forecast, endless waits and plan forecast. No pull request's
 content, checks or conflicts.
+
+## Notes added later
+
+**23 December 2026, 09:50 UTC: one number withdrawn.** The first section repeats from another
+experiment that 95 % of the merge conflicts involve a pull request open for more than two weeks. That
+says almost nothing: about 90 % of *all* the pairs compared there involve one. It is withdrawn, and
+nothing here rests on it. The merge rates (56 % within a day, 8 % in the week after the first) stand.
