@@ -61,6 +61,7 @@ from basstler.code_catalogue.effects.values import (
     WorldSource,
 )
 from basstler.code_catalogue.reader import DefinitionReader
+from basstler.code_catalogue.resolution import BUILTINS
 from basstler.code_catalogue.references import DefinitionPlace, UnknownReason
 from basstler.code_catalogue.resolution import (
     ModuleResolver,
@@ -68,6 +69,16 @@ from basstler.code_catalogue.resolution import (
     Resolution,
 )
 from basstler.code_catalogue.scopes import ImportPath, QualifiedNamePart, ReadingContext
+
+TEXT = Value.of(InstanceShape(DefinitionPlace("builtins.str")))
+"""
+Some text.
+"""
+
+PATH_COPYING = "with_segments"
+"""
+The method through which a path makes every path derived from it.
+"""
 
 ENUMERATION = "enum.Enum"
 """
@@ -663,7 +674,7 @@ class ObjectReading(UnitState, ABC):
                     f"{base.path}.{name}", self.instance(shape, value), node
                 )
             found = (
-                self.member_of_described(base, value, name)
+                self.member_of_described(base, value, name, node)
                 if isinstance(base, DescribedBase)
                 else self.member_of_entry(base, shape, value, name, node)
             )
@@ -698,18 +709,64 @@ class ObjectReading(UnitState, ABC):
         """
         if not isinstance(shape, InstanceShape):
             return None
+        with self.skipped_if(hook == "__getattr__"):
+            return self.given_by_own_method(
+                hook, self.instance(shape, value), TEXT, node
+            )
+
+    def given_by_own_method(
+        self, name: str, receiver: Value, argument: Value, node: ast.AST
+    ) -> Value | None:
+        """
+        Follow a method that Python or the library calls on an object by its name.
+
+        :param name: The method's name.
+        :param receiver: The object, an instance of one class.
+        :param argument: What the method is passed.
+        :param node: The step leading to the call.
+        :return: What the method gives, ``None`` when no class of the commit defines it.
+        """
+        shape = next(iter(receiver.shapes))
         for base in self.knowledge.classes.lookup_order(shape.class_place):
-            units = base.functions.get(hook, ()) if isinstance(base, ClassEntry) else ()
+            units = base.functions.get(name, ()) if isinstance(base, ClassEntry) else ()
             if units:
-                receiver = self.instance(shape, value)
-                written = Value.of(InstanceShape(DefinitionPlace("builtins.str")))
-                with self.skipped_if(hook == "__getattr__"):
-                    given = [
-                        self.call_function(unit, receiver, (written,), node)
-                        for unit in self.each_way(units)
-                    ]
+                given = [
+                    self.call_function(unit, receiver, (argument,), node)
+                    for unit in self.each_way(units)
+                ]
                 return given[0].joined(*given[1:])
         return None
+
+    def copy_by_library(self, path: str, receiver: Value, node: ast.AST) -> Value:
+        """
+        :param path: A method or attribute of the library giving a copy of its object.
+        :param receiver: The object.
+        :param node: The step using it.
+        :return: The copy, which need not be of the object's own class.
+        """
+        owner, _, name = path.rpartition(".")
+        copies = [NOTHING]
+        for shape in receiver.ordered_shapes:
+            copy = replace(self.instance(shape, receiver), references=frozenset())
+            is_of_commit = (
+                isinstance(shape, InstanceShape)
+                and shape.class_place in self.knowledge.classes.entries
+            )
+            if is_of_commit and owner.startswith(f"{BUILTINS}."):
+                copy = replace(
+                    copy, shapes=frozenset((InstanceShape(DefinitionPlace(owner)),))
+                )
+            elif is_of_commit and name != PATH_COPYING:
+                with self.perhaps():
+                    made = self.given_by_own_method(
+                        PATH_COPYING,
+                        self.instance(shape, receiver),
+                        TEXT.joined(receiver),
+                        node,
+                    )
+                copy = copy if made is None else made
+            copies.append(copy)
+        return copies[0].joined(*copies[1:])
 
     def ask_descriptor(
         self,
@@ -772,12 +829,13 @@ class ObjectReading(UnitState, ABC):
         )
 
     def member_of_described(
-        self, base: DescribedBase, value: Value, name: str
+        self, base: DescribedBase, value: Value, name: str, node: ast.AST
     ) -> Value | None:
         """
         :param base: A class the library description covers.
         :param value: An instance of it.
         :param name: The name of an attribute.
+        :param node: The step reading it.
         :return: What the attribute holds, ``None`` when that class does not have it.
         """
         path = f"{base.path}.{name}"
@@ -788,7 +846,7 @@ class ObjectReading(UnitState, ABC):
             return None
         described = library.values[path]
         if described.returns_receiver_copy:
-            return replace(value, references=frozenset())
+            return value.joined(self.copy_by_library(path, value, node))
         return self.described_value(described)
 
     def member_of_entry(

@@ -1,0 +1,189 @@
+"""
+Copies the library makes of objects of the commit's own classes.
+"""
+
+import collections
+from pathlib import Path, PurePosixPath
+
+COPIED = []
+
+
+def note():
+    """
+    calls: builtins.list.append
+    reads: copying.COPIED
+    changes: copying.COPIED
+    """
+    COPIED.append(1)
+
+
+class PlainlyCopied(PurePosixPath):
+    """
+    A path from which only plain paths are derived.
+    """
+
+    def with_segments(self, *segments):
+        """
+        calls: pathlib.PurePosixPath
+        """
+        return PurePosixPath(*segments)
+
+    def __hash__(self):
+        """
+        calls: copying.note
+        reads: copying.COPIED
+        changes: copying.COPIED
+        """
+        note()
+        return 1
+
+
+def collects_joined():
+    """
+    calls: copying.PlainlyCopied.with_segments, pathlib.PurePath.__truediv__
+    raises: builtins.ValueError or a subclass?
+    """
+    return {PlainlyCopied("a") / "b"}
+
+
+def collects_the_parent():
+    """
+    calls: copying.PlainlyCopied.__hash__, copying.PlainlyCopied.with_segments
+    reads: copying.COPIED
+    changes: copying.COPIED
+    """
+    return {PlainlyCopied("a").parent}
+
+
+class KeptPath(Path):
+    def __hash__(self):
+        """
+        calls: copying.note
+        reads: copying.COPIED
+        changes: copying.COPIED
+        """
+        note()
+        return 1
+
+
+def collects_what_is_kept():
+    """
+    calls: copying.KeptPath.__hash__, pathlib.PurePath.__truediv__
+    reads: copying.COPIED
+    changes: copying.COPIED
+    raises: builtins.ValueError or a subclass?
+    """
+    return {KeptPath("a") / "b"}
+
+
+def collects_what_is_resolved():
+    """
+    calls: copying.KeptPath.__hash__, pathlib.Path.resolve
+    reads: copying.COPIED, files, interpreter
+    changes: copying.COPIED
+    raises: builtins.OSError or a subclass?, builtins.RuntimeError or a subclass?
+    """
+    return {KeptPath("a").resolve()}
+
+
+def collects_what_is_inside():
+    """
+    calls: copying.KeptPath.__hash__?, pathlib.Path.iterdir
+    reads: copying.COPIED?, files
+    changes: copying.COPIED?
+    raises: builtins.OSError or a subclass?, builtins.ValueError or a subclass?
+    """
+    return {path for path in KeptPath("a").iterdir()}
+
+
+class Drawer(set):
+    def discard(self, item):
+        """
+        calls: copying.note
+        reads: copying.COPIED
+        changes: copying.COPIED
+        """
+        note()
+
+
+def discards_from_a_copy():
+    """
+    calls: builtins.set.copy, builtins.set.discard
+    """
+    copied = Drawer().copy()
+    copied.discard(1)
+
+
+class Shelf(list):
+    def reverse(self):
+        """
+        calls: copying.note
+        reads: copying.COPIED
+        changes: copying.COPIED
+        """
+        note()
+
+
+def reverses_a_copy():
+    """
+    calls: builtins.list.copy, builtins.list.reverse
+    """
+    copied = Shelf().copy()
+    copied.reverse()
+
+
+class Waiting(collections.deque):
+    def reverse(self):
+        """
+        calls: copying.note
+        reads: copying.COPIED
+        changes: copying.COPIED
+        """
+        note()
+
+
+def reverses_a_copied_queue():
+    """
+    calls: collections.deque.copy, copying.Waiting.reverse
+    reads: copying.COPIED
+    changes: copying.COPIED
+    """
+    copied = Waiting().copy()
+    copied.reverse()
+
+
+class Labels(dict):
+    def popitem(self):
+        """
+        calls: copying.note
+        reads: copying.COPIED
+        changes: copying.COPIED
+        """
+        note()
+
+
+def empties_a_copy():
+    """
+    calls: builtins.dict.copy, builtins.dict.popitem
+    raises: builtins.KeyError or a subclass?
+    """
+    copied = Labels(a=1).copy()
+    copied.popitem()
+
+
+class Written(str):
+    def swapcase(self):
+        """
+        calls: copying.note
+        reads: copying.COPIED
+        changes: copying.COPIED
+        """
+        note()
+        return "a"
+
+
+def swaps_a_slice():
+    """
+    calls: builtins.str.swapcase
+    """
+    return Written("ab")[0:1].swapcase()

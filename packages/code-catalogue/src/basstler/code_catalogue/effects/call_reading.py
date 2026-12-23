@@ -1770,7 +1770,7 @@ class CallReading(ObjectReading, ABC):
         if described.returns_itself:
             shapes.add(InstanceShape(DefinitionPlace(shape.path)))
         if described.returns_receiver_copy and shape.receiver is not None:
-            shapes |= shape.receiver.shapes
+            shapes |= self.copy_by_library(shape.path, shape.receiver, node).shapes
             held.append(self.element(shape.receiver))
         for mapping in selected(described.keeps_items_of):
             pair = [self.mapped(mapping, 0), self.mapped(mapping, 1)]
@@ -2213,7 +2213,7 @@ class CallReading(ObjectReading, ABC):
                     self.operate_on(shape, value, LENGTH_METHODS, arguments, node)
             return self.iterate_shape(shape, value, node, ArgumentUse.ITERATE)
         if self.is_effectless(method):
-            return self.described_result(method)
+            return self.described_result(method, node)
         return self.call(
             method.resting_on(
                 replace(value, assumptions=frozenset(value.certainty.assumptions))
@@ -2325,16 +2325,17 @@ class CallReading(ObjectReading, ABC):
             and shape.receiver is not None
         )
 
-    def described_result(self, method: Value) -> Value:
+    def described_result(self, method: Value, node: ast.AST) -> Value:
         """
         :param method: A method of the library that only computes its result.
+        :param node: The step running it.
         :return: That result.
         """
         shape = next(iter(method.shapes))
         self.assume(Assumption.LIBRARY_IS_DESCRIBED)
         described = self.knowledge.library.functions[shape.path]
         if described.returns_receiver_copy:
-            return replace(shape.receiver, references=frozenset())
+            return self.copy_by_library(shape.path, shape.receiver, node)
         return Value(
             self.knowledge.library.type_shapes(described.returns),
             sources=self.sources_within(shape.receiver),

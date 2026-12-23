@@ -67,7 +67,8 @@ from basstler.code_catalogue.effects.values import (
 )
 from basstler.code_catalogue.reader import DefinitionReader
 from basstler.code_catalogue.references import DefinitionPlace
-from basstler.code_catalogue.resolution import NameTarget
+from basstler.code_catalogue.effects.library import OBJECT
+from basstler.code_catalogue.resolution import BUILTINS, NameTarget
 from basstler.code_catalogue.scopes import ReadingContext
 
 # %% operators
@@ -612,7 +613,23 @@ class ExpressionReading(CallReading, ABC):
         reference = self.created(node, "slice")
         held = self.element(value)
         self.put((reference,), ELEMENT, replace(held, shapes=frozenset()))
-        return self.settled(replace(value, references=frozenset((reference,))))
+        builtin = next(
+            (
+                InstanceShape(DefinitionPlace(base.path))
+                for base in self.knowledge.classes.lookup_order(shape.class_place)
+                if isinstance(base, DescribedBase)
+                and base.path.startswith(f"{BUILTINS}.")
+                and base.path != OBJECT
+            ),
+            None,
+        )
+        is_of_commit = shape.class_place in self.knowledge.classes.entries
+        sliced = builtin if is_of_commit and builtin is not None else shape
+        return self.settled(
+            replace(
+                value, shapes=frozenset((sliced,)), references=frozenset((reference,))
+            )
+        )
 
     def item(self, value: Value, shape: Shape, index: ast.expr) -> Value:
         """
@@ -966,7 +983,7 @@ class ExpressionReading(CallReading, ABC):
                 ):
                     return base, Value.unknown(OpenReason.GENERATED_CODE)
             else:
-                value = self.member_of_described(base, receiver, name)
+                value = self.member_of_described(base, receiver, name, node)
             if value is not None:
                 return (
                     base.place if isinstance(base, ClassEntry) else base.path

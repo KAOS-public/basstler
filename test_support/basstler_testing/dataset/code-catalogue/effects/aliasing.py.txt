@@ -365,7 +365,7 @@ class Finished(Unfinished):
 
 def joins_any_path(path: PurePath):
     """
-    calls: aliasing.Folder.with_segments, pathlib.PurePath.__truediv__
+    calls: aliasing.Folder.with_segments, copying.PlainlyCopied.with_segments, pathlib.PurePath.__truediv__
     reads: aliasing.SEEN
     changes: aliasing.SEEN
     raises: builtins.ValueError or a subclass?
