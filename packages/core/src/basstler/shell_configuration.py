@@ -131,6 +131,11 @@ class ShellConfigurationFunction(StrEnum):
     the plugin's own release, else ``main``.
     """
 
+    RECORD_COMPLETE_PACKAGE = "record_complete_package"
+    """
+    Records that the package's environment holds everything the package declares.
+    """
+
     PLUGIN_CONTENT_DIGEST = "plugin_content_digest"
     """
     Prints a checksum of the plugin's hooks, skills and manifest, which changes whenever

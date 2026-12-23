@@ -578,6 +578,9 @@ class ScratchRepository(ScratchClone):
             ),
             encoding="utf-8",
         )
+        self.configuration_output(
+            command=ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE
+        )
         return interpreter
 
     def write_setup_prerequisites(self) -> None:

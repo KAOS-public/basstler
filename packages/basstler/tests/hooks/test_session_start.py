@@ -1560,6 +1560,84 @@ def test_installs_nothing_when_every_requirement_is_already_installed(
     assert not call_log.exists()
 
 
+def test_the_step_words_a_complete_environment_as_the_hook_does(
+    session_start_repository: ScratchRepository,
+):
+    """
+    Where the record says nothing is missing, the row comes from the step alone.
+    """
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.PACKAGE_STEPS)
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_ALREADY_INSTALLED,
+        environment_directory(session_start_repository),
+    )
+
+
+def test_installs_what_is_missing_though_the_record_says_nothing_is(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    A distribution removed from the environment changes no file the hook compares, so the
+    step finds it missing, and the same session start installs it.
+    """
+    require_the_uninstallable(session_start_repository)
+    session_start_repository.configuration_output(
+        command=ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE
+    )
+    stub_bin.install(executable_name=PackageManager.UV)
+    call_log = tmp_path / "uv-calls"
+    search_path = {
+        SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+    }
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_STEPS,
+        environment={**search_path, StubVariable.UV_CALL_LOG: str(call_log)},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_INSTALLED,
+        UNINSTALLABLE_REQUIREMENT,
+        environment_directory(session_start_repository),
+    )
+    assert TextFile(path=call_log).read().splitlines() == [
+        uv_installer_call(session_start_repository, **search_path)
+    ]
+
+
+def test_a_failed_install_shows_no_credential_of_the_package_s_repository(
+    session_start_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The line names where the package comes from, which may hold a credential.
+    """
+    session_start_repository.detach_plugin_from_checkout()
+    session_start_repository.release_plugin_as(version=SampleReleaseTag.OLDER.version)
+
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            ConfigurationVariable.REPOSITORY_URL: "https://user:secret@example.com/fork",
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: path_hiding_executables(
+                tmp_path, PackageManager.PIP, PackageManager.UV
+            ),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "secret" not in result.stdout
+    assert (
+        f"git+https://***@example.com/fork@{SampleReleaseTag.OLDER} "
+        in summary_value(result.stdout, SummaryLine.DEPENDENCIES)
+    )
+
+
 def test_marks_the_install_in_progress_only_while_it_runs(
     session_start_repository: ScratchRepository,
     stub_bin: ExecutableStubDirectory,
@@ -2640,7 +2718,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 11
+SESSION_START_PYTHON_STARTS = 8
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """

@@ -142,9 +142,14 @@ ensure_basstler_environment() {
     *)
       SUMMARY_DEPENDENCIES="$(dependencies_line_not_checked)" ;;
   esac
+  # An address the package is installed from may hold a credential.
+  SUMMARY_DEPENDENCIES="$(printf '%s' "${SUMMARY_DEPENDENCIES}" | text_without_credentials)"
 }
 
-ensure_basstler_environment
+# Empty where the package is recorded complete: a session-start step then looks into the
+# environment, in the Python that runs the other steps too.
+SUMMARY_DEPENDENCIES=""
+package_is_recorded_complete || ensure_basstler_environment
 
 # After the install, so it names the environment's interpreter once one exists.
 # The environment's directory too, so a command run in another repository the
@@ -364,14 +369,30 @@ fi
 
 # The playbook's session-start steps, each printing its own row. Never fatal: a runner
 # that cannot run leaves one row saying so.
-SESSION_START_ERRORS="$(mktemp)"
-if ! SESSION_START_ROWS="$("${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" \
-    < /dev/null 2> "${SESSION_START_ERRORS}")"; then
-  SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
-    "$(tail -n 1 "${SESSION_START_ERRORS}")" \
-    "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
+run_session_start_steps() {
+  local errors
+  errors="$(mktemp)"
+  if ! SESSION_START_ROWS="$(BASSTLER_ENVIRONMENT_DIRECTORY="${BASSTLER_ENVIRONMENT_DIRECTORY}" \
+      "${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" < /dev/null 2> "${errors}")"; then
+    SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
+      "$(tail -n 1 "${errors}")" \
+      "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
+  fi
+  rm -f "${errors}"
+}
+
+run_session_start_steps
+DEPENDENCIES_ROW="$(session_start_rows_labelled "dependencies" "${SESSION_START_ROWS}")"
+# The record was wrong, or no step looked: ready the package as if there were none, and
+# run the steps again where that installed something.
+if [ -z "${SUMMARY_DEPENDENCIES}${DEPENDENCIES_ROW}" ]; then
+  ensure_basstler_environment
+  [ "${BASSTLER_PACKAGE_STATE}" != installed ] || run_session_start_steps
 fi
-rm -f "${SESSION_START_ERRORS}"
+if [ -n "${SUMMARY_DEPENDENCIES}" ]; then
+  DEPENDENCIES_ROW="  dependencies:    ${SUMMARY_DEPENDENCIES}"
+fi
+SESSION_START_ROWS="$(session_start_rows_not_labelled "dependencies" "${SESSION_START_ROWS}")"
 # The rows with a place of their own in the summary; the others stay together. The site
 # repository's and the local service's are listed below the plan site's, where it has one.
 PLAN_SITE_ROWS="$(session_start_rows_labelled "plan site" "${SESSION_START_ROWS}")"
@@ -416,7 +437,7 @@ session-start.sh summary:
 ${PLAN_SITE_ROWS}}${DEFAULT_BRANCH_ROW:+
 ${DEFAULT_BRANCH_ROW}}
   git identity:    ${SUMMARY_GIT_IDENTITY}
-  dependencies:    ${SUMMARY_DEPENDENCIES}
+${DEPENDENCIES_ROW}
 ${RELEASE_ROW}${PLUGIN_UPDATES_ROW:+
 ${PLUGIN_UPDATES_ROW}}
 ${ENVIRONMENTS_ROW}${SESSION_START_ROWS:+

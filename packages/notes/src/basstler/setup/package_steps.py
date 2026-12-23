@@ -1,11 +1,13 @@
 """
-What a session start does for the installed package: compare its release with the
-plugin's, and remove the environments no project uses any more.
+What a session start does for the installed package: see whether anything it requires is
+missing, compare its release with the plugin's, and remove the environments no project
+uses any more.
 """
 
 from __future__ import annotations
 
 import os
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from importlib.metadata import version
@@ -15,6 +17,7 @@ from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
 from basstler.github.basstler_project import BasstlerProject, PluginManifest
 from basstler.github.release_version import ReleaseVersion
+from basstler.locations import BasstlerVariable
 from basstler.package_map import Distribution
 from basstler.playbook.session_start import (
     ChangingStep,
@@ -24,8 +27,41 @@ from basstler.playbook.session_start import (
 )
 from basstler.plugin_root import PluginRoot
 from basstler.setup.basstler_home import BasstlerHome
+from basstler.setup.dependencies import RequirementSource
 from basstler.setup.environment import SetupBasstlerVariable
 from basstler.setup.package_environment import PackageEnvironment
+
+# %% the dependencies
+
+
+@dataclass(frozen=True, kw_only=True)
+class InstalledDependencies(SessionStartStep):
+    """
+    Says that the package's environment has everything the package requires, and nothing
+    where it does not, which the session-start hook then installs.
+    """
+
+    @classproperty
+    def phase(cls) -> SessionStartPhase:
+        return SessionStartPhase.CHECK
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "dependencies"
+
+    @classproperty
+    def outlasts_deadline(cls) -> bool:
+        """
+        :attr:`SessionStartStep.outlasts_deadline`, as it reads only this computer.
+        """
+        return True
+
+    def run(self, *, project_root: Path) -> StepReport | None:
+        if RequirementSource.from_this_package().missing():
+            return None
+        environment = Path(BasstlerVariable.ENVIRONMENT_DIRECTORY.read() or sys.prefix)
+        return StepReport(line=f"already installed in {environment.as_posix()}")
+
 
 # %% the release
 
