@@ -1,5 +1,5 @@
 """
-Judging one file's change: mechanical when a judgment proves it cannot alter what the
+Judging one file's change: mechanical when a judgment finds nothing that alters what the
 file does or says, otherwise in need of review.
 """
 
@@ -43,9 +43,9 @@ class MechanicalChange(ChangeKind):
 
     IMPORTS = "imports"
     """
-    Imports were added, removed or reordered, and every place in the file that reads a
-    name still finds the same imports of it. What an imported module does when it is
-    loaded, and who else reads the name from this file, is not looked at.
+    Imports were added, removed or reordered, and each place that reads a name still has
+    the same imports of it above. Whether they run, what an imported module does when it
+    is loaded, and who else reads the name is not looked at.
     """
 
     RENAME = "rename"
@@ -78,7 +78,7 @@ class FileVerdict(ABC):
 @dataclass(frozen=True, kw_only=True)
 class MechanicalFile(FileVerdict):
     """
-    A file whose change is provably mechanical, so a reviewer need not read it.
+    A file whose change is mechanical as far as its judgment looks.
     """
 
     kinds: frozenset[ChangeKind] = ChangeKind.no_change
@@ -147,8 +147,7 @@ class FileJudgment(ABC):
         """
         :param change: A file this judgment applies to.
         :param renames: The renames the pull request makes throughout.
-        :return: What the change consists of, ``None`` when it is not provably
-            mechanical.
+        :return: What the change consists of, ``None`` when it needs review.
         """
 
 
@@ -173,8 +172,7 @@ class ContentComparison(FileJudgment, ABC):
         :param base_text: The file's content in the base commit.
         :param head_text: The file's content in the head commit.
         :param renames: The renames the pull request makes throughout.
-        :return: What the change consists of, ``None`` when it is not provably
-            mechanical.
+        :return: What the change consists of, ``None`` when it needs review.
         """
 
     def applies_to(self, *, change: FileVersions) -> bool:
@@ -303,8 +301,8 @@ class FileTriager:
     def judged_changes(self, *, change: FileVersions) -> frozenset[ChangeKind] | None:
         """
         :param change: A file the pull request changes.
-        :return: What its content change consists of, ``None`` when it is not
-            provably mechanical.
+        :return: What its content change consists of, ``None`` when it needs
+            review.
         """
         if change.head_text is not None and change.base_text == change.head_text:
             return ChangeKind.no_change

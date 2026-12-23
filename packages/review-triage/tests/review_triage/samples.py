@@ -31,9 +31,12 @@ class FileSample(StrEnum):
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
     DOCUMENTATION_RENAMED = "documentation-renamed"
     EXPORTED_IMPORT_REMOVED = "exported-import-removed"
+    GUARDED_IMPORT_REMOVED = "guarded-import-removed"
     IDENTIFIER_RENAMED = "identifier-renamed"
     IMPORTS_REORDERED = "imports-reordered"
     IMPORT_HIDING_BUILTIN_ADDED = "import-hiding-builtin-added"
+    IMPORT_MOVED_ABOVE_DOCSTRING = "import-moved-above-docstring"
+    IMPORT_MOVED_ABOVE_FUTURE = "import-moved-above-future"
     IMPORT_MOVED_BELOW_CALL = "import-moved-below-call"
     IMPORT_MOVED_BELOW_USE = "import-moved-below-use"
     IMPORT_MOVED_INTO_CONDITION = "import-moved-into-condition"
@@ -70,8 +73,8 @@ class FileSample(StrEnum):
         head = next(self.directory.glob("head.*"))
         return FileVersions(
             path=PurePosixPath(f"sample{base.suffixes[0]}"),
-            base_text=base.read_text(encoding="utf-8"),
-            head_text=head.read_text(encoding="utf-8"),
+            base_text=TextFile(path=base).read(),
+            head_text=TextFile(path=head).read(),
         )
 
 

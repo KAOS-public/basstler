@@ -190,6 +190,25 @@ def test_an_import_change_the_code_reading_its_name_sees_needs_review(
     )
 
 
+@pytest.mark.parametrize(
+    "sample",
+    [
+        FileSample.GUARDED_IMPORT_REMOVED,
+        FileSample.IMPORT_MOVED_ABOVE_DOCSTRING,
+        FileSample.IMPORT_MOVED_ABOVE_FUTURE,
+    ],
+)
+def test_a_changed_import_whose_place_matters_needs_review(sample: FileSample):
+    """
+    An import needs review, whatever name it binds, when exception handlers no longer
+    guard it as before or it stands above what has to come first.
+    """
+    change = sample.change()
+    assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+        change=change
+    )
+
+
 # %% whole files
 
 
