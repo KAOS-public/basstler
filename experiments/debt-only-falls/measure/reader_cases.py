@@ -17,6 +17,7 @@ from basstler.code_rules.debt.record import (
 )
 from basstler.code_rules.debt.rule import RuleEnforcement
 from basstler.text_file import TextFile
+from replay import MECHANICAL
 
 HERE = Path(__file__).resolve().parents[1]
 """
@@ -44,6 +45,9 @@ RULE_TEXT_STARTS = {
 """
 How the sentence of ``AGENTS.md`` each rule comes from starts.
 """
+
+
+# %% the cases
 
 
 def git(*arguments: str) -> str:
@@ -87,7 +91,7 @@ if __name__ == "__main__":
     additions = [
         (record, violation)
         for record in DebtRecordFile(path=HERE / "data" / "held-out.jsonl").read()
-        if record.pull_request_number != 523
+        if record.pull_request_number != MECHANICAL
         for violation in record.added
     ]
     unchecked = [

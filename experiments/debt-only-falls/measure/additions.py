@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from basstler.code_rules.debt.record import DebtRecordFile
+from replay import MECHANICAL
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 """
@@ -30,7 +31,7 @@ if __name__ == "__main__":
     context = int(sys.argv[1]) if sys.argv[1:] else 6
     number = 0
     for record in DebtRecordFile(path=DATA / "held-out.jsonl").read():
-        if record.pull_request_number == 523:
+        if record.pull_request_number == MECHANICAL:
             continue
         for violation in record.added:
             number += 1

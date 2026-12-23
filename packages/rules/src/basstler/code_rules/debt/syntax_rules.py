@@ -61,6 +61,9 @@ class TryExceptChecker(ParsedFileChecker):
     """
 
     description: str = "catches an exception; let it end the program, or test for it"
+    """
+    What is wrong and how to fix it.
+    """
 
     @override
     def offending_nodes(
@@ -81,6 +84,9 @@ class GetattrChecker(ParsedFileChecker):
     """
 
     description: str = "reads an attribute with getattr; read it with a dot"
+    """
+    What is wrong and how to fix it.
+    """
 
     @override
     def offending_nodes(
@@ -141,6 +147,9 @@ class UnfrozenDataclassChecker(ParsedFileChecker):
     description: str = (
         "is a dataclass that is not frozen though its file never changes it; freeze it"
     )
+    """
+    What is wrong and how to fix it.
+    """
 
     changing_methods: frozenset[str] = frozenset(
         {
@@ -269,6 +278,9 @@ class MissingSectionsChecker(ParsedFileChecker):
     """
 
     description: str = "has no `# %%` section header; divide the file into sections"
+    """
+    What is wrong and how to fix it.
+    """
 
     section_marker: str = "# %%"
     """

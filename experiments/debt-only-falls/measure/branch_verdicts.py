@@ -13,6 +13,7 @@ from basstler.code_rules.debt.comparison import DebtComparison
 from basstler.code_rules.debt.record import DebtRecord, DebtRecordFile
 from basstler.code_rules.debt.scan import RuleChecks
 from basstler.git.commands import GitCommandRunner
+from replay import MECHANICAL
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 """
@@ -60,7 +61,7 @@ if __name__ == "__main__":
     held_out = [
         record
         for record in DebtRecordFile(path=DATA / "held-out.jsonl").read()
-        if record.pull_request_number != 523
+        if record.pull_request_number != MECHANICAL
     ]
     with ProcessPoolExecutor(max_workers=4) as executor:
         for line in executor.map(branch_verdict, held_out):
