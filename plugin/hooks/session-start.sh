@@ -353,13 +353,15 @@ fi
 UNSAVED_COPIES_KEPT=20
 SUMMARY_UNSAVED_EDITS=""
 if [ "${WROTE_ANYTHING}" = "1" ]; then
-  # Without carriage returns, which an editor may add to every line.
-  hash_of_lines() { tr -d '\r' < "$1" | git hash-object --stdin; }
+  # Without carriage returns, which an editor may add to every line; read as bytes, since
+  # macOS's tr stops at one that is no UTF-8.
+  hash_of_lines() { LC_ALL=C tr -d '\r' < "$1" | git hash-object --stdin; }
   WORKTREE_STATE="$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler"
   WRITTEN_HASH_FILE="${WORKTREE_STATE}/written-local-instructions-hash"
-  NEW_HASH="$(hash_of_lines "${OUTPUT_FILE}")"
-  if [ -s "${CLAUDE_LOCAL_MD}" ]; then
-    OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")"
+  # A file that cannot be read counts as edited: a copy too many loses nothing.
+  NEW_HASH="$(hash_of_lines "${OUTPUT_FILE}")" || NEW_HASH="not-read"
+  if [ -f "${CLAUDE_LOCAL_MD}" ] && [ -s "${CLAUDE_LOCAL_MD}" ]; then
+    OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")" || OLD_HASH="unknown"
     if [ "${OLD_HASH}" != "${NEW_HASH}" ] \
         && [ "${OLD_HASH}" != "$(cat "${WRITTEN_HASH_FILE}" 2>/dev/null)" ]; then
       UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
@@ -368,7 +370,7 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
         SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_copied "${UNSAVED_COPY}")"
         KEPT_COPIES=("${UNSAVED_COPIES}"/*.md)
         while [ "${#KEPT_COPIES[@]}" -gt "${UNSAVED_COPIES_KEPT}" ]; do
-          rm -f "${KEPT_COPIES[0]}"
+          rm -f "${KEPT_COPIES[0]}" || true
           KEPT_COPIES=("${KEPT_COPIES[@]:1}")
         done
       else
@@ -377,9 +379,10 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
       fi
     fi
   fi
-  if [ "${WROTE_ANYTHING}" = "1" ]; then
-    mkdir -p "${WORKTREE_STATE}"
-    printf '%s\n' "${NEW_HASH}" > "${WRITTEN_HASH_FILE}"
+  if [ "${WROTE_ANYTHING}" = "1" ] && ! { mkdir -p "${WORKTREE_STATE}" \
+      && printf '%s\n' "${NEW_HASH}" > "${WRITTEN_HASH_FILE}"; }; then
+    SUMMARY_UNSAVED_EDITS="${SUMMARY_UNSAVED_EDITS:+${SUMMARY_UNSAVED_EDITS}
+    }$(unsaved_edits_line_not_recorded "${WRITTEN_HASH_FILE}")"
   fi
 fi
 

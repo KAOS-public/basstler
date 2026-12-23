@@ -5,10 +5,10 @@ edits nobody saved, before it writes the file anew.
 
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -16,8 +16,13 @@ import pytest
 from basstler.locations import PluginLocation, ProjectLocation, WorktreeStateLocation
 from basstler.playbook.hook_event import HookEvent
 from basstler.text_file import TextFile
+from basstler_testing.constants.environment import SearchPathVariable
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
+from basstler_testing.executable_stubs import (
+    NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
+    ExecutableStubDirectory,
+)
 from basstler_testing.hooks.session_start_summary import (
     SummaryLine,
     SummaryMessage,
@@ -73,12 +78,13 @@ def session_repository(scratch_repository: ScratchRepository) -> ScratchReposito
     return scratch_repository
 
 
-def start_session(repository: ScratchRepository) -> str:
+def start_session(repository: ScratchRepository, **environment: str) -> str:
     """
+    :param environment: Variables to set for this start.
     :return: What session-start.sh prints.
     """
     result = repository.run_hook_script(
-        script_name=PluginLocation.SESSION_START_SCRIPT.name
+        script_name=PluginLocation.SESSION_START_SCRIPT.name, **environment
     )
     assert result.returncode == 0, result.stderr
     return result.stdout
@@ -91,13 +97,21 @@ def local_instructions(repository: ScratchRepository) -> Path:
     return repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
 
 
+def state_path(repository: ScratchRepository, location: WorktreeStateLocation) -> Path:
+    """
+    :param location: What session-start.sh keeps in the project's git directory.
+    :return: Where that is, as git names it.
+    """
+    git_directory = repository.run_git("rev-parse", "--absolute-git-dir").stdout.strip()
+    return Path(git_directory) / location
+
+
 def kept_copies(repository: ScratchRepository) -> list[Path]:
     """
     :return: The copies session-start.sh kept, oldest first.
     """
-    git_directory = repository.run_git("rev-parse", "--absolute-git-dir").stdout.strip()
     return sorted(
-        (Path(git_directory) / WorktreeStateLocation.UNSAVED_LOCAL_INSTRUCTIONS).glob(
+        state_path(repository, WorktreeStateLocation.UNSAVED_LOCAL_INSTRUCTIONS).glob(
             "*"
         )
     )
@@ -168,6 +182,49 @@ def test_a_file_no_session_start_wrote_is_copied(session_repository: ScratchRepo
     assert TextFile(path=copy).read() == EDIT
 
 
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_a_file_that_is_no_utf_8_is_copied(
+    session_repository: ScratchRepository, stub_bin: ExecutableStubDirectory
+):
+    """
+    An editor may write another encoding, which macOS's text tools stop at.
+    """
+    stub_bin.install(executable_name="tr")
+    edited = "- un café\n".encode("latin-1")
+    local_instructions(session_repository).write_bytes(edited)
+
+    start_session(
+        session_repository,
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+        },
+    )
+
+    (copy,) = kept_copies(session_repository)
+    assert copy.read_bytes() == edited
+
+
+def test_the_copy_of_a_linked_worktree_is_its_own(
+    session_repository: ScratchRepository,
+):
+    """
+    Each worktree has its own CLAUDE.local.md, so an edit in one says nothing about
+    another.
+    """
+    start_session(session_repository)
+    worktree = session_repository.project_root.parent / "worktree"
+    session_repository.run_git("worktree", "add", "--quiet", str(worktree))
+    linked = replace(session_repository, project_root=worktree)
+    TextFile(path=local_instructions(linked)).write(text=EDIT)
+
+    start_session(linked)
+    start_session(session_repository)
+
+    (copy,) = kept_copies(linked)
+    assert TextFile(path=copy).read() == EDIT
+    assert kept_copies(session_repository) == []
+
+
 def test_the_session_start_after_a_compaction_keeps_a_copy(
     session_repository: ScratchRepository,
 ):
@@ -198,7 +255,6 @@ def test_the_session_start_after_a_compaction_keeps_a_copy(
     } == {None}
 
 
-@pytest.mark.skipif(os.name == "nt", reason="a directory cannot be made read-only")
 def test_a_file_that_cannot_be_copied_is_left_as_it_is(
     session_repository: ScratchRepository,
 ):
@@ -209,16 +265,83 @@ def test_a_file_that_cannot_be_copied_is_left_as_it_is(
     path = local_instructions(session_repository)
     edited = EDIT + TextFile(path=path).read()
     TextFile(path=path).write(text=edited)
-    git_directory = session_repository.project_root / ".git"
-    in_the_way = git_directory / WorktreeStateLocation.UNSAVED_LOCAL_INSTRUCTIONS
+    in_the_way = state_path(
+        session_repository, WorktreeStateLocation.UNSAVED_LOCAL_INSTRUCTIONS
+    )
     TextFile(path=in_the_way).write(text="a file, not a directory\n")
 
     output = start_session(session_repository)
 
     assert TextFile(path=path).read() == edited
-    assert summary_value(output, SummaryLine.UNSAVED_EDITS).startswith(
-        "CLAUDE.local.md"
+    line = summary_value(output, SummaryLine.UNSAVED_EDITS)
+    copy = Path(line.split("'")[1])
+    assert copy.parent == in_the_way
+    assert line == summary_message(SummaryMessage.LOCAL_INSTRUCTIONS_NOT_REPLACED, copy)
+
+
+# %% a start that cannot keep its records
+
+
+def test_a_start_that_cannot_record_what_it_wrote_says_so(
+    session_repository: ScratchRepository,
+):
+    """
+    The notes are loaded all the same.
+    """
+    in_the_way = state_path(
+        session_repository, WorktreeStateLocation.WRITTEN_LOCAL_INSTRUCTIONS_HASH
     )
+    in_the_way.mkdir(parents=True)
+
+    outputs = [start_session(session_repository), start_session(session_repository)]
+
+    not_recorded = summary_message(
+        SummaryMessage.LOCAL_INSTRUCTIONS_NOT_RECORDED, in_the_way
+    )
+    assert [summary_value(output, SummaryLine.UNSAVED_EDITS) for output in outputs] == [
+        not_recorded
+    ] * 2
+    assert local_instructions(session_repository).is_file()
+    assert kept_copies(session_repository) == []
+
+
+def test_a_copy_is_named_also_where_the_start_cannot_record_what_it_wrote(
+    session_repository: ScratchRepository,
+):
+    """
+    The edits are copied once, since the file is replaced.
+    """
+    in_the_way = state_path(
+        session_repository, WorktreeStateLocation.WRITTEN_LOCAL_INSTRUCTIONS_HASH
+    )
+    in_the_way.mkdir(parents=True)
+    TextFile(path=local_instructions(session_repository)).write(text=EDIT)
+
+    output = start_session(session_repository)
+    start_session(session_repository)
+
+    (copy,) = kept_copies(session_repository)
+    lines = [line.strip() for line in output.splitlines()]
+    named = lines.index(
+        f"{SummaryLine.UNSAVED_EDITS}:   "
+        + summary_message(SummaryMessage.LOCAL_INSTRUCTIONS_COPIED, copy)
+    )
+    assert lines[named + 1] == summary_message(
+        SummaryMessage.LOCAL_INSTRUCTIONS_NOT_RECORDED, in_the_way
+    )
+
+
+def test_a_directory_in_place_of_the_file_does_not_stop_the_start(
+    session_repository: ScratchRepository,
+):
+    """
+    It holds no edits of the file, so nothing is copied.
+    """
+    local_instructions(session_repository).mkdir()
+
+    start_session(session_repository)
+
+    assert kept_copies(session_repository) == []
 
 
 # %% nothing that could be lost

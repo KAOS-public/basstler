@@ -256,6 +256,11 @@ class SummaryMessage(StrEnum):
     left in place.
     """
 
+    LOCAL_INSTRUCTIONS_NOT_RECORDED = "unsaved_edits_line_not_recorded"
+    """
+    The hash of the CLAUDE.local.md just written could not be recorded.
+    """
+
     NO_GIT_IDENTITY_RECORDED = "git_identity_line_not_recorded"
     """
     The notes branch carries no git identity at all.
