@@ -5,12 +5,15 @@ Tests for :mod:`basstler.setup.inspection`: running a clone's setup checks side 
 from __future__ import annotations
 
 import dataclasses
+import os
 import shutil
+from concurrent.futures import Future, wait
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
+import basstler.setup.inspection
 from basstler.class_property import classproperty
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandRunner
@@ -18,7 +21,12 @@ from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.plugin_root import PluginRoot
 from basstler.setup.checks import SetupCheck
-from basstler.setup.inspection import SetupFinding, SetupInspection, print_report
+from basstler.setup.inspection import (
+    SetupFinding,
+    SetupInspection,
+    check,
+    print_report,
+)
 from basstler.setup.report import (
     CheckResult,
     CheckStatus,
@@ -90,7 +98,7 @@ class MarkingCheck(PassingCheck):
 def inspection_with(
     *checks: SetupCheck,
     directory: Path,
-    time_limit_seconds: float = SetupInspection.time_limit_seconds,
+    time_limit_seconds: float | None = SetupInspection.time_limit_seconds,
 ) -> SetupInspection:
     """
     :param checks: The checks the playbook holds, which are the ones requested.
@@ -264,6 +272,51 @@ def test_a_check_that_hangs_costs_its_own_finding_only(tmp_path: Path):
         result=CheckResult(status=CheckStatus.UNVERIFIED, detail=late.line),
     )
     assert other.result == PassingCheck().result(clone=None)
+
+
+def test_a_check_is_waited_for_until_it_answers_unless_there_is_a_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Whoever runs setup themselves has every check answered, however slow the network.
+    """
+    timeouts: list[float | None] = []
+
+    def wait_and_note(answers: list[Future], timeout: float | None) -> object:
+        """
+        :param answers: The answers waited for.
+        :param timeout: How long they are waited for, which is noted.
+        :return: Which are done.
+        """
+        timeouts.append(timeout)
+        return wait(answers, timeout=timeout)
+
+    monkeypatch.setattr(basstler.setup.inspection, wait.__name__, wait_and_note)
+
+    (slow,) = inspection_with(HangingCheck(seconds=0.2), directory=tmp_path).findings()
+
+    assert slow.result == HangingCheck(seconds=0).result(clone=None)
+    assert timeouts == [None]
+
+
+def test_the_command_has_no_time_limit_unless_it_is_given_one(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    A session's own check of the setup has one; somebody running the command waits.
+    """
+    reports: list[dict[str, object]] = []
+    monkeypatch.setattr(
+        basstler.setup.inspection,
+        print_report.__name__,
+        lambda **options: reports.append(options) or SetupCheckExitCode.SUCCESS,
+    )
+    monkeypatch.setattr(os, "_exit", lambda status: None)
+
+    check()
+
+    (options,) = reports
+    assert options["time_limit_seconds"] is None
 
 
 # %% how a finding is listed

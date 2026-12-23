@@ -29,8 +29,8 @@ def scratch_repository(tmp_path: Path) -> ScratchRepository:
 @pytest.fixture(scope="session")
 def fork_checkout_original(tmp_path_factory: pytest.TempPathFactory) -> ForkCheckout:
     """
-    The checkout every :func:`fork_checkout` is a copy of, as building one takes some
-    sixty git processes.
+    The checkout every :func:`fork_checkout` is a copy of, as building one starts
+    dozens of git processes.
 
     .. warning:: Only to copy, never to change: the tests of a whole run share it.
 
