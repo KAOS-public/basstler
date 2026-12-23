@@ -1469,6 +1469,12 @@ class PlaybookSnippet(PathEnumeration):
     other repositories.
     """
 
+    SETUP_CHECK_WITHOUT_NOTES = DIRECTORY / "setup-check-without-notes"
+    """
+    A project whose playbook module declares the default components without the setup
+    checks of the notes branch and the notes file.
+    """
+
     SETUP_VERDICT = DIRECTORY / "setup-verdict"
     """
     A project whose playbook module declares only the setup verdict and its checks.
