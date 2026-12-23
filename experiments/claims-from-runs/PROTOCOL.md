@@ -101,7 +101,9 @@ request was run:
 - The breaks only the usual way makes get 3 minutes more after the chosen ones, so both ways
   are compared by what they find per minute and not by all they could find. Which come first
   is spread over the functions.
-- Neither way breaks the `strict=` argument of `zip`: with equal lengths it changes nothing.
+- Neither way breaks `strict=` of `zip`, `encoding=` or the options of `@dataclass`: they
+  change nothing of code that is right on this machine.
+- The chosen way flips a `True` or `False` argument and does not also drop it.
 - An edit undone without any test noticing is no longer counted as Not held but listed apart
   as "Old code passes". #504, a rewrite, had 34 of them: git options, now named instead of spelled. This
   can only lower what the tool finds; no such edit counts for or against measure 3.

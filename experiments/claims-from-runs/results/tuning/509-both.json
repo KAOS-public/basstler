@@ -1,0 +1,808 @@
+{
+ "title": "Pull request #509",
+ "base": "509742a08478ca9e37f94bccac5d3eee6f6d346e",
+ "head": "eb242a7efac2b43416315e40d30adc99fc4c4102",
+ "way": "chosen and usual",
+ "tests": [
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert job.instances == combinations",
+   "failing_value": "assert 4 == 2\n +  where 4 = Job(identifier='test', runs_on_a_runner=True, timeout_minutes=10, needs=(), condition='', instances=4, reusable_workflow=None).instances",
+   "cases": 1,
+   "all_cases": 4,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert workflow.jobs_per_run == 1 + 1 + 2 * 4 + 1 + 4",
+   "failing_value": "assert 23 == ((((1 + 1) + (2 * 4)) + 1) + 4)\n +  where 23 = Workflow(path=PosixPath('/tmp/basstler-worktree-t60zy3r3/.github/workflows/tests.yml'), triggers=(Trigger(event=<Trigg...sitory.fork) && github.event_name == 'push'\", instances=1, reusable_workflow='./.github/workflows/windows-tests.yml'))).jobs_per_run",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_the_stop_hook_run_as_its_module_asks_for_the_review",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_a_baseline_raises_each_limit_a_workflow_needs",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 4,
+   "all_cases": 4,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_computed_at_run_time_cannot_be_counted",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_a_workflow_keeping_to_the_budget_has_no_violations",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_a_workflow_running_on_every_push_must_have_countable_jobs",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_a_workflow_running_too_many_jobs_on_every_push_is_reported",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_an_override_naming_no_workflow_is_reported",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_every_repository_override_names_a_workflow",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    ".github/actions_budget.py::actions_budget",
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_every_repository_workflow_keeps_to_the_repository_budget",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 16,
+   "all_cases": 16,
+   "functions": [
+    ".github/actions_budget.py::actions_budget",
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_actions_budget.py::test_the_repository_has_workflows_to_check",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_a_push_runs_the_tests_whatever_the_budget",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/workflows.py::Job.matrix_combinations"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": ".github/actions_budget.py",
+   "function": "actions_budget",
+   "is_new": false,
+   "first_line": 14,
+   "tests": [
+    "packages/github/tests/github/test_actions_budget.py::test_every_repository_override_names_a_workflow",
+    "packages/github/tests/github/test_actions_budget.py::test_every_repository_workflow_keeps_to_the_repository_budget"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": ".github/actions_budget.py",
+     "line": 18,
+     "function": "actions_budget",
+     "kind": "a named argument is dropped",
+     "original": "ActionsBudget(\n        overrides={\n            # The Windows shards it calls run only for a push to main, yet are counted\n            # on every pull-request push.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n            # The choice of distributions and the four Windows shards it calls; a draft\n            # runs none of them, and a change affecting no distribution only the first.\n            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n        },\n    )",
+     "replacement": "ActionsBudget()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_every_repository_workflow_keeps_to_the_repository_budget[tests.yml]",
+     "tests": 65,
+     "seconds": 1.23,
+     "diff": "@@ -16,12 +16,3 @@\n     :return: This repository's Actions budget.\n     \"\"\"\n-    return ActionsBudget(\n-        overrides={\n-            # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n-            # The choice of distributions and the four Windows shards it calls; a draft\n-            # runs none of them, and a change affecting no distribution only the first.\n-            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n-        },\n-    )+    return ActionsBudget()"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 18,
+     "function": "actions_budget",
+     "kind": "None is returned instead",
+     "original": "ActionsBudget(\n        overrides={\n            # The Windows shards it calls run only for a push to main, yet are counted\n            # on every pull-request push.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n            # The choice of distributions and the four Windows shards it calls; a draft\n            # runs none of them, and a change affecting no distribution only the first.\n            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n        },\n    )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_every_repository_workflow_keeps_to_the_repository_budget[docs.yml]",
+     "tests": 65,
+     "seconds": 1.22,
+     "diff": "@@ -16,12 +16,3 @@\n     :return: This repository's Actions budget.\n     \"\"\"\n-    return ActionsBudget(\n-        overrides={\n-            # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n-            # The choice of distributions and the four Windows shards it calls; a draft\n-            # runs none of them, and a change affecting no distribution only the first.\n-            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n-        },\n-    )+    return None"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 21,
+     "function": "actions_budget",
+     "kind": "this part of the change is undone",
+     "original": "            # on every pull-request push.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n",
+     "replacement": "            # on every pull-request push; so are the two combinations its matrix includes,\n            # which add keys to existing ones, each with the Linux shards it calls.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=23),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 65,
+     "seconds": 0.87,
+     "diff": "@@ -19,6 +19,7 @@\n         overrides={\n             # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n+            # on every pull-request push; so are the two combinations its matrix includes,\n+            # which add keys to existing ones, each with the Linux shards it calls.\n+            \"tests.yml\": WorkflowLimits(jobs_per_push_run=23),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 22,
+     "function": "actions_budget",
+     "kind": "a named argument is dropped",
+     "original": "WorkflowLimits(jobs_per_push_run=15)",
+     "replacement": "WorkflowLimits()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_every_repository_workflow_keeps_to_the_repository_budget[tests.yml]",
+     "tests": 65,
+     "seconds": 1.62,
+     "diff": "@@ -20,5 +20,5 @@\n             # The Windows shards it calls run only for a push to main, yet are counted\n             # on every pull-request push.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n+            \"tests.yml\": WorkflowLimits(),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 22,
+     "function": "actions_budget",
+     "kind": "a number is one higher",
+     "original": "15",
+     "replacement": "16",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 65,
+     "seconds": 0.88,
+     "diff": "@@ -20,5 +20,5 @@\n             # The Windows shards it calls run only for a push to main, yet are counted\n             # on every pull-request push.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n+            \"tests.yml\": WorkflowLimits(jobs_per_push_run=16),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 22,
+     "function": "actions_budget",
+     "kind": "a text is changed",
+     "original": "\"tests.yml\"",
+     "replacement": "'XXtests.ymlXX'",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_every_repository_workflow_keeps_to_the_repository_budget[tests.yml]",
+     "tests": 65,
+     "seconds": 0.74,
+     "diff": "@@ -20,5 +20,5 @@\n             # The Windows shards it calls run only for a push to main, yet are counted\n             # on every pull-request push.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=15),\n+            'XXtests.ymlXX': WorkflowLimits(jobs_per_push_run=15),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/workflows.py",
+   "function": "Job.matrix_combinations",
+   "is_new": false,
+   "first_line": 398,
+   "tests": [
+    "packages/github/tests/github/test_actions_budget.py::test_a_baseline_raises_each_limit_a_workflow_needs",
+    "packages/github/tests/github/test_actions_budget.py::test_a_matrix_computed_at_run_time_cannot_be_counted",
+    "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+    "packages/github/tests/github/test_actions_budget.py::test_a_workflow_keeping_to_the_budget_has_no_violations",
+    "packages/github/tests/github/test_actions_budget.py::test_a_workflow_running_on_every_push_must_have_countable_jobs",
+    "packages/github/tests/github/test_actions_budget.py::test_a_workflow_running_too_many_jobs_on_every_push_is_reported",
+    "packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination",
+    "packages/github/tests/github/test_actions_budget.py::test_an_override_naming_no_workflow_is_reported",
+    "packages/github/tests/github/test_actions_budget.py::test_every_repository_override_names_a_workflow",
+    "packages/github/tests/github/test_actions_budget.py::test_every_repository_workflow_keeps_to_the_repository_budget",
+    "packages/github/tests/github/test_actions_budget.py::test_the_repository_has_workflows_to_check",
+    "packages/github/tests/github/test_actions_budget.py::test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts",
+    "packages/github/tests/github/test_release_version.py::test_a_push_runs_the_tests_whatever_the_budget"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 413,
+     "function": "Job.matrix_combinations",
+     "kind": "None is assigned instead",
+     "original": "{\n            key: values\n            for key, values in matrix.items()\n            if key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE)\n        }",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py",
+     "tests": 99,
+     "seconds": 0.41,
+     "diff": "@@ -411,9 +411,5 @@\n         included = matrix.get(WorkflowKey.INCLUDE, [])\n         excluded = matrix.get(WorkflowKey.EXCLUDE, [])\n-        axes = {\n-            key: values\n-            for key, values in matrix.items()\n-            if key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE)\n-        }\n+        axes = None\n         if not all(\n             isinstance(values, list) for values in (*axes.values(), included, excluded)\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 418,
+     "function": "Job.matrix_combinations",
+     "kind": "the condition always holds",
+     "original": "not all(\n            isinstance(values, list) for values in (*axes.values(), included, excluded)\n        )",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 1.65,
+     "diff": "@@ -416,7 +416,5 @@\n             if key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE)\n         }\n-        if not all(\n-            isinstance(values, list) for values in (*axes.values(), included, excluded)\n-        ):\n+        if True:\n             return None\n         combinations = (\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 418,
+     "function": "Job.matrix_combinations",
+     "kind": "the condition never holds",
+     "original": "not all(\n            isinstance(values, list) for values in (*axes.values(), included, excluded)\n        )",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_computed_at_run_time_cannot_be_counted",
+     "tests": 99,
+     "seconds": 1.54,
+     "diff": "@@ -416,7 +416,5 @@\n             if key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE)\n         }\n-        if not all(\n-            isinstance(values, list) for values in (*axes.values(), included, excluded)\n-        ):\n+        if False:\n             return None\n         combinations = (\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 418,
+     "function": "Job.matrix_combinations",
+     "kind": "`not` is removed",
+     "original": "not all(\n            isinstance(values, list) for values in (*axes.values(), included, excluded)\n        )",
+     "replacement": "bool(all((isinstance(values, list) for values in (*axes.values(), included, excluded))))",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.52,
+     "diff": "@@ -416,7 +416,5 @@\n             if key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE)\n         }\n-        if not all(\n-            isinstance(values, list) for values in (*axes.values(), included, excluded)\n-        ):\n+        if bool(all((isinstance(values, list) for values in (*axes.values(), included, excluded)))):\n             return None\n         combinations = (\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 423,
+     "function": "Job.matrix_combinations",
+     "kind": "None is assigned instead",
+     "original": "[\n                dict(zip(axes, values, strict=True))\n                for values in itertools.product(*axes.values())\n            ]\n            if axes\n            else []",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py",
+     "tests": 99,
+     "seconds": 0.38,
+     "diff": "@@ -421,10 +421,5 @@\n             return None\n         combinations = (\n-            [\n-                dict(zip(axes, values, strict=True))\n-                for values in itertools.product(*axes.values())\n-            ]\n-            if axes\n-            else []\n+            None\n         )\n         remaining = [\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 427,
+     "function": "Job.matrix_combinations",
+     "kind": "the condition always holds",
+     "original": "axes",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-only.yml-2]",
+     "tests": 99,
+     "seconds": 1.05,
+     "diff": "@@ -425,5 +425,5 @@\n                 for values in itertools.product(*axes.values())\n             ]\n-            if axes\n+            if True\n             else []\n         )\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 427,
+     "function": "Job.matrix_combinations",
+     "kind": "the condition never holds",
+     "original": "axes",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.58,
+     "diff": "@@ -425,5 +425,5 @@\n                 for values in itertools.product(*axes.values())\n             ]\n-            if axes\n+            if False\n             else []\n         )\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 430,
+     "function": "Job.matrix_combinations",
+     "kind": "None is assigned instead",
+     "original": "[\n            combination\n            for combination in combinations\n            if not any(entry.items() <= combination.items() for entry in excluded)\n        ]",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py",
+     "tests": 99,
+     "seconds": 0.4,
+     "diff": "@@ -428,9 +428,5 @@\n             else []\n         )\n-        remaining = [\n-            combination\n-            for combination in combinations\n-            if not any(entry.items() <= combination.items() for entry in excluded)\n-        ]\n+        remaining = None\n         added = [\n             entry\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 433,
+     "function": "Job.matrix_combinations",
+     "kind": "the filter is dropped",
+     "original": "not any(entry.items() <= combination.items() for entry in excluded)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.57,
+     "diff": "@@ -431,5 +431,5 @@\n             combination\n             for combination in combinations\n-            if not any(entry.items() <= combination.items() for entry in excluded)\n+            if True\n         ]\n         added = [\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 433,
+     "function": "Job.matrix_combinations",
+     "kind": "the boundary moves by one",
+     "original": "entry.items() <= combination.items()",
+     "replacement": "(entry.items() < combination.items())",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.54,
+     "diff": "@@ -431,5 +431,5 @@\n             combination\n             for combination in combinations\n-            if not any(entry.items() <= combination.items() for entry in excluded)\n+            if not any((entry.items() < combination.items()) for entry in excluded)\n         ]\n         added = [\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 433,
+     "function": "Job.matrix_combinations",
+     "kind": "`not` is removed",
+     "original": "not any(entry.items() <= combination.items() for entry in excluded)",
+     "replacement": "bool(any((entry.items() <= combination.items() for entry in excluded)))",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.46,
+     "diff": "@@ -431,5 +431,5 @@\n             combination\n             for combination in combinations\n-            if not any(entry.items() <= combination.items() for entry in excluded)\n+            if bool(any((entry.items() <= combination.items() for entry in excluded)))\n         ]\n         added = [\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 433,
+     "function": "Job.matrix_combinations",
+     "kind": "the comparison is turned round",
+     "original": "entry.items() <= combination.items()",
+     "replacement": "(entry.items() > combination.items())",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.43,
+     "diff": "@@ -431,5 +431,5 @@\n             combination\n             for combination in combinations\n-            if not any(entry.items() <= combination.items() for entry in excluded)\n+            if not any((entry.items() > combination.items()) for entry in excluded)\n         ]\n         added = [\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 435,
+     "function": "Job.matrix_combinations",
+     "kind": "this part of the change is undone",
+     "original": "        added = [\n            entry\n            for entry in included\n            if not any(\n                all(\n                    combination[key] == value\n                    for key, value in entry.items()\n                    if key in axes\n                )\n                for combination in remaining\n            )\n        ]\n        return max(len(remaining) + len(added), 1)\n",
+     "replacement": "        if not all(isinstance(values, list) for values in (*axes, included, excluded)):\n            return None\n        if not axes:\n            return max(len(included), 1)\n        return math.prod(len(values) for values in axes) - len(excluded) + len(included)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.54,
+     "diff": "@@ -433,17 +433,9 @@\n             if not any(entry.items() <= combination.items() for entry in excluded)\n         ]\n-        added = [\n-            entry\n-            for entry in included\n-            if not any(\n-                all(\n-                    combination[key] == value\n-                    for key, value in entry.items()\n-                    if key in axes\n-                )\n-                for combination in remaining\n-            )\n-        ]\n-        return max(len(remaining) + len(added), 1)\n+        if not all(isinstance(values, list) for values in (*axes, included, excluded)):\n+            return None\n+        if not axes:\n+            return max(len(included), 1)\n+        return math.prod(len(values) for values in axes) - len(excluded) + len(included)\n \n \n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 435,
+     "function": "Job.matrix_combinations",
+     "kind": "None is assigned instead",
+     "original": "[\n            entry\n            for entry in included\n            if not any(\n                all(\n                    combination[key] == value\n                    for key, value in entry.items()\n                    if key in axes\n                )\n                for combination in remaining\n            )\n        ]",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py",
+     "tests": 99,
+     "seconds": 0.4,
+     "diff": "@@ -433,16 +433,5 @@\n             if not any(entry.items() <= combination.items() for entry in excluded)\n         ]\n-        added = [\n-            entry\n-            for entry in included\n-            if not any(\n-                all(\n-                    combination[key] == value\n-                    for key, value in entry.items()\n-                    if key in axes\n-                )\n-                for combination in remaining\n-            )\n-        ]\n+        added = None\n         return max(len(remaining) + len(added), 1)\n \n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 438,
+     "function": "Job.matrix_combinations",
+     "kind": "the filter is dropped",
+     "original": "not any(\n                all(\n                    combination[key] == value\n                    for key, value in entry.items()\n                    if key in axes\n                )\n                for combination in remaining\n            )",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-extends.yml-2]",
+     "tests": 99,
+     "seconds": 1.05,
+     "diff": "@@ -436,12 +436,5 @@\n             entry\n             for entry in included\n-            if not any(\n-                all(\n-                    combination[key] == value\n-                    for key, value in entry.items()\n-                    if key in axes\n-                )\n-                for combination in remaining\n-            )\n+            if True\n         ]\n         return max(len(remaining) + len(added), 1)\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 438,
+     "function": "Job.matrix_combinations",
+     "kind": "`not` is removed",
+     "original": "not any(\n                all(\n                    combination[key] == value\n                    for key, value in entry.items()\n                    if key in axes\n                )\n                for combination in remaining\n            )",
+     "replacement": "bool(any((all((combination[key] == value for key, value in entry.items() if key in axes)) for combination in remaining)))",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.44,
+     "diff": "@@ -436,12 +436,5 @@\n             entry\n             for entry in included\n-            if not any(\n-                all(\n-                    combination[key] == value\n-                    for key, value in entry.items()\n-                    if key in axes\n-                )\n-                for combination in remaining\n-            )\n+            if bool(any((all((combination[key] == value for key, value in entry.items() if key in axes)) for combination in remaining)))\n         ]\n         return max(len(remaining) + len(added), 1)\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 440,
+     "function": "Job.matrix_combinations",
+     "kind": "the comparison is turned round",
+     "original": "combination[key] == value",
+     "replacement": "(combination[key] != value)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.5,
+     "diff": "@@ -438,5 +438,5 @@\n             if not any(\n                 all(\n-                    combination[key] == value\n+                    (combination[key] != value)\n                     for key, value in entry.items()\n                     if key in axes\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 442,
+     "function": "Job.matrix_combinations",
+     "kind": "the filter is dropped",
+     "original": "key in axes",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py",
+     "tests": 99,
+     "seconds": 0.5,
+     "diff": "@@ -440,5 +440,5 @@\n                     combination[key] == value\n                     for key, value in entry.items()\n-                    if key in axes\n+                    if True\n                 )\n                 for combination in remaining\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 442,
+     "function": "Job.matrix_combinations",
+     "kind": "the comparison is turned round",
+     "original": "key in axes",
+     "replacement": "(key not in axes)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py",
+     "tests": 99,
+     "seconds": 0.39,
+     "diff": "@@ -440,5 +440,5 @@\n                     combination[key] == value\n                     for key, value in entry.items()\n-                    if key in axes\n+                    if (key not in axes)\n                 )\n                 for combination in remaining\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 447,
+     "function": "Job.matrix_combinations",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 99,
+     "seconds": 4.89,
+     "diff": "@@ -445,5 +445,5 @@\n             )\n         ]\n-        return max(len(remaining) + len(added), 1)\n+        return max(len(remaining) + len(added), 2)\n \n \n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 447,
+     "function": "Job.matrix_combinations",
+     "kind": "None is returned instead",
+     "original": "max(len(remaining) + len(added), 1)",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.51,
+     "diff": "@@ -445,5 +445,5 @@\n             )\n         ]\n-        return max(len(remaining) + len(added), 1)\n+        return None\n \n \n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/workflows.py",
+     "line": 447,
+     "function": "Job.matrix_combinations",
+     "kind": "an arithmetic operator is swapped",
+     "original": "len(remaining) + len(added)",
+     "replacement": "(len(remaining) - len(added))",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_actions_budget.py::test_a_matrix_runs_its_job_once_per_combination_at_most",
+     "tests": 99,
+     "seconds": 0.52,
+     "diff": "@@ -445,5 +445,5 @@\n             )\n         ]\n-        return max(len(remaining) + len(added), 1)\n+        return max((len(remaining) - len(added)), 1)\n \n \n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_branch_items.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py",
+  "packages/basstler/tests/plan/test_handover_pull_request.py",
+  "packages/basstler/tests/plan/test_handover_saving.py",
+  "packages/basstler/tests/setup/test_personal_notes.py",
+  "packages/basstler/tests/hooks/test_default_branch_sync_at_session_start.py",
+  "packages/github/tests/github/test_repository_details.py",
+  "packages/github/tests/github/test_wire_form.py",
+  "packages/github/tests/github/test_pull_request_source.py",
+  "packages/github/tests/github/test_repository_visibility.py",
+  "packages/hub/tests/plan_site/test_desktop_launcher.py",
+  "packages/hub/tests/plan_site/test_draft_recheck.py",
+  "packages/hub/tests/plan_site/test_entry_point_approval.py",
+  "packages/hub/tests/plan_site/test_handover_button.py",
+  "packages/hub/tests/plan_site/test_hidden_console.py",
+  "packages/hub/tests/plan_site/test_hub_page.py",
+  "packages/hub/tests/plan_site/test_listed_repository_plans.py",
+  "packages/hub/tests/plan_site/test_live_states.py",
+  "packages/hub/tests/plan_site/test_local_commands.py",
+  "packages/hub/tests/plan_site/test_local_server.py",
+  "packages/hub/tests/plan_site/test_local_site.py",
+  "packages/hub/tests/plan_site/test_logon_task.py",
+  "packages/hub/tests/plan_site/test_merge_workflow_removal.py",
+  "packages/hub/tests/plan_site/test_model_picker.py",
+  "packages/hub/tests/plan_site/test_page_templates.py",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py",
+  "packages/hub/tests/plan_site/test_plan_page_cross_plan.py",
+  "packages/hub/tests/plan_site/test_plan_page_dependency_chips.py",
+  "packages/hub/tests/plan_site/test_plan_page_example.py",
+  "packages/hub/tests/plan_site/test_plan_page_header.py",
+  "packages/hub/tests/plan_site/test_plan_page_layout.py",
+  "packages/hub/tests/plan_site/test_plan_page_live_state.py",
+  "packages/hub/tests/plan_site/test_plan_page_next_steps.py",
+  "packages/hub/tests/plan_site/test_plan_page_promotion.py",
+  "packages/hub/tests/plan_site/test_promotion_recheck.py",
+  "packages/hub/tests/plan_site/test_published_plan_pages.py",
+  "packages/hub/tests/plan_site/test_release_notice.py",
+  "packages/hub/tests/plan_site/test_release_update.py",
+  "packages/hub/tests/plan_site/test_stylesheet.py",
+  "packages/hub/tests/plan_site/test_user_service.py",
+  "packages/recommender/tests/recommender/test_task_sources.py",
+  "packages/recommender/tests/recommender/test_work_ranker.py",
+  "packages/recommender/tests/recommender/test_dependent_items.py",
+  "packages/plan/tests/plan/test_dependency_pull_requests.py",
+  "packages/plan/tests/plan/test_handover.py",
+  "packages/plan/tests/plan/test_item_brief.py",
+  "packages/plan/tests/plan/test_merged_items.py",
+  "packages/plan/tests/plan/test_model_scale.py",
+  "packages/plan/tests/plan/test_model_scale_command.py",
+  "packages/plan/tests/plan/test_repository_rules.py",
+  "packages/plan/tests/plan/test_repository_rules_command.py",
+  "packages/plan/tests/plan/test_save_staging.py",
+  "packages/plan/tests/plan/test_item_live_state.py",
+  "packages/plan/tests/plan/item_bootstrap/test_documents.py",
+  "packages/plan/tests/plan/test_change.py",
+  "packages/stack/tests/maintenance/test_board.py",
+  "packages/stack/tests/maintenance/test_check_overview.py",
+  "packages/stack/tests/maintenance/test_command_line.py",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py",
+  "packages/stack/tests/maintenance/test_finish_summary.py",
+  "packages/stack/tests/maintenance/test_landed_closing.py",
+  "packages/stack/tests/maintenance/test_promotion.py",
+  "packages/stack/tests/maintenance/test_promotion_context.py",
+  "packages/stack/tests/maintenance/test_push.py",
+  "packages/stack/tests/maintenance/test_report.py",
+  "packages/stack/tests/maintenance/test_restack.py",
+  "packages/stack/tests/maintenance/test_upstream_read_route.py",
+  "packages/stack/tests/maintenance/test_upstream_review_refreshes.py",
+  "packages/stack/tests/maintenance/test_branch_owner.py",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py",
+  "packages/stack/tests/maintenance/test_superseded_merges.py",
+  "packages/notes/tests/review_comments/test_collection.py",
+  "packages/notes/tests/review_comments/test_notes.py",
+  "packages/notes/tests/review_criteria/test_catalogue.py",
+  "packages/notes/tests/review_comments/test_records.py",
+  "packages/stack/tests/maintenance/test_upstream_pull_request_synchronization.py",
+  "packages/stack/tests/stack/test_landed_branches.py",
+  "packages/notes/tests/review_comments/test_session_start.py",
+  "packages/notes/tests/review_criteria/test_evidence.py",
+  "packages/plan/tests/plan/test_check_dependency_readiness.py",
+  "packages/plan/tests/plan/test_check_scope_overlap.py",
+  "packages/plan/tests/plan/test_deferred_dependencies.py",
+  "packages/plan/tests/plan/test_dependencies.py",
+  "packages/plan/tests/plan/test_difficulty.py",
+  "packages/plan/tests/plan/test_item_mode.py",
+  "packages/plan/tests/plan/test_line_patterns.py",
+  "packages/plan/tests/plan/test_manifest_tools.py",
+  "packages/plan/tests/plan/test_merge.py",
+  "packages/plan/tests/plan/test_model.py",
+  "packages/plan/tests/plan/test_moved_modules.py",
+  "packages/plan/tests/plan/test_named_items.py",
+  "packages/plan/tests/plan/test_size_check.py",
+  "packages/plan/tests/plan/test_size_limits.py",
+  "packages/plan/tests/plan/test_structure.py",
+  "packages/plan/tests/plan/test_tracking_issue.py",
+  "packages/plan/tests/plan/test_validation.py",
+  "packages/plan/tests/plan/test_work_classification.py"
+ ],
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 13.8,
+  "tests at the head": 143.9,
+  "tests on the base": 7.2,
+  "breaks": 7.7,
+  "breaks only the further ways make": 2.2,
+  "all": 174.8
+ }
+}

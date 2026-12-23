@@ -115,20 +115,41 @@ def test_an_unchanged_file_has_no_break(code: ChangedCode) -> None:
 
 
 @pytest.mark.parametrize("way", BreakChoice)
-def test_the_check_that_lengths_agree_is_never_broken(way: BreakChoice) -> None:
+def test_what_shows_nowhere_is_never_broken(way: BreakChoice) -> None:
     """
-    ``strict`` shows nowhere as long as the lengths agree.
+    ``strict``, ``encoding`` and a dataclass's options change nothing of correct code.
     """
-    text = TextFile(path=DatasetLocation.CLAIMS / "strict_zip.py").read()
+    text = TextFile(path=DatasetLocation.CLAIMS / "silent_arguments.py").read()
     code = ChangedCode(
         path=PurePosixPath("src/pairs.py"), base=None, head=CodeText(text=text)
     )
-    assert "strict=True" in text
+    assert "strict=True" in text and "encoding=" in text and "frozen=True" in text
     assert not [
-        one.kind
+        one.original
         for one in way.breaks_of(code=code)
         if one.kind in (BreakKind.ARGUMENT_DROPPED, BreakKind.FLAG_FLIPPED)
     ]
+
+
+@pytest.mark.parametrize(
+    ("way", "kinds"),
+    [
+        (BreakChoice.CHOSEN, {BreakKind.FLAG_FLIPPED}),
+        (BreakChoice.USUAL, {BreakKind.FLAG_FLIPPED, BreakKind.ARGUMENT_DROPPED}),
+    ],
+)
+def test_the_chosen_way_flips_a_flag_without_also_dropping_it(
+    way: BreakChoice, kinds: set[BreakKind]
+) -> None:
+    """
+    A dropped flag is often the default, so its break would change nothing.
+    """
+    text = TextFile(path=DatasetLocation.CLAIMS / "flag_argument.py").read()
+    code = ChangedCode(
+        path=PurePosixPath("src/order.py"), base=None, head=CodeText(text=text)
+    )
+    argument_kinds = {BreakKind.FLAG_FLIPPED, BreakKind.ARGUMENT_DROPPED}
+    assert {one.kind for one in way.breaks_of(code=code)} & argument_kinds == kinds
 
 
 def test_an_edit_undone_unnoticed_is_told_apart_from_a_break(code: ChangedCode) -> None:

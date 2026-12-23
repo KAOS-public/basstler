@@ -1,0 +1,160 @@
+{
+ "title": "Pull request #510",
+ "base": "eb242a7efac2b43416315e40d30adc99fc4c4102",
+ "head": "d0183a4a7cac6d672c3f1292b6f55b8ada2b3e73",
+ "way": "chosen and usual",
+ "tests": [
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_shard_holding_none_of_a_suites_tests_passes",
+   "kind": "Weakened",
+   "reason": "It was removed, though its base's copy still passes on the head.",
+   "change": "removed",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 4,
+   "all_cases": 4,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert PytestExitStatus.passes(status) is passes",
+   "failing_value": "assert True is False\n +  where True = passes(<PytestExitStatus.NO_TESTS_COLLECTED: 5>)\n +    where passes = PytestExitStatus.passes",
+   "cases": 1,
+   "all_cases": 4,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus.passes"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus.passes"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus.passes"
+   ],
+   "details": []
+  },
+  {
+   "test": "test_support/basstler_testing/test_suite_shard.py::test_a_shard_left_empty_by_the_split_exits_as_a_pass",
+   "kind": "Not touched",
+   "reason": "Passes on both, and runs no changed line of Python.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "test_support/basstler_testing/test_suite_shard.py::test_a_suite_with_no_tests_still_exits_as_nothing_collected",
+   "kind": "Not touched",
+   "reason": "Passes on both, and runs no changed line of Python.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "PytestExitStatus.passes",
+   "is_new": false,
+   "first_line": 204,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 210,
+     "function": "PytestExitStatus.passes",
+     "kind": "this part of the change is undone",
+     "original": "        return status == cls.ALL_PASSED\n",
+     "replacement": "        return status in {cls.ALL_PASSED, cls.NO_TESTS_COLLECTED}\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[5-False]",
+     "tests": 29,
+     "seconds": 0.85,
+     "diff": "@@ -208,5 +208,5 @@\n             at least, or left its shard empty on purpose, which it reports as passed.\n         \"\"\"\n-        return status == cls.ALL_PASSED\n+        return status in {cls.ALL_PASSED, cls.NO_TESTS_COLLECTED}\n \n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 210,
+     "function": "PytestExitStatus.passes",
+     "kind": "None is returned instead",
+     "original": "status == cls.ALL_PASSED",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[0-True]",
+     "tests": 29,
+     "seconds": 0.84,
+     "diff": "@@ -208,5 +208,5 @@\n             at least, or left its shard empty on purpose, which it reports as passed.\n         \"\"\"\n-        return status == cls.ALL_PASSED\n+        return None\n \n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 210,
+     "function": "PytestExitStatus.passes",
+     "kind": "the comparison is turned round",
+     "original": "status == cls.ALL_PASSED",
+     "replacement": "(status != cls.ALL_PASSED)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[0-True]",
+     "tests": 29,
+     "seconds": 0.86,
+     "diff": "@@ -208,5 +208,5 @@\n             at least, or left its shard empty on purpose, which it reports as passed.\n         \"\"\"\n-        return status == cls.ALL_PASSED\n+        return (status != cls.ALL_PASSED)\n \n \n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [],
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 13.5,
+  "tests at the head": 5.1,
+  "tests on the base": 6.3,
+  "breaks": 0.9,
+  "breaks only the further ways make": 0.9,
+  "all": 26.6
+ }
+}

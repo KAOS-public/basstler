@@ -1,0 +1,1544 @@
+{
+ "title": "Pull request #508",
+ "base": "6ae50ce962ffc4f605939874f17ee0e29570aa9c",
+ "head": "11038acdf86bc0c9e15e17a84b339ab8658d32de",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.ordered_steps",
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+    "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.ordered_steps",
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.error_message",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.suggest_correction",
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.ordered_steps",
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+    "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.ordered_steps",
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+    "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_every_row_s_line_starts_in_the_same_column",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.rendered"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.ordered_steps",
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+    "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+    "packages/core/src/basstler/playbook/session_start.py::SummaryRow.rendered"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.ordered_steps",
+    "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+    "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__",
+    "packages/core/src/basstler/playbook/session_start.py::StepRun.row"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.error_message",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_configure_upstream.py::test_a_value_naming_no_repository_is_refused_and_nothing_is_saved",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.error_message",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_at_another_release_needs_setup",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.error_message",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_not_installed_is_context_naming_the_step",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.error_message",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_the_step_installed_passes_the_check",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.error_message",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_configure_upstream.py::test_an_upstream_the_step_saved_passes_the_check",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.error_message",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_configure_upstream.py::test_naming_an_upstream_again_replaces_it_and_keeps_every_other_setting",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.error_message",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_configure_upstream.py::test_the_recorded_identity_is_read_after_the_action_check_fetched_its_branch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.error_message",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.suggest_correction"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_configure_upstream.py::test_the_upstream_is_saved_to_the_personal_stack_file",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.error_message",
+    "packages/core/src/basstler/playbook/exceptions.py::ReportLineNotPrintable.suggest_correction"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/core/src/basstler/playbook/exceptions.py",
+   "function": "PlaybookNotDeclared.suggest_correction",
+   "is_new": false,
+   "first_line": 55,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/exceptions.py",
+     "line": 60,
+     "function": "PlaybookNotDeclared.suggest_correction",
+     "kind": "this part of the change is undone",
+     "original": "        )\n\n\n@dataclass\nclass ReportLineNotPrintable(DataclassException, ValueError):\n    \"\"\"\n    Raised when a session-start step reports a line the summary cannot print as one row.\n    \"\"\"\n\n    line: str\n    \"\"\"\n    The line the step reported.\n    \"\"\"\n\n    def error_message(self) -> str:\n        return f\"the step reported {self.line!r}, which holds an unprintable character\"\n\n    def suggest_correction(self) -> str:\n        return \"Report one line of text, without line breaks or control characters.\"",
+     "replacement": "        )",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py",
+     "tests": 38,
+     "seconds": 0.34,
+     "diff": "@@ -58,21 +58,3 @@\n             f\"example {self.variable} = DefaultPlaybook(), or delete the file to use \"\n             \"the default playbook.\"\n-        )\n-\n-\n-@dataclass\n-class ReportLineNotPrintable(DataclassException, ValueError):\n-    \"\"\"\n-    Raised when a session-start step reports a line the summary cannot print as one row.\n-    \"\"\"\n-\n-    line: str\n-    \"\"\"\n-    The line the step reported.\n-    \"\"\"\n-\n-    def error_message(self) -> str:\n-        return f\"the step reported {self.line!r}, which holds an unprintable character\"\n-\n-    def suggest_correction(self) -> str:\n-        return \"Report one line of text, without line breaks or control characters.\"+        )"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/exceptions.py",
+   "function": "ReportLineNotPrintable.error_message",
+   "is_new": true,
+   "first_line": 74,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_a_value_naming_no_repository_is_refused_and_nothing_is_saved",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_at_another_release_needs_setup",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_not_installed_is_context_naming_the_step",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_the_step_installed_passes_the_check",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_an_upstream_the_step_saved_passes_the_check",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_naming_an_upstream_again_replaces_it_and_keeps_every_other_setting",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_the_recorded_identity_is_read_after_the_action_check_fetched_its_branch",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_the_upstream_is_saved_to_the_personal_stack_file"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/exceptions.py",
+   "function": "ReportLineNotPrintable.suggest_correction",
+   "is_new": true,
+   "first_line": 77,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_a_value_naming_no_repository_is_refused_and_nothing_is_saved",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_at_another_release_needs_setup",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_not_installed_is_context_naming_the_step",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_the_step_installed_passes_the_check",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_an_upstream_the_step_saved_passes_the_check",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_naming_an_upstream_again_replaces_it_and_keeps_every_other_setting",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_the_recorded_identity_is_read_after_the_action_check_fetched_its_branch",
+    "packages/notes/tests/setup/test_configure_upstream.py::test_the_upstream_is_saved_to_the_personal_stack_file"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "",
+   "is_new": true,
+   "first_line": 1,
+   "tests": [],
+   "lines_not_run": [
+    285
+   ],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 31,
+     "function": "",
+     "kind": "a number is one higher",
+     "original": "16",
+     "replacement": "17",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 46.8,
+     "diff": "@@ -29,5 +29,5 @@\n from basstler.playbook.playbook import Playbook, PlaybookFile\n \n-SUMMARY_LABEL_WIDTH = 16\n+SUMMARY_LABEL_WIDTH = 17\n \"\"\"\n The characters a summary row's label and colon fill, so every row's line starts in one\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 251,
+     "function": "",
+     "kind": "a named argument is dropped",
+     "original": "App(help=__doc__)",
+     "replacement": "App()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 47.79,
+     "diff": "@@ -249,5 +249,5 @@\n # %% the command line\n \n-app = App(help=__doc__)\n+app = App()\n \"\"\"\n The command, which prints the summary rows of the project's session-start steps.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 282,
+     "function": "",
+     "kind": "the condition always holds",
+     "original": "__name__ == \"__main__\"",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py",
+     "tests": 17,
+     "seconds": 0.39,
+     "diff": "@@ -280,5 +280,5 @@\n \n \n-if __name__ == \"__main__\":\n+if True:\n     # Under ``python -m`` this file runs as ``__main__``, a second copy of the module;\n     # the playbook's steps subclass the classes of the module itself, so run its app.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 282,
+     "function": "",
+     "kind": "the condition never holds",
+     "original": "__name__ == \"__main__\"",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check",
+     "tests": 17,
+     "seconds": 1.51,
+     "diff": "@@ -280,5 +280,5 @@\n \n \n-if __name__ == \"__main__\":\n+if False:\n     # Under ``python -m`` this file runs as ``__main__``, a second copy of the module;\n     # the playbook's steps subclass the classes of the module itself, so run its app.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 285,
+     "function": "",
+     "kind": "the call is removed",
+     "original": "importlib.import_module(__spec__.name).app()",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -283,3 +283,3 @@\n     # Under ``python -m`` this file runs as ``__main__``, a second copy of the module;\n     # the playbook's steps subclass the classes of the module itself, so run its app.\n-    importlib.import_module(__spec__.name).app()+    pass"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SessionStart",
+   "is_new": true,
+   "first_line": 197,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 197,
+     "function": "SessionStart",
+     "kind": "a named argument is dropped",
+     "original": "dataclass(frozen=True)",
+     "replacement": "dataclass()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 47.19,
+     "diff": "@@ -195,5 +195,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass()\n class SessionStart:\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 197,
+     "function": "SessionStart",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 49.61,
+     "diff": "@@ -195,5 +195,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass(frozen=False)\n class SessionStart:\n     \"\"\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SessionStart.ordered_steps",
+   "is_new": true,
+   "first_line": 208,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+    "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 213,
+     "function": "SessionStart.ordered_steps",
+     "kind": "a named argument is dropped",
+     "original": "sorted(\n            self.playbook.components_of(SessionStartStep), key=lambda step: step.phase\n        )",
+     "replacement": "sorted(self.playbook.components_of(SessionStartStep))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+     "tests": 8,
+     "seconds": 0.33,
+     "diff": "@@ -211,7 +211,5 @@\n         The steps by phase, in playbook order within one.\n         \"\"\"\n-        return sorted(\n-            self.playbook.components_of(SessionStartStep), key=lambda step: step.phase\n-        )\n+        return sorted(self.playbook.components_of(SessionStartStep))\n \n     def run(\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SessionStart.run",
+   "is_new": true,
+   "first_line": 217,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+    "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 234,
+     "function": "SessionStart.run",
+     "kind": "the call is removed",
+     "original": "runs.append(run)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+     "tests": 8,
+     "seconds": 0.33,
+     "diff": "@@ -232,5 +232,5 @@\n         for step in self.ordered_steps:\n             run = StepRun(step, executor.submit(step.run, project_root))\n-            runs.append(run)\n+            pass\n             if step.phase is SessionStartPhase.CHECK:\n                 continue\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 235,
+     "function": "SessionStart.run",
+     "kind": "the condition always holds",
+     "original": "step.phase is SessionStartPhase.CHECK",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+     "tests": 8,
+     "seconds": 2.15,
+     "diff": "@@ -233,5 +233,5 @@\n             run = StepRun(step, executor.submit(step.run, project_root))\n             runs.append(run)\n-            if step.phase is SessionStartPhase.CHECK:\n+            if True:\n                 continue\n             wait((run.answer,), timeout=max(0.0, end - monotonic()))\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 235,
+     "function": "SessionStart.run",
+     "kind": "the condition never holds",
+     "original": "step.phase is SessionStartPhase.CHECK",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+     "tests": 8,
+     "seconds": 1.19,
+     "diff": "@@ -233,5 +233,5 @@\n             run = StepRun(step, executor.submit(step.run, project_root))\n             runs.append(run)\n-            if step.phase is SessionStartPhase.CHECK:\n+            if False:\n                 continue\n             wait((run.answer,), timeout=max(0.0, end - monotonic()))\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 237,
+     "function": "SessionStart.run",
+     "kind": "the call is removed",
+     "original": "wait((run.answer,), timeout=max(0.0, end - monotonic()))",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check",
+     "tests": 8,
+     "seconds": 2.55,
+     "diff": "@@ -235,5 +235,5 @@\n             if step.phase is SessionStartPhase.CHECK:\n                 continue\n-            wait((run.answer,), timeout=max(0.0, end - monotonic()))\n+            pass\n             if not run.answer.done():\n                 break\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 237,
+     "function": "SessionStart.run",
+     "kind": "a named argument is dropped",
+     "original": "wait((run.answer,), timeout=max(0.0, end - monotonic()))",
+     "replacement": "wait((run.answer,))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+     "tests": 8,
+     "seconds": 2.87,
+     "diff": "@@ -235,5 +235,5 @@\n             if step.phase is SessionStartPhase.CHECK:\n                 continue\n-            wait((run.answer,), timeout=max(0.0, end - monotonic()))\n+            wait((run.answer,))\n             if not run.answer.done():\n                 break\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 237,
+     "function": "SessionStart.run",
+     "kind": "a number is one higher",
+     "original": "0.0",
+     "replacement": "1.0",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 8,
+     "seconds": 2.49,
+     "diff": "@@ -235,5 +235,5 @@\n             if step.phase is SessionStartPhase.CHECK:\n                 continue\n-            wait((run.answer,), timeout=max(0.0, end - monotonic()))\n+            wait((run.answer,), timeout=max(1.0, end - monotonic()))\n             if not run.answer.done():\n                 break\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 238,
+     "function": "SessionStart.run",
+     "kind": "the condition always holds",
+     "original": "not run.answer.done()",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+     "tests": 8,
+     "seconds": 0.34,
+     "diff": "@@ -236,5 +236,5 @@\n                 continue\n             wait((run.answer,), timeout=max(0.0, end - monotonic()))\n-            if not run.answer.done():\n+            if True:\n                 break\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 238,
+     "function": "SessionStart.run",
+     "kind": "the condition never holds",
+     "original": "not run.answer.done()",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+     "tests": 8,
+     "seconds": 1.35,
+     "diff": "@@ -236,5 +236,5 @@\n                 continue\n             wait((run.answer,), timeout=max(0.0, end - monotonic()))\n-            if not run.answer.done():\n+            if False:\n                 break\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 240,
+     "function": "SessionStart.run",
+     "kind": "the call is removed",
+     "original": "wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+     "tests": 8,
+     "seconds": 0.31,
+     "diff": "@@ -238,5 +238,5 @@\n             if not run.answer.done():\n                 break\n-        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n+        pass\n         executor.shutdown(wait=False, cancel_futures=True)\n         unstarted = self.ordered_steps[len(runs) :]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 240,
+     "function": "SessionStart.run",
+     "kind": "a named argument is dropped",
+     "original": "wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))",
+     "replacement": "wait([run.answer for run in runs])",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "the tests no longer end",
+     "tests": 8,
+     "seconds": 25.01,
+     "diff": "@@ -238,5 +238,5 @@\n             if not run.answer.done():\n                 break\n-        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n+        wait([run.answer for run in runs])\n         executor.shutdown(wait=False, cancel_futures=True)\n         unstarted = self.ordered_steps[len(runs) :]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 240,
+     "function": "SessionStart.run",
+     "kind": "a number is one higher",
+     "original": "0.0",
+     "replacement": "1.0",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 8,
+     "seconds": 4.03,
+     "diff": "@@ -238,5 +238,5 @@\n             if not run.answer.done():\n                 break\n-        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n+        wait([run.answer for run in runs], timeout=max(1.0, end - monotonic()))\n         executor.shutdown(wait=False, cancel_futures=True)\n         unstarted = self.ordered_steps[len(runs) :]\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 241,
+     "function": "SessionStart.run",
+     "kind": "the call is removed",
+     "original": "executor.shutdown(wait=False, cancel_futures=True)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 8,
+     "seconds": 1.98,
+     "diff": "@@ -239,5 +239,5 @@\n                 break\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n-        executor.shutdown(wait=False, cancel_futures=True)\n+        pass\n         unstarted = self.ordered_steps[len(runs) :]\n         return tuple(run.row(deadline_seconds) for run in runs) + tuple(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 241,
+     "function": "SessionStart.run",
+     "kind": "a named argument is dropped",
+     "original": "executor.shutdown(wait=False, cancel_futures=True)",
+     "replacement": "executor.shutdown(cancel_futures=True)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "the tests no longer end",
+     "tests": 8,
+     "seconds": 25.01,
+     "diff": "@@ -239,5 +239,5 @@\n                 break\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n-        executor.shutdown(wait=False, cancel_futures=True)\n+        executor.shutdown(cancel_futures=True)\n         unstarted = self.ordered_steps[len(runs) :]\n         return tuple(run.row(deadline_seconds) for run in runs) + tuple(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 241,
+     "function": "SessionStart.run",
+     "kind": "a named argument is dropped",
+     "original": "executor.shutdown(wait=False, cancel_futures=True)",
+     "replacement": "executor.shutdown(wait=False)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 8,
+     "seconds": 1.95,
+     "diff": "@@ -239,5 +239,5 @@\n                 break\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n-        executor.shutdown(wait=False, cancel_futures=True)\n+        executor.shutdown(wait=False)\n         unstarted = self.ordered_steps[len(runs) :]\n         return tuple(run.row(deadline_seconds) for run in runs) + tuple(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 241,
+     "function": "SessionStart.run",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "the tests no longer end",
+     "tests": 8,
+     "seconds": 25.01,
+     "diff": "@@ -239,5 +239,5 @@\n                 break\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n-        executor.shutdown(wait=False, cancel_futures=True)\n+        executor.shutdown(wait=True, cancel_futures=True)\n         unstarted = self.ordered_steps[len(runs) :]\n         return tuple(run.row(deadline_seconds) for run in runs) + tuple(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 241,
+     "function": "SessionStart.run",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 8,
+     "seconds": 1.95,
+     "diff": "@@ -239,5 +239,5 @@\n                 break\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n-        executor.shutdown(wait=False, cancel_futures=True)\n+        executor.shutdown(wait=False, cancel_futures=False)\n         unstarted = self.ordered_steps[len(runs) :]\n         return tuple(run.row(deadline_seconds) for run in runs) + tuple(\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SessionStartPhase",
+   "is_new": true,
+   "first_line": 40,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 45,
+     "function": "SessionStartPhase",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 48.09,
+     "diff": "@@ -43,5 +43,5 @@\n     \"\"\"\n \n-    READY_THE_NOTES = 1\n+    READY_THE_NOTES = 2\n     \"\"\"\n     A step making the personal notes readable.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 50,
+     "function": "SessionStartPhase",
+     "kind": "a number is one higher",
+     "original": "2",
+     "replacement": "3",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 46.77,
+     "diff": "@@ -48,5 +48,5 @@\n     \"\"\"\n \n-    WRITE_LOCAL_FILES = 2\n+    WRITE_LOCAL_FILES = 3\n     \"\"\"\n     A step writing the clone's own files from the notes.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 55,
+     "function": "SessionStartPhase",
+     "kind": "a number is one higher",
+     "original": "3",
+     "replacement": "4",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 45.4,
+     "diff": "@@ -53,5 +53,5 @@\n     \"\"\"\n \n-    RECORD_MERGED_ITEMS = 3\n+    RECORD_MERGED_ITEMS = 4\n     \"\"\"\n     A step recording in the notes what merged since the last session.\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 60,
+     "function": "SessionStartPhase",
+     "kind": "a number is one higher",
+     "original": "4",
+     "replacement": "5",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 45.44,
+     "diff": "@@ -58,5 +58,5 @@\n     \"\"\"\n \n-    CHECK = 4\n+    CHECK = 5\n     \"\"\"\n     A step reading what it reports, run at the same time as the other checks.\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SessionStartStep",
+   "is_new": true,
+   "first_line": 85,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 85,
+     "function": "SessionStartStep",
+     "kind": "a named argument is dropped",
+     "original": "dataclass(frozen=True)",
+     "replacement": "dataclass()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py",
+     "tests": 17,
+     "seconds": 0.34,
+     "diff": "@@ -83,5 +83,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass()\n class SessionStartStep(PlaybookComponent, ABC):\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 85,
+     "function": "SessionStartStep",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py",
+     "tests": 17,
+     "seconds": 0.34,
+     "diff": "@@ -83,5 +83,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass(frozen=False)\n class SessionStartStep(PlaybookComponent, ABC):\n     \"\"\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SessionStartStep.phase",
+   "is_new": true,
+   "first_line": 91,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SessionStartStep.run",
+   "is_new": true,
+   "first_line": 105,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SessionStartStep.summary_label",
+   "is_new": true,
+   "first_line": 98,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "StepReport",
+   "is_new": true,
+   "first_line": 66,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 66,
+     "function": "StepReport",
+     "kind": "a named argument is dropped",
+     "original": "dataclass(frozen=True)",
+     "replacement": "dataclass()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 48.43,
+     "diff": "@@ -64,5 +64,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass()\n class StepReport:\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 66,
+     "function": "StepReport",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 46.32,
+     "diff": "@@ -64,5 +64,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass(frozen=False)\n class StepReport:\n     \"\"\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "StepReport.__post_init__",
+   "is_new": true,
+   "first_line": 77,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "packages/core/tests/playbook/test_session_start.py::test_every_row_s_line_starts_in_the_same_column",
+    "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+    "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 81,
+     "function": "StepReport.__post_init__",
+     "kind": "the condition always holds",
+     "original": "not self.line.isprintable()",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+     "tests": 8,
+     "seconds": 1.08,
+     "diff": "@@ -79,5 +79,5 @@\n         :raises ReportLineNotPrintable: If the line would break the summary's layout.\n         \"\"\"\n-        if not self.line.isprintable():\n+        if True:\n             raise ReportLineNotPrintable(self.line)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 81,
+     "function": "StepReport.__post_init__",
+     "kind": "the condition never holds",
+     "original": "not self.line.isprintable()",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+     "tests": 8,
+     "seconds": 0.69,
+     "diff": "@@ -79,5 +79,5 @@\n         :raises ReportLineNotPrintable: If the line would break the summary's layout.\n         \"\"\"\n-        if not self.line.isprintable():\n+        if False:\n             raise ReportLineNotPrintable(self.line)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 82,
+     "function": "StepReport.__post_init__",
+     "kind": "the error is no longer raised",
+     "original": "raise ReportLineNotPrintable(self.line)",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+     "tests": 8,
+     "seconds": 0.45,
+     "diff": "@@ -80,5 +80,5 @@\n         \"\"\"\n         if not self.line.isprintable():\n-            raise ReportLineNotPrintable(self.line)\n+            pass\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "StepRun",
+   "is_new": true,
+   "first_line": 165,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 165,
+     "function": "StepRun",
+     "kind": "a named argument is dropped",
+     "original": "dataclass(frozen=True)",
+     "replacement": "dataclass()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 46.63,
+     "diff": "@@ -163,5 +163,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass()\n class StepRun:\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 165,
+     "function": "StepRun",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 47.86,
+     "diff": "@@ -163,5 +163,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass(frozen=False)\n class StepRun:\n     \"\"\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "StepRun.row",
+   "is_new": true,
+   "first_line": 181,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+    "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 186,
+     "function": "StepRun.row",
+     "kind": "the condition always holds",
+     "original": "not self.answer.done()",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+     "tests": 8,
+     "seconds": 0.34,
+     "diff": "@@ -184,5 +184,5 @@\n         :return: The step's row: its report, or why its subject was not checked.\n         \"\"\"\n-        if not self.answer.done():\n+        if True:\n             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)\n         error = self.answer.exception()\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 186,
+     "function": "StepRun.row",
+     "kind": "the condition never holds",
+     "original": "not self.answer.done()",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "the tests no longer end",
+     "tests": 8,
+     "seconds": 25.01,
+     "diff": "@@ -184,5 +184,5 @@\n         :return: The step's row: its report, or why its subject was not checked.\n         \"\"\"\n-        if not self.answer.done():\n+        if False:\n             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)\n         error = self.answer.exception()\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 189,
+     "function": "StepRun.row",
+     "kind": "the condition always holds",
+     "original": "error is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+     "tests": 8,
+     "seconds": 0.37,
+     "diff": "@@ -187,5 +187,5 @@\n             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)\n         error = self.answer.exception()\n-        if error is not None:\n+        if True:\n             return SummaryRow.from_failure(self.step.summary_label, error)\n         return SummaryRow(self.step.summary_label, self.answer.result().line)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 189,
+     "function": "StepRun.row",
+     "kind": "the condition never holds",
+     "original": "error is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+     "tests": 8,
+     "seconds": 0.54,
+     "diff": "@@ -187,5 +187,5 @@\n             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)\n         error = self.answer.exception()\n-        if error is not None:\n+        if False:\n             return SummaryRow.from_failure(self.step.summary_label, error)\n         return SummaryRow(self.step.summary_label, self.answer.result().line)\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SummaryRow",
+   "is_new": true,
+   "first_line": 116,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 116,
+     "function": "SummaryRow",
+     "kind": "a named argument is dropped",
+     "original": "dataclass(frozen=True)",
+     "replacement": "dataclass()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 47.02,
+     "diff": "@@ -114,5 +114,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass()\n class SummaryRow:\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 116,
+     "function": "SummaryRow",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 48.59,
+     "diff": "@@ -114,5 +114,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass(frozen=False)\n class SummaryRow:\n     \"\"\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SummaryRow.from_failure",
+   "is_new": true,
+   "first_line": 132,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 139,
+     "function": "SummaryRow.from_failure",
+     "kind": "one part of the condition is dropped",
+     "original": "\" \".join(str(error).split()) or type(error).__name__",
+     "replacement": "((type(error).__name__))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 8,
+     "seconds": 1.99,
+     "diff": "@@ -137,5 +137,5 @@\n         :return: The row saying the step's subject was not checked, and why.\n         \"\"\"\n-        reason = \" \".join(str(error).split()) or type(error).__name__\n+        reason = ((type(error).__name__))\n         printable_reason = \"\".join(\n             character for character in reason if character.isprintable()\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 139,
+     "function": "SummaryRow.from_failure",
+     "kind": "one part of the condition is dropped",
+     "original": "\" \".join(str(error).split()) or type(error).__name__",
+     "replacement": "((' '.join(str(error).split())))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 8,
+     "seconds": 1.97,
+     "diff": "@@ -137,5 +137,5 @@\n         :return: The row saying the step's subject was not checked, and why.\n         \"\"\"\n-        reason = \" \".join(str(error).split()) or type(error).__name__\n+        reason = ((' '.join(str(error).split())))\n         printable_reason = \"\".join(\n             character for character in reason if character.isprintable()\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 141,
+     "function": "SummaryRow.from_failure",
+     "kind": "the filter is dropped",
+     "original": "character.isprintable()",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 8,
+     "seconds": 2.02,
+     "diff": "@@ -139,5 +139,5 @@\n         reason = \" \".join(str(error).split()) or type(error).__name__\n         printable_reason = \"\".join(\n-            character for character in reason if character.isprintable()\n+            character for character in reason if True\n         )\n         return cls(summary_label, f\"not checked - {printable_reason}\")\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SummaryRow.from_lateness",
+   "is_new": true,
+   "first_line": 145,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+    "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+    "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "SummaryRow.rendered",
+   "is_new": true,
+   "first_line": 157,
+   "tests": [
+    "packages/core/tests/playbook/test_session_start.py::test_every_row_s_line_starts_in_the_same_column",
+    "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "function": "start_session",
+   "is_new": true,
+   "first_line": 257,
+   "tests": [],
+   "lines_not_run": [
+    266,
+    269,
+    270,
+    271,
+    272,
+    275,
+    276,
+    277,
+    278,
+    279
+   ],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 258,
+     "function": "start_session",
+     "kind": "a number is one higher",
+     "original": "20.0",
+     "replacement": "21.0",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 17,
+     "seconds": 45.32,
+     "diff": "@@ -256,5 +256,5 @@\n \n @app.default\n-def start_session(deadline_seconds: float = 20.0) -> NoReturn:\n+def start_session(deadline_seconds: float = 21.0) -> NoReturn:\n     \"\"\"\n     Run the project's session-start steps and print their rows; whatever a step or a\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 269,
+     "function": "start_session",
+     "kind": "the call is removed",
+     "original": "sys.stdout.flush()",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -267,5 +267,5 @@\n         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())\n     )\n-    sys.stdout.flush()\n+    pass\n     summary = os.fdopen(os.dup(sys.stdout.fileno()), \"w\", encoding=\"utf-8\")\n     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 270,
+     "function": "start_session",
+     "kind": "a named argument is dropped",
+     "original": "os.fdopen(os.dup(sys.stdout.fileno()), \"w\", encoding=\"utf-8\")",
+     "replacement": "os.fdopen(os.dup(sys.stdout.fileno()), 'w')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -268,5 +268,5 @@\n     )\n     sys.stdout.flush()\n-    summary = os.fdopen(os.dup(sys.stdout.fileno()), \"w\", encoding=\"utf-8\")\n+    summary = os.fdopen(os.dup(sys.stdout.fileno()), 'w')\n     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())\n     rows = SessionStart(PlaybookFile(project_root).read()).run(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 271,
+     "function": "start_session",
+     "kind": "the call is removed",
+     "original": "os.dup2(sys.stderr.fileno(), sys.stdout.fileno())",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -269,5 +269,5 @@\n     sys.stdout.flush()\n     summary = os.fdopen(os.dup(sys.stdout.fileno()), \"w\", encoding=\"utf-8\")\n-    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())\n+    pass\n     rows = SessionStart(PlaybookFile(project_root).read()).run(\n         project_root, deadline_seconds\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 275,
+     "function": "start_session",
+     "kind": "the call is removed",
+     "original": "summary.write(\"\".join(f\"{row.rendered}\\n\" for row in rows))",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -273,5 +273,5 @@\n         project_root, deadline_seconds\n     )\n-    summary.write(\"\".join(f\"{row.rendered}\\n\" for row in rows))\n+    pass\n     summary.flush()\n     sys.stdout.flush()\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 276,
+     "function": "start_session",
+     "kind": "the call is removed",
+     "original": "summary.flush()",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -274,5 +274,5 @@\n     )\n     summary.write(\"\".join(f\"{row.rendered}\\n\" for row in rows))\n-    summary.flush()\n+    pass\n     sys.stdout.flush()\n     sys.stderr.flush()\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 277,
+     "function": "start_session",
+     "kind": "the call is removed",
+     "original": "sys.stdout.flush()",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -275,5 +275,5 @@\n     summary.write(\"\".join(f\"{row.rendered}\\n\" for row in rows))\n     summary.flush()\n-    sys.stdout.flush()\n+    pass\n     sys.stderr.flush()\n     os._exit(StackExitCode.SUCCESS)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 278,
+     "function": "start_session",
+     "kind": "the call is removed",
+     "original": "sys.stderr.flush()",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -276,5 +276,5 @@\n     summary.flush()\n     sys.stdout.flush()\n-    sys.stderr.flush()\n+    pass\n     os._exit(StackExitCode.SUCCESS)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/playbook/session_start.py",
+     "line": 279,
+     "function": "start_session",
+     "kind": "the call is removed",
+     "original": "os._exit(StackExitCode.SUCCESS)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -277,5 +277,5 @@\n     sys.stdout.flush()\n     sys.stderr.flush()\n-    os._exit(StackExitCode.SUCCESS)\n+    pass\n \n \n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py",
+  "packages/basstler/tests/test_basstler_command.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_command_line.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_check.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_branch_items.py",
+  "packages/hub/tests/plan_site/test_published_plan_pages.py",
+  "packages/hub/tests/plan_site/test_recommender_command.py",
+  "packages/hub/tests/plan_site/test_release_notice.py",
+  "packages/hub/tests/plan_site/test_release_update.py",
+  "packages/hub/tests/plan_site/test_shared_token_steps.py",
+  "packages/hub/tests/plan_site/test_site_read.py",
+  "packages/hub/tests/plan_site/test_site_repository.py",
+  "packages/hub/tests/plan_site/test_site_workflow_refresh.py",
+  "packages/hub/tests/plan_site/test_stylesheet.py",
+  "packages/hub/tests/plan_site/test_token_storage.py",
+  "packages/hub/tests/plan_site/test_user_service.py",
+  "packages/plan/tests/plan/test_save_staging.py",
+  "packages/plan/tests/plan/test_validation.py",
+  "packages/plan/tests/plan/test_item_brief.py",
+  "packages/plan/tests/plan/test_merged_items.py",
+  "packages/review-triage/tests/review_triage/test_stop_hook.py",
+  "packages/rules/tests/code_rules/test_command_line.py",
+  "packages/rules/tests/code_rules/test_instructions.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_record.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_update.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py"
+ ],
+ "unbroken_files": [
+  "plugin/hooks/resolve-personal-notes-config.sh",
+  "plugin/hooks/session-start-messages.sh",
+  "plugin/hooks/session-start.sh"
+ ],
+ "seconds": {
+  "copies and environments": 13.9,
+  "tests at the head": 145.4,
+  "tests on the base": 20.1,
+  "breaks": 221.0,
+  "all": 400.4
+ }
+}

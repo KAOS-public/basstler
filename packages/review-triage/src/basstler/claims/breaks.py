@@ -229,10 +229,15 @@ class RemoveRaise(BreakRule):
             )
 
 
-STRICTNESS_ARGUMENT = "strict"
+SILENT_ARGUMENTS = frozenset({"strict", "encoding"})
 """
-The argument by which ``zip`` only checks that lengths agree: breaking it shows nowhere
-as long as they do.
+The arguments whose breaking shows nowhere where the tests run: ``strict`` as long as
+the lengths ``zip`` joins agree, ``encoding`` where UTF-8 is the default.
+"""
+
+SILENT_DECORATOR = "dataclass"
+"""
+The decorator whose options forbid uses that correct code does not make.
 """
 
 
@@ -245,7 +250,7 @@ class DropArgument(BreakRule):
         if not isinstance(node, ast.Call):
             return
         for dropped in node.keywords:
-            if dropped.arg is None or dropped.arg == STRICTNESS_ARGUMENT:
+            if not self.is_dropped(argument=dropped):
                 continue
             shorter = ast.Call(
                 func=node.func,
@@ -257,6 +262,25 @@ class DropArgument(BreakRule):
                 replacement=ast.unparse(shorter),
                 kind=BreakKind.ARGUMENT_DROPPED,
             )
+
+    def is_dropped(self, *, argument: ast.keyword) -> bool:
+        """
+        :return: Whether dropping *argument* says something.
+        """
+        return argument.arg is not None and argument.arg not in SILENT_ARGUMENTS
+
+
+class DropValueArgument(DropArgument):
+    """
+    Drops each named argument but ``True`` and ``False``: they are often the default,
+    and flipping them says more.
+    """
+
+    def is_dropped(self, *, argument: ast.keyword) -> bool:
+        is_flag = isinstance(argument.value, ast.Constant) and isinstance(
+            argument.value.value, bool
+        )
+        return not is_flag and super().is_dropped(argument=argument)
 
 
 COMPARISON_WORDS: dict[type[ast.cmpop], str] = {
@@ -560,11 +584,23 @@ class BreakableFile:
                         for one in children
                         if isinstance(one, ast.AST)
                         and not isinstance(one, ast.stmt | ast.JoinedStr)
+                        and not cls.is_silent_decorator(node=one, field_name=name)
                         and not (
-                            isinstance(one, ast.keyword)
-                            and one.arg == STRICTNESS_ARGUMENT
+                            isinstance(one, ast.keyword) and one.arg in SILENT_ARGUMENTS
                         )
                     )
+
+    @staticmethod
+    def is_silent_decorator(*, node: ast.AST, field_name: str) -> bool:
+        """
+        :param field_name: The field of its owner that holds *node*.
+        :return: Whether *node* makes a class a dataclass.
+        """
+        return (
+            field_name == "decorator_list"
+            and isinstance(node, ast.Call)
+            and ast.unparse(node.func).split(".")[-1] == SILENT_DECORATOR
+        )
 
     @staticmethod
     def is_unbreakable(*, statement: ast.stmt) -> bool:
@@ -706,7 +742,7 @@ class BreakChoice(Enum):
                 DropFilter(),
                 RemoveCall(),
                 RemoveRaise(),
-                DropArgument(),
+                DropValueArgument(),
                 MoveBoundary(),
                 FlipFlag(),
                 ChangeNumber(),
