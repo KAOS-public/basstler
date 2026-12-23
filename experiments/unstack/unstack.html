@@ -41,10 +41,11 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <main>
 <h1>4 of 70 stacked pull requests are proven to stand on the default branch without the ones below them</h1>
 <p>A stacked pull request is opened on the branch of another open one, so it waits for that one. Here its own change was taken alone and put on the default branch, to see whether it has to.</p>
-<p>Take them in this order: <a href="https://github.com/KAOS-public/basstler/pull/602">#602</a> (164 lines), <a href="https://github.com/KAOS-public/basstler/pull/615">#615</a> (361 lines), <a href="https://github.com/KAOS-public/basstler/pull/603">#603</a> (566 lines), <a href="https://github.com/KAOS-public/basstler/pull/579">#579</a> (682 lines).</p>
+<p>The shortest first: <a href="https://github.com/KAOS-public/basstler/pull/602">#602</a> (164 lines), <a href="https://github.com/KAOS-public/basstler/pull/579">#579</a> (356), <a href="https://github.com/KAOS-public/basstler/pull/615">#615</a> (361), <a href="https://github.com/KAOS-public/basstler/pull/603">#603</a> (566).</p>
+<p><strong>Corrected by hand on 2026-12-23 14:20 UTC.</strong> The others cannot be moved by git without conflicts. That is not proof that they need what is below: by name, 8 of 70 build on nothing below, and 40 of 60 need less than their chain. Merging the default branch into the lowest ones does not free those above. #602 has been closed since and replaced by #673. On the default branch of 14:09 UTC only #579 and #615 still apply. <code>REPORT.md</code> says more.</p>
 <div class="groups">
 <details style="--standing: var(--PROVEN)" open>
-<summary><span class="count">4</span><h2>Can go now</h2></summary>
+<summary><span class="count">4</span><h2>Could go on 23 December, 10:37 UTC</h2></summary>
 <ul class="members">
 <li><a href="https://github.com/KAOS-public/basstler/pull/602">#602</a> Stop session start&#39;s own notes fetches after 10 seconds <span class="quiet">164 lines in 3 files, waits for 3</span>
 <ul>
@@ -61,7 +62,7 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li>Checks and 3365 tests pass; 2 of its own tests fail without it</li>
 </ul>
 </li>
-<li><a href="https://github.com/KAOS-public/basstler/pull/579">#579</a> Register each turn-end step on its own <span class="quiet">682 lines in 24 files, waits for 1</span>
+<li><a href="https://github.com/KAOS-public/basstler/pull/579">#579</a> Register each turn-end step on its own <span class="quiet">356 lines in 13 files, waits for 1</span>
 <ul>
 <li>Checks and 3387 tests pass; 1 of its own tests fail without it</li>
 </ul>

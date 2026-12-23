@@ -177,3 +177,15 @@ them sets `BASSTLER_PYTHON` and two more variables, so some tests used that sess
 of the checkout's. It showed when #579 failed 107 tests saying that the installation lacks a requirement; the 27 of
 them tried again without the variables pass. Such a fault can hide a failure as well. The proof now removes the
 variables. The replayed past ones ran with them too and are run again only if time allows.
+
+**23 December 2026, 14:16 UTC: the report is corrected after a reader who had not worked on it checked it.** The count
+holds: git applies 5 of 70. These were wrong:
+
+- The advice to merge `main` into six pull requests was never tried. Tried now, with every conflict resolved for one side or
+  the other, it frees 0 of 18 above #299, 0 of 11 above #487, 0 of 7 above #455, at most 1 of 9 above #464 and 1 of 6
+  above #605. Only above #235 one side frees all 6. The advice is withdrawn, and so is the one to land the command.
+- "The stacks are real" said more than a conflict can show. The names speak against it, and the report left them out.
+- #602 stopped applying because its branch changed, not `main`.
+- #579 lands 356 lines in 13 files, not 682 in 24, so E finds 3 instead of 2. It stays refuted.
+
+The page `unstack.html` was corrected by hand; `page.py` would write it without these corrections.
