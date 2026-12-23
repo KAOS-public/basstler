@@ -123,7 +123,7 @@ def test_what_shows_nowhere_is_never_broken(way: BreakChoice) -> None:
     code = ChangedCode(
         path=PurePosixPath("src/pairs.py"), base=None, head=CodeText(text=text)
     )
-    assert "strict=True" in text and "encoding=" in text and "frozen=True" in text
+    assert all(one in text for one in ("strict=True", "encoding=", "frozen=True"))
     assert not [
         one.original
         for one in way.breaks_of(code=code)

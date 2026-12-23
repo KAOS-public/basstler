@@ -277,6 +277,9 @@ class DropValueArgument(DropArgument):
     """
 
     def is_dropped(self, *, argument: ast.keyword) -> bool:
+        """
+        As :meth:`DropArgument.is_dropped`, for arguments that are no flag.
+        """
         is_flag = isinstance(argument.value, ast.Constant) and isinstance(
             argument.value.value, bool
         )
