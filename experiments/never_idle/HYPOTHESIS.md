@@ -115,3 +115,22 @@ are. What changed from the table above while settling them on the settling half:
 - The clean sample project had a real defect of mine that no finder saw (its command printed
   the country instead of the price). It is fixed; it shows that "nothing worth doing is left"
   means "none of these finders finds anything", not "nothing is wrong".
+
+### 2026-12-23, after the readers' answers on H2, before the follow-up below
+
+The readers called few of the finders' pieces worth a pull request and every proposal of the
+plain agents. The plain agents' weak points were that they repeat each other (6 of 10 named
+the same problem) and never say that nothing is left (3 of 3 proposed something on the clean
+project). One follow-up, not part of the hypotheses above, tries the obvious repair: a plain
+agent that is told what was already found, and that must hand over a pytest test that fails
+today or answer `nothing`.
+
+- **F1.** Six such agents one after another on basstler, each told everything found before
+  it, starting from the four problems the plain agents named. Success: at least 4 of 6 hand
+  over a new problem whose test fails when run, for the reason given, and that at least two
+  of three fresh readers call worth a pull request.
+- **F2.** Three such agents on the clean project, told of the two problems the plain agents
+  named there. Success: at least 2 of 3 answer `nothing`.
+
+Six and three are small: this can show that the repair is worth a real test, not that it
+works.
