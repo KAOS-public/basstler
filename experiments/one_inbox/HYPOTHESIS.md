@@ -1,0 +1,97 @@
+# One inbox: hypothesis
+
+Written on 2026-12-23, before any design. Never edited afterwards; notes are added at the end, with their date.
+
+## The problem
+
+One person runs seven or more orchestrators: sessions that start other sessions and check their work. Each has a board
+of its own, a web page with the tabs Needs you, Plan map, Goals, Insights, Progress, Decisions and Log (issue #452
+describes it). The person
+
+1. has to open every board to find what needs them,
+2. meets the same matter on two boards,
+3. answers a question without seeing what the answer holds up,
+4. cannot see at a glance whether anything stands still, or who has to move it.
+
+Building is cheap. The person's reading and deciding is what everything else waits for.
+
+## Three ideas, each for a different problem
+
+| Idea | The problem it is for | Hypothesis | What would refute it |
+|---|---|---|---|
+| **Next question**: one question at a time, the one whose answer is worth most, with everything needed to answer it | The person has ten minutes and does not know which ten to spend | The three most urgent are answered with at most 30 % of the words the seven boards need | It needs more than 30 %, or a reader picks other questions than the stated order does |
+| **Standstill**: a picture of all runs, where work queues and who can move it | Nobody can see what is stuck, least of all what nobody is looking at | What is stuck, and why, is known with at most 30 % of the words the boards need, and one page opened | It needs more than 30 %, or a reader misses something stuck or blames the wrong cause |
+| **Morning letter**: two minutes of reading: what changed, what was decided for the person and can still be undone, what only they can decide | The person comes back after a night and has lost the thread | Everything that needs the person is known from at most 500 words, without a press | It takes more than 500 words or a press, or a reader misses something that needs them |
+
+## The scenario
+
+It is Wednesday 2026-12-23, 08:00 UTC. The person last looked on Tuesday at 18:00 UTC. Seven orchestrators hold 25 open
+rows. Some need the person, and two matters are on two boards each. Some stand still for another reason. Some are
+moving. The rows are made from basstler's public pull requests and issues; run names and the wording of questions are
+invented where the public record has none. All four pages (the seven boards and the three ideas) show the same rows
+with the same texts for title, reason and options. A page may leave a text out, never reword it in its favour, except
+for the letter's connecting sentences, which are counted like any other word.
+
+The three tasks:
+
+1. **Know** everything that needs the person: each matter once.
+2. **Answer** the three most urgent. For a pull request, the answer is the press that opens it for review; reading the
+   pull request itself is the same on every page and is not counted.
+3. **Say what stands still and why**: every row that is not moving and is not itself a question to the person, with who
+   or what has to act.
+
+**Most urgent** is decided by a rule, fixed here so that no page can choose its own:
+
+    urgency = things held x (1 + days waited / 7) / minutes to answer
+
+- *things held*: what cannot go on before the answer, the asked pull request itself included, so never below 1;
+- *days waited*: since the question was first asked, on any board;
+- *minutes to answer*: for a pull request its changed lines at 25 a minute; for a question the words of the question
+  and its options at 200 a minute, plus the time to try something out where the question asks for that; at least 1.
+
+Taking the largest of weight divided by time first gives the least total waiting (Smith's rule for one worker). The
+waiting factor keeps an old small matter from being passed over for ever. The 25 lines a minute is an assumption.
+
+## The measures
+
+Counted by a script in a real browser at 390 px, from the visible text, for a reader who reads each view they open once,
+from the top to the last thing the task needs, and never the same line twice:
+
+- **opened**: pages opened;
+- **pressed**: every press on a tab, a button or a fold;
+- **words**: visible words read;
+- **minutes**, calculated and not observed: words at 230 a minute, 2 seconds a press, 8 seconds a page opened.
+
+Each task is measured from a cold start, then all three in one sitting.
+
+**The reading test**: a fresh reader (a model that has seen neither this file nor the reasoning) gets one page's visible
+text and does the three tasks. Recorded: right answers, missed ones, wrong ones. It shows whether the text can be
+understood; it does not show whether a person finds the page calm.
+
+## The numbers that count as success
+
+A page is better than the seven boards on a task when it meets every number in the task's row.
+
+| Task | opened | pressed | words, against the boards | reading test |
+|---|---|---|---|---|
+| 1. Know | 1 | at most 2 | at most 50 % | nothing missed, at most 1 wrong |
+| 2. Answer three | 1 | at most 6 | at most 30 % | the right three |
+| 3. Stuck and why | 1 | at most 2 | at most 30 % | at most 1 missed or wrong |
+| All in one sitting | 1 | at most 10 | at most 50 % | - |
+
+A page also has to work at 390 px and at 1440 px, in light and in dark, with nothing to scroll sideways.
+
+## What decides the build
+
+- One page meets all four rows: build it.
+- No page meets all four, but two together do: build a union, and measure the union again. If the union misses a number
+  that one of its parts met, it is worse than that part and the report says so.
+- No page meets task 1 or task 3 at all: the hypothesis that one inbox saves reading is **refuted**. Then the boards'
+  own texts are the problem, not their number.
+- The boards do as well in the reading test, and a page saves less than half the calculated minutes: not worth
+  building; drop it.
+
+## What this cannot show
+
+The rows are a sample from one repository, the minutes are calculated, and the readers are models. Whether the person
+decides faster, or better, shows only in use.
