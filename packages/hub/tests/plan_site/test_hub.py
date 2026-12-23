@@ -64,6 +64,34 @@ def test_register_lists_a_repository_once():
     assert hub.repositories == [str(REGISTRY)]
 
 
+def test_register_finds_a_repository_listed_in_another_letter_case():
+    """
+    A repository listed in another letter case is not listed again.
+    """
+    hub = PlanHub(registry=str(REGISTRY), repositories=[str(REGISTRY)])
+
+    assert not hub.register(repository=str(REGISTRY).upper())
+    assert hub.repositories == [str(REGISTRY)]
+
+
+def test_a_repository_listed_in_two_spellings_is_read_once_and_both_are_named(
+    capsys: pytest.CaptureFixture,
+):
+    """
+    Two spellings of one repository are one entry, as spelled first, and the reader is
+    told both.
+    """
+    other_spelling = str(REGISTRY).upper()
+    text = PlanHub(
+        registry=str(REGISTRY), repositories=[str(REGISTRY), other_spelling]
+    ).to_text()
+
+    assert PlanHub.from_yaml(text=text).repositories == [str(REGISTRY)]
+    [warning] = capsys.readouterr().err.splitlines()
+    assert str(REGISTRY) in warning
+    assert other_spelling in warning
+
+
 def test_the_hub_file_round_trips(tmp_path: Path):
     """
     The hub file round trips.
@@ -116,6 +144,36 @@ def test_a_registry_whose_notes_cannot_be_fetched_is_refused(tmp_path: Path):
             registry=SiteRepository.MISSING.value, remote_root=str(tmp_path)
         )
     assert refused.value.registry == SiteRepository.MISSING.value
+
+
+@pytest.mark.parametrize(
+    ("notes_branch_name", "is_the_registry_s_copy"),
+    [(PersonalNotesSetting.BRANCH.default, True), ("another-notes-branch", False)],
+)
+def test_only_the_registry_s_own_notes_branch_says_itself_what_is_listed(
+    tmp_path: Path, notes_branch_name: str, is_the_registry_s_copy: bool
+):
+    """
+    Another branch of the same repository may hold an older copy.
+    """
+    copy, published = (
+        PlanHub(registry=str(REGISTRY), repositories=[str(listed.value)])
+        for listed in (SiteRepository.PROJECT, SiteRepository.PRIVATE)
+    )
+    publish_notes(
+        tmp_path,
+        REGISTRY,
+        {Path(SiteProjectLocation.PLAN_HUB.name): published.to_text()},
+    )
+
+    others = copy.other_published_repositories(
+        notes_repository=REGISTRY,
+        notes_branch_name=notes_branch_name,
+        remote_root=tmp_path.as_posix(),
+    )
+
+    answering = copy if is_the_registry_s_copy else published
+    assert [other.full_name for other in others] == answering.repositories
 
 
 def test_an_unreadable_registry_says_how_the_build_reads_a_private_one(
@@ -343,6 +401,24 @@ def test_a_plan_page_sits_under_its_repository_page():
     )
 
 
+def test_a_repository_page_is_addressed_as_the_hub_file_spells_the_repository():
+    """
+    A listed repository named in another letter case has the address of the page the
+    site publishes, and one the hub file does not list keeps its spelling.
+    """
+    site = PlanHub(
+        registry=str(REGISTRY),
+        repositories=[str(REGISTRY)],
+        site_url=SiteSampleText.SITE_URL.value,
+    ).site_address
+    unlisted = f"{REGISTRY}-OF-ANOTHER-NAME"
+
+    assert site.repository_url(repository=str(REGISTRY).upper()) == SITE.repository_url(
+        repository=REGISTRY
+    )
+    assert site.repository_url(repository=unlisted) == f"{SITE.hub_url}{unlisted}/"
+
+
 def test_an_item_address_names_its_card_on_the_plan_page():
     """
     An item address names its card on the plan page.
@@ -442,6 +518,28 @@ def test_the_page_url_command_prints_the_repository_page_without_a_plan(
     run_page_url(monkeypatch, hub_path)
 
     assert capsys.readouterr().out.strip() == SITE.repository_url(repository=REGISTRY)
+
+
+def test_the_page_url_command_prints_the_address_the_hub_file_spells(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+):
+    """
+    A repository named in another letter case gets the address of its published page.
+    """
+    hub_path = tmp_path / SiteProjectLocation.PLAN_HUB.name
+    TextFile(path=hub_path).write(
+        text=PlanHub(
+            registry=str(REGISTRY),
+            repositories=[str(REGISTRY).upper()],
+            site_url=SiteSampleText.SITE_URL.value,
+        ).to_text()
+    )
+
+    run_page_url(monkeypatch, hub_path)
+
+    assert capsys.readouterr().out.strip() == SITE.repository_url(
+        repository=str(REGISTRY).upper()
+    )
 
 
 def test_the_page_url_command_fails_when_the_hub_names_no_site(

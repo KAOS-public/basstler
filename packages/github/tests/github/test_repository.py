@@ -6,7 +6,7 @@ remote URL.
 from __future__ import annotations
 
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 import pytest
 
@@ -55,6 +55,33 @@ def test_repository_round_trips_through_the_form_github_uses():
     Repository round trips through the form github uses.
     """
     assert str(Repository.parse(text=REPOSITORY.full_name)) == REPOSITORY.full_name
+
+
+@pytest.mark.parametrize(
+    ("full_name", "is_same"),
+    [
+        (REPOSITORY.full_name.upper(), True),
+        (f"{REPOSITORY.owner.upper()}/{REPOSITORY.name}", True),
+        (f"{REPOSITORY.full_name}-of-another-name", False),
+    ],
+)
+def test_a_repository_is_the_same_one_in_any_letter_case(full_name: str, is_same: bool):
+    """
+    GitHub finds a repository in any letter case, so lists and lookups do too.
+    """
+    other = Repository.parse(text=full_name)
+
+    assert (other == REPOSITORY) is is_same
+    assert (other in {REPOSITORY}) is is_same
+
+
+def test_a_repository_keeps_the_spelling_it_was_named_in():
+    """
+    Comparing names regardless of letter case leaves the name shown as written.
+    """
+    spelling = REPOSITORY.full_name.upper()
+
+    assert Repository.parse(text=spelling).full_name == spelling
 
 
 @pytest.mark.parametrize("malformed", ["no-separator", "/no-owner", "no-name/"])
@@ -282,6 +309,49 @@ def test_a_branch_s_label_names_it_under_its_repository_s_owner():
         repository=Repository(owner="a-forker", name=REPOSITORY.name), name="topic"
     )
     assert branch.repository.branch_label(branch=branch) == "a-forker:topic"
+
+
+# %% names holding characters an address gives a meaning
+
+
+@pytest.mark.parametrize(
+    "address_of_branch",
+    [
+        lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
+        lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
+        lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+        lambda branch: REPOSITORY.compare_path(base=branch.name),
+        lambda branch: REPOSITORY.branch_reference_path(branch=branch),
+        lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),
+        lambda branch: REPOSITORY.branch_update_path(branch=branch),
+        lambda branch: REPOSITORY.contents_path(file_path="a.md", revision=branch.name),
+    ],
+)
+@pytest.mark.parametrize("branch_name", ["fix/issue#2", "50%25-done", "größe"])
+def test_an_address_of_a_branch_carries_its_whole_name(address_of_branch, branch_name):
+    """
+    The name is encoded, so no character of it ends the path or the query early and it
+    decodes to the branch it names.
+    """
+    address = urlsplit(
+        address_of_branch(Branch(repository=REPOSITORY, name=branch_name))
+    )
+
+    assert address.fragment == ""
+    assert f"{address.path}{address.query}".isascii()
+    assert branch_name in unquote(f"{address.path}?{address.query}")
+
+
+def test_a_contents_path_carries_the_whole_file_path_and_revision():
+    """
+    A file or a branch whose name an address would cut short is still the one read.
+    """
+    assert REPOSITORY.contents_path(
+        file_path="notes/größe #2.md", revision="a&b+c"
+    ) == (
+        f"repos/{REPOSITORY.full_name}/contents/notes/gr%C3%B6%C3%9Fe%20%232.md"
+        "?ref=a%26b%2Bc"
+    )
 
 
 # %% REST paths

@@ -5,8 +5,10 @@ Reading the upstream's open pull requests through the fork's Action, for the boa
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
-
+from basstler.github.pull_request_record import PullRequestHead
+from basstler.github.repository import Repository
 from basstler.github.repository_access import GitHubRepository
 from basstler.upstream_reviews.action.open_pull_requests import (
     OpenPullRequestsAnswer,
@@ -27,7 +29,7 @@ from basstler_testing.github.pull_request_samples import (
 )
 from basstler_testing.constants.stack import StackBranch
 from basstler_testing.github.listed_repository import an_api_record
-from basstler_testing.github.listed_repository import ListedRepository
+from basstler_testing.github.listed_repository import HeadCommit, ListedRepository
 from .test_action import (
     BRANCH_OR_TAG,
     REQUEST_IDENTIFIER,
@@ -85,6 +87,26 @@ def test_the_answer_holds_only_the_pull_requests_opened_from_the_fork():
     assert answer.upstream_pull_requests == UpstreamPullRequests(
         fork=PullRequestHeadRepository.FORK.value,
         pull_request_by_branch={StackBranch.PARENT: StackPullRequestNumber.UPSTREAM},
+    )
+
+
+def test_a_fork_named_in_another_letter_case_finds_its_pull_requests():
+    """
+    The answer for a fork named in another letter case holds its pull requests, and
+    finds them for a head GitHub names in its own spelling.
+    """
+    fork = PullRequestHeadRepository.FORK.value
+    answer = OpenPullRequestsAnswer.answering(
+        request=replace(a_request(), fork=Repository.parse(text=str(fork).upper())),
+        upstream=an_upstream(),
+    )
+    head = PullRequestHead(
+        branch=StackBranch.PARENT, repository=str(fork), commit=HeadCommit.CHECKED
+    )
+
+    assert (
+        answer.upstream_pull_requests.pull_request_for(head=head)
+        == StackPullRequestNumber.UPSTREAM
     )
 
 

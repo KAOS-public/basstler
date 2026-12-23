@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from enum import StrEnum
 from http import HTTPStatus
+from http.client import InvalidURL
 from typing import Any
 
 import pytest
@@ -398,6 +399,44 @@ def test_a_read_that_keeps_failing_is_asked_again_only_as_often_as_the_policy_al
 
     assert refused.value.status == HTTPStatus.BAD_GATEWAY
     assert len(api_server.requests) == 1 + quick_client.retry_policy.retries
+
+
+def test_a_read_whose_answer_is_cut_short_is_asked_again(api_server, quick_client):
+    """
+    A connection that drops in the middle of the answer is as passing as one that drops
+    before it.
+    """
+    body = {"login": "a-login"}
+    api_server.queued_responses[str(USER)] = [
+        CannedResponse(body=body, withheld_length=1)
+    ]
+    api_server.responses[str(USER)] = CannedResponse(body=body)
+
+    assert quick_client.get(path=USER.target) == body
+    assert len(api_server.requests) == 2
+
+
+def test_an_answer_that_keeps_being_cut_short_is_no_answer(api_server, quick_client):
+    """
+    A caller told GitHub was not read never takes the part that arrived for the whole.
+    """
+    api_server.responses[str(USER)] = CannedResponse(
+        body={"login": "a-login"}, withheld_length=1
+    )
+
+    response = quick_client.attempt_get(path=USER.target)
+
+    assert type(response.failure) is GitHubUnreachableError
+
+
+def test_a_path_no_request_can_carry_is_no_network_problem(api_server, quick_client):
+    """
+    Asking again cannot help, so the mistake reaches the caller as what it is.
+    """
+    with pytest.raises(InvalidURL):
+        quick_client.attempt_get(path="repos/owner/a name with spaces")
+
+    assert api_server.requests == []
 
 
 def test_a_read_asked_again_reports_each_wait(api_server, quick_client):
