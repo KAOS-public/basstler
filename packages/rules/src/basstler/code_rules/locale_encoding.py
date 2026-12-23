@@ -811,8 +811,10 @@ class TextFunctionReference(CodePattern):
     def matcher(cls) -> matchers.OneOf:
         return matchers.OneOf(
             OpenFunctionCall.certain_reference,
-            CompressedFileOpener.matcher,
-            OutputDecoder.matcher,
+            *(
+                ReferenceTo(qualified_name=function).sole_matcher
+                for function in (*CompressedFileFunction, *OutputDecodingFunction)
+            ),
         )
 
 
@@ -854,6 +856,13 @@ class ReasonToLeave(StrEnum):
     )
     """
     The file does not show that the call is one of :func:`open` or of a path.
+    """
+
+    STAR_IMPORT = (
+        "the star import may give the name to another function, which takes no encoding"
+    )
+    """
+    The file imports every name of a module, which hides what a name stands for.
     """
 
     COMPUTED_MODE = "the mode may be a binary one, which takes no encoding"
@@ -951,7 +960,11 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
         if superseded and OtherEncoding.is_other_encoding(superseded.value):
             return ReasonToLeave.NAMED_ENCODING
         if not cls.takes_encoding(function=call.node.func, paths=paths):
-            return ReasonToLeave.OTHER_FUNCTION
+            return (
+                ReasonToLeave.STAR_IMPORT
+                if paths.untraced_bindings.any_name
+                else ReasonToLeave.OTHER_FUNCTION
+            )
         if ComputedModeOpen.matches(node=call.node, metadata=metadata):
             return ReasonToLeave.COMPUTED_MODE
         if superseded is None:

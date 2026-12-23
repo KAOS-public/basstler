@@ -119,6 +119,7 @@ Skips a test where fixed code is meant to give another text than before.
         ProgramToFix.TEXT_FILES,
         ProgramToFix.FILE_URLS,
         ProgramToFix.UNPROVED_NAMES,
+        ProgramToFix.OWN_MODULES,
     ],
     ids=lambda program: program.relative_to(DatasetLocation.DIRECTORY).as_posix(),
 )
@@ -141,7 +142,12 @@ def test_a_fixed_program_does_what_it_did(program, tmp_path):
 @FIXES_CHANGE_PATHS
 @pytest.mark.parametrize(
     "program",
-    [ProgramToFix.TEXT_FILES, ProgramToFix.FILE_URLS, ProgramToFix.UNPROVED_NAMES],
+    [
+        ProgramToFix.TEXT_FILES,
+        ProgramToFix.FILE_URLS,
+        ProgramToFix.UNPROVED_NAMES,
+        ProgramToFix.OWN_MODULES,
+    ],
 )
 def test_a_program_to_fix_runs_to_its_end(program, tmp_path):
     """

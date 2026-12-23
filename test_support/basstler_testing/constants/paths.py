@@ -1460,6 +1460,11 @@ class ProgramToFix(PathEnumeration):
     not prove to be one.
     """
 
+    OWN_MODULES = DIRECTORY / "own-modules.py"
+    """
+    Functions of objects that have the name of a module.
+    """
+
 
 class RelocationTree(PathEnumeration):
     """

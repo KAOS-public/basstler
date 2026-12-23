@@ -13,6 +13,7 @@ from cyclopts.types import ExistingPath
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.commands import CodeRulesCommand
+from basstler.code_rules.exceptions import FixDoesNotConvergeError
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.package_boundaries import (
@@ -101,28 +102,33 @@ def check(
 def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
     """
     Rewrite each file in *paths* that breaks a rule with a fix, applying the fix to
-    every place that breaks it; a file is written only once every file is fixed.
+    every place that breaks it; a file whose fixes do not come to an end is named and
+    left as it is.
 
     :param paths: The Python files to fix.
     """
     fixer = SourceFixer(
         checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).fixable_checkers
     )
-    fixed_sources = {
-        source_file: fixer.fix_module(source_file=source_file).result.code
+    module_fixes = {
+        source_file: fixer.attempt_module(source_file=source_file)
         for source_file in (EditablePythonSourceFile(path=path) for path in paths or [])
     }
-    changed = {
-        source_file: source
-        for source_file, source in fixed_sources.items()
-        if source != source_file.read()
-    }
-    for source_file, source in changed.items():
-        source_file.write(text=source)
-        logger.info("Fixed %s", source_file.path)
-    if changed:
-        return CodeRulesExitCode.CHANGES_NEEDED
-    return CodeRulesExitCode.SUCCESS
+    exit_code = CodeRulesExitCode.SUCCESS
+    for source_file, module_fix in module_fixes.items():
+        source = module_fix.applied.result.code
+        if module_fix.unsettled_lines:
+            exit_code = CodeRulesExitCode.CHANGES_NEEDED
+            logger.error(
+                "Left %s as it is: %s",
+                source_file.path.as_posix(),
+                FixDoesNotConvergeError(lines=module_fix.unsettled_lines),
+            )
+        elif source != source_file.read():
+            exit_code = CodeRulesExitCode.CHANGES_NEEDED
+            source_file.write(text=source)
+            logger.info("Fixed %s", source_file.path)
+    return exit_code
 
 
 @code_rules_app.command(name=CodeRulesCommand.NEW_CROSSINGS)
