@@ -93,5 +93,8 @@ A sample with fewer than 30 hits is judged by the same 60%, and the report says 
   memory. Each got one rule's text, one line saying what the project is, and the code of the hits.
 - The field fixer crashed on litestar, on a class standing within an `if`. It was corrected after the freeze, with
   a test; its changes to basstler are the same bytes as before. No rule changed.
-- The suite of `packages/basstler` takes over an hour on this machine, so it ran after each fixer and only its
-  failing tests, if any, were run before.
+- The suite of `packages/basstler` was first run with `BASSTLER_PYTHON` still naming this machine's shared
+  installation, so its shell scripts ran other code; 81 tests failed for that reason. All its runs were repeated with
+  the variable naming the checkout under test. Only the repeated runs count.
+- 70 browser tests of `packages/hub` look for a browser version this machine lacks. They were run once more with a
+  folder that offers the installed version under that name.
