@@ -69,8 +69,9 @@
 - Use the plain word every reader already knows. Use a specialist, metaphorical or in-house term only where it is genuinely the precise word, never as shorthand between the people who were in the discussion
 - Where the domain or file format already has a word for something, use that word
 - Never abbreviate an identifier
+- No function, class, field, parameter or variable outside the tests has a word in its name that `abbreviations.json` spells out, such as `repo` or `cfg` (checked by `basstler code-rules check`)
 - A name says *what* a thing is or does - never *how* it does it, *when* it runs, or the layer or mechanism it is built on. Keep it short
-- No function, class, field or parameter has `paged`, `cached`, `wrapped`, `wrapper`, `helper`, `helpers`, `util`, `utils` among the words of its name (checked by `basstler code-rules check`)
+- No function, class, field or parameter has `paged`, `cached`, `wrapped`, `wrapper`, `helper`, `helpers`, `util`, `utils` among the words of its name, unless the class or type it is named after has (checked by `basstler code-rules check`)
 - A name whose meaning has to be looked up elsewhere is wrong. Never adopt another system's vocabulary as an identifier of ours: name the thing for what it is here, and explain a foreign shape in the docstring
 - Methods are verb phrases for what they do; classes and attributes are noun phrases for what they are, except a mixin that only adds one field, which is named `Has<Field>`, as in `HasRepository`. Name a field for its subject, not for the shape of its value
 - One operation has one name throughout a module. Where callers depend on that name, declare it in a base class instead of leaving it a convention each class is trusted to follow
@@ -95,6 +96,7 @@
 - A thing that always belongs to another - a branch to its repository, a pull request to the repository it is opened on - holds its owner as a required field of its own class: never an optional field, and never a subclass that adds the owner to an ownerless original
 - Before writing a new class, look for an existing class it can hold as a field or subclass, and use it; when related classes share fields or behaviour, give them a common base
 - A field that means the same thing in several classes is declared once, in a mixin or base those classes inherit, never redeclared in each; a set of fields that travels together, such as a pull request's base and head, is one such mixin. Two classes that mean the same thing under different names are one class
+- No field or parameter stands beside an object that requires a field of the same name and class: read the value from that object (checked by `basstler code-rules check`)
 - When one class cannot share what its related classes share - a base, a mixin, a required field, being frozen or hashable - change the class that does not fit, never weaken the classes that do to match it. A class that does not fit almost always holds two concerns: split it until each part fits. For example, a plan item holding both what its manifest says and the live state a page fills in later cannot be frozen, so it cannot inherit the frozen mixin that declares the difficulty its frozen record request and card actions share: move the live state into a class of its own and freeze the item, never unfreeze the request and the actions
 - A model of an external resource or payload is bound to the concept it describes, so every representation of one concept can be found from it: a repository setting's model, the read that parses it and the write that changes it are generic over that setting or hold it as a field, and the step a user takes when the write is refused belongs to the write. Never a free-standing copy of a concept another class already models
 - Every address of an external service - a REST path, a web page - is built by a method of the class of what it addresses (`Repository` for one within a repository), never appended to that class's address by hand where it is used (checked by `basstler code-rules check`)
@@ -104,11 +106,11 @@
 - Every method hides what actually runs from the reader, so extract one only when its abstraction is worth more than reading the executed code in place
 - Keep every statement in a method on the same level of abstraction: a method either strings together named steps or carries out one step's detail, never both
 - Never write a method that only forwards to or renames another call. A one-line method is allowed only when it implements an abstract method or a `classproperty`, caches its result, or removes duplication - and in the last case, first try to abstract the duplicated code itself
-- A method uses its instance, unless it overrides or is overridden: one that never mentions `self` is a function, or a method of the class whose data it reads (checked by `basstler code-rules check`)
-- A function reads at most 1 attribute in a row from a parameter and 2 from `self`: a value further away is an input its signature does not show, so pass it, hold it, or ask the object in between for it (checked by `basstler code-rules check`)
-- A function that takes a value of a class never also reads a module-level value of that class, or a value one was built from (checked by `basstler code-rules check`)
+- No function or method only hands its own parameters to one other call and returns its answer, unless it overrides, is overridden, is decorated or changes an argument (checked by `basstler code-rules check`)
+- A method that never mentions `self` and reads one other object of the repository is a method of that object's class, unless it overrides or is overridden (checked by `basstler code-rules check`)
 - A method with a single caller must earn its place under these rules; otherwise inline it
 - Reduce nesting and complexity with guard clauses: handle alternative outputs first by inverting conditions and returning early, so the main branch holds the main output and the biggest compute. A single level of abstraction never justifies deep nesting; split the method instead
+- No condition holds the main work of a function or loop when its other case only leaves: work of 4 statements or more, some of them nested, stands after a guard clause (checked by `basstler code-rules check`)
 
 ### Errors
 <!-- from ErrorsRules in basstler/code_rules/rules/code_quality.py -->
@@ -142,6 +144,7 @@
 - When the values are more than text - paths, numbers - give the enum values of that type, mixing the type in (`IntEnum`, `StrEnum`)
 - A magic number becomes an enum member, a field default or a named constant; a bare literal that carries meaning is unreadable where it is used and unsearchable everywhere else
 - Data whose shape someone else controls - an API response, a configuration file - is parsed at the boundary into subclasses of `basstler.json_model.ValidatedJSONModel`, so it is validated once and the field names and the access path into the payload are written once. A subclass is a frozen pydantic dataclass already: give it no dataclass decorator, and pass the pydantic settings it needs as the class keyword `config`
+- No function repeats the names of two or more fields of a class as the keys of a dictionary it writes or reads: the class's own model or `dataclasses.asdict` converts it (checked by `basstler code-rules check`)
 - A tuple whose positions carry meaning becomes a dataclass, or an enum when the positions are a fixed set of alternatives rather than fields
 - A regular expression reads as a sentence of what each part means, composed with `basstler.regular_expression.RegularExpression`: a delimiter or keyword the matched input holds as written is written as text, adjacent pieces joined into one string or f-string; pattern syntax - a character class, a repeat, a lookaround - is a named part; a separator standing as a piece of its own is a `basstler.regular_expression.Separator` member; text between two delimiters - quotes, a tag, an HTML comment, a code fence - is a `basstler.regular_expression.EnclosedPattern`; and a group's name is an enum member
 - Texts a pattern matches that share one meaning - the alternatives it chooses from, a set of characters such as the shell's metacharacters - are the members of one `StrEnum`, passed all at once as `*InstallCommand`, and so is a text of several words that names one thing, such as the command `uv sync`
@@ -152,16 +155,15 @@
 ## Type hints
 <!-- from TypeHintsRules in basstler/code_rules/rules/code_quality.py -->
 - Type hints are accurate: `Any` where the value genuinely is anything, never as a shortcut
-- A parameter, return value or field of a class that reads no payload never says `Any`, `object` or a `dict` without the types of its keys and values: name the type, or model the data as a class (checked by `basstler code-rules check`)
 - A field, parameter or return value takes the most specific type that is correct for its meaning and every one of its uses - a `Branch`, not the `str` of its name; a `Path`, not a `str` - and a payload converts it to and from its wire form at the boundary
 - Never use a primitive where a type for the concept exists or should exist: a commit is a `GitCommit`, a pull request a `PullRequestReference`, a remote a `Remote`, a file in a repository a `PurePosixPath`. When no type models the concept yet, create one instead of passing its `str` or `int`
+- No `str`, `int` or `float` outside the tests has the name of a class of the repository, or the name and use of a `Path` (checked by `basstler code-rules check`)
 - When each class in a family declares the type it handles, carry that type as a bound generic parameter, not a `ClassVar`, so it is part of the signature and cannot disagree with a separate attribute: bind it in each member (`class MemberOfFamily(Family[ConcreteType])`)
 
 ## Documentation
 <!-- from DocumentationRules in basstler/code_rules/rules/code_quality.py -->
 - Every module, class, function and field has a docstring. A field's docstring goes directly below the field, not in the class docstring. A method implementing an abstract method is exempt: the abstract method's docstring is enough (checked by `basstler code-rules check`)
 - Documentation is written in reStructuredText and says something the name and the type hints do not: a module's or class's responsibility, a function's contract, a field's unit or meaning
-- A docstring has at least one content word that is not in the name it documents, its owner's name or its annotations (checked by `basstler code-rules check`)
 - An implementation of an abstract method has no docstring and inherits the base one, unless its own parameters or result mean something the base cannot describe: then its docstring holds only the `:param:` and `:return:` fields that describe them. An override of an implemented method documents only what differs from the base and references the overridden method with `:meth:`
 - A docstring states what the code does and its contract, short and to the point. It never contains:
   - how the code does it

@@ -1,5 +1,5 @@
 """
-The base of the checkers that decide from one file's source, running none of it.
+The bases of the checkers that decide from source alone, running none of it.
 """
 
 from __future__ import annotations
@@ -13,14 +13,14 @@ from basstler.class_name import HyphenatedClassName
 from basstler.class_property import classproperty
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.module_source import ModuleSource
+from basstler.code_rules.repository_source import RepositorySource
 
-# %% the check
+# %% checkers of any repository
 
 
-class SourceChecker(CodeRuleChecker, HyphenatedClassName, ABC):
+class SurveyedChecker(CodeRuleChecker, HyphenatedClassName, ABC):
     """
-    Finds the code that breaks one rule in a module's source, whatever repository the
-    module belongs to.
+    Finds the code that breaks one rule, whatever repository the code belongs to.
     """
 
     @classproperty
@@ -28,15 +28,28 @@ class SourceChecker(CodeRuleChecker, HyphenatedClassName, ABC):
         """
         What the rule is chosen by on a command line, from the checker's class name.
         """
-        return cls.hyphenated_class_name("Checker")
+        return cls.hyphenated_class_name(suffix="Checker")
+
+
+# %% checkers of a module and those it imports
+
+
+class SourceChecker(SurveyedChecker, ABC):
+    """
+    Finds the code that breaks one rule in a module read with the rest of its
+    repository.
+    """
 
     @abstractmethod
-    def violations_of_module(self, module: ModuleSource) -> Iterator[CodeRuleViolation]:
+    def violations_of_module(
+        self, *, module: ModuleSource
+    ) -> Iterator[CodeRuleViolation]:
         """
         :param module: The module to check.
         :return: Every place in it that breaks the rule.
         """
 
     @override
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
-        yield from self.violations_of_module(ModuleSource(path))
+    def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
+        repository = RepositorySource.holding(path=path)
+        yield from self.violations_of_module(module=repository.module_at(path=path))

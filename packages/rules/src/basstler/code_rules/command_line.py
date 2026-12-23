@@ -103,18 +103,20 @@ def survey(
     repository: Path, *, rule: list[str] | None = None, findings: Path | None = None
 ) -> CodeRulesExitCode:
     """
-    Count what each rule decided from one file's source finds in every Python file git
+    Count what each rule decided from source alone finds in every Python file git
     tracks in *repository*, running none of its code.
 
-    :param repository: The repository's root, or a directory in it.
+    :param repository: The repository's root.
     :param rule: The rules to count, every such rule when none are given.
     :param findings: The file the findings are written to, one JSON object a line.
     """
-    checkers = ProjectCodeRules.of_project(Path.cwd()).source_checkers(rule)
-    result = RepositorySurvey(repository.resolve(), checkers).run()
+    checkers = ProjectCodeRules.from_project(project_root=Path.cwd()).source_checkers(
+        rule_names=rule
+    )
+    result = RepositorySurvey(directory=repository.resolve(), checkers=checkers).run()
     logger.info(result.render())
     if findings is not None:
-        result.write_findings(findings)
+        result.write_findings(path=findings)
     return CodeRulesExitCode.SUCCESS
 
 

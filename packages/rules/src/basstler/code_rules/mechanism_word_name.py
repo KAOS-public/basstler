@@ -5,7 +5,6 @@ Finds names that say how a thing works or when it runs instead of what it is.
 from __future__ import annotations
 
 import ast
-import functools
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
@@ -13,7 +12,11 @@ from typing import override
 
 from basstler.code_rules.checker import CodeRuleViolation
 from basstler.code_rules.identifier_words import IdentifierWords
-from basstler.code_rules.module_source import FunctionSource, ModuleSource
+from basstler.code_rules.module_source import (
+    ClassSource,
+    FunctionSource,
+    ModuleSource,
+)
 from basstler.code_rules.source_checker import SourceChecker
 
 # %% the words
@@ -65,61 +68,102 @@ class MechanismWord(StrEnum):
     """
 
 
+CACHE_WORDS = frozenset({"cache", "caches", MechanismWord.CACHED})
+"""
+The words of a name that make a cache what the thing is, so the names in it may say so.
+"""
+
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MechanismWordNameChecker(SourceChecker):
     """
-    Reports each function, class, field and parameter named with a
-    :class:`MechanismWord`, unless a base class may have chosen the name.
+    Reports each function, class, field and parameter outside the tests named with a
+    :class:`MechanismWord`, unless something else chose the word.
 
-    A test names the subject it tests, a function wrapping another as
-    :func:`functools.wraps` does is named so by convention, and a parameter or field
-    named after its type is as good as that type's name.
+    What chose it may be a base class, the class or type the name repeats, the cache it
+    belongs to, or the convention for a function defined in a decorator.
     """
 
     @override
-    def violations_of_module(self, module: ModuleSource) -> Iterator[CodeRuleViolation]:
+    def violations_of_module(
+        self, *, module: ModuleSource
+    ) -> Iterator[CodeRuleViolation]:
+        if module.is_test:
+            return
         for function in module.functions:
-            if (
-                function.signature_is_its_own
-                and not function.is_run_by_pytest
-                and not function.is_decorated_with(functools.wraps)
-            ):
-                yield from self.violations_of_signature(function)
+            if function.signature_is_its_own and not function.is_nested:
+                yield from self.violations_of_signature(function=function)
         for definition in module.classes:
-            name = definition.node.name
-            if not name.startswith("Test"):
-                yield from self.violations_of(module, definition.node, name)
-            for statement in definition.node.body:
-                if (
-                    isinstance(statement, ast.AnnAssign)
-                    and isinstance(statement.target, ast.Name)
-                    and definition.is_resolved
-                    and not definition.inherits(statement.target.id)
-                    and not self.is_named_after_its_type(
-                        statement.target.id, statement.annotation
-                    )
-                ):
-                    yield from self.violations_of(
-                        module, statement.target, statement.target.id
-                    )
+            yield from self.violations_of_class(definition=definition)
+
+    def violations_of_class(
+        self, *, definition: ClassSource
+    ) -> Iterator[CodeRuleViolation]:
+        """
+        :param definition: A class.
+        :return: A violation for its name and for each field's, where it says how.
+        """
+        module = definition.module
+        base_words = {
+            word
+            for base in definition.node.bases
+            for word in IdentifierWords.split(
+                identifier=module.text_of(node=base).rpartition(".")[2]
+            )
+        }
+        if base_words.isdisjoint(MechanismWord):
+            yield from self.violations_of(
+                node=definition.node, identifier=definition.node.name, module=module
+            )
+        if not definition.is_resolved:
+            return
+        for field in definition.fields:
+            if not definition.inherits(
+                member_name=field.name
+            ) and not self.is_named_after_its_type(
+                identifier=field.name, annotation=field.annotation
+            ):
+                yield from self.violations_of(
+                    node=field.node,
+                    identifier=field.name,
+                    module=module,
+                    owner=definition,
+                )
 
     def violations_of_signature(
-        self, function: FunctionSource
+        self, *, function: FunctionSource
     ) -> Iterator[CodeRuleViolation]:
         """
         :param function: A function whose signature is its own.
         :return: A violation for its name and for each parameter's, where it says how.
         """
-        yield from self.violations_of(function.module, function.node, function.name)
+        yield from self.violations_of(
+            node=function.node,
+            identifier=function.name,
+            module=function.module,
+            owner=function.owner,
+        )
         for parameter in function.parameters:
-            if not self.is_named_after_its_type(parameter.arg, parameter.annotation):
-                yield from self.violations_of(function.module, parameter, parameter.arg)
+            is_field = (
+                function.name == "__init__"
+                and parameter.arg in function.parameters_stored_unchanged
+            )
+            if not is_field and not self.is_named_after_its_type(
+                identifier=parameter.arg, annotation=parameter.annotation
+            ):
+                yield from self.violations_of(
+                    node=parameter,
+                    identifier=parameter.arg,
+                    module=function.module,
+                    owner=function.owner,
+                )
 
     @staticmethod
-    def is_named_after_its_type(identifier: str, annotation: ast.expr | None) -> bool:
+    def is_named_after_its_type(
+        *, identifier: str, annotation: ast.expr | None
+    ) -> bool:
         """
         :param identifier: The name of a parameter or field.
         :param annotation: Its annotation.
@@ -127,35 +171,62 @@ class MechanismWordNameChecker(SourceChecker):
         """
         if annotation is None:
             return False
-        words = IdentifierWords.split(identifier)
+        words = IdentifierWords.split(identifier=identifier)
         return len(words) > 1 and any(
-            IdentifierWords.split(node.id) == words
+            IdentifierWords.split(identifier=node.id) == words
             for node in ast.walk(annotation)
             if isinstance(node, ast.Name)
         )
 
     @staticmethod
+    def repeats_a_class(*, words: tuple[str, ...], module: ModuleSource) -> bool:
+        """
+        :param words: The words of a name.
+        :return: Whether a class of the repository with a shorter name is named in
+            them, whose own name is what to change.
+        """
+        return any(
+            words[start:end] in module.class_index.classes_by_words
+            and not set(MechanismWord).isdisjoint(words[start:end])
+            for start in range(len(words))
+            for end in range(start + 1, len(words) + 1)
+            if end - start < len(words)
+        )
+
     def violations_of(
-        module: ModuleSource,
+        self,
+        *,
         node: ast.stmt | ast.expr | ast.arg,
         identifier: str,
+        module: ModuleSource,
+        owner: ClassSource | None = None,
     ) -> Iterator[CodeRuleViolation]:
         """
         :param node: What *identifier* names, starting on the line of the name.
         :param identifier: The name.
+        :param owner: The class whose member it names, ``None`` for no member.
         :return: One violation where a word of it names a mechanism, else none.
         """
-        words = [
+        words = tuple(IdentifierWords.split(identifier=identifier))
+        surroundings = {
+            *IdentifierWords.split(identifier=module.path.stem),
+            *(owner.words if owner else ()),
+        }
+        is_about_a_cache = "property" in words or not CACHE_WORDS.isdisjoint(
+            surroundings
+        )
+        mechanisms = [
             word
-            for word in IdentifierWords.split(identifier)
+            for word in words
             if word in set(MechanismWord)
+            and not (word == MechanismWord.CACHED and is_about_a_cache)
         ]
-        if words:
+        if mechanisms and not self.repeats_a_class(words=words, module=module):
             yield CodeRuleViolation(
-                module.path,
-                node.lineno,
-                node.lineno,
-                f"`{identifier}` says how or when through "
-                f"{', '.join(f'`{word}`' for word in words)}, not what it is; name it "
-                f"for what it is or does",
+                path=module.path,
+                first_line=node.lineno,
+                last_line=node.lineno,
+                description=f"`{identifier}` says how or when through "
+                f"{', '.join(f'`{word}`' for word in mechanisms)}, not what it is; name "
+                "it for what it is or does",
             )

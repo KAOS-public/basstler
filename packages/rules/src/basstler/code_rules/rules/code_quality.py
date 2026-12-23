@@ -10,21 +10,21 @@ from krrood.exceptions import DataclassException
 
 from basstler import regular_expression
 from basstler.class_property import classproperty
+from basstler.code_rules.abbreviated_name import AbbreviatedNameChecker
+from basstler.code_rules.forwarding_method import ForwardingMethodChecker
+from basstler.code_rules.hand_written_conversion import HandWrittenConversionChecker
+from basstler.code_rules.nested_main_branch import NestedMainBranchChecker
+from basstler.code_rules.primitive_for_concept import PrimitiveForConceptChecker
+from basstler.code_rules.value_stored_twice import ValueStoredTwiceChecker
 from basstler.code_rules.address_building import HandBuiltAddressChecker
 from basstler.code_rules.docstring_presence import MissingDocstringChecker
 from basstler.code_rules.pattern_building import HandWrittenPatternChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
-from basstler.code_rules.untyped_annotation import UntypedAnnotationChecker
 from basstler.code_rules.mechanism_word_name import (
     MechanismWord,
     MechanismWordNameChecker,
 )
 from basstler.code_rules.method_ignores_self import MethodIgnoresSelfChecker
-from basstler.code_rules.attribute_chain import AttributeChainChecker
-from basstler.code_rules.parameter_shadowed_by_module_value import (
-    ParameterShadowedByModuleValueChecker,
-)
-from basstler.code_rules.restating_docstring import RestatingDocstringChecker
 from basstler.code_rules.rule import CodeReference, Section
 from basstler.locations import PathEnumeration
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
@@ -386,6 +386,13 @@ class NamingRules(Section):
 
     NEVER_ABBREVIATE = "Never abbreviate an identifier"
 
+    NO_KNOWN_ABBREVIATIONS = (
+        "No function, class, field, parameter or variable outside the tests has a word "
+        "in its name that `abbreviations.json` spells out, such as `repo` or `cfg`",
+        (),
+        AbbreviatedNameChecker(),
+    )
+
     NAME_WHAT_NOT_HOW = (
         "A name says *what* a thing is or does - never *how* it does it, *when* it "
         "runs, or the layer or mechanism it is built on. Keep it short"
@@ -394,7 +401,7 @@ class NamingRules(Section):
     NO_MECHANISM_WORDS = (
         "No function, class, field or parameter has "
         f"{', '.join(f'`{word}`' for word in MechanismWord)} among the words of its "
-        "name",
+        "name, unless the class or type it is named after has",
         (),
         MechanismWordNameChecker(),
     )
@@ -521,6 +528,13 @@ class DesignPrinciplesRules(Section):
         "are one class"
     )
 
+    NO_VALUE_BESIDE_ITS_HOLDER = (
+        "No field or parameter stands beside an object that requires a field of the "
+        "same name and class: read the value from that object",
+        (),
+        ValueStoredTwiceChecker(),
+    )
+
     FIX_THE_CLASS_THAT_DOES_NOT_FIT = (
         "When one class cannot share what its related classes share - a base, a "
         "mixin, a required field, being frozen or hashable - change the class that "
@@ -584,29 +598,20 @@ class MethodsRules(Section):
         "last case, first try to abstract the duplicated code itself"
     )
 
+    NO_CALLS_PASSED_ON_UNCHANGED = (
+        "No function or method only hands its own parameters to one other call and "
+        "returns its answer, unless it overrides, is overridden, is decorated or "
+        "changes an argument",
+        (),
+        ForwardingMethodChecker(),
+    )
+
     METHODS_USE_THEIR_INSTANCE = (
-        "A method uses its instance, unless it overrides or is overridden: one that "
-        "never mentions `self` is a function, or a method of the class whose data it "
-        "reads",
+        "A method that never mentions `self` and reads one other object of the "
+        "repository is a method of that object's class, unless it overrides or is "
+        "overridden",
         (),
         MethodIgnoresSelfChecker(),
-    )
-
-    NO_CHAINS_THROUGH_INPUTS = (
-        "A function reads at most "
-        f"{AttributeChainChecker.parameter_attribute_limit} attribute in a row from a "
-        f"parameter and {AttributeChainChecker.instance_attribute_limit} from `self`: "
-        "a value further away is an input its signature does not show, so pass it, "
-        "hold it, or ask the object in between for it",
-        (),
-        AttributeChainChecker(),
-    )
-
-    ONE_SOURCE_PER_INPUT = (
-        "A function that takes a value of a class never also reads a module-level "
-        "value of that class, or a value one was built from",
-        (),
-        ParameterShadowedByModuleValueChecker(),
     )
 
     INLINE_SINGLE_CALLER_METHODS = (
@@ -619,6 +624,14 @@ class MethodsRules(Section):
         "outputs first by inverting conditions and returning early, so the main "
         "branch holds the main output and the biggest compute. A single level of "
         "abstraction never justifies deep nesting; split the method instead"
+    )
+
+    NO_MAIN_WORK_IN_A_LAST_CONDITION = (
+        "No condition holds the main work of a function or loop when its other case "
+        f"only leaves: work of {NestedMainBranchChecker.fewest_statements} statements "
+        "or more, some of them nested, stands after a guard clause",
+        (),
+        NestedMainBranchChecker(),
     )
 
 
@@ -814,6 +827,14 @@ class StructuredDataRules(Section):
         "class keyword `config`"
     )
 
+    NO_CONVERSION_REPEATING_THE_FIELDS = (
+        "No function repeats the names of two or more fields of a class as the keys of "
+        "a dictionary it writes or reads: the class's own model or "
+        "`dataclasses.asdict` converts it",
+        (),
+        HandWrittenConversionChecker(),
+    )
+
     NO_POSITIONAL_TUPLES = (
         "A tuple whose positions carry meaning becomes a dataclass, or an enum when"
         " the positions are a fixed set of alternatives rather than fields"
@@ -875,14 +896,6 @@ class TypeHintsRules(Section):
         "never as a shortcut"
     )
 
-    NO_CATCH_ALL_TYPES = (
-        "A parameter, return value or field of a class that reads no payload never "
-        "says `Any`, `object` or a `dict` without the types of its keys and values: "
-        "name the type, or model the data as a class",
-        (),
-        UntypedAnnotationChecker(),
-    )
-
     MOST_SPECIFIC_TYPE = (
         "A field, parameter or return value takes the most specific type that is "
         "correct for its meaning and every one of its uses - a `Branch`, not the "
@@ -895,6 +908,13 @@ class TypeHintsRules(Section):
         "a commit is a `GitCommit`, a pull request a `PullRequestReference`, a remote "
         "a `Remote`, a file in a repository a `PurePosixPath`. When no type models "
         "the concept yet, create one instead of passing its `str` or `int`"
+    )
+
+    NO_PLAIN_TYPE_NAMED_AS_A_CLASS = (
+        "No `str`, `int` or `float` outside the tests has the name of a class of the "
+        "repository, or the name and use of a `Path`",
+        (),
+        PrimitiveForConceptChecker(),
     )
 
     BOUND_GENERIC_PARAMETERS = (
@@ -931,13 +951,6 @@ class DocumentationRules(Section):
         "Documentation is written in reStructuredText and says something the name "
         "and the type hints do not: a module's or class's responsibility, a "
         "function's contract, a field's unit or meaning"
-    )
-
-    NO_RESTATING_DOCSTRINGS = (
-        "A docstring has at least one content word that is not in the name it "
-        "documents, its owner's name or its annotations",
-        (),
-        RestatingDocstringChecker(),
     )
 
     OVERRIDES_INHERIT_DOCSTRINGS = (

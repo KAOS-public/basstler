@@ -1,0 +1,14 @@
+"""
+A quoted type.
+"""
+
+from __future__ import annotations
+
+
+def rename(
+    branch: "str | None",  # violation
+) -> None:
+    """
+    Rename it.
+    """
+    print(branch)

@@ -7,22 +7,19 @@ from __future__ import annotations
 import ast
 import json
 from collections import Counter
-from concurrent.futures import Future, ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from functools import cached_property
-from multiprocessing import get_context
 from pathlib import Path
 
-from basstler.code_rules.checker import CheckedFile
 from basstler.code_rules.module_source import FunctionNode, ModuleSource
-from basstler.code_rules.source_checker import SourceChecker
-from basstler.git.commands import GitCommandRunner
+from basstler.code_rules.repository_source import RepositorySource
+from basstler.code_rules.source_checker import SurveyedChecker
 from basstler.text_file import TextFile
 
 # %% what is found
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SurveyFinding:
     """
     One place in the repository that breaks a rule.
@@ -54,7 +51,7 @@ class SurveyFinding:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileSurvey:
     """
     What the checkers find in one file.
@@ -79,7 +76,7 @@ class FileSurvey:
 # %% the counts
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SurveyResult:
     """
     What the checkers find in a whole repository.
@@ -137,9 +134,9 @@ class SurveyResult:
             *(f"not valid Python, skipped: {path}" for path in self.unparsed_paths),
             *(
                 f"{rule_name}: {found[rule_name]} hits, "
-                f"{self.per_thousand(found[rule_name], self.function_count)} per "
+                f"{self.per_thousand(count=found[rule_name], total=self.function_count)} per "
                 f"thousand functions, "
-                f"{self.per_thousand(found[rule_name], self.line_count)} per thousand "
+                f"{self.per_thousand(count=found[rule_name], total=self.line_count)} per thousand "
                 f"lines"
                 for rule_name in self.rule_names
             ),
@@ -147,25 +144,27 @@ class SurveyResult:
         return "\n".join(lines)
 
     @staticmethod
-    def per_thousand(count: int, total: int) -> str:
+    def per_thousand(*, count: int, total: int) -> str:
         """
         :return: *count* per thousand of *total*, to two decimals.
         """
         return f"{1000 * count / max(total, 1):.2f}"
 
-    def write_findings(self, path: Path) -> None:
+    def write_findings(self, *, path: Path) -> None:
         """
         :param path: The file to write, one finding a line as a JSON object.
         """
-        TextFile(path).write(
-            "".join(f"{json.dumps(asdict(finding))}\n" for finding in self.findings)
+        TextFile(path=path).write(
+            text="".join(
+                f"{json.dumps(asdict(finding))}\n" for finding in self.findings
+            )
         )
 
 
 # %% the survey
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositorySurvey:
     """
     Runs source checkers over every line of every Python file git tracks in a directory.
@@ -173,47 +172,35 @@ class RepositorySurvey:
 
     directory: Path
     """
-    The directory, in any git repository.
+    The root of a git repository.
     """
 
-    checkers: tuple[SourceChecker, ...]
+    checkers: tuple[SurveyedChecker, ...]
     """
     The checkers to run.
     """
 
-    @property
-    def paths(self) -> list[Path]:
+    def file_survey(self, *, module: ModuleSource) -> FileSurvey:
         """
-        The tracked Python files, links to other files left out.
-        """
-        listed = GitCommandRunner(self.directory).run(
-            "ls-files", "-z", CheckedFile.PYTHON_SOURCE
-        )
-        paths = [self.directory / name for name in listed.split("\0") if name]
-        return [path for path in paths if path.is_file() and not path.is_symlink()]
-
-    def file_survey(self, path: Path) -> FileSurvey:
-        """
-        :param path: A Python file in :attr:`directory`.
+        :param module: A Python file in :attr:`directory`.
         :return: What the checkers find in it.
-        :raises SyntaxError: If the file is not valid Python.
-        :raises UnicodeDecodeError: If the file is not UTF-8.
         """
-        module = ModuleSource(path)
         return FileSurvey(
-            len(module.text.splitlines()),
-            sum(isinstance(node, FunctionNode) for node in ast.walk(module.tree)),
-            tuple(
+            line_count=len(module.text.splitlines()),
+            function_count=sum(
+                isinstance(node, FunctionNode) for node in ast.walk(module.tree)
+            ),
+            findings=tuple(
                 SurveyFinding(
-                    checker.rule_name,
-                    path.relative_to(self.directory).as_posix(),
-                    violation.first_line,
-                    violation.last_line,
-                    violation.description,
+                    rule_name=checker.rule_name,
+                    path=module.path.relative_to(self.directory).as_posix(),
+                    first_line=violation.first_line,
+                    last_line=violation.last_line,
+                    description=violation.description,
                 )
                 for checker in self.checkers
                 for violation in sorted(
-                    checker.violations_of_module(module),
+                    checker.violations(path=module.path),
                     key=lambda violation: violation.first_line,
                 )
             ),
@@ -221,23 +208,17 @@ class RepositorySurvey:
 
     def run(self) -> SurveyResult:
         """
-        :return: What the checkers find, each file read in one of several processes.
+        :return: What the checkers find.
         """
-        surveys: dict[Path, Future[FileSurvey]] = {}
-        with ProcessPoolExecutor(mp_context=get_context("spawn")) as executor:
-            for path in self.paths:
-                surveys[path] = executor.submit(self.file_survey, path)
-        unparsed = tuple(
-            path
-            for path, survey in surveys.items()
-            if isinstance(survey.exception(), SyntaxError | UnicodeDecodeError)
-        )
+        RepositorySource.read_once.cache_clear()
+        repository = RepositorySource.read_once(directory=self.directory)
         return SurveyResult(
-            tuple(checker.rule_name for checker in self.checkers),
-            tuple(
-                survey.result()
-                for path, survey in surveys.items()
-                if path not in unparsed
+            rule_names=tuple(checker.rule_name for checker in self.checkers),
+            files=tuple(
+                self.file_survey(module=module)
+                for module in repository.modules.values()
             ),
-            tuple(path.relative_to(self.directory) for path in unparsed),
+            unparsed_paths=tuple(
+                path.relative_to(self.directory) for path in repository.unparsed_paths
+            ),
         )

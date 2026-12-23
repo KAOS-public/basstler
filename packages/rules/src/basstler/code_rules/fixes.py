@@ -214,8 +214,8 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
         for specification in self.specifications_of_module(module=module):
             yield CodeRuleViolation(
                 path=path,
-                first_line=specification.location.start.line,
-                last_line=specification.location.end.line,
+                first_line=specification.reported_location.start.line,
+                last_line=specification.reported_location.end.line,
                 description=f"{self.violation_description}; `{CodeRulesCommand.FIX.invocation}` "
                 "fixes it",
             )

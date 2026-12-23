@@ -1,0 +1,5 @@
+"""
+A package handing on a class of another module.
+"""
+
+from orders import *

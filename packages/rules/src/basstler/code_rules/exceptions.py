@@ -34,7 +34,7 @@ class FixDoesNotConvergeError(DataclassException, RuntimeError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownSourceRuleError(DataclassException, ValueError):
     """
     Raised when a rule is asked for by a name no source checker has.
