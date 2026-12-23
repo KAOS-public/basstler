@@ -155,3 +155,5 @@ advice is turned round: the program is not to be used once either, and mergiraf 
 same main in 34 minutes: 5 files resolved by hand, and 4 more edited that had no conflict. The tests of
 `github` and `stack` pass; those of `packages/basstler` were cut off at about a quarter without a
 failure. Two of two is not a rate, and no fresh reader has read either result.
+Added at 14:32 UTC: the tests of `reviews`, `notes`, `plan` and `hub` pass on #383 as well. The rest of
+`packages/basstler` is still unchecked there.

@@ -43,11 +43,11 @@ with 14 places against 4 with 9; #383 5 with 11 against 2 with 3; #370 8 with 23
 | | Result | Time | Tokens |
 |---|---|---|---|
 | #464 | Up to date with `main` at 14d07201b; 6 files resolved by hand; `core` (572) and `hub` (951) tests pass | 18 minutes, 10 of them lost to a rules check over all files | 118,000 |
-| #383, a smaller model | Up to date with the same `main`; 5 files resolved by hand; `github` (554) and `stack` (465) tests pass; other packages: see note | 34 minutes | 142,000 |
+| #383, a smaller model | Up to date with the same `main`; 5 files resolved by hand; `github` (554), `stack` (465), `reviews` (242), `notes` (387), `plan` (666) and `hub` (951) tests pass | 34 minutes | 142,000 |
 
 Note: #383 is not fully checked. The tests of `packages/basstler` were cut off by a time limit at about
-a quarter, without a failure until then, and the other packages' results were not in when this was
-written.
+a quarter, without a failure until then. No result was reported for the packages not named here, such
+as `core`, `git` and `rules`; the pull request changes no file in them.
 
 The program stops in #464 with 3 files left, and in #383 at #404. The hard part of #464 was a decision,
 as main and the branch had added the same file; no program takes it. In #383 the agent also edited 4
