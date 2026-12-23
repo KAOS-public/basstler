@@ -1,5 +1,7 @@
 # What do a pull request's tests prove? Reading it from runs
 
+An independent judge checked this and tried the gaps on main: see [INDEPENDENT_JUDGE.md](INDEPENDENT_JUDGE.md).
+
 **Result: three of the four goals were missed. Do not land this as it is.** The part that says
 which new tests fail on the old code is nearly right and worth keeping, after one repair. The
 part that looks for gaps in the tests is wrong too often to show to a reviewer.
