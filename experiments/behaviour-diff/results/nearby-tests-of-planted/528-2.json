@@ -1,0 +1,22 @@
+{
+ "caught": true,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_plan_page_example.py::test_example_plan_renders_the_counts_and_sections_the_walkthrough_describes",
+  "packages/hub/tests/plan_site/test_plan_page_layout.py::test_render_shows_ready_to_review_section_last_in_the_sidebar"
+ ],
+ "files": [
+  "packages/hub/tests/plan_site/test_item_classifier.py",
+  "packages/hub/tests/plan_site/test_page_templates.py",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py",
+  "packages/hub/tests/plan_site/test_plan_page_dependency_chips.py",
+  "packages/hub/tests/plan_site/test_plan_page_example.py",
+  "packages/hub/tests/plan_site/test_plan_page_layout.py",
+  "packages/hub/tests/plan_site/test_plan_page_promotion.py",
+  "packages/hub/tests/plan_site/test_build_site.py",
+  "packages/hub/tests/plan_site/test_build_site_across_repositories.py",
+  "packages/hub/tests/plan_site/test_build_workflow.py",
+  "packages/hub/tests/plan_site/test_draft_recheck.py",
+  "packages/hub/tests/plan_site/test_handover_button.py"
+ ],
+ "tests_run": 167
+}

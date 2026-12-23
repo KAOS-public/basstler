@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_merge_workflow_removal.py::test_a_repository_no_plan_site_lists_is_left_alone"
+ ],
+ "failing_anyway": [],
+ "tests_known": 1,
+ "tests_run": 1
+}

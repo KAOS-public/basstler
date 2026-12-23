@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[file no checker reads]"
+ ],
+ "failing_anyway": [],
+ "tests_known": 8,
+ "tests_run": 5
+}

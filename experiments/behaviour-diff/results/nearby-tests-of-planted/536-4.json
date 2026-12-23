@@ -1,0 +1,23 @@
+{
+ "caught": true,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_nothing_where_another_session_finished_the_move_meanwhile",
+  "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_when_the_local_sites_service_moved_onto_this_release"
+ ],
+ "files": [
+  "packages/hub/tests/plan_site/test_release_update.py",
+  "packages/hub/tests/plan_site/test_dispatch_check.py",
+  "packages/hub/tests/plan_site/test_local_commands.py",
+  "packages/hub/tests/plan_site/test_logon_task.py",
+  "packages/basstler/tests/hooks/test_session_start.py",
+  "packages/hub/tests/plan_site/test_session_start_steps.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py",
+  "packages/basstler/tests/hooks/test_check_setup.py",
+  "packages/hub/tests/plan_site/test_publication.py",
+  "packages/hub/tests/plan_site/test_local_site_recommendation.py",
+  "packages/hub/tests/plan_site/test_recommender_command.py",
+  "packages/hub/tests/plan_site/test_shared_token_steps.py"
+ ],
+ "tests_run": 104
+}

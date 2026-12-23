@@ -1,0 +1,10 @@
+{
+ "caught": false,
+ "caught_by": [],
+ "files": [
+  "packages/basstler/tests/hooks/test_check_setup.py",
+  "packages/basstler/tests/skills/test_setup_prerequisite_documents.py",
+  "packages/notes/tests/setup/test_gate.py"
+ ],
+ "tests_run": 11
+}

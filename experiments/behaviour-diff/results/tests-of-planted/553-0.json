@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there"
+ ],
+ "failing_anyway": [],
+ "tests_known": 11,
+ "tests_run": 4
+}

@@ -1,0 +1,11 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/basstler/tests/hooks/test_check_setup.py::test_a_package_of_another_release_than_the_plugin_s_is_mismatched",
+  "packages/notes/tests/setup/test_report.py::test_a_report_missing_a_requested_row_is_refused"
+ ],
+ "failing_anyway": [],
+ "tests_known": 13,
+ "tests_run": 2
+}

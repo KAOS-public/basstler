@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential"
+ ],
+ "failing_anyway": [],
+ "tests_known": 2,
+ "tests_run": 2
+}

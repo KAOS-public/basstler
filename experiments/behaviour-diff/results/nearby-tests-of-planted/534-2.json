@@ -1,0 +1,19 @@
+{
+ "caught": false,
+ "caught_by": [],
+ "files": [
+  "packages/notes/tests/setup/test_plugin_updates.py",
+  "packages/hub/tests/plan_site/test_local_server.py",
+  "packages/notes/tests/setup/test_session_start_steps.py",
+  "packages/basstler/tests/hooks/test_session_start.py",
+  "packages/hub/tests/plan_site/test_dispatch_check.py",
+  "packages/hub/tests/plan_site/test_live_item_records.py",
+  "packages/hub/tests/plan_site/test_local_build.py",
+  "packages/hub/tests/plan_site/test_local_commands.py",
+  "packages/hub/tests/plan_site/test_recommendations.py",
+  "packages/hub/tests/plan_site/test_release_notice.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py",
+  "packages/basstler/tests/hooks/test_check_setup.py"
+ ],
+ "tests_run": 192
+}

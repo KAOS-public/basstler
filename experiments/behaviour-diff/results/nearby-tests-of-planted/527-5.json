@@ -1,0 +1,22 @@
+{
+ "caught": true,
+ "caught_by": [
+  "packages/basstler/tests/test_messages_without_credentials.py::test_an_error_names_the_remote_without_its_credential[NotesRepositoryUnresolvedError]",
+  "packages/basstler/tests/test_messages_without_credentials.py::test_every_error_naming_a_remote_leaves_its_credential_out"
+ ],
+ "files": [
+  "packages/hub/tests/plan_site/test_dispatch_check.py",
+  "packages/hub/tests/plan_site/test_recommender_command.py",
+  "packages/basstler/tests/test_messages_without_credentials.py",
+  "packages/basstler/tests/hooks/test_save_plan.py",
+  "packages/hub/tests/plan_site/test_build_site.py",
+  "packages/hub/tests/plan_site/test_item_classifier.py",
+  "packages/hub/tests/plan_site/test_hub.py",
+  "packages/hub/tests/plan_site/test_local_commands.py",
+  "packages/hub/tests/plan_site/test_logon_task.py",
+  "packages/hub/tests/plan_site/test_plans_checkout.py",
+  "packages/hub/tests/plan_site/test_publication.py",
+  "packages/hub/tests/plan_site/test_site_read.py"
+ ],
+ "tests_run": 287
+}

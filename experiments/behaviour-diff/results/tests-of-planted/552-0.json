@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/notes/tests/review_comments/test_session_start.py::test_a_session_start_collects_the_review_comments"
+ ],
+ "failing_anyway": [],
+ "tests_known": 4,
+ "tests_run": 1
+}
