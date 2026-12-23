@@ -1233,6 +1233,11 @@ class CodeCatalogueSample(PathEnumeration):
     The project files of a workspace, one of them under the import root of another.
     """
 
+    IMPLICIT_CALLS = DIRECTORY / "implicit-calls"
+    """
+    A module of functions that each make Python run special methods, and can be run.
+    """
+
     SHARED_NAMESPACE = DIRECTORY / "shared-namespace"
     """
     Two distributions, each holding a part of one namespace package, one deriving a

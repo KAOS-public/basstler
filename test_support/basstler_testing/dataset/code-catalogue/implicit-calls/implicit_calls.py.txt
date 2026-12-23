@@ -1,0 +1,537 @@
+"""
+Steps of Python that run special methods without calling them by name.
+"""
+
+import itertools
+import math
+import os
+import pathlib
+from collections import Counter
+from collections.abc import Mapping, MutableSequence
+
+
+class Everything:
+    """
+    An object with nearly every special method.
+    """
+
+    def __iter__(self):
+        return iter([1, 2])
+
+    def __len__(self):
+        return 2
+
+    def __getitem__(self, key):
+        return [1, 2][key]
+
+    def __reversed__(self):
+        return iter([1])
+
+    def __contains__(self, item):
+        return False
+
+    def __bytes__(self):
+        return b"a"
+
+    def __index__(self):
+        return 1
+
+    def __int__(self):
+        return 2
+
+    def __float__(self):
+        return 2.0
+
+    def __complex__(self):
+        return 2j
+
+    def __round__(self, digits=None):
+        return 2
+
+    def __floor__(self):
+        return 2
+
+    def __ceil__(self):
+        return 2
+
+    def __abs__(self):
+        return 2
+
+    def __str__(self):
+        return "written"
+
+    def __repr__(self):
+        return "represented"
+
+    def __format__(self, specification):
+        return "formatted"
+
+    def __fspath__(self):
+        return "path"
+
+    def __bool__(self):
+        return True
+
+    def __hash__(self):
+        return 1
+
+    def __eq__(self, other):
+        return self is other
+
+    def __lt__(self, other):
+        return False
+
+    def __gt__(self, other):
+        return False
+
+    def __add__(self, other):
+        return 1
+
+    def __radd__(self, other):
+        return 1
+
+    def __iadd__(self, other):
+        return self
+
+    def __divmod__(self, other):
+        return (1, 1)
+
+    def __rmul__(self, other):
+        return 1
+
+
+class Positional:
+    """
+    An object iterated over by position.
+    """
+
+    def __len__(self):
+        return 2
+
+    def __getitem__(self, key):
+        return [1, 2][key]
+
+
+class Position:
+    """
+    An object usable only as a position.
+    """
+
+    def __index__(self):
+        return 1
+
+
+class Represented:
+    """
+    An object with one way of being written.
+    """
+
+    def __repr__(self):
+        return "represented"
+
+
+class Sized:
+    """
+    An object that is true by its length.
+    """
+
+    def __len__(self):
+        return 2
+
+
+class Keyed:
+    """
+    An object read like a mapping.
+    """
+
+    def keys(self):
+        return [0, 1]
+
+    def __iter__(self):
+        return iter([1, 2])
+
+    def __getitem__(self, key):
+        return [1, 2][key]
+
+
+class Table(Mapping):
+    """
+    A mapping that leaves most methods to its base.
+    """
+
+    def __getitem__(self, key):
+        return {"first": 2}[key]
+
+    def __iter__(self):
+        return iter(["first"])
+
+    def __len__(self):
+        return 1
+
+
+class Row(MutableSequence):
+    """
+    A sequence that leaves most methods to its base.
+    """
+
+    def __getitem__(self, key):
+        return [1, 2][key]
+
+    def __len__(self):
+        return 2
+
+    def __setitem__(self, key, value):
+        return None
+
+    def __delitem__(self, key):
+        return None
+
+    def insert(self, key, value):
+        return None
+
+
+class Copied(dict):
+    """
+    A dictionary that overrides what copying it does not ask.
+    """
+
+    def __getitem__(self, key):
+        return super().__getitem__(key)
+
+
+def passed(*positional, **named):
+    """
+    Take anything.
+    """
+    return positional, named
+
+
+def collected():
+    return list(Everything())
+
+
+def collected_by_position():
+    return list(Positional())
+
+
+def collected_by_size():
+    return sorted(Positional())
+
+
+def unpacked_in_list():
+    return [*Everything()]
+
+
+def unpacked_in_set():
+    return {*Everything()}
+
+
+def unpacked_in_call():
+    return passed(*Everything())
+
+
+def spread_in_dictionary():
+    return {**Keyed()}
+
+
+def spread_in_call():
+    return passed(**Table())
+
+
+def spread_without_keys():
+    return dict(Table())
+
+
+def copied():
+    return dict(Copied({1: 2}))
+
+
+def reversed_by_method():
+    return reversed(Everything())
+
+
+def reversed_by_position():
+    return reversed(Positional())
+
+
+def as_bytes():
+    return bytes(Everything())
+
+
+def as_bytes_of_size():
+    return bytes(Position())
+
+
+def as_whole_number():
+    return int(Everything())
+
+
+def as_whole_number_from_position():
+    return int(Position())
+
+
+def as_decimal():
+    return float(Everything())
+
+
+def as_decimal_from_position():
+    return float(Position())
+
+
+def as_complex():
+    return complex(Everything())
+
+
+def rounded():
+    return round(Everything())
+
+
+def floored():
+    return math.floor(Everything())
+
+
+def root():
+    return math.sqrt(Everything())
+
+
+def root_of_position():
+    return math.sqrt(Position())
+
+
+def absolute():
+    return abs(Everything())
+
+
+def divided():
+    return divmod(Everything(), 2)
+
+
+def character():
+    return chr(Position())
+
+
+def counted_up():
+    return range(1, Position())
+
+
+def subscripted():
+    return [1, 2, 3][Position()]
+
+
+def sliced():
+    return [1, 2, 3][Position():]
+
+
+def repeated():
+    return "a" * Position()
+
+
+def repeated_by_method():
+    return "a" * Everything()
+
+
+def padded():
+    return "a".zfill(Position())
+
+
+def written():
+    return str(Everything())
+
+
+def written_by_representation():
+    return str(Represented())
+
+
+def formatted():
+    return format(Everything())
+
+
+def filled_in():
+    return f"{Everything()}"
+
+
+def filled_in_represented():
+    return f"{Everything()!r}"
+
+
+def filled_in_written():
+    return f"{Everything()!s}"
+
+
+def percent_written():
+    return "%s" % Everything()
+
+
+def percent_represented():
+    return "%r" % (Everything(),)
+
+
+def percent_counted():
+    return "%d" % Everything()
+
+
+def percent_inside():
+    return "%s" % [Everything()]
+
+
+def template_filled():
+    return "{}".format(Everything())
+
+
+def template_represented():
+    return "{0!r}".format(Everything())
+
+
+def template_named():
+    return "{name}".format(name=Everything())
+
+
+def second_printed_text():
+    return str((1, Represented()))
+
+
+def path_joined():
+    return os.path.join("a", Everything())
+
+
+def path_made():
+    return pathlib.PurePath("a", Everything())
+
+
+def looked_up():
+    return {1: 2}.get(Everything())
+
+
+def looked_for_in_list():
+    return Everything() in [1]
+
+
+def looked_for_in_dictionary():
+    return Everything() in {1: 2}
+
+
+def looked_for_by_iterating():
+    return "first" in Table()
+
+
+def all_true():
+    return all([Sized()])
+
+
+def any_true():
+    return any([Everything()])
+
+
+def filtered():
+    return list(filter(None, [Sized()]))
+
+
+def smaller():
+    return min(Everything(), 1)
+
+
+def larger():
+    return max([Everything(), Everything()])
+
+
+def sorted_with_others():
+    return sorted([Everything(), Everything()])
+
+
+def added_up():
+    return sum([1], Everything())
+
+
+def lists_compared():
+    return [Everything()] < [1]
+
+
+def tuple_hashed():
+    return hash((1, Everything()))
+
+
+def exception_written():
+    return str(ValueError(Everything()))
+
+
+def pairs_counted():
+    return Counter([Everything()])
+
+
+def combined():
+    return list(itertools.product(Everything()))
+
+
+def mapping_items():
+    return list(Table().items())
+
+
+def mapping_default():
+    return Table().get("first")
+
+
+def sequence_appended():
+    return Row().append(1)
+
+
+def sequence_extended():
+    return Row().extend([1])
+
+
+def sequence_reversed():
+    return list(reversed(Row()))
+
+
+def list_extended():
+    held = [1]
+    held += Positional()
+
+
+def list_extended_by_answer():
+    held = [1]
+    held += Everything()
+
+
+def added_in_place():
+    held = Everything()
+    held += 1
+
+
+def items_unpacked():
+    first, second = Everything()
+
+
+def rest_unpacked():
+    first, *rest = Positional()
+
+
+def slice_replaced():
+    held = [1, 2]
+    held[:] = Positional()
+
+
+def key_stored():
+    held = {}
+    held[Everything()] = 1
+
+
+def position_stored():
+    held = [1, 2, 3]
+    held[Position()] = 1
+
+
+def condition():
+    if Sized():
+        pass
+
+
+def key_from_pairs_made():
+    return dict(zip([Everything()], [1]))
+
+
+def key_from_object():
+    return dict([Everything()])
+
+
+def shell_words_joined():
+    return " ".join(sorted({Everything(): 1}, key=id) and ["a"])

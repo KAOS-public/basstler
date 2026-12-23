@@ -11,6 +11,7 @@ from functools import singledispatchmethod
 
 from basstler.code_catalogue.effects.call_reading import (
     UNKNOWN_ARGUMENTS,
+    LENGTH_METHODS,
     CallArguments,
 )
 from basstler.code_catalogue.effects.certainty import (
@@ -382,14 +383,50 @@ class StatementReading(ExpressionReading):
         held = self.evaluate(reading)
         given = self.evaluate(node.value)
         name = BINARY_METHODS[type(node.op)]
-        self.change_in_place(held, f"__i{name}__", node)
+        in_place = self.change_in_place(held, f"__i{name}__", node)
         self.put(held.references, ELEMENT, self.element(given))
-        combined = self.combine(held, given, name, node, node.op, node.value)
+        if isinstance(node.op, ast.Add) and self.only_extends(held):
+            combined = self.extend(held, given, node)
+        elif in_place is not None and not self.may_decline(held, in_place):
+            combined = in_place
+        else:
+            with self.skipped_if(in_place is not None):
+                combined = self.combine(held, given, name, node, node.op, node.value)
+            combined = combined if in_place is None else combined.joined(in_place)
         value = replace(
             combined,
             references=self.settled(held).references | combined.references,
         )
         self.bind(node.target, value)
+
+    def extend(self, held: Value, given: Value, node: ast.AugAssign) -> Value:
+        """
+        Follow a ``+=`` on a list.
+
+        :param held: The list.
+        :param given: What it is extended by, unless its own code answers the operator.
+        :param node: The step.
+        :return: What the target holds after it.
+        """
+        answered = self.operate(given, ("__radd__",), CallArguments((held,)), node)
+        if answered is not None and not self.may_decline(given, answered):
+            return answered
+        with self.skipped_if(answered is not None):
+            self.operate(given, LENGTH_METHODS, CallArguments(), node)
+            self.iterate(given, node)
+        return held if answered is None else held.joined(answered)
+
+    def only_extends(self, held: Value) -> bool:
+        """
+        :param held: What the target of a ``+=`` held.
+        :return: Whether it is a list of the library, which takes any iterable.
+        """
+        return bool(held.shapes) and all(
+            isinstance(shape, InstanceShape)
+            and shape.is_exact
+            and shape.class_place.qualified_name == "builtins.list"
+            for shape in held.shapes
+        )
 
     @staticmethod
     def as_read(target: ast.expr) -> ast.expr:

@@ -12,6 +12,8 @@ from functools import singledispatchmethod
 from types import MappingProxyType
 
 from basstler.code_catalogue.effects.call_reading import (
+    LENGTH_METHODS,
+    UNKNOWN_ARGUMENTS,
     CallArguments,
     CallReading,
 )
@@ -35,6 +37,14 @@ from basstler.code_catalogue.effects.observations import (
     VariableChange,
 )
 from basstler.code_catalogue.effects.type_reading import NONE_TYPE, TypeReading
+from basstler.code_catalogue.effects.text_templates import (
+    CONVERSIONS,
+    FORMATTED,
+    PERCENT_CONVERSIONS,
+    REPRESENTED,
+    WRITTEN,
+    TemplateField,
+)
 from basstler.code_catalogue.effects.unit_state import ELEMENT, Path
 from basstler.code_catalogue.effects.values import (
     NOTHING,
@@ -292,9 +302,9 @@ class ExpressionReading(CallReading, ABC):
         value = self.evaluate(node.value)
         if node.format_spec is not None:
             self.evaluate(node.format_spec)
-        self.operate(
-            value, ("__format__", "__str__", "__repr__"), CallArguments(), node
-        )
+        conversion = "" if node.conversion < 0 else chr(node.conversion)
+        methods = CONVERSIONS.get(conversion, FORMATTED)
+        self.operate(value, methods, UNKNOWN_ARGUMENTS, node)
         return Value(frozenset((TEXT,)), sources=self.sources_within(value))
 
     def collection(
@@ -325,6 +335,16 @@ class ExpressionReading(CallReading, ABC):
             frozenset().union(*(item.assumptions for item in items)),
         )
 
+    def tuple_of(self, items: list[Value], node: ast.AST) -> Value:
+        """
+        :param items: What a tuple the library makes holds at each position.
+        :param node: The step making it.
+        :return: The tuple.
+        """
+        return self.collection(
+            "tuple", node, items, tuple(item.shapes for item in items)
+        )
+
     def note_kept(self, items: list[Value]) -> None:
         """
         :param items: Values put into a collection.
@@ -337,12 +357,7 @@ class ExpressionReading(CallReading, ABC):
         :param nodes: The elements a collection is written with.
         :return: What each is, or gives when it is unpacked.
         """
-        return [
-            self.iterate(self.evaluate(node.value), node)
-            if isinstance(node, ast.Starred)
-            else self.evaluate(node)
-            for node in nodes
-        ]
+        return [self.evaluate(node) for node in nodes]
 
     @staticmethod
     def shapes_of(items: Iterable[Value]) -> Shapes:
@@ -375,7 +390,12 @@ class ExpressionReading(CallReading, ABC):
         """
         :param node: A written set.
         """
-        items = self.written_items(node.elts)
+        items = [
+            self.iterate(self.evaluate(one.value), one)
+            if isinstance(one, ast.Starred)
+            else self.evaluate(one)
+            for one in node.elts
+        ]
         for item in items:
             self.use_as_key(item, node)
         return self.collection("set", node, items, (self.shapes_of(items),))
@@ -390,6 +410,7 @@ class ExpressionReading(CallReading, ABC):
         for key, written in zip(node.keys, node.values, strict=True):
             value = self.evaluate(written)
             if key is None:
+                self.iterate(value, node, ArgumentUse.SPREAD)
                 keys.append(self.mapped(value, 0))
                 values.append(self.mapped(value, 1))
                 continue
@@ -512,8 +533,8 @@ class ExpressionReading(CallReading, ABC):
                 found.append(one)
                 continue
             is_plain = self.note_failed_lookup(shape, node)
-            if isinstance(shape, InstanceShape) and self.is_mapping(shape):
-                self.use_as_key(index, node)
+            if isinstance(shape, InstanceShape) and shape.class_place.file is None:
+                self.look_up(shape, index, node.slice)
             given = None
             if not is_plain:
                 given = self.operate(
@@ -524,6 +545,21 @@ class ExpressionReading(CallReading, ABC):
             )
         joined = found[0].joined(*found[1:]) if found else NOTHING
         return joined.decided_by(index.sources)
+
+    def look_up(self, shape: InstanceShape, index: Value, node: ast.expr) -> None:
+        """
+        Follow what a collection of the library runs to find an item.
+
+        :param shape: The collection.
+        :param index: What it is subscripted with.
+        :param node: The same as written.
+        """
+        if self.is_mapping(shape):
+            self.use_as_key(index, node)
+        elif isinstance(node, ast.Slice):
+            self.operate_on_held(index, ("__index__",), node)
+        else:
+            self.operate(index, ("__index__",), CallArguments(), node)
 
     def part(self, value: Value, shape: Shape, node: ast.AST) -> Value:
         """
@@ -614,17 +650,16 @@ class ExpressionReading(CallReading, ABC):
             for part in (node.lower, node.upper, node.step)
             if part is not None
         ]
-        return Value(
-            frozenset((InstanceShape(DefinitionPlace("builtins.slice")),)),
-            sources=frozenset().union(*(value.sources for value in given)),
-        )
+        return self.collection("slice", node, given, (self.shapes_of(given),))
 
     @visit.register
     def visit_starred(self, node: ast.Starred) -> Value:
         """
         :param node: A collection spread into its items.
         """
-        return self.iterate(self.evaluate(node.value), node)
+        value = self.evaluate(node.value)
+        self.operate(value, LENGTH_METHODS, CallArguments(), node)
+        return self.iterate(value, node)
 
     # %%% calls
 
@@ -641,6 +676,8 @@ class ExpressionReading(CallReading, ABC):
             if inherited is None:
                 holder = self.evaluate(node.func.value)
                 arguments = self.arguments(node)
+                if node.func.attr == "format" and TEXT in holder.shapes:
+                    self.fill_format(node.func.value, arguments, node)
                 return self.call_method(holder, node.func.attr, arguments, node)
             return self.call(inherited, self.arguments(node), node, node.func.attr)
         called = (
@@ -668,6 +705,7 @@ class ExpressionReading(CallReading, ABC):
         for keyword in node.keywords:
             value = self.evaluate(keyword.value)
             if keyword.arg is None:
+                self.iterate(value, node, ArgumentUse.SPREAD)
                 unpacked.append(self.mapped(value, 1))
             else:
                 keywords[keyword.arg] = value
@@ -676,6 +714,30 @@ class ExpressionReading(CallReading, ABC):
             keywords,
             unpacked[0].joined(*unpacked[1:]) if unpacked else None,
         )
+
+    def fill_format(
+        self, template: ast.expr, arguments: CallArguments, node: ast.Call
+    ) -> None:
+        """
+        Follow what :meth:`str.format` runs on the values it fills in.
+
+        :param template: The template as written.
+        :param arguments: The values.
+        :param node: The call.
+        """
+        if not isinstance(template, ast.Constant) or arguments.unpacked is not None:
+            for value in arguments.values:
+                for methods in (FORMATTED, WRITTEN, REPRESENTED):
+                    with self.perhaps():
+                        self.operate(value, methods, UNKNOWN_ARGUMENTS, node)
+            self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            return
+        for place in TemplateField.in_format_template(template.value):
+            for value in arguments.named(place.argument):
+                if place.has_lookup:
+                    self.leave_open(OpenReason.COMPUTED, node)
+                else:
+                    self.operate(value, place.methods, UNKNOWN_ARGUMENTS, node)
 
     def outside_path(self, node: ast.expr) -> str | None:
         """
@@ -916,21 +978,33 @@ class ExpressionReading(CallReading, ABC):
         :return: What it gives.
         """
         self.note_division(left, operator, divisor, node)
-        given = [self.operate(left, (f"__{name}__",), CallArguments((right,)), node)]
-        if self.may_ask_right(left, given[0], right):
+        repeats = ("__index__",) if isinstance(operator, ast.Mult) else ()
+        given = [
+            self.operate(
+                left,
+                (f"__{name}__", *(repeats if self.is_sequence(right) else ())),
+                CallArguments((right,)),
+                node,
+            )
+        ]
+        fills = isinstance(operator, ast.Mod) and left.shapes == {TEXT}
+        if (
+            self.is_subclass_among(right, TEXT)
+            if fills
+            else self.may_ask_right(left, given[0], right)
+        ):
+            reflected = (
+                f"__r{name}__",
+                *(repeats if self.is_sequence(left) else ()),
+            )
             with self.perhaps():
                 given.append(
-                    self.operate(right, (f"__r{name}__",), CallArguments((left,)), node)
+                    self.operate(right, reflected, CallArguments((left,)), node)
                 )
         sources = left.sources | right.sources
         if isinstance(operator, ast.Mod) and TEXT in left.shapes:
             sources |= self.sources_within(right)
-            self.operate(
-                self.element(right) if right.shapes else right,
-                ("__str__", "__repr__"),
-                CallArguments(),
-                node,
-            )
+            self.fill_percent(node, right)
         found = [value for value in given if value is not None]
         shapes: set[Shape] = set()
         operands = left.shapes | right.shapes
@@ -975,6 +1049,86 @@ class ExpressionReading(CallReading, ABC):
                 )
             )
         return found[0].joined(*found[1:]).decided_by(sources)
+
+    def is_sequence(self, value: Value) -> bool:
+        """
+        :param value: A value.
+        :return: Whether it may be a sequence of the library, which can be repeated.
+        """
+        return any(
+            isinstance(shape, InstanceShape)
+            and shape.class_place.file is None
+            and (
+                shape == TEXT
+                or shape.class_place.qualified_name == "builtins.bytes"
+                or self.knowledge.classes.is_subclass(
+                    shape.class_place, DefinitionPlace("collections.abc.Sequence")
+                )
+                is True
+            )
+            for shape in value.shapes
+        )
+
+    def fill_percent(self, node: ast.AST, given: Value) -> None:
+        """
+        Follow what a ``%`` template runs on the values it fills in.
+
+        :param node: The operator.
+        :param given: Its right operand.
+        """
+        is_written = isinstance(node, ast.BinOp) and isinstance(node.left, ast.Constant)
+        fields = (
+            TemplateField.in_percent_template(node.left.value)
+            if is_written and isinstance(node.left.value, str)
+            else ()
+        )
+        for shape in self.each_way(given.shapes):
+            one = self.instance(shape, given)
+            is_tuple = (
+                isinstance(shape, InstanceShape)
+                and shape.class_place.qualified_name == "builtins.tuple"
+            )
+            for place in fields:
+                self.operate(
+                    self.filled_in(one, shape, place, node),
+                    place.methods,
+                    CallArguments(),
+                    node,
+                )
+            if fields:
+                continue
+            for methods in dict.fromkeys(PERCENT_CONVERSIONS.values()):
+                with self.perhaps():
+                    self.operate(
+                        self.element(one) if is_tuple else one,
+                        methods,
+                        CallArguments(),
+                        node,
+                    )
+
+    def filled_in(
+        self, value: Value, shape: Shape, place: TemplateField, node: ast.AST
+    ) -> Value:
+        """
+        :param value: The right operand of a ``%`` template.
+        :param shape: What it is.
+        :param place: One place the template fills.
+        :param node: The operator.
+        :return: What is written there.
+        """
+        if not place.argument.isdigit():
+            found = self.operate(value, ("__getitem__",), UNKNOWN_ARGUMENTS, node)
+            return self.mapped(value, 1) if found is None else found
+        is_tuple = (
+            isinstance(shape, InstanceShape)
+            and shape.class_place.qualified_name == "builtins.tuple"
+        )
+        if not is_tuple:
+            return value
+        position = int(place.argument)
+        if position < len(shape.arguments) and len(shape.arguments) > 1:
+            return self.held_value(value, ELEMENT, shape.arguments[position])
+        return self.element(value)
 
     def note_division(
         self,
@@ -1072,24 +1226,41 @@ class ExpressionReading(CallReading, ABC):
         :return: Whether the right operand's method may run too: the left one may
             decline, or the right one's class may come first as its subclass.
         """
-        if given is None or given.assumptions or len(left.shapes) != 1:
+        if given is None or self.may_decline(left, given):
             return True
         (operand,) = left.shapes
-        if (
-            not isinstance(operand, InstanceShape)
-            or operand.class_place not in self.knowledge.classes.entries
-        ):
-            return True
+        return self.is_subclass_among(right, operand)
+
+    def is_subclass_among(self, right: Value, operand: InstanceShape) -> bool:
+        """
+        :param right: A right operand.
+        :param operand: What the left operand is.
+        :return: Whether the right one may be of a subclass, whose method comes first.
+        """
         return any(
-            isinstance(shape, UnknownShape) or shape == DECLINED
-            for shape in given.shapes
-        ) or any(
             not isinstance(shape, InstanceShape)
             or self.knowledge.classes.is_subclass(
                 shape.class_place, operand.class_place
             )
             is not False
             for shape in right.shapes
+        )
+
+    def may_decline(self, operand: Value, given: Value) -> bool:
+        """
+        :param operand: An operand of an operator.
+        :param given: What its method gives.
+        :return: Whether the method may leave the operation to another one.
+        """
+        if given.assumptions or len(operand.shapes) != 1:
+            return True
+        (shape,) = operand.shapes
+        return (
+            not isinstance(shape, InstanceShape)
+            or shape.class_place not in self.knowledge.classes.entries
+            or any(
+                isinstance(one, UnknownShape) or one == DECLINED for one in given.shapes
+            )
         )
 
     def look_for(self, item: Value, container: Value, node: ast.AST) -> None:
@@ -1116,11 +1287,31 @@ class ExpressionReading(CallReading, ABC):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 if isinstance(shape, ArgumentShape):
                     self.deferred.add(
-                        DeferredUse(shape.name, ArgumentUse.OPERATOR, "__contains__")
+                        DeferredUse(shape.name, ArgumentUse.OPERATOR, ("__contains__",))
                     )
             else:
-                self.compare_held(one, "__eq__", node)
-        self.use_as_key(item, node)
+                self.look_in(item, one, shape, node)
+
+    def look_in(
+        self, item: Value, container: Value, shape: InstanceShape, node: ast.AST
+    ) -> None:
+        """
+        Follow an ``in`` with a collection of the library.
+
+        :param item: What is looked for.
+        :param container: The collection.
+        :param shape: What it is.
+        :param node: The step.
+        """
+        is_by_hash = self.is_mapping(shape) or self.knowledge.classes.is_subclass(
+            shape.class_place, DefinitionPlace("collections.abc.Set")
+        )
+        if is_by_hash:
+            self.use_as_key(item, node)
+        else:
+            with self.perhaps():
+                self.operate(item, ("__eq__",), UNKNOWN_ARGUMENTS, node)
+        self.operate_on_held(container, ("__eq__",), node)
 
     # %%% conditions
 
@@ -1501,7 +1692,10 @@ class ExpressionReading(CallReading, ABC):
                 self.bind(one, self.held_value(value, ELEMENT, held))
             return
         self.note_possible_raise("builtins.ValueError", target)
-        item = self.iterate(value, target)
+        has_rest = any(isinstance(one, ast.Starred) for one in target.elts)
+        item = self.iterate(
+            value, target, ArgumentUse.COLLECT if has_rest else ArgumentUse.ITERATE
+        )
         for one in target.elts:
             self.bind(one, item)
 
@@ -1529,9 +1723,15 @@ class ExpressionReading(CallReading, ABC):
                     continue
             elif isinstance(shape, ArgumentShape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-                self.deferred.add(DeferredUse(shape.name, ArgumentUse.OPERATOR, name))
+                self.deferred.add(
+                    DeferredUse(shape.name, ArgumentUse.OPERATOR, (name,))
+                )
             elif not isinstance(shape, InstanceShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            elif shape.class_place.file is None:
+                self.look_up(shape, index, target.slice)
+                if isinstance(target.slice, ast.Slice) and value.is_reached:
+                    self.iterate(value, target, ArgumentUse.COLLECT)
             if not value.is_reached or isinstance(target.slice, ast.Slice):
                 self.note_possible_raise(
                     "builtins.ValueError"

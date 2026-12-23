@@ -90,6 +90,12 @@ class OpenReason(StrEnum):
     The code called is not in the commit, nor described among the standard library's.
     """
 
+    UNDESCRIBED_USE = "undescribed use"
+    """
+    A function of the library is given an object with operators of its own, and what it
+    does with that argument is not described.
+    """
+
     UNKNOWN_CLASS = "unknown class"
     """
     The source does not decide the class of the value a method is called on.

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field, replace
 
 from basstler.code_catalogue.effects.certainty import (
@@ -401,6 +401,16 @@ class UnitState:
         self.path = around.branch(())
         yield
         self.path = around.joined([around, self.path])
+
+    @contextmanager
+    def skipped_if(self, may_be_skipped: bool) -> Iterator[None]:
+        """
+        Follow a step that only sometimes is certain to happen.
+
+        :param may_be_skipped: Whether it may be skipped here, as in :meth:`perhaps`.
+        """
+        with self.perhaps() if may_be_skipped else nullcontext():
+            yield
 
     def created(self, node: ast.AST, purpose: str = "") -> ObjectReference:
         """

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import collections
 import tomllib
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -109,11 +110,34 @@ class LibraryValue(LibraryResult):
     """
 
 
+class OperatorRun(ValidatedJSONModel):
+    """
+    A special method a function of the library runs on some of its arguments.
+    """
+
+    arguments: tuple[str, ...]
+    """
+    The arguments, named as :class:`LibraryFunction` does.
+    """
+
+    methods: tuple[str, ...]
+    """
+    The method, then those run instead when a class does not have it. A last
+    ``__iter__`` stands for iterating over the argument.
+    """
+
+    may_be_skipped: bool = False
+    """
+    Whether some calls that raise nothing do not run it.
+    """
+
+
 class LibraryFunction(LibraryResult):
     """
     Functions and methods of the library.
 
-    An argument is named by its position, its keyword, ``receiver`` or ``*`` for all.
+    An argument is named by its position, its keyword, ``receiver``, ``*`` for all,
+    ``only`` for a single positional one, or ``several`` for more than one.
     """
 
     returns_itself: bool = False
@@ -146,6 +170,17 @@ class LibraryFunction(LibraryResult):
     The mappings whose values the result holds.
     """
 
+    gives_answers: bool = False
+    """
+    Whether the result holds what the functions it calls give, not what it iterates over.
+    """
+
+    leading_tuple_types: tuple[str, ...] | None = None
+    """
+    The types each tuple the result holds starts with, before an item of each argument
+    iterated over; ``None`` when it does not hold such tuples.
+    """
+
     keeps_items_of: tuple[str, ...] = ()
     """
     The mappings whose pairs of key and value the result holds.
@@ -161,19 +196,25 @@ class LibraryFunction(LibraryResult):
     The parts of the outside world it changes.
     """
 
-    operators: tuple[str, ...] = ()
+    operators: tuple[OperatorRun, ...] = ()
     """
-    The special methods it runs on its arguments, each instead of those after it.
+    The special methods it runs on its arguments.
     """
 
-    element_operators: tuple[str, ...] = ()
+    element_operators: tuple[tuple[str, ...], ...] = ()
     """
-    The special methods it runs on what its receiver and its arguments hold.
+    The special methods it runs on what its receiver and its arguments hold, each with
+    those run instead when a class does not have it.
     """
 
     keys: tuple[str, ...] = ()
     """
     The arguments it looks for by their hash and by comparing them.
+    """
+
+    leaves_alone: tuple[str, ...] = ()
+    """
+    The arguments it only keeps or gives back, running none of their code.
     """
 
     writes: tuple[str, ...] = ()
@@ -184,6 +225,21 @@ class LibraryFunction(LibraryResult):
     iterates: tuple[str, ...] = ()
     """
     The arguments it iterates over, then or once the result is iterated over.
+    """
+
+    collects: tuple[str, ...] = ()
+    """
+    The arguments it makes a list of by way of their iterator.
+    """
+
+    reverses: tuple[str, ...] = ()
+    """
+    The arguments it iterates over from their end.
+    """
+
+    spreads: tuple[str, ...] = ()
+    """
+    The arguments it reads every key and value of.
     """
 
     advances: tuple[str, ...] = ()
@@ -216,6 +272,31 @@ class LibraryFunction(LibraryResult):
     The exception every call ends in.
     """
 
+    @cached_property
+    def followed_arguments(self) -> frozenset[str]:
+        """
+        The arguments of which it is known what the function does with them.
+        """
+        named = (
+            *(operator.arguments for operator in self.operators),
+            self.calls,
+            self.keys,
+            self.iterates,
+            self.collects,
+            self.reverses,
+            self.spreads,
+            self.advances,
+            self.leaves_alone,
+        )
+        return frozenset().union(*named)
+
+    @property
+    def gives_iterator(self) -> bool:
+        """
+        Whether it iterates over its arguments only while its result is iterated over.
+        """
+        return (self.returns or "").startswith(ITERATOR)
+
     @property
     def only_computes(self) -> bool:
         """
@@ -229,7 +310,11 @@ class LibraryFunction(LibraryResult):
             or self.raises
             or self.always_raises
             or self.calls
+            or self.operators
             or self.iterates
+            or self.collects
+            or self.reverses
+            or self.spreads
             or self.advances
         )
 
@@ -272,6 +357,11 @@ The bases of every builtin exception, whose own code calls and changes nothing.
 BASE_EXCEPTION = f"{BUILTINS}.{BaseException.__name__}"
 """
 The class every exception inherits from.
+"""
+
+ITERATOR = f"{BUILTINS}.iterator"
+"""
+What a library function that works while its result is iterated over gives.
 """
 
 OBJECT = f"{BUILTINS}.{object.__name__}"
@@ -400,6 +490,19 @@ class Library:
         )
 
     @staticmethod
+    def defines(path: str, name: str) -> bool:
+        """
+        :param path: The dotted path of a class.
+        :param name: The name of a method.
+        :return: Whether it is a concrete collection or value Python ships whose own
+            code has the method, described or not.
+        """
+        module, _, class_name = path.rpartition(".")
+        shipped = {BUILTINS: builtins, collections.__name__: collections}.get(module)
+        owner = None if shipped is None else vars(shipped).get(class_name)
+        return isinstance(owner, type) and path != OBJECT and name in vars(owner)
+
+    @staticmethod
     @cache
     def canonical(path: str) -> str:
         """
@@ -455,6 +558,8 @@ class Library:
             path = f"{base}.{name}"
             if path in self.functions:
                 return path, self.functions[path]
+            if self.defines(base, name):
+                return None
         return None
 
     def attribute(self, class_path: str, name: str) -> LibraryValue | None:

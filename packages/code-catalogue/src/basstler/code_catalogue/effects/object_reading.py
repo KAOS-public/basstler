@@ -391,7 +391,7 @@ class ObjectReading(UnitState, ABC):
         """
         self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         if isinstance(shape, ArgumentShape):
-            self.deferred.add(DeferredUse(shape.name, ArgumentUse.ATTRIBUTE, name))
+            self.deferred.add(DeferredUse(shape.name, ArgumentUse.ATTRIBUTE, (name,)))
         return self.field_value(
             DefinitionPlace(name),
             Value.unknown(OpenReason.UNKNOWN_CLASS),
@@ -642,7 +642,7 @@ class ObjectReading(UnitState, ABC):
         """
         path = f"{base.path}.{name}"
         library = self.knowledge.library
-        if path in library.functions:
+        if path in library.functions or library.defines(base.path, name):
             return Value.of(LibraryShape(path, value))
         if path not in library.values:
             return None

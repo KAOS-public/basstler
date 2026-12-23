@@ -433,6 +433,26 @@ class ArgumentUse(StrEnum):
     Iterates over it.
     """
 
+    COLLECT = "collect"
+    """
+    Makes a list of what its iterator gives, which asks a sequence for its length.
+    """
+
+    ITERATE_LATER = "iterate later"
+    """
+    Hands out something that iterates over it when asked for elements.
+    """
+
+    REVERSE = "reverse"
+    """
+    Iterates over it from its end.
+    """
+
+    SPREAD = "spread"
+    """
+    Reads every key and value of it as a mapping's.
+    """
+
     ADVANCE = "advance"
     """
     Asks it for its next element.
@@ -485,9 +505,10 @@ class DeferredUse:
     What is done with it.
     """
 
-    name: str | None = None
+    names: tuple[str, ...] = ()
     """
-    The method or attribute used, ``None`` for the other uses.
+    The method or attribute used, or an operator's methods, each tried when the class
+    does not have those before it; none for the other uses.
     """
 
 

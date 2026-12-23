@@ -1,0 +1,130 @@
+"""
+Values that library functions put into tuples.
+"""
+
+from collections import OrderedDict
+from itertools import accumulate, compress, groupby, pairwise, tee, zip_longest
+
+HELD = [[]]
+
+
+class Kept:
+    def index(self, sought):
+        """
+        raises: builtins.KeyError
+        """
+        raise KeyError
+
+    def run(self):
+        """
+        raises: builtins.OSError
+        """
+        raise OSError
+
+
+def makes_text(one) -> str:
+    return ""
+
+
+def asks_a_pair():
+    """
+    calls: builtins.zip, builtins.tuple.index
+    raises: builtins.ValueError or a subclass?
+    """
+    for pair in zip([Kept()], [2]):
+        pair.index(2)
+
+
+def takes_a_pair_apart():
+    """
+    calls: builtins.zip, pairing.Kept.run
+    raises: builtins.OSError, builtins.ValueError or a subclass?
+    """
+    for _, one in zip([2], [Kept()], strict=True):
+        one.run()
+
+
+def counts_what_it_uses():
+    """
+    calls: builtins.enumerate, pairing.Kept.run, builtins.int.bit_length
+    raises: builtins.OSError, builtins.ValueError or a subclass?
+    """
+    for place, one in enumerate([Kept()]):
+        place.bit_length()
+        one.run()
+
+
+def asks_neighbours():
+    """
+    calls: itertools.pairwise, builtins.tuple.index
+    raises: builtins.ValueError or a subclass?
+    """
+    for pair in pairwise([Kept(), Kept()]):
+        pair.index(1)
+
+
+def fills_one_of_a_pair():
+    """
+    calls: builtins.zip, builtins.list.append
+    reads: pairing.HELD
+    changes: something held by pairing.HELD
+    open: unknown class append
+    raises: builtins.ValueError or a subclass?
+    """
+    for one, _ in zip(HELD, [1]):
+        one.append(1)
+
+
+def fills_the_value_of_a_pair(rows: dict[str, list[int]]):
+    """
+    calls: builtins.dict.items, builtins.list.append
+    changes: something held by argument rows
+    """
+    for _, row in rows.items():
+        row.append(1)
+
+
+def uses_what_a_function_gives():
+    """
+    calls: builtins.map, pairing.makes_text, builtins.str.index
+    raises: builtins.ValueError or a subclass?
+    """
+    for one in map(makes_text, [Kept()]):
+        one.index("")
+
+
+def chooses_with_others():
+    """
+    calls: itertools.compress, pairing.Kept.run
+    raises: builtins.OSError, builtins.ValueError or a subclass?
+    """
+    for one in compress([Kept()], [True]):
+        one.run()
+
+
+def groups():
+    """
+    calls: itertools.groupby, builtins.tuple.index
+    raises: builtins.ValueError or a subclass?
+    """
+    for pair in groupby([Kept()]):
+        pair.index(1)
+
+
+def fills_up():
+    """
+    calls: itertools.zip_longest, builtins.tuple.index
+    raises: builtins.ValueError or a subclass?
+    """
+    for pair in zip_longest([Kept()], fillvalue=Kept()):
+        pair.index(1)
+
+
+def adds_in_place_or_not(given: list):
+    """
+    calls: builtins.list.append
+    changes: argument given
+    """
+    held = given
+    held += [1]
+    held.append(2)
