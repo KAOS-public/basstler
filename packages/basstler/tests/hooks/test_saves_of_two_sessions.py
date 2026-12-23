@@ -20,8 +20,13 @@ from basstler.locations import (
 )
 from basstler.text_file import TextFile
 
+from basstler_testing.constants.environment import SearchPathVariable
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import PersonalNotesPath
+from basstler_testing.executable_stubs import (
+    NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
+    ExecutableStubDirectory,
+)
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 
 # %% what a session saves
@@ -90,14 +95,17 @@ class SavedSection:
         )
 
     def save(
-        self, repository: ScratchRepository, *arguments: str
+        self, repository: ScratchRepository, *arguments: str, **environment: str
     ) -> subprocess.CompletedProcess[str]:
         """
         :param repository: The repository the session works in.
         :param arguments: The arguments of the saving script.
+        :param environment: Variables to set for this save.
         :return: The finished save.
         """
-        return repository.run_hook_script(*arguments, script_name=self.saving_script)
+        return repository.run_hook_script(
+            *arguments, script_name=self.saving_script, **environment
+        )
 
     def save_from_another_session(
         self, repository: ScratchRepository, text: str
@@ -357,6 +365,50 @@ def test_a_file_whose_every_line_ends_another_way_is_saved_and_merged(
     assert saving.returncode == 0, saving.stderr
     assert document.saved(two_session_repository) == both
     assert document.text(two_session_repository) == both
+
+
+# %% a file in another encoding
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_notes_that_are_no_utf_8_are_saved_and_merged(
+    two_session_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    An editor may write another encoding, which macOS's text tools stop at.
+    """
+    ours, theirs = "- Un café.\n", "- Theirs.\n"
+    NOTES.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    NOTES.start_session(two_session_repository)
+    NOTES.save_from_another_session(two_session_repository, theirs + MIDDLE + LAST)
+    NOTES.edit(two_session_repository, FIRST + MIDDLE + ours)
+    path = NOTES.local_instructions(two_session_repository).path
+    path.write_bytes(path.read_bytes().replace(ours.encode(), ours.encode("latin-1")))
+    for executable_name in ("awk", "grep"):
+        stub_bin.install(
+            executable_name=executable_name, stub_name="text_tool_of_macos"
+        )
+
+    saving = NOTES.save(
+        two_session_repository,
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+        },
+    )
+
+    both = tmp_path / "both.md"
+    both.write_bytes((theirs + MIDDLE + ours).encode("latin-1"))
+    saved_blob = two_session_repository.run_git(
+        "rev-parse",
+        f"{ScratchBranch.PERSONAL_NOTES}:{NOTES.saved_path}",
+        cwd=two_session_repository.notes_remote_path,
+    )
+    expected_blob = two_session_repository.run_git("hash-object", str(both))
+    assert saving.returncode == 0, saving.stderr
+    assert saved_blob.stdout == expected_blob.stdout
+    assert both.read_bytes() in path.read_bytes()
 
 
 # %% notes written without the section
