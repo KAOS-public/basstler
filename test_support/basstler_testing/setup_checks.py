@@ -40,6 +40,27 @@ class HangingCheck(SetupCheck):
 
 
 @dataclass(frozen=True, kw_only=True)
+class RepositoriesCheck(SetupCheck):
+    """
+    A check that also looks at two other repositories.
+    """
+
+    @classproperty
+    def check_name(cls) -> SetupCheckName:
+        return SetupCheckName.PLAN_SITE
+
+    def result(self, *, clone: InspectedClone) -> CheckResult:
+        return CheckResult(
+            status=CheckStatus.OK,
+            detail="passed",
+            other_repositories=tuple(
+                CheckResult(status=CheckStatus.INFORMATIONAL, detail=detail)
+                for detail in ("one", "another")
+            ),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
 class WrittenUpdateCheck(SetupCheck):
     """
     A check that the file of :class:`SlowUpdate` is written.

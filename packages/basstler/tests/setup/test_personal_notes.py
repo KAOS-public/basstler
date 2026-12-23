@@ -15,8 +15,9 @@ from typing import Any
 
 import pytest
 
+from basstler.directory_tree import DirectoryTree
 from basstler.exceptions import MalformedEmailAddressError
-from basstler.exit_codes import PersonalNotesSetupExitCode
+from basstler.exit_codes import PersonalNotesSetupExitCode, SetupCheckExitCode
 from basstler.github.client import GitHubClient, GitHubPath, GitHubResponse, GitHubWrite
 from basstler.github.label import NewLabel, RepositoryLabel
 from basstler.github.pull_request_record import (
@@ -28,13 +29,22 @@ from basstler.github.tooling_labels import GitHubLabel
 from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
 from basstler.setup.locations import SetupPluginLocation, SetupPluginSkillLocation
 from basstler.plugin_root import PluginRoot
-from basstler.setup.exceptions import CheckSetupFailedError, ForeignNotesRemoteError
+from basstler.setup.exceptions import (
+    CheckSetupFailedError,
+    ForeignNotesRemoteError,
+    NotesUnreadableError,
+)
 from basstler.setup.personal_notes import (
     PersonalNotesSetup,
     SetupOption,
     SetupRequest,
 )
-from basstler.setup.report import CheckStatus, SetupCheckName, SetupReport
+from basstler.setup.report import (
+    CheckResult,
+    CheckStatus,
+    SetupCheckName,
+    SetupReport,
+)
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler_testing.constants.environment import (
     BashStubVariable,
@@ -537,6 +547,94 @@ def test_a_failed_first_check_leaves_the_clone_s_git_config_unchanged(
         "config", "--get", PersonalNotesSetting.REMOTE.git_config_key
     )
     assert unset.returncode != 0
+
+
+# %% notes the first check cannot read
+
+
+def test_a_remote_that_cannot_be_reached_is_not_said_to_hold_the_notes(
+    setup_repository: ScratchRepository, caplog: pytest.LogCaptureFixture
+):
+    """
+    The run stops with the first check's own words, before anything is written.
+    """
+    DirectoryTree(root=setup_repository.notes_remote_path).remove()
+
+    with pytest.raises(NotesUnreadableError) as stopped:
+        setup_for(
+            setup_repository,
+            *identity_arguments(SCRATCH_IDENTITY),
+            SetupOption.STARTER_NOTES,
+        ).run()
+
+    setup_repository.resolve_notes_remote_to()
+    checked = check_setup_report(setup_repository).results
+    assert stopped.value.exit_code is PersonalNotesSetupExitCode.NOTES_UNREADABLE
+    assert stopped.value.unread == {
+        check_name: checked[check_name]
+        for check_name in (SetupCheckName.NOTES_BRANCH, SetupCheckName.NOTES_FILE)
+    }
+    assert checked[SetupCheckName.NOTES_BRANCH].detail in stopped.value.error_message()
+    assert "already exists" not in caplog.text
+
+
+def test_a_run_stopped_by_unread_notes_leaves_the_clone_s_git_config_unchanged(
+    setup_repository: ScratchRepository,
+):
+    """
+    There is nothing to undo.
+    """
+    DirectoryTree(root=setup_repository.notes_remote_path).remove()
+
+    with pytest.raises(NotesUnreadableError):
+        setup_for(setup_repository).run()
+
+    unset = setup_repository.run_git_allowing_failure(
+        "config", "--get", PersonalNotesSetting.REMOTE.git_config_key
+    )
+    assert unset.returncode != 0
+
+
+@pytest.mark.parametrize(
+    ("arguments", "is_needed"),
+    [((SetupOption.STARTER_NOTES,), True), ((), False)],
+    ids=["starter-notes", "no-starter-notes"],
+)
+@pytest.mark.parametrize(
+    ("status", "is_known"),
+    [
+        (CheckStatus.OK, True),
+        (CheckStatus.NEEDS_SETUP, True),
+        (CheckStatus.UNVERIFIED, False),
+        (CheckStatus.INFORMATIONAL, False),
+    ],
+)
+def test_the_notes_file_has_to_be_read_only_where_it_would_be_seeded(
+    setup_repository: ScratchRepository,
+    arguments: tuple[str, ...],
+    is_needed: bool,
+    status: CheckStatus,
+    is_known: bool,
+):
+    """
+    A project's playbook that leaves the check out makes its row informational.
+    """
+    notes_file = CheckResult(status=status, detail="why")
+    report = SetupReport(
+        exit_code=SetupCheckExitCode.SETUP_INCOMPLETE,
+        results={
+            SetupCheckName.NOTES_BRANCH: CheckResult(
+                status=CheckStatus.OK, detail="found"
+            ),
+            SetupCheckName.NOTES_FILE: notes_file,
+        },
+        repository_results=[],
+    )
+
+    unread = setup_for(setup_repository, *arguments).unread_notes(initial_report=report)
+
+    stops = is_needed and not is_known
+    assert unread == ({SetupCheckName.NOTES_FILE: notes_file} if stops else {})
 
 
 # %% the remote's owner

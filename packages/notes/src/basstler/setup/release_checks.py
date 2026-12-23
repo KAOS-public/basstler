@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from importlib.metadata import distributions
 
 from basstler.class_property import classproperty
+from basstler.credential_redaction import CredentialRedaction
 from basstler.github.basstler_project import PluginManifest
 from basstler.github.release_version import ReleaseVersion
 from basstler.package_map import Distribution
@@ -63,6 +64,7 @@ class BasstlerVersionCheck(SetupCheck):
             install = ShellConfigurationFunction.PRINT_BASSTLER_INSTALL_COMMAND.run(
                 project_root=clone.project_root
             )
+            install.check_returncode()
             return CheckResult(
                 status=CheckStatus.MISMATCHED,
                 detail=f"the plugin at {plugin.directory.as_posix()} is "
@@ -89,7 +91,10 @@ class BasstlerVersionCheck(SetupCheck):
         ).published_releases()
         latest = published.latest_if_reachable()
         if latest is None:
-            return f"; the latest release could not be read from {published.remote}"
+            address = CredentialRedaction.from_environment().redacted(
+                text=published.remote
+            )
+            return f"; the latest release could not be read from {address}"
         if str(latest) == version:
             return ", the latest release"
         return f"; the latest release is {latest.tag}"
