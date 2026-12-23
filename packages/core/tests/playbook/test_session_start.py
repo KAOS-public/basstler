@@ -36,7 +36,9 @@ from basstler_testing.constants.paths import PlaybookSnippet
 from basstler_testing.session_start_steps import (
     Check,
     CheckoutChange,
+    InstructingStep,
     ListingCheck,
+    LocalInstructionsReadingUpdate,
     LocalStep,
     RaisingStep,
     RepeatableWaitingStep,
@@ -525,6 +527,93 @@ def test_every_row_s_line_starts_in_the_same_column():
     assert len({row.rendered.index(row.line) for row in rows}) == 1
 
 
+# %% the local instructions
+
+
+@pytest.fixture
+def local_instructions(tmp_path: Path) -> TextFile:
+    """
+    :return: The local instructions of the project the steps run in, not written yet.
+    """
+    return TextFile(path=tmp_path / ProjectLocation.LOCAL_INSTRUCTIONS)
+
+
+def test_the_steps_sections_are_the_local_instructions_in_the_steps_order(
+    local_instructions: TextFile, tmp_path: Path
+):
+    """
+    An empty line separates the sections, and the closing instructions end them.
+    """
+    first, second = (
+        InstructingStep(section="the rules\n"),
+        InstructingStep(section="the notes\n"),
+    )
+    SessionStart(playbook=Playbook(components=(first, second))).run(
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        closing_instructions="the plan\n",
+    )
+    assert local_instructions.read() == "the rules\n\nthe notes\n\nthe plan\n"
+
+
+def test_the_local_instructions_are_written_before_anything_is_updated(tmp_path: Path):
+    """
+    An update that takes until the deadline leaves no session without them.
+    """
+    step = InstructingStep(section="the rules\n")
+    update = LocalInstructionsReadingUpdate()
+    rows = SessionStart(playbook=Playbook(components=(update, step))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert rows == (SummaryRow(summary_label=update.summary_label, line="the rules"),)
+
+
+def test_a_step_with_a_section_and_a_line_has_a_row_too(tmp_path: Path):
+    """
+    A section takes nothing from the summary.
+    """
+    step = InstructingStep(section="the notes\n", line="loaded")
+    rows = SessionStart(playbook=Playbook(components=(step,))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert rows == (SummaryRow(summary_label=step.summary_label, line="loaded"),)
+
+
+def test_a_step_that_raises_leaves_only_its_own_section_out(
+    local_instructions: TextFile, tmp_path: Path
+):
+    """
+    The other sections are written, and the row says what was not checked.
+    """
+    raising_step = RaisingStep(line="never answered", error=LookupError("no notes"))
+    rows = SessionStart(
+        playbook=Playbook(
+            components=(raising_step, InstructingStep(section="the rules\n"))
+        )
+    ).run(project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS)
+    assert (local_instructions.read(), rows) == (
+        "the rules\n",
+        (
+            SummaryRow.from_failure(
+                summary_label=raising_step.summary_label, error=raising_step.error
+            ),
+        ),
+    )
+
+
+def test_local_instructions_no_step_has_a_section_of_are_left_as_they_are(
+    local_instructions: TextFile, tmp_path: Path
+):
+    """
+    A playbook without such steps never empties what a user wrote there.
+    """
+    local_instructions.write(text="written by hand\n")
+    SessionStart(playbook=Playbook(components=(LocalStep(line="written"),))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert local_instructions.read() == "written by hand\n"
+
+
 # %% the command
 
 
@@ -574,3 +663,34 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
         0,
         "".join(f"{row.rendered}\n" for row in rows),
     ), result.stderr
+
+
+@pytest.mark.parametrize("closing", ["the plan\n", ""], ids=["a section", "nothing"])
+def test_the_command_ends_the_local_instructions_with_the_file_it_is_given(
+    local_instructions: TextFile, tmp_path: Path, closing: str
+):
+    """
+    An empty file is no section, so the local instructions stay as they are.
+    """
+    TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(path=PlaybookSnippet.EMPTY / ProjectLocation.PLAYBOOK).read()
+    )
+    closing_file = TextFile(path=tmp_path / "closing.md")
+    closing_file.write(text=closing)
+    local_instructions.write(text="from the last session\n")
+
+    result = subprocess.run(
+        (
+            sys.executable,
+            "-m",
+            basstler.playbook.session_start.__name__,
+            "--closing-instructions",
+            closing_file.path.as_posix(),
+        ),
+        capture_output=True,
+        encoding="utf-8",
+        env={**os.environ, ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path)},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert local_instructions.read() == (closing or "from the last session\n")

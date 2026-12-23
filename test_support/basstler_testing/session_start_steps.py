@@ -15,6 +15,7 @@ from pathlib import Path
 from threading import Barrier, Event
 
 from basstler.class_property import classproperty
+from basstler.locations import ProjectLocation
 from basstler.playbook.session_start import (
     ChangingStep,
     SessionStartPhase,
@@ -107,6 +108,56 @@ class SilentStep(LocalStep):
         :meth:`LocalStep.run`, answering nothing.
         """
         super().run(project_root=project_root)
+
+
+@dataclass(frozen=True, kw_only=True)
+class InstructingStep(LocalStep):
+    """
+    A step with a section of the local instructions, and a row only where it has a line.
+    """
+
+    line: str | None = None
+    """
+    :attr:`LocalStep.line`, ``None`` for no row.
+    """
+
+    section: str
+    """
+    The section's text.
+    """
+
+    def run(self, *, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, answering :attr:`section` too.
+        """
+        return StepReport(line=self.line, local_instructions=self.section)
+
+
+@dataclass(frozen=True, kw_only=True)
+class LocalInstructionsReadingUpdate(LocalStep):
+    """
+    A step bringing something up to date that reports the local instructions it finds.
+    """
+
+    line: str = "never said"
+    """
+    :attr:`LocalStep.line`, which it does not report.
+    """
+
+    @classproperty
+    def phase(cls) -> SessionStartPhase:
+        """
+        :attr:`SessionStartStep.phase`: an update.
+        """
+        return SessionStartPhase.UPDATE
+
+    def run(self, *, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, reporting the file's lines.
+        """
+        return StepReport.from_text(
+            text=TextFile(path=project_root / ProjectLocation.LOCAL_INSTRUCTIONS).read()
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
