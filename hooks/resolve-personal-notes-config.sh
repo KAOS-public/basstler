@@ -16,6 +16,7 @@
 HOOKS_DIR="${BASH_SOURCE[0]%"${BASH_SOURCE[0]##*[/\\]}"}"
 HOOKS_DIR="$(cd "${HOOKS_DIR:-.}" && pwd)"
 PLUGIN_ROOT="${HOOKS_DIR%/*}"
+PLUGIN_ROOT="${PLUGIN_ROOT:-/}"
 # Exported so a module of the package run from here finds the plugin's scripts
 # too (see basstler.plugin_root.PluginRoot).
 export BASSTLER_PLUGIN_ROOT="${PLUGIN_ROOT}"
@@ -846,16 +847,17 @@ BASSTLER_INSTALL_LOCKS_DIRECTORY="${BASSTLER_HOME}/install-locks"
 # basstler_project_directory: prints the main working tree of PROJECT_ROOT's
 # repository, so every worktree of a project names the same one.
 basstler_project_directory() {
-  printf '%s\n' "${REPOSITORY_COMMON_DIRECTORY%/.git}"
+  local project="${REPOSITORY_COMMON_DIRECTORY%/.git}"
+  printf '%s\n' "${project:-/}"
 }
 
 # basstler_environment_name: prints the name of the environment of the project
 # directory $1 - its last component, then a checksum of the whole path, so two
 # projects of one name keep apart.
 basstler_environment_name() {
-  local checksum
+  local checksum name="${1##*/}"
   checksum="$(printf '%s' "$1" | cksum)"
-  printf '%s-%s\n' "${1##*/}" "${checksum%% *}"
+  printf '%s-%s\n' "${name:-/}" "${checksum%% *}"
 }
 
 # BASSTLER_ENVIRONMENT_DIRECTORY: the package's virtual environment of the
@@ -872,9 +874,12 @@ BASSTLER_PROJECT_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/${BASSTLER_PROJECT_FILE
 # basstler_install_lock_of: prints the install lock of the environment $1 - a
 # directory held while it is created or installed into, holding the holder's
 # process id, so a caller that finds the package missing waits for an install
-# already running - typically a session start's - rather than racing it.
+# already running - typically a session start's - rather than racing it. The path may be
+# a person's own spelling: ending in slashes, or with Windows' separators in Git Bash.
 basstler_install_lock_of() {
-  local environment="${1%/}"
+  local environment="$1"
+  case "${OSTYPE}" in msys* | cygwin*) environment="${environment//\\//}" ;; esac
+  while [ "${environment%/}" != "${environment}" ]; do environment="${environment%/}"; done
   printf '%s/%s\n' "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" "${environment##*/}"
 }
 
