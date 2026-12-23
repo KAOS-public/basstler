@@ -52,25 +52,34 @@ class PlacedLines:
             return cls(
                 part_index=part_index, entry=entry, positions=range(0, len(lines))
             )
-        start = next(
-            (index for index, line in enumerate(lines) if entry.first in line), None
-        )
+        start = cls.position_of(text=entry.first, lines=lines, after=-1)
         if start is None:
             return cls(part_index=part_index, entry=entry, positions=range(0))
-        last = entry.last or entry.first
-        end = next(
-            (
-                index
-                for index, line in enumerate(lines[start:], start=start)
-                if last in line and (entry.last is None or index > start)
-            ),
-            None,
+        end = (
+            start
+            if entry.last is None
+            else cls.position_of(text=entry.last, lines=lines, after=start)
         )
         return cls(
             part_index=part_index,
             entry=entry,
             positions=range(0) if end is None else range(start, end + 1),
         )
+
+    @staticmethod
+    def position_of(*, text: str, lines: tuple[str, ...], after: int) -> int | None:
+        """
+        :param text: An entry's text.
+        :param lines: The version of the unit it is looked for in.
+        :param after: The line it has to stand below.
+        :return: The first line that is exactly the text, else the first one holding
+            it, ``None`` when none does.
+        """
+        below = range(after + 1, len(lines))
+        exact = next((index for index in below if lines[index] == text), None)
+        if exact is not None:
+            return exact
+        return next((index for index in below if text in lines[index]), None)
 
 
 # %% one unit in two versions
@@ -397,12 +406,18 @@ class FileCut:
     @cached_property
     def last_part(self) -> int:
         """
-        The position of the last part that changes the file.
+        The position of the last part that changes the file, the file's own when only
+        its imports change.
         """
         return max(
-            unit.last_part
-            for unit in self.unit_changes
-            if unit.base != unit.head and unit.name != UnitName.IMPORTS
+            (
+                unit.last_part
+                for unit in self.unit_changes
+                if unit.base != unit.head and unit.name != UnitName.IMPORTS
+            ),
+            default=self.description.placement(
+                path=self.path, definition=""
+            ).part_index,
         )
 
     def text_after(self, *, part: int) -> str | None:

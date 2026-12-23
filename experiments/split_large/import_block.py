@@ -117,11 +117,19 @@ class ImportBlock:
     def used_names(*, text: str) -> frozenset[str]:
         """
         :param text: A module without its imports.
-        :return: Every name its code refers to.
+        :return: Every name its code refers to and does not define itself.
         """
+        module = ast.parse(text)
+        defined = {
+            statement.name
+            for statement in module.body
+            if isinstance(
+                statement, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+            )
+        }
         return frozenset(
-            node.id for node in ast.walk(ast.parse(text)) if isinstance(node, ast.Name)
-        )
+            node.id for node in ast.walk(module) if isinstance(node, ast.Name)
+        ).difference(defined)
 
     def serving(
         self, *, head: ImportBlock, body: str, always_kept: frozenset[str]

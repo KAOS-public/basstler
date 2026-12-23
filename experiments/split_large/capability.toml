@@ -1,0 +1,926 @@
+# The cut that is built: each new proof with all it needs, first the one a reader can use
+# soonest, and last what nothing in the pull request uses yet.
+#
+# places: a file, a pattern of files, or path::Class.member for one definition; the most
+#         specific place wins, and what a definition imports follows it by itself.
+# lines:  lines of a definition several parts share, from the first line holding `first`
+#         to the next one holding `last`; `meanwhile` stands there from the part `since`
+#         until this one.
+
+source = "pull request 486"
+
+# %% where the triage starts
+
+[[part]]
+name = "start"
+title = "Read a pull request's changes from any commit, not only its merge base"
+reason = """
+A reviewer who comes back to a pull request wants only what changed since. The reader of
+changes takes a start: the merge base as before, a commit given, or the commit before the
+last few. Files the pull request itself does not change are left out, because GitHub could
+not mark them viewed."""
+judgement = "look"
+look_at = [
+    "PullRequestChangesReader.read: which files are left out when the start is later than the merge base",
+    "LastCommitsStart follows first parents, so a merge counts as one commit",
+]
+places = [
+    "packages/github/src/basstler/github/pull_request_changes.py",
+    "packages/github/src/basstler/github/client.py",
+    "packages/github/src/basstler/github/repository.py",
+    "packages/review-triage/src/basstler/review_triage/command_line.py::TriagePublication.start",
+    "packages/review-triage/tests/review_triage/conftest.py",
+    "packages/review-triage/tests/review_triage/samples.py::SampleTrees",
+    "packages/review-triage/tests/review_triage/samples.py::PullRequestSample",
+    "packages/review-triage/tests/review_triage/samples.py::BaseBranchMergeSample",
+    "packages/review-triage/tests/review_triage/samples.py::# %% the base branch merged after a review",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py",
+    "packages/review-triage/tests/review_triage/test_pull_request_triage.py",
+    "test_support/basstler_testing/dataset/review-triage/base-branch-merge/*",
+    "test_support/basstler_testing/dataset/review-triage/pull-request/*",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "TriagePublication.outcome"
+first = "start=self.start,"
+
+[[part]]
+name = "start-options"
+title = "Choose on the command line where the triage starts, and say it in the report"
+reason = """
+`--since`, `--last` and `--from-merge-base` choose the start of the part before; at most
+one of them may be given. The report's first line says which start was used, so nobody
+mistakes a partial triage for the whole one."""
+judgement = "none"
+look_at = ["The wording of the options"]
+places = [
+    "packages/review-triage/src/basstler/review_triage/command_line.py",
+    "packages/review-triage/src/basstler/review_triage/triage.py::TriageOutcome",
+    "packages/review-triage/tests/review_triage/test_command_line.py",
+    "test_support/basstler_testing/dataset/review-triage/pull-request/report.md",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "start=changes.start,"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/templates/review_triage_report.md.jinja"
+first = "Changes since {{"
+last = ""
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/templates/review_triage_report.md.jinja"
+first = "## Review triage"
+last = "Changes since {{"
+
+[[part]]
+name = "last-review"
+title = "Start the triage at your own last review by default"
+reason = """
+This changes what the command shows when no option is given: only what is new since your
+last submitted review. It needs the commit each review was made against, so a review
+without that key is now refused, while one whose commit GitHub no longer knows is read."""
+judgement = "decide"
+look_at = [
+    "RestReview.commit is a required key: null is accepted, a missing key is refused",
+    "LastReviewStart passes over pending reviews and other people's",
+    "A credential without an account, such as an Actions token, gets the whole change",
+]
+places = [
+    "packages/github/src/basstler/github/pull_request_changes.py::StartReason.LAST_REVIEW",
+    "packages/github/src/basstler/github/pull_request_changes.py::LastReviewStart",
+    "packages/github/src/basstler/github/client.py::GitHubResponse.is_forbidden",
+    "packages/github/src/basstler/github/rest_models.py",
+    "packages/github/src/basstler/github/wire_form.py",
+    "packages/github/tests/github/test_wire_form.py",
+    "packages/reviews/src/basstler/upstream_reviews/readers.py",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::ReviewedHistory.reviews",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_the_changes_start_at_the_viewers_last_submitted_review",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_without_a_review_of_the_viewer_the_changes_start_at_the_merge_base",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_a_credential_github_names_no_account_for_starts_at_the_merge_base",
+    "test_support/basstler_testing/dataset/review-triage/base-branch-merge/reviews.json",
+    "test_support/basstler_testing/dataset/upstream-review-responses/rest/reviews.json",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "TriagePublication.start"
+first = "start: ComparisonStart = LastReviewStart()"
+meanwhile = "    start: ComparisonStart = MergeBaseStart()"
+since = "start"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "TriagePublication.from_arguments"
+first = "commits, else from the merge base if"
+last = "viewer's last review."
+meanwhile = "            commits, else from the merge base."
+since = "start-options"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "TriagePublication.from_arguments"
+first = "start = LastReviewStart()"
+meanwhile = "            start = MergeBaseStart()"
+since = "start-options"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "report"
+first = "as Markdown; by default only the"
+last = "changes since your last review"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "mark_viewed"
+first = "then print the triage. By default only"
+last = "the changes since that account's last review"
+
+[[part.lines]]
+path = "packages/review-triage/tests/review_triage/test_command_line.py"
+definition = "test_the_options_choose_where_the_triage_starts"
+first = "(None, None, False, LastReviewStart()),"
+meanwhile = "        (None, None, False, MergeBaseStart()),"
+since = "start-options"
+
+# %% what a judgment is given
+
+[[part]]
+name = "context"
+title = "Give every judgment one context instead of the renames alone"
+reason = """
+Later parts let a judgment ask more than which names were renamed. This part only makes
+room: the argument `renames` becomes `context`, the long comparison of two Python files is
+split into named steps, and the list of file suffixes moves to where others can use it. No
+verdict changes."""
+judgement = "none"
+look_at = ["Nothing beyond the fact that no expected verdict changes in the tests"]
+places = [
+    "packages/review-triage/src/basstler/review_triage/comparison.py",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.import_bindings",
+    "packages/review-triage/src/basstler/review_triage/triage.py::PullRequestTriager",
+    "packages/review-triage/tests/review_triage/test_comparison.py",
+    "packages/core/src/basstler/locations.py::FileSuffix",
+]
+
+# %% the base branch merged in
+
+[[part]]
+name = "base-branch"
+title = "Count a file only a merge of the base branch changed as mechanical"
+reason = """
+After a review, merging the base branch into the pull request touches many files the author
+never edited. Those files are now marked mechanical without being compared at all: the
+reviewed commit is merged with the new merge base, and what is the same afterwards came
+from the merge."""
+judgement = "decide"
+look_at = [
+    "BaseBranchMergeDetection.separate: a file it wrongly gives to the merge is one nobody reads",
+    "A conflicted file counts as the merge's when the pull request's own edited lines are the same as at the review",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/base_branch_merges.py",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::MechanicalChange.BASE_BRANCH_MERGE",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::# %% the verdicts",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::triage_since_review",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::mechanical_kinds",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_a_file_whose_own_change_a_merge_kept_is_mechanical",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_a_file_the_base_branch_moved_is_attributed_to_the_merge",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_a_conflicted_file_whose_own_change_the_merge_kept_is_mechanical",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_the_whole_pull_request_is_triaged_from_its_merge_base",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = ":return: The verdict on each of its files, a file only merges"
+last = "changed mechanical without being judged."
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "separated = BaseBranchMergeDetection()"
+last = "own_changes = separated.own"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "source.decisions(changes=own_changes)"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "verdicts: dict[PurePosixPath, FileVerdict]"
+last = "for change in own_changes.files}"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "files=tuple(verdicts["
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "files=tuple(triager.triage("
+removed = true
+
+# %% following a rename further
+
+[[part]]
+name = "dotted-renames"
+title = "Follow a renamed dotted path in code, imports and prose"
+reason = """
+A moved module or class is a rename of a dotted path, such as `package.old.Name` to
+`package.new.Name`. The map of renames could only replace single words. It now replaces the
+longest renamed path an identifier starts with, follows import lines written in
+documentation, and reads a relative import as the module it reaches."""
+judgement = "look"
+look_at = [
+    "RenameMap.renamed_identifier: the longest renamed path wins, then the single words",
+    "PythonSource.imported_module: a relative import higher than the known directories stays as written",
+]
+places = [
+    "packages/core/src/basstler/regular_expression.py",
+    "packages/review-triage/src/basstler/review_triage/renames.py",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.package",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.imports",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.imported_module",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::PythonComparison.changes",
+    "packages/review-triage/tests/review_triage/test_renames.py",
+    "packages/review-triage/tests/review_triage/test_comparison.py::# %% relative imports",
+    "packages/review-triage/tests/review_triage/test_comparison.py::test_a_relative_import_following_its_file_s_move_is_mechanical",
+    "packages/review-triage/tests/review_triage/test_comparison.py::test_a_relative_import_reaching_another_module_needs_review",
+    "packages/review-triage/tests/review_triage/samples.py::FileSample.RELATIVE_IMPORT_MOVED",
+    "test_support/basstler_testing/dataset/review-triage/relative-import-moved/*",
+]
+
+[[part]]
+name = "enumeration-copy"
+title = "Copy the enumeration whose members are dataclass instances from krrood"
+reason = """
+The tests of the next parts, and the plans another pull request replays, list fixed
+dataclass values by name. krrood has the class for that, but no release ships it yet, so it
+is copied unchanged and says so."""
+judgement = "none"
+look_at = ["That the copy says where it comes from"]
+places = [
+    "packages/core/src/basstler/dataclass_instance_enumeration.py",
+    "packages/core/src/basstler/exceptions.py",
+    "packages/core/tests/test_dataclass_instance_enumeration.py",
+]
+
+[[part]]
+name = "other-files"
+title = "Judge files that are neither Python nor prose, and added empty packages"
+reason = """
+Templates and configuration files were always left to the reviewer. One is now mechanical
+when the renames alone turn its old text into its new text, byte for byte, since its
+whitespace may carry meaning. An added `__init__.py` holding only whitespace is mechanical
+too."""
+judgement = "look"
+look_at = ["RenamedTextComparison takes every file no other judgment takes"]
+places = [
+    "packages/review-triage/src/basstler/review_triage/comparison.py::EmptyPackageAddition",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::RenamedTextComparison",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::MechanicalChange.EMPTY_PACKAGE",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::FileTriager.judgments",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::PythonFileName",
+    "packages/review-triage/src/basstler/review_triage/triage.py::PullRequestTriager.judgments",
+    "packages/review-triage/tests/review_triage/test_comparison.py::# %% added package initializers",
+    "packages/review-triage/tests/review_triage/test_comparison.py::test_an_added_empty_package_initializer_is_mechanical",
+    "packages/review-triage/tests/review_triage/test_comparison.py::test_another_added_file_needs_review",
+    "packages/review-triage/tests/review_triage/test_comparison.py::# %% other text files",
+    "packages/review-triage/tests/review_triage/test_comparison.py::FollowedRenameMap",
+    "packages/review-triage/tests/review_triage/test_comparison.py::test_a_text_file_of_another_type_that_only_follows_a_rename_is_mechanical",
+    "packages/review-triage/tests/review_triage/test_comparison.py::test_a_documented_import_of_a_moved_definition_is_mechanical",
+    "packages/review-triage/tests/review_triage/test_comparison.py::test_a_text_file_of_another_type_whose_whitespace_changes_needs_review",
+    "packages/review-triage/tests/review_triage/samples.py::FileSample.DOCUMENTATION_IMPORT_MOVED",
+    "packages/review-triage/tests/review_triage/samples.py::FileSample.TEMPLATE_RENAMED",
+    "packages/review-triage/tests/review_triage/samples.py::ReviewTriageDataset",
+    "packages/review-triage/tests/review_triage/samples.py::FileSample.change",
+    "packages/review-triage/tests/review_triage/samples.py::DescriptionSample",
+    "test_support/basstler_testing/dataset/review-triage/documentation-import-moved/*",
+    "test_support/basstler_testing/dataset/review-triage/template-renamed/*",
+]
+
+# %% an opt-in rule
+
+[[part]]
+name = "documentation-rule"
+title = "Leave a module's rewritten documentation out of the comparison when a rule says so"
+reason = """
+Some projects do not want to review the text at the top of each module. With this rule in
+force, that text is taken out of both versions before they are compared. Nothing turns the
+rule on yet; the next part does."""
+judgement = "look"
+look_at = [
+    "PythonSource.without_module_documentation: it takes out whole lines, and nothing when other code shares them",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/rules.py::# %% the rules",
+    "packages/review-triage/src/basstler/review_triage/rules.py::TriageRule",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::JudgmentContext.rules",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::MechanicalChange.MODULE_DOCUMENTATION",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::# %% a run of lines",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::LineSpan",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.module_documentation",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.without_module_documentation",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.without",
+    "packages/review-triage/tests/review_triage/test_comparison.py::test_a_reworded_module_documentation_needs_review_once_its_rule_is_off",
+    "packages/review-triage/tests/review_triage/test_comparison.py::test_the_module_documentation_rule_skips_nothing_else",
+    "packages/review-triage/tests/review_triage/samples.py::FileSample.MODULE_DOCUMENTATION_AND_CODE_CHANGED",
+    "packages/review-triage/tests/review_triage/samples.py::FileSample.MODULE_DOCUMENTATION_REWORDED",
+    "test_support/basstler_testing/dataset/review-triage/module-documentation-*",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/comparison.py"
+definition = "PythonComparison.source_changes"
+first = "skips_module_documentation = "
+last = "kinds = self.compared_changes(base=base, head=head"
+meanwhile = "        kinds = self.compared_changes(base=base, head=head, context=context)"
+since = "context"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/comparison.py"
+definition = "PythonComparison.source_changes"
+first = "        if ("
+last = "kinds.add(MechanicalChange.MODULE_DOCUMENTATION)"
+
+[[part]]
+name = "rule-choice"
+title = "Let a project's settings and the command line turn that rule on"
+reason = """
+A project turns the rule on in its `pyproject.toml`; `--select-rule` and `--ignore-rule`
+change that for one run. The rule stays off for everybody else."""
+judgement = "look"
+look_at = [
+    "RuleSelection: switching a rule off outranks switching it on, and the command line outranks the project",
+    "An unknown rule in the settings is an error",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/rules.py",
+    "packages/review-triage/src/basstler/review_triage/triage.py::PullRequestTriager.rules",
+    "packages/review-triage/src/basstler/review_triage/command_line.py::TriagePublication.rule_options",
+    "packages/git/src/basstler/git/command_options.py::GitOption.SHOW_TOP_LEVEL",
+    "packages/review-triage/tests/review_triage/test_rules.py",
+    "packages/review-triage/tests/review_triage/samples.py::ReviewTriageDataset.RULE_SETTINGS",
+    "test_support/basstler_testing/dataset/review-triage/rules/*",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "rules=self.rules,"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "TriagePublication.from_arguments"
+first = "select_rules: tuple"
+last = "ignore_rules: tuple"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "TriagePublication.from_arguments"
+first = ":param select_rules:"
+last = ":param ignore_rules:"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "TriagePublication.from_arguments"
+first = "rule_options=RuleSelection("
+last = "            ),"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "TriagePublication.outcome"
+first = "checkout = Path("
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "TriagePublication.outcome"
+first = "rules=self.rule_options"
+last = "            ),"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "report"
+first = "select_rule: tuple"
+last = "ignore_rule: tuple"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "report"
+first = ":param select_rule:"
+last = ":param ignore_rule:"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "report"
+first = "select_rules=select_rule,"
+last = "ignore_rules=ignore_rule,"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "mark_viewed"
+first = "select_rule: tuple"
+last = "ignore_rule: tuple"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "mark_viewed"
+first = ":param select_rule:"
+last = ":param ignore_rule:"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/command_line.py"
+definition = "mark_viewed"
+first = "select_rules=select_rule,"
+last = "ignore_rules=ignore_rule,"
+
+# %% what moved
+
+[[part]]
+name = "module-moves"
+title = "Find moved modules, so imports that follow them are mechanical"
+reason = """
+Moving a file changes the import lines of every file that uses it. A moved module is now
+found as a rename of its dotted path, and those files need no review."""
+judgement = "look"
+look_at = [
+    "ModuleMoveDetection.decisions: a move counts only when the old path is gone everywhere and the new one is new",
+    "CommitModules.module_path: how a file's path becomes the path it is imported by",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/module_moves.py",
+    "packages/review-triage/src/basstler/review_triage/rename_sources.py",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::# %% the commit",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules",
+    "packages/review-triage/tests/review_triage/test_module_moves.py",
+    "packages/review-triage/tests/review_triage/conftest.py::commit_trees",
+    "packages/review-triage/tests/review_triage/conftest.py::committed_pull_request",
+    "packages/review-triage/tests/review_triage/conftest.py::pull_request_between",
+    "packages/review-triage/tests/review_triage/conftest.py::committed_payload",
+    "packages/review-triage/tests/review_triage/samples.py::ModuleMoveSample",
+    "test_support/basstler_testing/dataset/review-triage/module-move/*",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.rename_sources"
+first = "ModuleMoveDetection(),"
+
+[[part]]
+name = "file-moves"
+title = "Find moved files, so text that names their path is mechanical"
+reason = """
+Documentation and configuration name files by path, not by module. A moved file is now also
+a rename of its path, applied only where the path stands whole, and left out of the
+report's table because the move itself shows it."""
+judgement = "look"
+look_at = [
+    "FileMoveDetection: a bare file name counts only when no other file has that name",
+    "RenameMap.whole_word_pattern: a path never matches as the end of a longer path",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/file_moves.py",
+    "packages/review-triage/src/basstler/review_triage/renames.py::Rename.is_file_path",
+    "packages/review-triage/src/basstler/review_triage/renames.py::RenameMap.identifier_renames",
+    "packages/review-triage/src/basstler/templates/review_triage_report.md.jinja",
+    "packages/review-triage/tests/review_triage/test_file_moves.py",
+    "packages/review-triage/tests/review_triage/test_renames.py::# %% file paths",
+    "packages/review-triage/tests/review_triage/test_renames.py::FileMoveRename",
+    "packages/review-triage/tests/review_triage/test_renames.py::test_a_file_path_is_renamed_where_it_stands_whole",
+    "packages/review-triage/tests/review_triage/test_renames.py::test_a_file_path_is_not_renamed_as_the_end_of_a_longer_path",
+    "packages/review-triage/tests/review_triage/test_renames.py::test_a_file_path_is_not_a_module_prefix",
+    "packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_the_report_leaves_out_the_paths_of_moved_files",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/renames.py"
+definition = "RenameMap.whole_word_pattern"
+first = "if not rename.is_file_path:"
+last = "return RegularExpression.whole_word("
+meanwhile = "        return RegularExpression.whole_word(text=rename.old)"
+since = "dotted-renames"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/renames.py"
+definition = "RenameMap.whole_word_pattern"
+first = "return RegularExpression.sequence("
+last = "        )"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/renames.py"
+definition = "RenameMap.renamed_modules"
+first = "if DOTTED_NAME_SEPARATOR in rename.old and not"
+meanwhile = "                    if DOTTED_NAME_SEPARATOR in rename.old"
+since = "dotted-renames"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.rename_sources"
+first = "FileMoveDetection(),"
+
+[[part]]
+name = "definition-moves"
+title = "Find classes and functions moved between modules"
+reason = """
+A class moved from one module to another is found as a rename of its dotted path, so files
+that only import it from its new place are mechanical. The two modules themselves still need
+review until the next part."""
+judgement = "look"
+look_at = [
+    "DefinitionMoveDetection.decisions: the name must leave one module and arrive in exactly one other",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/definition_moves.py",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.from_text",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.every_version_parses",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.parses",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.defined_names",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.names_defined_by",
+    "packages/review-triage/tests/review_triage/test_rename_sources.py",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::# %% the sample",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::definition_move",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::definition_move_from_moved_module",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::# %% detection",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::test_a_moved_definition_is_a_rename_of_its_dotted_path",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::test_a_definition_leaving_a_moved_module_is_a_rename_of_its_dotted_path",
+    "packages/review-triage/tests/review_triage/samples.py::DefinitionMoveSample",
+    "packages/review-triage/tests/review_triage/samples.py::# %% the definition move",
+    "packages/review-triage/tests/review_triage/samples.py::DefinitionMoveFromMovedModuleSample",
+    "test_support/basstler_testing/dataset/review-triage/definition-move/*",
+    "test_support/basstler_testing/dataset/review-triage/definition-move-from-moved-module/*",
+    "test_support/basstler_testing/dataset/review-triage/definition-move-package-root/*",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.rename_sources"
+first = "DefinitionMoveDetection(),"
+
+[[part]]
+name = "moved-definitions"
+title = "Record each moved definition and the lines it stands on"
+reason = """
+Judging the two modules needs, for every definition that moved, the module it left, the one
+it arrived in and its exact lines in both. This part collects that and hands it to the
+judgments; the next one uses it, and its tests cover this one."""
+judgement = "look"
+look_at = [
+    "PythonSource.definition_span: a constant takes the documentation below it along, a class its decorators",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/moved_definitions.py",
+    "packages/review-triage/src/basstler/review_triage/definition_moves.py::DefinitionMoveDetection.moved_definitions",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::JudgmentContext.moved_definitions",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.definition_span",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.lines_of",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.non_blank_lines",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "moved_definitions=DefinitionMoveDetection()"
+last = "                ),"
+
+[[part]]
+name = "moved-definitions-judged"
+title = "Judge the two modules a definition moved between"
+reason = """
+A module that only lost or received a class is mechanical when everything else in it is
+unchanged and the class arrived unchanged. This is the largest proof of the pull request
+and the easiest to get wrong, so it stands alone."""
+judgement = "decide"
+look_at = [
+    "DefinitionMoveComparison.changes: what is taken out of both versions before the rest is compared",
+    "imports_only_moved_names: which new import lines are allowed",
+    "rest_changes: a new module may hold nothing but imports, its documentation and what moved in",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/definition_moves.py::# %% judging the modules definitions move between",
+    "packages/review-triage/src/basstler/review_triage/definition_moves.py::DefinitionMoveComparison",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::MechanicalChange.DEFINITIONS_MOVED_IN",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::MechanicalChange.DEFINITIONS_MOVED_OUT",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_a_definition_moved_into_a_module_the_base_branch_added_is_mechanical",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_a_file_the_pull_request_changed_since_the_review_needs_review",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.judgments"
+first = "DefinitionMoveComparison(),"
+meanwhile = "        PythonComparison(),"
+since = "other-files"
+
+[[part]]
+name = "section-headers"
+title = "Let the section header above a moved definition stay or go"
+reason = """
+Files here are divided by comments such as `# %% the board`. When the last class of a
+section moves away, its header may go with it, and when it moves in, a header may come along.
+Neither is a change worth reading. A moved constant with its documentation is tested here
+too."""
+judgement = "look"
+look_at = ["Only a header right above a moved definition may differ"]
+places = [
+    "packages/review-triage/src/basstler/review_triage/python_source.py::CommentMarker",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.lines",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.header_above",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::test_a_section_header_above_definitions_moving_out_may_stay_or_go",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::replace_source_module",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::test_a_new_module_of_definitions_moved_out_of_a_moved_module_is_mechanical",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::DefinitionMoveFile.SOURCE_MODULE",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::# %% a documented assignment moved",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py::test_a_moved_constant_takes_its_docstring_along",
+    "packages/review-triage/tests/review_triage/samples.py::DocumentedConstantMoveSample",
+    "packages/review-triage/tests/review_triage/samples.py::ReviewTriageDataset.SECTIONED_BOARD",
+    "test_support/basstler_testing/dataset/review-triage/definition-move-sectioned/*",
+    "test_support/basstler_testing/dataset/review-triage/documented-constant-move/*",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/definition_moves.py"
+definition = "DefinitionMoveComparison.spans"
+first = "headers = {"
+last = "        }"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/definition_moves.py"
+definition = "DefinitionMoveComparison.spans"
+first = "return spans + tuple("
+meanwhile = "        return spans"
+since = "moved-definitions-judged"
+
+[[part]]
+name = "subclass"
+title = "Follow a class replaced by a new subclass that only took members from it"
+reason = """
+Splitting a class moves some members down into a new subclass, and callers then name the
+subclass. Such a caller is mechanical when the subclass holds nothing but members moved
+down unchanged."""
+judgement = "look"
+look_at = [
+    "SubclassSubstitutionDetection: what makes a new subclass count as one",
+    "FileTriager.judged_changes: the substitution is tried only after the plain judgment fails",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/subclass_substitutions.py",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::JudgmentContext.substitutions",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::JudgmentContext.substituted",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::MechanicalChange.SUBCLASS_SUBSTITUTED",
+    "packages/review-triage/tests/review_triage/test_subclass_substitutions.py",
+    "packages/review-triage/tests/review_triage/samples.py::SubclassSubstitutionSample",
+    "test_support/basstler_testing/dataset/review-triage/subclass-substitution/*",
+    "test_support/basstler_testing/dataset/review-triage/subclass-substitution-source-layout/*",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/comparison.py"
+definition = "FileTriager.judged_changes"
+first = "kinds = judgment.changes(change=change, context=self.context)"
+last = "        }"
+meanwhile = "        return judgment.changes(change=change, context=self.context)"
+since = "context"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "substitutions=RenameMap.from_decisions("
+last = "                ),"
+
+[[part]]
+name = "speed"
+title = "Read long files only where they changed, and read each once"
+reason = """
+Finding renames compared two whole files word by word, which is slow on long ones. It now
+compares lines first and words only inside changed lines, and each version of a file is read
+into its syntax tree once for each set of renames."""
+judgement = "look"
+look_at = [
+    "RenameDetection.collect_candidates: a rename is now found only inside lines that were replaced",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/detection.py",
+    "packages/review-triage/src/basstler/review_triage/python_source.py",
+]
+
+# %% written for later pull requests
+
+[[part]]
+name = "annotations"
+title = "Read which class a type annotation names"
+reason = """
+Nothing uses this yet. Pull request 487 will ask which class a call goes to, and that starts
+with the class a parameter or attribute is annotated with."""
+judgement = "look"
+look_at = ["No test covers it here"]
+places = [
+    "packages/review-triage/src/basstler/review_triage/python_source.py::AnnotationName",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::AnnotatedType",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::ImportBindings.refers_to",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.referenced_name",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.annotated_parameters",
+]
+
+[[part]]
+name = "definition-records"
+title = "Describe a function and a class as records"
+reason = """
+Nothing uses this yet. Pull request 487 compares calls with the functions they reach, and
+these records hold what it needs to know of a function or class."""
+judgement = "look"
+look_at = ["The fields only: there is little logic"]
+places = [
+    "packages/review-triage/src/basstler/review_triage/definitions.py",
+]
+
+[[part]]
+name = "definition-reader"
+title = "Read a file's functions and classes into those records"
+reason = """
+Nothing uses this yet. It fills the records of the part before from one file, for pull
+request 487."""
+judgement = "look"
+look_at = ["One test covers it here"]
+places = [
+    "packages/review-triage/src/basstler/review_triage/definitions.py::DefinitionReader",
+    "packages/review-triage/tests/review_triage/test_definitions.py",
+]
+
+[[part]]
+name = "commit-search"
+title = "Search a whole commit for the files that define a name"
+reason = """
+Nothing uses this yet. It finds with `git grep` which files define a name or derive from a
+class, for pull request 487, without reading every file of the commit."""
+judgement = "look"
+look_at = [
+    "No test covers it here",
+    "ClassHeader is built from positions although it takes only named fields, so CommitModules.class_headers fails when called",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.definition_files",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.files_defining",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.class_headers",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.files_by_base",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.files_with_unlisted_bases",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.files_subclassing",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.listed_lines",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.files_mentioning",
+    "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.text_of",
+    "packages/review-triage/src/basstler/review_triage/definitions.py::DefinitionSearch",
+    "packages/git/src/basstler/git/command_options.py",
+    "packages/git/src/basstler/git/commands.py::GitOutputMarker",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/commit_tree.py"
+definition = "CommitModules"
+first = "class CommitModules("
+meanwhile = "class CommitModules:"
+since = "module-moves"
+
+[[part]]
+name = "definition-index"
+title = "Ask what the base commit defines"
+reason = """
+Nothing asks it yet. The index joins the search and the reader of the two parts before, and
+every judgment is given it, for pull request 487."""
+judgement = "look"
+look_at = [
+    "No test covers it here",
+    "DefinitionIndex.file_definitions reads a dictionary nothing fills",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/definitions.py::SourceDefinitions",
+    "packages/review-triage/src/basstler/review_triage/definitions.py::DefinitionIndex",
+    "packages/review-triage/src/basstler/review_triage/comparison.py::JudgmentContext.base_definitions",
+    "packages/review-triage/tests/review_triage/samples.py::FileSample.base_definitions",
+]
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "base_definitions = DefinitionIndex("
+last = "        )"
+
+[[part.lines]]
+path = "packages/review-triage/src/basstler/review_triage/triage.py"
+definition = "PullRequestTriager.triage"
+first = "base_definitions=base_definitions,"
+
+[[part]]
+name = "workspace-names"
+title = "Work out which distribution each file of the old single package went to"
+reason = """
+Nothing uses this yet. Pull request 492 replays the change that split basstler's one package
+into several, to prove it mechanical. This part finds where each module and template went."""
+judgement = "look"
+look_at = ["No test covers it here", "It adds a dependency of basstler-review-triage on basstler-rules"]
+places = [
+    "packages/review-triage/src/basstler/review_triage/locations.py",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py",
+    "packages/core/src/basstler/locations.py::WorkspaceLocation",
+    "packages/review-triage/pyproject.toml",
+    "uv.lock",
+]
+
+[[part]]
+name = "workspace-plan"
+title = "Replay the split of the single package as one plan"
+reason = """
+Nothing uses this yet. With the places of the part before, it finds where each test went and
+builds the whole change again, for pull request 492."""
+judgement = "look"
+look_at = ["No test covers it here"]
+places = [
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::SharedTestHome",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::# %% the tests and their helpers",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::TestHomes",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::module_name",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::# %% the plan",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::PackageSplit",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::WorkspacePackagesPlan",
+    "packages/rules/src/basstler/code_modification/actions.py",
+]
+
+[[part]]
+name = "recorded-plans"
+title = "Read from a commit's message which plan made it"
+reason = """
+Nothing uses this yet. A commit made by a script can name the script's plan in its message,
+and pull request 492 replays that plan to prove the commit mechanical."""
+judgement = "look"
+look_at = ["No test covers it here"]
+places = [
+    "packages/review-triage/src/basstler/review_triage/recorded_plans.py",
+    "packages/review-triage/src/basstler/review_triage/exceptions.py",
+    "packages/git/src/basstler/git/commands.py::CommitTrailer",
+]
+
+[[part]]
+name = "review-samples"
+title = "Pick one file to show each rename"
+reason = """
+Nothing uses this yet. Pull request 495 leaves one mechanical file for each rename to the
+reviewer, so that the rename is seen once."""
+judgement = "look"
+look_at = [
+    "No test covers it here",
+    "PullRequestTriager.sampling is never read",
+    "The command split-mechanical has a name here but no command",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/review_samples.py",
+    "packages/review-triage/src/basstler/review_triage/triage.py::PullRequestTriager.sampling",
+    "packages/review-triage/src/basstler/review_triage/command_names.py",
+    "packages/review-triage/tests/review_triage/test_command_line.py::test_the_split_refuses_conflicting_starts",
+]
+
+[[part]]
+name = "binding-renames"
+title = "Describe a rename of one definition instead of a word"
+reason = """
+Nothing uses this yet. Pull request 488 renames a method only where the code provably means
+that method; these records name it."""
+judgement = "look"
+look_at = [
+    "No test covers it here",
+    "Its documentation refers to two methods of Rename that do not exist here",
+]
+places = [
+    "packages/review-triage/src/basstler/review_triage/renames.py::ModuleMember",
+    "packages/review-triage/src/basstler/review_triage/renames.py::ClassAttribute",
+    "packages/review-triage/src/basstler/review_triage/renames.py::BindingRename",
+    "packages/review-triage/src/basstler/review_triage/renames.py::RenameMap.binding_renames",
+]
+
+[[part]]
+name = "leftovers"
+title = "Code and test helpers nothing uses"
+reason = """
+Each of these is a copy of something else, a helper no test calls, or a blank line removed.
+They could be left out; they are kept so that the row ends exactly at the pull request."""
+judgement = "none"
+look_at = ["Whether to drop this part"]
+places = [
+    "packages/github/src/basstler/github/graphql_listing.py",
+    "packages/core/src/basstler/locations.py::ClaudeCodeVariable",
+    "packages/review-triage/src/basstler/review_triage/detection.py::RenameDetection.file_candidates",
+    "packages/review-triage/src/basstler/review_triage/renames.py::RenameMap.identifier_renamed",
+    "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.referenced_names",
+    "packages/review-triage/tests/review_triage/conftest.py::FlakyWriter",
+    "packages/review-triage/tests/review_triage/conftest.py::flaky_listing_of",
+    "packages/review-triage/tests/review_triage/conftest.py::FileListingWriter.markings",
+    "packages/review-triage/tests/review_triage/samples.py::DefinitionMoveSameModulePathSample",
+    "packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_a_rename_declared_by_argument_is_applied",
+    "packages/review-triage/tests/review_triage/test_script.py",
+]

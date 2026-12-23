@@ -44,4 +44,4 @@ def farewell(*, name: str) -> str:
     :param name: Somebody.
     :return: What to say when they leave.
     """
-    return "Goodbye " + name + Ending.PLAIN
+    return "Goodbye " + name + Ending.PLAIN + place()

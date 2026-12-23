@@ -18,7 +18,7 @@ places = ["words/greeting.py::Ending"]
 path = "words/greeting.py"
 definition = "farewell"
 first = "Ending.PLAIN"
-meanwhile = '    return "Goodbye " + name + "."'
+meanwhile = '    return "Goodbye " + name + "." + place()'
 since = "farewell"
 
 [[part]]

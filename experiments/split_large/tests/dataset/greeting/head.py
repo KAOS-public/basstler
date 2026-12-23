@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from enum import StrEnum
 
+from words.places import place
+
 # %% how a sentence ends
 
 
@@ -41,4 +43,4 @@ def farewell(*, name: str) -> str:
     :param name: Somebody.
     :return: What to say when they leave.
     """
-    return "Goodbye " + name + Ending.PLAIN
+    return "Goodbye " + name + Ending.PLAIN + place()

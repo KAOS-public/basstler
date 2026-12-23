@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 from cut_description import CutDescription, PlacementKind
+from file_cut import FileCut
 from row import Checkout, Row
 from samples import GreetingSample
 
@@ -78,6 +79,19 @@ def test_the_last_part_leaves_the_head_s_tree(row: Row) -> None:
     assert row.checkout.line("rev-parse", f"{last}^{{tree}}") == (
         row.checkout.line("rev-parse", f"{row.head}^{{tree}}")
     )
+
+
+def test_a_file_changing_only_its_imports_goes_into_its_file_s_part(row: Row) -> None:
+    """
+    No definition says which part such a file belongs to, so its path does.
+    """
+    cut = FileCut(
+        path=MODULE.as_posix(),
+        base_text=GreetingSample.BASE.text,
+        head_text=GreetingSample.BASE.text.replace("import os", "import os\nimport re"),
+        description=row.description,
+    )
+    assert cut.last_part == row.description.part_index(name="loud")
 
 
 # %% what no longer fits
