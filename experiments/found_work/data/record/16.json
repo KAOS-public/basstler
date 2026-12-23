@@ -1,0 +1,14 @@
+{
+  "title": "The upstream review report quotes only \"Process completed with exit code 1.\" for a failed check that is not a pytest failure",
+  "kind": "defect",
+  "today": "When a formatting, lint, docs-build, install or script step fails, the runner's only `##[error]` line is \"Process completed with exit code 1.\", and FailureLog.excerpt quotes that line alone and drops everything the command printed just above it. A contributor or session that runs /upstream-reviews or reads the mirrored comment on the fork's pull request meets this whenever the job log is readable and has no pytest summary: they see that the check failed, but not which file or error, though the log said so. The report gives no hint of the loss either, because its note about left-out lines counts only lines past 40.",
+  "place": "packages/reviews/src/basstler/upstream_reviews/failure_logs.py::FailureLog.excerpt",
+  "test_commit": "ddbb7f960eabfb588b9b66d590e984d240617d03",
+  "tests": [
+    "packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_command_that_failed_outside_pytest_is_excerpted_with_what_it_printed"
+  ],
+  "expected_failure": "Right contains 2 more items, first extra item: '  --> test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text/after.py:12:24'",
+  "seen": "109 of 525 readable logs of failed jobs in this repository's own CI (21%). I listed every failed job of the 252 runs with status failure via gh api (540 jobs, 15 logs answered 404) and ran today's FailureLog.excerpt on each log: 109 excerpts held nothing but the exit-code line, among them 23 'Check the code rules', 16 'Check the formatting', 5 documentation builds and 4 'Install basstler'. The count does find the other cases: 379 logs with a pytest summary and 37 with other error lines. These are basstler's own logs, not mirrored reports: how often a posted upstream report showed this is not checked, because the session has no access to cram2/cognitive_robot_abstract_machines. The test's log is cut from real job 158456421543 (2026-12-23). Where the log is refused (no BASSTLER_UPSTREAM_READ_TOKEN), the report uses annotations instead, a separate path this test does not cover. Of the 134 open pull requests, only #600 changes failure_logs.py, and its diff there touches only FailureLogReader.read, not excerpt; I read that diff but did not run the test on its head.",
+  "state": "kept",
+  "note": "6ab5e2105. The judge: real and common, fixed where the excerpt is chosen, a few lines on a real recorded log; not visible in the file: where the excerpt stops when a log has several failed commands."
+}
