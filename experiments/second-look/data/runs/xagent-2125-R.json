@@ -1,0 +1,101 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 96079,
+  "total_cost_usd": 0.15656630000000002,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 24443,
+   "cache_read_input_tokens": 124463,
+   "output_tokens": 4632,
+   "output_tokens_details": {
+    "thinking_tokens": 1351
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24443,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 278,
+     "cache_read_input_tokens": 29943,
+     "cache_creation_input_tokens": 1254,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1254
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I fixed one gap in my change: whitespace at the start of a segment or between protected blocks was still dropped, so output like a closing code fence ran into the next text.\nI added four regression cases and shortened the splitter's comment; the edits are uncommitted.\nThe chunk tests (60) and ruff pass; `pre-commit` couldn't run without network.\nAlready-ingested documents keep their fused words until they are re-ingested.\nNot changed: the recursive strategy with a `chunk_size` can still join separate paragraphs with no separator between them.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD && ls && cat AGENTS.md CLAUDE.md CONTRIBUTING.md 2>/dev/null | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py; grep -rn \"_split_by_separators_core\\|apply_recursive_strategy\\|apply_markdown_strategy\\|separators\" src --include=*.py | grep -v \"chunk_strategies.py\"; cat CLAUDE.md | head -40; grep -n -i \"test\\|lint\\|pre-commit\\|comment\" AGENTS.md CLAUDE.md | head -40"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 25,330p src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 330,800p src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest tests/core/tools/core/RAG_tools/chunk -q 2>&1 | tail -30; grep -rn \"separators\" src --include=*.py | grep -v chunk_strategies.py | head -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/r.py <<'E'\nfrom xagent.core.tools.core.RAG_tools.chunk.chunk_strategies import *\nfrom xagent.core.tools.core.RAG_tools.chunk.chunk_strategies import _split_by_separators_with_metadata_and_protection as p\nfor t in [\"```\\na\\n```\\n\\nAfter text\", \"```\\na\\n```\\n\\n```\\nb\\n```\", \"  lead\\n\\n```\\na\\n```\"]:\n    got=\"\".join(r[\"text\"] for r in p(t,None,None,None))\n    print(got==t, repr(got))\nE\npython /tmp/r.py 2>&1 | grep -E \"^(True|False)\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/e.py <<'E'\np=\"src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py\"\ns=open(p).read()\ndef rep(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\na=s.index(\"    # One capturing group around\")\nb=s.index('    pattern = \"(\" +',a)\ns=s[:a]+'''    # Exactly one capturing group: re.split returns an element per group, and\n    # the loop below reads (text, delimiter) pairs.\n'''+s[b:]\nrep('''    chunks: List[str] = []\n    for i in range(0, len(parts), 2):''','''    chunks: List[str] = []\n    leading = \"\"  # whitespace seen before the first chunk with text\n    for i in range(0, len(parts), 2):''')\na=s.index(\"        if not chunk:\\n            continue\\n\")\nb=s.index(\"    return chunks\\n\",a)\ns=s[:a]+'''        if chunk.strip():\n            chunks.append(leading + chunk)\n            leading = \"\"\n        elif chunks:\n            # Whitespace-only runs (e.g. \"\u3002 \") stay with the chunk they follow.\n            chunks[-1] += chunk\n        else:\n            leading += chunk\n\n    if leading:  # the whole input is whitespace\n        chunks.append(leading)\n\n'''+s[b:]\nrep('''    result: List[Dict[str, Any]] = []\n    pos = 0\n    for start, end in ranges:\n        if pos < start:\n            normal = text[pos:start]\n            units = _split_by_separators_with_metadata(\n                normal, separators, source_paragraph\n            )\n            result.extend(units)\n        protected_text = text[start:end]\n        if protected_text.strip():\n            result.append(\n                {\"text\": protected_text, \"source_paragraph\": source_paragraph}\n            )\n        pos = end\n''','''    result: List[Dict[str, Any]] = []\n    pos = 0\n    gap = \"\"  # whitespace not yet attached to a unit\n    for start, end in ranges:\n        if pos < start:\n            normal = text[pos:start]\n            if normal.strip():\n                units = _split_by_separators_with_metadata(\n                    gap + normal, separators, source_paragraph\n                )\n                result.extend(units)\n                gap = \"\"\n            elif result:\n                result[-1][\"text\"] += normal\n            else:\n                gap += normal\n        protected_text = text[start:end]\n        if protected_text.strip():\n            result.append(\n                {\"text\": gap + protected_text, \"source_paragraph\": source_paragraph}\n            )\n            gap = \"\"\n        pos = end\n''')\nrep('''        units = _split_by_separators_with_metadata(\n            text[pos:], separators, source_paragraph\n        )\n        result.extend(units)\n    return result''','''        tail = text[pos:]\n        if tail.strip():\n            result.extend(\n                _split_by_separators_with_metadata(\n                    gap + tail, separators, source_paragraph\n                )\n            )\n        elif result:\n            result[-1][\"text\"] += tail\n    return result''')\nopen(p,\"w\").write(s)\n\np=\"tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\"\ns=open(p).read()\nrep('''    def test_empty_separators_list_uses_default(self) -> None:''','''    @pytest.mark.parametrize(\n        \"text\",\n        [\n            \"\\\\n\\\\n  Leading whitespace\",\n            \"```\\\\na\\\\n```\\\\n\\\\nAfter text\",\n            \"```\\\\na\\\\n```\\\\n\\\\n```\\\\nb\\\\n```\",\n            \"  lead\\\\n\\\\n```\\\\na\\\\n```\\\\n\",\n        ],\n    )\n    def test_whitespace_survives_around_protected_blocks(self, text: str) -> None:\n        records = _split_by_separators_with_metadata_and_protection(\n            text, None, None, None\n        )\n\n        assert \"\".join(record[\"text\"] for record in records) == text\n\n    def test_empty_separators_list_uses_default(self) -> None:''')\nif \"import pytest\" not in s: print(\"NEED pytest import\")\nif \"    _split_by_separators_with_metadata_and_protection,\\n\" not in s:\n    rep(\"    _split_by_separators_core,\\n\",\"    _split_by_separators_core,\\n    _split_by_separators_with_metadata_and_protection,\\n\")\nopen(p,\"w\").write(s)\nE\npython /tmp/e.py && python /tmp/r.py 2>&1 | grep -E \"^(True|False)\"; python -m pytest tests/core/tools/core/RAG_tools/chunk -q -p no:warnings 2>&1 | tail -15; which ruff pre-commit; ruff check src/xagent/core/tools/core/RAG_tools/chunk tests/core/tools/core/RAG_tools/chunk; ruff format --check src/xagent/core/tools/core/RAG_tools/chunk tests/core/tools/core/RAG_tools/chunk; git diff --stat"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "f=tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py; head -20 $f; python - <<'E'\np=\"tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\"\ns=open(p).read()\ni=s.index(\"from xagent\")\ns=s[:i].rstrip(\"\\n\")+\"\\n\\nimport pytest\\n\\n\"+s[i:]\nopen(p,\"w\").write(s)\nE\nruff check --fix $f; ruff format $f; head -20 $f; python -m pytest tests/core/tools/core/RAG_tools/chunk -q -p no:warnings 2>&1 | tail -8; pre-commit run --files $f src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py 2>&1 | tail -12; git status --short"
+   }
+  }
+ ],
+ "seconds": 96.7,
+ "case": "xagent-2125",
+ "arm": "R",
+ "edits": "diff --git a/src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py b/src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py\nindex 9c8d15e..7fc05d3 100644\n--- a/src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py\n+++ b/src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py\n@@ -64,31 +64,29 @@ def _split_by_separators_core(text: str, separators: Optional[List[str]]) -> Lis\n         separators = DEFAULT_SEPARATORS\n \n     escaped_separators = [re.escape(sep) for sep in separators]\n-    # One capturing group around the whole alternation, not one per separator:\n-    # re.split emits an element for *every* group on each match, so N groups\n-    # make the stride N+1 while the loop below walks it in twos. With the eight\n-    # default separators that dropped every other delimiter, gluing words\n-    # together (\"CSV integration\" -> \"CSVintegration\").\n+    # Exactly one capturing group: re.split returns an element per group, and\n+    # the loop below reads (text, delimiter) pairs.\n     pattern = \"(\" + \"|\".join(escaped_separators) + \")\"\n \n     parts = re.split(pattern, text)\n \n     chunks: List[str] = []\n+    leading = \"\"  # whitespace seen before the first chunk with text\n     for i in range(0, len(parts), 2):\n         text_part = parts[i] or \"\"\n         delimiter_part = (parts[i + 1] or \"\") if i + 1 < len(parts) else \"\"\n         chunk = text_part + delimiter_part\n-        if not chunk:\n-            continue\n         if chunk.strip():\n-            chunks.append(chunk)\n+            chunks.append(leading + chunk)\n+            leading = \"\"\n         elif chunks:\n-            # Whitespace-only runs (adjacent separators, e.g. \"\u3002 \") carry no\n-            # text but are still part of the document. Dropping them silently\n-            # deleted characters; they belong to the chunk they follow.\n+            # Whitespace-only runs (e.g. \"\u3002 \") stay with the chunk they follow.\n             chunks[-1] += chunk\n         else:\n-            chunks.append(chunk)\n+            leading += chunk\n+\n+    if leading:  # the whole input is whitespace\n+        chunks.append(leading)\n \n     return chunks\n \n@@ -150,24 +148,37 @@ def _split_by_separators_with_metadata_and_protection(\n         return _split_by_separators_with_metadata(text, separators, source_paragraph)\n     result: List[Dict[str, Any]] = []\n     pos = 0\n+    gap = \"\"  # whitespace not yet attached to a unit\n     for start, end in ranges:\n         if pos < start:\n             normal = text[pos:start]\n-            units = _split_by_separators_with_metadata(\n-                normal, separators, source_paragraph\n-            )\n-            result.extend(units)\n+            if normal.strip():\n+                units = _split_by_separators_with_metadata(\n+                    gap + normal, separators, source_paragraph\n+                )\n+                result.extend(units)\n+                gap = \"\"\n+            elif result:\n+                result[-1][\"text\"] += normal\n+            else:\n+                gap += normal\n         protected_text = text[start:end]\n         if protected_text.strip():\n             result.append(\n-                {\"text\": protected_text, \"source_paragraph\": source_paragraph}\n+                {\"text\": gap + protected_text, \"source_paragraph\": source_paragraph}\n             )\n+            gap = \"\"\n         pos = end\n     if pos < len(text):\n-        units = _split_by_separators_with_metadata(\n-            text[pos:], separators, source_paragraph\n-        )\n-        result.extend(units)\n+        tail = text[pos:]\n+        if tail.strip():\n+            result.extend(\n+                _split_by_separators_with_metadata(\n+                    gap + tail, separators, source_paragraph\n+                )\n+            )\n+        elif result:\n+            result[-1][\"text\"] += tail\n     return result\n \n \ndiff --git a/tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py b/tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\nindex 30ddbdc..b8167fd 100644\n--- a/tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\n+++ b/tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\n@@ -1,9 +1,12 @@\n \"\"\"Unit tests for chunk strategies (P0 token merge, P1 protected content & headers, custom separators).\"\"\"\n \n+import pytest\n+\n from xagent.core.tools.core.RAG_tools.chunk.chunk_strategies import (\n     _find_protected_ranges,\n     _split_by_headers,\n     _split_by_separators_core,\n+    _split_by_separators_with_metadata_and_protection,\n     apply_markdown_strategy,\n     apply_recursive_strategy,\n     attach_media_context,\n@@ -158,6 +161,22 @@ class TestSplitBySeparatorsCore:\n \n         assert result == [\"attach \", \"documents \", \"and \", \"more\"]\n \n+    @pytest.mark.parametrize(\n+        \"text\",\n+        [\n+            \"\\n\\n  Leading whitespace\",\n+            \"```\\na\\n```\\n\\nAfter text\",\n+            \"```\\na\\n```\\n\\n```\\nb\\n```\",\n+            \"  lead\\n\\n```\\na\\n```\\n\",\n+        ],\n+    )\n+    def test_whitespace_survives_around_protected_blocks(self, text: str) -> None:\n+        records = _split_by_separators_with_metadata_and_protection(\n+            text, None, None, None\n+        )\n+\n+        assert \"\".join(record[\"text\"] for record in records) == text\n+\n     def test_empty_separators_list_uses_default(self) -> None:\n         text = \"a\\n\\nb\"\n         result = _split_by_separators_core(text, [])\n"
+}
