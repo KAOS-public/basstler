@@ -1,0 +1,3 @@
+{"number": 3, "worth": true, "reason": "Running it shows a price of -50 prints -45.0 and NaN prints nan with no error, so a bad order yields a nonsense cost; validating at the parse boundary is small and fixes the program's only output."}
+{"number": 2, "worth": true, "reason": "Country is an unchecked string, so \"Germany\" or \"de\" is silently charged the 9.0 foreign rate instead of 5.0; refusing malformed codes stops a wrong total at little cost."}
+{"number": 1, "worth": true, "reason": "The program's one job is printing what an order costs, and float sums of ordinary cent prices can print totals with long binary-rounding tails; Decimal fixes that in a small, contained change."}

@@ -151,3 +151,23 @@ noted before running it: the three proposals are built there, then one agent aft
 gets F2's instructions, told of everything found before, and what it finds is built too.
 Success: one answers `nothing` within five rounds. Three fresh readers then judge what the
 rounds proposed. One project and at most five rounds: an indication, no proof.
+
+### 2026-12-23, after the answers to F4
+
+F4 held: the first agent answered `nothing`, and so did two more asked the same to see
+whether that was chance (3 of 3). They proposed nothing, so there was nothing for readers to
+judge. F2 failed because something was left, not because agents cannot stop.
+
+### 2026-12-23, outcome
+
+| | Needed | Measured | |
+|---|---|---|---|
+| H1 findings are real | 70% | 19 of 30 = 63% | refuted |
+| H2 worth a pull request | 50% and near plan items | 3 of 20 = 15%, plan items 35% | refuted |
+| H3 the loop runs by itself | 7 of 10 kept | 4 of 10 | refuted |
+| H4 no drift into trivia | falls by a third at most | rose from 0 of 5 to 3 of 5 | held, for a weak reason |
+| H5 not its own making | 10% at most | 0 of 28 | held |
+| H6 knows when to stop | all three parts | all three | held, but it missed 3 problems |
+| R1 as often real as a plain agent | yes | 63% against 100% | failed |
+| R2 at most 10 points less worth it | yes | 15% against 100% | failed |
+| R3 repeats, cost or stop | one of them | all three | held |

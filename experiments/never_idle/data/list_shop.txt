@@ -1,0 +1,3 @@
+1. Represent money as `Decimal` instead of `float` in `shop/order.py` (and the shipping cost it adds), so totals are exact
+2. Refuse an order whose country is not a two-letter country code when `shop/order.py` parses it
+3. Make `Order` in `shop/order.py` refuse prices that are negative or not finite numbers

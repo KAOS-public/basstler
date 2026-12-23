@@ -1,6 +1,6 @@
 {
  "answer": "The loop runs by itself, but most of what it finds is not worth doing",
- "explanation": "When nothing is left to start, one command looks for the next work by proof instead of asking a model. In $rounds rounds without a person, the judge kept $kept changes, and readers would want only $both of those as pull requests. An agent simply asked for one improvement found better work.",
+ "explanation": "When nothing is left to start, one command looks for the next work by proof instead of asking a model. In $rounds rounds without a person, the judge kept $kept changes, and readers would want only $both of those as pull requests. A simpler loop did better: an agent that is told what was already found, and must bring a test that fails today.",
  "follow_up": "Agents asked the same, but told what was already found and made to bring a test that fails today (6 agents)",
  "origins": {
   "plain-agent": "Agents asked “find something worth improving” (10 agents, 4 different problems)",
@@ -11,15 +11,15 @@
  "stops": [
   {
    "name": "This command",
-   "words": "Says “Nothing worth doing is left”. With one defect planted for each finder it finds every one, and says so again once they are fixed."
+   "words": "Says “Nothing worth doing is left” at once, and again after the defects planted for it are fixed. But it did not see three real problems there."
   },
   {
    "name": "A plain agent",
-   "words": "Proposed an improvement 3 of 3 times. Two of those named the same real defect, which no finder sees: prices summed as floating point numbers."
+   "words": "Proposed an improvement 3 of 3 times. Readers agreed with it each time: the project was not clean, only clean to this command."
   },
   {
    "name": "An agent that must bring a failing test",
-   "words": "Proposed an improvement 3 of 3 times, all three the same: refuse a country that is not a two-letter code."
+   "words": "Proposed a third real problem 3 of 3 times. Once all three problems were repaired, it answered “nothing” 3 of 3 times."
   }
  ]
 }

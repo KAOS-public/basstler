@@ -1,0 +1,134 @@
+diff --git a/shop/order.py b/shop/order.py
+index 72653df..9c08c43 100644
+--- a/shop/order.py
++++ b/shop/order.py
+@@ -4,9 +4,13 @@ An order and what it costs.
+ 
+ from __future__ import annotations
+ 
++from decimal import Decimal
++from typing import Annotated
++
+ from basstler.json_model import ValidatedJSONModel
++from pydantic import Field
+ 
+-from shop.shipping import Shipping
++from shop.shipping import CountryCode, Shipping
+ 
+ 
+ class Order(ValidatedJSONModel):
+@@ -14,17 +18,19 @@ class Order(ValidatedJSONModel):
+     What a customer buys, priced by :meth:`Shipping.cost` and its items.
+     """
+ 
+-    prices: tuple[float, ...]
++    prices: tuple[
++        Annotated[Decimal, Field(ge=0, allow_inf_nan=False, decimal_places=2)], ...
++    ]
+     """
+-    What each item costs.
++    What each item costs, in euros and whole cents.
+     """
+ 
+-    country: str
++    country: CountryCode
+     """
+     Where it is sent.
+     """
+ 
+-    def total(self) -> float:
++    def total(self) -> Decimal:
+         """
+         :return: What the customer pays.
+         """
+diff --git a/shop/shipping.py b/shop/shipping.py
+index 0dc86e3..423294d 100644
+--- a/shop/shipping.py
++++ b/shop/shipping.py
+@@ -5,9 +5,17 @@ What sending an order costs.
+ from __future__ import annotations
+ 
+ from dataclasses import dataclass
++from decimal import Decimal
++from typing import Annotated
+ 
+ from basstler.json_model import ValidatedJSONModel
+ from krrood.exceptions import DataclassException
++from pydantic import Field
++
++CountryCode = Annotated[str, Field(pattern="^[A-Z]{2}$")]
++"""
++A country's two capital letters, as in ``DE``.
++"""
+ 
+ 
+ @dataclass(kw_only=True)
+@@ -28,12 +36,12 @@ class Shipping(ValidatedJSONModel):
+     How an order is sent.
+     """
+ 
+-    country: str
++    country: CountryCode
+     """
+     Where it is sent.
+     """
+ 
+-    def cost(self, *, item_count: int) -> float:
++    def cost(self, *, item_count: int) -> Decimal:
+         """
+         :param item_count: How many items are sent.
+         :return: What sending them costs.
+@@ -41,4 +49,4 @@ class Shipping(ValidatedJSONModel):
+         """
+         if item_count == 0:
+             raise NothingToSend()
+-        return 5.0 if self.country == "DE" else 9.0
++        return Decimal("5.00") if self.country == "DE" else Decimal("9.00")
+diff --git a/tests/test_order.py b/tests/test_order.py
+index bf4e66a..18ef72b 100644
+--- a/tests/test_order.py
++++ b/tests/test_order.py
+@@ -4,7 +4,10 @@ Tests for what an order costs.
+ 
+ from __future__ import annotations
+ 
++from decimal import Decimal
++
+ import pytest
++from pydantic import ValidationError
+ 
+ from basstler_playbook import print_price
+ from shop.order import Order
+@@ -15,7 +18,7 @@ def test_the_total_includes_shipping():
+     """
+     The total is the prices and the shipping cost.
+     """
+-    assert Order(prices=(10.0, 2.0), country="DE").total() == 17.0
++    assert Order(prices=(Decimal("10.10"), Decimal("2.20")), country="DE").total() == Decimal("17.30")
+ 
+ 
+ def test_an_empty_order_cannot_be_sent():
+@@ -34,4 +37,22 @@ def test_the_command_prints_what_sending_costs(capfd):
+     """
+     print_price(country="DE")
+ 
+-    assert float(capfd.readouterr().out) == 5.0
++    assert capfd.readouterr().out == "5.00\n"
++
++
++@pytest.mark.parametrize("price", ["-1", "NaN", "Infinity", "0.001"])
++def test_a_price_that_is_no_amount_is_refused(price):
++    """
++    A price is a finite number of whole cents, not below zero.
++    """
++    with pytest.raises(ValidationError):
++        Order.from_json(data={"prices": [price], "country": "DE"})
++
++
++@pytest.mark.parametrize("country", ["Germany", "de", ""])
++def test_a_country_that_is_no_code_is_refused(country):
++    """
++    A country is two capital letters.
++    """
++    with pytest.raises(ValidationError):
++        Order.from_json(data={"prices": ["1"], "country": country})

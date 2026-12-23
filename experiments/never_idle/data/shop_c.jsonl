@@ -1,0 +1,3 @@
+{"number": 2, "worth": true, "reason": "The country is an unchecked string, so \"Germany\", \"de\" or an empty string is silently charged the foreign rate of 9.0 instead of being refused, and the printed cost is wrong."}
+{"number": 3, "worth": true, "reason": "A price of -50 prints a total of -45.0 and a NaN price prints nan, so bad input gives a nonsense cost where a small check at parsing would refuse it."}
+{"number": 1, "worth": true, "reason": "The program's one output is a money amount, and float sums already print wrong ones (19.99, 5.01 and 0.1 to DE prints 30.099999999999998), which Decimal fixes with a small change."}

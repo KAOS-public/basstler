@@ -24,6 +24,16 @@ FOLLOW_UP_READERS = ("follow_up_a", "follow_up_b", "follow_up_c")
 The answers of the three fresh readers asked the same of the follow-up's proposals.
 """
 
+CLEAN_PROJECT_READERS = ("shop_a", "shop_b", "shop_c")
+"""
+The answers of the three readers asked the same of the proposals on the clean project.
+"""
+
+COUNTRY_PROPOSAL = "refuse an unknown country"
+"""
+What all three follow-up agents proposed on the clean project.
+"""
+
 REAL_READERS = ("real_a", "real_b")
 """
 The answers of the two readers asked what is true.
@@ -266,6 +276,21 @@ def print_follow_up(*, follow_up: ReaderAnswers) -> None:
     print(f"F2 `nothing` on the clean project, at least 2 of 3: {sum(clean)}")
 
 
+def print_stop(*, clean_project: ReaderAnswers) -> None:
+    """
+    Print whether readers or agents say when nothing is left.
+
+    :param clean_project: What the readers said of the proposals on the clean project.
+    """
+    source = (Origin.PLAIN_AGENT.value, COUNTRY_PROPOSAL)
+    turned_down = not clean_project.verdicts[source]
+    print(f"F3 readers turn down the proposal on the clean project: {turned_down}")
+    nothing = [
+        answer["answer"] == "nothing" for answer in read_lines(name="stop_agents.jsonl")
+    ]
+    print(f"F4 `nothing` once the three problems are repaired: {share_of(nothing)}")
+
+
 def main() -> None:
     """
     Print every number.
@@ -285,6 +310,14 @@ def main() -> None:
     print_hypotheses(real=real, worth=worth)
     print_rivals(real=real, worth=worth)
     print_follow_up(follow_up=follow_up)
+    print_stop(
+        clean_project=ReaderAnswers(
+            list_name="shop",
+            question="worth",
+            readers=CLEAN_PROJECT_READERS,
+            needed=2,
+        )
+    )
     print(f"all three readers of worth agree: {agreement(answers=worth)}")
     print(f"both readers of real agree: {agreement(answers=real)}")
 

@@ -1,0 +1,3 @@
+{"number": 1, "origin": "plain-agent", "source": "money as float"}
+{"number": 2, "origin": "plain-agent", "source": "refuse an unknown country"}
+{"number": 3, "origin": "plain-agent", "source": "refuse a price that is no amount"}
