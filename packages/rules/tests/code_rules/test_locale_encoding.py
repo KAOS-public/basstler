@@ -38,6 +38,23 @@ def test_text_in_another_encoding_than_utf_8_is_reported():
     )
 
 
+def test_text_in_an_encoding_only_its_writer_knows_is_reported_without_a_fix():
+    """
+    Read as UTF-8, a file in the encoding named gives other text or none, and an
+    encoding added to arguments that hold one already fails.
+    """
+    snippet = MarkedSnippet(path=LocaleEncodingSnippet.UNKNOWN_ENCODING)
+    source_file = EditablePythonSourceFile(path=snippet.path)
+
+    assert (
+        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
+    )
+    fixed = SourceFixer(checkers=(LocaleEncodingChecker(),)).fix_module(
+        source_file=source_file
+    )
+    assert fixed.result.code == source_file.read()
+
+
 def test_a_subprocess_imported_under_another_name_is_resolved():
     """
     A call is a :mod:`subprocess` call by what it imports, not by how it is spelled.

@@ -1596,6 +1596,12 @@ class LocaleEncodingSnippet(PathEnumeration):
     UTF-8 under its other names.
     """
 
+    UNKNOWN_ENCODING = DIRECTORY / "unknown-encoding.py"
+    """
+    Text read and written in an encoding the call names or may be given by the
+    arguments it unpacks, marked as violations.
+    """
+
     OTHER_CALLS = DIRECTORY / "other-calls.py"
     """
     A function and a method that are not :func:`open`, given a file name and a binary
@@ -1650,8 +1656,8 @@ class FileUriSnippet(PathEnumeration):
 
     CHANGED_AS_TEXT = DIRECTORY / "changed-as-text.py"
     """
-    File URLs built from paths that were changed as text, where a call on the path
-    cannot take the string's place.
+    File URLs built from text, from paths changed as text and from relative paths, where
+    a call on the path cannot take the string's place.
     """
 
     OTHER_URLS = DIRECTORY / "other-urls.py"

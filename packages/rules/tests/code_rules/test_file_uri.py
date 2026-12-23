@@ -40,9 +40,10 @@ def test_a_path_put_after_the_file_scheme_in_another_way_is_reported():
     ]
 
 
-def test_a_path_changed_as_text_is_reported_without_a_fix():
+def test_what_has_no_url_of_its_own_is_reported_without_a_fix():
     """
-    Text has no :meth:`pathlib.PurePath.as_uri`, so the fix leaves the string as it is.
+    Text has no :meth:`pathlib.PurePath.as_uri`, and that of a relative path raises, so
+    the fix leaves the string as it is.
     """
     snippet = MarkedSnippet(path=FileUriSnippet.CHANGED_AS_TEXT)
     source_file = EditablePythonSourceFile(path=snippet.path)
@@ -53,6 +54,20 @@ def test_a_path_changed_as_text_is_reported_without_a_fix():
         'stripped = "file:///" + page.as_posix().lstrip("/")',
         'replaced = "file:///" + str(page).replace("\\\\", "/")',
         'optional = "file://" + (str(page) if page else "")',
+        'sliced = "file:///" + str(page)[1:]',
+        'sliced_posix = "file:///" + page.as_posix()[1:]',
+        'sliced_in_place = f"file:///{str(page)[1:]}"',
+        'sliced_posix_in_place = f"file:///{page.as_posix()[1:]}"',
+        'relative = "file:///" + page.relative_to("/").as_posix()',
+        """relative_in_place = f"file:///{page.relative_to('/')}\"""",
+        """relative_page = f"file://{Path('page.html')}\"""",
+        'converted = "file://" + str(quote("page.html"))',
+        'name = "file:///" + str(page.name)',
+        'added_as_it_is = "file://" + quoted',
+        'own_file = f"file://{__file__}"',
+        """from_environment = f"file://{os.environ['HOME']}\"""",
+        'from_arguments = f"file://{sys.argv[1]}"',
+        'interpreter = f"file://{sys.executable}"',
     ]
     fixed = SourceFixer(checkers=(FileUriChecker(),)).fix_module(
         source_file=source_file

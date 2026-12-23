@@ -9,6 +9,7 @@ import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
 from encodings import normalize_encoding
+from encodings.aliases import aliases
 from enum import StrEnum
 from typing import override
 
@@ -26,6 +27,7 @@ from basstler.code_rules.fixes import (
     CodeFix,
     FixableChecker,
     KeywordArgumentFix,
+    UnfixablePlace,
 )
 from basstler.code_rules.subprocess_function import SubprocessFunction
 from basstler.text_file import UTF_8
@@ -98,9 +100,10 @@ class TextKeyword(StrEnum):
     """
 
 
-NAMES_OF_UTF_8 = frozenset({"utf_8", "utf8", "utf_8_sig"})
+NAMES_OF_UTF_8 = frozenset({"utf_8", "utf_8_sig"})
 """
-The normalized names of UTF-8, and of UTF-8 behind the mark some files start with.
+The names Python resolves the other names of UTF-8 to, and of UTF-8 behind the mark some
+files start with.
 """
 
 
@@ -123,8 +126,8 @@ class UTF8EncodingFix(KeywordArgumentFix):
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
             effect=BehaviourEffect.CHANGED,
-            explanation="Text is read and written as UTF-8 instead of in the locale encoding "
-            "or the one named; nothing changes where the locale encoding is UTF-8.",
+            explanation="Text is read and written as UTF-8 instead of in the locale encoding; "
+            "nothing changes where that is UTF-8.",
         )
 
     @classproperty
@@ -304,9 +307,23 @@ class OtherEncoding(CodePattern):
         :return: Whether it is the name of an encoding other than UTF-8.
         """
         name = ExpressionSyntax(expression=value).literal_text
-        return (
-            name is not None and normalize_encoding(name).lower() not in NAMES_OF_UTF_8
-        )
+        if name is None:
+            return False
+        normalized_name = normalize_encoding(name).lower()
+        return aliases.get(normalized_name, normalized_name) not in NAMES_OF_UTF_8
+
+
+class UnpackedArgument(CodePattern):
+    """
+    An argument that unpacks others.
+
+        >>> UnpackedArgument.sources_in(source="open(path, *arguments, **options)")
+        ['*arguments, ', '**options']
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.Arg:
+        return matchers.Arg(star=matchers.DoesNotMatch(""))
 
 
 class BinaryModeArgument(CodePattern):
@@ -477,6 +494,25 @@ class LocaleTextCall(CodePattern):
         )
 
 
+# %% what the fix leaves
+
+
+class ReasonToLeave(StrEnum):
+    """
+    Why a call is not given UTF-8 as its encoding, as one clause.
+    """
+
+    NAMED_ENCODING = "the text may well be in the encoding named"
+    """
+    The call names another encoding, which naming UTF-8 does not change the text to.
+    """
+
+    UNPACKED_ARGUMENTS = "the arguments it unpacks may hold an encoding already"
+    """
+    The call unpacks arguments, and fails when they and a keyword name the encoding.
+    """
+
+
 # %% the check
 
 
@@ -512,6 +548,26 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     def specifications_of_module(
         self, *, module: PositionedModule
     ) -> Iterator[CallLackingKeywordArgument]:
+        for call in self.calls_in(module=module):
+            if self.reason_to_leave(call=call) is None:
+                yield call
+
+    @override
+    def unfixable_places(self, *, module: PositionedModule) -> Iterator[UnfixablePlace]:
+        """
+        :meth:`FixableChecker.unfixable_places`: calls UTF-8 may be wrong for.
+        """
+        for call in self.calls_in(module=module):
+            reason = self.reason_to_leave(call=call)
+            if reason is not None:
+                yield UnfixablePlace(location=call.location, reason=reason)
+
+    @staticmethod
+    def calls_in(*, module: PositionedModule) -> Iterator[CallLackingKeywordArgument]:
+        """
+        :param module: A module to check.
+        :return: Every call in it that breaks the rule, fixable or not.
+        """
         for occurrence in LocaleTextCall.found_in(module=module):
             call = libcst.ensure_type(occurrence.node, libcst.Call)
             if BinaryOpen.matches(
@@ -527,3 +583,16 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
                     captured.get(OtherEncoding.saved_encoding_name),
                 ),
             )
+
+    @staticmethod
+    def reason_to_leave(*, call: CallLackingKeywordArgument) -> ReasonToLeave | None:
+        """
+        :param call: A call that breaks the rule.
+        :return: Why the fix leaves it, ``None`` where it does not.
+        """
+        superseded = call.superseded_argument
+        if superseded is not None and OtherEncoding.is_other_encoding(superseded.value):
+            return ReasonToLeave.NAMED_ENCODING
+        if any(UnpackedArgument.matches(node=argument) for argument in call.node.args):
+            return ReasonToLeave.UNPACKED_ARGUMENTS
+        return None
