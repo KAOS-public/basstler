@@ -559,6 +559,61 @@
   "changed_files": null,
   "refused_places": null,
   "own_check": [],
-  "tests": {}
+  "tests": {
+   "core": {
+    "run": 39,
+    "broken_by_the_rule": [],
+    "broken_without_it_too": 0
+   },
+   "github": {
+    "run": 167,
+    "broken_by_the_rule": [],
+    "broken_without_it_too": 0
+   },
+   "hub": {
+    "run": 285,
+    "broken_by_the_rule": [],
+    "broken_without_it_too": 0
+   },
+   "notes": {
+    "run": 86,
+    "broken_by_the_rule": [],
+    "broken_without_it_too": 0
+   },
+   "packaging": {
+    "run": 4,
+    "broken_by_the_rule": [],
+    "broken_without_it_too": 0
+   },
+   "plan": {
+    "run": 295,
+    "broken_by_the_rule": [],
+    "broken_without_it_too": 0
+   },
+   "review-triage": {
+    "run": 57,
+    "broken_by_the_rule": [],
+    "broken_without_it_too": 0
+   },
+   "reviews": {
+    "run": 146,
+    "broken_by_the_rule": [],
+    "broken_without_it_too": 0
+   },
+   "rules": {
+    "run": 192,
+    "broken_by_the_rule": [
+     "packages.rules.tests.code_modification.test_syntax.test_the_final_name_is_what_an_expression_refers_to_last",
+     "packages.rules.tests.code_rules.test_locale_encoding.test_every_kind_of_text_in_the_locale_encoding_is_reported",
+     "packages.rules.tests.code_rules.test_text_file_usage.test_every_read_and_write_of_a_path_is_reported"
+    ],
+    "broken_without_it_too": 0
+   },
+   "stack": {
+    "run": 181,
+    "broken_by_the_rule": [],
+    "broken_without_it_too": 0
+   }
+  }
  }
 }
