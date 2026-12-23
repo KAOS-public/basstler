@@ -10,6 +10,7 @@ import subprocess
 import pytest
 
 from basstler.git.commands import TransientGitSetting
+from basstler.git.exceptions import SettingKeyWithEqualsSign
 
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.scratch_repository import ScratchRepository
@@ -64,6 +65,14 @@ def test_a_setting_is_in_force_with_an_old_git(scratch_repository: ScratchReposi
     ).stdout.strip()
 
     assert value == setting.value
+
+
+def test_a_key_git_would_cut_short_is_refused():
+    """
+    Git would put another setting in force, or refuse every command.
+    """
+    with pytest.raises(SettingKeyWithEqualsSign):
+        TransientGitSetting(key="url.https://host/?a=b.insteadof", value="value")
 
 
 def test_a_setting_is_written_to_no_config_file(

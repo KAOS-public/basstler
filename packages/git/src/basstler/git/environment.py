@@ -38,6 +38,17 @@ class GitVariable(EnvironmentVariable):
     ``'key=value'`` with a space between them.
     """
 
+    DIRECTORY = "GIT_DIR"
+    """
+    The git directory to use, in place of the one found from the current directory.
+    """
+
+    COMMON_DIRECTORY = "GIT_COMMON_DIR"
+    """
+    The git directory a repository's worktrees share, in place of the one
+    :attr:`DIRECTORY` names.
+    """
+
     TRACE = "GIT_TRACE"
     """
     The file git logs each of its own runs to.
