@@ -324,3 +324,50 @@ def asks_what_is_remembered(key: Key):
     changes: aliasing.SEEN
     """
     return remembered(key)
+
+
+class Unfinished:
+    """
+    A class whose property only its subclass answers.
+    """
+
+    @property
+    def title(self):
+        """
+        raises: builtins.NotImplementedError
+        """
+        raise NotImplementedError
+
+    def describe(self):
+        """
+        calls: aliasing.Finished.title, aliasing.Unfinished.title
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        raises: builtins.NotImplementedError
+        """
+        return self.title
+
+
+class Finished(Unfinished):
+    """
+    The subclass answering it.
+    """
+
+    @property
+    def title(self):
+        """
+        calls: builtins.list.append
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        """
+        SEEN.append(7)
+
+
+def joins_any_path(path: PurePath):
+    """
+    calls: aliasing.Folder.with_segments, pathlib.PurePath.__truediv__
+    reads: aliasing.SEEN
+    changes: aliasing.SEEN
+    raises: builtins.ValueError or a subclass?
+    """
+    return path / "name"

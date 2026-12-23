@@ -584,9 +584,45 @@ class ObjectReading(UnitState, ABC):
         hooked = self.hooked_attribute("__getattribute__", shape, value, node)
         if hooked is not None:
             return hooked
+        if shape.is_exact:
+            return self.own_member(shape, value, name, node)
+        found: Value | None = None
+        known: list[Value] = []
+        for entry in self.each_way(
+            (None, *classes.overriding(shape.class_place, name))
+        ):
+            if entry is None:
+                found = self.own_member(shape, value, name, node)
+                continue
+            overriding = self.member_of_entry(entry, shape, value, name, node)
+            known += [] if overriding is None else [overriding]
+        if found is None:
+            return None
+        if classes.may_be_overridden(shape.class_place, name):
+            known.append(Value.unknown(OpenReason.UNKNOWN_BASE))
+        assumptions = {Assumption.SUBCLASSES_ARE_KNOWN}
+        if known and self.lacks(replace(shape, is_exact=True), name):
+            assumptions.add(Assumption.NO_FAULTS)
+        else:
+            known.append(found)
+        joined = known[0].joined(*known[1:])
+        return replace(joined, assumptions=joined.assumptions | assumptions)
+
+    def own_member(
+        self,
+        shape: InstanceShape | ClassShape,
+        value: Value,
+        name: str,
+        node: ast.AST,
+    ) -> Value | None:
+        """
+        As :meth:`member`, for an object of the class itself and of no subclass.
+        """
+        classes = self.knowledge.classes
         found: Value | None = None
         for base in classes.lookup_order(shape.class_place):
             if isinstance(base, UndecidedBase):
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 if base.path is None:
                     return found
                 found = self.outside_object(f"{base.path}.{name}", value)
@@ -613,22 +649,7 @@ class ObjectReading(UnitState, ABC):
             if has_code or described is None:
                 return self.hooked_attribute("__getattr__", shape, value, node)
             found = self.outside_object(f"{described.path}.{name}", value)
-        if shape.is_exact:
-            return found
-        overriding = [
-            self.member_of_entry(entry, shape, value, name, node)
-            for entry in self.each_way(classes.overriding(shape.class_place, name))
-        ]
-        if classes.may_be_overridden(shape.class_place, name):
-            overriding.append(Value.unknown(OpenReason.UNKNOWN_BASE))
-        known = [one for one in overriding if one is not None]
-        assumptions = {Assumption.SUBCLASSES_ARE_KNOWN}
-        if known and self.lacks(replace(shape, is_exact=True), name):
-            assumptions.add(Assumption.NO_FAULTS)
-        else:
-            known.append(found)
-        joined = known[0].joined(*known[1:])
-        return replace(joined, assumptions=joined.assumptions | assumptions)
+        return found
 
     def hooked_attribute(
         self,

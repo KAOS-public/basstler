@@ -1275,12 +1275,11 @@ class CallReading(ObjectReading, ABC):
         )
 
     def call_own_methods(self, path: str, receiver: Value, node: ast.AST) -> None:
-        classes = self.knowledge.classes
         used = path.rpartition(".")[2]
         for shape in receiver.shapes:
-            if not isinstance(shape, InstanceShape) or shape.class_place.file is None:
+            if not isinstance(shape, InstanceShape):
                 continue
-            order = classes.lookup_order(shape.class_place)
+            order = self.knowledge.classes.lookup_order(shape.class_place)
             names = {
                 name
                 for base in order
@@ -1288,17 +1287,77 @@ class CallReading(ObjectReading, ABC):
                 for name in self.knowledge.library.classes[base.path].calls_own
             }
             for name in sorted(names - {used}):
-                if any(
-                    isinstance(base, ClassEntry) and name in base.method_names
-                    for base in (*order, *classes.overriding(shape.class_place, name))
-                ):
-                    with self.perhaps():
-                        self.call_method(
-                            self.instance(shape, receiver),
-                            name,
-                            UNKNOWN_ARGUMENTS,
-                            node,
-                        )
+                defining = [
+                    base
+                    for base in order
+                    if isinstance(base, ClassEntry) and name in base.method_names
+                ]
+                self.call_defined_in(
+                    defining[:1], shape, receiver, name, UNKNOWN_ARGUMENTS, node
+                )
+                self.call_in_subclasses(shape, receiver, name, UNKNOWN_ARGUMENTS, node)
+
+    def call_defined_in(
+        self,
+        entries: Iterable[ClassEntry],
+        shape: InstanceShape,
+        value: Value,
+        name: str,
+        arguments: CallArguments,
+        node: ast.AST,
+    ) -> None:
+        """
+        Follow a step that may run a method as classes of the commit define it.
+
+        :param entries: The classes.
+        :param shape: What the object it is run on is.
+        :param value: That object.
+        :param name: The method's name.
+        :param arguments: What it is passed.
+        :param node: The step.
+        """
+        for entry in entries:
+            with self.perhaps():
+                method = self.member_of_entry(entry, shape, value, name, node)
+                if method is not None:
+                    self.call(
+                        method.resting_on(
+                            replace(
+                                value,
+                                assumptions=frozenset(value.certainty.assumptions),
+                            )
+                        ),
+                        arguments,
+                        node,
+                        name,
+                    )
+
+    def call_in_subclasses(
+        self,
+        shape: InstanceShape,
+        value: Value,
+        name: str,
+        arguments: CallArguments,
+        node: ast.AST,
+    ) -> None:
+        """
+        Follow a step that may run a method as subclasses of an object's class define
+        it.
+
+        :param shape: What the object is.
+        :param value: The object.
+        :param name: The method's name.
+        :param arguments: What it is passed.
+        :param node: The step.
+        """
+        place = shape.class_place
+        if shape.is_exact or place.qualified_name == OBJECT:
+            return
+        entries = self.knowledge.classes.overriding(place, name)
+        known = replace(
+            value, assumptions=value.assumptions | {Assumption.SUBCLASSES_ARE_KNOWN}
+        )
+        self.call_defined_in(entries, shape, known, name, arguments, node)
 
     def call_elsewhere(self, described: LibraryFunction, node: ast.AST) -> None:
         """
@@ -2087,24 +2146,10 @@ class CallReading(ObjectReading, ABC):
         :param arguments: What the method is passed.
         :param node: The step applying the operator.
         """
-        if shape.is_exact or shape.class_place.file is None:
-            return
         for name in names:
             if self.has_method(shape, name):
                 return
-            for entry in self.knowledge.classes.overriding(shape.class_place, name):
-                with self.perhaps():
-                    method = self.member_of_entry(entry, shape, value, name, node)
-                    self.call(
-                        replace(
-                            method or NOTHING,
-                            assumptions=value.assumptions
-                            | {Assumption.SUBCLASSES_ARE_KNOWN},
-                        ),
-                        arguments,
-                        node,
-                        name,
-                    )
+            self.call_in_subclasses(shape, value, name, arguments, node)
 
     def is_library_collection(self, shape: InstanceShape) -> bool:
         """

@@ -135,6 +135,10 @@ held = "element"
 names = ["enum.Enum"]
 
 [[classes]]
+names = ["enum.ReprEnum"]
+bases = ["enum.Enum"]
+
+[[classes]]
 names = ["enum.IntEnum", "enum.IntFlag"]
 bases = ["builtins.int", "enum.Enum"]
 
