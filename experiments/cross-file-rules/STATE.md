@@ -1,6 +1,8 @@
 # State
 
-- Done: the protocol; the rules (frozen at `2aa65fe68`), their fixers, command line and tests; the readers' answers;
-  the review comments; the map of the rules; the draft of the report.
-- Running: every test suite after each fixer.
-- Next: the result of the test runs in the report, and the page.
+Finished: see REPORT.md. The rules were frozen at `2aa65fe68`.
+
+- Refuted: two rules at 60% on both projects (one did).
+- Met: both fixers leave ruff, the rules check and every suite as before; one rule meets reviewers' requests.
+- Not measured: the fixers' results on litestar, the stronger names-everywhere form against the tests, and timings on a
+  quiet machine.

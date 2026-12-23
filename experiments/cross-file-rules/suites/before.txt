@@ -1,0 +1,21 @@
+test_support 1 1 failed, 40 passed in 21.03s
+packages_build_tests 0 8 passed in 1.70s
+packages_code-catalogue_tests 0 82 passed in 4.78s
+packages_code-questions_tests 0 18 passed, 1 skipped in 3.03s
+packages_core_tests 0 449 passed in 6.44s
+packages_git_tests 0 51 passed in 5.27s
+packages_github_tests 0 490 passed in 21.42s
+packages_hub_tests 1 756 passed, 6 skipped, 70 errors in 156.32s (0:02:36)
+packages_notes_tests 1 9 failed, 250 passed, 2 skipped in 80.57s (0:01:20)
+packages_orchestration_tests 0 42 passed in 1.44s
+packages_packaging_tests 0 4 passed in 0.89s
+packages_plan_tests 0 643 passed in 33.28s
+packages_recommender_tests 0 128 passed, 1 skipped in 4.70s
+packages_review-triage_tests 0 194 passed in 16.36s
+packages_reviews_tests 0 228 passed in 16.89s
+packages_rules_tests 0 192 passed in 104.30s (0:01:44)
+packages_stack_tests 0 448 passed in 132.58s (0:02:12)
+packages/basstler, with BASSTLER_PYTHON naming the checkout:
+packages_basstler_tests 0 1642 passed, 1 skipped in 1646.74s (0:27:26)
+packages/hub, with the installed browser:
+packages_hub_tests 0 826 passed, 6 skipped in 70.37s (0:01:10)

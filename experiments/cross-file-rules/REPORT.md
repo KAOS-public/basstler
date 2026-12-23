@@ -37,7 +37,8 @@ basstler already has a *catalogue*: a list of every class, function and call of 
 basstler cross-file-rules survey --leave-out test_support/basstler_testing/dataset
 ```
 
-It changes nothing. `basstler cross-file-rules fix positional-call` changes the files and lists what it left alone.
+It changes nothing. `basstler cross-file-rules fix positional-call` changes the files and lists what it left
+alone; run `ruff check --fix --select F401` and `ruff format` on them afterwards, as was done for every number here.
 
 ## What was measured
 
@@ -57,14 +58,16 @@ Hits that were plainly wrong are rare: 7 of 120 on basstler, 2 of 74 on litestar
 the change. A second reader gave the same answer on 34 of 40 hits on basstler and 23 of 34 on litestar. They differed
 most on litestar's repeated fields: 0 of 10 worth changing for one, 5 of 10 for the other.
 
-**2. Each fixer leaves everything as it was: the test runs are not finished.**
+**2. Each fixer leaves ruff, the rules check and the tests as they were: met by both.****
 
 | Fixer, on all of basstler | Changed | Left alone, with the reason listed | ruff, rules check |
 |---|---|---|---|
 | names for arguments | 184 places in 83 files | 0 | pass |
 | shared field | 53 places in 25 files | 168 | pass |
 
-The test runs are still going.
+All 18 test suites ended test for test as before: 5,735 tests pass, and the same 10 fail without any change of ours
+([before](suites/before.txt), [shared field](suites/after-mixin.txt), [names](suites/after-keyword.txt)). One part is
+less direct: the 70 tests that need a browser ran after the shared-field fixer only together with the other one.
 
 The 168 left alone: 83 have no module both classes may import, 34 are described differently, 15 are built by
 position, 11 have a default value, 9 would be alone after the others were refused, 16 for four rarer reasons
