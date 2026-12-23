@@ -124,6 +124,7 @@ class ManifestChange:
             not any(line_break in self.written_text for line_break in OtherLineBreak)
             and not self.shares_values
             and self.sets_every_key_once
+            and self.names_every_item_once
             and not self.has_block_scalar_status
         )
 
@@ -164,6 +165,15 @@ class ManifestChange:
         :return: Whether each key it is written with is one of its own.
         """
         return [key.value for key, _ in node.value] == [str(key) for key in content]
+
+    @property
+    def names_every_item_once(self) -> bool:
+        """
+        Whether no two items have the same identifier, so that each is found again in
+        the changed plan.
+        """
+        identifiers = [item.identifier for item in self.manifest_before.items]
+        return len(set(identifiers)) == len(identifiers)
 
     @property
     def has_block_scalar_status(self) -> bool:

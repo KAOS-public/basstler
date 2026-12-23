@@ -158,6 +158,11 @@ class PlanWrittenWhole(StrEnum):
     A list with its type written out.
     """
 
+    COPIED_ITEM = "copied-item.yaml"
+    """
+    An item copied with its id, of which only the copy has dependencies.
+    """
+
     @property
     def text(self) -> str:
         """
