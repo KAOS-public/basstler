@@ -36,6 +36,13 @@ class FetchedBranchReference(StrEnum):
     shell configuration's ``PERSONAL_NOTES_REFERENCE``.
     """
 
+    NOTES_REPOSITORY_POINTER = "refs/basstler/notes-repository-pointer"
+    """
+    Origin's notes branch, as session start last fetched it to read the pointer to the
+    notes' own repository; the shell configuration's
+    ``NOTES_REPOSITORY_POINTER_REFERENCE``.
+    """
+
     def file_at(self, *, path: str | PurePath) -> str:
         """
         :param path: A file's path relative to the branch's root.
@@ -319,6 +326,17 @@ class PersonalNotesSettingSpecification:
         :return: The value session start last recorded from the pointer, or ``None``
             when it recorded none.
         """
+        record = self.pointer_record_file(project_root=project_root)
+        if record is None or not record.is_file():
+            return None
+        return TextFile(path=record).read().strip() or None
+
+    def pointer_record_file(self, *, project_root: Path) -> Path | None:
+        """
+        :param project_root: The clone session start follows the pointer in.
+        :return: The file :attr:`pointer_record` is in that clone, ``None`` for a
+            setting no pointer names and outside a repository.
+        """
         if self.pointer_record is None:
             return None
         common_directory = git_value(
@@ -326,10 +344,7 @@ class PersonalNotesSettingSpecification:
         )
         if common_directory is None:
             return None
-        record = Path(common_directory) / self.pointer_record
-        if not record.is_file():
-            return None
-        return TextFile(path=record).read().strip() or None
+        return Path(common_directory) / self.pointer_record
 
 
 class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):

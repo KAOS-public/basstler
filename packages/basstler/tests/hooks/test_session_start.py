@@ -524,22 +524,8 @@ def pointing_origin(session_start_repository: ScratchRepository) -> ScratchRepos
             ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
         }
     )
-    point_origin_at(repository, str(repository.notes_remote_path))
+    repository.point_origin_at(notes_repository=str(repository.notes_remote_path))
     return repository
-
-
-def point_origin_at(repository: ScratchRepository, notes_repository: str) -> None:
-    """
-    :param repository: The scratch repository.
-    :param notes_repository: The repository origin's pointer is to name.
-    """
-    repository.publish_origin_notes_branch(
-        files={
-            ProjectLocation.NOTES_REPOSITORY_POINTER: (
-                repository.notes_repository_pointer(repository=notes_repository)
-            )
-        }
-    )
 
 
 def loaded_notes(repository: ScratchRepository) -> str:
@@ -613,9 +599,10 @@ def test_a_configured_notes_remote_wins_over_origin_s_pointer(
     A clone that names its notes remote never reads the pointer, so the pointer naming
     an empty repository changes nothing.
     """
-    point_origin_at(
-        pointing_origin,
-        str(initialize_bare_repository(pointing_origin.project_root.parent / "empty")),
+    pointing_origin.point_origin_at(
+        notes_repository=str(
+            initialize_bare_repository(pointing_origin.project_root.parent / "empty")
+        ),
     )
     pointing_origin.resolve_notes_remote_to()
 
@@ -634,7 +621,9 @@ def test_a_pointer_naming_origin_itself_is_refused(
     origin.
     """
     assert pointing_origin.work_remote_path is not None
-    point_origin_at(pointing_origin, str(pointing_origin.work_remote_path))
+    pointing_origin.point_origin_at(
+        notes_repository=str(pointing_origin.work_remote_path)
+    )
 
     result = run_session_start(pointing_origin)
 
@@ -771,7 +760,7 @@ def test_a_pointer_holding_a_credential_is_reported_without_showing_it(
                 repository="https://notes.example/a/b"
             ),
         )
-    point_origin_at(pointing_origin, url)
+    pointing_origin.point_origin_at(notes_repository=url)
     pointing_origin.serve_origin_as(clone_url="https://notes.example/owner/project")
     pointing_origin.run_git(
         "config",

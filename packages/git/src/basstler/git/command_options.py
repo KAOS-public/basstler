@@ -177,6 +177,11 @@ class GitOption(StrEnum):
     Lists a commit from its root, wherever git runs.
     """
 
+    BLOB = "--blob"
+    """
+    Reads the configuration from the file at the object named, rather than the clone's.
+    """
+
     GET = "--get"
     """
     Prints the value of the configuration key named.
