@@ -13,6 +13,7 @@ from cyclopts.types import ExistingPath
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.commands import CodeRulesCommand
+from basstler.code_rules.exceptions import FixDoesNotConvergeError
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.package_boundaries import (
@@ -110,31 +111,44 @@ def check(
 def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
     """
     Rewrite each file in *paths* that breaks a rule with a fix its project chose,
-    applying the fix to every place that breaks it; a file is written only once every
-    file is fixed.
+    applying the fix to every place that breaks it; a file whose fixes do not come to an
+    end is named and left as it is.
 
     :param paths: The Python files to fix.
     """
-    changed: dict[ProjectFiles, dict[EditablePythonSourceFile, str]] = {
-        project: {} for project in ProjectFiles.group_by_project(paths=paths or [])
+    module_fixes = {
+        project: {
+            source_file: SourceFixer(
+                checkers=project.code_rules.fixable_checkers
+            ).attempt_module(source_file=source_file)
+            for source_file in (
+                EditablePythonSourceFile(path=path) for path in project.paths
+            )
+        }
+        for project in ProjectFiles.group_by_project(paths=paths or [])
     }
-    for project, sources in changed.items():
-        fixer = SourceFixer(checkers=project.code_rules.fixable_checkers)
-        for path in project.paths:
-            source_file = EditablePythonSourceFile(path=path)
-            source = fixer.fix_module(source_file=source_file).result.code
-            if source != source_file.read():
-                sources[source_file] = source
-    for project, sources in changed.items():
-        for source_file, source in sources.items():
-            source_file.write(text=source)
-            logger.info("Fixed %s", source_file.path)
-        notice = project.unchosen_rules_notice(found_violations=bool(sources))
+    exit_code = CodeRulesExitCode.SUCCESS
+    for project, fixes_by_file in module_fixes.items():
+        found_violations = False
+        for source_file, module_fix in fixes_by_file.items():
+            source = module_fix.applied.result.code
+            if module_fix.unsettled_lines:
+                found_violations = True
+                logger.error(
+                    "Left %s as it is: %s",
+                    source_file.path.as_posix(),
+                    FixDoesNotConvergeError(lines=module_fix.unsettled_lines),
+                )
+            elif source != source_file.read():
+                found_violations = True
+                source_file.write(text=source)
+                logger.info("Fixed %s", source_file.path)
+        notice = project.unchosen_rules_notice(found_violations=found_violations)
         if notice:
             logger.warning(notice)
-    if any(changed.values()):
-        return CodeRulesExitCode.CHANGES_NEEDED
-    return CodeRulesExitCode.SUCCESS
+        if found_violations:
+            exit_code = CodeRulesExitCode.CHANGES_NEEDED
+    return exit_code
 
 
 @code_rules_app.command(name=CodeRulesCommand.NEW_CROSSINGS)
