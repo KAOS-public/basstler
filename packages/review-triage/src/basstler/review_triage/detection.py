@@ -5,6 +5,7 @@ Finding the renames a pull request makes throughout from its diff alone.
 from __future__ import annotations
 
 import difflib
+import tokenize
 from dataclasses import dataclass
 
 from basstler.class_property import classproperty
@@ -59,8 +60,36 @@ class RenameDetection(RenameSource):
         :param head: The file's head version.
         :param candidates: The substitutions found so far.
         """
-        base_tokens = base.significant_tokens
-        head_tokens = head.significant_tokens
+        lines = difflib.SequenceMatcher(
+            a=base.text.splitlines(), b=head.text.splitlines(), autojunk=False
+        )
+        for tag, base_start, base_end, head_start, head_end in lines.get_opcodes():
+            if tag == "replace":
+                RenameDetection.collect_tokens(
+                    base_tokens=base.tokens_on_lines(
+                        first=base_start + 1, end=base_end + 1
+                    ),
+                    head_tokens=head.tokens_on_lines(
+                        first=head_start + 1, end=head_end + 1
+                    ),
+                    candidates=candidates,
+                )
+
+    @staticmethod
+    def collect_tokens(
+        *,
+        base_tokens: tuple[tokenize.TokenInfo, ...],
+        head_tokens: tuple[tokenize.TokenInfo, ...],
+        candidates: RenameCandidates,
+    ) -> None:
+        """
+        Add each identifier of a replaced block of lines that the head version puts in
+        place of another to *candidates*.
+
+        :param base_tokens: The block's significant tokens in the base version.
+        :param head_tokens: Those of the lines replacing it in the head version.
+        :param candidates: The substitutions found so far.
+        """
         matcher = difflib.SequenceMatcher(
             a=[token.string for token in base_tokens],
             b=[token.string for token in head_tokens],

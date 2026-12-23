@@ -10,8 +10,9 @@ import copy
 import io
 import keyword
 import tokenize
+from bisect import bisect_left
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cache, cached_property
 from krrood.bounds import Bounds
@@ -216,6 +217,13 @@ class PythonSource:
     when unknown, which leaves relative imports unresolved.
     """
 
+    code_trees: dict[RenameMap, ast.Module] = field(
+        default_factory=dict, compare=False, repr=False
+    )
+    """
+    :meth:`code_tree` under each renames asked for so far.
+    """
+
     @classmethod
     @cache
     def from_text(cls, *, text: str, package: tuple[str, ...] = ()) -> PythonSource:
@@ -268,12 +276,15 @@ class PythonSource:
         IdentifierRenamer(renames=renames).visit(tree)
         return tree
 
-    def code(self, *, renames: RenameMap) -> str:
+    def code_tree(self, *, renames: RenameMap) -> ast.Module:
         """
         :param renames: The renames to apply first.
         :return: The file's syntax tree without its imports, other than those of
-            ``__future__``, and with every documentation string emptied, dumped as text.
+            ``__future__``, and with every documentation string emptied; not to be
+            modified, as it is kept for the next call.
         """
+        if renames in self.code_trees:
+            return self.code_trees[renames]
         tree = self.renamed_tree(renames=renames)
         for node in list(ast.walk(tree)):
             for field_name, value in ast.iter_fields(node):
@@ -283,7 +294,15 @@ class PythonSource:
                     setattr(
                         node, field_name, list(self.code_statements(statements=value))
                     )
-        return ast.dump(tree)
+        self.code_trees[renames] = tree
+        return tree
+
+    def code(self, *, renames: RenameMap) -> str:
+        """
+        :param renames: The renames to apply first.
+        :return: :meth:`code_tree`, dumped as text.
+        """
+        return ast.dump(self.code_tree(renames=renames))
 
     @staticmethod
     def code_statements(*, statements: list[ast.stmt]) -> Iterator[ast.stmt]:
@@ -470,6 +489,28 @@ class PythonSource:
             if token.type
             in (tokenize.NAME, tokenize.OP, tokenize.NUMBER, tokenize.STRING)
         )
+
+    def tokens_on_lines(
+        self, *, first: int, end: int
+    ) -> tuple[tokenize.TokenInfo, ...]:
+        """
+        :param first: The number of the first line, counted from one.
+        :param end: The number of the line after the last.
+        :return: The :attr:`significant_tokens` starting on those lines.
+        """
+        return self.significant_tokens[
+            bisect_left(self.significant_token_lines, first) : bisect_left(
+                self.significant_token_lines, end
+            )
+        ]
+
+    @cached_property
+    def significant_token_lines(self) -> tuple[int, ...]:
+        """
+        The line each of :attr:`significant_tokens` starts on, in the same order, which
+        never decreases.
+        """
+        return tuple(token.start[0] for token in self.significant_tokens)
 
     @staticmethod
     def is_identifier(*, token: tokenize.TokenInfo) -> bool:
