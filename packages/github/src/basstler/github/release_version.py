@@ -20,11 +20,12 @@ from krrood.exceptions import DataclassException
 
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.locations import ReleaseRepositoryLocation
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import BasstlerRepositoryLocation
 from basstler.package_map import Distribution
+from basstler.shared_read import SharedRead
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 from basstler.git.command_options import GitOption
@@ -322,14 +323,21 @@ class PublishedReleases:
     The remote's name or URL.
     """
 
+    def listing_attempt(self) -> GitCommandResult:
+        """
+        :return: The remote's listing of its tags, failed when it cannot be read.
+        """
+        return self.git.attempt(
+            "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
+        )
+
     def latest(self) -> ReleaseVersion | None:
         """
         :return: The highest released version, ``None`` before the first release.
+        :raises GitCommandFailed: If the remote cannot be read.
         """
         return self.latest_listed(
-            listed=self.git.run(
-                "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
-            )
+            listed=self.listing_attempt().raise_if_failed().output
         )
 
     def latest_if_reachable(self) -> ReleaseVersion | None:
@@ -337,9 +345,7 @@ class PublishedReleases:
         :return: The highest released version, ``None`` before the first release or
             when the remote cannot be reached.
         """
-        listed = self.git.attempt(
-            "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
-        )
+        listed = self.listing_attempt()
         return self.latest_listed(listed=listed.output) if listed.succeeded else None
 
     @staticmethod
@@ -360,6 +366,36 @@ class PublishedReleases:
         """
         latest = self.latest()
         return installed is not None and latest is not None and installed < latest
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReleaseListing(SharedRead[GitCommandResult]):
+    """
+    The listing of :attr:`releases`, made once in a process.
+    """
+
+    releases: PublishedReleases
+    """
+    The releases listed.
+    """
+
+    def read(self) -> GitCommandResult:
+        return self.releases.listing_attempt()
+
+
+@dataclass(frozen=True, kw_only=True)
+class SharedPublishedReleases(PublishedReleases):
+    """
+    The releases a remote had when something in this process first asked.
+    """
+
+    def listing_attempt(self) -> GitCommandResult:
+        """
+        :meth:`PublishedReleases.listing_attempt`, made once in this process.
+        """
+        return ReleaseListing(
+            releases=PublishedReleases(git=self.git, remote=self.remote)
+        ).answer()
 
 
 @dataclass(frozen=True, kw_only=True)
