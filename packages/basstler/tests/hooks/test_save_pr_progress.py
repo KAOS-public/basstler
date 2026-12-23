@@ -13,10 +13,13 @@ from enum import StrEnum
 import pytest
 
 from basstler.environment import GitHubCredentialVariable
+from basstler.git.commands import GitCommandRunner
+from basstler.git.local_repository import LocalRepository
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.personal_notes.progress_notes import (
     NoGitHubCredentialError,
 )
+from basstler.personal_notes.session_start_steps import ProgressNote
 from basstler.plan.size_limits import DocumentMeasure
 
 from basstler_testing.constants.notes import (
@@ -236,3 +239,37 @@ def test_the_projects_commit_hooks_do_not_stop_the_save(
 
     assert result.returncode == 0, result.stderr
     assert saved_progress(progress_repository) == progress
+
+
+# %% where the progress is saved and read
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ("-b", "team/a-topic"),
+        (ScratchBranch.INITIAL,),
+        ("-B", ScratchBranch.PERSONAL_NOTES),
+        ("--detach",),
+    ],
+    ids=["a pull request's branch", "the default branch", "the notes branch", "none"],
+)
+def test_the_hooks_save_progress_where_the_session_start_reads_it(
+    progress_repository: ScratchRepository, arguments: tuple[str, ...]
+):
+    """
+    Both name one file for a branch, and none for the same checkouts.
+    """
+    progress_repository.run_git("checkout", "--quiet", *arguments)
+    note = ProgressNote.of_checkout(
+        repository=LocalRepository(
+            git=GitCommandRunner(working_directory=progress_repository.project_root)
+        ),
+        notes_branch_name=ScratchBranch.PERSONAL_NOTES,
+    )
+
+    saved_at = progress_repository.configuration_output(
+        command="pr_progress_path || true"
+    )
+
+    assert saved_at.strip() == ("" if note is None else note.path.as_posix())

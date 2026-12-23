@@ -24,6 +24,7 @@ from basstler.session_tool import BuiltInTool, GitHubTool, SessionTool
 from basstler.personal_notes.session_start_steps import (
     CitedNamesCheck,
     PersonalNotesLoading,
+    PullRequestProgressLoading,
     SessionRulesLoading,
 )
 from basstler.setup.checks import (
@@ -117,6 +118,7 @@ class NotesContribution(PackageContribution):
             ),
             SessionRulesLoading(),
             PersonalNotesLoading(),
+            PullRequestProgressLoading(),
             CitedNamesCheck(),
             PluginUpdatesReport(),
             SetupVerdict(),

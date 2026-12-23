@@ -69,7 +69,7 @@ class ClaudeLocalSection(MarkedSection):
     The personal notes, as loaded from the notes branch.
     """
 
-    PULL_REQUEST_PROGRESS = "PR-PROGRESS"
+    PULL_REQUEST_PROGRESS = LocalInstructionsSection.PULL_REQUEST_PROGRESS.value
     """
     The current branch's pull request progress notes.
     """

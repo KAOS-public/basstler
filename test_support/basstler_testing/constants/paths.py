@@ -131,6 +131,21 @@ class DatasetLocation(PathEnumeration):
     default branch and path on a remote named ``notes``.
     """
 
+    LOCAL_INSTRUCTIONS_OF_SAVED_PROGRESS = (
+        DIRECTORY / "local-instructions" / "pull-request-progress.md"
+    )
+    """
+    The section a session start writes of the progress ``- Next: a step``, saved for the
+    branch ``work`` and read from a remote named ``notes``.
+    """
+
+    LOCAL_INSTRUCTIONS_OF_NO_PROGRESS = (
+        DIRECTORY / "local-instructions" / "no-pull-request-progress.md"
+    )
+    """
+    The section it writes where that branch has no saved progress.
+    """
+
     NOTES_CITING_RETIRED_NAMES = (
         DIRECTORY / "document-references" / "notes-citing-retired-names.md"
     )

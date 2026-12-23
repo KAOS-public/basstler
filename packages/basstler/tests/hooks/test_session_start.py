@@ -39,6 +39,7 @@ from basstler.personal_notes import access, session_notes
 from basstler.personal_notes.session_start_steps import (
     CitedNamesCheck,
     PersonalNotesLoading,
+    PullRequestProgressLoading,
 )
 import basstler.document_references
 import basstler.github
@@ -2998,10 +2999,11 @@ def test_the_notes_rows_stand_first_in_the_summary(
 
     assert result.returncode == 0, result.stderr
     labels = [line.strip().partition(":")[0] for line in result.stdout.splitlines()]
-    assert labels[1:4] == [
+    assert labels[1:5] == [
         PersonalNotesLoading.summary_label,
         CitedNamesCheck.summary_label,
         SummaryLine.LOCAL_SETTINGS,
+        PullRequestProgressLoading.summary_label,
     ]
 
 
