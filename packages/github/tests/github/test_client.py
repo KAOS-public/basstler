@@ -5,6 +5,7 @@ refusals and where its credential comes from.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -450,6 +451,22 @@ def test_a_read_asked_again_reports_each_wait(api_server, quick_client):
     response = quick_client.attempt_get(path=USER.target)
 
     assert response.waits == tuple(quick_client.retry_policy.delays())
+
+
+def test_a_read_asked_again_waits_as_long_as_the_policy_says(
+    api_server, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Each wait is made, not only reported.
+    """
+    api_server.responses[str(USER)] = CannedResponse.bad_gateway()
+    client = GitHubRestClient(token=TOKEN, api_root=api_server.root)
+    waited: list[float] = []
+    monkeypatch.setattr(time, "sleep", waited.append)
+
+    client.attempt_get(path=USER.target)
+
+    assert waited == [delay.total_seconds() for delay in client.retry_policy.delays()]
 
 
 def test_a_read_answered_at_once_reports_no_wait(api_server, quick_client):

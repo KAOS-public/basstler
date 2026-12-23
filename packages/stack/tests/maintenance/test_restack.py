@@ -250,6 +250,31 @@ def test_a_branch_whose_parent_moved_is_integrated_and_pushed(
     assert child.pushed_commit == after
 
 
+def test_a_branch_is_integrated_where_git_merges_only_by_fast_forward(
+    fork_checkout: ForkCheckout,
+):
+    """
+    A person's setting for their own merges does not stop a restack.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
+    )
+    fork_checkout.git.run("config", "merge.ff", "only")
+
+    outcomes = restack(
+        a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    assert child.outcome is RestackOutcome.PUSHED
+    assert child.pushed_commit == fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+    )
+
+
 def test_a_conflicting_integration_pushes_nothing_and_names_the_files(
     fork_checkout: ForkCheckout,
 ):
