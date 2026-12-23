@@ -10,7 +10,7 @@ from pathlib import Path
 
 from basstler.git.branch import Branch
 from basstler.github.login_lending import GitHubLoginLendingRunner
-from basstler.github.repository import GitHubAddress, Repository
+from basstler.github.repository import HasRemoteRoot, Repository
 from basstler.plan.dependencies import PlanDirectory, RepositoryPlansReader
 from basstler.plan.item_bootstrap.documents import ProjectCheckout
 from basstler.personal_notes.access import NotesRepositoryAccess
@@ -28,7 +28,7 @@ This module's logger, which says why a repository's plans could not be read.
 
 
 @dataclass(frozen=True, kw_only=True)
-class NotesBranchPlansReader(RepositoryPlansReader):
+class NotesBranchPlansReader(RepositoryPlansReader, HasRemoteRoot):
     """
     Fetches another repository's notes branch, with ``gh``'s login lent to git, and
     writes its plans' manifests out where a :class:`PlanDirectory` reads them; notes
@@ -43,11 +43,6 @@ class NotesBranchPlansReader(RepositoryPlansReader):
     notes_branch_name: str
     """
     The name of the branch every repository keeps its notes on.
-    """
-
-    remote_root: str = GitHubAddress.WEB
-    """
-    Where repositories are fetched from, as :meth:`Repository.clone_url_under` takes it.
     """
 
     @classmethod

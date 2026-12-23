@@ -553,6 +553,19 @@ class HasRepository:
 
 
 @dataclass(frozen=True, kw_only=True)
+class HasRemoteRoot:
+    """
+    Something that fetches repositories or pushes to them.
+    """
+
+    remote_root: str = GitHubAddress.WEB
+    """
+    Where repositories are fetched from and pushed to, as
+    :meth:`Repository.clone_url_under` takes it.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class IssueReference(HasRepository):
     """
     One issue or pull request, named by its repository and the number GitHub numbers

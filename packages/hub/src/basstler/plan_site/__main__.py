@@ -41,7 +41,7 @@ from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
     PullRequestSource,
 )
-from basstler.github.repository import GitHubAddress, Repository
+from basstler.github.repository import GitHubAddress, HasRemoteRoot, Repository
 from basstler.locations import PathEnumeration, ProjectLocation
 from basstler.plan.dependencies import (
     DependencyResolver,
@@ -299,7 +299,7 @@ class PublishedPlan:
     """
 
 
-@dataclass(kw_only=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteSection[SectionCard: ProgressCard](ABC):
     """
     One part of the site: the pages it writes under the site's root, and the card that
@@ -347,7 +347,7 @@ class SiteSection[SectionCard: ProgressCard](ABC):
         TextFile(path=directory / SiteFile.PAGE).write(text=html)
 
 
-@dataclass(kw_only=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositorySite(SiteSection[RepositorySummary]):
     """
     One repository's plans: their pages plus the index linking them.
@@ -364,53 +364,54 @@ class RepositorySite(SiteSection[RepositorySummary]):
     repository's plans can be read.
     """
 
-    plans_directory: Path = field(init=False)
-    """
-    The notes branch's ``plans`` directory, checked out with one subdirectory per plan.
-    """
-
-    plan_directory: PlanDirectory = field(init=False)
-    """
-    The same plans, as the ``<plan-id>/<item-id>`` entries of any one of them resolve
-    against.
-    """
-
-    repository_rules: RepositoryRules = field(init=False)
-    """
-    The rules every plan of the repository follows, as its notes branch holds them.
-    """
-
     builder_login: str | None = field(default=None, kw_only=True)
     """
     The GitHub login of the person building the site, ``None`` when it is unknown.
     """
 
-    model_scale: ModelScale = field(init=False)
-    """
-    The builder's own scale for the models plan items are recommended on; the notes
-    branch's default when the builder picked none or is unknown.
-    """
-
     published_plans: dict[str, PublishedPlan] = field(init=False, default_factory=dict)
     """
-    Each plan :meth:`build` rendered, by its id.
+    Each plan the last :meth:`build` rendered, by its id.
     """
 
-    def __post_init__(self) -> None:
+    @cached_property
+    def plans_directory(self) -> Path:
         """
-        Check the plans out of the notes branch and load them, the repository's rules
-        and the builder's model scale.
+        The notes branch's ``plans`` directory, checked out with one subdirectory per
+        plan.
+
+        :raises PlansCheckoutFailedError: If git cannot check it out.
         """
-        self.plans_directory = self.notes.check_out_plans()
-        self.plan_directory = PlanDirectory(
+        return self.notes.check_out_plans()
+
+    @cached_property
+    def plan_directory(self) -> PlanDirectory:
+        """
+        The same plans, as the ``<plan-id>/<item-id>`` entries of any one of them
+        resolve against.
+        """
+        return PlanDirectory(
             directory=self.plans_directory,
             repository=self.notes.repository,
             other_repositories=self.other_repositories,
         )
-        self.repository_rules = RepositoryRules.from_file(
+
+    @cached_property
+    def repository_rules(self) -> RepositoryRules:
+        """
+        The rules every plan of the repository follows, as its notes branch holds them.
+        """
+        return RepositoryRules.from_file(
             path=self.plans_directory / ProjectLocation.PLAN_RULES.name
         )
-        self.model_scale = ModelScaleSetting.from_plans_directory(
+
+    @cached_property
+    def model_scale(self) -> ModelScale:
+        """
+        The builder's own scale for the models plan items are recommended on; the notes
+        branch's default when the builder picked none or is unknown.
+        """
+        return ModelScaleSetting.from_plans_directory(
             plans_directory=self.plans_directory, login=self.builder_login
         ).scale
 
@@ -441,9 +442,10 @@ class RepositorySite(SiteSection[RepositorySummary]):
             for source in sources
             if source.directory_name not in skipped
         }
-        self.published_plans = {
-            plan.dependencies.plan.id: plan for plan in published.values()
-        }
+        self.published_plans.clear()
+        self.published_plans.update(
+            {plan.dependencies.plan.id: plan for plan in published.values()}
+        )
         repository_directory = output / str(self.notes.repository)
         for directory_name, plan in published.items():
             self.write_page(
@@ -599,8 +601,8 @@ class RepositorySite(SiteSection[RepositorySummary]):
         )
 
 
-@dataclass(kw_only=True)
-class HubSite(SiteSection[SiteSummary]):
+@dataclass(frozen=True, kw_only=True)
+class HubSite(SiteSection[SiteSummary], HasRemoteRoot):
     """
     The whole site: the hub page over every repository the hub file lists.
     """
@@ -613,12 +615,6 @@ class HubSite(SiteSection[SiteSummary]):
     publication_scope: PublicationScope
     """
     Which of the listed repositories the site may publish.
-    """
-
-    remote_root: str = GitHubAddress.WEB.value
-    """
-    Where the listed repositories are fetched from, as
-    :meth:`Repository.clone_url_under` takes it.
     """
 
     priority_policy: PriorityPolicy | None = None
@@ -732,13 +728,13 @@ class HubSite(SiteSection[SiteSummary]):
                 builder_login=self.builder_login,
                 other_repositories=listed,
             )
+            listed.add(repository=repository, plans=site.plan_directory)
         except PlansCheckoutFailedError as failure:
             logger.warning(failure.error_message())
             return RepositorySummary.left_out(
                 name=str(repository),
                 reason=f"cannot check out its plans: {failure.error_output}",
             )
-        listed.add(repository=repository, plans=site.plan_directory)
         return site
 
     def build_repository(
