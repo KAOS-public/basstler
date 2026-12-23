@@ -133,13 +133,13 @@ class NeutralBase(StrEnum):
 @dataclass(frozen=True, kw_only=True)
 class UnfrozenDataclassChecker(ParsedFileChecker):
     """
-    Finds dataclasses that are not frozen though no method of theirs changes a field.
+    Finds dataclasses that are not frozen though their file never changes a field.
 
     A class with another base is left out: the base may be what keeps it unfrozen.
     """
 
     description: str = (
-        "is a dataclass that is not frozen and never changes itself; freeze it"
+        "is a dataclass that is not frozen though its file never changes it; freeze it"
     )
 
     changing_methods: frozenset[str] = frozenset(
@@ -171,6 +171,7 @@ class UnfrozenDataclassChecker(ParsedFileChecker):
                 and self.is_unfrozen_dataclass(definition=node)
                 and self.has_only_neutral_bases(definition=node)
                 and not self.changes_itself(definition=node)
+                and not self.is_set_from_outside(definition=node, module=module)
             ):
                 yield node
 
@@ -209,6 +210,24 @@ class UnfrozenDataclassChecker(ParsedFileChecker):
             self.is_change_of_self(node=node)
             for method in definition.body
             for node in ast.walk(method)
+        )
+
+    @staticmethod
+    def is_set_from_outside(*, definition: ast.ClassDef, module: ast.Module) -> bool:
+        """
+        :return: Whether the module assigns to an attribute named as a field of the class.
+        """
+        fields = {
+            statement.target.id
+            for statement in definition.body
+            if isinstance(statement, ast.AnnAssign)
+            and isinstance(statement.target, ast.Name)
+        }
+        return any(
+            isinstance(node, ast.Attribute)
+            and isinstance(node.ctx, ast.Store)
+            and node.attr in fields
+            for node in ast.walk(module)
         )
 
     def is_change_of_self(self, *, node: ast.AST) -> bool:

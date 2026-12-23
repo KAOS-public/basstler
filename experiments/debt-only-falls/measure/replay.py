@@ -28,6 +28,11 @@ FIRST_HELD_OUT_MERGE = "f3b4e95c06d17d18f497271ba0d41382bce6529e"
 The merge of #499, the first held-out one on main.
 """
 
+LAST_HELD_OUT_MERGE = "f5622eafe2d728d18bdaadb458cf2bca61564c58"
+"""
+The merge of #560, where the replayed history ends.
+"""
+
 # %% the replay
 
 if __name__ == "__main__":
@@ -41,7 +46,7 @@ if __name__ == "__main__":
     else:
         commits = [
             commit
-            for commit in history.commits(branch="origin/main")
+            for commit in history.commits(branch=LAST_HELD_OUT_MERGE)
             if FIRST_HELD_OUT <= (commit.pull_request_number or 0) <= LAST_HELD_OUT
         ]
     if limit:

@@ -2032,6 +2032,11 @@ class DebtExample(PathEnumeration):
     A class and its method renamed, the offending call edited.
     """
 
+    RESTRUCTURED = DIRECTORY / "restructured"
+    """
+    A method turned into a longer function, its offending statement edited.
+    """
+
     ADDED = DIRECTORY / "added"
     """
     A second method breaking the rule the first one breaks.

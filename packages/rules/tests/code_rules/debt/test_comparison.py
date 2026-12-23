@@ -87,6 +87,7 @@ def places(violations: tuple[PlacedViolation, ...]) -> list[tuple[str, str]]:
             [],
             [("getattr", "AttributeReader.read_attribute")],
         ),
+        (DebtExample.RESTRUCTURED, [], [], [("try-except", "main")]),
         (DebtExample.ADDED, [("getattr", "Reader.read_twice")], [], []),
         (DebtExample.FIXED, [], [("getattr", "Reader.read")], []),
         (DebtExample.EDITED_AROUND, [], [], [("getattr", "Reader.read")]),

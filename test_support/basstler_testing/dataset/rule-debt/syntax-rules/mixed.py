@@ -73,3 +73,19 @@ def reads(owner: object, name: str) -> object:
     Breaks the rule on getattr.
     """
     return getattr(owner, name)
+
+
+@dataclass
+class Clock:
+    """
+    Is set from outside, so it may stay mutable.
+    """
+
+    hour: int
+
+
+def set_clock(clock: Clock) -> None:
+    """
+    Changes the clock.
+    """
+    clock.hour = 1

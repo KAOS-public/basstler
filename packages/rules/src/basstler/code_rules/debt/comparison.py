@@ -71,6 +71,23 @@ class CommitSources:
             self.meanings[violation] = self.read_meaning_around(violation=violation)
         return self.meanings[violation]
 
+    @cached_property
+    def statements(self) -> dict[PlacedViolation, CodeMeaning]:
+        """
+        The answers of :meth:`statement_of` so far.
+        """
+        return {}
+
+    def statement_of(self, *, violation: PlacedViolation) -> CodeMeaning:
+        """
+        :return: What the statement on the violation's line says.
+        """
+        if violation not in self.statements:
+            self.statements[violation] = self.outline(path=violation.path).meaning_at(
+                first_line=violation.line, last_line=violation.line
+            )
+        return self.statements[violation]
+
     def read_meaning_around(self, *, violation: PlacedViolation) -> CodeMeaning:
         """
         :return: :meth:`meaning_around`, read from the file.
@@ -306,7 +323,7 @@ class ChangedSources:
 
     least_similarity: float = 0.5
     """
-    How alike two definitions must be to count as one that was renamed and edited.
+    How alike two pieces of code must be to count as one that was renamed and edited.
     """
 
     @cached_property
@@ -426,11 +443,20 @@ class ChangedSources:
 
     def similarity(self, base: PlacedViolation, head: PlacedViolation) -> float:
         """
-        :return: How alike the definitions holding the two violations are, from 0 to 1.
+        :return: How alike the definitions holding the two violations are, or for two in
+            one file the statements breaking the rule if those are more alike, from 0 to
+            1.
         """
-        return self.base.meaning_around(violation=base).similarity_to(
+        of_definitions = self.base.meaning_around(violation=base).similarity_to(
             self.head.meaning_around(violation=head)
         )
+        head_path = self.head_path_by_base_path.get(base.path, base.path)
+        if head_path != head.path or not head.path.match(CheckedFile.PYTHON_SOURCE):
+            return of_definitions
+        of_statements = self.base.statement_of(violation=base).similarity_to(
+            self.head.statement_of(violation=head)
+        )
+        return max(of_definitions, of_statements)
 
     @cached_property
     def base_definition_digests(self) -> frozenset[str]:

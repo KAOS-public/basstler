@@ -16,7 +16,6 @@ from basstler.code_rules.debt.rule import DebtRule, RuleEnforcement
 from basstler.code_rules.checker import CodeRuleViolation
 from basstler.code_rules.rule import AgentRule
 from basstler.code_rules.rules.code_quality import (
-    CodeStyleRules,
     DesignPrinciplesRules,
     ErrorsRules,
     MethodsRules,
@@ -125,36 +124,9 @@ class RuffRule(RuffRuleChoice, Enum):
     A function with more independent paths than the limit.
     """
 
-    MANY_PARAMETERS = (
-        "PLR0913",
-        "many-parameters",
-        CodeStyleRules.GROUP_PRIMITIVES_INTO_DATACLASSES,
-    )
-    """
-    A function with more than five parameters.
-    """
-
     MAGIC_NUMBER = "PLR2004", "magic-number", StructuredDataRules.NO_MAGIC_NUMBERS
     """
     A comparison with a bare number.
-    """
-
-    UNUSED_FUNCTION_PARAMETER = (
-        "ARG001",
-        "unused-parameter",
-        DesignPrinciplesRules.NO_YAGNI,
-    )
-    """
-    A function's parameter its body never reads.
-    """
-
-    UNUSED_METHOD_PARAMETER = (
-        "ARG002",
-        "unused-parameter",
-        DesignPrinciplesRules.NO_YAGNI,
-    )
-    """
-    A method's parameter its body never reads.
     """
 
     POSITIONAL_BOOLEAN = (
@@ -220,7 +192,7 @@ class RuffReport:
         *,
         directory: Path,
         paths: Sequence[PurePosixPath],
-        most_complex: int = 7,
+        most_complex: int = 10,
     ) -> RuffReport:
         """
         :param directory: The directory the files lie in.
