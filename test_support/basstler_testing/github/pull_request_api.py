@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from http import HTTPStatus
 from typing import Any
 
 from basstler.github.client import HttpMethod
 from basstler.github.credential import CredentialProvider
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
@@ -21,6 +22,11 @@ from basstler.github.repository_access import GitHubRepository, PullRequestListS
 from basstler.github.states import RestPullRequestState
 
 from basstler_testing.constants.paths import DatasetLocation
+
+RETRY_TIME = datetime(2027, 1, 1, 12, 30, tzinfo=UTC)
+"""
+When :func:`rate_limited` says to call again.
+"""
 
 # %% pull request objects
 
@@ -100,4 +106,19 @@ def refusal(repository: Repository, status: HTTPStatus) -> GitHubRequestFailed:
         method=HttpMethod.GET,
         path=f"/{repository.api_path}",
         credential_origin=CredentialProvider.CALLER,
+    )
+
+
+def rate_limited(repository: Repository) -> GitHubRateLimitReached:
+    """
+    :param repository: The repository whose details are read.
+    :return: The read of its details, not answered until :data:`RETRY_TIME`.
+    """
+    return GitHubRateLimitReached(
+        status=HTTPStatus.FORBIDDEN,
+        detail="",
+        method=HttpMethod.GET,
+        path=f"/{repository.api_path}",
+        credential_origin=CredentialProvider.CALLER,
+        retry_time=RETRY_TIME,
     )
