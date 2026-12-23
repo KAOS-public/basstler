@@ -879,6 +879,20 @@ class GitCommandRunner:
             Path(line).resolve() for line in found.output.splitlines()
         ] == [directory.resolve(), Path(common_directory).resolve()]
 
+    def tracks(self, *, file: Path) -> bool:
+        """
+        :param file: A file.
+        :return: Whether the repository of the working directory holds it, committed or
+            added; not where another repository, or none, does.
+        """
+        return self.attempt(
+            GitOption.LITERAL_PATHS,
+            "ls-files",
+            GitOption.FAIL_IF_UNTRACKED,
+            GitOption.END_OF_OPTIONS,
+            file.absolute().as_posix(),
+        ).succeeded
+
     def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
         :param message: The merge commit's message.

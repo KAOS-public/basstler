@@ -13,6 +13,7 @@ from basstler.code_rules.checker import CodeRuleChecker
 from basstler.code_rules.fixes import FixableChecker
 from basstler.code_rules.rule import Section
 from basstler.code_rules.rule_module import RuleModule
+from basstler.git.commands import GitCommandRunner
 from basstler.playbook.playbook import DefaultPlaybook, Playbook, PlaybookFile
 from basstler.playbook.ruleset import Ruleset
 
@@ -95,9 +96,9 @@ class ProjectCodeRules:
 @dataclass(frozen=True, kw_only=True)
 class ProjectFiles:
     """
-    Files of one project, held to the rules that project chose; those of another
-    repository than the current directory's to every installed rule, as reading a
-    playbook runs its code.
+    Files of one project, held to the rules that project chose; to every installed rule
+    where its playbook is not one the current directory's repository tracks, as reading
+    a playbook runs its code.
     """
 
     playbook_file: PlaybookFile
@@ -131,9 +132,13 @@ class ProjectFiles:
         """
         Whether the project chose its rules in a playbook that is not run.
         """
+        current_directory = Path.cwd()
         return (
             self.playbook_file.is_present
-            and not self.playbook_file.is_of_current_repository
+            and self.playbook_file.project_root.resolve() != current_directory
+            and not GitCommandRunner(working_directory=current_directory).tracks(
+                file=self.playbook_file.path
+            )
         )
 
     @cached_property
@@ -158,8 +163,8 @@ class ProjectFiles:
         if self.leaves_playbook_unread:
             return (
                 f"{self.playbook_file.path.as_posix()} was not read, because reading it "
-                "runs its code and it is in another repository than the current "
-                "directory; every rule of the installed basstler packages was used. Run "
+                "runs its code and the repository of the current directory does not "
+                "track it; every rule of the installed basstler packages was used. Run "
                 f"the command from {root} to use the rules chosen there."
             )
         if self.playbook_file.is_present or not found_violations:

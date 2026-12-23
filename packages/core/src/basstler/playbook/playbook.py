@@ -142,16 +142,6 @@ class PlaybookFile:
         )
 
     @property
-    def is_of_current_repository(self) -> bool:
-        """
-        Whether the project lies in the repository of the current directory, whose code
-        the user chose to run; without any repository, whether neither lies in one.
-        """
-        return self.repository_root_above(
-            directory=self.project_root
-        ) == self.repository_root_above(directory=Path.cwd())
-
-    @property
     def path(self) -> Path:
         """
         Where the module is, whether or not it exists.
