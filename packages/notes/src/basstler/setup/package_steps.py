@@ -6,11 +6,12 @@ plugin's, and remove the environments no project uses any more.
 from __future__ import annotations
 
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
+from types import MappingProxyType
 
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
@@ -186,20 +187,38 @@ class AbandonedEnvironmentRemoval(ChangingStep):
             environments=tuple(look.environment for look in looks if look.succeeded),
             action=PackageEnvironment.remove_if_abandoned,
         )
-        removed = " ".join(
-            removal.environment.directory.as_posix()
-            for removal in removals
-            if removal.succeeded
+        return self.row_of(
+            removed=tuple(
+                removal.environment.directory
+                for removal in removals
+                if removal.succeeded
+            ),
+            not_removed={
+                attempt.environment.directory: attempt.failure
+                for attempt in (*looks, *removals)
+                if attempt.failure is not None
+            },
         )
-        failures = ", ".join(
-            f"{attempt.environment.directory.as_posix()} "
-            f"({SummaryRow.reason_of(error=attempt.failure)})"
-            for attempt in (*looks, *removals)
-            if attempt.failure is not None
-        )
+
+    @staticmethod
+    def row_of(
+        *,
+        removed: tuple[Path, ...],
+        not_removed: Mapping[Path, BaseException] = MappingProxyType({}),
+    ) -> StepReport:
+        """
+        :param removed: The directories of the environments that were removed.
+        :param not_removed: Those that could not be looked at or removed, and why.
+        :return: The row naming each.
+        """
+        directories = " ".join(directory.as_posix() for directory in removed)
         line = (
-            f"removed {removed} - their projects are gone"
+            f"removed {directories} - their projects are gone"
             if removed
             else "none removed"
+        )
+        failures = ", ".join(
+            f"{directory.as_posix()} ({SummaryRow.reason_of(error=error)})"
+            for directory, error in not_removed.items()
         )
         return StepReport(line=f"{line}; not removed: {failures}" if failures else line)
