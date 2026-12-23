@@ -132,6 +132,71 @@ class ChangeForecast:
         )
 
 
+# %% the signs a forecast is made of
+
+
+@dataclass(frozen=True, kw_only=True)
+class ChangeSigns:
+    """
+    What points to each file a piece of work may change, sign by sign, each from zero to
+    one.
+    """
+
+    work: WorkDescription
+    """
+    The work.
+    """
+
+    named: Mapping[PurePosixPath, float]
+    """
+    The files its description names, each counting less the more files one name stands
+    for.
+    """
+
+    changed_with_named: Mapping[PurePosixPath, float]
+    """
+    The share of the changes touching the :attr:`named` files that touched each file.
+    """
+
+    similar: Mapping[PurePosixPath, float]
+    """
+    The share of the earlier changes most like the description that touched each file.
+    """
+
+    same_plan: Mapping[PurePosixPath, float]
+    """
+    The share of its plan's earlier changes that touched each file.
+    """
+
+    often_changed: Mapping[PurePosixPath, float]
+    """
+    The share of the newest changes that touched each file.
+    """
+
+    def forecast(self, *, weights: ForecastWeights) -> ChangeForecast:
+        """
+        :param weights: How much each sign is believed.
+        :return: How likely the work changes each file, taking the signs as independent
+            of each other.
+        """
+        unlikelihoods: defaultdict[PurePosixPath, float] = defaultdict(lambda: 1.0)
+        for weight, shares in (
+            (weights.named, self.named),
+            (weights.changed_with_named, self.changed_with_named),
+            (weights.similar, self.similar),
+            (weights.same_plan, self.same_plan),
+            (weights.often_changed, self.often_changed),
+        ):
+            for path, share in shares.items():
+                unlikelihoods[path] *= 1 - weight * share
+        return ChangeForecast(
+            work=self.work,
+            likelihoods={
+                path: 1 - unlikelihood for path, unlikelihood in unlikelihoods.items()
+            },
+        )
+
+
 # %% forecasting
 
 
@@ -194,26 +259,22 @@ class ChangeForecaster:
         :param work: Work that has not started.
         :return: How likely it changes each file.
         """
-        named = self.named_paths(wording=Wording(text=work.text))
-        signs = (
-            (self.weights.named, named),
-            (self.weights.changed_with_named, self.changed_with(paths=named)),
-            (self.weights.similar, self.changed_by_similar(text=work.text)),
-            (self.weights.same_plan, self.changed_by_plan(work=work)),
-            (self.weights.often_changed, self.often_changed),
-        )
-        unlikelihoods: defaultdict[PurePosixPath, float] = defaultdict(lambda: 1.0)
-        for weight, shares in signs:
-            for path, share in shares.items():
-                unlikelihoods[path] *= 1 - weight * share
-        return ChangeForecast(
-            work=work,
-            likelihoods={
-                path: 1 - unlikelihood for path, unlikelihood in unlikelihoods.items()
-            },
-        )
+        return self.signs(work=work).forecast(weights=self.weights)
 
-    # %% the signs
+    def signs(self, *, work: WorkDescription) -> ChangeSigns:
+        """
+        :param work: Work that has not started.
+        :return: What points to each file it may change.
+        """
+        named = self.named_paths(wording=Wording(text=work.text))
+        return ChangeSigns(
+            work=work,
+            named=named,
+            changed_with_named=self.changed_with(paths=named),
+            similar=self.changed_by_similar(text=work.text),
+            same_plan=self.changed_by_plan(work=work),
+            often_changed=self.often_changed,
+        )
 
     def named_paths(self, *, wording: Wording) -> dict[PurePosixPath, float]:
         """

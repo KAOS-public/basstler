@@ -130,6 +130,11 @@ class ConcurrentPair(ValidatedJSONModel):
     The one that started while the first was running.
     """
 
+    paths_changed_at_later_start: tuple[str, ...]
+    """
+    The files the earlier one's own commits had changed when the later one started.
+    """
+
     has_text_conflict: bool | None
     """
     Whether git could not merge the two; ``None`` when history no longer shows it.
@@ -138,6 +143,12 @@ class ConcurrentPair(ValidatedJSONModel):
     conflicting_paths: tuple[str, ...]
     """
     The files both changed that git could not merge.
+    """
+
+    paths_conflicting_by_the_pair_alone: tuple[str, ...]
+    """
+    Those of :attr:`conflicting_paths` in which neither head conflicts with what the
+    other was built on, so nothing but the two pull requests is the cause.
     """
 
     shared_definitions: tuple[str, ...]

@@ -91,6 +91,11 @@ SAMPLE_DIRECTORY = "dataset"
 The directories of test samples, some of which hold code that does not parse.
 """
 
+COMMIT_DATE_MARK = "written "
+"""
+What the line dating a commit starts with, which no path of the repository does.
+"""
+
 # %% pull requests
 
 
@@ -223,9 +228,14 @@ class Work:
         """
         The commit its own changes are measured from.
         """
-        return self.git.merge_base(
-            first=self.foundations[-1], second=self.listed.head
-        )
+        return self.fork_point_of(commit=self.listed.head)
+
+    def fork_point_of(self, *, commit: str) -> str:
+        """
+        :param commit: One of its own commits.
+        :return: The commit its own changes until then are measured from.
+        """
+        return self.git.merge_base(first=self.foundations[-1], second=commit)
 
     @cached_property
     def changed_paths(self) -> frozenset[str]:
@@ -243,6 +253,42 @@ class Work:
                 self.listed.head,
             ).splitlines()
         )
+
+    @cached_property
+    def paths_by_commit_date(self) -> dict[datetime, set[str]]:
+        """
+        The files its own commits change, by when each commit was written.
+        """
+        paths: defaultdict[datetime, set[str]] = defaultdict(set)
+        written_at = self.start
+        for line in self.git.run(
+            "-c",
+            "core.quotePath=false",
+            "log",
+            GitOption.NO_MERGES,
+            "--no-renames",
+            GitOption.NAME_ONLY,
+            f"--format={COMMIT_DATE_MARK}%aI",
+            self.listed.head,
+            *(f"^{foundation}" for foundation in self.foundations),
+        ).splitlines():
+            if line.startswith(COMMIT_DATE_MARK):
+                written_at = datetime.fromisoformat(line.removeprefix(COMMIT_DATE_MARK))
+            elif line:
+                paths[written_at].add(line)
+        return paths
+
+    def paths_changed_before(self, *, moment: datetime) -> set[str]:
+        """
+        :param moment: When other work started.
+        :return: The files its commits written until then change.
+        """
+        return {
+            path
+            for written_at, paths in self.paths_by_commit_date.items()
+            if written_at < moment
+            for path in paths
+        }
 
     @cached_property
     def changed_definitions(self) -> frozenset[str]:
@@ -621,11 +667,28 @@ class HistoryRecorder:
             for path in conflicting or ()
             if PurePosixPath(path).name in both_changed
         )
+        explained_by_others = {
+            path
+            for work, commit, other_commit in (
+                (earlier, *commits),
+                (later, *reversed(commits)),
+            )
+            if shared
+            for path in self.conflicting_paths(
+                first=other_commit, second=work.fork_point_of(commit=commit)
+            )
+        }
         return ConcurrentPair(
             earlier_number=earlier.listed.number,
             later_number=later.listed.number,
+            paths_changed_at_later_start=tuple(
+                sorted(earlier.paths_changed_before(moment=later.start))
+            ),
             has_text_conflict=None if conflicting is None else bool(shared),
             conflicting_paths=shared,
+            paths_conflicting_by_the_pair_alone=tuple(
+                path for path in shared if path not in explained_by_others
+            ),
             shared_definitions=tuple(
                 sorted(earlier.changed_definitions & later.changed_definitions)
             ),

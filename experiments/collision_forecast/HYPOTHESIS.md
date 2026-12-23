@@ -76,3 +76,28 @@ All on the test pull requests, for text conflicts:
 - Number 1 or number 4 fails: the forecast is not worth its code, whatever the rest says.
 - Numbers 2 or 3 fail while 1 and 4 hold: it is useful for *choosing* work but its warnings
   should not be shown as such. Reported as partly refuted.
+
+## Dated notes
+
+**2026-12-23, after looking at the older 70 % only, before the test was run.**
+
+- 147 of the 450 pull requests have an item written before they started; 103 of them tune,
+  44 test. No number of the test pull requests has been looked at.
+- Two overlapping pull requests for one and the same item are left out as well: claims are
+  what keeps those apart.
+- A text conflict of two heads can come from a third pull request: one head took it in, the
+  other did not. A stricter count is therefore reported *beside* the first truth, never in
+  its place: files that conflict although neither head conflicts with what the other was
+  built on ("by the pair alone"). A conflicting file also has to be changed by both.
+- On the older pull requests the forecast from descriptions alone orders the pairs hardly
+  better than chance, whatever the weights, and so do models fitted to them. The test is run
+  all the same, with the setting that does best on the older ones.
+- One more variant is measured beside the promised one, with the same numbers as target:
+  *with branches*. Work that already runs has a branch, so what its own commits had changed
+  by the moment the later work starts is known and need not be forecast. Only the later work
+  is forecast from its description. It is reported apart, because the hypothesis above speaks
+  of descriptions only.
+- One more way to count, for all methods: *one at a time*. At each start the work meets the
+  four most recently started pull requests that are still open. A method may let it start or
+  make it wait. Seats kept is the share of starts it lets go; collisions left is the share of
+  the conflicts with those four that the let-go starts still have.
