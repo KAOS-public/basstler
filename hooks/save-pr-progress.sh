@@ -116,7 +116,7 @@ merge_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" show_merged_progress
 "${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
 
 # PERSONAL_NOTES_REFERENCE: see the note in save-personal-notes.sh.
-git worktree add --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+add_notes_worktree --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${PROGRESS_PATH}")"
 cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
@@ -128,7 +128,7 @@ cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
   --remote "$(git config "branch.${BRANCH}.remote" || echo origin)" \
   --keep "${BRANCH}" \
   || echo "Pruning finished branches' progress notes failed (above); saving without it." >&2
-git -C "${SCRATCH_DIR}" add --all -- "${PR_PROGRESS_DIRECTORY}"
+git -C "${SCRATCH_DIR}" add --force --all -- "${PR_PROGRESS_DIRECTORY}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
   record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
