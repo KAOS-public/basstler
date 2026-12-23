@@ -13,9 +13,11 @@ import builtins
 import importlib.util
 import inspect
 import json
+import math
 import os
 import signal
 import sys
+import time
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -235,6 +237,11 @@ class Probe:
     After how many seconds a test is stopped, zero for never.
     """
 
+    ends_at: float = math.inf
+    """
+    The time, in seconds since the epoch, after which no further test starts.
+    """
+
     allows_missing_names: bool = False
     """
     Whether a test file importing a name the code lacks still loads.
@@ -303,6 +310,7 @@ class Probe:
         self.test_directories = tuple(settings["test_directories"])
         self.allows_missing_names = settings["allows_missing_names"]
         self.seconds_per_test = settings["seconds_per_test"]
+        self.ends_at = settings["ends_at"]
         if self.recorded_files:
             self.record_lines()
 
@@ -370,7 +378,7 @@ class Probe:
             level: int = 0,
         ) -> object:
             importer = str((globals or {}).get("__file__", ""))
-            if level or not name.startswith("basstler") or not self.is_test(importer):
+            if level or not self.is_test(importer):
                 return original(name, globals, locals, fromlist, level)
             if fromlist and not self.is_importable(name):
                 stand_in = ModuleType(name)
@@ -379,6 +387,8 @@ class Probe:
                 )
                 return stand_in
             module = original(name, globals, locals, fromlist, level)
+            if not fromlist or not self.is_own_code(sys.modules[name]):
+                return module
             present = {word for word in fromlist or () if hasattr(module, word)}
             for word in set(fromlist or ()) - present - {"*"}:
                 setattr(module, word, MissingName(f"{name}.{word}"))
@@ -395,6 +405,17 @@ class Probe:
         return all(
             importlib.util.find_spec(".".join(parts[: count + 1])) is not None
             for count in range(len(parts))
+        )
+
+    def is_own_code(self, module: ModuleType) -> bool:
+        """
+        :return: Whether *module* is a file of the checkout, not of its environment.
+        """
+        path = module.__spec__.origin if module.__spec__ else None
+        return (
+            path is not None
+            and path.startswith(self.root)
+            and "site-packages" not in path
         )
 
     def is_test(self, path: str) -> bool:
@@ -515,9 +536,11 @@ class Probe:
 
     def pytest_runtest_teardown(self, item: Any) -> None:
         """
-        Let the test clean up in peace.
+        Let the test clean up in peace, and start no other once the time is up.
         """
         signal.alarm(0)
+        if time.time() > self.ends_at:
+            item.session.shouldstop = "the time is up"
 
     def pytest_fixture_setup(self, fixturedef: Any, request: Any) -> None:
         """
@@ -623,6 +646,7 @@ def pytest_configure(config: Any) -> None:
     """
     Hand pytest the probe as a plugin.
     """
+    PROBE.start()
     if PROBE.allows_missing_names:
         PROBE.import_allowing_missing_names()
     config.pluginmanager.register(PROBE, "basstler-claims-probe")

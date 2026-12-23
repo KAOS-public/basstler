@@ -11,7 +11,7 @@ import tempfile
 import time
 from collections.abc import Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path, PurePosixPath
@@ -329,6 +329,11 @@ class ProbeSettings:
     After how many seconds one test is stopped.
     """
 
+    ends_at: float = 1e12
+    """
+    The time, in seconds since the epoch, after which no further test starts.
+    """
+
     stops_at_failure: bool = False
     """
     Whether the first failure ends the run.
@@ -348,6 +353,7 @@ class ProbeSettings:
             "test_directories": list(TestDirectory),
             "allows_missing_names": self.allows_missing_names,
             "seconds_per_test": self.seconds_per_test,
+            "ends_at": self.ends_at,
         }
 
 
@@ -521,11 +527,19 @@ class SuiteCheckout:
         :return: What they wrote together.
         """
         started = time.monotonic()
+        timed = replace(settings, ends_at=time.time() + seconds_to_start)
 
         def result_of(files: TestFiles) -> SuiteResult:
             if time.monotonic() - started > seconds_to_start:
                 return SuiteResult(endings={}, files_left_out=files.paths)
-            return self.run_group(files=files, settings=settings, timeout=timeout)
+            result = self.run_group(files=files, settings=timed, timeout=timeout)
+            if time.time() < timed.ends_at:
+                return result
+            begun = {TestFiles.file_of(test=test) for test in result.endings}
+            return replace(
+                result,
+                files_left_out=tuple(set(files.paths) - begun),
+            )
 
         with ThreadPoolExecutor(max_workers=processes) as pool:
             parts = list(

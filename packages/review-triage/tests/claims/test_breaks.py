@@ -1,0 +1,93 @@
+"""
+Tests of the breaks made of changed lines.
+"""
+
+from __future__ import annotations
+
+from pathlib import PurePosixPath
+
+import pytest
+
+from basstler.claims.breaks import BreakChoice, BreakKind, CodeBreak
+from basstler.claims.source_change import ChangedCode, CodeText
+from basstler.text_file import TextFile
+from basstler_testing.constants.paths import DatasetLocation
+
+# %% the changed file
+
+
+@pytest.fixture
+def code() -> ChangedCode:
+    """
+    The sample project's changed file.
+    """
+    return ChangedCode(
+        path=PurePosixPath("src/prices.py"),
+        base=CodeText(
+            text=TextFile(path=DatasetLocation.CLAIMS / "base/src/prices.py").read()
+        ),
+        head=CodeText(
+            text=TextFile(path=DatasetLocation.CLAIMS / "head/src/prices.py").read()
+        ),
+    )
+
+
+def breaks_of(
+    *, code: ChangedCode, way: BreakChoice, function: str
+) -> set[tuple[BreakKind, str, str]]:
+    """
+    :return: Each break of *function*, with the code replaced and what replaces it.
+    """
+    return {
+        (one.kind, one.original.strip(), one.replacement.strip())
+        for one in way.breaks_of(code=code)
+        if one.function == function
+    }
+
+
+# %% the breaks
+
+
+def test_a_changed_condition_is_forced_both_ways(code: ChangedCode) -> None:
+    found = breaks_of(code=code, way=BreakChoice.CHOSEN, function="first")
+    assert {
+        (BreakKind.CONDITION_TRUE, "not prices", "True"),
+        (BreakKind.CONDITION_FALSE, "not prices", "False"),
+    } <= found
+
+
+def test_a_changed_line_is_put_back_as_the_base_had_it(code: ChangedCode) -> None:
+    assert breaks_of(code=code, way=BreakChoice.CHOSEN, function="total") == {
+        (
+            BreakKind.UNDONE,
+            "return sum(prices) - discount",
+            "return sum(prices) + discount",
+        )
+    }
+
+
+def test_the_usual_breaks_swap_operators_and_results(code: ChangedCode) -> None:
+    assert breaks_of(code=code, way=BreakChoice.USUAL, function="total") == {
+        (
+            BreakKind.OPERATOR_SWAPPED,
+            "sum(prices) - discount",
+            "(sum(prices) + discount)",
+        ),
+        (BreakKind.RESULT_NONE, "sum(prices) - discount", "None"),
+    }
+
+
+@pytest.mark.parametrize("way", BreakChoice)
+def test_every_break_leaves_a_valid_file_that_means_something_else(
+    code: ChangedCode, way: BreakChoice
+) -> None:
+    def means_something_else(one: CodeBreak) -> bool:
+        broken = CodeText(text=one.broken_text(text=code.head.text))
+        return broken.is_valid and broken.meaning != code.head.meaning
+
+    assert all(map(means_something_else, way.breaks_of(code=code)))
+
+
+def test_an_unchanged_file_has_no_break(code: ChangedCode) -> None:
+    unchanged = ChangedCode(path=code.path, base=code.head, head=code.head)
+    assert BreakChoice.USUAL.breaks_of(code=unchanged) == ()

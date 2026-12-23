@@ -122,6 +122,11 @@ class DatasetLocation(PathEnumeration):
     The dataset directory itself.
     """
 
+    CLAIMS = DIRECTORY / "claims"
+    """
+    A small project before and after a change, in a directory each.
+    """
+
     NOTES_CITING_RETIRED_NAMES = (
         DIRECTORY / "document-references" / "notes-citing-retired-names.md"
     )

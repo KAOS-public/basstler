@@ -53,7 +53,8 @@ class Step(StrEnum):
     INSTALL = "copies and environments"
     RECORD = "tests at the head"
     COMPARE = "tests on the base"
-    BREAK = "breaks"
+    FIRST_BREAKS = "breaks"
+    FURTHER_BREAKS = "breaks only the further ways make"
 
 
 @dataclass(kw_only=True)
@@ -112,7 +113,8 @@ class Investigation:
 
     ways: tuple[BreakChoice, ...] = (BreakChoice.CHOSEN,)
     """
-    The ways of choosing the breaks tried.
+    The ways of choosing the breaks tried: those of the first way before those only the
+    others make.
     """
 
     minutes: float = 9.0
@@ -123,6 +125,11 @@ class Investigation:
     processes: int = field(default_factory=lambda: os.cpu_count() or 1)
     """
     How many test processes run at once.
+    """
+
+    checkout_type: type[SuiteCheckout] = SuiteCheckout
+    """
+    How a copy of a commit is made ready to run its tests.
     """
 
     report: Callable[[str], None] = field(default=lambda text: None)
@@ -187,7 +194,7 @@ class Investigation:
         times.end(step=Step.COMPARE)
         breaks = ChosenBreak.all_of(files=self.change.code, ways=self.ways)
         self.report(f"{len(claims)} claims about tests; {len(breaks)} breaks to try")
-        results = BreakTrial(
+        trial = BreakTrial(
             checkouts=heads,
             recorded=recorded,
             importer_distances={
@@ -198,8 +205,20 @@ class Investigation:
                 one.identifier for one in self.test_change.added_or_edited
             ),
             deadline=started + self.minutes * 60,
-        ).results(breaks=breaks)
-        times.end(step=Step.BREAK)
+        )
+        results = trial.results(
+            breaks=tuple(one for one in breaks if self.ways[0] in one.ways)
+        )
+        times.end(step=Step.FIRST_BREAKS)
+        if len(self.ways) > 1:
+            results += replace(
+                trial,
+                deadline=time.monotonic() + self.minutes * 60,
+                first_position=len(results),
+            ).results(
+                breaks=tuple(one for one in breaks if self.ways[0] not in one.ways)
+            )
+            times.end(step=Step.FURTHER_BREAKS)
         return ClaimsDocument(
             title=self.title,
             base=self.base,
@@ -229,9 +248,9 @@ class Investigation:
         for commit in commits:
             copy = copies.enter_context(ScratchWorktree.added_to(git=self.git))
             copy.run("checkout", GitOption.QUIET, GitOption.DETACH, commit)
-            checkouts.append(SuiteCheckout(git=copy))
+            checkouts.append(self.checkout_type(git=copy))
         with ThreadPoolExecutor(max_workers=self.processes) as pool:
-            list(pool.map(SuiteCheckout.install, checkouts))
+            list(pool.map(lambda checkout: checkout.install(), checkouts))
         *heads, base = checkouts
         return tuple(heads), base
 

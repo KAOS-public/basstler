@@ -180,6 +180,11 @@ class BreakTrial:
     The recorded running time of the tests tried on one break at most.
     """
 
+    first_position: int = 0
+    """
+    The place of the first break among all those tried in the same copies.
+    """
+
     trusted_tests: set[str] = field(default_factory=set)
     """
     The tests seen to pass alone without any break.
@@ -287,7 +292,7 @@ class BreakTrial:
         path = checkout.root / chosen.code_break.path
         text = chosen.code.head.text
         TextFile(path=path).write(text=chosen.code_break.broken_text(text=text))
-        os.utime(path, (FIRST_BROKEN_TIME + position,) * 2)
+        os.utime(path, (FIRST_BROKEN_TIME + position + 1,) * 2)
         failed = ""
         estimate = sum(self.recorded.endings[test].seconds for test in tests)
         for group in self.groups_of(tests=tests):
@@ -357,6 +362,6 @@ class BreakTrial:
                     lambda numbered: self.result_of(
                         chosen=numbered[1], position=numbered[0], idle=idle
                     ),
-                    enumerate(breaks),
+                    enumerate(breaks, start=self.first_position),
                 )
             )
