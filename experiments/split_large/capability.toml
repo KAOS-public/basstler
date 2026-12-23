@@ -9,6 +9,19 @@
 
 source = "pull request 486"
 
+[below]
+name = "git-names"
+source = "pull request 622"
+title = "Name a commit range's ends as GitCommit and add review triage's git options"
+reason = """
+This is pull request 622, already open on its own; pull request 486 stands on it. A range
+of commits held its two ends as plain text and now holds them as commits, and four options
+of git that later parts use get a name."""
+judgement = "look"
+look_at = [
+    "PromotionContextReader.context_of now asks git for the commit its branch name stands for",
+]
+
 # %% where the triage starts
 
 [[part]]
@@ -97,6 +110,7 @@ places = [
     "packages/github/src/basstler/github/wire_form.py",
     "packages/github/tests/github/test_wire_form.py",
     "packages/reviews/src/basstler/upstream_reviews/readers.py",
+    "packages/notes/tests/review_comments/test_owner_words.py",
     "packages/review-triage/tests/review_triage/test_base_branch_merges.py::ReviewedHistory.reviews",
     "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_the_changes_start_at_the_viewers_last_submitted_review",
     "packages/review-triage/tests/review_triage/test_base_branch_merges.py::test_without_a_review_of_the_viewer_the_changes_start_at_the_merge_base",
@@ -365,7 +379,6 @@ places = [
     "packages/review-triage/src/basstler/review_triage/rules.py",
     "packages/review-triage/src/basstler/review_triage/triage.py::PullRequestTriager.rules",
     "packages/review-triage/src/basstler/review_triage/command_line.py::TriagePublication.rule_options",
-    "packages/git/src/basstler/git/command_options.py::GitOption.SHOW_TOP_LEVEL",
     "packages/review-triage/tests/review_triage/test_rules.py",
     "packages/review-triage/tests/review_triage/samples.py::ReviewTriageDataset.RULE_SETTINGS",
     "test_support/basstler_testing/dataset/review-triage/rules/*",
@@ -777,8 +790,6 @@ places = [
     "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.files_mentioning",
     "packages/review-triage/src/basstler/review_triage/commit_tree.py::CommitModules.text_of",
     "packages/review-triage/src/basstler/review_triage/definitions.py::DefinitionSearch",
-    "packages/git/src/basstler/git/command_options.py",
-    "packages/git/src/basstler/git/commands.py::GitOutputMarker",
 ]
 
 [[part.lines]]
@@ -845,7 +856,6 @@ places = [
     "packages/review-triage/src/basstler/review_triage/workspace_packages.py::SharedTestHome",
     "packages/review-triage/src/basstler/review_triage/workspace_packages.py::# %% the tests and their helpers",
     "packages/review-triage/src/basstler/review_triage/workspace_packages.py::TestHomes",
-    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::module_name",
     "packages/review-triage/src/basstler/review_triage/workspace_packages.py::# %% the plan",
     "packages/review-triage/src/basstler/review_triage/workspace_packages.py::PackageSplit",
     "packages/review-triage/src/basstler/review_triage/workspace_packages.py::WorkspacePackagesPlan",
@@ -859,11 +869,11 @@ reason = """
 Nothing uses this yet. A commit made by a script can name the script's plan in its message,
 and pull request 492 replays that plan to prove the commit mechanical."""
 judgement = "look"
-look_at = ["No test covers it here"]
+look_at = ["PlanRecord.recorded_in: which lines of a commit message count as naming a plan"]
 places = [
     "packages/review-triage/src/basstler/review_triage/recorded_plans.py",
     "packages/review-triage/src/basstler/review_triage/exceptions.py",
-    "packages/git/src/basstler/git/commands.py::CommitTrailer",
+    "packages/review-triage/tests/review_triage/test_recorded_plans.py",
 ]
 
 [[part]]

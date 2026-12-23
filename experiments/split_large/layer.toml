@@ -1,0 +1,199 @@
+# The other cut, written down only to weigh it: by layer, first what everything needs, then
+# each user of it. It is not built, so nothing says its parts are green.
+#
+# Its places are files wherever a file is small enough to be one part.
+
+source = "pull request 486"
+
+[below]
+name = "git-names"
+source = "pull request 622"
+title = "Name a commit range's ends as GitCommit and add review triage's git options"
+reason = "Pull request 622, already open on its own."
+judgement = "look"
+
+[[part]]
+name = "core"
+title = "Add the shared pieces every package may use"
+reason = "Names of places, pieces of patterns and the enumeration copied from krrood."
+judgement = "none"
+places = ["packages/core/*"]
+
+[[part]]
+name = "github-reviews"
+title = "Read the commit a review was made against"
+reason = "What GitHub says of a review, a refused request and an answer in pieces."
+judgement = "look"
+places = [
+    "packages/github/*",
+    "packages/reviews/*",
+    "packages/notes/*",
+    "test_support/basstler_testing/dataset/upstream-review-responses/*",
+]
+
+[[part]]
+name = "github-changes"
+title = "Read a pull request's changes from any start"
+reason = "The merge base, a given commit, the last commits, or the viewer's last review."
+judgement = "decide"
+places = ["packages/github/src/basstler/github/pull_request_changes.py"]
+
+[[part]]
+name = "source-reading"
+title = "Read more out of a Python file"
+reason = "Everything later parts ask of one file's syntax tree."
+judgement = "look"
+places = ["packages/review-triage/src/basstler/review_triage/python_source.py"]
+
+[[part]]
+name = "definition-reading"
+title = "Read a file's functions and classes as records"
+reason = "The records and the reader that fills them."
+judgement = "look"
+places = [
+    "packages/review-triage/src/basstler/review_triage/definitions.py",
+    "packages/review-triage/tests/review_triage/test_definitions.py",
+]
+
+[[part]]
+name = "definition-index"
+title = "Look definitions up by name"
+reason = "The search and the index over it."
+judgement = "look"
+places = [
+    "packages/review-triage/src/basstler/review_triage/definitions.py::DefinitionSearch",
+    "packages/review-triage/src/basstler/review_triage/definitions.py::SourceDefinitions",
+    "packages/review-triage/src/basstler/review_triage/definitions.py::DefinitionIndex",
+]
+
+[[part]]
+name = "renames"
+title = "Rename dotted paths, file paths and single definitions"
+reason = "The map every judgment applies."
+judgement = "look"
+places = [
+    "packages/review-triage/src/basstler/review_triage/renames.py",
+    "packages/review-triage/tests/review_triage/test_renames.py",
+]
+
+[[part]]
+name = "commit-reading"
+title = "Read the modules of a whole commit"
+reason = "Module paths and searches over one commit."
+judgement = "look"
+places = ["packages/review-triage/src/basstler/review_triage/commit_tree.py"]
+
+[[part]]
+name = "rules"
+title = "Read which rules a project turns on"
+reason = "The rules, the project's settings and the options."
+judgement = "look"
+places = [
+    "packages/review-triage/src/basstler/review_triage/rules.py",
+    "packages/review-triage/tests/review_triage/test_rules.py",
+    "test_support/basstler_testing/dataset/review-triage/rules/*",
+]
+
+[[part]]
+name = "move-detection"
+title = "Find moved modules, files and definitions"
+reason = "Every source of renames beside the words that changed."
+judgement = "look"
+places = [
+    "packages/review-triage/src/basstler/review_triage/detection.py",
+    "packages/review-triage/src/basstler/review_triage/rename_sources.py",
+    "packages/review-triage/src/basstler/review_triage/module_moves.py",
+    "packages/review-triage/src/basstler/review_triage/file_moves.py",
+    "packages/review-triage/src/basstler/review_triage/definition_moves.py",
+    "packages/review-triage/tests/review_triage/test_rename_sources.py",
+    "packages/review-triage/tests/review_triage/test_module_moves.py",
+    "packages/review-triage/tests/review_triage/test_file_moves.py",
+    "test_support/basstler_testing/dataset/review-triage/module-move/*",
+]
+
+[[part]]
+name = "comparison"
+title = "Judge each kind of file"
+reason = "The judgments that need nothing but the renames and the rules."
+judgement = "decide"
+places = [
+    "packages/review-triage/src/basstler/review_triage/comparison.py",
+    "packages/review-triage/tests/review_triage/test_comparison.py",
+    "packages/review-triage/tests/review_triage/samples.py",
+    "test_support/basstler_testing/dataset/review-triage/*",
+]
+
+[[part]]
+name = "move-judgment"
+title = "Judge the modules a definition moved between"
+reason = "The moved definitions and their judgment."
+judgement = "decide"
+places = [
+    "packages/review-triage/src/basstler/review_triage/moved_definitions.py",
+    "packages/review-triage/src/basstler/review_triage/definition_moves.py::DefinitionMoveComparison",
+    "packages/review-triage/tests/review_triage/test_definition_moves.py",
+]
+
+[[part]]
+name = "subclass"
+title = "Follow a class replaced by a new subclass"
+reason = "The substitution and its judgment."
+judgement = "look"
+places = [
+    "packages/review-triage/src/basstler/review_triage/subclass_substitutions.py",
+    "packages/review-triage/tests/review_triage/test_subclass_substitutions.py",
+]
+
+[[part]]
+name = "base-branch"
+title = "Tell a merge of the base branch from the author's change"
+reason = "The files only a merge changed."
+judgement = "decide"
+places = [
+    "packages/review-triage/src/basstler/review_triage/base_branch_merges.py",
+    "packages/review-triage/tests/review_triage/test_base_branch_merges.py",
+    "test_support/basstler_testing/dataset/review-triage/base-branch-merge/*",
+]
+
+[[part]]
+name = "workspace"
+title = "Work out where each file of the old single package went"
+reason = "The first half of the replayed plan."
+judgement = "look"
+places = [
+    "packages/review-triage/src/basstler/review_triage/locations.py",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py",
+    "packages/review-triage/pyproject.toml",
+    "uv.lock",
+]
+
+[[part]]
+name = "plans"
+title = "Replay the plan a commit names"
+reason = "The second half, and the plans a commit's message records."
+judgement = "look"
+places = [
+    "packages/rules/*",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::SharedTestHome",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::TestHomes",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::PackageSplit",
+    "packages/review-triage/src/basstler/review_triage/workspace_packages.py::WorkspacePackagesPlan",
+    "packages/review-triage/src/basstler/review_triage/recorded_plans.py",
+    "packages/review-triage/src/basstler/review_triage/exceptions.py",
+    "packages/review-triage/tests/review_triage/test_recorded_plans.py",
+]
+
+[[part]]
+name = "wiring"
+title = "Triage a pull request with all of it"
+reason = "Here every earlier part is used for the first time, and the command changes."
+judgement = "decide"
+places = [
+    "packages/review-triage/src/basstler/review_triage/triage.py",
+    "packages/review-triage/src/basstler/review_triage/review_samples.py",
+    "packages/review-triage/src/basstler/review_triage/command_line.py",
+    "packages/review-triage/src/basstler/review_triage/command_names.py",
+    "packages/review-triage/src/basstler/templates/*",
+    "packages/review-triage/tests/review_triage/*",
+    "test_support/basstler_testing/dataset/review-triage/pull-request/*",
+]
