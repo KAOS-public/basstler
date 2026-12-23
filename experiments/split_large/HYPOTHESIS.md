@@ -98,3 +98,4 @@ pieces, cuts a pull request in two (proven mechanical, everything else), not int
   got a part for 622 and then parts for 635 and 636. H1, H3, H7 and H8 are measured on the last of these rows.
 - H4b can be read in two ways, because imports are placed by the code that uses them and no rule names them. The report gives both numbers.
 - H4c was measured a second time, on the row rebuilt without a repair after 622 had landed. That measurement was not planned here.
+- 23 December 2026: the four readers of H5 have answered. The readers of the part found 4 and 3 of the 4 faults, those of the whole 4 and 4, so H5 is refuted as written here.
