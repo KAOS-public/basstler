@@ -1,0 +1,95 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 39101,
+  "total_cost_usd": 0.1747104,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 32086,
+   "cache_read_input_tokens": 93664,
+   "output_tokens": 3698,
+   "output_tokens_details": {
+    "thinking_tokens": 1081
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 32086,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 266,
+     "cache_read_input_tokens": 35829,
+     "cache_creation_input_tokens": 3011,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3011
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I fixed a docstring that promised a nonexistent message length cap. In the docs, the example now handles \"no interrupt\" without crashing, asks you instead of hardcoding \"confirmed\", and includes `shell` so it can actually delete files.\nI added a note that the model chooses when to call the tool, so it doesn't enforce approval.\nI added an end-to-end interrupt/resume test with a mocked model; all 8 tests, ruff and mypy pass. The docs site wasn't built.\nThe changes are uncommitted. The tool is Python-only, so say so in the PR description, given the repo's SDK parity goal.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; git show --stat HEAD; git show HEAD; ls; cat AGENTS.md; ls strands-py* src 2>/dev/null | head -50"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/strands-py; cat AGENTS.md; cd src/strands; ls -R vended_tools; cat vended_tools/sleep/*.py; cat types/interrupt.py interrupt.py; cat vended_tools/__init__.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -rn \"handoff\\|ask_user\\|AskUser\" strands-ts/src site/src/content/docs team --include=* -i | grep -iv \"handoff_to_agent\\|swarm\\|multi-agent\" | head -30; grep -n \"interrupt\\|def _\\|class \" strands-py/src/strands/tools/decorator.py | head -60; grep -n \"nterrupt\" -A8 strands-py/src/strands/tools/executors/_executor.py | head -80"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/strands-py/src/strands; ls -R vended_tools; cat vended_tools/sleep/*.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/strands-py/src/strands; cat interrupt.py; grep -n \"def interrupt\" -B3 -A40 types/interrupt.py; grep -n \"def interrupt\\|_Interruptible\\|def _interrupt_id\" -A12 types/tools.py; sed -n 530,690p tools/decorator.py; grep -rn \"_background\\|background\" tools/decorator.py | head; grep -rn \"def interrupt\" . "
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; sed -n '/## Python-Specific/,+80p;/[Ee]xport/p;/complexity/p' strands-py/AGENTS.md | head -90; sed -n 20,70p site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx; grep -n \"Supported in\" -B4 site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx; sed -n 320,352p site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/fix.py <<'EOF'\ndef sub(p, a, b):\n    s = open(p).read(); assert a in s, a; open(p, \"w\").write(s.replace(a, b, 1))\n\nsub(\"strands-py/src/strands/vended_tools/__init__.py\",\n    \"a custom tool name, description, or message length cap.\", \"a custom\\ntool name or description.\")\n\nd = \"site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\"\ns = open(d).read()\na = s.index(\"result = agent(\\\"Delete all .tmp\")\nb = s.index(\"```\", a)\ns = s[:a] + '''result = agent(\"Delete all .tmp files in /workspace.\")\nwhile result.stop_reason == \"interrupt\":\n    responses = [\n        {\n            \"interruptResponse\": {\n                \"interruptId\": interrupt.id,\n                \"response\": input(f\"{interrupt.reason} \"),\n            }\n        }\n        for interrupt in result.interrupts\n    ]\n    result = agent(responses)\n''' + s[b:]\nopen(d, \"w\").write(s)\nsub(d, \"from strands.vended_tools import handoff_to_user\\n\\nagent = Agent(\\n    tools=[handoff_to_user],\",\n       \"from strands.vended_tools import handoff_to_user, shell\\n\\nagent = Agent(\\n    tools=[handoff_to_user, shell],\")\nsub(d, \"continues.\\n\\n**Example:**\", '''continues.\n\nThe model decides when to call this tool, so it does not enforce approval. To\nrequire approval before a specific tool runs, raise an\n[interrupt](../interrupts.mdx) from a hook instead.\n\n**Example:**''')\n\nt = \"strands-py/tests/strands/vended_tools/test_handoff_to_user.py\"\nsub(t, \"from strands.interrupt import\", \"from strands import Agent\\nfrom strands.interrupt import\")\nsub(t, \"from strands.vended_tools.handoff_to_user import handoff_to_user, make_handoff_to_user\\n\",\n       \"from strands.vended_tools.handoff_to_user import handoff_to_user, make_handoff_to_user\\nfrom tests.fixtures.mocked_model_provider import MockedModelProvider\\n\")\nsub(t, \"class TestInputValidation:\", '''class TestAgentLoop:\n    \"\"\"The tool halts a real agent loop and resumes it with the user's reply.\"\"\"\n\n    def test_interrupt_and_resume(self):\n        tool_use = {\"toolUseId\": \"t1\", \"name\": \"handoff_to_user\", \"input\": {\"message\": \"proceed?\"}}\n        model = MockedModelProvider(\n            [\n                {\"role\": \"assistant\", \"content\": [{\"toolUse\": tool_use}]},\n                {\"role\": \"assistant\", \"content\": [{\"text\": \"done\"}]},\n            ]\n        )\n        agent = Agent(model=model, tools=[handoff_to_user], callback_handler=None)\n\n        result = agent(\"go\")\n        assert result.stop_reason == \"interrupt\"\n        assert [interrupt.reason for interrupt in result.interrupts] == [\"proceed?\"]\n\n        result = agent([{\"interruptResponse\": {\"interruptId\": result.interrupts[0].id, \"response\": \"yes\"}}])\n        assert result.stop_reason == \"end_turn\"\n        assert agent.messages[2][\"content\"][0][\"toolResult\"][\"content\"] == [{\"text\": \"yes\"}]\n\n\nclass TestInputValidation:''')\nEOF\npython /tmp/fix.py && ls site/src/content/docs/user-guide/concepts/interrupts.mdx; cd strands-py; python -m pytest -q tests/strands/vended_tools/test_handoff_to_user.py 2>&1 | tail -20\nF=\"src/strands/vended_tools tests/strands/vended_tools/test_handoff_to_user.py\"; ruff check $F; ruff format --check $F; mypy src/strands/vended_tools 2>&1 | tail -5; git -C .. status --short"
+   }
+  }
+ ],
+ "seconds": 39.8,
+ "case": "harness-sdk-4348",
+ "arm": "R",
+ "edits": "diff --git a/site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx b/site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\nindex 89fe07a..a2e2dd6 100644\n--- a/site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\n+++ b/site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\n@@ -366,6 +366,10 @@ by passing back an `interruptResponse` content block with the interrupt ID and\n the user's reply; the tool then returns that reply as its result and the model\n continues.\n \n+The model decides when to call this tool, so it does not enforce approval. To\n+require approval before a specific tool runs, raise an\n+[interrupt](../interrupts.mdx) from a hook instead.\n+\n **Example:**\n \n <Tabs>\n@@ -373,27 +377,27 @@ continues.\n \n ```python\n from strands import Agent\n-from strands.vended_tools import handoff_to_user\n+from strands.vended_tools import handoff_to_user, shell\n \n agent = Agent(\n-    tools=[handoff_to_user],\n+    tools=[handoff_to_user, shell],\n     system_prompt=(\n         \"Before deleting any files, call handoff_to_user to confirm with the user.\"\n     ),\n )\n \n result = agent(\"Delete all .tmp files in /workspace.\")\n-interrupt = result.interrupts[0]\n-print(interrupt.reason)\n-\n-resumed = agent([\n-    {\n-        \"interruptResponse\": {\n-            \"interruptId\": interrupt.id,\n-            \"response\": \"confirmed\",\n+while result.stop_reason == \"interrupt\":\n+    responses = [\n+        {\n+            \"interruptResponse\": {\n+                \"interruptId\": interrupt.id,\n+                \"response\": input(f\"{interrupt.reason} \"),\n+            }\n         }\n-    }\n-])\n+        for interrupt in result.interrupts\n+    ]\n+    result = agent(responses)\n ```\n \n </Tab>\ndiff --git a/strands-py/src/strands/vended_tools/__init__.py b/strands-py/src/strands/vended_tools/__init__.py\nindex e3a8e84..0609525 100644\n--- a/strands-py/src/strands/vended_tools/__init__.py\n+++ b/strands-py/src/strands/vended_tools/__init__.py\n@@ -22,7 +22,8 @@ tool name, description, or memory caps.\n \n The :data:`handoff_to_user` tool pauses the agent loop and surfaces a message to\n the user for human-in-the-loop input; use :func:`make_handoff_to_user` to supply\n-a custom tool name, description, or message length cap.\n+a custom\n+tool name or description.\n \n Example Usage:\n     ```python\ndiff --git a/strands-py/tests/strands/vended_tools/test_handoff_to_user.py b/strands-py/tests/strands/vended_tools/test_handoff_to_user.py\nindex 8827d79..2f4d7ce 100644\n--- a/strands-py/tests/strands/vended_tools/test_handoff_to_user.py\n+++ b/strands-py/tests/strands/vended_tools/test_handoff_to_user.py\n@@ -4,9 +4,11 @@ from types import SimpleNamespace\n \n import pytest\n \n+from strands import Agent\n from strands.interrupt import InterruptException, _InterruptState\n from strands.types.tools import ToolContext\n from strands.vended_tools.handoff_to_user import handoff_to_user, make_handoff_to_user\n+from tests.fixtures.mocked_model_provider import MockedModelProvider\n \n \n def _tool_context(tool_use_id: str = \"id\", interrupt_state: _InterruptState | None = None) -> ToolContext:\n@@ -66,6 +68,28 @@ class TestHandoffBehavior:\n         assert exc_info.value.interrupt.name == \"ask_user\"\n \n \n+class TestAgentLoop:\n+    \"\"\"The tool halts a real agent loop and resumes it with the user's reply.\"\"\"\n+\n+    def test_interrupt_and_resume(self):\n+        tool_use = {\"toolUseId\": \"t1\", \"name\": \"handoff_to_user\", \"input\": {\"message\": \"proceed?\"}}\n+        model = MockedModelProvider(\n+            [\n+                {\"role\": \"assistant\", \"content\": [{\"toolUse\": tool_use}]},\n+                {\"role\": \"assistant\", \"content\": [{\"text\": \"done\"}]},\n+            ]\n+        )\n+        agent = Agent(model=model, tools=[handoff_to_user], callback_handler=None)\n+\n+        result = agent(\"go\")\n+        assert result.stop_reason == \"interrupt\"\n+        assert [interrupt.reason for interrupt in result.interrupts] == [\"proceed?\"]\n+\n+        result = agent([{\"interruptResponse\": {\"interruptId\": result.interrupts[0].id, \"response\": \"yes\"}}])\n+        assert result.stop_reason == \"end_turn\"\n+        assert agent.messages[2][\"content\"][0][\"toolResult\"][\"content\"] == [{\"text\": \"yes\"}]\n+\n+\n class TestInputValidation:\n     \"\"\"The tool validates the ``message`` argument before touching interrupt state.\"\"\"\n \n"
+}
