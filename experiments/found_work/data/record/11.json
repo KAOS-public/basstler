@@ -8,6 +8,7 @@
     "packages/stack/tests/stack/test_merge_probe.py::test_the_stack_check_names_each_branch_with_its_verdict"
   ],
   "expected_failure": "MergeVerdict.UNKNOWN",
+  "seen": "",
   "state": "accepted",
   "note": "fails on 14d07201b"
 }

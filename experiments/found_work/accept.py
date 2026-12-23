@@ -6,11 +6,13 @@ work or already on record, and proves the commit built for one.
 from __future__ import annotations
 
 import json
+import os
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from enum import StrEnum
-from functools import cached_property
+from functools import cached_property, partial
 from pathlib import Path, PurePosixPath
 from typing import Self
 
@@ -327,24 +329,36 @@ class AlreadyInWork(Refusal):
     """
 
     def reason(self, *, recorded: RecordedFinding) -> str | None:
-        finding = recorded.finding
         self.git.fetch(f"+refs/pull/*/head:{HEADS}/*", remote="origin")
-        for reference in self.open_pull_requests():
-            head = self.git.commit_at(reference=f"{HEADS}/{reference.number}")
-            if not self.git.share_history(first=self.main, second=head):
-                print(f"not checked, shares no history with main: #{reference.number}")
-                continue
-            if not self.changes_a_file_named(name=finding.source_path.name, head=head):
-                continue
-            merged = self.git.merge_commit(
-                first=GitCommit(object_hash=self.main),
-                second=GitCommit(object_hash=head),
-                message="The pull request on today's main",
-            )
-            commit = head if merged.conflicted_paths else merged.object_hash
-            if self.tests.run_on(commit=commit, tests=finding.tests).passed:
-                return f"#{reference.number} makes the tests pass"
-        return None
+        finding = recorded.finding
+        merges = {
+            reference.number: self.commit_with_main(head=head)
+            for reference in self.open_pull_requests()
+            for head in [self.git.commit_at(reference=f"{HEADS}/{reference.number}")]
+            if self.changes_file(path=finding.source_path, head=head)
+        }
+        run = partial(self.tests.run_on, tests=finding.tests)
+        with ThreadPoolExecutor(max_workers=os.cpu_count()) as workers:
+            runs = workers.map(lambda commit: run(commit=commit), merges.values())
+            repairing = [
+                f"#{number}"
+                for number, ended in zip(merges, runs, strict=True)
+                if ended.passed
+            ]
+        print(f"ran the tests on {len(merges)} open pull requests")
+        return f"{', '.join(repairing)} makes the tests pass" if repairing else None
+
+    def commit_with_main(self, *, head: str) -> str:
+        """
+        :param head: The head commit of a pull request.
+        :return: The pull request on today's main, or its head where they conflict.
+        """
+        merged = self.git.merge_commit(
+            first=GitCommit(object_hash=self.main),
+            second=GitCommit(object_hash=head),
+            message="The pull request on today's main",
+        )
+        return head if merged.conflicted_paths else merged.object_hash
 
     def open_pull_requests(self) -> tuple[PullRequestReference, ...]:
         """
@@ -358,12 +372,17 @@ class AlreadyInWork(Refusal):
             for record in records
         )
 
-    def changes_a_file_named(self, *, name: str, head: str) -> bool:
+    def changes_file(self, *, path: PurePosixPath, head: str) -> bool:
         """
-        :param name: A file's name, which a file keeps when its directory moves.
+        :param path: A file of main.
         :param head: The head commit of a pull request.
-        :return: Whether the pull request changes a file of that name.
+        :return: Whether the pull request changes the file, told by its name and
+            directory since packages move; one that shares no history with main counts
+            as changing none.
         """
+        if not self.git.share_history(first=self.main, second=head):
+            print(f"not checked, shares no history with main: {head}")
+            return False
         changes = CommitRange(
             git=self.git,
             base_commit=GitCommit(
@@ -371,7 +390,7 @@ class AlreadyInWork(Refusal):
             ),
             head_commit=GitCommit(object_hash=head),
         ).file_changes()
-        return any(change.path.name == name for change in changes)
+        return any(change.path.parts[-2:] == path.parts[-2:] for change in changes)
 
 
 # %% the commands
