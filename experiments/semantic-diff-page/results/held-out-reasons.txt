@@ -1,0 +1,6 @@
+  8062  74% New
+  1552  14% Its code changed
+   987   9% Removed
+   136   1% Only its comments or documentation changed
+    56   1% The import may matter
+    46   0% Moved, and the move may matter

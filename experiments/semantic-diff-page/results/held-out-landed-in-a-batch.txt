@@ -1,0 +1,18 @@
+Four held-out pull requests that landed in one batch merge (#597) and so have no merge commit of their own.
+Measured afterwards with the frozen tool, each against the head of the one it stands on; not in held-out.md.
+#555 e586fcf49..6a0353d58 Left to read: 369 of 356 changed lines of source, 600 of 598 changed lines of tests
+    run 1: 19.1 seconds at load 7.42
+    run 2: 17.0 seconds at load 7.77
+    same bytes
+#556 6a0353d58..a780d8f29 Left to read: 233 of 235 changed lines of source, 454 of 488 changed lines of tests
+    run 1: 22.0 seconds at load 7.60
+    run 2: 21.7 seconds at load 10.12
+    same bytes
+#557 a780d8f29..908e67d0a Left to read: 274 of 279 changed lines of source, 285 of 295 changed lines of tests
+    run 1: 25.9 seconds at load 10.52
+    run 2: 26.7 seconds at load 11.10
+    same bytes
+#558 908e67d0a..b343c065f Left to read: 445 of 422 changed lines of source, 576 of 595 changed lines of tests
+    run 1: 27.4 seconds at load 11.19
+    run 2: 25.9 seconds at load 11.37
+    same bytes

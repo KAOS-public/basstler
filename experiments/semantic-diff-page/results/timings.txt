@@ -1,0 +1,10 @@
+The frozen tool's slowest held-out pull requests and #523, run three times on a machine other programs used too.
+#521 load 11.60: 25.301 seconds, of them 15.485 computing
+#533 load 10.82: 23.614 seconds, of them 15.162 computing
+#523 load 10.77: 115.820 seconds, of them 81.585 computing
+#521 load 12.12: 18.642 seconds, of them 14.775 computing
+#533 load 11.13: 23.176 seconds, of them 16.377 computing
+#523 load 10.63: 102.511 seconds, of them 82.132 computing
+#521 load 8.43: 19.872 seconds, of them 15.347 computing
+#533 load 8.65: 20.539 seconds, of them 15.410 computing
+#523 load 8.44: 110.029 seconds, of them 81.790 computing
