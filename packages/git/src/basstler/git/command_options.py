@@ -360,6 +360,12 @@ class GitOption(StrEnum):
     Lists only the references at the commit given as its value.
     """
 
+    NO_AUTOSTASH = "--no-autostash"
+    """
+    Refuses a merge or rebase uncommitted changes are in the way of, whatever the
+    configuration says about stashing them.
+    """
+
     NO_OVERWRITE_IGNORED = "--no-overwrite-ignore"
     """
     Refuses a merge that would write over a file git ignores.
