@@ -112,7 +112,8 @@ class WaitEnd(JSONSerializable):
 
     held_items: frozenset[str]
     """
-    The open items waiting on it, directly or through others, as ``<plan-id>/<item-id>``.
+    The open items waiting on it, directly or through others, as ``<plan-id>/<item-
+    id>``.
     """
 
     items_held_by_it_alone: frozenset[str]
@@ -165,6 +166,22 @@ class WaitEnd(JSONSerializable):
         return self.item_dependency.item.title
 
     @property
+    def shareable_names(self) -> tuple[str, ...]:
+        """
+        :attr:`names` without an item of another repository, which may be private.
+        """
+        return () if self.kind is WaitEndKind.ELSEWHERE else self.names
+
+    @property
+    def shareable_title(self) -> str:
+        """
+        What a page anyone may open calls it.
+        """
+        if self.kind is WaitEndKind.ELSEWHERE:
+            return "An item of another repository"
+        return self.title or self.name
+
+    @property
     def pull_request(self) -> PullRequestReference | None:
         """
         The pull request waited on, ``None`` when there is none.
@@ -211,9 +228,13 @@ class WaitEnd(JSONSerializable):
             case WaitEndKind.STALLED:
                 return f"Take it up again: /plan-item-resolve {plan_and_item}"
             case WaitEndKind.DEFERRED:
-                return f"Bring it back, or cut it out of the depends_on of {dependents}."
+                return (
+                    f"Bring it back, or cut it out of the depends_on of {dependents}."
+                )
             case WaitEndKind.CIRCLE:
-                return "Cut one dependency between its members; they never end otherwise."
+                return (
+                    "Cut one dependency between its members; they never end otherwise."
+                )
             case WaitEndKind.MISSING:
                 return (
                     f"Nothing will ever land it: name its replacement in, or cut it out "
@@ -225,10 +246,12 @@ class WaitEnd(JSONSerializable):
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": self.kind.value,
-            "names": list(self.names),
-            "title": self.title,
+            "names": list(self.shareable_names),
+            "title": self.shareable_title,
             "pull_request_number": (
-                None if self.pull_request is None else self.pull_request.number
+                None
+                if self.pull_request is None or self.kind is WaitEndKind.ELSEWHERE
+                else self.pull_request.number
             ),
             "held_items": sorted(self.held_items),
             "items_held_by_it_alone": sorted(self.items_held_by_it_alone),

@@ -1,5 +1,7 @@
 """The engine."""
 
+from __future__ import annotations
+
 DISPLACEMENT = 1600
 
 

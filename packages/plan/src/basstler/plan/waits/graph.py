@@ -44,7 +44,9 @@ class WaitGraph:
     """
 
     @classmethod
-    def read(cls, *, plan_directory: PlanDirectory, activity: WorkActivity) -> WaitGraph:
+    def read(
+        cls, *, plan_directory: PlanDirectory, activity: WorkActivity
+    ) -> WaitGraph:
         """
         :param plan_directory: Every plan.
         :param activity: What was read of their items' pull requests and branches.
@@ -76,9 +78,7 @@ class WaitGraph:
         return DependencyGraph.reachable_from(
             plan_id=None,
             references_by_identifier={
-                ItemReference(
-                    plan_id=plan.id, item_identifier=item.identifier
-                ).text: [
+                ItemReference(plan_id=plan.id, item_identifier=item.identifier).text: [
                     DependencyReference.from_text(text=entry).qualified_in(
                         plan_id=plan.id
                     )

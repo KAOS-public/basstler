@@ -1,0 +1,26 @@
+{
+ "reader": "The session that wrote the check, once, from the two diffs and the two items' texts.",
+ "question": "Does the later pull request rely on, change or name something the earlier one brought?",
+ "verdicts": [
+  {"later": 18, "earlier": 11, "needed": true, "why": "Imports Measure and compares against its ITEM_COUNT."},
+  {"later": 66, "earlier": 17, "needed": true, "why": "Splits the module 17 added the dependency classes to, moving 1192 of its lines."},
+  {"later": 74, "earlier": 48, "needed": false, "why": "Both edit the same skill documents; 74 replaces variables in lines 48 neither wrote nor added."},
+  {"later": 98, "earlier": 48, "needed": true, "why": "Rewrites the document loading and the manifest text handling of 48."},
+  {"later": 105, "earlier": 45, "needed": true, "why": "Adds a row to the setup report 45 introduced and a step to its command."},
+  {"later": 115, "earlier": 63, "needed": true, "why": "Keeps the site build of 63 as the only view and changes its tests."},
+  {"later": 141, "earlier": 116, "needed": true, "why": "Turns the draft re-check script of 116 into one for every state."},
+  {"later": 141, "earlier": 122, "needed": true, "why": "Widens the merge workflow of 122 to more events."},
+  {"later": 207, "earlier": 73, "needed": false, "why": "Two paragraphs of a skill document that say nothing of the interpreter 73 finds."},
+  {"later": 208, "earlier": 73, "needed": true, "why": "Runs the setup on Windows, which fails without the interpreter lookup of 73; no line names it."},
+  {"later": 290, "earlier": 223, "needed": true, "why": "Adds files to each package folder 223 made, and names its INSTALLED_PACKAGE."},
+  {"later": 330, "earlier": 331, "needed": true, "why": "Passes the EveryRepository scope of 331 to its local build."},
+  {"later": 331, "earlier": 296, "needed": true, "why": "Moves the visibility reader of 296 to a module of its own and uses it."},
+  {"later": 353, "earlier": 290, "needed": true, "why": "Its focus areas are playbook components of 290."},
+  {"later": 407, "earlier": 123, "needed": true, "why": "Its client is the GitHubRestClient of 123."},
+  {"later": 408, "earlier": 123, "needed": true, "why": "Reads and writes through the client of 123."},
+  {"later": 419, "earlier": 412, "needed": true, "why": "Ranks by the policy 412 redesigned, and changes it."},
+  {"later": 422, "earlier": 290, "needed": false, "why": "Both add a member to one enumeration of test paths; its item says it uses no playbook."},
+  {"later": 422, "earlier": 419, "needed": true, "why": "Shows the ranking 419 writes."},
+  {"later": 485, "earlier": 222, "needed": true, "why": "Its fixes are written with the fix classes of 222."}
+ ]
+}

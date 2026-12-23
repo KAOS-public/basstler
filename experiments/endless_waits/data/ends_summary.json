@@ -1,0 +1,60 @@
+{
+ "read_at": "2026-12-23T08:18+00:00",
+ "corrected": {
+  "open_items": 435,
+  "held_items": 292,
+  "ends": 60,
+  "ends_by_kind": {
+   "waiting for your review": 7,
+   "not started, and startable": 45,
+   "waiting for an answer": 2,
+   "stalled": 2,
+   "in another repository": 2,
+   "does not exist": 1,
+   "deferred": 1
+  },
+  "held_items_by_kind": {
+   "being built": 0,
+   "waiting for your review": 167,
+   "waiting for an answer": 15,
+   "not started, and startable": 178,
+   "stalled": 4,
+   "deferred": 1,
+   "a circle": 0,
+   "does not exist": 1,
+   "in another repository": 3
+  },
+  "share_with_an_end_nobody_works_on": 0.627,
+  "share_held_by_the_first_five_ends": 0.527,
+  "startable_on_a_branch_left_for_review": 29
+ },
+ "as committed": {
+  "open_items": 435,
+  "held_items": 292,
+  "ends": 60,
+  "ends_by_kind": {
+   "being built": 1,
+   "not started, and startable": 45,
+   "stalled": 7,
+   "waiting for your review": 1,
+   "waiting for an answer": 2,
+   "in another repository": 2,
+   "does not exist": 1,
+   "deferred": 1
+  },
+  "held_items_by_kind": {
+   "being built": 121,
+   "waiting for your review": 13,
+   "waiting for an answer": 15,
+   "not started, and startable": 178,
+   "stalled": 68,
+   "deferred": 1,
+   "a circle": 0,
+   "does not exist": 1,
+   "in another repository": 3
+  },
+  "share_with_an_end_nobody_works_on": 0.798,
+  "share_held_by_the_first_five_ends": 0.527,
+  "startable_on_a_branch_left_for_review": 1
+ }
+}

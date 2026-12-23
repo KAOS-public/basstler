@@ -70,7 +70,7 @@ items:
   depends_on:
   - startable
 - id: elsewhere
-  title: An item of another repository
+  title: A secret of another project
   repository: owner/other
   track: track
   status: not started

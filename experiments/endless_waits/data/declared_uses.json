@@ -1,0 +1,2408 @@
+{
+ "standings": {
+  "not both merged": 101,
+  "both merged": 49,
+  "the later item has no pull request": 722,
+  "the dependency has no pull request": 7,
+  "of another repository": 14,
+  "withdrawn before the dependency merged": 8,
+  "both items share one pull request": 1
+ },
+ "sample": [
+  {
+   "later": 18,
+   "earlier": 11
+  },
+  {
+   "later": 66,
+   "earlier": 17
+  },
+  {
+   "later": 74,
+   "earlier": 48
+  },
+  {
+   "later": 98,
+   "earlier": 48
+  },
+  {
+   "later": 105,
+   "earlier": 45
+  },
+  {
+   "later": 115,
+   "earlier": 63
+  },
+  {
+   "later": 141,
+   "earlier": 116
+  },
+  {
+   "later": 141,
+   "earlier": 122
+  },
+  {
+   "later": 207,
+   "earlier": 73
+  },
+  {
+   "later": 208,
+   "earlier": 73
+  },
+  {
+   "later": 290,
+   "earlier": 223
+  },
+  {
+   "later": 330,
+   "earlier": 331
+  },
+  {
+   "later": 331,
+   "earlier": 296
+  },
+  {
+   "later": 353,
+   "earlier": 290
+  },
+  {
+   "later": 407,
+   "earlier": 123
+  },
+  {
+   "later": 408,
+   "earlier": 123
+  },
+  {
+   "later": 419,
+   "earlier": 412
+  },
+  {
+   "later": 422,
+   "earlier": 290
+  },
+  {
+   "later": 422,
+   "earlier": 419
+  },
+  {
+   "later": 485,
+   "earlier": 222
+  }
+ ],
+ "pairs": [
+  {
+   "later": 14,
+   "earlier": 13,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "CheckOutcome",
+    "FAILING",
+    "LEGACY",
+    "RecordedCheck",
+    "ReviewThreadsPageResult",
+    "UpstreamPullRequestReader",
+    "UpstreamPullRequestReport",
+    "current_checks",
+    "unsuccessful"
+   ],
+   "definitions": [
+    "upstream_reviews.py:UpstreamPullRequestReport",
+    "upstream_reviews.py:UpstreamPullRequestReport._render_checks",
+    "upstream_reviews.py:UpstreamPullRequestReport.render",
+    "upstream_reviews.py:_build_report"
+   ],
+   "replaced_line_count": 8,
+   "shared_paths": [
+    "plugin/skills/upstream-reviews/SKILL.md",
+    "src/basstler/upstream_reviews.py",
+    "tests/test_upstream_reviews.py",
+    "tests/upstream_reviews_replay.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "basstler-package/upstream-check-failure-logs",
+     "basstler-package/upstream-pull-request-checks"
+    ]
+   ]
+  },
+  {
+   "later": 18,
+   "earlier": 11,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "ITEM_COUNT",
+    "Measure",
+    "SCRIPT_NAME",
+    "from_file",
+    "maximum",
+    "measure",
+    "without_landed_items"
+   ],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "plugin/hooks/resolve-personal-notes-config.sh",
+    "plugin/skills/plan-create/SKILL.md"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "plan-size-limits/new-plan-when-full",
+     "plan-size-limits/strict-limits-and-item-slices"
+    ]
+   ]
+  },
+  {
+   "later": 66,
+   "earlier": 17,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "ABSENT",
+    "BUILD_DASHBOARD",
+    "DEPENDING_BACK",
+    "DependencyGraph",
+    "DependencyReference",
+    "DependencyResolver",
+    "FixturePlanId",
+    "ForeignItemId",
+    "MalformedDependencyReference",
+    "MissingPlanDirectory",
+    "OTHER",
+    "PLAN_UNDER_TEST_ID",
+    "PULL_REQUEST_DATA",
+    "PlanCommandArguments",
+    "PlanCommandOption",
+    "PlanDirectory",
+    "PlanValidator",
+    "ResolvedDependency",
+    "SYNC_MANIFEST_STATUS",
+    "SelfPlanReference",
+    "StubbedScript",
+    "UnknownDependencyPlan",
+    "UnresolvedDependency",
+    "_add_node_in_another_plan",
+    "_plan_holding",
+    "add_node",
+    "add_to",
+    "card_url",
+    "classify_live_states",
+    "cycle_problems",
+    "dependencies_by_reference",
+    "dependencies_of",
+    "dependency_problem",
+    "duplicate_identifier_problems",
+    "find_cycle",
+    "fixture_manifest",
+    "fixture_plans",
+    "fixture_repository",
+    "foreign_reference",
+    "from_namespace",
+    "identifier_of",
+    "index_of",
+    "invocation_record",
+    "is_in_another_plan",
+    "is_well_formed",
+    "item_problems",
+    "key_of",
+    "locate_plan_page",
+    "manifest_item",
+    "names_another_plan",
+    "node_indices_by_key",
+    "of_dependency",
+    "parse_by_repository",
+    "plan_depending_on",
+    "plans_by_id",
+    "reachable_from",
+    "read_manifest",
+    "read_pull_requests_by_repository",
+    "resolved_dependencies",
+    "schema_version_problems",
+    "supported_version",
+    "test_classified_live_state_is_closed_unmerged_for_a_closed_unlabeled_pull_request",
+    "test_dependency_reference_is_malformed_with_a_second_separator",
+    "test_dependency_reference_is_malformed_with_an_empty_half",
+    "test_dependency_reference_reads_a_bare_item_id",
+    "test_dependency_reference_reads_a_plan_qualified_id",
+    "test_dependency_reference_text_round_trips",
+    "test_plan_directory_does_not_resolve_an_unknown_reference",
+    "test_plan_directory_reads_no_manifest_nothing_has_named",
+    "test_plan_directory_reads_one_plans_manifest_by_id",
+    "test_plan_directory_resolves_an_item_by_reference",
+    "test_plan_indexes_its_items_by_identifier",
+    "test_pull_request_data_parsing_parses_every_repository_and_number",
+    "test_pull_request_data_parsing_reports_repository_and_number_for_a_closed_entry_without_a_merge_timestamp",
+    "test_pull_request_data_parsing_reports_repository_and_number_for_a_missing_state",
+    "test_pull_request_data_parsing_reports_repository_and_number_for_an_invalid_state",
+    "test_validation_accepts_a_dependency_chain_without_a_cycle",
+    "test_validation_accepts_a_reference_into_another_plan",
+    "test_validation_accepts_a_status_in_either_spelling",
+    "test_validation_accepts_a_well_formed_manifest",
+    "test_validation_collects_every_problem_not_just_the_first",
+    "test_validation_rejects_a_cross_plan_reference_with_no_plans_directory",
+    "test_validation_rejects_a_cycle_that_runs_through_another_plan",
+    "test_validation_rejects_a_malformed_reference",
+    "test_validation_rejects_a_non_mapping_manifest_instead_of_crashing",
+    "test_validation_rejects_a_reference_to_the_plans_own_id",
+    "test_validation_rejects_a_same_track_dependency_cycle",
+    "test_validation_rejects_an_empty_manifest_instead_of_crashing",
+    "test_validation_rejects_an_item_depending_on_itself",
+    "test_validation_rejects_an_unknown_item_in_a_known_plan",
+    "test_validation_rejects_an_unknown_plan",
+    "test_validation_rejects_blockers_that_is_not_a_list",
+    "test_validation_rejects_depends_on_that_is_not_a_list",
+    "test_validation_rejects_duplicate_item_ids",
+    "test_validation_rejects_unknown_depends_on",
+    "test_validation_rejects_unknown_status",
+    "test_validation_rejects_unknown_track",
+    "test_validation_rejects_unknown_wave",
+    "test_validation_rejects_wrong_schema_version",
+    "test_validation_reports_a_cycle_from_its_earliest_listed_item",
+    "tooltip_separator",
+    "walked_keys",
+    "wave_problems"
+   ],
+   "definitions": [
+    "build_dashboard.py:DashboardRenderer",
+    "build_dashboard.py:DashboardRenderer.__post_init__",
+    "build_dashboard.py:DashboardRenderer._build_track_stack",
+    "build_dashboard.py:DashboardRenderer._classify_items",
+    "build_dashboard.py:DashboardRenderer._compute_next_steps",
+    "build_dashboard.py:DashboardRenderer._compute_ready_to_review",
+    "build_dashboard.py:DashboardRenderer._dependencies_are_ready",
+    "build_dashboard.py:DashboardRenderer._dependency_chips_of",
+    "build_dashboard.py:DashboardRenderer._live_state_of",
+    "build_dashboard.py:DashboardRenderer.dependencies",
+    "build_dashboard.py:DashboardRenderer.locate_plan_page",
+    "build_dashboard.py:DashboardRenderer.plan_directory",
+    "build_dashboard.py:Dependency",
+    "build_dashboard.py:Dependency.chip",
+    "build_dashboard.py:Dependency.classify_live_state",
+    "build_dashboard.py:Dependency.is_in_another_plan",
+    "build_dashboard.py:Dependency.is_ready_for_dependent_review",
+    "build_dashboard.py:Dependency.is_ready_to_unblock_dependents",
+    "build_dashboard.py:Dependency.live_state",
+    "build_dashboard.py:Dependency.reference",
+    "build_dashboard.py:Dependency.title",
+    "build_dashboard.py:DependencyChip",
+    "build_dashboard.py:DependencyChip.card_url",
+    "build_dashboard.py:DependencyChip.dependency",
+    "build_dashboard.py:DependencyChip.of_dependency",
+    "build_dashboard.py:DependencyChip.tooltip_separator",
+    "build_dashboard.py:DependencyChip.unresolved",
+    "build_dashboard.py:DependencyGraph",
+    "build_dashboard.py:DependencyGraph._add_node_in_another_plan",
+    "build_dashboard.py:DependencyGraph._plan_holding",
+    "build_dashboard.py:DependencyGraph.add_node",
+    "build_dashboard.py:DependencyGraph.find_cycle",
+    "build_dashboard.py:DependencyGraph.graph",
+    "build_dashboard.py:DependencyGraph.index_of",
+    "build_dashboard.py:DependencyGraph.key_of",
+    "build_dashboard.py:DependencyGraph.node_indices_by_key",
+    "build_dashboard.py:DependencyGraph.plan_directory",
+    "build_dashboard.py:DependencyGraph.plan_id",
+    "build_dashboard.py:DependencyGraph.reachable_from",
+    "build_dashboard.py:DependencyGraph.walked_keys",
+    "build_dashboard.py:DependencyReference",
+    "build_dashboard.py:DependencyReference.from_text",
+    "build_dashboard.py:DependencyReference.is_well_formed",
+    "build_dashboard.py:DependencyReference.item_identifier",
+    "build_dashboard.py:DependencyReference.names_another_plan",
+    "build_dashboard.py:DependencyReference.plan_id",
+    "build_dashboard.py:DependencyReference.separator",
+    "build_dashboard.py:DependencyReference.text",
+    "build_dashboard.py:DependencyResolver",
+    "build_dashboard.py:DependencyResolver.__post_init__",
+    "build_dashboard.py:DependencyResolver.classify_live_states",
+    "build_dashboard.py:DependencyResolver.dependencies_by_reference",
+    "build_dashboard.py:DependencyResolver.dependencies_of",
+    "build_dashboard.py:DependencyResolver.plan",
+    "build_dashboard.py:DependencyResolver.plan_directory",
+    "build_dashboard.py:DependencyResolver.resolve",
+    "build_dashboard.py:DependencyResolver.resolved_dependencies",
+    "build_dashboard.py:InvalidSchemaVersion",
+    "build_dashboard.py:InvalidSchemaVersion.error_message",
+    "build_dashboard.py:InvalidSchemaVersion.supported_version",
+    "build_dashboard.py:Item",
+    "build_dashboard.py:Item.anchor",
+    "build_dashboard.py:Item.from_mapping",
+    "build_dashboard.py:Item.status_and_drift_css_class",
+    "build_dashboard.py:LiveState.classify",
+    "build_dashboard.py:MalformedDependencyReference",
+    "build_dashboard.py:MalformedDependencyReference.dependency_identifier",
+    "build_dashboard.py:MalformedDependencyReference.error_message",
+    "build_dashboard.py:MalformedDependencyReference.item_identifier",
+    "build_dashboard.py:MissingPlanDirectory",
+    "build_dashboard.py:MissingPlanDirectory.dependency_identifier",
+    "build_dashboard.py:MissingPlanDirectory.error_message",
+    "build_dashboard.py:MissingPlanDirectory.item_identifier",
+    "build_dashboard.py:Plan",
+    "build_dashboard.py:Plan.from_mapping",
+    "build_dashboard.py:Plan.items_by_identifier",
+    "build_dashboard.py:PlanCommandArguments",
+    "build_dashboard.py:PlanCommandArguments.add_to",
+    "build_dashboard.py:PlanCommandArguments.from_namespace",
+    "build_dashboard.py:PlanCommandArguments.plan_directory",
+    "build_dashboard.py:PlanCommandArguments.plan_path",
+    "build_dashboard.py:PlanCommandArguments.pull_request_data_path",
+    "build_dashboard.py:PlanCommandArguments.read_manifest",
+    "build_dashboard.py:PlanCommandArguments.read_pull_requests_by_repository",
+    "build_dashboard.py:PlanCommandOption",
+    "build_dashboard.py:PlanCommandOption.PLAN",
+    "build_dashboard.py:PlanCommandOption.PLANS_DIRECTORY",
+    "build_dashboard.py:PlanCommandOption.PULL_REQUEST_DATA",
+    "build_dashboard.py:PlanDirectory",
+    "build_dashboard.py:PlanDirectory.directory",
+    "build_dashboard.py:PlanDirectory.plan",
+    "build_dashboard.py:PlanDirectory.plans_by_id",
+    "build_dashboard.py:PlanDirectory.resolve",
+    "build_dashboard.py:PlanValidationError",
+    "build_dashboard.py:PlanValidationError.error_message",
+    "build_dashboard.py:PlanValidationError.problems",
+    "build_dashboard.py:PlanValidationError.suggest_correction",
+    "build_dashboard.py:PlanValidator",
+    "build_dashboard.py:PlanValidator.cycle_problems",
+    "build_dashboard.py:PlanValidator.dependency_problem",
+    "build_dashboard.py:PlanValidator.duplicate_identifier_problems",
+    "build_dashboard.py:PlanValidator.identifier_of",
+    "build_dashboard.py:PlanValidator.item_identifiers",
+    "build_dashboard.py:PlanValidator.item_problems",
+    "build_dashboard.py:PlanValidator.items",
+    "build_dashboard.py:PlanValidator.manifest",
+    "build_dashboard.py:PlanValidator.plan_directory",
+    "build_dashboard.py:PlanValidator.plan_id",
+    "build_dashboard.py:PlanValidator.schema_version_problems",
+    "build_dashboard.py:PlanValidator.track_identifiers",
+    "build_dashboard.py:PlanValidator.validate",
+    "build_dashboard.py:PlanValidator.wave_identifiers",
+    "build_dashboard.py:PlanValidator.wave_problems",
+    "build_dashboard.py:PullRequestRecord.parse_by_repository",
+    "build_dashboard.py:ResolvedDependency",
+    "build_dashboard.py:ResolvedDependency.chip",
+    "build_dashboard.py:ResolvedDependency.classify_live_state",
+    "build_dashboard.py:ResolvedDependency.is_ready_for_dependent_review",
+    "build_dashboard.py:ResolvedDependency.is_ready_to_unblock_dependents",
+    "build_dashboard.py:ResolvedDependency.item",
+    "build_dashboard.py:ResolvedDependency.live_state",
+    "build_dashboard.py:ResolvedDependency.plan",
+    "build_dashboard.py:ResolvedDependency.repository",
+    "build_dashboard.py:ResolvedDependency.title",
+    "build_dashboard.py:SelfPlanReference",
+    "build_dashboard.py:SelfPlanReference.dependency_identifier",
+    "build_dashboard.py:SelfPlanReference.error_message",
+    "build_dashboard.py:SelfPlanReference.item_identifier",
+    "build_dashboard.py:Track.from_mapping",
+    "build_dashboard.py:UnknownDependencyPlan",
+    "build_dashboard.py:UnknownDependencyPlan.dependency_identifier",
+    "build_dashboard.py:UnknownDependencyPlan.error_message",
+    "build_dashboard.py:UnknownDependencyPlan.item_identifier",
+    "build_dashboard.py:UnresolvedDependency",
+    "build_dashboard.py:UnresolvedDependency.chip",
+    "build_dashboard.py:UnresolvedDependency.classify_live_state",
+    "build_dashboard.py:UnresolvedDependency.is_ready_for_dependent_review",
+    "build_dashboard.py:UnresolvedDependency.is_ready_to_unblock_dependents",
+    "build_dashboard.py:UnresolvedDependency.live_state",
+    "build_dashboard.py:UnresolvedDependency.title",
+    "build_dashboard.py:ValidationProblem",
+    "build_dashboard.py:ValidationProblem.suggest_correction",
+    "build_dashboard.py:Wave.from_mapping",
+    "build_dashboard.py:main",
+    "test_check_dependency_readiness.py:test_main_prints_the_dependency_readiness_of_the_requested_item",
+    "test_check_dependency_readiness.py:test_main_rejects_an_invalid_manifest_instead_of_crashing",
+    "test_check_dependency_readiness.py:test_main_resolves_a_cross_plan_dependency_against_the_plans_directory",
+    "test_sync_manifest_status.py:_run_main",
+    "test_sync_manifest_status.py:test_main_rejects_an_invalid_manifest_instead_of_crashing"
+   ],
+   "replaced_line_count": 1192,
+   "shared_paths": [
+    "plugin/skills/plan-dashboard/SKILL.md",
+    "plugin/skills/plan-dashboard/dependency-readiness.md",
+    "plugin/skills/plan-dashboard/plan-schema.md",
+    "plugin/skills/plan-dashboard/pr-data-fetching.md",
+    "plugin/skills/plan-dashboard/refresh_dashboard.sh",
+    "pyproject.toml",
+    "src/basstler/build_dashboard.py",
+    "src/basstler/exceptions.py",
+    "tests/fixture_plans.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "plan-dashboards/split-build-dashboard",
+     "plan-dashboards/cross-plan-dependencies"
+    ]
+   ]
+  },
+  {
+   "later": 72,
+   "earlier": 57,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "BaseOutcome",
+    "FAST_FORWARDED",
+    "ForkedScratchRepository",
+    "advance_local_default_branch",
+    "advance_upstream",
+    "commit_or_none",
+    "fork_default_branch_tip",
+    "local_default_branch_tip",
+    "local_reference",
+    "publish_default_branch_to",
+    "publish_to_fork",
+    "remote_name",
+    "set_local_default_branch_to",
+    "upstream_tracking_reference"
+   ],
+   "definitions": [
+    "default_branch_sync.py:BaseOutcome",
+    "default_branch_sync.py:DefaultBranchReport",
+    "default_branch_sync.py:DefaultBranchReport.follow_up_rows",
+    "default_branch_sync.py:DefaultBranchReport.fork_publication",
+    "default_branch_sync.py:DefaultBranchSync.catch_up_checked_out_branch",
+    "default_branch_sync.py:DefaultBranchSync.commit_or_none",
+    "default_branch_sync.py:DefaultBranchSync.fetch_quietly",
+    "default_branch_sync.py:DefaultBranchSync.fork_tracking_reference",
+    "default_branch_sync.py:DefaultBranchSync.local_reference",
+    "default_branch_sync.py:DefaultBranchSync.publish_to_fork",
+    "default_branch_sync.py:DefaultBranchSync.run",
+    "default_branch_sync.py:ForkPublication",
+    "default_branch_sync.py:ForkPublication.ALREADY_CURRENT",
+    "default_branch_sync.py:ForkPublication.NO_FORK",
+    "default_branch_sync.py:ForkPublication.PUSHED",
+    "default_branch_sync.py:ForkPublication.REFUSED",
+    "test_default_branch_sync.py:test_catches_the_fork_up_even_when_this_clone_already_is",
+    "test_default_branch_sync.py:test_fast_forwards_a_stale_base_and_the_fork_behind_it",
+    "test_default_branch_sync.py:test_follows_its_own_remote_when_no_upstream_is_named",
+    "test_default_branch_sync.py:test_reports_a_base_that_already_matches",
+    "test_default_branch_sync.py:test_reports_a_refused_push_to_the_fork"
+   ],
+   "replaced_line_count": 76,
+   "shared_paths": [
+    "src/basstler/maintenance/default_branch_sync.py",
+    "tests/maintenance/test_default_branch_sync.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "stack-maintenance/shared-fork-base-fast-forward",
+     "session-notes-infrastructure/fresh-base-at-session-start"
+    ]
+   ]
+  },
+  {
+   "later": 74,
+   "earlier": 48,
+   "is_direct": false,
+   "is_absent": false,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "plugin/hooks/resolve-personal-notes-config.sh",
+    "plugin/skills/add-plan-item/SKILL.md",
+    "plugin/skills/plan-create/SKILL.md",
+    "plugin/skills/plan-item-kickoff/SKILL.md",
+    "plugin/skills/plan-item-mode/SKILL.md",
+    "plugin/skills/plan-item-resolve/SKILL.md"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "plan-tracking-skills/skill-document-links",
+     "stack-maintenance/manifest-currency-first"
+    ]
+   ]
+  },
+  {
+   "later": 81,
+   "earlier": 68,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 12,
+   "shared_paths": [
+    "docs/stack/README.md",
+    "plugin/skills/stacked-pr-maintenance/SKILL.md"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "stack-maintenance/maintenance-skill-steps-only",
+     "stack-maintenance/finish-summary-markdown"
+    ]
+   ]
+  },
+  {
+   "later": 98,
+   "earlier": 48,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "PlanNotWrittenError",
+    "SECOND_ITEM"
+   ],
+   "definitions": [
+    "documents.py:PlanDocuments",
+    "documents.py:PlanDocuments.confirm_written",
+    "documents.py:PlanDocuments.load",
+    "documents.py:PlanDocuments.save",
+    "manifest_text.py:ManifestText",
+    "manifest_text.py:ManifestText.locate_item_block"
+   ],
+   "replaced_line_count": 30,
+   "shared_paths": [
+    "src/basstler/plan/item_bootstrap/documents.py",
+    "src/basstler/plan/item_bootstrap/manifest_text.py",
+    "src/basstler/plan/item_bootstrap/vocabulary.py",
+    "tests/constants/paths.py",
+    "tests/hooks/test_save_plan.py",
+    "tests/plan/item_bootstrap/test_update.py",
+    "tests/plan/test_manifest_tools.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "team-basstler/concurrent-safe-save",
+     "stack-maintenance/manifest-currency-first"
+    ]
+   ]
+  },
+  {
+   "later": 105,
+   "earlier": 45,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "SetupCheckExitCode"
+   ],
+   "definitions": [
+    "report.py:SetupCheck"
+   ],
+   "replaced_line_count": 3,
+   "shared_paths": [
+    "plugin/hooks/resolve-personal-notes-config.sh",
+    "plugin/skills/setup-personal-notes/SKILL.md",
+    "src/basstler/locations.py",
+    "src/basstler/setup/report.py",
+    "src/basstler/setup/steps.py",
+    "tests/hooks/test_check_setup.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "team-basstler/site-for-every-repository",
+     "stack-tooling-install/setup-personal-notes-script"
+    ]
+   ]
+  },
+  {
+   "later": 105,
+   "earlier": 48,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [],
+   "definitions": [
+    "__main__.py:main"
+   ],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "plugin/hooks/resolve-personal-notes-config.sh",
+    "plugin/skills/setup-personal-notes/SKILL.md",
+    "src/basstler/maintenance/commands.py",
+    "tests/constants/paths.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "team-basstler/site-for-every-repository",
+     "stack-maintenance/manifest-currency-first"
+    ]
+   ]
+  },
+  {
+   "later": 105,
+   "earlier": 63,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "BUILD",
+    "CONDITION",
+    "JOBS",
+    "STEPS",
+    "WorkflowJob",
+    "WorkflowKey",
+    "WorkflowStep"
+   ],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "tests/constants/paths.py"
+   ],
+   "named_files": [
+    "plan-site-build.yml"
+   ],
+   "items": [
+    [
+     "team-basstler/site-for-every-repository",
+     "team-basstler/site-action"
+    ]
+   ]
+  },
+  {
+   "later": 115,
+   "earlier": 63,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "SiteDigest"
+   ],
+   "definitions": [
+    "test_build_site.py:hub_site",
+    "test_build_site.py:test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch"
+   ],
+   "replaced_line_count": 1,
+   "shared_paths": [
+    "tests/constants/paths.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "team-basstler/artifact-path-retirement",
+     "team-basstler/site-action"
+    ]
+   ]
+  },
+  {
+   "later": 115,
+   "earlier": 105,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [],
+   "definitions": [
+    "__main__.py:main",
+    "paths.py:DatasetLocation",
+    "report.py:SetupCheck"
+   ],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "plugin/hooks/check-setup.sh",
+    "plugin/hooks/resolve-personal-notes-config.sh",
+    "plugin/skills/setup-personal-notes/SKILL.md",
+    "src/basstler/locations.py",
+    "src/basstler/plan_site/hub.py",
+    "src/basstler/setup/report.py",
+    "src/basstler/setup/steps.py",
+    "tests/constants/paths.py",
+    "tests/hooks/test_check_setup.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "team-basstler/artifact-path-retirement",
+     "team-basstler/site-for-every-repository"
+    ]
+   ]
+  },
+  {
+   "later": 116,
+   "earlier": 105,
+   "is_direct": false,
+   "is_absent": false,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "src/basstler/locations.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "team-basstler/page-draft-recheck",
+     "team-basstler/site-for-every-repository"
+    ]
+   ]
+  },
+  {
+   "later": 120,
+   "earlier": 10,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "ActionsBudget",
+    "WorkflowLimits",
+    "actions_budget",
+    "ceiling",
+    "jobs_per_run",
+    "limits_of"
+   ],
+   "definitions": [
+    "actions_budget.py:ActionsBudget",
+    "actions_budget.py:WorkflowLimits"
+   ],
+   "replaced_line_count": 1,
+   "shared_paths": [
+    ".github/workflows/tests.yml",
+    "src/basstler/actions_budget.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "actions-budget/usage-monitor",
+     "actions-budget/budget-manifest"
+    ]
+   ]
+  },
+  {
+   "later": 122,
+   "earlier": 105,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "DISPATCH",
+    "DispatchWorkflow",
+    "PendingStep",
+    "PlanSiteJob",
+    "PlanSitePublication",
+    "PlanSiteTemplate",
+    "PlanSiteWorkflow",
+    "PublicationReport",
+    "RunListing",
+    "STORE_TOKEN",
+    "TURN_ON_PAGES",
+    "UserStep",
+    "WORKFLOW_RUNS_NONE",
+    "WorkflowFile",
+    "WorkflowLocation",
+    "dispatch_workflow",
+    "initial_branch",
+    "read_latest",
+    "remote_branch",
+    "runs_none",
+    "site_branch",
+    "site_repository",
+    "template_values"
+   ],
+   "definitions": [
+    "locations.py:WorkflowLocation",
+    "paths.py:DatasetLocation",
+    "publication.py:PendingStep",
+    "publication.py:PendingStep.render",
+    "publication.py:PlanSitePublication",
+    "publication.py:PlanSitePublication.publish",
+    "publication.py:PlanSitePublication.runs",
+    "publication.py:PlanSitePublication.site_branch",
+    "publication.py:PlanSitePublication.write",
+    "publication.py:PublicationReport",
+    "publication.py:PublicationReport.render",
+    "publication.py:UserStep",
+    "remote_branch.py:RemoteBranch",
+    "remote_branch.py:RemoteBranch.write",
+    "test_publication.py:Publishing",
+    "test_publication.py:Publishing.publication",
+    "test_publication.py:Publishing.runs",
+    "test_publication.py:Publishing.runs_none",
+    "workflows.py:PlanSiteTemplate"
+   ],
+   "replaced_line_count": 43,
+   "shared_paths": [
+    "plugin/skills/setup-personal-notes/SKILL.md",
+    "src/basstler/locations.py",
+    "src/basstler/maintenance/remote_branch.py",
+    "src/basstler/plan_site/publication.py",
+    "src/basstler/plan_site/workflows.py",
+    "src/basstler/templates/plan_site_dispatch_workflow.yml",
+    "tests/constants/paths.py",
+    "tests/plan_site/test_publication.py"
+   ],
+   "named_files": [
+    "plan_site_dispatch_workflow.yml"
+   ],
+   "items": [
+    [
+     "team-basstler/site-rebuild-on-merge",
+     "team-basstler/site-for-every-repository"
+    ]
+   ]
+  },
+  {
+   "later": 123,
+   "earlier": 104,
+   "is_direct": false,
+   "is_absent": false,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "pyproject.toml",
+    "src/basstler/maintenance/commands.py",
+    "src/basstler/upstream_reviews/action/read.py",
+    "src/basstler/upstream_reviews/readers.py",
+    "tests/plan_site/test_build_site.py",
+    "tests/upstream_reviews/test_action.py",
+    "tests/upstream_reviews/test_command_line.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "basstler-v3/cli-launcher",
+     "basstler-v3/code-rules-light"
+    ]
+   ]
+  },
+  {
+   "later": 141,
+   "earlier": 116,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "DraftRecheckAttribute",
+    "FINISHED",
+    "READY_TITLE",
+    "START_ACTION",
+    "api_url",
+    "browser_page"
+   ],
+   "definitions": [
+    "cards.py:DraftRecheckAttribute",
+    "conftest.py:site",
+    "locations.py:SiteTemplate",
+    "locations.py:SiteTemplate.PLAN_DRAFT_RECHECK_SCRIPT",
+    "plan.py:Item",
+    "plan_page.py:PlanPage",
+    "plan_page.py:PlanPage.render"
+   ],
+   "replaced_line_count": 42,
+   "shared_paths": [
+    "src/basstler/locations.py",
+    "src/basstler/plan_site/cards.py",
+    "src/basstler/plan_site/item_classifier.py",
+    "src/basstler/plan_site/plan.py",
+    "src/basstler/plan_site/plan_page.py",
+    "src/basstler/templates/site_plan.html",
+    "src/basstler/templates/site_plan_draft_recheck.js",
+    "tests/plan_site/conftest.py",
+    "tests/plan_site/test_build_site.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "team-basstler/page-merge-recheck",
+     "team-basstler/page-draft-recheck"
+    ]
+   ]
+  },
+  {
+   "later": 141,
+   "earlier": 122,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "MergeWorkflow"
+   ],
+   "definitions": [
+    "test_publication.py:test_the_merge_workflow_runs_for_any_merge_in_the_notes_repository",
+    "test_publication.py:test_the_merge_workflow_runs_when_a_pull_request_closes",
+    "workflows.py:MergeWorkflow",
+    "workflows.py:MergeWorkflow.template_values"
+   ],
+   "replaced_line_count": 16,
+   "shared_paths": [
+    "plugin/skills/setup-personal-notes/SKILL.md",
+    "src/basstler/locations.py",
+    "src/basstler/plan_site/publication.py",
+    "src/basstler/plan_site/workflows.py",
+    "src/basstler/templates/plan_site_merge_workflow.yml",
+    "tests/plan_site/test_publication.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "team-basstler/rebuild-on-pull-request-state",
+     "team-basstler/site-rebuild-on-merge"
+    ]
+   ]
+  },
+  {
+   "later": 206,
+   "earlier": 202,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "COMMAND_NOT_FOUND",
+    "CheckSetupFailedError",
+    "CheckSetupStubVariable",
+    "FAILING_CHECK_SETUP_STUB",
+    "ShellExitStatus"
+   ],
+   "definitions": [
+    "personal_notes.py:PersonalNotesSetup.run"
+   ],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "src/basstler/setup/personal_notes.py",
+    "tests/setup/test_personal_notes.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "windows-support/setup-no-partial-writes",
+     "windows-support/setup-report-strict-parsing"
+    ]
+   ]
+  },
+  {
+   "later": 207,
+   "earlier": 73,
+   "is_direct": false,
+   "is_absent": true,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [],
+   "named_files": [],
+   "items": [
+    [
+     "windows-support/setup-skill-windows-guidance",
+     "windows-support/windows-environment-interpreter"
+    ]
+   ]
+  },
+  {
+   "later": 208,
+   "earlier": 71,
+   "is_direct": false,
+   "is_absent": false,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [],
+   "named_files": [
+    "bash.py"
+   ],
+   "items": [
+    [
+     "windows-support/windows-ci-smoke",
+     "windows-support/windows-bash-resolution"
+    ]
+   ]
+  },
+  {
+   "later": 208,
+   "earlier": 73,
+   "is_direct": false,
+   "is_absent": true,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [],
+   "named_files": [],
+   "items": [
+    [
+     "windows-support/windows-ci-smoke",
+     "windows-support/windows-environment-interpreter"
+    ]
+   ]
+  },
+  {
+   "later": 208,
+   "earlier": 76,
+   "is_direct": false,
+   "is_absent": false,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [],
+   "named_files": [
+    "plugin_root.py"
+   ],
+   "items": [
+    [
+     "windows-support/windows-ci-smoke",
+     "windows-support/plugin-root-required"
+    ]
+   ]
+  },
+  {
+   "later": 210,
+   "earlier": 154,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "BoundaryCrossing",
+    "NEW_CROSSINGS",
+    "PACKAGE",
+    "PACKAGE_MAP",
+    "PackageBoundaryChecker",
+    "PackageBoundarySnippet",
+    "PackageCrossings",
+    "PackageMap",
+    "added_since",
+    "crossings",
+    "imported_module",
+    "importing_module",
+    "package_crossings",
+    "package_directory",
+    "package_map",
+    "report_new_crossings"
+   ],
+   "definitions": [
+    "command_line.py:list_crossings",
+    "command_line.py:report_new_crossings",
+    "commands.py:CodeRulesCommand",
+    "commands.py:CodeRulesCommand.CROSSINGS",
+    "package_boundaries.py:BoundaryCrossing",
+    "package_boundaries.py:PackageBoundaryChecker",
+    "package_boundaries.py:PackageCrossings",
+    "package_boundaries.py:PackageCrossings.added_since",
+    "package_map.py:PACKAGE_MAP",
+    "package_map.py:PackageMap",
+    "paths.py:PackageBoundarySnippet",
+    "test_command_line.py:test_a_package_compared_with_its_own_listing_has_no_new_crossing",
+    "test_package_boundaries.py:checker"
+   ],
+   "replaced_line_count": 84,
+   "shared_paths": [
+    ".github/workflows/tests.yml",
+    "src/basstler/code_rules/command_line.py",
+    "src/basstler/code_rules/commands.py",
+    "src/basstler/code_rules/package_boundaries.py",
+    "src/basstler/exceptions.py",
+    "src/basstler/package_map.py",
+    "tests/code_rules/test_command_line.py",
+    "tests/code_rules/test_package_boundaries.py",
+    "tests/constants/paths.py"
+   ],
+   "named_files": [
+    "package_map.py"
+   ],
+   "items": [
+    [
+     "basstler-packages/git-and-github-domain",
+     "basstler-packages/package-map"
+    ]
+   ]
+  },
+  {
+   "later": 215,
+   "earlier": 213,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "DECLARE",
+    "MARK_VIEWED",
+    "MarkdownReport",
+    "PullRequestChanges",
+    "PullRequestTriager",
+    "REVIEW_TRIAGE",
+    "RecordingWriter",
+    "ReviewTriageCommand",
+    "ReviewTriageExitCode",
+    "ReviewTriageLocation",
+    "SAMPLE_REPOSITORY",
+    "TriageOutcome",
+    "TriageOutput",
+    "TriagePublication",
+    "ViewedMarking",
+    "mark_viewed",
+    "mechanical_files",
+    "pull_request_changes",
+    "review_triage_app",
+    "sample_changes"
+   ],
+   "definitions": [
+    "command_line.py:ReviewTriageCommand",
+    "command_line.py:ReviewTriageCommand.DECLARE",
+    "command_line.py:ReviewTriageCommand.GROUP",
+    "command_line.py:ReviewTriageCommand.MARK_VIEWED",
+    "command_line.py:ReviewTriageCommand.REPORT",
+    "command_line.py:ReviewTriageCommand.invocation",
+    "command_line.py:TriagePublication",
+    "command_line.py:TriagePublication.publish",
+    "command_line.py:mark_viewed",
+    "locations.py:ReviewTriageLocation",
+    "outputs.py:ViewedMarking",
+    "outputs.py:ViewedMarking.publish",
+    "package_map.py:PACKAGE_MAP"
+   ],
+   "replaced_line_count": 36,
+   "shared_paths": [
+    "AGENTS.md",
+    "src/basstler/code_rules/rules/code_quality.py",
+    "src/basstler/github/exceptions.py",
+    "src/basstler/locations.py",
+    "src/basstler/package_map.py",
+    "src/basstler/review_triage/command_line.py",
+    "src/basstler/review_triage/outputs.py",
+    "tests/constants/paths.py",
+    "tests/review_triage/conftest.py",
+    "tests/review_triage/test_pull_request_triage.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "review-triage/viewed-marking-workflow",
+     "review-triage/mechanical-file-triage"
+    ]
+   ]
+  },
+  {
+   "later": 216,
+   "earlier": 131,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "ONLY"
+   ],
+   "definitions": [],
+   "replaced_line_count": 5,
+   "shared_paths": [
+    "plugin/skills/add-plan-item/SKILL.md",
+    "plugin/skills/plan-create/SKILL.md",
+    "plugin/skills/plan-item-kickoff/SKILL.md",
+    "plugin/skills/plan-item-kickoff/plan-item-gathering.md",
+    "plugin/skills/plan-item-resolve/SKILL.md",
+    "plugin/skills/setup-personal-notes/prerequisite-check.md",
+    "plugin/skills/upstream-reviews/SKILL.md",
+    "tests/hooks/test_check_setup.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "basstler-reliability/per-skill-setup-gates",
+     "basstler-reliability/fail-closed-checks"
+    ]
+   ]
+  },
+  {
+   "later": 217,
+   "earlier": 210,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [],
+   "definitions": [
+    "exceptions.py:ExternalCallFailed.suggest_correction",
+    "package_map.py:PACKAGE_MAP"
+   ],
+   "replaced_line_count": 69,
+   "shared_paths": [
+    "src/basstler/exceptions.py",
+    "src/basstler/git/commands.py",
+    "src/basstler/git/remote_branch.py",
+    "src/basstler/github/constants.py",
+    "src/basstler/github/exceptions.py",
+    "src/basstler/github/pull_request_models.py",
+    "src/basstler/github/pull_request_source.py",
+    "src/basstler/maintenance/__main__.py",
+    "src/basstler/maintenance/board.py",
+    "src/basstler/maintenance/commands.py",
+    "src/basstler/maintenance/restack_procedure.py",
+    "src/basstler/maintenance/restack_steps.py",
+    "src/basstler/package_map.py",
+    "src/basstler/plan/check_dependency_readiness.py",
+    "src/basstler/plan/dependencies.py",
+    "src/basstler/plan/item_brief.py",
+    "src/basstler/plan/manifest_tools.py",
+    "src/basstler/plan/validation.py",
+    "src/basstler/plan_site/__main__.py",
+    "src/basstler/plan_site/cards.py",
+    "src/basstler/plan_site/hub.py",
+    "src/basstler/plan_site/hub_page.py",
+    "src/basstler/plan_site/item_classifier.py",
+    "src/basstler/plan_site/live_state_display.py",
+    "src/basstler/plan_site/plan_page.py",
+    "src/basstler/plan_site/publication.py",
+    "src/basstler/setup/steps.py",
+    "src/basstler/stack/__main__.py",
+    "src/basstler/stack/exceptions.py",
+    "src/basstler/stack/model.py",
+    "src/basstler/stack/settings.py",
+    "src/basstler/upstream_reviews/__main__.py",
+    "src/basstler/upstream_reviews/action/__main__.py",
+    "src/basstler/upstream_reviews/action/branch.py",
+    "src/basstler/upstream_reviews/action/read.py",
+    "src/basstler/upstream_reviews/action/recording.py",
+    "src/basstler/upstream_reviews/action/run.py",
+    "src/basstler/upstream_reviews/exceptions.py",
+    "src/basstler/upstream_reviews/helper/__main__.py",
+    "tests/git/test_remote_branch.py",
+    "tests/github/test_pull_request_source.py",
+    "tests/hooks/test_save_plan.py",
+    "tests/maintenance/fork.py",
+    "tests/maintenance/large_board.py",
+    "tests/maintenance/test_command_line.py",
+    "tests/maintenance/test_finish_summary.py",
+    "tests/maintenance/test_report.py",
+    "tests/maintenance/test_restack.py",
+    "tests/maintenance/test_skill.py",
+    "tests/maintenance/test_superseded_merges.py",
+    "tests/manifest_builders.py",
+    "tests/plan/test_check_dependency_readiness.py",
+    "tests/plan/test_dependencies.py",
+    "tests/plan/test_manifest_tools.py",
+    "tests/plan/test_validation.py",
+    "tests/plan_site/first_plan.py",
+    "tests/plan_site/plan_page_builders.py",
+    "tests/plan_site/test_build_site.py",
+    "tests/plan_site/test_draft_recheck.py",
+    "tests/plan_site/test_hub.py",
+    "tests/plan_site/test_hub_page.py",
+    "tests/plan_site/test_item_classifier.py",
+    "tests/plan_site/test_live_progress.py",
+    "tests/plan_site/test_live_states.py",
+    "tests/plan_site/test_plan_page_actions.py",
+    "tests/plan_site/test_plan_page_cross_plan.py",
+    "tests/plan_site/test_plan_page_dependency_chips.py",
+    "tests/plan_site/test_plan_page_example.py",
+    "tests/plan_site/test_plan_page_layout.py",
+    "tests/plan_site/test_publication.py",
+    "tests/stack/test_command_line.py",
+    "tests/stack/test_effective_parent.py",
+    "tests/stack/test_landed_and_skipped.py",
+    "tests/stack/test_lifecycle.py",
+    "tests/stack/test_model.py",
+    "tests/stack/test_settings.py",
+    "tests/stack/test_writes.py",
+    "tests/upstream_reviews/test_action.py",
+    "tests/upstream_reviews/test_command_line.py",
+    "tests/upstream_reviews/test_open_pull_requests_action.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "basstler-packages/break-remaining-cycles",
+     "basstler-packages/git-and-github-domain"
+    ]
+   ]
+  },
+  {
+   "later": 223,
+   "earlier": 217,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [],
+   "definitions": [
+    "package_map.py:PACKAGE_MAP"
+   ],
+   "replaced_line_count": 11,
+   "shared_paths": [],
+   "named_files": [],
+   "items": [
+    [
+     "basstler-packages/uv-workspace",
+     "basstler-packages/break-remaining-cycles"
+    ]
+   ]
+  },
+  {
+   "later": 223,
+   "earlier": 222,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "ActionPlan",
+    "ActionTargetMissingError",
+    "AppliedAction",
+    "BEFORE",
+    "CodeFix",
+    "CodeModificationSnippet",
+    "FixableChecker",
+    "FixablePlace",
+    "ImportInsertion",
+    "NodeReplacement",
+    "PositionedModule",
+    "PythonSourceFile",
+    "RuleFixExample",
+    "RuleFixExampleFile",
+    "TextFile",
+    "TextFileSnippet",
+    "TextFileUsageSnippet",
+    "fix_module",
+    "node_type",
+    "round_of_fixes",
+    "two_calls"
+   ],
+   "definitions": [
+    "actions.py:Action",
+    "actions.py:Action.apply",
+    "actions.py:ActionPlan",
+    "actions.py:ActionPlan.actions",
+    "actions.py:ActionPlan.apply",
+    "actions.py:AppliedAction",
+    "actions.py:AppliedAction.inverse",
+    "actions.py:AppliedAction.module",
+    "actions.py:NodeReplacement",
+    "actions.py:NodeReplacement.apply",
+    "command_line.py:fix",
+    "dependencies.py:DependencyDeclaration._project_table",
+    "exceptions.py:ActionTargetMissingError",
+    "exceptions.py:ActionTargetMissingError.error_message",
+    "exceptions.py:ActionTargetMissingError.location",
+    "exceptions.py:ActionTargetMissingError.node_type",
+    "exceptions.py:ActionTargetMissingError.suggest_correction",
+    "fixes.py:FixablePlace.action",
+    "fixes.py:SourceFixer.fix_module",
+    "fixes.py:SourceFixer.round_of_fixes",
+    "locations.py:PackageLocation",
+    "locations.py:PackageLocation.UPSTREAM_REVIEWS_FETCH",
+    "package_boundaries.py:PackageBoundaryChecker",
+    "package_boundaries.py:PackageBoundaryChecker.violations",
+    "package_map.py:Distribution",
+    "package_map.py:PACKAGE_MAP",
+    "project.py:AgentInstructionsRules.DECLARE_EACH_FIX_ON_ITS_CHECKER",
+    "test_actions.py:test_a_plan_is_undone_in_the_reverse_order_it_was_applied",
+    "test_actions.py:test_a_replacement_changes_only_its_node",
+    "test_actions.py:test_a_replacement_whose_node_is_gone_raises",
+    "test_actions.py:test_an_import_follows_the_last_import_of_the_module",
+    "test_actions.py:test_an_import_joins_the_import_of_its_module",
+    "test_actions.py:test_an_import_the_module_already_has_is_not_inserted_again",
+    "test_actions.py:test_the_inverse_of_a_replacement_restores_the_module_exactly",
+    "test_actions.py:test_the_inverse_of_an_import_already_there_changes_nothing",
+    "test_actions.py:test_the_inverse_of_an_import_restores_the_module_exactly",
+    "test_fixes.py:fixed",
+    "test_fixes.py:test_a_checker_that_skips_a_file_fixes_nothing_in_it",
+    "test_fixes.py:test_undoing_a_fix_restores_each_example_exactly"
+   ],
+   "replaced_line_count": 88,
+   "shared_paths": [
+    "AGENTS.md",
+    "src/basstler/code_modification/exceptions.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "basstler-packages/uv-workspace",
+     "code-rule-fixes/rule-fixes"
+    ]
+   ]
+  },
+  {
+   "later": 287,
+   "earlier": 223,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "DistributionMetadata",
+    "REQUIREMENT_NAME",
+    "ShippedPath",
+    "WORKSPACE",
+    "Workspace",
+    "WorkspaceLocation",
+    "installed_requirement_names",
+    "is_basstler_distribution",
+    "metadata_requirement_names",
+    "package_directories",
+    "reachable_distributions",
+    "recorded_rest_pull_request",
+    "requirement_names",
+    "test_a_checkout_requires_what_its_declarations_reach_from_the_command_tree",
+    "test_an_installed_distribution_requires_what_its_metadata_and_its_siblings_list",
+    "test_the_package_requires_every_distribution_the_command_tree_reaches"
+   ],
+   "definitions": [
+    "fork.py:ListedRepository",
+    "fork.py:ListedRepository.open_pull_requests",
+    "fork.py:ListedRepository.pull_request",
+    "fork.py:ListedRepository.records",
+    "locations.py:PackageLocation",
+    "locations.py:ShippedPath.STACK_CONFIGURATION",
+    "test_dependencies.py:installed_requirement_names",
+    "test_dependencies.py:metadata_requirement_names",
+    "test_dependencies.py:reachable_distributions",
+    "test_dependencies.py:test_a_checkout_requires_what_its_declarations_reach_from_the_command_tree",
+    "test_dependencies.py:test_an_installed_distribution_requires_what_its_metadata_and_its_siblings_list",
+    "test_dependencies.py:test_an_installed_distribution_this_environment_has_misses_nothing",
+    "test_dependencies.py:test_the_package_requires_every_distribution_the_command_tree_reaches",
+    "test_fixes.py:test_a_checker_that_skips_a_file_fixes_nothing_in_it"
+   ],
+   "replaced_line_count": 142,
+   "shared_paths": [
+    "packages/basstler/tests/hooks/test_save_plan.py",
+    "packages/basstler/tests/hooks/test_session_start.py",
+    "packages/basstler/tests/test_package_contract.py",
+    "packages/core/src/basstler/locations.py",
+    "packages/core/src/basstler/shell_configuration.py",
+    "packages/core/tests/test_package_map.py",
+    "packages/core/tests/test_shell_configuration.py",
+    "packages/git/pyproject.toml",
+    "packages/git/tests/git/test_branch.py",
+    "packages/git/tests/git/test_remote_branch.py",
+    "packages/github/pyproject.toml",
+    "packages/github/tests/github/test_pull_request_description.py",
+    "packages/github/tests/github/test_pull_request_source.py",
+    "packages/github/tests/github/test_pull_request_state.py",
+    "packages/github/tests/github/test_release_version.py",
+    "packages/github/tests/github/test_repository.py",
+    "packages/github/tests/github/test_repository_resources.py",
+    "packages/hub/src/basstler/plan_site/hub.py",
+    "packages/hub/src/basstler/plan_site/publication.py",
+    "packages/hub/tests/plan_site/conftest.py",
+    "packages/hub/tests/plan_site/test_build_site.py",
+    "packages/hub/tests/plan_site/test_dispatch_check.py",
+    "packages/hub/tests/plan_site/test_draft_recheck.py",
+    "packages/hub/tests/plan_site/test_handover_button.py",
+    "packages/hub/tests/plan_site/test_hub.py",
+    "packages/hub/tests/plan_site/test_item_classifier.py",
+    "packages/hub/tests/plan_site/test_live_progress.py",
+    "packages/hub/tests/plan_site/test_live_states.py",
+    "packages/hub/tests/plan_site/test_merge_workflow_refresh.py",
+    "packages/hub/tests/plan_site/test_promotion_recheck.py",
+    "packages/hub/tests/plan_site/test_publication.py",
+    "packages/notes/pyproject.toml",
+    "packages/notes/src/basstler/document_references.py",
+    "packages/notes/src/basstler/personal_notes/branch.py",
+    "packages/notes/src/basstler/setup/personal_notes.py",
+    "packages/notes/src/basstler/setup/steps.py",
+    "packages/notes/tests/personal_notes/test_access.py",
+    "packages/notes/tests/personal_notes/test_branch.py",
+    "packages/notes/tests/personal_notes/test_git_identity.py",
+    "packages/notes/tests/setup/test_dependencies.py",
+    "packages/notes/tests/setup/test_steps.py",
+    "packages/notes/tests/test_document_references.py",
+    "packages/plan/pyproject.toml",
+    "packages/plan/src/basstler/plan/handover.py",
+    "packages/plan/tests/plan/conftest.py",
+    "packages/plan/tests/plan/test_dependencies.py",
+    "packages/plan/tests/plan/test_handover.py",
+    "packages/plan/tests/plan/test_item_brief.py",
+    "packages/plan/tests/plan/test_structure.py",
+    "packages/review-triage/pyproject.toml",
+    "packages/review-triage/tests/review_triage/test_pull_request_triage.py",
+    "packages/review-triage/tests/review_triage/test_stop_hook.py",
+    "packages/review-triage/tests/review_triage/test_viewed_setup.py",
+    "packages/reviews/pyproject.toml",
+    "packages/reviews/tests/upstream_reviews/test_action.py",
+    "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py",
+    "packages/rules/pyproject.toml",
+    "packages/rules/tests/code_rules/test_fixes.py",
+    "packages/stack/pyproject.toml",
+    "packages/stack/tests/maintenance/large_board.py",
+    "packages/stack/tests/maintenance/recorded_fork.py",
+    "packages/stack/tests/maintenance/test_board.py",
+    "packages/stack/tests/maintenance/test_branch_owner.py",
+    "packages/stack/tests/maintenance/test_check_overview.py",
+    "packages/stack/tests/maintenance/test_command_line.py",
+    "packages/stack/tests/maintenance/test_commit_checks.py",
+    "packages/stack/tests/maintenance/test_finish_summary.py",
+    "packages/stack/tests/maintenance/test_invoking_checkout.py",
+    "packages/stack/tests/maintenance/test_landed_closing.py",
+    "packages/stack/tests/maintenance/test_promotion.py",
+    "packages/stack/tests/maintenance/test_promotion_context.py",
+    "packages/stack/tests/maintenance/test_push.py",
+    "packages/stack/tests/maintenance/test_report.py",
+    "packages/stack/tests/maintenance/test_restack.py",
+    "packages/stack/tests/maintenance/test_superseded_merges.py",
+    "packages/stack/tests/maintenance/test_upstream_pull_request_synchronization.py",
+    "packages/stack/tests/stack/test_landed_branches.py",
+    "packages/stack/tests/stack/test_merge_probe.py",
+    "test_support/basstler_testing/constants/notes.py",
+    "test_support/basstler_testing/maintenance/fork.py",
+    "test_support/basstler_testing/repository_fixtures.py",
+    "test_support/basstler_testing/scratch_repository.py"
+   ],
+   "named_files": [
+    "pyproject.toml"
+   ],
+   "items": [
+    [
+     "basstler-packages/isolated-test-helpers",
+     "basstler-packages/uv-workspace"
+    ]
+   ]
+  },
+  {
+   "later": 288,
+   "earlier": 223,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "REQUIREMENT_NAME",
+    "Workspace",
+    "namespace_package",
+    "requirement_names"
+   ],
+   "definitions": [
+    "command_line.py:report_new_crossings",
+    "package_boundaries.py:PackageBoundaryChecker",
+    "package_boundaries.py:PackageBoundaryChecker.crossings",
+    "package_boundaries.py:PackageBoundaryChecker.imported_name",
+    "package_boundaries.py:PackageBoundaryChecker.module_name",
+    "package_boundaries.py:PackageBoundaryChecker.module_renames",
+    "package_boundaries.py:PackageBoundaryChecker.package_crossings",
+    "package_boundaries.py:PackageBoundaryChecker.violations",
+    "package_map.py:DistributionDeclaration",
+    "package_map.py:DistributionDeclaration.read",
+    "project.py:PackageAndPluginRules.IMPORT_ONLY_LISTED_PACKAGES"
+   ],
+   "replaced_line_count": 14,
+   "shared_paths": [
+    "AGENTS.md",
+    "packages/core/src/basstler/exceptions.py",
+    "packages/core/src/basstler/package_map.py",
+    "packages/core/tests/test_package_map.py",
+    "packages/rules/src/basstler/code_rules/command_line.py",
+    "packages/rules/src/basstler/code_rules/package_boundaries.py",
+    "packages/rules/src/basstler/code_rules/rules/project.py",
+    "packages/rules/tests/code_rules/test_package_boundaries.py",
+    "test_support/basstler_testing/constants/paths.py"
+   ],
+   "named_files": [
+    "pyproject.toml"
+   ],
+   "items": [
+    [
+     "basstler-packages/third-party-imports",
+     "basstler-packages/uv-workspace"
+    ]
+   ]
+  },
+  {
+   "later": 289,
+   "earlier": 223,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "LOCK",
+    "PACKAGES",
+    "SiblingPinsHook",
+    "release_overrides"
+   ],
+   "definitions": [
+    "package_map.py:Distribution",
+    "package_map.py:SiblingPinsSettings",
+    "sibling_pins.py:SiblingPinsHook",
+    "sibling_pins.py:SiblingPinsHook.family",
+    "sibling_pins.py:SiblingPinsHook.pinned",
+    "sibling_pins.py:SiblingPinsHook.update",
+    "test_session_start.py:StubVariable",
+    "test_session_start.py:ready_package",
+    "test_session_start.py:test_a_hook_of_an_older_release_reinstalls_the_package_at_that_release",
+    "test_sibling_pins.py:test_a_basstler_requirement_is_pinned_to_the_built_version",
+    "test_sibling_pins.py:test_a_distribution_merely_named_alike_is_not_pinned"
+   ],
+   "replaced_line_count": 25,
+   "shared_paths": [
+    "AGENTS.md",
+    "README.md",
+    "packages/basstler/pyproject.toml",
+    "packages/basstler/tests/hooks/test_session_start.py",
+    "packages/build/pyproject.toml",
+    "packages/build/src/basstler/build/sibling_pins.py",
+    "packages/build/tests/test_sibling_pins.py",
+    "packages/core/pyproject.toml",
+    "packages/core/src/basstler/package_map.py",
+    "packages/git/pyproject.toml",
+    "packages/github/pyproject.toml",
+    "packages/hub/pyproject.toml",
+    "packages/hub/src/basstler/plan_site/workflows.py",
+    "packages/hub/tests/plan_site/test_build_workflow.py",
+    "packages/notes/pyproject.toml",
+    "packages/plan/pyproject.toml",
+    "packages/review-triage/pyproject.toml",
+    "packages/reviews/pyproject.toml",
+    "packages/reviews/tests/upstream_reviews/test_action.py",
+    "packages/rules/pyproject.toml",
+    "packages/rules/src/basstler/code_rules/rules/code_quality.py",
+    "packages/stack/pyproject.toml",
+    "plugin/hooks/README.md",
+    "plugin/hooks/resolve-personal-notes-config.sh",
+    "pyproject.toml",
+    "test_support/basstler_testing/constants/paths.py",
+    "test_support/basstler_testing/workflow_definition.py"
+   ],
+   "named_files": [
+    "pyproject.toml"
+   ],
+   "items": [
+    [
+     "basstler-packages/pypi-release",
+     "basstler-packages/uv-workspace"
+    ]
+   ]
+  },
+  {
+   "later": 290,
+   "earlier": 223,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "INSTALLED_PACKAGE",
+    "ShippedPath"
+   ],
+   "definitions": [
+    "command_line.py:fix",
+    "fixes.py:SourceFixer.fix_module",
+    "project.py:PackageAndPluginRules.MODULES_IN_THE_PACKAGE",
+    "test_fixes.py:fixed",
+    "test_fixes.py:test_undoing_a_fix_restores_each_example_exactly"
+   ],
+   "replaced_line_count": 3,
+   "shared_paths": [
+    ".pre-commit-config.yaml",
+    "AGENTS.md",
+    "packages/basstler/src/basstler/__main__.py",
+    "packages/core/pyproject.toml",
+    "packages/core/src/basstler/exceptions.py",
+    "packages/core/src/basstler/locations.py",
+    "packages/github/src/basstler/github/repository_attachment.py",
+    "packages/github/tests/github/test_repository_attachment.py",
+    "packages/hub/pyproject.toml",
+    "packages/hub/src/basstler/plan_site/attach_approval.py",
+    "packages/hub/src/basstler/plan_site/entry_point_approval.py",
+    "packages/hub/tests/plan_site/test_attach_approval.py",
+    "packages/hub/tests/plan_site/test_build_start.py",
+    "packages/hub/tests/plan_site/test_entry_point_approval.py",
+    "packages/notes/pyproject.toml",
+    "packages/notes/src/basstler/setup/steps.py",
+    "packages/notes/tests/setup/test_steps.py",
+    "packages/plan/pyproject.toml",
+    "packages/plan/src/basstler/plan/handover_command.py",
+    "packages/plan/src/basstler/plan/handover_options.py",
+    "packages/review-triage/pyproject.toml",
+    "packages/review-triage/src/basstler/review_triage/command_line.py",
+    "packages/review-triage/src/basstler/review_triage/command_names.py",
+    "packages/reviews/pyproject.toml",
+    "packages/rules/pyproject.toml",
+    "packages/rules/src/basstler/code_modification/source_file.py",
+    "packages/rules/src/basstler/code_rules/command_line.py",
+    "packages/rules/src/basstler/code_rules/commands.py",
+    "packages/rules/src/basstler/code_rules/fixes.py",
+    "packages/rules/src/basstler/code_rules/instructions.py",
+    "packages/rules/src/basstler/code_rules/package_boundaries.py",
+    "packages/rules/src/basstler/code_rules/rules/project.py",
+    "packages/rules/src/basstler/code_rules/syntax_tree_checker.py",
+    "packages/rules/tests/code_modification/test_patterns.py",
+    "packages/rules/tests/code_modification/test_references.py",
+    "packages/rules/tests/code_modification/test_syntax.py",
+    "packages/rules/tests/code_rules/test_fixes.py",
+    "packages/rules/tests/code_rules/test_package_boundaries.py",
+    "packages/stack/pyproject.toml",
+    "test_support/basstler_testing/constants/paths.py"
+   ],
+   "named_files": [
+    "pyproject.toml"
+   ],
+   "items": [
+    [
+     "basstler-packages/playbook-model",
+     "basstler-packages/uv-workspace"
+    ]
+   ]
+  },
+  {
+   "later": 297,
+   "earlier": 217,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 1,
+   "shared_paths": [],
+   "named_files": [],
+   "items": [
+    [
+     "basstler-packages/split-shared-modules",
+     "basstler-packages/break-remaining-cycles"
+    ]
+   ]
+  },
+  {
+   "later": 330,
+   "earlier": 331,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "EveryRepository",
+    "publication_scope",
+    "repository_visibility"
+   ],
+   "definitions": [
+    "paths.py:DatasetLocation"
+   ],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "packages/hub/src/basstler/plan_site/__main__.py",
+    "packages/hub/src/basstler/plan_site/hub_page.py",
+    "test_support/basstler_testing/constants/paths.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "plan-site-ui/local-site-open",
+     "plan-site-publication-fixes/private-repositories-link-only"
+    ]
+   ]
+  },
+  {
+   "later": 331,
+   "earlier": 296,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "PRIVATE",
+    "PUBLIC",
+    "PushVisibilityGuard",
+    "ReaderWithoutCredential",
+    "RepositoryVisibility",
+    "found_credential",
+    "push_visibility",
+    "visibility_client"
+   ],
+   "definitions": [
+    "default_branch_sync.py:main",
+    "push_visibility.py:PushVisibilityGuard.refusal",
+    "push_visibility.py:PushVisibilityGuard.visibility_of",
+    "push_visibility.py:ReaderWithoutCredential",
+    "push_visibility.py:ReaderWithoutCredential.attempt_get",
+    "push_visibility.py:ReaderWithoutCredential.or_client_from_environment",
+    "push_visibility.py:RepositoryVisibility",
+    "push_visibility.py:RepositoryVisibility.PRIVATE",
+    "push_visibility.py:RepositoryVisibility.PUBLIC",
+    "push_visibility.py:RepositoryVisibility.UNREADABLE"
+   ],
+   "replaced_line_count": 47,
+   "shared_paths": [
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+    "packages/stack/src/basstler/maintenance/push_visibility.py",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "plan-site-publication-fixes/private-repositories-link-only",
+     "separate-notes-repository/sync-never-pushes-to-notes-repository"
+    ]
+   ]
+  },
+  {
+   "later": 333,
+   "earlier": 296,
+   "is_direct": false,
+   "is_absent": false,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "packages/core/src/basstler/shell_configuration.py",
+    "plugin/hooks/resolve-personal-notes-config.sh"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "separate-notes-repository/notes-repository-pointer",
+     "separate-notes-repository/sync-never-pushes-to-notes-repository"
+    ]
+   ]
+  },
+  {
+   "later": 353,
+   "earlier": 290,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "DefaultPlaybook",
+    "Playbook",
+    "PlaybookComponent",
+    "PlaybookFile",
+    "components_of",
+    "from_playbook",
+    "playbook",
+    "with_components",
+    "without_components"
+   ],
+   "definitions": [
+    "contribution.py:PlanContribution",
+    "contribution.py:PlanContribution.playbook_components"
+   ],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "packages/plan/src/basstler/plan/contribution.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "work-recommender/item-kind-and-focus",
+     "basstler-packages/playbook-model"
+    ]
+   ]
+  },
+  {
+   "later": 388,
+   "earlier": 353,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "DECLARED_AREAS",
+    "DeclaredArea",
+    "FocusArea",
+    "ItemKind",
+    "OtherDeclaredArea",
+    "ValidationConfiguration",
+    "accepts_focus",
+    "area_name",
+    "areas",
+    "focus_areas",
+    "from_project",
+    "validation_configuration",
+    "work_classification"
+   ],
+   "definitions": [
+    "test_work_classification.py:DECLARED_AREAS",
+    "test_work_classification.py:DeclaredArea",
+    "test_work_classification.py:OtherDeclaredArea"
+   ],
+   "replaced_line_count": 9,
+   "shared_paths": [
+    "packages/plan/tests/plan/test_work_classification.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "work-recommender/priority-policy",
+     "work-recommender/item-kind-and-focus"
+    ]
+   ]
+  },
+  {
+   "later": 401,
+   "earlier": 397,
+   "is_direct": false,
+   "is_absent": false,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "README.md",
+    "packages/core/pyproject.toml"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "krrood-basstler-codevelopment/krrood-source-and-release-check",
+     "krrood-basstler-codevelopment/krrood-core-dependency"
+    ]
+   ]
+  },
+  {
+   "later": 406,
+   "earlier": 97,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "BRIEFED_ITEM",
+    "BRIEFED_MANIFEST",
+    "BRIEF_PLAN",
+    "BRIEF_ROADMAP",
+    "ItemBrief",
+    "ItemBriefCommandLine",
+    "STANDING_RULES",
+    "briefed_repository",
+    "item_brief",
+    "pull_request_of",
+    "read_brief",
+    "recorded_pull_requests",
+    "standing_rules",
+    "summary_text"
+   ],
+   "definitions": [
+    "item_brief.py:ItemBrief",
+    "item_brief.py:ItemBrief.read",
+    "item_brief.py:ItemBrief.render",
+    "item_brief.py:ItemBrief.standing_rules",
+    "item_brief.py:ItemBriefCommandLine",
+    "item_brief.py:ItemBriefKey",
+    "item_brief.py:ItemBriefKey.STANDING_RULES",
+    "item_brief.py:main",
+    "pull_request_source.py:GitHubPullRequestSource",
+    "pull_request_source.py:GitHubPullRequestSource.from_environment",
+    "test_item_brief.py:read_brief",
+    "test_item_brief.py:test_the_brief_holds_the_plans_standing_rules",
+    "test_item_brief.py:test_the_command_prints_the_brief"
+   ],
+   "replaced_line_count": 25,
+   "shared_paths": [
+    "plugin/hooks/resolve-personal-notes-config.sh"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "basstler-v3-plans/item-brief",
+     "core-robustness/lean-kickoff"
+    ]
+   ]
+  },
+  {
+   "later": 407,
+   "earlier": 123,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "GitHubReader",
+    "GitHubRestClient",
+    "HttpMethod",
+    "RecordedGitHubClient",
+    "recorded_client"
+   ],
+   "definitions": [
+    "__main__.py:main",
+    "clients.py:GitHubCommandLineClient",
+    "commands.py:MaintenancePass.upstream_pull_requests",
+    "read.py:ActionRead.check_run",
+    "recording.py:ReplayingClient"
+   ],
+   "replaced_line_count": 6,
+   "shared_paths": [
+    "pyproject.toml"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "basstler-v3-stacks/upstream-review-mirror",
+     "basstler-v3/cli-launcher"
+    ]
+   ]
+  },
+  {
+   "later": 408,
+   "earlier": 123,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "GitHubReader",
+    "GitHubRestClient",
+    "GitHubWriter",
+    "HttpMethod",
+    "RecordedGitHubClient",
+    "_listing",
+    "_path",
+    "recorded_client"
+   ],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [],
+   "named_files": [],
+   "items": [
+    [
+     "basstler-v3-stacks/stack-engine",
+     "basstler-v3/cli-launcher"
+    ]
+   ]
+  },
+  {
+   "later": 419,
+   "earlier": 388,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "EVERY_SECTION",
+    "PRIORITY_POLICY",
+    "PriorityPolicy",
+    "PriorityPolicyFile",
+    "RecommenderExitCode",
+    "RecommenderProjectLocation",
+    "RepositoryFullName",
+    "SizeBucket",
+    "TaskSourceSlotsOfTheDay",
+    "daily_queue",
+    "focus_area_names",
+    "kind_order",
+    "maximum_point_budget_for_the_day",
+    "most_changed_lines",
+    "priority_policy",
+    "read_policy",
+    "read_registry_file",
+    "recommender_app",
+    "recommender_command",
+    "size_buckets",
+    "slot_count",
+    "slots",
+    "task_source_name"
+   ],
+   "definitions": [
+    "exceptions.py:IncompleteKindOrder.kind_order",
+    "exceptions.py:IncompleteKindOrder.suggest_correction",
+    "locations.py:RecommenderProjectLocation",
+    "paths.py:PriorityPolicyFile",
+    "priority_policy.py:PriorityPolicy",
+    "priority_policy.py:PriorityPolicy.kind_order",
+    "priority_policy.py:PriorityPolicy.refuse_incomplete_kind_order",
+    "test_priority_policy.py:test_a_policy_reads_its_kind_order_as_item_kinds"
+   ],
+   "replaced_line_count": 10,
+   "shared_paths": [
+    "docs/recommender.md",
+    "packages/plan/tests/plan/test_work_classification.py",
+    "packages/recommender/src/basstler/recommender/exceptions.py",
+    "packages/recommender/src/basstler/recommender/locations.py",
+    "packages/recommender/src/basstler/recommender/priority_policy.py",
+    "packages/recommender/tests/recommender/test_priority_policy.py",
+    "test_support/basstler_testing/constants/paths.py"
+   ],
+   "named_files": [
+    "recommender.md"
+   ],
+   "items": [
+    [
+     "work-recommender/ranked-work-list",
+     "work-recommender/priority-policy"
+    ]
+   ]
+  },
+  {
+   "later": 419,
+   "earlier": 412,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "POLICY_TEXT",
+    "UNDECLARED_FOCUS",
+    "publish_registry",
+    "undeclared_focus_for_hub_plans",
+    "undeclared_focus_of"
+   ],
+   "definitions": [
+    "locations.py:RecommenderProjectLocation",
+    "model.py:ManifestKey",
+    "paths.py:PriorityPolicyFile",
+    "priority_policy.py:PriorityPolicy",
+    "priority_policy.py:PriorityPolicy.undeclared_focus_of",
+    "recommender_command.py:HubPriorityPolicy.from_registry",
+    "recommender_command.py:check_focus"
+   ],
+   "replaced_line_count": 36,
+   "shared_paths": [
+    "docs/recommender.md",
+    "packages/hub/src/basstler/plan_site/recommender_command.py",
+    "packages/hub/tests/plan_site/test_recommender_command.py",
+    "packages/plan/src/basstler/plan/item_checks.py",
+    "packages/plan/src/basstler/plan/model.py",
+    "packages/plan/src/basstler/plan/validation.py",
+    "packages/plan/src/basstler/plan/work_classification.py",
+    "packages/plan/tests/plan/test_work_classification.py",
+    "packages/recommender/src/basstler/recommender/exceptions.py",
+    "packages/recommender/src/basstler/recommender/locations.py",
+    "packages/recommender/src/basstler/recommender/priority_policy.py",
+    "packages/recommender/tests/recommender/test_priority_policy.py",
+    "plugin/skills/plan-create/plan-schema.md",
+    "test_support/basstler_testing/constants/paths.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "work-recommender/ranked-work-list",
+     "work-recommender/recommender-redesign"
+    ]
+   ]
+  },
+  {
+   "later": 422,
+   "earlier": 290,
+   "is_direct": false,
+   "is_absent": false,
+   "names": [],
+   "definitions": [],
+   "replaced_line_count": 0,
+   "shared_paths": [
+    "test_support/basstler_testing/constants/paths.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "work-recommender/hub-recommendation-panel",
+     "basstler-packages/playbook-model"
+    ]
+   ]
+  },
+  {
+   "later": 422,
+   "earlier": 419,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "IssueTask",
+    "ItemLacksRankingKey",
+    "ONLY_MERGING_LEFT",
+    "PullRequestStage",
+    "PullRequestStageSource",
+    "PullRequestStageTask",
+    "QueueOfTheDay",
+    "RECOMMENDATIONS",
+    "RankedTask",
+    "RankedWork",
+    "RankingCriteria",
+    "Recommendations",
+    "RecommendedTask",
+    "RepositoryWork",
+    "StartableItemSource",
+    "StartableItemTask",
+    "TaskExceedsPointBudgetOfTheDay",
+    "WaitingReason",
+    "WaitingWork",
+    "WorkKind",
+    "WorkRanker",
+    "WorkTask",
+    "action_label",
+    "actionable_because",
+    "built_repositories",
+    "count_of",
+    "criteria_of",
+    "dataset_plans",
+    "day_points",
+    "entry_point_of",
+    "from_ranked_task",
+    "has_pursued_pull_request",
+    "has_room_for",
+    "hub_site_over",
+    "judged_by",
+    "leverage",
+    "negated_leverage",
+    "never_reviewed",
+    "of_pull_request",
+    "open_pull_request_on",
+    "plan_with_an_open_pull_request",
+    "published_plans",
+    "published_recommendations",
+    "ranker",
+    "ranking_policy",
+    "read_priority_policy",
+    "reads_changed_line_counts",
+    "reads_review_threads",
+    "recommendations_url",
+    "repository_work",
+    "requested_reviewers",
+    "resolved_plan",
+    "size_bucket",
+    "slots_without_source",
+    "stage_source",
+    "starts_new_work",
+    "takes_effort",
+    "takes_no_effort",
+    "task_source",
+    "tasks_in",
+    "tasks_to_fix",
+    "test_only_tasks_with_a_finding_are_listed_to_fix",
+    "waiting_work_in",
+    "was_reviewed",
+    "work_ranker",
+    "write_recommendations"
+   ],
+   "definitions": [
+    "__main__.py:HubSite.build",
+    "__main__.py:HubSite.recommendations_url",
+    "__main__.py:HubSite.write_recommendations",
+    "__main__.py:SiteFile",
+    "__main__.py:SiteFile.RECOMMENDATIONS",
+    "__main__.py:SiteFile.RECOMMENDATIONS_PAGE",
+    "exceptions.py:TaskExceedsPointBudgetOfTheDay",
+    "hub_page.py:HubPage",
+    "hub_page.py:HubPage.recommendations_url",
+    "hub_page.py:HubPage.render",
+    "locations.py:SiteTemplate",
+    "locations.py:SiteTemplate.RECOMMENDATIONS",
+    "paths.py:PriorityPolicyFile",
+    "pull_request_state.py:PullRequestRecord",
+    "pull_request_state.py:PullRequestRecord.from_api",
+    "recommendations.py:Recommendations",
+    "recommendations.py:Recommendations.day_points",
+    "recommendations.py:Recommendations.from_ranked_work",
+    "recommendations.py:Recommendations.queue_of_the_day",
+    "recommendations.py:RecommendationsPage",
+    "recommendations.py:RecommendationsPage.hub_url",
+    "recommendations.py:RecommendationsPage.render",
+    "recommendations.py:RecommendationsPage.stylesheet_url",
+    "recommendations.py:RecommendationsPage.template",
+    "recommendations.py:RecommendedTask",
+    "recommendations.py:RecommendedTask.from_ranked_task",
+    "task_source.py:PullRequestStageSource.stage_due_on",
+    "task_source.py:PullRequestStageSource.waiting_work_in",
+    "test_recommendations.py:publish_registry",
+    "test_recommendations.py:test_a_build_without_a_policy_publishes_no_ranking",
+    "test_recommendations.py:test_only_tasks_with_a_finding_are_listed_to_fix",
+    "test_recommendations.py:test_the_days_queue_is_published_in_the_order_of_the_policys_slots",
+    "test_recommendations.py:test_the_hub_links_the_page_when_the_build_ranks",
+    "test_recommendations.py:test_the_page_lists_every_task_with_why_it_is_actionable_and_its_command",
+    "test_recommendations.py:test_the_page_lists_the_waiting_work_with_what_it_waits_on",
+    "test_recommendations.py:test_the_page_shows_a_finding_with_how_to_fix_it",
+    "test_task_sources.py:ONLY_MERGING_LEFT",
+    "test_task_sources.py:test_an_open_pull_request_is_at_the_first_stage_it_needs_its_owner_at",
+    "test_work_ranker.py:large_bug_and_small_feature",
+    "test_work_ranker.py:plan_with_a_pull_request_to_merge",
+    "test_work_ranker.py:test_a_ranked_startable_item_holds_the_policys_judgement",
+    "test_work_ranker.py:test_a_task_above_the_whole_budget_takes_the_day_by_itself",
+    "test_work_ranker.py:test_an_estimate_naming_no_bucket_of_the_policy_is_a_finding",
+    "test_work_ranker.py:test_an_item_naming_no_kind_is_a_finding_saying_which_kinds_it_takes",
+    "test_work_ranker.py:test_an_item_nothing_sizes_is_a_finding_naming_the_policys_buckets",
+    "test_work_ranker.py:test_the_days_queue_lists_tasks_in_the_order_of_the_policys_slots",
+    "test_work_ranker.py:test_the_days_queue_names_the_slots_no_task_source_fills",
+    "test_work_ranker.py:test_the_days_queue_passes_over_a_task_that_would_exceed_the_point_budget",
+    "test_work_ranker.py:test_the_days_queue_takes_as_many_tasks_of_a_source_as_it_has_slots",
+    "test_work_ranker.py:test_waiting_work_is_listed_and_never_ranked",
+    "work_ranker.py:QueueOfTheDay",
+    "work_ranker.py:QueueOfTheDay.fill",
+    "work_ranker.py:RankedTask",
+    "work_ranker.py:RankedTask.judged_by",
+    "work_ranker.py:RankedWork",
+    "work_ranker.py:RankedWork.queue_of_the_day",
+    "work_ranker.py:WorkRanker",
+    "work_ranker.py:WorkRanker.criteria_of",
+    "work_ranker.py:WorkRanker.queue_of_the_day_from",
+    "work_ranker.py:WorkRanker.rank",
+    "work_task.py:PlanItemTask",
+    "work_task.py:PlanItemTask.findings_in",
+    "work_task.py:PullRequestStageTask",
+    "work_task.py:PullRequestStageTask.actionable_because",
+    "work_task.py:ReadyToMerge",
+    "work_task.py:ReadyToMerge.is_due_on",
+    "work_task.py:WaitingReason",
+    "work_task.py:WaitingReason.of_pull_request",
+    "work_task.py:WorkTask",
+    "work_task.py:WorkTask.title"
+   ],
+   "replaced_line_count": 255,
+   "shared_paths": [
+    "docs/recommender.md",
+    "packages/github/src/basstler/github/pull_request_record.py",
+    "packages/github/src/basstler/github/pull_request_source.py",
+    "packages/github/src/basstler/github/pull_request_state.py",
+    "packages/github/tests/github/test_pull_request_state.py",
+    "packages/hub/src/basstler/plan_site/__main__.py",
+    "packages/hub/src/basstler/plan_site/hub_page.py",
+    "packages/hub/src/basstler/plan_site/locations.py",
+    "packages/hub/src/basstler/plan_site/recommendations.py",
+    "packages/hub/src/basstler/templates/hub.html",
+    "packages/hub/src/basstler/templates/site.css",
+    "packages/hub/src/basstler/templates/site_recommendations.html",
+    "packages/hub/tests/plan_site/test_recommendations.py",
+    "packages/recommender/src/basstler/recommender/exceptions.py",
+    "packages/recommender/src/basstler/recommender/task_source.py",
+    "packages/recommender/src/basstler/recommender/work_ranker.py",
+    "packages/recommender/src/basstler/recommender/work_task.py",
+    "packages/recommender/tests/recommender/test_task_sources.py",
+    "packages/recommender/tests/recommender/test_work_ranker.py",
+    "test_support/basstler_testing/constants/paths.py"
+   ],
+   "named_files": [],
+   "items": [
+    [
+     "work-recommender/hub-recommendation-panel",
+     "work-recommender/ranked-work-list"
+    ]
+   ]
+  },
+  {
+   "later": 485,
+   "earlier": 222,
+   "is_direct": true,
+   "is_absent": false,
+   "names": [
+    "BEFORE",
+    "BashCommandLine",
+    "BehaviourDeclaration",
+    "BehaviourEffect",
+    "BinaryModeArgument",
+    "BinaryOpen",
+    "BodySyntax",
+    "CHANGED",
+    "CallOfRemovedTree",
+    "CallOfShutilMember",
+    "CodeFix",
+    "CodeModificationSnippet",
+    "CodePattern",
+    "ConstantPositionalArgument",
+    "ExpressionSyntax",
+    "FileOpen",
+    "FixableChecker",
+    "ImportInsertion",
+    "LocaleTextCall",
+    "NonEncodingArgument",
+    "PathReadOrWrite",
+    "PositionedModule",
+    "RuleFixExample",
+    "RuleFixExampleFile",
+    "RunCallWithArgument",
+    "SourceFixer",
+    "Specification",
+    "SubprocessFunction",
+    "SubprocessTextSwitch",
+    "SyntaxTreeChecker",
+    "TextFile",
+    "TextFileCall",
+    "TreeRemovalCall",
+    "UTF8EncodingArgument",
+    "dotted_name",
+    "fix_module",
+    "is_constant",
+    "specifications_of_module",
+    "syntax_tree_checker",
+    "text_file",
+    "violation_description",
+    "violations_of_module"
+   ],
+   "definitions": [
+    "actions.py:ImportInsertion",
+    "actions.py:ImportInsertion.imported",
+    "actions.py:ImportInsertion.transform",
+    "bash_by_name.py:BashByNameChecker",
+    "bash_by_name.py:BashByNameChecker.violations_of_module",
+    "bash_by_name.py:BashCommandLine",
+    "bash_by_name.py:BashStarted",
+    "bash_by_name.py:BashStarted.matcher",
+    "bash_by_name.py:BashStarted.saved_command_name",
+    "commands.py:GitCommandRunner.commit_files",
+    "fixes.py:CodeFix",
+    "fixes.py:CodeFix.required_import",
+    "fixes.py:FixableChecker",
+    "fixes.py:FixableChecker.specifications_of_module",
+    "fixes.py:FixableChecker.violations",
+    "fixes.py:SourceFixer.fix_module",
+    "locale_encoding.py:BinaryModeArgument",
+    "locale_encoding.py:BinaryOpen",
+    "locale_encoding.py:ConstantPositionalArgument",
+    "locale_encoding.py:FileOpen",
+    "locale_encoding.py:LocaleTextCall",
+    "locale_encoding.py:NonEncodingArgument",
+    "locale_encoding.py:PathReadOrWrite",
+    "locale_encoding.py:SubprocessTextSwitch",
+    "paths.py:CodeModificationSnippet",
+    "patterns.py:CodePattern",
+    "project.py:PortabilityRules",
+    "subprocess_function.py:SubprocessFunction",
+    "syntax.py:ExpressionSyntax",
+    "test_instructions.py:test_the_checkers_are_those_of_the_checked_rules",
+    "test_patterns.py:RunCallWithArgument",
+    "test_references.py:CallOfRemovedTree",
+    "test_references.py:CallOfShutilMember",
+    "text_file_usage.py:TextFileCall",
+    "text_file_usage.py:TextFileFix",
+    "text_file_usage.py:TextFileFix.replacement",
+    "text_file_usage.py:TextFileFix.required_import",
+    "text_file_usage.py:UTF8EncodingArgument",
+    "tree_removal.py:TreeRemovalCall",
+    "tree_removal.py:TreeRemovalChecker",
+    "tree_removal.py:TreeRemovalChecker.violations_of_module"
+   ],
+   "replaced_line_count": 68,
+   "shared_paths": [
+    "AGENTS.md"
+   ],
+   "named_files": [
+    "patterns.py"
+   ],
+   "items": [
+    [
+     "code-rule-fixes/directory-and-bash-fixes",
+     "code-rule-fixes/rule-fixes"
+    ],
+    [
+     "code-rule-fixes/portability-fixes",
+     "code-rule-fixes/rule-fixes"
+    ]
+   ]
+  }
+ ]
+}

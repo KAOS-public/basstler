@@ -1,0 +1,6136 @@
+{
+ "every wait": {
+  "waits": 870,
+  "finished": 171,
+  "still_lasting": 459,
+  "median_of_finished": 0.92,
+  "median_counting_unfinished": null,
+  "median_age_of_unfinished": 18.95,
+  "share_of_finished_time_by_stage": {
+   "not started": 0.699,
+   "being built": 0.24,
+   "finished, not merged": 0.061
+  }
+ },
+ "on an item with a pull request": {
+  "waits": 181,
+  "finished": 83,
+  "still_lasting": 47,
+  "median_of_finished": 0.11,
+  "median_counting_unfinished": 4.52,
+  "median_age_of_unfinished": 4.44,
+  "share_of_finished_time_by_stage": {
+   "not started": 0.0,
+   "being built": 0.566,
+   "finished, not merged": 0.434
+  }
+ },
+ "on an item not started": {
+  "waits": 689,
+  "finished": 88,
+  "still_lasting": 412,
+  "median_of_finished": 6.09,
+  "median_counting_unfinished": null,
+  "median_age_of_unfinished": 19.03,
+  "share_of_finished_time_by_stage": {
+   "not started": 0.784,
+   "being built": 0.2,
+   "finished, not merged": 0.016
+  }
+ },
+ "measured_pairs": 49,
+ "pull_request_pairs": 48,
+ "later_opened_before_earlier_merged": 5,
+ "waits": [
+  {
+   "item": "actions-budget/changed-library-matrix",
+   "dependency": "actions-budget/budget-manifest",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 12.41
+  },
+  {
+   "item": "actions-budget/usage-monitor",
+   "dependency": "actions-budget/budget-manifest",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 12.41
+  },
+  {
+   "item": "agentic-loops/blocking-findings-stop",
+   "dependency": "agentic-loops/review-resolve-loop",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/checker-tamper-guard",
+   "dependency": "agentic-loops/contract-stop-rule",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.19
+  },
+  {
+   "item": "agentic-loops/checker-tamper-guard",
+   "dependency": "agentic-loops/loud-handover",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "agentic-loops/checker-tamper-guard",
+   "dependency": "agentic-loops/stop-rule",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.63
+  },
+  {
+   "item": "agentic-loops/checkpoint-suggestions",
+   "dependency": "agentic-loops/loop-contract",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "agentic-loops/ci-gate",
+   "dependency": "agentic-loops/blocking-findings-stop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/contract-stop-rule",
+   "dependency": "agentic-loops/loop-contract",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.19
+  },
+  {
+   "item": "agentic-loops/delta-review",
+   "dependency": "agentic-loops/github-loop-state",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/event-driven-runner",
+   "dependency": "agentic-loops/loop-end-to-end",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/github-loop-state",
+   "dependency": "agentic-loops/blocking-findings-stop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/github-loop-state",
+   "dependency": "agentic-loops/contract-stop-rule",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.19
+  },
+  {
+   "item": "agentic-loops/github-loop-state",
+   "dependency": "agentic-loops/loud-handover",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "agentic-loops/github-loop-state",
+   "dependency": "agentic-loops/stop-rule",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.63
+  },
+  {
+   "item": "agentic-loops/guided-loop-setup",
+   "dependency": "agentic-loops/checkpoint-suggestions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "agentic-loops/guided-loop-setup",
+   "dependency": "agentic-loops/loop-contract",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "agentic-loops/headless-session-limits",
+   "dependency": "agentic-loops/loop-contract",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.19
+  },
+  {
+   "item": "agentic-loops/headless-session-limits",
+   "dependency": "agentic-loops/loud-handover",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "agentic-loops/headless-session-limits",
+   "dependency": "agentic-loops/review-resolve-loop",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "agentic-loops/loop-contract",
+   "dependency": "agentic-loops/review-resolve-loop",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.19
+  },
+  {
+   "item": "agentic-loops/loop-contract",
+   "dependency": "agentic-loops/whole-plan-loop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.63
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/blocking-findings-stop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/checker-tamper-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/ci-gate",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/contract-stop-rule",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.19
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/github-loop-state",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/guided-loop-setup",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.19
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/headless-session-limits",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/loud-handover",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/no-progress-stop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/review-resolve-loop",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.06
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/scope-action-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "agentic-loops/loop-end-to-end",
+   "dependency": "agentic-loops/stop-rule",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.63
+  },
+  {
+   "item": "agentic-loops/loop-metrics",
+   "dependency": "agentic-loops/github-loop-state",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "agentic-loops/loud-handover",
+   "dependency": "agentic-loops/review-resolve-loop",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "agentic-loops/no-progress-stop",
+   "dependency": "agentic-loops/github-loop-state",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "agentic-loops/review-model",
+   "dependency": "agentic-loops/headless-session-limits",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/review-queue-limit",
+   "dependency": "agentic-loops/loud-handover",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "agentic-loops/review-queue-limit",
+   "dependency": "agentic-loops/review-resolve-loop",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "agentic-loops/review-workflow",
+   "dependency": "agentic-loops/github-loop-state",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/scope-action-guard",
+   "dependency": "agentic-loops/loop-contract",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.19
+  },
+  {
+   "item": "agentic-loops/scope-action-guard",
+   "dependency": "agentic-loops/loud-handover",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "agentic-loops/stop-rule",
+   "dependency": "agentic-loops/review-resolve-loop",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 24.63
+  },
+  {
+   "item": "agentic-loops/test-tamper-guard",
+   "dependency": "agentic-loops/blocking-findings-stop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/whole-plan-loop",
+   "dependency": "agentic-loops/loop-end-to-end",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.63
+  },
+  {
+   "item": "agentic-loops/whole-plan-loop",
+   "dependency": "design-review/design-findings-loop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "agentic-loops/whole-plan-loop",
+   "dependency": "invariants/invariant-loop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "agentic-loops/workflow-loop-trial",
+   "dependency": "agentic-loops/loop-end-to-end",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "agentic-loops/workflow-loop-trial",
+   "dependency": "agentic-loops/review-workflow",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.78
+  },
+  {
+   "item": "authoring-profile/declared-waivers",
+   "dependency": "authoring-profile/profile-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.8
+  },
+  {
+   "item": "authoring-profile/just-in-time-feedback",
+   "dependency": "authoring-profile/profile-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.8
+  },
+  {
+   "item": "authoring-profile/just-in-time-feedback",
+   "dependency": "operator-workspaces/every-hook-event",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.8
+  },
+  {
+   "item": "authoring-profile/profile-cost-experiment",
+   "dependency": "authoring-profile/profile-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.8
+  },
+  {
+   "item": "authoring-profile/profile-cost-experiment",
+   "dependency": "design-review/explicitness-determinism-study",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.8
+  },
+  {
+   "item": "authoring-profile/profile-rules",
+   "dependency": "authoring-profile/analysis-assumptions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.8
+  },
+  {
+   "item": "authoring-profile/scaffold-recipes",
+   "dependency": "knowledge-actions/recipe-registry",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.8
+  },
+  {
+   "item": "bash-to-python/basstler-config-shim-slimming",
+   "dependency": "bash-to-python/basstler-dashboard-refresh-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.62
+  },
+  {
+   "item": "bash-to-python/basstler-config-shim-slimming",
+   "dependency": "bash-to-python/basstler-save-commands-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.62
+  },
+  {
+   "item": "bash-to-python/basstler-config-shim-slimming",
+   "dependency": "bash-to-python/basstler-save-plan-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.62
+  },
+  {
+   "item": "bash-to-python/basstler-config-shim-slimming",
+   "dependency": "bash-to-python/basstler-session-start-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.62
+  },
+  {
+   "item": "bash-to-python/basstler-config-shim-slimming",
+   "dependency": "bash-to-python/basstler-setup-checks-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.62
+  },
+  {
+   "item": "bash-to-python/basstler-dashboard-refresh-python",
+   "dependency": "bash-to-python/basstler-save-commands-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.62
+  },
+  {
+   "item": "bash-to-python/basstler-github-api-unification",
+   "dependency": "bash-to-python/basstler-typed-invocations",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.62
+  },
+  {
+   "item": "bash-to-python/basstler-notes-core-python",
+   "dependency": "bash-to-python/basstler-typed-invocations",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.09
+  },
+  {
+   "item": "bash-to-python/basstler-save-commands-python",
+   "dependency": "bash-to-python/basstler-notes-core-python",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 4.52
+  },
+  {
+   "item": "bash-to-python/basstler-save-plan-python",
+   "dependency": "bash-to-python/basstler-save-commands-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.62
+  },
+  {
+   "item": "bash-to-python/basstler-session-start-python",
+   "dependency": "bash-to-python/basstler-notes-core-python",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 4.52
+  },
+  {
+   "item": "bash-to-python/basstler-setup-checks-python",
+   "dependency": "bash-to-python/basstler-notes-core-python",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 4.52
+  },
+  {
+   "item": "basstler-docs-distributions/basstler-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/basstler-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/build-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/build-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/core-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/core-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/git-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/git-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/github-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/github-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/hub-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/hub-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/notes-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/notes-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/packaging-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/packaging-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/plan-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/plan-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/recommender-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/recommender-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/review-triage-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/review-triage-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/reviews-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/reviews-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/rules-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/rules-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/stack-page",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs-distributions/stack-page",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs/api-reference",
+   "dependency": "basstler-docs/site-scaffold",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-docs/contributing-invitation",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs/contributing-invitation",
+   "dependency": "basstler-docs/site-scaffold",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-docs/distribution-facts",
+   "dependency": "basstler-docs/site-scaffold",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-docs/docs-review-skill",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs/documentation-checkers",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs/documentation-rules",
+   "dependency": "basstler-docs/site-scaffold",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-docs/getting-started",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs/getting-started",
+   "dependency": "basstler-docs/site-scaffold",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-docs/interactive-overview",
+   "dependency": "basstler-docs/distribution-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs/interactive-overview",
+   "dependency": "basstler-docs/site-scaffold",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-docs/origin-story",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs/origin-story",
+   "dependency": "basstler-docs/site-scaffold",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-docs/pages-deployment",
+   "dependency": "basstler-docs/site-scaffold",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-docs/readme-entry",
+   "dependency": "basstler-docs/contributing-invitation",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs/readme-entry",
+   "dependency": "basstler-docs/pages-deployment",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs/vision",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-docs/vision",
+   "dependency": "basstler-docs/site-scaffold",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-package/basstler-config-shim-slimming",
+   "dependency": "basstler-package/basstler-dashboard-refresh-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-config-shim-slimming",
+   "dependency": "basstler-package/basstler-save-commands-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-config-shim-slimming",
+   "dependency": "basstler-package/basstler-save-plan-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-config-shim-slimming",
+   "dependency": "basstler-package/basstler-session-start-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-config-shim-slimming",
+   "dependency": "basstler-package/basstler-setup-checks-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-dashboard-refresh-python",
+   "dependency": "basstler-package/basstler-save-commands-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-github-api-unification",
+   "dependency": "basstler-package/basstler-typed-invocations",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-notes-core-python",
+   "dependency": "basstler-package/basstler-typed-invocations",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-save-commands-python",
+   "dependency": "basstler-package/basstler-notes-core-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-save-plan-python",
+   "dependency": "basstler-package/basstler-save-commands-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-session-start-python",
+   "dependency": "basstler-package/basstler-notes-core-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/basstler-setup-checks-python",
+   "dependency": "basstler-package/basstler-notes-core-python",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.77
+  },
+  {
+   "item": "basstler-package/cram-development-tools",
+   "dependency": "basstler-packages/krrood-sync",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.2
+  },
+  {
+   "item": "basstler-package/upstream-check-failure-logs",
+   "dependency": "basstler-package/upstream-pull-request-checks",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 1.16
+  },
+  {
+   "item": "basstler-packages/break-remaining-cycles",
+   "dependency": "basstler-packages/git-and-github-domain",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 6.74
+  },
+  {
+   "item": "basstler-packages/customization-docs",
+   "dependency": "basstler-docs/documentation-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 17.51
+  },
+  {
+   "item": "basstler-packages/customization-docs",
+   "dependency": "basstler-docs/site-scaffold",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-packages/customization-docs",
+   "dependency": "basstler-packages/feature-docs",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.83
+  },
+  {
+   "item": "basstler-packages/customization-docs",
+   "dependency": "basstler-packages/item-lifecycle",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 45.87
+  },
+  {
+   "item": "basstler-packages/customization-docs",
+   "dependency": "basstler-packages/krrood-sync",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 45.99
+  },
+  {
+   "item": "basstler-packages/customization-docs",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.68
+  },
+  {
+   "item": "basstler-packages/customization-docs",
+   "dependency": "basstler-packages/playbook-setup-wizard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 45.87
+  },
+  {
+   "item": "basstler-packages/customization-docs",
+   "dependency": "basstler-packages/pypi-release",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.32
+  },
+  {
+   "item": "basstler-packages/domain-type-sweep",
+   "dependency": "basstler-v3-stacks/stack-engine",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.46
+  },
+  {
+   "item": "basstler-packages/domain-type-sweep",
+   "dependency": "krrood-basstler-codevelopment/association-modelling",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.07
+  },
+  {
+   "item": "basstler-packages/extension-points",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 14.97
+  },
+  {
+   "item": "basstler-packages/feature-docs",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "basstler-packages/git-and-github-domain",
+   "dependency": "basstler-packages/package-map",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 6.15
+  },
+  {
+   "item": "basstler-packages/isolated-test-helpers",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.46
+  },
+  {
+   "item": "basstler-packages/item-lifecycle",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.57
+  },
+  {
+   "item": "basstler-packages/item-lifecycle",
+   "dependency": "basstler-v3-plans/plan-store-issues",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.51
+  },
+  {
+   "item": "basstler-packages/krrood-sync",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.08
+  },
+  {
+   "item": "basstler-packages/playbook-inheritance",
+   "dependency": "loop-review-quality/review-session-effort",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.01
+  },
+  {
+   "item": "basstler-packages/playbook-inheritance",
+   "dependency": "work-recommender/personal-playbook",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.07
+  },
+  {
+   "item": "basstler-packages/playbook-model",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.08
+  },
+  {
+   "item": "basstler-packages/playbook-settings",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.57
+  },
+  {
+   "item": "basstler-packages/playbook-setup-wizard",
+   "dependency": "basstler-packages/playbook-settings",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 45.87
+  },
+  {
+   "item": "basstler-packages/playbook-setup-wizard",
+   "dependency": "basstler-packages/session-report-sections",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 45.87
+  },
+  {
+   "item": "basstler-packages/playbook-setup-wizard",
+   "dependency": "basstler-packages/write-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.27
+  },
+  {
+   "item": "basstler-packages/playbook-setup-wizard",
+   "dependency": "rule-enforcement/playbook-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "basstler-packages/project-plugin-files",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.12
+  },
+  {
+   "item": "basstler-packages/pull-request-record-model",
+   "dependency": "basstler-packages/git-and-github-domain",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.01
+  },
+  {
+   "item": "basstler-packages/pypi-release",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.08
+  },
+  {
+   "item": "basstler-packages/session-report-sections",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.57
+  },
+  {
+   "item": "basstler-packages/site-contributions",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "basstler-packages/split-shared-modules",
+   "dependency": "basstler-packages/break-remaining-cycles",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.32
+  },
+  {
+   "item": "basstler-packages/third-party-imports",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 8.95
+  },
+  {
+   "item": "basstler-packages/uv-workspace",
+   "dependency": "basstler-packages/break-remaining-cycles",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 7.36
+  },
+  {
+   "item": "basstler-packages/uv-workspace",
+   "dependency": "code-rule-fixes/rule-fixes",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 4.34
+  },
+  {
+   "item": "basstler-packages/uv-workspace",
+   "dependency": "review-triage/rule-fixes",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 2.62
+  },
+  {
+   "item": "basstler-packages/workflow-model",
+   "dependency": "basstler-packages/pypi-release",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.06
+  },
+  {
+   "item": "basstler-packages/write-guard",
+   "dependency": "basstler-packages/extension-points",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 45.87
+  },
+  {
+   "item": "basstler-packages/write-guard",
+   "dependency": "basstler-packages/playbook-settings",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 45.87
+  },
+  {
+   "item": "basstler-reliability/adversarial-regressions",
+   "dependency": "basstler-reliability/conflict-audit",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 49.47
+  },
+  {
+   "item": "basstler-reliability/adversarial-regressions",
+   "dependency": "basstler-reliability/hook-enforcement",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 5.84
+  },
+  {
+   "item": "basstler-reliability/adversarial-regressions",
+   "dependency": "basstler-reliability/per-skill-setup-gates",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 12.17
+  },
+  {
+   "item": "basstler-reliability/adversarial-regressions",
+   "dependency": "basstler-reliability/session-start-marker",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 49.47
+  },
+  {
+   "item": "basstler-reliability/adversarial-regressions",
+   "dependency": "basstler-reliability/verified-records",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 49.47
+  },
+  {
+   "item": "basstler-reliability/adversarial-regressions",
+   "dependency": "rule-enforcement/action-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "basstler-reliability/check-ledger",
+   "dependency": "basstler-reliability/fail-closed-checks",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.08
+  },
+  {
+   "item": "basstler-reliability/conflict-audit",
+   "dependency": "basstler-reliability/fail-closed-checks",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.1
+  },
+  {
+   "item": "basstler-reliability/hook-enforcement",
+   "dependency": "basstler-reliability/check-ledger",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-reliability/hook-enforcement",
+   "dependency": "interaction-model/attempts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.44
+  },
+  {
+   "item": "basstler-reliability/locked-install",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.08
+  },
+  {
+   "item": "basstler-reliability/locked-install",
+   "dependency": "basstler-reliability/fail-closed-checks",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.07
+  },
+  {
+   "item": "basstler-reliability/one-call-prose",
+   "dependency": "basstler-reliability/fail-closed-checks",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.1
+  },
+  {
+   "item": "basstler-reliability/per-skill-setup-gates",
+   "dependency": "basstler-reliability/fail-closed-checks",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.1
+  },
+  {
+   "item": "basstler-reliability/repeat-run-evals",
+   "dependency": "basstler-v3/short-skills",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 49.45
+  },
+  {
+   "item": "basstler-reliability/schema-checked-records",
+   "dependency": "basstler-reliability/verified-records",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 49.38
+  },
+  {
+   "item": "basstler-reliability/session-start-marker",
+   "dependency": "basstler-reliability/fail-closed-checks",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.1
+  },
+  {
+   "item": "basstler-reliability/verified-records",
+   "dependency": "basstler-reliability/check-ledger",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.02
+  },
+  {
+   "item": "basstler-reliability/verified-records",
+   "dependency": "basstler-reliability/fail-closed-checks",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "basstler-reliability/verified-records",
+   "dependency": "interaction-model/attempts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.44
+  },
+  {
+   "item": "basstler-service/app-manifest",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 10.14
+  },
+  {
+   "item": "basstler-service/app-manifest",
+   "dependency": "basstler-service/service-deploy",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 5.96
+  },
+  {
+   "item": "basstler-service/github-sign-in",
+   "dependency": "basstler-service/served-pages",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-service/live-pages",
+   "dependency": "basstler-service/served-pages",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-service/live-pages",
+   "dependency": "basstler-service/webhook-intake",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-service/own-instance",
+   "dependency": "basstler-service/app-manifest",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.59
+  },
+  {
+   "item": "basstler-service/own-instance",
+   "dependency": "basstler-service/service-deploy",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.59
+  },
+  {
+   "item": "basstler-service/plan-write-api",
+   "dependency": "basstler-service/github-sign-in",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-service/retire-pages-publication",
+   "dependency": "basstler-service/github-sign-in",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-service/retire-pages-publication",
+   "dependency": "basstler-service/live-pages",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-service/served-pages",
+   "dependency": "basstler-service/app-manifest",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-service/served-pages",
+   "dependency": "basstler-service/service-deploy",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-service/server-deploy",
+   "dependency": "basstler-service/service-deploy",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.6
+  },
+  {
+   "item": "basstler-service/service-deploy",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 10.14
+  },
+  {
+   "item": "basstler-service/site-actions",
+   "dependency": "basstler-service/plan-write-api",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-service/webhook-intake",
+   "dependency": "basstler-service/app-manifest",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-service/webhook-intake",
+   "dependency": "basstler-service/service-deploy",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "basstler-setup-ux/build-failure-report",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.04
+  },
+  {
+   "item": "basstler-setup-ux/build-failure-report",
+   "dependency": "basstler-setup-ux/run-as-proof",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 45.94
+  },
+  {
+   "item": "basstler-setup-ux/run-as-proof",
+   "dependency": "basstler-setup-ux/per-repo-status",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.65
+  },
+  {
+   "item": "basstler-setup-ux/short-summary",
+   "dependency": "basstler-setup-ux/per-repo-status",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.65
+  },
+  {
+   "item": "basstler-setup-ux/trigger-and-done",
+   "dependency": "basstler-setup-ux/run-as-proof",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.94
+  },
+  {
+   "item": "basstler-setup-ux/try-before-instructing",
+   "dependency": "basstler-setup-ux/fork-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.86
+  },
+  {
+   "item": "basstler-setup-ux/try-before-instructing",
+   "dependency": "basstler-setup-ux/gh-prerequisite",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.86
+  },
+  {
+   "item": "basstler-setup-ux/unreadable-repository-items",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.44
+  },
+  {
+   "item": "basstler-setup-ux/unreadable-repository-items",
+   "dependency": "basstler-setup-ux/private-notes-site-build",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "basstler-v3-plans/external-issue-intake",
+   "dependency": "basstler-v3-plans/plan-store-issues",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.17
+  },
+  {
+   "item": "basstler-v3-plans/item-brief",
+   "dependency": "basstler-v3-plans/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.31
+  },
+  {
+   "item": "basstler-v3-plans/parallel-brief-reads",
+   "dependency": "basstler-v3-plans/item-brief",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 1.84
+  },
+  {
+   "item": "basstler-v3-plans/plan-import",
+   "dependency": "basstler-v3-plans/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.0
+  },
+  {
+   "item": "basstler-v3-plans/plan-site-from-issues",
+   "dependency": "basstler-v3-plans/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.0
+  },
+  {
+   "item": "basstler-v3-stacks/conflicts-without-label",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "basstler-v3-stacks/contribute-rename",
+   "dependency": "plan-site-ui/promote-button",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.51
+  },
+  {
+   "item": "basstler-v3-stacks/engine-restack-swap",
+   "dependency": "basstler-v3-stacks/stack-engine",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 6.15
+  },
+  {
+   "item": "basstler-v3-stacks/maintenance-action",
+   "dependency": "basstler-v3-stacks/stack-engine",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 37.06
+  },
+  {
+   "item": "basstler-v3-stacks/upstream-promotion",
+   "dependency": "basstler-v3-stacks/stack-engine",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 37.06
+  },
+  {
+   "item": "basstler-v3/cli-launcher",
+   "dependency": "basstler-v3/code-rules-light",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.36
+  },
+  {
+   "item": "basstler-v3/item-brief",
+   "dependency": "basstler-v3/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/item-brief",
+   "dependency": "team-basstler/lean-kickoff",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.11
+  },
+  {
+   "item": "basstler-v3/maintenance-action",
+   "dependency": "basstler-v3/stack-engine",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/mcp-server",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.68
+  },
+  {
+   "item": "basstler-v3/mcp-server",
+   "dependency": "basstler-v3-plans/item-brief",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 33.15
+  },
+  {
+   "item": "basstler-v3/mcp-server",
+   "dependency": "basstler-v3/item-brief",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.71
+  },
+  {
+   "item": "basstler-v3/mcp-server",
+   "dependency": "basstler-v3/plugin-bin-probe",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.7
+  },
+  {
+   "item": "basstler-v3/mcp-server",
+   "dependency": "basstler-v3/short-skills",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.46
+  },
+  {
+   "item": "basstler-v3/plan-import",
+   "dependency": "basstler-v3/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/plan-site-from-issues",
+   "dependency": "basstler-v3/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/plan-store-issues",
+   "dependency": "basstler-v3/cli-launcher",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.99
+  },
+  {
+   "item": "basstler-v3/plugin-bin-probe",
+   "dependency": "basstler-v3/cli-launcher",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.32
+  },
+  {
+   "item": "basstler-v3/short-skills",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.68
+  },
+  {
+   "item": "basstler-v3/short-skills",
+   "dependency": "basstler-v3-plans/item-brief",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 33.15
+  },
+  {
+   "item": "basstler-v3/short-skills",
+   "dependency": "basstler-v3-stacks/upstream-promotion",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 48.68
+  },
+  {
+   "item": "basstler-v3/short-skills",
+   "dependency": "basstler-v3-stacks/upstream-review-mirror",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 33.8
+  },
+  {
+   "item": "basstler-v3/short-skills",
+   "dependency": "basstler-v3/item-brief",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/short-skills",
+   "dependency": "basstler-v3/mcp-server",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 49.38
+  },
+  {
+   "item": "basstler-v3/short-skills",
+   "dependency": "basstler-v3/upstream-promotion",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/short-skills",
+   "dependency": "basstler-v3/upstream-review-mirror",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/slim-session-start",
+   "dependency": "basstler-v3/short-skills",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 51.92
+  },
+  {
+   "item": "basstler-v3/stack-engine",
+   "dependency": "basstler-v3/cli-launcher",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.99
+  },
+  {
+   "item": "basstler-v3/upstream-promotion",
+   "dependency": "basstler-v3/stack-engine",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/upstream-review-mirror",
+   "dependency": "basstler-v3/cli-launcher",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.99
+  },
+  {
+   "item": "basstler-v3/v2-removal",
+   "dependency": "basstler-v3-plans/plan-import",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.31
+  },
+  {
+   "item": "basstler-v3/v2-removal",
+   "dependency": "basstler-v3-plans/plan-site-from-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.31
+  },
+  {
+   "item": "basstler-v3/v2-removal",
+   "dependency": "basstler-v3-stacks/maintenance-action",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 48.68
+  },
+  {
+   "item": "basstler-v3/v2-removal",
+   "dependency": "basstler-v3/maintenance-action",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/v2-removal",
+   "dependency": "basstler-v3/plan-import",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/v2-removal",
+   "dependency": "basstler-v3/plan-site-from-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.24
+  },
+  {
+   "item": "basstler-v3/v2-removal",
+   "dependency": "basstler-v3/slim-session-start",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 51.92
+  },
+  {
+   "item": "change-evidence/agent-final-report",
+   "dependency": "change-evidence/test-markers",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/base-head-runner",
+   "dependency": "change-evidence/evidence-cost",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/base-head-runner",
+   "dependency": "change-evidence/test-markers",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/benchmark-claims",
+   "dependency": "change-evidence/claim-derivation",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/claim-derivation",
+   "dependency": "change-evidence/evidence-record",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/claim-derivation",
+   "dependency": "change-evidence/failure-classifier",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/claim-derivation",
+   "dependency": "review-model/entity-changes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/evidence-record",
+   "dependency": "change-evidence/base-head-runner",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/evidence-record",
+   "dependency": "review-model/review-graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/evidence-workflow",
+   "dependency": "change-evidence/evidence-record",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/failure-classifier",
+   "dependency": "change-evidence/base-head-runner",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/flakiness-scores",
+   "dependency": "change-evidence/base-head-runner",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/mutation-strength",
+   "dependency": "change-evidence/claim-derivation",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/problem-links",
+   "dependency": "change-evidence/claim-derivation",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/problem-links",
+   "dependency": "problems/problem-post",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/test-weakening",
+   "dependency": "agentic-loops/checker-tamper-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "change-evidence/test-weakening",
+   "dependency": "change-evidence/base-head-runner",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "code-rule-fixes/action-plan-triage",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 5.11
+  },
+  {
+   "item": "code-rule-fixes/action-plan-triage",
+   "dependency": "code-rule-fixes/rule-fix-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 32.25
+  },
+  {
+   "item": "code-rule-fixes/action-plan-triage",
+   "dependency": "review-triage/speed-and-progress",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "code-rule-fixes/directory-and-bash-fixes",
+   "dependency": "code-rule-fixes/rule-fixes",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 4.39
+  },
+  {
+   "item": "code-rule-fixes/field-through-holder",
+   "dependency": "code-rule-fixes/shared-receiver-inference",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 31.4
+  },
+  {
+   "item": "code-rule-fixes/field-to-mixin",
+   "dependency": "code-rule-fixes/symbol-rename-actions",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 31.4
+  },
+  {
+   "item": "code-rule-fixes/fix-behaviour-examples",
+   "dependency": "code-rule-fixes/directory-and-bash-fixes",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.43
+  },
+  {
+   "item": "code-rule-fixes/mark-223-viewed",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 2.75
+  },
+  {
+   "item": "code-rule-fixes/mark-223-viewed",
+   "dependency": "code-rule-fixes/action-plan-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.75
+  },
+  {
+   "item": "code-rule-fixes/method-move",
+   "dependency": "code-rule-fixes/shared-receiver-inference",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 31.4
+  },
+  {
+   "item": "code-rule-fixes/override-parameter-fixes",
+   "dependency": "code-rule-fixes/action-plan-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 31.73
+  },
+  {
+   "item": "code-rule-fixes/portability-fixes",
+   "dependency": "code-rule-fixes/rule-fixes",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 4.39
+  },
+  {
+   "item": "code-rule-fixes/recorded-release-replay",
+   "dependency": "code-rule-fixes/action-plan-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 33.58
+  },
+  {
+   "item": "code-rule-fixes/reduced-review-diff",
+   "dependency": "code-rule-fixes/rule-fix-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 36.02
+  },
+  {
+   "item": "code-rule-fixes/rule-fix-triage",
+   "dependency": "code-rule-fixes/directory-and-bash-fixes",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 2.87
+  },
+  {
+   "item": "code-rule-fixes/rule-fix-triage",
+   "dependency": "code-rule-fixes/portability-fixes",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 2.44
+  },
+  {
+   "item": "code-rule-fixes/rule-fix-triage",
+   "dependency": "code-rule-fixes/rule-fixes",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 4.39
+  },
+  {
+   "item": "code-rule-fixes/rule-fix-triage",
+   "dependency": "review-triage/move-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 32.25
+  },
+  {
+   "item": "code-rule-fixes/rule-fix-triage",
+   "dependency": "review-triage/script-pull-request-url",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "code-rule-fixes/rule-fix-triage",
+   "dependency": "review-triage/speed-and-progress",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "code-rule-fixes/shared-receiver-inference",
+   "dependency": "code-rule-fixes/symbol-rename-actions",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 31.4
+  },
+  {
+   "item": "code-rule-fixes/shared-receiver-inference",
+   "dependency": "review-triage-stack/pyrefly-receivers",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "code-rule-fixes/shared-receiver-inference",
+   "dependency": "review-triage/pyrefly-receiver-fallback",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 26.96
+  },
+  {
+   "item": "code-rule-fixes/verified-action-commits",
+   "dependency": "code-rule-fixes/action-plan-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 33.58
+  },
+  {
+   "item": "core-robustness/file-key-models",
+   "dependency": "core-robustness/payload-key-models",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.92
+  },
+  {
+   "item": "core-robustness/hub-registry-rename",
+   "dependency": "work-recommender/recommender-redesign",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.45
+  },
+  {
+   "item": "core-robustness/pull-request-record-model",
+   "dependency": "core-robustness/payload-key-models",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.88
+  },
+  {
+   "item": "core-robustness/report-key-models",
+   "dependency": "core-robustness/payload-key-models",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.92
+  },
+  {
+   "item": "core-robustness/shared-field-mixins",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "cross-repository-items/fork-repository-for-upstream-items",
+   "dependency": "cross-repository-items/bootstrap-update-repository",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.37
+  },
+  {
+   "item": "design-overlap/common-parent",
+   "dependency": "design-overlap/definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.63
+  },
+  {
+   "item": "design-overlap/overlap-detector",
+   "dependency": "design-overlap/definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.63
+  },
+  {
+   "item": "design-overlap/plan-graphs",
+   "dependency": "design-overlap/overlap-detector",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.63
+  },
+  {
+   "item": "design-overlap/skill-wiring",
+   "dependency": "design-overlap/common-parent",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.63
+  },
+  {
+   "item": "design-overlap/skill-wiring",
+   "dependency": "design-overlap/overlap-detector",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.63
+  },
+  {
+   "item": "design-review/class-change-facts",
+   "dependency": "review-model/class-relations",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/design-findings-loop",
+   "dependency": "design-review/design-review-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/design-findings-loop",
+   "dependency": "knowledge-actions/applicable-recipes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/design-measures-experiment",
+   "dependency": "design-review/design-corpus",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/design-review-verdict",
+   "dependency": "design-review/design-measures-experiment",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/design-review-verdict",
+   "dependency": "design-review/explicitness-determinism-study",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.83
+  },
+  {
+   "item": "design-review/design-review-verdict",
+   "dependency": "flows-as-code/golden-flows-experiment",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/duplication-detectors",
+   "dependency": "design-review/design-review-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/duplication-detectors",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/explicitness-determinism-study",
+   "dependency": "design-review/design-measures-experiment",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.83
+  },
+  {
+   "item": "design-review/hierarchy-shape-detectors",
+   "dependency": "design-review/design-review-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/hierarchy-shape-detectors",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/knowledge-accessibility",
+   "dependency": "design-review/design-review-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/knowledge-accessibility",
+   "dependency": "invariants/competency-questions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "design-review/knowledge-accessibility",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/meaning-structure-gap",
+   "dependency": "design-review/design-review-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/meaning-structure-gap",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/recurring-findings-to-criteria",
+   "dependency": "agentic-loops/loop-metrics",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "design-review/recurring-findings-to-criteria",
+   "dependency": "design-review/design-corpus",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "design-review/recurring-findings-to-criteria",
+   "dependency": "design-review/design-findings-loop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "design-review/recurring-findings-to-criteria",
+   "dependency": "recurring-concerns/recurrence-report",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.94
+  },
+  {
+   "item": "design-review/redundant-generic-binding",
+   "dependency": "design-review/design-review-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/redundant-generic-binding",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/type-precision-detectors",
+   "dependency": "code-rule-fixes/shared-receiver-inference",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/type-precision-detectors",
+   "dependency": "design-review/design-review-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/type-switch-detector",
+   "dependency": "design-review/design-review-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "design-review/type-switch-detector",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "document-sections/section-pattern-design",
+   "dependency": "basstler-v3-plans/item-brief",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.17
+  },
+  {
+   "item": "experiments/experiment-skill",
+   "dependency": "experiments/experiment-record",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 42.36
+  },
+  {
+   "item": "experiments/experiment-split",
+   "dependency": "experiments/experiment-skill",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 42.36
+  },
+  {
+   "item": "experiments/experiment-upstream",
+   "dependency": "experiments/experiment-skill",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 42.36
+  },
+  {
+   "item": "experiments/feedback-intake",
+   "dependency": "experiments/experiment-skill",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 13.53
+  },
+  {
+   "item": "experiments/hub-experiments",
+   "dependency": "experiments/experiment-record",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 42.36
+  },
+  {
+   "item": "experiments/receiver-inference-experiment",
+   "dependency": "review-triage/keyword-argument-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 28.16
+  },
+  {
+   "item": "experiments/receiver-inference-experiment",
+   "dependency": "review-triage/move-split",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.23
+  },
+  {
+   "item": "experiments/running-stage-rules",
+   "dependency": "experiments/experiment-skill",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 37.31
+  },
+  {
+   "item": "experiments/sandbox-ownership",
+   "dependency": "experiments/experiment-record",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 37.31
+  },
+  {
+   "item": "experiments/sandbox-site",
+   "dependency": "experiments/hub-experiments",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 37.31
+  },
+  {
+   "item": "explicit-code-rules/ambiguous-positional-call",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code-rules/asymmetric-sibling-construction",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code-rules/feature-envy",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.41
+  },
+  {
+   "item": "explicit-code-rules/mutable-state-coupling",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.41
+  },
+  {
+   "item": "explicit-code/action-kind-coverage",
+   "dependency": "knowledge-actions/terminological-action-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/design-deviation-view",
+   "dependency": "explicit-code/design-schema",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.41
+  },
+  {
+   "item": "explicit-code/design-deviation-view",
+   "dependency": "explicit-code/pull-request-questions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.41
+  },
+  {
+   "item": "explicit-code/design-schema",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/determinism-facts",
+   "dependency": "explicit-code/influence-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/explicitness-measures",
+   "dependency": "design-review/knowledge-accessibility",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/explicitness-measures",
+   "dependency": "explicit-code-rules/restating-docstring",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/explicitness-measures",
+   "dependency": "explicit-code/influence-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/explicitness-ratchet",
+   "dependency": "explicit-code/explicitness-measures",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/explicitness-ratchet",
+   "dependency": "invariants/ratchet-invariants",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/influence-facts",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/influence-queries",
+   "dependency": "explicit-code/determinism-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/influence-queries",
+   "dependency": "explicit-code/influence-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/pull-request-questions",
+   "dependency": "explicit-code/design-schema",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/pull-request-questions",
+   "dependency": "explicit-code/standard-entity-questions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/pull-request-questions",
+   "dependency": "knowledge-actions/diff-explanation",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/question-answer-trace",
+   "dependency": "explicit-code/influence-queries",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.41
+  },
+  {
+   "item": "explicit-code/question-answer-trace",
+   "dependency": "review-model/review-document",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.41
+  },
+  {
+   "item": "explicit-code/question-planner",
+   "dependency": "explicit-code/influence-queries",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/review-document-flows",
+   "dependency": "explicit-code/influence-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/review-document-flows",
+   "dependency": "review-model/review-document",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/standard-entity-questions",
+   "dependency": "explicit-code/influence-queries",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "explicit-code/standard-entity-questions",
+   "dependency": "invariants/competency-questions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.42
+  },
+  {
+   "item": "flows-as-code/authoring-guide",
+   "dependency": "flows-as-code/flow-construct",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/call-alternatives",
+   "dependency": "flows-as-code/flow-tracer",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/change-coverage-rule",
+   "dependency": "flows-as-code/flow-tracer",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/change-coverage-rule",
+   "dependency": "review-model/entity-verdicts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/cross-flow-consistency",
+   "dependency": "flows-as-code/flow-diff",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "flows-as-code/flow-construct",
+   "dependency": "flows-as-code/verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/flow-diff",
+   "dependency": "flows-as-code/flow-tracer",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/flow-diff",
+   "dependency": "review-model/entity-changes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/flow-shape-rules",
+   "dependency": "flows-as-code/static-flow-reader",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/flow-shape-rules",
+   "dependency": "function-standard-ruleset/opt-in-ruleset",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.5
+  },
+  {
+   "item": "flows-as-code/flow-shape-rules",
+   "dependency": "operator-workspaces/every-hook-event",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/flow-tracer",
+   "dependency": "flows-as-code/flow-construct",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/function-shape-refactor",
+   "dependency": "flows-as-code/flow-shape-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 15.52
+  },
+  {
+   "item": "flows-as-code/function-shape-refactor",
+   "dependency": "flows-as-code/flow-tracer",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 15.52
+  },
+  {
+   "item": "flows-as-code/function-shape-refactor",
+   "dependency": "function-standard-ruleset/statement-run-fix",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.5
+  },
+  {
+   "item": "flows-as-code/generated-reviewer-files",
+   "dependency": "flows-as-code/flow-tracer",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/generated-reviewer-files",
+   "dependency": "flows-as-code/static-flow-reader",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/generated-reviewer-files",
+   "dependency": "review-triage/generated-file-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/scenario-coverage-rule",
+   "dependency": "flows-as-code/flow-tracer",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/scenario-coverage-rule",
+   "dependency": "flows-as-code/static-flow-reader",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/static-flow-reader",
+   "dependency": "flows-as-code/flow-construct",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/static-flow-reader",
+   "dependency": "review-model/review-graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "flows-as-code/verdict",
+   "dependency": "flows-as-code/experiment",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "function-standard-ruleset/check-only-rules",
+   "dependency": "function-standard-ruleset/opt-in-ruleset",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.5
+  },
+  {
+   "item": "function-standard-ruleset/choice-bound-shapes",
+   "dependency": "function-standard-ruleset/opt-in-ruleset",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.5
+  },
+  {
+   "item": "function-standard-ruleset/guard-shape-fixes",
+   "dependency": "function-standard-ruleset/opt-in-ruleset",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.5
+  },
+  {
+   "item": "function-standard-ruleset/guard-shape-fixes",
+   "dependency": "function-standard-ruleset/statement-run-fix",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.5
+  },
+  {
+   "item": "function-standard-ruleset/loop-shape-fixes",
+   "dependency": "function-standard-ruleset/opt-in-ruleset",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.5
+  },
+  {
+   "item": "function-standard-ruleset/loop-shape-fixes",
+   "dependency": "function-standard-ruleset/statement-run-fix",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.5
+  },
+  {
+   "item": "goal-paths-split/done-checks",
+   "dependency": "goal-paths-split/merged-dependencies",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths-split/goal-page",
+   "dependency": "goal-paths-split/goal-path",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths-split/goal-path",
+   "dependency": "goal-paths-split/port-to-main",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths-split/merged-dependencies",
+   "dependency": "goal-paths-split/owner-steps",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths-split/owner-steps",
+   "dependency": "goal-paths-split/goal-page",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths-split/plan-goal-skill",
+   "dependency": "goal-paths-split/done-checks",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths-split/refuse-removing-named-items",
+   "dependency": "goal-paths-split/goal-path",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths-split/session-close-check",
+   "dependency": "goal-paths-split/plan-goal-skill",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths/cross-repository-goal-targets",
+   "dependency": "goal-paths-split/session-close-check",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths/cross-repository-goal-targets",
+   "dependency": "goal-paths/verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 11.69
+  },
+  {
+   "item": "goal-paths/goal-description",
+   "dependency": "goal-paths/goal-milestones",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.39
+  },
+  {
+   "item": "goal-paths/goal-lanes",
+   "dependency": "goal-paths/goal-milestones",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.39
+  },
+  {
+   "item": "goal-paths/goal-milestones",
+   "dependency": "goal-paths/cross-repository-goal-targets",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths/goal-milestones",
+   "dependency": "goal-paths/verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.36
+  },
+  {
+   "item": "goal-paths/goal-waits",
+   "dependency": "goal-paths/cross-repository-goal-targets",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.03
+  },
+  {
+   "item": "goal-paths/goal-waits",
+   "dependency": "goal-paths/verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.36
+  },
+  {
+   "item": "goal-paths/hub-goals-index",
+   "dependency": "goal-paths/cross-repository-goal-targets",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.04
+  },
+  {
+   "item": "goal-paths/hub-goals-index",
+   "dependency": "goal-paths/goal-milestones",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 19.04
+  },
+  {
+   "item": "goal-paths/private-goal-issue",
+   "dependency": "goal-paths/cross-repository-goal-targets",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 30.35
+  },
+  {
+   "item": "goal-paths/unreadable-state-degrades",
+   "dependency": "goal-paths/cross-repository-goal-targets",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 30.34
+  },
+  {
+   "item": "integration-branches/adopt-existing",
+   "dependency": "integration-branches/merge-on-push",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 25.93
+  },
+  {
+   "item": "integration-branches/default-branch-sync",
+   "dependency": "integration-branches/merge-on-push",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 25.93
+  },
+  {
+   "item": "integration-branches/failure-routing",
+   "dependency": "integration-branches/integration-ci",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 25.93
+  },
+  {
+   "item": "integration-branches/failure-routing",
+   "dependency": "integration-branches/merge-on-push",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 25.93
+  },
+  {
+   "item": "integration-branches/integration-ci",
+   "dependency": "integration-branches/integration-branch-field",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 25.93
+  },
+  {
+   "item": "integration-branches/merge-on-push",
+   "dependency": "integration-branches/integration-branch-field",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 25.93
+  },
+  {
+   "item": "integration-tip-selection/derive-tooling-label",
+   "dependency": "integration-tip-selection/order-tips-by-priority",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.59
+  },
+  {
+   "item": "interaction-model/attempts",
+   "dependency": "interaction-model/explanations",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.44
+  },
+  {
+   "item": "interaction-model/port-build-start",
+   "dependency": "interaction-model/attempts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.44
+  },
+  {
+   "item": "interaction-model/port-build-start",
+   "dependency": "interaction-model/reactions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.44
+  },
+  {
+   "item": "interaction-model/port-corrections",
+   "dependency": "interaction-model/explanations",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.44
+  },
+  {
+   "item": "interaction-model/port-setup-report",
+   "dependency": "interaction-model/reactions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.44
+  },
+  {
+   "item": "interaction-model/port-upstream-routes",
+   "dependency": "interaction-model/attempts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.44
+  },
+  {
+   "item": "interaction-model/port-user-steps",
+   "dependency": "interaction-model/reactions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.44
+  },
+  {
+   "item": "interaction-model/reactions",
+   "dependency": "interaction-model/explanations",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.44
+  },
+  {
+   "item": "interaction-model/session-actions",
+   "dependency": "interaction-model/reactions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 44.35
+  },
+  {
+   "item": "invariants/benchmark-invariants",
+   "dependency": "change-evidence/benchmark-claims",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/benchmark-invariants",
+   "dependency": "invariants/invariant-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/competency-questions",
+   "dependency": "invariants/invariant-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "invariants/competency-questions",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "invariants/golden-outputs",
+   "dependency": "invariants/invariant-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/invariant-evidence",
+   "dependency": "invariants/invariant-loop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/invariant-evidence",
+   "dependency": "review-model/review-document",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/invariant-loop",
+   "dependency": "change-evidence/base-head-runner",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/invariant-loop",
+   "dependency": "invariants/invariant-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/invariant-loop",
+   "dependency": "operator-workspaces/every-hook-event",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/invariant-model",
+   "dependency": "change-evidence/test-markers",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/quality-measurements",
+   "dependency": "design-review/knowledge-accessibility",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/quality-measurements",
+   "dependency": "invariants/invariant-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/ratchet-invariants",
+   "dependency": "invariants/invariant-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/safety-net-first",
+   "dependency": "invariants/competency-questions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.95
+  },
+  {
+   "item": "invariants/safety-net-first",
+   "dependency": "invariants/golden-outputs",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "invariants/safety-net-first",
+   "dependency": "invariants/ratchet-invariants",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "issue-work/issue-skills",
+   "dependency": "issue-work/work-on-router",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.57
+  },
+  {
+   "item": "issue-work/kickoff-split",
+   "dependency": "issue-work/skill-inheritance",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 2.02
+  },
+  {
+   "item": "issue-work/skill-description-parts",
+   "dependency": "issue-work/skill-inheritance",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 1.88
+  },
+  {
+   "item": "issue-work/work-on-router",
+   "dependency": "issue-work/kickoff-split",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.57
+  },
+  {
+   "item": "knowledge-actions/action-replay-proof",
+   "dependency": "code-rule-fixes/action-plan-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/action-replay-proof",
+   "dependency": "knowledge-actions/terminological-action-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/applicable-recipes",
+   "dependency": "knowledge-actions/recipe-registry",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/diff-explanation",
+   "dependency": "design-review/class-change-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/diff-explanation",
+   "dependency": "knowledge-actions/action-replay-proof",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/dispatch-recipe",
+   "dependency": "invariants/invariant-loop",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/dispatch-recipe",
+   "dependency": "knowledge-actions/recipe-registry",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/generic-recipes",
+   "dependency": "knowledge-actions/recipe-registry",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/krrood-alignment",
+   "dependency": "basstler-package/basstler-krrood-dependency",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 19.78
+  },
+  {
+   "item": "knowledge-actions/krrood-alignment",
+   "dependency": "knowledge-actions/terminological-action-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/migration-runs",
+   "dependency": "invariants/invariant-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/migration-runs",
+   "dependency": "knowledge-actions/applicable-recipes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/recipe-first-guard",
+   "dependency": "knowledge-actions/applicable-recipes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/recipe-first-guard",
+   "dependency": "operator-workspaces/every-hook-event",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/recipe-mining",
+   "dependency": "knowledge-actions/diff-explanation",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/recipe-mining",
+   "dependency": "knowledge-actions/recipe-first-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/recipe-registry",
+   "dependency": "knowledge-actions/terminological-action-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/structure-recipes",
+   "dependency": "code-rule-fixes/field-to-mixin",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/structure-recipes",
+   "dependency": "knowledge-actions/recipe-registry",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/terminological-action-model",
+   "dependency": "code-rule-fixes/symbol-rename-actions",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/terminological-action-model",
+   "dependency": "design-review/class-change-facts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 15.4
+  },
+  {
+   "item": "knowledge-actions/terminological-action-model",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "knowledge-actions/value-recipes",
+   "dependency": "knowledge-actions/recipe-registry",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 19.84
+  },
+  {
+   "item": "krrood-basstler-codevelopment/adopt-krrood-warning-base",
+   "dependency": "basstler-v3-plans/item-brief",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.17
+  },
+  {
+   "item": "krrood-basstler-codevelopment/classproperty-from-krrood",
+   "dependency": "krrood-basstler-codevelopment/krrood-core-dependency",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.01
+  },
+  {
+   "item": "krrood-basstler-codevelopment/krrood-source-and-release-check",
+   "dependency": "krrood-basstler-codevelopment/krrood-core-dependency",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.01
+  },
+  {
+   "item": "loop-mode/checkpoint-suggestions",
+   "dependency": "loop-mode/loop-contract",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.03
+  },
+  {
+   "item": "loop-mode/guardrail-stop-hook",
+   "dependency": "loop-mode/loop-mode-skill",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.03
+  },
+  {
+   "item": "loop-mode/guardrail-tool-hook",
+   "dependency": "loop-mode/loop-mode-skill",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.03
+  },
+  {
+   "item": "loop-mode/loop-acceptance",
+   "dependency": "loop-mode/guardrail-stop-hook",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.03
+  },
+  {
+   "item": "loop-mode/loop-mode-skill",
+   "dependency": "loop-mode/checkpoint-suggestions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.03
+  },
+  {
+   "item": "loop-mode/loop-mode-skill",
+   "dependency": "loop-mode/loop-contract",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.03
+  },
+  {
+   "item": "loop-mode/plan-item-loop-mode",
+   "dependency": "loop-mode/guardrail-stop-hook",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.03
+  },
+  {
+   "item": "loop-mode/plan-item-loop-mode",
+   "dependency": "loop-mode/guardrail-tool-hook",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.03
+  },
+  {
+   "item": "loop-review-quality/delta-review",
+   "dependency": "agentic-loops/github-loop-state",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.01
+  },
+  {
+   "item": "loop-review-quality/delta-review",
+   "dependency": "agentic-loops/loop-end-to-end",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.8
+  },
+  {
+   "item": "loop-review-quality/event-driven-runner",
+   "dependency": "agentic-loops/loop-end-to-end",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "loop-review-quality/review-model",
+   "dependency": "agentic-loops/headless-session-limits",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.01
+  },
+  {
+   "item": "loop-review-quality/review-model",
+   "dependency": "agentic-loops/loop-end-to-end",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.8
+  },
+  {
+   "item": "loop-review-quality/review-workflow",
+   "dependency": "agentic-loops/github-loop-state",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.01
+  },
+  {
+   "item": "loop-review-quality/review-workflow",
+   "dependency": "agentic-loops/loop-end-to-end",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.8
+  },
+  {
+   "item": "loop-review-quality/workflow-loop-trial",
+   "dependency": "agentic-loops/loop-end-to-end",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "loop-review-quality/workflow-loop-trial",
+   "dependency": "loop-review-quality/review-workflow",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.81
+  },
+  {
+   "item": "operator-workspaces/generated-skill-bodies",
+   "dependency": "basstler-packages/krrood-sync",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.99
+  },
+  {
+   "item": "operator-workspaces/generated-skill-bodies",
+   "dependency": "basstler-packages/project-plugin-files",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.99
+  },
+  {
+   "item": "operator-workspaces/operator-workspace-use-case",
+   "dependency": "operator-workspaces/every-hook-event",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.99
+  },
+  {
+   "item": "operator-workspaces/operator-workspace-use-case",
+   "dependency": "operator-workspaces/generated-skill-bodies",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.99
+  },
+  {
+   "item": "operator-workspaces/operator-workspace-use-case",
+   "dependency": "operator-workspaces/windows-host-hook-commands",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.99
+  },
+  {
+   "item": "operator-workspaces/operator-workspace-use-case",
+   "dependency": "operator-workspaces/workspace-target",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.99
+  },
+  {
+   "item": "operator-workspaces/windows-host-hook-commands",
+   "dependency": "basstler-packages/project-plugin-files",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.99
+  },
+  {
+   "item": "operator-workspaces/workspace-target",
+   "dependency": "basstler-packages/project-plugin-files",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.99
+  },
+  {
+   "item": "plan-dashboards/ready-to-promote-upstream-links",
+   "dependency": "plan-dashboards/shared-pr-state-chips",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 14.08
+  },
+  {
+   "item": "plan-dashboards/split-build-dashboard",
+   "dependency": "plan-dashboards/cross-plan-dependencies",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.02
+  },
+  {
+   "item": "plan-feedback/feedback-intake",
+   "dependency": "plan-feedback/github-post-templates",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.16
+  },
+  {
+   "item": "plan-feedback/feedback-intake",
+   "dependency": "plan-feedback/proposal-template",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 23.77
+  },
+  {
+   "item": "plan-feedback/issue-forms",
+   "dependency": "plan-feedback/github-post-templates",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.16
+  },
+  {
+   "item": "plan-feedback/issue-forms",
+   "dependency": "plan-feedback/tracking-issue-post",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.25
+  },
+  {
+   "item": "plan-feedback/plan-propose-skill",
+   "dependency": "plan-feedback/feedback-intake",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 23.77
+  },
+  {
+   "item": "plan-feedback/proposal-template",
+   "dependency": "plan-feedback/github-post-templates",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.16
+  },
+  {
+   "item": "plan-feedback/propose-box",
+   "dependency": "plan-feedback/plan-propose-skill",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 23.77
+  },
+  {
+   "item": "plan-feedback/review-comment-sorting",
+   "dependency": "plan-feedback/thread-templates",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "plan-feedback/review-comment-sorting",
+   "dependency": "problems/session-registers-findings",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "plan-feedback/save-announces-change",
+   "dependency": "plan-feedback/proposal-template",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 10.29
+  },
+  {
+   "item": "plan-feedback/thread-templates",
+   "dependency": "plan-feedback/github-post-templates",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.16
+  },
+  {
+   "item": "plan-feedback/tracking-issue-checklist",
+   "dependency": "plan-feedback/tracking-issue-post",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.14
+  },
+  {
+   "item": "plan-feedback/unsorted-threads-at-merge",
+   "dependency": "plan-feedback/review-comment-sorting",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "plan-graph/claim-drift",
+   "dependency": "plan-graph/findings-and-resolutions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/claim-drift",
+   "dependency": "plan-graph/overlap-detector",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/common-parent",
+   "dependency": "plan-graph/definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/cross-repository-references",
+   "dependency": "plan-graph/landed-record",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.67
+  },
+  {
+   "item": "plan-graph/cross-repository-references",
+   "dependency": "plan-graph/save-time-validation",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.67
+  },
+  {
+   "item": "plan-graph/declared-claims",
+   "dependency": "plan-graph/graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/definition-catalogue",
+   "dependency": "plan-graph/graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/definition-catalogue",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "plan-graph/findings-and-resolutions",
+   "dependency": "plan-graph/overlap-detector",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/findings-and-resolutions",
+   "dependency": "plan-graph/save-time-validation",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.67
+  },
+  {
+   "item": "plan-graph/graph-model",
+   "dependency": "basstler-packages/package-map",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 6.15
+  },
+  {
+   "item": "plan-graph/landed-record",
+   "dependency": "plan-graph/graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 5.34
+  },
+  {
+   "item": "plan-graph/overlap-detector",
+   "dependency": "plan-graph/declared-claims",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/overlap-detector",
+   "dependency": "plan-graph/definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/plan-graphs",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.67
+  },
+  {
+   "item": "plan-graph/plan-graphs",
+   "dependency": "plan-dashboards/deferred-items-hidden-by-default",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 7.35
+  },
+  {
+   "item": "plan-graph/plan-graphs",
+   "dependency": "plan-dashboards/shared-pr-state-chips",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 7.12
+  },
+  {
+   "item": "plan-graph/plan-graphs",
+   "dependency": "plan-graph/graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/plan-graphs",
+   "dependency": "plan-graph/overlap-detector",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/resolve-finding-skill",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.67
+  },
+  {
+   "item": "plan-graph/resolve-finding-skill",
+   "dependency": "plan-graph/common-parent",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/resolve-finding-skill",
+   "dependency": "plan-graph/findings-and-resolutions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 64.01
+  },
+  {
+   "item": "plan-graph/save-time-validation",
+   "dependency": "plan-graph/graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.67
+  },
+  {
+   "item": "plan-graph/save-time-validation",
+   "dependency": "plan-graph/landed-record",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 12.67
+  },
+  {
+   "item": "plan-model-unification/demonstration-and-deliverable",
+   "dependency": "experiments/experiment-verdict-marks",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 3.31
+  },
+  {
+   "item": "plan-model-unification/focus-on-every-target",
+   "dependency": "plan-model-unification/goal-is-a-dependency-target",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.87
+  },
+  {
+   "item": "plan-model-unification/goal-is-a-dependency-target",
+   "dependency": "experiments/experiment-verdict-marks",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 3.31
+  },
+  {
+   "item": "plan-model-unification/goal-is-a-dependency-target",
+   "dependency": "goal-paths-split/goal-path",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.87
+  },
+  {
+   "item": "plan-model-unification/measure-is-a-done-check",
+   "dependency": "experiments/receiver-inference-experiment",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 14.87
+  },
+  {
+   "item": "plan-model-unification/measure-is-a-done-check",
+   "dependency": "goal-paths-split/done-checks",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.87
+  },
+  {
+   "item": "plan-model-unification/measure-is-a-done-check",
+   "dependency": "plan-model-unification/one-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.87
+  },
+  {
+   "item": "plan-model-unification/one-verdict",
+   "dependency": "experiments/experiment-verdict-marks",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 3.31
+  },
+  {
+   "item": "plan-model-unification/one-verdict",
+   "dependency": "experiments/verdict-actions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.87
+  },
+  {
+   "item": "plan-run/authority",
+   "dependency": "plan-run/spike",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 11.43
+  },
+  {
+   "item": "plan-run/judge",
+   "dependency": "plan-run/authority",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 11.43
+  },
+  {
+   "item": "plan-run/judge",
+   "dependency": "plan-run/posts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 11.43
+  },
+  {
+   "item": "plan-run/next-step",
+   "dependency": "plan-run/authority",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 11.43
+  },
+  {
+   "item": "plan-run/next-step",
+   "dependency": "plan-run/posts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 11.43
+  },
+  {
+   "item": "plan-run/orchestrator",
+   "dependency": "plan-run/judge",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 11.43
+  },
+  {
+   "item": "plan-run/orchestrator",
+   "dependency": "plan-run/next-step",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 11.43
+  },
+  {
+   "item": "plan-run/posts",
+   "dependency": "plan-run/spike",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 11.43
+  },
+  {
+   "item": "plan-site-publication-fixes/merge-workflow-private-only",
+   "dependency": "team-basstler/hub-live-states",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 1.41
+  },
+  {
+   "item": "plan-site-publication-fixes/private-repositories-link-only",
+   "dependency": "separate-notes-repository/sync-never-pushes-to-notes-repository",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.0
+  },
+  {
+   "item": "plan-site-ui/command-token-setup",
+   "dependency": "plan-site-ui/command-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.69
+  },
+  {
+   "item": "plan-site-ui/desktop-launcher",
+   "dependency": "plan-site-ui/local-site-open",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 19.77
+  },
+  {
+   "item": "plan-site-ui/item-commands",
+   "dependency": "basstler-service/site-actions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "plan-site-ui/item-commands",
+   "dependency": "basstler-v3-plans/plan-site-from-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.31
+  },
+  {
+   "item": "plan-site-ui/item-commands",
+   "dependency": "basstler-v3/plan-site-from-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.33
+  },
+  {
+   "item": "plan-site-ui/item-commands",
+   "dependency": "plan-site-ui/command-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.69
+  },
+  {
+   "item": "plan-site-ui/live-card-checks",
+   "dependency": "plan-site-ui/local-site-open",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.01
+  },
+  {
+   "item": "plan-site-ui/local-site-open",
+   "dependency": "plan-site-publication-fixes/private-repositories-link-only",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.07
+  },
+  {
+   "item": "plan-site-ui/phone-access",
+   "dependency": "plan-site-ui/local-site-open",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.3
+  },
+  {
+   "item": "plan-site-ui/plan-commands",
+   "dependency": "plan-site-ui/item-commands",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.57
+  },
+  {
+   "item": "plan-site-ui/private-plans-board-setup",
+   "dependency": "plan-site-ui/private-plans-issue",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 22.92
+  },
+  {
+   "item": "plan-site-ui/rebuild-indicator",
+   "dependency": "plan-site-ui/command-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.69
+  },
+  {
+   "item": "plan-site-ui/site-themes",
+   "dependency": "plan-site-ui/site-redesign",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 9.22
+  },
+  {
+   "item": "plan-size-limits/new-plan-when-full",
+   "dependency": "plan-size-limits/strict-limits-and-item-slices",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.09
+  },
+  {
+   "item": "plan-tracking-skills/skill-document-links",
+   "dependency": "stack-maintenance/manifest-currency-first",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.01
+  },
+  {
+   "item": "problems/item-addresses",
+   "dependency": "problems/problem-post",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.53
+  },
+  {
+   "item": "problems/problem-post",
+   "dependency": "work-recommender/item-kind-and-focus",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.11
+  },
+  {
+   "item": "problems/problem-stages",
+   "dependency": "problems/problem-post",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.53
+  },
+  {
+   "item": "problems/problems-board",
+   "dependency": "problems/item-addresses",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.53
+  },
+  {
+   "item": "problems/problems-board",
+   "dependency": "problems/problem-stages",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.53
+  },
+  {
+   "item": "problems/session-registers-findings",
+   "dependency": "problems/problem-post",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.53
+  },
+  {
+   "item": "reading-writing/citation-checker",
+   "dependency": "(withheld)",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "reading-writing/implementation-grounding",
+   "dependency": "reading-writing/reading-kickoff",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "reading-writing/item-activity",
+   "dependency": "work-recommender/item-kind-and-focus",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.11
+  },
+  {
+   "item": "reading-writing/problem-gate",
+   "dependency": "problems/item-addresses",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "reading-writing/problem-gate",
+   "dependency": "reading-writing/item-activity",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "reading-writing/progress-from-git",
+   "dependency": "reading-writing/reading-kickoff",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "reading-writing/progress-from-git",
+   "dependency": "reading-writing/writing-kickoff",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "reading-writing/reading-kickoff",
+   "dependency": "reading-writing/problem-gate",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "reading-writing/reading-kickoff",
+   "dependency": "(withheld)",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "(withheld)",
+   "dependency": "work-recommender/priority-policy",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 3.18
+  },
+  {
+   "item": "reading-writing/unwritten-results",
+   "dependency": "problems/problem-post",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "reading-writing/unwritten-results",
+   "dependency": "reading-writing/item-activity",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "reading-writing/writing-kickoff",
+   "dependency": "reading-writing/problem-gate",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "reading-writing/writing-kickoff",
+   "dependency": "(withheld)",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "recommender-estimates/estimate-against-actual",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "recommender-estimates/estimated-size",
+   "dependency": "recommender-estimates/prioritisation-literature",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 15.52
+  },
+  {
+   "item": "recommender-estimates/estimated-size",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "recommender-estimates/gantt-chart",
+   "dependency": "recommender-estimates/plan-deadlines",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.96
+  },
+  {
+   "item": "recommender-estimates/gantt-chart",
+   "dependency": "recommender-estimates/work-timeline",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.96
+  },
+  {
+   "item": "recommender-estimates/item-deadlines",
+   "dependency": "recommender-estimates/prioritisation-literature",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 15.52
+  },
+  {
+   "item": "recommender-estimates/item-deadlines",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "recommender-estimates/plan-deadlines",
+   "dependency": "recommender-estimates/item-deadlines",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.96
+  },
+  {
+   "item": "recommender-estimates/prioritisation-literature",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "recommender-estimates/topic-priorities",
+   "dependency": "work-recommender/focus-inference",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 10.35
+  },
+  {
+   "item": "recommender-estimates/work-timeline",
+   "dependency": "recommender-estimates/item-deadlines",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 15.52
+  },
+  {
+   "item": "recurring-concerns/bundle-proposal",
+   "dependency": "plan-feedback/plan-propose-skill",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.94
+  },
+  {
+   "item": "recurring-concerns/bundle-proposal",
+   "dependency": "problems/problem-post",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.94
+  },
+  {
+   "item": "recurring-concerns/bundle-proposal",
+   "dependency": "recurring-concerns/criterion-bundle",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.94
+  },
+  {
+   "item": "recurring-concerns/concern-labels",
+   "dependency": "recurring-concerns/comment-record",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.4
+  },
+  {
+   "item": "recurring-concerns/coverage-ledger",
+   "dependency": "recurring-concerns/bundle-proposal",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.94
+  },
+  {
+   "item": "recurring-concerns/criterion-bundle",
+   "dependency": "recurring-concerns/concern-labels",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "recurring-concerns/criterion-bundle",
+   "dependency": "recurring-concerns/recurrence-report",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.5
+  },
+  {
+   "item": "recurring-concerns/recurrence-experiment",
+   "dependency": "recurring-concerns/concern-labels",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 14.5
+  },
+  {
+   "item": "recurring-concerns/recurrence-report",
+   "dependency": "recurring-concerns/recurrence-experiment",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.94
+  },
+  {
+   "item": "review-model/change-reasons",
+   "dependency": "review-model/entity-changes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.6
+  },
+  {
+   "item": "review-model/change-reasons",
+   "dependency": "review-model/review-graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 18.6
+  },
+  {
+   "item": "review-model/class-relations",
+   "dependency": "review-model/review-graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/class-relations",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/comment-anchors",
+   "dependency": "review-model/entity-changes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/entity-changes",
+   "dependency": "review-model/shared-definition-catalogue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/entity-residue",
+   "dependency": "code-rule-fixes/reduced-review-diff",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/entity-residue",
+   "dependency": "review-model/entity-verdicts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/entity-verdicts",
+   "dependency": "review-model/entity-changes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/entity-verdicts",
+   "dependency": "review-model/soundness-edges",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/entity-verdicts",
+   "dependency": "review-triage-coverage/rejection-reasons",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/false-mechanical-rate",
+   "dependency": "review-model/entity-verdicts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/prose-binding",
+   "dependency": "review-model/review-graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/review-document",
+   "dependency": "review-model/entity-residue",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/review-document",
+   "dependency": "review-model/entity-verdicts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/review-document",
+   "dependency": "review-model/review-graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/review-graph-model",
+   "dependency": "plan-graph/graph-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/review-graph-model",
+   "dependency": "review-model/entity-changes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/shared-definition-catalogue",
+   "dependency": "review-triage-stack/triage-integration",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 15.93
+  },
+  {
+   "item": "review-model/shared-definition-catalogue",
+   "dependency": "review-triage/move-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "review-model/soundness-edges",
+   "dependency": "review-triage-stack/triage-integration",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 15.93
+  },
+  {
+   "item": "review-model/symbol-diff",
+   "dependency": "review-model/entity-verdicts",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/symbol-interdiff",
+   "dependency": "review-model/symbol-diff",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-model/symbol-interdiff",
+   "dependency": "review-triage-stack/viewed-checkpoints-in-notes",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 20.37
+  },
+  {
+   "item": "review-triage-coverage/added-docstrings",
+   "dependency": "review-triage-coverage/rejection-reasons",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 27.52
+  },
+  {
+   "item": "review-triage-coverage/docstring-examples",
+   "dependency": "review-triage-coverage/rejection-reasons",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "review-triage-coverage/forwarding-decorated-signatures",
+   "dependency": "review-triage-coverage/identity-decorated-signatures",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 25.95
+  },
+  {
+   "item": "review-triage-coverage/identity-decorated-signatures",
+   "dependency": "review-triage-coverage/identity-decorator-imports",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "review-triage-coverage/identity-decorated-signatures",
+   "dependency": "review-triage-coverage/rejection-reasons",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 23.08
+  },
+  {
+   "item": "review-triage-coverage/identity-decorator-imports",
+   "dependency": "review-triage-stack/reexported-imports",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "review-triage-coverage/raises-forwarding",
+   "dependency": "review-triage-coverage/identity-decorator-imports",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "review-triage-coverage/raises-forwarding",
+   "dependency": "review-triage-coverage/rejection-reasons",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 23.15
+  },
+  {
+   "item": "review-triage-coverage/rejection-reasons",
+   "dependency": "review-triage-coverage/identity-decorator-imports",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 27.59
+  },
+  {
+   "item": "review-triage-stack/member-moves",
+   "dependency": "review-triage-stack/namespace-packages",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 28.43
+  },
+  {
+   "item": "review-triage-stack/namespace-packages",
+   "dependency": "review-triage-stack/script-workspace-install",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 28.43
+  },
+  {
+   "item": "review-triage-stack/notes-push-credential",
+   "dependency": "review-triage-stack/split-binding-renames",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/notes-push-credential",
+   "dependency": "review-triage-stack/triage-integration",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.66
+  },
+  {
+   "item": "review-triage-stack/notes-push-credential",
+   "dependency": "review-triage-stack/viewed-checkpoints-in-notes",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 21.46
+  },
+  {
+   "item": "review-triage-stack/notes-push-credential",
+   "dependency": "review-triage/binding-renames",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "review-triage-stack/parameter-receivers",
+   "dependency": "review-triage-stack/reason-lines",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "review-triage-stack/parameter-receivers",
+   "dependency": "review-triage-stack/renamed-pass-reasons",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 23.99
+  },
+  {
+   "item": "review-triage-stack/property-methods",
+   "dependency": "review-triage-stack/reason-lines",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 28.43
+  },
+  {
+   "item": "review-triage-stack/pyrefly-receivers",
+   "dependency": "review-triage-stack/reproducing-definitions",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "review-triage-stack/pyrefly-receivers",
+   "dependency": "review-triage-stack/reviewer-workflow",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 28.43
+  },
+  {
+   "item": "review-triage-stack/reason-lines",
+   "dependency": "review-triage-stack/reproducing-definitions",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 28.43
+  },
+  {
+   "item": "review-triage-stack/reexported-imports",
+   "dependency": "review-triage-stack/renamed-pass-reasons",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "review-triage-stack/reexported-imports",
+   "dependency": "review-triage-stack/reviewer-workflow",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 23.99
+  },
+  {
+   "item": "review-triage-stack/renamed-pass-reasons",
+   "dependency": "review-triage-stack/property-methods",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 28.43
+  },
+  {
+   "item": "review-triage-stack/reproducing-definitions",
+   "dependency": "review-triage-stack/member-moves",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "review-triage-stack/reproducing-definitions",
+   "dependency": "review-triage-stack/viewed-state-start",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 23.99
+  },
+  {
+   "item": "review-triage-stack/reviewer-workflow",
+   "dependency": "review-triage-stack/parameter-receivers",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 23.99
+  },
+  {
+   "item": "review-triage-stack/reviewer-workflow",
+   "dependency": "review-triage-stack/viewed-state-start",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "review-triage-stack/script-workspace-install",
+   "dependency": "review-triage-stack/split-script-pull-request-url",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/script-workspace-install",
+   "dependency": "review-triage-stack/triage-integration",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 24.64
+  },
+  {
+   "item": "review-triage-stack/script-workspace-install",
+   "dependency": "review-triage/script-pull-request-url",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "review-triage-stack/split-binding-renames",
+   "dependency": "review-triage-stack/split-keyword-arguments",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-keyword-arguments",
+   "dependency": "review-triage-stack/split-moves",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-markdown-renames",
+   "dependency": "review-triage-stack/split-binding-renames",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-mechanical-split",
+   "dependency": "review-triage-stack/split-markdown-renames",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-mechanical-split",
+   "dependency": "review-triage-stack/split-plan-replay",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-mechanical-split",
+   "dependency": "review-triage-stack/split-rule-fix-triage",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-mechanical-split",
+   "dependency": "review-triage-stack/split-unparsable-modules",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-plan-replay",
+   "dependency": "review-triage-stack/split-speed-and-progress",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-rule-fix-triage",
+   "dependency": "review-triage-stack/split-rule-fixes",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-rule-fix-triage",
+   "dependency": "review-triage-stack/split-script-pull-request-url",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-rule-fix-triage",
+   "dependency": "review-triage-stack/split-speed-and-progress",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-script-pull-request-url",
+   "dependency": "review-triage-stack/split-binding-renames",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-speed-and-progress",
+   "dependency": "review-triage-stack/split-binding-renames",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/split-unparsable-modules",
+   "dependency": "review-triage-stack/split-rule-fix-triage",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/triage-integration",
+   "dependency": "review-triage-stack/split-mechanical-split",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.02
+  },
+  {
+   "item": "review-triage-stack/triage-integration",
+   "dependency": "review-triage/binding-renames",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.64
+  },
+  {
+   "item": "review-triage-stack/triage-integration",
+   "dependency": "review-triage/markdown-binding-renames",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.64
+  },
+  {
+   "item": "review-triage-stack/triage-integration",
+   "dependency": "review-triage/move-split",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 28.43
+  },
+  {
+   "item": "review-triage-stack/triage-integration",
+   "dependency": "review-triage/per-reviewer-viewed-marking",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 23.99
+  },
+  {
+   "item": "review-triage-stack/viewed-checkpoints-in-notes",
+   "dependency": "review-triage-stack/reviewer-workflow",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 23.99
+  },
+  {
+   "item": "review-triage-stack/viewed-checkpoints-in-notes",
+   "dependency": "review-triage-stack/viewed-state-start",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.44
+  },
+  {
+   "item": "review-triage-stack/viewed-state-start",
+   "dependency": "review-triage-stack/member-moves",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 28.43
+  },
+  {
+   "item": "review-triage/action-plan-triage",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 1.81
+  },
+  {
+   "item": "review-triage/action-plan-triage",
+   "dependency": "review-triage/rule-fix-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.81
+  },
+  {
+   "item": "review-triage/actions-marking",
+   "dependency": "review-triage/viewed-marking-workflow",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 3.19
+  },
+  {
+   "item": "review-triage/binding-renames",
+   "dependency": "review-triage/keyword-argument-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 36.02
+  },
+  {
+   "item": "review-triage/directory-and-bash-fixes",
+   "dependency": "review-triage/rule-fixes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.69
+  },
+  {
+   "item": "review-triage/generated-file-triage",
+   "dependency": "review-triage/move-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 37.83
+  },
+  {
+   "item": "review-triage/keyword-argument-triage",
+   "dependency": "review-triage/mechanical-file-triage",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 1.45
+  },
+  {
+   "item": "review-triage/keyword-argument-triage",
+   "dependency": "review-triage/move-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 37.83
+  },
+  {
+   "item": "review-triage/mark-220-viewed",
+   "dependency": "code-rule-fixes/rule-fix-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.75
+  },
+  {
+   "item": "review-triage/mark-220-viewed",
+   "dependency": "review-triage/rule-fix-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.34
+  },
+  {
+   "item": "review-triage/mark-220-viewed",
+   "dependency": "review-triage/windows-suite",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 4.09
+  },
+  {
+   "item": "review-triage/mark-223-viewed",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 1.34
+  },
+  {
+   "item": "review-triage/mark-223-viewed",
+   "dependency": "review-triage/action-plan-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.34
+  },
+  {
+   "item": "review-triage/mark-viewed-own-pull-requests",
+   "dependency": "review-triage-stack/reviewer-workflow",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 14.96
+  },
+  {
+   "item": "review-triage/markdown-binding-renames",
+   "dependency": "review-triage/binding-renames",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 35.34
+  },
+  {
+   "item": "review-triage/move-split",
+   "dependency": "code-rule-fixes/action-plan-triage",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "review-triage/move-split",
+   "dependency": "code-rule-fixes/rule-fix-triage",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "review-triage/move-split",
+   "dependency": "review-triage/binding-renames",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 32.25
+  },
+  {
+   "item": "review-triage/move-split",
+   "dependency": "review-triage/markdown-binding-renames",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "review-triage/move-split",
+   "dependency": "review-triage/move-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 32.78
+  },
+  {
+   "item": "review-triage/move-split",
+   "dependency": "review-triage/untokenizable-modules",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "review-triage/portability-fixes",
+   "dependency": "review-triage/rule-fixes",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 1.82
+  },
+  {
+   "item": "review-triage/pyrefly-receiver-fallback",
+   "dependency": "experiments/receiver-inference-experiment",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 26.96
+  },
+  {
+   "item": "review-triage/pyrefly-receiver-fallback",
+   "dependency": "review-triage/keyword-argument-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.0
+  },
+  {
+   "item": "review-triage/reduced-review-diff",
+   "dependency": "review-triage/rule-fix-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.69
+  },
+  {
+   "item": "review-triage/rule-fix-triage",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.01
+  },
+  {
+   "item": "review-triage/rule-fix-triage",
+   "dependency": "review-triage/keyword-argument-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.87
+  },
+  {
+   "item": "review-triage/rule-fix-triage",
+   "dependency": "review-triage/move-triage",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.82
+  },
+  {
+   "item": "review-triage/rule-fix-triage",
+   "dependency": "review-triage/rule-fixes",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.69
+  },
+  {
+   "item": "review-triage/script-pull-request-url",
+   "dependency": "review-triage/binding-renames",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 28.43
+  },
+  {
+   "item": "review-triage/speed-and-progress",
+   "dependency": "review-triage/binding-renames",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "review-triage/speed-and-progress",
+   "dependency": "review-triage/script-pull-request-url",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.67
+  },
+  {
+   "item": "review-triage/untokenizable-modules",
+   "dependency": "code-rule-fixes/rule-fix-triage",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 3.76
+  },
+  {
+   "item": "review-triage/untokenizable-modules",
+   "dependency": "review-triage/binding-renames",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 24.67
+  },
+  {
+   "item": "review-triage/viewed-marking-workflow",
+   "dependency": "review-triage/mechanical-file-triage",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 1.42
+  },
+  {
+   "item": "review-triage/viewed-state-start",
+   "dependency": "review-triage/binding-renames",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.94
+  },
+  {
+   "item": "rule-enforcement/action-guard",
+   "dependency": "rule-enforcement/rule-layers",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/action-guard",
+   "dependency": "rule-enforcement/rule-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/action-guard",
+   "dependency": "rule-enforcement/session-actions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/add-rule-skill",
+   "dependency": "rule-enforcement/rules-cli",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/add-rule-skill",
+   "dependency": "rule-enforcement/session-expert",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/decision-log",
+   "dependency": "rule-enforcement/action-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/git-hooks",
+   "dependency": "rule-enforcement/action-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/playbook-guard",
+   "dependency": "basstler-packages/extension-points",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/playbook-guard",
+   "dependency": "basstler-packages/playbook-settings",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/playbook-guard",
+   "dependency": "rule-enforcement/action-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/ported-rules",
+   "dependency": "rule-enforcement/action-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rdr-engine",
+   "dependency": "rule-enforcement/decision-log",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rdr-engine",
+   "dependency": "rule-enforcement/rule-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rdr-engine",
+   "dependency": "rule-enforcement/session-actions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rule-layers",
+   "dependency": "rule-enforcement/rule-model",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rules-cli",
+   "dependency": "rule-enforcement/action-guard",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rules-cli",
+   "dependency": "rule-enforcement/rule-layers",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rules-guide",
+   "dependency": "rule-enforcement/add-rule-skill",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rules-guide",
+   "dependency": "rule-enforcement/ported-rules",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rules-guide",
+   "dependency": "rule-enforcement/rules-page",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rules-page",
+   "dependency": "rule-enforcement/decision-log",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/rules-page",
+   "dependency": "rule-enforcement/rule-layers",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "rule-enforcement/session-expert",
+   "dependency": "rule-enforcement/rdr-engine",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.61
+  },
+  {
+   "item": "separate-notes-repository/notes-repository-pointer",
+   "dependency": "separate-notes-repository/sync-never-pushes-to-notes-repository",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.0
+  },
+  {
+   "item": "separate-notes-repository/separate-notes-repository-setup",
+   "dependency": "separate-notes-repository/setup-creates-notes-branch-on-notes-repository",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 30.73
+  },
+  {
+   "item": "separate-notes-repository/separate-notes-repository-setup",
+   "dependency": "separate-notes-repository/sync-never-pushes-to-notes-repository",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 5.73
+  },
+  {
+   "item": "session-notes-infrastructure/per-release-environments",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.07
+  },
+  {
+   "item": "session-notes-infrastructure/session-start-source-split",
+   "dependency": "session-notes-infrastructure/session-start-tests-split",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 43.87
+  },
+  {
+   "item": "session-notes-infrastructure/session-start-tests-split",
+   "dependency": "basstler-reliability/merged-items-recorded",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.08
+  },
+  {
+   "item": "stack-maintenance/executor-ci-report",
+   "dependency": "stack-maintenance/stack-state-from-github",
+   "had_pull_request": true,
+   "finished": false,
+   "days": 0.01
+  },
+  {
+   "item": "stack-maintenance/integrated-label",
+   "dependency": "stack-maintenance/integration-branch-ci-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.59
+  },
+  {
+   "item": "stack-maintenance/integrated-label",
+   "dependency": "stack-maintenance/red-candidate-localisation",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.59
+  },
+  {
+   "item": "stack-maintenance/integration-branch",
+   "dependency": "stack-maintenance/manifest-currency-first",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.59
+  },
+  {
+   "item": "stack-maintenance/integration-branch-ci-verdict",
+   "dependency": "stack-maintenance/integration-branch",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.59
+  },
+  {
+   "item": "stack-maintenance/maintenance-skill-steps-only",
+   "dependency": "stack-maintenance/finish-summary-markdown",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.05
+  },
+  {
+   "item": "stack-maintenance/parallel-merge-tree-probes",
+   "dependency": "stack-maintenance/skip-unmoved-branches",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.35
+  },
+  {
+   "item": "stack-maintenance/per-plan-integration-branches",
+   "dependency": "stack-maintenance/integration-branch-ci-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.59
+  },
+  {
+   "item": "stack-maintenance/promotion-summaries-and-table",
+   "dependency": "stack-maintenance/pinned-stack-tooling",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 1.14
+  },
+  {
+   "item": "stack-maintenance/red-candidate-localisation",
+   "dependency": "stack-maintenance/integration-branch-ci-verdict",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.59
+  },
+  {
+   "item": "stack-maintenance/shared-fork-base-fast-forward",
+   "dependency": "session-notes-infrastructure/fresh-base-at-session-start",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.0
+  },
+  {
+   "item": "stack-maintenance/skip-unmoved-branches",
+   "dependency": "stack-maintenance/landed-predicate-once",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.81
+  },
+  {
+   "item": "stack-maintenance/withhold-on-github-state",
+   "dependency": "stack-maintenance/stack-state-from-github",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.25
+  },
+  {
+   "item": "team-basstler/artifact-path-retirement",
+   "dependency": "team-basstler/site-action",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.25
+  },
+  {
+   "item": "team-basstler/artifact-path-retirement",
+   "dependency": "team-basstler/site-for-every-repository",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 7.2
+  },
+  {
+   "item": "team-basstler/concurrent-safe-save",
+   "dependency": "stack-maintenance/manifest-currency-first",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.33
+  },
+  {
+   "item": "team-basstler/item-issues",
+   "dependency": "team-basstler/team-repo-setup",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.62
+  },
+  {
+   "item": "team-basstler/malloche",
+   "dependency": "basstler-v3/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.52
+  },
+  {
+   "item": "team-basstler/malloche",
+   "dependency": "team-basstler/item-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.11
+  },
+  {
+   "item": "team-basstler/malloche",
+   "dependency": "team-basstler/lean-kickoff",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 7.22
+  },
+  {
+   "item": "team-basstler/migrate-domain-models",
+   "dependency": "basstler-v3/plan-import",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.52
+  },
+  {
+   "item": "team-basstler/migrate-domain-models",
+   "dependency": "team-basstler/team-repo-setup",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.62
+  },
+  {
+   "item": "team-basstler/page-draft-recheck",
+   "dependency": "team-basstler/site-for-every-repository",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.22
+  },
+  {
+   "item": "team-basstler/page-github-sign-in",
+   "dependency": "team-basstler/page-viewer-token",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 9.66
+  },
+  {
+   "item": "team-basstler/page-viewer-token",
+   "dependency": "team-basstler/page-merge-recheck",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 7.29
+  },
+  {
+   "item": "team-basstler/per-owner-read-tokens",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.57
+  },
+  {
+   "item": "team-basstler/per-owner-read-tokens",
+   "dependency": "basstler-setup-ux/private-notes-site-build",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.01
+  },
+  {
+   "item": "team-basstler/pr-issue-link",
+   "dependency": "team-basstler/item-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.62
+  },
+  {
+   "item": "team-basstler/private-site",
+   "dependency": "team-basstler/page-viewer-token",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 9.67
+  },
+  {
+   "item": "team-basstler/project-board",
+   "dependency": "basstler-v3/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.52
+  },
+  {
+   "item": "team-basstler/project-board",
+   "dependency": "team-basstler/item-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.11
+  },
+  {
+   "item": "team-basstler/site-for-every-repository",
+   "dependency": "stack-maintenance/manifest-currency-first",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.33
+  },
+  {
+   "item": "team-basstler/site-for-every-repository",
+   "dependency": "stack-tooling-install/setup-personal-notes-script",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.05
+  },
+  {
+   "item": "team-basstler/site-for-every-repository",
+   "dependency": "team-basstler/site-action",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.07
+  },
+  {
+   "item": "team-basstler/stalled-dependency-drift",
+   "dependency": "team-basstler/artifact-path-retirement",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.01
+  },
+  {
+   "item": "team-basstler/team-notes-store",
+   "dependency": "basstler-v3/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.52
+  },
+  {
+   "item": "team-basstler/team-notes-store",
+   "dependency": "team-basstler/concurrent-safe-save",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.11
+  },
+  {
+   "item": "team-basstler/team-repo-setup",
+   "dependency": "team-basstler/site-action",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.25
+  },
+  {
+   "item": "team-basstler/team-repo-setup",
+   "dependency": "team-basstler/team-notes-store",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 7.62
+  },
+  {
+   "item": "team-repository/adopt-member-notes",
+   "dependency": "team-repository/team-repo-setup",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.01
+  },
+  {
+   "item": "team-repository/item-issues",
+   "dependency": "team-repository/team-repo-setup",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 9.66
+  },
+  {
+   "item": "team-repository/malloche",
+   "dependency": "basstler-v3-plans/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.31
+  },
+  {
+   "item": "team-repository/malloche",
+   "dependency": "basstler-v3/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.66
+  },
+  {
+   "item": "team-repository/malloche",
+   "dependency": "team-repository/item-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.69
+  },
+  {
+   "item": "team-repository/malloche",
+   "dependency": "team-repository/task-handout",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "team-repository/malloche",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.53
+  },
+  {
+   "item": "team-repository/migrate-domain-models",
+   "dependency": "basstler-v3-plans/plan-import",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.31
+  },
+  {
+   "item": "team-repository/migrate-domain-models",
+   "dependency": "basstler-v3/plan-import",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.66
+  },
+  {
+   "item": "team-repository/migrate-domain-models",
+   "dependency": "team-repository/team-repo-setup",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 26.9
+  },
+  {
+   "item": "team-repository/migrate-kpi-collection",
+   "dependency": "team-repository/team-repo-setup",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.28
+  },
+  {
+   "item": "team-repository/pr-issue-link",
+   "dependency": "team-repository/item-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 9.66
+  },
+  {
+   "item": "team-repository/project-board",
+   "dependency": "basstler-v3-plans/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.31
+  },
+  {
+   "item": "team-repository/project-board",
+   "dependency": "basstler-v3/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.66
+  },
+  {
+   "item": "team-repository/project-board",
+   "dependency": "team-repository/item-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 0.69
+  },
+  {
+   "item": "team-repository/task-handout",
+   "dependency": "basstler-service/plan-write-api",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "team-repository/task-handout",
+   "dependency": "team-repository/team-repo-setup",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "team-repository/team-notes-store",
+   "dependency": "basstler-v3-plans/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.31
+  },
+  {
+   "item": "team-repository/team-notes-store",
+   "dependency": "basstler-v3/plan-store-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 2.66
+  },
+  {
+   "item": "team-repository/team-repo-setup",
+   "dependency": "basstler-service/app-manifest",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "team-repository/team-repo-setup",
+   "dependency": "basstler-service/service-deploy",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "team-repository/team-repo-setup",
+   "dependency": "team-repository/team-notes-store",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 26.9
+  },
+  {
+   "item": "windows-support/setup-no-partial-writes",
+   "dependency": "windows-support/setup-report-strict-parsing",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 18.04
+  },
+  {
+   "item": "windows-support/setup-skill-windows-guidance",
+   "dependency": "windows-support/windows-environment-interpreter",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.08
+  },
+  {
+   "item": "windows-support/windows-ci-smoke",
+   "dependency": "windows-support/plugin-root-required",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.1
+  },
+  {
+   "item": "windows-support/windows-ci-smoke",
+   "dependency": "windows-support/windows-bash-resolution",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.06
+  },
+  {
+   "item": "windows-support/windows-ci-smoke",
+   "dependency": "windows-support/windows-environment-interpreter",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.08
+  },
+  {
+   "item": "windows-support/windows-interpreter-candidates",
+   "dependency": "basstler-packages/uv-workspace",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.07
+  },
+  {
+   "item": "windows-support/windows-interpreter-candidates",
+   "dependency": "windows-support/windows-environment-interpreter",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.01
+  },
+  {
+   "item": "work-recommender/adopt-krrood-has-name",
+   "dependency": "work-recommender/priority-policy",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.07
+  },
+  {
+   "item": "work-recommender/adopt-krrood-has-name",
+   "dependency": "work-recommender/recommender-redesign",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.75
+  },
+  {
+   "item": "work-recommender/backlog-reduction",
+   "dependency": "work-recommender/item-end-states",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "work-recommender/backlog-reduction",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 6.04
+  },
+  {
+   "item": "work-recommender/daily-queue-refresh",
+   "dependency": "work-recommender/external-review-candidates",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.68
+  },
+  {
+   "item": "work-recommender/external-review-candidates",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 32.2
+  },
+  {
+   "item": "work-recommender/focus-inference",
+   "dependency": "work-recommender/item-kind-and-focus",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.07
+  },
+  {
+   "item": "work-recommender/focus-inference",
+   "dependency": "work-recommender/recommender-redesign",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.75
+  },
+  {
+   "item": "work-recommender/habit-statistics",
+   "dependency": "work-recommender/local-site-actions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "work-recommender/habit-statistics",
+   "dependency": "work-recommender/progress-meters",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "work-recommender/hub-recommendation-panel",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.67
+  },
+  {
+   "item": "work-recommender/hub-recommendation-panel",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 47.29
+  },
+  {
+   "item": "work-recommender/item-end-states",
+   "dependency": "work-recommender/item-kind-and-focus",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.11
+  },
+  {
+   "item": "work-recommender/item-end-states",
+   "dependency": "work-recommender/recommender-redesign",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.75
+  },
+  {
+   "item": "work-recommender/item-kind-and-focus",
+   "dependency": "basstler-packages/playbook-model",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 15.67
+  },
+  {
+   "item": "work-recommender/local-site-actions",
+   "dependency": "work-recommender/hub-recommendation-panel",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 11.16
+  },
+  {
+   "item": "work-recommender/local-site-actions",
+   "dependency": "work-recommender/item-end-states",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "work-recommender/model-routed-queues",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 3.92
+  },
+  {
+   "item": "work-recommender/personal-playbook",
+   "dependency": "work-recommender/priority-policy",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.03
+  },
+  {
+   "item": "work-recommender/priority-policy",
+   "dependency": "work-recommender/item-kind-and-focus",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 41.35
+  },
+  {
+   "item": "work-recommender/progress-meters",
+   "dependency": "reading-writing/progress-from-git",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 21.52
+  },
+  {
+   "item": "work-recommender/progress-meters",
+   "dependency": "work-recommender/daily-queue-refresh",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 47.68
+  },
+  {
+   "item": "work-recommender/provided-leverage",
+   "dependency": "plan-graph/cross-repository-dependencies",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.83
+  },
+  {
+   "item": "work-recommender/provided-leverage",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "work-recommender/ranked-work-list",
+   "dependency": "work-recommender/priority-policy",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 44.45
+  },
+  {
+   "item": "work-recommender/ranked-work-list",
+   "dependency": "work-recommender/recommender-redesign",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 0.75
+  },
+  {
+   "item": "work-recommender/ranking-finding-fixes",
+   "dependency": "work-recommender/ranked-work-list",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.04
+  },
+  {
+   "item": "work-recommender/settings-and-log-pages",
+   "dependency": "basstler-service/site-actions",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 16.88
+  },
+  {
+   "item": "work-recommender/settings-and-log-pages",
+   "dependency": "plan-site-ui/command-issues",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.36
+  },
+  {
+   "item": "work-recommender/settings-and-log-pages",
+   "dependency": "work-recommender/progress-meters",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 23.24
+  },
+  {
+   "item": "work-recommender/shared-focus-areas",
+   "dependency": "work-recommender/recommender-redesign",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.7
+  },
+  {
+   "item": "workflow-cutover/artifact-path-retirement",
+   "dependency": "workflow-cutover/plan-site-action",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 6.66
+  },
+  {
+   "item": "workflow-cutover/plan-site-action",
+   "dependency": "workflow-cutover/plan-site-builder",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 1.01
+  },
+  {
+   "item": "workflow-cutover/plan-site-setup",
+   "dependency": "workflow-cutover/plan-site-builder",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 1.01
+  },
+  {
+   "item": "workflow-cutover/site-pages-in-python",
+   "dependency": "workflow-cutover/plan-site-builder",
+   "had_pull_request": true,
+   "finished": true,
+   "days": 0.77
+  },
+  {
+   "item": "workflow-cutover/tooling-branch-retirement",
+   "dependency": "workflow-cutover/plan-site-action",
+   "had_pull_request": false,
+   "finished": false,
+   "days": 4.08
+  },
+  {
+   "item": "workflow-cutover/tooling-branch-retirement",
+   "dependency": "workflow-cutover/routine-cutover",
+   "had_pull_request": false,
+   "finished": true,
+   "days": 6.28
+  }
+ ]
+}

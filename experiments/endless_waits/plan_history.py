@@ -139,6 +139,18 @@ class ItemHistory:
             if dependency_key in version.dependency_keys
         ]
 
+    def before_pull_request(self, *, dependency_key: str) -> ItemVersion:
+        """
+        :param dependency_key: Something the item declared at some time.
+        :return: The last version declaring it before the plan named a pull request, or
+            the first declaring it when there was none.
+        """
+        declaring = self.versions_naming(dependency_key=dependency_key)
+        early = [
+            version for version in declaring if version.item.pull_request_number is None
+        ]
+        return early[-1] if early else declaring[0]
+
 
 # %% the branch
 

@@ -93,7 +93,7 @@ class WaitReader:
 
     scratch: Path
     """
-    An empty directory to fetch into.
+    An empty directory to fetch into, which the waits read keep reading the plans from.
     """
 
     remote_root: str = GitHubAddress.WEB

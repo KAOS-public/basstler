@@ -10,7 +10,7 @@ from enum import StrEnum
 from basstler.github.pull_request_state import LivePullRequests, PullRequestRecord
 from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
-from basstler.plan.dependencies import DependencyResolver, PlanDirectory
+from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.waits.graph import WaitGraph
 from basstler.plan.waits.work_activity import WorkActivity
 
@@ -138,11 +138,34 @@ class AwaitedItem(StrEnum):
     """
 
 
+def pull_request_records() -> dict[int, PullRequestRecord]:
+    """
+    :return: The state of the dataset's pull requests, by number.
+    """
+    open_draft = PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+    return {
+        1: open_draft,
+        2: open_draft,
+        3: PullRequestRecord(
+            state=RestPullRequestState.OPEN,
+            draft=True,
+            check_state=CombinedCheckState.FAILURE,
+        ),
+        4: PullRequestRecord(state=RestPullRequestState.OPEN),
+        5: PullRequestRecord(state=RestPullRequestState.CLOSED),
+        6: PullRequestRecord(state=RestPullRequestState.CLOSED, merged_at=READ_AT),
+        7: PullRequestRecord(
+            state=RestPullRequestState.OPEN,
+            draft=True,
+            check_state=CombinedCheckState.SUCCESS,
+        ),
+    }
+
+
 def read_activity() -> WorkActivity:
     """
     :return: The state of the dataset's pull requests and branches.
     """
-    open_draft = PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
     return WorkActivity(
         followed_repository=REPOSITORY,
         read_at=READ_AT,
@@ -155,23 +178,8 @@ def read_activity() -> WorkActivity:
         live_pull_requests=LivePullRequests(
             pull_requests_by_repository={
                 REPOSITORY.full_name: {
-                    "1": open_draft,
-                    "2": open_draft,
-                    "7": PullRequestRecord(
-                        state=RestPullRequestState.OPEN,
-                        draft=True,
-                        check_state=CombinedCheckState.SUCCESS,
-                    ),
-                    "3": PullRequestRecord(
-                        state=RestPullRequestState.OPEN,
-                        draft=True,
-                        check_state=CombinedCheckState.FAILURE,
-                    ),
-                    "4": PullRequestRecord(state=RestPullRequestState.OPEN),
-                    "5": PullRequestRecord(state=RestPullRequestState.CLOSED),
-                    "6": PullRequestRecord(
-                        state=RestPullRequestState.CLOSED, merged_at=READ_AT
-                    ),
+                    str(number): record
+                    for number, record in pull_request_records().items()
                 }
             }
         ),

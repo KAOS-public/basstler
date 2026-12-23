@@ -8,12 +8,12 @@
 :root {
   color-scheme: light dark;
   --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --quiet: #666666; --line: #e7e7e7;
-  --YOU: #f47230; --ANY_SESSION: #257de0; --NOBODY: #6a4ce2; --ALREADY_MOVING: #8f8f8f;
+  --YOU: #f47230; --ANY_SESSION: #257de0; --NOBODY: #00b894; --ALREADY_MOVING: #8f8f8f;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #0b0b0b; --surface: #191919; --ink: #efefef; --quiet: #9c9c9c; --line: #303030;
-    --YOU: #e76624; --ANY_SESSION: #338ced; --NOBODY: #9887ef; --ALREADY_MOVING: #777777;
+    --YOU: #e76624; --ANY_SESSION: #338ced; --NOBODY: #00a888; --ALREADY_MOVING: #777777;
   }
 }
 * { box-sizing: border-box; }
@@ -22,7 +22,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 28px 16px 60px; }
 h1 { font-size: 27px; line-height: 1.25; margin: 0 0 8px; text-wrap: balance; }
 p { margin: 0 0 12px; max-width: 72ch; }
 .quiet { color: var(--quiet); }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 18px 0 14px; padding: 0; list-style: none; }
+.legend-title { margin: 18px 0 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 6px 0 14px; padding: 0; list-style: none; }
 .legend li, .kind { display: flex; align-items: center; gap: 7px; }
 .swatch { flex: none; width: 11px; height: 11px; border-radius: 3px; background: var(--mover); }
 .ends { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
@@ -46,26 +47,31 @@ summary:hover { background: color-mix(in srgb, var(--mover) 9%, transparent); }
 <body>
 <main>
 {% set first = report.ends[0] %}
-<h1>{{ first.held_items | length }} of {{ report.graph.held_items | length }} waiting items wait on one thing: {{ first.title or first.name }}{% if first.pull_request %} (#{{ first.pull_request.number }}){% endif %}</h1>
+{% if first %}
+<h1>{{ first.held_items | length }} of {{ report.graph.held_items | length }} waiting items wait on one thing: {{ first.shareable_title }}{% if first.pull_request %} (#{{ first.pull_request.number }}){% endif %}</h1>
+{% else %}
+<h1>Nothing waits</h1>
+{% endif %}
 <p>{{ report.repository }} has {{ report.graph.open_items | length }} open plan items; {{ report.graph.held_items | length }} of them cannot land before something else does. Followed to the end, they all wait on the {{ report.ends | length }} things below. {{ report.items_worked_on_by_nobody | length }} items wait on something nobody is working on.</p>
 <p class="quiet">Bar: open items waiting on it, directly or through others. An item with several ends is counted at each. Open a row for the way out and the items. Read {{ report.graph.activity.read_at.strftime("%Y-%m-%d %H:%M") }} UTC.</p>
+<p class="quiet legend-title">Who has to move:</p>
 <ul class="legend" aria-label="Who has to move">
 {% for mover in movers %}
-<li style="--mover: var(--{{ mover.name }})"><span class="swatch"></span><span>Who has to move: {{ mover }} ({{ report.held_items_by_mover[mover] | length }} items)</span></li>
+<li style="--mover: var(--{{ mover.name }})"><span class="swatch"></span><span>{{ mover | capitalize }} ({{ report.held_items_by_mover[mover] | length }} items)</span></li>
 {% endfor %}
 </ul>
 <div class="ends">
 {% for end in report.ends %}
-<details style="--mover: var(--{{ report.mover_of(end).name }})"{% if loop.first %} open{% endif %}>
+<details style="--mover: var(--{{ report.mover_of(end).name }})">
 <summary title="{{ end.held_items | length }} items wait on it, {{ end.items_held_by_it_alone | length }} of them on nothing else">
-<span class="title">{{ end.title or end.name }}</span>
+<span class="title">{{ end.shareable_title }}</span>
 <span class="measure"><span class="bar" style="width: {{ (80 * end.held_items | length / first.held_items | length) | round(1) }}%"></span><span class="count">{{ end.held_items | length }}</span></span>
-<span class="kind"><span class="swatch"></span>{{ end.kind }}{% if end.pull_request %}, #{{ end.pull_request.number }}{% endif %}</span>
+<span class="kind"><span class="swatch"></span>{{ end.kind }}{% if end.shareable_names and end.pull_request %}, #{{ end.pull_request.number }}{% endif %}</span>
 <span class="kind">{{ end.items_held_by_it_alone | length }} wait on nothing else</span>
 </summary>
 <div class="body">
 <p><strong>Way out:</strong> {{ end.way_out }}</p>
-<p class="quiet"><code>{{ end.name }}</code></p>
+{% if end.shareable_names %}<p class="quiet"><code>{{ end.shareable_names | join(" and ") }}</code></p>{% endif %}
 <ul class="held">
 {% for item in end.held_items | sort %}
 <li>{{ item }}</li>

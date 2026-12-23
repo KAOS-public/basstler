@@ -1,0 +1,2007 @@
+{
+ "repository": "KAOS-public/basstler",
+ "read_at": "2026-12-23T08:18+00:00",
+ "open_items": 435,
+ "held_items": [
+  "agentic-loops/checker-tamper-guard",
+  "agentic-loops/github-loop-state",
+  "agentic-loops/headless-session-limits",
+  "agentic-loops/loop-end-to-end",
+  "agentic-loops/loop-metrics",
+  "agentic-loops/loud-handover",
+  "agentic-loops/no-progress-stop",
+  "agentic-loops/review-queue-limit",
+  "agentic-loops/scope-action-guard",
+  "agentic-loops/stop-rule",
+  "authoring-profile/declared-waivers",
+  "authoring-profile/just-in-time-feedback",
+  "authoring-profile/profile-cost-experiment",
+  "authoring-profile/profile-rules",
+  "authoring-profile/scaffold-recipes",
+  "basstler-docs-distributions/basstler-page",
+  "basstler-docs-distributions/build-page",
+  "basstler-docs-distributions/core-page",
+  "basstler-docs-distributions/git-page",
+  "basstler-docs-distributions/github-page",
+  "basstler-docs-distributions/hub-page",
+  "basstler-docs-distributions/notes-page",
+  "basstler-docs-distributions/packaging-page",
+  "basstler-docs-distributions/plan-page",
+  "basstler-docs-distributions/recommender-page",
+  "basstler-docs-distributions/review-triage-page",
+  "basstler-docs-distributions/reviews-page",
+  "basstler-docs-distributions/rules-page",
+  "basstler-docs-distributions/stack-page",
+  "basstler-docs/contributing-invitation",
+  "basstler-docs/docs-review-skill",
+  "basstler-docs/documentation-checkers",
+  "basstler-docs/getting-started",
+  "basstler-docs/interactive-overview",
+  "basstler-docs/origin-story",
+  "basstler-docs/readme-entry",
+  "basstler-docs/vision",
+  "basstler-packages/customization-docs",
+  "basstler-packages/domain-type-sweep",
+  "basstler-packages/playbook-setup-wizard",
+  "basstler-reliability/adversarial-regressions",
+  "basstler-reliability/repeat-run-evals",
+  "basstler-reliability/schema-checked-records",
+  "basstler-reliability/verified-records",
+  "basstler-setup-ux/build-failure-report",
+  "basstler-setup-ux/trigger-and-done",
+  "basstler-setup-ux/try-before-instructing",
+  "basstler-v3/short-skills",
+  "basstler-v3/slim-session-start",
+  "basstler-v3/v2-removal",
+  "change-evidence/agent-final-report",
+  "change-evidence/base-head-runner",
+  "change-evidence/benchmark-claims",
+  "change-evidence/claim-derivation",
+  "change-evidence/evidence-record",
+  "change-evidence/evidence-workflow",
+  "change-evidence/failure-classifier",
+  "change-evidence/flakiness-scores",
+  "change-evidence/mutation-strength",
+  "change-evidence/problem-links",
+  "change-evidence/test-weakening",
+  "code-rule-fixes/action-plan-triage",
+  "code-rule-fixes/field-through-holder",
+  "code-rule-fixes/field-to-mixin",
+  "code-rule-fixes/method-move",
+  "code-rule-fixes/override-parameter-fixes",
+  "code-rule-fixes/recorded-release-replay",
+  "code-rule-fixes/reduced-review-diff",
+  "code-rule-fixes/rule-fix-triage",
+  "code-rule-fixes/shared-receiver-inference",
+  "code-rule-fixes/verified-action-commits",
+  "cross-repository-items/fork-repository-for-upstream-items",
+  "design-review/class-change-facts",
+  "design-review/design-findings-loop",
+  "design-review/design-measures-experiment",
+  "design-review/design-review-verdict",
+  "design-review/duplication-detectors",
+  "design-review/explicitness-determinism-study",
+  "design-review/hierarchy-shape-detectors",
+  "design-review/knowledge-accessibility",
+  "design-review/meaning-structure-gap",
+  "design-review/recurring-findings-to-criteria",
+  "design-review/redundant-generic-binding",
+  "design-review/type-precision-detectors",
+  "design-review/type-switch-detector",
+  "experiments/experiment-skill",
+  "experiments/experiment-split",
+  "experiments/experiment-upstream",
+  "experiments/hub-experiments",
+  "experiments/receiver-inference-experiment",
+  "experiments/running-stage-rules",
+  "experiments/sandbox-ownership",
+  "experiments/sandbox-site",
+  "explicit-code-rules/ambiguous-positional-call",
+  "explicit-code-rules/asymmetric-sibling-construction",
+  "explicit-code-rules/feature-envy",
+  "explicit-code-rules/mutable-state-coupling",
+  "explicit-code/action-kind-coverage",
+  "explicit-code/design-deviation-view",
+  "explicit-code/design-schema",
+  "explicit-code/determinism-facts",
+  "explicit-code/explicitness-measures",
+  "explicit-code/explicitness-ratchet",
+  "explicit-code/influence-facts",
+  "explicit-code/influence-queries",
+  "explicit-code/pull-request-questions",
+  "explicit-code/question-answer-trace",
+  "explicit-code/question-planner",
+  "explicit-code/review-document-flows",
+  "explicit-code/standard-entity-questions",
+  "flows-as-code/authoring-guide",
+  "flows-as-code/call-alternatives",
+  "flows-as-code/change-coverage-rule",
+  "flows-as-code/cross-flow-consistency",
+  "flows-as-code/flow-construct",
+  "flows-as-code/flow-diff",
+  "flows-as-code/flow-shape-rules",
+  "flows-as-code/flow-tracer",
+  "flows-as-code/function-shape-refactor",
+  "flows-as-code/generated-reviewer-files",
+  "flows-as-code/scenario-coverage-rule",
+  "flows-as-code/static-flow-reader",
+  "flows-as-code/verdict",
+  "function-standard-ruleset/check-only-rules",
+  "function-standard-ruleset/choice-bound-shapes",
+  "function-standard-ruleset/guard-shape-fixes",
+  "function-standard-ruleset/loop-shape-fixes",
+  "goal-paths-split/done-checks",
+  "goal-paths-split/goal-page",
+  "goal-paths-split/goal-path",
+  "goal-paths-split/merged-dependencies",
+  "goal-paths-split/owner-steps",
+  "goal-paths-split/plan-goal-skill",
+  "goal-paths-split/refuse-removing-named-items",
+  "goal-paths-split/session-close-check",
+  "goal-paths/cross-repository-goal-targets",
+  "goal-paths/goal-description",
+  "goal-paths/goal-lanes",
+  "goal-paths/goal-milestones",
+  "goal-paths/goal-waits",
+  "goal-paths/hub-goals-index",
+  "goal-paths/private-goal-issue",
+  "goal-paths/unreadable-state-degrades",
+  "integration-branches/adopt-existing",
+  "integration-branches/default-branch-sync",
+  "integration-branches/failure-routing",
+  "integration-branches/integration-ci",
+  "integration-branches/merge-on-push",
+  "interaction-model/attempts",
+  "interaction-model/port-build-start",
+  "interaction-model/port-corrections",
+  "interaction-model/port-setup-report",
+  "interaction-model/port-upstream-routes",
+  "interaction-model/port-user-steps",
+  "interaction-model/reactions",
+  "interaction-model/session-actions",
+  "invariants/benchmark-invariants",
+  "invariants/competency-questions",
+  "invariants/golden-outputs",
+  "invariants/invariant-evidence",
+  "invariants/invariant-loop",
+  "invariants/invariant-model",
+  "invariants/quality-measurements",
+  "invariants/ratchet-invariants",
+  "invariants/safety-net-first",
+  "issue-work/issue-skills",
+  "issue-work/work-on-router",
+  "knowledge-actions/action-replay-proof",
+  "knowledge-actions/applicable-recipes",
+  "knowledge-actions/diff-explanation",
+  "knowledge-actions/dispatch-recipe",
+  "knowledge-actions/generic-recipes",
+  "knowledge-actions/krrood-alignment",
+  "knowledge-actions/migration-runs",
+  "knowledge-actions/recipe-first-guard",
+  "knowledge-actions/recipe-mining",
+  "knowledge-actions/recipe-registry",
+  "knowledge-actions/structure-recipes",
+  "knowledge-actions/terminological-action-model",
+  "knowledge-actions/value-recipes",
+  "krrood-basstler-codevelopment/adopt-krrood-warning-base",
+  "krrood-basstler-codevelopment/association-modelling",
+  "loop-review-quality/delta-review",
+  "loop-review-quality/review-model",
+  "loop-review-quality/review-workflow",
+  "loop-review-quality/workflow-loop-trial",
+  "operator-workspaces/generated-skill-bodies",
+  "operator-workspaces/operator-workspace-use-case",
+  "operator-workspaces/windows-host-hook-commands",
+  "operator-workspaces/workspace-target",
+  "plan-feedback/feedback-intake",
+  "plan-feedback/plan-propose-skill",
+  "plan-feedback/propose-box",
+  "plan-feedback/review-comment-sorting",
+  "plan-feedback/save-announces-change",
+  "plan-feedback/unsorted-threads-at-merge",
+  "plan-graph/claim-drift",
+  "plan-graph/common-parent",
+  "plan-graph/declared-claims",
+  "plan-graph/definition-catalogue",
+  "plan-graph/findings-and-resolutions",
+  "plan-graph/overlap-detector",
+  "plan-graph/plan-graphs",
+  "plan-graph/resolve-finding-skill",
+  "plan-model-unification/focus-on-every-target",
+  "plan-model-unification/goal-is-a-dependency-target",
+  "plan-model-unification/measure-is-a-done-check",
+  "plan-model-unification/one-verdict",
+  "plan-site-ui/private-plans-board-setup",
+  "problems/item-addresses",
+  "problems/problem-stages",
+  "problems/problems-board",
+  "problems/session-registers-findings",
+  "reading-writing/citation-checker",
+  "reading-writing/implementation-grounding",
+  "reading-writing/problem-gate",
+  "reading-writing/progress-from-git",
+  "reading-writing/reading-kickoff",
+  "reading-writing/unwritten-results",
+  "reading-writing/writing-kickoff",
+  "recommender-estimates/estimated-size",
+  "recommender-estimates/gantt-chart",
+  "recommender-estimates/item-deadlines",
+  "recommender-estimates/plan-deadlines",
+  "recommender-estimates/topic-priorities",
+  "recommender-estimates/work-timeline",
+  "recurring-concerns/bundle-proposal",
+  "recurring-concerns/coverage-ledger",
+  "recurring-concerns/criterion-bundle",
+  "recurring-concerns/recurrence-report",
+  "review-model/change-reasons",
+  "review-model/class-relations",
+  "review-model/comment-anchors",
+  "review-model/entity-changes",
+  "review-model/entity-residue",
+  "review-model/entity-verdicts",
+  "review-model/false-mechanical-rate",
+  "review-model/prose-binding",
+  "review-model/review-document",
+  "review-model/review-graph-model",
+  "review-model/shared-definition-catalogue",
+  "review-model/symbol-diff",
+  "review-model/symbol-interdiff",
+  "review-triage-coverage/added-docstrings",
+  "review-triage-coverage/docstring-examples",
+  "review-triage-coverage/forwarding-decorated-signatures",
+  "review-triage-coverage/identity-decorated-signatures",
+  "review-triage-coverage/identity-decorator-imports",
+  "review-triage-coverage/raises-forwarding",
+  "review-triage-coverage/rejection-reasons",
+  "review-triage-stack/member-moves",
+  "review-triage-stack/namespace-packages",
+  "review-triage-stack/notes-push-credential",
+  "review-triage-stack/parameter-receivers",
+  "review-triage-stack/property-methods",
+  "review-triage-stack/pyrefly-receivers",
+  "review-triage-stack/reason-lines",
+  "review-triage-stack/reexported-imports",
+  "review-triage-stack/renamed-pass-reasons",
+  "review-triage-stack/reproducing-definitions",
+  "review-triage-stack/reviewer-workflow",
+  "review-triage-stack/script-workspace-install",
+  "review-triage-stack/triage-integration",
+  "review-triage-stack/viewed-checkpoints-in-notes",
+  "review-triage-stack/viewed-state-start",
+  "review-triage/binding-renames",
+  "review-triage/generated-file-triage",
+  "review-triage/keyword-argument-triage",
+  "review-triage/markdown-binding-renames",
+  "review-triage/move-split",
+  "review-triage/script-pull-request-url",
+  "review-triage/speed-and-progress",
+  "review-triage/untokenizable-modules",
+  "rule-enforcement/action-guard",
+  "rule-enforcement/add-rule-skill",
+  "rule-enforcement/decision-log",
+  "rule-enforcement/git-hooks",
+  "rule-enforcement/playbook-guard",
+  "rule-enforcement/ported-rules",
+  "rule-enforcement/rdr-engine",
+  "rule-enforcement/rule-layers",
+  "rule-enforcement/rules-cli",
+  "rule-enforcement/rules-guide",
+  "rule-enforcement/rules-page",
+  "rule-enforcement/session-expert",
+  "separate-notes-repository/separate-notes-repository-setup",
+  "session-notes-infrastructure/session-start-source-split",
+  "work-recommender/backlog-reduction",
+  "work-recommender/daily-queue-refresh",
+  "work-recommender/habit-statistics",
+  "work-recommender/local-site-actions",
+  "work-recommender/progress-meters"
+ ],
+ "ends": [
+  {
+   "kind": "waiting for your review",
+   "names": [
+    "review-triage/move-triage"
+   ],
+   "title": "Prove module, definition and file moves mechanical",
+   "pull_request_number": 486,
+   "held_items": [
+    "authoring-profile/scaffold-recipes",
+    "change-evidence/benchmark-claims",
+    "change-evidence/claim-derivation",
+    "change-evidence/evidence-record",
+    "change-evidence/evidence-workflow",
+    "change-evidence/mutation-strength",
+    "change-evidence/problem-links",
+    "code-rule-fixes/action-plan-triage",
+    "code-rule-fixes/field-through-holder",
+    "code-rule-fixes/method-move",
+    "code-rule-fixes/override-parameter-fixes",
+    "code-rule-fixes/recorded-release-replay",
+    "code-rule-fixes/reduced-review-diff",
+    "code-rule-fixes/rule-fix-triage",
+    "code-rule-fixes/shared-receiver-inference",
+    "code-rule-fixes/verified-action-commits",
+    "design-review/class-change-facts",
+    "design-review/design-findings-loop",
+    "design-review/duplication-detectors",
+    "design-review/hierarchy-shape-detectors",
+    "design-review/knowledge-accessibility",
+    "design-review/meaning-structure-gap",
+    "design-review/recurring-findings-to-criteria",
+    "design-review/redundant-generic-binding",
+    "design-review/type-precision-detectors",
+    "design-review/type-switch-detector",
+    "experiments/receiver-inference-experiment",
+    "explicit-code-rules/ambiguous-positional-call",
+    "explicit-code-rules/asymmetric-sibling-construction",
+    "explicit-code-rules/feature-envy",
+    "explicit-code-rules/mutable-state-coupling",
+    "explicit-code/action-kind-coverage",
+    "explicit-code/design-deviation-view",
+    "explicit-code/design-schema",
+    "explicit-code/determinism-facts",
+    "explicit-code/explicitness-measures",
+    "explicit-code/explicitness-ratchet",
+    "explicit-code/influence-facts",
+    "explicit-code/influence-queries",
+    "explicit-code/pull-request-questions",
+    "explicit-code/question-answer-trace",
+    "explicit-code/question-planner",
+    "explicit-code/review-document-flows",
+    "explicit-code/standard-entity-questions",
+    "flows-as-code/change-coverage-rule",
+    "flows-as-code/cross-flow-consistency",
+    "flows-as-code/flow-diff",
+    "flows-as-code/flow-shape-rules",
+    "flows-as-code/function-shape-refactor",
+    "flows-as-code/generated-reviewer-files",
+    "flows-as-code/scenario-coverage-rule",
+    "flows-as-code/static-flow-reader",
+    "invariants/benchmark-invariants",
+    "invariants/competency-questions",
+    "invariants/invariant-evidence",
+    "invariants/quality-measurements",
+    "invariants/safety-net-first",
+    "knowledge-actions/action-replay-proof",
+    "knowledge-actions/applicable-recipes",
+    "knowledge-actions/diff-explanation",
+    "knowledge-actions/dispatch-recipe",
+    "knowledge-actions/generic-recipes",
+    "knowledge-actions/krrood-alignment",
+    "knowledge-actions/migration-runs",
+    "knowledge-actions/recipe-first-guard",
+    "knowledge-actions/recipe-mining",
+    "knowledge-actions/recipe-registry",
+    "knowledge-actions/structure-recipes",
+    "knowledge-actions/terminological-action-model",
+    "knowledge-actions/value-recipes",
+    "plan-graph/claim-drift",
+    "plan-graph/common-parent",
+    "plan-graph/definition-catalogue",
+    "plan-graph/findings-and-resolutions",
+    "plan-graph/overlap-detector",
+    "plan-graph/plan-graphs",
+    "plan-graph/resolve-finding-skill",
+    "plan-model-unification/measure-is-a-done-check",
+    "review-model/change-reasons",
+    "review-model/class-relations",
+    "review-model/comment-anchors",
+    "review-model/entity-changes",
+    "review-model/entity-residue",
+    "review-model/entity-verdicts",
+    "review-model/false-mechanical-rate",
+    "review-model/prose-binding",
+    "review-model/review-document",
+    "review-model/review-graph-model",
+    "review-model/shared-definition-catalogue",
+    "review-model/symbol-diff",
+    "review-model/symbol-interdiff",
+    "review-triage-coverage/added-docstrings",
+    "review-triage-coverage/docstring-examples",
+    "review-triage-coverage/forwarding-decorated-signatures",
+    "review-triage-coverage/identity-decorated-signatures",
+    "review-triage-coverage/identity-decorator-imports",
+    "review-triage-coverage/raises-forwarding",
+    "review-triage-coverage/rejection-reasons",
+    "review-triage-stack/member-moves",
+    "review-triage-stack/namespace-packages",
+    "review-triage-stack/notes-push-credential",
+    "review-triage-stack/parameter-receivers",
+    "review-triage-stack/property-methods",
+    "review-triage-stack/pyrefly-receivers",
+    "review-triage-stack/reason-lines",
+    "review-triage-stack/reexported-imports",
+    "review-triage-stack/renamed-pass-reasons",
+    "review-triage-stack/reproducing-definitions",
+    "review-triage-stack/reviewer-workflow",
+    "review-triage-stack/script-workspace-install",
+    "review-triage-stack/triage-integration",
+    "review-triage-stack/viewed-checkpoints-in-notes",
+    "review-triage-stack/viewed-state-start",
+    "review-triage/binding-renames",
+    "review-triage/generated-file-triage",
+    "review-triage/keyword-argument-triage",
+    "review-triage/markdown-binding-renames",
+    "review-triage/move-split",
+    "review-triage/script-pull-request-url",
+    "review-triage/speed-and-progress",
+    "review-triage/untokenizable-modules"
+   ],
+   "items_held_by_it_alone": [
+    "code-rule-fixes/action-plan-triage",
+    "code-rule-fixes/override-parameter-fixes",
+    "code-rule-fixes/recorded-release-replay",
+    "code-rule-fixes/reduced-review-diff",
+    "code-rule-fixes/rule-fix-triage",
+    "code-rule-fixes/verified-action-commits",
+    "experiments/receiver-inference-experiment",
+    "explicit-code-rules/ambiguous-positional-call",
+    "explicit-code-rules/asymmetric-sibling-construction",
+    "explicit-code-rules/feature-envy",
+    "explicit-code-rules/mutable-state-coupling",
+    "explicit-code/design-schema",
+    "explicit-code/determinism-facts",
+    "explicit-code/influence-facts",
+    "explicit-code/influence-queries",
+    "explicit-code/question-planner",
+    "review-model/comment-anchors",
+    "review-model/entity-changes",
+    "review-model/shared-definition-catalogue",
+    "review-triage-coverage/added-docstrings",
+    "review-triage-coverage/docstring-examples",
+    "review-triage-coverage/forwarding-decorated-signatures",
+    "review-triage-coverage/identity-decorated-signatures",
+    "review-triage-coverage/identity-decorator-imports",
+    "review-triage-coverage/raises-forwarding",
+    "review-triage-coverage/rejection-reasons",
+    "review-triage-stack/member-moves",
+    "review-triage-stack/namespace-packages",
+    "review-triage-stack/notes-push-credential",
+    "review-triage-stack/parameter-receivers",
+    "review-triage-stack/property-methods",
+    "review-triage-stack/pyrefly-receivers",
+    "review-triage-stack/reason-lines",
+    "review-triage-stack/reexported-imports",
+    "review-triage-stack/renamed-pass-reasons",
+    "review-triage-stack/reproducing-definitions",
+    "review-triage-stack/reviewer-workflow",
+    "review-triage-stack/script-workspace-install",
+    "review-triage-stack/triage-integration",
+    "review-triage-stack/viewed-checkpoints-in-notes",
+    "review-triage-stack/viewed-state-start",
+    "review-triage/binding-renames",
+    "review-triage/generated-file-triage",
+    "review-triage/keyword-argument-triage",
+    "review-triage/markdown-binding-renames",
+    "review-triage/move-split",
+    "review-triage/script-pull-request-url",
+    "review-triage/speed-and-progress",
+    "review-triage/untokenizable-modules"
+   ],
+   "direct_dependents": [
+    "review-model/shared-definition-catalogue",
+    "review-triage/generated-file-triage",
+    "review-triage/keyword-argument-triage"
+   ],
+   "way_out": "Resolve its conflicts (/plan-item-resolve review-triage move-triage) and review pull request 486. Until it merges, build on its branch review-triage/02-moves: review-model/shared-definition-catalogue, review-triage/generated-file-triage, review-triage/keyword-argument-triage."
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "plan-graph/graph-model"
+   ],
+   "title": "A typed, schema-versioned graph of plans, items, code and docs, queried in slices",
+   "pull_request_number": null,
+   "held_items": [
+    "change-evidence/benchmark-claims",
+    "change-evidence/claim-derivation",
+    "change-evidence/evidence-record",
+    "change-evidence/evidence-workflow",
+    "change-evidence/mutation-strength",
+    "change-evidence/problem-links",
+    "design-review/class-change-facts",
+    "explicit-code/design-deviation-view",
+    "explicit-code/pull-request-questions",
+    "explicit-code/question-answer-trace",
+    "explicit-code/review-document-flows",
+    "flows-as-code/flow-shape-rules",
+    "flows-as-code/function-shape-refactor",
+    "flows-as-code/generated-reviewer-files",
+    "flows-as-code/scenario-coverage-rule",
+    "flows-as-code/static-flow-reader",
+    "invariants/benchmark-invariants",
+    "invariants/invariant-evidence",
+    "knowledge-actions/diff-explanation",
+    "knowledge-actions/recipe-mining",
+    "plan-graph/claim-drift",
+    "plan-graph/common-parent",
+    "plan-graph/declared-claims",
+    "plan-graph/definition-catalogue",
+    "plan-graph/findings-and-resolutions",
+    "plan-graph/overlap-detector",
+    "plan-graph/plan-graphs",
+    "plan-graph/resolve-finding-skill",
+    "review-model/change-reasons",
+    "review-model/class-relations",
+    "review-model/prose-binding",
+    "review-model/review-document",
+    "review-model/review-graph-model"
+   ],
+   "items_held_by_it_alone": [
+    "plan-graph/declared-claims"
+   ],
+   "direct_dependents": [
+    "plan-graph/declared-claims",
+    "plan-graph/definition-catalogue",
+    "plan-graph/plan-graphs",
+    "review-model/review-graph-model"
+   ],
+   "way_out": "Start it: /plan-item-kickoff plan-graph graph-model"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "change-evidence/test-markers"
+   ],
+   "title": "Markers that say why a test exists: regression, benchmark and partition",
+   "pull_request_number": null,
+   "held_items": [
+    "change-evidence/agent-final-report",
+    "change-evidence/base-head-runner",
+    "change-evidence/benchmark-claims",
+    "change-evidence/claim-derivation",
+    "change-evidence/evidence-record",
+    "change-evidence/evidence-workflow",
+    "change-evidence/failure-classifier",
+    "change-evidence/flakiness-scores",
+    "change-evidence/mutation-strength",
+    "change-evidence/problem-links",
+    "change-evidence/test-weakening",
+    "design-review/knowledge-accessibility",
+    "explicit-code/design-deviation-view",
+    "explicit-code/explicitness-measures",
+    "explicit-code/explicitness-ratchet",
+    "explicit-code/pull-request-questions",
+    "explicit-code/standard-entity-questions",
+    "invariants/benchmark-invariants",
+    "invariants/competency-questions",
+    "invariants/golden-outputs",
+    "invariants/invariant-evidence",
+    "invariants/invariant-loop",
+    "invariants/invariant-model",
+    "invariants/quality-measurements",
+    "invariants/ratchet-invariants",
+    "invariants/safety-net-first",
+    "knowledge-actions/dispatch-recipe",
+    "knowledge-actions/migration-runs"
+   ],
+   "items_held_by_it_alone": [
+    "change-evidence/agent-final-report",
+    "invariants/golden-outputs",
+    "invariants/invariant-model",
+    "invariants/ratchet-invariants"
+   ],
+   "direct_dependents": [
+    "change-evidence/agent-final-report",
+    "change-evidence/base-head-runner",
+    "invariants/invariant-model"
+   ],
+   "way_out": "Start it: /plan-item-kickoff change-evidence test-markers"
+  },
+  {
+   "kind": "waiting for your review",
+   "names": [
+    "code-rule-fixes/symbol-rename-actions"
+   ],
+   "title": "Rename a symbol and relocate an import with reversible actions",
+   "pull_request_number": 245,
+   "held_items": [
+    "authoring-profile/scaffold-recipes",
+    "code-rule-fixes/field-through-holder",
+    "code-rule-fixes/field-to-mixin",
+    "code-rule-fixes/method-move",
+    "code-rule-fixes/shared-receiver-inference",
+    "design-review/design-findings-loop",
+    "design-review/recurring-findings-to-criteria",
+    "design-review/type-precision-detectors",
+    "explicit-code/action-kind-coverage",
+    "explicit-code/design-deviation-view",
+    "explicit-code/pull-request-questions",
+    "knowledge-actions/action-replay-proof",
+    "knowledge-actions/applicable-recipes",
+    "knowledge-actions/diff-explanation",
+    "knowledge-actions/dispatch-recipe",
+    "knowledge-actions/generic-recipes",
+    "knowledge-actions/krrood-alignment",
+    "knowledge-actions/migration-runs",
+    "knowledge-actions/recipe-first-guard",
+    "knowledge-actions/recipe-mining",
+    "knowledge-actions/recipe-registry",
+    "knowledge-actions/structure-recipes",
+    "knowledge-actions/terminological-action-model",
+    "knowledge-actions/value-recipes"
+   ],
+   "items_held_by_it_alone": [
+    "code-rule-fixes/field-to-mixin"
+   ],
+   "direct_dependents": [
+    "code-rule-fixes/field-to-mixin",
+    "code-rule-fixes/shared-receiver-inference",
+    "knowledge-actions/terminological-action-model"
+   ],
+   "way_out": "Review pull request 245. Until it merges, build on its branch feature/rename-symbol-action: code-rule-fixes/field-to-mixin, code-rule-fixes/shared-receiver-inference, knowledge-actions/terminological-action-model."
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-docs/documentation-rules"
+   ],
+   "title": "Documentation rules: page kinds, their templates, voice and chunk size",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-docs-distributions/basstler-page",
+    "basstler-docs-distributions/build-page",
+    "basstler-docs-distributions/core-page",
+    "basstler-docs-distributions/git-page",
+    "basstler-docs-distributions/github-page",
+    "basstler-docs-distributions/hub-page",
+    "basstler-docs-distributions/notes-page",
+    "basstler-docs-distributions/packaging-page",
+    "basstler-docs-distributions/plan-page",
+    "basstler-docs-distributions/recommender-page",
+    "basstler-docs-distributions/review-triage-page",
+    "basstler-docs-distributions/reviews-page",
+    "basstler-docs-distributions/rules-page",
+    "basstler-docs-distributions/stack-page",
+    "basstler-docs/contributing-invitation",
+    "basstler-docs/docs-review-skill",
+    "basstler-docs/documentation-checkers",
+    "basstler-docs/getting-started",
+    "basstler-docs/origin-story",
+    "basstler-docs/readme-entry",
+    "basstler-docs/vision",
+    "basstler-packages/customization-docs"
+   ],
+   "items_held_by_it_alone": [
+    "basstler-docs/contributing-invitation",
+    "basstler-docs/docs-review-skill",
+    "basstler-docs/documentation-checkers",
+    "basstler-docs/getting-started",
+    "basstler-docs/origin-story",
+    "basstler-docs/vision"
+   ],
+   "direct_dependents": [
+    "basstler-docs-distributions/basstler-page",
+    "basstler-docs-distributions/build-page",
+    "basstler-docs-distributions/core-page",
+    "basstler-docs-distributions/git-page",
+    "basstler-docs-distributions/github-page",
+    "basstler-docs-distributions/hub-page",
+    "basstler-docs-distributions/notes-page",
+    "basstler-docs-distributions/packaging-page",
+    "basstler-docs-distributions/plan-page",
+    "basstler-docs-distributions/recommender-page",
+    "basstler-docs-distributions/review-triage-page",
+    "basstler-docs-distributions/reviews-page",
+    "basstler-docs-distributions/rules-page",
+    "basstler-docs-distributions/stack-page",
+    "basstler-docs/contributing-invitation",
+    "basstler-docs/docs-review-skill",
+    "basstler-docs/documentation-checkers",
+    "basstler-docs/getting-started",
+    "basstler-docs/origin-story",
+    "basstler-docs/vision",
+    "basstler-packages/customization-docs"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-docs documentation-rules"
+  },
+  {
+   "kind": "waiting for your review",
+   "names": [
+    "goal-paths-split/port-to-main"
+   ],
+   "title": "Bring experiment/goal-paths onto current main and its playbook wiring",
+   "pull_request_number": 382,
+   "held_items": [
+    "goal-paths-split/done-checks",
+    "goal-paths-split/goal-page",
+    "goal-paths-split/goal-path",
+    "goal-paths-split/merged-dependencies",
+    "goal-paths-split/owner-steps",
+    "goal-paths-split/plan-goal-skill",
+    "goal-paths-split/refuse-removing-named-items",
+    "goal-paths-split/session-close-check",
+    "goal-paths/cross-repository-goal-targets",
+    "goal-paths/goal-description",
+    "goal-paths/goal-lanes",
+    "goal-paths/goal-milestones",
+    "goal-paths/goal-waits",
+    "goal-paths/hub-goals-index",
+    "goal-paths/private-goal-issue",
+    "goal-paths/unreadable-state-degrades",
+    "plan-model-unification/focus-on-every-target",
+    "plan-model-unification/goal-is-a-dependency-target",
+    "plan-model-unification/measure-is-a-done-check"
+   ],
+   "items_held_by_it_alone": [
+    "goal-paths-split/done-checks",
+    "goal-paths-split/goal-page",
+    "goal-paths-split/goal-path",
+    "goal-paths-split/merged-dependencies",
+    "goal-paths-split/owner-steps",
+    "goal-paths-split/plan-goal-skill",
+    "goal-paths-split/refuse-removing-named-items",
+    "goal-paths-split/session-close-check",
+    "goal-paths/cross-repository-goal-targets",
+    "goal-paths/goal-description",
+    "goal-paths/goal-lanes",
+    "goal-paths/goal-milestones",
+    "goal-paths/goal-waits",
+    "goal-paths/hub-goals-index",
+    "goal-paths/private-goal-issue",
+    "goal-paths/unreadable-state-degrades",
+    "plan-model-unification/focus-on-every-target",
+    "plan-model-unification/goal-is-a-dependency-target"
+   ],
+   "direct_dependents": [
+    "goal-paths-split/goal-path"
+   ],
+   "way_out": "Review pull request 382. Until it merges, build on its branch port-to-main: goal-paths-split/goal-path."
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "problems/problem-post"
+   ],
+   "title": "A problem is a GitHub issue rendered from a ProblemPost, with stages and a leverage",
+   "pull_request_number": null,
+   "held_items": [
+    "change-evidence/problem-links",
+    "plan-feedback/review-comment-sorting",
+    "plan-feedback/unsorted-threads-at-merge",
+    "problems/item-addresses",
+    "problems/problem-stages",
+    "problems/problems-board",
+    "problems/session-registers-findings",
+    "reading-writing/implementation-grounding",
+    "reading-writing/problem-gate",
+    "reading-writing/progress-from-git",
+    "reading-writing/reading-kickoff",
+    "reading-writing/unwritten-results",
+    "reading-writing/writing-kickoff",
+    "recurring-concerns/bundle-proposal",
+    "recurring-concerns/coverage-ledger",
+    "work-recommender/habit-statistics",
+    "work-recommender/progress-meters"
+   ],
+   "items_held_by_it_alone": [
+    "problems/item-addresses",
+    "problems/problem-stages",
+    "problems/problems-board",
+    "problems/session-registers-findings"
+   ],
+   "direct_dependents": [
+    "change-evidence/problem-links",
+    "problems/item-addresses",
+    "problems/problem-stages",
+    "problems/session-registers-findings",
+    "reading-writing/unwritten-results",
+    "recurring-concerns/bundle-proposal"
+   ],
+   "way_out": "Start it: /plan-item-kickoff problems problem-post"
+  },
+  {
+   "kind": "waiting for your review",
+   "names": [
+    "agentic-loops/review-resolve-loop"
+   ],
+   "title": "Chain kickoff, review and resolve sessions until a review finds nothing",
+   "pull_request_number": 315,
+   "held_items": [
+    "agentic-loops/checker-tamper-guard",
+    "agentic-loops/github-loop-state",
+    "agentic-loops/headless-session-limits",
+    "agentic-loops/loop-end-to-end",
+    "agentic-loops/loop-metrics",
+    "agentic-loops/loud-handover",
+    "agentic-loops/no-progress-stop",
+    "agentic-loops/review-queue-limit",
+    "agentic-loops/scope-action-guard",
+    "agentic-loops/stop-rule",
+    "change-evidence/test-weakening",
+    "design-review/recurring-findings-to-criteria",
+    "loop-review-quality/delta-review",
+    "loop-review-quality/review-model",
+    "loop-review-quality/review-workflow",
+    "loop-review-quality/workflow-loop-trial"
+   ],
+   "items_held_by_it_alone": [
+    "agentic-loops/checker-tamper-guard",
+    "agentic-loops/github-loop-state",
+    "agentic-loops/headless-session-limits",
+    "agentic-loops/loop-end-to-end",
+    "agentic-loops/loop-metrics",
+    "agentic-loops/loud-handover",
+    "agentic-loops/no-progress-stop",
+    "agentic-loops/review-queue-limit",
+    "agentic-loops/scope-action-guard",
+    "agentic-loops/stop-rule",
+    "loop-review-quality/delta-review",
+    "loop-review-quality/review-model",
+    "loop-review-quality/review-workflow",
+    "loop-review-quality/workflow-loop-trial"
+   ],
+   "direct_dependents": [
+    "agentic-loops/headless-session-limits",
+    "agentic-loops/loud-handover",
+    "agentic-loops/review-queue-limit",
+    "agentic-loops/stop-rule"
+   ],
+   "way_out": "Review pull request 315. Until it merges, build on its branch ccr-a129c995-gp0fm8: agentic-loops/headless-session-limits, agentic-loops/loud-handover, agentic-loops/review-queue-limit, agentic-loops/stop-rule."
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "design-review/design-corpus"
+   ],
+   "title": "(withheld)",
+   "pull_request_number": null,
+   "held_items": [
+    "authoring-profile/profile-cost-experiment",
+    "design-review/design-findings-loop",
+    "design-review/design-measures-experiment",
+    "design-review/design-review-verdict",
+    "design-review/duplication-detectors",
+    "design-review/explicitness-determinism-study",
+    "design-review/hierarchy-shape-detectors",
+    "design-review/knowledge-accessibility",
+    "design-review/meaning-structure-gap",
+    "design-review/recurring-findings-to-criteria",
+    "design-review/redundant-generic-binding",
+    "design-review/type-precision-detectors",
+    "design-review/type-switch-detector",
+    "explicit-code/explicitness-measures",
+    "explicit-code/explicitness-ratchet",
+    "invariants/quality-measurements"
+   ],
+   "items_held_by_it_alone": [
+    "design-review/design-measures-experiment",
+    "design-review/explicitness-determinism-study"
+   ],
+   "direct_dependents": [
+    "design-review/design-measures-experiment",
+    "design-review/recurring-findings-to-criteria"
+   ],
+   "way_out": "Start it: /plan-item-kickoff design-review design-corpus"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-docs/distribution-facts"
+   ],
+   "title": "Generate what the code declares about a distribution onto its page",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-docs-distributions/basstler-page",
+    "basstler-docs-distributions/build-page",
+    "basstler-docs-distributions/core-page",
+    "basstler-docs-distributions/git-page",
+    "basstler-docs-distributions/github-page",
+    "basstler-docs-distributions/hub-page",
+    "basstler-docs-distributions/notes-page",
+    "basstler-docs-distributions/packaging-page",
+    "basstler-docs-distributions/plan-page",
+    "basstler-docs-distributions/recommender-page",
+    "basstler-docs-distributions/review-triage-page",
+    "basstler-docs-distributions/reviews-page",
+    "basstler-docs-distributions/rules-page",
+    "basstler-docs-distributions/stack-page",
+    "basstler-docs/interactive-overview"
+   ],
+   "items_held_by_it_alone": [
+    "basstler-docs/interactive-overview"
+   ],
+   "direct_dependents": [
+    "basstler-docs-distributions/basstler-page",
+    "basstler-docs-distributions/build-page",
+    "basstler-docs-distributions/core-page",
+    "basstler-docs-distributions/git-page",
+    "basstler-docs-distributions/github-page",
+    "basstler-docs-distributions/hub-page",
+    "basstler-docs-distributions/notes-page",
+    "basstler-docs-distributions/packaging-page",
+    "basstler-docs-distributions/plan-page",
+    "basstler-docs-distributions/recommender-page",
+    "basstler-docs-distributions/review-triage-page",
+    "basstler-docs-distributions/reviews-page",
+    "basstler-docs-distributions/rules-page",
+    "basstler-docs-distributions/stack-page",
+    "basstler-docs/interactive-overview"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-docs distribution-facts"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "rule-enforcement/rule-model"
+   ],
+   "title": "One declarative Rule model behind every rule a session follows",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-packages/customization-docs",
+    "basstler-packages/playbook-setup-wizard",
+    "basstler-reliability/adversarial-regressions",
+    "rule-enforcement/action-guard",
+    "rule-enforcement/add-rule-skill",
+    "rule-enforcement/decision-log",
+    "rule-enforcement/git-hooks",
+    "rule-enforcement/playbook-guard",
+    "rule-enforcement/ported-rules",
+    "rule-enforcement/rdr-engine",
+    "rule-enforcement/rule-layers",
+    "rule-enforcement/rules-cli",
+    "rule-enforcement/rules-guide",
+    "rule-enforcement/rules-page",
+    "rule-enforcement/session-expert"
+   ],
+   "items_held_by_it_alone": [
+    "rule-enforcement/rule-layers"
+   ],
+   "direct_dependents": [
+    "rule-enforcement/action-guard",
+    "rule-enforcement/rdr-engine",
+    "rule-enforcement/rule-layers"
+   ],
+   "way_out": "Start it: /plan-item-kickoff rule-enforcement rule-model"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "change-evidence/evidence-cost"
+   ],
+   "title": "(withheld)",
+   "pull_request_number": null,
+   "held_items": [
+    "change-evidence/base-head-runner",
+    "change-evidence/benchmark-claims",
+    "change-evidence/claim-derivation",
+    "change-evidence/evidence-record",
+    "change-evidence/evidence-workflow",
+    "change-evidence/failure-classifier",
+    "change-evidence/flakiness-scores",
+    "change-evidence/mutation-strength",
+    "change-evidence/problem-links",
+    "change-evidence/test-weakening",
+    "invariants/benchmark-invariants",
+    "invariants/invariant-evidence",
+    "invariants/invariant-loop",
+    "knowledge-actions/dispatch-recipe"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "change-evidence/base-head-runner"
+   ],
+   "way_out": "Start it: /plan-item-kickoff change-evidence evidence-cost"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "rule-enforcement/session-actions"
+   ],
+   "title": "A typed model of the git and GitHub actions a session takes",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-packages/customization-docs",
+    "basstler-packages/playbook-setup-wizard",
+    "basstler-reliability/adversarial-regressions",
+    "rule-enforcement/action-guard",
+    "rule-enforcement/add-rule-skill",
+    "rule-enforcement/decision-log",
+    "rule-enforcement/git-hooks",
+    "rule-enforcement/playbook-guard",
+    "rule-enforcement/ported-rules",
+    "rule-enforcement/rdr-engine",
+    "rule-enforcement/rules-cli",
+    "rule-enforcement/rules-guide",
+    "rule-enforcement/rules-page",
+    "rule-enforcement/session-expert"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "rule-enforcement/action-guard",
+    "rule-enforcement/rdr-engine"
+   ],
+   "way_out": "Start it: /plan-item-kickoff rule-enforcement session-actions"
+  },
+  {
+   "kind": "waiting for your review",
+   "names": [
+    "flows-as-code/experiment"
+   ],
+   "title": "(withheld)",
+   "pull_request_number": 396,
+   "held_items": [
+    "flows-as-code/authoring-guide",
+    "flows-as-code/call-alternatives",
+    "flows-as-code/change-coverage-rule",
+    "flows-as-code/cross-flow-consistency",
+    "flows-as-code/flow-construct",
+    "flows-as-code/flow-diff",
+    "flows-as-code/flow-shape-rules",
+    "flows-as-code/flow-tracer",
+    "flows-as-code/function-shape-refactor",
+    "flows-as-code/generated-reviewer-files",
+    "flows-as-code/scenario-coverage-rule",
+    "flows-as-code/static-flow-reader",
+    "flows-as-code/verdict"
+   ],
+   "items_held_by_it_alone": [
+    "flows-as-code/verdict"
+   ],
+   "direct_dependents": [
+    "flows-as-code/verdict"
+   ],
+   "way_out": "Review pull request 396. Until it merges, build on its branch experiment/flows-as-code: flows-as-code/verdict."
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "flows-as-code/golden-flows-experiment"
+   ],
+   "title": "Trace the verbalization refactor's golden queries at every phase commit, taking existing tests as flows",
+   "pull_request_number": null,
+   "held_items": [
+    "design-review/design-findings-loop",
+    "design-review/design-review-verdict",
+    "design-review/duplication-detectors",
+    "design-review/hierarchy-shape-detectors",
+    "design-review/knowledge-accessibility",
+    "design-review/meaning-structure-gap",
+    "design-review/recurring-findings-to-criteria",
+    "design-review/redundant-generic-binding",
+    "design-review/type-precision-detectors",
+    "design-review/type-switch-detector",
+    "explicit-code/explicitness-measures",
+    "explicit-code/explicitness-ratchet",
+    "invariants/quality-measurements"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "design-review/design-review-verdict"
+   ],
+   "way_out": "Start it: /plan-item-kickoff flows-as-code golden-flows-experiment"
+  },
+  {
+   "kind": "waiting for an answer",
+   "names": [
+    "flows-as-code/verdict"
+   ],
+   "title": "Decide the flows-as-code experiment: accept and split, drop, or keep iterating",
+   "pull_request_number": null,
+   "held_items": [
+    "flows-as-code/authoring-guide",
+    "flows-as-code/call-alternatives",
+    "flows-as-code/change-coverage-rule",
+    "flows-as-code/cross-flow-consistency",
+    "flows-as-code/flow-construct",
+    "flows-as-code/flow-diff",
+    "flows-as-code/flow-shape-rules",
+    "flows-as-code/flow-tracer",
+    "flows-as-code/function-shape-refactor",
+    "flows-as-code/generated-reviewer-files",
+    "flows-as-code/scenario-coverage-rule",
+    "flows-as-code/static-flow-reader"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "flows-as-code/flow-construct"
+   ],
+   "way_out": "Settle what the plan writes down as holding flows-as-code/verdict."
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "interaction-model/explanations"
+   ],
+   "title": "An explanation states a failure and the commands that fix it, rendered in one place",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-reliability/adversarial-regressions",
+    "basstler-reliability/schema-checked-records",
+    "basstler-reliability/verified-records",
+    "interaction-model/attempts",
+    "interaction-model/port-build-start",
+    "interaction-model/port-corrections",
+    "interaction-model/port-setup-report",
+    "interaction-model/port-upstream-routes",
+    "interaction-model/port-user-steps",
+    "interaction-model/reactions",
+    "interaction-model/session-actions"
+   ],
+   "items_held_by_it_alone": [
+    "basstler-reliability/schema-checked-records",
+    "basstler-reliability/verified-records",
+    "interaction-model/attempts",
+    "interaction-model/port-build-start",
+    "interaction-model/port-corrections",
+    "interaction-model/port-setup-report",
+    "interaction-model/port-upstream-routes",
+    "interaction-model/port-user-steps",
+    "interaction-model/reactions",
+    "interaction-model/session-actions"
+   ],
+   "direct_dependents": [
+    "interaction-model/attempts",
+    "interaction-model/port-corrections",
+    "interaction-model/reactions"
+   ],
+   "way_out": "Start it: /plan-item-kickoff interaction-model explanations"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "review-model/soundness-edges"
+   ],
+   "title": "Close the import soundness edges before entity verdicts inherit them",
+   "pull_request_number": null,
+   "held_items": [
+    "explicit-code/question-answer-trace",
+    "explicit-code/review-document-flows",
+    "flows-as-code/change-coverage-rule",
+    "invariants/invariant-evidence",
+    "review-model/entity-residue",
+    "review-model/entity-verdicts",
+    "review-model/false-mechanical-rate",
+    "review-model/review-document",
+    "review-model/symbol-diff",
+    "review-model/symbol-interdiff"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "review-model/entity-verdicts"
+   ],
+   "way_out": "Start it: /plan-item-kickoff review-model soundness-edges"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "operator-workspaces/every-hook-event"
+   ],
+   "title": "A playbook hook can run on every Claude Code hook event",
+   "pull_request_number": null,
+   "held_items": [
+    "authoring-profile/just-in-time-feedback",
+    "flows-as-code/flow-shape-rules",
+    "flows-as-code/function-shape-refactor",
+    "invariants/invariant-evidence",
+    "invariants/invariant-loop",
+    "knowledge-actions/dispatch-recipe",
+    "knowledge-actions/recipe-first-guard",
+    "knowledge-actions/recipe-mining",
+    "operator-workspaces/operator-workspace-use-case"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "authoring-profile/just-in-time-feedback",
+    "flows-as-code/flow-shape-rules",
+    "invariants/invariant-loop",
+    "knowledge-actions/recipe-first-guard",
+    "operator-workspaces/operator-workspace-use-case"
+   ],
+   "way_out": "Start it: /plan-item-kickoff operator-workspaces every-hook-event"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "reading-writing/item-activity"
+   ],
+   "title": "Items record their activity - implement, read or write - when the owner opts in",
+   "pull_request_number": null,
+   "held_items": [
+    "reading-writing/implementation-grounding",
+    "reading-writing/problem-gate",
+    "reading-writing/progress-from-git",
+    "reading-writing/reading-kickoff",
+    "reading-writing/unwritten-results",
+    "reading-writing/writing-kickoff",
+    "work-recommender/habit-statistics",
+    "work-recommender/progress-meters"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "reading-writing/problem-gate",
+    "reading-writing/unwritten-results"
+   ],
+   "way_out": "Start it: /plan-item-kickoff reading-writing item-activity"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "experiments/experiment-record"
+   ],
+   "title": "An experiment's stage and the moves open from it are derived, with no stored record",
+   "pull_request_number": null,
+   "held_items": [
+    "experiments/experiment-skill",
+    "experiments/experiment-split",
+    "experiments/experiment-upstream",
+    "experiments/hub-experiments",
+    "experiments/running-stage-rules",
+    "experiments/sandbox-ownership",
+    "experiments/sandbox-site"
+   ],
+   "items_held_by_it_alone": [
+    "experiments/experiment-skill",
+    "experiments/experiment-split",
+    "experiments/experiment-upstream",
+    "experiments/hub-experiments",
+    "experiments/running-stage-rules",
+    "experiments/sandbox-ownership",
+    "experiments/sandbox-site"
+   ],
+   "direct_dependents": [
+    "experiments/experiment-skill",
+    "experiments/hub-experiments",
+    "experiments/sandbox-ownership"
+   ],
+   "way_out": "Start it: /plan-item-kickoff experiments experiment-record"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "(withheld)"
+   ],
+   "title": "(withheld)",
+   "pull_request_number": null,
+   "held_items": [
+    "reading-writing/citation-checker",
+    "reading-writing/implementation-grounding",
+    "reading-writing/progress-from-git",
+    "reading-writing/reading-kickoff",
+    "reading-writing/writing-kickoff",
+    "work-recommender/habit-statistics",
+    "work-recommender/progress-meters"
+   ],
+   "items_held_by_it_alone": [
+    "reading-writing/citation-checker"
+   ],
+   "direct_dependents": [
+    "reading-writing/citation-checker",
+    "reading-writing/reading-kickoff",
+    "reading-writing/writing-kickoff"
+   ],
+   "way_out": "Start it: /plan-item-kickoff (withheld)"
+  },
+  {
+   "kind": "waiting for your review",
+   "names": [
+    "plan-feedback/proposal-template"
+   ],
+   "title": "A structural change proposal is a template that names each change to the plan and its effects",
+   "pull_request_number": 347,
+   "held_items": [
+    "plan-feedback/feedback-intake",
+    "plan-feedback/plan-propose-skill",
+    "plan-feedback/propose-box",
+    "plan-feedback/save-announces-change",
+    "recurring-concerns/bundle-proposal",
+    "recurring-concerns/coverage-ledger"
+   ],
+   "items_held_by_it_alone": [
+    "plan-feedback/feedback-intake",
+    "plan-feedback/plan-propose-skill",
+    "plan-feedback/propose-box",
+    "plan-feedback/save-announces-change"
+   ],
+   "direct_dependents": [
+    "plan-feedback/feedback-intake",
+    "plan-feedback/save-announces-change"
+   ],
+   "way_out": "Review pull request 347. Until it merges, build on its branch claude/proposal-template: plan-feedback/feedback-intake, plan-feedback/save-announces-change."
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "function-standard-ruleset/opt-in-ruleset"
+   ],
+   "title": "A function-standard rule module contributed as a ruleset the default playbook does not hold",
+   "pull_request_number": null,
+   "held_items": [
+    "flows-as-code/flow-shape-rules",
+    "flows-as-code/function-shape-refactor",
+    "function-standard-ruleset/check-only-rules",
+    "function-standard-ruleset/choice-bound-shapes",
+    "function-standard-ruleset/guard-shape-fixes",
+    "function-standard-ruleset/loop-shape-fixes"
+   ],
+   "items_held_by_it_alone": [
+    "function-standard-ruleset/check-only-rules",
+    "function-standard-ruleset/choice-bound-shapes"
+   ],
+   "direct_dependents": [
+    "flows-as-code/flow-shape-rules",
+    "function-standard-ruleset/check-only-rules",
+    "function-standard-ruleset/choice-bound-shapes",
+    "function-standard-ruleset/guard-shape-fixes",
+    "function-standard-ruleset/loop-shape-fixes"
+   ],
+   "way_out": "Start it: /plan-item-kickoff function-standard-ruleset opt-in-ruleset"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "integration-branches/integration-branch-field"
+   ],
+   "title": "Every plan has an integration branch, integration/<plan-id>, created with the plan",
+   "pull_request_number": null,
+   "held_items": [
+    "integration-branches/adopt-existing",
+    "integration-branches/default-branch-sync",
+    "integration-branches/failure-routing",
+    "integration-branches/integration-ci",
+    "integration-branches/merge-on-push"
+   ],
+   "items_held_by_it_alone": [
+    "integration-branches/adopt-existing",
+    "integration-branches/default-branch-sync",
+    "integration-branches/failure-routing",
+    "integration-branches/integration-ci",
+    "integration-branches/merge-on-push"
+   ],
+   "direct_dependents": [
+    "integration-branches/integration-ci",
+    "integration-branches/merge-on-push"
+   ],
+   "way_out": "Start it: /plan-item-kickoff integration-branches integration-branch-field"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "recommender-estimates/prioritisation-literature"
+   ],
+   "title": "Read what research says on ranking work, switching tasks, estimates and deadlines",
+   "pull_request_number": null,
+   "held_items": [
+    "recommender-estimates/estimated-size",
+    "recommender-estimates/gantt-chart",
+    "recommender-estimates/item-deadlines",
+    "recommender-estimates/plan-deadlines",
+    "recommender-estimates/work-timeline"
+   ],
+   "items_held_by_it_alone": [
+    "recommender-estimates/estimated-size",
+    "recommender-estimates/gantt-chart",
+    "recommender-estimates/item-deadlines",
+    "recommender-estimates/plan-deadlines",
+    "recommender-estimates/work-timeline"
+   ],
+   "direct_dependents": [
+    "recommender-estimates/estimated-size",
+    "recommender-estimates/item-deadlines"
+   ],
+   "way_out": "Start it: /plan-item-kickoff recommender-estimates prioritisation-literature"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "authoring-profile/analysis-assumptions"
+   ],
+   "title": "Every proof, detector, recipe and extractor declares the code forms it assumes",
+   "pull_request_number": null,
+   "held_items": [
+    "authoring-profile/declared-waivers",
+    "authoring-profile/just-in-time-feedback",
+    "authoring-profile/profile-cost-experiment",
+    "authoring-profile/profile-rules"
+   ],
+   "items_held_by_it_alone": [
+    "authoring-profile/declared-waivers",
+    "authoring-profile/profile-rules"
+   ],
+   "direct_dependents": [
+    "authoring-profile/profile-rules"
+   ],
+   "way_out": "Start it: /plan-item-kickoff authoring-profile analysis-assumptions"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-packages/project-plugin-files"
+   ],
+   "title": "A project's playbook decides which skills and hooks Claude loads in it",
+   "pull_request_number": null,
+   "held_items": [
+    "operator-workspaces/generated-skill-bodies",
+    "operator-workspaces/operator-workspace-use-case",
+    "operator-workspaces/windows-host-hook-commands",
+    "operator-workspaces/workspace-target"
+   ],
+   "items_held_by_it_alone": [
+    "operator-workspaces/windows-host-hook-commands",
+    "operator-workspaces/workspace-target"
+   ],
+   "direct_dependents": [
+    "operator-workspaces/generated-skill-bodies",
+    "operator-workspaces/windows-host-hook-commands",
+    "operator-workspaces/workspace-target"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-packages project-plugin-files"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-v3-stacks/upstream-promotion"
+   ],
+   "title": "Contribute a branch from the fork to the upstream with a written summary",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-reliability/repeat-run-evals",
+    "basstler-v3/short-skills",
+    "basstler-v3/slim-session-start",
+    "basstler-v3/v2-removal"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-v3/short-skills"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-v3-stacks upstream-promotion"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-v3/mcp-server"
+   ],
+   "title": "An MCP server is the way skills call basstler, with typed tools",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-reliability/repeat-run-evals",
+    "basstler-v3/short-skills",
+    "basstler-v3/slim-session-start",
+    "basstler-v3/v2-removal"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-v3/short-skills"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-v3 mcp-server"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "work-recommender/item-end-states"
+   ],
+   "title": "Every item ends done, not needed, merged into another or postponed with a wake condition",
+   "pull_request_number": null,
+   "held_items": [
+    "work-recommender/backlog-reduction",
+    "work-recommender/habit-statistics",
+    "work-recommender/local-site-actions"
+   ],
+   "items_held_by_it_alone": [
+    "work-recommender/backlog-reduction",
+    "work-recommender/local-site-actions"
+   ],
+   "direct_dependents": [
+    "work-recommender/backlog-reduction",
+    "work-recommender/local-site-actions"
+   ],
+   "way_out": "Start it: /plan-item-kickoff work-recommender item-end-states"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "recurring-concerns/concern-labels"
+   ],
+   "title": "Label each saved comment with its concern from a catalogue kept in the notes",
+   "pull_request_number": null,
+   "held_items": [
+    "recurring-concerns/bundle-proposal",
+    "recurring-concerns/coverage-ledger",
+    "recurring-concerns/criterion-bundle"
+   ],
+   "items_held_by_it_alone": [
+    "recurring-concerns/criterion-bundle"
+   ],
+   "direct_dependents": [
+    "recurring-concerns/criterion-bundle"
+   ],
+   "way_out": "Start it: /plan-item-kickoff recurring-concerns concern-labels"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "work-recommender/external-review-candidates"
+   ],
+   "title": "Recommend other people's open PRs to review, related and small first",
+   "pull_request_number": null,
+   "held_items": [
+    "work-recommender/daily-queue-refresh",
+    "work-recommender/habit-statistics",
+    "work-recommender/progress-meters"
+   ],
+   "items_held_by_it_alone": [
+    "work-recommender/daily-queue-refresh"
+   ],
+   "direct_dependents": [
+    "work-recommender/daily-queue-refresh"
+   ],
+   "way_out": "Start it: /plan-item-kickoff work-recommender external-review-candidates"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-packages/extension-points"
+   ],
+   "title": "Open vocabularies, one interface per GitHub capability, and shipped test doubles",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-packages/customization-docs",
+    "basstler-packages/playbook-setup-wizard",
+    "rule-enforcement/playbook-guard"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "rule-enforcement/playbook-guard"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-packages extension-points"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-packages/krrood-sync"
+   ],
+   "title": "basstler-rules is the rule engine krrood's development tools build on",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-packages/customization-docs",
+    "operator-workspaces/generated-skill-bodies",
+    "operator-workspaces/operator-workspace-use-case"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-packages/customization-docs",
+    "operator-workspaces/generated-skill-bodies"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-packages krrood-sync"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-packages/playbook-settings"
+   ],
+   "title": "A typed settings model for every value a workflow may differ in",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-packages/customization-docs",
+    "basstler-packages/playbook-setup-wizard",
+    "rule-enforcement/playbook-guard"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-packages/playbook-setup-wizard",
+    "rule-enforcement/playbook-guard"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-packages playbook-settings"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "function-standard-ruleset/statement-run-fix"
+   ],
+   "title": "A fix that replaces a run of statements in one block by other statements",
+   "pull_request_number": null,
+   "held_items": [
+    "flows-as-code/function-shape-refactor",
+    "function-standard-ruleset/guard-shape-fixes",
+    "function-standard-ruleset/loop-shape-fixes"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "flows-as-code/function-shape-refactor",
+    "function-standard-ruleset/guard-shape-fixes",
+    "function-standard-ruleset/loop-shape-fixes"
+   ],
+   "way_out": "Start it: /plan-item-kickoff function-standard-ruleset statement-run-fix"
+  },
+  {
+   "kind": "waiting for an answer",
+   "names": [
+    "rule-enforcement/rdr-engine"
+   ],
+   "title": "An EQL ripple-down rule tree is a RuleEngine for session actions",
+   "pull_request_number": null,
+   "held_items": [
+    "rule-enforcement/add-rule-skill",
+    "rule-enforcement/rules-guide",
+    "rule-enforcement/session-expert"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "rule-enforcement/session-expert"
+   ],
+   "way_out": "Settle what the plan writes down as holding rule-enforcement/rdr-engine."
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-setup-ux/run-as-proof"
+   ],
+   "title": "A successful run after the last config change counts as proof",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-setup-ux/build-failure-report",
+    "basstler-setup-ux/trigger-and-done"
+   ],
+   "items_held_by_it_alone": [
+    "basstler-setup-ux/build-failure-report",
+    "basstler-setup-ux/trigger-and-done"
+   ],
+   "direct_dependents": [
+    "basstler-setup-ux/build-failure-report",
+    "basstler-setup-ux/trigger-and-done"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-setup-ux run-as-proof"
+  },
+  {
+   "kind": "stalled",
+   "names": [
+    "issue-work/kickoff-split"
+   ],
+   "title": "plan-item-kickoff extends a new pull-request-kickoff; running commands checks worktrees",
+   "pull_request_number": 371,
+   "held_items": [
+    "issue-work/issue-skills",
+    "issue-work/work-on-router"
+   ],
+   "items_held_by_it_alone": [
+    "issue-work/issue-skills",
+    "issue-work/work-on-router"
+   ],
+   "direct_dependents": [
+    "issue-work/work-on-router"
+   ],
+   "way_out": "Take it up again: /plan-item-resolve issue-work kickoff-split"
+  },
+  {
+   "kind": "in another repository",
+   "names": [],
+   "title": "An item of another repository",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-packages/domain-type-sweep",
+    "krrood-basstler-codevelopment/association-modelling"
+   ],
+   "items_held_by_it_alone": [
+    "basstler-packages/domain-type-sweep",
+    "krrood-basstler-codevelopment/association-modelling"
+   ],
+   "direct_dependents": [
+    "krrood-basstler-codevelopment/association-modelling"
+   ],
+   "way_out": "Look it up in the repository it belongs to."
+  },
+  {
+   "kind": "stalled",
+   "names": [
+    "experiments/verdict-actions"
+   ],
+   "title": "An owner's verdict step offers Accept & split, Keep iterating and Drop as copyable skill commands",
+   "pull_request_number": null,
+   "held_items": [
+    "plan-model-unification/measure-is-a-done-check",
+    "plan-model-unification/one-verdict"
+   ],
+   "items_held_by_it_alone": [
+    "plan-model-unification/one-verdict"
+   ],
+   "direct_dependents": [
+    "plan-model-unification/one-verdict"
+   ],
+   "way_out": "Take it up again: /plan-item-resolve experiments verdict-actions"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "recurring-concerns/recurrence-experiment"
+   ],
+   "title": "Count concerns over existing threads, and set the default threshold from what the user accepts",
+   "pull_request_number": null,
+   "held_items": [
+    "design-review/recurring-findings-to-criteria",
+    "recurring-concerns/recurrence-report"
+   ],
+   "items_held_by_it_alone": [
+    "recurring-concerns/recurrence-report"
+   ],
+   "direct_dependents": [
+    "recurring-concerns/recurrence-report"
+   ],
+   "way_out": "Start it: /plan-item-kickoff recurring-concerns recurrence-experiment"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-packages/session-report-sections"
+   ],
+   "title": "Session start as a list of report sections a playbook composes",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-packages/customization-docs",
+    "basstler-packages/playbook-setup-wizard"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-packages/playbook-setup-wizard"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-packages session-report-sections"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "explicit-code-rules/restating-docstring"
+   ],
+   "title": "Find a docstring that says nothing the name and type hints do not",
+   "pull_request_number": null,
+   "held_items": [
+    "explicit-code/explicitness-measures",
+    "explicit-code/explicitness-ratchet"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "explicit-code/explicitness-measures"
+   ],
+   "way_out": "Start it: /plan-item-kickoff explicit-code-rules restating-docstring"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "plan-feedback/thread-templates"
+   ],
+   "title": "Replies to pull request review threads are rendered from templates",
+   "pull_request_number": null,
+   "held_items": [
+    "plan-feedback/review-comment-sorting",
+    "plan-feedback/unsorted-threads-at-merge"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "plan-feedback/review-comment-sorting"
+   ],
+   "way_out": "Start it: /plan-item-kickoff plan-feedback thread-templates"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "cross-repository-items/bootstrap-update-repository"
+   ],
+   "title": "Let item_bootstrap update set an item's repository",
+   "pull_request_number": null,
+   "held_items": [
+    "cross-repository-items/fork-repository-for-upstream-items"
+   ],
+   "items_held_by_it_alone": [
+    "cross-repository-items/fork-repository-for-upstream-items"
+   ],
+   "direct_dependents": [
+    "cross-repository-items/fork-repository-for-upstream-items"
+   ],
+   "way_out": "Start it: /plan-item-kickoff cross-repository-items bootstrap-update-repository"
+  },
+  {
+   "kind": "in another repository",
+   "names": [],
+   "title": "An item of another repository",
+   "pull_request_number": null,
+   "held_items": [
+    "krrood-basstler-codevelopment/adopt-krrood-warning-base"
+   ],
+   "items_held_by_it_alone": [
+    "krrood-basstler-codevelopment/adopt-krrood-warning-base"
+   ],
+   "direct_dependents": [
+    "krrood-basstler-codevelopment/adopt-krrood-warning-base"
+   ],
+   "way_out": "Look it up in the repository it belongs to."
+  },
+  {
+   "kind": "waiting for your review",
+   "names": [
+    "plan-site-ui/private-plans-issue"
+   ],
+   "title": "A private repository's plans are kept in a GitHub issue per plan, readable from any device",
+   "pull_request_number": 349,
+   "held_items": [
+    "plan-site-ui/private-plans-board-setup"
+   ],
+   "items_held_by_it_alone": [
+    "plan-site-ui/private-plans-board-setup"
+   ],
+   "direct_dependents": [
+    "plan-site-ui/private-plans-board-setup"
+   ],
+   "way_out": "Review pull request 349. Until it merges, build on its branch claude/private-plans-issue: plan-site-ui/private-plans-board-setup."
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "separate-notes-repository/setup-creates-notes-branch-on-notes-repository"
+   ],
+   "title": "Setup with a separate notes repository creates the notes branch there, not on origin",
+   "pull_request_number": null,
+   "held_items": [
+    "separate-notes-repository/separate-notes-repository-setup"
+   ],
+   "items_held_by_it_alone": [
+    "separate-notes-repository/separate-notes-repository-setup"
+   ],
+   "direct_dependents": [
+    "separate-notes-repository/separate-notes-repository-setup"
+   ],
+   "way_out": "Start it: /plan-item-kickoff separate-notes-repository setup-creates-notes-branch-on-notes-repository"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "session-notes-infrastructure/session-start-tests-split"
+   ],
+   "title": "Split the session-start hook tests into modules by concern",
+   "pull_request_number": null,
+   "held_items": [
+    "session-notes-infrastructure/session-start-source-split"
+   ],
+   "items_held_by_it_alone": [
+    "session-notes-infrastructure/session-start-source-split"
+   ],
+   "direct_dependents": [
+    "session-notes-infrastructure/session-start-source-split"
+   ],
+   "way_out": "Start it: /plan-item-kickoff session-notes-infrastructure session-start-tests-split"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "work-recommender/focus-inference"
+   ],
+   "title": "Infer an item's focus from the repositories and packages it changes",
+   "pull_request_number": null,
+   "held_items": [
+    "recommender-estimates/topic-priorities"
+   ],
+   "items_held_by_it_alone": [
+    "recommender-estimates/topic-priorities"
+   ],
+   "direct_dependents": [
+    "recommender-estimates/topic-priorities"
+   ],
+   "way_out": "Start it: /plan-item-kickoff work-recommender focus-inference"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-docs/pages-deployment"
+   ],
+   "title": "Build the site on every pull request and deploy it to GitHub Pages from main",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-docs/readme-entry"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-docs/readme-entry"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-docs pages-deployment"
+  },
+  {
+   "kind": "does not exist",
+   "names": [
+    "basstler-package/basstler-krrood-dependency"
+   ],
+   "title": "Depend on krrood-core and use its patterns",
+   "pull_request_number": 12,
+   "held_items": [
+    "knowledge-actions/krrood-alignment"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "knowledge-actions/krrood-alignment"
+   ],
+   "way_out": "Nothing will ever land it: name its replacement in, or cut it out of, the depends_on of knowledge-actions/krrood-alignment."
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-packages/item-lifecycle"
+   ],
+   "title": "Work-item stages, transitions and who may make them",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-packages/customization-docs"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-packages/customization-docs"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-packages item-lifecycle"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-reliability/conflict-audit"
+   ],
+   "title": "Every step that acts on mergeability or check state reads it deterministically",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-reliability/adversarial-regressions"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-reliability/adversarial-regressions"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-reliability conflict-audit"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-reliability/session-start-marker"
+   ],
+   "title": "A skill knows whether the session start has finished",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-reliability/adversarial-regressions"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-reliability/adversarial-regressions"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-reliability session-start-marker"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-setup-ux/fork-issues"
+   ],
+   "title": "Setup turns on Issues in the fork, or says how",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-setup-ux/try-before-instructing"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-setup-ux/try-before-instructing"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-setup-ux fork-issues"
+  },
+  {
+   "kind": "not started, and startable",
+   "names": [
+    "basstler-setup-ux/gh-prerequisite"
+   ],
+   "title": "Every printed gh line comes after the steps to install and log in to gh",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-setup-ux/try-before-instructing"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-setup-ux/try-before-instructing"
+   ],
+   "way_out": "Start it: /plan-item-kickoff basstler-setup-ux gh-prerequisite"
+  },
+  {
+   "kind": "deferred",
+   "names": [
+    "basstler-v3-stacks/maintenance-action"
+   ],
+   "title": "Whole-fork maintenance runs in an Action on every push to the default branch",
+   "pull_request_number": null,
+   "held_items": [
+    "basstler-v3/v2-removal"
+   ],
+   "items_held_by_it_alone": [],
+   "direct_dependents": [
+    "basstler-v3/v2-removal"
+   ],
+   "way_out": "Bring it back, or cut it out of the depends_on of basstler-v3/v2-removal."
+  }
+ ]
+}

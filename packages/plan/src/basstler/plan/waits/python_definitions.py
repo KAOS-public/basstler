@@ -94,9 +94,7 @@ class PythonDefinitions:
                 )
                 yield DefinitionSpan(
                     qualified_name=".".join((*enclosing, name)),
-                    first_line=min(
-                        node.lineno for node in (statement, *decorators)
-                    ),
+                    first_line=min(node.lineno for node in (statement, *decorators)),
                     last_line=statement.end_lineno,
                 )
             if isinstance(statement, ast.ClassDef):

@@ -1,0 +1,120 @@
+{
+ "nothing connects the two": {
+  "older half": [
+   {
+    "rule": "the two items are in different plans",
+    "guessed": 5,
+    "right": 0,
+    "unused": 2,
+    "of": 24,
+    "precision": 0.0,
+    "recall": 0.0
+   },
+   {
+    "rule": "the two items are in different tracks",
+    "guessed": 6,
+    "right": 0,
+    "unused": 2,
+    "of": 24,
+    "precision": 0.0,
+    "recall": 0.0
+   },
+   {
+    "rule": "the item's text names neither the dependency nor its pull request",
+    "guessed": 17,
+    "right": 2,
+    "unused": 2,
+    "of": 24,
+    "precision": 0.12,
+    "recall": 1.0
+   },
+   {
+    "rule": "the item declares several dependencies",
+    "guessed": 4,
+    "right": 1,
+    "unused": 2,
+    "of": 24,
+    "precision": 0.25,
+    "recall": 0.5
+   },
+   {
+    "rule": "in different plans, and not named",
+    "guessed": 2,
+    "right": 0,
+    "unused": 2,
+    "of": 24,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  ],
+  "chosen": "the item declares several dependencies",
+  "newer half": {
+   "rule": "the item declares several dependencies",
+   "guessed": 2,
+   "right": 0,
+   "unused": 0,
+   "of": 25,
+   "precision": 0.0,
+   "recall": null
+  }
+ },
+ "no name, definition or line": {
+  "older half": [
+   {
+    "rule": "the two items are in different plans",
+    "guessed": 5,
+    "right": 1,
+    "unused": 7,
+    "of": 24,
+    "precision": 0.2,
+    "recall": 0.14
+   },
+   {
+    "rule": "the two items are in different tracks",
+    "guessed": 6,
+    "right": 1,
+    "unused": 7,
+    "of": 24,
+    "precision": 0.17,
+    "recall": 0.14
+   },
+   {
+    "rule": "the item's text names neither the dependency nor its pull request",
+    "guessed": 17,
+    "right": 5,
+    "unused": 7,
+    "of": 24,
+    "precision": 0.29,
+    "recall": 0.71
+   },
+   {
+    "rule": "the item declares several dependencies",
+    "guessed": 4,
+    "right": 2,
+    "unused": 7,
+    "of": 24,
+    "precision": 0.5,
+    "recall": 0.29
+   },
+   {
+    "rule": "in different plans, and not named",
+    "guessed": 2,
+    "right": 0,
+    "unused": 7,
+    "of": 24,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  ],
+  "chosen": "the item declares several dependencies",
+  "newer half": {
+   "rule": "the item declares several dependencies",
+   "guessed": 2,
+   "right": 1,
+   "unused": 3,
+   "of": 25,
+   "precision": 0.5,
+   "recall": 0.33
+  }
+ }
+}
