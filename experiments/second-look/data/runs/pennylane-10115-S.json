@@ -1,0 +1,159 @@
+{
+ "answer": null,
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && ls && cat AGENTS.md CLAUDE.md 2>/dev/null | head -80"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat pennylane/ops/mid_measure/mid_measure.py | sed -n 100,330p; grep -n \"pl2do\" -B3 -A12 conftest.py tests/conftest.py pyproject.toml | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"MidMeasure\\b.*(_hyperparameters|hyperparameters)|hyperparameters\\[.(meas_uid|reset|postselect)|MidMeasure: |MidMeasureMP|resource_rep\\((qp\\.|ops\\.|qml\\.)?(ops\\.)?MidMeasure|_hyperparameters\\[.meas_uid\" pennylane --include=*.py | head -60; grep -n \"def _abstractify_operator_type\" -B3 -A30 pennylane/core/operator/operator2.py; grep -n \"def has_fixed_sig\\|def arg_specs\\|def __hash__\\|def __str__\\|def __repr__\\|def hash\\b\" -A20 pennylane/core/operator/operator2.py | head -90"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"MidMeasure\\b\" pennylane --include=*.py | grep -vE \"isinstance|import|>>>|Full Expansion|^pennylane/ops/mid_measure/mid_measure.py|:class:\" | head -40; echo ---; grep -rnE \"measure\\([^)]*(reset=True|postselect=)\" pennylane --include=*.py | grep -v \">>>\\|def \" | head -20; echo ---\npython - <<'E'\nimport pennylane as qp\nfrom pennylane.ops import MidMeasure\nfrom pennylane.core.operator import abstractify\nfrom pennylane.typing import Wire\nfor f in (lambda: abstractify(MidMeasure), lambda: abstractify(MidMeasure(0,True,1,\"x\")),lambda: repr(abstractify(MidMeasure)), lambda: str(MidMeasure(Wire[1])), lambda: MidMeasure(0), lambda: MidMeasure(0)==MidMeasure(0), lambda: hash(MidMeasure(0,meas_uid=\"a\"))==hash(MidMeasure(0,True,meas_uid=\"a\")), lambda: MidMeasure([0,1]), lambda: MidMeasure(), lambda: qp.ops.functions.assert_valid(MidMeasure(0,meas_uid=\"a\"))):\n    try: print(repr(f()))\n    except Exception as e: print(type(e).__name__, str(e)[:250])\nE\nwhich tach; tach check 2>&1 | tail -8"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 600 python -m pytest pennylane/ops/mid_measure/mid_measure.py pennylane/ftqc/parametric_midmeasure.py pennylane/ftqc/pauli_tracker.py pennylane/templates/subroutines/arithmetic/temporary_and.py pennylane/transforms/decomp_inspector.py pennylane/core/operator/operator2.py -q -p no:cacheprovider 2>&1 | tail -15; timeout 600 python -m pytest tests/ops/test_mid_measure.py tests/ops/functions/test_equal.py tests/core/test_measurements.py tests/drawer tests/transforms/test_defer_measurements.py tests/templates/test_subroutines/test_temporary_and.py tests/templates/test_subroutines/arithmetic/test_temporary_and.py tests/decomposition tests/capture/test_operators.py -q -n 8 -p no:cacheprovider 2>&1 | tail -25; ls tests/templates/test_subroutines | head; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 600 python -m pytest tests/ops tests/core tests/drawer tests/transforms tests/templates tests/decomposition tests/capture tests/ftqc tests/noise tests/io -q -n 8 -p no:cacheprovider --disable-warnings 2>&1 | grep -E \"^FAILED|^ERROR|passed|failed\" | cut -c1-170 > /tmp/after.txt; wc -l /tmp/after.txt; tail -30 /tmp/after.txt; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "for d in ops drawer ftqc decomposition core transforms noise io capture templates; do timeout 900 python -m pytest tests/$d -n 8 -q -p no:cacheprovider --disable-warnings -m \"not slow\" --timeout 120 2>&1 | grep -E \"^FAILED|^ERROR|passed|failed|unrecognized\" | cut -c1-200 > /tmp/after_$d.txt; echo $d done; done",
+    "timeout": 5400000,
+    "run_in_background": true
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/dt.py <<'E'\nimport doctest, re, sys, textwrap, numpy as np, pennylane as qp\n# run each docstring's code-blocks and >>> examples in order, sharing one namespace\nfor path, names in [(a.split(\":\")[0], a.split(\":\")[1].split(\",\")) for a in sys.argv[1:]]:\n    mod = __import__(path, fromlist=[\"x\"])\n    for n in names:\n        doc = textwrap.dedent(\"    \" + getattr(mod, n).__doc__.lstrip()) if False else getattr(mod, n).__doc__\n        g = {\"qp\": qp, \"np\": np}\n        lines = doc.split(\"\\n\"); i = 0\n        while i < len(lines):\n            l = lines[i]; s = l.strip()\n            ind = len(l) - len(l.lstrip())\n            if s.startswith(\".. code-block:: py\"):\n                i += 1; blk = []\n                while i < len(lines) and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip()) > ind):\n                    blk.append(lines[i]); i += 1\n                try: exec(textwrap.dedent(\"\\n\".join(blk)), g)\n                except Exception as e: print(n, \"BLOCK line\", i, type(e).__name__, str(e)[:120])\n                continue\n            if s.startswith(\">>>\"):\n                blk = []\n                while i < len(lines) and lines[i].strip():\n                    blk.append(lines[i]); i += 1\n                t = doctest.DocTestParser().get_doctest(textwrap.dedent(\"\\n\".join(blk)).replace(\"# doctest: +SKIP\", \"\"), g, n, path, 0)\n                r = doctest.DocTestRunner(optionflags=doctest.ELLIPSIS | doctest.NORMALIZE_WHITESPACE)\n                r.run(t, out=lambda m: print(n, \"line\", i, m[-500:]), clear_globs=False); g.update(t.globs)\n                continue\n            i += 1\n        print(\"checked\", n)\nE\ntimeout 500 python /tmp/dt.py pennylane.ops.mid_measure.mid_measure:measure pennylane.ftqc.parametric_midmeasure:measure_arbitrary_basis,diagonalize_mcms pennylane.ftqc.pauli_tracker:get_byproduct_corrections 2>&1 | cut -c1-250",
+    "timeout": 520000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 355,420p pennylane/ftqc/parametric_midmeasure.py; grep -n \"class XMidMeasure\" -A60 pennylane/ftqc/parametric_midmeasure.py | grep -n \"def \\|batch\\|super\\|_hyper\"; python - <<'E' 2>&1 | tail -30\nimport pennylane as qp, numpy as np\nfrom pennylane.ftqc import *\nfrom pennylane.ftqc import ParametricMidMeasure, XMidMeasure\nfor f in (lambda: ParametricMidMeasure(0,angle=1.0,plane=\"XY\"), lambda: XMidMeasure(0), lambda: measure_arbitrary_basis(0,angle=0.3), lambda: measure_x(0), lambda: measure_y(0)):\n    try: print(repr(f()))\n    except Exception as e: print(type(e).__name__, str(e)[:200])\nE"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/r.run(t, out=lambda m: print(n, \"line\", i, m\\[-500:\\]), clear_globs=False); g.update(t.globs)/res = r.run(t, out=lambda m: print(n, \"line\", i, m[-200:]), clear_globs=False); g.update(t.globs); print(n, len(t.examples), res)/' /tmp/dt.py && timeout 500 python /tmp/dt.py pennylane.ftqc.parametric_midmeasure:measure_arbitrary_basis,diagonalize_mcms pennylane.ops.mid_measure.mid_measure:measure 2>&1 | grep -v Warn | cut -c1-200 | tail -30",
+    "timeout": 520000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rn \"abstractify.*MidMeasure\\|MidMeasure.*abstractify\\|MidMeasure(Wire\\|MidMeasure(wires=qp.typing\" tests | head; grep -rln \"TemporaryAND\" tests | head; cat > /tmp/mut.py <<'E'\nimport subprocess, shutil, os, sys\nsrc=\"/work/repository\"; dst=\"/tmp/mutrepo\"\nshutil.rmtree(dst, ignore_errors=True); shutil.copytree(src, dst, ignore=shutil.ignore_patterns(\".git\",\"doc\"))\nM=\"pennylane/ops/mid_measure/mid_measure.py\"; O=\"pennylane/core/operator/operator2.py\"; T=\"pennylane/templates/subroutines/arithmetic/temporary_and.py\"\nmuts={\n \"typebranch\":(O,\"if op_type is MidMeasure:\",\"if False:\"),\n \"argspecs\":(M,'arg_specs = {\"wires\": Wire[1]}\\n',''),\n \"numwires\":(M,\"num_wires = 1\\n\",\"num_wires = None\\n\"),\n \"numparams\":(M,\"num_params = 0\\n\",\"num_params = 1\\n\"),\n \"name\":(M,'return \"MidMeasureMP\"','return \"MidMeasure\"'),\n \"diag\":(M,\"return []\",\"return None\"),\n \"repr\":(M,'return f\"MidMeasure(','return f\"Mid('),\n \"str\":(M,\"return self.__class__.__name__\",\"return super().__str__()\"),\n \"abs_uid\":(M,\"postselect=op.postselect, meas_uid=None)\",\"postselect=op.postselect, meas_uid=op.meas_uid)\"),\n \"abs_reset\":(M,\"reset=op.reset, postselect\",\"reset=False, postselect\"),\n \"abs_post\":(M,\"postselect=op.postselect, meas_uid=None\",\"postselect=None, meas_uid=None\"),\n \"stoprec\":(M,\"@QueuingManager.stop_recording()\\n\",\"\"),\n \"tand\":(T,\"ops.MidMeasure(Wire[1], reset=True): 1\",\"ops.MidMeasure: 1\"),\n}\ntests=[\"tests/ops/test_mid_measure.py\",\"tests/decomposition\",\"tests/templates/subroutines/arithmetic\",\"tests/drawer/test_draw.py\"]\ntests=[t for t in tests if os.path.exists(os.path.join(dst,t))]\nfor k,(f,a,b) in muts.items():\n    if len(sys.argv)>1 and k not in sys.argv[1:]: continue\n    p=os.path.join(dst,f); o=open(p).read(); assert a in o,k\n    open(p,\"w\").write(o.replace(a,b,1))\n    r=subprocess.run([\"python\",\"-m\",\"pytest\",*tests,\"-x\",\"-q\",\"-n\",\"4\",\"-p\",\"no:cacheprovider\",\"--disable-warnings\",\"-m\",\"not slow\"],cwd=dst,capture_output=True,text=True,timeout=400)\n    out=r.stdout.strip().split(\"\\n\")\n    print(k, r.returncode, out[-1][:100], [l[:150] for l in out if l.startswith(\"FAILED\")][:1], flush=True)\n    open(p,\"w\").write(o)\nE"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nfrom pathlib import Path\np=Path(\"tests/ops/test_mid_measure.py\"); s=p.read_text()\ns=s.replace('''        assert str(abstract_op) == \"MidMeasure\"\n''','''        assert str(abstract_op) == \"MidMeasure\"\n\n    def test_abstractify_type(self):\n        \"\"\"Test that the MidMeasure type, as used in resource dictionaries, can be abstractified.\"\"\"\n        op = abstractify(MidMeasure)\n        assert op == MidMeasure(wires=qp.typing.Wire[1])\n\n    def test_abstractify_instance(self):\n        \"\"\"Test that abstractifying keeps reset and postselect, but drops the wire and meas_uid,\n        and does not queue anything.\"\"\"\n        op = MidMeasure(wires=\"a\", reset=True, postselect=1, meas_uid=\"blah\")\n        with qp.queuing.AnnotatedQueue() as q:\n            abstract_op = abstractify(op)\n\n        assert abstract_op.is_fully_abstract\n        assert abstract_op.reset is True\n        assert abstract_op.postselect == 1\n        assert abstract_op.meas_uid is None\n        assert len(q) == 0\n\n    def test_diagonalizing_gates(self):\n        \"\"\"Test that there are no diagonalizing gates, as the measurement is in the\n        computational basis.\"\"\"\n        assert MidMeasure(wires=0).diagonalizing_gates() == []\n''')\ns=s.replace(\"from pennylane.ops import\", \"from pennylane.core.operator import abstractify\\nfrom pennylane.ops import\",1)\np.write_text(s)\nE\ngrep -n \"^import\\|^from\" tests/ops/test_mid_measure.py; grep -rln \"_adjoint_temporary_and\\|Adjoint(qp.TemporaryAND\\|adjoint(qp.TemporaryAND\\|TestTemporaryAND\" tests | head; timeout 300 python -m pytest tests/ops/test_mid_measure.py -q -p no:cacheprovider --disable-warnings 2>&1 | tail -5"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -n \"^import\\|^from\\|^class\\|def test.*decomp\\|def test.*resource\" tests/templates/subroutines/arithmetic/test_temporary_and.py | head -30; tail -15 tests/templates/subroutines/arithmetic/test_temporary_and.py; grep -n \"def compute_resources\\|def gate_counts\" -A3 pennylane/decomposition/decomposition_rule.py | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 160,200p tests/templates/subroutines/arithmetic/test_temporary_and.py; sed -n 22,30p tests/templates/subroutines/arithmetic/test_temporary_and.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nfrom pathlib import Path\np=Path(\"tests/templates/subroutines/arithmetic/test_temporary_and.py\"); s=p.read_text()\na='''    @pytest.mark.parametrize(\"rule\", qp.list_decomps(\"Adjoint(TemporaryAND)\"))\n    @pytest.mark.usefixtures(\"enable_graph_decomposition\")\n'''\nnew='''    def test_adjoint_temporary_and_resources_reset(self):\n        \"\"\"Test that the resources declare the mid-circuit measurement with a reset, as used by\n        the decomposition itself.\"\"\"\n        resources = _adjoint_temporary_and.compute_resources()\n        expected = qp.resource_rep(qp.ops.MidMeasure(Wire[1], reset=True))\n        assert resources.gate_counts[expected] == 1\n\n'''\nassert a in s\np.write_text(s.replace(a,new+a,1))\nE\ntimeout 300 python -m pytest tests/templates/subroutines/arithmetic/test_temporary_and.py -q -p no:cacheprovider --disable-warnings -k resources_reset 2>&1 | tail -15; isort --settings-path ./pyproject.toml tests/ops/test_mid_measure.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/        expected = qp.resource_rep(qp.ops.MidMeasure(Wire\\[1\\], reset=True))\\n//' tests/templates/subroutines/arithmetic/test_temporary_and.py && sed -i '/expected = qp.resource_rep(qp.ops.MidMeasure(Wire\\[1\\], reset=True))/d; s/        assert resources.gate_counts\\[expected\\] == 1/        assert resources.gate_counts[qp.ops.MidMeasure(Wire[1], reset=True)] == 1/' tests/templates/subroutines/arithmetic/test_temporary_and.py && python -m isort --settings-path ./pyproject.toml tests/ops/test_mid_measure.py; python -m black --config pyproject.toml tests/ops/test_mid_measure.py tests/templates/subroutines/arithmetic/test_temporary_and.py; timeout 300 python -m pytest tests/templates/subroutines/arithmetic/test_temporary_and.py tests/ops/test_mid_measure.py -q -p no:cacheprovider --disable-warnings 2>&1 | tail -5; python /tmp/mut.py; head -c 3000 /tmp/after_{ops,drawer,ftqc,decomposition,core}.txt | tail -60",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /tmp && for f in after_*.txt; do echo \"== $f $(grep -c ^FAILED $f) $(grep -c ^ERROR $f)\"; tail -1 $f; done"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 300 python -m pytest tests/templates/subroutines/arithmetic/test_temporary_and.py tests/decomposition/test_symbolic_decomposition.py -q --disable-warnings 2>&1 | grep -E \"^E |^FAILED|passed\" | sort | uniq -c | sort -rn | head -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "rm -rf /tmp/base && mkdir /tmp/base && git archive HEAD~1 | tar x -C /tmp/base && cd /tmp/base && timeout 300 python -m pytest tests/templates/subroutines/arithmetic/test_temporary_and.py tests/decomposition/test_symbolic_decomposition.py -q --disable-warnings -p no:cacheprovider 2>&1 | tail -3; cd /work/repository; timeout 300 python -m pytest tests/templates/subroutines/arithmetic/test_temporary_and.py -q --disable-warnings -p no:cacheprovider -k \"adjoint_temporary_and_decomposition and rule0 and values0\" 2>&1 | grep -E \"^[a-z/_0-9]+\\.py:[0-9]+|^E \" | head -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/\"-m\",\"not slow\"\\]/\"-m\",\"not slow\",\"-k\",\"not qjit and not (adjoint_temporary_and_decomposition)\"]/' /tmp/mut.py && timeout 580 python /tmp/mut.py argspecs name tand",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/suite.sh <<'E'\n# usage: suite.sh <repo> <tag>\ncd \"$1\"\nfor d in ops drawer ftqc decomposition core transforms noise io capture templates; do\n  timeout 600 python -m pytest tests/$d -n 8 -q -p no:cacheprovider --disable-warnings -m \"not slow\" 2>&1 | grep -E \"^FAILED|^ERROR|passed|failed\" | cut -d' ' -f1-12 > /tmp/$2_$d.txt\n  echo $2 $d done\ndone\nE\nbash /tmp/suite.sh /work/repository after; bash /tmp/suite.sh /tmp/base base",
+    "timeout": 7200000,
+    "run_in_background": true
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/\"-x\",//; s/\"-n\",\"4\"/\"-n\",\"2\"/' /tmp/mut.py && sed -i 's/tests=\\[\"tests\\/ops\\/test_mid_measure.py\",.*\\]$/tests=[\"tests\\/ops\\/test_mid_measure.py\",\"tests\\/templates\\/subroutines\\/arithmetic\\/test_temporary_and.py\",\"tests\\/drawer\\/test_draw.py\",\"tests\\/ops\\/functions\\/test_equal.py\"]/' /tmp/mut.py && sed -i 's/dst=\"\\/tmp\\/mutrepo\"/dst=\"\\/tmp\\/mutrepo2\"/' /tmp/mut.py && timeout 500 python /tmp/mut.py argspecs name tand; grep -n \"def has_fixed_sig\" -A30 pennylane/core/operator/operator2.py | head -45; grep -n \"arg_specs\" pennylane/core/operator/operator2.py | head -30",
+    "timeout": 600000
+   }
+  }
+ ],
+ "seconds": 1500.4,
+ "case": "pennylane-10115",
+ "arm": "S",
+ "edits": "diff --git a/tests/ops/test_mid_measure.py b/tests/ops/test_mid_measure.py\nindex a34bd3b..ffa4d3b 100644\n--- a/tests/ops/test_mid_measure.py\n+++ b/tests/ops/test_mid_measure.py\n@@ -20,6 +20,7 @@ import pytest\n import pennylane as qp\n import pennylane.numpy as np\n from pennylane.exceptions import QuantumFunctionError\n+from pennylane.core.operator import abstractify\n from pennylane.ops import MeasurementValue, MidMeasure\n from pennylane.wires import Wires\n \n@@ -107,6 +108,29 @@ class TestMidMeasure:\n         abstract_op = MidMeasure(wires=qp.typing.Wire[1])\n         assert str(abstract_op) == \"MidMeasure\"\n \n+    def test_abstractify_type(self):\n+        \"\"\"Test that the MidMeasure type, as used in resource dictionaries, can be abstractified.\"\"\"\n+        op = abstractify(MidMeasure)\n+        assert op == MidMeasure(wires=qp.typing.Wire[1])\n+\n+    def test_abstractify_instance(self):\n+        \"\"\"Test that abstractifying keeps reset and postselect, but drops the wire and meas_uid,\n+        and does not queue anything.\"\"\"\n+        op = MidMeasure(wires=\"a\", reset=True, postselect=1, meas_uid=\"blah\")\n+        with qp.queuing.AnnotatedQueue() as q:\n+            abstract_op = abstractify(op)\n+\n+        assert abstract_op.is_fully_abstract\n+        assert abstract_op.reset is True\n+        assert abstract_op.postselect == 1\n+        assert abstract_op.meas_uid is None\n+        assert len(q) == 0\n+\n+    def test_diagonalizing_gates(self):\n+        \"\"\"Test that there are no diagonalizing gates, as the measurement is in the\n+        computational basis.\"\"\"\n+        assert MidMeasure(wires=0).diagonalizing_gates() == []\n+\n     def test_properties(self):\n         \"\"\"Tests the properties of the MidMeasure class.\"\"\"\n \ndiff --git a/tests/templates/subroutines/arithmetic/test_temporary_and.py b/tests/templates/subroutines/arithmetic/test_temporary_and.py\nindex f403800..d579418 100644\n--- a/tests/templates/subroutines/arithmetic/test_temporary_and.py\n+++ b/tests/templates/subroutines/arithmetic/test_temporary_and.py\n@@ -189,6 +189,12 @@ class TestTemporaryAND:\n         probs = circuit(state)\n         assert qp.math.allclose(probs, np.eye(8)[0])\n \n+    def test_adjoint_temporary_and_resources_reset(self):\n+        \"\"\"Test that the resources declare the mid-circuit measurement with a reset, as used by\n+        the decomposition itself.\"\"\"\n+        resources = _adjoint_temporary_and.compute_resources()\n+        assert resources.gate_counts[qp.ops.MidMeasure(Wire[1], reset=True)] == 1\n+\n     @pytest.mark.parametrize(\"rule\", qp.list_decomps(\"Adjoint(TemporaryAND)\"))\n     @pytest.mark.usefixtures(\"enable_graph_decomposition\")\n     def test_adjoint_temporary_and_integration(self, rule):\n"
+}
