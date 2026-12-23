@@ -325,3 +325,38 @@ def test_the_projects_commit_hooks_do_not_stop_the_save(
         TextFile(path=checkout / ProjectLocation.PERSONAL_NOTES_DOCUMENT).read()
         == notes
     )
+
+
+# %% another session of the clone
+
+
+def test_notes_are_saved_while_another_session_fetches_them(
+    notes_saving_repository: ScratchRepository,
+):
+    """
+    A save whose fetch another session of the clone overtakes still finds the branch.
+    """
+    session_start = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
+    assert session_start.returncode == 0, session_start.stderr
+    local_instructions = TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    )
+    notes = "- Open every pull request as a draft.\n"
+    local_instructions.write(text=notes + local_instructions.read())
+    notes_saving_repository.fetch_notes_elsewhere_during_the_next_fetch(
+        new_notes=ProjectLocation.PERSONAL_NOTES / "another-file.md"
+    )
+
+    saving = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+
+    assert saving.returncode == 0, saving.stderr
+    assert (
+        notes_saving_repository.published_file(
+            path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
+        )
+        == notes
+    )

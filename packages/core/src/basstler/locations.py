@@ -159,6 +159,17 @@ class WorkspaceLocation(PathEnumeration):
     relative to the root.
     """
 
+    TEST_SUPPORT_PACKAGE = TEST_SUPPORT / "basstler_testing"
+    """
+    The package of the helpers, fixtures and data the tests of several distributions
+    share, relative to the root.
+    """
+
+    SHARED_FIXTURES = TEST_SUPPORT_PACKAGE / "fixtures.py"
+    """
+    The fixtures the tests of every distribution share, relative to the root.
+    """
+
     SUITE_ENVIRONMENTS = Path(".venv") / "suites"
     """
     The environments each suite of tests runs in, one per distribution.
@@ -496,6 +507,26 @@ class FileSuffix(StrEnum):
     MARKDOWN = ".md"
     """
     A Markdown document.
+    """
+
+    RESTRUCTURED_TEXT = ".rst"
+    """
+    A reStructuredText document.
+    """
+
+    TEXT = ".txt"
+    """
+    Plain text.
+    """
+
+    PYTHON = ".py"
+    """
+    A Python module.
+    """
+
+    PYTHON_STUB = ".pyi"
+    """
+    A Python stub, holding type hints only.
     """
 
 

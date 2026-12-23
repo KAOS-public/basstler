@@ -57,6 +57,7 @@ from basstler.plan_site.session_start_steps import (
 from basstler.plan_site.user_service import SystemdUserService
 from basstler.playbook.exceptions import PlaybookNotDeclared
 from basstler.package_map import Distribution
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.setup.package_steps import ReleaseComparison
@@ -1669,6 +1670,25 @@ def test_reports_a_failed_install_and_finishes_the_run(
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) != ""
 
 
+def test_names_the_install_lock_it_cannot_make(
+    session_start_repository: ScratchRepository,
+):
+    """
+    A file where the locks are kept refuses the lock as a read-only directory does.
+    """
+    lock = session_start_repository.configuration_value(
+        variable_name=ConfigurationVariable.INSTALL_LOCK
+    )
+    lock_directory = Path(lock).parent
+    lock_directory.parent.mkdir(parents=True, exist_ok=True)
+    lock_directory.touch()
+
+    result = publish_and_run(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert lock in summary_value(result.stdout, SummaryLine.DEPENDENCIES)
+
+
 def test_reports_that_it_could_not_check_when_the_declaration_will_not_parse(
     session_start_repository: ScratchRepository,
 ):
@@ -2883,6 +2903,26 @@ def test_the_rows_of_the_playbook_s_steps_are_in_the_summary(
     assert SummaryRow(summary_label=check.summary_label, line=check.line).rendered in (
         result.stdout.splitlines()
     )
+
+
+def test_a_git_network_command_of_a_step_has_a_total_limit(
+    session_start_repository: ScratchRepository,
+):
+    """
+    So one slow download does not cost the other steps their rows.
+    """
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.GIT_NETWORK_LIMIT
+    )
+
+    (check,) = (
+        PlaybookFile(project_root=session_start_repository.project_root)
+        .read()
+        .components
+    )
+    assert SummaryRow(
+        summary_label=check.summary_label, line=str(NETWORK_TIMEOUT)
+    ).rendered in (result.stdout.splitlines())
 
 
 def test_the_steps_bringing_things_up_to_date_run_before_the_setup_check(
