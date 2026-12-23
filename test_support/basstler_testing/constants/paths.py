@@ -1635,6 +1635,12 @@ class FileUriSnippet(PathEnumeration):
     slash of its own.
     """
 
+    CHANGED_AS_TEXT = DIRECTORY / "changed-as-text.py"
+    """
+    File URLs built from paths that were changed as text, where a call on the path
+    cannot take the string's place.
+    """
+
     OTHER_URLS = DIRECTORY / "other-urls.py"
     """
     A URL from :meth:`pathlib.PurePath.as_uri`, a web URL, a file URL with more text

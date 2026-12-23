@@ -26,7 +26,9 @@ from basstler.code_rules.fixes import (
     BehaviourEffect,
     CodeFix,
     FixableChecker,
+    UnfixablePlace,
 )
+from basstler.code_rules.posix_path_text import PATH_CLASSES, PATH_METHODS
 
 FILE_SCHEME = "file://"
 """
@@ -53,11 +55,37 @@ class FileSchemeText(StrEnum):
 # %% the patterns
 
 
+class PlainPath(CodePattern):
+    """
+    An expression that is a path wherever it follows :data:`FILE_SCHEME`: a name, an
+    attribute, an element, paths joined with ``/``, or a call giving a path.
+
+        >>> PlainPath.matches(node=libcst.parse_expression("(root / name).resolve()"))
+        True
+        >>> PlainPath.matches(node=libcst.parse_expression("quote(root.as_posix())"))
+        False
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        path_class = matchers.OneOf(*map(matchers.Name, sorted(PATH_CLASSES)))
+        path_method = matchers.OneOf(*map(matchers.Name, sorted(PATH_METHODS)))
+        return matchers.OneOf(
+            matchers.Name(),
+            matchers.Attribute(),
+            matchers.Subscript(),
+            matchers.BinaryOperation(operator=matchers.Divide()),
+            matchers.Call(func=path_class),
+            matchers.Call(func=matchers.Attribute(attr=path_class)),
+            matchers.Call(func=matchers.Attribute(attr=path_method)),
+        )
+
+
 class PathAsText(CodePattern):
     """
     A path turned into text; the path is saved as :attr:`saved_path_name`.
 
-        >>> PathAsText.sources_in(source="str(path); path.as_posix(); path.as_uri()")
+        >>> PathAsText.sources_in(source="str(path); path.as_posix(); str(quote(name))")
         ['str(path)', 'path.as_posix()']
     """
 
@@ -70,15 +98,16 @@ class PathAsText(CodePattern):
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
-        path = matchers.SaveMatchedNode(matchers.DoNotCare(), cls.saved_path_name)
+        plain_path = matchers.SaveMatchedNode(PlainPath.matcher, cls.saved_path_name)
+        any_path = matchers.SaveMatchedNode(matchers.DoNotCare(), cls.saved_path_name)
         return matchers.OneOf(
             matchers.Call(
                 func=matchers.Name(str.__name__),
-                args=[matchers.Arg(value=path, keyword=None, star="")],
+                args=[matchers.Arg(value=plain_path, keyword=None, star="")],
             ),
             matchers.Call(
                 func=matchers.Attribute(
-                    value=path, attr=matchers.Name(PurePath.as_posix.__name__)
+                    value=any_path, attr=matchers.Name(PurePath.as_posix.__name__)
                 ),
                 args=[],
             ),
@@ -87,8 +116,8 @@ class PathAsText(CodePattern):
 
 class PathAfterScheme(CodePattern):
     """
-    A string built of a :class:`FileSchemeText` followed by nothing but one path; the
-    path is saved as :attr:`saved_path_name`.
+    A string built of a :class:`FileSchemeText` followed by nothing but one expression,
+    which is saved as :attr:`saved_path_name`.
 
         >>> PathAfterScheme.sources_in(source="f'file://{path}'; f'file://{path}/page.html'")
         ["f'file://{path}'"]
@@ -99,7 +128,7 @@ class PathAfterScheme(CodePattern):
     @classproperty
     def saved_path_name(cls) -> str:
         """
-        The name the path is saved under when the pattern matches.
+        The name the expression is saved under when the pattern matches.
         """
         return "path"
 
@@ -147,9 +176,9 @@ class PathAfterFileScheme(Specification):
     The expression building the string.
     """
 
-    path: libcst.BaseExpression
+    path: libcst.BaseExpression | None
     """
-    The expression giving the path.
+    The path that follows, ``None`` where what follows is not plainly one.
     """
 
 
@@ -201,6 +230,28 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
     def specifications_of_module(
         self, *, module: PositionedModule
     ) -> Iterator[PathAfterFileScheme]:
+        for place in self.places_in(module=module):
+            if place.path is not None:
+                yield place
+
+    @override
+    def unfixable_places(self, *, module: PositionedModule) -> Iterator[UnfixablePlace]:
+        """
+        :meth:`FixableChecker.unfixable_places`: strings whose path was changed as text.
+        """
+        for place in self.places_in(module=module):
+            if place.path is None:
+                yield UnfixablePlace(
+                    location=place.location,
+                    reason=f"what follows {FILE_SCHEME} is not plainly a path",
+                )
+
+    @staticmethod
+    def places_in(*, module: PositionedModule) -> Iterator[PathAfterFileScheme]:
+        """
+        :param module: A module to check.
+        :return: Every place in it that breaks the rule, fixable or not.
+        """
         concatenated = {
             part
             for node in module.positions
@@ -210,12 +261,15 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
         for occurrence in PathAfterScheme.found_in(module=module):
             if occurrence.node in concatenated:
                 continue
-            path = PathAfterScheme.captures(node=occurrence.node)[
+            following = PathAfterScheme.captures(node=occurrence.node)[
                 PathAfterScheme.saved_path_name
             ]
-            as_text = PathAsText.captures(node=path)
+            as_text = PathAsText.captures(node=following)
+            plain_path = following if PlainPath.matches(node=following) else None
             yield PathAfterFileScheme(
                 location=occurrence.location,
                 node=occurrence.node,
-                path=path if as_text is None else as_text[PathAsText.saved_path_name],
+                path=plain_path
+                if as_text is None
+                else as_text[PathAsText.saved_path_name],
             )
