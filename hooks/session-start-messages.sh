@@ -33,13 +33,14 @@ notes_repository_line_followed() {
 # notes_repository_line_names_origin: the pointer names origin itself, a cycle.
 notes_repository_line_names_origin() {
   local repository="$1"
-  printf "origin's pointer names origin itself ('%s') - refused, so the notes stay on origin; point it at the notes repository or remove it" "${repository}"
+  printf "origin's pointer names origin itself ('%s') - not followed, so the notes stay on origin; point it at the notes repository or remove it" "${repository}"
 }
 
-# notes_repository_line_unreadable: the pointer names no repository.
+# notes_repository_line_unreadable: the pointer names no repository, or one of origin's
+# name at another address, so where the notes are kept is not known.
 notes_repository_line_unreadable() {
   local pointer_path="$1"
-  printf "origin's pointer (%s) names no repository - refused, so the notes stay on origin; fix or remove it" "${pointer_path}"
+  printf "origin's pointer (%s) names no repository, or one of origin's name at another address - refused: the notes are read from origin, and nothing is saved until it is corrected or removed" "${pointer_path}"
 }
 
 # notes_repository_line_second_pointer: the notes repository points on again, which is
