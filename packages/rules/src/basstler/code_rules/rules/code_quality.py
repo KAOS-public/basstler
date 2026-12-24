@@ -12,6 +12,7 @@ from basstler import regular_expression
 from basstler.class_property import classproperty
 from basstler.code_rules.address_building import HandBuiltAddressChecker
 from basstler.code_rules.docstring_presence import MissingDocstringChecker
+from basstler.code_rules.nested_main_work import NestedMainWorkChecker
 from basstler.code_rules.pattern_building import HandWrittenPatternChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.rule import CodeReference, Section
@@ -575,6 +576,14 @@ class MethodsRules(Section):
         "outputs first by inverting conditions and returning early, so the main "
         "branch holds the main output and the biggest compute. A single level of "
         "abstraction never justifies deep nesting; split the method instead"
+    )
+
+    NO_MAIN_WORK_IN_A_CONDITION = (
+        "No condition holds the main work of a function or loop when its other case "
+        f"only leaves: work of {NestedMainWorkChecker.fewest_statements} statements "
+        "or more, at least one of them holding others, stands after a guard clause",
+        (),
+        NestedMainWorkChecker(),
     )
 
 

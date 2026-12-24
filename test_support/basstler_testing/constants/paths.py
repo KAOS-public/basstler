@@ -1318,6 +1318,27 @@ class BashByNameSnippet(PathEnumeration):
     """
 
 
+class NestedMainWorkSnippet(PathEnumeration):
+    """
+    Source files the check for nested main work reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "nested-main-work"
+    """
+    The directory holding them.
+    """
+
+    NESTED = DIRECTORY / "nested.py"
+    """
+    Main work nested in conditions whose other case only leaves.
+    """
+
+    LEFT_ALONE = DIRECTORY / "left-alone.py"
+    """
+    Conditions that hold code and are not reported.
+    """
+
+
 class CodeModificationSnippet(PathEnumeration):
     """
     Source files the code modification tests change.
