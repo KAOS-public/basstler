@@ -1,5 +1,86 @@
 {
   "number": 686,
-  "read_at": "2026-12-23T18:29:57.375890Z",
-  "threads": {}
+  "read_at": "2026-12-24T13:13:26.895990Z",
+  "threads": {
+    "5046476060": {
+      "id": "5046476060",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/github/src/basstler/github/release_label_check.py",
+      "line": 76,
+      "comments": [
+        {
+          "databaseId": 5046476060,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Why not use space_or_tap here?",
+          "diffHunk": "@@ -0,0 +1,247 @@\n+\"\"\"\n+The check that a pull request's label asks for the release its description declares.\n+\n+Usage:\n+    python -m basstler.github.release_label_check <number> --repository <owner/name>\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import sys\n+from dataclasses import dataclass\n+from enum import Enum, StrEnum\n+from typing import Annotated\n+\n+from cyclopts import App\n+from krrood.exceptions import DataclassException\n+\n+from basstler.github.client import GitHubRestClient\n+from basstler.github.release_version import LabelledPullRequest, VersionPart\n+from basstler.github.repository_option import RepositoryArgument\n+from basstler.github.web_url import AbsentAsEmpty\n+from basstler.markdown_code_block import CodeBlockLanguage\n+from basstler.regular_expression import (\n+    Anchor,\n+    CharacterSet,\n+    RegularExpression,\n+    Separator,\n+    Wildcard,\n+)\n+\n+# %% the release a description declares\n+\n+\n+class DescriptionGroup(StrEnum):\n+    \"\"\"\n+    The named parts of what a :class:`DescriptionPattern` matches.\n+    \"\"\"\n+\n+    FENCE = \"fence\"\n+    \"\"\"\n+    The characters opening a fenced code block, which also close it.\n+    \"\"\"\n+\n+    PART = \"part\"\n+    \"\"\"\n+    The version part a declaration names.\n+    \"\"\"\n+\n+\n+class DescriptionPattern(Enum):\n+    \"\"\"\n+    What is looked for in a description to find the release it declares.\n+    \"\"\"\n+\n+    CODE_BLOCK = RegularExpression.sequence(\n+        Anchor.LINE_START,\n+        RegularExpression.either(\n+            RegularExpression.sequence(\n+                Separator.SPACE_OR_TAB.zero_or_more(),\n+                RegularExpression.sequence(\n+                    RegularExpression.either(CodeBlockLanguage.fence, \"~~~\"),\n+                    CharacterSet.any_of(\"`~\").zero_or_more(),\n+                ).captured_as(group=DescriptionGroup.FENCE),\n+                CharacterSet.any_except(\"`\", Separator.LINE_BREAK).zero_or_more(),\n+                Anchor.LINE_END,\n+                Wildcard.ANY_CHARACTER.zero_or_more(shortest=True),\n+                RegularExpression.either(\n+                    RegularExpression.sequence(\n+                        Anchor.LINE_START,\n+                        Separator.SPACE_OR_TAB.zero_or_more(),\n+                        RegularExpression.backreference(group=DescriptionGroup.FENCE),\n+                    ),\n+                    RegularExpression.negative_lookahead(piece=Wildcard.ANY_CHARACTER),\n+                ),\n+            ),\n+            \"    \",",
+          "createdAt": "2026-12-24T13:02:57Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/686#discussion_r5046476060",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5046505913": {
+      "id": "5046505913",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/github/src/basstler/github/release_label_check.py",
+      "line": 82,
+      "comments": [
+        {
+          "databaseId": 5046505913,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Why no do test example? We should have a rule that all patterns have a doc test example that is tested as part of the tests and it should show the possible patterns and the patterns being detected and the ones not so true positives and true negative examples.",
+          "diffHunk": "@@ -0,0 +1,247 @@\n+\"\"\"\n+The check that a pull request's label asks for the release its description declares.\n+\n+Usage:\n+    python -m basstler.github.release_label_check <number> --repository <owner/name>\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import sys\n+from dataclasses import dataclass\n+from enum import Enum, StrEnum\n+from typing import Annotated\n+\n+from cyclopts import App\n+from krrood.exceptions import DataclassException\n+\n+from basstler.github.client import GitHubRestClient\n+from basstler.github.release_version import LabelledPullRequest, VersionPart\n+from basstler.github.repository_option import RepositoryArgument\n+from basstler.github.web_url import AbsentAsEmpty\n+from basstler.markdown_code_block import CodeBlockLanguage\n+from basstler.regular_expression import (\n+    Anchor,\n+    CharacterSet,\n+    RegularExpression,\n+    Separator,\n+    Wildcard,\n+)\n+\n+# %% the release a description declares\n+\n+\n+class DescriptionGroup(StrEnum):\n+    \"\"\"\n+    The named parts of what a :class:`DescriptionPattern` matches.\n+    \"\"\"\n+\n+    FENCE = \"fence\"\n+    \"\"\"\n+    The characters opening a fenced code block, which also close it.\n+    \"\"\"\n+\n+    PART = \"part\"\n+    \"\"\"\n+    The version part a declaration names.\n+    \"\"\"\n+\n+\n+class DescriptionPattern(Enum):\n+    \"\"\"\n+    What is looked for in a description to find the release it declares.\n+    \"\"\"\n+\n+    CODE_BLOCK = RegularExpression.sequence(\n+        Anchor.LINE_START,\n+        RegularExpression.either(\n+            RegularExpression.sequence(\n+                Separator.SPACE_OR_TAB.zero_or_more(),\n+                RegularExpression.sequence(\n+                    RegularExpression.either(CodeBlockLanguage.fence, \"~~~\"),\n+                    CharacterSet.any_of(\"`~\").zero_or_more(),\n+                ).captured_as(group=DescriptionGroup.FENCE),\n+                CharacterSet.any_except(\"`\", Separator.LINE_BREAK).zero_or_more(),\n+                Anchor.LINE_END,\n+                Wildcard.ANY_CHARACTER.zero_or_more(shortest=True),\n+                RegularExpression.either(\n+                    RegularExpression.sequence(\n+                        Anchor.LINE_START,\n+                        Separator.SPACE_OR_TAB.zero_or_more(),\n+                        RegularExpression.backreference(group=DescriptionGroup.FENCE),\n+                    ),\n+                    RegularExpression.negative_lookahead(piece=Wildcard.ANY_CHARACTER),\n+                ),\n+            ),\n+            \"    \",\n+            \"\\t\",\n+        ),\n+        Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.zero_or_more(),\n+    ).compiled()\n+    \"\"\"\n+    A fenced code block, which an unclosed fence extends to the end, or one line of an",
+          "createdAt": "2026-12-24T13:06:38Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/686#discussion_r5046505913",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5046508937": {
+      "id": "5046508937",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/github/src/basstler/github/release_label_check.py",
+      "line": 129,
+      "comments": [
+        {
+          "databaseId": 5046508937,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "version_part",
+          "diffHunk": "@@ -0,0 +1,247 @@\n+\"\"\"\n+The check that a pull request's label asks for the release its description declares.\n+\n+Usage:\n+    python -m basstler.github.release_label_check <number> --repository <owner/name>\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import sys\n+from dataclasses import dataclass\n+from enum import Enum, StrEnum\n+from typing import Annotated\n+\n+from cyclopts import App\n+from krrood.exceptions import DataclassException\n+\n+from basstler.github.client import GitHubRestClient\n+from basstler.github.release_version import LabelledPullRequest, VersionPart\n+from basstler.github.repository_option import RepositoryArgument\n+from basstler.github.web_url import AbsentAsEmpty\n+from basstler.markdown_code_block import CodeBlockLanguage\n+from basstler.regular_expression import (\n+    Anchor,\n+    CharacterSet,\n+    RegularExpression,\n+    Separator,\n+    Wildcard,\n+)\n+\n+# %% the release a description declares\n+\n+\n+class DescriptionGroup(StrEnum):\n+    \"\"\"\n+    The named parts of what a :class:`DescriptionPattern` matches.\n+    \"\"\"\n+\n+    FENCE = \"fence\"\n+    \"\"\"\n+    The characters opening a fenced code block, which also close it.\n+    \"\"\"\n+\n+    PART = \"part\"\n+    \"\"\"\n+    The version part a declaration names.\n+    \"\"\"\n+\n+\n+class DescriptionPattern(Enum):\n+    \"\"\"\n+    What is looked for in a description to find the release it declares.\n+    \"\"\"\n+\n+    CODE_BLOCK = RegularExpression.sequence(\n+        Anchor.LINE_START,\n+        RegularExpression.either(\n+            RegularExpression.sequence(\n+                Separator.SPACE_OR_TAB.zero_or_more(),\n+                RegularExpression.sequence(\n+                    RegularExpression.either(CodeBlockLanguage.fence, \"~~~\"),\n+                    CharacterSet.any_of(\"`~\").zero_or_more(),\n+                ).captured_as(group=DescriptionGroup.FENCE),\n+                CharacterSet.any_except(\"`\", Separator.LINE_BREAK).zero_or_more(),\n+                Anchor.LINE_END,\n+                Wildcard.ANY_CHARACTER.zero_or_more(shortest=True),\n+                RegularExpression.either(\n+                    RegularExpression.sequence(\n+                        Anchor.LINE_START,\n+                        Separator.SPACE_OR_TAB.zero_or_more(),\n+                        RegularExpression.backreference(group=DescriptionGroup.FENCE),\n+                    ),\n+                    RegularExpression.negative_lookahead(piece=Wildcard.ANY_CHARACTER),\n+                ),\n+            ),\n+            \"    \",\n+            \"\\t\",\n+        ),\n+        Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.zero_or_more(),\n+    ).compiled()\n+    \"\"\"\n+    A fenced code block, which an unclosed fence extends to the end, or one line of an\n+    indented code block.\n+    \"\"\"\n+\n+    DECLARATION = RegularExpression.sequence(\n+        RegularExpression.either(\n+            Anchor.LINE_START,\n+            RegularExpression.sequence(CharacterSet.any_of(\".!?\"), Separator.SPACE),\n+            RegularExpression.sequence(\n+                \": \", RegularExpression.lookahead(piece=\"release: \")\n+            ),\n+        ),\n+        CharacterSet.any_of(Separator.SPACE_OR_TAB, \"#*_+`-\").zero_or_more(),\n+        RegularExpression.sequence(\n+            RegularExpression.either(\"release\", \"labelled\", \"label\"),\n+            CharacterSet.any_of(Separator.SPACE, \":*_`\").one_or_more(),\n+        ).repeated(minimum=0, maximum=2),\n+        RegularExpression.literal(text=\"a \").optional(),\n+        RegularExpression.literal(text=VersionPart.label_prefix).optional(),\n+        RegularExpression.either(*VersionPart).captured_as(group=DescriptionGroup.PART),\n+        RegularExpression.negative_lookahead(\n+            piece=RegularExpression.sequence(\n+                \", \", RegularExpression.either(*VersionPart)\n+            )\n+        ),\n+        RegularExpression.literal(text=\" release\").optional(),\n+        CharacterSet.any_of(Separator.SPACE, \"*_`\").zero_or_more(),\n+        RegularExpression.either(\n+            CharacterSet.any_of(\".,:;()\u2014\u2013\u2192\"), \"- \", Anchor.LINE_END\n+        ),\n+    ).compiled()\n+    \"\"\"\n+    A sentence, in lower case, naming the version part or its label as the release.\n+\n+    >>> pattern = DescriptionPattern.DECLARATION.value\n+    >>> pattern.search(\"**release:** `release:minor`, new flags.\")[\"part\"]\n+    'minor'\n+    >>> pattern.search(\"minor changes to the wording.\")\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ReleaseDeclaration:\n+    \"\"\"\n+    One place where a description declares the pull request's release.\n+    \"\"\"\n+\n+    part: VersionPart",
+          "createdAt": "2026-12-24T13:07:00Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/686#discussion_r5046508937",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5046538392": {
+      "id": "5046538392",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/github/src/basstler/github/release_label_check.py",
+      "line": 39,
+      "comments": [
+        {
+          "databaseId": 5046538392,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "I think we have a definition for fences in patterns somewhere in basstler already e",
+          "diffHunk": "@@ -0,0 +1,247 @@\n+\"\"\"\n+The check that a pull request's label asks for the release its description declares.\n+\n+Usage:\n+    python -m basstler.github.release_label_check <number> --repository <owner/name>\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import sys\n+from dataclasses import dataclass\n+from enum import Enum, StrEnum\n+from typing import Annotated\n+\n+from cyclopts import App\n+from krrood.exceptions import DataclassException\n+\n+from basstler.github.client import GitHubRestClient\n+from basstler.github.release_version import LabelledPullRequest, VersionPart\n+from basstler.github.repository_option import RepositoryArgument\n+from basstler.github.web_url import AbsentAsEmpty\n+from basstler.markdown_code_block import CodeBlockLanguage\n+from basstler.regular_expression import (\n+    Anchor,\n+    CharacterSet,\n+    RegularExpression,\n+    Separator,\n+    Wildcard,\n+)\n+\n+# %% the release a description declares\n+\n+\n+class DescriptionGroup(StrEnum):\n+    \"\"\"\n+    The named parts of what a :class:`DescriptionPattern` matches.\n+    \"\"\"\n+\n+    FENCE = \"fence\"",
+          "createdAt": "2026-12-24T13:10:31Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/686#discussion_r5046538392",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  }
 }
