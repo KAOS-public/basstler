@@ -1,0 +1,53 @@
+name: Release label
+
+# Fails a pull request whose release label disagrees with the release its description
+# declares, before the merge releases the wrong part of the version. It sets no label.
+#
+# It runs the default branch's basstler and reads the pull request through the API, so
+# none of the pull request's code runs, and its token can only read.
+#
+# The job has no condition, since a skipped job counts as passed. The Actions budget asks
+# one of every job a new label starts, so a label starts none: run this check again after
+# changing the release label.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize]
+
+concurrency:
+  group: release-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    name: The label matches the description
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the github distribution
+        run: |
+          python -m pip install uv
+          UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
+            uv sync --frozen --package basstler-github --no-dev
+
+      - name: Compare the label with the description
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: >-
+          python -m basstler.github.release_label_check "${PULL_REQUEST}"
+          --repository "${GITHUB_REPOSITORY}"
