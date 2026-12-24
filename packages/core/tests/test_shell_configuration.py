@@ -22,6 +22,7 @@ from basstler.shell_configuration import (
     git_value,
 )
 
+from basstler_testing.constants.notes import AddressOfNoRepository
 from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 
@@ -125,6 +126,19 @@ def clone_that_followed_a_pointer(clone: Path) -> Path:
 
 
 # %% the personal-notes settings
+
+
+def test_a_recorded_text_that_names_no_repository_is_not_used(clone: Path) -> None:
+    """
+    An earlier release recorded whatever the pointer held.
+    """
+    record = clone / ".git" / RepositoryStateLocation.NOTES_REPOSITORY_RECORD
+    record.parent.mkdir(parents=True)
+    TextFile(path=record).write(text=f"{AddressOfNoRepository.OPTION}\n")
+
+    resolved = PersonalNotesSetting.REMOTE.resolve(project_root=clone, environment={})
+
+    assert resolved == PersonalNotesSetting.REMOTE.default
 
 
 def test_git_config_outranks_the_environment(

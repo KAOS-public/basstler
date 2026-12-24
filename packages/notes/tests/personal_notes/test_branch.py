@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.personal_notes.exceptions import (
+    NotesNotStoredError,
     NotesPushRejectedError,
     NotesRepositoryNotReachedError,
     PointerNotFollowedError,
@@ -27,6 +28,7 @@ from basstler.locations import (
 )
 from basstler.personal_notes.branch import (
     NOTES_REPOSITORY_POINTER_KEY,
+    NOTES_TO_SAVE_REFERENCES,
     NotesBranchWriter,
     NotesEdit,
     NotesFileChanges,
@@ -39,7 +41,11 @@ from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSe
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import ConfigurationVariable
-from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.notes import (
+    AddressOfNoRepository,
+    AddressOfTheProject,
+    ScratchBranch,
+)
 from basstler_testing.scratch_repository import (
     ScratchRepository,
     initialize_bare_repository,
@@ -376,6 +382,60 @@ def test_a_pointer_that_names_no_other_repository_stops_a_write(
         write_a_note(notes_repository)
 
     assert raised.value.remote == "origin"
+
+
+def test_a_pointer_to_origin_in_another_form_leaves_the_notes_there(notes_repository):
+    """
+    A pointer that moves the notes nowhere stops no write.
+    """
+    publish_pointer(
+        notes_repository, notes_repository=notes_repository.notes_remote_path
+    )
+    notes_repository.serve_origin_as(clone_url=AddressOfTheProject.URL)
+    notes_repository.publish_origin_notes_branch(
+        files={
+            ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                notes_repository.notes_repository_pointer(
+                    repository=AddressOfTheProject.SSH_ADDRESS
+                )
+            )
+        }
+    )
+
+    assert write_a_note(notes_repository) is NotesWriteOutcome.PUSHED
+
+
+def test_notes_the_clone_cannot_store_are_reported_as_that(notes_repository):
+    """
+    The repository answered, so it is not what has to be made reachable.
+    """
+    references = notes_repository.project_root / ".git" / NOTES_TO_SAVE_REFERENCES
+    references.parent.mkdir(parents=True, exist_ok=True)
+    references.write_bytes(b"")
+
+    with pytest.raises(NotesNotStoredError) as raised:
+        write_a_note(notes_repository)
+
+    assert raised.value.git_directory == notes_repository.project_root / ".git"
+
+
+@pytest.mark.parametrize(
+    "address", [AddressOfNoRepository.OPTION, AddressOfNoRepository.HELPER]
+)
+def test_a_pointer_must_name_a_repository(notes_repository, address: str):
+    """
+    The write is refused, and the text reaches no git command.
+    """
+    publish_pointer(
+        notes_repository, notes_repository=notes_repository.notes_remote_path
+    )
+    pointer = notes_repository.notes_repository_pointer(repository=address)
+    notes_repository.publish_origin_notes_branch(
+        files={ProjectLocation.NOTES_REPOSITORY_POINTER: pointer}
+    )
+
+    with pytest.raises(PointerToNoOtherRepositoryError):
+        write_a_note(notes_repository)
 
 
 def test_a_write_reads_one_commit_whatever_another_session_fetches(notes_repository):

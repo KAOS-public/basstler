@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from krrood.exceptions import DataclassException
 
@@ -53,6 +53,34 @@ class NotesRepositoryNotReachedError(NotesRepositoryNotSavedToError):
 
 
 @dataclass(kw_only=True)
+class NotesNotStoredError(NotesRepositoryNotSavedToError):
+    """
+    Raised when the notes repository answers, but the clone does not store the notes it
+    fetches from there.
+    """
+
+    git_directory: Path
+    """
+    The clone's git directory, where they would be stored.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=(
+                f"nothing was saved: '{self.remote}' has the notes branch, but this "
+                f"clone could not store it in '{self.git_directory.as_posix()}'"
+            )
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`NotesRepositoryNotSavedToError.suggest_correction`, for a git
+        directory that does not take what is fetched.
+        """
+        return "make that directory writable, with space left, then save again"
+
+
+@dataclass(kw_only=True)
 class PointerNotFollowedError(NotesRepositoryNotSavedToError):
     """
     Raised when the project's own notes branch points to the notes repository, and no
@@ -93,8 +121,8 @@ class PointerToNoOtherRepositoryError(NotesRepositoryNotSavedToError):
             text=(
                 f"nothing was saved: the pointer "
                 f"'{ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix()}' on "
-                f"'{self.remote}' has no key this package reads, or names that same "
-                f"repository at another address"
+                f"'{self.remote}' names no repository under the key this package "
+                f"reads, or that same repository at another address"
             )
         )
 

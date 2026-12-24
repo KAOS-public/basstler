@@ -161,7 +161,10 @@ class PersonalNotesBranch:
             if self.git.is_unknown_remote_name(remote=remote):
                 continue
             if failure.timed_out or self.git.run(
-                "ls-remote", remote, f"refs/heads/{self.location.branch}"
+                "ls-remote",
+                GitOption.END_OF_OPTIONS,
+                remote,
+                f"refs/heads/{self.location.branch}",
             ):
                 failure.raise_if_failed()
         return None
@@ -178,6 +181,7 @@ class PersonalNotesBranch:
             "fetch",
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.END_OF_OPTIONS,
             remote,
             f"+refs/heads/{self.location.branch}:"
             f"{FetchedBranchReference.PERSONAL_NOTES}",

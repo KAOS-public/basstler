@@ -19,6 +19,7 @@ from types import TracebackType
 from basstler.directory_tree import DirectoryTree
 from basstler.github.repository import Repository
 from basstler.personal_notes.exceptions import (
+    NotesNotStoredError,
     NotesPushRejectedError,
     NotesRepositoryNotReachedError,
     PointerNotFollowedError,
@@ -29,6 +30,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.locations import ProjectLocation
+from basstler.repository_address import RepositoryAddress
 from basstler.shell_configuration import (
     FetchedBranchReference,
     PersonalNotesSetting,
@@ -159,12 +161,19 @@ class NotesToSave:
             "fetch",
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.END_OF_OPTIONS,
             remote,
             f"+{branch_reference}:{own_reference}",
         ).succeeded:
-            found = self.branch.git.attempt("ls-remote", remote, branch_reference)
+            found = self.branch.git.attempt(
+                "ls-remote", GitOption.END_OF_OPTIONS, remote, branch_reference
+            )
             if found.succeeded and not found.output:
                 return None
+            if found.succeeded:
+                raise NotesNotStoredError(
+                    remote=remote, git_directory=self.branch.git.common_directory()
+                )
             raise NotesRepositoryNotReachedError(remote=remote)
         commit = self.branch.git.commit_at(reference=own_reference)
         self.branch.git.attempt("update-ref", GitOption.DELETE_REFERENCE, own_reference)
@@ -199,9 +208,12 @@ class NotesToSave:
             self.branch.git.configured_remote_url(remote=fetched.remote)
             or fetched.remote
         )
-        if pointed == served_url:
+        address = RepositoryAddress(text=pointed)
+        if pointed == served_url or address.names_the_same_repository_as(
+            other=RepositoryAddress(text=served_url)
+        ):
             return
-        if not pointed or (
+        if not address.names_a_repository_to_git or (
             Repository.names_a_repository(url=pointed)
             and Repository.names_a_repository(url=served_url)
             and Repository.from_remote_url(url=pointed)
@@ -383,6 +395,7 @@ class NotesBranchWriter:
                 if worktree.attempt(
                     "push",
                     GitOption.QUIET,
+                    GitOption.END_OF_OPTIONS,
                     fetched.remote,
                     f"HEAD:{self.branch.location.branch}",
                 ).succeeded:

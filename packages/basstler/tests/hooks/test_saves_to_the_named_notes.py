@@ -26,15 +26,23 @@ from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import (
     AnotherSessionStubVariable,
+    ConfigurationVariable,
     FailingFetchStubVariable,
     SearchPathVariable,
 )
-from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.notes import (
+    AddressOfAnotherRepository,
+    AddressOfNoRepository,
+    AddressOfTheProject,
+    RepositoryAddressSample,
+    ScratchBranch,
+)
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
 from basstler_testing.executable_stubs import (
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
 )
+from basstler_testing.fixture_plans import dataset_plan_repository
 from basstler_testing.hooks.session_start_summary import (
     SummaryLine,
     SummaryMessage,
@@ -395,6 +403,7 @@ def test_a_save_that_cannot_reach_the_named_repository_uses_no_other_remote(
     """
     Whatever remote the branch follows, and though that one has a notes branch.
     """
+    project.repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
     name_in_git_config(project)
     followed_remote(project)
     project.make_notes_repository_unreachable()
@@ -623,6 +632,192 @@ def test_a_pointer_that_cannot_be_followed_stops_the_save(
     assert result.returncode == 1
     assert project.notes_commits() == commits_before
     assert ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix() in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("text", "names_a_repository"),
+    [
+        *((sample, True) for sample in RepositoryAddressSample),
+        *((sample, False) for sample in AddressOfNoRepository),
+    ],
+)
+def test_the_scripts_give_git_only_a_repositorys_address(
+    scratch_repository: ScratchRepository, text: str, names_a_repository: bool
+):
+    """
+    The scripts and the package tell an address from other text alike.
+    """
+    answer = scratch_repository.configuration_output(
+        command='! names_a_repository_to_git "${ADDRESS}" || printf yes', ADDRESS=text
+    )
+
+    assert answer == ("yes" if names_a_repository else "")
+
+
+@pytest.mark.parametrize(
+    ("text", "is_the_project"),
+    [
+        *((address, True) for address in AddressOfTheProject),
+        *((address, False) for address in AddressOfAnotherRepository),
+    ],
+)
+def test_the_scripts_recognize_one_repository_in_every_form_of_its_address(
+    scratch_repository: ScratchRepository, text: str, is_the_project: bool
+):
+    """
+    The scripts and the package compare addresses alike.
+    """
+    answer = scratch_repository.configuration_output(
+        command='! are_one_address "${ADDRESS}" "${PROJECT}" || printf yes',
+        ADDRESS=text,
+        PROJECT=AddressOfTheProject.URL,
+    )
+
+    assert answer == ("yes" if is_the_project else "")
+
+
+def test_a_pointer_to_origin_in_another_form_leaves_the_notes_there(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    A pointer that moves the notes nowhere stops no save.
+    """
+    project.repository.serve_origin_as(clone_url=AddressOfTheProject.URL)
+    project.repository.publish_origin_notes_branch(
+        files={
+            ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                project.repository.notes_repository_pointer(
+                    repository=AddressOfTheProject.SSH_ADDRESS
+                )
+            )
+        }
+    )
+    commit_before = project.fetched_from_origin()
+
+    result = project.save(command=FILE_SAVE)
+
+    assert result.returncode == 0, result.stderr
+    assert project.fetched_from_origin() != commit_before
+
+
+def test_a_pointer_to_a_remote_the_clone_lacks_names_what_cannot_be_reached(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    Also once a session start recorded it, where no setting is there to remove.
+    """
+    missing = RepositoryAddressSample.REMOTE_NAME
+    project.repository.publish_origin_notes_branch(
+        files={
+            ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                project.repository.notes_repository_pointer(repository=missing)
+            )
+        }
+    )
+    project.run(script_name=PluginLocation.SESSION_START_SCRIPT.name)
+
+    result = project.save(command=FILE_SAVE)
+
+    assert result.returncode == 1
+    assert f"git ls-remote {missing}" in result.stderr
+
+
+def test_notes_the_clone_cannot_store_are_not_reported_as_an_unreachable_origin(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    The refusal names the directory that cannot be written.
+    """
+    git_directory = project.repository.project_root / ".git"
+    references = git_directory / "refs" / "basstler" / "notes-to-save"
+    references.parent.mkdir(parents=True, exist_ok=True)
+    references.write_bytes(b"")
+
+    result = project.save(command=FILE_SAVE)
+
+    assert result.returncode == 1
+    assert "git ls-remote origin" not in result.stderr
+    assert git_directory.as_posix() in result.stderr
+
+
+@pytest.mark.parametrize(
+    "address", [AddressOfNoRepository.OPTION, AddressOfNoRepository.HELPER]
+)
+@pytest.mark.parametrize("is_on_origin", [True, False])
+def test_a_pointer_must_name_a_repository(
+    project: ProjectWithNotesElsewhere, address: str, is_on_origin: bool
+):
+    """
+    The save is refused, whichever remote holds the pointer.
+    """
+    pointer = project.repository.notes_repository_pointer(repository=address)
+    project.repository.publish_origin_notes_branch(
+        files={ProjectLocation.NOTES_REPOSITORY_POINTER: pointer}
+    )
+    if not is_on_origin:
+        project.track_a_fork_holding_notes()
+        project.repository.run_git(
+            *("push", "--quiet", "--force", "fork"),
+            f"{project.fetched_from_origin()}:refs/heads/{ScratchBranch.PERSONAL_NOTES}",
+        )
+        project.repository.run_git(
+            *("push", "--quiet", "origin"),
+            f":refs/heads/{ScratchBranch.PERSONAL_NOTES}",
+        )
+    commits_before = project.notes_commits()
+
+    result = project.save(command=FILE_SAVE)
+
+    assert result.returncode == 1
+    assert project.notes_commits() == commits_before
+    assert ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix() in result.stderr
+
+
+def test_a_recorded_text_that_names_no_repository_is_not_used(
+    scratch_repository: ScratchRepository,
+):
+    """
+    An earlier release recorded whatever the pointer held.
+    """
+    record = Path(
+        scratch_repository.configuration_value(
+            variable_name=ConfigurationVariable.NOTES_REPOSITORY_RECORD
+        )
+    )
+    record.parent.mkdir(parents=True, exist_ok=True)
+    TextFile(path=record).write(text=f"{AddressOfNoRepository.OPTION}\n")
+
+    assert (
+        scratch_repository.configuration_value(
+            variable_name=ConfigurationVariable.NOTES_REMOTE
+        )
+        == PersonalNotesSetting.REMOTE.default
+    )
+
+
+def test_the_session_start_follows_no_pointer_that_names_no_repository(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    The summary names the pointer's file, and nothing is recorded.
+    """
+    pointer = project.repository.notes_repository_pointer(
+        repository=AddressOfNoRepository.HELPER
+    )
+    project.repository.publish_origin_notes_branch(
+        files={ProjectLocation.NOTES_REPOSITORY_POINTER: pointer}
+    )
+
+    result = project.run(script_name=PluginLocation.SESSION_START_SCRIPT.name)
+
+    record = project.repository.project_root / ".git"
+    assert summary_value(
+        result.stdout, SummaryLine.NOTES_REPOSITORY
+    ) == summary_message(
+        SummaryMessage.NOTES_REPOSITORY_POINTER_UNREADABLE,
+        ProjectLocation.NOTES_REPOSITORY_POINTER,
+    )
+    assert not (record / RepositoryStateLocation.NOTES_REPOSITORY_RECORD).exists()
 
 
 def test_notes_are_saved_on_an_origin_that_is_named_beside_its_pointer(

@@ -158,3 +158,110 @@ class ProgressBranch(StrEnum):
     """
     It has no pull request and is not on the remote yet.
     """
+
+
+# %% what a pointer holds
+
+
+class RepositoryAddressSample(StrEnum):
+    """
+    Addresses git takes as a repository.
+    """
+
+    URL = "https://notes.example/a-person/notes.git"
+    """
+    A URL.
+    """
+
+    SSH_ADDRESS = "git@notes.example:a-person/notes.git"
+    """
+    An SSH address without a scheme.
+    """
+
+    PATH = "/srv/a-person/notes.git"
+    """
+    A path.
+    """
+
+    REMOTE_NAME = "a-remote"
+    """
+    A remote's name.
+    """
+
+    NUMERIC_HOST = "ssh://git@[2001:db8::1]/a-person/notes.git"
+    """
+    A URL whose host is an IPv6 address, which holds two colons in a row.
+    """
+
+
+class AddressOfNoRepository(StrEnum):
+    """
+    Texts that name no repository.
+    """
+
+    OPTION = "--an-option=a-value"
+    """
+    An option of a git command.
+    """
+
+    HELPER = "a-helper::an-address"
+    """
+    A helper program of git and what it is given.
+    """
+
+    SEVERAL_LINES = "a-remote\nanother"
+    """
+    Text of more than one line.
+    """
+
+    NOTHING = ""
+    """
+    No text.
+    """
+
+
+class AddressOfTheProject(StrEnum):
+    """
+    Addresses of one repository.
+    """
+
+    URL = "https://notes.example/a-person/project"
+    """
+    Its URL.
+    """
+
+    URL_WITH_SUFFIX = "https://notes.example/a-person/project.git"
+    """
+    Its URL ending as a bare repository's directory does.
+    """
+
+    SSH_ADDRESS = "git@notes.example:a-person/project.git"
+    """
+    Its SSH address without a scheme.
+    """
+
+    SSH_URL = "ssh://git@notes.example:2222/A-Person/Project/"
+    """
+    Its SSH URL, with a port and other letter case.
+    """
+
+
+class AddressOfAnotherRepository(StrEnum):
+    """
+    Addresses that are not :class:`AddressOfTheProject`, though each ends as it does.
+    """
+
+    ANOTHER_HOST = "https://another.example/a-person/project"
+    """
+    A repository of that name on another host.
+    """
+
+    ANOTHER_GROUP = "https://notes.example/a-group/a-person/project"
+    """
+    A repository of that name inside a group on the same host.
+    """
+
+    PATH = "/srv/notes.example/a-person/project"
+    """
+    A path.
+    """
