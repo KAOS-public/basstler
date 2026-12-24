@@ -494,6 +494,7 @@ class NotesBranch(HasRepository):
             "fetch",
             GitOption.QUIET,
             GitOption.WITHOUT_FILE_CONTENTS,
+            GitOption.END_OF_OPTIONS,
             cls.remote,
             branch,
         )
@@ -610,6 +611,7 @@ class NotesBranch(HasRepository):
                 GitOption.NO_WRITE_FETCH_HEAD,
                 GitOption.NO_SUBMODULES,
                 GitOption.WITHOUT_FILE_CONTENTS,
+                GitOption.END_OF_OPTIONS,
                 self.remote,
                 *contents[start : start + self.prefetch_batch_size],
             )

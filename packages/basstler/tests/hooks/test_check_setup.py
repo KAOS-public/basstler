@@ -60,7 +60,7 @@ from basstler_testing.constants.environment import (
     ScrubbedEnvironmentPrefix,
     TemporaryDirectoryVariable,
 )
-from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.notes import RepositoryAddressSample, ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
 from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.project_declaration import ProjectDeclaration
@@ -651,7 +651,8 @@ def test_reports_a_notes_remote_resolved_from_origin_s_pointer(
         )
     )
     record.parent.mkdir(parents=True, exist_ok=True)
-    TextFile(path=record).write(text=f"{repository.notes_remote_path}\n")
+    repository.serve_url_from_notes_remote(clone_url=RepositoryAddressSample.URL)
+    TextFile(path=record).write(text=f"{RepositoryAddressSample.URL}\n")
     source = repository.configuration_value(
         variable_name=ConfigurationVariable.NOTES_REMOTE_SOURCE
     )
@@ -659,7 +660,7 @@ def test_reports_a_notes_remote_resolved_from_origin_s_pointer(
     report = run_check_setup(repository)
 
     assert report.results[SetupCheckName.NOTES_REMOTE].detail == (
-        f"{repository.notes_remote_path} (from {source})"
+        f"{RepositoryAddressSample.URL} (from {source})"
     )
     assert report.results[SetupCheckName.NOTES_BRANCH].status == CheckStatus.OK
 

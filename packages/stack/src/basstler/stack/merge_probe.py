@@ -198,6 +198,7 @@ class MergeProbe:
                 GitOption.QUIET,
                 GitOption.NO_WRITE_FETCH_HEAD,
                 *options,
+                GitOption.END_OF_OPTIONS,
                 location,
                 f"+refs/heads/{branch}:{reference}",
             )

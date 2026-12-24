@@ -1,5 +1,5 @@
 """
-Judging one file's change: mechanical when a judgment proves it cannot alter what the
+Judging one file's change: mechanical when a judgment finds nothing that alters what the
 file does or says, otherwise in need of review.
 """
 
@@ -43,8 +43,9 @@ class MechanicalChange(ChangeKind):
 
     IMPORTS = "imports"
     """
-    Imports were added, removed or reordered, each name both versions import still bound
-    to the same thing.
+    Imports were added, removed or reordered, and each place that reads a name still has
+    the same imports of it above. Whether they run, what an imported module does when it
+    is loaded, and who else reads the name is not looked at.
     """
 
     RENAME = "rename"
@@ -77,7 +78,7 @@ class FileVerdict(ABC):
 @dataclass(frozen=True, kw_only=True)
 class MechanicalFile(FileVerdict):
     """
-    A file whose change is provably mechanical, so a reviewer need not read it.
+    A file whose change is mechanical as far as its judgment looks.
     """
 
     kinds: frozenset[ChangeKind] = ChangeKind.no_change
@@ -146,8 +147,7 @@ class FileJudgment(ABC):
         """
         :param change: A file this judgment applies to.
         :param renames: The renames the pull request makes throughout.
-        :return: What the change consists of, ``None`` when it is not provably
-            mechanical.
+        :return: What the change consists of, ``None`` when it needs review.
         """
 
 
@@ -172,8 +172,7 @@ class ContentComparison(FileJudgment, ABC):
         :param base_text: The file's content in the base commit.
         :param head_text: The file's content in the head commit.
         :param renames: The renames the pull request makes throughout.
-        :return: What the change consists of, ``None`` when it is not provably
-            mechanical.
+        :return: What the change consists of, ``None`` when it needs review.
         """
 
     def applies_to(self, *, change: FileVersions) -> bool:
@@ -244,11 +243,12 @@ class PythonComparison(ContentComparison):
             if base.code(renames=renames) != head_code:
                 return None
             kinds.add(MechanicalChange.RENAME)
-        if base.import_statements != head.import_statements:
-            if not base.imports(renames=renames).agrees_with(
-                other=head.imports(renames=RenameMap())
-            ):
-                return None
+        imports_differ = base.import_statements != head.import_statements
+        if not base.name_bindings(
+            renames=renames if imports_differ else RenameMap()
+        ).agrees_with(other=head.name_bindings(renames=RenameMap())):
+            return None
+        if imports_differ:
             kinds.add(MechanicalChange.IMPORTS)
         prose_pairs = [
             *zip(base.documentation, head.documentation, strict=True),
@@ -301,8 +301,8 @@ class FileTriager:
     def judged_changes(self, *, change: FileVersions) -> frozenset[ChangeKind] | None:
         """
         :param change: A file the pull request changes.
-        :return: What its content change consists of, ``None`` when it is not
-            provably mechanical.
+        :return: What its content change consists of, ``None`` when it needs
+            review.
         """
         if change.head_text is not None and change.base_text == change.head_text:
             return ChangeKind.no_change

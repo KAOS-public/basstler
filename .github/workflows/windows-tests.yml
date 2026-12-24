@@ -12,6 +12,11 @@ on:
         description: The options choosing the suites a change can affect; none runs every suite.
         type: string
         default: ""
+      one-shard:
+        description: Whether the first shard alone runs every chosen suite.
+        type: boolean
+        required: false
+        default: false
   workflow_dispatch:
 
 concurrency:
@@ -30,6 +35,15 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        # One shard runs what needs no more; no shard is numbered -1.
+        exclude:
+          - shard: ${{ inputs.one-shard && 2 || -1 }}
+          - shard: ${{ inputs.one-shard && 3 || -1 }}
+          - shard: ${{ inputs.one-shard && 4 || -1 }}
+          - shard: ${{ inputs.one-shard && 5 || -1 }}
+          - shard: ${{ inputs.one-shard && 6 || -1 }}
+          - shard: ${{ inputs.one-shard && 7 || -1 }}
+          - shard: ${{ inputs.one-shard && 8 || -1 }}
     steps:
       # Defender scans every file git and the tests write and every process they start.
       - name: Stop scanning files as they are written
