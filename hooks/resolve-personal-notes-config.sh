@@ -108,28 +108,40 @@ NOTES_REPOSITORY_POINTER_REFERENCE="refs/basstler/notes-repository-pointer"
 # followed it (basstler.locations.RepositoryStateLocation.NOTES_REPOSITORY_RECORD).
 NOTES_REPOSITORY_RECORD="${REPOSITORY_STATE_DIRECTORY}/notes-repository"
 
-# names_a_repository_to_git <address>: whether git takes text read from a file as a
-# remote's name, a path or a URL, rather than as an option or a helper program to run.
-# Mirrors basstler.repository_address.RepositoryAddress.
-names_a_repository_to_git() {
-  local helper="${1%%::*}"
+# address_on_host <url>: prints the host and the whole path there, in lower case and
+# without the user, port and suffix a URL's forms differ in; nothing for a path. Mirrors
+# basstler.repository_address.RepositoryAddress.on_host.
+address_on_host() {
+  printf '%s\n' "$1" | sed -nE \
+      -e 's#^[^/:]+://([^/]*@)?([^/:@]{2,})(:[^/]*)?/+(.*[^/])/*$#\2/\4#p' -e t \
+      -e 's#^([^/:]*@)?([^/:@]{2,}):/?([^/]|[^/].*[^/])/*$#\2/\3#p' \
+    | sed 's#\.git$##' | tr '[:upper:]' '[:lower:]'
+}
+
+# can_be_pointed_to <text>: whether a pointer holding <text> is followed: only to a remote
+# of this clone or to a repository another computer serves. Mirrors
+# basstler.repository_address.RepositoryAddress.can_be_pointed_to.
+can_be_pointed_to() {
   case "$1" in
     "" | -* | *[[:cntrl:]]*) return 1 ;;
   esac
-  [ "${helper}" != "$1" ] || return 0
-  case "${helper}" in
-    *[!A-Za-z0-9+.-]*) return 0 ;;
-    *) return 1 ;;
+  [ -z "$(git config --get "remote.$1.url" 2>/dev/null)" ] || return 0
+  case "$1" in
+    https://* | http://* | ssh://* | git://*) ;;
+    *://* | *::*) return 1 ;;
   esac
+  [ -n "$(address_on_host "$1")" ]
 }
 
-# pointed_repository <commit>: prints the repository the pointer in a commit of a notes
-# branch names, nothing where it names none.
+# pointed_repository <commit> <remote>: prints the repository the pointer in a commit of
+# <remote>'s notes branch names, nothing where it names none. <remote>'s own address, by
+# which the notes stay where they are, may be a path.
 pointed_repository() {
   local pointed
   pointed="$(git config --blob "$1:${NOTES_REPOSITORY_POINTER_PATH}" \
     --get "${NOTES_REPOSITORY_POINTER_KEY}" 2>/dev/null)" || return 0
-  ! names_a_repository_to_git "${pointed}" || printf '%s\n' "${pointed}"
+  [ "${pointed}" = "$(remote_url "$2")" ] || can_be_pointed_to "${pointed}" || return 0
+  printf '%s\n' "${pointed}"
 }
 
 # resolve_notes_remote: sets NOTES_REMOTE, the remote name or URL every read and write
@@ -147,7 +159,7 @@ resolve_notes_remote() {
   fi
   if [ -z "${NOTES_REMOTE}" ] && [ -s "${NOTES_REPOSITORY_RECORD}" ]; then
     recorded="$(cat "${NOTES_REPOSITORY_RECORD}")"
-    if names_a_repository_to_git "${recorded}"; then
+    if can_be_pointed_to "${recorded}"; then
       NOTES_REMOTE="${recorded}"
       NOTES_REMOTE_SOURCE="${NOTES_REMOTE_POINTER_SOURCE}"
     fi
@@ -184,7 +196,7 @@ follow_notes_repository_pointer() {
   if ! git cat-file -e "${pointer}" 2>/dev/null; then
     NOTES_REPOSITORY_POINTER_STATE="none"
   else
-    NOTES_REPOSITORY_POINTED="$(pointed_repository "${NOTES_REPOSITORY_POINTER_REFERENCE}")"
+    NOTES_REPOSITORY_POINTED="$(pointed_repository "${NOTES_REPOSITORY_POINTER_REFERENCE}" origin)"
     SHOWN_NOTES_REPOSITORY_POINTED="$(remote_without_credentials "${NOTES_REPOSITORY_POINTED}")"
     if [ -z "${NOTES_REPOSITORY_POINTED}" ]; then
       NOTES_REPOSITORY_POINTER_STATE="unreadable"
@@ -431,7 +443,7 @@ fetch_notes_from_the_named_repository() {
 follow_pointer_to_save() {
   local pointed
   git cat-file -e "${NOTES_COMMIT}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null || return 0
-  pointed="$(pointed_repository "${NOTES_COMMIT}")"
+  pointed="$(pointed_repository "${NOTES_COMMIT}" "${ACTIVE_NOTES_REMOTE}")"
   if [ -n "${pointed}" ] && are_one_address "${pointed}" "${ACTIVE_NOTES_REMOTE}"; then
     return 0
   fi
@@ -1097,16 +1109,6 @@ are_the_same_repository() {
     second="$(remote_url "$2")"
   fi
   [ "${first}" = "${second}" ]
-}
-
-# address_on_host <url>: prints the host and the whole path there, in lower case and
-# without the user, port and suffix a URL's forms differ in; nothing for a path. Mirrors
-# basstler.repository_address.RepositoryAddress.on_host.
-address_on_host() {
-  printf '%s\n' "$1" | sed -nE \
-      -e 's#^[^/:]+://([^/]*@)?([^/:@]{2,})(:[^/]*)?/+(.*[^/])/*$#\2/\4#p' -e t \
-      -e 's#^([^/:]*@)?([^/:@]{2,}):/?([^/]|[^/].*[^/])/*$#\2/\3#p' \
-    | sed 's#\.git$##' | tr '[:upper:]' '[:lower:]'
 }
 
 # are_one_address: whether remotes $1 and $2 (names or URLs) are addresses of one
