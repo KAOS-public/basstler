@@ -609,14 +609,24 @@ class GitCommandRunner:
         named = self.run("rev-parse", GitOption.COMMON_GIT_DIRECTORY)
         return Path(self.working_directory, named).resolve()
 
-    def fetch(self, *references: str, remote: str) -> None:
+    def fetch(
+        self, *references: str, remote: str, options: tuple[GitOption, ...] = ()
+    ) -> None:
         """
         Refresh what this checkout knows about a remote.
 
         :param remote: The remote to fetch from.
         :param references: The branches to fetch, all of them when none is named.
+        :param options: What else git is told about the fetch.
         """
-        self.run("fetch", GitOption.QUIET, remote, *references)
+        self.run(
+            "fetch",
+            GitOption.QUIET,
+            *options,
+            GitOption.END_OF_OPTIONS,
+            remote,
+            *references,
+        )
 
     def fetch_branch(
         self, *, location: str, branch: str, tracking_remote: str
@@ -633,6 +643,7 @@ class GitCommandRunner:
             "fetch",
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.END_OF_OPTIONS,
             location,
             f"+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}",
         )
@@ -1074,6 +1085,7 @@ class GitCommandRunner:
             "push",
             GitOption.QUIET,
             *proposed.lease_options,
+            GitOption.END_OF_OPTIONS,
             proposed.remote,
             proposed.refspec,
         )

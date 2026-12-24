@@ -81,7 +81,11 @@ from basstler_testing.constants.environment import (
     ScrubbedEnvironmentPrefix,
     SearchPathVariable,
 )
-from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
+from basstler_testing.constants.notes import (
+    ClaudeLocalSection,
+    RepositoryAddressSample,
+    ScratchBranch,
+)
 from basstler_testing.constants.paths import (
     DatasetLocation,
     PlaybookSnippet,
@@ -566,7 +570,8 @@ def pointing_origin(session_start_repository: ScratchRepository) -> ScratchRepos
             ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
         }
     )
-    point_origin_at(repository, str(repository.notes_remote_path))
+    repository.serve_url_from_notes_remote(clone_url=RepositoryAddressSample.URL)
+    point_origin_at(repository, RepositoryAddressSample.URL)
     return repository
 
 
@@ -610,7 +615,7 @@ def test_a_fresh_clone_loads_the_notes_of_the_repository_origin_points_to(
     assert summary_value(
         result.stdout, SummaryLine.NOTES_REPOSITORY
     ) == summary_message(
-        SummaryMessage.NOTES_REPOSITORY_FOLLOWED, str(pointing_origin.notes_remote_path)
+        SummaryMessage.NOTES_REPOSITORY_FOLLOWED, RepositoryAddressSample.URL
     )
 
 
@@ -623,9 +628,12 @@ def test_every_later_notes_read_and_write_goes_to_the_repository_origin_points_t
     """
     run_session_start(pointing_origin)
 
-    assert pointing_origin.configuration_value(
-        variable_name=ConfigurationVariable.NOTES_REMOTE
-    ) == str(pointing_origin.notes_remote_path)
+    assert (
+        pointing_origin.configuration_value(
+            variable_name=ConfigurationVariable.NOTES_REMOTE
+        )
+        == RepositoryAddressSample.URL
+    )
 
 
 def test_the_followed_pointer_is_recorded_where_the_package_reads_it(
@@ -744,11 +752,14 @@ def test_a_pointer_back_to_origin_from_the_notes_repository_is_never_followed(
         result.stdout, SummaryLine.NOTES_REPOSITORY
     ) == summary_message(
         SummaryMessage.NOTES_REPOSITORY_SECOND_POINTER,
-        str(pointing_origin.notes_remote_path),
+        RepositoryAddressSample.URL,
     )
-    assert pointing_origin.configuration_value(
-        variable_name=ConfigurationVariable.NOTES_REMOTE
-    ) == str(pointing_origin.notes_remote_path)
+    assert (
+        pointing_origin.configuration_value(
+            variable_name=ConfigurationVariable.NOTES_REMOTE
+        )
+        == RepositoryAddressSample.URL
+    )
 
 
 POINTER_TOKEN = "a-token-of-no-known-shape"

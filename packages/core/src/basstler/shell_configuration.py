@@ -20,6 +20,7 @@ from basstler.locations import (
     RepositoryStateLocation,
 )
 from basstler.plugin_root import PluginRoot
+from basstler.repository_address import RepositoryAddress
 from basstler.text_file import TextFile
 
 
@@ -348,7 +349,7 @@ class PersonalNotesSettingSpecification:
         """
         :param project_root: The clone session start followed the pointer in.
         :return: The value session start last recorded from the pointer, or ``None``
-            when it recorded none.
+            when it recorded none that names a repository.
         """
         if self.pointer_record is None:
             return None
@@ -358,7 +359,14 @@ class PersonalNotesSettingSpecification:
         record = Path(project_root, common_directory) / self.pointer_record
         if not record.is_file():
             return None
-        return TextFile(path=record).read().strip() or None
+        recorded = TextFile(path=record).read().strip()
+        configured_url = git_value(
+            project_root, "config", "--get", f"remote.{recorded}.url"
+        )
+        is_followed = RepositoryAddress(text=recorded).can_be_pointed_to(
+            configured_url=configured_url
+        )
+        return recorded if is_followed else None
 
 
 class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):
