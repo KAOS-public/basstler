@@ -216,4 +216,4 @@
 ## Releases
 <!-- from ReleasesRules in basstler/code_rules/rules/project.py -->
 - No file carries the version: the release workflow tags the merge commit, and `hatch-vcs` reads the version from that tag
-- Every pull request decides its release: label it `release:minor` for a new feature or capability, `release:major` for a breaking change (removed or renamed commands, flags, files or settings a user relies on), and leave it unlabelled for a patch. Say which and why in the description
+- Every pull request decides its release: label it `release:minor` for a new feature or capability, `release:major` for a breaking change (removed or renamed commands, flags, files or settings a user relies on), and leave it unlabelled for a patch. A user relies on a name when the user documentation tells people to type or write it. Say which and why in the description
