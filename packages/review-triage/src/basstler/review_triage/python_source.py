@@ -158,7 +158,7 @@ class NameBinding:
 
     readings_above: int = 0
     """
-    How many names the file reads before an import statement.
+    How many names the file reads before it.
     """
 
     def may_bind(self, *, name: str) -> bool:
@@ -214,22 +214,20 @@ class NameBindings:
             if binding.source is not None and binding.may_bind(name=bound_name)
         )
 
-    def successive_paths_of(self, *, bound_name: str) -> list[str | None]:
+    def rebindings_of(self, *, bound_name: str) -> tuple[NameBinding, ...]:
         """
         :param bound_name: A name the file may bind.
-        :return: What it may be bound to, one after the other: imports of the same thing
-            next to each other once, and ``None`` for each binding by other code.
+        :return: Every binding that may bind it, in order, none when all of them bind it
+            to the same thing; two modules of one package bind the same package.
         """
-        bound_paths = [
-            binding.bound_path
+        bindings = tuple(
+            replace(binding, source=binding.bound_path)
             for binding in self.bindings
             if binding.may_bind(name=bound_name)
-        ]
-        return [
-            bound_path
-            for bound_path_above, bound_path in itertools.pairwise([None, *bound_paths])
-            if bound_path is None or bound_path != bound_path_above
-        ]
+        )
+        if len({binding.bound_path for binding in bindings}) == 1:
+            return ()
+        return bindings
 
     def imports_found_by(self, reading: NameReading) -> frozenset[NameBinding]:
         """
@@ -266,8 +264,8 @@ class NameBindings:
             )
             if may_clash and (
                 imports != other_imports
-                or self.successive_paths_of(bound_name=bound_name)
-                != other.successive_paths_of(bound_name=bound_name)
+                or self.rebindings_of(bound_name=bound_name)
+                != other.rebindings_of(bound_name=bound_name)
             ):
                 return False
         return Counter(map(self.imports_found_by, self.readings)) == Counter(

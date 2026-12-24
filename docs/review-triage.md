@@ -14,9 +14,9 @@ to the reviewer.
 
 It runs nothing and opens no other file, so a mechanical import can still break
 something. Examples it does not see: an imported module that registers something, or
-needs `sys.path` or `os.environ` set first; a name read by another file, a doctest, or
-as an attribute of a class or package; an import moved past `return`, `break`,
-`continue` or `raise`.
+needs `sys.path` or `os.environ` set first; a name read by another file, a doctest, only
+through `locals()` or `globals()`, or as an attribute of a class or package; an import
+moved past `return`, `break`, `continue` or `raise`.
 
 ## In another repository's CI
 

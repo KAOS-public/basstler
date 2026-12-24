@@ -104,6 +104,9 @@ def test_a_rename_the_pull_request_does_not_make_needs_review():
         FileSample.STAR_IMPORT_REPLACED_BY_NAMED,
         FileSample.CONDITIONAL_IMPORT_MOVED,
         FileSample.SUBMODULE_IMPORT_ALIASED,
+        FileSample.REPEATED_IMPORT_ADDED_ABOVE_CALL,
+        FileSample.REPEATED_IMPORT_ADDED_ABOVE_USE,
+        FileSample.REPEATED_IMPORT_MOVED_ABOVE_USE,
     ],
 )
 def test_an_import_change_that_may_rebind_a_name_needs_review(sample: FileSample):
