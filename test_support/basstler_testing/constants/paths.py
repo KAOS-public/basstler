@@ -1340,7 +1340,7 @@ class NestedMainWorkSnippet(PathEnumeration):
 
     COMMENTED_FOR_TOOLS = DIRECTORY / "commented-for-tools.py"
     """
-    Conditions whose lines hold a comment a tool reads.
+    Conditions the fix leaves to a person.
     """
 
 

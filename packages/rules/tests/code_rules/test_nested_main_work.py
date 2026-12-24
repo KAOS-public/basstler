@@ -19,7 +19,8 @@ from .marked_snippet import MarkedSnippet
 
 def test_a_condition_holding_the_main_work_is_reported():
     """
-    In a function, an asynchronous one and a loop, and before an ``else`` that raises.
+    In a function, an asynchronous one and a loop, and before an ``else`` that raises,
+    in a class body too.
     """
     snippet = MarkedSnippet(path=NestedMainWorkSnippet.NESTED)
     assert snippet.reported_lines(checker=NestedMainWorkChecker()) == (
@@ -35,10 +36,10 @@ def test_a_condition_that_leaving_early_would_not_improve_is_left_alone():
     assert snippet.reported_code(checker=NestedMainWorkChecker()) == []
 
 
-# %% a comment a tool reads
+# %% what the fix leaves
 
 
-def test_a_condition_with_a_comment_for_a_tool_is_reported_without_a_fix():
+def test_a_condition_the_fix_leaves_is_reported_without_it():
     """
     The report does not promise the fix.
     """
@@ -50,16 +51,20 @@ def test_a_condition_with_a_comment_for_a_tool_is_reported_without_a_fix():
     ] == [
         "if orders:  # pragma: no cover",
         "if orders.are_open:  # type: ignore[attr-defined]",
+        "if orders:  # rare  # pragma: no cover",
+        "if orders:",
+        "if orders:",
     ]
     assert [
         violation.description.endswith(f"`{CodeRulesCommand.FIX.invocation}` leaves it")
         for violation in checker.violations(path=path)
-    ] == [True, True]
+    ] == [True] * 5
 
 
-def test_the_fix_leaves_a_condition_with_a_comment_for_a_tool_as_it_is():
+def test_the_fix_leaves_those_conditions_as_they_are():
     """
-    Negating the condition would have the tool apply the comment to other code.
+    Changing one would move a comment a tool reads, or put a use of a global name before
+    its declaration.
     """
     source_file = EditablePythonSourceFile(
         path=NestedMainWorkSnippet.COMMENTED_FOR_TOOLS

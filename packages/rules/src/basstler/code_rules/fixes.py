@@ -5,13 +5,11 @@ them to a module.
 
 from __future__ import annotations
 
-import ast
 import inspect
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
-from functools import partial
 from pathlib import Path
 from types import ModuleType
 
@@ -34,9 +32,9 @@ from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.exceptions import (
     FixDoesNotConvergeError,
-    FixedCodeDoesNotParseError,
+    FixedCodeDoesNotCompileError,
 )
-from basstler.code_rules.parse_attempt import ParseAttempt
+from basstler.code_rules.compile_attempt import CompileAttempt
 from basstler.code_rules.source_project import SourceProject
 from basstler.locations import PackageLocation, WorkspaceLocation
 from basstler.python_module import PythonModule
@@ -329,7 +327,7 @@ class ModuleFix:
     no fewer of them, counting from one; none if every place is fixed.
     """
 
-    parse_error: SyntaxError | ValueError | None = None
+    compile_error: SyntaxError | ValueError | None = None
     """
     What makes the fixed module invalid Python; none when it is valid.
     """
@@ -356,14 +354,14 @@ class SourceFixer:
             restoring the module exactly.
         :raises FixDoesNotConvergeError: If a round of fixes leaves at least as many
             places breaking a rule as there were before it.
-        :raises FixedCodeDoesNotParseError: If the fixed module is not valid Python.
+        :raises FixedCodeDoesNotCompileError: If the fixed module is not valid Python.
         """
         module_fix = self.attempt_module(source_file=source_file)
         if module_fix.unsettled_lines:
             raise FixDoesNotConvergeError(lines=module_fix.unsettled_lines)
-        if module_fix.parse_error is not None:
-            raise FixedCodeDoesNotParseError(
-                path=source_file.path, parse_error=module_fix.parse_error
+        if module_fix.compile_error is not None:
+            raise FixedCodeDoesNotCompileError(
+                path=source_file.path, compile_error=module_fix.compile_error
             )
         return module_fix.applied
 
@@ -404,7 +402,7 @@ class SourceFixer:
                 result=module, inverse=ActionPlan(actions=tuple(reversed(inverses)))
             ),
             unsettled_lines=unsettled_lines,
-            parse_error=ParseAttempt(parse=partial(ast.parse, module.code)).error,
+            compile_error=CompileAttempt(source_code=module.code).error,
         )
 
     def places(self, *, module: libcst.Module, path: Path) -> list[FixablePlace]:

@@ -15,7 +15,7 @@ from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.exceptions import (
     FixDoesNotConvergeError,
-    FixedCodeDoesNotParseError,
+    FixedCodeDoesNotCompileError,
 )
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.instructions import AgentsInstructions
@@ -142,13 +142,13 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
                     source_file.path.as_posix(),
                     FixDoesNotConvergeError(lines=module_fix.unsettled_lines),
                 )
-            elif module_fix.parse_error is not None:
+            elif module_fix.compile_error is not None:
                 found_violations = True
                 logger.error(
                     "Left %s as it is: %s",
                     source_file.path.as_posix(),
-                    FixedCodeDoesNotParseError(
-                        path=source_file.path, parse_error=module_fix.parse_error
+                    FixedCodeDoesNotCompileError(
+                        path=source_file.path, compile_error=module_fix.compile_error
                     ),
                 )
             elif source != source_file.read():

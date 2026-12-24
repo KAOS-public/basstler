@@ -36,7 +36,7 @@ class FixDoesNotConvergeError(DataclassException, RuntimeError):
 
 
 @dataclass(kw_only=True)
-class FixedCodeDoesNotParseError(DataclassException, RuntimeError):
+class FixedCodeDoesNotCompileError(DataclassException, RuntimeError):
     """
     Raised when fixing turns a file into code that is not valid Python.
     """
@@ -46,13 +46,13 @@ class FixedCodeDoesNotParseError(DataclassException, RuntimeError):
     The file, which is left as it was.
     """
 
-    parse_error: SyntaxError | ValueError
+    compile_error: SyntaxError | ValueError
     """
     What is wrong with the fixed code.
     """
 
     def error_message(self) -> str:
-        return f"the fixes would leave {self.path} invalid: {self.parse_error}"
+        return f"the fixes would leave {self.path} invalid: {self.compile_error}"
 
     def suggest_correction(self) -> str:
         return (

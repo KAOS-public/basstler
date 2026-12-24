@@ -1,6 +1,6 @@
 """
-Finds the main work of a function or loop nested in a condition whose other case only
-leaves it, and fixes it by leaving early instead.
+Finds the main work of a block nested in a condition whose other case only leaves the
+block, and fixes it by leaving early instead.
 """
 
 from __future__ import annotations
@@ -267,29 +267,43 @@ class BlockSyntax:
     @cached_property
     def nesting_condition(self) -> libcst.If | None:
         """
-        The first of :attr:`nesting_conditions` that leaving early replaces; none when
+        The first of :attr:`nesting_conditions` that the fix can replace; none when
         there is none.
         """
         return next(
             (
                 condition
                 for condition in self.nesting_conditions
-                if not self.has_comment_for_a_tool(condition=condition)
+                if self.reason_to_leave(condition=condition) is None
             ),
             None,
         )
 
     @staticmethod
-    def has_comment_for_a_tool(*, condition: libcst.If) -> bool:
+    def reason_to_leave(*, condition: libcst.If) -> str | None:
         """
         :param condition: A condition whose statements are on lines of their own.
-        :return: Whether a tool reads the comment on its line, which it would apply to
-            other code once the condition is negated.
+        :return: Why leaving early would change what the code means to Python or to a
+            tool, as one clause; none when it would not.
         """
-        comment = condition.body.header.comment
-        return comment is not None and bool(
-            SourceProse.tool_directive.match(comment.value)
-        )
+        if condition.orelse is not None and matchers.findall(
+            condition.body, matchers.OneOf(matchers.Global(), matchers.Nonlocal())
+        ):
+            return "it declares a name that its other case would then use first"
+        headers = [condition.body.header]
+        if condition.orelse is not None:
+            headers.append(condition.orelse.body.header)
+        if any(
+            SourceProse.tool_directive.match(f"#{part}")
+            for header in headers
+            if header.comment is not None
+            for part in header.comment.value.split("#")[1:]
+        ):
+            return (
+                "a tool applies the comment on its `if` or `else` line to the code "
+                "below that line"
+            )
+        return None
 
     @cached_property
     def nesting_conditions(self) -> tuple[libcst.If, ...]:
@@ -366,7 +380,7 @@ class BlockSyntax:
     @property
     def leaving_early(self) -> BlockSyntax:
         """
-        The block with nothing left that :attr:`nesting_condition` names.
+        This block once every condition the fix can replace is replaced.
         """
         flattened = self
         while flattened.nesting_condition is not None:
@@ -441,7 +455,7 @@ class NestedMainWork(Specification):
 
     syntax: BlockSyntax
     """
-    The block with what leaves it early.
+    What is known of the block, from which its replacement is built.
     """
 
     condition_location: CodeRange
@@ -483,8 +497,8 @@ class GuardClauseFix(CodeFix[NestedMainWork]):
 @dataclass(frozen=True, kw_only=True)
 class NestedMainWorkChecker(FixableChecker[NestedMainWork]):
     """
-    Finds the conditions that hold the main work of a function or loop, though their
-    other case only leaves it.
+    Finds the conditions that hold the main work of their block, though their other case
+    only leaves it.
     """
 
     fewest_statements: int = 4
@@ -519,15 +533,15 @@ class NestedMainWorkChecker(FixableChecker[NestedMainWork]):
     @override
     def unfixable_places(self, *, module: PositionedModule) -> Iterator[UnfixablePlace]:
         """
-        :meth:`FixableChecker.unfixable_places`: conditions with a comment a tool reads.
+        :meth:`FixableChecker.unfixable_places`: conditions that leaving early would
+        change the meaning of.
         """
         for syntax in self.blocks(module=module):
             for condition in syntax.nesting_conditions:
-                if syntax.has_comment_for_a_tool(condition=condition):
+                reason = syntax.reason_to_leave(condition=condition)
+                if reason is not None:
                     yield UnfixablePlace(
-                        location=module.positions[condition],
-                        reason="a tool applies the comment on its line to the code "
-                        "it holds",
+                        location=module.positions[condition], reason=reason
                     )
 
     def blocks(self, *, module: PositionedModule) -> Iterator[BlockSyntax]:

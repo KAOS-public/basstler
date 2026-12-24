@@ -18,7 +18,7 @@ from basstler.code_modification.specification import Specification
 from basstler.code_rules import rules
 from basstler.code_rules.exceptions import (
     FixDoesNotConvergeError,
-    FixedCodeDoesNotParseError,
+    FixedCodeDoesNotCompileError,
 )
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
@@ -241,8 +241,39 @@ def test_a_fix_whose_result_is_not_valid_python_raises():
     the file.
     """
     path = CodeModificationSnippet.PRINT_CALL
-    with pytest.raises(FixedCodeDoesNotParseError) as refusal:
+    with pytest.raises(FixedCodeDoesNotCompileError) as refusal:
         SourceFixer(checkers=(InvalidlyFixedPrintCallChecker(),)).fix_module(
             source_file=EditablePythonSourceFile(path=path)
         )
     assert refusal.value.path == path
+
+
+class MisplacedYieldFix(UnchangingFix):
+    """
+    A fix whose result has a syntax tree but cannot be compiled.
+    """
+
+    def replacement(self, *, specification: Specification) -> libcst.CSTNode:
+        return libcst.Yield()
+
+
+class MisplacedYieldChecker(PrintCallChecker):
+    """
+    Reports every call of :func:`print`, with a fix that yields outside a function.
+    """
+
+    @classproperty
+    def fix(cls) -> CodeFix[Specification]:
+        return MisplacedYieldFix()
+
+
+def test_a_fix_whose_result_cannot_be_compiled_raises():
+    """
+    Code Python refuses to compile is not valid, though it parses.
+    """
+    with pytest.raises(FixedCodeDoesNotCompileError):
+        SourceFixer(checkers=(MisplacedYieldChecker(),)).fix_module(
+            source_file=EditablePythonSourceFile(
+                path=CodeModificationSnippet.PRINT_CALL
+            )
+        )
