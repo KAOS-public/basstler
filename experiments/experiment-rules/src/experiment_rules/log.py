@@ -8,7 +8,7 @@ from collections import Counter
 from collections.abc import Iterable
 from datetime import date
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Any, get_args, get_type_hints
 
 from pydantic import Field
 
@@ -160,6 +160,20 @@ class ExperimentLog(Record):
                 *self.forecasts,
             )
         )
+
+    @classmethod
+    def complete_entries(cls, *, data: Any) -> Iterable[Record]:
+        """
+        :param data: What was read from a log, complete or not.
+        :return: The entries in it that are complete themselves.
+        """
+        for name, entries_type in get_type_hints(cls).items():
+            entry_type = next(iter(get_args(entries_type)), None)
+            entries = data.get(name) if isinstance(data, dict) else None
+            if name in cls.__pydantic_fields__ and isinstance(entries, list):
+                for entry in entries:
+                    if not entry_type.shape_problems(data=entry, place=name):
+                        yield entry_type.from_data(data=entry)
 
     def link_problems(self, *, plan: Plan, place: str) -> Iterable[Problem]:
         """

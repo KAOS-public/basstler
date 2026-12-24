@@ -12,10 +12,12 @@ from abc import ABC, abstractmethod
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
 from typing import Any
 
-from experiment_rules.experiment import Experiment, ExperimentFile, ReadRecord
+from experiment_rules.experiment import Experiment, ExperimentFile
+from experiment_rules.file_content import JSONContent, parse_yaml
 from experiment_rules.log import ExperimentLog
 from experiment_rules.plan import Plan, RunKey, SavedFileKind
 from experiment_rules.record import Problem
@@ -153,7 +155,8 @@ class PlanCameFirst(RuleCheck):
             ):
                 yield Problem(
                     read.place,
-                    f"names the commit {commit[:10]}, which is not before it",
+                    f"names the commit {commit[:10]}, which is not in the history "
+                    "before it. A squash or rebase loses this order",
                 )
                 continue
             if repository.content_identifier(commit=commit, path=plan_path) != plan_now:
@@ -164,7 +167,7 @@ class PlanCameFirst(RuleCheck):
         yield from self._unlisted_changes()
 
     def _changed_files(self) -> dict[PurePosixPath, str]:
-        """:return: The files changed since a run was made, each with such a run."""
+        """:return: The files changed since a run, each with such a run."""
         experiment = self.experiment
         commits = {
             run.code_commit: name
@@ -173,11 +176,7 @@ class PlanCameFirst(RuleCheck):
                 ancestor=run.code_commit, descendant=experiment.commit
             )
         }
-        records = {
-            PurePosixPath(place)
-            for place in ExperimentFile
-            if place is not ExperimentFile.RUN_RECORD
-        }
+        records = {PurePosixPath(place) for place in ExperimentFile}
         return {
             path: name
             for commit, name in commits.items()
@@ -197,7 +196,7 @@ class PlanCameFirst(RuleCheck):
             if path not in listed:
                 yield Problem(
                     path.as_posix(),
-                    f"changed after run {run} was made; {ExperimentFile.LOG} does not "
+                    f"is new or changed since run {run} was made; {ExperimentFile.LOG} does not "
                     "list the change",
                 )
 
@@ -227,8 +226,23 @@ class RunsAreComplete(RuleCheck):
         """
         if not self.experiment.runs:
             yield Problem(f"{ExperimentFile.RUNS}/", "is not committed or holds no run")
-        for read in self.experiment.runs.values():
+        named = set()
+        for name, read in self.experiment.runs.items():
             yield from read.problems
+            folder = self.experiment.copy / ExperimentFile.RUNS / name
+            named.add(folder / ExperimentFile.RUN_RECORD)
+            if read.record:
+                files = read.record.files.values()
+                named |= {folder / file.path for file in files}
+                for file in files:
+                    yield from file.problems(run_folder=folder, place=read.place)
+        for path in sorted((self.experiment.copy / ExperimentFile.RUNS).rglob("*")):
+            if path.is_file() and path not in named:
+                yield Problem(
+                    path.relative_to(self.experiment.copy).as_posix(),
+                    f"is not named in a {ExperimentFile.RUN_RECORD}, so it may change "
+                    "unseen; name it there or move it out",
+                )
 
     def problems_under(self, *, plan: Plan) -> Iterable[Problem]:
         counted = {run.solution for run in self.experiment.counted_runs.values()}
@@ -239,16 +253,15 @@ class RunsAreComplete(RuleCheck):
         for name, run in self.experiment.counted_runs.items():
             place = self.experiment.record_place(run=name)
             run_folder = (self.experiment.copy / place).parent
-            broken = [
+            is_broken = any(
                 problem
                 for file in run.files.values()
                 for problem in file.problems(run_folder=run_folder, place=place)
-            ]
-            yield from broken
+            )
             for kind in plan.needed_files(solution_identifier=run.solution):
                 if kind not in run.files:
                     yield Problem(f"{place}: files", f"lacks {kind}")
-            if SavedFileKind.DECISIONS in run.files and not broken:
+            if SavedFileKind.DECISIONS in run.files and not is_broken:
                 yield from run.decision_problems(run_folder=run_folder, place=place)
             for path, count in Counter(
                 file.path for file in run.files.values()
@@ -302,6 +315,28 @@ class NoRunIsHidden(RuleCheck):
                 f"allows {plan.cost_limit.amount:g} {plan.cost_limit.unit}; "
                 f"the runs cost {cost:g}",
             )
+        yield from self._other_places(plan=plan)
+
+    def _other_places(self, *, plan: Plan) -> Iterable[Problem]:
+        """
+        :param plan: The experiment's plan.
+        :return: The other folders this experiment has or had a plan in.
+        """
+        repository = self.experiment.repository
+        versions = repository.versions(
+            commit=self.experiment.commit,
+            pathspec=f":(top,glob)**/{ExperimentFile.PLAN}",
+        )
+        own_path = self.experiment.folder / ExperimentFile.PLAN
+        for version in versions:
+            if version.is_deletion or version.path == own_path:
+                continue
+            content = os.fsdecode(repository.content(version=version))
+            if f"experiment: {plan.experiment}" in content.splitlines():
+                yield Problem(
+                    version.path.as_posix(),
+                    f"plans {plan.experiment} too, now or earlier; its runs count as well",
+                )
 
     def _reasons(self) -> dict[RunKey, str]:
         """:return: The runs that do not count, each with the reason."""
@@ -366,13 +401,10 @@ class ResultsAreRecomputed(RuleCheck):
         """
         The missing results.
         """
-        if self.experiment.results is None:
-            yield Problem(
-                ExperimentFile.RESULTS, "is not committed or has no named parts"
-            )
+        return self.experiment.results.problems
 
     def problems_under(self, *, plan: Plan) -> Iterable[Problem]:
-        written = self.experiment.results
+        written = self.experiment.results.value
         if written is None:
             return
         yield from self._content_problems(plan=plan, written=written)
@@ -387,12 +419,16 @@ class ResultsAreRecomputed(RuleCheck):
         without_runs = self._recomputed(plan=plan, missing=ExperimentFile.RUNS)
         if first.stdout == without_runs.stdout:
             yield Problem(place, "prints the same without the runs, so it ignores them")
+        printed = JSONContent.parse(content=first.stdout, place=place)
+        if printed.problems:
+            yield Problem(place, "prints more than one JSON text, or a key twice")
+            return
         before = dict(self._values(value=written))
-        after = dict(self._values(value=json.loads(first.stdout)))
-        for name in sorted(before.keys() | after.keys()):
+        after = dict(self._values(value=printed.value))
+        for name in sorted(before.keys() | after.keys(), key=str):
             if before.get(name) != after.get(name):
                 yield Problem(
-                    f"{ExperimentFile.RESULTS}: {name}",
+                    f"{ExperimentFile.RESULTS}: {' > '.join(map(str, name))}",
                     f"says {before.get(name, 'nothing')}; "
                     f"the runs give {after.get(name, 'nothing')}",
                 )
@@ -426,19 +462,25 @@ class ResultsAreRecomputed(RuleCheck):
     ) -> subprocess.CompletedProcess[bytes]:
         """
         :param plan: The plan with the command.
-        :param missing: What is taken away besides the committed results.
-        :return: How the command ended in a fresh copy of the repository.
+        :param missing: What is taken away besides the results and the README.
+        :return: How the command ended in a fresh copy of the experiment's folder.
         """
         experiment = self.experiment
-        with experiment.repository.copy_of(commit=experiment.commit) as copy:
-            folder = copy / experiment.folder
-            (folder / ExperimentFile.RESULTS).unlink()
-            if missing is not ExperimentFile.RESULTS:
-                (folder / missing).rename(copy / f"{missing}-taken-away")
+        with (
+            TemporaryDirectory() as taken_away,
+            experiment.repository.copy_of(
+                commit=experiment.commit, folder=experiment.folder
+            ) as folder,
+        ):
+            for place in {missing, ExperimentFile.RESULTS, ExperimentFile.READ_ME}:
+                if (folder / place).exists():
+                    (folder / place).rename(Path(taken_away, place))
             return subprocess.run(plan.results_command, cwd=folder, capture_output=True)
 
     @classmethod
-    def _values(cls, *, value: Any, name: str = "") -> Iterator[tuple[str, str]]:
+    def _values(
+        cls, *, value: Any, name: tuple[str | int, ...] = ()
+    ) -> Iterator[tuple[tuple[str | int, ...], str]]:
         """
         :param value: A part of the results.
         :param name: The names that lead to it.
@@ -447,7 +489,7 @@ class ResultsAreRecomputed(RuleCheck):
         if isinstance(value, dict | list) and value:
             parts = value.items() if isinstance(value, dict) else enumerate(value)
             for key, part in parts:
-                yield from cls._values(value=part, name=f"{name}.{key}".strip("."))
+                yield from cls._values(value=part, name=(*name, key))
         else:
             yield name, json.dumps(value)
 
@@ -484,21 +526,23 @@ class FindingsAreLinked(RuleCheck):
         :return: The entries of earlier logs that are changed or gone.
         """
         reported = set()
+        explained = {
+            change.what for change in log.changes if change.about == ExperimentFile.LOG
+        }
         for version in self.experiment.versions(place=ExperimentFile.LOG):
-            if version.is_deletion:
+            commit = version.commit[:10]
+            if version.is_deletion or any(commit in what for what in explained):
                 continue
-            content = self.experiment.repository.output(
-                "cat-file", "blob", version.content_identifier
+            data = parse_yaml(
+                content=self.experiment.repository.content(version=version),
+                place=f"{ExperimentFile.LOG} in the earlier commit {commit}",
             )
-            data = ReadRecord.parsed(content=content, place=ExperimentFile.LOG)
-            if ExperimentLog.shape_problems(data=data, place=ExperimentFile.LOG):
-                continue
-            earlier = ExperimentLog.from_data(data=data)
-            for entry in earlier.entries - log.entries - reported:
+            earlier = set(ExperimentLog.complete_entries(data=data))
+            for entry in earlier - log.entries - reported:
                 reported.add(entry)
                 yield Problem(
                     ExperimentFile.LOG,
-                    f"no longer holds an entry of commit {version.commit[:10]}: {entry}",
+                    f"no longer holds an entry of commit {commit}: {entry}",
                 )
 
     def facts(self, *, plan: Plan) -> Iterable[str]:

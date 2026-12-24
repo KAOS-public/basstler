@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
+from experiment_rules.exceptions import GitFailed
+
 # %% versions
 
 
@@ -49,6 +51,14 @@ class FileVersion:
 # %% the repository
 
 
+def literal_pathspec(*, path: PurePosixPath) -> str:
+    """
+    :param path: A file or folder, seen from the repository's root.
+    :return: Git's pathspec for exactly this path.
+    """
+    return f":(top,literal){'/'.join(path.parts)}"
+
+
 @dataclass(frozen=True)
 class Repository:
     """
@@ -76,9 +86,10 @@ class Repository:
             [
                 "git",
                 "--no-replace-objects",
-                "--literal-pathspecs",
                 "-c",
-                "core.quotePath=false",
+                "core.autocrlf=false",
+                "-c",
+                "core.eol=lf",
                 *arguments,
             ],
             cwd=self.root,
@@ -88,10 +99,14 @@ class Repository:
     def output(self, *arguments: str) -> bytes:
         """
         :param arguments: What follows ``git``.
-        :raises subprocess.CalledProcessError: If the command fails.
+        :raises GitFailed: If the command fails.
         """
         finished = self.attempt(*arguments)
-        finished.check_returncode()
+        if finished.returncode:
+            raise GitFailed(
+                command=" ".join(arguments),
+                message=os.fsdecode(finished.stderr).strip(),
+            )
         return finished.stdout
 
     def text(self, *arguments: str) -> str:
@@ -110,14 +125,13 @@ class Repository:
         lines = listed.read_bytes().split() if listed.is_file() else ()
         return frozenset(os.fsdecode(line) for line in lines)
 
-    def versions(self, *, commit: str, path: PurePosixPath) -> tuple[FileVersion, ...]:
+    def versions(self, *, commit: str, pathspec: str) -> tuple[FileVersion, ...]:
         """
         :param commit: Where the history ends.
-        :param path: A file or a folder.
+        :param pathspec: The files, as git's pathspec.
         :return: Every version of the files there, the newest first.
         """
-        marker = "commit "
-        lines = self.text(
+        listed = self.text(
             "log",
             "--full-history",
             "--topo-order",
@@ -126,26 +140,33 @@ class Repository:
             "--raw",
             "--no-abbrev",
             "--no-renames",
-            f"--format={marker}%H",
+            "-z",
+            "--format=%H",
             commit,
             "--",
-            path.as_posix(),
-        ).splitlines()
+            pathspec,
+        )
         versions = []
         changing_commit = ""
-        for line in filter(None, lines):
-            if line.startswith(marker):
-                changing_commit = line.removeprefix(marker)
+        parts = (part.lstrip("\n") for part in listed.split("\0"))
+        for part in filter(None, parts):
+            if not part.startswith(":"):
+                changing_commit = part
                 continue
-            change, changed_path = line.split("\t", maxsplit=1)
             versions.append(
                 FileVersion(
                     commit=changing_commit,
-                    path=PurePosixPath(changed_path),
-                    content_identifier=change.split()[3],
+                    path=PurePosixPath(next(parts)),
+                    content_identifier=part.split()[3],
                 )
             )
         return tuple(versions)
+
+    def content(self, *, version: FileVersion) -> bytes:
+        """
+        :param version: A version that is no deletion.
+        """
+        return self.output("cat-file", "blob", version.content_identifier)
 
     def is_ancestor(self, *, ancestor: str, descendant: str) -> bool:
         """
@@ -172,30 +193,37 @@ class Repository:
         :param commit: The earlier commit.
         :param now: The later commit.
         :param folder: Where to look.
-        :return: The files that were there and are different or gone, seen from the folder.
+        :return: The files that are new, different or gone, seen from the folder.
         """
         listed = self.text(
             "diff",
             "--name-only",
             "--no-renames",
-            "--diff-filter=a",
+            "-z",
             commit,
             now,
             "--",
-            folder.as_posix(),
+            literal_pathspec(path=folder),
         )
         return tuple(
-            PurePosixPath(line).relative_to(folder) for line in listed.splitlines()
+            PurePosixPath(path).relative_to(folder)
+            for path in filter(None, listed.split("\0"))
         )
 
     @contextmanager
-    def copy_of(self, *, commit: str) -> Iterator[Path]:
+    def copy_of(self, *, commit: str, folder: PurePosixPath) -> Iterator[Path]:
         """
+        Links are left out, because what they lead to can change unseen.
+
         :param commit: The commit to copy.
-        :return: A new folder that holds what is committed there and nothing else.
+        :param folder: The folder to copy.
+        :return: A new folder that holds the files committed there and nothing else.
         """
-        with TemporaryDirectory(prefix="experiment-rules-") as folder:
-            archive = io.BytesIO(self.output("archive", "--format=tar", commit))
-            with tarfile.open(fileobj=archive) as files:
-                files.extractall(folder, filter="data")
-            yield Path(folder)
+        with TemporaryDirectory(prefix="experiment-rules-") as copy:
+            content = self.output(
+                "archive", "--format=tar", commit, "--", literal_pathspec(path=folder)
+            )
+            with tarfile.open(fileobj=io.BytesIO(content)) as archive:
+                files = [member for member in archive if not member.issym()]
+                archive.extractall(copy, members=files, filter="data")
+            yield Path(copy) / folder

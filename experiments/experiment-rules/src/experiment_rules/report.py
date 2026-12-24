@@ -101,12 +101,12 @@ class Report:
         relative = PurePosixPath(
             folder.resolve().relative_to(repository.root.resolve()).as_posix()
         )
-        with repository.copy_of(commit=commit) as copy:
+        with repository.copy_of(commit=commit, folder=relative) as copy:
             experiment = Experiment(
                 repository=repository,
                 commit=commit,
                 folder=relative,
-                copy=copy / relative,
+                copy=copy,
             )
             plan = experiment.plan.record
             outcomes = tuple(

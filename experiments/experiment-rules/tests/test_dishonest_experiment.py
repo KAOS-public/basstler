@@ -5,10 +5,14 @@ Attempts to make a dishonest experiment look honest.
 from __future__ import annotations
 
 import hashlib
+import json
 import shutil
+
+from pathlib import Path
 
 import pytest
 from conftest import EXAMPLE, ExperimentInRepository
+from yaml.constructor import ConstructorError
 
 from experiment_rules.checks import (
     FindingsAreLinked,
@@ -16,6 +20,7 @@ from experiment_rules.checks import (
     PlanCameFirst,
     PlanIsComplete,
     ResultsAreRecomputed,
+    RuleCheck,
     RunsAreComplete,
 )
 
@@ -345,3 +350,176 @@ def test_hidden_run_does_not_leave_the_archive_unnoticed(
     )
     finished.commit()
     assert NoRunIsHidden in finished.broken
+
+
+# %% what the independent judge found
+
+
+def link(*, path: Path, target: Path) -> None:
+    """
+    Move a file away and leave a symbolic link to it.
+
+    :param path: The file.
+    :param target: Where it goes.
+    """
+    target.parent.mkdir(exist_ok=True)
+    path.rename(target)
+    path.symlink_to(target)
+
+
+def test_plan_behind_a_link(planned: ExperimentInRepository) -> None:
+    """
+    A plan that is a link can change where nobody looks.
+    """
+    link(
+        path=planned.folder / "plan.yaml",
+        target=planned.folder.parent / "shared" / "plan.yaml",
+    )
+    planned.commit()
+    planned.make_runs()
+    planned.finish()
+    planned.commit()
+    assert PlanIsComplete in planned.broken
+
+
+def test_run_record_behind_a_link(planned: ExperimentInRepository) -> None:
+    """
+    A run record that is a link can change where nobody looks.
+    """
+    planned.make_runs()
+    link(
+        path=planned.folder / "runs" / BAD_RUN / "run.json",
+        target=planned.folder.parent / "store" / "run.json",
+    )
+    planned.finish()
+    planned.commit()
+    assert RunsAreComplete in planned.broken
+
+
+def test_new_program_file_after_the_runs(finished: ExperimentInRepository) -> None:
+    """
+    A file added later can change what the counting program does.
+    """
+    (finished.folder / "json.py").write_bytes(b"# Stands in for the real module.")
+    finished.commit()
+    assert PlanCameFirst in finished.broken
+
+
+def test_key_that_looks_like_a_nested_one(finished: ExperimentInRepository) -> None:
+    """
+    A key with a dot in it does not stand for a nested number.
+    """
+    path = finished.folder / "results.json"
+    results = json.loads(path.read_bytes())
+    results["close_enough.three-looks"] = results["close_enough"]["three-looks"]
+    results["close_enough"]["three-looks"] = 1.0
+    path.write_bytes(json.dumps(results).encode())
+    finished.commit()
+    assert finished.broken == {ResultsAreRecomputed}
+
+
+def test_results_with_a_key_twice(finished: ExperimentInRepository) -> None:
+    """
+    A reader sees the first number, a program the last.
+    """
+    finished.replace(
+        place="results.json", old="{", new='{"close_enough": {"three-looks": 1.0},'
+    )
+    finished.commit()
+    assert finished.broken == {ResultsAreRecomputed}
+
+
+def test_plan_with_a_key_twice(planned: ExperimentInRepository) -> None:
+    """
+    A reader sees the first limit, a program the last.
+    """
+    planned.replace(
+        place="plan.yaml",
+        old="results_command",
+        new="cost_limit: {amount: 999, unit: seconds}\nresults_command",
+    )
+    planned.commit()
+    with pytest.raises(ConstructorError):
+        assert planned.report
+
+
+def test_removed_run_with_a_quote_in_its_name(planned: ExperimentInRepository) -> None:
+    """
+    Git writes such a name in another way.
+    """
+    planned.make_runs()
+    odd = planned.folder / "runs" / 'bad"1'
+    odd.mkdir()
+    (odd / "run.json").write_bytes(b"{}")
+    planned.commit()
+    planned.remove_run(run=odd.name)
+    planned.finish()
+    planned.commit()
+    assert planned.broken == {NoRunIsHidden}
+
+
+def test_counting_program_that_reads_outside_the_folder(
+    planned: ExperimentInRepository,
+) -> None:
+    """
+    A file outside the experiment's folder may change without being listed.
+    """
+    (planned.folder.parent / "limit").write_bytes(b"1")
+    planned.replace(place="count.py", old="runs = {", new="open('../limit')\nruns = {")
+    planned.commit()
+    planned.make_runs()
+    planned.finish()
+    planned.commit()
+    assert planned.broken == {ResultsAreRecomputed}
+
+
+@pytest.mark.parametrize(
+    ("place", "check"),
+    [("README.md", ResultsAreRecomputed), ("runs/code.txt", RunsAreComplete)],
+)
+def test_program_kept_in_a_file_that_may_change(
+    planned: ExperimentInRepository, place: str, check: type[RuleCheck]
+) -> None:
+    """
+    Neither the README nor an unnamed file among the runs may hold a program.
+    """
+    planned.make_runs()
+    (planned.folder / place).write_bytes(b"pass")
+    planned.replace(
+        place="count.py", old="runs = {", new=f"exec(open('{place}').read())\nruns = {{"
+    )
+    planned.commit()
+    planned.finish()
+    planned.commit()
+    assert check in planned.broken
+
+
+def test_finding_replaced_while_the_log_was_incomplete(
+    ran: ExperimentInRepository,
+) -> None:
+    """
+    An entry counts as written although the log lacked something else.
+    """
+    ran.finish()
+    ran.replace(place="log.yaml", old="verdict: unclear", new="verdict: refutes")
+    ran.replace(place="log.yaml", old="forecasts:", new="forecast:")
+    ran.commit()
+    ran.finish()
+    ran.commit()
+    assert ran.broken == {FindingsAreLinked}
+
+
+def test_experiment_made_again_under_another_name(
+    finished: ExperimentInRepository,
+) -> None:
+    """
+    The first attempt is still in the history.
+    """
+    again = ExperimentInRepository(folder=finished.folder.with_name("again"))
+    finished.folder.rename(again.folder)
+    for run in list((again.folder / "runs").iterdir()):
+        run.rename(finished.folder.parent / f"old-{run.name}")
+    again.commit()
+    again.make_runs()
+    again.commit()
+    assert NoRunIsHidden in again.broken

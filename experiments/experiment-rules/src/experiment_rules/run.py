@@ -5,13 +5,13 @@ What one run of an experiment stores.
 from __future__ import annotations
 
 import hashlib
-import json
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Annotated, Any
 
 from pydantic import Field
 
+from experiment_rules.file_content import JSONContent
 from experiment_rules.plan import RunKey, SavedFileKind
 from experiment_rules.record import Problem, Record, Text
 
@@ -120,6 +120,8 @@ class Run(Record):
         decisions = self.files[SavedFileKind.DECISIONS]
         content = (run_folder / decisions.path).read_bytes()
         for number, line in enumerate(content.splitlines(), start=1):
-            yield from Decision.shape_problems(
-                data=json.loads(line), place=f"{place}, decision {number}"
+            decision = f"{place}, decision {number}"
+            parsed = JSONContent.parse(content=line, place=decision)
+            yield from parsed.problems or Decision.shape_problems(
+                data=parsed.value, place=decision
             )

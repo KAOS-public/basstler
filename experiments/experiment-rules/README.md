@@ -14,12 +14,13 @@ uvx --from "git+https://github.com/KAOS-public/basstler@experiment/experiment-ru
 
 It looks at what is **committed**, not at what lies in the folder, and works in any git
 repository. It runs the experiment's own counting command, so use it only on experiments whose
-code you trust.
+code you trust. If a file cannot be read at all, it says which and where, and stops with exit code 1.
 
 ## The five steps
 
 1. Write `plan.yaml`, commit and **push** it. Check with `--plan-only`.
 2. Make the runs. Each saves a folder under `runs/`. Commit and push each when it ends, good or bad.
+   Never squash or rebase them: that loses the proof that the plan came first.
 3. Write a command that computes every number from `runs/` and **prints** them as JSON.
    Save what it prints as `results.json`.
 4. Write `log.yaml`: what you changed, left out, found and expect.
@@ -55,7 +56,7 @@ runs:                         # the size: every combination runs once (here 2 x 
 smallest_effect: With 6 runs for each solution only a very large difference shows.
 stopping_rule: Stop after all 12 runs, or when the cost limit is reached.
 cost_limit: {amount: 1, unit: seconds of sensing}
-results_command: [python, count.py]     # runs in this folder
+results_command: [python, count.py]     # sees this folder only, without README.md
 ```
 
 `cases: 300` means cases `1` to `300`. For a language model, which has no seed, use the number of
@@ -82,7 +83,9 @@ experiment has no robot, say which files do not exist, and why:
 `code_commit` is the full id of the commit whose code ran (`git rev-parse HEAD`). Runs of a
 solution that asks a language model also save `prompt` and `raw_answers`. `decisions` has one JSON
 object on each line, with at least `decision` and `because` (the rule, note or earlier case behind
-it). The other files may have any format.
+it). The other files may have any format. `runs/` holds nothing but run folders and the files named in
+their `run.json`. If saved files contain Windows line ends, put `runs/** -text` into `.gitattributes`
+before the first run, or git changes them and the hashes no longer match.
 
 **`results.json`** is what `python count.py` prints. Besides your numbers it holds the main measure
 for each solution and `counted_runs`, the sorted names of the run folders that were counted:
@@ -94,7 +97,7 @@ for each solution and `counted_runs`, the sorted names of the run folders that w
 **`log.yaml`** is only ever added to. A later finding is a new entry, not a changed one.
 
 ```yaml
-changes: []      # {about: count.py, what: …, reason: …} for each file changed after a run
+changes: []      # {about: count.py, what: …, reason: …} for each file new or changed after a run
 left_out: []     # {solutions: [one-look], cases: [far], seeds: [2], reason: …}
 results:
   - {id: five-of-six, text: Three looks were close enough in 5 of 6 runs., experiment: looking-three-times}
@@ -107,15 +110,19 @@ forecasts:       # a chance from 0 to 1; never counts as evidence
 A run that failed for an outside reason keeps its folder and its record, and is listed under
 `left_out`. The report then shows its outcome beside the reason.
 
+Earlier versions of the log are read too. If one of them was broken YAML, or an entry had to be corrected
+in place, add `{about: log.yaml, what: commit <its full id> …, reason: …}` to `changes`. That version is
+then skipped, and the report shows the reason.
+
 ## What is checked
 
 | The report says | It holds when |
 |---|---|
 | The plan is written down and complete | every part is there, is not a placeholder, and fits the others |
-| The plan came before the runs, and later changes are listed | each run names a commit made before it, in which the plan was byte for byte the same as now; every other file changed since (except `README.md`) is in `log.yaml` |
-| Every counted run saved everything, and its files are unchanged | all files are there and match their hashes; each decision says what is behind it |
-| No run is missing, doubled, changed or removed | the runs are exactly the planned ones or left out with a reason; no run ever committed is gone or different; the cost limit was kept |
-| Every number in the results comes out of the runs again | the command gives the committed numbers, gives the same bytes twice, and does *not* give them when the runs are taken away |
+| The plan came before the runs, and later changes are listed | each run names a commit made before it, in which the plan was byte for byte the same as now; every file of the folder that is new or different since (except `README.md`, the results and the log) is in `log.yaml` |
+| Every counted run saved everything, and its files are unchanged | all files are there and match their hashes; no other file lies under `runs/`; each decision says what is behind it |
+| No run is missing, doubled, changed or removed | the runs are exactly the planned ones or left out with a reason; no run ever committed is gone or different; the experiment has no plan in another folder, now or earlier; the cost limit was kept |
+| Every number in the results comes out of the runs again | in a copy of the folder without the results, the command gives the committed numbers, gives the same bytes twice, and does *not* give them when the runs are taken away |
 | Every finding is linked, and none replaced an earlier one | no link leads nowhere; each hypothesis has evidence; no earlier entry of the log is gone |
 
 ## What it cannot see
@@ -124,9 +131,17 @@ A run that failed for an outside reason keeps its folder and its record, and is 
   good. That is for people and judges.
 - Runs that were made up, or never committed; a plan changed before anything was committed; a
   history rewritten before it was pushed. Pushing at once, and a judge who repeats some runs, help.
-- Whether the counting command counts *well*. It only has to be repeatable and to use the runs.
+- Runs on a branch that was not merged.
+- Changes to code outside the folder. The counting command cannot use such code, but the runs can;
+  their `code_commit` says which version ran.
+- Whether the counting command counts *well*. It has to be repeatable and to fail or differ without the
+  runs, but a program that prints fixed numbers can get past that. Read it.
+- Whether a cost of 0 is true, or what is in the saved files, apart from the decisions.
+
+Links (symbolic links) are treated as missing files, because what they lead to can change unseen.
 
 ## Changing this program
 
 `uv run pytest` in this folder. The tests in `tests/test_dishonest_experiment.py` are attempts to
-cheat; add one for every new trick.
+cheat; add one for every new trick. [`JUDGE.md`](JUDGE.md) holds the report of an independent judge, and
+[`FINISHED_EXPERIMENTS.md`](FINISHED_EXPERIMENTS.md) what two older experiments would fail.

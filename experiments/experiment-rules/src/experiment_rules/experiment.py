@@ -4,19 +4,16 @@ An experiment as it is committed in its folder.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path, PurePosixPath
-from typing import Any
 
-import yaml
-
+from experiment_rules.file_content import JSONContent, parse_yaml
 from experiment_rules.log import ExperimentLog
 from experiment_rules.plan import Plan
 from experiment_rules.record import Problem, Record
-from experiment_rules.repository import FileVersion, Repository
+from experiment_rules.repository import FileVersion, Repository, literal_pathspec
 from experiment_rules.run import Run
 
 
@@ -65,21 +62,20 @@ class ReadRecord[RecordType: Record]:
         """
         if not (folder / place).is_file():
             missing = record_type.shape_problems(data={}, place=place)
-            return cls(place, None, (Problem(place, "is not committed"), *missing))
-        data = cls.parsed(content=(folder / place).read_bytes(), place=place)
+            absent = Problem(place, "is not committed, or is only a link")
+            return cls(place, None, (absent, *missing))
+        content = (folder / place).read_bytes()
+        if place.endswith(".json"):
+            parsed = JSONContent.parse(content=content, place=place)
+            if parsed.problems:
+                return cls(place, None, parsed.problems)
+            data = parsed.value
+        else:
+            data = parse_yaml(content=content, place=place)
         problems = record_type.shape_problems(data=data, place=place)
         return cls(
             place, None if problems else record_type.from_data(data=data), problems
         )
-
-    @staticmethod
-    def parsed(*, content: bytes, place: str) -> Any:
-        """
-        :param content: The bytes of a file.
-        :param place: The file, whose ending names its format.
-        """
-        is_json = place.endswith(".json")
-        return json.loads(content) if is_json else yaml.safe_load(content)
 
 
 @dataclass(frozen=True)
@@ -131,7 +127,8 @@ class Experiment:
         """
         The record of each run, by the name of its folder.
         """
-        folders = sorted((self.copy / ExperimentFile.RUNS).glob("*"))
+        entries = sorted((self.copy / ExperimentFile.RUNS).glob("*"))
+        folders = [entry for entry in entries if entry.is_dir()]
         return {
             folder.name: ReadRecord.from_file(
                 folder=self.copy,
@@ -142,13 +139,19 @@ class Experiment:
         }
 
     @cached_property
-    def results(self) -> dict[str, Any] | None:
+    def results(self) -> JSONContent:
         """
-        The results file's named parts, or ``None`` where it holds none.
+        The results file's named parts.
         """
-        location = self.copy / ExperimentFile.RESULTS
-        content = json.loads(location.read_bytes()) if location.is_file() else None
-        return content if isinstance(content, dict) else None
+        place = ExperimentFile.RESULTS
+        location = self.copy / place
+        if not location.is_file():
+            absent = Problem(place, "is not committed, or is only a link")
+            return JSONContent(None, (absent,))
+        parsed = JSONContent.parse(content=location.read_bytes(), place=place)
+        if parsed.problems or isinstance(parsed.value, dict):
+            return parsed
+        return JSONContent(None, (Problem(place, "has no named parts"),))
 
     @staticmethod
     def record_place(*, run: str) -> str:
@@ -182,4 +185,6 @@ class Experiment:
         :param place: A file or folder, seen from the experiment's folder.
         :return: Every committed version of the files there, the newest first.
         """
-        return self.repository.versions(commit=self.commit, path=self.folder / place)
+        return self.repository.versions(
+            commit=self.commit, pathspec=literal_pathspec(path=self.folder / place)
+        )

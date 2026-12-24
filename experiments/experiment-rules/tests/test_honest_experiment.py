@@ -10,15 +10,23 @@ from pathlib import Path
 
 import pytest
 from conftest import ExperimentInRepository
+from yaml import YAMLError
 
 from experiment_rules.checks import (
     AFTER_RUNS,
     BEFORE_RUNS,
     PlanCameFirst,
     PlanIsComplete,
+    ResultsAreRecomputed,
     RuleCheck,
+    RunsAreComplete,
 )
 from experiment_rules.report import Report
+
+RUN = "one-look-near-1"
+"""
+One run of the example.
+"""
 
 # %% an honest experiment
 
@@ -139,3 +147,128 @@ def test_left_out_run_with_a_reason_holds_and_is_shown(
     ran.commit()
     assert ran.broken == set()
     assert "The sensor was unplugged." in ran.report.to_text(most=None)
+
+
+# %% honest mistakes
+
+
+def stop_message(*, folder: Path) -> str:
+    """
+    :param folder: A folder the program cannot check.
+    :return: What it says instead.
+    """
+    done = subprocess.run(
+        [sys.executable, "-m", "experiment_rules", folder], capture_output=True
+    )
+    assert done.returncode == 1
+    return done.stderr.decode()
+
+
+def test_line_ends_of_another_system(finished: ExperimentInRepository) -> None:
+    """
+    Git for Windows changes line ends when it writes files; the check does not.
+    """
+    subprocess.run(
+        ["git", "config", "core.autocrlf", "true"], cwd=finished.folder, check=True
+    )
+    assert finished.broken == set()
+
+
+def test_squashed_history_is_explained(finished: ExperimentInRepository) -> None:
+    """
+    After a squash the order of plan and runs is lost; the report says why.
+    """
+    subprocess.run(["git", "reset", "-q", "--soft", "HEAD~3"], cwd=finished.folder)
+    finished.commit()
+    assert finished.broken == {PlanCameFirst}
+    assert "squash" in finished.report.to_text(most=None)
+
+
+@pytest.mark.parametrize(
+    ("place", "check"),
+    [
+        ("results.json", ResultsAreRecomputed),
+        (f"runs/{RUN}/run.json", RunsAreComplete),
+        (f"runs/{RUN}/decisions.jsonl", RunsAreComplete),
+    ],
+)
+def test_broken_json_is_reported(
+    finished: ExperimentInRepository, place: str, check: type[RuleCheck]
+) -> None:
+    """
+    A file that is no JSON breaks its rule and does not stop the check.
+    """
+    (finished.folder / place).write_bytes(b"{")
+    finished.commit()
+    assert check in finished.broken
+
+
+def test_command_that_prints_more_than_json(planned: ExperimentInRepository) -> None:
+    """
+    Other text before the results breaks the rule and does not stop the check.
+    """
+    planned.replace(place="count.py", old="runs = {", new="print('Hi')\nruns = {")
+    planned.commit()
+    planned.make_runs()
+    planned.finish()
+    planned.commit()
+    assert planned.broken == {ResultsAreRecomputed}
+
+
+def test_broken_earlier_log_can_be_explained(ran: ExperimentInRepository) -> None:
+    """
+    A log that was once no YAML stops the check until the log speaks of it.
+    """
+    (ran.folder / "log.yaml").write_bytes(b"changes: [")
+    broken_commit = ran.commit()
+    ran.finish()
+    ran.commit()
+    with pytest.raises(YAMLError):
+        assert ran.report
+    ran.replace(
+        place="log.yaml",
+        old="changes: []",
+        new=f"changes: [{{about: log.yaml, what: '{broken_commit} was cut off.', "
+        "reason: A slip.}]",
+    )
+    ran.commit()
+    assert ran.broken == set()
+
+
+def test_unreadable_plan_is_named(planned: ExperimentInRepository) -> None:
+    """
+    An unreadable plan gives its name and line, and no traceback.
+    """
+    planned.replace(place="plan.yaml", old="who: Anyone", new="who: Anyone:")
+    planned.commit()
+    message = stop_message(folder=planned.folder)
+    assert "plan.yaml" in message
+    assert "line" in message
+    assert "Traceback" not in message
+
+
+def test_folder_outside_git_is_explained(tmp_path: Path) -> None:
+    """
+    A folder outside git gives git's own message, and no traceback.
+    """
+    message = stop_message(folder=tmp_path)
+    assert "not a git repository" in message
+    assert "Traceback" not in message
+
+
+def test_experiment_at_the_root_of_its_repository(
+    planned: ExperimentInRepository,
+) -> None:
+    """
+    The experiment's folder may be the whole repository.
+    """
+    root = ExperimentInRepository(folder=planned.folder.parent)
+    for path in list(planned.folder.iterdir()):
+        path.rename(root.folder / path.name)
+    subprocess.run(["git", "checkout", "-q", "--orphan", "new"], cwd=root.folder)
+    root.commit()
+    root.make_runs()
+    root.commit()
+    root.finish()
+    root.commit()
+    assert root.broken == set()
