@@ -66,7 +66,11 @@ from basstler_testing.constants.patterns import DocumentGroup
 from basstler_testing.plugin_manifest import PluginManifestKey
 from basstler_testing.project_declaration import HatchVersionSource, ProjectDeclaration
 from basstler_testing.scratch_repository import ScratchRepository
-from basstler_testing.script_runner import ScriptRunner, configuration_value
+from basstler_testing.script_runner import (
+    ScriptRunner,
+    configuration_value,
+    empty_repository,
+)
 
 WORKFLOWS_DIRECTORY = RepositoryLocation.WORKFLOWS
 """
@@ -117,10 +121,11 @@ def run_as_a_caller(*arguments: str) -> subprocess.CompletedProcess[str]:
     :param arguments: Arguments to the interpreter, e.g. ``("-c", "import basstler")``.
     :return: The completed process, with output captured as text.
     """
-    return ConfiguredInterpreterRunner(
-        project_root=RepositoryLocation.ROOT.value,
-        removed_variable_prefixes=(PythonVariable.IMPORT_PATH,),
-    ).run(*arguments)
+    with empty_repository() as project_root:
+        return ConfiguredInterpreterRunner(
+            project_root=project_root,
+            removed_variable_prefixes=(PythonVariable.IMPORT_PATH,),
+        ).run(*arguments)
 
 
 class ContractGroup(StrEnum):
@@ -587,12 +592,12 @@ def variables_the_configuration_defines() -> frozenset[str]:
         carrying nothing but a search path, so an inherited variable cannot pass for one
         the configuration defines.
     """
-    return frozenset(
-        subprocess.run(
+    with empty_repository() as project_root:
+        defined = subprocess.run(
             Bash.locate(environment=os.environ).command(
                 "-c", 'source "$0" && compgen -v', SHELL_CONFIGURATION
             ),
-            cwd=RepositoryLocation.ROOT.value,
+            cwd=project_root,
             capture_output=True,
             encoding="utf-8",
             check=True,
@@ -601,8 +606,8 @@ def variables_the_configuration_defines() -> frozenset[str]:
                     SearchPathVariable.EXECUTABLE_SEARCH_PATH
                 ]
             },
-        ).stdout.split()
-    )
+        )
+    return frozenset(defined.stdout.split())
 
 
 def test_every_variable_a_skill_document_names_is_defined():
