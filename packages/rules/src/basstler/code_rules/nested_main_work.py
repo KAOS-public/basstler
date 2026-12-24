@@ -26,10 +26,19 @@ class CompoundStatement(CodePattern):
     """
     A statement that holds others in a block of its own.
 
-        >>> [code.splitlines()[0] for code in CompoundStatement.sources_in(
-        ...     source="if a:\\n    b()\\nfor c in d:\\n    e()\\nf()\\n"
-        ... )]
-        ['if a:', 'for c in d:']
+        >>> source = '''
+        ... if a:
+        ...     b()
+        ... for c in d:
+        ...     e()
+        ... f()
+        ... '''
+        >>> for code in CompoundStatement.sources_in(source=source):
+        ...     print(code.strip())
+        if a:
+            b()
+        for c in d:
+            e()
     """
 
     @classproperty
@@ -49,9 +58,22 @@ class LoneCondition(CodePattern):
     """
     An ``if`` without an ``else``, whose statements are on lines of their own.
 
-        >>> LoneCondition.sources_in(source="if a:\\n    b()\\n")
-        ['if a:\\n    b()\\n']
-        >>> LoneCondition.sources_in(source="if a:\\n    b()\\nelse:\\n    c()\\n")
+        >>> source = '''
+        ... if a:
+        ...     b()
+        ... '''
+        >>> for code in LoneCondition.sources_in(source=source):
+        ...     print(code.strip())
+        if a:
+            b()
+
+        >>> source = '''
+        ... if a:
+        ...     b()
+        ... else:
+        ...     c()
+        ... '''
+        >>> LoneCondition.sources_in(source=source)
         []
     """
 
@@ -64,8 +86,21 @@ class LeavingLine(CodePattern):
     """
     A line whose last statement always leaves the block.
 
-        >>> LeavingLine.sources_in(source="while a:\\n    b()\\n    break\\n")
-        ['break\\n']
+        >>> source = '''
+        ... while a:
+        ...     b()
+        ...     break
+        ... '''
+        >>> for code in LeavingLine.sources_in(source=source):
+        ...     print(code.strip())
+        break
+
+        >>> source = '''
+        ... while a:
+        ...     b()
+        ... '''
+        >>> LeavingLine.sources_in(source=source)
+        []
     """
 
     @classproperty
@@ -88,9 +123,26 @@ class LateExit(CodePattern):
     An ``if`` whose ``else`` holds at most two lines, the last of which leaves the
     block.
 
-        >>> LateExit.sources_in(source="if a:\\n    b()\\nelse:\\n    raise c\\n")
-        ['if a:\\n    b()\\nelse:\\n    raise c\\n']
-        >>> LateExit.sources_in(source="if a:\\n    b()\\nelse:\\n    c()\\n")
+        >>> source = '''
+        ... if a:
+        ...     b()
+        ... else:
+        ...     raise c
+        ... '''
+        >>> for code in LateExit.sources_in(source=source):
+        ...     print(code.strip())
+        if a:
+            b()
+        else:
+            raise c
+
+        >>> source = '''
+        ... if a:
+        ...     b()
+        ... else:
+        ...     c()
+        ... '''
+        >>> LateExit.sources_in(source=source)
         []
     """
 
@@ -113,8 +165,22 @@ class IndentedStatements(CodePattern):
     """
     An indented block, whatever holds it.
 
-        >>> IndentedStatements.sources_in(source="if a:\\n    b()\\n")
-        ['\\n    b()\\n']
+        >>> from textwrap import dedent
+        >>> source = '''
+        ... if a:
+        ...     b()
+        ...     c()
+        ... '''
+        >>> for code in IndentedStatements.sources_in(source=source):
+        ...     print(dedent(code).strip())
+        b()
+        c()
+
+        >>> source = '''
+        ... if a: b()
+        ... '''
+        >>> IndentedStatements.sources_in(source=source)
+        []
     """
 
     @classproperty
