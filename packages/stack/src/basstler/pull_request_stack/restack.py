@@ -333,13 +333,13 @@ class StackRestack:
             if pull_request.landed_bases
         }
         git.fetch(
-            GitOption.NO_TAGS,
             *(
                 f"+{branch.reference}:{self._fetched(branch=branch).local_reference}"
                 for branch in branches
             ),
             *sorted(landed_heads),
             remote=self.remote.location,
+            options=(GitOption.NO_TAGS,),
         )
         for pull_request in self.stack.pull_requests:
             head = pull_request.head.branch
@@ -571,6 +571,7 @@ class StackRestack:
                 ).option
                 for head in moved
             ),
+            GitOption.END_OF_OPTIONS,
             self.remote.location,
             *(
                 f"{self.rebased_tips[head].object_hash}:{head.reference}"

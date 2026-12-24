@@ -212,6 +212,7 @@ class HandoverOffer:
             "push",
             GitOption.QUIET,
             GitOption.FORCE,
+            GitOption.END_OF_OPTIONS,
             self.remote,
             f"{self.commit_handover_onto_base()}:{handover_branch.reference}",
         )
@@ -274,6 +275,7 @@ class HandoverPullRequest(PullRequestReference):
             "fetch",
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.END_OF_OPTIONS,
             self.repository.clone_url,
             f"+{self.head_reference}:{self.fetched_head_reference}",
         )

@@ -328,7 +328,11 @@ class PublishedReleases:
         :return: The remote's listing of its tags, failed when it cannot be read.
         """
         return self.git.attempt(
-            "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
+            "ls-remote",
+            GitOption.TAGS,
+            GitOption.NO_PEELED_TAGS,
+            GitOption.END_OF_OPTIONS,
+            self.remote,
         )
 
     def latest(self) -> ReleaseVersion | None:

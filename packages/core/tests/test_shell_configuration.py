@@ -22,6 +22,11 @@ from basstler.shell_configuration import (
     git_value,
 )
 
+from basstler_testing.constants.notes import (
+    KEPT_NOTES_PATH,
+    AddressOfNoRepository,
+    AddressOnThisComputer,
+)
 from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 
@@ -125,6 +130,60 @@ def clone_that_followed_a_pointer(clone: Path) -> Path:
 
 
 # %% the personal-notes settings
+
+
+def record_pointer(clone: Path, *, text: str) -> None:
+    """
+    :param clone: The clone session start ran in.
+    :param text: What an earlier release recorded from the pointer, whatever it held.
+    """
+    record = clone / ".git" / RepositoryStateLocation.NOTES_REPOSITORY_RECORD
+    record.parent.mkdir(parents=True)
+    TextFile(path=record).write(text=f"{text}\n")
+
+
+@pytest.mark.parametrize(
+    "text", [AddressOfNoRepository.OPTION, AddressOfNoRepository.MISSING_REMOTE]
+)
+def test_a_recorded_text_that_names_no_repository_is_not_used(
+    clone: Path, text: str
+) -> None:
+    """
+    The notes stay on the default remote.
+    """
+    record_pointer(clone, text=text)
+
+    resolved = PersonalNotesSetting.REMOTE.resolve(project_root=clone, environment={})
+
+    assert resolved == PersonalNotesSetting.REMOTE.default
+
+
+@pytest.mark.parametrize("form", AddressOnThisComputer)
+def test_a_recorded_address_on_this_computer_is_not_used(
+    clone: Path, form: AddressOnThisComputer
+) -> None:
+    """
+    The notes stay on the default remote.
+    """
+    address = form.in_project(project_root=clone, relative_path=KEPT_NOTES_PATH)
+    record_pointer(clone, text=address)
+
+    resolved = PersonalNotesSetting.REMOTE.resolve(project_root=clone, environment={})
+
+    assert resolved == PersonalNotesSetting.REMOTE.default
+
+
+def test_a_recorded_name_of_a_remote_of_the_clone_is_used(clone: Path) -> None:
+    """
+    Whatever address the clone gives that remote.
+    """
+    remote_name = AddressOfNoRepository.MISSING_REMOTE
+    run_git(clone, "remote", "add", remote_name, KEPT_NOTES_PATH.as_posix())
+    record_pointer(clone, text=remote_name)
+
+    resolved = PersonalNotesSetting.REMOTE.resolve(project_root=clone, environment={})
+
+    assert resolved == remote_name
 
 
 def test_git_config_outranks_the_environment(

@@ -18,6 +18,12 @@ from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.github.repository import Repository
 from basstler.git.exceptions import NotesBranchMissingError
+from basstler.personal_notes.exceptions import (
+    NotesNotStoredError,
+    NotesRepositoryNotReachedError,
+    PointerNotFollowedError,
+    PointerToNoOtherRepositoryError,
+)
 from basstler.personal_notes.progress_notes import UnreadableRemoteError
 from basstler.plan.exceptions import OriginNamesNoRepository
 from basstler.plan.item_bootstrap.exceptions import BranchAlreadyPublishedError
@@ -63,6 +69,10 @@ A remote configured as a URL holding a credential.
         ActionNotInstalled(remote=REMOTE),
         MirrorNotInstalled(remote=REMOTE),
         NotesRepositoryUnresolvedError(notes_remote=REMOTE),
+        NotesRepositoryNotReachedError(remote=REMOTE),
+        NotesNotStoredError(remote=REMOTE, git_directory=Path(".git")),
+        PointerNotFollowedError(remote=REMOTE),
+        PointerToNoOtherRepositoryError(remote=REMOTE),
         PublicationPushRefusedError(
             status=1,
             detail="refused",
