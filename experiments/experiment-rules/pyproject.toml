@@ -18,7 +18,8 @@ dependencies = [
 experiment-rules = "experiment_rules.__main__:main"
 
 [dependency-groups]
-dev = ["pytest>=9.1"]
+dev = ["pytest>=9.1", "pytest-xdist>=3.5"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--numprocesses=auto"

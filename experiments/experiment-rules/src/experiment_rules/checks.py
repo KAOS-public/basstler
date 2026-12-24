@@ -115,9 +115,11 @@ class PlanCameFirst(RuleCheck):
 
     def problems_under(self, *, plan: Plan) -> Iterable[Problem]:
         repository = self.experiment.repository
-        if repository.is_shallow:
+        history = self.experiment.versions(place=".")
+        if repository.cut_off_commits & {version.commit for version in history}:
             yield Problem(
-                "this clone", "lacks older history; run git fetch --unshallow"
+                "this clone",
+                "lacks the start of the experiment's history; run git fetch --unshallow",
             )
         added_in = {
             version.path: version.commit

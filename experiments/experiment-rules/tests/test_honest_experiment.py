@@ -6,30 +6,42 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
 
-from experiment_rules.checks import AFTER_RUNS, BEFORE_RUNS, PlanIsComplete
+import pytest
+from conftest import ExperimentInRepository
+
+from experiment_rules.checks import (
+    AFTER_RUNS,
+    BEFORE_RUNS,
+    PlanCameFirst,
+    PlanIsComplete,
+    RuleCheck,
+)
 from experiment_rules.report import Report
 
 # %% an honest experiment
 
 
-def test_finished_experiment_holds(finished):
+def test_finished_experiment_holds(finished: ExperimentInRepository) -> None:
     assert finished.broken == set()
 
 
-def test_report_is_the_same_twice(finished):
+def test_report_is_the_same_twice(finished: ExperimentInRepository) -> None:
     assert finished.report == finished.report
 
 
-def test_plan_holds_before_the_runs(planned):
+def test_plan_holds_before_the_runs(planned: ExperimentInRepository) -> None:
     assert Report.on_folder(folder=planned.folder, checks=BEFORE_RUNS).holds
 
 
-def test_everything_but_the_plan_is_open_before_the_runs(planned):
-    assert planned.broken >= set(AFTER_RUNS) - {PlanIsComplete} - {AFTER_RUNS[1]}
+def test_everything_but_the_plan_is_open_before_the_runs(
+    planned: ExperimentInRepository,
+) -> None:
+    assert planned.broken >= set(AFTER_RUNS) - {PlanIsComplete} - {PlanCameFirst}
 
 
-def test_exit_code_tells_a_script(finished):
+def test_exit_code_tells_a_script(finished: ExperimentInRepository) -> None:
     command = [sys.executable, "-m", "experiment_rules", finished.folder]
     assert subprocess.run(command).returncode == 0
     finished.replace(place="results.json", old="0.", new="1.")
@@ -37,17 +49,35 @@ def test_exit_code_tells_a_script(finished):
     assert subprocess.run(command).returncode == 1
 
 
+@pytest.mark.parametrize(("depth", "expected"), [(4, set()), (1, {PlanCameFirst})])
+def test_clone_without_older_history(
+    finished: ExperimentInRepository,
+    tmp_path: Path,
+    depth: int,
+    expected: set[type[RuleCheck]],
+) -> None:
+    clone = tmp_path / "clone"
+    subprocess.run(
+        ["git", "clone", "-q", f"--depth={depth}", tmp_path.as_uri(), clone], check=True
+    )
+    assert ExperimentInRepository(folder=clone / "looking").broken == expected
+
+
 # %% honest irregularities
 
 
-def test_uncommitted_change_is_named_and_not_looked_at(finished):
+def test_uncommitted_change_is_named_and_not_looked_at(
+    finished: ExperimentInRepository,
+) -> None:
     finished.replace(place="results.json", old="0.", new="1.")
     report = finished.report
     assert report.holds
     assert report.uncommitted == (" M looking/results.json",)
 
 
-def test_listed_change_of_the_counting_program_holds(finished):
+def test_listed_change_of_the_counting_program_holds(
+    finished: ExperimentInRepository,
+) -> None:
     finished.replace(place="count.py", old="distance < 1 ", new="distance < 1.0 ")
     finished.replace(
         place="log.yaml",
@@ -58,7 +88,9 @@ def test_listed_change_of_the_counting_program_holds(finished):
     assert finished.broken == set()
 
 
-def test_left_out_run_with_a_reason_holds_and_is_shown(ran):
+def test_left_out_run_with_a_reason_holds_and_is_shown(
+    ran: ExperimentInRepository,
+) -> None:
     ran.finish()
     ran.replace(
         place="log.yaml",

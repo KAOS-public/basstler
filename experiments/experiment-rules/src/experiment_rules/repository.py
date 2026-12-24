@@ -102,11 +102,13 @@ class Repository:
         return os.fsdecode(self.output(*arguments)).rstrip("\n")
 
     @property
-    def is_shallow(self) -> bool:
+    def cut_off_commits(self) -> frozenset[str]:
         """
-        Whether older history was left out of this clone.
+        The commits whose own history was left out of this clone.
         """
-        return self.text("rev-parse", "--is-shallow-repository") == "true"
+        listed = self.root / self.text("rev-parse", "--git-path", "shallow")
+        lines = listed.read_bytes().split() if listed.is_file() else ()
+        return frozenset(os.fsdecode(line) for line in lines)
 
     def versions(self, *, commit: str, path: PurePosixPath) -> tuple[FileVersion, ...]:
         """

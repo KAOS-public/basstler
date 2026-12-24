@@ -43,7 +43,7 @@ class ExperimentInRepository:
         :return: The id of the commit.
         """
         for arguments in (
-            ("add", "--all"),
+            ("add", "--all", ":/"),
             ("-c", "user.name=A", "-c", "user.email=a@b", "commit", "-qm", "Step"),
         ):
             subprocess.run(["git", *arguments], cwd=self.folder, check=True)
@@ -67,12 +67,11 @@ class ExperimentInRepository:
     def replace(self, *, place: str, old: str, new: str) -> None:
         """
         :param place: The file to change.
-        :param old: A text that is there.
+        :param old: A text that is there; its first place is changed.
         :param new: What stands in its place afterwards.
         """
-        content = (self.folder / place).read_bytes()
-        assert old.encode() in content
-        (self.folder / place).write_bytes(content.replace(old.encode(), new.encode()))
+        before, after = (self.folder / place).read_bytes().split(old.encode(), 1)
+        (self.folder / place).write_bytes(before + new.encode() + after)
 
     def change_run(self, *, run: str, change: Callable[[dict[str, Any]], Any]) -> None:
         """
@@ -118,6 +117,9 @@ def planned(tmp_path: Path) -> ExperimentInRepository:
     subprocess.run(["git", "init", "-q", tmp_path], check=True)
     experiment = ExperimentInRepository(folder=tmp_path / "looking")
     experiment.folder.mkdir()
+    for older in ("first", "second"):
+        (tmp_path / older).write_bytes(b"What the repository held before.")
+        experiment.commit()
     for place in ("plan.yaml", "simulate.py", "count.py"):
         shutil.copy(EXAMPLE / place, experiment.folder)
     experiment.commit()
