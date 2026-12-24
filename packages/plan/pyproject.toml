@@ -65,7 +65,6 @@ paths = [
     "README.md",
     "uv.lock",
 ]
-git = true
 
 # What this distribution's tests need besides itself.
 [dependency-groups]

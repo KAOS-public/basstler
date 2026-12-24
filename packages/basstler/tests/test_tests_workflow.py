@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import shlex
 import subprocess
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from basstler.affected_tests import Resolution, UnreadFile
 from basstler.bash import Bash
 from basstler.github.environment import GitHubActionsOutputVariable
 from basstler.github.workflows import ActivityType, Job, TriggerEvent, Workflow
+from basstler.github.workflows import WorkflowKey as GitHubWorkflowKey
 from basstler.text_file import TextFile
 
 from basstler_testing import suite_shard
@@ -293,6 +295,115 @@ def test_a_shard_passes_the_choice_to_the_suite_command_before_pytests_arguments
     command = shard_script()
 
     assert command.index(f"${{{{ inputs.{SELECTION_INPUT} }}}}") < command.index(" -- ")
+
+
+# %% as many shards as the chosen suites need
+
+
+ONE_SHARD_INPUT = "one-shard"
+"""
+The input through which a caller has one shard run every chosen suite.
+"""
+
+ONE_SHARD_OUTPUT = "one_shard"
+"""
+The output saying whether one shard is enough for the suites a pull request runs.
+"""
+
+SHARD_AXIS = "shard"
+"""
+The axis of a matrix numbering its shards.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class ShardedCall:
+    """
+    A workflow running the suites as shards for a pull request, and what calls it.
+    """
+
+    caller: RepositoryLocation
+    """
+    The workflow of the pull request.
+    """
+
+    called: RepositoryLocation
+    """
+    The workflow holding the shards' matrix.
+    """
+
+    choosing_job: str
+    """
+    The job of :attr:`caller` saying whether one shard is enough.
+    """
+
+
+SHARDED_CALLS = [
+    ShardedCall(
+        caller=RepositoryLocation.TESTS_WORKFLOW,
+        called=RepositoryLocation.LINUX_TESTS_WORKFLOW,
+        choosing_job=JobKey.USAGE,
+    ),
+    ShardedCall(
+        caller=RepositoryLocation.WINDOWS_PULL_REQUEST_TESTS_WORKFLOW,
+        called=RepositoryLocation.WINDOWS_TESTS_WORKFLOW,
+        choosing_job="select",
+    ),
+]
+"""
+The Linux shards and the Windows ones, each with the pull request's workflow.
+"""
+
+
+@pytest.mark.parametrize("call", SHARDED_CALLS, ids=lambda call: call.called.name)
+def test_one_shard_leaves_out_every_shard_but_the_first(call: ShardedCall):
+    """
+    The matrix lists every shard, and excludes each but the first only when the caller
+    asks for one; no shard is numbered ``-1``.
+    """
+    (job,) = yaml.safe_load(TextFile(path=call.called.value).read())[
+        WorkflowKey.JOBS
+    ].values()
+    matrix = job[WorkflowKey.STRATEGY][WorkflowKey.MATRIX]
+
+    assert matrix[GitHubWorkflowKey.EXCLUDE] == [
+        {SHARD_AXIS: f"${{{{ inputs.{ONE_SHARD_INPUT} && {shard} || -1 }}}}"}
+        for shard in matrix[SHARD_AXIS][1:]
+    ]
+
+
+@pytest.mark.parametrize("call", SHARDED_CALLS, ids=lambda call: call.called.name)
+def test_only_an_answer_that_one_shard_is_enough_runs_one(call: ShardedCall):
+    """
+    A step that failed or did not run writes nothing, which runs every shard.
+    """
+    jobs = ParsedWorkflow.read(path=call.caller.value).jobs
+    answer = jobs[call.choosing_job].output(output_name=ONE_SHARD_OUTPUT)
+
+    assert (
+        jobs[JobKey.SHARD].inputs[ONE_SHARD_INPUT]
+        == f"${{{{ {answer.expression} == 'true' }}}}"
+    )
+
+
+@pytest.mark.parametrize("call", SHARDED_CALLS, ids=lambda call: call.called.name)
+def test_the_shards_are_counted_for_the_suites_they_choose(call: ShardedCall):
+    """
+    The step deciding on one shard is given the options every shard chooses its suites
+    with, under the condition the shards are given them.
+    """
+    jobs = ParsedWorkflow.read(path=call.caller.value).jobs
+    choosing = jobs[call.choosing_job]
+    step = choosing.step_identified_as(
+        identifier=choosing.outputs[ONE_SHARD_OUTPUT].step_identifier
+    )
+    selection = jobs[JobKey.SHARD].inputs[SELECTION_INPUT]
+    (words,) = (part for part in selection.split("'") if part.startswith("--"))
+
+    assert (
+        f"python -m {affected_tests.__name__} fits-one-shard {words}" in step.command,
+        FULL_TESTS_CONDITION in step.condition,
+    ) == (True, True)
 
 
 # %% the versions a draft runs

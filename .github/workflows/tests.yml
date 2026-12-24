@@ -26,6 +26,7 @@ jobs:
     outputs:
       over_budget: ${{ steps.measure.outputs.over_budget }}
       requirements_changed: ${{ steps.requirements.outputs.changed }}
+      one_shard: ${{ steps.shards.outputs.one_shard }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,6 +54,18 @@ jobs:
           python -m pip install uv
           UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
             uv sync --frozen --package basstler --no-dev --project basstler
+
+      # The options are those the shards choose their suites with, below. Without an
+      # answer every shard runs.
+      - name: Look whether one shard is enough
+        id: shards
+        if: >-
+          github.event_name == 'pull_request'
+          && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        working-directory: basstler
+        run: |
+          one_shard="$(python -m basstler.affected_tests fits-one-shard --changed-since HEAD^1 --unread-file runs-no-suite)" || true
+          echo "one_shard=${one_shard}" >> "${GITHUB_OUTPUT}"
 
       # A measurement that fails never blocks the tests: no output reads as within budget.
       - name: Measure the last 24 hours of runs against the budget
@@ -169,6 +182,8 @@ jobs:
         || !github.event.pull_request.draft
         || contains(github.event.pull_request.labels.*.name, 'full-tests')
         || needs.usage.outputs.requirements_changed != 'false' }}
+      # Without the basstler suite, one shard stays well within its time limit.
+      one-shard: ${{ needs.usage.outputs.one_shard == 'true' }}
       # A pull request without the full-tests label runs the suites its changes since the
       # base can affect; a file no suite is recorded reading runs none, as the user chose.
       # Anything else runs every suite.
