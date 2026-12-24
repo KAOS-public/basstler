@@ -5,11 +5,12 @@ wrong with it.
 
 from __future__ import annotations
 
+import string
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated, Any, Self, get_type_hints
 
-from pydantic import AfterValidator, ConfigDict, StringConstraints, TypeAdapter
+from pydantic import AfterValidator, ConfigDict, Field, StringConstraints, TypeAdapter
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 # %% what is wrong
@@ -43,8 +44,7 @@ class Placeholder(StrEnum):
     TO_DO = "todo"
     TO_BE_DECIDED = "tbd"
     TO_FIX = "fixme"
-    QUESTION_MARK = "?"
-    DOTS = "..."
+    NOT_APPLICABLE = "n/a"
 
 
 def refuse_placeholder(text: str) -> str:
@@ -53,13 +53,21 @@ def refuse_placeholder(text: str) -> str:
     :return: The same text.
     :raises ValueError: If the text only stands for one that is still to come.
     """
-    if text.lower() in list(Placeholder):
+    words = text.lower().strip(string.punctuation + string.whitespace)
+    starts = tuple(f"{placeholder}:" for placeholder in Placeholder)
+    says_nothing = not any(character.isalnum() for character in text)
+    if says_nothing or words in list(Placeholder) or words.startswith(starts):
         raise ValueError(text)
     return text
 
 
+Word = Annotated[str, Field(min_length=1, coerce_numbers_to_str=True)]
+"""
+Any text but an empty one; a number is read as one.
+"""
+
 Text = Annotated[
-    str,
+    Word,
     StringConstraints(strip_whitespace=True, min_length=1),
     AfterValidator(refuse_placeholder),
 ]
@@ -79,9 +87,7 @@ class Record:
     Follows krrood's ``ValidatedDataclass``.
     """
 
-    __pydantic_config__ = ConfigDict(
-        extra="forbid", coerce_numbers_to_str=True, use_attribute_docstrings=True
-    )
+    __pydantic_config__ = ConfigDict(extra="forbid", use_attribute_docstrings=True)
     """
     An unknown key is refused, so a misspelled one is noticed.
     """
@@ -126,7 +132,7 @@ class Record:
                         Problem(f"{place}: {name}", f"is missing. {meaning}")
                     )
                 continue
-            adapter = TypeAdapter(Annotated[types[name], cls.__pydantic_config__])
+            adapter = TypeAdapter(types[name])
             if not adapter.validator.isinstance_python(data[name]):
                 problems.append(
                     Problem(

@@ -42,10 +42,15 @@ class SavedFile(Record):
             yield Problem(place, f"names {self.path}, outside the run's folder")
         elif not location.is_file():
             yield Problem(place, f"names {self.path}, which is not committed")
-        elif not (content := location.read_bytes()).strip():
-            yield Problem(place, f"names {self.path}, which is empty")
-        elif hashlib.sha256(content).hexdigest() != self.sha256:
+        elif hashlib.sha256(location.read_bytes()).hexdigest() != self.sha256:
             yield Problem(place, f"has another hash than {self.path}")
+
+    def is_empty(self, *, run_folder: Path) -> bool:
+        """
+        :param run_folder: The folder of the run, which holds the file.
+        :return: Whether nothing is in the file, as after a crash.
+        """
+        return not (run_folder / self.path).read_bytes().strip()
 
 
 class Decision(Record, config={"extra": "ignore"}):
@@ -94,9 +99,9 @@ class Run(Record):
     What it cost, in the unit of the plan's cost limit.
     """
 
-    outcome: Annotated[dict[str, Any], Field(min_length=1)]
+    outcome: dict[str, Any]
     """
-    What came out, as named values.
+    What came out, as named values; empty only if the run does not count.
     """
 
     files: dict[SavedFileKind, SavedFile]

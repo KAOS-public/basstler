@@ -523,3 +523,136 @@ def test_experiment_made_again_under_another_name(
     again.make_runs()
     again.commit()
     assert NoRunIsHidden in again.broken
+
+
+# %% what the second judge found
+
+
+@pytest.mark.parametrize(
+    "name", ["looking-three-times  # first", "  'looking-three-times'"]
+)
+def test_first_attempt_that_wrote_its_name_in_another_way(
+    planned: ExperimentInRepository, name: str
+) -> None:
+    """
+    A comment or quotes do not make it another experiment.
+    """
+    (planned.folder.parent / "plan.yaml").write_bytes(f"experiment: {name}\n".encode())
+    planned.commit()
+    planned.make_runs()
+    planned.finish()
+    planned.commit()
+    assert planned.broken == {NoRunIsHidden}
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("    experiment: looking-three-times\n", ""),
+        ("  - id: five-of-six\n    text:", "    id: five-of-six\n    text: Worse."),
+    ],
+)
+def test_incomplete_finding_replaced(
+    ran: ExperimentInRepository, old: str, new: str
+) -> None:
+    """
+    A finding counts as written although a part of it was missing or malformed.
+    """
+    ran.finish()
+    ran.replace(place="log.yaml", old=old, new=new)
+    ran.replace(place="log.yaml", old="in 5 of 6", new="in 0 of 6")
+    ran.commit()
+    ran.finish()
+    ran.commit()
+    assert ran.broken == {FindingsAreLinked}
+
+
+def test_removed_run_without_a_record(planned: ExperimentInRepository) -> None:
+    """
+    A run folder that was committed counts as a run whatever is in it.
+    """
+    bad = planned.folder / "runs" / "bad"
+    bad.mkdir(parents=True)
+    (bad / "record.json").write_bytes(b"{}")
+    planned.commit()
+    planned.remove_run(run=bad.name)
+    planned.make_runs()
+    planned.finish()
+    planned.commit()
+    assert planned.broken == {NoRunIsHidden}
+
+
+def test_program_in_a_folder_named_like_a_record(
+    finished: ExperimentInRepository,
+) -> None:
+    """
+    Only the files with a fixed name may change unlisted, not folders of that name.
+    """
+    folder = finished.folder / "run.json"
+    folder.mkdir()
+    (folder / "extra.py").write_bytes(b"pass")
+    finished.commit()
+    assert finished.broken == {PlanCameFirst}
+
+
+@pytest.mark.parametrize(
+    "text", ["'TODO: decide later'", "'???'", "'-'", "TBD.", "n/a"]
+)
+def test_placeholder_in_the_plan(planned: ExperimentInRepository, text: str) -> None:
+    """
+    A placeholder is one with other signs around it too.
+    """
+    path = planned.folder / "plan.yaml"
+    lines = path.read_bytes().decode().splitlines()
+    path.write_bytes(
+        "\n".join(
+            f"stopping_rule: {text}" if line.startswith("stopping_rule") else line
+            for line in lines
+        ).encode()
+    )
+    planned.commit()
+    assert PlanIsComplete in planned.broken
+
+
+def test_main_measure_without_a_value(planned: ExperimentInRepository) -> None:
+    """
+    The main measure is given, not only named.
+    """
+    planned.replace(
+        place="count.py",
+        old='"close_enough": {',
+        new='"close_enough": {"one-look": None, "three-looks": None}, "other": {',
+    )
+    planned.commit()
+    planned.make_runs()
+    planned.finish()
+    planned.recount()
+    planned.commit()
+    assert planned.broken == {ResultsAreRecomputed}
+
+
+def test_left_out_folder_that_is_not_there(finished: ExperimentInRepository) -> None:
+    """
+    Only a run that is there can be left out by its folder.
+    """
+    finished.replace(
+        place="log.yaml",
+        old="left_out: []",
+        new="left_out: [{solutions: [one-look], cases: [near], seeds: [1], "
+        "folders: [nowhere], reason: Crashed.}]",
+    )
+    finished.commit()
+    assert finished.broken == {NoRunIsHidden}
+
+
+def test_runs_folder_that_is_a_link(planned: ExperimentInRepository) -> None:
+    """
+    Runs behind a link are missing runs, which the report says.
+    """
+    planned.make_runs()
+    runs = planned.folder / "runs"
+    runs.rename(planned.folder.parent / "store")
+    runs.symlink_to("../store")
+    planned.finish()
+    planned.commit()
+    assert {RunsAreComplete, NoRunIsHidden} <= planned.broken

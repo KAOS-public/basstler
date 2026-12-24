@@ -84,7 +84,8 @@ experiment has no robot, say which files do not exist, and why:
 solution that asks a language model also save `prompt` and `raw_answers`. `decisions` has one JSON
 object on each line, with at least `decision` and `because` (the rule, note or earlier case behind
 it). The other files may have any format. `runs/` holds nothing but run folders and the files named in
-their `run.json`. If saved files contain Windows line ends, put `runs/** -text` into `.gitattributes`
+their `run.json`; keep `.DS_Store` and `.gitkeep` out. `run.json` has no other parts than these; put your own
+under `outcome`. Do not commit `__pycache__`. If saved files contain Windows line ends, put `runs/** -text` into `.gitattributes`
 before the first run, or git changes them and the hashes no longer match.
 
 **`results.json`** is what `python count.py` prints. Besides your numbers it holds the main measure
@@ -108,17 +109,20 @@ forecasts:       # a chance from 0 to 1; never counts as evidence
 ```
 
 A run that failed for an outside reason keeps its folder and its record, and is listed under
-`left_out`. The report then shows its outcome beside the reason.
+`left_out`. Its `outcome` may be `{}` and its files may be empty. The report shows its outcome beside the
+reason. If you make the same run again, name the failed folder, and the new one counts:
+`{solutions: [one-look], cases: [far], seeds: [2], folders: [one-look-far-2-crashed], reason: …}`.
+The counting command has to skip the runs that are left out; it may read them from `log.yaml`.
 
 Earlier versions of the log are read too. If one of them was broken YAML, or an entry had to be corrected
 in place, add `{about: log.yaml, what: commit <its full id> …, reason: …}` to `changes`. That version is
-then skipped, and the report shows the reason.
+then skipped, and the report shows the reason. Adding a missing part to an entry needs no such line.
 
 ## What is checked
 
 | The report says | It holds when |
 |---|---|
-| The plan is written down and complete | every part is there, is not a placeholder, and fits the others |
+| The plan is written down and complete | every part is there, is not a plain placeholder such as `TODO` or `???`, and fits the others |
 | The plan came before the runs, and later changes are listed | each run names a commit made before it, in which the plan was byte for byte the same as now; every file of the folder that is new or different since (except `README.md`, the results and the log) is in `log.yaml` |
 | Every counted run saved everything, and its files are unchanged | all files are there and match their hashes; no other file lies under `runs/`; each decision says what is behind it |
 | No run is missing, doubled, changed or removed | the runs are exactly the planned ones or left out with a reason; no run ever committed is gone or different; the experiment has no plan in another folder, now or earlier; the cost limit was kept |
@@ -131,17 +135,26 @@ then skipped, and the report shows the reason.
   good. That is for people and judges.
 - Runs that were made up, or never committed; a plan changed before anything was committed; a
   history rewritten before it was pushed. Pushing at once, and a judge who repeats some runs, help.
-- Runs on a branch that was not merged.
-- Changes to code outside the folder. The counting command cannot use such code, but the runs can;
-  their `code_commit` says which version ran.
+- Runs on a branch that was not merged, or that was deleted.
+- An earlier attempt under another id: the check finds other plans of the same experiment only by its id.
+- Changes to code outside the folder. The runs can use such code; their `code_commit` says which version ran.
+  The counting command can too, through a full path or `PYTHONPATH`.
+- A counting command that takes numbers from `log.yaml`, or from a text git fills in (`export-subst` in
+  `.gitattributes`). Both can change after the runs.
 - Whether the counting command counts *well*. It has to be repeatable and to fail or differ without the
-  runs, but a program that prints fixed numbers can get past that. Read it.
+  runs, but a program that prints fixed numbers, or that measures something else than the plan says, can
+  get past that. Read it.
+- Which finding stood in an earlier log that `changes` tells it to skip. It shows only your reason; look up
+  the commit.
+- Whether a forecast was written before its outcome was known.
 - Whether a cost of 0 is true, or what is in the saved files, apart from the decisions.
+
+A shallow clone has to reach back to before the plan; otherwise the check asks for the rest of the history.
 
 Links (symbolic links) are treated as missing files, because what they lead to can change unseen.
 
 ## Changing this program
 
 `uv run pytest` in this folder. The tests in `tests/test_dishonest_experiment.py` are attempts to
-cheat; add one for every new trick. [`JUDGE.md`](JUDGE.md) holds the report of an independent judge, and
+cheat; add one for every new trick. [`JUDGE.md`](JUDGE.md) and [`JUDGE-2.md`](JUDGE-2.md) hold the reports of two independent judges, and
 [`FINISHED_EXPERIMENTS.md`](FINISHED_EXPERIMENTS.md) what two older experiments would fail.

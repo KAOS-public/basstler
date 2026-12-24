@@ -10,7 +10,7 @@ from functools import cached_property
 from pathlib import Path, PurePosixPath
 
 from experiment_rules.file_content import JSONContent, parse_yaml
-from experiment_rules.log import ExperimentLog
+from experiment_rules.log import ExperimentLog, LeftOutRuns
 from experiment_rules.plan import Plan
 from experiment_rules.record import Problem, Record
 from experiment_rules.repository import FileVersion, Repository, literal_pathspec
@@ -161,13 +161,12 @@ class Experiment:
         """
         return f"{ExperimentFile.RUNS}/{run}/{ExperimentFile.RUN_RECORD}"
 
-    def is_left_out(self, *, run: Run) -> bool:
+    @property
+    def left_out(self) -> tuple[LeftOutRuns, ...]:
         """
-        :param run: A run with a record.
-        :return: Whether the log says that it does not count.
+        The runs that do not count, as the log gives them.
         """
-        blocks = self.log.record.left_out if self.log.record else ()
-        return any(run.key in block.run_keys for block in blocks)
+        return self.log.record.left_out if self.log.record else ()
 
     @cached_property
     def counted_runs(self) -> dict[str, Run]:
@@ -177,7 +176,11 @@ class Experiment:
         return {
             name: read.record
             for name, read in self.runs.items()
-            if read.record and not self.is_left_out(run=read.record)
+            if read.record
+            and not any(
+                block.includes(run=read.record, folder_name=name)
+                for block in self.left_out
+            )
         }
 
     def versions(self, *, place: str) -> tuple[FileVersion, ...]:

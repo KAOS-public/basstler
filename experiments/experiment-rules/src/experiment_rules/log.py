@@ -8,12 +8,13 @@ from collections import Counter
 from collections.abc import Iterable
 from datetime import date
 from enum import StrEnum
-from typing import Annotated, Any, get_args, get_type_hints
+from typing import Annotated, Any
 
 from pydantic import Field
 
 from experiment_rules.plan import HasIdentifier, Plan, RunBlock
 from experiment_rules.record import Problem, Record, Text
+from experiment_rules.run import Run
 
 
 class Change(Record):
@@ -46,6 +47,19 @@ class LeftOutRuns(RunBlock):
     """
     Why they do not count.
     """
+
+    folders: tuple[Text, ...] = ()
+    """
+    The run folders meant, if the same runs were made again and the repeats count.
+    """
+
+    def includes(self, *, run: Run, folder_name: str) -> bool:
+        """
+        :param run: A run's record.
+        :param folder_name: The name of its folder.
+        """
+        is_meant = not self.folders or folder_name in self.folders
+        return is_meant and run.key in self.run_keys
 
 
 class Result(HasIdentifier):
@@ -146,34 +160,26 @@ class ExperimentLog(Record):
     What may come of a solution (id, text, solution, chance, check_on).
     """
 
-    @property
-    def entries(self) -> frozenset[Record]:
-        """
-        Every entry, of whatever kind.
-        """
-        return frozenset(
-            (
-                *self.changes,
-                *self.left_out,
-                *self.results,
-                *self.evidence,
-                *self.forecasts,
-            )
-        )
-
-    @classmethod
-    def complete_entries(cls, *, data: Any) -> Iterable[Record]:
+    @staticmethod
+    def raw_entries(*, data: Any) -> Iterable[Any]:
         """
         :param data: What was read from a log, complete or not.
-        :return: The entries in it that are complete themselves.
+        :return: Every entry in it, of whatever kind, complete or not.
         """
-        for name, entries_type in get_type_hints(cls).items():
-            entry_type = next(iter(get_args(entries_type)), None)
-            entries = data.get(name) if isinstance(data, dict) else None
-            if name in cls.__pydantic_fields__ and isinstance(entries, list):
-                for entry in entries:
-                    if not entry_type.shape_problems(data=entry, place=name):
-                        yield entry_type.from_data(data=entry)
+        for part in data.values() if isinstance(data, dict) else [data]:
+            entries = part if isinstance(part, list) else [part]
+            yield from (entry for entry in entries if entry)
+
+    @staticmethod
+    def is_kept(*, entry: Any, by: Any) -> bool:
+        """
+        :param entry: An entry of an earlier log.
+        :param by: An entry of the log now.
+        :return: Whether all that was written then still stands, perhaps with more.
+        """
+        if isinstance(entry, dict) and isinstance(by, dict):
+            return all(name in by and by[name] == entry[name] for name in entry)
+        return entry == by
 
     def link_problems(self, *, plan: Plan, place: str) -> Iterable[Problem]:
         """

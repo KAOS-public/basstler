@@ -4,6 +4,7 @@ What an honestly run experiment gets, finished or not.
 
 from __future__ import annotations
 
+import hashlib
 import subprocess
 import sys
 from pathlib import Path
@@ -272,3 +273,82 @@ def test_experiment_at_the_root_of_its_repository(
     root.finish()
     root.commit()
     assert root.broken == set()
+
+
+# %% honest work the second judge saw refused
+
+
+def test_case_written_as_a_number(planned: ExperimentInRepository) -> None:
+    """
+    A numbered case may be a number in the run's record.
+    """
+    planned.replace(place="plan.yaml", old="cases: [near, far]", new="cases: 2")
+    planned.commit()
+    planned.make_runs()
+    for folder in (planned.folder / "runs").iterdir():
+        number = 1 if "near" in folder.name else 2
+        planned.change_run(
+            run=folder.name, change=lambda run, n=number: run.update(case=n)
+        )
+    planned.finish()
+    planned.commit()
+    assert planned.broken == set()
+
+
+def test_cost_exactly_at_the_limit(planned: ExperimentInRepository) -> None:
+    """
+    Twelve costs of 0.1 are not more than 1.2.
+    """
+    planned.replace(place="plan.yaml", old="amount: 1,", new="amount: 1.2,")
+    planned.commit()
+    planned.make_runs()
+    for folder in (planned.folder / "runs").iterdir():
+        planned.change_run(run=folder.name, change=lambda run: run.update(cost=0.1))
+    planned.finish()
+    planned.commit()
+    assert planned.broken == set()
+
+
+def test_crashed_run_that_was_repeated(planned: ExperimentInRepository) -> None:
+    """
+    A crash without an outcome is left out by its folder, and its repeat counts.
+    """
+    planned.replace(
+        place="count.py",
+        old='glob("*/run.json"))',
+        new='glob("*/run.json"))\n    if path.parent.name != "crashed"',
+    )
+    planned.commit()
+    planned.make_runs()
+    crashed = planned.folder / "runs" / "crashed"
+    crashed.mkdir()
+    (crashed / "decisions.jsonl").write_bytes(b"")
+    source = planned.folder / "runs" / RUN / "run.json"
+    (crashed / "run.json").write_bytes(source.read_bytes())
+    empty = {"path": "decisions.jsonl", "sha256": hashlib.sha256(b"").hexdigest()}
+    planned.change_run(
+        run=crashed.name,
+        change=lambda run: run.update(outcome={}, files={"decisions": empty}),
+    )
+    planned.finish()
+    planned.replace(
+        place="log.yaml",
+        old="left_out: []",
+        new="left_out: [{solutions: [one-look], cases: [near], seeds: [1], "
+        "folders: [crashed], reason: The power failed.}]",
+    )
+    planned.commit()
+    assert planned.broken == set()
+    assert "The power failed." in planned.report.to_text(most=None)
+
+
+def test_missing_part_of_an_entry_added_later(ran: ExperimentInRepository) -> None:
+    """
+    Completing an entry does not replace it.
+    """
+    ran.finish()
+    ran.replace(place="log.yaml", old="    experiment: looking-three-times\n", new="")
+    ran.commit()
+    ran.finish()
+    ran.commit()
+    assert ran.broken == set()

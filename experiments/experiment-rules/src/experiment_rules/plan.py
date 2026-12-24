@@ -13,7 +13,7 @@ from typing import Annotated
 
 from pydantic import Field
 
-from experiment_rules.record import Problem, Record, Text
+from experiment_rules.record import Problem, Record, Text, Word
 
 # %% runs
 
@@ -228,7 +228,7 @@ class Plan(Record):
     The most all runs together may cost (amount, unit).
     """
 
-    results_command: Annotated[tuple[Text, ...], Field(min_length=1)]
+    results_command: Annotated[tuple[Word, ...], Field(min_length=1)]
     """
     The command, as a list, that prints the results from the runs' files.
     """
