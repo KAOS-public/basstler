@@ -83,13 +83,21 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    env:
-      BASE_COMMIT: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
       # The base commit is checked out in a worktree to compare its crossings.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # A pull request is checked out merged onto its base as it is now, which may be newer
+      # than the event's base.sha: the merge's first parent is the base it was built on.
+      - name: Find the commit the change is compared against
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSHED_ONTO: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = pull_request ]; then base_commit="$(git rev-parse HEAD^1)"; else base_commit="$PUSHED_ONTO"; fi
+          echo "BASE_COMMIT=$base_commit" >> "$GITHUB_ENV"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -136,10 +144,8 @@ jobs:
       - name: Fail on a crossing the base does not have
         run: python -m basstler code-rules new-crossings "$BASE_COMMIT"
 
-      # Reported without failing the job: basstler keeps imports from typing, which
-      # krrood check refuses.
-      - name: Report what krrood check finds on the changed lines
-        continue-on-error: true
+      # Only the changed lines: code a change does not touch is brought in line when one does.
+      - name: krrood check on the changed lines
         shell: bash
         run: scripts/krrood-check.sh --since "$BASE_COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
 
