@@ -152,6 +152,27 @@ def test_an_import_moved_past_code_binding_its_name_needs_review(sample: FileSam
     )
 
 
+@pytest.mark.parametrize(
+    "sample",
+    [
+        FileSample.IMPORT_HIDING_DEFINITION_ADDED,
+        FileSample.IMPORT_REPLACING_ASSIGNMENT_REMOVED,
+        FileSample.STAR_IMPORT_ADDED_AFTER_DEFINITION,
+    ],
+)
+def test_an_import_one_version_has_of_a_name_the_code_binds_needs_review(
+    sample: FileSample,
+):
+    """
+    An import added or removed needs review when the file's other code binds its name,
+    although nothing in the file reads it.
+    """
+    change = sample.change()
+    assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+        change=change
+    )
+
+
 def test_an_import_moved_past_code_binding_other_names_is_mechanical():
     """
     An import moved past code that binds none of its names changes the layout only.
@@ -194,7 +215,9 @@ def test_an_import_change_the_code_reading_its_name_sees_needs_review(
     "sample",
     [
         FileSample.GUARDED_IMPORT_REMOVED,
+        FileSample.SUPPRESSED_IMPORT_MOVED_OUT,
         FileSample.IMPORT_MOVED_ABOVE_DOCSTRING,
+        FileSample.IMPORT_MOVED_ABOVE_CLASS_DOCSTRING,
         FileSample.IMPORT_MOVED_ABOVE_FUTURE,
     ],
 )

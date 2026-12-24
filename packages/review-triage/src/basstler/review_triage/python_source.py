@@ -246,21 +246,28 @@ class NameBindings:
         """
         :param other: The bindings of another version of the file, the same but for its
             imports.
-        :return: Whether every name both may import is bound from the same sources, in
-            the same order, by both, and every reading finds the same imports.
+        :return: Whether every name that both may import, or that one may import and
+            other code binds, is bound from the same sources, in the same order, by
+            both, and every reading finds the same imports.
         """
-        bound_names = {
-            binding.bound_name for binding in (*self.bindings, *other.bindings)
+        bindings = (*self.bindings, *other.bindings)
+        bound_names = {binding.bound_name for binding in bindings}
+        names_bound_by_code = {
+            binding.bound_name for binding in bindings if binding.source is None
         }
-        return all(
-            self.sources_of(bound_name=bound_name)
-            == other.sources_of(bound_name=bound_name)
-            and self.successive_paths_of(bound_name=bound_name)
-            == other.successive_paths_of(bound_name=bound_name)
-            for bound_name in bound_names
-            if self.sources_of(bound_name=bound_name)
-            and other.sources_of(bound_name=bound_name)
-        ) and Counter(map(self.imports_found_by, self.readings)) == Counter(
+        for bound_name in bound_names:
+            sources = self.sources_of(bound_name=bound_name)
+            other_sources = other.sources_of(bound_name=bound_name)
+            may_clash = (sources and other_sources) or (
+                (sources or other_sources) and bound_name in names_bound_by_code
+            )
+            if may_clash and (
+                sources != other_sources
+                or self.successive_paths_of(bound_name=bound_name)
+                != other.successive_paths_of(bound_name=bound_name)
+            ):
+                return False
+        return Counter(map(self.imports_found_by, self.readings)) == Counter(
             map(other.imports_found_by, other.readings)
         )
 
@@ -322,16 +329,26 @@ class PythonSource:
     def nodes_whose_place_matters(*, tree: ast.Module) -> set[ast.AST]:
         """
         :param tree: The syntax tree of a file.
-        :return: Its nodes that exception handlers guard, or that stand right above a
-            documentation string or ``__future__`` import.
+        :return: Its nodes that exception handlers or a context manager guard, or that
+            stand right above a documentation string or ``__future__`` import.
         """
         found: set[ast.AST] = set()
         for node in ast.walk(tree):
             match node:
-                case ast.Try(handlers=[_, *_]) | ast.TryStar():
+                case (
+                    ast.Try(handlers=[_, *_])
+                    | ast.TryStar()
+                    | ast.With()
+                    | ast.AsyncWith()
+                ):
                     for statement in node.body:
                         found.update(ast.walk(statement))
-                case ast.Module() | ast.FunctionDef() | ast.AsyncFunctionDef():
+                case (
+                    ast.Module()
+                    | ast.ClassDef()
+                    | ast.FunctionDef()
+                    | ast.AsyncFunctionDef()
+                ):
                     found.update(
                         above
                         for above, below in itertools.pairwise(node.body)
