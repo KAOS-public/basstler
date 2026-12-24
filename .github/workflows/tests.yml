@@ -176,7 +176,7 @@ jobs:
         || !github.event.pull_request.draft
         || contains(github.event.pull_request.labels.*.name, 'full-tests')
         || needs.usage.outputs.requirements_changed != 'false' }}
-      # Suites that take little time together run in one shard.
+      # Without the basstler suite, one shard stays well within its time limit.
       one-shard: ${{ needs.usage.outputs.one_shard == 'true' }}
       # A pull request without the full-tests label runs the suites its changes since the
       # base can affect; a file no suite is recorded reading runs none, as the user chose.

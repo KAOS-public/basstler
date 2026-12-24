@@ -68,7 +68,7 @@ jobs:
       (needs.select.result != 'success' || needs.select.outputs.directories != '')
     uses: ./.github/workflows/windows-tests.yml
     with:
-      # Suites that take little time together run in one shard.
+      # Without the basstler suite, one shard stays well within its time limit.
       one-shard: ${{ needs.select.outputs.one_shard == 'true' }}
       # The choice of the Linux tests, in tests.yml: the suites the changes since the base
       # can affect, or every suite with the full-tests label.

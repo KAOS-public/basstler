@@ -61,6 +61,7 @@ paths = [
     "docs/examples",
     "LICENSE",
     "NOTICE",
+    "packages",
     "plugin",
     "README.md",
     "roadmap.md",

@@ -1005,8 +1005,8 @@ class SuiteSelection:
     @property
     def fits_one_shard(self) -> bool:
         """
-        Whether one shard runs every chosen suite in good time, as only the suite of the
-        distribution installing every other takes long.
+        Whether one shard runs every chosen suite within its time limit: all of them
+        together do, but for the suite of the distribution installing every other.
         """
         meta_package = self.run.workspace.distribution_directories[
             Distribution.META_PACKAGE

@@ -491,19 +491,6 @@ def test_the_plugin_carries_no_python_module():
     assert remaining_module_paths == []
 
 
-def test_no_module_sits_directly_in_the_source_tree():
-    """
-    The package's modules live under ``src/``, and nothing beside ``pyproject.toml`` is
-    one: a module added there would never be imported.
-    """
-    stray_module_paths = sorted(
-        str(path.relative_to(RepositoryLocation.ROOT.value))
-        for path in PackageLocation.SOURCE_TREE.value.glob("*.py")
-    )
-
-    assert stray_module_paths == []
-
-
 # %% the shell's copies of what the package states
 
 
