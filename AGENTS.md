@@ -105,7 +105,7 @@
 - Never write a method that only forwards to or renames another call. A one-line method is allowed only when it implements an abstract method or a `classproperty`, caches its result, or removes duplication - and in the last case, first try to abstract the duplicated code itself
 - A method with a single caller must earn its place under these rules; otherwise inline it
 - Reduce nesting and complexity with guard clauses: handle alternative outputs first by inverting conditions and returning early, so the main branch holds the main output and the biggest compute. A single level of abstraction never justifies deep nesting; split the method instead
-- No condition holds the main work of a function or loop when its other case only leaves: work of 4 statements or more, at least one of them holding others, stands after a guard clause (checked by `basstler code-rules check`)
+- A condition does not hold the main work of its block when its other case only leaves: leave first. Main work is 4 statements or more and at least half of the block's, with an `if`, loop, `with`, `try` or `match` directly in the condition. A test with more than one `and` or `or`, or a conditional expression, is exempt, and so is a block's last condition after one that does its work and goes on (checked by `basstler code-rules check`)
 
 ### Errors
 <!-- from ErrorsRules in basstler/code_rules/rules/code_quality.py -->

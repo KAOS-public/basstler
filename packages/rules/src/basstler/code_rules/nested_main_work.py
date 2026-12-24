@@ -1,6 +1,6 @@
 """
-Finds the main work of a function or loop nested in a condition whose other case only
-leaves it.
+Finds the main work of a block nested in a condition whose other case only leaves the
+block.
 """
 
 from __future__ import annotations
@@ -223,8 +223,8 @@ class BlockSyntax:
 @dataclass(frozen=True, kw_only=True)
 class NestedMainWorkChecker(SyntaxTreeChecker):
     """
-    Finds the conditions that hold the main work of a function or loop, though their
-    other case only leaves it.
+    Finds the conditions that hold the main work of their block, though their other case
+    only leaves it.
     """
 
     fewest_statements: int = 4

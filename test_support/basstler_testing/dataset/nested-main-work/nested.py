@@ -62,3 +62,17 @@ def ship_measured(orders: list[str]) -> None:
         for order in orders:
             print(order)
         print("shipped")
+
+
+class Depot:
+    """
+    Raise in the other case, in a class body.
+    """
+
+    if __debug__:  # violation
+        print("open")
+        for door in range(2):
+            print(door)
+        print("ready")
+    else:
+        raise SystemExit

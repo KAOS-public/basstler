@@ -15,7 +15,8 @@ from .marked_snippet import MarkedSnippet
 
 def test_a_condition_holding_the_main_work_is_reported():
     """
-    In a function, an asynchronous one and a loop, and before an ``else`` that raises.
+    In a function, an asynchronous one and a loop, and before an ``else`` that raises,
+    in a class body too.
     """
     snippet = MarkedSnippet(path=NestedMainWorkSnippet.NESTED)
     assert snippet.reported_lines(checker=NestedMainWorkChecker()) == (

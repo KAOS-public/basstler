@@ -579,9 +579,13 @@ class MethodsRules(Section):
     )
 
     NO_MAIN_WORK_IN_A_CONDITION = (
-        "No condition holds the main work of a function or loop when its other case "
-        f"only leaves: work of {NestedMainWorkChecker.fewest_statements} statements "
-        "or more, at least one of them holding others, stands after a guard clause",
+        "A condition does not hold the main work of its block when its other case "
+        "only leaves: leave first. Main work is "
+        f"{NestedMainWorkChecker.fewest_statements} statements or more and at least "
+        "half of the block's, with an `if`, loop, `with`, `try` or `match` directly "
+        "in the condition. A test with more than one `and` or `or`, or a conditional "
+        "expression, is exempt, and so is a block's last condition after one that "
+        "does its work and goes on",
         (),
         NestedMainWorkChecker(),
     )
