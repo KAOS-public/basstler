@@ -111,6 +111,14 @@ class Record:
         return TypeAdapter(cls).validate_python(data)
 
     @classmethod
+    def further_parts(cls, *, data: dict[str, Any]) -> tuple[str, ...]:
+        """
+        :param data: What was read from the file.
+        :return: The names in it that the record does not have.
+        """
+        return tuple(sorted(data.keys() - cls.__pydantic_fields__.keys(), key=str))
+
+    @classmethod
     def shape_problems(cls, *, data: Any, place: str) -> tuple[Problem, ...]:
         """
         :param data: What was read from the file.
@@ -121,7 +129,8 @@ class Record:
             return (Problem(place, "does not hold named parts"),)
         problems = [
             Problem(f"{place}: {key}", "is not a known part; is it misspelled?")
-            for key in data.keys() - cls.__pydantic_fields__.keys()
+            for key in cls.further_parts(data=data)
+            if cls.__pydantic_config__["extra"] == "forbid"
         ]
         types = get_type_hints(cls, include_extras=True)
         for name, field_info in cls.__pydantic_fields__.items():

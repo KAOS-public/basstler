@@ -51,6 +51,11 @@ class ReadRecord[RecordType: Record]:
     What is missing or malformed.
     """
 
+    further_parts: tuple[str, ...] = ()
+    """
+    The names in the file that no rule asks for.
+    """
+
     @classmethod
     def from_file(
         cls, *, folder: Path, place: str, record_type: type[RecordType]
@@ -73,8 +78,13 @@ class ReadRecord[RecordType: Record]:
         else:
             data = parse_yaml(content=content, place=place)
         problems = record_type.shape_problems(data=data, place=place)
+        if problems:
+            return cls(place, None, problems)
         return cls(
-            place, None if problems else record_type.from_data(data=data), problems
+            place,
+            record_type.from_data(data=data),
+            (),
+            record_type.further_parts(data=data),
         )
 
 

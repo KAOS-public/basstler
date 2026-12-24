@@ -69,9 +69,9 @@ class Decision(Record, config={"extra": "ignore"}):
     """
 
 
-class Run(Record):
+class Run(Record, config={"extra": "ignore"}):
     """
-    The record of one run.
+    The record of one run; it may hold more than these parts.
     """
 
     code_commit: Text
@@ -104,9 +104,9 @@ class Run(Record):
     What came out, as named values; empty only if the run does not count.
     """
 
-    files: dict[SavedFileKind, SavedFile]
+    files: dict[Text, SavedFile]
     """
-    The files it saved (path, sha256), by what they hold.
+    The files it saved (path, sha256), by what they hold, of further kinds too.
     """
 
     @property

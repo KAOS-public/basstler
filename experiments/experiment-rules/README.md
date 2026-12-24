@@ -84,8 +84,8 @@ experiment has no robot, say which files do not exist, and why:
 solution that asks a language model also save `prompt` and `raw_answers`. `decisions` has one JSON
 object on each line, with at least `decision` and `because` (the rule, note or earlier case behind
 it). The other files may have any format. `runs/` holds nothing but run folders and the files named in
-their `run.json`; keep `.DS_Store` and `.gitkeep` out. `run.json` has no other parts than these; put your own
-under `outcome`. Do not commit `__pycache__`. If saved files contain Windows line ends, put `runs/** -text` into `.gitattributes`
+their `run.json`; keep `.DS_Store` and `.gitkeep` out. `files` may name further kinds of file, whose hashes are
+checked too, and `run.json` may have further parts, which the report names but does not check. Do not commit `__pycache__`. If saved files contain Windows line ends, put `runs/** -text` into `.gitattributes`
 before the first run, or git changes them and the hashes no longer match.
 
 **`results.json`** is what `python count.py` prints. Besides your numbers it holds the main measure

@@ -352,3 +352,74 @@ def test_missing_part_of_an_entry_added_later(ran: ExperimentInRepository) -> No
     ran.finish()
     ran.commit()
     assert ran.broken == set()
+
+
+# %% more than the rules ask for
+
+
+def add_memories(experiment: ExperimentInRepository) -> None:
+    """
+    :param experiment: An experiment whose first run saves one more file.
+    """
+    content = b'{"remembered": 1}'
+    (experiment.folder / "runs" / RUN / "memories.json").write_bytes(content)
+    saved = {"path": "memories.json", "sha256": hashlib.sha256(content).hexdigest()}
+    experiment.change_run(
+        run=RUN, change=lambda run: run["files"].update(memories=saved)
+    )
+
+
+def test_run_that_saved_more(planned: ExperimentInRepository) -> None:
+    """
+    Further files and further parts of a run are allowed, and the report names them.
+    """
+    planned.make_runs()
+    add_memories(planned)
+    planned.change_run(run=RUN, change=lambda run: run.update(starts={"python": "3"}))
+    planned.finish()
+    planned.commit()
+    assert planned.broken == set()
+    text = planned.report.to_text(most=None)
+    assert "memories" in text
+    assert "starts" in text
+
+
+def test_further_file_that_was_changed(planned: ExperimentInRepository) -> None:
+    """
+    The hash of a further file has to match like that of any other.
+    """
+    planned.make_runs()
+    add_memories(planned)
+    (planned.folder / "runs" / RUN / "memories.json").write_bytes(b"{}")
+    planned.finish()
+    planned.commit()
+    assert planned.broken == {RunsAreComplete}
+
+
+def test_misspelled_part_of_a_run(planned: ExperimentInRepository) -> None:
+    """
+    A needed part under another name is still missing.
+    """
+    planned.make_runs()
+    planned.change_run(run=RUN, change=lambda run: run.update(costs=run.pop("cost")))
+    planned.finish()
+    planned.commit()
+    assert RunsAreComplete in planned.broken
+
+
+def test_decision_that_says_more(planned: ExperimentInRepository) -> None:
+    """
+    A decision may hold further parts.
+    """
+    planned.make_runs()
+    decisions = b'{"decision": "drive", "because": "It is far.", "step": 1}\n'
+    (planned.folder / "runs" / RUN / "decisions.jsonl").write_bytes(decisions)
+    planned.change_run(
+        run=RUN,
+        change=lambda run: run["files"]["decisions"].update(
+            sha256=hashlib.sha256(decisions).hexdigest()
+        ),
+    )
+    planned.finish()
+    planned.commit()
+    assert planned.broken == set()

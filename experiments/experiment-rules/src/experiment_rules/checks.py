@@ -292,6 +292,18 @@ class RunsAreComplete(RuleCheck):
         for hashes, names in same_files.items():
             if hashes and len(names) > 1:
                 yield f"These runs saved exactly the same files: {', '.join(names)}."
+        runs = self.experiment.runs.values()
+        parts = Counter(part for read in runs for part in read.further_parts)
+        kinds = Counter(
+            kind
+            for read in runs
+            if read.record
+            for kind in read.record.files.keys() - set(SavedFileKind)
+        )
+        for kind, count in sorted(kinds.items()):
+            yield f"Saved besides, with its hash checked: {kind} ({count} runs)."
+        for part, count in sorted(parts.items()):
+            yield f"Said besides in {ExperimentFile.RUN_RECORD}, not checked: {part} ({count} runs)."
 
 
 class NoRunIsHidden(RuleCheck):
