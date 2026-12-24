@@ -1,10 +1,10 @@
 {
   "number": 688,
-  "read_at": "2026-12-24T16:15:52.254585Z",
+  "read_at": "2026-12-24T20:05:53.407933Z",
   "threads": {
     "5047793040": {
       "id": "5047793040",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/rules/src/basstler/code_rules/nested_main_work.py",
       "line": null,
@@ -24,7 +24,7 @@
     },
     "5048028718": {
       "id": "5048028718",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": false,
       "path": "test_support/basstler_testing/dataset/nested-main-work/left-alone.py",
       "line": 14,
