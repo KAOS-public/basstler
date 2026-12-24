@@ -226,7 +226,7 @@ def test_the_workflow_checks_every_description_and_head_commit_without_a_conditi
     (job,) = workflow.jobs
 
     assert workflow.trigger(
-        event=TriggerEvent.PULL_REQUEST_TARGET
+        event=TriggerEvent.PULL_REQUEST
     ).activity_types == frozenset(
         {
             ActivityType.OPENED,
