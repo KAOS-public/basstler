@@ -6,10 +6,11 @@ formatting or a move. It reads the pull request from GitHub's REST API and its f
 from a git checkout holding both ends; a checkout lacking them fetches them first.
 
 For imports it compares, before and after, which imports of a name stand above each
-place that reads the name, the order of the imports and other code binding one name, and
-the imports in a `with`, or in a `try` with handlers, as written. Every word of a string
-other than a docstring counts as reading that name, so adding or removing an import that
-only such a string mentions goes to the reviewer.
+place that reads the name, the order of the imports and other code binding one name, the
+block of statements each import stands in, and the imports in a `with`, or in a `try`
+with handlers, as written. Every word of a string other than a docstring counts as
+reading that name, so adding or removing an import that only such a string mentions goes
+to the reviewer.
 
 It runs nothing and opens no other file, so a mechanical import can still break
 something. Examples it does not see: an imported module that registers something, or

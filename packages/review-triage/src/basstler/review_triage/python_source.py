@@ -203,13 +203,13 @@ class NameBindings:
     The readings, in the order they occur in the file.
     """
 
-    def sources_of(self, *, bound_name: str) -> frozenset[str]:
+    def imports_of(self, *, bound_name: str) -> frozenset[NameBinding]:
         """
         :param bound_name: A name the file may bind.
-        :return: Everything the import statements that may bind it import.
+        :return: The imports that may bind it, how much is read above each left out.
         """
         return frozenset(
-            binding.source
+            replace(binding, readings_above=0)
             for binding in self.bindings
             if binding.source is not None and binding.may_bind(name=bound_name)
         )
@@ -217,15 +217,18 @@ class NameBindings:
     def successive_paths_of(self, *, bound_name: str) -> list[str | None]:
         """
         :param bound_name: A name the file may bind.
-        :return: What it may be bound to, one after the other.
+        :return: What it may be bound to, one after the other: imports of the same thing
+            next to each other once, and ``None`` for each binding by other code.
         """
+        bound_paths = [
+            binding.bound_path
+            for binding in self.bindings
+            if binding.may_bind(name=bound_name)
+        ]
         return [
             bound_path
-            for bound_path, _ in itertools.groupby(
-                binding.bound_path
-                for binding in self.bindings
-                if binding.may_bind(name=bound_name)
-            )
+            for bound_path_above, bound_path in itertools.pairwise([None, *bound_paths])
+            if bound_path is None or bound_path != bound_path_above
         ]
 
     def imports_found_by(self, reading: NameReading) -> frozenset[NameBinding]:
@@ -247,8 +250,8 @@ class NameBindings:
         :param other: The bindings of another version of the file, the same but for its
             imports.
         :return: Whether every name that both may import, or that one may import and
-            other code binds, is bound from the same sources, in the same order, by
-            both, and every reading finds the same imports.
+            other code binds, is bound by the same imports, in the same blocks and
+            order, in both, and every reading finds the same imports.
         """
         bindings = (*self.bindings, *other.bindings)
         bound_names = {binding.bound_name for binding in bindings}
@@ -256,13 +259,13 @@ class NameBindings:
             binding.bound_name for binding in bindings if binding.source is None
         }
         for bound_name in bound_names:
-            sources = self.sources_of(bound_name=bound_name)
-            other_sources = other.sources_of(bound_name=bound_name)
-            may_clash = (sources and other_sources) or (
-                (sources or other_sources) and bound_name in names_bound_by_code
+            imports = self.imports_of(bound_name=bound_name)
+            other_imports = other.imports_of(bound_name=bound_name)
+            may_clash = (imports and other_imports) or (
+                (imports or other_imports) and bound_name in names_bound_by_code
             )
             if may_clash and (
-                sources != other_sources
+                imports != other_imports
                 or self.successive_paths_of(bound_name=bound_name)
                 != other.successive_paths_of(bound_name=bound_name)
             ):

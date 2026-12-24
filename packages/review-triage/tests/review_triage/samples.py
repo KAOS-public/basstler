@@ -40,9 +40,14 @@ class FileSample(StrEnum):
     IMPORT_MOVED_ABOVE_FUTURE = "import-moved-above-future"
     IMPORT_MOVED_BELOW_CALL = "import-moved-below-call"
     IMPORT_MOVED_BELOW_USE = "import-moved-below-use"
+    IMPORT_MOVED_BETWEEN_ASSIGNMENTS = "import-moved-between-assignments"
+    IMPORT_MOVED_BETWEEN_LOCAL_NAMES = "import-moved-between-local-names"
     IMPORT_MOVED_INTO_CONDITION = "import-moved-into-condition"
     IMPORT_MOVED_PAST_ASSIGNMENT = "import-moved-past-assignment"
     IMPORT_MOVED_PAST_UNRELATED_CODE = "import-moved-past-unrelated-code"
+    IMPORT_OF_ASSIGNED_NAME_MOVED_OUT_OF_CONDITION = (
+        "import-of-assigned-name-moved-out-of-condition"
+    )
     IMPORT_REPLACING_ASSIGNMENT_REMOVED = "import-replacing-assignment-removed"
     IMPORT_SOURCE_CHANGED = "import-source-changed"
     IMPORTS_REORDERED = "imports-reordered"
@@ -59,6 +64,10 @@ class FileSample(StrEnum):
     SUBMODULE_IMPORTS_REORDERED = "submodule-imports-reordered"
     SUBMODULE_IMPORT_ALIASED = "submodule-import-aliased"
     SUPPRESSED_IMPORT_MOVED_OUT = "suppressed-import-moved-out"
+    UNREAD_IMPORT_MOVED_OUT_OF_CONDITION = "unread-import-moved-out-of-condition"
+    UNREAD_IMPORT_MOVED_OUT_OF_ELSE = "unread-import-moved-out-of-else"
+    UNREAD_IMPORT_MOVED_OUT_OF_FINALLY_TRY = "unread-import-moved-out-of-finally-try"
+    UNREAD_IMPORT_MOVED_OUT_OF_HANDLER = "unread-import-moved-out-of-handler"
     UNUSED_IMPORT_REMOVED = "unused-import-removed"
     USED_IMPORT_REMOVED = "used-import-removed"
 

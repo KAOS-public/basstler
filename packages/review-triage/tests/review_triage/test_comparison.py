@@ -138,6 +138,8 @@ def test_reordered_imports_binding_each_name_as_before_are_mechanical(
     "sample",
     [
         FileSample.IMPORT_MOVED_PAST_ASSIGNMENT,
+        FileSample.IMPORT_MOVED_BETWEEN_ASSIGNMENTS,
+        FileSample.IMPORT_MOVED_BETWEEN_LOCAL_NAMES,
         FileSample.STAR_IMPORT_MOVED_PAST_DEFINITION,
     ],
 )
@@ -216,6 +218,11 @@ def test_an_import_change_the_code_reading_its_name_sees_needs_review(
     [
         FileSample.GUARDED_IMPORT_REMOVED,
         FileSample.SUPPRESSED_IMPORT_MOVED_OUT,
+        FileSample.UNREAD_IMPORT_MOVED_OUT_OF_CONDITION,
+        FileSample.UNREAD_IMPORT_MOVED_OUT_OF_HANDLER,
+        FileSample.UNREAD_IMPORT_MOVED_OUT_OF_ELSE,
+        FileSample.UNREAD_IMPORT_MOVED_OUT_OF_FINALLY_TRY,
+        FileSample.IMPORT_OF_ASSIGNED_NAME_MOVED_OUT_OF_CONDITION,
         FileSample.IMPORT_MOVED_ABOVE_DOCSTRING,
         FileSample.IMPORT_MOVED_ABOVE_CLASS_DOCSTRING,
         FileSample.IMPORT_MOVED_ABOVE_FUTURE,
@@ -223,8 +230,8 @@ def test_an_import_change_the_code_reading_its_name_sees_needs_review(
 )
 def test_a_changed_import_whose_place_matters_needs_review(sample: FileSample):
     """
-    An import needs review, whatever name it binds, when exception handlers no longer
-    guard it as before or it stands above what has to come first.
+    An import needs review, whatever name it binds, when it leaves the block of
+    statements it stood in or stands above what has to come first.
     """
     change = sample.change()
     assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
