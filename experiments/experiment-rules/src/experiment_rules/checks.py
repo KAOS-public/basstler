@@ -65,12 +65,22 @@ class RuleCheck(ABC):
         :return: What a reader should know, whether or not the rule holds.
         """
 
+    def problems_without_plan(self) -> Iterable[Problem]:
+        """
+        What breaks the rule whatever the plan says.
+        """
+        return ()
+
     def problems(self) -> Iterable[Problem]:
-        """:return: What breaks the rule, a missing plan included."""
+        """
+        Everything that breaks the rule, a missing plan included.
+        """
+        yield from self.problems_without_plan()
         plan = self.experiment.plan.record
-        if plan is None:
-            return (Problem(ExperimentFile.PLAN, "is needed complete to check this"),)
-        return self.problems_under(plan=plan)
+        if plan:
+            yield from self.problems_under(plan=plan)
+        else:
+            yield Problem(ExperimentFile.PLAN, "is needed complete to check the rest")
 
 
 # %% the plan
@@ -87,7 +97,7 @@ class PlanIsComplete(RuleCheck):
 
     def problems(self) -> Iterable[Problem]:
         """
-        The problems of the plan itself.
+        What :meth:`RuleCheck.problems` gives, for the plan itself.
         """
         read = self.experiment.plan
         return read.problems or self.problems_under(plan=read.record)
@@ -211,11 +221,21 @@ class RunsAreComplete(RuleCheck):
     def rule(self) -> str:
         return "Every counted run saved everything, and its files are unchanged"
 
-    def problems_under(self, *, plan: Plan) -> Iterable[Problem]:
+    def problems_without_plan(self) -> Iterable[Problem]:
+        """
+        The missing and malformed records.
+        """
         if not self.experiment.runs:
-            yield Problem(ExperimentFile.RUNS, "holds no run")
+            yield Problem(f"{ExperimentFile.RUNS}/", "is not committed or holds no run")
         for read in self.experiment.runs.values():
             yield from read.problems
+
+    def problems_under(self, *, plan: Plan) -> Iterable[Problem]:
+        counted = {run.solution for run in self.experiment.counted_runs.values()}
+        for solution in sorted(plan.solution_identifiers - counted):
+            yield Problem(
+                f"{ExperimentFile.RUNS}/", f"has no run of {solution} that counts"
+            )
         for name, run in self.experiment.counted_runs.items():
             place = self.experiment.record_place(run=name)
             run_folder = (self.experiment.copy / place).parent
@@ -275,7 +295,6 @@ class NoRunIsHidden(RuleCheck):
                 )
         for key in sorted(left_out - plan.planned_runs.keys()):
             yield Problem(ExperimentFile.LOG, f"leaves out a run never planned: {key}")
-        yield from self._changed_records()
         cost = self._cost
         if cost > plan.cost_limit.amount:
             yield Problem(
@@ -298,8 +317,10 @@ class NoRunIsHidden(RuleCheck):
         records = (read.record for read in self.experiment.runs.values())
         return sum(run.cost for run in records if run)
 
-    def _changed_records(self) -> Iterable[Problem]:
-        """:return: The run records that are not what was first committed."""
+    def problems_without_plan(self) -> Iterable[Problem]:
+        """
+        The run records that are not what was first committed.
+        """
         contents = defaultdict(set)
         for version in self.experiment.versions(place=ExperimentFile.RUNS):
             if (
@@ -341,12 +362,18 @@ class ResultsAreRecomputed(RuleCheck):
     def rule(self) -> str:
         return "Every number in the results comes out of the runs again"
 
-    def problems_under(self, *, plan: Plan) -> Iterable[Problem]:
-        written = self.experiment.results
-        if written is None:
+    def problems_without_plan(self) -> Iterable[Problem]:
+        """
+        The missing results.
+        """
+        if self.experiment.results is None:
             yield Problem(
                 ExperimentFile.RESULTS, "is not committed or has no named parts"
             )
+
+    def problems_under(self, *, plan: Plan) -> Iterable[Problem]:
+        written = self.experiment.results
+        if written is None:
             return
         yield from self._content_problems(plan=plan, written=written)
         place = f"{ExperimentFile.PLAN}: results_command"
@@ -437,12 +464,19 @@ class FindingsAreLinked(RuleCheck):
     def rule(self) -> str:
         return "Every finding is linked, and none replaced an earlier one"
 
-    def problems_under(self, *, plan: Plan) -> Iterable[Problem]:
+    def problems_without_plan(self) -> Iterable[Problem]:
+        """
+        The missing parts of the log, and the entries it lost.
+        """
         log = self.experiment.log
         yield from log.problems
         if log.record:
-            yield from log.record.link_problems(plan=plan, place=ExperimentFile.LOG)
             yield from self._removed_entries(log=log.record)
+
+    def problems_under(self, *, plan: Plan) -> Iterable[Problem]:
+        log = self.experiment.log.record
+        if log:
+            yield from log.link_problems(plan=plan, place=ExperimentFile.LOG)
 
     def _removed_entries(self, *, log: ExperimentLog) -> Iterable[Problem]:
         """

@@ -27,7 +27,7 @@ def main() -> None:
         folder=arguments.folder,
         checks=BEFORE_RUNS if arguments.plan_only else AFTER_RUNS,
     )
-    print(report.to_text(most=None if arguments.all else 10))
+    print(report.to_text(most=None if arguments.all else 12))
     sys.exit(0 if report.holds else 1)
 
 

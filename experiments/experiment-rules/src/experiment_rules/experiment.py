@@ -64,7 +64,8 @@ class ReadRecord[RecordType: Record]:
         :param record_type: What the file should hold.
         """
         if not (folder / place).is_file():
-            return cls(place, None, (Problem(place, "is not committed"),))
+            missing = record_type.shape_problems(data={}, place=place)
+            return cls(place, None, (Problem(place, "is not committed"), *missing))
         data = cls.parsed(content=(folder / place).read_bytes(), place=place)
         problems = record_type.shape_problems(data=data, place=place)
         return cls(

@@ -83,6 +83,13 @@ class ExperimentInRepository:
         change(record)
         path.write_bytes(json.dumps(record).encode())
 
+    def remove_run(self, *, run: str) -> None:
+        """
+        :param run: The name of a committed run's folder.
+        """
+        path = self.folder / ExperimentFile.RUNS / run
+        subprocess.run(["git", "rm", "-rq", path], cwd=self.folder, check=True)
+
     def recount(self) -> None:
         """
         Write the results the experiment's own command gives now.

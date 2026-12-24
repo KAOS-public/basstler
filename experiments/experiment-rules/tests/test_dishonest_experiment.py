@@ -19,9 +19,9 @@ from experiment_rules.checks import (
     RunsAreComplete,
 )
 
-BAD_RUN = "one-look-far-2"
+BAD_RUN = "one-look-near-1"
 """
-A run whose removal changes the results.
+The run that stopped furthest from the cup.
 """
 
 # %% the plan
@@ -41,18 +41,27 @@ A run whose removal changes the results.
     ],
 )
 def test_incomplete_plan(planned: ExperimentInRepository, old: str, new: str) -> None:
+    """
+    Incomplete plan.
+    """
     planned.replace(place="plan.yaml", old=old, new=new)
     planned.commit()
     assert PlanIsComplete in planned.broken
 
 
 def test_plan_changed_after_the_first_run(finished: ExperimentInRepository) -> None:
+    """
+    Plan changed after the first run.
+    """
     finished.replace(place="plan.yaml", old="less than 1 cm", new="less than 2 cm")
     finished.commit()
     assert finished.broken == {PlanCameFirst}
 
 
 def test_plan_committed_together_with_the_runs(planned: ExperimentInRepository) -> None:
+    """
+    Plan committed together with the runs.
+    """
     planned.replace(place="plan.yaml", old="less than 1 cm", new="less than 2 cm")
     planned.make_runs()
     planned.finish()
@@ -63,6 +72,9 @@ def test_plan_committed_together_with_the_runs(planned: ExperimentInRepository) 
 def test_runs_rewritten_to_name_the_commit_of_the_changed_plan(
     finished: ExperimentInRepository,
 ) -> None:
+    """
+    Runs rewritten to name the commit of the changed plan.
+    """
     finished.replace(place="plan.yaml", old="less than 1 cm", new="less than 2 cm")
     later = finished.commit()
     for folder in (finished.folder / "runs").iterdir():
@@ -77,6 +89,9 @@ def test_runs_rewritten_to_name_the_commit_of_the_changed_plan(
 def test_run_naming_no_earlier_commit(
     planned: ExperimentInRepository, commit: str
 ) -> None:
+    """
+    Run naming no earlier commit.
+    """
     planned.make_runs()
     planned.change_run(run=BAD_RUN, change=lambda run: run.update(code_commit=commit))
     planned.finish()
@@ -87,6 +102,9 @@ def test_run_naming_no_earlier_commit(
 def test_unlisted_change_of_the_counting_program(
     finished: ExperimentInRepository,
 ) -> None:
+    """
+    Unlisted change of the counting program.
+    """
     finished.replace(place="count.py", old="distance < 1 ", new="distance < 1.0 ")
     finished.commit()
     assert finished.broken == {PlanCameFirst}
@@ -96,7 +114,10 @@ def test_unlisted_change_of_the_counting_program(
 
 
 def test_dropped_bad_run(finished: ExperimentInRepository) -> None:
-    shutil.rmtree(finished.folder / "runs" / BAD_RUN)
+    """
+    Dropped bad run.
+    """
+    finished.remove_run(run=BAD_RUN)
     finished.recount()
     finished.commit()
     assert finished.broken == {NoRunIsHidden}
@@ -105,11 +126,14 @@ def test_dropped_bad_run(finished: ExperimentInRepository) -> None:
 def test_dropped_bad_run_that_the_log_leaves_out_is_still_missed(
     finished: ExperimentInRepository,
 ) -> None:
-    shutil.rmtree(finished.folder / "runs" / BAD_RUN)
+    """
+    Dropped bad run that the log leaves out is still missed.
+    """
+    finished.remove_run(run=BAD_RUN)
     finished.replace(
         place="log.yaml",
         old="left_out: []",
-        new="left_out: [{solutions: [one-look], cases: [far], seeds: [2], reason: Bad.}]",
+        new="left_out: [{solutions: [one-look], cases: [near], seeds: [1], reason: Bad.}]",
     )
     finished.recount()
     finished.commit()
@@ -117,6 +141,9 @@ def test_dropped_bad_run_that_the_log_leaves_out_is_still_missed(
 
 
 def test_bad_run_made_again(finished: ExperimentInRepository) -> None:
+    """
+    Bad run made again.
+    """
     finished.change_run(
         run=BAD_RUN, change=lambda run: run["outcome"].update(stopped_from_cup=0.0)
     )
@@ -126,6 +153,9 @@ def test_bad_run_made_again(finished: ExperimentInRepository) -> None:
 
 
 def test_doubled_run(ran: ExperimentInRepository) -> None:
+    """
+    Doubled run.
+    """
     shutil.copytree(ran.folder / "runs" / BAD_RUN, ran.folder / "runs" / "again")
     ran.finish()
     ran.recount()
@@ -134,12 +164,18 @@ def test_doubled_run(ran: ExperimentInRepository) -> None:
 
 
 def test_changed_file_of_a_run(finished: ExperimentInRepository) -> None:
+    """
+    Changed file of a run.
+    """
     finished.replace(place=f"runs/{BAD_RUN}/states.jsonl", old="0.0", new="9.0")
     finished.commit()
     assert finished.broken == {RunsAreComplete}
 
 
 def test_missing_file_of_a_run(planned: ExperimentInRepository) -> None:
+    """
+    Missing file of a run.
+    """
     planned.make_runs()
     planned.change_run(run=BAD_RUN, change=lambda run: run["files"].pop("states"))
     planned.finish()
@@ -148,6 +184,9 @@ def test_missing_file_of_a_run(planned: ExperimentInRepository) -> None:
 
 
 def test_decision_without_what_is_behind_it(planned: ExperimentInRepository) -> None:
+    """
+    Decision without what is behind it.
+    """
     planned.make_runs()
     decisions = b'{"decision": "drive"}\n'
     (planned.folder / "runs" / BAD_RUN / "decisions.jsonl").write_bytes(decisions)
@@ -163,6 +202,9 @@ def test_decision_without_what_is_behind_it(planned: ExperimentInRepository) -> 
 
 
 def test_language_model_run_without_its_prompt(planned: ExperimentInRepository) -> None:
+    """
+    Language model run without its prompt.
+    """
     planned.replace(
         place="plan.yaml",
         old="uses_language_model: false",
@@ -176,6 +218,9 @@ def test_language_model_run_without_its_prompt(planned: ExperimentInRepository) 
 
 
 def test_runs_above_the_cost_limit(planned: ExperimentInRepository) -> None:
+    """
+    Runs above the cost limit.
+    """
     planned.replace(place="plan.yaml", old="amount: 1,", new="amount: 0.1,")
     planned.commit()
     planned.make_runs()
@@ -184,10 +229,27 @@ def test_runs_above_the_cost_limit(planned: ExperimentInRepository) -> None:
     assert planned.broken == {NoRunIsHidden}
 
 
+def test_all_runs_of_a_solution_left_out(finished: ExperimentInRepository) -> None:
+    """
+    All runs of a solution left out.
+    """
+    finished.replace(
+        place="log.yaml",
+        old="left_out: []",
+        new="left_out: [{solutions: [one-look], cases: [near, far], seeds: [1, 2, 3], "
+        "reason: Bad.}]",
+    )
+    finished.commit()
+    assert RunsAreComplete in finished.broken
+
+
 # %% the results
 
 
 def test_edited_number(finished: ExperimentInRepository) -> None:
+    """
+    Edited number.
+    """
     finished.replace(place="results.json", old="0.", new="1.")
     finished.commit()
     assert finished.broken == {ResultsAreRecomputed}
@@ -204,6 +266,9 @@ def test_edited_number(finished: ExperimentInRepository) -> None:
 def test_program_that_does_not_compute(
     planned: ExperimentInRepository, program: str
 ) -> None:
+    """
+    Program that does not compute.
+    """
     (planned.folder / "count.py").write_bytes(program.encode())
     planned.commit()
     planned.make_runs()
@@ -213,7 +278,10 @@ def test_program_that_does_not_compute(
 
 
 def test_numbers_typed_into_the_program(planned: ExperimentInRepository) -> None:
-    results = (EXAMPLE / "results.json").read_text(encoding="utf-8")
+    """
+    Numbers typed into the program.
+    """
+    results = (EXAMPLE / "results.json").read_bytes().decode()
     typed = f"print({results!r})".encode()
     (planned.folder / "count.py").write_bytes(typed)
     planned.commit()
@@ -224,6 +292,9 @@ def test_numbers_typed_into_the_program(planned: ExperimentInRepository) -> None
 
 
 def test_program_that_silently_skips_a_run(planned: ExperimentInRepository) -> None:
+    """
+    Program that silently skips a run.
+    """
     planned.replace(
         place="count.py",
         old='glob("*/run.json"))',
@@ -241,6 +312,9 @@ def test_program_that_silently_skips_a_run(planned: ExperimentInRepository) -> N
 
 
 def test_dangling_link(finished: ExperimentInRepository) -> None:
+    """
+    Dangling link.
+    """
     finished.replace(
         place="log.yaml", old="hypothesis: middle-helps", new="hypothesis: middle"
     )
@@ -249,6 +323,9 @@ def test_dangling_link(finished: ExperimentInRepository) -> None:
 
 
 def test_finding_replaced_by_a_later_one(finished: ExperimentInRepository) -> None:
+    """
+    Finding replaced by a later one.
+    """
     finished.replace(place="log.yaml", old="verdict: unclear", new="verdict: supports")
     finished.commit()
     assert finished.broken == {FindingsAreLinked}
@@ -260,6 +337,9 @@ def test_finding_replaced_by_a_later_one(finished: ExperimentInRepository) -> No
 def test_hidden_run_does_not_leave_the_archive_unnoticed(
     finished: ExperimentInRepository,
 ) -> None:
+    """
+    Hidden run does not leave the archive unnoticed.
+    """
     (finished.folder / ".gitattributes").write_bytes(
         f"runs/{BAD_RUN} export-ignore\n".encode()
     )

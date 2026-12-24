@@ -9,7 +9,7 @@ uvx --from "git+https://github.com/KAOS-public/basstler@experiment/experiment-ru
 ```
 
 - `--plan-only` checks only the plan: use it before the first run.
-- `--all` shows every problem instead of the first ten of each rule.
+- `--all` shows every problem instead of the first twelve of each rule.
 - The exit code is 0 only if every checked rule holds.
 
 It looks at what is **committed**, not at what lies in the folder, and works in any git
