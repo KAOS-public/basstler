@@ -2,7 +2,7 @@
 - Bring the finding half of the nested main work check in as a draft pull request (#688); the fix waits on `claude/nested-main-work-fix`.
 
 ## Done
-- Checker, rule, tests; judge round; its faults repaired on both branches; draft opened, labelled release:minor.
+- Draft #688 green at 2849578e, merge probe clean, no review threads; report sent to the orchestrating session.
 
 ## Next
-- Get CI green on #688; leave it a draft.
+- Nothing until review; leave it a draft.
