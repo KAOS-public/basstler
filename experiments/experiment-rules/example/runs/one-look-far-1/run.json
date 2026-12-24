@@ -1,0 +1,24 @@
+{
+ "code_commit": "927dfce662868337aee4b17baf366a1a1c792c72",
+ "solution": "one-look",
+ "case": "far",
+ "seed": 1,
+ "cost": 0.01,
+ "outcome": {
+  "stopped_from_cup": 0.9
+ },
+ "files": {
+  "states": {
+   "path": "states.jsonl",
+   "sha256": "699cd874bdb74578c2339c2d26dcaceff111a18782c8beb14d5356a07d229d43"
+  },
+  "sensor_values": {
+   "path": "sensor_values.jsonl",
+   "sha256": "f9626aad558932b57ebbc5b027d414c38cfaf4616491b4b69480a27803ae2e59"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "3c8e29f605b6478a16455d85c4605a0f971e0a7909ec8f1974cb54ea284d7100"
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "code_commit": "927dfce662868337aee4b17baf366a1a1c792c72",
+ "solution": "three-looks",
+ "case": "far",
+ "seed": 3,
+ "cost": 0.03,
+ "outcome": {
+  "stopped_from_cup": 0.51
+ },
+ "files": {
+  "states": {
+   "path": "states.jsonl",
+   "sha256": "8d765f5ab94d5603d7c8c7da6db998488917a0f84f9b26800a87bfb03ce9aea3"
+  },
+  "sensor_values": {
+   "path": "sensor_values.jsonl",
+   "sha256": "ddb8a86c4d7df610d2e0884426482fa2d0368e87993451ab065fd7f7b17ab81f"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "2ced91b27e2873f4deb4d63846d4cc3e2f5caf6e9fd0be6e0dfda489c680693c"
+  }
+ }
+}
