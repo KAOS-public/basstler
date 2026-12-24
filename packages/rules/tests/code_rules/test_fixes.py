@@ -16,7 +16,10 @@ from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_modification.specification import Specification
 from basstler.code_rules import rules
-from basstler.code_rules.exceptions import FixDoesNotConvergeError
+from basstler.code_rules.exceptions import (
+    FixDoesNotConvergeError,
+    FixedCodeDoesNotParseError,
+)
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
     BehaviourEffect,
@@ -159,7 +162,7 @@ def test_a_program_to_fix_runs_to_its_end(program, tmp_path):
     assert run.error is None
 
 
-# %% fixing that never ends
+# %% fixing that goes wrong
 
 
 class UnchangingFix(CodeFix[Specification]):
@@ -211,3 +214,35 @@ def test_a_fix_leaving_its_rule_broken_raises():
                 path=CodeModificationSnippet.PRINT_CALL
             )
         )
+
+
+class InvalidCodeFix(UnchangingFix):
+    """
+    A fix that puts code that is not valid Python in each place.
+    """
+
+    def replacement(self, *, specification: Specification) -> libcst.CSTNode:
+        return libcst.Name("if")
+
+
+class InvalidlyFixedPrintCallChecker(PrintCallChecker):
+    """
+    Reports every call of :func:`print`, with a fix that breaks the module.
+    """
+
+    @classproperty
+    def fix(cls) -> CodeFix[Specification]:
+        return InvalidCodeFix()
+
+
+def test_a_fix_whose_result_is_not_valid_python_raises():
+    """
+    Code that no longer parses is refused, so it is never written, and the error names
+    the file.
+    """
+    path = CodeModificationSnippet.PRINT_CALL
+    with pytest.raises(FixedCodeDoesNotParseError) as refusal:
+        SourceFixer(checkers=(InvalidlyFixedPrintCallChecker(),)).fix_module(
+            source_file=EditablePythonSourceFile(path=path)
+        )
+    assert refusal.value.path == path

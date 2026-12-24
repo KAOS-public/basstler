@@ -13,7 +13,10 @@ from cyclopts.types import ExistingPath
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.commands import CodeRulesCommand
-from basstler.code_rules.exceptions import FixDoesNotConvergeError
+from basstler.code_rules.exceptions import (
+    FixDoesNotConvergeError,
+    FixedCodeDoesNotParseError,
+)
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.package_boundaries import (
@@ -112,7 +115,7 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
     """
     Rewrite each file in *paths* that breaks a rule with a fix its project chose,
     applying the fix to every place that breaks it; a file whose fixes do not come to an
-    end is named and left as it is.
+    end, or leave no valid Python, is named and left as it is.
 
     :param paths: The Python files to fix.
     """
@@ -138,6 +141,15 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
                     "Left %s as it is: %s",
                     source_file.path.as_posix(),
                     FixDoesNotConvergeError(lines=module_fix.unsettled_lines),
+                )
+            elif module_fix.parse_error is not None:
+                found_violations = True
+                logger.error(
+                    "Left %s as it is: %s",
+                    source_file.path.as_posix(),
+                    FixedCodeDoesNotParseError(
+                        path=source_file.path, parse_error=module_fix.parse_error
+                    ),
                 )
             elif source != source_file.read():
                 found_violations = True
