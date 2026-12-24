@@ -213,7 +213,9 @@ class NotesToSave:
             other=RepositoryAddress(text=served_url)
         ):
             return
-        if not address.names_a_repository_to_git or (
+        if not address.can_be_pointed_to(
+            configured_url=self.branch.git.configured_remote_url(remote=pointed)
+        ) or (
             Repository.names_a_repository(url=pointed)
             and Repository.names_a_repository(url=served_url)
             and Repository.from_remote_url(url=pointed)

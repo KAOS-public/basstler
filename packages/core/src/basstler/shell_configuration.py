@@ -360,8 +360,13 @@ class PersonalNotesSettingSpecification:
         if not record.is_file():
             return None
         recorded = TextFile(path=record).read().strip()
-        named = RepositoryAddress(text=recorded).names_a_repository_to_git
-        return recorded if named else None
+        configured_url = git_value(
+            project_root, "config", "--get", f"remote.{recorded}.url"
+        )
+        is_followed = RepositoryAddress(text=recorded).can_be_pointed_to(
+            configured_url=configured_url
+        )
+        return recorded if is_followed else None
 
 
 class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):

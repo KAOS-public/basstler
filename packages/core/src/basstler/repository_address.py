@@ -1,13 +1,40 @@
 """
-Whether text read from a file names a repository git may be given.
+Whether text a pointer holds names a repository the notes may be kept in.
 """
 
 from __future__ import annotations
 
 import unicodedata
 from dataclasses import dataclass
+from enum import StrEnum
 
 # %% the address
+
+
+class NetworkScheme(StrEnum):
+    """
+    The schemes of the URLs git reads from another computer.
+    """
+
+    HTTPS = "https"
+    """
+    HTTP over an encrypted connection.
+    """
+
+    HTTP = "http"
+    """
+    HTTP without encryption.
+    """
+
+    SSH = "ssh"
+    """
+    A secure shell.
+    """
+
+    GIT = "git"
+    """
+    Git's own protocol.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -15,8 +42,8 @@ class RepositoryAddress:
     """
     What a file says a repository's address is.
 
-    Mirrors ``names_a_repository_to_git`` and ``address_on_host`` in ``resolve-personal-
-    notes-config.sh``.
+    Mirrors ``can_be_pointed_to`` and ``address_on_host`` in ``resolve-personal-notes-
+    config.sh``.
     """
 
     text: str
@@ -24,21 +51,23 @@ class RepositoryAddress:
     The address as the file holds it.
     """
 
-    @property
-    def names_a_repository_to_git(self) -> bool:
+    def can_be_pointed_to(self, *, configured_url: str | None) -> bool:
         """
-        :return: Whether git takes it as a remote's name, a path or a URL, rather than as
-            an option or as a helper program to run.
+        :param configured_url: The URL of the clone's remote of this name, ``None`` for
+            no such remote.
+        :return: Whether a pointer holding it is followed: only to a remote of the clone
+            or to a repository another computer serves.
         """
-        if not self.text or self.text.startswith("-"):
+        if self.text.startswith("-") or any(
+            unicodedata.category(character) == "Cc" for character in self.text
+        ):
             return False
-        if any(unicodedata.category(character) == "Cc" for character in self.text):
-            return False
-        helper, separator, _ = self.text.partition("::")
-        return not separator or not all(
-            character.isascii() and (character.isalnum() or character in "+.-")
-            for character in helper
-        )
+        if configured_url:
+            return True
+        scheme, separator, _ = self.text.partition("://")
+        if separator:
+            return scheme in set(NetworkScheme) and bool(self.on_host)
+        return "::" not in self.text and bool(self.on_host)
 
     @property
     def on_host(self) -> str:

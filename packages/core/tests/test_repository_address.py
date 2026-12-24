@@ -9,6 +9,7 @@ import pytest
 from basstler.repository_address import RepositoryAddress
 
 from basstler_testing.constants.notes import (
+    KEPT_NOTES_PATH,
     AddressOfAnotherRepository,
     AddressOfNoRepository,
     AddressOfTheProject,
@@ -25,13 +26,37 @@ from basstler_testing.constants.notes import (
         *((sample, False) for sample in AddressOfNoRepository),
     ],
 )
-def test_only_a_repositorys_address_is_given_to_git(
+def test_a_pointer_is_followed_only_to_a_repositorys_address(
     text: str, names_a_repository: bool
 ) -> None:
     """
-    Anything else is text git was not meant to be handed.
+    The clone has no remote of that name.
     """
-    assert RepositoryAddress(text=text).names_a_repository_to_git is names_a_repository
+    address = RepositoryAddress(text=text)
+
+    assert address.can_be_pointed_to(configured_url=None) is names_a_repository
+
+
+@pytest.mark.parametrize(
+    ("remote_name", "can_be_followed"),
+    [
+        (AddressOfNoRepository.MISSING_REMOTE, True),
+        (AddressOfNoRepository.OPTION, False),
+        (AddressOfNoRepository.SEVERAL_LINES, False),
+    ],
+)
+def test_a_pointer_may_name_a_remote_the_clone_has(
+    remote_name: str, can_be_followed: bool
+) -> None:
+    """
+    But never by a text git could take for something else.
+    """
+    address = RepositoryAddress(text=remote_name)
+
+    assert (
+        address.can_be_pointed_to(configured_url=KEPT_NOTES_PATH.as_posix())
+        is can_be_followed
+    )
 
 
 @pytest.mark.parametrize(

@@ -31,9 +31,11 @@ from basstler_testing.constants.environment import (
     SearchPathVariable,
 )
 from basstler_testing.constants.notes import (
+    KEPT_NOTES_PATH,
     AddressOfAnotherRepository,
     AddressOfNoRepository,
     AddressOfTheProject,
+    AddressOnThisComputer,
     RepositoryAddressSample,
     ScratchBranch,
 )
@@ -229,6 +231,9 @@ class ProjectWithNotesElsewhere:
 
         :param older_notes: The personal notes left beside the pointer, if any.
         """
+        self.repository.serve_url_from_notes_remote(
+            clone_url=RepositoryAddressSample.URL
+        )
         self.repository.publish_origin_notes_branch(
             files=(
                 {}
@@ -238,10 +243,25 @@ class ProjectWithNotesElsewhere:
             | {
                 ProjectLocation.NOTES_REPOSITORY_POINTER: (
                     self.repository.notes_repository_pointer(
-                        repository=str(self.repository.notes_remote_path)
+                        repository=RepositoryAddressSample.URL
                     )
                 )
             }
+        )
+
+    def move_the_pointer_to_a_fork(self) -> None:
+        """
+        Leave ``origin`` without a notes branch, and its pointer on the notes branch of
+        a fork the current branch follows.
+        """
+        self.track_a_fork_holding_notes()
+        self.repository.run_git(
+            *("push", "--quiet", "--force", "fork"),
+            f"{self.fetched_from_origin()}:refs/heads/{ScratchBranch.PERSONAL_NOTES}",
+        )
+        self.repository.run_git(
+            *("push", "--quiet", "origin"),
+            f":refs/heads/{ScratchBranch.PERSONAL_NOTES}",
         )
 
 
@@ -286,38 +306,49 @@ def project(scratch_repository: ScratchRepository) -> ProjectWithNotesElsewhere:
 # %% the ways to name the notes repository
 
 
-def name_in_git_config(project: ProjectWithNotesElsewhere) -> None:
+def name_in_git_config(project: ProjectWithNotesElsewhere) -> str:
     """
     Name the notes repository in the clone's git config.
+
+    :return: Its address there.
     """
     project.repository.resolve_notes_remote_to()
+    return str(project.repository.notes_remote_path)
 
 
-def name_in_the_environment(project: ProjectWithNotesElsewhere) -> None:
+def name_in_the_environment(project: ProjectWithNotesElsewhere) -> str:
     """
     Name the notes repository in the environment.
+
+    :return: Its address there.
     """
-    project.variables[PersonalNotesSetting.REMOTE.environment_variable] = str(
-        project.repository.notes_remote_path
-    )
+    address = str(project.repository.notes_remote_path)
+    project.variables[PersonalNotesSetting.REMOTE.environment_variable] = address
+    return address
 
 
-def name_by_a_followed_pointer(project: ProjectWithNotesElsewhere) -> None:
+def name_by_a_followed_pointer(project: ProjectWithNotesElsewhere) -> str:
     """
     Name the notes repository by ``origin``'s pointer, which a session start followed.
+
+    :return: Its address there.
     """
     project.point_origin_at_the_notes_repository()
     project.run(script_name=PluginLocation.SESSION_START_SCRIPT.name)
     project.repository.write(
         relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS, content=NOTES
     )
+    return RepositoryAddressSample.URL
 
 
-def name_by_a_pointer_not_followed(project: ProjectWithNotesElsewhere) -> None:
+def name_by_a_pointer_not_followed(project: ProjectWithNotesElsewhere) -> str:
     """
     Name the notes repository by ``origin``'s pointer, which no session start read yet.
+
+    :return: Its address there.
     """
     project.point_origin_at_the_notes_repository()
+    return RepositoryAddressSample.URL
 
 
 NAMINGS = [
@@ -330,9 +361,9 @@ NAMINGS = [
 Every way to name the notes repository.
 """
 
-Naming = Callable[[ProjectWithNotesElsewhere], None]
+Naming = Callable[[ProjectWithNotesElsewhere], str]
 """
-One of :data:`NAMINGS`.
+One of :data:`NAMINGS`, which returns the address it names the repository by.
 """
 
 
@@ -347,7 +378,7 @@ def test_a_save_that_cannot_reach_the_named_repository_saves_nowhere(
     """
     The refusal names the repository, and what was to be saved stays where it is.
     """
-    naming(project)
+    notes_address = naming(project)
     project.make_notes_repository_unreachable()
     commits_before = project.notes_commits()
 
@@ -355,7 +386,7 @@ def test_a_save_that_cannot_reach_the_named_repository_saves_nowhere(
 
     assert result.returncode != 0
     assert project.notes_commits() == commits_before
-    assert str(project.repository.notes_remote_path) in result.stderr
+    assert notes_address in result.stderr
     assert project.local_instructions() == NOTES
 
 
@@ -574,14 +605,7 @@ def test_the_pointer_of_another_remote_is_not_recorded_as_origins(
     The save it stops leaves the clone as it was, so other branches are saved as before.
     """
     project.point_origin_at_the_notes_repository()
-    project.track_a_fork_holding_notes()
-    project.repository.run_git(
-        *("push", "--quiet", "--force", "fork"),
-        f"{project.fetched_from_origin()}:refs/heads/{ScratchBranch.PERSONAL_NOTES}",
-    )
-    project.repository.run_git(
-        *("push", "--quiet", "origin"), f":refs/heads/{ScratchBranch.PERSONAL_NOTES}"
-    )
+    project.move_the_pointer_to_a_fork()
     project.make_notes_repository_unreachable()
     commits_before = project.notes_commits()
 
@@ -598,7 +622,7 @@ def name_no_repository(project: ProjectWithNotesElsewhere) -> str:
     :return: A pointer whose key is mistyped.
     """
     return project.repository.notes_repository_pointer(
-        repository=str(project.repository.notes_remote_path)
+        repository=RepositoryAddressSample.URL
     ).replace("repository =", "repositry =")
 
 
@@ -641,17 +665,33 @@ def test_a_pointer_that_cannot_be_followed_stops_the_save(
         *((sample, False) for sample in AddressOfNoRepository),
     ],
 )
-def test_the_scripts_give_git_only_a_repositorys_address(
+def test_the_scripts_follow_a_pointer_only_to_a_repositorys_address(
     scratch_repository: ScratchRepository, text: str, names_a_repository: bool
 ):
     """
     The scripts and the package tell an address from other text alike.
     """
     answer = scratch_repository.configuration_output(
-        command='! names_a_repository_to_git "${ADDRESS}" || printf yes', ADDRESS=text
+        command='! can_be_pointed_to "${ADDRESS}" || printf yes', ADDRESS=text
     )
 
     assert answer == ("yes" if names_a_repository else "")
+
+
+def test_the_scripts_follow_a_pointer_to_a_remote_of_the_clone(
+    scratch_repository: ScratchRepository,
+):
+    """
+    Whatever address the clone gives that remote.
+    """
+    remote_name = AddressOfNoRepository.MISSING_REMOTE
+    scratch_repository.add_remote(name=remote_name, url=KEPT_NOTES_PATH.as_posix())
+
+    answer = scratch_repository.configuration_output(
+        command='! can_be_pointed_to "${ADDRESS}" || printf yes', ADDRESS=remote_name
+    )
+
+    assert answer == "yes"
 
 
 @pytest.mark.parametrize(
@@ -700,28 +740,6 @@ def test_a_pointer_to_origin_in_another_form_leaves_the_notes_there(
     assert project.fetched_from_origin() != commit_before
 
 
-def test_a_pointer_to_a_remote_the_clone_lacks_names_what_cannot_be_reached(
-    project: ProjectWithNotesElsewhere,
-):
-    """
-    Also once a session start recorded it, where no setting is there to remove.
-    """
-    missing = RepositoryAddressSample.REMOTE_NAME
-    project.repository.publish_origin_notes_branch(
-        files={
-            ProjectLocation.NOTES_REPOSITORY_POINTER: (
-                project.repository.notes_repository_pointer(repository=missing)
-            )
-        }
-    )
-    project.run(script_name=PluginLocation.SESSION_START_SCRIPT.name)
-
-    result = project.save(command=FILE_SAVE)
-
-    assert result.returncode == 1
-    assert f"git ls-remote {missing}" in result.stderr
-
-
 def test_notes_the_clone_cannot_store_are_not_reported_as_an_unreachable_origin(
     project: ProjectWithNotesElsewhere,
 ):
@@ -741,7 +759,12 @@ def test_notes_the_clone_cannot_store_are_not_reported_as_an_unreachable_origin(
 
 
 @pytest.mark.parametrize(
-    "address", [AddressOfNoRepository.OPTION, AddressOfNoRepository.HELPER]
+    "address",
+    [
+        AddressOfNoRepository.OPTION,
+        AddressOfNoRepository.HELPER,
+        AddressOfNoRepository.MISSING_REMOTE,
+    ],
 )
 @pytest.mark.parametrize("is_on_origin", [True, False])
 def test_a_pointer_must_name_a_repository(
@@ -755,15 +778,7 @@ def test_a_pointer_must_name_a_repository(
         files={ProjectLocation.NOTES_REPOSITORY_POINTER: pointer}
     )
     if not is_on_origin:
-        project.track_a_fork_holding_notes()
-        project.repository.run_git(
-            *("push", "--quiet", "--force", "fork"),
-            f"{project.fetched_from_origin()}:refs/heads/{ScratchBranch.PERSONAL_NOTES}",
-        )
-        project.repository.run_git(
-            *("push", "--quiet", "origin"),
-            f":refs/heads/{ScratchBranch.PERSONAL_NOTES}",
-        )
+        project.move_the_pointer_to_a_fork()
     commits_before = project.notes_commits()
 
     result = project.save(command=FILE_SAVE)
@@ -773,26 +788,85 @@ def test_a_pointer_must_name_a_repository(
     assert ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix() in result.stderr
 
 
-def test_a_recorded_text_that_names_no_repository_is_not_used(
-    scratch_repository: ScratchRepository,
+@pytest.mark.parametrize("form", AddressOnThisComputer)
+@pytest.mark.parametrize("is_on_origin", [True, False])
+def test_a_pointer_is_not_followed_into_this_computer(
+    project: ProjectWithNotesElsewhere, form: AddressOnThisComputer, is_on_origin: bool
 ):
     """
-    An earlier release recorded whatever the pointer held.
+    Though a repository with a notes branch is there, nothing is saved to it.
+    """
+    repository = project.repository
+    repository.keep_notes_inside_the_project(relative_path=KEPT_NOTES_PATH)
+    address = form.in_project(
+        project_root=repository.project_root, relative_path=KEPT_NOTES_PATH
+    )
+    repository.publish_origin_notes_branch(
+        files={
+            ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                repository.notes_repository_pointer(repository=address)
+            )
+        }
+    )
+    if not is_on_origin:
+        project.move_the_pointer_to_a_fork()
+    kept_notes = ("ls-remote", str(repository.project_root / KEPT_NOTES_PATH))
+    commits_before = repository.run_git(*kept_notes).stdout
+
+    result = project.save(command=FILE_SAVE)
+
+    assert result.returncode == 1
+    assert repository.run_git(*kept_notes).stdout == commits_before
+    assert ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix() in result.stderr
+
+
+def notes_remote_once_recorded(repository: ScratchRepository, *, text: str) -> str:
+    """
+    :param repository: A clone in which nothing else names the notes repository.
+    :param text: What an earlier release recorded from the pointer, whatever it held.
+    :return: The remote the scripts then take the notes from.
     """
     record = Path(
-        scratch_repository.configuration_value(
+        repository.configuration_value(
             variable_name=ConfigurationVariable.NOTES_REPOSITORY_RECORD
         )
     )
     record.parent.mkdir(parents=True, exist_ok=True)
-    TextFile(path=record).write(text=f"{AddressOfNoRepository.OPTION}\n")
-
-    assert (
-        scratch_repository.configuration_value(
-            variable_name=ConfigurationVariable.NOTES_REMOTE
-        )
-        == PersonalNotesSetting.REMOTE.default
+    TextFile(path=record).write(text=f"{text}\n")
+    return repository.configuration_value(
+        variable_name=ConfigurationVariable.NOTES_REMOTE
     )
+
+
+@pytest.mark.parametrize(
+    "text", [AddressOfNoRepository.OPTION, AddressOfNoRepository.MISSING_REMOTE]
+)
+def test_a_recorded_text_that_names_no_repository_is_not_used(
+    scratch_repository: ScratchRepository, text: str
+):
+    """
+    The notes stay on the default remote.
+    """
+    remote = notes_remote_once_recorded(scratch_repository, text=text)
+
+    assert remote == PersonalNotesSetting.REMOTE.default
+
+
+@pytest.mark.parametrize("form", AddressOnThisComputer)
+def test_a_recorded_address_on_this_computer_is_not_used(
+    scratch_repository: ScratchRepository, form: AddressOnThisComputer
+):
+    """
+    The notes stay on the default remote.
+    """
+    address = form.in_project(
+        project_root=scratch_repository.project_root,
+        relative_path=KEPT_NOTES_PATH,
+    )
+
+    remote = notes_remote_once_recorded(scratch_repository, text=address)
+
+    assert remote == PersonalNotesSetting.REMOTE.default
 
 
 def test_the_session_start_follows_no_pointer_that_names_no_repository(
@@ -1031,7 +1105,7 @@ def test_the_session_start_says_the_named_repository_cannot_be_reached(
     """
     Also where the project's own repository still serves an older notes branch.
     """
-    naming(project)
+    notes_address = naming(project)
     project.make_notes_repository_unreachable()
 
     result = project.run(script_name=PluginLocation.SESSION_START_SCRIPT.name)
@@ -1039,11 +1113,11 @@ def test_the_session_start_says_the_named_repository_cannot_be_reached(
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
         SummaryMessage.NOTES_NOT_REACHED
     )
-    assert str(project.repository.notes_remote_path) in result.stdout
+    assert notes_address in result.stdout
     assert (
         summary_message(
             SummaryMessage.NOTES_REPOSITORY_SECOND_POINTER,
-            str(project.repository.notes_remote_path),
+            notes_address,
         )
         not in result.stdout
     )

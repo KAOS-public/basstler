@@ -42,8 +42,11 @@ from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import ConfigurationVariable
 from basstler_testing.constants.notes import (
+    KEPT_NOTES_PATH,
     AddressOfNoRepository,
     AddressOfTheProject,
+    AddressOnThisComputer,
+    RepositoryAddressSample,
     ScratchBranch,
 )
 from basstler_testing.scratch_repository import (
@@ -218,7 +221,11 @@ def test_nothing_is_saved_elsewhere_where_the_named_repository_has_no_notes_bran
     assert upstream_holding_notes.notes_commit() == commit_before
 
 
-def publish_pointer(repository: ScratchRepository, *, notes_repository: Path) -> None:
+def publish_pointer(
+    repository: ScratchRepository,
+    *,
+    notes_repository: str = RepositoryAddressSample.URL,
+) -> None:
     """
     Leave only a pointer on ``origin``'s notes branch, and nothing else naming where the
     notes are kept.
@@ -230,7 +237,7 @@ def publish_pointer(repository: ScratchRepository, *, notes_repository: Path) ->
     repository.publish_origin_notes_branch(
         files={
             ProjectLocation.NOTES_REPOSITORY_POINTER: (
-                repository.notes_repository_pointer(repository=str(notes_repository))
+                repository.notes_repository_pointer(repository=notes_repository)
             )
         }
     )
@@ -243,9 +250,7 @@ def test_nothing_is_saved_beside_a_pointer_to_another_repository(
     """
     No session start followed the pointer yet.
     """
-    publish_pointer(
-        notes_repository, notes_repository=notes_repository.notes_remote_path
-    )
+    publish_pointer(notes_repository)
     if a_setting_names_a_missing_remote:
         notes_repository.run_git(
             "push", "--quiet", "--set-upstream", "origin", ScratchBranch.WORK
@@ -255,7 +260,7 @@ def test_nothing_is_saved_beside_a_pointer_to_another_repository(
     with pytest.raises(PointerNotFollowedError) as raised:
         write_a_note(notes_repository)
 
-    assert raised.value.remote == str(notes_repository.notes_remote_path)
+    assert raised.value.remote == RepositoryAddressSample.URL
 
 
 @pytest.mark.parametrize("origin_is_named_in_git_config", [True, False])
@@ -265,9 +270,7 @@ def test_notes_are_saved_beside_a_pointer_that_moves_them_nowhere(
     """
     Git config wins over the pointer, and a pointer naming its own repository is none.
     """
-    publish_pointer(
-        notes_repository, notes_repository=notes_repository.notes_remote_path
-    )
+    publish_pointer(notes_repository)
     if origin_is_named_in_git_config:
         notes_repository.resolve_notes_remote_to(remote=Path("origin"))
     else:
@@ -344,7 +347,7 @@ def test_a_missing_remote_in_a_setting_does_not_hide_the_pointer_of_origin(
     """
     repository = fork_holding_notes.repository
     repository.resolve_notes_remote_to()
-    publish_pointer(repository, notes_repository=repository.notes_remote_path)
+    publish_pointer(repository)
     repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
     commit_before = fork_holding_notes.notes_commit()
 
@@ -361,9 +364,7 @@ def test_a_pointer_that_names_no_other_repository_stops_a_write(
     """
     Its key is mistyped, or it names the project's own repository on another host.
     """
-    publish_pointer(
-        notes_repository, notes_repository=notes_repository.notes_remote_path
-    )
+    publish_pointer(notes_repository)
     notes_repository.serve_origin_as(clone_url="https://one.example/a/project.git")
     pointer = notes_repository.notes_repository_pointer(
         repository="https://another.example/a/project.git"
@@ -388,9 +389,7 @@ def test_a_pointer_to_origin_in_another_form_leaves_the_notes_there(notes_reposi
     """
     A pointer that moves the notes nowhere stops no write.
     """
-    publish_pointer(
-        notes_repository, notes_repository=notes_repository.notes_remote_path
-    )
+    publish_pointer(notes_repository)
     notes_repository.serve_origin_as(clone_url=AddressOfTheProject.URL)
     notes_repository.publish_origin_notes_branch(
         files={
@@ -420,22 +419,52 @@ def test_notes_the_clone_cannot_store_are_reported_as_that(notes_repository):
 
 
 @pytest.mark.parametrize(
-    "address", [AddressOfNoRepository.OPTION, AddressOfNoRepository.HELPER]
+    "address",
+    [
+        AddressOfNoRepository.OPTION,
+        AddressOfNoRepository.HELPER,
+        AddressOfNoRepository.MISSING_REMOTE,
+    ],
 )
 def test_a_pointer_must_name_a_repository(notes_repository, address: str):
     """
     The write is refused, and the text reaches no git command.
     """
-    publish_pointer(
-        notes_repository, notes_repository=notes_repository.notes_remote_path
-    )
-    pointer = notes_repository.notes_repository_pointer(repository=address)
-    notes_repository.publish_origin_notes_branch(
-        files={ProjectLocation.NOTES_REPOSITORY_POINTER: pointer}
-    )
+    publish_pointer(notes_repository, notes_repository=address)
 
     with pytest.raises(PointerToNoOtherRepositoryError):
         write_a_note(notes_repository)
+
+
+@pytest.mark.parametrize("form", AddressOnThisComputer)
+def test_a_pointer_into_this_computer_stops_a_write(
+    notes_repository, form: AddressOnThisComputer
+):
+    """
+    Though a repository with a notes branch is there.
+    """
+    notes_repository.keep_notes_inside_the_project(relative_path=KEPT_NOTES_PATH)
+    address = form.in_project(
+        project_root=notes_repository.project_root, relative_path=KEPT_NOTES_PATH
+    )
+    publish_pointer(notes_repository, notes_repository=address)
+
+    with pytest.raises(PointerToNoOtherRepositoryError):
+        write_a_note(notes_repository)
+
+
+def test_a_pointer_may_name_a_remote_of_the_clone(notes_repository):
+    """
+    Whatever address the clone gives that remote.
+    """
+    remote_name = AddressOfNoRepository.MISSING_REMOTE
+    notes_repository.run_git("remote", "add", remote_name, KEPT_NOTES_PATH.as_posix())
+    publish_pointer(notes_repository, notes_repository=remote_name)
+
+    with pytest.raises(PointerNotFollowedError) as raised:
+        write_a_note(notes_repository)
+
+    assert raised.value.remote == remote_name
 
 
 def test_a_write_reads_one_commit_whatever_another_session_fetches(notes_repository):
@@ -459,9 +488,7 @@ def test_origin_named_in_the_environment_is_saved_to_beside_its_pointer(
     """
     What names ``origin`` wins over the pointer, as it does for the hooks.
     """
-    publish_pointer(
-        notes_repository, notes_repository=notes_repository.notes_remote_path
-    )
+    publish_pointer(notes_repository)
     branch = replace(
         notes_branch(notes_repository),
         location=PersonalNotesLocation.resolve(
