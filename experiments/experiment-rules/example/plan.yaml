@@ -1,0 +1,24 @@
+# Written and committed before the first counted run. Not changed afterwards.
+experiment: looking-three-times
+problem:
+  id: noisy-distance
+  text: A distance sensor is noisy, so a gripper sometimes stops too far from the cup.
+  who: Anyone who grasps with one cheap distance sensor. Made up for this example.
+sources:
+  - Made up for this example; a real plan links the reports of real failures here.
+hypotheses:
+  - id: middle-helps
+    text: Taking the middle of three looks stops close enough more often than one look.
+    refuted_if: Three looks do not stop close enough more often than one look.
+solutions:
+  - {id: one-look, text: Believe the first sensor value., uses_language_model: false}
+  - {id: three-looks, text: Believe the middle of three sensor values., uses_language_model: false}
+main_measure:
+  id: close_enough
+  text: The share of runs that stop less than 1 cm from the cup.
+runs:
+  - {solutions: [one-look, three-looks], cases: [near, far], seeds: [1, 2, 3]}
+smallest_effect: With 6 runs for each solution only a very large difference shows.
+stopping_rule: Stop after all 12 runs, or when the cost limit is reached.
+cost_limit: {amount: 1, unit: seconds of sensing}
+results_command: [python, count.py]
