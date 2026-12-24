@@ -75,7 +75,7 @@ def test_the_part_a_description_declares(
         data=pull_request(body=description, part=VersionPart.PATCH)
     ).declaration
 
-    assert (declaration and declaration.part) == part
+    assert (declaration and declaration.version_part) == part
 
 
 def test_a_declaration_quotes_the_line_it_stands_on():
@@ -89,7 +89,7 @@ def test_a_declaration_quotes_the_line_it_stands_on():
     )
 
     assert described.declaration == ReleaseDeclaration(
-        part=VersionPart.MINOR, line=DECLARES_MINOR
+        version_part=VersionPart.MINOR, line=DECLARES_MINOR
     )
 
 

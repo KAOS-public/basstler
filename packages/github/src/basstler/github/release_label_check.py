@@ -19,7 +19,7 @@ from basstler.github.client import GitHubRestClient
 from basstler.github.release_version import LabelledPullRequest, VersionPart
 from basstler.github.repository_option import RepositoryArgument
 from basstler.github.web_url import AbsentAsEmpty
-from basstler.markdown_code_block import CodeBlockLanguage
+from basstler.markdown_code_block import CodeFenceMark, CodeIndentation
 from basstler.regular_expression import (
     Anchor,
     CharacterSet,
@@ -41,7 +41,7 @@ class DescriptionGroup(StrEnum):
     The characters opening a fenced code block, which also close it.
     """
 
-    PART = "part"
+    VERSION_PART = "version_part"
     """
     The version part a declaration names.
     """
@@ -58,7 +58,7 @@ class DescriptionPattern(Enum):
             RegularExpression.sequence(
                 Separator.SPACE_OR_TAB.zero_or_more(),
                 RegularExpression.sequence(
-                    RegularExpression.either(CodeBlockLanguage.fence, "~~~"),
+                    RegularExpression.either(*CodeFenceMark),
                     CharacterSet.any_of("`~").zero_or_more(),
                 ).captured_as(group=DescriptionGroup.FENCE),
                 CharacterSet.any_except("`", Separator.LINE_BREAK).zero_or_more(),
@@ -73,14 +73,27 @@ class DescriptionPattern(Enum):
                     RegularExpression.negative_lookahead(piece=Wildcard.ANY_CHARACTER),
                 ),
             ),
-            "    ",
-            "\t",
+            *CodeIndentation,
         ),
         Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.zero_or_more(),
     ).compiled()
-    """
+    r"""
     A fenced code block, which an unclosed fence extends to the end, or one line of an
     indented code block.
+
+    >>> pattern = DescriptionPattern.CODE_BLOCK.value
+    >>> [found.group() for found in pattern.finditer("a\n```\nminor\n```\nb")]
+    ['```\nminor\n```']
+    >>> [found.group() for found in pattern.finditer("~~~text\nminor\n~~~\nb")]
+    ['~~~text\nminor\n~~~']
+    >>> [found.group() for found in pattern.finditer("a\n```\nminor\nb")]
+    ['```\nminor\nb']
+    >>> [found.group() for found in pattern.finditer("    four spaces\n\ta tab")]
+    ['    four spaces', '\ta tab']
+    >>> [found.group() for found in pattern.finditer("   three spaces")]
+    []
+    >>> [found.group() for found in pattern.finditer("run ``` within a line")]
+    []
     """
 
     DECLARATION = RegularExpression.sequence(
@@ -98,7 +111,9 @@ class DescriptionPattern(Enum):
         ).repeated(minimum=0, maximum=2),
         RegularExpression.literal(text="a ").optional(),
         RegularExpression.literal(text=VersionPart.label_prefix).optional(),
-        RegularExpression.either(*VersionPart).captured_as(group=DescriptionGroup.PART),
+        RegularExpression.either(*VersionPart).captured_as(
+            group=DescriptionGroup.VERSION_PART
+        ),
         RegularExpression.negative_lookahead(
             piece=RegularExpression.sequence(
                 ", ", RegularExpression.either(*VersionPart)
@@ -114,9 +129,15 @@ class DescriptionPattern(Enum):
     A sentence, in lower case, naming the version part or its label as the release.
 
     >>> pattern = DescriptionPattern.DECLARATION.value
-    >>> pattern.search("**release:** `release:minor`, new flags.")["part"]
+    >>> pattern.search("**release:** `release:minor`, new flags.")["version_part"]
     'minor'
+    >>> pattern.search("a flag is removed. a major release.")["version_part"]
+    'major'
+    >>> pattern.search("- label: patch")["version_part"]
+    'patch'
     >>> pattern.search("minor changes to the wording.")
+    >>> pattern.search("this is a major release.")
+    >>> pattern.search("release: minor, major or patch.")
     """
 
 
@@ -126,7 +147,7 @@ class ReleaseDeclaration:
     One place where a description declares the pull request's release.
     """
 
-    part: VersionPart
+    version_part: VersionPart
     """
     The part of the version it declares.
     """
@@ -164,7 +185,7 @@ class ReleaseLabelMismatch(DataclassException):
     def error_message(self) -> str:
         return (
             f"The labels of #{self.number} ask for a {self.labelled_part} release, but "
-            f"its description declares a {self.declaration.part} one: "
+            f"its description declares a {self.declaration.version_part} one: "
             f"{self.declaration.line!r}"
         )
 
@@ -192,7 +213,7 @@ class DescribedPullRequest(LabelledPullRequest):
         """
         declarations = (
             ReleaseDeclaration(
-                part=VersionPart(found[DescriptionGroup.PART]),
+                version_part=VersionPart(found[DescriptionGroup.VERSION_PART]),
                 line=line.strip(),
             )
             for line in DescriptionPattern.CODE_BLOCK.value.sub(
@@ -202,7 +223,7 @@ class DescribedPullRequest(LabelledPullRequest):
         )
         return max(
             declarations,
-            key=lambda declaration: declaration.part.significance,
+            key=lambda declaration: declaration.version_part.significance,
             default=None,
         )
 
@@ -213,7 +234,7 @@ class DescribedPullRequest(LabelledPullRequest):
             or the description declares no release.
         """
         declaration = self.declaration
-        if declaration is None or declaration.part is self.part:
+        if declaration is None or declaration.version_part is self.part:
             return None
         return ReleaseLabelMismatch(
             number=self.number, labelled_part=self.part, declaration=declaration
