@@ -18,11 +18,13 @@ from basstler.git.commands import (
     PushLease,
 )
 from basstler.stack.commit_move import RefusalReason
+from basstler.github.constants import MergeableState
 from basstler.maintenance.commands import RestackCommand
 from basstler.maintenance.fast_forward import (
     FastForwardOutcome,
     fast_forward,
 )
+from basstler.maintenance.posts import MaintenanceHandBackPost
 from basstler.maintenance.restack_procedure import restack
 from basstler.maintenance.restack_steps import (
     ConflictResponse,
@@ -242,6 +244,31 @@ def test_a_branch_whose_parent_moved_is_integrated_and_pushed(
     )
     assert after != before
     assert child.pushed_commit == after
+
+
+def test_a_branch_is_integrated_where_git_merges_only_by_fast_forward(
+    fork_checkout: ForkCheckout,
+):
+    """
+    A person's setting for their own merges does not stop a restack.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
+    )
+    fork_checkout.git.run("config", "merge.ff", "only")
+
+    outcomes = restack(
+        a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    assert child.outcome is RestackOutcome.PUSHED
+    assert child.pushed_commit == fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+    )
 
 
 def test_a_conflicting_integration_pushes_nothing_and_names_the_files(
@@ -895,6 +922,65 @@ def test_a_branch_already_handed_back_for_a_gone_base_is_not_reported_again(
     assert fork.comments == []
 
 
+def test_a_branch_handed_back_for_a_gone_base_it_merges_into_is_not_reported_again(
+    fork_checkout: ForkCheckout,
+):
+    """
+    A branch merges cleanly into the base it was cut from, so GitHub finding no conflict
+    does not mean its base leads somewhere again.
+    """
+    an_abandoned_base_and_its_child(fork_checkout)
+    fork = RecordingPullRequests(
+        states={StackPullRequestNumber.CHILD: MergeableState.CLEAN}
+    )
+
+    outcomes = [
+        restack(
+            a_stack(fork_checkout, the_board_with_an_abandoned_base(labels=labels)),
+            fork_checkout.git,
+            fork,
+        )[0].outcome
+        for labels in ([], [StackLabel.NEEDS_RESOLUTION])
+    ]
+
+    assert outcomes == [RestackOutcome.PARENT_GONE, RestackOutcome.WITHHELD]
+    assert len(fork.label_writes) == 1
+    assert len(fork.comments) == 1
+
+
+@pytest.mark.parametrize("state", [MergeableState.CLEAN, MergeableState.UNKNOWN])
+def test_a_branch_handed_back_for_a_conflict_is_told_that_its_base_is_gone(
+    fork_checkout: ForkCheckout, state: MergeableState
+):
+    """
+    The label does not say what the branch was handed back for, so its owner hears of
+    the gone base unless a comment said so before.
+    """
+    an_abandoned_base_and_its_child(fork_checkout)
+    fork = RecordingPullRequests(states={StackPullRequestNumber.CHILD: state})
+    fork.add_comment(
+        number=StackPullRequestNumber.CHILD,
+        post=MaintenanceHandBackPost(
+            addressed_to="its owner",
+            needs_resolution="Integrating its base conflicts.",
+            what_to_do="Merge the base.",
+            conflicting_files="- `a-file`",
+        ),
+    )
+
+    outcomes = restack(
+        a_stack(
+            fork_checkout,
+            the_board_with_an_abandoned_base(labels=[StackLabel.NEEDS_RESOLUTION]),
+        ),
+        fork_checkout.git,
+        fork,
+    )
+
+    assert outcomes[0].outcome == RestackOutcome.PARENT_GONE
+    assert len(fork.comments) == 2
+
+
 def test_naming_a_subtree_leaves_a_gone_base_to_the_caller(
     fork_checkout: ForkCheckout,
 ):
@@ -915,6 +1001,32 @@ def test_naming_a_subtree_leaves_a_gone_base_to_the_caller(
     assert outcomes[0].reported_at is None
     assert fork.label_writes == []
     assert fork.comments == []
+
+
+def test_naming_a_subtree_names_a_gone_base_reported_before(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The caller hears of the gone base, whoever a comment told of it before.
+    """
+    an_abandoned_base_and_its_child(fork_checkout)
+    fork = RecordingPullRequests()
+
+    outcomes = [
+        restack(
+            a_stack(fork_checkout, the_board_with_an_abandoned_base(labels=labels)),
+            fork_checkout.git,
+            fork,
+            stacked_on=stacked_on,
+        )[0].outcome
+        for labels, stacked_on in (
+            ([], None),
+            ([StackLabel.NEEDS_RESOLUTION], StackBranch.UNLANDED_ELSEWHERE),
+        )
+    ]
+
+    assert outcomes == [RestackOutcome.PARENT_GONE, RestackOutcome.PARENT_GONE]
+    assert len(fork.comments) == 1
 
 
 def test_naming_a_subtree_leaves_its_collisions_to_the_caller():

@@ -128,11 +128,12 @@ Two xdist workers run the tests, as CI's ``-n auto`` does.
 """
 
 
-def exit_statuses_of_shards(
+def runs_of_shards(
     suite: ShardSuite, workers: tuple[str, ...], shard_count: int = 2
-) -> list[int]:
+) -> list[subprocess.CompletedProcess[str]]:
     """
-    :return: The status pytest exits with for each shard of *suite*, in shard order.
+    :return: The finished pytest run of each shard of *suite*, in shard order, naming
+        every test that passed.
     """
     return [
         subprocess.run(
@@ -145,6 +146,7 @@ def exit_statuses_of_shards(
                 "basstler_testing.suite_shard",
                 "-p",
                 "no:cacheprovider",
+                "-rp",
                 SuiteShardOption.INDEX,
                 str(index),
                 SuiteShardOption.COUNT,
@@ -153,10 +155,26 @@ def exit_statuses_of_shards(
             ],
             cwd=RepositoryLocation.ROOT.value,
             capture_output=True,
+            encoding="utf-8",
             check=False,
-        ).returncode
+        )
         for index in range(shard_count)
     ]
+
+
+def exit_statuses_of_shards(suite: ShardSuite, workers: tuple[str, ...]) -> list[int]:
+    """
+    :return: The status pytest exits with for each of two shards of *suite*, in shard
+        order.
+    """
+    return [run.returncode for run in runs_of_shards(suite, workers)]
+
+
+def passed_tests_in(run: subprocess.CompletedProcess[str]) -> set[str]:
+    """
+    :return: The lines naming the tests that passed in *run*.
+    """
+    return {line for line in run.stdout.splitlines() if line.startswith("PASSED")}
 
 
 @pytest.mark.parametrize("workers", [ONE_PROCESS, TWO_WORKERS], ids=str)
@@ -180,3 +198,26 @@ def test_a_suite_with_no_tests_still_exits_as_nothing_collected(workers):
         pytest.ExitCode.NO_TESTS_COLLECTED,
         pytest.ExitCode.NO_TESTS_COLLECTED,
     ]
+
+
+# %% tests that share something costly to prepare
+
+
+@pytest.mark.parametrize(
+    "suite",
+    [ShardSuite.ONE_GROUP, ShardSuite.ONE_GROUP_BY_KEYWORD],
+    ids=["positional", "keyword"],
+)
+@pytest.mark.parametrize("workers", [ONE_PROCESS, TWO_WORKERS], ids=str)
+def test_one_shard_runs_every_test_of_a_group(workers, suite):
+    """
+    What the group's tests share is then prepared on one runner only.
+    """
+    (whole_suite,) = runs_of_shards(suite, workers, shard_count=1)
+
+    shares = [
+        passed_tests_in(run) for run in runs_of_shards(suite, workers, shard_count=4)
+    ]
+
+    assert len(passed_tests_in(whole_suite)) == 8
+    assert [share for share in shares if share] == [passed_tests_in(whole_suite)]

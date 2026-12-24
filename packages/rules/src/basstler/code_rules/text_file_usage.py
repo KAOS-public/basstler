@@ -18,13 +18,15 @@ from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
 from basstler.code_modification.symbolic_expression import SymbolicExpression
-from basstler.code_modification.syntax import ExpressionSyntax
+from basstler.code_modification.syntax import ConstantName, ExpressionSyntax
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
     BehaviourEffect,
     CodeFix,
     FixableChecker,
+    UnfixablePlace,
 )
+from basstler.code_rules.known_expressions import KnownPaths
 from basstler.code_rules.locale_encoding import TextFunction, TextKeyword
 from basstler.text_file import UTF_8, TextFile
 
@@ -79,20 +81,21 @@ class TextFileFix(CodeFix[Specification]):
 
 class UTF8EncodingArgument(CodePattern):
     """
-    The argument that names UTF-8 as the encoding.
+    The argument that names UTF-8 as the encoding, by keyword or by position.
 
-        >>> source = "read(encoding='utf-8'); read(encoding='ascii')"
+        >>> source = "read(encoding='utf-8'); read('utf-8'); read(encoding='ascii')"
         >>> UTF8EncodingArgument.sources_in(source=source)
-        ["encoding='utf-8'"]
+        ["encoding='utf-8'", "'utf-8'"]
     """
 
     @classproperty
-    def matcher(cls) -> matchers.Arg:
-        return matchers.Arg(
-            keyword=matchers.Name(TextKeyword.ENCODING),
-            value=matchers.MatchIfTrue(
-                lambda value: ExpressionSyntax(expression=value).literal_text == UTF_8
-            ),
+    def matcher(cls) -> matchers.OneOf:
+        utf_8 = matchers.MatchIfTrue(
+            lambda value: ExpressionSyntax(expression=value).literal_text == UTF_8
+        )
+        return matchers.OneOf(
+            matchers.Arg(keyword=matchers.Name(TextKeyword.ENCODING), value=utf_8),
+            matchers.Arg(keyword=None, star="", value=utf_8),
         )
 
 
@@ -101,13 +104,20 @@ class TextFileCall(CodePattern):
     A read, or a write of one text, of a path, with no encoding or UTF-8 and nothing
     else a text file lacks.
 
-        >>> TextFileCall.sources_in(source="a.read_text(); a.read_text(errors='ignore')")
-        ['a.read_text()']
+        >>> source = "a.read_text(); a.read_text(encoding=None); a.read_text(errors='ignore')"
+        >>> TextFileCall.sources_in(source=source)
+        ['a.read_text()', 'a.read_text(encoding=None)']
     """
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
-        encoding = matchers.ZeroOrOne(UTF8EncodingArgument.matcher)
+        no_encoding = matchers.Arg(
+            keyword=matchers.Name(TextKeyword.ENCODING),
+            value=matchers.Name(ConstantName.NONE),
+        )
+        encoding = matchers.ZeroOrOne(
+            matchers.OneOf(UTF8EncodingArgument.matcher, no_encoding)
+        )
         return matchers.OneOf(
             matchers.Call(
                 func=matchers.Attribute(attr=matchers.Name(TextFunction.READ_TEXT)),
@@ -145,5 +155,21 @@ class TextFileChecker(FixableChecker[Specification]):
     def specifications_of_module(
         self, *, module: PositionedModule
     ) -> Iterator[Specification]:
+        paths = KnownPaths(module=module)
         for occurrence in TextFileCall.found_in(module=module):
-            yield Specification(location=occurrence.location, node=occurrence.node)
+            if paths.include(expression=occurrence.node.func.value):
+                yield Specification(location=occurrence.location, node=occurrence.node)
+
+    @override
+    def unfixable_places(self, *, module: PositionedModule) -> Iterator[UnfixablePlace]:
+        """
+        :meth:`FixableChecker.unfixable_places`: calls of a method of what may be no
+        path.
+        """
+        paths = KnownPaths(module=module)
+        for occurrence in TextFileCall.found_in(module=module):
+            if not paths.include(expression=occurrence.node.func.value):
+                yield UnfixablePlace(
+                    location=occurrence.location,
+                    reason="it may be the method of another object than a path",
+                )

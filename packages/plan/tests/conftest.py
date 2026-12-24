@@ -8,8 +8,13 @@ from basstler_testing.fixtures import (
     package_environment_of_the_suite,
     python3_directory,
 )
+from basstler_testing.notes_fixtures import (
+    notes_repository,
+    session_in_another_project,
+)
 from basstler_testing.repository_fixtures import (
     fork_checkout,
+    fork_checkout_original,
     scratch_repository,
 )
 
@@ -17,7 +22,10 @@ from basstler_testing.repository_fixtures import (
 
 __all__ = [
     "fork_checkout",
+    "fork_checkout_original",
+    "notes_repository",
     "package_environment_of_the_suite",
     "python3_directory",
     "scratch_repository",
+    "session_in_another_project",
 ]

@@ -12,10 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from basstler.locations import PluginLocation, ProjectLocation
+from basstler.locations import FileSuffix, PluginLocation, ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
+from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import PersonalNotesPath
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 
@@ -226,6 +227,71 @@ def test_neither_script_shows_the_credential_of_the_notes_remote(
         assert token not in shown
 
 
+# %% notes whose last line does not end
+
+
+def test_notes_whose_last_line_does_not_end_are_saved_alone(
+    notes_saving_repository: ScratchRepository,
+):
+    """
+    Notes edited without a final line break, as on GitHub, are saved back without the
+    sections that follow them.
+    """
+    notes_saving_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content="- Last."
+    )
+    session_start = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
+    assert session_start.returncode == 0, session_start.stderr
+    local_instructions = TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    )
+    local_instructions.write(
+        text=local_instructions.read().replace("- Last.", "- Added.\n- Last.")
+    )
+
+    saving = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+
+    assert saving.returncode == 0, saving.stderr
+    assert (
+        notes_saving_repository.published_file(
+            path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
+        )
+        == "- Added.\n- Last.\n"
+    )
+
+
+def test_progress_whose_last_line_does_not_end_keeps_its_section_apart(
+    notes_saving_repository: ScratchRepository,
+):
+    """
+    The marker ending the section stands on a line of its own, where a save looks for
+    it.
+    """
+    progress = "- Next: write the tests."
+    notes_saving_repository.update_notes_branch_file(
+        relative_path=PersonalNotesPath.PULL_REQUEST_PROGRESS
+        / f"{ScratchBranch.WORK}{FileSuffix.MARKDOWN}",
+        content=progress,
+    )
+
+    session_start = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
+
+    assert session_start.returncode == 0, session_start.stderr
+    local_instructions = TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    ).read()
+    assert (
+        ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(content=f"{progress}\n")
+        in local_instructions
+    )
+
+
 # %% the project's commit hooks
 
 
@@ -257,5 +323,40 @@ def test_the_projects_commit_hooks_do_not_stop_the_save(
     )
     assert (
         TextFile(path=checkout / ProjectLocation.PERSONAL_NOTES_DOCUMENT).read()
+        == notes
+    )
+
+
+# %% another session of the clone
+
+
+def test_notes_are_saved_while_another_session_fetches_them(
+    notes_saving_repository: ScratchRepository,
+):
+    """
+    A save whose fetch another session of the clone overtakes still finds the branch.
+    """
+    session_start = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
+    assert session_start.returncode == 0, session_start.stderr
+    local_instructions = TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    )
+    notes = "- Open every pull request as a draft.\n"
+    local_instructions.write(text=notes + local_instructions.read())
+    notes_saving_repository.fetch_notes_elsewhere_during_the_next_fetch(
+        new_notes=ProjectLocation.PERSONAL_NOTES / "another-file.md"
+    )
+
+    saving = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+
+    assert saving.returncode == 0, saving.stderr
+    assert (
+        notes_saving_repository.published_file(
+            path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
+        )
         == notes
     )

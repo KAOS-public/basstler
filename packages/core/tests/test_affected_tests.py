@@ -8,20 +8,26 @@ import os
 import py_compile
 import subprocess
 import sys
-from collections.abc import Mapping, Sequence
+import threading
+import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from enum import StrEnum
 from pathlib import Path, PurePosixPath
 
 import pytest
 
 from basstler.affected_tests import (
     AffectedDistributions,
+    BackgroundInstaller,
     PytestExitStatus,
     PytestSuite,
     PytestWord,
+    PlaywrightWord,
     PythonWord,
     Resolution,
     SuiteEnvironment,
+    SuiteInstallation,
     SuiteRun,
     AnnotationTitle,
     ChoiceRule,
@@ -48,7 +54,7 @@ from basstler.suite_reads import (
     TracedRun,
 )
 
-from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation, SuiteInstallProgram
 from basstler_testing.process_tracing import CANNOT_TRACE
 
 
@@ -236,7 +242,7 @@ def test_a_suites_environment_installs_its_distribution_as_the_run_resolves_it(
     """
     suite = PytestSuite(tests=Path("tests"), distribution=Distribution.HUB)
 
-    assert suite_run.sync_call(suite=suite).words == (
+    assert suite_run.sync_call(distribution=suite.distribution).words == (
         UvWord.PROGRAM,
         UvWord.SYNC,
         *Resolution.LOWEST_DIRECT.value,
@@ -348,15 +354,53 @@ def fake_installed_playwright(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(SuiteEnvironment, "has_playwright", property(lambda _: True))
 
 
+@pytest.fixture
+def without_playwright(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    No suite's environment holds Playwright, whatever is installed.
+    """
+    monkeypatch.setattr(SuiteEnvironment, "has_playwright", property(lambda _: False))
+
+
 def stub_calls(
     monkeypatch: pytest.MonkeyPatch, failing: tuple[str, ...]
 ) -> CallsFailingOne:
     """
-    :return: The stand-in now answering every call the suites make.
+    :return: The stand-in now answering every call the suites and their installs make.
     """
     calls = CallsFailingOne(failing=failing)
     monkeypatch.setattr(subprocess, "run", calls)
+    stub_installs(monkeypatch, calls)
     return calls
+
+
+def stub_installs(
+    monkeypatch: pytest.MonkeyPatch,
+    calls: Callable[[Sequence[str]], subprocess.CompletedProcess[str]],
+) -> None:
+    """
+    Have *calls* answer every installing program instead of starting it.
+    """
+
+    def answer(
+        _: BackgroundInstaller, *, call: ProgramCall, variables: Mapping[str, str]
+    ) -> SuiteInstallation:
+        """
+        Stand in for :meth:`BackgroundInstaller.run_program`.
+        """
+        return SuiteInstallation(
+            succeeded=calls(call.words).returncode == PytestExitStatus.ALL_PASSED,
+            output="",
+        )
+
+    monkeypatch.setattr(BackgroundInstaller, "run_program", answer)
+
+
+def failure_of(run: SuiteRun, suite: PytestSuite) -> FailedSuites:
+    """
+    :return: What *run* answers when *suite* alone failed.
+    """
+    return FailedSuites(suite_directories=(run.suite_directory(suite=suite),))
 
 
 @pytest.mark.usefixtures("fake_installed_playwright")
@@ -366,10 +410,13 @@ def test_a_failed_install_fails_its_suite_before_its_tests_start(
     """
     Tests that never ran must never read as passed.
     """
-    sync = suite_run.sync_call(suite=hub_suite).words
+    sync = suite_run.sync_call(distribution=hub_suite.distribution).words
     calls = stub_calls(monkeypatch, sync)
 
-    assert (suite_run.passes(suite=hub_suite), calls.made) == (False, [sync])
+    assert suite_run.failed_suites(suites=[hub_suite]) == failure_of(
+        suite_run, hub_suite
+    )
+    assert calls.made == [sync]
 
 
 @pytest.mark.usefixtures("fake_installed_playwright")
@@ -379,13 +426,16 @@ def test_a_failed_browser_install_fails_its_suite(
     """
     The page tests cannot run without their browser.
     """
-    browser = suite_run.browser_call(suite=hub_suite).words
+    browser = suite_run.browser_call(distribution=hub_suite.distribution).words
     calls = stub_calls(monkeypatch, browser)
 
-    assert (suite_run.passes(suite=hub_suite), calls.made) == (
-        False,
-        [suite_run.sync_call(suite=hub_suite).words, browser],
+    assert suite_run.failed_suites(suites=[hub_suite]) == failure_of(
+        suite_run, hub_suite
     )
+    assert calls.made == [
+        suite_run.sync_call(distribution=hub_suite.distribution).words,
+        browser,
+    ]
 
 
 @pytest.mark.usefixtures("fake_installed_playwright")
@@ -488,6 +538,421 @@ def test_a_failed_suite_leaves_every_other_suite_to_run(
     assert [words for words in calls.made if PytestWord.MODULE in words] == [
         command_run.pytest_call(suite=suite).words for suite in command_run.suites
     ]
+
+
+# %% a suite of another checkout than the current directory
+
+
+@pytest.fixture
+def elsewhere(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """
+    The current directory, which is outside the workspace whose suites run.
+    """
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+@pytest.mark.usefixtures("elsewhere", "without_playwright")
+def test_a_suites_environment_is_installed_in_the_workspace_it_belongs_to(
+    suite_run: SuiteRun,
+    hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    ``uv`` installs the code of the checkout it is started in, so started elsewhere the
+    suite would pass or fail for another checkout's code.
+    """
+    printing_directory = ProgramCall(
+        program=sys.executable,
+        arguments=(str(SuiteInstallProgram.PRINTING_DIRECTORY.value),),
+    )
+    monkeypatch.setattr(SuiteRun, "sync_call", lambda *_, **__: printing_directory)
+    monkeypatch.setattr(
+        SuiteRun, "pytest_status", lambda *_, **__: PytestExitStatus.ALL_PASSED
+    )
+
+    suite_run.failed_suites(suites=[hub_suite])
+
+    assert str(suite_run.workspace.root) in capsys.readouterr().out.splitlines()
+
+
+@pytest.mark.usefixtures("elsewhere")
+def test_a_suite_runs_in_the_workspace_it_belongs_to(
+    suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Pytest is started in the suite's own checkout.
+    """
+    directories: list[Path] = []
+
+    def run(
+        words: Sequence[str], *, env: Mapping[str, str], cwd: Path | None = None
+    ) -> subprocess.CompletedProcess[str]:
+        """
+        Stand in for :func:`subprocess.run`: record the directory the call starts in.
+        """
+        directories.append(cwd or Path.cwd())
+        return subprocess.CompletedProcess(words, PytestExitStatus.ALL_PASSED)
+
+    monkeypatch.setattr(subprocess, "run", run)
+
+    suite_run.pytest_status(suite=hub_suite, variables={})
+
+    assert directories == [suite_run.workspace.root]
+
+
+@pytest.mark.usefixtures("elsewhere")
+def test_a_traced_suite_runs_in_the_workspace_it_belongs_to(
+    suite_run: SuiteRun,
+    hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+):
+    """
+    Recording what a suite reads changes nothing about where it runs.
+    """
+    root = PurePosixPath(suite_run.workspace.root.as_posix())
+    directories: list[Path] = []
+
+    def trace(_: ReadTracer, call, variables, directory) -> TracedRun:
+        """
+        Stand in for :meth:`ReadTracer.run`: record the directory the call starts in.
+        """
+        directories.append(directory)
+        return TracedRun(
+            exit_status=PytestExitStatus.ALL_PASSED,
+            reads=SuiteReads(root=root, start_directory=root),
+        )
+
+    monkeypatch.setattr(ReadTracer, "run", trace)
+    run = TracedSuiteRun(workspace=suite_run.workspace, record_directory=tmp_path)
+
+    run.pytest_status(suite=hub_suite, variables={})
+
+    assert directories == [suite_run.workspace.root]
+
+
+# %% environments installed ahead
+
+
+@dataclass(kw_only=True)
+class CallsHoldingFirstSuite:
+    """
+    Stands in for :func:`subprocess.run`: the first suite's tests go on until every
+    environment is installed, or give up and fail.
+    """
+
+    installing: set[tuple[str, ...]]
+    """
+    The words of the installs still to be made.
+    """
+
+    all_installed: threading.Event = field(default_factory=threading.Event)
+    """
+    Set once :attr:`installing` is empty.
+    """
+
+    def __call__(
+        self, words: Sequence[str], **_: object
+    ) -> subprocess.CompletedProcess[str]:
+        """
+        Answer an install at once, and a suite's tests once everything is installed.
+        """
+        if tuple(words) in self.installing:
+            self.installing.remove(tuple(words))
+            if not self.installing:
+                self.all_installed.set()
+        elif PytestWord.MODULE in words and not self.all_installed.wait(timeout=10):
+            return subprocess.CompletedProcess(words, PytestExitStatus.TESTS_FAILED)
+        return subprocess.CompletedProcess(words, PytestExitStatus.ALL_PASSED, "")
+
+
+@pytest.mark.usefixtures("without_playwright")
+def test_every_environment_is_installed_while_the_first_suite_runs(
+    suite_run: SuiteRun, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A shard then waits for the install of the first suite's environment alone.
+    """
+    installs = {
+        suite_run.sync_call(distribution=suite.distribution).words
+        for suite in suite_run.suites
+    }
+    calls = CallsHoldingFirstSuite(installing=set(installs))
+    monkeypatch.setattr(subprocess, "run", calls)
+    stub_installs(monkeypatch, calls)
+
+    assert suite_run.failed_suites(suites=suite_run.suites) == FailedSuites(
+        suite_directories=()
+    )
+
+
+@pytest.mark.usefixtures("without_playwright")
+def test_an_environment_two_suites_share_is_installed_once(
+    suite_run: SuiteRun, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Installing into an environment whose tests are running could change them.
+    """
+    sharing = [
+        suite
+        for suite in suite_run.suites
+        if suite.distribution is Distribution.META_PACKAGE
+    ]
+    calls = stub_calls(monkeypatch, failing=())
+
+    suite_run.failed_suites(suites=sharing)
+
+    assert len(sharing) == 2
+    assert [words for words in calls.made if PytestWord.MODULE not in words] == [
+        suite_run.sync_call(distribution=Distribution.META_PACKAGE).words
+    ]
+
+
+# %% the programs installing environments
+
+
+class JournalEvent(StrEnum):
+    """
+    What :attr:`SuiteInstallProgram.JOURNALING` writes into its journal.
+    """
+
+    STARTED = "started"
+    ENDED = "ended"
+
+
+@dataclass(frozen=True, kw_only=True)
+class JournaledRun(SuiteRun):
+    """
+    A run whose installs are programs that write when they start and end into a journal,
+    and whose suites pass without running.
+    """
+
+    journal: TextFile
+    """
+    The journal every install writes into.
+    """
+
+    install_seconds: float = 0.0
+    """
+    How long each install takes.
+    """
+
+    def journaling_call(self, *, name: str, seconds: float) -> ProgramCall:
+        """
+        :return: The call of a program that goes by *name* in the journal and takes
+            *seconds*.
+        """
+        return ProgramCall(
+            program=sys.executable,
+            arguments=(
+                str(SuiteInstallProgram.JOURNALING.value),
+                str(self.journal.path),
+                name,
+                str(seconds),
+            ),
+        )
+
+    def sync_call(self, *, distribution: Distribution) -> ProgramCall:
+        """
+        A program that goes by its distribution's name.
+        """
+        return self.journaling_call(name=distribution, seconds=self.install_seconds)
+
+    def browser_call(self, *, distribution: Distribution) -> ProgramCall:
+        """
+        A program that goes by the browser's name.
+        """
+        return self.journaling_call(
+            name=PlaywrightWord.BROWSER, seconds=self.install_seconds
+        )
+
+    def pytest_status(self, *, suite: PytestSuite, variables: Mapping[str, str]) -> int:
+        """
+        Pass at once.
+        """
+        return PytestExitStatus.ALL_PASSED
+
+
+@dataclass(frozen=True, kw_only=True)
+class InterruptedRun(JournaledRun):
+    """
+    A run the user interrupts during the first suite, once the second install started.
+    """
+
+    capture: pytest.CaptureFixture[str]
+    """
+    What captures the output of the run.
+    """
+
+    start_timeout_seconds: float = 30.0
+    """
+    How long the second install may take to start before the test fails.
+    """
+
+    def sync_call(self, *, distribution: Distribution) -> ProgramCall:
+        """
+        Every install but the first takes longer than the test.
+        """
+        is_first = distribution is self.suites[0].distribution
+        return self.journaling_call(name=distribution, seconds=0.0 if is_first else 5.0)
+
+    def pytest_status(self, *, suite: PytestSuite, variables: Mapping[str, str]) -> int:
+        """
+        Interrupt once the second install wrote that it started, with what the run had
+        printed until then.
+        """
+        second_start = f"{self.suites[1].distribution} {JournalEvent.STARTED}"
+        deadline = time.monotonic() + self.start_timeout_seconds
+        while second_start not in self.journal.read().splitlines():
+            assert time.monotonic() < deadline, "the second install never started"
+            time.sleep(0.01)
+        raise KeyboardInterrupt(self.capture.readouterr().out)
+
+
+@dataclass(frozen=True, kw_only=True)
+class Interruption:
+    """
+    A run that was interrupted while its second environment was being installed.
+    """
+
+    run: InterruptedRun
+    """
+    The run.
+    """
+
+    output_before: str
+    """
+    What the run had printed when it was interrupted.
+    """
+
+
+@pytest.fixture
+def journal(tmp_path: Path) -> TextFile:
+    """
+    An empty journal for the installs of a run.
+    """
+    journal = TextFile(path=tmp_path / "journal.txt")
+    journal.write(text="")
+    return journal
+
+
+@pytest.fixture
+def interruption(
+    suite_run: SuiteRun,
+    journal: TextFile,
+    capsys: pytest.CaptureFixture[str],
+    without_playwright: None,
+) -> Interruption:
+    """
+    A run of every suite, interrupted.
+    """
+    run = InterruptedRun(workspace=suite_run.workspace, journal=journal, capture=capsys)
+    with pytest.raises(KeyboardInterrupt) as interrupt:
+        run.failed_suites(suites=run.suites)
+    (output_before,) = interrupt.value.args
+    return Interruption(run=run, output_before=output_before)
+
+
+def test_an_interrupt_ends_the_running_install_and_starts_no_other(
+    interruption: Interruption,
+):
+    """
+    The second install never writes that it ended, and no third one starts.
+    """
+    first, second = (suite.distribution for suite in interruption.run.suites[:2])
+
+    assert interruption.run.journal.read().splitlines() == [
+        f"{first} {JournalEvent.STARTED}",
+        f"{first} {JournalEvent.ENDED}",
+        f"{second} {JournalEvent.STARTED}",
+    ]
+
+
+def test_an_install_is_named_as_it_starts(interruption: Interruption):
+    """
+    The second install was still running when the run was interrupted, and was named.
+    """
+    run = interruption.run
+    first, second = (suite.distribution for suite in run.suites[:2])
+
+    assert [
+        line
+        for line in interruption.output_before.splitlines()
+        if line.startswith(run.install_announcement(distribution=""))
+    ] == [
+        run.install_announcement(distribution=first),
+        run.install_announcement(distribution=second),
+    ]
+
+
+@pytest.mark.usefixtures("without_playwright")
+def test_an_install_starts_only_once_the_one_before_it_ended(
+    suite_run: SuiteRun, journal: TextFile
+):
+    """
+    One install at a time leaves the other processors to the tests running meanwhile.
+    """
+    run = JournaledRun(
+        workspace=suite_run.workspace, journal=journal, install_seconds=0.2
+    )
+    suites = run.suites[:3]
+
+    run.failed_suites(suites=suites)
+
+    assert journal.read().splitlines() == [
+        f"{suite.distribution} {event}" for suite in suites for event in JournalEvent
+    ]
+
+
+@pytest.mark.usefixtures("fake_installed_playwright")
+def test_everything_the_installs_of_a_suite_print_is_shown(
+    suite_run: SuiteRun, journal: TextFile, capsys: pytest.CaptureFixture[str]
+):
+    """
+    A failed install is explained only by what its programs printed on either stream.
+    """
+    run = JournaledRun(workspace=suite_run.workspace, journal=journal)
+    suite = run.suites[0]
+
+    run.failed_suites(suites=[suite])
+
+    printed = capsys.readouterr().out.splitlines()
+    assert [line for line in printed if " on standard " in line] == [
+        f"{name} on standard {stream}"
+        for name in (suite.distribution, PlaywrightWord.BROWSER)
+        for stream in ("output", "error")
+    ]
+
+
+def installation_by(program: SuiteInstallProgram) -> SuiteInstallation:
+    """
+    :return: How installing an environment with *program* ended.
+    """
+    with BackgroundInstaller() as installer:
+        return installer.run_program(
+            call=ProgramCall(program=sys.executable, arguments=(str(program.value),)),
+            variables=os.environ,
+        )
+
+
+def test_what_an_install_prints_is_kept_in_ascii():
+    """
+    A Windows console may encode none of a progress bar's characters.
+    """
+    assert installation_by(
+        SuiteInstallProgram.DRAWING_PROGRESS_BAR
+    ) == SuiteInstallation(succeeded=True, output="? 100%\n")
+
+
+def test_an_install_that_exits_with_an_error_did_not_succeed():
+    """
+    A suite must not run in an environment that is only partly installed.
+    """
+    assert installation_by(SuiteInstallProgram.FAILING) == SuiteInstallation(
+        succeeded=False, output="no such package\n"
+    )
 
 
 # %% a run recording what each suite reads

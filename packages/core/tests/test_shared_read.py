@@ -5,12 +5,13 @@ Tests for :mod:`basstler.shared_read`: one read, however many ask for its answer
 from __future__ import annotations
 
 from collections.abc import Iterator
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from threading import Event
 
 import pytest
 
+from basstler.interruption import InterruptibleThreads
 from basstler.shared_read import SharedRead
 
 # %% reads to share
@@ -167,3 +168,28 @@ def test_a_read_can_ask_for_another_one(executor: ThreadPoolExecutor):
     answer = executor.submit(ReadOfARead(inner=inner).answer)
 
     assert answer.result(ANSWER_TIMEOUT_SECONDS) == "read NOTES"
+
+
+def test_an_interrupted_process_tells_the_read_it_waits_for(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The read runs on a thread, which the interruption does not reach.
+    """
+    interrupted = Event()
+    monkeypatch.setattr(InterruptibleThreads, "interrupted", interrupted)
+
+    def interrupt(answer: Future[str]) -> str:
+        """
+        Interrupt the wait for *answer*.
+        """
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(Future, "result", interrupt)
+    read = RecordedRead(subject="notes")
+    read.release.set()
+
+    with pytest.raises(KeyboardInterrupt):
+        read.answer()
+
+    assert interrupted.is_set()

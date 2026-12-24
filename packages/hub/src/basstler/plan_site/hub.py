@@ -107,6 +107,11 @@ class SiteAddress:
     Where the site's pages read pull requests' live states from GitHub's REST API.
     """
 
+    listed_repositories: tuple[Repository, ...] = ()
+    """
+    The repositories the hub file lists, each spelled as its pages' addresses spell it.
+    """
+
     @property
     def hub_url(self) -> str:
         """
@@ -116,10 +121,15 @@ class SiteAddress:
 
     def repository_url(self, *, repository: Repository | str) -> str:
         """
-        :param repository: The repository, as ``owner/repo``.
-        :return: The address of that repository's index of plans.
+        :param repository: The repository, as ``owner/repo`` in any letter case.
+        :return: The address of that repository's index of plans, spelled as the site
+            spells it, since a site's addresses do tell letter case apart.
         """
-        return f"{self.hub_url}{repository}/"
+        named = Repository.parse(text=str(repository))
+        spelled = next(
+            (listed for listed in self.listed_repositories if listed == named), named
+        )
+        return f"{self.hub_url}{spelled}/"
 
     def plan_url(self, *, repository: Repository | str, plan_identifier: str) -> str:
         """
@@ -236,11 +246,30 @@ class PlanHub:
             )
         return cls(
             registry=data[HubFileKey.REGISTRY],
-            repositories=list(data.get(HubFileKey.REPOSITORIES) or []),
+            repositories=cls.distinct_names(
+                names=data.get(HubFileKey.REPOSITORIES) or []
+            ),
             site_url=data.get(HubFileKey.SITE_URL),
             notes_branch=data.get(HubFileKey.NOTES_BRANCH)
             or PersonalNotesSetting.BRANCH.default,
         )
+
+    @staticmethod
+    def distinct_names(*, names: list[str]) -> list[str]:
+        """
+        :param names: Repositories as ``owner/repo``.
+        :return: Each repository once, as it is spelled first; a further spelling of it
+            is warned about.
+        """
+        listed_names: dict[Repository, str] = {}
+        for name in names:
+            listed_name = listed_names.setdefault(Repository.parse(text=name), name)
+            if listed_name != name:
+                logger.warning(
+                    f"{SiteProjectLocation.PLAN_HUB.as_posix()} lists {listed_name} and {name}, "
+                    f"which are one repository; it is shown once, as {listed_name}."
+                )
+        return list(listed_names.values())
 
     @classmethod
     def from_yaml(cls, *, text: str | None) -> PlanHub | None:
@@ -356,12 +385,30 @@ class PlanHub:
         listed = dict.fromkeys(Repository.parse(text=name) for name in hub.repositories)
         return [repository for repository in listed if repository != notes_repository]
 
+    @property
+    def listed_repositories(self) -> tuple[Repository, ...]:
+        """
+        :attr:`repositories`, parsed.
+        """
+        return tuple(Repository.parse(text=name) for name in self.repositories)
+
+    @property
+    def site_address(self) -> SiteAddress | None:
+        """
+        The address the site is served from, ``None`` before one was chosen.
+        """
+        if not self.site_url:
+            return None
+        return SiteAddress(
+            site_url=self.site_url, listed_repositories=self.listed_repositories
+        )
+
     def register(self, *, repository: str) -> bool:
         """
         :param repository: The ``owner/repo`` to list.
         :return: Whether it was not listed before.
         """
-        if repository in self.repositories:
+        if Repository.parse(text=repository) in self.listed_repositories:
             return False
         self.repositories.append(repository)
         return True
@@ -502,6 +549,7 @@ class NotesBranch(HasRepository):
         """
         dates = self.git.run(
             "log",
+            GitOption.NO_SHOW_SIGNATURE,
             GitOption.COMMITTER_DATE_FORMAT,
             self.tip,
             GitOption.END_OF_OPTIONS,
@@ -601,11 +649,11 @@ def print_page_url(arguments: argparse.Namespace) -> int:
     :return: The exit status: 1 when the hub file names no site.
     """
     hub = PlanHub.load(path=arguments.hub)
-    if hub is None or not hub.site_url:
+    if hub is None or hub.site_address is None:
         logger.error(f"{arguments.hub} names no plan site.")
         return 1
     logger.info(
-        SiteAddress(site_url=hub.site_url).page_url(
+        hub.site_address.page_url(
             repository=arguments.repository,
             plan_identifier=arguments.plan,
             item_identifier=arguments.item,

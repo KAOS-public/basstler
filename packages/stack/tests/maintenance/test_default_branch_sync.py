@@ -8,7 +8,11 @@ the real ones - no network access involved.
 
 from __future__ import annotations
 
+from pathlib import Path
 
+from basstler.directory_tree import DirectoryTree
+from basstler.git.command_options import GitOption
+from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import Repository
 from basstler.maintenance.default_branch_sync import (
@@ -21,6 +25,7 @@ from basstler.maintenance.fast_forward import FastForwardOutcome
 from basstler.github.repository_visibility import ReaderWithoutCredential
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.stack.settings import Configuration
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.github.path_answering_client import PathAnsweringClient
@@ -212,6 +217,25 @@ def test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_w
     assert report.checked_out_branch_behind == 1
 
 
+def test_uncommitted_changes_on_a_session_branch_stay_where_git_stashes_for_a_merge(
+    forked: ForkedScratchRepository,
+):
+    """
+    Put back on the new files, stashed changes would leave conflict markers.
+    """
+    forked.advance_upstream(commit_count=1)
+    forked.start_a_session_branch()
+    forked.repository.run_git("config", "merge.autostash", "true")
+    edited = TextFile(path=forked.repository.project_root / SHARED_FILE)
+    edited.write(text="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert report.checked_out_branch_fast_forwarded == 0
+    assert report.checked_out_branch_behind == 1
+    assert edited.read() == "an uncommitted edit\n"
+
+
 def test_reports_a_base_that_already_matches(forked: ForkedScratchRepository):
     """
     Reports a base that already matches.
@@ -303,6 +327,123 @@ def test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it(
 
 
 # %% refusing, never forcing
+
+
+def test_a_base_checked_out_in_another_worktree_moves_with_its_files(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    The other worktree has nothing to commit afterwards, so a commit made there cannot
+    take the caught-up commits back.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=2)
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+
+    report = sync(forked)
+
+    other = GitCommandRunner(working_directory=other_worktree)
+    assert report.outcome is BaseOutcome.FAST_FORWARDED
+    assert forked.local_default_branch_tip() == upstream_tip
+    assert other.run("status", GitOption.PORCELAIN) == ""
+
+
+def test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    The uncommitted changes and the base both stay as they were.
+    """
+    forked.advance_upstream(commit_count=1)
+    starting_point = forked.local_default_branch_tip()
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    edited = TextFile(path=other_worktree / SHARED_FILE)
+    edited.write(text="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    assert forked.local_default_branch_tip() == starting_point
+    assert edited.read() == "an uncommitted edit\n"
+
+
+def test_uncommitted_changes_in_another_worktree_stay_where_git_stashes_for_a_merge(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    Put back on the new files, stashed changes would leave conflict markers.
+    """
+    forked.advance_upstream(commit_count=1)
+    starting_point = forked.local_default_branch_tip()
+    forked.repository.run_git("config", "merge.autostash", "true")
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    edited = TextFile(path=other_worktree / SHARED_FILE)
+    edited.write(text="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    assert forked.local_default_branch_tip() == starting_point
+    assert edited.read() == "an uncommitted edit\n"
+
+
+def test_a_base_checked_out_in_a_deleted_worktree_is_caught_up(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    Git still lists a worktree whose directory was deleted by hand.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=1)
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    DirectoryTree(root=other_worktree).remove()
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.FAST_FORWARDED
+    assert forked.local_default_branch_tip() == upstream_tip
+
+
+def test_an_ignored_file_the_upstream_starts_tracking_is_not_overwritten(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    Git overwrites an ignored file by default, and no commit holds its content.
+    """
+    repository = forked.repository
+    starting_point = forked.local_default_branch_tip()
+    forked.check_out_default_branch()
+    repository.write(relative_path="settings.txt", content="the upstream's\n")
+    repository.commit_everything(message="track the settings")
+    forked.publish_default_branch_to(destination=forked.upstream.url)
+    repository.run_git("checkout", "--quiet", ScratchBranch.WORK)
+    forked.set_local_default_branch_to(commit=starting_point)
+    other_worktree = tmp_path / "other worktree"
+    repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    ignored_names = repository.run_git("rev-parse", "--git-path", "info/exclude")
+    repository.write(
+        relative_path=ignored_names.stdout.strip(), content="settings.txt\n"
+    )
+    ignored = TextFile(path=other_worktree / "settings.txt")
+    ignored.write(text="only here\n")
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    assert forked.local_default_branch_tip() == starting_point
+    assert ignored.read() == "only here\n"
 
 
 def test_leaves_a_base_with_commits_of_its_own_alone(forked: ForkedScratchRepository):

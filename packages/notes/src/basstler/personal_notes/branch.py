@@ -1,5 +1,5 @@
 """
-The personal-notes branch: where it lives, fetching it, and writing files onto it.
+Writing files onto the personal-notes branch.
 
 Every write goes through a scratch worktree of the fetched branch, so the checkout a
 session works in is never switched or touched.
@@ -17,222 +17,19 @@ from types import TracebackType
 
 from basstler.directory_tree import DirectoryTree
 from basstler.personal_notes.exceptions import (
-    NotesBranchMissingError,
     NotesPushRejectedError,
     UnsafeNotesPathError,
 )
-from basstler.git.commands import GitCommandResult, GitCommandRunner
-from basstler.shell_configuration import (
-    FetchedBranchReference,
-    NotesSourceReference,
-    PersonalNotesSetting,
-)
+from basstler.git.commands import GitCommandRunner
+from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.shell_configuration import FetchedBranchReference
 from basstler.text_file import TextFile
 from basstler.git.command_options import GitOption
 
-NO_HOOKS_DIRECTORY = "/dev/null"
+NO_HOOKS = "core.hooksPath=/dev/null"
 """
-A hooks directory holding no hooks, so git runs none.
+The git setting naming a hooks directory that holds no hooks, so git runs none.
 """
-
-# %% where the notes live
-
-
-@dataclass(frozen=True, kw_only=True)
-class PersonalNotesLocation:
-    """
-    Where a clone's personal notes are kept.
-    """
-
-    remote: str
-    """
-    The remote the notes branch is fetched from and pushed to: a name or a URL.
-    """
-
-    branch: str
-    """
-    The branch holding the notes.
-    """
-
-    notes_path: str
-    """
-    The personal-notes file, relative to the branch's root.
-    """
-
-    @classmethod
-    def resolve(
-        cls, *, project_root: Path, environment: Mapping[str, str]
-    ) -> PersonalNotesLocation:
-        """
-        :param project_root: The clone whose git config to read.
-        :param environment: The environment to read the settings' variables from.
-        :return: The location the hooks resolve for that clone.
-        """
-        return cls(
-            remote=PersonalNotesSetting.REMOTE.resolve(
-                project_root=project_root, environment=environment
-            ),
-            branch=PersonalNotesSetting.BRANCH.resolve(
-                project_root=project_root, environment=environment
-            ),
-            notes_path=PersonalNotesSetting.PATH.resolve(
-                project_root=project_root, environment=environment
-            ),
-        )
-
-
-# %% fetching
-
-
-@dataclass(frozen=True, kw_only=True)
-class PersonalNotesBranch:
-    """
-    The personal-notes branch, as one clone reaches it.
-    """
-
-    location: PersonalNotesLocation
-    """
-    Where the notes are kept.
-    """
-
-    git: GitCommandRunner
-    """
-    The clone that fetches the branch.
-    """
-
-    def candidate_remotes(self) -> list[str]:
-        """
-        :return: The configured remote, then the current branch's upstream remote when
-            that is a different one.
-        """
-        remotes = [self.location.remote]
-        upstream = self.git.attempt(
-            "rev-parse",
-            GitOption.ABBREVIATED_REFERENCE,
-            GitOption.FULL_REFERENCE_NAME,
-            "@{upstream}",
-        )
-        upstream_remote = upstream.output.split("/", 1)[0] if upstream.succeeded else ""
-        if upstream_remote and upstream_remote not in remotes:
-            remotes.append(upstream_remote)
-        return remotes
-
-    def fetch_if_present(self) -> str | None:
-        """
-        Fetch the branch into :attr:`FetchedBranchReference.PERSONAL_NOTES` from the
-        first remote that has it, and keep it in that remote's :meth:`source_reference`
-        where that can be written.
-
-        :return: That remote, ``None`` when no candidate remote has the branch.
-        """
-        return next(
-            (
-                remote
-                for remote in self.candidate_remotes()
-                if self.fetch_attempt(remote=remote).succeeded
-            ),
-            None,
-        )
-
-    def fetch_unless_absent(self) -> str | None:
-        """
-        :meth:`fetch_if_present`, except that a remote that cannot say whether it has
-        the branch is an error. A remote name this clone does not configure has none.
-
-        :raises GitCommandFailed: If no remote served the branch and one of them cannot
-            be read, or has the branch and did not serve it.
-        """
-        failures: dict[str, GitCommandResult] = {}
-        for remote in self.candidate_remotes():
-            fetched = self.fetch_attempt(remote=remote)
-            if fetched.succeeded:
-                return remote
-            failures[remote] = fetched
-        for remote, failure in failures.items():
-            if self.git.is_unknown_remote_name(remote=remote):
-                continue
-            if failure.timed_out or self.git.run(
-                "ls-remote", remote, f"refs/heads/{self.location.branch}"
-            ):
-                failure.raise_if_failed()
-        return None
-
-    def fetch_attempt(self, *, remote: str) -> GitCommandResult:
-        """
-        :param remote: One of the candidates.
-        :return: The fetch of the branch from it, into the references
-            :meth:`fetch_if_present` names, whether or not it succeeded.
-        """
-        fetched = self.git.attempt(
-            "fetch",
-            GitOption.QUIET,
-            GitOption.NO_WRITE_FETCH_HEAD,
-            remote,
-            f"+refs/heads/{self.location.branch}:"
-            f"{FetchedBranchReference.PERSONAL_NOTES}",
-        )
-        if fetched.succeeded:
-            self.git.attempt(
-                "update-ref",
-                self.source_reference(remote=remote),
-                FetchedBranchReference.PERSONAL_NOTES,
-            )
-        return fetched
-
-    def fetch(self) -> str:
-        """
-        :meth:`fetch_if_present`, for a branch that has to exist.
-
-        :return: The remote the branch was fetched from.
-        :raises NotesBranchMissingError: If no candidate remote has the branch.
-        """
-        remote = self.fetch_if_present()
-        if remote is None:
-            raise NotesBranchMissingError(
-                branch=self.location.branch,
-                attempted_remotes=tuple(self.candidate_remotes()),
-            )
-        return remote
-
-    def source_reference(self, *, remote: str) -> str:
-        """
-        :param remote: One of the candidates.
-        :return: The reference keeping what the remote last served.
-        """
-        if remote == self.location.remote:
-            return NotesSourceReference.CONFIGURED_REMOTE
-        return f"{NotesSourceReference.UPSTREAM_REMOTES}/{remote}"
-
-    def serving_remote(self) -> str:
-        """
-        :return: The remote the fetched notes came from, whether a hook or :meth:`fetch`
-            fetched them. Where several served that same commit, the first candidate.
-
-        .. note::
-            A remote counts only while its :meth:`source_reference` equals the notes'
-            reference, so one whose reference could not be written is not taken as known.
-            Where none counts, the configured one is named until the next fetch.
-        """
-        sources = self.git.attempt(
-            "for-each-ref",
-            GitOption.REFERENCE_NAME_FORMAT,
-            f"{GitOption.POINTS_AT}={FetchedBranchReference.PERSONAL_NOTES}",
-            NotesSourceReference.CONFIGURED_REMOTE,
-            NotesSourceReference.UPSTREAM_REMOTES,
-        ).output.splitlines()
-        served_by = (
-            source.removeprefix(f"{NotesSourceReference.UPSTREAM_REMOTES}/")
-            for source in sources
-        )
-        return next(
-            (
-                remote
-                for remote in (*self.candidate_remotes(), *served_by)
-                if self.source_reference(remote=remote) in sources
-            ),
-            self.location.remote,
-        )
-
 
 # %% writing
 
@@ -258,6 +55,7 @@ class ScratchWorktree:
     """
     A detached worktree of :attr:`FetchedBranchReference.PERSONAL_NOTES` in a temporary
     directory, removed on exit.
+    The project's checkout hook does not run in it.
     """
 
     git: GitCommandRunner
@@ -276,6 +74,8 @@ class ScratchWorktree:
         """
         self.directory = Path(tempfile.mkdtemp())
         self.git.run(
+            GitOption.CONFIGURATION,
+            NO_HOOKS,
             "worktree",
             "add",
             GitOption.DETACH,
@@ -366,8 +166,8 @@ class NotesBranchWriter:
         """
         Apply *edit* to the latest notes branch in one commit, and push it to the remote
         it was fetched from; a rejected push is retried from a fresh fetch. The
-        project's commit hooks do not run: the notes branch carries none of the
-        project's files they check.
+        project's commit hooks do not run, since the branch carries none of the files
+        they check, and files the clone ignores are written too.
 
         :param edit: The change to make.
         :param message: The commit message.
@@ -379,14 +179,14 @@ class NotesBranchWriter:
             remote = self.branch.fetch()
             with ScratchWorktree(git=self.branch.git) as worktree:
                 edit.apply(root=worktree.working_directory)
-                worktree.run("add", GitOption.ALL_CHANGES)
+                worktree.run("add", GitOption.ALL_CHANGES, GitOption.FORCE)
                 if worktree.attempt(
                     "diff", GitOption.STAGED, GitOption.QUIET
                 ).succeeded:
                     return NotesWriteOutcome.UNCHANGED
                 worktree.run(
                     GitOption.CONFIGURATION,
-                    f"core.hooksPath={NO_HOOKS_DIRECTORY}",
+                    NO_HOOKS,
                     "commit",
                     GitOption.QUIET,
                     GitOption.MESSAGE,

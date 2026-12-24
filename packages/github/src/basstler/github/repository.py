@@ -118,7 +118,8 @@ class MalformedRepositoryError(ValueError):
 @dataclass(frozen=True, kw_only=True)
 class Repository(GitRepository):
     """
-    A GitHub repository, identified the way GitHub itself writes it.
+    A GitHub repository, identified the way GitHub itself writes it. Two are equal
+    whatever the letter case of their names, which GitHub ignores.
     """
 
     owner: str
@@ -130,6 +131,21 @@ class Repository(GitRepository):
     """
     The repository's own name.
     """
+
+    def __eq__(self, other: object) -> bool:
+        """
+        :param other: Anything.
+        :return: Whether it is the repository GitHub finds under this one's name.
+        """
+        if not isinstance(other, Repository):
+            return NotImplemented
+        return self.full_name.casefold() == other.full_name.casefold()
+
+    def __hash__(self) -> int:
+        """
+        :return: A hash that is the same for every spelling of the repository's name.
+        """
+        return hash(self.full_name.casefold())
 
     @classmethod
     def parse(cls, *, text: str) -> Repository:
@@ -412,6 +428,13 @@ class Repository(GitRepository):
         :return: The REST path of that pull request.
         """
         return f"{self.pull_requests_path}/{number}"
+
+    def pull_request_reviews_path(self, *, number: int) -> str:
+        """
+        :param number: The pull request's number.
+        :return: The REST path listing that pull request's reviews, oldest first.
+        """
+        return f"{self.pull_request_path(number=number)}/reviews"
 
     def open_pull_requests_from_branch_path(self, *, branch: str) -> str:
         """

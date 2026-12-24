@@ -8,9 +8,16 @@ from pathlib import Path
 
 import pytest
 
+from basstler_testing.constants.stack import RemoteName
+from basstler_testing.fork_checkout import ForkCheckout
+
 from basstler.git.commands import GitCommandFailed
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
+from basstler.locations import ProjectLocation
+from basstler.plan.item_bootstrap.exceptions import NotesBranchUnavailableError
 from basstler.plan.model import ManifestKey
+
+from basstler_testing.scratch_repository import ScratchRepository
 
 # %% looking an item up by its branch
 
@@ -49,6 +56,53 @@ def test_an_item_with_no_id_is_found_by_its_branch():
     assert item[ManifestKey.BRANCH.key] == BRANCH_WITHOUT_ITEM_ID
 
 
+# %% finding the plan of a branch
+
+
+@pytest.mark.usefixtures("session_in_another_project")
+@pytest.mark.parametrize(
+    ("branch", "plan_identifier"),
+    [("claude/tracked-work", "some-plan"), ("claude/tracked", None)],
+)
+def test_the_plan_of_a_branch_is_read_from_the_checkouts_own_notes(
+    notes_repository: ScratchRepository, branch: str, plan_identifier: str | None
+):
+    """
+    A branch belongs to the plan the index lists it under, by its whole name, whichever
+    project the session runs in.
+    """
+    notes_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PLAN_BRANCH_INDEX,
+        content="claude/tracked-work\tsome-plan\n",
+    )
+    checkout = ProjectCheckout(project_root=notes_repository.project_root)
+
+    assert checkout.plan_tracking(branch=branch) == plan_identifier
+
+
+def test_no_plan_tracks_a_branch_where_the_notes_hold_no_index(
+    notes_repository: ScratchRepository,
+):
+    """
+    A notes branch without plans has no index, so no plan tracks any branch.
+    """
+    checkout = ProjectCheckout(project_root=notes_repository.project_root)
+
+    assert checkout.plan_tracking(branch="claude/tracked-work") is None
+
+
+def test_a_plan_cannot_be_looked_up_where_no_remote_has_the_notes(
+    scratch_repository: ScratchRepository,
+):
+    """
+    A clone whose remote has no notes branch cannot say which plan tracks a branch.
+    """
+    checkout = ProjectCheckout(project_root=scratch_repository.project_root)
+
+    with pytest.raises(NotesBranchUnavailableError):
+        checkout.plan_tracking(branch="claude/tracked-work")
+
+
 # %% a git command that fails
 
 
@@ -66,3 +120,24 @@ def test_a_failed_git_command_names_a_remote_url_by_its_address(tmp_path: Path):
 
     assert "github.com/owner/project" in str(failure.value)
     assert token not in str(failure.value)
+
+
+# %% whether a branch is published
+
+
+def test_a_branch_whose_name_ends_in_the_item_s_is_another(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The remote has only the longer name, so the item's branch is still to be published.
+    """
+    checkout = ProjectCheckout(project_root=fork_checkout.project_root)
+    published = "someone/topic"
+    checkout.run_git(
+        "push", "--quiet", RemoteName.ORIGIN, f"HEAD:refs/heads/{published}"
+    )
+
+    assert {
+        branch: checkout.branch_is_published(branch=branch, remote=RemoteName.ORIGIN)
+        for branch in (published, "topic")
+    } == {published: True, "topic": False}
