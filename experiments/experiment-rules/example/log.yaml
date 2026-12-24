@@ -1,0 +1,15 @@
+# Written after the plan. Entries are only ever added, never changed.
+changes: []
+left_out: []
+results:
+  - id: five-of-six
+    text: Three looks stopped close enough in 5 of 6 runs, one look in 3 of 6.
+    experiment: looking-three-times
+evidence:
+  - {id: too-few-runs, result: five-of-six, hypothesis: middle-helps, verdict: unclear}
+forecasts:
+  - id: three-looks-stay
+    text: With 100 runs for each solution, three looks are still better.
+    solution: three-looks
+    chance: 0.9
+    check_on: 2027-03-01

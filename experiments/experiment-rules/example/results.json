@@ -1,0 +1,24 @@
+{
+ "counted_runs": [
+  "one-look-far-1",
+  "one-look-far-2",
+  "one-look-far-3",
+  "one-look-near-1",
+  "one-look-near-2",
+  "one-look-near-3",
+  "three-looks-far-1",
+  "three-looks-far-2",
+  "three-looks-far-3",
+  "three-looks-near-1",
+  "three-looks-near-2",
+  "three-looks-near-3"
+ ],
+ "close_enough": {
+  "one-look": 0.5,
+  "three-looks": 0.8333333333333334
+ },
+ "largest_distance": {
+  "one-look": 1.81,
+  "three-looks": 1.38
+ }
+}
