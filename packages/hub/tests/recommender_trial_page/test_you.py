@@ -251,6 +251,21 @@ def test_a_count_names_its_source_and_is_never_added(further_page: TrialPage):
     ).to_be_visible()
 
 
+def test_a_count_does_not_claim_that_nothing_was_stopped(daily_page: TrialPage):
+    """
+    Where its source does not tell whether the work was.
+    """
+    counts = daily_page.database.documents(collection=Collection.NEED_COUNTS).values()
+    for count in counts:
+        del count["stopped"]
+    open_you(daily_page)
+
+    entries = daily_page.page.locator("#need-count-entries")
+
+    expect(entries).to_contain_text("Named on 4 days, 10 February to 2 March.")
+    expect(entries).not_to_contain_text("stopped your work")
+
+
 def test_a_count_without_a_source_names_none(daily_page: TrialPage):
     """
     Nothing is said about sources where the data does not tell them.

@@ -152,6 +152,16 @@ class PrivateInputFile(PathEnumeration):
     What the page showed on each day.
     """
 
+    REVIEWED_WORK = Path("reviewed-work.json")
+    """
+    Which open work came from which review comments of the owner.
+    """
+
+    COUNTED_NEEDS = Path("counted-needs.json")
+    """
+    On how many days the owner named a problem in their reviews or chats.
+    """
+
     OBSERVATIONS = Path("observations.json")
     """
     What was last seen of each piece of work: its end, its dates and its last change.

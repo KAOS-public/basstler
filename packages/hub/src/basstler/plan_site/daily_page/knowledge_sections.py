@@ -6,12 +6,13 @@ settings, what was noticed about how they work, and how often each problem was m
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from basstler.class_property import classproperty
 from basstler.plan_site.daily_page.facts import PageSection
 from basstler.plan_site.daily_page.work_links import WorkLinks
+from basstler.recommender.counted_needs import NeedSource
 from basstler.recommender.owner_settings import (
     OwnerSetting,
     OwnerSettings,
@@ -25,7 +26,11 @@ from basstler.recommender.page_documents import (
     SettingDocument,
     WeeklyFindingDocument,
 )
-from basstler.recommender.private_inputs import NeedStrength, Problem
+from basstler.recommender.private_inputs import (
+    PAGE_PROBLEM_PREFIX,
+    NeedStrength,
+    Problem,
+)
 
 # %% settings
 
@@ -158,7 +163,8 @@ class WeeklyFindingsSection(PageSection):
 @dataclass(frozen=True, kw_only=True)
 class NeedCountsSection(PageSection):
     """
-    On how many days each problem was met, the one that stopped work most first.
+    On how many days each problem was met, the one that stopped work most first and
+    before those counted in reviews and chats.
     """
 
     @classproperty
@@ -166,28 +172,67 @@ class NeedCountsSection(PageSection):
         return PageCollection.NEED_COUNTS
 
     def made_documents(self) -> Iterator[tuple[PageDocumentPath, NeedCountDocument]]:
-        met = [
-            problem
-            for problem in self.facts.knowledge.problems.problems
-            if problem.real_occurrences
-        ]
-        met.sort(
-            key=lambda problem: (
-                len(problem.days_met(strength=NeedStrength.BLOCKED)),
-                len(problem.days_met()),
-                max(problem.days_met()),
+        met = sorted(
+            self._met_by_source(),
+            key=lambda counted: (
+                len(counted[1].days_met(strength=NeedStrength.BLOCKED)),
+                len(counted[1].days_met()),
+                max(counted[1].days_met()),
             ),
             reverse=True,
         )
-        for place, problem in enumerate(met, start=1):
+        for place, (source, problem) in enumerate(met, start=1):
+            is_named_for_page = problem.is_from_page or source is not NeedSource.PAGE
+            prefix = "" if is_named_for_page else PAGE_PROBLEM_PREFIX
             yield (
-                self._path_of(identifier=problem.identifier),
-                self._count_of(problem=problem, place=place),
+                self._path_of(identifier=f"{prefix}{problem.identifier}"),
+                self._count_of(problem=problem, source=source, place=place),
+            )
+        for place, counted in enumerate(
+            self.facts.knowledge.counted_needs.needs, start=len(met) + 1
+        ):
+            yield (
+                PageDocumentPath.of_name(
+                    collection=self.collection, name=f"{counted.source} {counted.need}"
+                ),
+                NeedCountDocument(
+                    order=place,
+                    title=counted.title,
+                    source=counted.source,
+                    days=counted.day_count,
+                    stopped=counted.stopped_count,
+                    first_at=counted.first_day,
+                    last_at=counted.last_day,
+                ),
             )
 
-    def _count_of(self, *, problem: Problem, place: int) -> NeedCountDocument:
+    def _met_by_source(self) -> Iterator[tuple[NeedSource, Problem]]:
         """
-        :param problem: A problem that was really met.
+        :return: Each problem that was really met with what one source says of it, twice
+            when both the page and a reader of the chats noted it.
+        """
+        for problem in self.facts.knowledge.problems.problems:
+            for source, is_from_page in (
+                (NeedSource.PAGE, True),
+                (NeedSource.CHATS, False),
+            ):
+                part = replace(
+                    problem,
+                    occurrences=tuple(
+                        occurrence
+                        for occurrence in problem.real_occurrences
+                        if (occurrence.page_answer is not None) == is_from_page
+                    ),
+                )
+                if part.occurrences:
+                    yield source, part
+
+    def _count_of(
+        self, *, problem: Problem, source: NeedSource, place: int
+    ) -> NeedCountDocument:
+        """
+        :param problem: A problem with what one source says of it.
+        :param source: That source.
         :param place: Its place among them.
         :return: How often it was met.
 
@@ -204,6 +249,7 @@ class NeedCountsSection(PageSection):
         return NeedCountDocument(
             order=place,
             title=self._title_of(problem=problem),
+            source=source,
             days=len(days),
             stopped=len(stopped_days),
             helped=len(helped_days - stopped_days),
@@ -223,7 +269,11 @@ class NeedCountsSection(PageSection):
             open_work=tuple(
                 WorkLinks(facts=self.facts).named(work=task.work_reference)
                 for task in self.facts.tasks
-                if problem in task.solved_problems and task.is_listable
+                if task.is_listable
+                and any(
+                    solved.identifier == problem.identifier
+                    for solved in task.solved_problems
+                )
             ),
         )
 

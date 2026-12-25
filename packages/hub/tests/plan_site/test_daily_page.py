@@ -27,6 +27,15 @@ from basstler.plan_site.private_ranking_command import (
     write_daily_list,
 )
 from basstler.recommender.commitments import Commitments
+from basstler.recommender.counted_needs import (
+    CountedNeed,
+    CountedNeeds,
+    NeedSource,
+    ReviewCommentContent,
+    ReviewedWork,
+    ReviewedWorks,
+    ReviewLinkCertainty,
+)
 from basstler.recommender.day_plan import HiddenReason
 from basstler.recommender.extra_work import ExtraWorks
 from basstler.recommender.goals import Goals, GoalState, WorkResult
@@ -61,6 +70,7 @@ from basstler.recommender.page_documents import (
     FeedbackAction,
     LinkKind,
     PageLink,
+    NamedInReview,
     NeedCountDocument,
     PairDocument,
     AnswerNeed,
@@ -1575,6 +1585,131 @@ def test_a_need_met_only_for_own_tools_says_so(
 
     assert "your own tools" in count_need(for_tools).title
     assert "your own tools" not in count_need(for_tools, for_thesis).title
+
+
+def test_what_the_page_and_the_chats_say_of_a_problem_is_never_added(
+    making: PageMaking,
+):
+    """
+    Each has a count of its own that names where it comes from.
+    """
+    asked = PageDocumentPath(collection=PageCollection.NEEDS, identifier="asked")
+    problem = Problem(
+        identifier="lost-key",
+        statement="The key was not where it belongs.",
+        occurrences=(
+            met(date(2030, 1, 8), NeedStrength.BLOCKED),
+            met(date(2030, 1, 9), NeedStrength.WOULD_HAVE_HELPED),
+            met(date(2030, 1, 9), NeedStrength.BLOCKED, page_answer=asked),
+        ),
+    )
+    Problems(problems=(problem,)).write_to(folder=making.private)
+    making.make()
+    counts = making.documents(
+        collection=PageCollection.NEED_COUNTS, kind=NeedCountDocument
+    ).values()
+
+    assert {count.source: count.days for count in counts} == {
+        NeedSource.CHATS: 2,
+        NeedSource.PAGE: 1,
+    }
+
+
+def test_a_problem_counted_in_reviews_says_how_many_were_read(making: PageMaking):
+    """
+    What a source does not tell, such as whether it stopped the work, is left out.
+    """
+    Problems().write_to(folder=making.private)
+    CountedNeeds(
+        needs=(
+            CountedNeed(
+                need="Know that a door is locked",
+                source=NeedSource.REVIEWS,
+                day_count=5,
+                pull_request_count=4,
+                pull_requests_read=20,
+            ),
+        )
+    ).write_to(folder=making.private)
+    making.make()
+    [count] = making.documents(
+        collection=PageCollection.NEED_COUNTS, kind=NeedCountDocument
+    ).values()
+
+    assert count == NeedCountDocument(
+        order=1,
+        title="Know that a door is locked (in 4 of 20 pull requests read)",
+        source=NeedSource.REVIEWS,
+        days=5,
+    )
+
+
+# %% work that came from reviews
+
+
+def entry_reviewed(
+    making: PageMaking, *, content: ReviewCommentContent, certainty: ReviewLinkCertainty
+) -> RecommendationDocument:
+    """
+    :param making: The morning.
+    :param content: What the owner wrote in three comments on two pull requests.
+    :param certainty: Whether the first plan item of the list came from them.
+    :return: Its entry.
+    """
+    ReviewedWorks(
+        works=(
+            ReviewedWork(
+                work=seen_entry(making).work,
+                problem="Nobody finds the key.",
+                content=content,
+                certainty=certainty,
+                comment_urls=REVIEW_COMMENTS,
+                day_count=2,
+            ),
+        )
+    ).write_to(folder=making.private)
+    making.make_from_list()
+    return seen_entry(making)
+
+
+REVIEW_COMMENTS = (
+    "https://github.com/owner/repo/pull/3#discussion_r1",
+    "https://github.com/owner/repo/pull/3#discussion_r2",
+    "https://github.com/owner/repo/pull/4#discussion_r3",
+)
+"""
+The pages of three review comments, two of them on one pull request.
+"""
+
+
+@pytest.mark.parametrize("certainty", ReviewLinkCertainty)
+def test_an_entry_says_in_which_reviews_its_problem_was_named(
+    making: PageMaking, certainty: ReviewLinkCertainty
+):
+    """
+    One link for each pull request, marked where the link itself is a guess.
+    """
+    entry = entry_reviewed(
+        making, content=ReviewCommentContent.SOLUTION, certainty=certainty
+    )
+
+    assert entry.came_from == tuple(
+        NamedInReview(url=url, certainty=certainty)
+        for url in (REVIEW_COMMENTS[0], REVIEW_COMMENTS[2])
+    )
+    assert (entry.problem, entry.days) == ("Nobody finds the key.", 2)
+
+
+def test_an_idea_written_in_a_review_is_not_called_a_problem(making: PageMaking):
+    """
+    The entry says that it is one, with a link to the comment.
+    """
+    entry = entry_reviewed(
+        making, content=ReviewCommentContent.IDEA, certainty=ReviewLinkCertainty.SURE
+    )
+
+    assert (entry.came_from, entry.problem, entry.days) == ((), None, None)
+    assert REVIEW_COMMENTS[0] in [reason.url for reason in entry.reasons]
 
 
 # %% links

@@ -2836,10 +2836,10 @@ function showNeedCounts() {
 function needCountRow({ title, source, days, stopped, helped, namedSolution, firstAt, lastAt, wordsShown, openWork }) {
   const span = [...new Set([firstAt, lastAt].filter(textOf).map(momentDay))].join(" to ");
   const helpedWords = helped > 0 ? ` and would have helped ${counted(helped, "time")}` : "";
-  const stoppedWords = stopped > 0 ? `It stopped your work ${counted(stopped, "time")}` : "It never stopped your work";
+  const stoppedWords = numberOf(stopped) === null ? "" : `${stopped > 0 ? `It stopped your work ${counted(stopped, "time")}` : "It never stopped your work"}${helpedWords}.`;
   const works = linkList(openWork);
   return build("li", {}, wordOf(NEED_SOURCES, source) ? build("p", { className: "facts card-kind" }, NEED_SOURCES[source]) : "", build("h3", {}, textOf(title)),
-    build("p", {}, `Met on ${counted(numberOf(days) ?? 0, "day")}${span ? `, ${span}` : ""}. ${stoppedWords}${helpedWords}.`),
+    build("p", {}, `${numberOf(stopped) === null ? "Named" : "Met"} on ${counted(numberOf(days) ?? 0, "day")}${span ? `, ${span}` : ""}. ${stoppedWords}`),
     textOf(wordsShown) ? build("p", { className: "soft" }, `You wrote: \u201c${textOf(wordsShown)}\u201d`) : "",
     namedSolution > 0 ? build("p", { className: "soft" }, `You had a solution in mind ${counted(namedSolution, "time")}.`) : "",
     works.length ? build("p", {}, "Open work about it:") : build("p", { className: "soft" }, "No open work is about it."), ...works);

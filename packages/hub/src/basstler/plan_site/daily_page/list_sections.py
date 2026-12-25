@@ -17,6 +17,7 @@ from basstler.plan_site.daily_page.entry_reasons import EntryReasons
 from basstler.plan_site.daily_page.facts import PageSection
 from basstler.plan_site.daily_page.knowledge_sections import SettingsSection
 from basstler.plan_site.daily_page.work_links import WorkLinks
+from basstler.recommender.counted_needs import ReviewedWork
 from basstler.recommender.counted_work import CountedWork
 from basstler.recommender.day_plan import HiddenReason, LeftOutReason, ListingReason
 from basstler.recommender.owner_settings import SettingIdentifier, ShareCounts
@@ -31,6 +32,7 @@ from basstler.recommender.page_documents import (
     FactSource,
     FeedbackDocument,
     HeldBackPreference,
+    NamedInReview,
     NamedWork,
     PageLink,
     RecommendationDocument,
@@ -126,6 +128,10 @@ class RecommendationsSection(PageSection):
         :param entry: An entry of the list.
         :return: The entry as the page shows it.
         """
+        reviewed = self.facts.knowledge.reviewed_works.by_work_name.get(
+            WorkReferenceText().caseless_name_of(reference=entry.work)
+        )
+        named = reviewed if reviewed is not None and reviewed.names_problem else None
         return RecommendationDocument(
             day=self.facts.day,
             order=entry.order,
@@ -153,6 +159,22 @@ class RecommendationsSection(PageSection):
             next_action=entry.first_step,
             why_new=entry.why_new,
             state=entry.state,
+            came_from=self._reviews_naming(named=named),
+            problem=None if named is None else named.problem,
+            days=None if named is None else named.day_count,
+        )
+
+    @staticmethod
+    def _reviews_naming(*, named: ReviewedWork | None) -> tuple[NamedInReview, ...]:
+        """
+        :param named: The work whose problem reviews named, ``None`` when none did.
+        :return: Each of these reviews.
+        """
+        if named is None:
+            return ()
+        return tuple(
+            NamedInReview(url=url, certainty=named.certainty)
+            for url in named.review_urls
         )
 
     def _works_waiting_for(self, *, entry: DailyListEntry) -> Iterator[NamedWork]:

@@ -14,6 +14,7 @@ from pydantic import AwareDatetime, BeforeValidator, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from basstler.json_model import ValidatedJSONModel
+from basstler.recommender.counted_needs import NeedSource, ReviewLinkCertainty
 from basstler.recommender.goals import GoalFit, WorkResult
 from basstler.recommender.noted_work import (
     CountOrigin,
@@ -785,6 +786,25 @@ class ShownStart(PageDocument):
     """
 
 
+class NamedInReview(PageWritten):
+    """
+    A review in which the owner named the problem behind an entry.
+    """
+
+    url: str
+    """
+    The page of the comment.
+    """
+
+    certainty: Annotated[
+        ReviewLinkCertainty,
+        Field(exclude_if=lambda known: known is ReviewLinkCertainty.SURE),
+    ] = ReviewLinkCertainty.SURE
+    """
+    Whether the entry is known to come from it.
+    """
+
+
 class ShownGoal(PageWritten):
     """
     The goal an entry serves.
@@ -913,6 +933,23 @@ class RecommendationDocument(PageDocument):
     state: Annotated[WorkState | None, UNSET_LEFT_OUT] = None
     """
     How far it is from an end.
+    """
+
+    came_from: Annotated[
+        tuple[NamedInReview, ...], Field(alias="came_from"), HIDDEN_WHEN_EMPTY
+    ] = ()
+    """
+    The reviews that named the problem behind it, one for each pull request.
+    """
+
+    problem: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    That problem, ``None`` when no review named one.
+    """
+
+    days: Annotated[int | None, UNSET_LEFT_OUT] = None
+    """
+    On how many days it was named in them.
     """
 
 
@@ -1355,34 +1392,40 @@ class NeedCountDocument(PageDocument):
     The problem.
     """
 
+    source: NeedSource
+    """
+    Where it was counted.
+    """
+
     days: int
     """
     On how many days it was met.
     """
 
-    stopped: int
+    stopped: Annotated[int | None, UNSET_LEFT_OUT] = None
     """
-    On how many of them it stopped the work.
-    """
-
-    helped: int
-    """
-    On how many a solution would have helped.
+    On how many of them it stopped the work, ``None`` when the source does not say.
     """
 
-    named_solution: int
+    helped: Annotated[int | None, UNSET_LEFT_OUT] = None
     """
-    How often a solution was named, which counts for no solution.
-    """
-
-    first_at: PageDay
-    """
-    The first of these days.
+    On how many a solution would have helped, ``None`` when the source does not say.
     """
 
-    last_at: PageDay
+    named_solution: Annotated[int | None, UNSET_LEFT_OUT] = None
     """
-    The last of them.
+    How often a solution was named, which counts for no solution; ``None`` when the
+    source does not say.
+    """
+
+    first_at: Annotated[PageDay | None, UNSET_LEFT_OUT] = None
+    """
+    The first of these days, ``None`` when the source does not say.
+    """
+
+    last_at: Annotated[PageDay | None, UNSET_LEFT_OUT] = None
+    """
+    The last of them, ``None`` when the source does not say.
     """
 
     words_shown: Annotated[str | None, UNSET_LEFT_OUT] = None

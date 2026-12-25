@@ -17,6 +17,7 @@ from basstler.recommender.day_plan import ListingReason
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS, IdeaAdmission
 from basstler.recommender.page_documents import ShownReason
 from basstler.recommender.page_words import PLAIN_SIZES
+from basstler.recommender.counted_needs import ReviewLinkCertainty
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitSize,
@@ -80,6 +81,7 @@ class EntryReasons:
                 *self._benefit_reasons(),
                 *self._only_shown_reasons(),
                 *self._need_reasons(),
+                *self._review_reasons(),
                 *self._phd_reasons(),
                 *self._listing_reasons(),
                 *self._preference_reasons(),
@@ -223,6 +225,26 @@ class EntryReasons:
             )
             basis = EvidenceBasis.REPEATED
         yield ShownReason(text=text, basis=basis)
+
+    def _review_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: That the owner wrote it down in a review as an idea, which is no sign
+            of a problem.
+        """
+        reviewed = self.facts.knowledge.reviewed_works.by_work_name.get(
+            WorkReferenceText().caseless_name_of(reference=self.entry.work)
+        )
+        if reviewed is None or reviewed.names_problem:
+            return
+        is_sure = reviewed.certainty is ReviewLinkCertainty.SURE
+        yield ShownReason(
+            text=(
+                f"{'It' if is_sure else 'Maybe it'} began as an idea you wrote in a "
+                "review, not as a problem you met."
+            ),
+            basis=EvidenceBasis.ONCE if is_sure else UnknownBasis.UNKNOWN,
+            url=PageSection.shown_url(url=reviewed.comment_urls[0]),
+        )
 
     def _phd_reasons(self) -> Iterator[ShownReason]:
         """

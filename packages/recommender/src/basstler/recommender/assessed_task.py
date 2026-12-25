@@ -20,6 +20,7 @@ from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.area_scope import AreaScope
+from basstler.recommender.counted_needs import CountedNeeds, ReviewedWorks
 from basstler.recommender.exceptions import (
     CorrectionNamesNoSizeBucket,
     DatedWorkNotReady,
@@ -600,6 +601,16 @@ class OwnerKnowledge:
     The work no plan holds.
     """
 
+    reviewed_works: ReviewedWorks = ReviewedWorks()
+    """
+    The open work that came from their reviews.
+    """
+
+    counted_needs: CountedNeeds = CountedNeeds()
+    """
+    The problems counted in their reviews and chats.
+    """
+
     outside_works: OutsideWorks = OutsideWorks()
     """
     The work of repositories no ranking covers.
@@ -706,6 +717,8 @@ class OwnerKnowledge:
             work_log=WorkLog.read_from(folder=folder),
             issues=DescribedIssues.read_from(folder=folder),
             extra_work=ExtraWorks.read_from(folder=folder),
+            reviewed_works=ReviewedWorks.read_from(folder=folder),
+            counted_needs=CountedNeeds.read_from(folder=folder),
             outside_works=OutsideWorks.read_from(folder=folder),
             outside_benefits=OutsideBenefits.read_from(folder=folder),
             outside_waits=OutsideWaits.read_from(folder=folder),
