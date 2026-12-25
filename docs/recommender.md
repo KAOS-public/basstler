@@ -217,7 +217,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `problems.json` | Problems you met, each with its dated occurrences. |
 | `benefits.json` | How much a piece of work helps `daily_work`, `phd`, `research` or `tools`, what that rests on, and optionally `judged_from`: `before_start` or `after_start`, the text it was judged from. |
 | `corrections.json` | The one focus area of a piece of work, its deadline, kind or size, or why it is set aside. |
-| `preferences.json` | What you want more or less of, until a last day. |
+| `preferences.json` | What you want more or less of, until a last day or until you change it. |
 | `work-log.json` | The points done for each focus area, day by day. |
 | `goals.json` | What you want done by a day: the works it takes, what to do first leading, the days kept free, its `result`, and whether it is `active`, `undecided` or `dropped`. Work no plan holds is named `extra:<id>`. |
 | `commitments.json` | The result and the day you want of a single piece of work. |
@@ -226,8 +226,14 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `snoozed.json` | Work you put off, until a day or for good. |
 | `settings.json` | The rules you chose; see below. |
 | `problem.json`, `serves.json` | The problem your PhD solves, and which work serves it; see below. |
+| `served.json` | The same for finished work, as `works`. One marked unsure is named and not counted. |
+| `owner.json` | Your `commit_emails`, the `session_emails` of sessions you run, your `paper_repositories`, and `other_repositories`, each with its `focus_area_name`. Without your addresses no merged pull request counts as yours. |
+| `work-notes.json` | What you noted with "I worked on something else". |
 | `page-answers.json` | What you answered on the page that changes no other file. |
 | `findings.json` | What was noticed about how you work. The page shows a new one each week. |
+| `reviewed-work.json` | Which open work your review comments asked for: `work`, the `problem`, `link` (`sure` or `likely`), the `comments` and on how many `days`. |
+| `counted-needs.json` | On how many `days` you named a `need`, by its `source`: `reviews` or `chats`. |
+| `outside-work.json`, `outside-work-benefits.json`, `outside-work-waiting.json` | Work of repositories the ranking does not cover, whom it helps, and what of it waits for you. Only its help for `phd` and `tools` orders it. |
 | `effort.json` | What finished work says of the effort of open work. It is not read: no estimate was better than a plan's own size, which the page shows as a guess. |
 | `observations.json` | What `gather-state` saw. |
 | `shown.json` | The work and the questions the page showed on each day. `daily-page` writes it. |
@@ -291,10 +297,9 @@ The findings name what the list cannot do:
   a waiting plan item by its pull request alone, so its area is unknown, and such work is
   counted apart;
 - an area short of its least share whose useful ready work the list leaves out, and why:
-  dated work comes first, another area comes first, the list is
-  full, or the work does not fit what is left of the day or of the area's most share. An
-  area is given enough once it takes, on the
-  day, an equal part of what it misses for each working day left of the week;
+  dated work comes first, another area comes first, the list is full, or the work does not
+  fit what is left of the day or of the area's most share. An area is given enough once it
+  takes, on the day, an equal part of what it misses for each working day left of the week;
 - a last week below its plan, and each area that ended it below its least share;
 - an empty work log, one without an entry for more than three working days, and entries of
   a day after the one listed;
@@ -321,9 +326,15 @@ missing has its recommended value. The two shares take the place of the policy's
 | `entries_a_day` | The most entries of a list. | 5 |
 | `snooze_days` | How long "Not now" lasts without a day. | 7 |
 | `new_work` | When a new idea may come in; see below. | `one_out_one_in` |
+| `share_counts` | What fills a week's shares: `my_time` or `landed_work`. | `my_time` |
 
 The tools are the policy's one area with a most share, the PhD its one area with a least
 share.
+
+`my_time` is what you did yourself: work you said is done, your notes, the reviews you sent
+(a quarter of the change, at least one point) and days with commits in a paper's repository
+(half a day each). `landed_work` is each merged pull request with a commit of yours, by the
+lines somebody wrote. The page shows both.
 
 ### What counts for the PhD
 
@@ -410,50 +421,138 @@ A day found in a sentence never moves work either. Your corrections win both way
 
 ### A morning
 
-```bash
-basstler recommender collect-answers --private-folder ~/private-ranking \
-  --policy ~/daily-list-policy.yaml --exported ~/page-now --pair-key ~/key.json \
-  --time-zone Europe/Berlin
-basstler recommender gather-state --private-folder ~/private-ranking
-basstler recommender daily-list --private-folder ~/private-ranking \
-  --policy ~/daily-list-policy.yaml --recommendations recommendations.json \
-  --output ~/list.json
-basstler recommender daily-page --private-folder ~/private-ranking \
-  --policy ~/daily-list-policy.yaml --recommendations recommendations.json \
-  --daily-list ~/list.json --exported ~/page-now --output ~/page-new
+Prepare once: the private folder with your files, a policy file of its own (see above), and
+an `owner.json`. Then every morning has six steps. The commands never reach the page, so
+steps 1 and 6 are done with the tools for the page's database.
+
+**1. Copy the page's documents**, each to `~/page-now/<collection>/<id>.json`. The
+collections are `today`, `recommendations`, `feedback`, `needs`, `pairs`, `pair_answers`,
+`preferences`, `questions`, `question_answers`, `weeks`, `findings`, `finding_answers`,
+`need_counts`, `settings`, `setting_answers` and `work_notes`.
+
+- Start with an empty `~/page-now`, so that nothing of an earlier morning is left in it.
+- `db_list` gives 100 documents a call. Call it again with `cursor` set to the `nextCursor`
+  of the answer until that is empty.
+- Write only the `data` of a document into its file. Keep its `version` in a list of your
+  own for step 6.
+- Write `~/page-now/export.json` last. It says how many documents each collection has and
+  that no page of it is missing. A collection without documents is named too:
+
+```json
+{"collections": {
+  "today": {"documents": 1, "nextCursor": null},
+  "feedback": {"documents": 0, "nextCursor": null}
+}}
 ```
 
-`~/page-now` holds the page's documents as they are, one file for each:
-`<collection>/<id>.json`. Neither command reaches the page itself: copy its documents
-there before, and what `~/page-new/manifest.json` names back afterwards.
+Without this file, with a collection missing in it, or with another number of documents,
+the commands stop before they write anything. So a part of the page is never taken for all
+of it. On the very first morning there is no page yet: leave out step 2 and `--exported`.
 
-`collect-answers` prints a line for every answer: used and what it changed, not used and
-why, or taken back. Running it again changes nothing.
+**2. Collect the answers.** The day is today in `--time-zone`; `--day` names another.
+
+```bash
+basstler recommender collect-answers --private-folder ~/private-ranking \
+  --policy ~/daily-list-policy.yaml --exported ~/page-now --pair-key ~/pairs/key.json \
+  --time-zone Europe/Berlin
+```
+
+It prints a line for every answer: used and what it changed, not used and why, or taken
+back. Running it again changes nothing.
+
+**3. Look at what became of the work.** This takes 10 to 30 minutes, the first time longer.
+
+```bash
+basstler recommender gather-state --private-folder ~/private-ranking \
+  --registry owner/repository --landing-repository owner/upstream
+```
+
+**4. Get the ranking**: `recommendations.json` lies at the root of the plan site.
+
+**5. Make the list and the page's new documents.**
+
+```bash
+basstler recommender daily-list --private-folder ~/private-ranking \
+  --policy ~/daily-list-policy.yaml --recommendations ~/recommendations.json \
+  --day "$(TZ=Europe/Berlin date +%F)" --output ~/list.json
+basstler recommender daily-page --private-folder ~/private-ranking \
+  --policy ~/daily-list-policy.yaml --recommendations ~/recommendations.json \
+  --daily-list ~/list.json --exported ~/page-now --output ~/page-new \
+  --comparisons ~/pairs/documents.json --time-zone Europe/Berlin
+```
+
+**6. Copy the new documents to the page.** `~/page-new/manifest.json` names each document
+as `new`, `changed`, `unchanged` or to `delete`, in the order to copy them.
+
+- Keep that order. `today/list` is last: until it is there, the page shows the old list.
+- `db_write_files` takes 50 documents a call; send one call after the other. `set` a `new`
+  or `changed` document, and `delete` one to be deleted with `db_write`.
+- Give each document that exists its version of step 1 as `ifVersion`. A call that is
+  refused has written nothing: read the document it names again and repeat the call.
+- Never write to a collection of answers. Nothing in the manifest does.
+
+An answer given while the morning runs is collected on the next one. That is why an entry
+that left the list stays on the page for 14 days, and longer while it holds an answer that
+was not read yet.
+
+#### The comparisons
+
+Two files belong to the pairs you are asked to compare. Both are lists, and `id` in the one
+is the document's name in the other.
+
+`--comparisons` holds what the page shows, in the order to ask:
+
+```json
+[{"path": "pairs/p001", "data": {
+  "question": "Which of these would help you more, once it is done?",
+  "left": {"title": "Print the menu", "text": "Guests see the dishes of the week."},
+  "right": {"title": "Fix the oven", "text": "Bread is baked in the kitchen again."}}}]
+```
+
+`daily-page` writes the next twelve of them as a new `set` once you began the last one.
+
+`--pair-key` holds which work each side is. The page never gets it:
+
+```json
+[{"id": "p001", "left": "owner/repo:menu/print", "right": "owner/repo#12",
+  "repeats": null}]
+```
+
+`repeats` names an earlier pair that is asked again. Any other field is ignored, so
+the lines of a `question-key.json` can be taken over once each has an `id`.
+
+#### What becomes of an answer
 
 | Answer | What becomes of it |
 |---|---|
 | A need | A problem of its own in `problems.json`, met on the day you wrote it. A likely match with a known problem is printed and never merged. A day it has to be ready by is the deadline of the work judged to solve it. |
 | I needed this | The same for the problem the entry solves. |
-| Not now | `snoozed.json`, until your day, for `snooze_days`, or for good. |
+| Not now | `snoozed.json`, until your day, for `snooze_days`, for good, or until other work is over. The last answer holds. |
+| What does it wait for? | The work you name in `snoozed.json`: the entry comes back once that is merged or done. |
+| I needed this, with a note such as "only a convenience" | The work is judged to help little from then on. |
+| I worked on something else | `work-notes.json`: an hour is 1.5 points, half a day 6, a day 12. It is not counted again when a pull request of that day has the same text. |
 | Wrong place in the list | Kept as you said it, in `page-answers.json`. |
-| I did it | `work-log.json`, and the work leaves the list. |
-| A wish | `preferences.json`. |
+| I did it | `work-log.json`, and the work leaves the list. While its plan still calls it open, you are asked once after 7 days whether it is finished. |
+| A wish | `preferences.json`. Without a last day it holds until you change it; after eight weeks you are asked once. |
 | A comparison | `comparisons.json`. |
+| What did you learn? | The missing sentence in `verdicts.json`. |
 | A finding | Kept as you said it. |
 | A setting | `settings.json`, confirmed. |
 | Is it finished? | "Yes" sets the work aside. "No" and "partly" overrule every sign seen until then. |
 | Is that a real date? | "Yes" makes the day a deadline. After "no" the day is not asked about again. |
 | Do you go after this goal? | The goal is active or dropped from then on. `goals.json` itself stays as you wrote it. |
 | What becomes of this goal? | A new day, or an end or a drop with your sentence. A goal that cannot be met gets another day, or your sentence on what to leave out. `goals.json` itself stays as you wrote it. |
-| How does it end? | "Finish it" is a result by a day in `commitments.json`: the day you chose, else the one in your note, else the proposed one. "Stop" takes your note as the verdict in `verdicts.json`, and is not used without a note. "Put it back" makes it an idea until somebody changes it again. |
+| How does it end? | "Finish it" is a result by a day in `commitments.json`: the day you chose, else the proposed one. "Stop" takes your note as the verdict in `verdicts.json`; without a note the work stops too, and you are asked for the sentence. "Put it back" makes it an idea until somebody changes it again. |
 
 What you settled is never deleted by a later run. A changed answer replaces only what that
-answer said, and only an answer marked as undone takes something back.
+answer said, and of two answers the later one holds. Only an answer with `undone: true`
+takes something back, never one that is missing. Wishes, comparisons
+and chosen settings are the exception: the page deletes them, so one that is gone was taken
+back. A day is read only from a field for it: a day in a sentence is kept as you wrote it, and you are asked for the day.
 
-`daily-page` writes only what the page does not store itself. Its manifest says of each
-document whether it is `new`, `changed`, `unchanged` or to `delete`, in the order to copy
-them, `today/list` last. Entries you answered stay for fourteen days after their list, and
-answered questions for good, so that you can still change the answer.
+An answer that cannot be read is named with its file, and all others are collected.
+
+Answered questions stay on the page for good, so that you can still change the answer.
 
 It asks at most two questions a day. One a week is how a begun piece ends that is not on
 the list. The others are, in this order: goals whose day passed or that cannot be met, goals
