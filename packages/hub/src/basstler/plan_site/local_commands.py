@@ -262,6 +262,17 @@ class ServeSettings:
         _, bound, _ = plan_site_app.parse_args(list(served))
         return bound.kwargs.get("settings", cls())
 
+    @classmethod
+    def from_installed_service(cls) -> ServeSettings:
+        """
+        :return: The settings the installed service serves with; the defaults when none
+            is installed.
+        """
+        service = Desktop.from_this_computer().service_kind.installed_for_current_user()
+        if service is None:
+            return cls()
+        return cls.from_service_command(command=service.command)
+
     def served_by(self, *, service: UserService) -> bool:
         """
         :return: Whether *service* runs now and serves :attr:`port`, so installing it
@@ -497,12 +508,14 @@ def update_service() -> None:
 
 
 @plan_site_app.command(name=LocalSiteCommand.OPEN)
-def open_site(*, port: int = ServeSettings.port) -> None:
+def open_site(*, port: int | None = None) -> None:
     """
     Open the plan site served on this computer in the browser.
 
-    :param port: The port it is served from.
+    :param port: The port it is served from, by default the installed service's.
     """
+    if port is None:
+        port = ServeSettings.from_installed_service().port
     webbrowser.open(LocalSiteServer.url_on_port(port=port))
 
 
