@@ -19,15 +19,16 @@ When the permission system or its classifier denies a command or tool call a ski
 
 ## A session that starts other sessions checks where they stand
 
-- Read a session's events when the list of sessions shows it as pending or failed, or as running and unchanged for over an hour; otherwise believe the list.
+- Judge a session by its `status_bucket`, never by its status alone: an idle session may still be working, or its last turn may have failed.
+- Read its events before you call it done, when it failed, and when it has been working for over an hour without a change.
 - A session whose turn ended with a question, or that waits for its own agents or a pull request's checks, is not done.
 
-## An answer you acted on is marked where it was given
+## An answer you acted on is marked
 
-When the user answers on a list, such as a page of questions or a shared document:
+When the user answers on a list this session made, such as a page of questions:
 
-- Once you acted on an answer, write beside it which option and which version of the answer you acted on, and when.
-- After every summary of the conversation, list the answers again and compare them with those marks.
+- Once you acted on an answer, write beside it which option you acted on, and when. Never write into a list or document this session did not make: keep the mark in the session's own notes.
+- After every summary of the conversation, list the answers again, and act on each that has no mark or was changed after it.
 
 ## The plan site's repository is attached in a cloud session
 
