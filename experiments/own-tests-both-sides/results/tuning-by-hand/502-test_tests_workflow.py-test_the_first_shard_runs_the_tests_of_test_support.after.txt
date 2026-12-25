@@ -1,0 +1,14 @@
+5cf660d1322c41a38051ea8c46ae72b987c7e153
+packages/basstler/tests/test_tests_workflow.py::test_the_first_shard_runs_the_tests_of_test_support
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/test_tests_workflow.py::test_the_first_shard_runs_the_tests_of_test_support PASSED [100%]
+
+============================== 1 passed in 0.11s ===============================
+

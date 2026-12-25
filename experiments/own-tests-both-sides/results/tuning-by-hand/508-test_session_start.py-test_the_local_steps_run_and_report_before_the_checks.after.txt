@@ -1,0 +1,14 @@
+11038acdf86bc0c9e15e17a84b339ab8658d32de
+packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks PASSED [100%]
+
+============================== 1 passed in 0.18s ===============================
+

@@ -1,0 +1,16 @@
+535de74a4a2a3b71fb3df75241410c3d3ae10333
+packages/core/tests/test_suite_reads.py::test_two_shards_ran_every_test_only_when_both_did
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 3 items
+
+packages/core/tests/test_suite_reads.py::test_two_shards_ran_every_test_only_when_both_did[True-True-True] PASSED [ 33%]
+packages/core/tests/test_suite_reads.py::test_two_shards_ran_every_test_only_when_both_did[True-False-False] PASSED [ 66%]
+packages/core/tests/test_suite_reads.py::test_two_shards_ran_every_test_only_when_both_did[False-True-False] PASSED [100%]
+
+============================== 3 passed in 0.17s ===============================
+

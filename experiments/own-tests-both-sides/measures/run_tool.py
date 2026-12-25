@@ -69,6 +69,7 @@ if __name__ == "__main__":
         (directory / "control" / f"{CONTROL}.json").read_text(encoding="utf-8")
     )
     labels = [test["label"] for test in control["tests"]]
-    assert labels.count("Different") == 1, labels
+    if labels.count("Different") != 1:
+        sys.exit(f"The control failed: {labels}")
     with ThreadPoolExecutor(max_workers=int(workers)) as pool:
         list(pool.map(lambda number: run(way, directory, int(number)), numbers))

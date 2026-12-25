@@ -1,0 +1,108 @@
+7002ce5acfe9700862c33eeb29f772155fd7669f
+packages/basstler/tests/test_suite_reads_workflow.py::test_each_shard_runs_every_suite_with_the_suite_command_recording_reads
+exit code 4
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+____ ERROR collecting packages/basstler/tests/test_suite_reads_workflow.py _____
+
+    """
+    Tests for the workflow recording what each suite reads: that every push to main runs it
+    as shards, with the suite command and the tracer installed, that one job joins the
+    shards' records, and that no release waits for it.
+    """
+    
+    from __future__ import annotations
+    
+    import shlex
+    from enum import StrEnum
+    from pathlib import Path
+    
+    import pytest
+    import yaml
+    from basstler import affected_tests, suite_reads
+    from basstler.github.workflows import Job, TriggerEvent, Workflow
+    from basstler.text_file import TextFile
+    
+    from basstler_testing import suite_shard
+    from basstler_testing.constants.paths import RepositoryLocation
+    from basstler_testing.release_workflow import WorkflowFileKey, release_workflow_file
+    from basstler_testing.workflow_definition import Workflow as ParsedWorkflow
+    from basstler_testing.workflow_definition import WorkflowJob
+    
+    SUITE_READS = Workflow.at(RepositoryLocation.SUITE_READS_WORKFLOW.value)
+    """
+    The workflow recording what each suite reads.
+    """
+    
+    
+    class JobKey(StrEnum):
+        """
+        The jobs of the workflow, by key.
+        """
+    
+        RECORD = "record"
+        """
+        Records what one shard of every suite reads.
+        """
+    
+        JOIN = "join"
+        """
+        Reports what each suite read, joined over the shards.
+        """
+    
+    
+    class StrategyExpression(StrEnum):
+        """
+        The expressions a shard reads its place among the matrix's jobs with.
+        """
+    
+        INDEX = "${{ strategy.job-index }}"
+        TOTAL = "${{ strategy.job-total }}"
+    
+    
+    class ArtifactAction(StrEnum):
+        """
+        The actions that hand the shards' records to the job joining them.
+        """
+    
+        UPLOAD = "actions/upload-artifact"
+        DOWNLOAD = "actions/download-artifact"
+    
+    
+    class ArtifactInput(StrEnum):
+        """
+        The inputs of the artifact actions these tests read.
+        """
+    
+        NAME = "name"
+        PATTERN = "pattern"
+        PATH = "path"
+    
+    
+    PARSED_SUITE_READS = ParsedWorkflow.read(RepositoryLocation.SUITE_READS_WORKFLOW.value)
+    """
+    The workflow, with the steps of its jobs.
+    """
+    
+    RECORD_JOB = PARSED_SUITE_READS.jobs[JobKey.RECORD]
+    """
+    The job each shard runs.
+    """
+    
+>   JOIN_JOB = PARSED_SUITE_READS.jobs[JobKey.JOIN]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: <JobKey.JOIN: 'join'>
+
+packages/basstler/tests/test_suite_reads_workflow.py:85: KeyError
+=========================== short test summary info ============================
+ERROR packages/basstler/tests/test_suite_reads_workflow.py - KeyError: <JobKey.JOIN: 'join'>
+=============================== 1 error in 0.21s ===============================
+
+ERROR: found no collectors for <checkout>/packages/basstler/tests/test_suite_reads_workflow.py::test_each_shard_runs_every_suite_with_the_suite_command_recording_reads
+

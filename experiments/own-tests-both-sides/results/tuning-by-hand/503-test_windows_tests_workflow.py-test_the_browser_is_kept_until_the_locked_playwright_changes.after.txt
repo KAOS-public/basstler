@@ -1,0 +1,14 @@
+98d9f1ad5afbb5d26e301caecd1c0f71703d42d1
+packages/basstler/tests/test_windows_tests_workflow.py::test_the_browser_is_kept_until_the_locked_playwright_changes
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/test_windows_tests_workflow.py::test_the_browser_is_kept_until_the_locked_playwright_changes PASSED [100%]
+
+============================== 1 passed in 0.22s ===============================
+

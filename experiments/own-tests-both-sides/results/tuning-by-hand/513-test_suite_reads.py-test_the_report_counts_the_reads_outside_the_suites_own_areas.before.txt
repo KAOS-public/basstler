@@ -1,0 +1,41 @@
+d0183a4a7cac6d672c3f1292b6f55b8ada2b3e73
+packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas
+exit code 4
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+___________ ERROR collecting packages/core/tests/test_suite_reads.py ___________
+ImportError while importing test module '<checkout>/packages/core/tests/test_suite_reads.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv/lib/python3.13/site-packages/_pytest/python.py:528: in importtestmodule
+    mod = import_path(
+.venv/lib/python3.13/site-packages/_pytest/pathlib.py:640: in import_path
+    importlib.import_module(module_name)
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1340: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv/lib/python3.13/site-packages/_pytest/assertion/rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+packages/core/tests/test_suite_reads.py:16: in <module>
+    from basstler.suite_reads import ReadTracer, SuiteReads
+E   ModuleNotFoundError: No module named 'basstler.suite_reads'
+=========================== short test summary info ============================
+ERROR packages/core/tests/test_suite_reads.py
+=============================== 1 error in 0.07s ===============================
+
+ERROR: found no collectors for <checkout>/packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas
+

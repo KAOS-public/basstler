@@ -1,0 +1,17 @@
+d0183a4a7cac6d672c3f1292b6f55b8ada2b3e73
+packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 4 items
+
+packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[0-True] PASSED [ 25%]
+packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[5-False] PASSED [ 50%]
+packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[1-False] PASSED [ 75%]
+packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[2-False] PASSED [100%]
+
+============================== 4 passed in 0.61s ===============================
+

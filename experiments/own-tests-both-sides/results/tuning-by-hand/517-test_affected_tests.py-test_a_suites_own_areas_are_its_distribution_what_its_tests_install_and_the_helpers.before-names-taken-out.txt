@@ -1,0 +1,59 @@
+535de74a4a2a3b71fb3df75241410c3d3ae10333
+packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers _
+
+affected = AffectedDistributions(workspace=Workspace(root=PosixPath('<checkout>')))
+
+    def test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers(
+        affected: AffectedDistributions,
+    ):
+        """
+        The git suite reads its own files, the core it installs, the shared helpers and the
+        workspace's ``pyproject.toml``, which configures its pytest, by its nature.
+        """
+>       assert set(affected.own_areas(Distribution.GIT)) == {
+            PurePosixPath(affected.directories[Distribution.GIT].as_posix()),
+            PurePosixPath(affected.directories[Distribution.CORE].as_posix()),
+            PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
+            PurePosixPath(WorkspaceLocation.METADATA.as_posix()),
+        }
+E       AssertionError: assert {PurePosixPath('test_support'), PurePosixPath('packages/core'), PurePosixPath('packages/git')} == {PurePosixPath('pyproject.toml'), PurePosixPath('test_support'), PurePosixPath('packages/core'), PurePosixPath('packages/git')}
+E         
+E         Extra items in the right set:
+E         PurePosixPath('pyproject.toml')
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {
+E               PurePosixPath('packages/core'),
+E               PurePosixPath('packages/git'),
+E         -     PurePosixPath('pyproject.toml'),
+E               PurePosixPath('test_support'),
+E           }
+
+packages/core/tests/test_affected_tests.py:421: AssertionError
+=========================== short test summary info ============================
+FAILED packages/core/tests/test_affected_tests.py::test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers - AssertionError: assert {PurePosixPath('test_support'), PurePosixPath('packages/core'), PurePosixPath('packages/git')} == {PurePosixPath('pyproject.toml'), PurePosixPath('test_support'), PurePosixPath('packages/core'), PurePosixPath('packages/git')}
+  
+  Extra items in the right set:
+  PurePosixPath('pyproject.toml')
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    {
+        PurePosixPath('packages/core'),
+        PurePosixPath('packages/git'),
+  -     PurePosixPath('pyproject.toml'),
+        PurePosixPath('test_support'),
+    }
+============================== 1 failed in 0.22s ===============================
+

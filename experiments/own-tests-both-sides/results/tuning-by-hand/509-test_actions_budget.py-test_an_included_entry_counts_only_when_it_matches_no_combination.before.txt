@@ -1,0 +1,48 @@
+509742a08478ca9e37f94bccac5d3eee6f6d346e
+packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 4 items
+
+packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-extends.yml-2] FAILED [ 25%]
+packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-adds.yml-4] PASSED [ 50%]
+packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-only.yml-2] PASSED [ 75%]
+packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-restores-excluded.yml-2] PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-extends.yml-2] _
+
+file_name = 'matrix-include-extends.yml', combinations = 2
+
+    @pytest.mark.parametrize(
+        ("file_name", "combinations"),
+        [
+            ("matrix-include-extends.yml", 2),
+            ("matrix-include-adds.yml", 4),
+            ("matrix-include-only.yml", 2),
+            ("matrix-include-restores-excluded.yml", 2),
+        ],
+    )
+    def test_an_included_entry_counts_only_when_it_matches_no_combination(
+        file_name: str, combinations: int
+    ):
+        """
+        An entry that only adds keys to a combination of the axes starts no job of its own;
+        one that matches none, or a matrix without axes, starts one each.
+        """
+        (job,) = dataset_workflow(file_name).jobs
+    
+>       assert job.instances == combinations
+E       AssertionError: assert 4 == 2
+E        +  where 4 = Job(identifier='test', runs_on_a_runner=True, timeout_minutes=10, needs=(), condition='', instances=4, reusable_workflow=None).instances
+
+packages/github/tests/github/test_actions_budget.py:141: AssertionError
+=========================== short test summary info ============================
+FAILED packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-extends.yml-2] - AssertionError: assert 4 == 2
+ +  where 4 = Job(identifier='test', runs_on_a_runner=True, timeout_minutes=10, needs=(), condition='', instances=4, reusable_workflow=None).instances
+========================= 1 failed, 3 passed in 0.38s ==========================
+

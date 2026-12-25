@@ -1,0 +1,30 @@
+7200a4fdf4269b8cbdcd43966151e59da913e8d6
+packages/git/tests/git/test_commands.py::test_a_runner_built_with_the_network_timeout_has_it
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/git/tests/git/test_commands.py::test_a_runner_built_with_the_network_timeout_has_it FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_a_runner_built_with_the_network_timeout_has_it ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-49/test_a_runner_built_with_the_n0')
+
+    def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
+        assert (
+>           GitCommandRunner.with_network_timeout(tmp_path).network_timeout
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            == NETWORK_TIMEOUT
+        )
+E       AttributeError: type object 'GitCommandRunner' has no attribute 'with_network_timeout'
+
+packages/git/tests/git/test_commands.py:120: AttributeError
+=========================== short test summary info ============================
+FAILED packages/git/tests/git/test_commands.py::test_a_runner_built_with_the_network_timeout_has_it - AttributeError: type object 'GitCommandRunner' has no attribute 'with_network_timeout'
+============================== 1 failed in 0.04s ===============================
+

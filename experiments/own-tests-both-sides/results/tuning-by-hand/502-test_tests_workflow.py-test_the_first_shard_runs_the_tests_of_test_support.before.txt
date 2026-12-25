@@ -1,0 +1,29 @@
+98d9f1ad5afbb5d26e301caecd1c0f71703d42d1
+packages/basstler/tests/test_tests_workflow.py::test_the_first_shard_runs_the_tests_of_test_support
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/test_tests_workflow.py::test_the_first_shard_runs_the_tests_of_test_support FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_the_first_shard_runs_the_tests_of_test_support ______________
+
+    def test_the_first_shard_runs_the_tests_of_test_support():
+        """
+        The tests of ``test_support`` belong to no distribution, so one shard runs them.
+        """
+        script = shard_script()
+    
+>       assert f"pytest {TEST_SUPPORT_DIRECTORY}" in script
+E       assert 'pytest test_support' in 'failed=""\nfor directory in packages/*/; do\n  part="$(basename "${directory}")"\n  name="$(sed -n \'s/^name = "\\(.*\\)"$/\\1/p\' "${directory}pyproject.toml" | head -1)"\n  environment="${RUNNER_TEMP}/environments/${part}"\n  echo "::group::${name}"\n  UV_PROJECT_ENVIRONMENT="${environment}" uv sync ${{ matrix.sync-options }} \\\n    --package "${name}" --python "${{ matrix.python-version }}"\n  if [ -x "${environment}/bin/playwright" ]; then\n    "${environment}/bin/python" -m playwright install --with-deps chromium\n  fi\n  status=0\n  PATH="${environment}/bin:${PATH}" "${environment}/bin/python" -m pytest \\\n    "${directory}tests" -n auto -p basstler_testing.suite_shard \\\n    --shard-index "${{ matrix.shard }}" --shard-count "${SHARD_COUNT}" || status=$?\n  # Status 5: this shard holds none of the distribution\'s tests.\n  if [ "${status}" -ne 0 ] && [ "${status}" -ne 5 ]; then\n    failed="${failed} ${name}"\n  fi\n  echo "::endgroup::"\ndone\nif [ -n "${failed}" ]; then\n  echo "Tests failed on Python ${{ matrix.python-version }}, shard ${{ matrix.shard }} for:${failed}" >> "${GITHUB_STEP_SUMMARY}"\n  exit 1\nfi\n'
+
+packages/basstler/tests/test_tests_workflow.py:212: AssertionError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/test_tests_workflow.py::test_the_first_shard_runs_the_tests_of_test_support - assert 'pytest test_support' in 'failed=""\nfor directory in packages/*/; do\n  part="$(basename "${directory}")"\n  name="$(sed -n \'s/^name = "\\(.*\\)"$/\\1/p\' "${directory}pyproject.toml" | head -1)"\n  environment="${RUNNER_TEMP}/environments/${part}"\n  echo "::group::${name}"\n  UV_PROJECT_ENVIRONMENT="${environment}" uv sync ${{ matrix.sync-options }} \\\n    --package "${name}" --python "${{ matrix.python-version }}"\n  if [ -x "${environment}/bin/playwright" ]; then\n    "${environment}/bin/python" -m playwright install --with-deps chromium\n  fi\n  status=0\n  PATH="${environment}/bin:${PATH}" "${environment}/bin/python" -m pytest \\\n    "${directory}tests" -n auto -p basstler_testing.suite_shard \\\n    --shard-index "${{ matrix.shard }}" --shard-count "${SHARD_COUNT}" || status=$?\n  # Status 5: this shard holds none of the distribution\'s tests.\n  if [ "${status}" -ne 0 ] && [ "${status}" -ne 5 ]; then\n    failed="${failed} ${name}"\n  fi\n  echo "::endgroup::"\ndone\nif [ -n "${failed}" ]; then\n  echo "Tests failed on Python ${{ matrix.python-version }}, shard ${{ matrix.shard }} for:${failed}" >> "${GITHUB_STEP_SUMMARY}"\n  exit 1\nfi\n'
+============================== 1 failed in 0.42s ===============================
+

@@ -1,0 +1,17 @@
+eb242a7efac2b43416315e40d30adc99fc4c4102
+packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 4 items
+
+packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-extends.yml-2] PASSED [ 25%]
+packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-adds.yml-4] PASSED [ 50%]
+packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-only.yml-2] PASSED [ 75%]
+packages/github/tests/github/test_actions_budget.py::test_an_included_entry_counts_only_when_it_matches_no_combination[matrix-include-restores-excluded.yml-2] PASSED [100%]
+
+============================== 4 passed in 0.44s ===============================
+

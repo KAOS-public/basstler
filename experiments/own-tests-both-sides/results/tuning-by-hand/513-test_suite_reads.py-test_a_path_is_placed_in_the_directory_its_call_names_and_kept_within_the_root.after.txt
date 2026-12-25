@@ -1,0 +1,14 @@
+54fd7fddaa6f36e1cf4de01ed1ef4c58d88e190f
+packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_suite_reads.py::test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_root PASSED [100%]
+
+============================== 1 passed in 0.06s ===============================
+

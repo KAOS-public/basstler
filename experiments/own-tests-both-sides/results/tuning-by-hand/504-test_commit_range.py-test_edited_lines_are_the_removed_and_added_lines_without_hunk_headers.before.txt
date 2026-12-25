@@ -1,0 +1,32 @@
+c26bbc362712d0ca4509377332001958869ee731
+packages/git/tests/git/test_commit_range.py::test_edited_lines_are_the_removed_and_added_lines_without_hunk_headers
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/git/tests/git/test_commit_range.py::test_edited_lines_are_the_removed_and_added_lines_without_hunk_headers FAILED [100%]
+
+=================================== FAILURES ===================================
+____ test_edited_lines_are_the_removed_and_added_lines_without_hunk_headers ____
+
+commit_range = CommitRange(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-of-root/pytest-37/test_edited_lines_are_the_remo0')), base_commit='e1d52ded344dc6624fe963cb0e90510863d0632c', head_commit='557fc57eb027a265d6629452653fe30a1fe07cb8')
+
+    def test_edited_lines_are_the_removed_and_added_lines_without_hunk_headers(
+        commit_range: CommitRange,
+    ):
+        """
+        A file's edited lines are its removed and added lines, each behind its sign.
+        """
+>       assert commit_range.edited_lines(KEPT) == ("-two", "+TWO")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CommitRange' object has no attribute 'edited_lines'
+
+packages/git/tests/git/test_commit_range.py:59: AttributeError
+=========================== short test summary info ============================
+FAILED packages/git/tests/git/test_commit_range.py::test_edited_lines_are_the_removed_and_added_lines_without_hunk_headers - AttributeError: 'CommitRange' object has no attribute 'edited_lines'
+============================== 1 failed in 0.08s ===============================
+

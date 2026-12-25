@@ -1,0 +1,57 @@
+7200a4fdf4269b8cbdcd43966151e59da913e8d6
+packages/hub/tests/plan_site/test_build_start.py::test_starting_the_recorded_build_reads_the_site_without_a_limit
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/hub/tests/plan_site/test_build_start.py::test_starting_the_recorded_build_reads_the_site_without_a_limit FAILED [100%]
+
+=================================== FAILURES ===================================
+_______ test_starting_the_recorded_build_reads_the_site_without_a_limit ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe4fa709a70>
+
+    def test_starting_the_recorded_build_reads_the_site_without_a_limit(monkeypatch):
+        asked: list[object] = []
+        monkeypatch.setattr(
+            basstler.plan_site.build_start,
+            "recorded_site",
+            lambda **keywords: asked.append(keywords),
+        )
+    
+        start_recorded_build()
+    
+>       assert asked == [{"network_timeout": None}]
+E       AssertionError: assert [{}] == [{'network_timeout': None}]
+E         
+E         At index 0 diff: {} != {'network_timeout': None}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E         -     {
+E         -         'network_timeout': None,
+E         -     },
+E         +     {},
+E         ?     +
+E           ]
+
+packages/hub/tests/plan_site/test_build_start.py:230: AssertionError
+=========================== short test summary info ============================
+FAILED packages/hub/tests/plan_site/test_build_start.py::test_starting_the_recorded_build_reads_the_site_without_a_limit - AssertionError: assert [{}] == [{'network_timeout': None}]
+  
+  At index 0 diff: {} != {'network_timeout': None}
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+  -     {
+  -         'network_timeout': None,
+  -     },
+  +     {},
+  ?     +
+    ]
+============================== 1 failed in 0.61s ===============================
+

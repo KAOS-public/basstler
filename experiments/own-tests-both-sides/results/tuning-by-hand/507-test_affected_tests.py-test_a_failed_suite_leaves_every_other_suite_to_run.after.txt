@@ -1,0 +1,14 @@
+509742a08478ca9e37f94bccac5d3eee6f6d346e
+packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run PASSED [100%]
+
+============================== 1 passed in 0.51s ===============================
+

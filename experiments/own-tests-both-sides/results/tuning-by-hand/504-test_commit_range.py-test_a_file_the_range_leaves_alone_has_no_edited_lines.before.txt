@@ -1,0 +1,32 @@
+c26bbc362712d0ca4509377332001958869ee731
+packages/git/tests/git/test_commit_range.py::test_a_file_the_range_leaves_alone_has_no_edited_lines
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/git/tests/git/test_commit_range.py::test_a_file_the_range_leaves_alone_has_no_edited_lines FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_a_file_the_range_leaves_alone_has_no_edited_lines ____________
+
+commit_range = CommitRange(git=GitCommandRunner(working_directory=PosixPath('/tmp/pytest-of-root/pytest-36/test_a_file_the_range_leaves_a0')), base_commit='2fc176ce44ef790fac0ffcf1da6413f5c174b8ab', head_commit='6ab41c32725adc692df18e89a622588684582182')
+
+    def test_a_file_the_range_leaves_alone_has_no_edited_lines(
+        commit_range: CommitRange,
+    ):
+        """
+        A file both commits hold unchanged has no edited lines.
+        """
+>       assert commit_range.edited_lines(UNTOUCHED) == ()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CommitRange' object has no attribute 'edited_lines'
+
+packages/git/tests/git/test_commit_range.py:68: AttributeError
+=========================== short test summary info ============================
+FAILED packages/git/tests/git/test_commit_range.py::test_a_file_the_range_leaves_alone_has_no_edited_lines - AttributeError: 'CommitRange' object has no attribute 'edited_lines'
+============================== 1 failed in 0.08s ===============================
+

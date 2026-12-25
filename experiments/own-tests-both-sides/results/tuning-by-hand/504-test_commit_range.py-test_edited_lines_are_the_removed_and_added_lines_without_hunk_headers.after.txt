@@ -1,0 +1,14 @@
+f96815e372035534bca66053fd98be8a9279e86f
+packages/git/tests/git/test_commit_range.py::test_edited_lines_are_the_removed_and_added_lines_without_hunk_headers
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/git/tests/git/test_commit_range.py::test_edited_lines_are_the_removed_and_added_lines_without_hunk_headers PASSED [100%]
+
+============================== 1 passed in 0.07s ===============================
+

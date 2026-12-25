@@ -1,0 +1,14 @@
+eb242a7efac2b43416315e40d30adc99fc4c4102
+packages/github/tests/github/test_actions_budget.py::test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/github/tests/github/test_actions_budget.py::test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts PASSED [100%]
+
+============================== 1 passed in 0.32s ===============================
+

@@ -1,0 +1,537 @@
+535de74a4a2a3b71fb3df75241410c3d3ae10333
+packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join FAILED [100%]
+
+=================================== FAILURES ===================================
+___________ test_undeclared_reads_are_named_without_failing_the_join ___________
+
+suite_run = SuiteRun(workspace=Workspace(root=PosixPath('<checkout>')), resolution=<Resolution.LOW...('--resolution', 'lowest-direct')>, python_version='3.12', browser_system_dependencies=False, pytest_arguments=('-x',))
+summary = PosixPath('/tmp/pytest-of-root/pytest-55/test_undeclared_reads_are_name0/summary.md')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-55/test_undeclared_reads_are_name0')
+
+    def test_undeclared_reads_are_named_without_failing_the_join(
+        suite_run: SuiteRun, summary: Path, tmp_path: Path
+    ):
+        """
+        No suite declares ``never-declared``: each is named in the last line, and the join
+        passes, as an undeclared read never stops a release.
+        """
+        records = tmp_path / "records"
+        record_every_suite(
+            suite_run, records, range(SHARD_COUNT), PurePosixPath("never-declared")
+        )
+    
+        join_reads(records, shard_count=SHARD_COUNT, root=suite_run.workspace.root)
+    
+        last_line = TextFile(summary).read().splitlines()[-1]
+>       assert [
+            f"`{suite_run.suite_directory(suite)}`" in last_line
+            for suite in suite_run.suites
+        ] == [True] * len(suite_run.suites)
+E       assert [False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False] == [True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True]
+E         
+E         At index 0 diff: False != True
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         -     True,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E         +     False,
+E           ]
+
+packages/core/tests/test_affected_tests.py:576: AssertionError
+----------------------------- Captured stdout call -----------------------------
+### Reads of `packages/basstler/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/build/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/core/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/git/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/github/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/hub/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/notes/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/orchestration/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/packaging/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/plan/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/recommender/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/review-triage/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/reviews/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/rules/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `packages/stack/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+### Reads of `test_support`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+------------------------------ Captured log call -------------------------------
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/basstler/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/build/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/core/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/git/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/github/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/hub/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/notes/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/orchestration/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/packaging/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/plan/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/recommender/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/review-triage/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/reviews/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/rules/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `packages/stack/tests`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+
+
+INFO     basstler.affected_tests:affected_tests.py:643 ### Reads of `test_support`
+
+4 repository paths, 4 of them outside the suite's own areas.
+
+<details><summary>The paths outside, by directory</summary>
+
+| Directory or file | Paths read |
+|---|---|
+| `never-declared` | 4 |
+
+</details>
+=========================== short test summary info ============================
+FAILED packages/core/tests/test_affected_tests.py::test_undeclared_reads_are_named_without_failing_the_join - assert [False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False] == [True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True]
+  
+  At index 0 diff: False != True
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  -     True,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+  +     False,
+    ]
+============================== 1 failed in 0.32s ===============================
+

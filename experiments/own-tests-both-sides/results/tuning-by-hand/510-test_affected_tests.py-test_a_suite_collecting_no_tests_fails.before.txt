@@ -1,0 +1,47 @@
+eb242a7efac2b43416315e40d30adc99fc4c4102
+packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 4 items
+
+packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[0-True] PASSED [ 25%]
+packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[5-False] FAILED [ 50%]
+packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[1-False] PASSED [ 75%]
+packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[2-False] PASSED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_a_suite_collecting_no_tests_fails[5-False] ________________
+
+status = <PytestExitStatus.NO_TESTS_COLLECTED: 5>, passes = False
+
+    @pytest.mark.parametrize(
+        ("status", "passes"),
+        [
+            (PytestExitStatus.ALL_PASSED, True),
+            (PytestExitStatus.NO_TESTS_COLLECTED, False),
+            (PytestExitStatus.TESTS_FAILED, False),
+            (PytestExitStatus.INTERRUPTED, False),
+        ],
+        ids=str,
+    )
+    def test_a_suite_collecting_no_tests_fails(status, passes):
+        """
+        The split leaves a shard it emptied on purpose with the status for a pass, so
+        nothing collected is a suite with no tests, or a shard that lost its own.
+        """
+>       assert PytestExitStatus.passes(status) is passes
+E       assert True is False
+E        +  where True = passes(<PytestExitStatus.NO_TESTS_COLLECTED: 5>)
+E        +    where passes = PytestExitStatus.passes
+
+packages/core/tests/test_affected_tests.py:269: AssertionError
+=========================== short test summary info ============================
+FAILED packages/core/tests/test_affected_tests.py::test_a_suite_collecting_no_tests_fails[5-False] - assert True is False
+ +  where True = passes(<PytestExitStatus.NO_TESTS_COLLECTED: 5>)
+ +    where passes = PytestExitStatus.passes
+========================= 1 failed, 3 passed in 0.64s ==========================
+

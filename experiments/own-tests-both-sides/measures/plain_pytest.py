@@ -23,6 +23,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPOSITORY = Path(__file__).parents[3]
+STAND_INS = ("None", "__import__('unittest.mock').mock.MagicMock()")
+"""
+What a missing name is bound to: ``None``, and only where a file still does not load, an
+object that takes any use.
+"""
+
 CONTROL = {
     "pull_request": 516,
     "test": "packages/core/tests/test_suite_reads.py::"
@@ -108,10 +114,10 @@ def pytest_output(python: Path, directory: Path, test: str) -> str:
     )
 
 
-def without_missing_name(directory: Path, output: str) -> bool:
+def without_missing_name(directory: Path, output: str, stand_in: str) -> bool:
     """
     Take out of the test files the import *output* says is missing, and bind its names to
-    ``None``, so that the other tests of the file can run.
+    *stand_in*, so that the other tests of the file can run.
 
     :return: Whether anything was taken out.
     """
@@ -132,7 +138,7 @@ def without_missing_name(directory: Path, output: str) -> bool:
             if not names:
                 continue
             kept = [one for one in node.names if one not in names]
-            new = [f"{one.asname or one.name} = None" for one in names]
+            new = [f"{one.asname or one.name} = {stand_in}" for one in names]
             if kept:
                 new.insert(0, ast.unparse(ast.ImportFrom(node.module, kept, 0)))
             lines[node.lineno - 1 : node.end_lineno] = new
@@ -160,14 +166,19 @@ def check(number: int, tests: list[str], output: Path) -> None:
                 )
                 if side == "after" or not text.startswith("exit code 4"):
                     continue
-                for _ in range(12):
-                    if not without_missing_name(directory, text):
+                for stand_in in STAND_INS:
+                    for _ in range(12):
+                        if not without_missing_name(directory, text, stand_in):
+                            break
+                        text = pytest_output(python, directory, test)
+                    command("git", "checkout", "-q", "--", ".", directory=directory)
+                    (output / f"{name}.before-names-taken-out.txt").write_text(
+                        f"{commit}\n{test}\nmissing names are {stand_in}\n{text}",
+                        encoding="utf-8",
+                    )
+                    if not text.startswith("exit code 4"):
                         break
                     text = pytest_output(python, directory, test)
-                (output / f"{name}.before-names-taken-out.txt").write_text(
-                    f"{commit}\n{test}\n{text}", encoding="utf-8"
-                )
-                command("git", "checkout", "-q", "--", ".", directory=directory)
     print(number, len(tests), "tests done", flush=True)
 
 
@@ -180,7 +191,8 @@ if __name__ == "__main__":
         path.name.rsplit(".", 2)[1]: path.read_text(encoding="utf-8").splitlines()[2]
         for path in (directory / "control").iterdir()
     }
-    assert found == {"before": "exit code 1", "after": "exit code 0"}, found
+    if found != {"before": "exit code 1", "after": "exit code 0"}:
+        sys.exit(f"The control failed: {found}")
     by_number: dict[int, list[str]] = defaultdict(list)
     for line in json.loads(Path(lines).read_text(encoding="utf-8")):
         by_number[line["pull_request"]].append(line["test"])

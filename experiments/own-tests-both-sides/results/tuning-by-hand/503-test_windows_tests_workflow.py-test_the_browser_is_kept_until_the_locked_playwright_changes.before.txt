@@ -1,0 +1,42 @@
+b0490d2433f80185f1177123dddf737bd22ce3c7
+packages/basstler/tests/test_windows_tests_workflow.py::test_the_browser_is_kept_until_the_locked_playwright_changes
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/test_windows_tests_workflow.py::test_the_browser_is_kept_until_the_locked_playwright_changes FAILED [100%]
+
+=================================== FAILURES ===================================
+_________ test_the_browser_is_kept_until_the_locked_playwright_changes _________
+
+    def test_the_browser_is_kept_until_the_locked_playwright_changes():
+        """
+        Each Playwright release downloads a browser of its own.
+        """
+>       cache = WINDOWS_SUITE_JOB.step_identified_as(BROWSER_CACHE_STEP)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+packages/basstler/tests/test_windows_tests_workflow.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = WorkflowJob(name='test', steps=[WorkflowStep(identifier=None, action=None, command='Set-MpPreference -DisableRealtimeM... 'SELECTED': '${{ inputs.directories }}'}, inputs={})], outputs={}, condition=None, environment={}, matrix_includes=[])
+identifier = 'browser-cache'
+
+    def step_identified_as(self, identifier: str) -> WorkflowStep:
+        """
+        :param identifier: A step's ``id``.
+        :return: That step.
+        """
+>       (step,) = (step for step in self.steps if step.identifier == identifier)
+        ^^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+test_support/basstler_testing/workflow_definition.py:265: ValueError
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/test_windows_tests_workflow.py::test_the_browser_is_kept_until_the_locked_playwright_changes - ValueError: not enough values to unpack (expected 1, got 0)
+============================== 1 failed in 0.25s ===============================
+

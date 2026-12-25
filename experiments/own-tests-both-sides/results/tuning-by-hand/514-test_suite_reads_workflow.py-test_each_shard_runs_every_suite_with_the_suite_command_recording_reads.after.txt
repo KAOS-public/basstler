@@ -1,0 +1,14 @@
+535de74a4a2a3b71fb3df75241410c3d3ae10333
+packages/basstler/tests/test_suite_reads_workflow.py::test_each_shard_runs_every_suite_with_the_suite_command_recording_reads
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/basstler/tests/test_suite_reads_workflow.py::test_each_shard_runs_every_suite_with_the_suite_command_recording_reads PASSED [100%]
+
+============================== 1 passed in 0.17s ===============================
+

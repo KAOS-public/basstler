@@ -1,0 +1,57 @@
+048b74c4bfcb4d0fa165cc1becedac1f9d5a5cc2
+packages/core/tests/test_affected_tests.py::test_a_package_whose_bytecode_is_cached_is_recorded_as_read
+missing names are __import__('unittest.mock').mock.MagicMock()
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_affected_tests.py::test_a_package_whose_bytecode_is_cached_is_recorded_as_read FAILED [100%]
+
+=================================== FAILURES ===================================
+_________ test_a_package_whose_bytecode_is_cached_is_recorded_as_read __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fbf12cc8510>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-61/test_a_package_whose_bytecode_0')
+
+    @pytest.mark.skipif(CANNOT_TRACE, reason="this run cannot start a tracer")
+    def test_a_package_whose_bytecode_is_cached_is_recorded_as_read(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ):
+        """
+        ``import package`` with ``package/__pycache__`` holding its bytecode would only look
+        ``package/__init__.py`` up, which reads as a tool's probe; the suite opens it.
+        """
+        repository = tmp_path / "repository"
+        (repository / "package").mkdir(parents=True)
+        subprocess.run(["git", "init", "--quiet", str(repository)], check=True)
+        source = repository / "package" / "__init__.py"
+        TextFile(source).write("VALUE = 1\n")
+        py_compile.compile(str(source), doraise=True)
+        suite = PytestSuite(repository / WorkspaceLocation.TESTS, Distribution.HUB)
+        run = TracedSuiteRun(Workspace(repository), record_directory=tmp_path)
+        monkeypatch.setattr(
+            TracedSuiteRun,
+            "pytest_call",
+            lambda *_: ProgramCall(sys.executable, ("-c", "import package")),
+        )
+        monkeypatch.chdir(repository)
+    
+        run.pytest_status(suite, dict(os.environ))
+    
+        (record,) = (SuiteRecord.read(path) for path in tmp_path.glob("*.json"))
+>       assert PurePosixPath("package/__init__.py") in record.repository_paths
+E       AssertionError: assert PurePosixPath('package/__init__.py') in frozenset({PurePosixPath('package/__init__.abi3.so'), PurePosixPath('package/__pycache__/__init__.cpython-313.pyc'), PurePosixPath('package/__init__.cpython-313-x86_64-linux-gnu.so'), PurePosixPath('package/__init__.so')})
+E        +  where PurePosixPath('package/__init__.py') = PurePosixPath('package/__init__.py')
+E        +  and   frozenset({PurePosixPath('package/__init__.abi3.so'), PurePosixPath('package/__pycache__/__init__.cpython-313.pyc'), PurePosixPath('package/__init__.cpython-313-x86_64-linux-gnu.so'), PurePosixPath('package/__init__.so')}) = SuiteRecord(suite=PurePosixPath('tests'), repository_paths=frozenset({PurePosixPath('package/__init__.abi3.so'), PurePosixPath('package/__pycache__/__init__.cpython-313.pyc'), PurePosixPath('package/__init__.cpython-313-x86_64-linux-gnu.so'), PurePosixPath('package/__init__.so')}), git_record_paths=frozenset(), unplaced_path_count=0, ran_every_test=True).repository_paths
+
+<checkout>/packages/core/tests/test_affected_tests.py:570: AssertionError
+=========================== short test summary info ============================
+FAILED packages/core/tests/test_affected_tests.py::test_a_package_whose_bytecode_is_cached_is_recorded_as_read - AssertionError: assert PurePosixPath('package/__init__.py') in frozenset({PurePosixPath('package/__init__.abi3.so'), PurePosixPath('package/__pycache__/__init__.cpython-313.pyc'), PurePosixPath('package/__init__.cpython-313-x86_64-linux-gnu.so'), PurePosixPath('package/__init__.so')})
+ +  where PurePosixPath('package/__init__.py') = PurePosixPath('package/__init__.py')
+ +  and   frozenset({PurePosixPath('package/__init__.abi3.so'), PurePosixPath('package/__pycache__/__init__.cpython-313.pyc'), PurePosixPath('package/__init__.cpython-313-x86_64-linux-gnu.so'), PurePosixPath('package/__init__.so')}) = SuiteRecord(suite=PurePosixPath('tests'), repository_paths=frozenset({PurePosixPath('package/__init__.abi3.so'), PurePosixPath('package/__pycache__/__init__.cpython-313.pyc'), PurePosixPath('package/__init__.cpython-313-x86_64-linux-gnu.so'), PurePosixPath('package/__init__.so')}), git_record_paths=frozenset(), unplaced_path_count=0, ran_every_test=True).repository_paths
+============================== 1 failed in 0.31s ===============================
+

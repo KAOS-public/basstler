@@ -1,0 +1,52 @@
+71eb25d456effca55f54ff88a2626632ade1cb84
+packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it
+exit code 1
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it FAILED [100%]
+
+=================================== FAILURES ===================================
+__ test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it ___
+
+repository = PosixPath('/tmp/pytest-of-root/pytest-22/test_a_path_whose_name_holds_a0')
+
+    def test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it(
+        repository: Path,
+    ):
+        """
+        ``two\nlines.log`` is one ignored path, however the paths reach git; a line-based
+        exchange also breaks where Windows turns each line break into ``\r\n``.
+        """
+        root = PurePosixPath(repository.as_posix())
+        reads = SuiteReads(root, root)
+        reads.paths |= {root / "README.md", root / "two\nlines.log"}
+    
+>       assert reads.repository_paths() == [PurePosixPath("README.md")]
+E       AssertionError: assert [PurePosixPath('README.md'), PurePosixPath('two\nlines.log')] == [PurePosixPath('README.md')]
+E         
+E         Left contains one more item: PurePosixPath('two\nlines.log')
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               PurePosixPath('README.md'),
+E         +     PurePosixPath('two\nlines.log'),
+E           ]
+
+packages/core/tests/test_suite_reads.py:152: AssertionError
+=========================== short test summary info ============================
+FAILED packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it - AssertionError: assert [PurePosixPath('README.md'), PurePosixPath('two\nlines.log')] == [PurePosixPath('README.md')]
+  
+  Left contains one more item: PurePosixPath('two\nlines.log')
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+        PurePosixPath('README.md'),
+  +     PurePosixPath('two\nlines.log'),
+    ]
+============================== 1 failed in 0.07s ===============================
+

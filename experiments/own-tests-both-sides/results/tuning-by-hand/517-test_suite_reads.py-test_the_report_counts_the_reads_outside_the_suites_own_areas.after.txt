@@ -1,0 +1,14 @@
+048b74c4bfcb4d0fa165cc1becedac1f9d5a5cc2
+packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas
+exit code 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: xdist-3.8.0
+collecting ... collected 1 item
+
+packages/core/tests/test_suite_reads.py::test_the_report_counts_the_reads_outside_the_suites_own_areas PASSED [100%]
+
+============================== 1 passed in 0.12s ===============================
+
