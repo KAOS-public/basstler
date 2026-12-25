@@ -1,0 +1,152 @@
+[
+  {
+    "shape": "_0  ->  _0 | None",
+    "better": false,
+    "reason": "Making any type optional is a semantic change that depends on whether None is a real value there."
+  },
+  {
+    "shape": "_0 | None  ->  _0",
+    "better": false,
+    "reason": "Removing None from a type is wrong wherever None is still a possible value."
+  },
+  {
+    "shape": "Path(_0)  ->  _0",
+    "better": false,
+    "reason": "Removing the Path conversion breaks code wherever the value is a string and path operations follow."
+  },
+  {
+    "shape": "_0.name  ->  _0",
+    "better": false,
+    "reason": "Dropping .name passes the whole object where many places need the name string."
+  },
+  {
+    "shape": "dataclass(frozen=True)  ->  dataclass",
+    "better": false,
+    "reason": "Dropping frozen loses immutability and hashability, which can break uses as dict keys or set members."
+  },
+  {
+    "shape": "float  ->  timedelta",
+    "better": false,
+    "reason": "Many floats are not durations, so replacing the type everywhere would be wrong."
+  },
+  {
+    "shape": "str  ->  Repository",
+    "better": false,
+    "reason": "Most strings do not denote repositories, so the type would be wrong nearly everywhere."
+  },
+  {
+    "shape": "str(_0)  ->  _0",
+    "better": false,
+    "reason": "Removing str() breaks places that need a string, and is safe only where the receiver accepts the original type."
+  },
+  {
+    "shape": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()",
+    "better": false,
+    "reason": "It only wraps a clear standard library call in a project helper, with no evident gain in itself and an added dependency everywhere."
+  },
+  {
+    "shape": "'plan.yaml'  ->  PlanDocument.MANIFEST",
+    "better": true,
+    "reason": "A named enum member replaces a repeated magic filename, giving one source of truth and protection from typos."
+  },
+  {
+    "shape": "_0  ->  Path(_0)",
+    "better": false,
+    "reason": "Wrapping arbitrary values in Path is wrong for anything that is not a path."
+  },
+  {
+    "shape": "'roadmap.md'  ->  PlanDocument.ROADMAP",
+    "better": true,
+    "reason": "A named enum member replaces a repeated magic filename, giving one source of truth and protection from typos."
+  },
+  {
+    "shape": "dataclass  ->  dataclass(frozen=True)",
+    "better": false,
+    "reason": "Freezing every dataclass breaks those that mutate their fields or inherit from non-frozen dataclasses."
+  },
+  {
+    "shape": "_0.as_posix()  ->  _0",
+    "better": false,
+    "reason": "Removing as_posix() breaks comparisons, substring checks and serialization that need a string rather than a path."
+  },
+  {
+    "shape": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()",
+    "better": false,
+    "reason": "It only wraps a clear standard library call in a project helper, with no evident gain in itself and an added dependency everywhere."
+  },
+  {
+    "shape": "Exception  ->  DataclassException",
+    "better": false,
+    "reason": "It suits only exception classes built as dataclasses and would break except clauses and other uses of Exception."
+  },
+  {
+    "shape": "GitCommandRunner(project_root)  ->  git",
+    "better": false,
+    "reason": "It only works where a variable named git already holds a runner for the same project root; elsewhere it is an undefined name."
+  },
+  {
+    "shape": "_0  ->  list[_0]",
+    "better": false,
+    "reason": "Wrapping any type in a list changes the meaning and is only right where several values are needed."
+  },
+  {
+    "shape": "_0.PLAN_HUB  ->  _0.PLAN_HUB.as_posix()",
+    "better": false,
+    "reason": "The conversion is only right where a string is required; places that use the location as a path would break or lose type information."
+  },
+  {
+    "shape": "property  ->  classproperty",
+    "better": false,
+    "reason": "Most properties read instance state, so turning them into class properties would break them."
+  },
+  {
+    "shape": "str  ->  Any",
+    "better": false,
+    "reason": "Replacing str with Any weakens type checking and discards useful information."
+  },
+  {
+    "shape": "str  ->  Path",
+    "better": false,
+    "reason": "Most strings are not file paths, so changing str to Path everywhere would be wrong."
+  },
+  {
+    "shape": "_0.from_text  ->  _0.from_yaml",
+    "better": false,
+    "reason": "It depends on the class having a from_yaml method, and from_text may parse formats other than YAML."
+  },
+  {
+    "shape": "ast  ->  libcst",
+    "better": false,
+    "reason": "The libcst and ast node types and APIs differ, so a blanket swap breaks code that parses with ast."
+  },
+  {
+    "shape": "RestClient  ->  GitHubReader",
+    "better": false,
+    "reason": "It swaps one project base class for another, which is right only for classes that fit the new interface."
+  },
+  {
+    "shape": "int  ->  PullRequestReference",
+    "better": false,
+    "reason": "Most ints are not pull request references, so the replacement would be wrong nearly everywhere."
+  },
+  {
+    "shape": "_0  ->  _0.number",
+    "better": false,
+    "reason": "Adding .number to arbitrary values only works for pull request reference objects."
+  },
+  {
+    "shape": "violations  ->  snippet",
+    "better": false,
+    "reason": "This is a variable rename tied to a specific test restructuring, and the names mean different things."
+  },
+  {
+    "shape": "GitHubCallFailed  ->  GitHubRequestFailed",
+    "better": false,
+    "reason": "This is a project-specific exception swap or rename that is only different, and could miss errors still raised under the old type."
+  },
+  {
+    "shape": "_0  ->  _0.content",
+    "better": false,
+    "reason": "Adding .content to arbitrary values only fits objects that have that attribute and breaks everything else."
+  }
+]

@@ -100,23 +100,6 @@ class Correction(ValidatedJSONModel):
 
 
 @dataclass(frozen=True, kw_only=True)
-class LandedCommit:
-    """
-    A commit, not a merge, with the first pull request that landed its change.
-    """
-
-    pull_request: PullRequest
-    """
-    The pull request.
-    """
-
-    commit: str
-    """
-    The commit.
-    """
-
-
-@dataclass(frozen=True, kw_only=True)
 class History:
     """
     The history of a repository.
@@ -144,11 +127,13 @@ class History:
             check=True,
         ).stdout.decode("utf-8", errors="replace")
 
-    def landed_commits(self) -> Iterator[LandedCommit]:
+    def landed_commits(self) -> dict[str, PullRequest]:
         """
-        :return: Every commit in the order of merging, one for each change.
+        :return: The first pull request that landed each change, by its commit, in the
+            order of merging.
         """
         seen: set[str] = set()
+        landed: dict[str, PullRequest] = {}
         merges = [
             line.split()
             for line in self.git(
@@ -167,49 +152,42 @@ class History:
                 change, commit = line.split()
                 if change not in seen:
                     seen.add(change)
-                    yield LandedCommit(
-                        pull_request=PullRequest(
-                            merge=merge, number=int(number.strip("#")), order=order
-                        ),
-                        commit=commit,
+                    landed[commit] = PullRequest(
+                        merge=merge, number=int(number.strip("#")), order=order
                     )
+        return landed
 
-    def corrections(self, landed: LandedCommit) -> list[Correction]:
+    def corrections(self, commit: str, pull_request: PullRequest) -> list[Correction]:
         """
         :return: The corrections of one commit.
         """
-        return [
-            correction
-            for old_path, new_path in self.changed_files(commit=landed.commit)
-            for correction in self.file_corrections(
-                landed=landed, old_path=old_path, new_path=new_path
-            )
-        ]
-
-    def changed_files(self, *, commit: str) -> Iterator[tuple[str, str]]:
-        """
-        :return: The path before and after of each counted Python file a commit changes.
-        """
+        found: list[Correction] = []
         for line in self.git(
-            "diff-tree", "-r", "-M", "--no-commit-id", "--name-status", commit
+            *("diff-tree", "-r", "-M", "--no-commit-id", "--name-status"),
+            commit,
         ).splitlines():
             status, *paths = line.split("\t")
             path = PurePosixPath(paths[-1])
             if (
                 status[0] in "MR"
                 and path.suffix == ".py"
-                and "experiments" not in path.parts
-                and "dataset" not in path.parts
+                and {"experiments", "dataset"}.isdisjoint(path.parts)
             ):
-                yield paths[0], paths[-1]
+                found += self.file_corrections(
+                    commit=commit,
+                    pull_request=pull_request,
+                    paths=(paths[0], paths[-1]),
+                )
+        return found
 
     def file_corrections(
-        self, *, landed: LandedCommit, old_path: str, new_path: str
+        self, *, commit: str, pull_request: PullRequest, paths: tuple[str, str]
     ) -> Iterator[Correction]:
         """
+        :param paths: Where the file is before the commit and after it.
         :return: The corrections a commit makes in one file.
         """
-        commit = landed.commit
+        old_path, new_path = paths
         found = list(
             FileComparison(
                 old=ast.parse(self.git("show", f"{commit}^:{old_path}")),
@@ -228,11 +206,14 @@ class History:
             )
         ]
         own_lines = self.own_lines(
-            landed=landed, path=old_path, lines=set().union(*touched)
+            commit=commit,
+            merge=pull_request.merge,
+            path=old_path,
+            lines=set().union(*touched),
         )
         for replacement, lines in zip(found, touched, strict=True):
             yield Correction(
-                pull_request=landed.pull_request,
+                pull_request=pull_request,
                 commit=commit,
                 path=old_path,
                 line=replacement.old.lineno,
@@ -258,14 +239,13 @@ class History:
         return removed
 
     def own_lines(
-        self, *, landed: LandedCommit, path: str, lines: set[int]
+        self, *, commit: str, merge: str, path: str, lines: set[int]
     ) -> set[int]:
         """
         :return: The *lines* of a file before the commit that its pull request added.
         """
-        merge = landed.pull_request.merge
         own_commits = set(self.git("rev-list", f"{merge}^1..{merge}^2").split())
-        parent = self.git("rev-parse", f"{landed.commit}^").strip()
+        parent = self.git("rev-parse", f"{commit}^").strip()
         if parent not in own_commits:
             return set()
         blamed = self.git(
@@ -283,12 +263,13 @@ class History:
 if __name__ == "__main__":
     root, branch, output = sys.argv[1:]
     history = History(root=Path(root), branch=branch)
+    landed = history.landed_commits()
     with ProcessPoolExecutor(max_workers=4) as workers:
         TextFile(path=Path(output)).write(
             text="".join(
                 f"{json.dumps(asdict(correction))}\n"
                 for corrections in workers.map(
-                    history.corrections, history.landed_commits()
+                    history.corrections, landed.keys(), landed.values()
                 )
                 for correction in corrections
             )

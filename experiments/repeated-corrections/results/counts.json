@@ -1,0 +1,149 @@
+{
+ "corrections": 23953,
+ "counted": 11407,
+ "kind S": 6058,
+ "last pull requests": [
+  254,
+  355
+ ],
+ "mass rewrites": {
+  "00036db8008bd03c56aaf1cda09de08df290b66f": 688,
+  "0b869dc6a5b59a53d07f05fe1efadd2ce189a9d4": 22,
+  "329bb0de7387a451ae61496cfdf6e65cafc242c6": 30,
+  "78d92b3faca3f83c7593afe9020fc8b3c7767678": 23,
+  "a2e6047fc8cd4e88569fc868cbbb5768e3d80631": 23,
+  "d7e69be3516e868cd950404747a8dccc26f35782": 40,
+  "d052eb9e3e76aa6619a8250b0ac2f2a59c19ab2b": 46,
+  "510fd24c56bec342de16ee8bd5fd68e9bbeb307c": 69,
+  "c9dbfdb2f52974cfef98f915e5b12b238986c860": 24,
+  "66d39efab2ee52add5e8cd07e54c44760e2fcb3d": 27,
+  "765147150fa4250b27006fae1d7a487d1d8888d7": 28,
+  "26271d829ea636b2c91f4fb886a5408b5d5f363a": 31,
+  "3475d7518403ba5bf7399f31ea3df7b57dbb7322": 32,
+  "0ecaedf65e7a627174c51169099b6d31d9141eba": 33,
+  "36cc1abb9c84b7045971a0db77f2950b27ab68aa": 34,
+  "ea0ace645a90f60189f027fda72d80d624f56cd2": 42,
+  "bdf799b378dc38cb8790b3764f63f736dd1bbe8f": 48,
+  "3a6dc8a8472ddaa506c24bc199527dda023d06e7": 58,
+  "bd7048e67c19ce42fe968b9a6e0300a2d4f11119": 96,
+  "c64bacabdbd094358ec02ab9c80ae4b8bdc733f8": 98,
+  "ac1c117b931d18091ecc94dd3e49d0cc429ff9e5": 108,
+  "cc0ef45781415cf37d1c75c6162a41835f8a1b2e": 143
+ },
+ "repeats": {
+  "without mass rewrites": {
+   "strict": {
+    "repeats": 89,
+    "corrections": 1468,
+    "share": 0.060626702997275204,
+    "interval": [
+     0.025495195608047472,
+     0.10225462871882308
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 19,
+    "most in one pull request": 25
+   },
+   "loose": {
+    "repeats": 111,
+    "corrections": 1468,
+    "share": 0.07561307901907358,
+    "interval": [
+     0.035258580778600286,
+     0.12415720674234605
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 21,
+    "most in one pull request": 31
+   },
+   "widest": {
+    "repeats": 124,
+    "corrections": 1468,
+    "share": 0.08446866485013624,
+    "interval": [
+     0.044057726936980714,
+     0.13279996765804053
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 25,
+    "most in one pull request": 31
+   }
+  },
+  "mass rewrites only as earlier": {
+   "strict": {
+    "repeats": 97,
+    "corrections": 1468,
+    "share": 0.06607629427792916,
+    "interval": [
+     0.030717683568498595,
+     0.10838069911832454
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 22,
+    "most in one pull request": 25
+   },
+   "loose": {
+    "repeats": 119,
+    "corrections": 1468,
+    "share": 0.08106267029972752,
+    "interval": [
+     0.04064034940336177,
+     0.12948883096499342
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 24,
+    "most in one pull request": 31
+   },
+   "widest": {
+    "repeats": 133,
+    "corrections": 1468,
+    "share": 0.09059945504087194,
+    "interval": [
+     0.049872464374170235,
+     0.13893400124561742
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 28,
+    "most in one pull request": 31
+   }
+  },
+  "with mass rewrites": {
+   "strict": {
+    "repeats": 125,
+    "corrections": 1678,
+    "share": 0.07449344457687723,
+    "interval": [
+     0.031050608856444405,
+     0.11427181351582548
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 22,
+    "most in one pull request": 50
+   },
+   "loose": {
+    "repeats": 161,
+    "corrections": 1678,
+    "share": 0.09594755661501787,
+    "interval": [
+     0.04127640503085715,
+     0.14640343923598595
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 24,
+    "most in one pull request": 64
+   },
+   "widest": {
+    "repeats": 177,
+    "corrections": 1678,
+    "share": 0.10548271752085817,
+    "interval": [
+     0.05106258745373942,
+     0.15602494437060613
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 28,
+    "most in one pull request": 67
+   }
+  }
+ }
+}

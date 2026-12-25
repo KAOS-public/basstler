@@ -1,0 +1,1700 @@
+[
+ {
+  "shape": "_0  ->  _0 | None",
+  "pull requests": 14,
+  "corrections": 33,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "6ae50ce962ffc4f605939874f17ee0e29570aa9c",
+     "number": 505,
+     "order": 302
+    },
+    "commit": "498fa0f698bb050434e578675efce63a459cbd23",
+    "path": "packages/git/src/basstler/git/commands.py",
+    "line": 300,
+    "is_own": true,
+    "old_statement": "network_timeout: timedelta = NETWORK_TIMEOUT",
+    "new_statement": "network_timeout: timedelta | None = None",
+    "strict": "_0  ->  _0 | None",
+    "loose": "_0  ->  _0 | None",
+    "widest": "_0  ->  _0 | None"
+   },
+   {
+    "pull_request": {
+     "merge": "68880c03577b343c10fcc8f686202239f6b7e647",
+     "number": 72,
+     "order": 34
+    },
+    "commit": "94381b287e91c9ec166997cc86cdb6a5a7d84320",
+    "path": "src/basstler/maintenance/fast_forward.py",
+    "line": 59,
+    "is_own": false,
+    "old_statement": "commit: str",
+    "new_statement": "commit: str | None",
+    "strict": "_0  ->  _0 | None",
+    "loose": "_0  ->  _0 | None",
+    "widest": "_0  ->  _0 | None"
+   },
+   {
+    "pull_request": {
+     "merge": "67348525dbb3807c27f10f0a19373b77b25208e2",
+     "number": 407,
+     "order": 254
+    },
+    "commit": "7a5fb14a431427791066fc7d1f94750c38c466b8",
+    "path": "packages/reviews/src/basstler/upstream_reviews/readers.py",
+    "line": 96,
+    "is_own": false,
+    "old_statement": "def choose(self, branch: str, pull_requests: list[BranchPullRequest]) -> int:",
+    "new_statement": "def find_pull_request_number(self, branch: str) -> int | None:",
+    "strict": "_0  ->  _0 | None",
+    "loose": "_0  ->  _0 | None",
+    "widest": "_0  ->  _0 | None"
+   },
+   {
+    "pull_request": {
+     "merge": "de82ea2520fa565358caae6a2cad2eac87efc9c7",
+     "number": 536,
+     "order": 318
+    },
+    "commit": "c1565591fb281cdedeba0474a88bbccc097d89c8",
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 167,
+    "is_own": false,
+    "old_statement": "def answer_by(self, deadline: Deadline, executor: Executor, project_root: Path) -> Future[StepReport]:",
+    "new_statement": "def answer_by(self, deadline: Deadline, executor: Executor, project_root: Path) -> Future[StepReport | None]:",
+    "strict": "_0  ->  _0 | None",
+    "loose": "_0  ->  _0 | None",
+    "widest": "_0  ->  _0 | None"
+   },
+   {
+    "pull_request": {
+     "merge": "5ba2547eecc6e762a79bf8547d996f64d078cbf4",
+     "number": 107,
+     "order": 65
+    },
+    "commit": "72b24febfabc7a2f2e4c41ab56290af3a8f2aad3",
+    "path": "src/basstler/dashboard/plan.py",
+    "line": 106,
+    "is_own": false,
+    "old_statement": "branch: str",
+    "new_statement": "branch: str | None",
+    "strict": "_0  ->  _0 | None",
+    "loose": "_0  ->  _0 | None",
+    "widest": "_0  ->  _0 | None"
+   }
+  ]
+ },
+ {
+  "shape": "_0 | None  ->  _0",
+  "pull requests": 8,
+  "corrections": 22,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "7d6bb323d197cda0900f263970ee5f7cb703229b",
+     "number": 269,
+     "order": 181
+    },
+    "commit": "c38276062f4b8e1bf06deea84ca9cfdea691d66e",
+    "path": "src/basstler/plan/handover_continuation.py",
+    "line": 159,
+    "is_own": true,
+    "old_statement": "def continue_item(self, *, plan: HandoverPlan, item: PlanItem) -> ItemContinuation | None:",
+    "new_statement": "def reopen_on_receiver(self, original: OriginalPullRequest) -> ItemContinuation:",
+    "strict": "_0 | None  ->  _0",
+    "loose": "_0 | None  ->  _0",
+    "widest": "_0 | None  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "7f0591e49cb7bbba059c3523ac8b979ae18d6e04",
+     "number": 84,
+     "order": 57
+    },
+    "commit": "699e887af8873fffa03573a3ab53b26db2bd7df9",
+    "path": "src/basstler/maintenance/description.py",
+    "line": 34,
+    "is_own": false,
+    "old_statement": "@property\ndef promotion_link(self) -> str | None:",
+    "new_statement": "@property\ndef prose(self) -> str:",
+    "strict": "_0 | None  ->  _0",
+    "loose": "_0 | None  ->  _0",
+    "widest": "_0 | None  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "5f99a531259ffa641b6b5c6c1d258f822c6a35f8",
+     "number": 89,
+     "order": 48
+    },
+    "commit": "f79c6877cdd145c45bfca6dbf6963f639b283b4e",
+    "path": "src/basstler/stack/settings.py",
+    "line": 130,
+    "is_own": false,
+    "old_statement": "@property\ndef upstream_setup_command(self) -> str | None:",
+    "new_statement": "@property\ndef upstream_location(self) -> str:",
+    "strict": "_0 | None  ->  _0",
+    "loose": "_0 | None  ->  _0",
+    "widest": "_0 | None  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "bb37a18871c9ef30b1c16ebe77e223d89d26e378",
+     "number": 678,
+     "order": 346
+    },
+    "commit": "65723daa0761a0a4a3fd6e6819fdb0e00f187195",
+    "path": "packages/notes/src/basstler/setup/checks.py",
+    "line": 205,
+    "is_own": false,
+    "old_statement": "def result(self, *, clone: InspectedClone) -> CheckResult | None:",
+    "new_statement": "def result(self, *, clone: InspectedClone) -> CheckResult:",
+    "strict": "_0 | None  ->  _0",
+    "loose": "_0 | None  ->  _0",
+    "widest": "_0 | None  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "883941e28aa1072fa06b46db6a13e61990c1f916",
+     "number": 83,
+     "order": 58
+    },
+    "commit": "c48afadf2278caa1e002a50e1578bb3c0ef6cc07",
+    "path": "tests/stack/test_model.py",
+    "line": 345,
+    "is_own": false,
+    "old_statement": "def a_ready_branch_whose_checks_reached(check_state: RollupState | None) -> PullRequest:",
+    "new_statement": "def a_ready_branch_whose_checks_reached(check_state: RollupState) -> PullRequest:",
+    "strict": "_0 | None  ->  _0",
+    "loose": "_0 | None  ->  _0",
+    "widest": "_0 | None  ->  _0"
+   }
+  ]
+ },
+ {
+  "shape": "Path(_0)  ->  _0",
+  "pull requests": 5,
+  "corrections": 8,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "d07e17fc8d826b32f57e66f52fe9420d1da996bc",
+     "number": 203,
+     "order": 143
+    },
+    "commit": "b3645133b99f7c174e38036d598d5144b9e7c28c",
+    "path": "src/basstler/maintenance/github.py",
+    "line": 155,
+    "is_own": false,
+    "old_statement": "COMMITS = Path('/commits')",
+    "new_statement": "COMMITS = '/commits'",
+    "strict": "Path(_0)  ->  _0",
+    "loose": "Path(_0)  ->  _0",
+    "widest": "Path(_0)  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "5667d3e1b6f7f88323cb02276cb2fb2792810f42",
+     "number": 220,
+     "order": 185
+    },
+    "commit": "cee36b886e4930208d7206cffed066823b7e6145",
+    "path": "tests/hooks/test_session_start.py",
+    "line": 1700,
+    "is_own": false,
+    "old_statement": "assert Path(exported) == session_start_repository.plugin_root",
+    "new_statement": "assert exported == BashPath(session_start_repository.plugin_root).text",
+    "strict": "Path(_0)  ->  _0",
+    "loose": "Path(_0)  ->  _0",
+    "widest": "Path(_0)  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "e7ba5a8c38e67095f78bf99ef2438320cd5f8c16",
+     "number": 655,
+     "order": 341
+    },
+    "commit": "76e30121acf4bc49127579c0c58a9cc298d51c31",
+    "path": "packages/rules/src/basstler/code_modification/subclass_names.py",
+    "line": 41,
+    "is_own": false,
+    "old_statement": "base = Path(location).joinpath(*submodules)",
+    "new_statement": "base = location.joinpath(*submodules)",
+    "strict": "Path(_0)  ->  _0",
+    "loose": "Path(_0)  ->  _0",
+    "widest": "Path(_0)  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "3243ea79e144cf2156a36bad887bf57b9c157833",
+     "number": 310,
+     "order": 279
+    },
+    "commit": "c3fee629d7260cd613b3ae6c923f8da041f557a9",
+    "path": "packages/git/src/basstler/git/remote_branch.py",
+    "line": 131,
+    "is_own": false,
+    "old_statement": "return [self.repository.git.file_at(tip, path) for path in sorted(listed.splitlines()) if Path(path).name == file_name]",
+    "new_statement": "return [self.repository.git.file_at(tip, path) for path in sorted(self.repository.git.paths_at(tip, directory)) if path.name == file_name]",
+    "strict": "Path(_0)  ->  _0",
+    "loose": "Path(_0)  ->  _0",
+    "widest": "Path(_0)  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "04e58bc86ed591b88c8df954ee691d87feec527f",
+     "number": 2,
+     "order": 6
+    },
+    "commit": "fd0168e595195ec2adbd25161a2660425133db01",
+    "path": "src/basstler/plan_manifest_tools.py",
+    "line": 200,
+    "is_own": true,
+    "old_statement": "return [PlanManifest(Path(path)) for path in sorted(glob.glob(manifest_pattern))]",
+    "new_statement": "return [PlanManifest(path) for path in sorted(plans_root.glob(f'*/{self.manifest_filename}'))]",
+    "strict": "Path(_0)  ->  _0",
+    "loose": "Path(_0)  ->  _0",
+    "widest": "Path(_0)  ->  _0"
+   }
+  ]
+ },
+ {
+  "shape": "_0.name  ->  _0",
+  "pull requests": 4,
+  "corrections": 22,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "8e762b27d94ca3071e8d66e787b3257977225380",
+     "number": 484,
+     "order": 281
+    },
+    "commit": "0feb33ca3a062a3ae4b8258b7c41862e21909fd7",
+    "path": "packages/notes/src/basstler/review_criteria/catalogue.py",
+    "line": 114,
+    "is_own": true,
+    "old_statement": "raise DuplicateEntryNameError(entry.name)",
+    "new_statement": "raise DuplicateEntryNameError(entry)",
+    "strict": "_0.name  ->  _0",
+    "loose": "_0.name  ->  _0",
+    "widest": "_0.name  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "51bd1f032abf0a1f2bf3f51a6ef004ef4b9bec86",
+     "number": 199,
+     "order": 147
+    },
+    "commit": "6f0f320ce6b573a4ba4df9f81696feb4fc560f18",
+    "path": "src/basstler/plan_site/live_state_display.py",
+    "line": 30,
+    "is_own": false,
+    "old_statement": "return {state.name: {'label': state.display_label, 'tone': ChipTone.of_live_state(state).value} for state in LiveState}",
+    "new_statement": "return {state: ChipDisplay(label=state.display_label, tone=ChipTone.of_live_state(state)) for state in LiveState}",
+    "strict": "_0.name  ->  _0",
+    "loose": "_0.name  ->  _0",
+    "widest": "_0.name  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "488ef39b72fe99fa1c87e3b324400ce432ead0e5",
+     "number": 215,
+     "order": 175
+    },
+    "commit": "8457b9bedd9b5ba920cf55a22e7df8fc4ef32aa0",
+    "path": "tests/review_triage/test_viewed_setup.py",
+    "line": 349,
+    "is_own": true,
+    "old_statement": "by_hand = setup.workflow_commit(FORK, STAND_IN_DEFAULT_BRANCH.name).write_replacing(None).manual_step",
+    "new_statement": "by_hand = setup.workflow_commit(FORK, STAND_IN_DEFAULT_BRANCH).write_replacing(None).manual_step",
+    "strict": "_0.name  ->  _0",
+    "loose": "_0.name  ->  _0",
+    "widest": "_0.name  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "091c39d83c815d29b22bd8fed2241533fe7c8e99",
+     "number": 408,
+     "order": 257
+    },
+    "commit": "0dc3f15bdcbe8b1156be979ad3780827aad75563",
+    "path": "packages/stack/src/basstler/pull_request_stack/restack.py",
+    "line": 486,
+    "is_own": true,
+    "old_statement": "self.outcomes[head.name] = BranchRestack(pull_request, BranchRestackOutcome.RESTACKED if tip != self.published[head.name] else BranchRestackOutcome.ALREADY_CURRENT)",
+    "new_statement": "self.outcomes[head] = BranchRestack(pull_request, BranchRestackOutcome.RESTACKED if tip != self.published[head] else BranchRestackOutcome.ALREADY_CURRENT)",
+    "strict": "_0.name  ->  _0",
+    "loose": "_0.name  ->  _0",
+    "widest": "_0.name  ->  _0"
+   }
+  ]
+ },
+ {
+  "shape": "dataclass(frozen=True)  ->  dataclass",
+  "pull requests": 4,
+  "corrections": 10,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "ef43956f86c7f770ca9d7f4ece4e47bc1b500513",
+     "number": 11,
+     "order": 11
+    },
+    "commit": "8d57e1f56f1a91a3dc2557f2eac1726c76598b79",
+    "path": "src/basstler/plan_size_limits.py",
+    "line": 190,
+    "is_own": true,
+    "old_statement": "@dataclass(frozen=True)\nclass SizeViolation(Violation):",
+    "new_statement": "@dataclass\nclass SizeViolation(Violation):",
+    "strict": "dataclass(frozen=True)  ->  dataclass",
+    "loose": "dataclass(frozen=True)  ->  dataclass",
+    "widest": "dataclass(frozen=True)  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "69d7e74e58f9b19d3ff11e81da0255d4d6adaac3",
+     "number": 418,
+     "order": 259
+    },
+    "commit": "4e6daf81ec72d1f658b59ee4d18ddcf6018c1ba3",
+    "path": "packages/hub/src/basstler/plan_site/cards.py",
+    "line": 286,
+    "is_own": false,
+    "old_statement": "@dataclass(frozen=True)\nclass StartNowAction(PlanItemAction):",
+    "new_statement": "@dataclass\nclass StartNowAction(PlanItemAction):",
+    "strict": "dataclass(frozen=True)  ->  dataclass",
+    "loose": "dataclass(frozen=True)  ->  dataclass",
+    "widest": "dataclass(frozen=True)  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "3fb9950240c098f801a6d9fffd406acbee8f838a",
+     "number": 419,
+     "order": 253
+    },
+    "commit": "05155dbaab3b733a965fc5eee9e03a35318b67c1",
+    "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+    "line": 116,
+    "is_own": true,
+    "old_statement": "@dataclass(frozen=True)\nclass QueueOfTheDay:",
+    "new_statement": "@dataclass\nclass QueueOfTheDay:",
+    "strict": "dataclass(frozen=True)  ->  dataclass",
+    "loose": "dataclass(frozen=True)  ->  dataclass",
+    "widest": "dataclass(frozen=True)  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "8e7bc8510cfaa1b64f7507fba7d491169dc581c3",
+     "number": 123,
+     "order": 88
+    },
+    "commit": "3e58139fbded1f2866543ef6354bed6a5a58af54",
+    "path": "tests/setup/test_personal_notes.py",
+    "line": 79,
+    "is_own": false,
+    "old_statement": "@dataclass(frozen=True)\nclass GitHubAnsweringFromMemory(GitHubRepository):",
+    "new_statement": "@dataclass\nclass GitHubAnsweringFromMemory(GitHubClient):",
+    "strict": "dataclass(frozen=True)  ->  dataclass",
+    "loose": "dataclass(frozen=True)  ->  dataclass",
+    "widest": "dataclass(frozen=True)  ->  _0"
+   }
+  ]
+ },
+ {
+  "shape": "float  ->  timedelta",
+  "pull requests": 4,
+  "corrections": 6,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "5b828eece738819a6086a0b27db5eead477f4b05",
+     "number": 136,
+     "order": 97
+    },
+    "commit": "a70f7c153ffe7393b52402a6e3aebcf1b795d6bc",
+    "path": "src/basstler/github/client.py",
+    "line": 176,
+    "is_own": true,
+    "old_statement": "first_delay_seconds: float = 1.0",
+    "new_statement": "first_delay: timedelta = timedelta(seconds=1)",
+    "strict": "float  ->  timedelta",
+    "loose": "float  ->  timedelta",
+    "widest": "float  ->  timedelta"
+   },
+   {
+    "pull_request": {
+     "merge": "67348525dbb3807c27f10f0a19373b77b25208e2",
+     "number": 407,
+     "order": 254
+    },
+    "commit": "2b4e4229dd652fb8bad2b91edeb1d88075056e1c",
+    "path": "packages/reviews/src/basstler/upstream_reviews/mirror/refresh.py",
+    "line": 178,
+    "is_own": true,
+    "old_statement": "poll_interval: float = 4.0",
+    "new_statement": "poll_interval: timedelta = timedelta(seconds=4)",
+    "strict": "float  ->  timedelta",
+    "loose": "float  ->  timedelta",
+    "widest": "float  ->  timedelta"
+   },
+   {
+    "pull_request": {
+     "merge": "5eb4f95538829d53bc123dd9f5b734e093296c2d",
+     "number": 191,
+     "order": 133
+    },
+    "commit": "1d21d74d27b93b603d7d4bcce15f035f59453b79",
+    "path": "src/basstler/upstream_reviews/action/branch.py",
+    "line": 229,
+    "is_own": true,
+    "old_statement": "abandoned_after: float = 3600.0",
+    "new_statement": "abandoned_after: timedelta = timedelta(hours=1)",
+    "strict": "float  ->  timedelta",
+    "loose": "float  ->  timedelta",
+    "widest": "float  ->  timedelta"
+   },
+   {
+    "pull_request": {
+     "merge": "a95f7e896672daa068fe88cbc10714954b545c88",
+     "number": 422,
+     "order": 267
+    },
+    "commit": "d99fb2aa2d98a3e65e56142f988042f2712492a5",
+    "path": "packages/hub/src/basstler/plan_site/recommendations.py",
+    "line": 518,
+    "is_own": true,
+    "old_statement": "longest_wait_minutes: float = 10",
+    "new_statement": "longest_wait_time: timedelta = timedelta(minutes=10)",
+    "strict": "float  ->  timedelta",
+    "loose": "float  ->  timedelta",
+    "widest": "float  ->  timedelta"
+   }
+  ]
+ },
+ {
+  "shape": "str  ->  Repository",
+  "pull requests": 4,
+  "corrections": 6,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "c94bd8e4f5e06c7f64c63356bae442b36dcd1d10",
+     "number": 109,
+     "order": 70
+    },
+    "commit": "9931c5324a54e90e40c904f36bba867c4eaf89b2",
+    "path": "src/basstler/plan/item_bootstrap/documents.py",
+    "line": 204,
+    "is_own": false,
+    "old_statement": "def repository_for(self, item_identifier: str) -> str:",
+    "new_statement": "def repository_for(self, item_identifier: str) -> Repository:",
+    "strict": "str  ->  Repository",
+    "loose": "str  ->  Repository",
+    "widest": "str  ->  Repository"
+   },
+   {
+    "pull_request": {
+     "merge": "488ef39b72fe99fa1c87e3b324400ce432ead0e5",
+     "number": 215,
+     "order": 175
+    },
+    "commit": "8457b9bedd9b5ba920cf55a22e7df8fc4ef32aa0",
+    "path": "src/basstler/stack/promotion_link.py",
+    "line": 50,
+    "is_own": false,
+    "old_statement": "fork_owner: str",
+    "new_statement": "fork: Repository",
+    "strict": "str  ->  Repository",
+    "loose": "str  ->  Repository",
+    "widest": "str  ->  Repository"
+   },
+   {
+    "pull_request": {
+     "merge": "14d07201bce6cb9a8c8ce37c3b84de5ff759983e",
+     "number": 633,
+     "order": 339
+    },
+    "commit": "738936db0ebb662dc80176386bd263d162bebfcc",
+    "path": "packages/github/src/basstler/github/pull_request_record.py",
+    "line": 328,
+    "is_own": false,
+    "old_statement": "@classmethod\ndef numbers_by_branch(cls, *, records: Iterable[PullRequestRecord], repository: str) -> dict[str, int]:",
+    "new_statement": "@classmethod\ndef numbers_by_branch(cls, *, records: Iterable[PullRequestRecord], repository: Repository) -> dict[str, int]:",
+    "strict": "str  ->  Repository",
+    "loose": "str  ->  Repository",
+    "widest": "str  ->  Repository"
+   },
+   {
+    "pull_request": {
+     "merge": "fcd18eeaef41e3c3be5e51026d4c59bd17540a0e",
+     "number": 423,
+     "order": 258
+    },
+    "commit": "5e6dd8a16515cffbe0bea93098627c2f8f66dafc",
+    "path": "packages/plan/src/basstler/plan/dependencies.py",
+    "line": 335,
+    "is_own": false,
+    "old_statement": "@property\ndef repository(self) -> str:",
+    "new_statement": "@property\ndef repository(self) -> Repository:",
+    "strict": "str  ->  Repository",
+    "loose": "str  ->  Repository",
+    "widest": "str  ->  Repository"
+   }
+  ]
+ },
+ {
+  "shape": "str(_0)  ->  _0",
+  "pull requests": 4,
+  "corrections": 4,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "8747c429a23fda73c256279ad7b1679b9b3276f3",
+     "number": 5,
+     "order": 7
+    },
+    "commit": "4eb03ee19323ce0610c52d91a161f6b90c51781c",
+    "path": "src/basstler/release_version.py",
+    "line": 294,
+    "is_own": true,
+    "old_statement": "return self.pattern.sub(lambda match: _with_version(match, str(version)), text)",
+    "new_statement": "return self.pattern.sub(lambda match: self.with_version(match, version), text)",
+    "strict": "str(_0)  ->  _0",
+    "loose": "str(_0)  ->  _0",
+    "widest": "str(_0)  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "0781539b9291c16cf7a88857e94ee89fa10e3c26",
+     "number": 213,
+     "order": 154
+    },
+    "commit": "d9a49529ba46df32737d2530f17a24824dd0976c",
+    "path": "tests/review_triage/test_pull_request_triage.py",
+    "line": 141,
+    "is_own": true,
+    "old_statement": "assert writer.sent == [GraphQLMutation(document, ViewedFile(triage.pull_request.node_identifier, str(path)).to_json()) for path in MECHANICAL_KINDS]",
+    "new_statement": "assert writer.sent == [GraphQLMutation(document, ViewedFile(triage.pull_request.node_identifier, path).to_json()) for path in MECHANICAL_KINDS]",
+    "strict": "str(_0)  ->  _0",
+    "loose": "str(_0)  ->  _0",
+    "widest": "str(_0)  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "f2e05ac9ac6fabc13a76c2389b0fa67c7bf06d7e",
+     "number": 687,
+     "order": 349
+    },
+    "commit": "c4677ea11509f1183f8e410ca24a3eeac1447519",
+    "path": "packages/notes/tests/personal_notes/test_branch.py",
+    "line": 233,
+    "is_own": true,
+    "old_statement": "repository.publish_origin_notes_branch(files={ProjectLocation.NOTES_REPOSITORY_POINTER: repository.notes_repository_pointer(repository=str(notes_repository))})",
+    "new_statement": "repository.publish_origin_notes_branch(files={ProjectLocation.NOTES_REPOSITORY_POINTER: repository.notes_repository_pointer(repository=notes_repository)})",
+    "strict": "str(_0)  ->  _0",
+    "loose": "str(_0)  ->  _0",
+    "widest": "str(_0)  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "b0fc0c56923e12b91430f1f978751cbfdac418c5",
+     "number": 48,
+     "order": 35
+    },
+    "commit": "f2e38c3a6a2daef025fc6315c7120cafed316539",
+    "path": "bastler/plan_item_bootstrap.py",
+    "line": 1573,
+    "is_own": true,
+    "old_statement": "return str(value)",
+    "new_statement": "return value",
+    "strict": "str(_0)  ->  _0",
+    "loose": "str(_0)  ->  _0",
+    "widest": "str(_0)  ->  _0"
+   }
+  ]
+ },
+ {
+  "shape": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()",
+  "pull requests": 3,
+  "corrections": 34,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "9c7bb324108c82732ac7bfa409064ebfe787b0b2",
+     "number": 330,
+     "order": 216
+    },
+    "commit": "835f41720d791aaee8237656e65c2e466c182922",
+    "path": "packages/hub/tests/plan_site/test_local_repositories.py",
+    "line": 64,
+    "is_own": true,
+    "old_statement": "return PagedAnswers(iter([json.loads(path.read_text(encoding='utf-8')) for path in (DatasetLocation.REPOSITORIES_WITH_PLANS_FIRST_PAGE, DatasetLocation.REPOSITORIES_WITH_PLANS_LAST_PAGE)]))",
+    "new_statement": "return PagedAnswers(iter([json.loads(TextFile(path).read()) for path in (DatasetLocation.REPOSITORIES_WITH_PLANS_FIRST_PAGE, DatasetLocation.REPOSITORIES_WITH_PLANS_LAST_PAGE, DatasetLocation.VIEWER_ORGANIZATIONS, DatasetLocation.ORGANIZATION_REPOSITORIES)]))",
+    "strict": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()",
+    "loose": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()",
+    "widest": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()"
+   },
+   {
+    "pull_request": {
+     "merge": "849d233d8ba790b68824f675ab2fac18b58fb833",
+     "number": 222,
+     "order": 190
+    },
+    "commit": "114055d44ee83e625713439edeb129c0ab1e36b9",
+    "path": "src/basstler/package_layout.py",
+    "line": 62,
+    "is_own": false,
+    "old_statement": "return any((isinstance(node, ast.If) and '__main__' in ast.dump(node.test) for node in ast.parse(source.read_text(encoding='utf-8')).body))",
+    "new_statement": "return any((isinstance(node, ast.If) and '__main__' in ast.dump(node.test) for node in ast.parse(TextFile(source).read()).body))",
+    "strict": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()",
+    "loose": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()",
+    "widest": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()"
+   },
+   {
+    "pull_request": {
+     "merge": "041e7226b1a2b7914eaf7f0439e1f7d91026a588",
+     "number": 485,
+     "order": 319
+    },
+    "commit": "ff3eaada15e349b15710c21695fe8fa95bdec9ad",
+    "path": "packages/basstler/tests/hooks/test_session_start.py",
+    "line": 2285,
+    "is_own": false,
+    "old_statement": "assert environment_log.read_text(encoding='utf-8').splitlines() == [environment_call(session_start_repository), uv_installer_call(session_start_repository, **{SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()})]",
+    "new_statement": "assert TextFile(environment_log).read().splitlines() == [environment_call(session_start_repository), uv_installer_call(session_start_repository, **{SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()})]",
+    "strict": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()",
+    "loose": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()",
+    "widest": "_0.read_text(encoding='utf-8')  ->  TextFile(_0).read()"
+   }
+  ]
+ },
+ {
+  "shape": "'plan.yaml'  ->  PlanDocument.MANIFEST",
+  "pull requests": 3,
+  "corrections": 15,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "ef43956f86c7f770ca9d7f4ece4e47bc1b500513",
+     "number": 11,
+     "order": 11
+    },
+    "commit": "7d0d6934725ecba0c09c23678a810083063da0a7",
+    "path": "tests/test_session_start_sh.py",
+    "line": 306,
+    "is_own": true,
+    "old_statement": "result = publish_and_run(repository, {PersonalNotesPath.BRANCH_INDEX: branch_index({ScratchBranch.WORK: manifest.identifier}), plan_directory / 'plan.yaml': manifest_text, plan_directory / 'roadmap.md': ROADMAP_OF_STANDING_RULES.read_text()})",
+    "new_statement": "result = publish_and_run(repository, {PersonalNotesPath.BRANCH_INDEX: branch_index({ScratchBranch.WORK: manifest.identifier}), plan_directory / PlanDocument.MANIFEST: manifest_path.read_text(), plan_directory / PlanDocument.ROADMAP: DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text()})",
+    "strict": "'plan.yaml'  ->  PlanDocument.MANIFEST",
+    "loose": "'plan.yaml'  ->  PlanDocument.MANIFEST",
+    "widest": "'plan.yaml'  ->  PlanDocument.MANIFEST"
+   },
+   {
+    "pull_request": {
+     "merge": "04e58bc86ed591b88c8df954ee691d87feec527f",
+     "number": 2,
+     "order": 6
+    },
+    "commit": "7580f7e31504a739b92d30fd0d0c28ad703c221d",
+    "path": "tests/test_save_plan_sh.py",
+    "line": 130,
+    "is_own": true,
+    "old_statement": "manifest_path = save_plan_repository.write('plan.yaml', DatasetLocation.PLAN_WITH_UNKNOWN_STATUS.read_text())",
+    "new_statement": "manifest_path = save_plan_repository.write(PlanDocument.MANIFEST, DatasetLocation.PLAN_WITH_UNKNOWN_STATUS.read_text())",
+    "strict": "'plan.yaml'  ->  PlanDocument.MANIFEST",
+    "loose": "'plan.yaml'  ->  PlanDocument.MANIFEST",
+    "widest": "'plan.yaml'  ->  PlanDocument.MANIFEST"
+   },
+   {
+    "pull_request": {
+     "merge": "55b22d10406bb5de97d3810c484c716ec9cf2993",
+     "number": 18,
+     "order": 78
+    },
+    "commit": "7176d1c6dee98800b78de9011ee291c82792ea18",
+    "path": "plugin/hooks/tests/test_plan_size_budget.py",
+    "line": 31,
+    "is_own": true,
+    "old_statement": "MANIFEST_FILENAME = 'plan.yaml'",
+    "new_statement": "MANIFEST_FILENAME = PlanDocument.MANIFEST",
+    "strict": "'plan.yaml'  ->  PlanDocument.MANIFEST",
+    "loose": "'plan.yaml'  ->  PlanDocument.MANIFEST",
+    "widest": "'plan.yaml'  ->  PlanDocument.MANIFEST"
+   }
+  ]
+ },
+ {
+  "shape": "_0  ->  Path(_0)",
+  "pull requests": 3,
+  "corrections": 13,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "a95f7e896672daa068fe88cbc10714954b545c88",
+     "number": 422,
+     "order": 267
+    },
+    "commit": "d99fb2aa2d98a3e65e56142f988042f2712492a5",
+    "path": "packages/hub/src/basstler/plan_site/__main__.py",
+    "line": 121,
+    "is_own": false,
+    "old_statement": "DIGEST = 'site-digest.txt'",
+    "new_statement": "DIGEST = Path('site-digest.txt')",
+    "strict": "_0  ->  Path(_0)",
+    "loose": "_0  ->  Path(_0)",
+    "widest": "_0  ->  Path(_0)"
+   },
+   {
+    "pull_request": {
+     "merge": "04e58bc86ed591b88c8df954ee691d87feec527f",
+     "number": 2,
+     "order": 6
+    },
+    "commit": "fd0168e595195ec2adbd25161a2660425133db01",
+    "path": "tests/test_plan_manifest_tools.py",
+    "line": 110,
+    "is_own": true,
+    "old_statement": "BranchIndex(tmp_path, 'plans', PlanDocument.MANIFEST).render()",
+    "new_statement": "BranchIndex(tmp_path, Path('plans'), PlanDocument.MANIFEST).render()",
+    "strict": "_0  ->  Path(_0)",
+    "loose": "_0  ->  Path(_0)",
+    "widest": "_0  ->  Path(_0)"
+   },
+   {
+    "pull_request": {
+     "merge": "48e2d13691d2fb685df4fcb25c26da515af2e29a",
+     "number": 45,
+     "order": 31
+    },
+    "commit": "86091fef8c2b1a630204fd7861eaf8b915bce189",
+    "path": "src/basstler/maintenance/github.py",
+    "line": 148,
+    "is_own": true,
+    "old_statement": "AUTHENTICATED_USER = '/user'",
+    "new_statement": "AUTHENTICATED_USER = Path('/user')",
+    "strict": "_0  ->  Path(_0)",
+    "loose": "_0  ->  Path(_0)",
+    "widest": "_0  ->  Path(_0)"
+   }
+  ]
+ },
+ {
+  "shape": "'roadmap.md'  ->  PlanDocument.ROADMAP",
+  "pull requests": 3,
+  "corrections": 8,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "55b22d10406bb5de97d3810c484c716ec9cf2993",
+     "number": 18,
+     "order": 78
+    },
+    "commit": "7176d1c6dee98800b78de9011ee291c82792ea18",
+    "path": "plugin/hooks/tests/test_plan_size_budget.py",
+    "line": 36,
+    "is_own": true,
+    "old_statement": "ROADMAP_FILENAME = 'roadmap.md'",
+    "new_statement": "ROADMAP_FILENAME = PlanDocument.ROADMAP",
+    "strict": "'roadmap.md'  ->  PlanDocument.ROADMAP",
+    "loose": "'roadmap.md'  ->  PlanDocument.ROADMAP",
+    "widest": "'roadmap.md'  ->  PlanDocument.ROADMAP"
+   },
+   {
+    "pull_request": {
+     "merge": "04e58bc86ed591b88c8df954ee691d87feec527f",
+     "number": 2,
+     "order": 6
+    },
+    "commit": "7580f7e31504a739b92d30fd0d0c28ad703c221d",
+    "path": "tests/test_save_plan_sh.py",
+    "line": 201,
+    "is_own": false,
+    "old_statement": "saved_roadmap = (plan_directory / 'roadmap.md').read_text()",
+    "new_statement": "saved_roadmap = (plan_directory / PlanDocument.ROADMAP).read_text()",
+    "strict": "'roadmap.md'  ->  PlanDocument.ROADMAP",
+    "loose": "'roadmap.md'  ->  PlanDocument.ROADMAP",
+    "widest": "'roadmap.md'  ->  PlanDocument.ROADMAP"
+   },
+   {
+    "pull_request": {
+     "merge": "ef43956f86c7f770ca9d7f4ece4e47bc1b500513",
+     "number": 11,
+     "order": 11
+    },
+    "commit": "7d0d6934725ecba0c09c23678a810083063da0a7",
+    "path": "tests/test_plan_size_limits.py",
+    "line": 56,
+    "is_own": true,
+    "old_statement": "return PlanFiles(plan_directory / 'plan.yaml', plan_directory / 'roadmap.md')",
+    "new_statement": "return PlanFiles(plan_directory / PlanDocument.MANIFEST, plan_directory / PlanDocument.ROADMAP)",
+    "strict": "'roadmap.md'  ->  PlanDocument.ROADMAP",
+    "loose": "'roadmap.md'  ->  PlanDocument.ROADMAP",
+    "widest": "'roadmap.md'  ->  PlanDocument.ROADMAP"
+   }
+  ]
+ },
+ {
+  "shape": "dataclass  ->  dataclass(frozen=True)",
+  "pull requests": 3,
+  "corrections": 8,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "6d9d496a29c8084fb3f35f956188c1a4ff1be509",
+     "number": 442,
+     "order": 272
+    },
+    "commit": "9f861b8e133b33200b93ed26335a414998a8f0b3",
+    "path": "packages/hub/tests/plan_site/test_live_item_records.py",
+    "line": 131,
+    "is_own": true,
+    "old_statement": "@dataclass\nclass BuiltItemRecords(SiteBuild):",
+    "new_statement": "@dataclass(frozen=True)\nclass BuiltItemRecords(SiteBuild):",
+    "strict": "dataclass  ->  dataclass(frozen=True)",
+    "loose": "dataclass  ->  dataclass(frozen=True)",
+    "widest": "_0  ->  dataclass(frozen=True)"
+   },
+   {
+    "pull_request": {
+     "merge": "1ebde3173e1f1809f84e8a4a242852323e3a657d",
+     "number": 506,
+     "order": 304
+    },
+    "commit": "acf96f7e096ca26c95758a124ba91701f2d8c330",
+    "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+    "line": 100,
+    "is_own": true,
+    "old_statement": "@dataclass\nclass RepositoryAnswers:",
+    "new_statement": "@dataclass(frozen=True)\nclass RepositoryAnswers:",
+    "strict": "dataclass  ->  dataclass(frozen=True)",
+    "loose": "dataclass  ->  dataclass(frozen=True)",
+    "widest": "_0  ->  dataclass(frozen=True)"
+   },
+   {
+    "pull_request": {
+     "merge": "69d7e74e58f9b19d3ff11e81da0255d4d6adaac3",
+     "number": 418,
+     "order": 259
+    },
+    "commit": "01ace140e9f3a72c5e36eb4ca82b53fc8d7dd6f2",
+    "path": "packages/plan/src/basstler/plan/item_bootstrap/record.py",
+    "line": 27,
+    "is_own": true,
+    "old_statement": "@dataclass\nclass ItemRecordRequest(HasSourcesToAdd, HasDifficulty):",
+    "new_statement": "@dataclass(frozen=True)\nclass ItemRecordRequest(HasSourcesToAdd, HasDifficulty):",
+    "strict": "dataclass  ->  dataclass(frozen=True)",
+    "loose": "dataclass  ->  dataclass(frozen=True)",
+    "widest": "_0  ->  dataclass(frozen=True)"
+   }
+  ]
+ },
+ {
+  "shape": "_0.as_posix()  ->  _0",
+  "pull requests": 3,
+  "corrections": 4,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "17802873e40fbcd6cf3fa256bee8fb6d888bc89f",
+     "number": 105,
+     "order": 68
+    },
+    "commit": "039d2925474eb20a0c6fad7e076803d5eea50903",
+    "path": "src/basstler/plan_site/publication.py",
+    "line": 284,
+    "is_own": true,
+    "old_statement": "latest = next((run for run in self.runs if run.workflow == workflow.as_posix()), None)",
+    "new_statement": "latest = next((run for run in self.runs if run.workflow == workflow), None)",
+    "strict": "_0.as_posix()  ->  _0",
+    "loose": "_0.as_posix()  ->  _0",
+    "widest": "_0.as_posix()  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "9217be82a5fbc1784f568f179ddd32fa4e1780be",
+     "number": 671,
+     "order": 343
+    },
+    "commit": "724d60128ddf4cb592028e7b92436fd0dcb2e042",
+    "path": "packages/basstler/tests/hooks/test_session_start.py",
+    "line": 1688,
+    "is_own": true,
+    "old_statement": "assert lock.as_posix() in summary_value(result.stdout, SummaryLine.DEPENDENCIES)",
+    "new_statement": "assert lock in summary_value(result.stdout, SummaryLine.DEPENDENCIES)",
+    "strict": "_0.as_posix()  ->  _0",
+    "loose": "_0.as_posix()  ->  _0",
+    "widest": "_0.as_posix()  ->  _0"
+   },
+   {
+    "pull_request": {
+     "merge": "78d9d2f9b264549cec47673b0d4dc8ad107b4287",
+     "number": 684,
+     "order": 347
+    },
+    "commit": "18d56f65cb390bf9ae9405e0280e44a4626d7aca",
+    "path": "packages/notes/src/basstler/setup/package_steps.py",
+    "line": 66,
+    "is_own": true,
+    "old_statement": "shown_environment = StepReport.printable(text=environment.as_posix())",
+    "new_statement": "shown_environment = StepReport.printable(text=environment)",
+    "strict": "_0.as_posix()  ->  _0",
+    "loose": "_0.as_posix()  ->  _0",
+    "widest": "_0.as_posix()  ->  _0"
+   }
+  ]
+ },
+ {
+  "shape": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()",
+  "pull requests": 3,
+  "corrections": 4,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "c00a12876d049d660ee4b63b299ca8fa74288086",
+     "number": 644,
+     "order": 350
+    },
+    "commit": "f32e820633d1ebb9d8dbd25635a4b03e90019ce3",
+    "path": "packages/review-triage/tests/review_triage/samples.py",
+    "line": 74,
+    "is_own": false,
+    "old_statement": "return FileVersions(path=PurePosixPath(f'sample{base.suffixes[0]}'), base_text=base.read_text(encoding='utf-8'), head_text=head.read_text(encoding='utf-8'))",
+    "new_statement": "return FileVersions(path=PurePosixPath(f'sample{base.suffixes[0]}'), base_text=TextFile(path=base).read(), head_text=TextFile(path=head).read())",
+    "strict": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()",
+    "loose": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()",
+    "widest": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()"
+   },
+   {
+    "pull_request": {
+     "merge": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0",
+     "number": 597,
+     "order": 336
+    },
+    "commit": "6d36211503e07ca0a96cfe272afdca5e8006b4a7",
+    "path": "packages/hub/tests/plan_site/conftest.py",
+    "line": 107,
+    "is_own": false,
+    "old_statement": "publish_notes(remotes, NOTES_REPOSITORY, {path.relative_to(DatasetLocation.SITE_PLANS.value): path.read_text(encoding='utf-8') for path in DatasetLocation.SITE_PLANS.value.rglob('*') if path.is_file()})",
+    "new_statement": "publish_notes(remotes, NOTES_REPOSITORY, {path.relative_to(DatasetLocation.SITE_PLANS.value): TextFile(path=path).read() for path in DatasetLocation.SITE_PLANS.value.rglob('*') if path.is_file()})",
+    "strict": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()",
+    "loose": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()",
+    "widest": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()"
+   },
+   {
+    "pull_request": {
+     "merge": "f4977c98f333560f25605c117bbe0212b7e64123",
+     "number": 548,
+     "order": 326
+    },
+    "commit": "df4f739b7eb0516001de009f10b03ebe61762aac",
+    "path": "packages/hub/tests/plan_site/test_publication.py",
+    "line": 398,
+    "is_own": false,
+    "old_statement": "return PullRequestOpeningClient(responses={**{Repository(owner=path.parent.name, name=path.stem).api_path: json.loads(DatasetLocation.REPOSITORY_NOT_FORK.read_text(encoding='utf-8')) for path in self.root.glob('*/*.git')}, RunListing.path(repository=self.site.repository, branch=site_branch): json.loads(site_listing.read_text(encoding='utf-8')), RunListing.path(repository=self.notes_repository, branch=NOTES_BRANCH): json.loads(notes_listing.read_text(encoding='utf-8')), self.notes_repository.api_path: json.loads(notes_details.read_text(encoding='utf-8')), removal.open_pull_requests_path: [json.loads(listed.read_text(encoding='utf-8')) for listed in open_pull_requests], PullRequestListState.ALL.path_between(ends=removal): [json.loads(listed.read_text(encoding='utf-8')) for listed in (*open_pull_requests, *closed_pull_requests)]}, opened=json.loads(DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST.read_text(encoding='utf-8')), refusals=site_refusals)",
+    "new_statement": "return PullRequestOpeningClient(responses={**{Repository(owner=path.parent.name, name=path.stem).api_path: json.loads(DatasetLocation.REPOSITORY_NOT_FORK.read_text(encoding='utf-8')) for path in self.root.glob('*/*.git')}, RunListing.path(repository=self.site.repository, branch=site_branch): json.loads(site_listing.read_text(encoding='utf-8')), RunListing.path(repository=self.notes_repository, branch=NOTES_BRANCH): json.loads(notes_listing.read_text(encoding='utf-8')), self.notes_repository.api_path: json.loads(notes_details.read_text(encoding='utf-8')), removal.open_pull_requests_path: [json.loads(listed.read_text(encoding='utf-8')) for listed in open_pull_requests], PullRequestListState.ALL.path_between(ends=removal): [json.loads(TextFile(path=listed).read()) for listed in (*open_pull_requests, *closed_pull_requests)]}, opened=json.loads(DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST.read_text(encoding='utf-8')), refusals=site_refusals)",
+    "strict": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()",
+    "loose": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()",
+    "widest": "_0.read_text(encoding='utf-8')  ->  TextFile(path=_0).read()"
+   }
+  ]
+ },
+ {
+  "shape": "Exception  ->  DataclassException",
+  "pull requests": 3,
+  "corrections": 3,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "0c77a896e886d278a02e81e4a6b7f8d196a3beb3",
+     "number": 17,
+     "order": 24
+    },
+    "commit": "6e8f048349f32b88ad9f716f89a51b8295a35ba6",
+    "path": "src/basstler/build_dashboard.py",
+    "line": 430,
+    "is_own": false,
+    "old_statement": "class PlanValidationError(Exception):",
+    "new_statement": "@dataclass\nclass PlanValidationError(DataclassException):",
+    "strict": "Exception  ->  DataclassException",
+    "loose": "Exception  ->  DataclassException",
+    "widest": "Exception  ->  DataclassException"
+   },
+   {
+    "pull_request": {
+     "merge": "ef43956f86c7f770ca9d7f4ece4e47bc1b500513",
+     "number": 11,
+     "order": 11
+    },
+    "commit": "961ff36e5ff246d856724b2ce5699568d9e4d019",
+    "path": "src/basstler/record_dashboard_url.py",
+    "line": 78,
+    "is_own": false,
+    "old_statement": "@dataclass\nclass DashboardUrlError(Exception, ABC):",
+    "new_statement": "@dataclass\nclass DashboardUrlError(DataclassException, ABC):",
+    "strict": "Exception  ->  DataclassException",
+    "loose": "Exception  ->  DataclassException",
+    "widest": "Exception  ->  DataclassException"
+   },
+   {
+    "pull_request": {
+     "merge": "73ee28942e769193dc249cd3ea09ba4ffde180ed",
+     "number": 56,
+     "order": 16
+    },
+    "commit": "89029e69aa4852299c4e870fcade7747d09c6721",
+    "path": "src/basstler/upstream_reviews_errors.py",
+    "line": 18,
+    "is_own": true,
+    "old_statement": "@dataclass\nclass UpstreamReadError(Exception, ABC):",
+    "new_statement": "class UpstreamReadError(DataclassException, ABC):",
+    "strict": "Exception  ->  DataclassException",
+    "loose": "Exception  ->  DataclassException",
+    "widest": "Exception  ->  DataclassException"
+   }
+  ]
+ },
+ {
+  "shape": "GitCommandRunner(project_root)  ->  git",
+  "pull requests": 3,
+  "corrections": 3,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "8b65f39f3843f048316d5d6d384752df929ca624",
+     "number": 57,
+     "order": 32
+    },
+    "commit": "1a8d082c56b33ebbfc91f7a37aba5775252f617b",
+    "path": "src/basstler/default_branch_sync.py",
+    "line": 451,
+    "is_own": true,
+    "old_statement": "return DefaultBranchSync(load_configuration(), GitCommandRunner(project_root)).run()",
+    "new_statement": "return DefaultBranchSync(source, git).run()",
+    "strict": "GitCommandRunner(project_root)  ->  git",
+    "loose": "GitCommandRunner(project_root)  ->  git",
+    "widest": "GitCommandRunner(project_root)  ->  git"
+   },
+   {
+    "pull_request": {
+     "merge": "36aac9bb4241990e4b7829c9ce2e50708a7941b7",
+     "number": 130,
+     "order": 95
+    },
+    "commit": "96488d8d37ef49d8012c4084aedce74a5da91e17",
+    "path": "src/basstler/plan_site/publication.py",
+    "line": 446,
+    "is_own": false,
+    "old_statement": "return PlanSitePublication(GitCommandRunner(project_root), notes_remote, DispatchWorkflow(notes_repository, PersonalNotesSetting.BRANCH.resolve(project_root, os.environ), site), SiteWorkflow(arguments.branch_or_tag, notes_repository), GitHubRestClient()).run()",
+    "new_statement": "return PlanSitePublication(git, notes_remote, DispatchWorkflow(notes_repository, notes_branch, site), SiteWorkflow(arguments.branch_or_tag, notes_repository), GitHubRestClient()).run()",
+    "strict": "GitCommandRunner(project_root)  ->  git",
+    "loose": "GitCommandRunner(project_root)  ->  git",
+    "widest": "GitCommandRunner(project_root)  ->  git"
+   },
+   {
+    "pull_request": {
+     "merge": "7d6bb323d197cda0900f263970ee5f7cb703229b",
+     "number": 269,
+     "order": 181
+    },
+    "commit": "89815cf5655000181ecabba023b93e6ab0bfd786",
+    "path": "src/basstler/plan/handover_command.py",
+    "line": 107,
+    "is_own": true,
+    "old_statement": "offered = HandoverOffer(handover=PlanHandover.from_notes_branch(project_root=project_root, plan_identifiers=plans), base=RepositoryBranch(repository=target, name=base), receiver=receiver, git=GitCommandRunner(project_root)).offer(client=client)",
+    "new_statement": "offered = HandoverOffer(handover=handover, base=RepositoryBranch(repository=target, name=base), receiver=receiver, git=git).offer(client=client)",
+    "strict": "GitCommandRunner(project_root)  ->  git",
+    "loose": "GitCommandRunner(project_root)  ->  git",
+    "widest": "GitCommandRunner(project_root)  ->  git"
+   }
+  ]
+ },
+ {
+  "shape": "_0  ->  list[_0]",
+  "pull requests": 3,
+  "corrections": 3,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "fcd18eeaef41e3c3be5e51026d4c59bd17540a0e",
+     "number": 423,
+     "order": 258
+    },
+    "commit": "40aaceec70bf6778a6fd80f040a8818c3f760142",
+    "path": "packages/plan/src/basstler/plan/model.py",
+    "line": 933,
+    "is_own": false,
+    "old_statement": "def with_dependencies_made_external(self, external: Mapping[str, ExternalDependency]) -> PlanItem:",
+    "new_statement": "def with_dependencies_made_external(self, external: Mapping[str, list[ExternalDependency]]) -> PlanItem:",
+    "strict": "_0  ->  list[_0]",
+    "loose": "_0  ->  list[_0]",
+    "widest": "_0  ->  list[_0]"
+   },
+   {
+    "pull_request": {
+     "merge": "c2645ff84171ca419ccd785cc449f8cebcb067dc",
+     "number": 82,
+     "order": 42
+    },
+    "commit": "62dc7bf8280cd7b8f5f02fce65ffe7f574b5effe",
+    "path": "src/basstler/maintenance/restack_steps.py",
+    "line": 362,
+    "is_own": false,
+    "old_statement": "def commit_beneath(self, tip: str) -> str:",
+    "new_statement": "def replacement_start_points(self, tip: str) -> list[str]:",
+    "strict": "_0  ->  list[_0]",
+    "loose": "_0  ->  list[_0]",
+    "widest": "_0  ->  list[_0]"
+   },
+   {
+    "pull_request": {
+     "merge": "7d6bb323d197cda0900f263970ee5f7cb703229b",
+     "number": 269,
+     "order": 181
+    },
+    "commit": "c38276062f4b8e1bf06deea84ca9cfdea691d66e",
+    "path": "src/basstler/plan/handover_pull_request.py",
+    "line": 337,
+    "is_own": true,
+    "old_statement": "def take_over(self, *, importing: HandoverImport, requested_number: int | None) -> ContinuedHandover:",
+    "new_statement": "def import_and_close(self, *, importing: HandoverImport, requested_number: int | None, takes_every_one: bool=False) -> list[ContinuedHandover]:",
+    "strict": "_0  ->  list[_0]",
+    "loose": "_0  ->  list[_0]",
+    "widest": "_0  ->  list[_0]"
+   }
+  ]
+ },
+ {
+  "shape": "_0.PLAN_HUB  ->  _0.PLAN_HUB.as_posix()",
+  "pull requests": 3,
+  "corrections": 3,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "f61aeaf785dd597cd2e1a1a5ae4032fa65edd428",
+     "number": 541,
+     "order": 322
+    },
+    "commit": "40abbf13ecbae61d9ea8fe8f0ac53e5b2f6429cb",
+    "path": "packages/hub/tests/plan_site/test_session_start_steps.py",
+    "line": 467,
+    "is_own": false,
+    "old_statement": "notes = RemoteBranch(Remote(git, RemoteName.ORIGIN), PersonalNotesSetting.BRANCH.default).write({SiteProjectLocation.PLAN_HUB: f'registry: {SITE.repository.owner}/notes\\nsite_url: {SITE.site_url}'}, 'List the plan site')",
+    "new_statement": "notes = RemoteBranch(Remote(git, RemoteName.ORIGIN), PersonalNotesSetting.BRANCH.default).write({SiteProjectLocation.PLAN_HUB.as_posix(): f'registry: {SITE.repository.owner}/notes\\nsite_url: {SITE.site_url}'}, 'List the plan site')",
+    "strict": "_0.PLAN_HUB  ->  _0.PLAN_HUB.as_posix()",
+    "loose": "_0  ->  _0.as_posix()",
+    "widest": "_0  ->  _0.as_posix()"
+   },
+   {
+    "pull_request": {
+     "merge": "6acb183c08aeaabe926395aca750c382c588fe21",
+     "number": 540,
+     "order": 321
+    },
+    "commit": "d6cebec7d3810c759dd68d2ea4bd26d5847ce96b",
+    "path": "packages/hub/tests/plan_site/test_session_start_steps.py",
+    "line": 457,
+    "is_own": true,
+    "old_statement": "notes = RemoteBranch(Remote(git, RemoteName.ORIGIN), PersonalNotesSetting.BRANCH.default).write({SiteProjectLocation.PLAN_HUB: f'registry: {SITE.repository.owner}/notes\\nsite_url: {SITE.site_url}'}, 'List the plan site')",
+    "new_statement": "notes = RemoteBranch(Remote(git, RemoteName.ORIGIN), PersonalNotesSetting.BRANCH.default).write({SiteProjectLocation.PLAN_HUB.as_posix(): f'registry: {SITE.repository.owner}/notes\\nsite_url: {SITE.site_url}'}, 'List the plan site')",
+    "strict": "_0.PLAN_HUB  ->  _0.PLAN_HUB.as_posix()",
+    "loose": "_0  ->  _0.as_posix()",
+    "widest": "_0  ->  _0.as_posix()"
+   },
+   {
+    "pull_request": {
+     "merge": "02261e2b8f40cd409d52d82a3f9d602523d75c6a",
+     "number": 542,
+     "order": 323
+    },
+    "commit": "4eb7e2d10b7a3270e981b74f9b6be83405bf482b",
+    "path": "packages/hub/tests/plan_site/test_session_start_steps.py",
+    "line": 468,
+    "is_own": false,
+    "old_statement": "notes = RemoteBranch(Remote(git, RemoteName.ORIGIN), PersonalNotesSetting.BRANCH.default).write({SiteProjectLocation.PLAN_HUB: f'registry: {SITE.repository.owner}/notes\\nsite_url: {SITE.site_url}'}, 'List the plan site')",
+    "new_statement": "notes = RemoteBranch(Remote(git, RemoteName.ORIGIN), PersonalNotesSetting.BRANCH.default).write({SiteProjectLocation.PLAN_HUB.as_posix(): f'registry: {SITE.repository.owner}/notes\\nsite_url: {SITE.site_url}'}, 'List the plan site')",
+    "strict": "_0.PLAN_HUB  ->  _0.PLAN_HUB.as_posix()",
+    "loose": "_0  ->  _0.as_posix()",
+    "widest": "_0  ->  _0.as_posix()"
+   }
+  ]
+ },
+ {
+  "shape": "property  ->  classproperty",
+  "pull requests": 3,
+  "corrections": 3,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "da0e1a7535b06be0af9ce47a154069566d875338",
+     "number": 10,
+     "order": 80
+    },
+    "commit": "2ab139f2e9f4a54f8cd0c9283b4425ee59a662ba",
+    "path": "src/basstler/actions_budget.py",
+    "line": 276,
+    "is_own": true,
+    "old_statement": "@property\ndef jobs_per_day(self) -> float:",
+    "new_statement": "@classproperty\ndef label_reference(cls) -> str:",
+    "strict": "property  ->  classproperty",
+    "loose": "property  ->  classproperty",
+    "widest": "property  ->  classproperty"
+   },
+   {
+    "pull_request": {
+     "merge": "a95f7e896672daa068fe88cbc10714954b545c88",
+     "number": 422,
+     "order": 267
+    },
+    "commit": "d99fb2aa2d98a3e65e56142f988042f2712492a5",
+    "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+    "line": 205,
+    "is_own": true,
+    "old_statement": "@property\ndef label(self) -> str:",
+    "new_statement": "@classproperty\ndef label(cls) -> str:",
+    "strict": "property  ->  classproperty",
+    "loose": "property  ->  classproperty",
+    "widest": "property  ->  classproperty"
+   },
+   {
+    "pull_request": {
+     "merge": "6a978fb642a0e8071817f832d584da22b241ee6f",
+     "number": 290,
+     "order": 207
+    },
+    "commit": "578a9d158fbb14530af0338e450d93689483a643",
+    "path": "packages/core/src/basstler/playbook/plugin.py",
+    "line": 86,
+    "is_own": true,
+    "old_statement": "@property\ndef plugin_root(self) -> str:",
+    "new_statement": "@classproperty\ndef plugin_root_placeholder(cls) -> str:",
+    "strict": "property  ->  classproperty",
+    "loose": "property  ->  classproperty",
+    "widest": "property  ->  classproperty"
+   }
+  ]
+ },
+ {
+  "shape": "str  ->  Any",
+  "pull requests": 3,
+  "corrections": 3,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "7110fc1006b05053d884aaba58d91fb4558db446",
+     "number": 401,
+     "order": 242
+    },
+    "commit": "46646421534d87c9ac2ab9721742d3517c2a687d",
+    "path": "test_support/basstler_testing/workflow_definition.py",
+    "line": 213,
+    "is_own": true,
+    "old_statement": "matrix_combinations: list[dict[str, str]]",
+    "new_statement": "matrix_includes: list[dict[str, Any]]",
+    "strict": "str  ->  Any",
+    "loose": "str  ->  Any",
+    "widest": "str  ->  Any"
+   },
+   {
+    "pull_request": {
+     "merge": "9c7bb324108c82732ac7bfa409064ebfe787b0b2",
+     "number": 330,
+     "order": 216
+    },
+    "commit": "4b8527d4096bb3ecec94da2b27b5244d7c180007",
+    "path": "packages/github/src/basstler/github/graphql_listing.py",
+    "line": 48,
+    "is_own": true,
+    "old_statement": "variables: Mapping[str, str] = field(default_factory=dict)",
+    "new_statement": "variables: Mapping[str, Any] = field(default_factory=dict)",
+    "strict": "str  ->  Any",
+    "loose": "str  ->  Any",
+    "widest": "str  ->  Any"
+   },
+   {
+    "pull_request": {
+     "merge": "b0fc0c56923e12b91430f1f978751cbfdac418c5",
+     "number": 48,
+     "order": 35
+    },
+    "commit": "f2e38c3a6a2daef025fc6315c7120cafed316539",
+    "path": "bastler/plan_item_bootstrap.py",
+    "line": 1164,
+    "is_own": false,
+    "old_statement": "def apply_item_fields(manifest_text: str, plan_identifier: str, item_identifier: str, values_by_key: dict[ManifestKey, str]) -> str:",
+    "new_statement": "def apply_item_fields(manifest_text: str, plan_identifier: str, item_identifier: str, values_by_key: dict[ManifestKey, Any]) -> str:",
+    "strict": "str  ->  Any",
+    "loose": "str  ->  Any",
+    "widest": "str  ->  Any"
+   }
+  ]
+ },
+ {
+  "shape": "str  ->  Path",
+  "pull requests": 3,
+  "corrections": 3,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "17802873e40fbcd6cf3fa256bee8fb6d888bc89f",
+     "number": 105,
+     "order": 68
+    },
+    "commit": "039d2925474eb20a0c6fad7e076803d5eea50903",
+    "path": "src/basstler/plan_site/publication.py",
+    "line": 221,
+    "is_own": true,
+    "old_statement": "workflow: str",
+    "new_statement": "workflow: Path",
+    "strict": "str  ->  Path",
+    "loose": "str  ->  Path",
+    "widest": "str  ->  Path"
+   },
+   {
+    "pull_request": {
+     "merge": "67348525dbb3807c27f10f0a19373b77b25208e2",
+     "number": 407,
+     "order": 254
+    },
+    "commit": "2b4e4229dd652fb8bad2b91edeb1d88075056e1c",
+    "path": "packages/github/src/basstler/github/rest_models.py",
+    "line": 330,
+    "is_own": true,
+    "old_statement": "path: str",
+    "new_statement": "path: Path",
+    "strict": "str  ->  Path",
+    "loose": "str  ->  Path",
+    "widest": "str  ->  Path"
+   },
+   {
+    "pull_request": {
+     "merge": "04e58bc86ed591b88c8df954ee691d87feec527f",
+     "number": 2,
+     "order": 6
+    },
+    "commit": "fd0168e595195ec2adbd25161a2660425133db01",
+    "path": "src/basstler/plan_manifest_tools.py",
+    "line": 180,
+    "is_own": true,
+    "old_statement": "plans_directory: str",
+    "new_statement": "plans_directory: Path",
+    "strict": "str  ->  Path",
+    "loose": "str  ->  Path",
+    "widest": "str  ->  Path"
+   }
+  ]
+ },
+ {
+  "shape": "_0.from_text  ->  _0.from_yaml",
+  "pull requests": 2,
+  "corrections": 26,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "d29154c1d67dec2aa27e92161967afea2a2d1bbb",
+     "number": 140,
+     "order": 120
+    },
+    "commit": "16a0f61a9c869d5a53999a00772ff4eb3533ca28",
+    "path": "tests/plan_site/test_publication.py",
+    "line": 639,
+    "is_own": false,
+    "old_statement": "merge_job = WorkflowFile.from_text(MergeWorkflow(dispatch).text).jobs[PlanSiteJob.DISPATCH]",
+    "new_statement": "merge_job = WorkflowFile.from_yaml(MergeWorkflow(dispatch).text).jobs[PlanSiteJob.DISPATCH]",
+    "strict": "_0.from_text  ->  _0.from_yaml",
+    "loose": "_0.from_text  ->  _0.from_yaml",
+    "widest": "_0.from_text  ->  _0.from_yaml"
+   },
+   {
+    "pull_request": {
+     "merge": "82cd7abd824f57b148ccc64392cd40e1538e1bbe",
+     "number": 143,
+     "order": 118
+    },
+    "commit": "88a8ddb9ea8f3a13a56dd92a468507751581cc38",
+    "path": "tests/plan/test_repository_rules.py",
+    "line": 61,
+    "is_own": true,
+    "old_statement": "assert RepositoryRules.from_text(rules.render()) == rules",
+    "new_statement": "assert RepositoryRules.from_yaml(rules.render()) == rules",
+    "strict": "_0.from_text  ->  _0.from_yaml",
+    "loose": "_0.from_text  ->  _0.from_yaml",
+    "widest": "_0.from_text  ->  _0.from_yaml"
+   }
+  ]
+ },
+ {
+  "shape": "ast  ->  libcst",
+  "pull requests": 2,
+  "corrections": 11,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "849d233d8ba790b68824f675ab2fac18b58fb833",
+     "number": 222,
+     "order": 190
+    },
+    "commit": "c599d92594ea33c6986c65b26a4a91f304f9b3e0",
+    "path": "src/basstler/code_rules/docstring_presence.py",
+    "line": 217,
+    "is_own": false,
+    "old_statement": "if not isinstance(statement, ast.AnnAssign):",
+    "new_statement": "if not isinstance(statement, libcst.AnnAssign):",
+    "strict": "ast  ->  libcst",
+    "loose": "ast  ->  libcst",
+    "widest": "ast  ->  libcst"
+   },
+   {
+    "pull_request": {
+     "merge": "5667d3e1b6f7f88323cb02276cb2fb2792810f42",
+     "number": 220,
+     "order": 185
+    },
+    "commit": "b15fa66b66bcfdc8887aa475183cb2aee72411e2",
+    "path": "src/basstler/code_rules/locale_encoding.py",
+    "line": 132,
+    "is_own": true,
+    "old_statement": "if isinstance(call.func, ast.Name):",
+    "new_statement": "if isinstance(call.func, libcst.Name):",
+    "strict": "ast  ->  libcst",
+    "loose": "ast  ->  libcst",
+    "widest": "ast  ->  libcst"
+   }
+  ]
+ },
+ {
+  "shape": "RestClient  ->  GitHubReader",
+  "pull requests": 2,
+  "corrections": 10,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "8e7bc8510cfaa1b64f7507fba7d491169dc581c3",
+     "number": 123,
+     "order": 88
+    },
+    "commit": "3e58139fbded1f2866543ef6354bed6a5a58af54",
+    "path": "tests/upstream_reviews/test_action.py",
+    "line": 453,
+    "is_own": false,
+    "old_statement": "@dataclass\nclass ListedRuns(RestClient):",
+    "new_statement": "@dataclass\nclass ListedRuns(GitHubReader):",
+    "strict": "RestClient  ->  GitHubReader",
+    "loose": "RestClient  ->  GitHubReader",
+    "widest": "RestClient  ->  GitHubReader"
+   },
+   {
+    "pull_request": {
+     "merge": "e75e33402c0ecdf0ff59f9e896696961220f1a99",
+     "number": 125,
+     "order": 90
+    },
+    "commit": "86cc51b1ef1ce72fc053a1860b1e8c66a435b143",
+    "path": "tests/plan_site/test_publication.py",
+    "line": 396,
+    "is_own": true,
+    "old_statement": "@dataclass\nclass RefusingRestClient(RestClient):",
+    "new_statement": "@dataclass\nclass RefusingRestClient(GitHubReader):",
+    "strict": "RestClient  ->  GitHubReader",
+    "loose": "RestClient  ->  GitHubReader",
+    "widest": "RestClient  ->  GitHubReader"
+   }
+  ]
+ },
+ {
+  "shape": "int  ->  PullRequestReference",
+  "pull requests": 2,
+  "corrections": 10,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "67348525dbb3807c27f10f0a19373b77b25208e2",
+     "number": 407,
+     "order": 254
+    },
+    "commit": "2b4e4229dd652fb8bad2b91edeb1d88075056e1c",
+    "path": "packages/reviews/src/basstler/upstream_reviews/mirror/refresh.py",
+    "line": 103,
+    "is_own": true,
+    "old_statement": "pushed: dict[int, str] = {}",
+    "new_statement": "pushed: dict[PullRequestReference, str] = {}",
+    "strict": "int  ->  PullRequestReference",
+    "loose": "int  ->  PullRequestReference",
+    "widest": "int  ->  PullRequestReference"
+   },
+   {
+    "pull_request": {
+     "merge": "7d6bb323d197cda0900f263970ee5f7cb703229b",
+     "number": 269,
+     "order": 181
+    },
+    "commit": "c38276062f4b8e1bf06deea84ca9cfdea691d66e",
+    "path": "src/basstler/plan/exceptions.py",
+    "line": 742,
+    "is_own": true,
+    "old_statement": "offered_numbers: tuple[int, ...]",
+    "new_statement": "offered: tuple[PullRequestReference, ...]",
+    "strict": "int  ->  PullRequestReference",
+    "loose": "int  ->  PullRequestReference",
+    "widest": "int  ->  PullRequestReference"
+   }
+  ]
+ },
+ {
+  "shape": "_0  ->  _0.number",
+  "pull requests": 2,
+  "corrections": 9,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "488ef39b72fe99fa1c87e3b324400ce432ead0e5",
+     "number": 215,
+     "order": 175
+    },
+    "commit": "c6f8ca4ed9d6fb2d9248b0365ed80b1880bdbf74",
+    "path": "src/basstler/review_triage/command_line.py",
+    "line": 75,
+    "is_own": false,
+    "old_statement": "changes = PullRequestReader(git, GitHubRestClient()).read(resolved, pull_request)",
+    "new_statement": "changes = PullRequestReader(git, GitHubRestClient()).read(pull_request.repository, pull_request.number)",
+    "strict": "_0  ->  _0.number",
+    "loose": "_0  ->  _0.number",
+    "widest": "_0  ->  _0.number"
+   },
+   {
+    "pull_request": {
+     "merge": "67348525dbb3807c27f10f0a19373b77b25208e2",
+     "number": 407,
+     "order": 254
+    },
+    "commit": "2b4e4229dd652fb8bad2b91edeb1d88075056e1c",
+    "path": "packages/reviews/tests/upstream_reviews/test_mirror.py",
+    "line": 140,
+    "is_own": true,
+    "old_statement": "return RecordedGitHubClient(responses={FORK.pull_request_path(FORK_PULL_REQUEST): RecordedRestResponse.PULL_REQUEST.load()}, pages={FORK.issue_comments_path(FORK_PULL_REQUEST): [[{'id': identifier, 'body': body, 'updated_at': '2026-12-05T10:00:00Z', 'html_url': f'{FORK.url}/pull/{FORK_PULL_REQUEST}'} for identifier, body in enumerate(comments, start=1)]]})",
+    "new_statement": "return RecordedGitHubClient(responses={FORK.pull_request_path(FORK_PULL_REQUEST.number): RecordedRestResponse.PULL_REQUEST.load()}, pages={FORK.issue_comments_path(FORK_PULL_REQUEST.number): [[{'id': identifier, 'body': body, 'updated_at': '2026-12-05T10:00:00Z', 'html_url': FORK_PULL_REQUEST.url} for identifier, body in enumerate(comments, start=1)]]})",
+    "strict": "_0  ->  _0.number",
+    "loose": "_0  ->  _0.number",
+    "widest": "_0  ->  _0.number"
+   }
+  ]
+ },
+ {
+  "shape": "violations  ->  snippet",
+  "pull requests": 2,
+  "corrections": 7,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "041e7226b1a2b7914eaf7f0439e1f7d91026a588",
+     "number": 485,
+     "order": 319
+    },
+    "commit": "3f2e903d18cf2594c24964c6808120f56b926023",
+    "path": "packages/rules/tests/code_rules/test_file_uri.py",
+    "line": 20,
+    "is_own": true,
+    "old_statement": "violations = FileUriChecker().violations(FileUriSnippet.PATH_AFTER_SCHEME)",
+    "new_statement": "snippet = MarkedSnippet(FileUriSnippet.PATH_AFTER_SCHEME)",
+    "strict": "violations  ->  snippet",
+    "loose": "violations  ->  snippet",
+    "widest": "violations  ->  snippet"
+   },
+   {
+    "pull_request": {
+     "merge": "5667d3e1b6f7f88323cb02276cb2fb2792810f42",
+     "number": 220,
+     "order": 185
+    },
+    "commit": "fed0d1b8de52c3d6ab5e47e56af3a1e139fa06b0",
+    "path": "tests/code_rules/test_locale_encoding.py",
+    "line": 29,
+    "is_own": true,
+    "old_statement": "violations = LocaleEncodingChecker().violations(LocaleEncodingSnippet.IMPORTED_SUBPROCESS)",
+    "new_statement": "snippet = MarkedSnippet(LocaleEncodingSnippet.IMPORTED_SUBPROCESS)",
+    "strict": "violations  ->  snippet",
+    "loose": "violations  ->  snippet",
+    "widest": "violations  ->  snippet"
+   }
+  ]
+ },
+ {
+  "shape": "GitHubCallFailed  ->  GitHubRequestFailed",
+  "pull requests": 2,
+  "corrections": 6,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "599c88485005255fc27d6cc953c6f2f2dba22c21",
+     "number": 185,
+     "order": 132
+    },
+    "commit": "f6b542c73a4a825d30366cd481fd6a130e7d11b5",
+    "path": "src/basstler/pull_request_source.py",
+    "line": 54,
+    "is_own": true,
+    "old_statement": "def read_failure_of(self, repository: Repository) -> GitHubCallFailed | None:",
+    "new_statement": "def read_failure_of(self, repository: Repository) -> GitHubRequestFailed | None:",
+    "strict": "GitHubCallFailed  ->  GitHubRequestFailed",
+    "loose": "GitHubCallFailed  ->  GitHubRequestFailed",
+    "widest": "GitHubCallFailed  ->  GitHubRequestFailed"
+   },
+   {
+    "pull_request": {
+     "merge": "1ebde3173e1f1809f84e8a4a242852323e3a657d",
+     "number": 506,
+     "order": 304
+    },
+    "commit": "acf96f7e096ca26c95758a124ba91701f2d8c330",
+    "path": "packages/plan/tests/plan/test_merged_items.py",
+    "line": 351,
+    "is_own": true,
+    "old_statement": "def read_failure_of(self, repository: Repository) -> GitHubCallFailed | None:",
+    "new_statement": "def read_failure_of(self, repository: Repository) -> GitHubRequestFailed | None:",
+    "strict": "GitHubCallFailed  ->  GitHubRequestFailed",
+    "loose": "GitHubCallFailed  ->  GitHubRequestFailed",
+    "widest": "GitHubCallFailed  ->  GitHubRequestFailed"
+   }
+  ]
+ },
+ {
+  "shape": "_0  ->  _0.content",
+  "pull requests": 2,
+  "corrections": 6,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "e7ba5a8c38e67095f78bf99ef2438320cd5f8c16",
+     "number": 655,
+     "order": 341
+    },
+    "commit": "73239da9d45a83a004ee27fe9f53c40147870979",
+    "path": "packages/plan/src/basstler/plan/merge.py",
+    "line": 115,
+    "is_own": false,
+    "old_statement": "return {item[ManifestKey.IDENTIFIER.key]: item for item in self.manifest_content.get(ManifestKey.ITEMS.key) or []}",
+    "new_statement": "return {item.identifier: item.content for item in PlanManifest(content=self.manifest_content).items}",
+    "strict": "_0  ->  _0.content",
+    "loose": "_0  ->  _0.content",
+    "widest": "_0  ->  _0.content"
+   },
+   {
+    "pull_request": {
+     "merge": "c94bd8e4f5e06c7f64c63356bae442b36dcd1d10",
+     "number": 109,
+     "order": 70
+    },
+    "commit": "9931c5324a54e90e40c904f36bba867c4eaf89b2",
+    "path": "src/basstler/plan/item_bootstrap/blockers.py",
+    "line": 113,
+    "is_own": false,
+    "old_statement": "items = tuple((TrackedItem(item_identifier=item[ManifestKey.IDENTIFIER.key], status=ItemStatus(item[ManifestKey.STATUS.key]), blockers=tuple(item.get(ManifestKey.BLOCKERS.key) or ())) for item in manifest[ManifestKey.ITEMS.key] if item.get(ManifestKey.BRANCH.key) == branch))",
+    "new_statement": "items = tuple((TrackedItem(item_identifier=item.content[ManifestKey.IDENTIFIER.key], status=item.status, blockers=tuple(item.content.get(ManifestKey.BLOCKERS.key) or ())) for item in manifest.items if item.branch == branch))",
+    "strict": "_0  ->  _0.content",
+    "loose": "_0  ->  _0.content",
+    "widest": "_0  ->  _0.content"
+   }
+  ]
+ }
+]

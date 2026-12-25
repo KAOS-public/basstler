@@ -114,18 +114,12 @@ class LooseChoice(StrictChoice):
         """
         Adds receivers and called names to :meth:`StrictChoice.open_parts`.
         """
+        nodes = [*ast.walk(old), *ast.walk(new)]
         loose = {
-            part
-            for side in (old, new)
-            for node in ast.walk(side)
-            for part in (
-                [part_text(node=node.value)]
-                if isinstance(node, ast.Attribute)
-                else [called_name(function=node.func)]
-                if isinstance(node, ast.Call)
-                else []
-            )
-        }
+            part_text(node=node.value)
+            for node in nodes
+            if isinstance(node, ast.Attribute)
+        } | {called_name(function=it.func) for it in nodes if isinstance(it, ast.Call)}
         return super().open_parts(old=old, new=new) | (
             loose & WidestChoice().open_parts(old=old, new=new)
         )

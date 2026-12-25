@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Plant three corrections in a scratch repository and count them:
-# control.sh <empty directory> <python>
+# Plant corrections in a scratch repository and count them: control.sh <empty directory> <python>
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$1"

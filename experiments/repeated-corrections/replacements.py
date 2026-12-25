@@ -58,18 +58,9 @@ class Replacement:
         """
         The number of syntax tree nodes of the larger side.
         """
+        counted = ast.expr | ast.keyword | ast.comprehension | ast.arguments | ast.arg
         return max(
-            sum(
-                not isinstance(
-                    node,
-                    ast.expr_context
-                    | ast.operator
-                    | ast.unaryop
-                    | ast.boolop
-                    | ast.cmpop,
-                )
-                for node in ast.walk(side)
-            )
+            sum(isinstance(node, counted) for node in ast.walk(side))
             for side in (self.old, self.new)
         )
 
@@ -146,13 +137,15 @@ def opening_text(statement: ast.stmt) -> str:
     return ast.unparse(statement)[:1000]
 
 
-def likeness(*, old: ast.stmt, new: ast.stmt, least: float) -> float:
+def likeness(*, old: ast.stmt, new: ast.stmt, least: float = 0.5) -> float:
     """
     :param least: How alike the two must be to count.
-    :return: Between 0 and 1, and 0 when they are no pair.
+    :return: Between 0 and 1, and 0 when they are no pair or an import or a text.
     """
     match old, new:
         case _ if type(old) is not type(new):
+            return 0
+        case (ast.Import() | ast.ImportFrom() | ast.Expr(value=ast.Constant()), _):
             return 0
         case ast.stmt(name=old_name), ast.stmt(name=new_name) if old_name == new_name:
             return 1
@@ -181,22 +174,13 @@ class FileComparison:
     The new version.
     """
 
-    least_likeness: float = 0.5
-    """
-    How alike two statements must be to be taken for one statement changed.
-    """
-
-    most_nodes: int = 30
-    """
-    The size above which a replacement is not small.
-    """
-
-    def small_replacements(self) -> Iterator[Replacement]:
+    def small_replacements(self, *, most_nodes: int = 30) -> Iterator[Replacement]:
         """
+        :param most_nodes: The size above which a replacement is not small.
         :return: Every small replacement inside one statement, in the file's order.
         """
         for replacement in self.inside(old=self.old, new=self.new):
-            if replacement.larger_size <= self.most_nodes:
+            if replacement.larger_size <= most_nodes:
                 yield replacement
 
     def inside(self, *, old: ast.AST, new: ast.AST) -> Iterator[Replacement]:
@@ -255,37 +239,19 @@ class FileComparison:
         for tag, old_start, old_end, new_start, new_end in matcher.get_opcodes():
             if tag == "replace":
                 yield from self.stretch_pairs(
-                    old=self.compared(old[old_start:old_end]),
-                    new=self.compared(new[new_start:new_end]),
+                    old=old[old_start:old_end],
+                    new=new[new_start:new_end],
                 )
 
-    @staticmethod
-    def compared(statements: Sequence[ast.stmt]) -> list[ast.stmt]:
-        """
-        :return: The statements that are no import and no text standing alone.
-        """
-        return [
-            statement
-            for statement in statements
-            if not isinstance(statement, ast.Import | ast.ImportFrom)
-            and not (
-                isinstance(statement, ast.Expr)
-                and isinstance(statement.value, ast.Constant)
-            )
-        ]
-
     def stretch_pairs(
-        self, *, old: list[ast.stmt], new: list[ast.stmt]
+        self, *, old: Sequence[ast.stmt], new: Sequence[ast.stmt]
     ) -> Iterator[tuple[ast.stmt, ast.stmt]]:
         """
         :param old: The old statements between two equal ones.
         :param new: The new statements between the same two.
         :return: The pairs that are together as alike as the order allows.
         """
-        alike = [
-            [likeness(old=here, new=there, least=self.least_likeness) for there in new]
-            for here in old
-        ]
+        alike = [[likeness(old=here, new=there) for there in new] for here in old]
         best = [[0.0] * (len(new) + 1) for _ in range(len(old) + 1)]
         for row in reversed(range(len(old))):
             for column in reversed(range(len(new))):

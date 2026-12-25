@@ -101,3 +101,15 @@ total, for strict, loose and widest. A perfect set of learned rules saves no mor
 - 30 random corrections (seed 20261225, both kinds) read by eye, each put in one class: (a) the same job in
   a better or repaired form, (b) it follows from another change, such as a rename, a move or a new
   behaviour, (c) two statements paired by accident. Only (a) is really a correction.
+
+## Deviations
+
+- Before counting, two gaps were closed. When a commit takes no line of the old expression away (a line
+  added inside a call), all lines of the expression decide between S and M. A rebased copy is recognised by
+  its changes to Python files alone.
+- The control plants four pull requests: the source of the repeating shape and the three planted ones.
+- The tool that starts fresh agents was not available. Each judge is a fresh run of a language model from
+  the command line instead, without tools, settings or files (`judge.sh`). It saw the pattern above the
+  whole statements; the changed expression was not marked inside them.
+- After the counting the scripts were shortened. They were run again: the corrections and counts are the
+  same to the byte.

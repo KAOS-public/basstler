@@ -1,0 +1,182 @@
+[
+ {
+  "place": 1,
+  "class": "b",
+  "commit": "8a723af2c37044a4616e05f3bbd20c5d573d2494",
+  "strict": "RepositoryLocation.PLUGIN_MANIFEST  ->  'vcs'"
+ },
+ {
+  "place": 2,
+  "class": "a",
+  "commit": "8457b9bedd9b5ba920cf55a22e7df8fc4ef32aa0",
+  "strict": "str  ->  Branch | None"
+ },
+ {
+  "place": 3,
+  "class": "b",
+  "commit": "02c0f536d63c56d4000e0cc4c185ce3a2c5ad488",
+  "strict": "open_work(open_request(), project_root=_0.project_root, pull_request_opener=RecordingPullRequestOpener())  ->  WorkOpener(_0.project_root).open(open_request(), pull_request_opener=RecordingPullRequestOpener())"
+ },
+ {
+  "place": 4,
+  "class": "b",
+  "commit": "423099788634391b8bc6b8430805267b129f73b3",
+  "strict": "WRAPPED_HYPHEN  ->  self.wrapped_hyphen"
+ },
+ {
+  "place": 5,
+  "class": "b",
+  "commit": "8457b9bedd9b5ba920cf55a22e7df8fc4ef32aa0",
+  "strict": "_0.base  ->  _0.base.name"
+ },
+ {
+  "place": 6,
+  "class": "b",
+  "commit": "d19cffe273de4c6b4fdbc1633d1090d334e1d35d",
+  "strict": "NAME_KEY  ->  FrontMatterKey.NAME"
+ },
+ {
+  "place": 7,
+  "class": "b",
+  "commit": "c599d92594ea33c6986c65b26a4a91f304f9b3e0",
+  "strict": "_0.module or ''  ->  self.dotted_name(_0.module)"
+ },
+ {
+  "place": 8,
+  "class": "a",
+  "commit": "743d9a5d6a89961ce0012a2fbe9205a039667b36",
+  "strict": "str  ->  datetime"
+ },
+ {
+  "place": 9,
+  "class": "b",
+  "commit": "e754053808906e85145764c55492b7c17ace832d",
+  "strict": "_0.render(_1, field_indent=field_indent)  ->  _0.render(_1, indentation=indentation)"
+ },
+ {
+  "place": 10,
+  "class": "b",
+  "commit": "e93f05d5f893895feabbcb0be41964e2d3f13948",
+  "strict": "f'{_0} cannot be read: {_1.error_message()}'  ->  _1.describe_unread_repository(repository=_0)"
+ },
+ {
+  "place": 11,
+  "class": "b",
+  "commit": "c0a9eb26b023f35c9ef34b246f1fb3c608b7f55b",
+  "strict": "_0.from_yaml(_1.render(), DECLARED_AREAS)  ->  _0.from_yaml(_1.render())"
+ },
+ {
+  "place": 12,
+  "class": "b",
+  "commit": "2b0c6398ccd00ae8535d1f5c680370a809d0ff5c",
+  "strict": "'url'  ->  'site_url'"
+ },
+ {
+  "place": 13,
+  "class": "b",
+  "commit": "f171ea4b5c12dbe7991b8bdca078af88e48979f8",
+  "strict": "suite_run  ->  scratch_suite_run"
+ },
+ {
+  "place": 14,
+  "class": "b",
+  "commit": "6756a56eec89e697250c06e8d68626e2ad9ee57f",
+  "strict": "_0.ALLOW_ESCAPE_SEQUENCES  ->  _0.allow_escape_sequences"
+ },
+ {
+  "place": 15,
+  "class": "b",
+  "commit": "5b47defd53af866164b612de6863bc20743a7a6c",
+  "strict": "_0.with_lines_replaced  ->  _0.replace_lines"
+ },
+ {
+  "place": 16,
+  "class": "a",
+  "commit": "ad46102f244e1201189523ed995cdf0aed165a3b",
+  "strict": "Path(configured) if configured else Path.home() / '.claude'  ->  ClaudeCodeStateLocation.state_directory()"
+ },
+ {
+  "place": 17,
+  "class": "b",
+  "commit": "3721e93bd8f5b36bcd08adfd20c40634303c7811",
+  "strict": "_0.pr_data  ->  _0.pull_requests_by_repository"
+ },
+ {
+  "place": 18,
+  "class": "b",
+  "commit": "69119991be940624d30caf1a2a26a0e90e301eed",
+  "strict": "_0  ->  frozenset(_0) - {_0.BUILD}"
+ },
+ {
+  "place": 19,
+  "class": "b",
+  "commit": "7ec5fc52ced236f472018b4a51334a795840203c",
+  "strict": "MarkViewedSetup(FORK)  ->  setup"
+ },
+ {
+  "place": 20,
+  "class": "b",
+  "commit": "efc88d45109e41c79d7f00e1243a794568e7602a",
+  "strict": "dict[ItemRecordField, _0]  ->  (str, _0)"
+ },
+ {
+  "place": 21,
+  "class": "b",
+  "commit": "8319c690248738c7cd793598e258bfc368cf80e2",
+  "strict": "_0._build_wave_sections  ->  _0._wave_sections"
+ },
+ {
+  "place": 22,
+  "class": "b",
+  "commit": "001bb290f4532f2ddcf866d3ff7ee48eb1de06e8",
+  "strict": "RollupState(recorded_rollup()[_0.STATE])  ->  RollupState[recorded_rollup()[_0.STATE]]"
+ },
+ {
+  "place": 23,
+  "class": "b",
+  "commit": "d5d5149da8e3d80c285d91969dc6083baa60e124",
+  "strict": "f'<_0>{_1.url}<_2>{_3.receiver_repository.full_name}<_4>'  ->  HandedOverPost(handed_over=f'<_0>{_1.url}<_2>{_3.receiver_repository.full_name}<_4>')"
+ },
+ {
+  "place": 24,
+  "class": "b",
+  "commit": "02eea7325b1d9f39ec4a9fadc31f5463cd51caee",
+  "strict": "'WORKSTATION'  ->  'ada'"
+ },
+ {
+  "place": 25,
+  "class": "b",
+  "commit": "466836394df85c94bb2d20d3cf860c062d21b92b",
+  "strict": "FailedSuites.annotation_title  ->  AnnotationTitle.FAILED_SUITES"
+ },
+ {
+  "place": 26,
+  "class": "a",
+  "commit": "2ee283346fbacbe95f5143ac963975f68b6d1a66",
+  "strict": "'read-id'  ->  ManifestToolsCommand.READ_ID"
+ },
+ {
+  "place": 27,
+  "class": "a",
+  "commit": "477bd06dfcacabc5156e975c3f9a780ac135f5f5",
+  "strict": "['bash', str(_0.plugin_file(_1.SETUP_CHECK_SCRIPT))]  ->  Bash.locate(_0.environment).command(_0.plugin_file(_1.SETUP_CHECK_SCRIPT))"
+ },
+ {
+  "place": 28,
+  "class": "b",
+  "commit": "ea01740a82674d695569dbc71e66e790273b4b4d",
+  "strict": "_0.is_full is True  ->  _0.is_full is False"
+ },
+ {
+  "place": 29,
+  "class": "b",
+  "commit": "d034fcce55416ba2601bf4b9cb9f586655be68a1",
+  "strict": "request().nonce  ->  request().identifier"
+ },
+ {
+  "place": 30,
+  "class": "a",
+  "commit": "c38276062f4b8e1bf06deea84ca9cfdea691d66e",
+  "strict": "tuple[str, str]  ->  DependencyReference"
+ }
+]

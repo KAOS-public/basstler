@@ -25,77 +25,50 @@ SEED = 20261225
 What every random draw starts from.
 """
 
-READ_BY_EYE = 30
+MOST_PLACES = 20
 """
-How many corrections are drawn for a person to read.
+In how many places one commit may make a shape before it is a mass rewrite.
 """
 
 
-@dataclass(frozen=True, kw_only=True)
-class RepeatCount:
+def repeats(
+    *,
+    corrections: list[Correction],
+    sources: list[Correction],
+    last: list[int],
+    holes: str,
+) -> dict[str, float | list[float]]:
     """
-    The repeats among the corrections of kind S in the last pull requests.
+    :param sources: The corrections whose shape counts as seen.
+    :param last: The places in the order of merging of the pull requests counted.
+    :param holes: Which shape is compared: ``strict``, ``loose`` or ``widest``.
+    :return: The repeats among the corrections of kind S, with the interval of their share.
     """
-
-    corrections: list[Correction]
-    """
-    The corrections counted, those of all pull requests.
-    """
-
-    sources: list[Correction]
-    """
-    The corrections whose shape counts as seen.
-    """
-
-    last: list[int]
-    """
-    The places in the order of merging of the last pull requests.
-    """
-
-    holes: str
-    """
-    Which shape is compared: ``strict``, ``loose`` or ``widest``.
-    """
-
-    @cached_property
-    def by_pull_request(self) -> numpy.ndarray:
-        """
-        The repeats and the corrections of kind S, one row for each pull request.
-        """
-        shape = attrgetter(self.holes)
-        first: dict[str, int] = {}
-        for source in self.sources:
-            first.setdefault(shape(source), source.pull_request.order)
-        rows = dict.fromkeys(self.last, (0, 0))
-        for correction in self.corrections:
-            order = correction.pull_request.order
-            if correction.is_own and order in rows:
-                repeats, total = rows[order]
-                is_repeat = first.get(shape(correction), order) < order
-                rows[order] = (repeats + is_repeat, total + 1)
-        return numpy.array(list(rows.values()))
-
-    def summary(self) -> dict[str, float | list[float]]:
-        """
-        :return: The share with its interval, and the ceiling.
-        """
-        rows = self.by_pull_request
-        draws = numpy.random.default_rng(SEED).integers(
-            len(rows), size=(10_000, len(rows))
+    shape = attrgetter(holes)
+    first: dict[str, int] = {}
+    for source in sources:
+        first.setdefault(shape(source), source.pull_request.order)
+    repeated, own = Counter(), Counter()
+    for correction in corrections:
+        order = correction.pull_request.order
+        own[order] += correction.is_own
+        repeated[order] += (
+            correction.is_own and first.get(shape(correction), order) < order
         )
-        redrawn = rows[draws].sum(axis=1)
-        repeats, total = rows.sum(axis=0).tolist()
-        return {
-            "repeats": repeats,
-            "corrections": total,
-            "share": repeats / total,
-            "interval": numpy.percentile(
-                redrawn[:, 0] / redrawn[:, 1], [2.5, 97.5]
-            ).tolist(),
-            "median per pull request": float(numpy.median(rows[:, 0])),
-            "pull requests with a repeat": int((rows[:, 0] > 0).sum()),
-            "most in one pull request": int(rows[:, 0].max()),
-        }
+    rows = numpy.array([(repeated[order], own[order]) for order in last])
+    draws = numpy.random.default_rng(SEED).integers(len(rows), size=(10_000, len(rows)))
+    redrawn = rows[draws].sum(axis=1)
+    return {
+        "repeats": int(rows[:, 0].sum()),
+        "corrections": int(rows[:, 1].sum()),
+        "share": float(rows[:, 0].sum() / rows[:, 1].sum()),
+        "interval": numpy.percentile(
+            redrawn[:, 0] / redrawn[:, 1], [2.5, 97.5]
+        ).tolist(),
+        "median per pull request": float(numpy.median(rows[:, 0])),
+        "pull requests with a repeat": int((rows[:, 0] > 0).sum()),
+        "most in one pull request": int(rows[:, 0].max()),
+    }
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -114,11 +87,6 @@ class Counting:
     Every correction, in the order of merging.
     """
 
-    most_places: int = 20
-    """
-    In how many places one commit may make the same shape before it is a mass rewrite.
-    """
-
     @cached_property
     def mass_commits(self) -> dict[str, int]:
         """
@@ -128,7 +96,7 @@ class Counting:
         return {
             commit: count
             for (commit, _), count in reversed(places.most_common())
-            if count > self.most_places
+            if count > MOST_PLACES
         }
 
     @cached_property
@@ -161,9 +129,7 @@ class Counting:
         """
         :return: The strict shapes in the most pull requests, with drawn examples.
         """
-        places: dict[str, dict[int, list[Correction]]] = defaultdict(
-            lambda: defaultdict(list)
-        )
+        places = defaultdict(lambda: defaultdict(list))
         for it in self.counted:
             places[it.strict][it.pull_request.order].append(it)
         ranked = sorted(
@@ -180,9 +146,6 @@ class Counting:
                 "shape": shape,
                 "pull requests": len(places[shape]),
                 "corrections": sum(map(len, places[shape].values())),
-                "kind S": sum(
-                    it.is_own for found in places[shape].values() for it in found
-                ),
                 "examples": [
                     asdict(random.choice(places[shape][order]))
                     for order in random.permutation(list(places[shape]))[:5].tolist()
@@ -202,7 +165,7 @@ class Counting:
             "with mass rewrites": (self.everything, self.everything),
         }
         drawn = numpy.random.default_rng(SEED).choice(
-            len(self.counted), size=min(READ_BY_EYE, len(self.counted)), replace=False
+            len(self.counted), size=min(30, len(self.counted)), replace=False
         )
         return {
             "counts": {
@@ -213,12 +176,12 @@ class Counting:
                 "mass rewrites": self.mass_commits,
                 "repeats": {
                     name: {
-                        holes: RepeatCount(
+                        holes: repeats(
                             corrections=corrections,
                             sources=sources,
                             last=last,
                             holes=holes,
-                        ).summary()
+                        )
                         for holes in ("strict", "loose", "widest")
                     }
                     for name, (corrections, sources) in samples.items()
