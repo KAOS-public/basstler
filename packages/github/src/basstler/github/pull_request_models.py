@@ -169,6 +169,25 @@ class CheckStatus(ValidatedJSONModel):
             if result.outcome.combined_state is not CombinedCheckState.SUCCESS
         ]
 
+    @property
+    def tested_nothing(self) -> bool:
+        """
+        :return: Whether every check was skipped or neutral, which GitHub counts as
+            success although none passed.
+        """
+        return all(
+            result.outcome in {CheckOutcome.NEUTRAL, CheckOutcome.SKIPPED}
+            for result in self.results
+        )
+
+    @property
+    def tested_state(self) -> CombinedCheckState:
+        """
+        :return: :attr:`state`, or that the commit is untested where
+            :attr:`tested_nothing`.
+        """
+        return CombinedCheckState.NOT_REPORTED if self.tested_nothing else self.state
+
 
 class GraphQLCheckStatus(CheckStatus):
     """
@@ -288,7 +307,24 @@ class PullRequest(ValidatedJSONModel):
 
 
 @dataclass(frozen=True, kw_only=True)
-class UpstreamPullRequestSnapshot:
+class ReviewDiscussion:
+    """
+    What the reviewers of one pull request said that everyone can read.
+    """
+
+    reviews: list[Review]
+    """
+    Every submitted review, oldest first.
+    """
+
+    threads: list[ReviewThread]
+    """
+    Every review thread, in the order GitHub returned them.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class UpstreamPullRequestSnapshot(ReviewDiscussion):
     """
     Everything read from one upstream pull request in a single run.
     """
@@ -301,16 +337,6 @@ class UpstreamPullRequestSnapshot:
     title: str
     """
     The pull request's title.
-    """
-
-    reviews: list[Review]
-    """
-    Every submitted review, oldest first.
-    """
-
-    threads: list[ReviewThread]
-    """
-    Every review thread, in the order GitHub returned them.
     """
 
     checks: CheckStatus | None

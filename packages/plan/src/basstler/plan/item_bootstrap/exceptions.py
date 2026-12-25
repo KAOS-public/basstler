@@ -330,7 +330,8 @@ class PlanNotWrittenError(BootstrapError):
     def suggest_correction(self) -> str:
         return (
             "Read the plan off the notes branch before editing it again - another write "
-            "may have landed in between."
+            "may have landed in between, or the save removed what was edited because "
+            "its work has landed: an item, or the whole plan with its last item."
         )
 
 
