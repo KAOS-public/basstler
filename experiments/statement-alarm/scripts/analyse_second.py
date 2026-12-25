@@ -7,11 +7,12 @@ import collections
 import json
 import math
 import pathlib
+import re
 import sys
 
 cases = {c["key"]: c for c in json.load(open(sys.argv[1]))}
 chosen, second, gate = json.load(open(sys.argv[2])), pathlib.Path(sys.argv[3]), pathlib.Path(sys.argv[4])
-GONE = ("AttributeError", "ImportError", "ModuleNotFoundError", "unexpected keyword argument", "positional argument", "NameError")
+GONE = re.compile(r"^E\s+(ImportError: cannot import name|AttributeError: .* has no attribute|TypeError: .*(unexpected keyword|positional) argument)", re.M)
 
 
 def remarks(folder, key):
@@ -28,11 +29,11 @@ def sign(gained, lost):
 
 
 statements = {f.stem: json.loads(f.read_text())["statements"] for f in (second / "statements").glob("*.json")}
-for name in ("missed", "harmless"):
+for name in chosen:
     rows = [s for key in chosen[name] if key in statements for s in statements[key]]
     count = collections.Counter(s["at first"] for s in rows)
     stopped = [s for s in rows if s["stops holding"]]
-    gone = [s for s in stopped if any(word in s["after"]["said"] for word in GONE)]
+    gone = [s for s in stopped if GONE.search(s["after"]["said"])]
     print(name, len(rows), "statements, first check:", dict(count), "decisions:", dict(collections.Counter(s["decision"] for s in rows if "decision" in s)),
           "checked:", sum(s["checked"] for s in rows), "stop holding:", len(stopped), "of these with a name or parameter gone:", len(gone),
           "cases where any stops:", sum(any(s["stops holding"] for s in statements[k]) for k in chosen[name] if k in statements))

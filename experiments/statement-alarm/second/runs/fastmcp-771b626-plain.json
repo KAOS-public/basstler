@@ -1,0 +1,121 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 36282,
+  "duration_api_ms": 36146,
+  "total_cost_usd": 0.2758121,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 53767,
+   "cache_read_input_tokens": 81621,
+   "output_tokens": 5257,
+   "output_tokens_details": {
+    "thinking_tokens": 3789
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 53767,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1277,
+     "cache_read_input_tokens": 54364,
+     "cache_creation_input_tokens": 4379,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4379
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_union, together with _convert_all_of and _merge_object_members\",\"situation\":\"An `anyOf` schema has any sibling key outside `_ANNOTATION_KEYWORDS` and `type`, such as `example`, `nullable` or an `x-*` extension. An example is `{\\\"anyOf\\\":[{\\\"type\\\":\\\"string\\\",\\\"format\\\":\\\"date-time\\\"},{\\\"type\\\":\\\"null\\\"}],\\\"example\\\":\\\"...\\\"}`, or the same shape with `$ref` object branches.\",\"before\":\"The sibling keys were ignored and each branch converted on its own, giving `Optional[datetime]` or a union of typed classes. Client `.data` held hydrated values and objects.\",\"after\":\"Each branch is rewritten to `{<sibling>, allOf:[branch]}`. The unknown key makes the merge raise `_Unmergeable`, and the fallback converts only the parent, which has no type, so every branch becomes `Any`. `.data` now holds raw strings and dicts, attribute access fails, and invalid values are no longer rejected.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_normalized and _convert_union (with _nested_class_name)\",\"situation\":\"A self-referencing object root (`\\\"$ref\\\": \\\"#\\\"` in a property or its items) that has `properties` plus `anyOf` or `oneOf`, for example branches that only list `required`.\",\"before\":\"The root went straight to `_object_schema_to_type`, which ignored the composition and built one class under the root name. The `\\\"#\\\"` forward reference resolved to it.\",\"after\":\"The root is converted as a union of branch schemas. These are not the root schema object, so `_nested_class_name` renames each class to `<Root>_2`. No class carries the root name that the `\\\"#\\\"` ForwardRef points to, so the type cannot be fully built and validation fails. In the client this is logged and `.data` is None.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_schema, `$ref` handling (validate_siblings)\",\"situation\":\"A `$ref` to a scalar definition with constraints beside it, such as `{\\\"$ref\\\":\\\"#/$defs/Code\\\",\\\"maxLength\\\":3}`, in a schema with no `$schema` or a 2019-09 or later one, and a value that violates the sibling. This needs no `allOf` or `oneOf`.\",\"before\":\"The sibling keywords were ignored. The value was accepted and hydrated using the referenced type.\",\"after\":\"The siblings are now enforced, so validation raises. In `call_tool` the error is only logged and `.data` becomes None for the whole result. The commit message only mentions `allOf` and `oneOf`.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_union, together with _convert_all_of and _merge_object_members",
+     "situation": "An `anyOf` schema has any sibling key outside `_ANNOTATION_KEYWORDS` and `type`, such as `example`, `nullable` or an `x-*` extension. An example is `{\"anyOf\":[{\"type\":\"string\",\"format\":\"date-time\"},{\"type\":\"null\"}],\"example\":\"...\"}`, or the same shape with `$ref` object branches.",
+     "before": "The sibling keys were ignored and each branch converted on its own, giving `Optional[datetime]` or a union of typed classes. Client `.data` held hydrated values and objects.",
+     "after": "Each branch is rewritten to `{<sibling>, allOf:[branch]}`. The unknown key makes the merge raise `_Unmergeable`, and the fallback converts only the parent, which has no type, so every branch becomes `Any`. `.data` now holds raw strings and dicts, attribute access fails, and invalid values are no longer rejected."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_normalized and _convert_union (with _nested_class_name)",
+     "situation": "A self-referencing object root (`\"$ref\": \"#\"` in a property or its items) that has `properties` plus `anyOf` or `oneOf`, for example branches that only list `required`.",
+     "before": "The root went straight to `_object_schema_to_type`, which ignored the composition and built one class under the root name. The `\"#\"` forward reference resolved to it.",
+     "after": "The root is converted as a union of branch schemas. These are not the root schema object, so `_nested_class_name` renames each class to `<Root>_2`. No class carries the root name that the `\"#\"` ForwardRef points to, so the type cannot be fully built and validation fails. In the client this is logged and `.data` is None."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_schema, `$ref` handling (validate_siblings)",
+     "situation": "A `$ref` to a scalar definition with constraints beside it, such as `{\"$ref\":\"#/$defs/Code\",\"maxLength\":3}`, in a schema with no `$schema` or a 2019-09 or later one, and a value that violates the sibling. This needs no `allOf` or `oneOf`.",
+     "before": "The sibling keywords were ignored. The value was accepted and hydrated using the referenced type.",
+     "after": "The siblings are now enforced, so validation raises. In `call_tool` the error is only logged and `.data` becomes None for the whole result. The commit message only mentions `allOf` and `oneOf`."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "json_schema_to_type|_schema_to_type",
+    "path": "<folder>/fastmcp_slim",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "type_adapter",
+    "path": "<folder>/fastmcp_slim/fastmcp/client/mixins/tools.py",
+    "output_mode": "content",
+    "-C": 10
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_union, together with _convert_all_of and _merge_object_members",
+      "situation": "An `anyOf` schema has any sibling key outside `_ANNOTATION_KEYWORDS` and `type`, such as `example`, `nullable` or an `x-*` extension. An example is `{\"anyOf\":[{\"type\":\"string\",\"format\":\"date-time\"},{\"type\":\"null\"}],\"example\":\"...\"}`, or the same shape with `$ref` object branches.",
+      "before": "The sibling keys were ignored and each branch converted on its own, giving `Optional[datetime]` or a union of typed classes. Client `.data` held hydrated values and objects.",
+      "after": "Each branch is rewritten to `{<sibling>, allOf:[branch]}`. The unknown key makes the merge raise `_Unmergeable`, and the fallback converts only the parent, which has no type, so every branch becomes `Any`. `.data` now holds raw strings and dicts, attribute access fails, and invalid values are no longer rejected."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_normalized and _convert_union (with _nested_class_name)",
+      "situation": "A self-referencing object root (`\"$ref\": \"#\"` in a property or its items) that has `properties` plus `anyOf` or `oneOf`, for example branches that only list `required`.",
+      "before": "The root went straight to `_object_schema_to_type`, which ignored the composition and built one class under the root name. The `\"#\"` forward reference resolved to it.",
+      "after": "The root is converted as a union of branch schemas. These are not the root schema object, so `_nested_class_name` renames each class to `<Root>_2`. No class carries the root name that the `\"#\"` ForwardRef points to, so the type cannot be fully built and validation fails. In the client this is logged and `.data` is None."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_schema, `$ref` handling (validate_siblings)",
+      "situation": "A `$ref` to a scalar definition with constraints beside it, such as `{\"$ref\":\"#/$defs/Code\",\"maxLength\":3}`, in a schema with no `$schema` or a 2019-09 or later one, and a value that violates the sibling. This needs no `allOf` or `oneOf`.",
+      "before": "The sibling keywords were ignored. The value was accepted and hydrated using the referenced type.",
+      "after": "The siblings are now enforced, so validation raises. In `call_tool` the error is only logged and `.data` becomes None for the whole result. The commit message only mentions `allOf` and `oneOf`."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 36.9,
+ "case": "fastmcp-771b626",
+ "arm": "plain"
+}

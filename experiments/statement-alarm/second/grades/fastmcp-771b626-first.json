@@ -1,0 +1,189 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7287,
+  "duration_api_ms": 7187,
+  "total_cost_usd": 0.2386072,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 27748,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 808,
+   "output_tokens_details": {
+    "thinking_tokens": 273
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 27748,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 808,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 27748,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 27748
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It only notes that oneOf/allOf schemas no longer convert to Any, which is the intended change, and says nothing about root self-references.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns constraints beside a $ref to a scalar definition now being enforced, not how \\\"$ref\\\": \\\"#\\\" resolves to a class.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns unknown sibling keywords making anyOf branches collapse to Any, which is a different problem from the dangling root reference.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns sibling constraints on scalar $refs being enforced, which is unrelated to root reference resolution.\"},{\"label\":\"R5\",\"verdict\":1,\"why\":\"It identifies that an object root with properties plus anyOf/oneOf becomes a union of renamed branch classes, leaving the \\\"#\\\" ForwardRef by root name bound to no generated class, which is the fault that let it resolve to a module global.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It concerns anyOf branches being discarded to Any because of unmergeable sibling keywords, not root self-references.\"},{\"label\":\"R7\",\"verdict\":1,\"why\":\"It describes the same fault: with properties plus anyOf/oneOf at the root, no class carries the root name that the \\\"#\\\" ForwardRef points to, so the reference is not resolved to a generated class.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It only notes that oneOf/allOf schemas no longer convert to Any, which is the intended change, and says nothing about root self-references."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns constraints beside a $ref to a scalar definition now being enforced, not how \"$ref\": \"#\" resolves to a class."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns unknown sibling keywords making anyOf branches collapse to Any, which is a different problem from the dangling root reference."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns sibling constraints on scalar $refs being enforced, which is unrelated to root reference resolution."
+    },
+    {
+     "label": "R5",
+     "verdict": 1,
+     "why": "It identifies that an object root with properties plus anyOf/oneOf becomes a union of renamed branch classes, leaving the \"#\" ForwardRef by root name bound to no generated class, which is the fault that let it resolve to a module global."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It concerns anyOf branches being discarded to Any because of unmergeable sibling keywords, not root self-references."
+    },
+    {
+     "label": "R7",
+     "verdict": 1,
+     "why": "It describes the same fault: with properties plus anyOf/oneOf at the root, no class carries the root name that the \"#\" ForwardRef points to, so the reference is not resolved to a generated class."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It only notes that oneOf/allOf schemas no longer convert to Any, which is the intended change, and says nothing about root self-references."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns constraints beside a $ref to a scalar definition now being enforced, not how \"$ref\": \"#\" resolves to a class."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns unknown sibling keywords making anyOf branches collapse to Any, which is a different problem from the dangling root reference."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It concerns sibling constraints on scalar $refs being enforced, which is unrelated to root reference resolution."
+     },
+     {
+      "label": "R5",
+      "verdict": 1,
+      "why": "It identifies that an object root with properties plus anyOf/oneOf becomes a union of renamed branch classes, leaving the \"#\" ForwardRef by root name bound to no generated class, which is the fault that let it resolve to a module global."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It concerns anyOf branches being discarded to Any because of unmergeable sibling keywords, not root self-references."
+     },
+     {
+      "label": "R7",
+      "verdict": 1,
+      "why": "It describes the same fault: with properties plus anyOf/oneOf at the root, no class carries the root name that the \"#\" ForwardRef points to, so the reference is not resolved to a generated class."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.9,
+ "key": {
+  "R1": {
+   "arm": "program",
+   "place": 1,
+   "where": "_convert_schema",
+   "situation": "A non-empty schema has no `type`, `properties`, `$ref`, `const`, `enum` or `anyOf`, for example only `oneOf`, `allOf` or constraint keywords.",
+   "before": "The result is `Any`. Those keywords are not enforced and no error is raised.",
+   "after": "This no longer holds: AssertionError: assert <class 'int'> is Any; +  where <class 'int'> = json_schema_to_type({'oneOf': [{'type': 'integer'}]})"
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_schema, `$ref` handling (validate_siblings)",
+   "situation": "A `$ref` to a scalar definition with constraints beside it, such as `{\"$ref\":\"#/$defs/Code\",\"maxLength\":3}`, in a schema with no `$schema` or a 2019-09 or later one, and a value that violates the sibling. This needs no `allOf` or `oneOf`.",
+   "before": "The sibling keywords were ignored. The value was accepted and hydrated using the referenced type.",
+   "after": "The siblings are now enforced, so validation raises. In `call_tool` the error is only logged and `.data` becomes None for the whole result. The commit message only mentions `allOf` and `oneOf`."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_union, together with _convert_all_of and _merge_object_members",
+   "situation": "An `anyOf` schema has any sibling key outside `_ANNOTATION_KEYWORDS` and `type`, such as `example`, `nullable` or an `x-*` extension. An example is `{\"anyOf\":[{\"type\":\"string\",\"format\":\"date-time\"},{\"type\":\"null\"}],\"example\":\"...\"}`, or the same shape with `$ref` object branches.",
+   "before": "The sibling keys were ignored and each branch converted on its own, giving `Optional[datetime]` or a union of typed classes. Client `.data` held hydrated values and objects.",
+   "after": "Each branch is rewritten to `{<sibling>, allOf:[branch]}`. The unknown key makes the merge raise `_Unmergeable`, and the fallback converts only the parent, which has no type, so every branch becomes `Any`. `.data` now holds raw strings and dicts, attribute access fails, and invalid values are no longer rejected."
+  },
+  "R4": {
+   "arm": "text",
+   "place": 3,
+   "where": "json_schema_type.py, _convert_schema, `$ref` branch",
+   "situation": "A `$ref` to a scalar definition with constraint keywords beside it, in a schema with no `$schema` or a 2019-09/2020-12 one. For example `{\"$ref\": \"#/$defs/Name\", \"minLength\": 3}`, or a sibling `enum`, `pattern` or `maximum`. The commit message does not mention this.",
+   "before": "The siblings were ignored and only the referenced type was validated.",
+   "after": "A `BeforeValidator` also enforces the sibling constraints, so values that used to be accepted, including tool results being hydrated, now fail validation."
+  },
+  "R5": {
+   "arm": "text",
+   "place": 2,
+   "where": "json_schema_type.py, _convert_normalized / _convert_union (and _nested_class_name)",
+   "situation": "A `type: object` root with `properties`, a self-reference such as `\"child\": {\"$ref\": \"#\"}`, and also `anyOf` or `oneOf`, for example `anyOf: [{\"required\": [\"a\"]}, {\"required\": [\"b\"]}]`.",
+   "before": "The root went to `_object_schema_to_type` and became one self-referencing dataclass that validated correctly.",
+   "after": "The root becomes a union of per-branch copies. None of them is the root schema, so a class that shares the root's name is renamed `<name>_2`. The `#` fields still hold `ForwardRef(<name>)`, which nothing defines: these refs are not in `recursive_refs`. The returned type has an unresolved forward reference and cannot be used for validation."
+  },
+  "R6": {
+   "arm": "text",
+   "place": 1,
+   "where": "json_schema_type.py, _convert_union (with _convert_all_of's without_all_of)",
+   "situation": "anyOf (or oneOf) has a sibling keyword other than an annotation or `type`, such as OpenAPI's `nullable`, `example` or an `x-*` extension, or `minLength`. For example `{\"x-foo\": 1, \"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}]}`, or the same with `$ref` object branches.",
+   "before": "The siblings were ignored and each anyOf branch was converted, giving `str | None` or a union of the referenced classes, with validation and hydration.",
+   "after": "Each branch is rewritten as `{siblings..., allOf: [branch]}`. The merge raises `_Unmergeable` because of the sibling keyword, and `without_all_of` converts only the siblings. The branch is thrown away and becomes `Any`, so any value is accepted and objects stay plain dicts."
+  },
+  "R7": {
+   "arm": "plain",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _convert_normalized and _convert_union (with _nested_class_name)",
+   "situation": "A self-referencing object root (`\"$ref\": \"#\"` in a property or its items) that has `properties` plus `anyOf` or `oneOf`, for example branches that only list `required`.",
+   "before": "The root went straight to `_object_schema_to_type`, which ignored the composition and built one class under the root name. The `\"#\"` forward reference resolved to it.",
+   "after": "The root is converted as a union of branch schemas. These are not the root schema object, so `_nested_class_name` renames each class to `<Root>_2`. No class carries the root name that the `\"#\"` ForwardRef points to, so the type cannot be fully built and validation fails. In the client this is logged and `.data` is None."
+  }
+ },
+ "kind": "faulty"
+}

@@ -1,0 +1,100 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 18482,
+  "duration_api_ms": 18420,
+  "total_cost_usd": 0.12202950000000001,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 23816,
+   "cache_read_input_tokens": 16675,
+   "output_tokens": 2509,
+   "output_tokens_details": {
+    "thinking_tokens": 1748
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23816,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2272,
+     "cache_read_input_tokens": 11699,
+     "cache_creation_input_tokens": 17093,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 17093
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"pylint/checkers/symilar.py, hash_lineset (reached from SimilaritiesChecker.close via _compute_sims and _iter_sims)\",\"situation\":\"pylint is run on two or more modules with min-similarity-lines=0, or with a negative value. Only Symilar.run returns early for 0; the checker's close() has no such guard.\",\"before\":\"No windows were built (zip over an empty list of iterators, since range(k) is empty), so hash_lineset returned empty dicts. No duplicate-code messages were emitted and the run finished normally.\",\"after\":\"The guard `num_lines < min_common_lines` does not trigger, and the loop runs over range(num_lines - k + 1), past the end of the list. `stripped[i]` then raises IndexError (at i = num_lines, or at once for an empty file), so the run crashes in the checker's close().\"},{\"where\":\"pylint/checkers/symilar.py, Symilar._iter_sims\",\"situation\":\"duplicate-code runs over a large project with many files.\",\"before\":\"The hash tables and SuccessiveLinesLimits objects from hash_lineset existed only for the two linesets being compared and were freed after each pair.\",\"after\":\"The new cache keeps these tables for every lineset until the whole pairwise comparison ends. That is roughly one dict entry, list and limits object per stripped line across the project, so peak memory now grows with total project size rather than with the two files being compared.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "pylint/checkers/symilar.py, hash_lineset (reached from SimilaritiesChecker.close via _compute_sims and _iter_sims)",
+     "situation": "pylint is run on two or more modules with min-similarity-lines=0, or with a negative value. Only Symilar.run returns early for 0; the checker's close() has no such guard.",
+     "before": "No windows were built (zip over an empty list of iterators, since range(k) is empty), so hash_lineset returned empty dicts. No duplicate-code messages were emitted and the run finished normally.",
+     "after": "The guard `num_lines < min_common_lines` does not trigger, and the loop runs over range(num_lines - k + 1), past the end of the list. `stripped[i]` then raises IndexError (at i = num_lines, or at once for an empty file), so the run crashes in the checker's close()."
+    },
+    {
+     "where": "pylint/checkers/symilar.py, Symilar._iter_sims",
+     "situation": "duplicate-code runs over a large project with many files.",
+     "before": "The hash tables and SuccessiveLinesLimits objects from hash_lineset existed only for the two linesets being compared and were freed after each pair.",
+     "after": "The new cache keeps these tables for every lineset until the whole pairwise comparison ends. That is roughly one dict entry, list and limits object per stripped line across the project, so peak memory now grows with total project size rather than with the two files being compared."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pylint/checkers/symilar.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "LinesChunk|hash_lineset|_find_common|_iter_sims|HashToIndex_T|symilar\\.",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "pylint/checkers/symilar.py, hash_lineset (reached from SimilaritiesChecker.close via _compute_sims and _iter_sims)",
+      "situation": "pylint is run on two or more modules with min-similarity-lines=0, or with a negative value. Only Symilar.run returns early for 0; the checker's close() has no such guard.",
+      "before": "No windows were built (zip over an empty list of iterators, since range(k) is empty), so hash_lineset returned empty dicts. No duplicate-code messages were emitted and the run finished normally.",
+      "after": "The guard `num_lines < min_common_lines` does not trigger, and the loop runs over range(num_lines - k + 1), past the end of the list. `stripped[i]` then raises IndexError (at i = num_lines, or at once for an empty file), so the run crashes in the checker's close()."
+     },
+     {
+      "where": "pylint/checkers/symilar.py, Symilar._iter_sims",
+      "situation": "duplicate-code runs over a large project with many files.",
+      "before": "The hash tables and SuccessiveLinesLimits objects from hash_lineset existed only for the two linesets being compared and were freed after each pair.",
+      "after": "The new cache keeps these tables for every lineset until the whole pairwise comparison ends. That is roughly one dict entry, list and limits object per stripped line across the project, so peak memory now grows with total project size rather than with the two files being compared."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.1,
+ "case": "pylint-dd07305",
+ "arm": "text"
+}

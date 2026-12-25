@@ -1,0 +1,16 @@
+{
+ "case": "fastmcp-771b626",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "_convert_schema",
+     "situation": "A non-empty schema has no `type`, `properties`, `$ref`, `const`, `enum` or `anyOf`, for example only `oneOf`, `allOf` or constraint keywords.",
+     "before": "The result is `Any`. Those keywords are not enforced and no error is raised.",
+     "after": "This no longer holds: AssertionError: assert <class 'int'> is Any; +  where <class 'int'> = json_schema_to_type({'oneOf': [{'type': 'integer'}]})"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,189 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6606,
+  "duration_api_ms": 6533,
+  "total_cost_usd": 0.0605432,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5710,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 720,
+   "output_tokens_details": {
+    "thinking_tokens": 232
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5710,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 720,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 5710,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5710
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns alias accumulation in a shared set on repeated decoration, not async views losing their coroutine status.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It names exactly the repaired fault: a decorated async view becomes a sync wrapper, so the handler gets an unawaited coroutine and raises ValueError.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns sharing of the exemption set through functools.wraps, which is the intended mutation change and unrelated to async views.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns which aliases are recorded as exempt on the original view, not the handling of async views.\"},{\"label\":\"R5\",\"verdict\":1,\"why\":\"It describes the async view being replaced by a sync wrapper that yields an unawaited coroutine and the ValueError from check_response, which is the repaired fault.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It concerns bound methods no longer raising AttributeError, which is a different behaviour from the async failure.\"},{\"label\":\"R7\",\"verdict\":1,\"why\":\"Though its evidence shows only the identity change, it explicitly says that decorated async views no longer keep their coroutine-function status, which is the cause of the repaired fault and would lead a developer to it.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns alias accumulation in a shared set on repeated decoration, not async views losing their coroutine status."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It names exactly the repaired fault: a decorated async view becomes a sync wrapper, so the handler gets an unawaited coroutine and raises ValueError."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns sharing of the exemption set through functools.wraps, which is the intended mutation change and unrelated to async views."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns which aliases are recorded as exempt on the original view, not the handling of async views."
+    },
+    {
+     "label": "R5",
+     "verdict": 1,
+     "why": "It describes the async view being replaced by a sync wrapper that yields an unawaited coroutine and the ValueError from check_response, which is the repaired fault."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It concerns bound methods no longer raising AttributeError, which is a different behaviour from the async failure."
+    },
+    {
+     "label": "R7",
+     "verdict": 1,
+     "why": "Though its evidence shows only the identity change, it explicitly says that decorated async views no longer keep their coroutine-function status, which is the cause of the repaired fault and would lead a developer to it."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns alias accumulation in a shared set on repeated decoration, not async views losing their coroutine status."
+     },
+     {
+      "label": "R2",
+      "verdict": 1,
+      "why": "It names exactly the repaired fault: a decorated async view becomes a sync wrapper, so the handler gets an unawaited coroutine and raises ValueError."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns sharing of the exemption set through functools.wraps, which is the intended mutation change and unrelated to async views."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It concerns which aliases are recorded as exempt on the original view, not the handling of async views."
+     },
+     {
+      "label": "R5",
+      "verdict": 1,
+      "why": "It describes the async view being replaced by a sync wrapper that yields an unawaited coroutine and the ValueError from check_response, which is the repaired fault."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It concerns bound methods no longer raising AttributeError, which is a different behaviour from the async failure."
+     },
+     {
+      "label": "R7",
+      "verdict": 1,
+      "why": "Though its evidence shows only the identity change, it explicitly says that decorated async views no longer keep their coroutine-function status, which is the cause of the repaired fault and would lead a developer to it."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.2,
+ "key": {
+  "R1": {
+   "arm": "program",
+   "place": 3,
+   "where": "_non_atomic_requests",
+   "situation": "The same view is decorated repeatedly, with different aliases or with one alias again.",
+   "before": "Aliases accumulate in the same set object. Earlier exemptions are kept and repeating an alias changes nothing.",
+   "after": "This no longer holds: AttributeError: 'function' object has no attribute '_non_atomic_requests'"
+  },
+  "R2": {
+   "arm": "plain",
+   "place": 1,
+   "where": "django/db/transaction.py, _non_atomic_requests (the new sync `wrapper`)",
+   "situation": "An `async def` view decorated with `@transaction.non_atomic_requests` (with or without `using`), served under WSGI or ASGI. This is the natural way to use an async view when ATOMIC_REQUESTS is on.",
+   "before": "The decorator returned the original coroutine function with the attribute set. `iscoroutinefunction()` in BaseHandler was True, so the view was awaited (through `async_to_sync` under WSGI) and returned its response.",
+   "after": "The decorator returns a plain synchronous function, so `iscoroutinefunction()` is False. WSGI calls it directly, and ASGI runs it through `sync_to_async`. Either way the result is an un-awaited coroutine, and `check_response` raises ValueError (\"didn't return an HttpResponse object. It returned an unawaited coroutine instead\"). Every request to such a view fails."
+  },
+  "R3": {
+   "arm": "program",
+   "place": 4,
+   "where": "_non_atomic_requests",
+   "situation": "A marked view is wrapped by another decorator that uses `functools.wraps`, and the wrapper is then marked for a further alias.",
+   "before": "The wrapper inherits the earlier exemptions and shares the set with the wrapped view, so the new alias also appears on the original view.",
+   "after": "This no longer holds: AttributeError: 'function' object has no attribute '_non_atomic_requests'"
+  },
+  "R4": {
+   "arm": "program",
+   "place": 1,
+   "where": "_non_atomic_requests",
+   "situation": "A view is marked for one alias, and the request handler has ATOMIC_REQUESTS enabled for that alias and for another one.",
+   "before": "The alias is recorded in the view's `_non_atomic_requests` set, which `BaseHandler.make_view_atomic` reads. Only that alias is exempt from per-request transactions; the other still wraps the view.",
+   "after": "This no longer holds: AttributeError: 'function' object has no attribute '_non_atomic_requests'"
+  },
+  "R5": {
+   "arm": "text",
+   "place": 1,
+   "where": "django/db/transaction.py, _non_atomic_requests (the new `wrapper`)",
+   "situation": "An `async def` view decorated with `non_atomic_requests` and served by either the WSGI or the ASGI handler. This happens even with ATOMIC_REQUESTS off.",
+   "before": "The same function object was returned, so `iscoroutinefunction(view)` stayed true. `BaseHandler` awaited it (through `async_to_sync` under WSGI) and returned its response. If an alias that wasn't exempted had ATOMIC_REQUESTS on, `make_view_atomic` raised \"You cannot use ATOMIC_REQUESTS with async views.\"",
+   "after": "The view is replaced by a plain synchronous `wrapper` that isn't marked as a coroutine function. The handler calls it as a sync view, gets back an unawaited coroutine, and `check_response` raises ValueError (\"didn't return an HttpResponse object. It returned an unawaited coroutine\"). For a non-exempt ATOMIC_REQUESTS alias, the RuntimeError is no longer raised. Instead `atomic` wraps only the creation of the coroutine, not its execution."
+  },
+  "R6": {
+   "arm": "program",
+   "place": 5,
+   "where": "_non_atomic_requests",
+   "situation": "The view is a bound method whose underlying function has not been marked before.",
+   "before": "`AttributeError` is raised, because the mark cannot be set on a bound method, and the underlying function is left unmarked.",
+   "after": "This no longer holds: Failed: DID NOT RAISE AttributeError"
+  },
+  "R7": {
+   "arm": "program",
+   "place": 2,
+   "where": "_non_atomic_requests",
+   "situation": "Any view that accepts attributes is decorated, sync or async.",
+   "before": "The very same object is returned, not a wrapper, so its identity, call behaviour and coroutine-function status are unchanged.",
+   "after": "This no longer holds: assert <function test_returns_same_object.<locals>.view at 0x7f3835699f80> is <function test_returns_same_object.<locals>.view at 0x7f3835699e40>; +  where <function test_returns_same_object.<locals>.view at 0x7f3835699f80> = <function non_atomic_requests at 0x7f3835699bc0>(<function test_returns_same_object.<locals>.view at 0x7f3835699e40>); +    where <function non_atomic_requests at 0x7f3835699bc0> = transaction.non_atomic_requests"
+  }
+ },
+ "kind": "faulty"
+}

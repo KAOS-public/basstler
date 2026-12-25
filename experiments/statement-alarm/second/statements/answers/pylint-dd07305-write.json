@@ -1,0 +1,312 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 49904,
+  "duration_api_ms": 49819,
+  "total_cost_usd": 0.1620695,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 20293,
+   "cache_read_input_tokens": 11795,
+   "output_tokens": 7971,
+   "output_tokens_details": {
+    "thinking_tokens": 3322
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20293,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7753,
+     "cache_read_input_tokens": 6803,
+     "cache_creation_input_tokens": 18482,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 18482
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"LinesChunk.__eq__\",\"situation\":\"Two chunks built from the same lines but with different file ids and start indices\",\"outcome\":\"They compare equal. File id and position play no part, and cross-file duplicate matching depends on this.\",\"check\":\"from pylint.checkers.symilar import LinesChunk\\n\\n\\ndef test_eq_ignores_origin():\\n    first = LinesChunk(\\\"a.py\\\", 0, \\\"x = 1\\\", \\\"y = 2\\\")\\n    second = LinesChunk(\\\"b.py\\\", 42, \\\"x = 1\\\", \\\"y = 2\\\")\\n    other = LinesChunk(\\\"a.py\\\", 0, \\\"x = 1\\\", \\\"z = 3\\\")\\n    assert first == second\\n    assert not first != second\\n    assert first != other\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__eq__\",\"situation\":\"A block of lines occurs more than once in a LineSet passed to hash_lineset\",\"outcome\":\"The occurrences share one dictionary key, whose value lists every starting index in ascending order.\",\"check\":\"from pylint.checkers.symilar import LineSet, hash_lineset\\n\\n\\ndef test_repeated_blocks_are_grouped():\\n    lineset = LineSet(\\\"a.py\\\", [\\\"a = 1\\\\n\\\", \\\"b = 2\\\\n\\\"] * 3)\\n    hash2index, _ = hash_lineset(lineset, 2)\\n    assert sorted(hash2index.values()) == [[0, 2, 4], [1, 3]]\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__eq__\",\"situation\":\"A chunk is compared with an object that is not a LinesChunk, including an int equal to its hash\",\"outcome\":\"The comparison is left to the other object. If that object does not handle it, the two are unequal and nothing is raised.\",\"check\":\"from pylint.checkers.symilar import LinesChunk\\n\\n\\nclass AlwaysEqual:\\n    def __eq__(self, other):\\n        return True\\n\\n\\ndef test_eq_with_foreign_types():\\n    chunk = LinesChunk(\\\"a.py\\\", 0, \\\"x = 1\\\")\\n    assert chunk.__eq__(hash(chunk)) is NotImplemented\\n    assert chunk != hash(chunk)\\n    assert chunk != None\\n    assert chunk == AlwaysEqual()\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__eq__\",\"situation\":\"Two chunks have different line-hash sums that hash() maps to the same value (sums -1 and -2)\",\"outcome\":\"They are unequal and stay separate dictionary keys, because equality uses the stored sum and not the result of hash().\",\"check\":\"from pylint.checkers.symilar import LinesChunk\\n\\n\\ndef test_eq_uses_sum_not_hash():\\n    minus_one = LinesChunk(\\\"a.py\\\", 0, 1, -2)\\n    minus_two = LinesChunk(\\\"a.py\\\", 0, -2)\\n    assert hash(minus_one) == hash(minus_two)\\n    assert minus_one != minus_two\\n    assert len({minus_one, minus_two}) == 2\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__hash__\",\"situation\":\"LineSets from two different files contain the same block and their hash_lineset results are intersected or cross-indexed\",\"outcome\":\"A key taken from one file's result finds the matching entry in the other's, so set and dict operations match blocks across files.\",\"check\":\"from pylint.checkers.symilar import LineSet, hash_lineset\\n\\n\\ndef test_keys_match_across_files():\\n    first, _ = hash_lineset(LineSet(\\\"a.py\\\", [\\\"a = 1\\\\n\\\", \\\"b = 2\\\\n\\\"]), 2)\\n    second, _ = hash_lineset(LineSet(\\\"b.py\\\", [\\\"z = 0\\\\n\\\", \\\"a = 1\\\\n\\\", \\\"b = 2\\\\n\\\"]), 2)\\n    common = set(first) & set(second)\\n    assert len(common) == 1\\n    key = common.pop()\\n    assert first[key] == [0]\\n    assert second[key] == [1]\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__hash__\",\"situation\":\"The sum of the line hashes is larger than a machine-sized integer\",\"outcome\":\"hash() still succeeds, and equal chunks still find each other in a dictionary.\",\"check\":\"import sys\\n\\nfrom pylint.checkers.symilar import LinesChunk\\n\\n\\ndef test_hash_of_oversized_sum():\\n    lines = [\\\"some line of code\\\"] * 100_000\\n    first = LinesChunk(\\\"a.py\\\", 0, *lines)\\n    second = LinesChunk(\\\"b.py\\\", 5, *lines)\\n    assert abs(first._hash) > sys.maxsize\\n    assert hash(first) == hash(second)\\n    assert {first: \\\"found\\\"}[second] == \\\"found\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__hash__\",\"situation\":\"The same lines are hashed in processes with different string hash seeds\",\"outcome\":\"The hash differs between processes, so it must not be stored or exchanged between them. Parallel runs pass LineSets and recompute the chunks.\",\"check\":\"import os\\nimport subprocess\\nimport sys\\n\\n\\ndef test_hash_depends_on_process_seed():\\n    code = (\\n        \\\"from pylint.checkers.symilar import LinesChunk;\\\"\\n        \\\"print(hash(LinesChunk('a.py', 0, 'x = 1')))\\\"\\n    )\\n    results = [\\n        subprocess.check_output(\\n            [sys.executable, \\\"-c\\\", code], env={**os.environ, \\\"PYTHONHASHSEED\\\": seed}\\n        )\\n        for seed in (\\\"1\\\", \\\"2\\\")\\n    ]\\n    assert results[0] != results[1]\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__init__\",\"situation\":\"The same lines are given in a different order\",\"outcome\":\"The chunks are equal and hash alike. A match therefore does not prove the blocks are identical, and later stages cannot assume it does.\",\"check\":\"from pylint.checkers.symilar import LinesChunk\\n\\n\\ndef test_line_order_is_ignored():\\n    first = LinesChunk(\\\"a.py\\\", 0, \\\"a = 1\\\", \\\"b = 2\\\", \\\"c = 3\\\")\\n    second = LinesChunk(\\\"a.py\\\", 0, \\\"c = 3\\\", \\\"a = 1\\\", \\\"b = 2\\\")\\n    assert first == second\\n    assert hash(first) == hash(second)\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__init__\",\"situation\":\"A line is repeated within a chunk\",\"outcome\":\"Each repetition counts, so chunks that differ only in how often a non-empty line appears are unequal.\",\"check\":\"from pylint.checkers.symilar import LinesChunk\\n\\n\\ndef test_repeated_lines_count():\\n    once = LinesChunk(\\\"a.py\\\", 0, \\\"a = 1\\\", \\\"b = 2\\\")\\n    twice = LinesChunk(\\\"a.py\\\", 0, \\\"a = 1\\\", \\\"a = 1\\\", \\\"b = 2\\\")\\n    assert once != twice\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__init__\",\"situation\":\"The num_line argument, which hash_lineset fills with a position in the stripped lines\",\"outcome\":\"It is kept unchanged as _index, which Symilar._find_common uses as a sort key to process common chunks in order of position.\",\"check\":\"from pylint.checkers.symilar import LineSet, hash_lineset\\n\\n\\ndef test_index_is_stripped_line_position():\\n    lineset = LineSet(\\\"a.py\\\", [\\\"\\\\n\\\", \\\"a = 1\\\\n\\\", \\\"\\\\n\\\", \\\"b = 2\\\\n\\\", \\\"c = 3\\\\n\\\"])\\n    hash2index, _ = hash_lineset(lineset, 2)\\n    assert sorted(key._index for key in hash2index) == [0, 1]\\n    for key, indices in hash2index.items():\\n        assert key._index == indices[0]\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__init__\",\"situation\":\"After construction from line objects\",\"outcome\":\"The chunk keeps no reference to the lines, only what it computed from them.\",\"check\":\"import gc\\nimport weakref\\n\\nfrom pylint.checkers.symilar import LinesChunk\\n\\n\\nclass Line:\\n    pass\\n\\n\\ndef test_lines_are_not_retained():\\n    line = Line()\\n    ref = weakref.ref(line)\\n    chunk = LinesChunk(\\\"a.py\\\", 0, line)\\n    del line\\n    gc.collect()\\n    assert ref() is None\\n    assert chunk == chunk\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__init__\",\"situation\":\"A list of lines is passed as one argument instead of being unpacked\",\"outcome\":\"TypeError is raised at construction because the list is unhashable.\",\"check\":\"import pytest\\n\\nfrom pylint.checkers.symilar import LinesChunk\\n\\n\\ndef test_unhashable_line_raises():\\n    with pytest.raises(TypeError):\\n        LinesChunk(\\\"a.py\\\", 0, [\\\"a = 1\\\", \\\"b = 2\\\"])\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__repr__\",\"situation\":\"repr() of a chunk\",\"outcome\":\"It gives a one-line form naming the file id, start index and line-hash sum: <LinesChunk object for file ID (INDEX, SUM)>.\",\"check\":\"from pylint.checkers.symilar import LinesChunk\\n\\n\\ndef test_repr_format():\\n    chunk = LinesChunk(\\\"pkg/mod.py\\\", 7, \\\"x = 1\\\")\\n    expected = f\\\"<LinesChunk object for file pkg/mod.py (7, {hash('x = 1')})>\\\"\\n    assert repr(chunk) == expected\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__repr__\",\"situation\":\"The line-hash sum is too large for hash() to return unchanged\",\"outcome\":\"repr shows the full stored sum, the value equality uses, not the reduced result of hash().\",\"check\":\"from pylint.checkers.symilar import LinesChunk\\n\\n\\ndef test_repr_shows_full_sum():\\n    line = \\\"some line of code\\\"\\n    chunk = LinesChunk(\\\"a.py\\\", 0, *[line] * 100_000)\\n    assert repr(chunk).endswith(f\\\"(0, {hash(line) * 100_000})>\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__repr__\",\"situation\":\"The file id contains spaces, parentheses or a newline\",\"outcome\":\"It is inserted as is, without quoting or escaping, so the output can span lines and is not safe to parse.\",\"check\":\"from pylint.checkers.symilar import LinesChunk\\n\\n\\ndef test_repr_does_not_escape_file_id():\\n    file_id = \\\"my dir (1)\\\\nmod.py\\\"\\n    chunk = LinesChunk(file_id, 0, \\\"x\\\")\\n    assert f\\\"for file {file_id} (0, \\\" in repr(chunk)\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__str__\",\"situation\":\"str() or f-string formatting of a chunk\",\"outcome\":\"It gives two lines: the file id and start index, ending in a space, then 'Hash is SUM', with no final newline.\",\"check\":\"from pylint.checkers.symilar import LinesChunk\\n\\n\\ndef test_str_format():\\n    chunk = LinesChunk(\\\"pkg/mod.py\\\", 7, \\\"x = 1\\\")\\n    expected = (\\n        \\\"LinesChunk object for file pkg/mod.py, starting at line 7 \\\\n\\\"\\n        f\\\"Hash is {hash('x = 1')}\\\"\\n    )\\n    assert str(chunk) == expected\\n    assert f\\\"{chunk}\\\" == expected\\n\",\"why_no_check\":\"\"},{\"function\":\"LinesChunk.__str__\",\"situation\":\"A chunk produced by hash_lineset from a file in which blank lines precede the block\",\"outcome\":\"The number after 'starting at line' is the 0-based position among the stripped lines, not the line number in the source file.\",\"check\":\"from pylint.checkers.symilar import LineSet, hash_lineset\\n\\n\\ndef test_str_reports_stripped_index():\\n    lineset = LineSet(\\\"a.py\\\", [\\\"\\\\n\\\", \\\"\\\\n\\\", \\\"\\\\n\\\", \\\"a = 1\\\\n\\\", \\\"b = 2\\\\n\\\"])\\n    hash2index, _ = hash_lineset(lineset, 2)\\n    (chunk,) = hash2index\\n    assert \\\"for file a.py, starting at line 0 \\\\n\\\" in str(chunk)\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "LinesChunk.__eq__",
+     "situation": "Two chunks built from the same lines but with different file ids and start indices",
+     "outcome": "They compare equal. File id and position play no part, and cross-file duplicate matching depends on this.",
+     "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_eq_ignores_origin():\n    first = LinesChunk(\"a.py\", 0, \"x = 1\", \"y = 2\")\n    second = LinesChunk(\"b.py\", 42, \"x = 1\", \"y = 2\")\n    other = LinesChunk(\"a.py\", 0, \"x = 1\", \"z = 3\")\n    assert first == second\n    assert not first != second\n    assert first != other\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__eq__",
+     "situation": "A block of lines occurs more than once in a LineSet passed to hash_lineset",
+     "outcome": "The occurrences share one dictionary key, whose value lists every starting index in ascending order.",
+     "check": "from pylint.checkers.symilar import LineSet, hash_lineset\n\n\ndef test_repeated_blocks_are_grouped():\n    lineset = LineSet(\"a.py\", [\"a = 1\\n\", \"b = 2\\n\"] * 3)\n    hash2index, _ = hash_lineset(lineset, 2)\n    assert sorted(hash2index.values()) == [[0, 2, 4], [1, 3]]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__eq__",
+     "situation": "A chunk is compared with an object that is not a LinesChunk, including an int equal to its hash",
+     "outcome": "The comparison is left to the other object. If that object does not handle it, the two are unequal and nothing is raised.",
+     "check": "from pylint.checkers.symilar import LinesChunk\n\n\nclass AlwaysEqual:\n    def __eq__(self, other):\n        return True\n\n\ndef test_eq_with_foreign_types():\n    chunk = LinesChunk(\"a.py\", 0, \"x = 1\")\n    assert chunk.__eq__(hash(chunk)) is NotImplemented\n    assert chunk != hash(chunk)\n    assert chunk != None\n    assert chunk == AlwaysEqual()\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__eq__",
+     "situation": "Two chunks have different line-hash sums that hash() maps to the same value (sums -1 and -2)",
+     "outcome": "They are unequal and stay separate dictionary keys, because equality uses the stored sum and not the result of hash().",
+     "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_eq_uses_sum_not_hash():\n    minus_one = LinesChunk(\"a.py\", 0, 1, -2)\n    minus_two = LinesChunk(\"a.py\", 0, -2)\n    assert hash(minus_one) == hash(minus_two)\n    assert minus_one != minus_two\n    assert len({minus_one, minus_two}) == 2\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__hash__",
+     "situation": "LineSets from two different files contain the same block and their hash_lineset results are intersected or cross-indexed",
+     "outcome": "A key taken from one file's result finds the matching entry in the other's, so set and dict operations match blocks across files.",
+     "check": "from pylint.checkers.symilar import LineSet, hash_lineset\n\n\ndef test_keys_match_across_files():\n    first, _ = hash_lineset(LineSet(\"a.py\", [\"a = 1\\n\", \"b = 2\\n\"]), 2)\n    second, _ = hash_lineset(LineSet(\"b.py\", [\"z = 0\\n\", \"a = 1\\n\", \"b = 2\\n\"]), 2)\n    common = set(first) & set(second)\n    assert len(common) == 1\n    key = common.pop()\n    assert first[key] == [0]\n    assert second[key] == [1]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__hash__",
+     "situation": "The sum of the line hashes is larger than a machine-sized integer",
+     "outcome": "hash() still succeeds, and equal chunks still find each other in a dictionary.",
+     "check": "import sys\n\nfrom pylint.checkers.symilar import LinesChunk\n\n\ndef test_hash_of_oversized_sum():\n    lines = [\"some line of code\"] * 100_000\n    first = LinesChunk(\"a.py\", 0, *lines)\n    second = LinesChunk(\"b.py\", 5, *lines)\n    assert abs(first._hash) > sys.maxsize\n    assert hash(first) == hash(second)\n    assert {first: \"found\"}[second] == \"found\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__hash__",
+     "situation": "The same lines are hashed in processes with different string hash seeds",
+     "outcome": "The hash differs between processes, so it must not be stored or exchanged between them. Parallel runs pass LineSets and recompute the chunks.",
+     "check": "import os\nimport subprocess\nimport sys\n\n\ndef test_hash_depends_on_process_seed():\n    code = (\n        \"from pylint.checkers.symilar import LinesChunk;\"\n        \"print(hash(LinesChunk('a.py', 0, 'x = 1')))\"\n    )\n    results = [\n        subprocess.check_output(\n            [sys.executable, \"-c\", code], env={**os.environ, \"PYTHONHASHSEED\": seed}\n        )\n        for seed in (\"1\", \"2\")\n    ]\n    assert results[0] != results[1]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__init__",
+     "situation": "The same lines are given in a different order",
+     "outcome": "The chunks are equal and hash alike. A match therefore does not prove the blocks are identical, and later stages cannot assume it does.",
+     "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_line_order_is_ignored():\n    first = LinesChunk(\"a.py\", 0, \"a = 1\", \"b = 2\", \"c = 3\")\n    second = LinesChunk(\"a.py\", 0, \"c = 3\", \"a = 1\", \"b = 2\")\n    assert first == second\n    assert hash(first) == hash(second)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__init__",
+     "situation": "A line is repeated within a chunk",
+     "outcome": "Each repetition counts, so chunks that differ only in how often a non-empty line appears are unequal.",
+     "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_repeated_lines_count():\n    once = LinesChunk(\"a.py\", 0, \"a = 1\", \"b = 2\")\n    twice = LinesChunk(\"a.py\", 0, \"a = 1\", \"a = 1\", \"b = 2\")\n    assert once != twice\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__init__",
+     "situation": "The num_line argument, which hash_lineset fills with a position in the stripped lines",
+     "outcome": "It is kept unchanged as _index, which Symilar._find_common uses as a sort key to process common chunks in order of position.",
+     "check": "from pylint.checkers.symilar import LineSet, hash_lineset\n\n\ndef test_index_is_stripped_line_position():\n    lineset = LineSet(\"a.py\", [\"\\n\", \"a = 1\\n\", \"\\n\", \"b = 2\\n\", \"c = 3\\n\"])\n    hash2index, _ = hash_lineset(lineset, 2)\n    assert sorted(key._index for key in hash2index) == [0, 1]\n    for key, indices in hash2index.items():\n        assert key._index == indices[0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__init__",
+     "situation": "After construction from line objects",
+     "outcome": "The chunk keeps no reference to the lines, only what it computed from them.",
+     "check": "import gc\nimport weakref\n\nfrom pylint.checkers.symilar import LinesChunk\n\n\nclass Line:\n    pass\n\n\ndef test_lines_are_not_retained():\n    line = Line()\n    ref = weakref.ref(line)\n    chunk = LinesChunk(\"a.py\", 0, line)\n    del line\n    gc.collect()\n    assert ref() is None\n    assert chunk == chunk\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__init__",
+     "situation": "A list of lines is passed as one argument instead of being unpacked",
+     "outcome": "TypeError is raised at construction because the list is unhashable.",
+     "check": "import pytest\n\nfrom pylint.checkers.symilar import LinesChunk\n\n\ndef test_unhashable_line_raises():\n    with pytest.raises(TypeError):\n        LinesChunk(\"a.py\", 0, [\"a = 1\", \"b = 2\"])\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__repr__",
+     "situation": "repr() of a chunk",
+     "outcome": "It gives a one-line form naming the file id, start index and line-hash sum: <LinesChunk object for file ID (INDEX, SUM)>.",
+     "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_repr_format():\n    chunk = LinesChunk(\"pkg/mod.py\", 7, \"x = 1\")\n    expected = f\"<LinesChunk object for file pkg/mod.py (7, {hash('x = 1')})>\"\n    assert repr(chunk) == expected\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__repr__",
+     "situation": "The line-hash sum is too large for hash() to return unchanged",
+     "outcome": "repr shows the full stored sum, the value equality uses, not the reduced result of hash().",
+     "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_repr_shows_full_sum():\n    line = \"some line of code\"\n    chunk = LinesChunk(\"a.py\", 0, *[line] * 100_000)\n    assert repr(chunk).endswith(f\"(0, {hash(line) * 100_000})>\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__repr__",
+     "situation": "The file id contains spaces, parentheses or a newline",
+     "outcome": "It is inserted as is, without quoting or escaping, so the output can span lines and is not safe to parse.",
+     "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_repr_does_not_escape_file_id():\n    file_id = \"my dir (1)\\nmod.py\"\n    chunk = LinesChunk(file_id, 0, \"x\")\n    assert f\"for file {file_id} (0, \" in repr(chunk)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__str__",
+     "situation": "str() or f-string formatting of a chunk",
+     "outcome": "It gives two lines: the file id and start index, ending in a space, then 'Hash is SUM', with no final newline.",
+     "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_str_format():\n    chunk = LinesChunk(\"pkg/mod.py\", 7, \"x = 1\")\n    expected = (\n        \"LinesChunk object for file pkg/mod.py, starting at line 7 \\n\"\n        f\"Hash is {hash('x = 1')}\"\n    )\n    assert str(chunk) == expected\n    assert f\"{chunk}\" == expected\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LinesChunk.__str__",
+     "situation": "A chunk produced by hash_lineset from a file in which blank lines precede the block",
+     "outcome": "The number after 'starting at line' is the 0-based position among the stripped lines, not the line number in the source file.",
+     "check": "from pylint.checkers.symilar import LineSet, hash_lineset\n\n\ndef test_str_reports_stripped_index():\n    lineset = LineSet(\"a.py\", [\"\\n\", \"\\n\", \"\\n\", \"a = 1\\n\", \"b = 2\\n\"])\n    hash2index, _ = hash_lineset(lineset, 2)\n    (chunk,) = hash2index\n    assert \"for file a.py, starting at line 0 \\n\" in str(chunk)\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pylint/checkers/symilar.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "LinesChunk|_hash\\b|_fileid|_index\\b",
+    "output_mode": "content",
+    "glob": "**/*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "LinesChunk.__eq__",
+      "situation": "Two chunks built from the same lines but with different file ids and start indices",
+      "outcome": "They compare equal. File id and position play no part, and cross-file duplicate matching depends on this.",
+      "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_eq_ignores_origin():\n    first = LinesChunk(\"a.py\", 0, \"x = 1\", \"y = 2\")\n    second = LinesChunk(\"b.py\", 42, \"x = 1\", \"y = 2\")\n    other = LinesChunk(\"a.py\", 0, \"x = 1\", \"z = 3\")\n    assert first == second\n    assert not first != second\n    assert first != other\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__eq__",
+      "situation": "A block of lines occurs more than once in a LineSet passed to hash_lineset",
+      "outcome": "The occurrences share one dictionary key, whose value lists every starting index in ascending order.",
+      "check": "from pylint.checkers.symilar import LineSet, hash_lineset\n\n\ndef test_repeated_blocks_are_grouped():\n    lineset = LineSet(\"a.py\", [\"a = 1\\n\", \"b = 2\\n\"] * 3)\n    hash2index, _ = hash_lineset(lineset, 2)\n    assert sorted(hash2index.values()) == [[0, 2, 4], [1, 3]]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__eq__",
+      "situation": "A chunk is compared with an object that is not a LinesChunk, including an int equal to its hash",
+      "outcome": "The comparison is left to the other object. If that object does not handle it, the two are unequal and nothing is raised.",
+      "check": "from pylint.checkers.symilar import LinesChunk\n\n\nclass AlwaysEqual:\n    def __eq__(self, other):\n        return True\n\n\ndef test_eq_with_foreign_types():\n    chunk = LinesChunk(\"a.py\", 0, \"x = 1\")\n    assert chunk.__eq__(hash(chunk)) is NotImplemented\n    assert chunk != hash(chunk)\n    assert chunk != None\n    assert chunk == AlwaysEqual()\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__eq__",
+      "situation": "Two chunks have different line-hash sums that hash() maps to the same value (sums -1 and -2)",
+      "outcome": "They are unequal and stay separate dictionary keys, because equality uses the stored sum and not the result of hash().",
+      "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_eq_uses_sum_not_hash():\n    minus_one = LinesChunk(\"a.py\", 0, 1, -2)\n    minus_two = LinesChunk(\"a.py\", 0, -2)\n    assert hash(minus_one) == hash(minus_two)\n    assert minus_one != minus_two\n    assert len({minus_one, minus_two}) == 2\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__hash__",
+      "situation": "LineSets from two different files contain the same block and their hash_lineset results are intersected or cross-indexed",
+      "outcome": "A key taken from one file's result finds the matching entry in the other's, so set and dict operations match blocks across files.",
+      "check": "from pylint.checkers.symilar import LineSet, hash_lineset\n\n\ndef test_keys_match_across_files():\n    first, _ = hash_lineset(LineSet(\"a.py\", [\"a = 1\\n\", \"b = 2\\n\"]), 2)\n    second, _ = hash_lineset(LineSet(\"b.py\", [\"z = 0\\n\", \"a = 1\\n\", \"b = 2\\n\"]), 2)\n    common = set(first) & set(second)\n    assert len(common) == 1\n    key = common.pop()\n    assert first[key] == [0]\n    assert second[key] == [1]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__hash__",
+      "situation": "The sum of the line hashes is larger than a machine-sized integer",
+      "outcome": "hash() still succeeds, and equal chunks still find each other in a dictionary.",
+      "check": "import sys\n\nfrom pylint.checkers.symilar import LinesChunk\n\n\ndef test_hash_of_oversized_sum():\n    lines = [\"some line of code\"] * 100_000\n    first = LinesChunk(\"a.py\", 0, *lines)\n    second = LinesChunk(\"b.py\", 5, *lines)\n    assert abs(first._hash) > sys.maxsize\n    assert hash(first) == hash(second)\n    assert {first: \"found\"}[second] == \"found\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__hash__",
+      "situation": "The same lines are hashed in processes with different string hash seeds",
+      "outcome": "The hash differs between processes, so it must not be stored or exchanged between them. Parallel runs pass LineSets and recompute the chunks.",
+      "check": "import os\nimport subprocess\nimport sys\n\n\ndef test_hash_depends_on_process_seed():\n    code = (\n        \"from pylint.checkers.symilar import LinesChunk;\"\n        \"print(hash(LinesChunk('a.py', 0, 'x = 1')))\"\n    )\n    results = [\n        subprocess.check_output(\n            [sys.executable, \"-c\", code], env={**os.environ, \"PYTHONHASHSEED\": seed}\n        )\n        for seed in (\"1\", \"2\")\n    ]\n    assert results[0] != results[1]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__init__",
+      "situation": "The same lines are given in a different order",
+      "outcome": "The chunks are equal and hash alike. A match therefore does not prove the blocks are identical, and later stages cannot assume it does.",
+      "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_line_order_is_ignored():\n    first = LinesChunk(\"a.py\", 0, \"a = 1\", \"b = 2\", \"c = 3\")\n    second = LinesChunk(\"a.py\", 0, \"c = 3\", \"a = 1\", \"b = 2\")\n    assert first == second\n    assert hash(first) == hash(second)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__init__",
+      "situation": "A line is repeated within a chunk",
+      "outcome": "Each repetition counts, so chunks that differ only in how often a non-empty line appears are unequal.",
+      "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_repeated_lines_count():\n    once = LinesChunk(\"a.py\", 0, \"a = 1\", \"b = 2\")\n    twice = LinesChunk(\"a.py\", 0, \"a = 1\", \"a = 1\", \"b = 2\")\n    assert once != twice\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__init__",
+      "situation": "The num_line argument, which hash_lineset fills with a position in the stripped lines",
+      "outcome": "It is kept unchanged as _index, which Symilar._find_common uses as a sort key to process common chunks in order of position.",
+      "check": "from pylint.checkers.symilar import LineSet, hash_lineset\n\n\ndef test_index_is_stripped_line_position():\n    lineset = LineSet(\"a.py\", [\"\\n\", \"a = 1\\n\", \"\\n\", \"b = 2\\n\", \"c = 3\\n\"])\n    hash2index, _ = hash_lineset(lineset, 2)\n    assert sorted(key._index for key in hash2index) == [0, 1]\n    for key, indices in hash2index.items():\n        assert key._index == indices[0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__init__",
+      "situation": "After construction from line objects",
+      "outcome": "The chunk keeps no reference to the lines, only what it computed from them.",
+      "check": "import gc\nimport weakref\n\nfrom pylint.checkers.symilar import LinesChunk\n\n\nclass Line:\n    pass\n\n\ndef test_lines_are_not_retained():\n    line = Line()\n    ref = weakref.ref(line)\n    chunk = LinesChunk(\"a.py\", 0, line)\n    del line\n    gc.collect()\n    assert ref() is None\n    assert chunk == chunk\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__init__",
+      "situation": "A list of lines is passed as one argument instead of being unpacked",
+      "outcome": "TypeError is raised at construction because the list is unhashable.",
+      "check": "import pytest\n\nfrom pylint.checkers.symilar import LinesChunk\n\n\ndef test_unhashable_line_raises():\n    with pytest.raises(TypeError):\n        LinesChunk(\"a.py\", 0, [\"a = 1\", \"b = 2\"])\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__repr__",
+      "situation": "repr() of a chunk",
+      "outcome": "It gives a one-line form naming the file id, start index and line-hash sum: <LinesChunk object for file ID (INDEX, SUM)>.",
+      "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_repr_format():\n    chunk = LinesChunk(\"pkg/mod.py\", 7, \"x = 1\")\n    expected = f\"<LinesChunk object for file pkg/mod.py (7, {hash('x = 1')})>\"\n    assert repr(chunk) == expected\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__repr__",
+      "situation": "The line-hash sum is too large for hash() to return unchanged",
+      "outcome": "repr shows the full stored sum, the value equality uses, not the reduced result of hash().",
+      "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_repr_shows_full_sum():\n    line = \"some line of code\"\n    chunk = LinesChunk(\"a.py\", 0, *[line] * 100_000)\n    assert repr(chunk).endswith(f\"(0, {hash(line) * 100_000})>\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__repr__",
+      "situation": "The file id contains spaces, parentheses or a newline",
+      "outcome": "It is inserted as is, without quoting or escaping, so the output can span lines and is not safe to parse.",
+      "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_repr_does_not_escape_file_id():\n    file_id = \"my dir (1)\\nmod.py\"\n    chunk = LinesChunk(file_id, 0, \"x\")\n    assert f\"for file {file_id} (0, \" in repr(chunk)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__str__",
+      "situation": "str() or f-string formatting of a chunk",
+      "outcome": "It gives two lines: the file id and start index, ending in a space, then 'Hash is SUM', with no final newline.",
+      "check": "from pylint.checkers.symilar import LinesChunk\n\n\ndef test_str_format():\n    chunk = LinesChunk(\"pkg/mod.py\", 7, \"x = 1\")\n    expected = (\n        \"LinesChunk object for file pkg/mod.py, starting at line 7 \\n\"\n        f\"Hash is {hash('x = 1')}\"\n    )\n    assert str(chunk) == expected\n    assert f\"{chunk}\" == expected\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LinesChunk.__str__",
+      "situation": "A chunk produced by hash_lineset from a file in which blank lines precede the block",
+      "outcome": "The number after 'starting at line' is the 0-based position among the stripped lines, not the line number in the source file.",
+      "check": "from pylint.checkers.symilar import LineSet, hash_lineset\n\n\ndef test_str_reports_stripped_index():\n    lineset = LineSet(\"a.py\", [\"\\n\", \"\\n\", \"\\n\", \"a = 1\\n\", \"b = 2\\n\"])\n    hash2index, _ = hash_lineset(lineset, 2)\n    (chunk,) = hash2index\n    assert \"for file a.py, starting at line 0 \\n\" in str(chunk)\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 50.6
+}

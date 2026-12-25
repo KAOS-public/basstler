@@ -1,0 +1,98 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 12226,
+  "duration_api_ms": 12161,
+  "total_cost_usd": 0.0562865,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 9443,
+   "cache_read_input_tokens": 24225,
+   "output_tokens": 1608,
+   "output_tokens_details": {
+    "thinking_tokens": 865
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9443,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 656,
+     "cache_read_input_tokens": 11739,
+     "cache_creation_input_tokens": 2680,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2680
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"django/db/transaction.py, _non_atomic_requests (the new sync `wrapper`)\",\"situation\":\"An `async def` view decorated with `@transaction.non_atomic_requests` (with or without `using`), served under WSGI or ASGI. This is the natural way to use an async view when ATOMIC_REQUESTS is on.\",\"before\":\"The decorator returned the original coroutine function with the attribute set. `iscoroutinefunction()` in BaseHandler was True, so the view was awaited (through `async_to_sync` under WSGI) and returned its response.\",\"after\":\"The decorator returns a plain synchronous function, so `iscoroutinefunction()` is False. WSGI calls it directly, and ASGI runs it through `sync_to_async`. Either way the result is an un-awaited coroutine, and `check_response` raises ValueError (\\\"didn't return an HttpResponse object. It returned an unawaited coroutine instead\\\"). Every request to such a view fails.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "django/db/transaction.py, _non_atomic_requests (the new sync `wrapper`)",
+     "situation": "An `async def` view decorated with `@transaction.non_atomic_requests` (with or without `using`), served under WSGI or ASGI. This is the natural way to use an async view when ATOMIC_REQUESTS is on.",
+     "before": "The decorator returned the original coroutine function with the attribute set. `iscoroutinefunction()` in BaseHandler was True, so the view was awaited (through `async_to_sync` under WSGI) and returned its response.",
+     "after": "The decorator returns a plain synchronous function, so `iscoroutinefunction()` is False. WSGI calls it directly, and ASGI runs it through `sync_to_async`. Either way the result is an un-awaited coroutine, and `check_response` raises ValueError (\"didn't return an HttpResponse object. It returned an unawaited coroutine instead\"). Every request to such a view fails."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "non_atomic_requests",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "iscoroutinefunction|def make_view_atomic",
+    "path": "django/core/handlers",
+    "output_mode": "content",
+    "-A": 15
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/core/handlers/base.py",
+    "offset": 180,
+    "limit": 145
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "django/db/transaction.py, _non_atomic_requests (the new sync `wrapper`)",
+      "situation": "An `async def` view decorated with `@transaction.non_atomic_requests` (with or without `using`), served under WSGI or ASGI. This is the natural way to use an async view when ATOMIC_REQUESTS is on.",
+      "before": "The decorator returned the original coroutine function with the attribute set. `iscoroutinefunction()` in BaseHandler was True, so the view was awaited (through `async_to_sync` under WSGI) and returned its response.",
+      "after": "The decorator returns a plain synchronous function, so `iscoroutinefunction()` is False. WSGI calls it directly, and ASGI runs it through `sync_to_async`. Either way the result is an un-awaited coroutine, and `check_response` raises ValueError (\"didn't return an HttpResponse object. It returned an unawaited coroutine instead\"). Every request to such a view fails."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.9,
+ "case": "django-bdbda29",
+ "arm": "plain"
+}

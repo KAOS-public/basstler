@@ -1,0 +1,30 @@
+{
+ "read by": "the session that ran the experiment, knowing the repairs; checked by nobody",
+ "question": "Does one of the statements, as text, say the behaviour that the fault breaks?",
+ "yes": {
+  "django-537c6df": "Statement 10 says that an import error raised by the settings module's own code reaches the caller unwrapped. Its check only imports a module that does not exist, which the change wraps on purpose."
+ },
+ "close, but another situation": {
+  "agents-d33794a": "1: a failed entry leaves no listener behind; the fault is that it is removed too late.",
+  "scrapy-a0e3b34": "12: the estimate of a request whose body goes to a file is released; the fault is that it counts while the transfer runs.",
+  "nicegui-cb94767": "9: default props are used for the step; the fault is in default props for the bounds.",
+  "agents-b62fc86": "3: any payload counts as an envelope; the check tries wrong types, not non-ASCII text."
+ },
+ "no": [
+  "narwhals-7dc193c",
+  "pypdf-6353efe",
+  "pypdf-8cd1b79",
+  "pypdf-a3061e3",
+  "fastmcp-edc991e",
+  "agents-2e66aa0",
+  "fastmcp-b5c9b56",
+  "fastmcp-9f5d434",
+  "fastmcp-21dc2a0",
+  "agents-6d1e385",
+  "mypy-b645e06",
+  "nicegui-0aaceaf",
+  "agents-2097fa5",
+  "sqlalchemy-6793728",
+  "agents-28d9e74"
+ ]
+}

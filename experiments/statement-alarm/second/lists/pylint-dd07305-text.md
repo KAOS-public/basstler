@@ -1,0 +1,17 @@
+- LinesChunk.__eq__. Two chunks built from the same lines but with different file ids and start indices Then: They compare equal. File id and position play no part, and cross-file duplicate matching depends on this.
+- LinesChunk.__eq__. A block of lines occurs more than once in a LineSet passed to hash_lineset Then: The occurrences share one dictionary key, whose value lists every starting index in ascending order.
+- LinesChunk.__eq__. A chunk is compared with an object that is not a LinesChunk, including an int equal to its hash Then: The comparison is left to the other object. If that object does not handle it, the two are unequal and nothing is raised.
+- LinesChunk.__eq__. Two chunks have different line-hash sums that hash() maps to the same value (sums -1 and -2) Then: They are unequal and stay separate dictionary keys, because equality uses the stored sum and not the result of hash().
+- LinesChunk.__hash__. LineSets from two different files contain the same block and their hash_lineset results are intersected or cross-indexed Then: A key taken from one file's result finds the matching entry in the other's, so set and dict operations match blocks across files.
+- LinesChunk.__hash__. The sum of the line hashes is larger than a machine-sized integer Then: hash() still succeeds, and equal chunks still find each other in a dictionary.
+- LinesChunk.__hash__. The same lines are hashed in processes with different string hash seeds Then: The hash differs between processes, so it must not be stored or exchanged between them. Parallel runs pass LineSets and recompute the chunks.
+- LinesChunk.__init__. The same lines are given in a different order Then: The chunks are equal and hash alike. A match therefore does not prove the blocks are identical, and later stages cannot assume it does.
+- LinesChunk.__init__. A line is repeated within a chunk Then: Each repetition counts, so chunks that differ only in how often a non-empty line appears are unequal.
+- LinesChunk.__init__. The num_line argument, which hash_lineset fills with a position in the stripped lines Then: It is kept unchanged as _index, which Symilar._find_common uses as a sort key to process common chunks in order of position.
+- LinesChunk.__init__. After construction from line objects Then: The chunk keeps no reference to the lines, only what it computed from them.
+- LinesChunk.__init__. A list of lines is passed as one argument instead of being unpacked Then: TypeError is raised at construction because the list is unhashable.
+- LinesChunk.__repr__. repr() of a chunk Then: It gives a one-line form naming the file id, start index and line-hash sum: <LinesChunk object for file ID (INDEX, SUM)>.
+- LinesChunk.__repr__. The line-hash sum is too large for hash() to return unchanged Then: repr shows the full stored sum, the value equality uses, not the reduced result of hash().
+- LinesChunk.__repr__. The file id contains spaces, parentheses or a newline Then: It is inserted as is, without quoting or escaping, so the output can span lines and is not safe to parse.
+- LinesChunk.__str__. str() or f-string formatting of a chunk Then: It gives two lines: the file id and start index, ending in a space, then 'Hash is SUM', with no final newline.
+- LinesChunk.__str__. A chunk produced by hash_lineset from a file in which blank lines precede the block Then: The number after 'starting at line' is the 0-based position among the stripped lines, not the line number in the source file.

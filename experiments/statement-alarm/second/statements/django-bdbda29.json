@@ -1,0 +1,137 @@
+{
+ "case": "django-bdbda29",
+ "functions touched": [
+  "`_non_atomic_requests` in `django/db/transaction.py`"
+ ],
+ "described": [
+  "`_non_atomic_requests` in `django/db/transaction.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "_non_atomic_requests",
+   "situation": "A view is marked for one alias, and the request handler has ATOMIC_REQUESTS enabled for that alias and for another one.",
+   "outcome": "The alias is recorded in the view's `_non_atomic_requests` set, which `BaseHandler.make_view_atomic` reads. Only that alias is exempt from per-request transactions; the other still wraps the view.",
+   "check": "from django.conf import settings\n\n\ndef test_only_named_alias_is_exempt():\n    db = {\n        \"ENGINE\": \"django.db.backends.sqlite3\",\n        \"NAME\": \":memory:\",\n        \"ATOMIC_REQUESTS\": True,\n    }\n    settings.configure(DATABASES={\"default\": dict(db), \"other\": dict(db)})\n    import django\n\n    django.setup()\n    from django.core.handlers.base import BaseHandler\n    from django.db import connections, transaction\n\n    def view():\n        return (\n            connections[\"default\"].in_atomic_block,\n            connections[\"other\"].in_atomic_block,\n        )\n\n    transaction.non_atomic_requests(using=\"other\")(view)\n    assert view._non_atomic_requests == {\"other\"}\n    assert BaseHandler().make_view_atomic(view)() == (True, False)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________ test_only_named_alias_is_exempt ________________________\ntest_one_statement.py:24: in test_only_named_alias_is_exempt\n    assert view._non_atomic_requests == {\"other\"}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'function' object has no attribute '_non_atomic_requests'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_only_named_alias_is_exempt - AttributeErro...\n1 failed in 1.16s\n"
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "_non_atomic_requests",
+   "situation": "Any view that accepts attributes is decorated, sync or async.",
+   "outcome": "The very same object is returned, not a wrapper, so its identity, call behaviour and coroutine-function status are unchanged.",
+   "check": "from asgiref.sync import iscoroutinefunction\n\nfrom django.db import transaction\n\n\ndef test_returns_same_object():\n    def view(x):\n        return x * 2\n\n    async def async_view():\n        return \"ok\"\n\n    assert transaction.non_atomic_requests(view) is view\n    assert transaction.non_atomic_requests(using=\"other\")(async_view) is async_view\n    assert view(3) == 6\n    assert iscoroutinefunction(async_view)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_returns_same_object ___________________________\ntest_one_statement.py:13: in test_returns_same_object\n    assert transaction.non_atomic_requests(view) is view\nE   assert <function test_returns_same_object.<locals>.view at 0x7f3835699f80> is <function test_returns_same_object.<locals>.view at 0x7f3835699e40>\nE    +  where <function test_returns_same_object.<locals>.view at 0x7f3835699f80> = <function non_atomic_requests at 0x7f3835699bc0>(<function test_returns_same_object.<locals>.view at 0x7f3835699e40>)\nE    +    where <function non_atomic_requests at 0x7f3835699bc0> = transaction.non_atomic_requests\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_returns_same_object - assert <function tes...\n1 failed in 0.57s\n"
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "_non_atomic_requests",
+   "situation": "The same view is decorated repeatedly, with different aliases or with one alias again.",
+   "outcome": "Aliases accumulate in the same set object. Earlier exemptions are kept and repeating an alias changes nothing.",
+   "check": "from django.db import transaction\n\n\ndef test_aliases_accumulate():\n    def view():\n        pass\n\n    transaction.non_atomic_requests(view)\n    recorded = view._non_atomic_requests\n    transaction.non_atomic_requests(using=\"other\")(view)\n    transaction.non_atomic_requests(using=\"other\")(view)\n    assert view._non_atomic_requests is recorded\n    assert recorded == {\"default\", \"other\"}\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_aliases_accumulate ____________________________\ntest_one_statement.py:9: in test_aliases_accumulate\n    recorded = view._non_atomic_requests\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'function' object has no attribute '_non_atomic_requests'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_aliases_accumulate - AttributeError: 'func...\n1 failed in 0.74s\n"
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "_non_atomic_requests",
+   "situation": "A marked view is wrapped by another decorator that uses `functools.wraps`, and the wrapper is then marked for a further alias.",
+   "outcome": "The wrapper inherits the earlier exemptions and shares the set with the wrapped view, so the new alias also appears on the original view.",
+   "check": "import functools\n\nfrom django.db import transaction\n\n\ndef test_wrapper_shares_exemptions():\n    def view():\n        pass\n\n    transaction.non_atomic_requests(view)\n\n    @functools.wraps(view)\n    def wrapper():\n        return view()\n\n    assert wrapper._non_atomic_requests == {\"default\"}\n    transaction.non_atomic_requests(using=\"other\")(wrapper)\n    assert wrapper._non_atomic_requests == {\"default\", \"other\"}\n    assert view._non_atomic_requests == {\"default\", \"other\"}\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_wrapper_shares_exemptions ________________________\ntest_one_statement.py:16: in test_wrapper_shares_exemptions\n    assert wrapper._non_atomic_requests == {\"default\"}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'function' object has no attribute '_non_atomic_requests'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_wrapper_shares_exemptions - AttributeError...\n1 failed in 0.58s\n"
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "_non_atomic_requests",
+   "situation": "The view is a bound method whose underlying function has not been marked before.",
+   "outcome": "`AttributeError` is raised, because the mark cannot be set on a bound method, and the underlying function is left unmarked.",
+   "check": "import pytest\n\nfrom django.db import transaction\n\n\ndef test_bound_method_is_rejected():\n    class Views:\n        def view(self):\n            pass\n\n    with pytest.raises(AttributeError):\n        transaction.non_atomic_requests(Views().view)\n    assert not hasattr(Views.view, \"_non_atomic_requests\")\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_bound_method_is_rejected _________________________\ntest_one_statement.py:11: in test_bound_method_is_rejected\n    with pytest.raises(AttributeError):\nE   Failed: DID NOT RAISE AttributeError\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_bound_method_is_rejected - Failed: DID NOT...\n1 failed in 0.76s\n"
+   }
+  }
+ ],
+ "dollars": 0.052365300000000004
+}

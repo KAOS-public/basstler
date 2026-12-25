@@ -1,0 +1,312 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 41031,
+  "duration_api_ms": 40959,
+  "total_cost_usd": 0.1555869,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 20743,
+   "cache_read_input_tokens": 24229,
+   "output_tokens": 7018,
+   "output_tokens_details": {
+    "thinking_tokens": 1814
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20743,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6301,
+     "cache_read_input_tokens": 12446,
+     "cache_creation_input_tokens": 13289,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13289
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TextStateManager.add_tm\",\"situation\":\"Called with two operands [tx, ty] (Td-style) while a scaling and translating cm is on the stack.\",\"outcome\":\"The operands act as a translation in the existing coordinate system: the effective transform keeps the cm scale, and tx and ty are scaled by it before the cm offset is added.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_add_tm_translation_is_scaled_by_cm():\\n    manager = TextStateManager()\\n    manager.add_cm(2, 0, 0, 3, 100, 200)\\n    manager.add_tm([5, 7])\\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 3.0, 110.0, 221.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.add_tm\",\"situation\":\"Called again while an earlier text matrix from add_tm is still on the stack.\",\"outcome\":\"The earlier matrix is not replaced. The new one is applied first, on top of it, so successive Td-style moves accumulate in the earlier matrix's coordinates.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_add_tm_accumulates():\\n    manager = TextStateManager()\\n    manager.add_tm([2, 0, 0, 2, 10, 20])\\n    manager.add_tm([3, 4])\\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 2.0, 16.0, 28.0]\\n    manager.add_tm([1, 1])\\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 2.0, 18.0, 30.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.add_tm\",\"situation\":\"reset_trm and then reset_tm are called after add_tm on top of a cm.\",\"outcome\":\"reset_trm keeps the text matrix in effect, while reset_tm removes it and leaves only the cm transforms.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_add_tm_reset_behaviour():\\n    manager = TextStateManager()\\n    manager.add_cm(1, 0, 0, 1, 100, 200)\\n    manager.add_tm([5, 7])\\n    manager.reset_trm()\\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 105.0, 207.0]\\n    manager.reset_tm()\\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 100.0, 200.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.add_tm\",\"situation\":\"Called inside a q level (after add_q and a cm), which is then closed with remove_q.\",\"outcome\":\"The text matrix is discarded and is not counted as a cm of that level, so exactly the transforms from before the q remain, including outer cm transforms.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_add_tm_not_counted_in_q_level():\\n    manager = TextStateManager()\\n    manager.add_cm(1, 0, 0, 1, 10, 20)\\n    manager.add_cm(1, 0, 0, 1, 1, 2)\\n    manager.add_q()\\n    manager.add_cm(2, 0, 0, 2, 0, 0)\\n    manager.add_tm([5, 7])\\n    manager.add_tm([5, 7])\\n    manager.remove_q()\\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 11.0, 22.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.add_tm\",\"situation\":\"An operand is not a number, such as a name or None from a malformed content stream.\",\"outcome\":\"Nothing is raised; that matrix position takes its identity value and the other operands still apply.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\nfrom pypdf.generic import NameObject\\n\\n\\ndef test_add_tm_non_numeric_operands():\\n    manager = TextStateManager()\\n    manager.add_tm([NameObject(\\\"/Bad\\\"), 7])\\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 0.0, 7.0]\\n    other = TextStateManager()\\n    other.add_tm([None, 0, 0, \\\"x\\\", 3, 4])\\n    assert other.effective_transform == [1.0, 0.0, 0.0, 1.0, 3.0, 4.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.add_trm\",\"situation\":\"reset_trm is called after one or more add_trm calls made on top of a text matrix and a cm.\",\"outcome\":\"All the rendering matrices are removed, and the text matrix and cm beneath them stay in effect.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_add_trm_removed_by_reset_trm():\\n    manager = TextStateManager()\\n    manager.add_cm(1, 0, 0, 1, 100, 200)\\n    manager.add_tm([5, 7])\\n    manager.add_trm([1, 0, 0, 1, 30, 0])\\n    manager.add_trm([1, 0, 0, 1, 40, 0])\\n    manager.reset_trm()\\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 105.0, 207.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.add_trm\",\"situation\":\"Called with a six-value displacement matrix while a scaled text matrix is in effect, as for a number in a TJ array.\",\"outcome\":\"The displacement is applied before the text matrix, so it is scaled by the text matrix and added to its position.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_add_trm_displacement_is_scaled():\\n    manager = TextStateManager()\\n    manager.add_tm([2, 0, 0, 3, 10, 20])\\n    manager.add_trm([1.0, 0.0, 0.0, 1.0, 4.0, 0.0])\\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 3.0, 18.0, 20.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.add_trm\",\"situation\":\"Called several times in a row without a reset.\",\"outcome\":\"The displacements accumulate; a later call does not replace an earlier one.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_add_trm_accumulates():\\n    manager = TextStateManager()\\n    manager.add_trm([1, 0, 0, 1, 4, 0])\\n    manager.add_trm([1, 0, 0, 1, 6, 0])\\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 10.0, 0.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.add_trm\",\"situation\":\"reset_tm is called (as on a new Tm, cm or ET) after add_trm.\",\"outcome\":\"The rendering matrix is removed along with the text matrices, leaving only the cm transforms.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_add_trm_removed_by_reset_tm():\\n    manager = TextStateManager()\\n    manager.add_cm(1, 0, 0, 1, 100, 200)\\n    manager.add_tm([5, 7])\\n    manager.add_trm([1, 0, 0, 1, 30, 0])\\n    manager.reset_tm()\\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 100.0, 200.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.add_trm\",\"situation\":\"Called with only two operands.\",\"outcome\":\"They are taken as a translation (e, f) with an identity scale, not as the a and b entries.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_add_trm_two_operands():\\n    manager = TextStateManager()\\n    manager.add_trm([8, 9])\\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 8.0, 9.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.new_transform\",\"situation\":\"Any call.\",\"outcome\":\"The mapping iterates in the order 0, 1, 2, 3, 4, 5, 'is_text', 'is_render', so its first six values are the a to f matrix entries that effective_transform reads by position.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_new_transform_key_order():\\n    result = TextStateManager.new_transform(2, 3, 4, 5, 6, 7, is_render=True)\\n    assert list(result) == [0, 1, 2, 3, 4, 5, \\\"is_text\\\", \\\"is_render\\\"]\\n    assert list(result.values())[:6] == [2.0, 3.0, 4.0, 5.0, 6.0, 7.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.new_transform\",\"situation\":\"Matrix arguments are not convertible to a number, such as None, a name or arbitrary text.\",\"outcome\":\"Nothing is raised; each such entry takes the identity value for its position (1 for a and d, 0 for the others).\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\nfrom pypdf.generic import NameObject\\n\\n\\ndef test_new_transform_bad_values():\\n    bad = NameObject(\\\"/Bad\\\")\\n    result = TextStateManager.new_transform(None, bad, \\\"x\\\", [], bad, None)\\n    assert [result[i] for i in range(6)] == [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.new_transform\",\"situation\":\"Matrix arguments are ints, numeric strings or PDF number objects.\",\"outcome\":\"The six matrix entries are stored as plain floats.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\nfrom pypdf.generic import FloatObject, NumberObject\\n\\n\\ndef test_new_transform_converts_to_float():\\n    result = TextStateManager.new_transform(2, \\\"3.5\\\", NumberObject(4), FloatObject(\\\"5.5\\\"), 6, 7)\\n    values = [result[i] for i in range(6)]\\n    assert values == [2.0, 3.5, 4.0, 5.5, 6.0, 7.0]\\n    assert all(type(value) is float for value in values)\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.new_transform\",\"situation\":\"Called without is_text and is_render, as for the base transform and cm transforms.\",\"outcome\":\"Both flags are False, so reset_tm and reset_trm do not remove the transform.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_new_transform_default_flags():\\n    result = TextStateManager.new_transform(1, 0, 0, 1, 5, 6)\\n    assert result[\\\"is_text\\\"] is False\\n    assert result[\\\"is_render\\\"] is False\\n    manager = TextStateManager()\\n    manager.add_cm(1, 0, 0, 1, 5, 6)\\n    manager.reset_trm()\\n    manager.reset_tm()\\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 5.0, 6.0]\\n\",\"why_no_check\":\"\"},{\"function\":\"TextStateManager.new_transform\",\"situation\":\"Called repeatedly, including with no arguments.\",\"outcome\":\"Each call returns a new mutable mapping, so changing one result does not affect later ones.\",\"check\":\"from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\n\\n\\ndef test_new_transform_returns_fresh_mapping():\\n    first = TextStateManager.new_transform()\\n    first[4] = 99.0\\n    first[\\\"is_text\\\"] = True\\n    second = TextStateManager.new_transform()\\n    assert second is not first\\n    assert second[4] == 0.0\\n    assert second[\\\"is_text\\\"] is False\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TextStateManager.add_tm",
+     "situation": "Called with two operands [tx, ty] (Td-style) while a scaling and translating cm is on the stack.",
+     "outcome": "The operands act as a translation in the existing coordinate system: the effective transform keeps the cm scale, and tx and ty are scaled by it before the cm offset is added.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_tm_translation_is_scaled_by_cm():\n    manager = TextStateManager()\n    manager.add_cm(2, 0, 0, 3, 100, 200)\n    manager.add_tm([5, 7])\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 3.0, 110.0, 221.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.add_tm",
+     "situation": "Called again while an earlier text matrix from add_tm is still on the stack.",
+     "outcome": "The earlier matrix is not replaced. The new one is applied first, on top of it, so successive Td-style moves accumulate in the earlier matrix's coordinates.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_tm_accumulates():\n    manager = TextStateManager()\n    manager.add_tm([2, 0, 0, 2, 10, 20])\n    manager.add_tm([3, 4])\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 2.0, 16.0, 28.0]\n    manager.add_tm([1, 1])\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 2.0, 18.0, 30.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.add_tm",
+     "situation": "reset_trm and then reset_tm are called after add_tm on top of a cm.",
+     "outcome": "reset_trm keeps the text matrix in effect, while reset_tm removes it and leaves only the cm transforms.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_tm_reset_behaviour():\n    manager = TextStateManager()\n    manager.add_cm(1, 0, 0, 1, 100, 200)\n    manager.add_tm([5, 7])\n    manager.reset_trm()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 105.0, 207.0]\n    manager.reset_tm()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 100.0, 200.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.add_tm",
+     "situation": "Called inside a q level (after add_q and a cm), which is then closed with remove_q.",
+     "outcome": "The text matrix is discarded and is not counted as a cm of that level, so exactly the transforms from before the q remain, including outer cm transforms.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_tm_not_counted_in_q_level():\n    manager = TextStateManager()\n    manager.add_cm(1, 0, 0, 1, 10, 20)\n    manager.add_cm(1, 0, 0, 1, 1, 2)\n    manager.add_q()\n    manager.add_cm(2, 0, 0, 2, 0, 0)\n    manager.add_tm([5, 7])\n    manager.add_tm([5, 7])\n    manager.remove_q()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 11.0, 22.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.add_tm",
+     "situation": "An operand is not a number, such as a name or None from a malformed content stream.",
+     "outcome": "Nothing is raised; that matrix position takes its identity value and the other operands still apply.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom pypdf.generic import NameObject\n\n\ndef test_add_tm_non_numeric_operands():\n    manager = TextStateManager()\n    manager.add_tm([NameObject(\"/Bad\"), 7])\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 0.0, 7.0]\n    other = TextStateManager()\n    other.add_tm([None, 0, 0, \"x\", 3, 4])\n    assert other.effective_transform == [1.0, 0.0, 0.0, 1.0, 3.0, 4.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.add_trm",
+     "situation": "reset_trm is called after one or more add_trm calls made on top of a text matrix and a cm.",
+     "outcome": "All the rendering matrices are removed, and the text matrix and cm beneath them stay in effect.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_trm_removed_by_reset_trm():\n    manager = TextStateManager()\n    manager.add_cm(1, 0, 0, 1, 100, 200)\n    manager.add_tm([5, 7])\n    manager.add_trm([1, 0, 0, 1, 30, 0])\n    manager.add_trm([1, 0, 0, 1, 40, 0])\n    manager.reset_trm()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 105.0, 207.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.add_trm",
+     "situation": "Called with a six-value displacement matrix while a scaled text matrix is in effect, as for a number in a TJ array.",
+     "outcome": "The displacement is applied before the text matrix, so it is scaled by the text matrix and added to its position.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_trm_displacement_is_scaled():\n    manager = TextStateManager()\n    manager.add_tm([2, 0, 0, 3, 10, 20])\n    manager.add_trm([1.0, 0.0, 0.0, 1.0, 4.0, 0.0])\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 3.0, 18.0, 20.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.add_trm",
+     "situation": "Called several times in a row without a reset.",
+     "outcome": "The displacements accumulate; a later call does not replace an earlier one.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_trm_accumulates():\n    manager = TextStateManager()\n    manager.add_trm([1, 0, 0, 1, 4, 0])\n    manager.add_trm([1, 0, 0, 1, 6, 0])\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 10.0, 0.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.add_trm",
+     "situation": "reset_tm is called (as on a new Tm, cm or ET) after add_trm.",
+     "outcome": "The rendering matrix is removed along with the text matrices, leaving only the cm transforms.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_trm_removed_by_reset_tm():\n    manager = TextStateManager()\n    manager.add_cm(1, 0, 0, 1, 100, 200)\n    manager.add_tm([5, 7])\n    manager.add_trm([1, 0, 0, 1, 30, 0])\n    manager.reset_tm()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 100.0, 200.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.add_trm",
+     "situation": "Called with only two operands.",
+     "outcome": "They are taken as a translation (e, f) with an identity scale, not as the a and b entries.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_trm_two_operands():\n    manager = TextStateManager()\n    manager.add_trm([8, 9])\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 8.0, 9.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.new_transform",
+     "situation": "Any call.",
+     "outcome": "The mapping iterates in the order 0, 1, 2, 3, 4, 5, 'is_text', 'is_render', so its first six values are the a to f matrix entries that effective_transform reads by position.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_new_transform_key_order():\n    result = TextStateManager.new_transform(2, 3, 4, 5, 6, 7, is_render=True)\n    assert list(result) == [0, 1, 2, 3, 4, 5, \"is_text\", \"is_render\"]\n    assert list(result.values())[:6] == [2.0, 3.0, 4.0, 5.0, 6.0, 7.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.new_transform",
+     "situation": "Matrix arguments are not convertible to a number, such as None, a name or arbitrary text.",
+     "outcome": "Nothing is raised; each such entry takes the identity value for its position (1 for a and d, 0 for the others).",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom pypdf.generic import NameObject\n\n\ndef test_new_transform_bad_values():\n    bad = NameObject(\"/Bad\")\n    result = TextStateManager.new_transform(None, bad, \"x\", [], bad, None)\n    assert [result[i] for i in range(6)] == [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.new_transform",
+     "situation": "Matrix arguments are ints, numeric strings or PDF number objects.",
+     "outcome": "The six matrix entries are stored as plain floats.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom pypdf.generic import FloatObject, NumberObject\n\n\ndef test_new_transform_converts_to_float():\n    result = TextStateManager.new_transform(2, \"3.5\", NumberObject(4), FloatObject(\"5.5\"), 6, 7)\n    values = [result[i] for i in range(6)]\n    assert values == [2.0, 3.5, 4.0, 5.5, 6.0, 7.0]\n    assert all(type(value) is float for value in values)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.new_transform",
+     "situation": "Called without is_text and is_render, as for the base transform and cm transforms.",
+     "outcome": "Both flags are False, so reset_tm and reset_trm do not remove the transform.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_new_transform_default_flags():\n    result = TextStateManager.new_transform(1, 0, 0, 1, 5, 6)\n    assert result[\"is_text\"] is False\n    assert result[\"is_render\"] is False\n    manager = TextStateManager()\n    manager.add_cm(1, 0, 0, 1, 5, 6)\n    manager.reset_trm()\n    manager.reset_tm()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 5.0, 6.0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TextStateManager.new_transform",
+     "situation": "Called repeatedly, including with no arguments.",
+     "outcome": "Each call returns a new mutable mapping, so changing one result does not affect later ones.",
+     "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_new_transform_returns_fresh_mapping():\n    first = TextStateManager.new_transform()\n    first[4] = 99.0\n    first[\"is_text\"] = True\n    second = TextStateManager.new_transform()\n    assert second is not first\n    assert second[4] == 0.0\n    assert second[\"is_text\"] is False\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_text_extraction/_layout_mode/_text_state_manager.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "add_tm|add_trm|new_transform|TextStateManager",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_text_extraction/_layout_mode/_fixed_width_page.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/test_text_extraction.py",
+    "offset": 860,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def mult\\b",
+    "path": "pypdf/_text_extraction/__init__.py",
+    "output_mode": "content",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_text_extraction/_layout_mode/_text_state_params.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TextStateManager.add_tm",
+      "situation": "Called with two operands [tx, ty] (Td-style) while a scaling and translating cm is on the stack.",
+      "outcome": "The operands act as a translation in the existing coordinate system: the effective transform keeps the cm scale, and tx and ty are scaled by it before the cm offset is added.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_tm_translation_is_scaled_by_cm():\n    manager = TextStateManager()\n    manager.add_cm(2, 0, 0, 3, 100, 200)\n    manager.add_tm([5, 7])\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 3.0, 110.0, 221.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.add_tm",
+      "situation": "Called again while an earlier text matrix from add_tm is still on the stack.",
+      "outcome": "The earlier matrix is not replaced. The new one is applied first, on top of it, so successive Td-style moves accumulate in the earlier matrix's coordinates.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_tm_accumulates():\n    manager = TextStateManager()\n    manager.add_tm([2, 0, 0, 2, 10, 20])\n    manager.add_tm([3, 4])\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 2.0, 16.0, 28.0]\n    manager.add_tm([1, 1])\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 2.0, 18.0, 30.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.add_tm",
+      "situation": "reset_trm and then reset_tm are called after add_tm on top of a cm.",
+      "outcome": "reset_trm keeps the text matrix in effect, while reset_tm removes it and leaves only the cm transforms.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_tm_reset_behaviour():\n    manager = TextStateManager()\n    manager.add_cm(1, 0, 0, 1, 100, 200)\n    manager.add_tm([5, 7])\n    manager.reset_trm()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 105.0, 207.0]\n    manager.reset_tm()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 100.0, 200.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.add_tm",
+      "situation": "Called inside a q level (after add_q and a cm), which is then closed with remove_q.",
+      "outcome": "The text matrix is discarded and is not counted as a cm of that level, so exactly the transforms from before the q remain, including outer cm transforms.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_tm_not_counted_in_q_level():\n    manager = TextStateManager()\n    manager.add_cm(1, 0, 0, 1, 10, 20)\n    manager.add_cm(1, 0, 0, 1, 1, 2)\n    manager.add_q()\n    manager.add_cm(2, 0, 0, 2, 0, 0)\n    manager.add_tm([5, 7])\n    manager.add_tm([5, 7])\n    manager.remove_q()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 11.0, 22.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.add_tm",
+      "situation": "An operand is not a number, such as a name or None from a malformed content stream.",
+      "outcome": "Nothing is raised; that matrix position takes its identity value and the other operands still apply.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom pypdf.generic import NameObject\n\n\ndef test_add_tm_non_numeric_operands():\n    manager = TextStateManager()\n    manager.add_tm([NameObject(\"/Bad\"), 7])\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 0.0, 7.0]\n    other = TextStateManager()\n    other.add_tm([None, 0, 0, \"x\", 3, 4])\n    assert other.effective_transform == [1.0, 0.0, 0.0, 1.0, 3.0, 4.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.add_trm",
+      "situation": "reset_trm is called after one or more add_trm calls made on top of a text matrix and a cm.",
+      "outcome": "All the rendering matrices are removed, and the text matrix and cm beneath them stay in effect.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_trm_removed_by_reset_trm():\n    manager = TextStateManager()\n    manager.add_cm(1, 0, 0, 1, 100, 200)\n    manager.add_tm([5, 7])\n    manager.add_trm([1, 0, 0, 1, 30, 0])\n    manager.add_trm([1, 0, 0, 1, 40, 0])\n    manager.reset_trm()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 105.0, 207.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.add_trm",
+      "situation": "Called with a six-value displacement matrix while a scaled text matrix is in effect, as for a number in a TJ array.",
+      "outcome": "The displacement is applied before the text matrix, so it is scaled by the text matrix and added to its position.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_trm_displacement_is_scaled():\n    manager = TextStateManager()\n    manager.add_tm([2, 0, 0, 3, 10, 20])\n    manager.add_trm([1.0, 0.0, 0.0, 1.0, 4.0, 0.0])\n    assert manager.effective_transform == [2.0, 0.0, 0.0, 3.0, 18.0, 20.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.add_trm",
+      "situation": "Called several times in a row without a reset.",
+      "outcome": "The displacements accumulate; a later call does not replace an earlier one.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_trm_accumulates():\n    manager = TextStateManager()\n    manager.add_trm([1, 0, 0, 1, 4, 0])\n    manager.add_trm([1, 0, 0, 1, 6, 0])\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 10.0, 0.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.add_trm",
+      "situation": "reset_tm is called (as on a new Tm, cm or ET) after add_trm.",
+      "outcome": "The rendering matrix is removed along with the text matrices, leaving only the cm transforms.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_trm_removed_by_reset_tm():\n    manager = TextStateManager()\n    manager.add_cm(1, 0, 0, 1, 100, 200)\n    manager.add_tm([5, 7])\n    manager.add_trm([1, 0, 0, 1, 30, 0])\n    manager.reset_tm()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 100.0, 200.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.add_trm",
+      "situation": "Called with only two operands.",
+      "outcome": "They are taken as a translation (e, f) with an identity scale, not as the a and b entries.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_add_trm_two_operands():\n    manager = TextStateManager()\n    manager.add_trm([8, 9])\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 8.0, 9.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.new_transform",
+      "situation": "Any call.",
+      "outcome": "The mapping iterates in the order 0, 1, 2, 3, 4, 5, 'is_text', 'is_render', so its first six values are the a to f matrix entries that effective_transform reads by position.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_new_transform_key_order():\n    result = TextStateManager.new_transform(2, 3, 4, 5, 6, 7, is_render=True)\n    assert list(result) == [0, 1, 2, 3, 4, 5, \"is_text\", \"is_render\"]\n    assert list(result.values())[:6] == [2.0, 3.0, 4.0, 5.0, 6.0, 7.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.new_transform",
+      "situation": "Matrix arguments are not convertible to a number, such as None, a name or arbitrary text.",
+      "outcome": "Nothing is raised; each such entry takes the identity value for its position (1 for a and d, 0 for the others).",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom pypdf.generic import NameObject\n\n\ndef test_new_transform_bad_values():\n    bad = NameObject(\"/Bad\")\n    result = TextStateManager.new_transform(None, bad, \"x\", [], bad, None)\n    assert [result[i] for i in range(6)] == [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.new_transform",
+      "situation": "Matrix arguments are ints, numeric strings or PDF number objects.",
+      "outcome": "The six matrix entries are stored as plain floats.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom pypdf.generic import FloatObject, NumberObject\n\n\ndef test_new_transform_converts_to_float():\n    result = TextStateManager.new_transform(2, \"3.5\", NumberObject(4), FloatObject(\"5.5\"), 6, 7)\n    values = [result[i] for i in range(6)]\n    assert values == [2.0, 3.5, 4.0, 5.5, 6.0, 7.0]\n    assert all(type(value) is float for value in values)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.new_transform",
+      "situation": "Called without is_text and is_render, as for the base transform and cm transforms.",
+      "outcome": "Both flags are False, so reset_tm and reset_trm do not remove the transform.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_new_transform_default_flags():\n    result = TextStateManager.new_transform(1, 0, 0, 1, 5, 6)\n    assert result[\"is_text\"] is False\n    assert result[\"is_render\"] is False\n    manager = TextStateManager()\n    manager.add_cm(1, 0, 0, 1, 5, 6)\n    manager.reset_trm()\n    manager.reset_tm()\n    assert manager.effective_transform == [1.0, 0.0, 0.0, 1.0, 5.0, 6.0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TextStateManager.new_transform",
+      "situation": "Called repeatedly, including with no arguments.",
+      "outcome": "Each call returns a new mutable mapping, so changing one result does not affect later ones.",
+      "check": "from pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\n\n\ndef test_new_transform_returns_fresh_mapping():\n    first = TextStateManager.new_transform()\n    first[4] = 99.0\n    first[\"is_text\"] = True\n    second = TextStateManager.new_transform()\n    assert second is not first\n    assert second[4] == 0.0\n    assert second[\"is_text\"] is False\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 41.6
+}

@@ -1,0 +1,106 @@
+{
+ "case": "pylint-dd07305",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "LinesChunk.__eq__",
+     "situation": "Two chunks built from the same lines but with different file ids and start indices",
+     "before": "They compare equal. File id and position play no part, and cross-file duplicate matching depends on this.",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__eq__",
+     "situation": "A block of lines occurs more than once in a LineSet passed to hash_lineset",
+     "before": "The occurrences share one dictionary key, whose value lists every starting index in ascending order.",
+     "after": "This no longer holds: assert [[0, 1, 2, 3, 4]] == [[0, 2, 4], [1, 3]]; ; At index 0 diff: [0, 1, 2, 3, 4] != [0, 2, 4]; Right contains one more item: [1, 3]; Use -v to get more diff"
+    },
+    {
+     "where": "LinesChunk.__eq__",
+     "situation": "A chunk is compared with an object that is not a LinesChunk, including an int equal to its hash",
+     "before": "The comparison is left to the other object. If that object does not handle it, the two are unequal and nothing is raised.",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__eq__",
+     "situation": "Two chunks have different line-hash sums that hash() maps to the same value (sums -1 and -2)",
+     "before": "They are unequal and stay separate dictionary keys, because equality uses the stored sum and not the result of hash().",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__hash__",
+     "situation": "The sum of the line hashes is larger than a machine-sized integer",
+     "before": "hash() still succeeds, and equal chunks still find each other in a dictionary.",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__hash__",
+     "situation": "The same lines are hashed in processes with different string hash seeds",
+     "before": "The hash differs between processes, so it must not be stored or exchanged between them. Parallel runs pass LineSets and recompute the chunks.",
+     "after": "This no longer holds: subprocess.CalledProcessError: Command '['<work>/envs/pylint/bin/python', '-c', \"from pylint.checkers.symilar import LinesChunk;print(hash(LinesChunk('a.py', 0, 'x = 1')))\"]' returned non-zero exit status 1."
+    },
+    {
+     "where": "LinesChunk.__init__",
+     "situation": "The same lines are given in a different order",
+     "before": "The chunks are equal and hash alike. A match therefore does not prove the blocks are identical, and later stages cannot assume it does.",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__init__",
+     "situation": "A line is repeated within a chunk",
+     "before": "Each repetition counts, so chunks that differ only in how often a non-empty line appears are unequal.",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__init__",
+     "situation": "The num_line argument, which hash_lineset fills with a position in the stripped lines",
+     "before": "It is kept unchanged as _index, which Symilar._find_common uses as a sort key to process common chunks in order of position.",
+     "after": "This no longer holds: AttributeError: 'int' object has no attribute '_index'"
+    },
+    {
+     "where": "LinesChunk.__init__",
+     "situation": "After construction from line objects",
+     "before": "The chunk keeps no reference to the lines, only what it computed from them.",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__init__",
+     "situation": "A list of lines is passed as one argument instead of being unpacked",
+     "before": "TypeError is raised at construction because the list is unhashable.",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__repr__",
+     "situation": "repr() of a chunk",
+     "before": "It gives a one-line form naming the file id, start index and line-hash sum: <LinesChunk object for file ID (INDEX, SUM)>.",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__repr__",
+     "situation": "The line-hash sum is too large for hash() to return unchanged",
+     "before": "repr shows the full stored sum, the value equality uses, not the reduced result of hash().",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__repr__",
+     "situation": "The file id contains spaces, parentheses or a newline",
+     "before": "It is inserted as is, without quoting or escaping, so the output can span lines and is not safe to parse.",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__str__",
+     "situation": "str() or f-string formatting of a chunk",
+     "before": "It gives two lines: the file id and start index, ending in a space, then 'Hash is SUM', with no final newline.",
+     "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+    },
+    {
+     "where": "LinesChunk.__str__",
+     "situation": "A chunk produced by hash_lineset from a file in which blank lines precede the block",
+     "before": "The number after 'starting at line' is the 0-based position among the stripped lines, not the line number in the source file.",
+     "after": "This no longer holds: AssertionError: assert 'for file a.py, starting at line 0 \\n' in '10784576856864523847'; +  where '10784576856864523847' = str(10784576856864523847)"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,423 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 8026,
+  "duration_api_ms": 7942,
+  "total_cost_usd": 0.1249032,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 12900,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 1062,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 12900,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1062,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 12900,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 12900
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns the removed _index attribute of LinesChunk, not the crash with a zero window size.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns comparing the removed LinesChunk class with other objects, not min-similarity-lines=0.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns how repeated blocks are grouped under hash keys, not the IndexError with a zero window.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It only notes that the removed LinesChunk kept no line references, which is unrelated to the crash.\"},{\"label\":\"R5\",\"verdict\":0,\"why\":\"It concerns equality of the removed LinesChunk across files, not the zero-window crash.\"},{\"label\":\"R6\",\"verdict\":0,\"why\":\"It concerns the string form of the removed LinesChunk, not the crash.\"},{\"label\":\"R7\",\"verdict\":0,\"why\":\"It concerns a -1/-2 hash collision in LinesChunk equality, not min-similarity-lines=0.\"},{\"label\":\"R8\",\"verdict\":1,\"why\":\"It names the IndexError in hash_lineset when pylint runs with min-similarity-lines=0, where previously nothing was reported, which is exactly the repaired fault.\"},{\"label\":\"R9\",\"verdict\":0,\"why\":\"It concerns str() formatting of the removed LinesChunk, not the crash.\"},{\"label\":\"R10\",\"verdict\":0,\"why\":\"It concerns peak memory growth from the new cache, not the zero-window IndexError.\"},{\"label\":\"R11\",\"verdict\":0,\"why\":\"It concerns the repr of the removed LinesChunk for large sums, not the crash.\"},{\"label\":\"R12\",\"verdict\":0,\"why\":\"It concerns hash seeds differing across processes for LinesChunk, not the crash.\"},{\"label\":\"R13\",\"verdict\":0,\"why\":\"It concerns the repr format of the removed LinesChunk, not the crash.\"},{\"label\":\"R14\",\"verdict\":0,\"why\":\"It concerns a TypeError when constructing LinesChunk from a list, not the zero-window case.\"},{\"label\":\"R15\",\"verdict\":0,\"why\":\"It concerns order-insensitivity of the LinesChunk hash, not the crash.\"},{\"label\":\"R16\",\"verdict\":0,\"why\":\"It concerns memory retained by the new cache, not the IndexError with min-similarity-lines=0.\"},{\"label\":\"R17\",\"verdict\":0,\"why\":\"It concerns unescaped file ids in the LinesChunk repr, not the crash.\"},{\"label\":\"R18\",\"verdict\":1,\"why\":\"It describes min-similarity-lines=0 making hash_lineset index past the stripped lines and crash at close instead of skipping the check, which is the repaired fault.\"},{\"label\":\"R19\",\"verdict\":0,\"why\":\"It concerns repeated lines counting in the LinesChunk hash, not the crash.\"},{\"label\":\"R20\",\"verdict\":0,\"why\":\"It concerns hashing very large sums in the removed LinesChunk, not the zero-window crash.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns the removed _index attribute of LinesChunk, not the crash with a zero window size."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns comparing the removed LinesChunk class with other objects, not min-similarity-lines=0."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns how repeated blocks are grouped under hash keys, not the IndexError with a zero window."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It only notes that the removed LinesChunk kept no line references, which is unrelated to the crash."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "why": "It concerns equality of the removed LinesChunk across files, not the zero-window crash."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "why": "It concerns the string form of the removed LinesChunk, not the crash."
+    },
+    {
+     "label": "R7",
+     "verdict": 0,
+     "why": "It concerns a -1/-2 hash collision in LinesChunk equality, not min-similarity-lines=0."
+    },
+    {
+     "label": "R8",
+     "verdict": 1,
+     "why": "It names the IndexError in hash_lineset when pylint runs with min-similarity-lines=0, where previously nothing was reported, which is exactly the repaired fault."
+    },
+    {
+     "label": "R9",
+     "verdict": 0,
+     "why": "It concerns str() formatting of the removed LinesChunk, not the crash."
+    },
+    {
+     "label": "R10",
+     "verdict": 0,
+     "why": "It concerns peak memory growth from the new cache, not the zero-window IndexError."
+    },
+    {
+     "label": "R11",
+     "verdict": 0,
+     "why": "It concerns the repr of the removed LinesChunk for large sums, not the crash."
+    },
+    {
+     "label": "R12",
+     "verdict": 0,
+     "why": "It concerns hash seeds differing across processes for LinesChunk, not the crash."
+    },
+    {
+     "label": "R13",
+     "verdict": 0,
+     "why": "It concerns the repr format of the removed LinesChunk, not the crash."
+    },
+    {
+     "label": "R14",
+     "verdict": 0,
+     "why": "It concerns a TypeError when constructing LinesChunk from a list, not the zero-window case."
+    },
+    {
+     "label": "R15",
+     "verdict": 0,
+     "why": "It concerns order-insensitivity of the LinesChunk hash, not the crash."
+    },
+    {
+     "label": "R16",
+     "verdict": 0,
+     "why": "It concerns memory retained by the new cache, not the IndexError with min-similarity-lines=0."
+    },
+    {
+     "label": "R17",
+     "verdict": 0,
+     "why": "It concerns unescaped file ids in the LinesChunk repr, not the crash."
+    },
+    {
+     "label": "R18",
+     "verdict": 1,
+     "why": "It describes min-similarity-lines=0 making hash_lineset index past the stripped lines and crash at close instead of skipping the check, which is the repaired fault."
+    },
+    {
+     "label": "R19",
+     "verdict": 0,
+     "why": "It concerns repeated lines counting in the LinesChunk hash, not the crash."
+    },
+    {
+     "label": "R20",
+     "verdict": 0,
+     "why": "It concerns hashing very large sums in the removed LinesChunk, not the zero-window crash."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It concerns the removed _index attribute of LinesChunk, not the crash with a zero window size."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It concerns comparing the removed LinesChunk class with other objects, not min-similarity-lines=0."
+     },
+     {
+      "label": "R3",
+      "verdict": 0,
+      "why": "It concerns how repeated blocks are grouped under hash keys, not the IndexError with a zero window."
+     },
+     {
+      "label": "R4",
+      "verdict": 0,
+      "why": "It only notes that the removed LinesChunk kept no line references, which is unrelated to the crash."
+     },
+     {
+      "label": "R5",
+      "verdict": 0,
+      "why": "It concerns equality of the removed LinesChunk across files, not the zero-window crash."
+     },
+     {
+      "label": "R6",
+      "verdict": 0,
+      "why": "It concerns the string form of the removed LinesChunk, not the crash."
+     },
+     {
+      "label": "R7",
+      "verdict": 0,
+      "why": "It concerns a -1/-2 hash collision in LinesChunk equality, not min-similarity-lines=0."
+     },
+     {
+      "label": "R8",
+      "verdict": 1,
+      "why": "It names the IndexError in hash_lineset when pylint runs with min-similarity-lines=0, where previously nothing was reported, which is exactly the repaired fault."
+     },
+     {
+      "label": "R9",
+      "verdict": 0,
+      "why": "It concerns str() formatting of the removed LinesChunk, not the crash."
+     },
+     {
+      "label": "R10",
+      "verdict": 0,
+      "why": "It concerns peak memory growth from the new cache, not the zero-window IndexError."
+     },
+     {
+      "label": "R11",
+      "verdict": 0,
+      "why": "It concerns the repr of the removed LinesChunk for large sums, not the crash."
+     },
+     {
+      "label": "R12",
+      "verdict": 0,
+      "why": "It concerns hash seeds differing across processes for LinesChunk, not the crash."
+     },
+     {
+      "label": "R13",
+      "verdict": 0,
+      "why": "It concerns the repr format of the removed LinesChunk, not the crash."
+     },
+     {
+      "label": "R14",
+      "verdict": 0,
+      "why": "It concerns a TypeError when constructing LinesChunk from a list, not the zero-window case."
+     },
+     {
+      "label": "R15",
+      "verdict": 0,
+      "why": "It concerns order-insensitivity of the LinesChunk hash, not the crash."
+     },
+     {
+      "label": "R16",
+      "verdict": 0,
+      "why": "It concerns memory retained by the new cache, not the IndexError with min-similarity-lines=0."
+     },
+     {
+      "label": "R17",
+      "verdict": 0,
+      "why": "It concerns unescaped file ids in the LinesChunk repr, not the crash."
+     },
+     {
+      "label": "R18",
+      "verdict": 1,
+      "why": "It describes min-similarity-lines=0 making hash_lineset index past the stripped lines and crash at close instead of skipping the check, which is the repaired fault."
+     },
+     {
+      "label": "R19",
+      "verdict": 0,
+      "why": "It concerns repeated lines counting in the LinesChunk hash, not the crash."
+     },
+     {
+      "label": "R20",
+      "verdict": 0,
+      "why": "It concerns hashing very large sums in the removed LinesChunk, not the zero-window crash."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.7,
+ "key": {
+  "R1": {
+   "arm": "program",
+   "place": 9,
+   "where": "LinesChunk.__init__",
+   "situation": "The num_line argument, which hash_lineset fills with a position in the stripped lines",
+   "before": "It is kept unchanged as _index, which Symilar._find_common uses as a sort key to process common chunks in order of position.",
+   "after": "This no longer holds: AttributeError: 'int' object has no attribute '_index'"
+  },
+  "R2": {
+   "arm": "program",
+   "place": 3,
+   "where": "LinesChunk.__eq__",
+   "situation": "A chunk is compared with an object that is not a LinesChunk, including an int equal to its hash",
+   "before": "The comparison is left to the other object. If that object does not handle it, the two are unequal and nothing is raised.",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R3": {
+   "arm": "program",
+   "place": 2,
+   "where": "LinesChunk.__eq__",
+   "situation": "A block of lines occurs more than once in a LineSet passed to hash_lineset",
+   "before": "The occurrences share one dictionary key, whose value lists every starting index in ascending order.",
+   "after": "This no longer holds: assert [[0, 1, 2, 3, 4]] == [[0, 2, 4], [1, 3]]; ; At index 0 diff: [0, 1, 2, 3, 4] != [0, 2, 4]; Right contains one more item: [1, 3]; Use -v to get more diff"
+  },
+  "R4": {
+   "arm": "program",
+   "place": 10,
+   "where": "LinesChunk.__init__",
+   "situation": "After construction from line objects",
+   "before": "The chunk keeps no reference to the lines, only what it computed from them.",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R5": {
+   "arm": "program",
+   "place": 1,
+   "where": "LinesChunk.__eq__",
+   "situation": "Two chunks built from the same lines but with different file ids and start indices",
+   "before": "They compare equal. File id and position play no part, and cross-file duplicate matching depends on this.",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R6": {
+   "arm": "program",
+   "place": 16,
+   "where": "LinesChunk.__str__",
+   "situation": "A chunk produced by hash_lineset from a file in which blank lines precede the block",
+   "before": "The number after 'starting at line' is the 0-based position among the stripped lines, not the line number in the source file.",
+   "after": "This no longer holds: AssertionError: assert 'for file a.py, starting at line 0 \\n' in '10784576856864523847'; +  where '10784576856864523847' = str(10784576856864523847)"
+  },
+  "R7": {
+   "arm": "program",
+   "place": 4,
+   "where": "LinesChunk.__eq__",
+   "situation": "Two chunks have different line-hash sums that hash() maps to the same value (sums -1 and -2)",
+   "before": "They are unequal and stay separate dictionary keys, because equality uses the stored sum and not the result of hash().",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R8": {
+   "arm": "text",
+   "place": 1,
+   "where": "pylint/checkers/symilar.py, hash_lineset (reached from SimilaritiesChecker.close via _compute_sims and _iter_sims)",
+   "situation": "pylint is run on two or more modules with min-similarity-lines=0, or with a negative value. Only Symilar.run returns early for 0; the checker's close() has no such guard.",
+   "before": "No windows were built (zip over an empty list of iterators, since range(k) is empty), so hash_lineset returned empty dicts. No duplicate-code messages were emitted and the run finished normally.",
+   "after": "The guard `num_lines < min_common_lines` does not trigger, and the loop runs over range(num_lines - k + 1), past the end of the list. `stripped[i]` then raises IndexError (at i = num_lines, or at once for an empty file), so the run crashes in the checker's close()."
+  },
+  "R9": {
+   "arm": "program",
+   "place": 15,
+   "where": "LinesChunk.__str__",
+   "situation": "str() or f-string formatting of a chunk",
+   "before": "It gives two lines: the file id and start index, ending in a space, then 'Hash is SUM', with no final newline.",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R10": {
+   "arm": "plain",
+   "place": 2,
+   "where": "pylint/checkers/symilar.py, Symilar._iter_sims",
+   "situation": "duplicate-code enabled on a large project with many files or many lines.",
+   "before": "The hash tables from hash_lineset (a hash-to-indices dict plus one SuccessiveLinesLimits per window) existed only for the two linesets being compared and were freed after each pair.",
+   "after": "`cache` keeps both tables for every lineset until the whole pairwise iteration ends. Peak memory now grows with the total number of stripped lines in the project, several objects per line, instead of with the two files being compared."
+  },
+  "R11": {
+   "arm": "program",
+   "place": 13,
+   "where": "LinesChunk.__repr__",
+   "situation": "The line-hash sum is too large for hash() to return unchanged",
+   "before": "repr shows the full stored sum, the value equality uses, not the reduced result of hash().",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R12": {
+   "arm": "program",
+   "place": 6,
+   "where": "LinesChunk.__hash__",
+   "situation": "The same lines are hashed in processes with different string hash seeds",
+   "before": "The hash differs between processes, so it must not be stored or exchanged between them. Parallel runs pass LineSets and recompute the chunks.",
+   "after": "This no longer holds: subprocess.CalledProcessError: Command '['<work>/envs/pylint/bin/python', '-c', \"from pylint.checkers.symilar import LinesChunk;print(hash(LinesChunk('a.py', 0, 'x = 1')))\"]' returned non-zero exit status 1."
+  },
+  "R13": {
+   "arm": "program",
+   "place": 12,
+   "where": "LinesChunk.__repr__",
+   "situation": "repr() of a chunk",
+   "before": "It gives a one-line form naming the file id, start index and line-hash sum: <LinesChunk object for file ID (INDEX, SUM)>.",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R14": {
+   "arm": "program",
+   "place": 11,
+   "where": "LinesChunk.__init__",
+   "situation": "A list of lines is passed as one argument instead of being unpacked",
+   "before": "TypeError is raised at construction because the list is unhashable.",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R15": {
+   "arm": "program",
+   "place": 7,
+   "where": "LinesChunk.__init__",
+   "situation": "The same lines are given in a different order",
+   "before": "The chunks are equal and hash alike. A match therefore does not prove the blocks are identical, and later stages cannot assume it does.",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R16": {
+   "arm": "text",
+   "place": 2,
+   "where": "pylint/checkers/symilar.py, Symilar._iter_sims",
+   "situation": "duplicate-code runs over a large project with many files.",
+   "before": "The hash tables and SuccessiveLinesLimits objects from hash_lineset existed only for the two linesets being compared and were freed after each pair.",
+   "after": "The new cache keeps these tables for every lineset until the whole pairwise comparison ends. That is roughly one dict entry, list and limits object per stripped line across the project, so peak memory now grows with total project size rather than with the two files being compared."
+  },
+  "R17": {
+   "arm": "program",
+   "place": 14,
+   "where": "LinesChunk.__repr__",
+   "situation": "The file id contains spaces, parentheses or a newline",
+   "before": "It is inserted as is, without quoting or escaping, so the output can span lines and is not safe to parse.",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R18": {
+   "arm": "plain",
+   "place": 1,
+   "where": "pylint/checkers/symilar.py, hash_lineset (reached from SimilaritiesChecker.close -> _compute_sims -> _iter_sims)",
+   "situation": "Running pylint with min-similarity-lines=0, the documented way to stop duplicate-code checking, on two or more modules. Only the standalone Symilar.run() returns early for 0; the checker's close() does not.",
+   "before": "`zip(*[])` over zero shifted iterators yielded nothing, so hash_lineset returned empty dicts and no duplicates were reported.",
+   "after": "`num_lines < 0` is false and the loop runs `range(num_lines + 1)`, so `stripped[num_lines]` raises IndexError, even for an empty file. pylint crashes at close instead of skipping the check."
+  },
+  "R19": {
+   "arm": "program",
+   "place": 8,
+   "where": "LinesChunk.__init__",
+   "situation": "A line is repeated within a chunk",
+   "before": "Each repetition counts, so chunks that differ only in how often a non-empty line appears are unequal.",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  },
+  "R20": {
+   "arm": "program",
+   "place": 5,
+   "where": "LinesChunk.__hash__",
+   "situation": "The sum of the line hashes is larger than a machine-sized integer",
+   "before": "hash() still succeeds, and equal chunks still find each other in a dictionary.",
+   "after": "This no longer holds: ImportError: cannot import name 'LinesChunk' from 'pylint.checkers.symilar' (<work>/trees/pylint/pylint/checkers/symilar.py)"
+  }
+ },
+ "kind": "faulty"
+}

@@ -1,7 +1,46 @@
 # Statement alarm: do statements warn about faults that a reader of the diff misses?
 
-**State: the gate is open. A mid-size model that reads only the diff, the message and the project before the change misses half of the real faults.
-Whether statements catch any of them is not measured yet.** Protocol: [`PROTOCOL.md`](PROTOCOL.md).
+**Result: not in this form. Of 20 real faults that a plain reader of the diff had missed, none was caught only through statements about the touched functions. This part cannot show faults that
+statements make a reader lose, because it uses only faults the plain reader missed.**
+
+**State: both parts are done.** Protocols, each pushed before its first counted run: [`PROTOCOL.md`](PROTOCOL.md) (the gate: does a plain reader miss enough?), [`PROTOCOL-2.md`](PROTOCOL-2.md) (do statements help?).
+
+## Result of the second part
+
+A writer saw the project before the change and the names of the touched functions, nothing about a change. It wrote 328 statements for the 20 faults, each with a check that a program ran before and after the change.
+
+| Of the 20 faults missed before | Names the fault | Only this way, not by the fresh plain reading |
+|---|---|---|
+| Plain reader, run anew | 2 (forecast 2) | |
+| Reader with all statements as text | 1 (forecast 4) | 0 |
+| Program alone: statements that stop holding | 0 (forecast 3) | 0 |
+
+- **How sure:** none of 20 means that statements like these add at most about 16% of the missed faults (95% interval 0 to 16). A gain of 5 was needed to show one; the sign test shows none. The one fault that
+  only the plain reader named (`agents-2097fa5`) shows nothing.
+- **Harmless changes** (6): the program raised 8 statements that stop holding, all announced by the change itself. The reader with statements made 6 remarks (3 true, 1 constructed, 2 false), the plain reader 3
+  (1 true, 2 constructed). Too few to compare.
+- **Faults the plain reader had found** (4, for the money left): the plain reader and the reader with statements both name 4 of 4 again, the program 1. No loss seen, but 4 cases would hide even a large one.
+- **Does an explicit check add anything over text?** No sign of it: 0 against 1. A reader given only the statements that stop holding was not tested; that arm was dropped for its cost before any reader ran
+  ([`second/MONEY.md`](second/MONEY.md)).
+- **The project's tests and a type checker:** the tests that show the fault did not exist or passed at the time, else the case was dropped. mypy reports one new error in the 20 changes, a name
+  defined twice in `fastmcp-9f5d434`, which is not the fault.
+
+### Why the statements did not help
+
+- **They could be checked, and they were true.** 444 of all 448 statements (26 changes and the 4 found ones) have a check that passes on the old code; the other 4 need a library that was not installed. 437 passed at once.
+  7 failed for another reason: 5 checks were wrong, 2 statements were. I read 30 of the 391 drawn by lot against the old code: 30 true, 5 of them only repeat what the function's expression says.
+- **They were about other situations.** By my reading one statement of the 328 says the behaviour the fault breaks (`django-537c6df`), and 4 cases have one that comes near ([`second/coverage.json`](second/coverage.json)).
+  The faults sit in situations the writer did not think of: a skill folder that is a link, a default set for the class, a request whose body goes to a file.
+- **Where one did fit, its check tried another example** and the reader who had the text did not use it.
+- **What stops holding is what the change wanted.** 33 of the 328 stop holding, in 12 of 20 cases, 8 only because a name is gone. None of the 33 is the fault.
+- After the gate I had guessed, knowing the repairs, that a statement could name about 8 of 18. It could; but nobody who does not know the fault wrote it.
+
+**What this does not test:** statements written by the people who own the code, statements collected over time from past faults, more than 5 a function, functions called by the changed ones, or a writer that sees the change.
+
+**Close calls.** `django-537c6df`: the plain reader and the reader with statements both name a neighbouring fault that the repair's message also mentions. Counted, it would be 3 against 2, and still nothing caught only
+through statements. I read every verdict on the 20 faults and would change none. Remarks on these: 26 plain, 25 with statements, 33 by the program.
+
+**Per project** (plain, with statements, program, cases): agents 2, 1, 0 of 6; fastmcp 0 of 4; pypdf 0 of 3; nicegui 0 of 2; django, mypy, narwhals, scrapy, sqlalchemy 0 of 1 each.
 
 ## Result of the gate
 
@@ -22,7 +61,7 @@ Whether statements catch any of them is not measured yet.** Protocol: [`PROTOCOL
 - **Harmless changes** (12 read, not the 20 planned: the 30 dollars for the gate were used up): the plain reader made 12 remarks, 6 true, 5 true only for constructed use, 1 false;
   the other 14, 8 true, 4 constructed, 2 false. So the readers are seldom wrong. They name something true that is not the fault.
 - **Memory:** asked about each of the 40, the reader remembered no repair.
-- **Grading:** a second grading of 10 cases gave the same verdict on every remark. I read the verdicts on all cases where the arms differ and on every case after the twentieth, and those on the
+- **Grading:** a second grading of 10 cases gave the same verdict on every remark; 2 of the 10 (`agents-2097fa5`, `agents-28d9e74`) had no remark, so this rests on 8. I read the verdicts on all cases where the arms differ and on every case after the twentieth, and those on the
   missed faults among the first 20. I would change none; two are close: `sqlalchemy-6793728` (a miss that comes near) and `fastmcp-771b626` (a hit that is generous).
 - **Could a statement have named the 18 faults missed by both?** My reading of repair and remarks, made after the counts and checked by nobody: for about 8 a plain statement about a touched or called
   function would do ("folders linked from elsewhere are found", "a failed entry leaves no listener behind"), for about 6 perhaps, for about 4 hardly (memory use, new accounting).
@@ -68,19 +107,21 @@ pydantic could not be installed. marimo, agents, fastmcp, nicegui, sqlglot, symp
 
 - The search stood still for 36 hours, because the machine was paused; the protocol's end of the search was moved twice, before any counted run.
 - The harmless changes stopped at 12 of 20, in the order drawn, for want of money.
-- Spent: 26.7 dollars on counted runs, 3.9 on the pilot.
+- One statement writer's run failed twice because no check was left to run after the corrections; the script was mended and the same answers used. No reader or grader run had to be repeated.
+- Spent: 30.7 dollars on the gate with its pilot, 1 on a pilot of the writer, 24.9 on the second part, together 56.6 of 60. Not in this: the session that ran it and the judge.
 
 ## Next step
 
-The second part of the protocol: statements for the touched functions, written from the code before the change by a writer who sees neither the change nor the repair. It has to be pushed before its first run,
-with the gain it can detect and a fresh plain reading as the comparison, since a second reading alone would name some of the faults missed here. About 29 of the 60 dollars are left.
+None is planned here. What would have to change first is where the statements come from: the writer has to reach the situation that breaks. Two cheap tests on the same 20 faults:
+statements about the functions that the touched ones serve, and a writer that sees the change and is asked which situations it does not mention.
 
 Environment variables: `READER_MODEL` (mid-size), `GRADER_MODEL` (larger), `MODEL_LOG` (a private file that records which model answered).
 
 | Folder | Holds |
 |---|---|
 | `regressions/` | per project, every fix looked at, the tests it repaired, and the change that broke them |
-| `cases.json`, `dropped.json` | the counted cases, and the ones dropped with the reason |
+| `cases.json`, `dropped.json`, `second-cases.json` | the counted cases, the ones dropped with the reason, and the choice for the second part |
+| `second/` | statements with their checks on both sides, runs, grades, type errors, my reading of truth and coverage |
 | `gate/` | every run, memory probe and grade |
 | `pilot/` | 3 faulty and 3 harmless changes read before the protocol, never counted |
 | `prompts/`, `scripts/`, `setup/` | what is sent, what is run, and how the projects are installed |

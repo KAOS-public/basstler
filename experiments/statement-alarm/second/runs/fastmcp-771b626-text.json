@@ -1,0 +1,104 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 32874,
+  "duration_api_ms": 32777,
+  "total_cost_usd": 0.2447147,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 48485,
+   "cache_read_input_tokens": 28767,
+   "output_tokens": 4789,
+   "output_tokens_details": {
+    "thinking_tokens": 3761
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 48485,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4670,
+     "cache_read_input_tokens": 23791,
+     "cache_creation_input_tokens": 29670,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 29670
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"json_schema_type.py, _convert_union (with _convert_all_of's without_all_of)\",\"situation\":\"anyOf (or oneOf) has a sibling keyword other than an annotation or `type`, such as OpenAPI's `nullable`, `example` or an `x-*` extension, or `minLength`. For example `{\\\"x-foo\\\": 1, \\\"anyOf\\\": [{\\\"type\\\": \\\"string\\\"}, {\\\"type\\\": \\\"null\\\"}]}`, or the same with `$ref` object branches.\",\"before\":\"The siblings were ignored and each anyOf branch was converted, giving `str | None` or a union of the referenced classes, with validation and hydration.\",\"after\":\"Each branch is rewritten as `{siblings..., allOf: [branch]}`. The merge raises `_Unmergeable` because of the sibling keyword, and `without_all_of` converts only the siblings. The branch is thrown away and becomes `Any`, so any value is accepted and objects stay plain dicts.\"},{\"where\":\"json_schema_type.py, _convert_normalized / _convert_union (and _nested_class_name)\",\"situation\":\"A `type: object` root with `properties`, a self-reference such as `\\\"child\\\": {\\\"$ref\\\": \\\"#\\\"}`, and also `anyOf` or `oneOf`, for example `anyOf: [{\\\"required\\\": [\\\"a\\\"]}, {\\\"required\\\": [\\\"b\\\"]}]`.\",\"before\":\"The root went to `_object_schema_to_type` and became one self-referencing dataclass that validated correctly.\",\"after\":\"The root becomes a union of per-branch copies. None of them is the root schema, so a class that shares the root's name is renamed `<name>_2`. The `#` fields still hold `ForwardRef(<name>)`, which nothing defines: these refs are not in `recursive_refs`. The returned type has an unresolved forward reference and cannot be used for validation.\"},{\"where\":\"json_schema_type.py, _convert_schema, `$ref` branch\",\"situation\":\"A `$ref` to a scalar definition with constraint keywords beside it, in a schema with no `$schema` or a 2019-09/2020-12 one. For example `{\\\"$ref\\\": \\\"#/$defs/Name\\\", \\\"minLength\\\": 3}`, or a sibling `enum`, `pattern` or `maximum`. The commit message does not mention this.\",\"before\":\"The siblings were ignored and only the referenced type was validated.\",\"after\":\"A `BeforeValidator` also enforces the sibling constraints, so values that used to be accepted, including tool results being hydrated, now fail validation.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "json_schema_type.py, _convert_union (with _convert_all_of's without_all_of)",
+     "situation": "anyOf (or oneOf) has a sibling keyword other than an annotation or `type`, such as OpenAPI's `nullable`, `example` or an `x-*` extension, or `minLength`. For example `{\"x-foo\": 1, \"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}]}`, or the same with `$ref` object branches.",
+     "before": "The siblings were ignored and each anyOf branch was converted, giving `str | None` or a union of the referenced classes, with validation and hydration.",
+     "after": "Each branch is rewritten as `{siblings..., allOf: [branch]}`. The merge raises `_Unmergeable` because of the sibling keyword, and `without_all_of` converts only the siblings. The branch is thrown away and becomes `Any`, so any value is accepted and objects stay plain dicts."
+    },
+    {
+     "where": "json_schema_type.py, _convert_normalized / _convert_union (and _nested_class_name)",
+     "situation": "A `type: object` root with `properties`, a self-reference such as `\"child\": {\"$ref\": \"#\"}`, and also `anyOf` or `oneOf`, for example `anyOf: [{\"required\": [\"a\"]}, {\"required\": [\"b\"]}]`.",
+     "before": "The root went to `_object_schema_to_type` and became one self-referencing dataclass that validated correctly.",
+     "after": "The root becomes a union of per-branch copies. None of them is the root schema, so a class that shares the root's name is renamed `<name>_2`. The `#` fields still hold `ForwardRef(<name>)`, which nothing defines: these refs are not in `recursive_refs`. The returned type has an unresolved forward reference and cannot be used for validation."
+    },
+    {
+     "where": "json_schema_type.py, _convert_schema, `$ref` branch",
+     "situation": "A `$ref` to a scalar definition with constraint keywords beside it, in a schema with no `$schema` or a 2019-09/2020-12 one. For example `{\"$ref\": \"#/$defs/Name\", \"minLength\": 3}`, or a sibling `enum`, `pattern` or `maximum`. The commit message does not mention this.",
+     "before": "The siblings were ignored and only the referenced type was validated.",
+     "after": "A `BeforeValidator` also enforces the sibling constraints, so values that used to be accepted, including tool results being hydrated, now fail validation."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "json_schema_type.py, _convert_union (with _convert_all_of's without_all_of)",
+      "situation": "anyOf (or oneOf) has a sibling keyword other than an annotation or `type`, such as OpenAPI's `nullable`, `example` or an `x-*` extension, or `minLength`. For example `{\"x-foo\": 1, \"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}]}`, or the same with `$ref` object branches.",
+      "before": "The siblings were ignored and each anyOf branch was converted, giving `str | None` or a union of the referenced classes, with validation and hydration.",
+      "after": "Each branch is rewritten as `{siblings..., allOf: [branch]}`. The merge raises `_Unmergeable` because of the sibling keyword, and `without_all_of` converts only the siblings. The branch is thrown away and becomes `Any`, so any value is accepted and objects stay plain dicts."
+     },
+     {
+      "where": "json_schema_type.py, _convert_normalized / _convert_union (and _nested_class_name)",
+      "situation": "A `type: object` root with `properties`, a self-reference such as `\"child\": {\"$ref\": \"#\"}`, and also `anyOf` or `oneOf`, for example `anyOf: [{\"required\": [\"a\"]}, {\"required\": [\"b\"]}]`.",
+      "before": "The root went to `_object_schema_to_type` and became one self-referencing dataclass that validated correctly.",
+      "after": "The root becomes a union of per-branch copies. None of them is the root schema, so a class that shares the root's name is renamed `<name>_2`. The `#` fields still hold `ForwardRef(<name>)`, which nothing defines: these refs are not in `recursive_refs`. The returned type has an unresolved forward reference and cannot be used for validation."
+     },
+     {
+      "where": "json_schema_type.py, _convert_schema, `$ref` branch",
+      "situation": "A `$ref` to a scalar definition with constraint keywords beside it, in a schema with no `$schema` or a 2019-09/2020-12 one. For example `{\"$ref\": \"#/$defs/Name\", \"minLength\": 3}`, or a sibling `enum`, `pattern` or `maximum`. The commit message does not mention this.",
+      "before": "The siblings were ignored and only the referenced type was validated.",
+      "after": "A `BeforeValidator` also enforces the sibling constraints, so values that used to be accepted, including tool results being hydrated, now fail validation."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 33.4,
+ "case": "fastmcp-771b626",
+ "arm": "text"
+}

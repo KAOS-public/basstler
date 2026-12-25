@@ -1,0 +1,97 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 16086,
+  "duration_api_ms": 15975,
+  "total_cost_usd": 0.05948490000000001,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 8957,
+   "cache_read_input_tokens": 33909,
+   "output_tokens": 2025,
+   "output_tokens_details": {
+    "thinking_tokens": 1166
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8957,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 954,
+     "cache_read_input_tokens": 11894,
+     "cache_creation_input_tokens": 2039,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2039
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"django/db/transaction.py, _non_atomic_requests (the new `wrapper`)\",\"situation\":\"An `async def` view decorated with `non_atomic_requests` and served by either the WSGI or the ASGI handler. This happens even with ATOMIC_REQUESTS off.\",\"before\":\"The same function object was returned, so `iscoroutinefunction(view)` stayed true. `BaseHandler` awaited it (through `async_to_sync` under WSGI) and returned its response. If an alias that wasn't exempted had ATOMIC_REQUESTS on, `make_view_atomic` raised \\\"You cannot use ATOMIC_REQUESTS with async views.\\\"\",\"after\":\"The view is replaced by a plain synchronous `wrapper` that isn't marked as a coroutine function. The handler calls it as a sync view, gets back an unawaited coroutine, and `check_response` raises ValueError (\\\"didn't return an HttpResponse object. It returned an unawaited coroutine\\\"). For a non-exempt ATOMIC_REQUESTS alias, the RuntimeError is no longer raised. Instead `atomic` wraps only the creation of the coroutine, not its execution.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "django/db/transaction.py, _non_atomic_requests (the new `wrapper`)",
+     "situation": "An `async def` view decorated with `non_atomic_requests` and served by either the WSGI or the ASGI handler. This happens even with ATOMIC_REQUESTS off.",
+     "before": "The same function object was returned, so `iscoroutinefunction(view)` stayed true. `BaseHandler` awaited it (through `async_to_sync` under WSGI) and returned its response. If an alias that wasn't exempted had ATOMIC_REQUESTS on, `make_view_atomic` raised \"You cannot use ATOMIC_REQUESTS with async views.\"",
+     "after": "The view is replaced by a plain synchronous `wrapper` that isn't marked as a coroutine function. The handler calls it as a sync view, gets back an unawaited coroutine, and `check_response` raises ValueError (\"didn't return an HttpResponse object. It returned an unawaited coroutine\"). For a non-exempt ATOMIC_REQUESTS alias, the RuntimeError is no longer raised. Instead `atomic` wraps only the creation of the coroutine, not its execution."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "non_atomic_requests|make_view_atomic|csrf_exempt\\(|def csrf_exempt",
+    "output_mode": "content",
+    "glob": "*.{py,txt}"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/core/handlers/base.py",
+    "offset": 180,
+    "limit": 190
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/utils/decorators.py",
+    "limit": 90
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "django/db/transaction.py, _non_atomic_requests (the new `wrapper`)",
+      "situation": "An `async def` view decorated with `non_atomic_requests` and served by either the WSGI or the ASGI handler. This happens even with ATOMIC_REQUESTS off.",
+      "before": "The same function object was returned, so `iscoroutinefunction(view)` stayed true. `BaseHandler` awaited it (through `async_to_sync` under WSGI) and returned its response. If an alias that wasn't exempted had ATOMIC_REQUESTS on, `make_view_atomic` raised \"You cannot use ATOMIC_REQUESTS with async views.\"",
+      "after": "The view is replaced by a plain synchronous `wrapper` that isn't marked as a coroutine function. The handler calls it as a sync view, gets back an unawaited coroutine, and `check_response` raises ValueError (\"didn't return an HttpResponse object. It returned an unawaited coroutine\"). For a non-exempt ATOMIC_REQUESTS alias, the RuntimeError is no longer raised. Instead `atomic` wraps only the creation of the coroutine, not its execution."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.6,
+ "case": "django-bdbda29",
+ "arm": "text"
+}

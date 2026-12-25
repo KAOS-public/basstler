@@ -1,0 +1,377 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 56425,
+  "duration_api_ms": 56342,
+  "total_cost_usd": 0.3079729,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 50799,
+   "cache_read_input_tokens": 52349,
+   "output_tokens": 9953,
+   "output_tokens_details": {
+    "thinking_tokens": 3017
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 50799,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9269,
+     "cache_read_input_tokens": 40538,
+     "cache_creation_input_tokens": 15253,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 15253
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"_convert_schema\",\"situation\":\"A `$ref` points to a definition that does not exist, such as `#/$defs/Nope`.\",\"outcome\":\"No error is raised. The missing target is treated as an empty schema and the result is `object`, which accepts any value.\",\"check\":\"from pydantic import TypeAdapter\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_missing_ref_target_accepts_anything():\\n    result = json_schema_to_type({\\\"$ref\\\": \\\"#/$defs/Nope\\\"})\\n    assert result is object\\n    for value in (1, \\\"x\\\", None, [1]):\\n        assert TypeAdapter(result).validate_python(value) == value\\n\",\"why_no_check\":\"\"},{\"function\":\"_convert_schema\",\"situation\":\"A `$ref` leads back to itself through a definition that is not an object, such as an array whose items are the same array.\",\"outcome\":\"Conversion ends without error. The recursive occurrence becomes `Any`, so only the outer level is validated.\",\"check\":\"import pytest\\nfrom pydantic import TypeAdapter, ValidationError\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_recursive_non_object_ref_becomes_any():\\n    schema = {\\n        \\\"$ref\\\": \\\"#/$defs/L\\\",\\n        \\\"$defs\\\": {\\\"L\\\": {\\\"type\\\": \\\"array\\\", \\\"items\\\": {\\\"$ref\\\": \\\"#/$defs/L\\\"}}},\\n    }\\n    adapter = TypeAdapter(json_schema_to_type(schema))\\n    assert adapter.validate_python([1, \\\"x\\\", []]) == [1, \\\"x\\\", []]\\n    with pytest.raises(ValidationError):\\n        adapter.validate_python(\\\"not a list\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"_convert_schema\",\"situation\":\"A schema has `const` or `enum` together with a `type` that disagrees with it, or lists the number 1 as an allowed value.\",\"outcome\":\"The listed values alone decide what is valid and `type` is not applied. A boolean is not accepted in place of an equal number.\",\"check\":\"import pytest\\nfrom pydantic import TypeAdapter, ValidationError\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_literals_override_type_and_keep_booleans_distinct():\\n    const = TypeAdapter(json_schema_to_type({\\\"type\\\": \\\"integer\\\", \\\"const\\\": \\\"a\\\"}))\\n    assert const.validate_python(\\\"a\\\") == \\\"a\\\"\\n    enum = TypeAdapter(json_schema_to_type({\\\"enum\\\": [1]}))\\n    assert enum.validate_python(1) == 1\\n    with pytest.raises(ValidationError):\\n        enum.validate_python(True)\\n\",\"why_no_check\":\"\"},{\"function\":\"_convert_schema\",\"situation\":\"`type` is a list such as `[\\\"string\\\", \\\"null\\\"]` and the schema also carries constraints such as `minLength`.\",\"outcome\":\"The result is a union of the listed types, and each member keeps the constraints that apply to it.\",\"check\":\"import pytest\\nfrom pydantic import TypeAdapter, ValidationError\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_type_list_keeps_constraints():\\n    schema = {\\\"type\\\": [\\\"string\\\", \\\"null\\\"], \\\"minLength\\\": 3}\\n    adapter = TypeAdapter(json_schema_to_type(schema))\\n    assert adapter.validate_python(None) is None\\n    assert adapter.validate_python(\\\"abc\\\") == \\\"abc\\\"\\n    with pytest.raises(ValidationError):\\n        adapter.validate_python(\\\"ab\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"_convert_schema\",\"situation\":\"A non-empty schema has no `type`, `properties`, `$ref`, `const`, `enum` or `anyOf`, for example only `oneOf`, `allOf` or constraint keywords.\",\"outcome\":\"The result is `Any`. Those keywords are not enforced and no error is raised.\",\"check\":\"from typing import Any\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_unhandled_keywords_give_any():\\n    for schema in (\\n        {\\\"oneOf\\\": [{\\\"type\\\": \\\"integer\\\"}]},\\n        {\\\"allOf\\\": [{\\\"type\\\": \\\"integer\\\"}]},\\n        {\\\"minLength\\\": 3},\\n    ):\\n        assert json_schema_to_type(schema) is Any\\n\",\"why_no_check\":\"\"},{\"function\":\"_convert_normalized\",\"situation\":\"Conversion raises partway through, after some nested classes have already been built.\",\"outcome\":\"The error propagates and none of the classes from that conversion are added to the shared class cache.\",\"check\":\"import pytest\\n\\nfrom fastmcp.utilities import json_schema_type as module\\n\\n\\ndef test_failed_conversion_publishes_no_classes():\\n    schema = {\\n        \\\"type\\\": \\\"object\\\",\\n        \\\"properties\\\": {\\n            \\\"a\\\": {\\\"type\\\": \\\"object\\\", \\\"properties\\\": {\\\"v\\\": {\\\"type\\\": \\\"string\\\"}}},\\n            \\\"b\\\": {\\\"$ref\\\": \\\"#/$defs/x/abc\\\"},\\n        },\\n        \\\"$defs\\\": {\\\"x\\\": [{}]},\\n    }\\n    before = len(module._classes)\\n    with pytest.raises(ValueError):\\n        module.json_schema_to_type(schema)\\n    assert len(module._classes) == before\\n\",\"why_no_check\":\"\"},{\"function\":\"_convert_normalized\",\"situation\":\"A conversion finishes, whether it returns or raises.\",\"outcome\":\"The per-conversion context variable is reset to its earlier state, so no conversion state is left behind for the caller.\",\"check\":\"import pytest\\n\\nfrom fastmcp.utilities import json_schema_type as module\\n\\n\\ndef test_conversion_context_is_reset():\\n    module.json_schema_to_type(\\n        {\\\"type\\\": \\\"object\\\", \\\"properties\\\": {\\\"a\\\": {\\\"type\\\": \\\"string\\\"}}}\\n    )\\n    assert module._conversion.get(None) is None\\n    with pytest.raises(ValueError):\\n        module.json_schema_to_type({\\\"type\\\": \\\"string\\\"}, name=\\\"X\\\")\\n    assert module._conversion.get(None) is None\\n\",\"why_no_check\":\"\"},{\"function\":\"_convert_normalized\",\"situation\":\"A `name` is given for a root that is `type: object` and takes its shape only from `anyOf`.\",\"outcome\":\"No error is raised and the name is ignored. The result is a union with one class per branch.\",\"check\":\"from typing import Union, get_args, get_origin\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_object_union_ignores_name():\\n    branches = [\\n        {\\n            \\\"type\\\": \\\"object\\\",\\n            \\\"title\\\": title,\\n            \\\"properties\\\": {key: {\\\"type\\\": \\\"string\\\"}},\\n            \\\"required\\\": [key],\\n        }\\n        for title, key in ((\\\"A\\\", \\\"a\\\"), (\\\"B\\\", \\\"b\\\"))\\n    ]\\n    result = json_schema_to_type({\\\"type\\\": \\\"object\\\", \\\"anyOf\\\": branches}, name=\\\"X\\\")\\n    assert get_origin(result) is Union\\n    assert [cls.__name__ for cls in get_args(result)] == [\\\"A\\\", \\\"B\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"_convert_normalized\",\"situation\":\"An object root without properties carries `const` or `enum`.\",\"outcome\":\"The returned dict type accepts only the listed objects.\",\"check\":\"import pytest\\nfrom pydantic import TypeAdapter, ValidationError\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_object_root_literals_are_enforced():\\n    for schema in (\\n        {\\\"type\\\": \\\"object\\\", \\\"const\\\": {\\\"a\\\": 1}},\\n        {\\\"type\\\": \\\"object\\\", \\\"enum\\\": [{\\\"a\\\": 1}]},\\n    ):\\n        adapter = TypeAdapter(json_schema_to_type(schema))\\n        assert adapter.validate_python({\\\"a\\\": 1}) == {\\\"a\\\": 1}\\n        with pytest.raises(ValidationError):\\n            adapter.validate_python({\\\"a\\\": 2})\\n\",\"why_no_check\":\"\"},{\"function\":\"_convert_normalized\",\"situation\":\"The serialized root schema is larger than the class cache's weight limit of 4,000,000 bytes.\",\"outcome\":\"Conversion still succeeds, but nothing is cached, so converting the same schema again builds a new class.\",\"check\":\"from fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_oversized_root_is_not_cached():\\n    schema = {\\n        \\\"type\\\": \\\"object\\\",\\n        \\\"properties\\\": {\\\"a\\\": {\\\"type\\\": \\\"string\\\", \\\"description\\\": \\\"x\\\" * 4_100_000}},\\n    }\\n    first = json_schema_to_type(schema)\\n    second = json_schema_to_type(schema)\\n    assert first is not second\\n\",\"why_no_check\":\"\"},{\"function\":\"_object_schema_to_type\",\"situation\":\"The schema has properties and `additionalProperties` is `true` or a schema, including the empty schema `{}`.\",\"outcome\":\"The result is a Pydantic model that keeps unknown keys after validation.\",\"check\":\"from pydantic import BaseModel, TypeAdapter\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_open_objects_keep_extras():\\n    for extra in (True, {}, {\\\"type\\\": \\\"integer\\\"}):\\n        cls = json_schema_to_type(\\n            {\\n                \\\"type\\\": \\\"object\\\",\\n                \\\"properties\\\": {\\\"a\\\": {\\\"type\\\": \\\"string\\\"}},\\n                \\\"additionalProperties\\\": extra,\\n            }\\n        )\\n        assert issubclass(cls, BaseModel)\\n        value = TypeAdapter(cls).validate_python({\\\"a\\\": \\\"x\\\", \\\"z\\\": 1})\\n        assert value.model_dump()[\\\"z\\\"] == 1\\n\",\"why_no_check\":\"\"},{\"function\":\"_object_schema_to_type\",\"situation\":\"The schema has properties and `additionalProperties` is absent or `false`.\",\"outcome\":\"The result is a dataclass. Unknown keys in the input are silently dropped rather than rejected, even when the value is `false`.\",\"check\":\"from dataclasses import asdict, is_dataclass\\n\\nfrom pydantic import TypeAdapter\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_closed_objects_drop_extras():\\n    base = {\\\"type\\\": \\\"object\\\", \\\"properties\\\": {\\\"a\\\": {\\\"type\\\": \\\"string\\\"}}}\\n    for schema in (base, {**base, \\\"additionalProperties\\\": False}):\\n        cls = json_schema_to_type(schema)\\n        assert is_dataclass(cls)\\n        value = TypeAdapter(cls).validate_python({\\\"a\\\": \\\"x\\\", \\\"z\\\": 1})\\n        assert asdict(value) == {\\\"a\\\": \\\"x\\\"}\\n        assert not hasattr(value, \\\"z\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"_object_schema_to_type\",\"situation\":\"The schema has no properties and `additionalProperties` is a non-empty schema.\",\"outcome\":\"The result is a `dict[str, T]` with `T` built from that schema. No class is generated and a given `name` is ignored.\",\"check\":\"from fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_map_schema_gives_typed_dict():\\n    schema = {\\\"type\\\": \\\"object\\\", \\\"additionalProperties\\\": {\\\"type\\\": \\\"integer\\\"}}\\n    assert json_schema_to_type(schema, name=\\\"Foo\\\") == dict[str, int]\\n\",\"why_no_check\":\"\"},{\"function\":\"_object_schema_to_type\",\"situation\":\"The schema has no properties and `additionalProperties` is absent, `false` or `{}`, even if `required` lists keys.\",\"outcome\":\"The result is `dict[str, Any]`. It accepts any string-keyed dict, so neither `required` nor the closed-object rule is enforced.\",\"check\":\"from typing import Any\\n\\nfrom pydantic import TypeAdapter\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_bare_object_is_plain_dict():\\n    for extra in ({}, {\\\"additionalProperties\\\": False}, {\\\"additionalProperties\\\": {}}):\\n        result = json_schema_to_type({\\\"type\\\": \\\"object\\\", \\\"required\\\": [\\\"a\\\"], **extra})\\n        assert result == dict[str, Any]\\n        assert TypeAdapter(result).validate_python({\\\"z\\\": 1}) == {\\\"z\\\": 1}\\n\",\"why_no_check\":\"\"},{\"function\":\"_object_schema_to_type\",\"situation\":\"A class is generated for an object with properties.\",\"outcome\":\"Its name is the explicit `name` if given, else the string `title`, else `Root`, made into a valid identifier.\",\"check\":\"from fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_generated_class_name():\\n    props = {\\\"type\\\": \\\"object\\\", \\\"properties\\\": {\\\"a\\\": {\\\"type\\\": \\\"string\\\"}}}\\n    titled = {**props, \\\"title\\\": \\\"My Title\\\"}\\n    assert json_schema_to_type(titled, name=\\\"given name\\\").__name__ == \\\"given_name\\\"\\n    assert json_schema_to_type(titled).__name__ == \\\"My_Title\\\"\\n    assert json_schema_to_type(props).__name__ == \\\"Root\\\"\\n    assert json_schema_to_type({**props, \\\"title\\\": 5}).__name__ == \\\"Root\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"json_schema_to_type\",\"situation\":\"A schema holds YAML-parsed `date` values, for example as a property default.\",\"outcome\":\"The generated type uses the ISO string, and the caller's schema object is left unchanged.\",\"check\":\"from copy import deepcopy\\nfrom datetime import date\\n\\nfrom pydantic import TypeAdapter\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_yaml_values_are_normalized_without_mutation():\\n    schema = {\\n        \\\"type\\\": \\\"object\\\",\\n        \\\"properties\\\": {\\\"d\\\": {\\\"type\\\": \\\"string\\\", \\\"default\\\": date(2020, 1, 2)}},\\n    }\\n    original = deepcopy(schema)\\n    cls = json_schema_to_type(schema)\\n    assert TypeAdapter(cls).validate_python({}).d == \\\"2020-01-02\\\"\\n    assert schema == original\\n\",\"why_no_check\":\"\"},{\"function\":\"json_schema_to_type\",\"situation\":\"The same schema content is converted again with the same name, for schemas within the cache limits and not yet evicted.\",\"outcome\":\"The identical class object is returned, so `isinstance` checks work across calls.\",\"check\":\"from fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_equal_schemas_share_a_class():\\n    first = json_schema_to_type(\\n        {\\\"type\\\": \\\"object\\\", \\\"title\\\": \\\"T\\\", \\\"properties\\\": {\\\"a\\\": {\\\"type\\\": \\\"string\\\"}}}\\n    )\\n    second = json_schema_to_type(\\n        {\\\"properties\\\": {\\\"a\\\": {\\\"type\\\": \\\"string\\\"}}, \\\"title\\\": \\\"T\\\", \\\"type\\\": \\\"object\\\"}\\n    )\\n    assert first is second\\n\",\"why_no_check\":\"\"},{\"function\":\"json_schema_to_type\",\"situation\":\"The schema is nested far beyond the supported depth.\",\"outcome\":\"A `ValueError` is raised, not a `RecursionError`.\",\"check\":\"import pytest\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_deep_schema_raises_value_error():\\n    schema = {\\\"type\\\": \\\"string\\\"}\\n    for _ in range(5000):\\n        schema = {\\\"type\\\": \\\"array\\\", \\\"items\\\": schema}\\n    with pytest.raises(ValueError, match=\\\"too deeply nested\\\"):\\n        json_schema_to_type(schema)\\n\",\"why_no_check\":\"\"},{\"function\":\"json_schema_to_type\",\"situation\":\"A non-empty `name` is given with a non-object schema, including a type list such as `[\\\"object\\\", \\\"null\\\"]`.\",\"outcome\":\"A `ValueError` is raised.\",\"check\":\"import pytest\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_name_rejected_for_non_object_schema():\\n    for schema in ({\\\"type\\\": \\\"string\\\"}, {\\\"type\\\": [\\\"object\\\", \\\"null\\\"]}):\\n        with pytest.raises(ValueError, match=\\\"Can not apply name\\\"):\\n            json_schema_to_type(schema, name=\\\"X\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"json_schema_to_type\",\"situation\":\"The schema is the boolean `True` or `False`, with or without a `name`.\",\"outcome\":\"`True` returns `Any` and `False` returns a type that rejects every value. A `name` is ignored without error.\",\"check\":\"from typing import Any\\n\\nimport pytest\\nfrom pydantic import TypeAdapter, ValidationError\\n\\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\\n\\n\\ndef test_boolean_schemas():\\n    assert json_schema_to_type(True, name=\\\"X\\\") is Any\\n    adapter = TypeAdapter(json_schema_to_type(False, name=\\\"X\\\"))\\n    for value in (None, 0, \\\"\\\", {}):\\n        with pytest.raises(ValidationError):\\n            adapter.validate_python(value)\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "_convert_schema",
+     "situation": "A `$ref` points to a definition that does not exist, such as `#/$defs/Nope`.",
+     "outcome": "No error is raised. The missing target is treated as an empty schema and the result is `object`, which accepts any value.",
+     "check": "from pydantic import TypeAdapter\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_missing_ref_target_accepts_anything():\n    result = json_schema_to_type({\"$ref\": \"#/$defs/Nope\"})\n    assert result is object\n    for value in (1, \"x\", None, [1]):\n        assert TypeAdapter(result).validate_python(value) == value\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_convert_schema",
+     "situation": "A `$ref` leads back to itself through a definition that is not an object, such as an array whose items are the same array.",
+     "outcome": "Conversion ends without error. The recursive occurrence becomes `Any`, so only the outer level is validated.",
+     "check": "import pytest\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_recursive_non_object_ref_becomes_any():\n    schema = {\n        \"$ref\": \"#/$defs/L\",\n        \"$defs\": {\"L\": {\"type\": \"array\", \"items\": {\"$ref\": \"#/$defs/L\"}}},\n    }\n    adapter = TypeAdapter(json_schema_to_type(schema))\n    assert adapter.validate_python([1, \"x\", []]) == [1, \"x\", []]\n    with pytest.raises(ValidationError):\n        adapter.validate_python(\"not a list\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_convert_schema",
+     "situation": "A schema has `const` or `enum` together with a `type` that disagrees with it, or lists the number 1 as an allowed value.",
+     "outcome": "The listed values alone decide what is valid and `type` is not applied. A boolean is not accepted in place of an equal number.",
+     "check": "import pytest\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_literals_override_type_and_keep_booleans_distinct():\n    const = TypeAdapter(json_schema_to_type({\"type\": \"integer\", \"const\": \"a\"}))\n    assert const.validate_python(\"a\") == \"a\"\n    enum = TypeAdapter(json_schema_to_type({\"enum\": [1]}))\n    assert enum.validate_python(1) == 1\n    with pytest.raises(ValidationError):\n        enum.validate_python(True)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_convert_schema",
+     "situation": "`type` is a list such as `[\"string\", \"null\"]` and the schema also carries constraints such as `minLength`.",
+     "outcome": "The result is a union of the listed types, and each member keeps the constraints that apply to it.",
+     "check": "import pytest\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_type_list_keeps_constraints():\n    schema = {\"type\": [\"string\", \"null\"], \"minLength\": 3}\n    adapter = TypeAdapter(json_schema_to_type(schema))\n    assert adapter.validate_python(None) is None\n    assert adapter.validate_python(\"abc\") == \"abc\"\n    with pytest.raises(ValidationError):\n        adapter.validate_python(\"ab\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_convert_schema",
+     "situation": "A non-empty schema has no `type`, `properties`, `$ref`, `const`, `enum` or `anyOf`, for example only `oneOf`, `allOf` or constraint keywords.",
+     "outcome": "The result is `Any`. Those keywords are not enforced and no error is raised.",
+     "check": "from typing import Any\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_unhandled_keywords_give_any():\n    for schema in (\n        {\"oneOf\": [{\"type\": \"integer\"}]},\n        {\"allOf\": [{\"type\": \"integer\"}]},\n        {\"minLength\": 3},\n    ):\n        assert json_schema_to_type(schema) is Any\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_convert_normalized",
+     "situation": "Conversion raises partway through, after some nested classes have already been built.",
+     "outcome": "The error propagates and none of the classes from that conversion are added to the shared class cache.",
+     "check": "import pytest\n\nfrom fastmcp.utilities import json_schema_type as module\n\n\ndef test_failed_conversion_publishes_no_classes():\n    schema = {\n        \"type\": \"object\",\n        \"properties\": {\n            \"a\": {\"type\": \"object\", \"properties\": {\"v\": {\"type\": \"string\"}}},\n            \"b\": {\"$ref\": \"#/$defs/x/abc\"},\n        },\n        \"$defs\": {\"x\": [{}]},\n    }\n    before = len(module._classes)\n    with pytest.raises(ValueError):\n        module.json_schema_to_type(schema)\n    assert len(module._classes) == before\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_convert_normalized",
+     "situation": "A conversion finishes, whether it returns or raises.",
+     "outcome": "The per-conversion context variable is reset to its earlier state, so no conversion state is left behind for the caller.",
+     "check": "import pytest\n\nfrom fastmcp.utilities import json_schema_type as module\n\n\ndef test_conversion_context_is_reset():\n    module.json_schema_to_type(\n        {\"type\": \"object\", \"properties\": {\"a\": {\"type\": \"string\"}}}\n    )\n    assert module._conversion.get(None) is None\n    with pytest.raises(ValueError):\n        module.json_schema_to_type({\"type\": \"string\"}, name=\"X\")\n    assert module._conversion.get(None) is None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_convert_normalized",
+     "situation": "A `name` is given for a root that is `type: object` and takes its shape only from `anyOf`.",
+     "outcome": "No error is raised and the name is ignored. The result is a union with one class per branch.",
+     "check": "from typing import Union, get_args, get_origin\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_object_union_ignores_name():\n    branches = [\n        {\n            \"type\": \"object\",\n            \"title\": title,\n            \"properties\": {key: {\"type\": \"string\"}},\n            \"required\": [key],\n        }\n        for title, key in ((\"A\", \"a\"), (\"B\", \"b\"))\n    ]\n    result = json_schema_to_type({\"type\": \"object\", \"anyOf\": branches}, name=\"X\")\n    assert get_origin(result) is Union\n    assert [cls.__name__ for cls in get_args(result)] == [\"A\", \"B\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_convert_normalized",
+     "situation": "An object root without properties carries `const` or `enum`.",
+     "outcome": "The returned dict type accepts only the listed objects.",
+     "check": "import pytest\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_object_root_literals_are_enforced():\n    for schema in (\n        {\"type\": \"object\", \"const\": {\"a\": 1}},\n        {\"type\": \"object\", \"enum\": [{\"a\": 1}]},\n    ):\n        adapter = TypeAdapter(json_schema_to_type(schema))\n        assert adapter.validate_python({\"a\": 1}) == {\"a\": 1}\n        with pytest.raises(ValidationError):\n            adapter.validate_python({\"a\": 2})\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_convert_normalized",
+     "situation": "The serialized root schema is larger than the class cache's weight limit of 4,000,000 bytes.",
+     "outcome": "Conversion still succeeds, but nothing is cached, so converting the same schema again builds a new class.",
+     "check": "from fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_oversized_root_is_not_cached():\n    schema = {\n        \"type\": \"object\",\n        \"properties\": {\"a\": {\"type\": \"string\", \"description\": \"x\" * 4_100_000}},\n    }\n    first = json_schema_to_type(schema)\n    second = json_schema_to_type(schema)\n    assert first is not second\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_object_schema_to_type",
+     "situation": "The schema has properties and `additionalProperties` is `true` or a schema, including the empty schema `{}`.",
+     "outcome": "The result is a Pydantic model that keeps unknown keys after validation.",
+     "check": "from pydantic import BaseModel, TypeAdapter\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_open_objects_keep_extras():\n    for extra in (True, {}, {\"type\": \"integer\"}):\n        cls = json_schema_to_type(\n            {\n                \"type\": \"object\",\n                \"properties\": {\"a\": {\"type\": \"string\"}},\n                \"additionalProperties\": extra,\n            }\n        )\n        assert issubclass(cls, BaseModel)\n        value = TypeAdapter(cls).validate_python({\"a\": \"x\", \"z\": 1})\n        assert value.model_dump()[\"z\"] == 1\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_object_schema_to_type",
+     "situation": "The schema has properties and `additionalProperties` is absent or `false`.",
+     "outcome": "The result is a dataclass. Unknown keys in the input are silently dropped rather than rejected, even when the value is `false`.",
+     "check": "from dataclasses import asdict, is_dataclass\n\nfrom pydantic import TypeAdapter\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_closed_objects_drop_extras():\n    base = {\"type\": \"object\", \"properties\": {\"a\": {\"type\": \"string\"}}}\n    for schema in (base, {**base, \"additionalProperties\": False}):\n        cls = json_schema_to_type(schema)\n        assert is_dataclass(cls)\n        value = TypeAdapter(cls).validate_python({\"a\": \"x\", \"z\": 1})\n        assert asdict(value) == {\"a\": \"x\"}\n        assert not hasattr(value, \"z\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_object_schema_to_type",
+     "situation": "The schema has no properties and `additionalProperties` is a non-empty schema.",
+     "outcome": "The result is a `dict[str, T]` with `T` built from that schema. No class is generated and a given `name` is ignored.",
+     "check": "from fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_map_schema_gives_typed_dict():\n    schema = {\"type\": \"object\", \"additionalProperties\": {\"type\": \"integer\"}}\n    assert json_schema_to_type(schema, name=\"Foo\") == dict[str, int]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_object_schema_to_type",
+     "situation": "The schema has no properties and `additionalProperties` is absent, `false` or `{}`, even if `required` lists keys.",
+     "outcome": "The result is `dict[str, Any]`. It accepts any string-keyed dict, so neither `required` nor the closed-object rule is enforced.",
+     "check": "from typing import Any\n\nfrom pydantic import TypeAdapter\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_bare_object_is_plain_dict():\n    for extra in ({}, {\"additionalProperties\": False}, {\"additionalProperties\": {}}):\n        result = json_schema_to_type({\"type\": \"object\", \"required\": [\"a\"], **extra})\n        assert result == dict[str, Any]\n        assert TypeAdapter(result).validate_python({\"z\": 1}) == {\"z\": 1}\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_object_schema_to_type",
+     "situation": "A class is generated for an object with properties.",
+     "outcome": "Its name is the explicit `name` if given, else the string `title`, else `Root`, made into a valid identifier.",
+     "check": "from fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_generated_class_name():\n    props = {\"type\": \"object\", \"properties\": {\"a\": {\"type\": \"string\"}}}\n    titled = {**props, \"title\": \"My Title\"}\n    assert json_schema_to_type(titled, name=\"given name\").__name__ == \"given_name\"\n    assert json_schema_to_type(titled).__name__ == \"My_Title\"\n    assert json_schema_to_type(props).__name__ == \"Root\"\n    assert json_schema_to_type({**props, \"title\": 5}).__name__ == \"Root\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "json_schema_to_type",
+     "situation": "A schema holds YAML-parsed `date` values, for example as a property default.",
+     "outcome": "The generated type uses the ISO string, and the caller's schema object is left unchanged.",
+     "check": "from copy import deepcopy\nfrom datetime import date\n\nfrom pydantic import TypeAdapter\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_yaml_values_are_normalized_without_mutation():\n    schema = {\n        \"type\": \"object\",\n        \"properties\": {\"d\": {\"type\": \"string\", \"default\": date(2020, 1, 2)}},\n    }\n    original = deepcopy(schema)\n    cls = json_schema_to_type(schema)\n    assert TypeAdapter(cls).validate_python({}).d == \"2020-01-02\"\n    assert schema == original\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "json_schema_to_type",
+     "situation": "The same schema content is converted again with the same name, for schemas within the cache limits and not yet evicted.",
+     "outcome": "The identical class object is returned, so `isinstance` checks work across calls.",
+     "check": "from fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_equal_schemas_share_a_class():\n    first = json_schema_to_type(\n        {\"type\": \"object\", \"title\": \"T\", \"properties\": {\"a\": {\"type\": \"string\"}}}\n    )\n    second = json_schema_to_type(\n        {\"properties\": {\"a\": {\"type\": \"string\"}}, \"title\": \"T\", \"type\": \"object\"}\n    )\n    assert first is second\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "json_schema_to_type",
+     "situation": "The schema is nested far beyond the supported depth.",
+     "outcome": "A `ValueError` is raised, not a `RecursionError`.",
+     "check": "import pytest\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_deep_schema_raises_value_error():\n    schema = {\"type\": \"string\"}\n    for _ in range(5000):\n        schema = {\"type\": \"array\", \"items\": schema}\n    with pytest.raises(ValueError, match=\"too deeply nested\"):\n        json_schema_to_type(schema)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "json_schema_to_type",
+     "situation": "A non-empty `name` is given with a non-object schema, including a type list such as `[\"object\", \"null\"]`.",
+     "outcome": "A `ValueError` is raised.",
+     "check": "import pytest\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_name_rejected_for_non_object_schema():\n    for schema in ({\"type\": \"string\"}, {\"type\": [\"object\", \"null\"]}):\n        with pytest.raises(ValueError, match=\"Can not apply name\"):\n            json_schema_to_type(schema, name=\"X\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "json_schema_to_type",
+     "situation": "The schema is the boolean `True` or `False`, with or without a `name`.",
+     "outcome": "`True` returns `Any` and `False` returns a type that rejects every value. A `name` is ignored without error.",
+     "check": "from typing import Any\n\nimport pytest\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_boolean_schemas():\n    assert json_schema_to_type(True, name=\"X\") is Any\n    adapter = TypeAdapter(json_schema_to_type(False, name=\"X\"))\n    for value in (None, 0, \"\", {}):\n        with pytest.raises(ValidationError):\n            adapter.validate_python(value)\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "json_schema_to_type|_convert_schema|_convert_normalized|_object_schema_to_type",
+    "output_mode": "content",
+    "glob": "*.py",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/utilities/json_schema_type/test_advanced.py",
+    "offset": 150,
+    "limit": 820
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/client/elicitation.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/client/mixins/tools.py",
+    "offset": 450,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "_convert_schema",
+      "situation": "A `$ref` points to a definition that does not exist, such as `#/$defs/Nope`.",
+      "outcome": "No error is raised. The missing target is treated as an empty schema and the result is `object`, which accepts any value.",
+      "check": "from pydantic import TypeAdapter\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_missing_ref_target_accepts_anything():\n    result = json_schema_to_type({\"$ref\": \"#/$defs/Nope\"})\n    assert result is object\n    for value in (1, \"x\", None, [1]):\n        assert TypeAdapter(result).validate_python(value) == value\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_convert_schema",
+      "situation": "A `$ref` leads back to itself through a definition that is not an object, such as an array whose items are the same array.",
+      "outcome": "Conversion ends without error. The recursive occurrence becomes `Any`, so only the outer level is validated.",
+      "check": "import pytest\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_recursive_non_object_ref_becomes_any():\n    schema = {\n        \"$ref\": \"#/$defs/L\",\n        \"$defs\": {\"L\": {\"type\": \"array\", \"items\": {\"$ref\": \"#/$defs/L\"}}},\n    }\n    adapter = TypeAdapter(json_schema_to_type(schema))\n    assert adapter.validate_python([1, \"x\", []]) == [1, \"x\", []]\n    with pytest.raises(ValidationError):\n        adapter.validate_python(\"not a list\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_convert_schema",
+      "situation": "A schema has `const` or `enum` together with a `type` that disagrees with it, or lists the number 1 as an allowed value.",
+      "outcome": "The listed values alone decide what is valid and `type` is not applied. A boolean is not accepted in place of an equal number.",
+      "check": "import pytest\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_literals_override_type_and_keep_booleans_distinct():\n    const = TypeAdapter(json_schema_to_type({\"type\": \"integer\", \"const\": \"a\"}))\n    assert const.validate_python(\"a\") == \"a\"\n    enum = TypeAdapter(json_schema_to_type({\"enum\": [1]}))\n    assert enum.validate_python(1) == 1\n    with pytest.raises(ValidationError):\n        enum.validate_python(True)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_convert_schema",
+      "situation": "`type` is a list such as `[\"string\", \"null\"]` and the schema also carries constraints such as `minLength`.",
+      "outcome": "The result is a union of the listed types, and each member keeps the constraints that apply to it.",
+      "check": "import pytest\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_type_list_keeps_constraints():\n    schema = {\"type\": [\"string\", \"null\"], \"minLength\": 3}\n    adapter = TypeAdapter(json_schema_to_type(schema))\n    assert adapter.validate_python(None) is None\n    assert adapter.validate_python(\"abc\") == \"abc\"\n    with pytest.raises(ValidationError):\n        adapter.validate_python(\"ab\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_convert_schema",
+      "situation": "A non-empty schema has no `type`, `properties`, `$ref`, `const`, `enum` or `anyOf`, for example only `oneOf`, `allOf` or constraint keywords.",
+      "outcome": "The result is `Any`. Those keywords are not enforced and no error is raised.",
+      "check": "from typing import Any\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_unhandled_keywords_give_any():\n    for schema in (\n        {\"oneOf\": [{\"type\": \"integer\"}]},\n        {\"allOf\": [{\"type\": \"integer\"}]},\n        {\"minLength\": 3},\n    ):\n        assert json_schema_to_type(schema) is Any\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_convert_normalized",
+      "situation": "Conversion raises partway through, after some nested classes have already been built.",
+      "outcome": "The error propagates and none of the classes from that conversion are added to the shared class cache.",
+      "check": "import pytest\n\nfrom fastmcp.utilities import json_schema_type as module\n\n\ndef test_failed_conversion_publishes_no_classes():\n    schema = {\n        \"type\": \"object\",\n        \"properties\": {\n            \"a\": {\"type\": \"object\", \"properties\": {\"v\": {\"type\": \"string\"}}},\n            \"b\": {\"$ref\": \"#/$defs/x/abc\"},\n        },\n        \"$defs\": {\"x\": [{}]},\n    }\n    before = len(module._classes)\n    with pytest.raises(ValueError):\n        module.json_schema_to_type(schema)\n    assert len(module._classes) == before\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_convert_normalized",
+      "situation": "A conversion finishes, whether it returns or raises.",
+      "outcome": "The per-conversion context variable is reset to its earlier state, so no conversion state is left behind for the caller.",
+      "check": "import pytest\n\nfrom fastmcp.utilities import json_schema_type as module\n\n\ndef test_conversion_context_is_reset():\n    module.json_schema_to_type(\n        {\"type\": \"object\", \"properties\": {\"a\": {\"type\": \"string\"}}}\n    )\n    assert module._conversion.get(None) is None\n    with pytest.raises(ValueError):\n        module.json_schema_to_type({\"type\": \"string\"}, name=\"X\")\n    assert module._conversion.get(None) is None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_convert_normalized",
+      "situation": "A `name` is given for a root that is `type: object` and takes its shape only from `anyOf`.",
+      "outcome": "No error is raised and the name is ignored. The result is a union with one class per branch.",
+      "check": "from typing import Union, get_args, get_origin\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_object_union_ignores_name():\n    branches = [\n        {\n            \"type\": \"object\",\n            \"title\": title,\n            \"properties\": {key: {\"type\": \"string\"}},\n            \"required\": [key],\n        }\n        for title, key in ((\"A\", \"a\"), (\"B\", \"b\"))\n    ]\n    result = json_schema_to_type({\"type\": \"object\", \"anyOf\": branches}, name=\"X\")\n    assert get_origin(result) is Union\n    assert [cls.__name__ for cls in get_args(result)] == [\"A\", \"B\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_convert_normalized",
+      "situation": "An object root without properties carries `const` or `enum`.",
+      "outcome": "The returned dict type accepts only the listed objects.",
+      "check": "import pytest\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_object_root_literals_are_enforced():\n    for schema in (\n        {\"type\": \"object\", \"const\": {\"a\": 1}},\n        {\"type\": \"object\", \"enum\": [{\"a\": 1}]},\n    ):\n        adapter = TypeAdapter(json_schema_to_type(schema))\n        assert adapter.validate_python({\"a\": 1}) == {\"a\": 1}\n        with pytest.raises(ValidationError):\n            adapter.validate_python({\"a\": 2})\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_convert_normalized",
+      "situation": "The serialized root schema is larger than the class cache's weight limit of 4,000,000 bytes.",
+      "outcome": "Conversion still succeeds, but nothing is cached, so converting the same schema again builds a new class.",
+      "check": "from fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_oversized_root_is_not_cached():\n    schema = {\n        \"type\": \"object\",\n        \"properties\": {\"a\": {\"type\": \"string\", \"description\": \"x\" * 4_100_000}},\n    }\n    first = json_schema_to_type(schema)\n    second = json_schema_to_type(schema)\n    assert first is not second\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_object_schema_to_type",
+      "situation": "The schema has properties and `additionalProperties` is `true` or a schema, including the empty schema `{}`.",
+      "outcome": "The result is a Pydantic model that keeps unknown keys after validation.",
+      "check": "from pydantic import BaseModel, TypeAdapter\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_open_objects_keep_extras():\n    for extra in (True, {}, {\"type\": \"integer\"}):\n        cls = json_schema_to_type(\n            {\n                \"type\": \"object\",\n                \"properties\": {\"a\": {\"type\": \"string\"}},\n                \"additionalProperties\": extra,\n            }\n        )\n        assert issubclass(cls, BaseModel)\n        value = TypeAdapter(cls).validate_python({\"a\": \"x\", \"z\": 1})\n        assert value.model_dump()[\"z\"] == 1\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_object_schema_to_type",
+      "situation": "The schema has properties and `additionalProperties` is absent or `false`.",
+      "outcome": "The result is a dataclass. Unknown keys in the input are silently dropped rather than rejected, even when the value is `false`.",
+      "check": "from dataclasses import asdict, is_dataclass\n\nfrom pydantic import TypeAdapter\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_closed_objects_drop_extras():\n    base = {\"type\": \"object\", \"properties\": {\"a\": {\"type\": \"string\"}}}\n    for schema in (base, {**base, \"additionalProperties\": False}):\n        cls = json_schema_to_type(schema)\n        assert is_dataclass(cls)\n        value = TypeAdapter(cls).validate_python({\"a\": \"x\", \"z\": 1})\n        assert asdict(value) == {\"a\": \"x\"}\n        assert not hasattr(value, \"z\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_object_schema_to_type",
+      "situation": "The schema has no properties and `additionalProperties` is a non-empty schema.",
+      "outcome": "The result is a `dict[str, T]` with `T` built from that schema. No class is generated and a given `name` is ignored.",
+      "check": "from fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_map_schema_gives_typed_dict():\n    schema = {\"type\": \"object\", \"additionalProperties\": {\"type\": \"integer\"}}\n    assert json_schema_to_type(schema, name=\"Foo\") == dict[str, int]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_object_schema_to_type",
+      "situation": "The schema has no properties and `additionalProperties` is absent, `false` or `{}`, even if `required` lists keys.",
+      "outcome": "The result is `dict[str, Any]`. It accepts any string-keyed dict, so neither `required` nor the closed-object rule is enforced.",
+      "check": "from typing import Any\n\nfrom pydantic import TypeAdapter\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_bare_object_is_plain_dict():\n    for extra in ({}, {\"additionalProperties\": False}, {\"additionalProperties\": {}}):\n        result = json_schema_to_type({\"type\": \"object\", \"required\": [\"a\"], **extra})\n        assert result == dict[str, Any]\n        assert TypeAdapter(result).validate_python({\"z\": 1}) == {\"z\": 1}\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_object_schema_to_type",
+      "situation": "A class is generated for an object with properties.",
+      "outcome": "Its name is the explicit `name` if given, else the string `title`, else `Root`, made into a valid identifier.",
+      "check": "from fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_generated_class_name():\n    props = {\"type\": \"object\", \"properties\": {\"a\": {\"type\": \"string\"}}}\n    titled = {**props, \"title\": \"My Title\"}\n    assert json_schema_to_type(titled, name=\"given name\").__name__ == \"given_name\"\n    assert json_schema_to_type(titled).__name__ == \"My_Title\"\n    assert json_schema_to_type(props).__name__ == \"Root\"\n    assert json_schema_to_type({**props, \"title\": 5}).__name__ == \"Root\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "json_schema_to_type",
+      "situation": "A schema holds YAML-parsed `date` values, for example as a property default.",
+      "outcome": "The generated type uses the ISO string, and the caller's schema object is left unchanged.",
+      "check": "from copy import deepcopy\nfrom datetime import date\n\nfrom pydantic import TypeAdapter\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_yaml_values_are_normalized_without_mutation():\n    schema = {\n        \"type\": \"object\",\n        \"properties\": {\"d\": {\"type\": \"string\", \"default\": date(2020, 1, 2)}},\n    }\n    original = deepcopy(schema)\n    cls = json_schema_to_type(schema)\n    assert TypeAdapter(cls).validate_python({}).d == \"2020-01-02\"\n    assert schema == original\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "json_schema_to_type",
+      "situation": "The same schema content is converted again with the same name, for schemas within the cache limits and not yet evicted.",
+      "outcome": "The identical class object is returned, so `isinstance` checks work across calls.",
+      "check": "from fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_equal_schemas_share_a_class():\n    first = json_schema_to_type(\n        {\"type\": \"object\", \"title\": \"T\", \"properties\": {\"a\": {\"type\": \"string\"}}}\n    )\n    second = json_schema_to_type(\n        {\"properties\": {\"a\": {\"type\": \"string\"}}, \"title\": \"T\", \"type\": \"object\"}\n    )\n    assert first is second\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "json_schema_to_type",
+      "situation": "The schema is nested far beyond the supported depth.",
+      "outcome": "A `ValueError` is raised, not a `RecursionError`.",
+      "check": "import pytest\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_deep_schema_raises_value_error():\n    schema = {\"type\": \"string\"}\n    for _ in range(5000):\n        schema = {\"type\": \"array\", \"items\": schema}\n    with pytest.raises(ValueError, match=\"too deeply nested\"):\n        json_schema_to_type(schema)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "json_schema_to_type",
+      "situation": "A non-empty `name` is given with a non-object schema, including a type list such as `[\"object\", \"null\"]`.",
+      "outcome": "A `ValueError` is raised.",
+      "check": "import pytest\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_name_rejected_for_non_object_schema():\n    for schema in ({\"type\": \"string\"}, {\"type\": [\"object\", \"null\"]}):\n        with pytest.raises(ValueError, match=\"Can not apply name\"):\n            json_schema_to_type(schema, name=\"X\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "json_schema_to_type",
+      "situation": "The schema is the boolean `True` or `False`, with or without a `name`.",
+      "outcome": "`True` returns `Any` and `False` returns a type that rejects every value. A `name` is ignored without error.",
+      "check": "from typing import Any\n\nimport pytest\nfrom pydantic import TypeAdapter, ValidationError\n\nfrom fastmcp.utilities.json_schema_type import json_schema_to_type\n\n\ndef test_boolean_schemas():\n    assert json_schema_to_type(True, name=\"X\") is Any\n    adapter = TypeAdapter(json_schema_to_type(False, name=\"X\"))\n    for value in (None, 0, \"\", {}):\n        with pytest.raises(ValidationError):\n            adapter.validate_python(value)\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 57.0
+}
