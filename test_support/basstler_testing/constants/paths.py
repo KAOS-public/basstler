@@ -1023,6 +1023,11 @@ class RecordedInstallerOutput(PathEnumeration):
     git cannot connect to clone.
     """
 
+    HINT_BEFORE_ERROR = DIRECTORY / "hint-before-error"
+    """
+    git gives a hint on the line before its error; put together, not recorded.
+    """
+
     PIP_NO_DISTRIBUTION = DIRECTORY / "pip-no-distribution"
     """
     pip finds no release, marking no line as uv and git do.

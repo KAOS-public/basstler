@@ -182,7 +182,7 @@ class ShellConfigurationFunction(StrEnum):
 
     TEXT_WITHOUT_CREDENTIALS = "text_without_credentials"
     """
-    Prints its standard input with no URL's user name, password or query.
+    Prints its standard input with no URL's user name or password.
     """
 
     def run(
