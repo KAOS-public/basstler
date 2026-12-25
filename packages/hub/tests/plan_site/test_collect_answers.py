@@ -16,6 +16,7 @@ import pytest
 from basstler.plan_site import daily_page_command
 from basstler.plan_site.daily_page_command import collect_answers
 from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.extra_work import ExtraWork, ExtraWorks
 from basstler.recommender.exceptions import (
     PageExportIncomplete,
     PageExportMissing,
@@ -52,6 +53,9 @@ from basstler.recommender.page_documents import QuestionDocument
 from basstler.recommender.page_export import StatedCollection
 from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.private_inputs import (
+    Correction,
+    Corrections,
+    EvidenceBasis,
     LostTime,
     NeedStrength,
     PreferenceDirection,
@@ -66,7 +70,11 @@ from basstler.recommender.shown_days import (
     ShownEntry,
     ShownQuestion,
 )
-from basstler.recommender.work_reference import WorkReference, WorkReferenceText
+from basstler.recommender.work_reference import (
+    ExtraWorkReference,
+    WorkReference,
+    WorkReferenceText,
+)
 from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
 
@@ -777,6 +785,68 @@ def test_every_answer_gets_one_line(page: PageFolder, caplog: pytest.LogCaptureF
     assert all(
         sum(f" {name} - " in line for line in caplog.messages) == 1 for name in answers
     )
+
+
+def extra_reading(*, identifier: str) -> ExtraWork:
+    """
+    :param identifier: Its name.
+    :return: A paper to read, which no plan holds.
+    """
+    return ExtraWork(
+        identifier=identifier,
+        title="Read the older paper",
+        focus_area_name="thesis",
+        task_kind=TaskKind.READ,
+        effort_points=1,
+        why="It may answer the question.",
+        basis=EvidenceBasis.OPINION,
+        benefits={},
+    )
+
+
+@pytest.mark.parametrize("work_name", ["owner/repo:toolbox/menu", "extra:older-entry"])
+def test_an_answer_about_an_entry_written_by_hand_reaches_its_work(
+    page: PageFolder, work_name: str
+):
+    """
+    A correction says which work the entry is about, or extra work has the entry's name;
+    words stand where the day was once the entry left the list.
+    """
+    work = work_named(work_name)
+    if isinstance(work, ExtraWorkReference):
+        extra = extra_reading(identifier=work.identifier)
+        ExtraWorks(works=(extra,)).write_to(folder=page.private)
+    else:
+        corrections = Corrections.read_from(folder=page.private).corrections
+        named = Correction(work=work, entry_id="older-entry")
+        Corrections(corrections=(*corrections, named)).write_to(folder=page.private)
+    entry = DOCUMENTS["recommendations/older-entry"] | {"day": "answered on Monday"}
+    files = page.collect(DOCUMENTS | {"recommendations/older-entry": entry})
+
+    log = files.work_log
+
+    assert [
+        done.work
+        for done in (*log.work_done, *log.without_area)
+        if done.page_answer == path_named("feedback/older-done")
+    ] == [work]
+
+
+def test_extra_work_done_from_an_entry_written_by_hand_counts_its_points(
+    page: PageFolder,
+):
+    """
+    The entry says neither its area nor its points, which the extra work does.
+    """
+    extra = extra_reading(identifier="older-entry")
+    ExtraWorks(works=(extra,)).write_to(folder=page.private)
+    files = page.collect(DOCUMENTS)
+
+    assert [
+        (done.focus_area_name, done.points)
+        for done in files.work_log.work_done
+        if done.page_answer == path_named("feedback/older-done")
+    ] == [(extra.focus_area_name, extra.effort_points)]
 
 
 # %% running it again

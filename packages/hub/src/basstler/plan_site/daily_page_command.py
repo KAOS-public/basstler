@@ -120,6 +120,11 @@ def collect_answers(
             time_zone=ZoneInfo(time_zone),
             shown=knowledge.shown,
             renames=WorkRenames.seen_in(observations=knowledge.observations),
+            work_by_entry_id=knowledge.work_by_entry_id,
+            points_of_extra_work={
+                extra.reference: {extra.focus_area_name: extra.effort_points}
+                for extra in knowledge.extra_work.works
+            },
         ),
         files=files,
         day=day or datetime.now(tz=ZoneInfo(time_zone)).date(),

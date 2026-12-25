@@ -271,6 +271,16 @@ class AnswerContext:
     The items that had another name when the page was made.
     """
 
+    work_by_entry_id: dict[str, WorkReference]
+    """
+    What each entry is about that somebody wrote on the page by hand.
+    """
+
+    points_of_extra_work: dict[WorkReference, dict[str, float]]
+    """
+    What each piece of extra work counts for its area.
+    """
+
     def day_of(self, *, moment: datetime) -> date:
         """
         :param moment: A moment.
@@ -295,8 +305,9 @@ class AnswerContext:
     def entry_named(self, *, identifier: str) -> ShownEntry | None:
         """
         :param identifier: The document of an entry.
-        :return: The entry, its work under today's name; ``None`` when neither the
-            export nor an earlier page has it.
+        :return: The entry, its work under today's name and found by the entry's own
+            where it names none; ``None`` when neither the export nor an earlier page
+            has it.
         """
         path = PageDocumentPath(
             collection=PageCollection.RECOMMENDATIONS, identifier=identifier
@@ -306,6 +317,14 @@ class AnswerContext:
             entry = self.shown.entry_by_id.get(identifier)
         else:
             entry = ShownEntry.of_document(path=path, document=document, day=date.min)
+        if entry is not None and entry.work is None:
+            work = self.work_by_entry_id.get(identifier)
+            entry = replace(
+                entry,
+                work=work,
+                points_by_area=entry.points_by_area
+                or self.points_of_extra_work.get(work),
+            )
         return self.renames.applied_to(value=entry)
 
     def question_named(self, *, identifier: str) -> QuestionDocument | None:

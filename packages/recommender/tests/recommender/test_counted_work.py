@@ -217,6 +217,27 @@ def test_a_review_said_to_be_done_on_the_page_counts_once(
     )
 
 
+def test_work_said_to_be_done_on_two_days_counts_on_the_first():
+    """
+    Pressing the button again finishes nothing more; work nobody named counts each time.
+    """
+    [sent] = KNOWLEDGE.observations.sent_reviews
+    named, unnamed = (
+        tuple(
+            WorkDone(focus_area_name="tooling", day=day, points=2, work=work)
+            for day in (THURSDAY, MONDAY)
+        )
+        for work in (sent.pull_request, None)
+    )
+    counted = review(
+        knowledge=replace(KNOWLEDGE, work_log=WorkLog(work_done=(*named, *unnamed)))
+    ).counted
+
+    assert [
+        piece.done for piece in counted.own_time if piece.origin is CountOrigin.LOGGED
+    ] == [named[1], *unnamed]
+
+
 # %% finished work
 
 

@@ -64,7 +64,7 @@ class CountedWork:
             own_time=(
                 *(
                     CountedPiece(done=done, origin=CountOrigin.LOGGED)
-                    for done in knowledge.work_log.work_done
+                    for done in knowledge.work_log.counted_once
                 ),
                 *knowledge.unplanned_work_under(scope=scope).pieces,
                 *cls._reviews_in(

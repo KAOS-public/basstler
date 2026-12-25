@@ -857,6 +857,21 @@ class OwnerKnowledge:
             for correction in self.corrections.corrections
         }
 
+    @cached_property
+    def work_by_entry_id(self) -> dict[str, WorkReference]:
+        """
+        The work of each page entry somebody wrote by hand: the extra work of its name,
+        unless a correction names another.
+        """
+        return {
+            **{extra.identifier: extra.reference for extra in self.extra_work.works},
+            **{
+                correction.entry_id: correction.work
+                for correction in self.corrections.corrections
+                if correction.entry_id is not None
+            },
+        }
+
     def preferences_on(self, *, day: date) -> tuple[Preference, ...]:
         """
         :param day: A day.

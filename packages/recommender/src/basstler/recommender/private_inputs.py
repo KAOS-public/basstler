@@ -653,6 +653,12 @@ class Correction(NamedPolicyEntry, HasWorkReference, HasPageAnswer):
     to keep its title.
     """
 
+    entry_id: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The document of an entry somebody wrote on the page by hand about the work, ``None``
+    without one.
+    """
+
     @property
     def distinguishing_name(self) -> str:
         return self.work_name
@@ -911,6 +917,21 @@ class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.n
                 name = WorkReferenceText().caseless_name_of(reference=done.work)
                 days[name].add(done.day)
         return {name: tuple(sorted(done)) for name, done in days.items()}
+
+    @property
+    def counted_once(self) -> tuple[WorkDone, ...]:
+        """
+        :attr:`work_done` without the later days of work said to be done again.
+        """
+        return tuple(
+            done
+            for done in self.work_done
+            if done.work is None
+            or done.day
+            == self.days_by_work_name[
+                WorkReferenceText().caseless_name_of(reference=done.work)
+            ][0]
+        )
 
     @cached_property
     def last_day_by_work_name(self) -> dict[str, date]:

@@ -216,7 +216,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 |---|---|
 | `problems.json` | Problems you met, each with its dated occurrences. |
 | `benefits.json` | How much a piece of work helps `daily_work`, `phd`, `research` or `tools`, what that rests on, and optionally `judged_from`: `before_start` or `after_start`, the text it was judged from. |
-| `corrections.json` | The one focus area of a piece of work, its deadline, kind or size, or why it is set aside. |
+| `corrections.json` | The one focus area of a piece of work, its deadline, kind or size, or why it is set aside. `entry_id` names the entry somebody wrote on the page by hand about it, so an answer to that entry is about the work. |
 | `preferences.json` | What you want more or less of, until a last day or until you change it. |
 | `work-log.json` | What you answered "I did it" about, day by day. Only `collect-answers` writes it; merged work and reviews are counted without it. |
 | `goals.json` | What you want done by a day: the works it takes, what to do first leading, the days kept free, its `result`, and whether it is `active`, `undecided` or `dropped`. Work no plan holds is named `extra:<id>`. |

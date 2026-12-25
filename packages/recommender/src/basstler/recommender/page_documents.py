@@ -13,6 +13,7 @@ from typing import Annotated, Any
 from pydantic import AwareDatetime, BeforeValidator, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
+from basstler.github.repository import HasRepository
 from basstler.json_model import ValidatedJSONModel
 from basstler.recommender.counted_needs import NeedSource, ReviewLinkCertainty
 from basstler.recommender.goals import GoalFit, WorkResult
@@ -41,6 +42,7 @@ from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_reference import WorkNamedInFile
 from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import WrittenTaskKind
+from basstler.recommender.written_day import NUMBERED_DAY
 
 KNOWN_FIRST = Field(union_mode="left_to_right")
 """
@@ -52,6 +54,20 @@ type PageDay = Annotated[date, CalendarDayText()]
 """
 A day of the page's documents.
 """
+
+
+class ListDayText(CalendarDayText):
+    """
+    The day of a list, or the words an entry has in its place once it left the list.
+    """
+
+    def read(self, *, value: Any, read: HasRepository | None) -> date | None:
+        """
+        :return: ``None`` for words.
+        """
+        if NUMBERED_DAY.fullmatch(str(value)) is None:
+            return None
+        return super().read(value=value, read=read)
 
 
 class PageDocument(ValidatedJSONModel, config=ConfigDict(alias_generator=to_camel)):
@@ -866,7 +882,7 @@ class RecommendationDocument(PageDocument):
     How much it helps with what, ``None`` where nobody knows.
     """
 
-    day: Annotated[PageDay | None, UNSET_LEFT_OUT] = None
+    day: Annotated[date | None, ListDayText(), UNSET_LEFT_OUT] = None
     """
     The day of the list it stands on, ``None`` once it stands on none.
     """
