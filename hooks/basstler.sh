@@ -31,8 +31,8 @@ if [ "$#" -lt 1 ]; then
   exit 2
 fi
 
-ready_basstler_python
-
 MODULE="$1"
 shift
+ready_basstler_python "${MODULE}"
+
 exec "${BASSTLER_PYTHON}" -m "basstler.${MODULE}" "$@"
