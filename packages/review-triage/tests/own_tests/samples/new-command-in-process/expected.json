@@ -1,0 +1,14 @@
+{
+  "test_greeting_succeeds": [
+    "New"
+  ],
+  "test_greeting_says_nothing_wrong": [
+    "New"
+  ],
+  "test_greeting_runs": [
+    "New"
+  ],
+  "test_count_takes_all": [
+    "New"
+  ]
+}

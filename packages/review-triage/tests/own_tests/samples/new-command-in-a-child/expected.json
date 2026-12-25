@@ -1,0 +1,17 @@
+{
+  "test_greeting_succeeds": [
+    "New",
+    "Not known"
+  ],
+  "test_greeting_is_printed": [
+    "New",
+    "Not known"
+  ],
+  "test_count_takes_all": [
+    "New",
+    "Not known"
+  ],
+  "test_count_is_printed": [
+    "No difference seen"
+  ]
+}

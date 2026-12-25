@@ -1,0 +1,20 @@
+{
+  "test_total_counts_every_number": [
+    "Different"
+  ],
+  "test_first_of_nothing_is_nothing": [
+    "Raised before"
+  ],
+  "test_negative_number_is_refused": [
+    "Different"
+  ],
+  "test_largest_number": [
+    "New"
+  ],
+  "test_total_of_nothing": [
+    "No difference seen"
+  ],
+  "test_total_of_one": [
+    "No difference seen"
+  ]
+}
