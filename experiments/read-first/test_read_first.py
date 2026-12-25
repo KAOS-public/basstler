@@ -234,6 +234,14 @@ def test_function_read_in_part_counts_in_part() -> None:
     assert read.shares_read([0, 1]) == [1, 0.125]
 
 
+def test_knowing_every_mistake_is_bounded_by_the_time() -> None:
+    """
+    Two wrong functions of half the lines each cannot both be read.
+    """
+    functions = (changed_function(lines=50), changed_function(lines=50))
+    assert ReadPullRequest(functions, (0, 1)).most_reachable == 0.6
+
+
 def test_labels_swapped_by_line_give_chance() -> None:
     """
     No order knows a mistake that was put anywhere.

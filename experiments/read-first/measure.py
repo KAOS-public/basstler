@@ -98,6 +98,18 @@ class ReadPullRequest:
             left = max(0.0, left - lines)
         return shares
 
+    @property
+    def most_reachable(self) -> float:
+        """
+        :return: How many repaired functions somebody who knows them all reaches.
+        """
+        shortest = sorted(
+            self.repaired, key=lambda it: self.functions[it].changed_lines
+        )
+        others = set(range(len(self.functions))) - set(shortest)
+        shares = self.shares_read([*shortest, *others])
+        return sum(shares[it] for it in shortest)
+
     def reached(self, *, wholly: bool = False) -> dict[str, float]:
         """
         :param wholly: Whether only functions read to their end count.
@@ -206,6 +218,9 @@ class Measurement:
             "pull requests": len(self.pull_requests),
             "repaired functions": sum(len(it.repaired) for it in self.pull_requests),
             "numbers": self.numbers(),
+            "reached by somebody who knows them all": 100
+            * sum(it.most_reachable for it in self.pull_requests)
+            / sum(len(it.repaired) for it in self.pull_requests),
             "intervals": self.intervals(compared),
             "wholly read": self.numbers(wholly=True),
             "thirds by size": self.thirds(),

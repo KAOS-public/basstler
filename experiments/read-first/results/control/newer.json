@@ -1,5 +1,5 @@
 {
- "cut": 1.0,
+ "merges that make a pull request old enough": 1.0,
  "pull requests": 4,
  "repaired functions": 4,
  "numbers": {
@@ -15,6 +15,7 @@
   "h3 complex per line": 100.0,
   "h4 new, then complex": 100.0
  },
+ "reached by somebody who knows them all": 100.0,
  "intervals": {
   "a diff": [
    0.0,
@@ -227,6 +228,7 @@
    "h4 new, then complex": 100.0
   }
  ],
+ "repaired functions in its largest pull request": 1,
  "labels swapped by line": {
   "a diff": 29.025000000000002,
   "b chance": 29.99425,
@@ -252,5 +254,18 @@
   "h2 h1, untested": 29.299999999999997,
   "h3 complex per line": 29.299999999999997,
   "h4 new, then complex": 29.299999999999997
+ },
+ "pull requests with one function kept": {
+  "a diff": 0.0,
+  "b chance": 30.049999999999997,
+  "c smallest": 0.0,
+  "d largest": 0.0,
+  "e complex": 100.0,
+  "f untested": 0.0,
+  "g repaired files": 0.0,
+  "h1 complex, repaired files": 100.0,
+  "h2 h1, untested": 100.0,
+  "h3 complex per line": 100.0,
+  "h4 new, then complex": 100.0
  }
 }

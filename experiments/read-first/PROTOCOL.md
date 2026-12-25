@@ -124,3 +124,14 @@ below that of (b).
   `S101` (no `assert`) that the project gives its other tests, which the project's own file grants by folder.
 - While the readers answered: 4 answers could not be parsed or lacked a case; a fresh reader answered the
   same prompt again. The cases were read in 84 parts, 42 for each reader, each part by a model of its own.
+- After the older half, before the newer: the report also gives what somebody who knows every mistake would
+  reach in the same time, to show how far any order could get. It is no ranking and decides nothing.
+
+## Frozen on the older half, before the newer half was measured
+
+- Older half: 72 pull requests with 163 repaired functions (`results/older.json`).
+- (h) is *new functions first, then complexity* (35.2%; the other three 30.7% to 32.3%).
+- The best of e (33.3%), f (27.1%), g (32.7%) and h (35.2%) is **h**. It is the ranking the three numbers are
+  measured on. Chance is 30.0% there, so nothing on the older half promises 60%.
+- Too young: fewer than 117 later merges (`merges that make a pull request old enough`).
+- No ranking, word list or fact is changed after this commit.
