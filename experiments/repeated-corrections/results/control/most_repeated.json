@@ -1,0 +1,66 @@
+[
+ {
+  "shape": "str(_0)  ->  _0.as_posix()",
+  "pull requests": 2,
+  "corrections": 2,
+  "kind S": 2,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "2a1dd211a2d2ab9fc8031521e429b39eae9d2a81",
+     "number": 1,
+     "order": 0
+    },
+    "commit": "eb490a0220ab2bea56d7cddbb561c733fc4dc488",
+    "path": "source.py",
+    "line": 1,
+    "is_own": true,
+    "old_statement": "text = str(path)",
+    "new_statement": "text = path.as_posix()",
+    "strict": "str(_0)  ->  _0.as_posix()",
+    "loose": "str(_0)  ->  _0.as_posix()",
+    "widest": "str(_0)  ->  _0.as_posix()"
+   },
+   {
+    "pull_request": {
+     "merge": "ca0cf5b0aa14d8409c80cc3ed475b757416ff1fd",
+     "number": 2,
+     "order": 1
+    },
+    "commit": "6c4f5f96edf345fad8c7a06d3002e7e6cf7fc1fb",
+    "path": "repeating.py",
+    "line": 1,
+    "is_own": true,
+    "old_statement": "label = str(folder)",
+    "new_statement": "label = folder.as_posix()",
+    "strict": "str(_0)  ->  _0.as_posix()",
+    "loose": "str(_0)  ->  _0.as_posix()",
+    "widest": "str(_0)  ->  _0.as_posix()"
+   }
+  ]
+ },
+ {
+  "shape": "str(_0)  ->  _0.as_uri()",
+  "pull requests": 1,
+  "corrections": 1,
+  "kind S": 1,
+  "examples": [
+   {
+    "pull_request": {
+     "merge": "38eedced799063d6c4392a1be369f3eb3c217859",
+     "number": 3,
+     "order": 2
+    },
+    "commit": "862af9908adb698853b6af6a7fe4327920f1fe1b",
+    "path": "alike.py",
+    "line": 1,
+    "is_own": true,
+    "old_statement": "label = str(folder)",
+    "new_statement": "label = folder.as_uri()",
+    "strict": "str(_0)  ->  _0.as_uri()",
+    "loose": "str(_0)  ->  _0.as_uri()",
+    "widest": "str(_0)  ->  _0.as_uri()"
+   }
+  ]
+ }
+]

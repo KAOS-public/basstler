@@ -190,16 +190,16 @@ class HoleFiller(ast.NodeTransformer):
             ast.Constant(value=f"<{self.hole(part=part_text(node=value))}>")
             if isinstance(value, ast.Constant)
             and part_text(node=value) in self.open_parts
-            else self.generic_visit(value)
+            else self.visit_FormattedValue(value)
+            if isinstance(value, ast.FormattedValue)
+            else value
             for value in node.values
         ]
         return node
 
-    def visit_arg(self, node: ast.arg) -> ast.arg:
+    def visit_FormattedValue(self, node: ast.FormattedValue) -> ast.FormattedValue:
         """
-        :return: The parameter of a ``lambda``, a hole when the variable it names is.
+        :return: The field of an f-string, its format as it was.
         """
-        part = part_text(node=ast.Name(id=node.arg, ctx=ast.Load()))
-        if part in self.open_parts:
-            node.arg = self.hole(part=part)
+        node.value = self.visit(node.value)
         return node

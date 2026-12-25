@@ -1,0 +1,128 @@
+{
+ "corrections": 24,
+ "counted": 3,
+ "kind S": 3,
+ "last pull requests": [
+  0,
+  3
+ ],
+ "mass rewrites": {
+  "4d309a15eef83a29c11527b98d92c6683aab6549": 21
+ },
+ "repeats": {
+  "without mass rewrites": {
+   "strict": {
+    "repeats": 1,
+    "corrections": 3,
+    "share": 0.3333333333333333,
+    "interval": [
+     null,
+     null
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 1,
+    "most in one pull request": 1
+   },
+   "loose": {
+    "repeats": 1,
+    "corrections": 3,
+    "share": 0.3333333333333333,
+    "interval": [
+     null,
+     null
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 1,
+    "most in one pull request": 1
+   },
+   "widest": {
+    "repeats": 1,
+    "corrections": 3,
+    "share": 0.3333333333333333,
+    "interval": [
+     null,
+     null
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 1,
+    "most in one pull request": 1
+   }
+  },
+  "mass rewrites only as earlier": {
+   "strict": {
+    "repeats": 1,
+    "corrections": 3,
+    "share": 0.3333333333333333,
+    "interval": [
+     null,
+     null
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 1,
+    "most in one pull request": 1
+   },
+   "loose": {
+    "repeats": 1,
+    "corrections": 3,
+    "share": 0.3333333333333333,
+    "interval": [
+     null,
+     null
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 1,
+    "most in one pull request": 1
+   },
+   "widest": {
+    "repeats": 1,
+    "corrections": 3,
+    "share": 0.3333333333333333,
+    "interval": [
+     null,
+     null
+    ],
+    "median per pull request": 0.0,
+    "pull requests with a repeat": 1,
+    "most in one pull request": 1
+   }
+  },
+  "with mass rewrites": {
+   "strict": {
+    "repeats": 22,
+    "corrections": 24,
+    "share": 0.9166666666666666,
+    "interval": [
+     0.0,
+     1.0
+    ],
+    "median per pull request": 0.5,
+    "pull requests with a repeat": 2,
+    "most in one pull request": 21
+   },
+   "loose": {
+    "repeats": 22,
+    "corrections": 24,
+    "share": 0.9166666666666666,
+    "interval": [
+     0.0,
+     1.0
+    ],
+    "median per pull request": 0.5,
+    "pull requests with a repeat": 2,
+    "most in one pull request": 21
+   },
+   "widest": {
+    "repeats": 22,
+    "corrections": 24,
+    "share": 0.9166666666666666,
+    "interval": [
+     0.0,
+     1.0
+    ],
+    "median per pull request": 0.5,
+    "pull requests with a repeat": 2,
+    "most in one pull request": 21
+   }
+  }
+ }
+}

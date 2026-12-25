@@ -10,19 +10,8 @@ from collections.abc import Iterator, Sequence
 from copy import copy
 from dataclasses import dataclass
 from difflib import SequenceMatcher
-from functools import cached_property
+from functools import cache
 from itertools import chain
-
-UNCOUNTED_NODES = (
-    ast.expr_context,
-    ast.operator,
-    ast.unaryop,
-    ast.boolop,
-    ast.cmpop,
-)
-"""
-The nodes that say how another node is used, not counted in the size of an expression.
-"""
 
 
 def field_values(node: ast.AST) -> list[list[object]]:
@@ -70,7 +59,17 @@ class Replacement:
         The number of syntax tree nodes of the larger side.
         """
         return max(
-            sum(not isinstance(node, UNCOUNTED_NODES) for node in ast.walk(side))
+            sum(
+                not isinstance(
+                    node,
+                    ast.expr_context
+                    | ast.operator
+                    | ast.unaryop
+                    | ast.boolop
+                    | ast.cmpop,
+                )
+                for node in ast.walk(side)
+            )
             for side in (self.old, self.new)
         )
 
@@ -139,59 +138,31 @@ class Difference:
 # %% comparing statements
 
 
-@dataclass(frozen=True, kw_only=True)
-class ComparedStatement:
+@cache
+def opening_text(statement: ast.stmt) -> str:
     """
-    A statement with what it is matched by.
+    :return: The start of the statement's code, enough to tell how alike two are.
     """
+    return ast.unparse(statement)[:1000]
 
-    node: ast.stmt
+
+def likeness(*, old: ast.stmt, new: ast.stmt, least: float) -> float:
     """
-    The statement.
+    :param least: How alike the two must be to count.
+    :return: Between 0 and 1, and 0 when they are no pair.
     """
-
-    @cached_property
-    def opening_text(self) -> str:
-        """
-        The start of the statement's code, enough to tell how alike two are.
-        """
-        return ast.unparse(self.node)[:1000]
-
-    @property
-    def is_text_or_import(self) -> bool:
-        """
-        Whether it is an import, a docstring or another text standing alone.
-        """
-        match self.node:
-            case ast.Import() | ast.ImportFrom():
-                return True
-            case ast.Expr(value=ast.Constant(value=str())):
-                return True
-        return False
-
-    def likeness(self, *, other: ComparedStatement, least: float) -> float:
-        """
-        :param other: A statement of the new version.
-        :param least: How alike the two must be to count.
-        :return: Between 0 and 1, and 0 when they are no pair.
-        """
-        match self.node, other.node:
-            case (old, new) if type(old) is not type(new):
-                return 0
-            case (
-                ast.FunctionDef(name=old_name)
-                | ast.AsyncFunctionDef(name=old_name)
-                | ast.ClassDef(name=old_name),
-                ast.stmt(name=new_name),
-            ) if old_name == new_name:
-                return 1
-        matcher = SequenceMatcher(
-            None, self.opening_text, other.opening_text, autojunk=False
-        )
-        if min(matcher.real_quick_ratio(), matcher.quick_ratio()) < least:
+    match old, new:
+        case _ if type(old) is not type(new):
             return 0
-        ratio = matcher.ratio()
-        return ratio if ratio >= least else 0
+        case ast.stmt(name=old_name), ast.stmt(name=new_name) if old_name == new_name:
+            return 1
+    matcher = SequenceMatcher(
+        None, opening_text(old), opening_text(new), autojunk=False
+    )
+    if min(matcher.real_quick_ratio(), matcher.quick_ratio()) < least:
+        return 0
+    ratio = matcher.ratio()
+    return ratio if ratio >= least else 0
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -289,23 +260,30 @@ class FileComparison:
                 )
 
     @staticmethod
-    def compared(statements: Sequence[ast.stmt]) -> list[ComparedStatement]:
+    def compared(statements: Sequence[ast.stmt]) -> list[ast.stmt]:
         """
-        :return: The statements in which a replacement counts.
+        :return: The statements that are no import and no text standing alone.
         """
-        compared = [ComparedStatement(node=statement) for statement in statements]
-        return [statement for statement in compared if not statement.is_text_or_import]
+        return [
+            statement
+            for statement in statements
+            if not isinstance(statement, ast.Import | ast.ImportFrom)
+            and not (
+                isinstance(statement, ast.Expr)
+                and isinstance(statement.value, ast.Constant)
+            )
+        ]
 
     def stretch_pairs(
-        self, *, old: list[ComparedStatement], new: list[ComparedStatement]
+        self, *, old: list[ast.stmt], new: list[ast.stmt]
     ) -> Iterator[tuple[ast.stmt, ast.stmt]]:
         """
         :param old: The old statements between two equal ones.
         :param new: The new statements between the same two.
         :return: The pairs that are together as alike as the order allows.
         """
-        likeness = [
-            [here.likeness(other=there, least=self.least_likeness) for there in new]
+        alike = [
+            [likeness(old=here, new=there, least=self.least_likeness) for there in new]
             for here in old
         ]
         best = [[0.0] * (len(new) + 1) for _ in range(len(old) + 1)]
@@ -314,7 +292,7 @@ class FileComparison:
                 best[row][column] = max(
                     best[row + 1][column],
                     best[row][column + 1],
-                    best[row + 1][column + 1] + likeness[row][column],
+                    best[row + 1][column + 1] + alike[row][column],
                 )
         row = column = 0
         while row < len(old) and column < len(new):
@@ -323,6 +301,6 @@ class FileComparison:
             elif best[row][column] == best[row][column + 1]:
                 column += 1
             else:
-                yield old[row].node, new[column].node
+                yield old[row], new[column]
                 row += 1
                 column += 1

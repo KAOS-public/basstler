@@ -22,24 +22,35 @@ from basstler.json_model import ValidatedJSONModel
 from basstler.text_file import TextFile
 
 
+class PullRequest(ValidatedJSONModel):
+    """
+    A merged pull request.
+    """
+
+    merge: str
+    """
+    The commit that merged it.
+    """
+
+    number: int
+    """
+    Its number, which another one may share.
+    """
+
+    order: int
+    """
+    Its place in the order of merging, from 0.
+    """
+
+
 class Correction(ValidatedJSONModel):
     """
     One small expression replaced by a commit of a merged pull request.
     """
 
-    merge: str
+    pull_request: PullRequest
     """
-    The commit that merged the pull request.
-    """
-
-    number: int
-    """
-    The pull request's number, which another one may share.
-    """
-
-    order: int
-    """
-    The pull request's place in the order of merging, from 0.
+    The pull request that landed it.
     """
 
     commit: str
@@ -89,29 +100,19 @@ class Correction(ValidatedJSONModel):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PullRequest:
+class LandedCommit:
     """
-    A merged pull request with the commits it landed first.
-    """
-
-    merge: str
-    """
-    The commit that merged it.
+    A commit, not a merge, with the first pull request that landed its change.
     """
 
-    number: int
+    pull_request: PullRequest
     """
-    Its number.
-    """
-
-    order: int
-    """
-    Its place in the order of merging, from 0.
+    The pull request.
     """
 
-    commits: tuple[str, ...] = ()
+    commit: str
     """
-    Its own commits, the oldest first.
+    The commit.
     """
 
 
@@ -143,68 +144,45 @@ class History:
             check=True,
         ).stdout.decode("utf-8", errors="replace")
 
-    def pull_requests(self) -> Iterator[PullRequest]:
+    def landed_commits(self) -> Iterator[LandedCommit]:
         """
-        :return: Every pull request in the order of merging, each change only in the first
-            one that landed it.
+        :return: Every commit in the order of merging, one for each change.
         """
         seen: set[str] = set()
-        order = 0
-        for line in self.git(
-            "log",
-            "--first-parent",
-            "--merges",
-            "--reverse",
-            "--format=%H %s",
-            self.branch,
-        ).splitlines():
-            match line.split():
-                case [merge, "Merge", "pull", "request", number, *_]:
-                    commits = self.own_commits(merge=merge, seen=seen)
-                    yield PullRequest(
-                        merge=merge,
-                        number=int(number.removeprefix("#")),
-                        order=order,
-                        commits=commits,
+        merges = [
+            line.split()
+            for line in self.git(
+                *("log", "--first-parent", "--merges", "--reverse"),
+                *("--grep=^Merge pull request #", "--format=%H %s", self.branch),
+            ).splitlines()
+        ]
+        for order, (merge, _, _, _, number, *_) in enumerate(merges):
+            patches = self.git(
+                *("log", "-p", "--no-merges", "--reverse", "--topo-order"),
+                *("--format=commit %H", f"{merge}^1..{merge}^2", "--", "*.py"),
+            )
+            for line in self.git(
+                "patch-id", "--stable", given=patches.encode()
+            ).splitlines():
+                change, commit = line.split()
+                if change not in seen:
+                    seen.add(change)
+                    yield LandedCommit(
+                        pull_request=PullRequest(
+                            merge=merge, number=int(number.strip("#")), order=order
+                        ),
+                        commit=commit,
                     )
-                    order += 1
 
-    def own_commits(self, *, merge: str, seen: set[str]) -> tuple[str, ...]:
+    def corrections(self, landed: LandedCommit) -> list[Correction]:
         """
-        :param seen: The changes landed before, to which this merge's are added.
-        :return: The commits whose change landed with this merge first.
+        :return: The corrections of one commit.
         """
-        commits = (f"{merge}^1..{merge}^2", "--no-merges", "--reverse", "--topo-order")
-        patches = self.git("log", "-p", "--format=commit %H", *commits, "--", "*.py")
-        fresh: list[str] = []
-        for line in self.git(
-            "patch-id", "--stable", given=patches.encode()
-        ).splitlines():
-            change, commit = line.split()
-            if change not in seen:
-                seen.add(change)
-                fresh.append(commit)
-        return tuple(fresh)
-
-    def corrections(self, pull_request: PullRequest) -> list[Correction]:
-        """
-        :return: The corrections of one pull request.
-        """
-        landed = set(
-            self.git(
-                "rev-list", f"{pull_request.merge}^1..{pull_request.merge}^2"
-            ).split()
-        )
         return [
             correction
-            for commit in pull_request.commits
-            for old_path, new_path in self.changed_files(commit=commit)
+            for old_path, new_path in self.changed_files(commit=landed.commit)
             for correction in self.file_corrections(
-                pull_request=pull_request,
-                landed=landed,
-                commit=commit,
-                old_path=old_path,
-                new_path=new_path,
+                landed=landed, old_path=old_path, new_path=new_path
             )
         ]
 
@@ -226,18 +204,12 @@ class History:
                 yield paths[0], paths[-1]
 
     def file_corrections(
-        self,
-        *,
-        pull_request: PullRequest,
-        landed: set[str],
-        commit: str,
-        old_path: str,
-        new_path: str,
+        self, *, landed: LandedCommit, old_path: str, new_path: str
     ) -> Iterator[Correction]:
         """
-        :param landed: Every commit the pull request brought to the branch.
         :return: The corrections a commit makes in one file.
         """
+        commit = landed.commit
         found = list(
             FileComparison(
                 old=ast.parse(self.git("show", f"{commit}^:{old_path}")),
@@ -255,22 +227,16 @@ class History:
                 set(range(it.old.lineno, it.old.end_lineno + 1)) for it in found
             )
         ]
-        added_here = self.lines_added_by(
-            commits=landed,
-            merge=pull_request.merge,
-            commit=commit,
-            path=old_path,
-            lines=set().union(*touched),
+        own_lines = self.own_lines(
+            landed=landed, path=old_path, lines=set().union(*touched)
         )
         for replacement, lines in zip(found, touched, strict=True):
             yield Correction(
-                merge=pull_request.merge,
-                number=pull_request.number,
-                order=pull_request.order,
+                pull_request=landed.pull_request,
                 commit=commit,
                 path=old_path,
                 line=replacement.old.lineno,
-                is_own=bool(lines & added_here),
+                is_own=bool(lines & own_lines),
                 old_statement=replacement.old_statement,
                 new_statement=replacement.new_statement,
                 strict=StrictChoice().shape(replacement=replacement),
@@ -291,22 +257,26 @@ class History:
                 removed.update(range(int(start), int(start) + int(length or 1)))
         return removed
 
-    def lines_added_by(
-        self, *, commits: set[str], merge: str, commit: str, path: str, lines: set[int]
+    def own_lines(
+        self, *, landed: LandedCommit, path: str, lines: set[int]
     ) -> set[int]:
         """
-        :param commits: The commits of the pull request *merge* landed.
-        :return: The *lines* of a file before *commit* that one of *commits* added.
+        :return: The *lines* of a file before the commit that its pull request added.
         """
+        merge = landed.pull_request.merge
+        own_commits = set(self.git("rev-list", f"{merge}^1..{merge}^2").split())
+        parent = self.git("rev-parse", f"{landed.commit}^").strip()
+        if parent not in own_commits:
+            return set()
         blamed = self.git(
             *("blame", "-w", "-M", "-C", "--porcelain"),
             *(f"-L{line},{line}" for line in sorted(lines)),
-            *(f"{commit}^", f"^{merge}^1", "--", path),
+            *(parent, f"^{merge}^1", "--", path),
         )
         return {
             int(words[2])
             for words in map(str.split, blamed.splitlines())
-            if len(words) in (3, 4) and words[0] in commits and words[2].isdecimal()
+            if len(words) in (3, 4) and words[0] in own_commits and words[2].isdecimal()
         }
 
 
@@ -318,7 +288,7 @@ if __name__ == "__main__":
             text="".join(
                 f"{json.dumps(asdict(correction))}\n"
                 for corrections in workers.map(
-                    history.corrections, history.pull_requests()
+                    history.corrections, history.landed_commits()
                 )
                 for correction in corrections
             )
