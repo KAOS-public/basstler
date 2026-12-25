@@ -342,6 +342,7 @@ def gather_state(
         pull_requests=GitHubPullRequestSource.from_environment(
             reads_mergeable_states=True,
             reads_changed_line_counts=True,
+            reads_review_threads=True,
             reads_upstream_pull_requests=False,
         ),
         owner=owner,

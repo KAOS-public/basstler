@@ -92,18 +92,6 @@ class WorkAims:
                 goals[work_name] = (*goals.get(work_name, ()), goal)
         return goals
 
-    def active_goals_of(self, *, work_name: str, day: date) -> tuple[Goal, ...]:
-        """
-        :param work_name: A piece of work.
-        :param day: The day it is looked at.
-        :return: The goals aimed at then that it belongs to, in the file's order.
-        """
-        return tuple(
-            goal
-            for goal in self.goals_by_work_name.get(work_name, ())
-            if goal.is_aimed_at_on(day=day)
-        )
-
     def commitment_of(self, *, work_name: str, day: date) -> Commitment | None:
         """
         :param work_name: A piece of work.
@@ -128,18 +116,18 @@ class WorkAims:
             for goal in self.goals_by_work_name.get(work_name, ())
         )
 
-    def state_of(self, *, work_name: str, is_begun: bool, day: date) -> WorkState:
+    def state_of(
+        self, *, work_name: str, goals: tuple[Goal, ...], is_begun: bool, day: date
+    ) -> WorkState:
         """
         :param work_name: A piece of open work.
+        :param goals: The goals aimed at then that it is a step of.
         :param is_begun: Whether the work itself says that it is begun; a begun state
             that was observed counts too.
         :param day: The day it is looked at.
         :return: Its state.
         """
-        if (
-            self.active_goals_of(work_name=work_name, day=day)
-            or self.commitment_of(work_name=work_name, day=day) is not None
-        ):
+        if goals or self.commitment_of(work_name=work_name, day=day) is not None:
             return WorkState.AIMED
         observed = self.observations.work_by_name.get(work_name)
         if self._is_put_back(work_name=work_name):

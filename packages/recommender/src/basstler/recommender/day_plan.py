@@ -746,7 +746,7 @@ class DayPlanDraft:
         """
         :param tasks: Tasks that may be listed.
         :return: Those due soon that share the nearest deadline, without the work of a
-            goal or a wanted result that can no longer be met.
+            goal or a wanted result out of reach.
         """
         outlooks = self.review.outlook_by_work_name
         return self.benefit_order.nearest_due(
@@ -756,7 +756,7 @@ class DayPlanDraft:
                 if self._lets_in(task=task)
                 and (
                     (outlook := outlooks.get(task.work_name)) is None
-                    or outlook.can_still_be_met
+                    or outlook.is_within_reach
                     or not outlook.aim.is_result_wanted
                 )
             ]
@@ -1278,7 +1278,7 @@ class DayPlanner:
         :param listable: Every task that may be listed.
         :param review: How everything the owner aims at stands.
         :return: The last day each of them was shown that rests, by its name; one that
-            has to begin now for a goal that can still be met does not.
+            has to begin now for a goal within reach does not.
         """
         last_shown = {}
         for task in listable:
@@ -1286,7 +1286,7 @@ class DayPlanner:
             outlook = review.outlook_by_work_name.get(task.work_name)
             has_to_begin = (
                 outlook is not None
-                and outlook.can_still_be_met
+                and outlook.is_within_reach
                 and outlook.start_by is not None
                 and outlook.start_by <= self.day
             )

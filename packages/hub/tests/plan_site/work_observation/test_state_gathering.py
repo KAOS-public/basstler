@@ -725,6 +725,7 @@ def test_work_keeps_what_its_pull_request_said_and_when(observed_world: Observed
         check_state=CombinedCheckState.FAILURE,
         mergeable_state=MergeableState.DIRTY,
         changed_line_count=120,
+        unresolved_review_thread_count=2,
     )
     observed_world.pull_requests.unsent_comment_counts[reference] = 3
     seen = SeenPullRequest(
@@ -738,6 +739,7 @@ def test_work_keeps_what_its_pull_request_said_and_when(observed_world: Observed
         conflicts_with_base=True,
         changed_line_count=120,
         unsent_comment_count=3,
+        open_thread_count=2,
     )
 
     first = observed_world.observed(item_identifier="paint-door")

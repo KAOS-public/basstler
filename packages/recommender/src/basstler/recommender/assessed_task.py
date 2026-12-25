@@ -30,7 +30,7 @@ from basstler.recommender.exceptions import (
 )
 from basstler.recommender.commitments import Commitment, Commitments, Verdicts
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks, ExtraWorkTask
-from basstler.recommender.goals import Goal, Goals
+from basstler.recommender.goals import Goal, Goals, GoalState
 from basstler.recommender.held_work import HeldWork, HeldWorks
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.noted_work import UnplannedWork, WorkNotes
@@ -82,6 +82,7 @@ from basstler.recommender.snoozed_work import (
     SnoozedWork,
     SnoozedWorks,
 )
+from basstler.recommender.work_dependencies import WorkDependencies
 from basstler.recommender.work_ranker import JudgedTask
 from basstler.recommender.work_renames import WorkRenames
 from basstler.recommender.work_reference import (
@@ -187,7 +188,7 @@ class AssessedTask(Role[JudgedTask]):
 
     goals: tuple[Goal, ...] = ()
     """
-    The active goals it belongs to.
+    The active goals it belongs to, or whose work waits for it.
     """
 
     commitment: Commitment | None = None
@@ -284,11 +285,19 @@ class AssessedTask(Role[JudgedTask]):
     @property
     def start(self) -> WorkStart:
         """
-        How the owner begins: a review on the page of its pull request, any other task
-        as it says itself.
+        How the owner begins: a review on the page of its pull request, with the command
+        of a session what a session does with that, any other task as it says itself.
         """
-        if self.open_pull_request is None or self.task_kind is not TaskKind.REVIEW:
+        if self.open_pull_request is None:
             return self.associated_object.start
+        if self.task_kind is TaskKind.BUILD:
+            return WorkStart(
+                url=self.open_pull_request.reference.url,
+                command=self.open_pull_request.resolution_of(
+                    work=self.work_reference
+                ).command_line,
+                text=self.open_pull_request.session_text,
+            )
         text = "Read the change on GitHub, write what you see and send the review."
         if self.unsent_comment_count > 0:
             unsent = CountedNoun(count=self.unsent_comment_count, singular="comment")
@@ -1057,16 +1066,22 @@ class OwnerKnowledge:
         :param work_name: A piece of work, its name in lower case.
         :return: Whether the owner ended it, or it was seen to be merged or finished.
         """
-        observed = self.observations.work_by_name.get(work_name)
         return (
             work_name in self.verdicts.by_work_name
             or work_name in self.done_day_by_work_name
-            or self.aims.certain_end_of(work_name=work_name) is not None
-            or (
-                observed is not None
-                and observed.pull_request is not None
-                and observed.pull_request.was_merged
-            )
+            or self._is_seen_over(work_name)
+        )
+
+    def _is_seen_over(self, work_name: str) -> bool:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: Whether it was seen to be merged or finished.
+        """
+        observed = self.observations.work_by_name.get(work_name)
+        return self.aims.certain_end_of(work_name=work_name) is not None or (
+            observed is not None
+            and observed.pull_request is not None
+            and observed.pull_request.was_merged
         )
 
     def is_awaited_over(self, *, put_off: SnoozedWork) -> bool:
@@ -1102,6 +1117,54 @@ class OwnerKnowledge:
             if not self.is_over(work_name=awaited_name):
                 waiting[awaited_name] += (work_name,)
         return dict(waiting)
+
+    @cached_property
+    def dependencies(self) -> WorkDependencies:
+        """
+        What each piece of work cannot start before.
+        """
+        return WorkDependencies(
+            observations=self.observations,
+            extra_work=self.extra_work,
+            put_off_names_by_awaited_name=self.names_waiting_by_awaited_name,
+            over_names=frozenset(
+                (
+                    *self.verdicts.by_work_name,
+                    *self.done_day_by_work_name,
+                    *filter(self._is_seen_over, self.observations.work_by_name),
+                    *(
+                        correction.work_name
+                        for correction in self.corrections.corrections
+                        if correction.set_aside is not None
+                        and correction.set_aside.reason is not SetAsideReason.DEFERRED
+                    ),
+                )
+            ),
+        )
+
+    @cached_property
+    def step_names_by_goal(self) -> dict[Goal, tuple[str, ...]]:
+        """
+        The work of each goal the owner goes after in the order to do it, each piece
+        directly after what it still waits for.
+        """
+        return {
+            goal: self.dependencies.steps_to(work_names=goal.work_names)
+            for goal in self.goals.goals
+            if goal.state is GoalState.ACTIVE
+        }
+
+    def goals_stepped_to(self, *, work_name: str, day: date) -> tuple[Goal, ...]:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :param day: The day it is looked at.
+        :return: The goals aimed at then that it is a step of, in the file's order.
+        """
+        return tuple(
+            goal
+            for goal, step_names in self.step_names_by_goal.items()
+            if goal.is_aimed_at_on(day=day) and work_name in step_names
+        )
 
     @cached_property
     def not_needed_by_work_name(self) -> dict[str, NotNeededAnswer]:
@@ -1307,6 +1370,7 @@ class OwnerKnowledge:
             served_parts=self.served_parts,
             aims=self.aims,
             extra_work=self.extra_work,
+            dependencies=self.dependencies,
             corrections=self.corrections,
             verdicts=self.verdicts,
         )
@@ -1489,14 +1553,15 @@ class OwnerKnowledge:
             for benefit in benefits
             for problem_id in benefit.solved_problem_ids
         }
+        goals = self.goals_stepped_to(work_name=work_name, day=day)
         observed = self.observations.work_by_name.get(work_name)
         pull_request = self._open_pull_request_of(task=task, observed=observed)
         known_size_bucket = self._known_size_bucket_of(task=task, policy=policy)
         if pull_request is None and task.task_kind is TaskKind.REVIEW:
             assumed_size_bucket = assumed_size_bucket.for_review()
-        if (
-            pull_request is not None
-            and pull_request.needed_task_kind is TaskKind.REVIEW
+        if pull_request is not None and (
+            pull_request.needed_task_kind is TaskKind.REVIEW
+            or pull_request.has_comments_to_answer
         ):
             assumed_size_bucket = assumed_size_bucket.for_review()
             if (
@@ -1542,10 +1607,11 @@ class OwnerKnowledge:
                 task=task.associated_object, day=day, titles=titles
             ),
             absence_reason=self.absence_reason_of(task=task.associated_object, day=day),
-            goals=self.aims.active_goals_of(work_name=work_name, day=day),
+            goals=goals,
             commitment=self.aims.commitment_of(work_name=work_name, day=day),
             state=self.aims.state_of(
                 work_name=work_name,
+                goals=goals,
                 is_begun=not task.associated_object.starts_new_work,
                 day=day,
             ),

@@ -25,6 +25,7 @@ from basstler.recommender.private_inputs import (
     EvidenceBasis,
     SetAsideReason,
 )
+from basstler.recommender.work_dependencies import WorkDependencies
 from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_state import WorkAims
 
@@ -215,6 +216,11 @@ class PhdWork:
     The work no plan holds.
     """
 
+    dependencies: WorkDependencies
+    """
+    What each piece of work cannot start before.
+    """
+
     corrections: Corrections
     """
     The titles the owner gave work, and what they set aside.
@@ -238,7 +244,7 @@ class PhdWork:
         for waiting_name, own_reasons in reasons.items():
             if (
                 waiting_name in self._closed_names
-                or waiting_name in self._begun_names
+                or waiting_name in self.dependencies.begun_names
                 or not any(reason.needs_its_first_step for reason in own_reasons)
             ):
                 continue
@@ -246,22 +252,11 @@ class PhdWork:
                 waiting_name=waiting_name,
                 waiting_title=self._title_by_name.get(waiting_name, waiting_name),
             )
-            for needed_name in self._names_waited_for.get(waiting_name, ()):
+            for needed_name in self.dependencies.names_waited_for.get(waiting_name, ()):
                 needed_first.setdefault(needed_name, reason)
         for work_name, reason in needed_first.items():
             reasons[work_name] += (reason,)
         return dict(reasons)
-
-    @cached_property
-    def _begun_names(self) -> frozenset[str]:
-        """
-        The work with an open pull request, which waits for nothing any more.
-        """
-        return frozenset(
-            observed.work_name
-            for observed in self.aims.observations.works
-            if observed.has_open_pull_request
-        )
 
     def _own_reasons(self) -> Iterator[tuple[str, PhdReason]]:
         """
@@ -284,24 +279,6 @@ class PhdWork:
                     WorkReferenceText().caseless_name_of(reference=extra.reference),
                     WrittenDownForPhd(extra=extra),
                 )
-
-    @cached_property
-    def _names_waited_for(self) -> dict[str, tuple[str, ...]]:
-        """
-        What each piece of work cannot start before, by its name.
-        """
-        names: defaultdict[str, tuple[str, ...]] = defaultdict(tuple)
-        for observed in self.aims.observations.works:
-            for needed in observed.waits_for:
-                names[observed.work_name] += (
-                    WorkReferenceText().caseless_name_of(reference=needed),
-                )
-        for extra in self.extra_work.works:
-            for waiting in extra.unblocks:
-                names[WorkReferenceText().caseless_name_of(reference=waiting)] += (
-                    WorkReferenceText().caseless_name_of(reference=extra.reference),
-                )
-        return dict(names)
 
     @cached_property
     def _closed_names(self) -> frozenset[str]:

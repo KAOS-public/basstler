@@ -149,7 +149,12 @@ class OpenWork:
             work=observed.work,
             title=observed.title or work_name,
             state=self.knowledge.aims.state_of(
-                work_name=work_name, is_begun=False, day=self.day
+                work_name=work_name,
+                goals=self.knowledge.goals_stepped_to(
+                    work_name=work_name, day=self.day
+                ),
+                is_begun=False,
+                day=self.day,
             ),
             focus_area_name=corrected_area_name or observed.focus_area_name,
         )

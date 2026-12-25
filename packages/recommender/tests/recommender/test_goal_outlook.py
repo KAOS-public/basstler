@@ -40,10 +40,13 @@ from basstler.recommender.private_inputs import (
     WorkDone,
     WorkLog,
 )
+from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.weekly_ledger import WeeklyRhythm
 from basstler.recommender.weekly_pace import WeeklyPace
+from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_state import WorkState
 
+from basstler.github.states import RestPullRequestState
 from basstler_testing.manifest_builders import manifest_item
 
 from .ranked_work_builders import (
@@ -182,6 +185,15 @@ def every_week(points: int) -> dict[int, int]:
     :return: Them as :func:`finished_in_weeks` takes them.
     """
     return dict.fromkeys(range(1, 9), points)
+
+
+def open_pull_request() -> SeenPullRequest:
+    """
+    :return: A pull request that waits to be merged.
+    """
+    return SeenPullRequest(
+        repository=REPOSITORY, number=3, state=RestPullRequestState.OPEN, read_at=NOW
+    )
 
 
 def end(reason: SetAsideReason) -> ObservedEnd:
@@ -607,9 +619,9 @@ def test_a_goal_whose_open_work_waits_and_whose_pieces_are_missing_says_both():
 # %% the next step
 
 
-def test_the_goal_with_the_least_slack_gives_the_next_step_in_its_own_order():
+def test_the_goal_due_first_gives_the_next_step_and_each_keeps_its_own_order():
     """
-    The later goal has more left to do, and names its second item first.
+    Although the later goal has less time to spare; it names its second item first.
     """
     items = large_items(6)
     goals = review(
@@ -630,4 +642,72 @@ def test_the_goal_with_the_least_slack_gives_the_next_step_in_its_own_order():
 
     assert [
         task.work_reference for task in goals.next_steps_among(tasks=goals.tasks)
-    ] == [item_reference(f"part-{number}") for number in (5, 2, 3, 4, 1, 0)]
+    ] == [item_reference(f"part-{number}") for number in (0, 5, 2, 3, 4, 1)]
+
+
+def test_work_of_several_goals_belongs_to_the_one_due_first():
+    """
+    A goal that fits only as planned still leads one of a later year.
+    """
+    items = large_items(6)
+    goals = review(
+        *items.values(),
+        goals=(
+            goal("part-0", identifier="next year", deadline=date(2031, 2, 1)),
+            goal(*items, identifier="near"),
+        ),
+        observations=finished_in_weeks(every_week(10)),
+    )
+
+    outlook = goals.outlook_by_work_name[
+        WorkReferenceText().caseless_name_of(reference=item_reference("part-0"))
+    ]
+    assert (outlook.aim.title, outlook.fits) == ("near", GoalFit.TIGHT)
+
+
+@pytest.mark.parametrize(
+    ("pull_request", "is_step"),
+    [(None, True), (open_pull_request(), False)],
+    ids=["not begun", "in review already"],
+)
+def test_what_the_work_of_a_goal_waits_for_is_a_step_of_the_goal(
+    pull_request: SeenPullRequest | None, is_step: bool
+):
+    """
+    Also through other waiting work; work in review waits for nothing any more.
+    """
+    last, between = (
+        ObservedWork(
+            work=item_reference(waiting),
+            waits_for=(item_reference(awaited),),
+            pull_request=pull_request,
+        )
+        for waiting, awaited in (("write", "measure"), ("measure", "build"))
+    )
+    knowledge_of_goal = goal("write")
+    (task,) = review(
+        manifest_item("build"),
+        goals=(knowledge_of_goal,),
+        observations=Observations(made_at=NOW, works=(last, between)),
+    ).tasks
+
+    assert task.goals == ((knowledge_of_goal,) if is_step else ())
+    assert (task.state is WorkState.AIMED) is is_step
+
+
+def test_what_a_step_waits_for_comes_directly_before_it():
+    """
+    The goal names the waiting work second.
+    """
+    waiting = ObservedWork(
+        work=item_reference("second"), waits_for=(item_reference("needed"),)
+    )
+    goals = review(
+        *(manifest_item(name) for name in ("needed", "third", "first")),
+        goals=(goal("first", "second", "third"),),
+        observations=Observations(made_at=NOW, works=(waiting,)),
+    )
+
+    assert [
+        task.work_reference for task in goals.next_steps_among(tasks=goals.tasks)
+    ] == [item_reference(name) for name in ("first", "needed", "third")]

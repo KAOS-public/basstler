@@ -1055,6 +1055,9 @@ class StateGathering:
                 if record.is_open
                 else 0
             ),
+            open_thread_count=(
+                (record.unresolved_review_thread_count or 0) if record.is_open else 0
+            ),
             has_owner_commit=self._has_owner_commit(reference=reference, record=record),
         )
 

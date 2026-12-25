@@ -4,19 +4,28 @@ What a look at GitHub says about the pull request of a piece of work.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date
 from typing import Annotated
 
 from pydantic import AwareDatetime, Field
 
+from basstler.class_property import classproperty
 from basstler.github.head_commit import HasHeadCommit
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.github.wire_form import RepositoryFullName
+from basstler.plan.contribution import PlanItemResolveSkill, PullRequestResolveSkill
+from basstler.plan.dependencies import ItemReference
+from basstler.playbook.skill import SkillInvocation
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT, PolicySection
 from basstler.recommender.private_inputs import CalendarDayText
 from basstler.recommender.wording import CountedNoun, PlainDay
-from basstler.recommender.work_reference import IssueReference, WorkReferenceText
+from basstler.recommender.work_reference import (
+    IssueReference,
+    WorkReference,
+    WorkReferenceText,
+)
 from basstler.recommender.work_task import TaskKind
 
 # %% the words of its checks
@@ -33,6 +42,49 @@ CHECK_WORDS: dict[CombinedCheckState | None, str] = {
 """
 What the page says of each verdict over the checks, ``None`` for one not read.
 """
+
+# %% the sessions that settle what holds it
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanItemResolution(SkillInvocation):
+    """
+    A session that settles what holds the pull request of a plan's item.
+    """
+
+    item: ItemReference
+    """
+    The item.
+    """
+
+    @classproperty
+    def skill(cls) -> type[PlanItemResolveSkill]:
+        return PlanItemResolveSkill
+
+    @property
+    def arguments(self) -> tuple[str, ...]:
+        return tuple(self.item.named_parts)
+
+
+@dataclass(frozen=True, kw_only=True)
+class PullRequestResolution(SkillInvocation):
+    """
+    A session that settles what holds a pull request no plan names.
+    """
+
+    pull_request: PullRequestReference
+    """
+    The pull request.
+    """
+
+    @classproperty
+    def skill(cls) -> type[PullRequestResolveSkill]:
+        return PullRequestResolveSkill
+
+    @property
+    def arguments(self) -> tuple[str, ...]:
+        return (str(self.pull_request.number),)
+
 
 # %% one pull request
 
@@ -107,6 +159,11 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
     these on GitHub.
     """
 
+    open_thread_count: Annotated[int, Field(exclude_if=lambda given: not given)] = 0
+    """
+    How many conversations of its reviews were read as not resolved.
+    """
+
     has_owner_commit: Annotated[bool | None, UNSET_LEFT_OUT] = None
     """
     Whether the owner wrote a commit of it, ``None`` while that was not read.
@@ -136,17 +193,50 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
         return self.state is RestPullRequestState.OPEN and not self.was_merged
 
     @property
+    def has_comments_to_answer(self) -> bool:
+        """
+        Whether comments everyone can read wait for an answer, and the owner began no
+        further ones.
+        """
+        return self.open_thread_count > 0 and self.unsent_comment_count == 0
+
+    @property
     def needed_task_kind(self) -> TaskKind:
         """
         What the owner does next with it while it is open: what they wrote is sent
-        first, then what is broken is mended, else it is read.
+        first, then a session mends what is broken and answers what was asked, else it
+        is read.
         """
         is_broken = self.conflicts_with_base or (
             self.checks is not None and self.checks.failed
         )
-        if is_broken and self.unsent_comment_count == 0:
+        if self.has_comments_to_answer or (
+            is_broken and self.unsent_comment_count == 0
+        ):
             return TaskKind.BUILD
         return TaskKind.REVIEW
+
+    @property
+    def session_text(self) -> str:
+        """
+        What a session does with it, in one sentence.
+        """
+        if not self.has_comments_to_answer:
+            return "Start a session with this command: it mends the pull request."
+        comments = CountedNoun(count=self.open_thread_count, singular="open comment")
+        return (
+            f"Start a session with this command: it answers the {comments.text} of the "
+            "review."
+        )
+
+    def resolution_of(self, *, work: WorkReference) -> SkillInvocation:
+        """
+        :param work: The work it lands.
+        :return: The session that settles what holds it.
+        """
+        if isinstance(work, ItemReference):
+            return PlanItemResolution(item=work)
+        return PullRequestResolution(pull_request=self.reference)
 
     def state_text_on(self, *, day: date) -> str:
         """
@@ -163,6 +253,9 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
         if self.unsent_comment_count > 0:
             unsent = CountedNoun(count=self.unsent_comment_count, singular="comment")
             words.append(f"{unsent.text} of yours not sent yet")
+        if self.open_thread_count > 0:
+            threads = CountedNoun(count=self.open_thread_count, singular="comment")
+            words.append(f"{threads.text} of its review not resolved")
         words.append(CHECK_WORDS[self.checks])
         if self.conflicts_with_base:
             words.append("conflicts with its base")

@@ -47,6 +47,7 @@ from basstler.recommender.observations import (
     ObservedEnd,
     ObservedWork,
 )
+from basstler.recommender.open_pull_request_task import OpenPullRequestTask
 from basstler.recommender.open_work import OpenWork
 from basstler.recommender.owner_settings import NewWorkRule
 from basstler.recommender.page_answers import (
@@ -76,7 +77,11 @@ from basstler.recommender.private_inputs import (
     WorkDone,
     WorkLog,
 )
-from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.recommender.seen_pull_request import (
+    PlanItemResolution,
+    PullRequestResolution,
+    SeenPullRequest,
+)
 from basstler.recommender.shown_days import RestRule, ShownDay, ShownDays
 from basstler.recommender.snoozed_work import (
     ReturnCondition,
@@ -1069,8 +1074,17 @@ def test_an_open_pull_request_the_ranking_does_not_name_is_a_review():
         ({"checks": CombinedCheckState.FAILURE}, TaskKind.BUILD),
         ({"conflicts_with_base": True}, TaskKind.BUILD),
         ({"conflicts_with_base": True, "unsent_comment_count": 2}, TaskKind.REVIEW),
+        ({"open_thread_count": 2}, TaskKind.BUILD),
+        ({"open_thread_count": 2, "unsent_comment_count": 2}, TaskKind.REVIEW),
     ],
-    ids=["nothing broken", "checks failed", "conflicts", "comments not sent"],
+    ids=[
+        "nothing broken",
+        "checks failed",
+        "conflicts",
+        "comments not sent",
+        "comments not answered",
+        "comments not answered and others not sent",
+    ],
 )
 def test_what_an_open_pull_request_needs_says_what_the_owner_does(
     fields: dict[str, Any], task_kind: TaskKind
@@ -1087,6 +1101,30 @@ def test_what_an_open_pull_request_needs_says_what_the_owner_does(
     )
 
     assert [entry.task.task_kind for entry in plan.entries] == [task_kind]
+
+
+@pytest.mark.parametrize("is_planned", [True, False])
+def test_a_session_answers_the_comments_the_owner_sent(is_planned: bool):
+    """
+    The entry gives the command that starts it, by the item or else the pull request.
+    """
+    work = open_on("shelf", number=12, open_thread_count=3)
+    (task,) = knowing().assess(
+        tasks=(
+            OpenPullRequestTask(
+                pull_request=work.pull_request, landed_work=work if is_planned else None
+            ),
+        ),
+        policy=daily_list_policy(),
+        day=MONDAY,
+    )
+    invocation = (
+        PlanItemResolution(item=item_reference("shelf"))
+        if is_planned
+        else PullRequestResolution(pull_request=work.pull_request.reference)
+    )
+
+    assert task.start.command == invocation.command_line
 
 
 def test_a_begun_review_comes_before_a_new_one_although_nobody_judged_its_use():
