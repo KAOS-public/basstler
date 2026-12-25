@@ -1193,9 +1193,7 @@ def test_a_merged_item_of_the_loaded_plan_is_recorded_done_and_dropped(
         tracked_plan.manifest,
         tmp_path,
         {
-            PullRequestStubVariable.RECORDING: str(
-                DatasetLocation.IN_PROGRESS_ITEM_MERGED
-            )
+            PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
         },
     )
 
@@ -1243,9 +1241,7 @@ def test_a_merged_item_of_a_plan_no_branch_here_tracks_is_recorded_done_and_drop
             ).read(),
         },
         {
-            PullRequestStubVariable.RECORDING: str(
-                DatasetLocation.IN_PROGRESS_ITEM_MERGED
-            )
+            PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
         },
     )
 

@@ -574,9 +574,7 @@ def test_a_save_drops_an_item_github_reports_merged(
             DatasetLocation.ROADMAP_OF_STANDING_RULES,
         ),
         **{
-            PullRequestStubVariable.RECORDING: str(
-                DatasetLocation.IN_PROGRESS_ITEM_MERGED
-            )
+            PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
         },
         script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )

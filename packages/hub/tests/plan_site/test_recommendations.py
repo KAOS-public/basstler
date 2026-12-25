@@ -81,12 +81,12 @@ POLICY_TEXT = TextFile(path=PriorityPolicyFile.RANKING.value).read()
 A policy giving daily slots to every task source the ranking has.
 """
 
-RANKING_FILE_URL = f"{SiteSampleText.SITE_URL}{SiteFile.RECOMMENDATIONS}"
+RANKING_FILE_URL = f"{SiteSampleText.SITE_URL}{SiteFile.RECOMMENDATIONS.as_posix()}"
 """
 Where the site under test serves the ranking's file.
 """
 
-STYLESHEET_URL = f"{SiteSampleText.SITE_URL}{SiteFile.STYLESHEET}"
+STYLESHEET_URL = f"{SiteSampleText.SITE_URL}{SiteFile.STYLESHEET.as_posix()}"
 """
 Where the site under test serves its stylesheet.
 """
@@ -886,7 +886,7 @@ class ServedSite:
         content_type, _ = mimetypes.guess_type(path.name)
         route.fulfill(content_type=content_type, body=path.read_bytes())
 
-    def open(self, *, fragment: str = "") -> None:
+    def open_page(self, *, fragment: str = "") -> None:
         """
         Open the hub, with *fragment* as its address's fragment.
         """
@@ -935,7 +935,7 @@ def test_the_hub_leads_with_the_task_to_do_now(
     """
     The day's first task is the card under "Do this now".
     """
-    served.open()
+    served.open_page()
     expect(served.page.locator(".do-now h3:visible")).to_have_text(
         recommendations.diverse_day.tasks[0].title
     )
@@ -968,7 +968,7 @@ def test_choosing_another_day_shows_its_queue_at_once(
     Choosing another day shows its queue at once.
     """
     day = another_day_than_the_first(recommendations)
-    served.open()
+    served.open_page()
     choose_day(served, day)
     expect(served.page.locator(".do-now h3:visible")).to_have_text(day.tasks[0].title)
 
@@ -980,7 +980,7 @@ def test_why_a_pull_requests_task_is_actionable_links_its_pull_request(
     The reason naming the pull request opens it.
     """
     [task] = [task for task in recommendations.tasks if task.pull_request_url]
-    served.open()
+    served.open_page()
     expect(
         served.page.locator(f'a[href="{task.pull_request_url}"]:visible').first
     ).to_have_text(task.actionable_because)
@@ -993,7 +993,7 @@ def test_the_chosen_day_is_kept_when_the_hub_is_opened_again(
     The chosen day is kept when the hub is opened again.
     """
     day = another_day_than_the_first(recommendations)
-    served.open()
+    served.open_page()
     choose_day(served, day)
     served.page.reload()
     expect(served.page.locator(f"[{RankingPanelAttribute.DAY_CHOICE}]")).to_have_value(
@@ -1010,7 +1010,7 @@ def test_a_tasks_action_button_copies_its_command(
     command.
     """
     served.page.add_init_script(path=CLIPBOARD_RECORDER)
-    served.open()
+    served.open_page()
     served.page.locator(".do-now .task-actions .action-button:visible").click()
     assert served.page.evaluate("window.copiedTexts") == [
         recommendations.diverse_day.tasks[0].command
@@ -1037,7 +1037,7 @@ def test_new_work_asks_to_finish_or_park_one_first_over_the_limit(
         built,
         RankingPanel(recommendations=over_limit, file_url=RANKING_FILE_URL),
     )
-    served.open()
+    served.open_page()
     buttons = served.page.locator(
         f"[{RankingPanelAttribute.TAB_PANEL}='{HubTab.RECOMMENDED}'] "
         ".recommended-task .task-actions .action-button"
@@ -1061,7 +1061,7 @@ def test_the_recommended_tab_lists_the_tasks_by_kind(
     """
     Choosing the tab shows a heading per kind, in the order the kinds first rank.
     """
-    served.open()
+    served.open_page()
     served.page.locator(f"[{RankingPanelAttribute.TAB}='{HubTab.RECOMMENDED}']").click()
     panel = served.page.locator(
         f"[{RankingPanelAttribute.TAB_PANEL}='{HubTab.RECOMMENDED}']"
@@ -1078,7 +1078,7 @@ def test_the_tasks_to_fix_fold_into_one_line_above_the_ranked_list(
     """
     However many tasks carry a finding, the list of them starts folded, naming how many.
     """
-    served.open(fragment=f"#{HubTab.RECOMMENDED}")
+    served.open_page(fragment=f"#{HubTab.RECOMMENDED}")
     tasks_to_fix = served.page.locator(".tasks-to-fix")
     expect(tasks_to_fix).not_to_have_attribute("open", "")
     expect(tasks_to_fix.locator("summary")).to_have_text(
@@ -1091,7 +1091,7 @@ def test_an_address_naming_the_recommended_tab_opens_it(served: ServedSite):
     """
     The repositories are hidden behind it.
     """
-    served.open(fragment=f"#{HubTab.RECOMMENDED}")
+    served.open_page(fragment=f"#{HubTab.RECOMMENDED}")
     expect(
         served.page.locator(
             f"[{RankingPanelAttribute.TAB_PANEL}='{HubTab.RECOMMENDED}']"
@@ -1115,7 +1115,7 @@ def test_a_newer_ranking_than_the_page_shows_is_offered(
     """
     newer = later(recommendations)
     served.rankings = [newer]
-    served.open()
+    served.open_page()
     link = ranking_status(served.page).locator("a")
     expect(link).to_be_visible()
     query = parse_qs(urlsplit(link.get_attribute("href")).query)
@@ -1130,7 +1130,7 @@ def test_the_ranking_the_page_shows_offers_nothing_newer(
     The file holds the ranking the page was built with.
     """
     served.rankings = [recommendations]
-    served.open()
+    served.open_page()
     served.page.wait_for_load_state("networkidle")
     expect(ranking_status(served.page)).to_have_text("")
 
@@ -1154,7 +1154,7 @@ def test_refresh_waits_for_a_newer_ranking_then_shows_it(
         ),
     )
     served.rankings = [recommendations] * 4 + [later(recommendations)]
-    served.open()
+    served.open_page()
     served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
     served.page.wait_for_url(f"**?{RankingAddressParameter.BUILT_AT}=*")
 
@@ -1176,7 +1176,7 @@ def test_refresh_says_when_no_newer_ranking_came(
     )
     write_hub(built_site, built, panel)
     served.rankings = [recommendations]
-    served.open()
+    served.open_page()
     served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
     expect(ranking_status(served.page)).to_have_text(
         "No newer ranking was built in"
@@ -1205,7 +1205,7 @@ def test_refresh_on_the_local_site_asks_its_server_to_build_anew(
         )
     )
     served.rankings = [recommendations]
-    served.open()
+    served.open_page()
     served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
     expect(ranking_status(served.page)).to_have_text("Waiting for a newer ranking…")
     assert served.posts == [SiteSampleText.SITE_URL]
@@ -1221,7 +1221,7 @@ def test_the_day_comes_first_and_nothing_overflows_at_phone_width(
     The day's tasks stack above the tabs, and the page is no wider than the screen.
     """
     served.page.set_viewport_size(PHONE_VIEWPORT)
-    served.open()
+    served.open_page()
     today = served.page.locator(".today").bounding_box()
     tabs = served.page.locator(".hub-tabs").bounding_box()
     assert today["y"] + today["height"] <= tabs["y"]
@@ -1236,5 +1236,5 @@ def test_a_hub_site_without_a_policy_has_no_panel(
     """
     output = tmp_path / "site-without-ranking"
     dataclasses.replace(hub_site, priority_policy=None).build(output=output)
-    ServedSite(page=browser_page, site_directory=output).open()
+    ServedSite(page=browser_page, site_directory=output).open_page()
     expect(browser_page.locator(".today")).to_have_count(0)

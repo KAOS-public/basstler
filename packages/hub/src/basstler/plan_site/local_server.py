@@ -407,7 +407,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if item_records is not None:
             self.send_json(body=item_records.to_json())
             return
-        is_page = path.endswith(("/", f"/{SiteFile.PAGE}"))
+        is_page = path.endswith(("/", f"/{SiteFile.PAGE.as_posix()}"))
         if is_page:
             self.server.site.refresh_if_stale()
         # Taken before the build is chosen, so the page is never older than it says.
