@@ -550,9 +550,22 @@ case "${READIED_PACKAGE}" in
     run_session_start_steps --continues-earlier-run ;;
 esac
 
-# Where no step could write them, the shell does.
-if [ -n "${STEPS_RUN_FAILED}" ] && [ -n "${CLOSING_INSTRUCTIONS}" ] \
-    && [ ! -s "${WRITTEN_INSTRUCTIONS}" ]; then
+# Where no step could write them, or not the rules or the notes, the shell does.
+NOTES_ROWS="$(session_start_rows_labelled "personal notes" "${SESSION_START_ROWS}")"
+RULES_ROW="$(session_start_rows_labelled "session rules" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "personal notes" "${SESSION_START_ROWS}")"
+SHELL_WRITES_INSTRUCTIONS=""
+case "${NOTES_ROWS}${RULES_ROW}" in
+  *"not checked - "*) SHELL_WRITES_INSTRUCTIONS=1 ;;
+esac
+if [ -n "${STEPS_RUN_FAILED}" ] && [ ! -s "${WRITTEN_INSTRUCTIONS}" ]; then
+  SHELL_WRITES_INSTRUCTIONS=1
+fi
+if [ -n "${SHELL_WRITES_INSTRUCTIONS}" ]; then
+  NOTES_ROWS="$(notes_row_in_shell)"
+  SESSION_START_ROWS="$(session_start_rows_not_labelled "session rules" "${SESSION_START_ROWS}")"
+fi
+if [ -n "${SHELL_WRITES_INSTRUCTIONS}" ] && [ -n "${CLOSING_INSTRUCTIONS}" ]; then
   print_local_instructions_in_shell > "${WRITTEN_INSTRUCTIONS}"
   [ ! -s "${WRITTEN_INSTRUCTIONS}" ] \
     || cp -f "${WRITTEN_INSTRUCTIONS}" "${CLAUDE_LOCAL_MD}"
@@ -595,11 +608,6 @@ if [ -n "${PLAN_SITE_ROWS}" ]; then
 ${LISTED_LINES}}"
     SESSION_START_ROWS="$(session_start_rows_not_labelled "${LISTED_LABEL}" "${SESSION_START_ROWS}")"
   done
-fi
-NOTES_ROWS="$(session_start_rows_labelled "personal notes" "${SESSION_START_ROWS}")"
-SESSION_START_ROWS="$(session_start_rows_not_labelled "personal notes" "${SESSION_START_ROWS}")"
-if [ -n "${STEPS_RUN_FAILED}" ] && [ -z "${NOTES_ROWS}" ]; then
-  NOTES_ROWS="$(notes_row_in_shell)"
 fi
 if personal_notes_exist; then
   # A notes repository read without being attached still refuses this session's saves.

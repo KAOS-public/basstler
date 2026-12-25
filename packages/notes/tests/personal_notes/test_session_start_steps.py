@@ -66,7 +66,9 @@ def test_the_session_rules_are_the_plugin_s_unchanged(
     """
     They are read from the plugin alone, so a clone without notes has them too.
     """
-    monkeypatch.setenv(BasstlerVariable.PLUGIN_ROOT, str(RepositoryLocation.PLUGIN))
+    monkeypatch.setenv(
+        BasstlerVariable.PLUGIN_ROOT, RepositoryLocation.PLUGIN.as_posix()
+    )
     report = SessionRulesLoading().run(project_root=tmp_path)
 
     assert report.line is None
@@ -84,7 +86,7 @@ def test_a_plugin_without_session_rules_has_no_section(
     """
     Nothing is said of it either.
     """
-    monkeypatch.setenv(BasstlerVariable.PLUGIN_ROOT, str(tmp_path))
+    monkeypatch.setenv(BasstlerVariable.PLUGIN_ROOT, tmp_path.as_posix())
 
     assert SessionRulesLoading().run(project_root=tmp_path) is None
 

@@ -1712,6 +1712,12 @@ class PlaybookSnippet(PathEnumeration):
     the local instructions, ``the rules``.
     """
 
+    SESSION_NOTES_FAILING = DIRECTORY / "session-notes-failing"
+    """
+    A project whose playbook module declares the steps loading the session rules and the
+    personal notes, of which the second fails.
+    """
+
     PACKAGE_STEPS = DIRECTORY / "package-steps"
     """
     A project whose playbook module declares only the session start's steps about the

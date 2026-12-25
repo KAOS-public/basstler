@@ -19,7 +19,12 @@ from basstler.playbook.hook_event import HookEvent
 from basstler.text_file import TextFile
 from basstler_testing.constants.environment import SearchPathVariable
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
-from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
+from basstler_testing.constants.paths import (
+    DatasetLocation,
+    PersonalNotesPath,
+    PlaybookSnippet,
+    RepositoryLocation,
+)
 from basstler_testing.executable_stubs import (
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
@@ -196,6 +201,32 @@ def test_a_copy_is_kept_also_where_the_shell_writes_the_file(
     assert summary_value(output, SummaryLine.UNSAVED_EDITS) == summary_message(
         SummaryMessage.LOCAL_INSTRUCTIONS_COPIED, copy
     )
+
+
+def test_the_notes_are_loaded_where_their_step_fails(
+    session_repository: ScratchRepository,
+):
+    """
+    The shell then writes the file, so it holds what a working step gives it, but for
+    the header above the notes.
+    """
+    shutil.copytree(
+        PlaybookSnippet.SESSION_NOTES_FAILING,
+        session_repository.project_root,
+        dirs_exist_ok=True,
+    )
+
+    output = start_session(session_repository)
+
+    written = TextFile(path=local_instructions(session_repository)).read()
+    assert ClaudeLocalSection.PERSONAL_NOTES.within(text=written) == "- a rule\n"
+    assert (
+        ClaudeLocalSection.SESSION_RULES.within(text=written)
+        == TextFile(
+            path=RepositoryLocation.HOOKS / PluginLocation.SESSION_RULES.name
+        ).read()
+    )
+    assert summary_value(output, SummaryLine.PERSONAL_NOTES).startswith("loaded from")
 
 
 def test_a_file_no_session_start_wrote_is_copied(session_repository: ScratchRepository):
