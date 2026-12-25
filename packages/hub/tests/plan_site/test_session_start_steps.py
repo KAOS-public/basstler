@@ -274,12 +274,14 @@ class HeldMove:
 
     def finish(self) -> list[str]:
         """
-        Let the move go on, and wait for its last call.
+        Let the move go on, and wait for its last call and the end of the session start.
 
         :return: Every call the service's controller was given.
         """
         self.let_go.touch()
         wait_until(lambda: SystemctlWord.RESTART in calls_in(self.controller_log)[-1])
+        # A last call that is held is logged before it goes on.
+        self.session_start.wait(timeout=PATIENCE_SECONDS)
         return calls_in(self.controller_log)
 
 
@@ -364,6 +366,27 @@ def test_a_move_survives_the_session_start_that_began_it(
     assert move.session_start.wait() == -signal.SIGKILL
     assert move.finish() == starting_calls(service_kind)
     assert service_kind.installed_for_current_user().release == SESSION_RELEASE
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_finished_move_leaves_nothing_running(
+    service_kind: type[UserService], systemctl_log: Path, let_go: Path, tmp_path: Path
+):
+    """
+    A call still waiting would wait for good, as the file that lets it go on is removed
+    with the test's directory.
+    """
+    write_service(service_kind, OLDER_RELEASE)
+    move = HeldMove.begin(
+        project_root=tmp_path,
+        controller_log=systemctl_log,
+        let_go=let_go,
+        held_call=SystemctlWord.RESTART,
+    )
+
+    move.finish()
+
+    assert move.session_start.poll() == 0
 
 
 # %% a session that starts while another one moves the service
