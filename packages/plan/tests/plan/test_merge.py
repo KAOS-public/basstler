@@ -4,6 +4,7 @@ Merging a session's edit of a plan onto the plan as another writer has since lef
 
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,7 @@ from basstler.plan.merge import (
     RoadmapPart,
 )
 from basstler.plan.model import ItemStatus, ManifestKey
+from basstler.plan.validation import PlanValidator
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan.concurrent_edits import (
@@ -30,6 +32,8 @@ from basstler_testing.plan.concurrent_edits import (
     add_new_item,
     set_item_fields,
     set_roadmap,
+    version_with_items,
+    without_a_name,
     without_item,
 )
 
@@ -199,6 +203,76 @@ def test_a_roadmap_edit_joins_an_item_edit():
     )
 
 
+# %% a session that indents its lists differently from the saved plan
+
+
+def rewritten_by_yaml(version: PlanVersion) -> PlanVersion:
+    """
+    :return: *version* with its manifest as PyYAML writes it, every list flush with its
+        key.
+    """
+    return PlanVersion(
+        manifest_text=yaml.safe_dump(
+            yaml.safe_load(version.manifest_text), sort_keys=False
+        ),
+        roadmap_text=version.roadmap_text,
+    )
+
+
+def saved_onto(session: PlanVersion, saved: PlanVersion) -> PlanVersion:
+    """
+    :return: *session* merged onto *saved*, which nobody changed since it was read.
+    """
+    return PlanMerge(read=saved, session=session, latest=saved).merged()
+
+
+def test_a_flush_item_is_added_to_an_indented_plan():
+    """
+    A flush item is added to an indented plan.
+    """
+    session = rewritten_by_yaml(add_new_item(read_version()))
+
+    result = saved_onto(session, read_version())
+
+    assert parsed_items(result) == parsed_items(session)
+
+
+def test_a_flush_edit_of_an_item_joins_an_indented_plan():
+    """
+    A flush edit of an item joins an indented plan.
+    """
+    session = rewritten_by_yaml(blocked(read_version(), FIRST_ITEM))
+
+    result = saved_onto(session, read_version())
+
+    assert parsed_items(result) == parsed_items(session)
+
+
+def test_an_indented_save_follows_a_flush_one():
+    """
+    An indented save follows a flush one.
+    """
+    only_item = without_item(read_version(), SECOND_ITEM)
+    flush_edit = rewritten_by_yaml(blocked(only_item, FIRST_ITEM))
+    saved = saved_onto(flush_edit, only_item)
+    indented_edit = add_new_item(blocked(only_item, FIRST_ITEM))
+
+    result = saved_onto(indented_edit, saved)
+
+    assert parsed_items(result) == parsed_items(indented_edit)
+
+
+def test_an_indented_item_is_added_to_a_flush_plan():
+    """
+    An indented item is added to a flush plan.
+    """
+    session = add_new_item(read_version())
+
+    result = saved_onto(session, rewritten_by_yaml(read_version()))
+
+    assert parsed_items(result) == parsed_items(session)
+
+
 # %% an item sharing its id with a wave and a track
 
 
@@ -226,6 +300,88 @@ def test_an_item_edit_sharing_its_id_with_a_wave_and_a_track_leaves_them_untouch
     result = PlanMerge(read=read, session=session, latest=read).merged()
 
     assert result.manifest_text == session.manifest_text
+
+
+# %% an item without an id
+
+
+def version_with_an_item_without_an_id() -> PlanVersion:
+    """
+    :return: The fixture plan, whose second item names its branch but no id.
+    """
+    version = read_version()
+    return dataclasses.replace(
+        version,
+        manifest_text=version.manifest_text.replace(
+            f"{ManifestKey.IDENTIFIER.key}: {SECOND_ITEM}\n    ", ""
+        ),
+    )
+
+
+def test_a_plan_with_an_item_without_an_id_can_be_saved_again():
+    """
+    A plan validation accepts takes a session's roadmap edit when it is saved.
+    """
+    saved = version_with_an_item_without_an_id()
+    assert SECOND_ITEM not in saved.manifest_text
+    PlanValidator(manifest=saved.manifest_content).validate()  # must not raise
+    session = set_roadmap(saved, DatasetLocation.ROADMAP_WITH_SESSION_RULE)
+
+    assert PlanMerge(read=saved, session=session, latest=saved).merged() == session
+
+
+# %% items with an empty id, or with no name at all
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        {ManifestKey.IDENTIFIER.key: "named-now"},
+        {ManifestKey.BRANCH.key: "work/named-now"},
+    ],
+)
+def test_a_saved_item_with_neither_id_nor_branch_can_be_given_one(name: dict[str, str]):
+    """
+    The item is found in the saved plan though nothing there names it.
+    """
+    first, second = read_version().items_by_identifier.values()
+    saved = version_with_items([first, without_a_name(second)])
+    session = version_with_items([first, {**without_a_name(second), **name}])
+
+    result = PlanMerge(read=saved, session=session, latest=saved).merged()
+
+    assert result.manifest_content == session.manifest_content
+
+
+def test_a_saved_item_with_neither_id_nor_branch_can_be_removed():
+    """
+    The item is found in the saved plan though nothing there names it.
+    """
+    first, second = read_version().items_by_identifier.values()
+    saved = version_with_items([first, without_a_name(second)])
+    session = version_with_items([first])
+
+    result = PlanMerge(read=saved, session=session, latest=saved).merged()
+
+    assert result.manifest_content == session.manifest_content
+
+
+@pytest.mark.parametrize("edited_position", [0, 1])
+def test_an_edit_to_either_of_two_items_with_an_empty_id_is_saved(edited_position: int):
+    """
+    Each is known by its branch, so an edit of one is not taken for the other's.
+    """
+    items = [
+        {**item, ManifestKey.IDENTIFIER.key: None, ManifestKey.BRANCH.key: identifier}
+        for identifier, item in read_version().items_by_identifier.items()
+    ]
+    saved = version_with_items(items)
+    items[edited_position][ManifestKey.STATUS.key] = ItemStatus.BLOCKED.value
+    session = version_with_items(items)
+
+    result = PlanMerge(read=saved, session=session, latest=saved).merged()
+
+    assert result.manifest_content == session.manifest_content
 
 
 # %% edits to the same part

@@ -20,7 +20,7 @@ from basstler.plan.exceptions import (
     PlanRemovedSinceReadError,
 )
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.model import ManifestKey, PlanDocument
+from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
 from basstler.text_file import TextFile
 
 # %% one plan's documents at one point in time
@@ -112,8 +112,8 @@ class PlanVersion:
         The manifest's items keyed by their id, in manifest order.
         """
         return {
-            item[ManifestKey.IDENTIFIER.key]: item
-            for item in self.manifest_content.get(ManifestKey.ITEMS.key) or []
+            item.identifier: item.content
+            for item in PlanManifest(content=self.manifest_content).items
         }
 
 
@@ -296,13 +296,19 @@ class ItemPart(PlanPart):
             manifest_text = ManifestText.from_text(
                 manifest_text=onto_text.replace_lines(bounds=onto_block, replacement=[])
             ).write_out_empty_items()
-        elif onto_block is None:
-            block = "\n".join(session_text.lines[session_block[0] : session_block[1]])
-            manifest_text = onto_text.add_item(block=block.rstrip("\n") + "\n")
+            return PlanVersion(
+                manifest_text=manifest_text, roadmap_text=onto.roadmap_text
+            )
+        item_lines = session_text.item_lines(
+            block=session_block,
+            indentation=onto_text.item_indentation(block=onto_block),
+        )
+        if onto_block is None:
+            block = "\n".join(item_lines).rstrip("\n") + "\n"
+            manifest_text = onto_text.add_item(block=block)
         else:
             manifest_text = onto_text.replace_lines(
-                bounds=onto_block,
-                replacement=session_text.lines[session_block[0] : session_block[1]],
+                bounds=onto_block, replacement=item_lines
             )
         return PlanVersion(manifest_text=manifest_text, roadmap_text=onto.roadmap_text)
 
@@ -445,6 +451,23 @@ class PlanMerge:
             part
             for part, resolution in self.resolutions.items()
             if resolution is not PartResolution.KEEP_LATEST
+        )
+
+    @property
+    def edits_outside_items(self) -> tuple[PlanPart, ...]:
+        """
+        Every part other than an item that another writer changed since the session read
+        the plan, to a value the session's edit does not hold.
+        """
+        return tuple(
+            part
+            for part in PlanPart.every_part_of(self.latest, self.read)
+            if not isinstance(part, ItemPart)
+            and part.value_in(version=self.latest)
+            not in (
+                part.value_in(version=self.read),
+                part.value_in(version=self.session),
+            )
         )
 
     @cached_property

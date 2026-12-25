@@ -111,7 +111,10 @@ def test_the_task_ends_with_the_exit_code_of_its_command(service: LogonTaskServi
         service,
         command=ProgramCall(
             program=sys.executable,
-            arguments=(str(DatasetLocation.CONSOLE_PROGRAM_EXITING), str(exit_code)),
+            arguments=(
+                DatasetLocation.CONSOLE_PROGRAM_EXITING.as_posix(),
+                str(exit_code),
+            ),
         ),
     )
     program, arguments = task_action(serving)

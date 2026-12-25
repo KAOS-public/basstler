@@ -14,6 +14,7 @@ import pytest
 
 from basstler.github.client import GitHubResponse, GitHubWrite, GitHubWriter
 from basstler.github.repository import Repository
+from basstler.plan_site.exceptions import MalformedHubEntryError
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.local_repositories import (
     PlanRepositoryDiscovery,
@@ -200,6 +201,23 @@ def test_the_selection_is_the_discovered_repositories_and_the_hubs(
     assert hub.site_url == SiteSampleText.SITE_URL.value
 
 
+def test_an_entry_of_the_hub_that_names_no_repository_ends_the_selection(
+    github: PagedAnswers, tmp_path: Path
+):
+    """
+    A site without that repository would look complete.
+    """
+    registry = SiteRepository.NOTES.value
+    hub = PlanHub(registry=str(registry), repositories=["oops"])
+    publish_notes(
+        tmp_path, registry, {Path(SiteProjectLocation.PLAN_HUB.name): hub.to_text()}
+    )
+    selection = RepositorySelection(registry=registry, remote_root=str(tmp_path))
+
+    with pytest.raises(MalformedHubEntryError):
+        selection.hub(github=github, site_url=SiteSampleText.SITE_URL.value)
+
+
 def test_without_a_registry_the_selection_is_what_is_discovered(github: PagedAnswers):
     """
     With no registry, the site shows the discovered repositories alone.
@@ -227,3 +245,18 @@ def test_naming_repositories_narrows_the_site_to_them_without_listing_any():
     )
 
     assert (hub.repositories, github.writes) == ([str(PRIVATE_NOTES)], [])
+
+
+def test_a_repository_named_in_two_spellings_is_selected_once():
+    """
+    GitHub ignores the letter case of a repository's name, so the site shows it once, as
+    it is spelled first.
+    """
+    other_spelling = Repository.parse(text=PRIVATE_NOTES.full_name.upper())
+
+    hub = RepositorySelection(narrowed_to=(PRIVATE_NOTES, other_spelling)).hub(
+        github=PagedAnswers(answers=iter([])),
+        site_url=SiteSampleText.SITE_URL.value,
+    )
+
+    assert hub.repositories == [PRIVATE_NOTES.full_name]

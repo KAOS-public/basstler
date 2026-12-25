@@ -66,6 +66,11 @@ class SetupVerdict(SessionStartStep):
     Lists the setup checks whose finding is left to the user.
     """
 
+    time_limit_seconds: float = 20.0
+    """
+    How long the checks are waited for, as the session waits for them.
+    """
+
     @classproperty
     def phase(cls) -> SessionStartPhase:
         return SessionStartPhase.CHECK
@@ -87,8 +92,8 @@ class SetupVerdict(SessionStartStep):
     @classproperty
     def outlasts_deadline(cls) -> bool:
         """
-        :attr:`SessionStartStep.outlasts_deadline`, as check-setup.sh asks one remote
-        after another.
+        :attr:`SessionStartStep.outlasts_deadline`, as the checks have a time limit of
+        their own, at which only the ones without an answer are given up.
         """
         return True
 
@@ -96,7 +101,9 @@ class SetupVerdict(SessionStartStep):
         listed = tuple(
             StepReport.printable(text=finding.summary_line)
             for finding in SetupInspection.from_project(
-                project_root=project_root, has_fetched_notes=True
+                project_root=project_root,
+                has_fetched_notes=True,
+                time_limit_seconds=self.time_limit_seconds,
             ).findings()
             if finding.result.status in CheckStatus.left_to_the_user
         )

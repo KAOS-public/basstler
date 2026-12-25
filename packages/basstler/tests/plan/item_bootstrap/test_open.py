@@ -4,16 +4,31 @@ Tests for opening an item's branch and draft pull request.
 
 from __future__ import annotations
 
+import urllib.request
+from http import HTTPStatus
+
 import pytest
 import yaml
 
+from basstler.environment import GitHubCredentialVariable
+from basstler.git.branch import Branch
+from basstler.github.pull_request import NewPullRequest
+from basstler.github.pull_request_record import PullRequestField
+from basstler.github.repository import PullRequestReference, Repository
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.plan.item_bootstrap.exceptions import (
+    BootstrapError,
     BranchAlreadyPublishedError,
+    PlanNotWrittenError,
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
+    PullRequestUnconfirmedError,
     UnknownItemError,
 )
-from basstler.plan.item_bootstrap.opening import WorkOpener
+from basstler.plan.item_bootstrap.opening import (
+    GitHubPullRequestOpener,
+    WorkOpener,
+)
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 from basstler.plan.model import (
     ItemStatus,
@@ -24,15 +39,24 @@ from basstler.plan.model import (
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.silent_server import silent_server
 from .bootstrap_scenario import (
+    EXISTING_ITEM,
     NEW_BRANCH,
     PLAN_MANIFEST,
+    PULL_REQUEST_NUMBER,
+    SECOND_ITEM,
     SESSION_URL,
+    AnswersEveryRequest,
     RecordingPullRequestOpener,
     RefusingPullRequestOpener,
+    item_named,
     manifest_line,
     open_request,
+    opened_item_fields,
+    published_items,
     published_plan,
+    update_request,
 )
 
 # %% opening the work
@@ -149,6 +173,28 @@ def test_opening_an_unknown_item_is_refused_before_anything_is_created(
     assert NEW_BRANCH not in published.stdout
 
 
+def test_opening_an_item_the_plan_cannot_record_is_refused_before_anything_is_created(
+    repository_with_an_item_in_braces: ScratchRepository,
+):
+    """
+    An item written in braces has no lines of its own to record the work on.
+    """
+    opener = RecordingPullRequestOpener()
+
+    with pytest.raises(BootstrapError):
+        WorkOpener(project_root=repository_with_an_item_in_braces.project_root).open(
+            request=open_request(), pull_request_opener=opener
+        )
+
+    assert opener.requests == []
+    published = repository_with_an_item_in_braces.run_git(
+        "ls-remote",
+        "--heads",
+        repository_with_an_item_in_braces.work_remote_path.as_posix(),
+    )
+    assert NEW_BRANCH not in published.stdout
+
+
 def test_a_refused_pull_request_leaves_the_manifest_untouched(
     bootstrap_repository: ScratchRepository,
 ):
@@ -241,3 +287,139 @@ def test_a_supplied_pull_request_number_adopts_the_branch_its_caller_published(
     )
 
     assert result.pull_request_number == 57
+
+
+# %% creating the pull request on GitHub
+
+
+def a_new_pull_request() -> NewPullRequest:
+    """:return: A pull request to create from the new branch."""
+    repository = Repository(owner="example-owner", name="example-repo")
+    return NewPullRequest(
+        base=Branch(repository=repository, name=ScratchBranch.WORK),
+        head=Branch(repository=repository, name=NEW_BRANCH),
+        title="An item that has not been started",
+        body="What it does.",
+    )
+
+
+def test_a_lost_connection_while_creating_a_pull_request_leaves_it_unconfirmed():
+    """
+    The branch is published and the pull request may exist, so the failure is not
+    reported as a refusal.
+    """
+    with silent_server() as port_nothing_listens_on_afterwards:
+        api_root = f"http://127.0.0.1:{port_nothing_listens_on_afterwards}"
+
+    with pytest.raises(PullRequestUnconfirmedError):
+        GitHubPullRequestOpener(api_root=api_root).open_pull_request(
+            pull_request=a_new_pull_request()
+        )
+
+
+def test_creating_a_pull_request_waits_no_longer_than_the_network_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    A request that sets no timeout of its own waits for ever.
+    """
+    github = AnswersEveryRequest(
+        body={PullRequestField.NUMBER.key: PULL_REQUEST_NUMBER},
+        status=HTTPStatus.CREATED,
+    )
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", github.open)
+    pull_request = a_new_pull_request()
+
+    created = GitHubPullRequestOpener().open_pull_request(pull_request=pull_request)
+
+    assert created == PullRequestReference(
+        repository=pull_request.base.repository, number=PULL_REQUEST_NUMBER
+    )
+    assert github.allowed_waits == [NETWORK_TIMEOUT.total_seconds()]
+
+
+def test_a_pull_request_github_refuses_is_reported_as_refused(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The failure carries the reason GitHub gave.
+    """
+    reason = "No commits between the two branches"
+    github = AnswersEveryRequest(
+        body={"message": reason}, status=HTTPStatus.UNPROCESSABLE_ENTITY
+    )
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", github.open)
+
+    with pytest.raises(PullRequestRefusedError) as refusal:
+        GitHubPullRequestOpener().open_pull_request(pull_request=a_new_pull_request())
+
+    assert reason in refusal.value.detail
+
+
+@pytest.mark.parametrize(
+    ("token", "authorization"),
+    [("example-token", "Bearer example-token"), ("", None)],
+    ids=["a token in the environment", "no token in the environment"],
+)
+def test_creating_a_pull_request_sends_a_token_only_when_the_environment_has_one(
+    monkeypatch: pytest.MonkeyPatch, token: str, authorization: str | None
+):
+    """
+    With no token the request is still sent, for a proxy to authenticate.
+    """
+    for variable in GitHubCredentialVariable:
+        monkeypatch.setenv(variable, token)
+    github = AnswersEveryRequest(
+        body={PullRequestField.NUMBER.key: PULL_REQUEST_NUMBER},
+        status=HTTPStatus.CREATED,
+    )
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", github.open)
+
+    GitHubPullRequestOpener().open_pull_request(pull_request=a_new_pull_request())
+
+    assert [request.get_header("Authorization") for request in github.requests] == [
+        authorization
+    ]
+
+
+# %% opening an item whose dependency has just merged
+
+
+def test_opening_an_item_whose_dependency_has_just_merged_records_the_work(
+    repository_with_a_merged_dependency: ScratchRepository,
+):
+    """
+    The save that records the work also records the merged dependency, so the item is
+    published without it and the opening succeeds.
+    """
+    fields = opened_item_fields()
+
+    result = WorkOpener(
+        project_root=repository_with_a_merged_dependency.project_root
+    ).open(
+        request=open_request(),
+        pull_request_opener=RecordingPullRequestOpener(
+            number=fields[ManifestKey.PULL_REQUEST_NUMBER]
+        ),
+    )
+
+    assert result.exit_code is PlanItemBootstrapExitCode.SUCCESS
+    assert published_items(repository_with_a_merged_dependency) == {
+        EXISTING_ITEM: {
+            **item_named(PLAN_MANIFEST, EXISTING_ITEM),
+            **{written_key.key: value for written_key, value in fields.items()},
+        }
+    }
+
+
+def test_an_edit_of_an_item_that_has_just_merged_is_refused(
+    repository_with_a_merged_dependency: ScratchRepository,
+):
+    """
+    The save drops the merged item and the edit with it, which is reported.
+    """
+    with pytest.raises(PlanNotWrittenError):
+        update_request(
+            item_identifier=SECOND_ITEM,
+            values_by_key={ManifestKey.NOTES: "what is left to do"},
+        ).update(project_root=repository_with_a_merged_dependency.project_root)

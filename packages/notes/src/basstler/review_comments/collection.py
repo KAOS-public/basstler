@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from basstler.github.client import GitHubReader
-from basstler.github.issue import IssueListing, IssueState
+from basstler.github.issue import IssueListing, IssueState, PostedIssueComment
 from basstler.github.repository import PullRequestReference
 from basstler.github.rest_models import IssueUpdate
 from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
@@ -31,12 +31,12 @@ class ReviewCommentCollection:
 
     pull_request_source: PullRequestSource
     """
-    Reads the review threads of one of the repository's pull requests.
+    Reads the reviews and review threads of one of the repository's pull requests.
     """
 
     github: GitHubReader
     """
-    Lists the repository's updated pull requests.
+    Lists the repository's updated pull requests and the comments on each itself.
     """
 
     def collect(self, *, now: datetime) -> list[PullRequestReference] | None:
@@ -63,20 +63,38 @@ class ReviewCommentCollection:
         if not pull_requests:
             return []
         with ThreadPoolExecutor() as executor:
-            threads = executor.map(
-                lambda number: self.pull_request_source.read_review_threads(
-                    pull_request_number=number
-                ),
-                [pull_request.number for pull_request in pull_requests],
-            )
             records = tuple(
-                PullRequestReviewRecord.from_threads(
-                    pull_request=pull_request, threads=read, read_at=now
+                executor.map(
+                    lambda pull_request: self.read_record(
+                        pull_request=pull_request, read_at=now
+                    ),
+                    pull_requests,
                 )
-                for pull_request, read in zip(pull_requests, threads, strict=True)
             )
         self.notes.save(write=ReviewCommentWrite(records=records, collected_at=now))
         return pull_requests
+
+    def read_record(
+        self, *, pull_request: PullRequestReference, read_at: datetime
+    ) -> PullRequestReviewRecord:
+        """
+        :param pull_request: One of the repository's pull requests.
+        :param read_at: When it is read.
+        :return: Everything said on it: its review threads, its reviews' own texts and
+            verdicts, and the comments on the pull request itself.
+        """
+        discussion = self.pull_request_source.read_review_discussion(
+            pull_request_number=pull_request.number
+        )
+        return PullRequestReviewRecord.from_threads(
+            pull_request=pull_request,
+            threads=discussion.threads,
+            read_at=read_at,
+            reviews=discussion.reviews,
+            comments=PostedIssueComment.read_all_on(
+                pull_request=pull_request, github=self.github
+            ),
+        )
 
     def unread_since(self, *, last_collection: datetime) -> list[int]:
         """

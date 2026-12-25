@@ -93,6 +93,28 @@ def test_a_commit_nothing_reported_on_is_not_reported():
     assert repository.check_state(commit=HEAD_SHA) is CombinedCheckState.NOT_REPORTED
 
 
+def test_a_commit_whose_every_check_was_skipped_or_neutral_is_not_reported():
+    """
+    Checks that tested nothing say no more than a commit nothing reported on.
+    """
+    repository = a_repository_reporting(
+        RecordedRestResponse.CHECK_RUNS_NONE_TESTED, RecordedRestResponse.STATUS_NONE
+    )
+
+    assert repository.check_state(commit=HEAD_SHA) is CombinedCheckState.NOT_REPORTED
+
+
+def test_a_failed_status_beside_skipped_checks_is_reported():
+    """
+    One status that says how the commit did counts, whatever the checks beside it.
+    """
+    repository = a_repository_reporting(
+        RecordedRestResponse.CHECK_RUNS_NONE_TESTED, RecordedRestResponse.STATUS
+    )
+
+    assert repository.check_state(commit=HEAD_SHA) is CombinedCheckState.ERROR
+
+
 # %% route types
 
 

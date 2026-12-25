@@ -34,6 +34,7 @@ from basstler.regular_expression import (
 from basstler.render_common import create_template_environment
 from basstler.session_tool import SessionTool
 from basstler.text_file import TextFile
+from basstler.yaml_text import YAMLText
 
 
 class MarkdownMarkup(StrEnum):
@@ -426,6 +427,7 @@ class SkillInstructions(GeneratedFile):
         )
         return template.render(
             skill=self.skill,
+            description=YAMLText(text=self.skill.description),
             markup=MarkdownMarkup,
             base_instructions_link=self.base_instructions_link,
             part_sections=self.part_sections,

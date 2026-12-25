@@ -10,6 +10,7 @@ import pytest
 
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -24,10 +25,13 @@ from basstler.directory_tree import DirectoryTree
 from basstler.environment import UserDirectoryVariable
 from basstler.bash import Bash
 from basstler.git.commands import GitCommandRunner
-from basstler.locations import PackageLocation, PluginLocation
+from basstler.locations import ProjectLocation, PackageLocation, PluginLocation
 from basstler.package_map import Distribution
-from basstler.shell_configuration import PersonalNotesSetting
-from basstler.shell_configuration import ShellConfigurationFunction
+from basstler.shell_configuration import (
+    FetchedBranchReference,
+    PersonalNotesSetting,
+    ShellConfigurationFunction,
+)
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import (
@@ -148,6 +152,11 @@ class GitHook(StrEnum):
     Runs before every commit, and aborts it when it fails.
     """
 
+    POST_CHECKOUT = "post-checkout"
+    """
+    Runs after every checkout, a new worktree's included, whose command fails with it.
+    """
+
     PRE_PUSH = "pre-push"
     """
     Runs before every push, and aborts it when it fails.
@@ -165,7 +174,7 @@ class SetupPrerequisiteFile(StrEnum):
     The plugin's manifest, which names a version only once the plugin is released.
     """
 
-    PLAN_SCHEMA = str(SkillDirectory.PLAN_CREATE / "plan-schema.md")
+    PLAN_SCHEMA = (SkillDirectory.PLAN_CREATE / "plan-schema.md").as_posix()
     """
     The manifest field reference.
     """
@@ -467,6 +476,14 @@ class ScratchRepository(ScratchClone):
             hook=GitHook.PRE_COMMIT, script=DatasetLocation.REJECTING_PRE_COMMIT_HOOK
         )
 
+    def ignore_every_file(self) -> None:
+        """
+        Have this clone ignore every file, as a person's own list of ignored files may
+        ignore those of the notes branch.
+        """
+        exclusions = self.run_git("rev-parse", "--git-path", "info/exclude").stdout
+        self.write(relative_path=exclusions.strip(), content="*\n")
+
     def install_git_hook(self, *, hook: GitHook, script: Path) -> None:
         """
         Give the project a git hook.
@@ -480,6 +497,15 @@ class ScratchRepository(ScratchClone):
         )
         hooks.mkdir(parents=True, exist_ok=True)
         shutil.copy(script, hooks / hook)
+
+    def fail_after_every_checkout(self) -> None:
+        """
+        Give the project a post-checkout hook that fails, as the project's own tools do on
+        the notes branch, which carries no configuration for them.
+        """
+        self.install_git_hook(
+            hook=GitHook.POST_CHECKOUT, script=DatasetLocation.REJECTING_PRE_COMMIT_HOOK
+        )
 
     def install_stack_configuration(self, *, content: str) -> Path:
         """
@@ -528,10 +554,9 @@ class ScratchRepository(ScratchClone):
             package with, as a hint names it.
         """
         return self.configuration_output(
-            command=f"{ShellConfigurationFunction.BASSTLER_INSTALL_COMMAND}; "
-            f'printf "%s" "${{{ConfigurationVariable.INSTALL_COMMAND}[*]}}"',
+            command=ShellConfigurationFunction.PRINT_BASSTLER_INSTALL_COMMAND,
             **overrides,
-        )
+        ).strip()
 
     def configuration_value(self, *, variable_name: str) -> str:
         """
@@ -566,11 +591,20 @@ class ScratchRepository(ScratchClone):
             env=self.runner_environment(**overrides),
         ).stdout
 
+    def record_complete_package(self) -> None:
+        """
+        Record the package's environment as holding everything the package declares now.
+        """
+        self.configuration_output(
+            command=f"{ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE}"
+            f' "$({ShellConfigurationFunction.PACKAGE_DECLARATIONS_DIGEST})"'
+        )
+
     def install_package_environment(self, **overrides: str) -> Path:
         """
         Stand in for the package's own environment, as a set up machine has one: a script
-        running this suite's interpreter, recording the package as installed for the plugin as
-        it is now.
+        running this suite's interpreter, recording the package as installed for the plugin
+        and the declarations as they are now.
 
         :return: The interpreter written.
         :raises IncompleteSuiteEnvironmentError: When the suite's interpreter lacks the
@@ -580,21 +614,31 @@ class ScratchRepository(ScratchClone):
         if not any(distributions(name=Distribution.META_PACKAGE)):
             raise IncompleteSuiteEnvironmentError(interpreter=Path(sys.executable))
         # Sourcing the configuration is slow on Windows, so one run answers all of it.
-        interpreter, source_file, digest_file, source, digest = (
-            self.configuration_output(
-                command='printf "%s\\0"'
-                f' "${{{ConfigurationVariable.ENVIRONMENT_INTERPRETER}}}"'
-                f' "${{{ConfigurationVariable.INSTALLED_SOURCE_FILE}}}"'
-                f' "${{{ConfigurationVariable.INSTALLED_PLUGIN_DIGEST_FILE}}}"'
-                f" && {ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE}"
-                " && printf '\\0'"
-                f" && {ShellConfigurationFunction.PLUGIN_CONTENT_DIGEST}",
-                **overrides,
-            ).split("\0")
-        )
+        (
+            interpreter,
+            source_file,
+            digest_file,
+            declarations_file,
+            source,
+            digest,
+            declarations,
+        ) = self.configuration_output(
+            command='printf "%s\\0"'
+            f' "${{{ConfigurationVariable.ENVIRONMENT_INTERPRETER}}}"'
+            f' "${{{ConfigurationVariable.INSTALLED_SOURCE_FILE}}}"'
+            f' "${{{ConfigurationVariable.INSTALLED_PLUGIN_DIGEST_FILE}}}"'
+            f' "${{{ConfigurationVariable.INSTALLED_DECLARATIONS_FILE}}}"'
+            f" && {ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE}"
+            " && printf '\\0'"
+            f" && {ShellConfigurationFunction.PLUGIN_CONTENT_DIGEST}"
+            " && printf '\\0'"
+            f" && {ShellConfigurationFunction.PACKAGE_DECLARATIONS_DIGEST}",
+            **overrides,
+        ).split("\0")
         interpreter_path = write_interpreter_wrapper(Path(interpreter))
         TextFile(path=Path(source_file)).write(text=source)
         TextFile(path=Path(digest_file)).write(text=digest)
+        TextFile(path=Path(declarations_file)).write(text=declarations)
         return interpreter_path
 
     def write_setup_prerequisites(self) -> None:
@@ -819,6 +863,31 @@ class ScratchRepository(ScratchClone):
         )
         DirectoryTree(root=checkout).remove()
 
+    def fetch_notes_elsewhere_during_the_next_fetch(self, *, new_notes: Path) -> None:
+        """
+        Publish two new states of the notes, and have another session of this clone
+        fetch the first while the next fetch downloads the second.
+
+        :param new_notes: The file of the notes branch both states write.
+        """
+        self.update_notes_branch_file(relative_path=new_notes, content="first\n")
+        self.run_git("remote", "add", "notes", self.notes_remote_path.as_posix())
+        self.resolve_notes_remote_to(remote=Path("notes"))
+        self.run_git("fetch", "--quiet", "notes")
+        elsewhere = (
+            f"git --git-dir={(self.project_root / '.git').as_posix()} update-ref "
+            f"{FetchedBranchReference.PERSONAL_NOTES} "
+            f"refs/remotes/notes/{ScratchBranch.PERSONAL_NOTES} &&"
+        )
+        # The remote's side runs this hook in place of packing what the fetch lacks, and
+        # a fetch that lacks nothing any more does not start it.
+        self.run_git(
+            "config",
+            "remote.notes.uploadpack",
+            f"git -c {shlex.quote(f'uploadpack.packObjectsHook={elsewhere}')} upload-pack",
+        )
+        self.update_notes_branch_file(relative_path=new_notes, content="second\n")
+
     def publish_origin_notes_branch(
         self, *, files: Mapping[str | os.PathLike[str], str]
     ) -> None:
@@ -857,6 +926,20 @@ class ScratchRepository(ScratchClone):
             cwd=checkout,
         )
         DirectoryTree(root=checkout).remove()
+
+    def point_origin_at(self, *, notes_repository: str) -> None:
+        """
+        Make ``origin``'s notes branch hold nothing but a pointer.
+
+        :param notes_repository: The repository the pointer is to name.
+        """
+        self.publish_origin_notes_branch(
+            files={
+                ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                    self.notes_repository_pointer(repository=notes_repository)
+                )
+            }
+        )
 
     def notes_repository_pointer(self, *, repository: str) -> str:
         """
@@ -905,12 +988,32 @@ class ScratchRepository(ScratchClone):
 
         :param clone_url: The URL the notes remote is to name.
         """
+        self.serve_url_from_notes_remote(clone_url=clone_url)
+        self.run_git("config", PersonalNotesSetting.REMOTE.git_config_key, clone_url)
+
+    def serve_url_from_notes_remote(self, *, clone_url: str) -> None:
+        """
+        Let git serve *clone_url* from this repository's own notes remote, without
+        naming it anywhere.
+
+        :param clone_url: The URL.
+        """
         self.run_git(
             "config",
             self.url_rewriting_key(replacement=str(self.notes_remote_path)),
             clone_url,
         )
-        self.run_git("config", PersonalNotesSetting.REMOTE.git_config_key, clone_url)
+
+    def keep_notes_inside_the_project(self, *, relative_path: PurePosixPath) -> None:
+        """
+        Put a copy of the notes remote inside the project's directory.
+
+        :param relative_path: Where, from the project's root.
+        """
+        self.run_git(
+            *("clone", "--quiet", "--bare", str(self.notes_remote_path)),
+            str(self.project_root / relative_path),
+        )
 
     @staticmethod
     def url_rewriting_key(*, replacement: str) -> str:

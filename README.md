@@ -70,7 +70,9 @@ project, under `~/.local/share/basstler/environments` (`$BASSTLER_HOME/environme
 into it at that project's plugin release. Worktrees of a project share its environment, and a
 session runs its project's environment in every repository it has attached; the session start
 exports it as `$BASSTLER_ENVIRONMENT_DIRECTORY` and its interpreter as `$BASSTLER_PYTHON`. Its
-`environments:` line names any environment it removed because its project directory is gone.
+`environments:` line names any environment it removed because its project directory is gone, and
+any it could not remove. A project playbook without the `AbandonedEnvironmentRemoval` step
+removes none, and its line then says `not checked`.
 
 Releases before per-project environments shared one at `~/.local/share/basstler/venv`. Nothing
 here uses it or removes it, since a project still on an older plugin runs it: delete it once
@@ -162,6 +164,14 @@ areas or its declared reads, or when it reads through git. A change to `uv.lock`
 label `full-tests` (it applies from the next push). A changed file no suite has in its own
 areas or its declared reads runs no suite (`--unread-file runs-no-suite`); a suite reading
 such a file has to declare it. The run's summary names each suite run or skipped, and why.
+One shard runs them all unless the long suite of `packages/basstler` is among them.
+A draft runs only the versions in `uv.lock`, on the newest Python; the lowest versions run
+once it is marked ready, or on the draft too when it changes `uv.lock` or a
+`pyproject.toml` or has the label `full-tests`. A draft's result is named
+`Draft tests passed`, never `Tests passed`.
+Marking a draft ready leaves out each Python every shard of which passed in the last run
+on the same head commit, the same base commit and the same suites; `Tests passed` reads
+that run again and names it in its summary. In every other case both run.
 Windows chooses the same way once the pull request is ready for review, and runs nothing
 when only Markdown outside `packages` and `test_support` changed. A push to `main` always
 runs every suite, on both.

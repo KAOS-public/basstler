@@ -21,7 +21,7 @@ from basstler.github.client import GitHubAttemptClient, GitHubRestClient
 from basstler.github.repository import Repository
 from basstler.github.repository_attachment import RepositoryAttachment
 from basstler.locations import ClaudeCodeVariable
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -114,6 +114,24 @@ class NotesRepositoryAccess:
             f"{self.attachment(retry_command=retry_command).instruction()}"
         )
 
+    @classmethod
+    def missing_in_this_session(
+        cls, *, project_root: Path, retry_command: str
+    ) -> str | None:
+        """
+        :param project_root: The session's clone.
+        :param retry_command: The command that does what failed, once attached.
+        :return: :meth:`missing_access` in a cloud session, ``None`` in any other.
+        """
+        if not ClaudeCodeVariable.REMOTE.is_true():
+            return None
+        access = cls.from_clone(project_root=project_root, environment=os.environ)
+        if access is None:
+            return None
+        return access.missing_access(
+            client=GitHubRestClient(), retry_command=retry_command
+        )
+
 
 # %% the command line
 
@@ -132,17 +150,12 @@ def check_access(*, retry: str) -> StackExitCode:
     :return: :attr:`StackExitCode.SUCCESS`, also when the access is missing: the line
         printed is the answer.
     """
-    if not ClaudeCodeVariable.REMOTE.is_true():
-        return StackExitCode.SUCCESS
-    project_root = Path(
-        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+    missing = NotesRepositoryAccess.missing_in_this_session(
+        project_root=Path(
+            os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+        ),
+        retry_command=retry,
     )
-    access = NotesRepositoryAccess.from_clone(
-        project_root=project_root, environment=os.environ
-    )
-    if access is None:
-        return StackExitCode.SUCCESS
-    missing = access.missing_access(client=GitHubRestClient(), retry_command=retry)
     if missing is not None:
         logger.info(missing)
     return StackExitCode.SUCCESS
