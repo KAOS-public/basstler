@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import shutil
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -60,6 +60,7 @@ from basstler.recommender.page_documents import (
     LinkKind,
     PageLink,
     NeedCountDocument,
+    PairDocument,
     AnswerNeed,
     QuestionDocument,
     RecommendationDocument,
@@ -182,9 +183,12 @@ class PageMaking:
         )
         return self.make_from_list(exported=exported)
 
-    def make_from_list(self, *, exported: Path | None = None) -> PageManifest:
+    def make_from_list(
+        self, *, exported: Path | None = None, comparisons: Path | None = None
+    ) -> PageManifest:
         """
         :param exported: The page as it is.
+        :param comparisons: The drawn comparisons.
         :return: What a run over the list as it lies there wrote.
         """
         day = self.daily_list.day
@@ -195,6 +199,7 @@ class PageMaking:
             policy=PriorityPolicyFile.MORNING.value,
             output=self.page,
             exported=exported,
+            comparisons=comparisons,
             made_at=datetime(day.year, day.month, day.day, 5, tzinfo=UTC),
         )
         manifest = TextFile(path=self.page / PageEditionFile.MANIFEST).read()
@@ -1856,3 +1861,156 @@ def test_a_wish_without_an_end_is_asked_about_on_the_page(mornings: AskingMornin
         StillWantedOption.DROP,
     ]
     assert mornings.ask(question, day=MONDAY + timedelta(days=1)) == {}
+
+
+# %% comparisons
+
+
+@dataclass(kw_only=True)
+class ComparisonMornings:
+    """
+    Mornings whose page asks the comparisons drawn once.
+    """
+
+    making: PageMaking
+    """
+    The morning's inputs.
+    """
+
+    drawn: list[str]
+    """
+    The names of the drawn comparisons, in the order to ask them.
+    """
+
+    page: dict[str, dict[str, Any]] = field(default_factory=dict)
+    """
+    The comparisons and their answers on the page.
+    """
+
+    def make(self) -> dict[str, list[str]]:
+        """
+        Copy the page, make it anew and copy it back.
+
+        :return: The comparisons on it by their set, both in the page's order.
+        """
+        drawn = [
+            {
+                "path": f"pairs/{name}",
+                "data": {
+                    "set": "all of them",
+                    "order": 1,
+                    "question": "Which one?",
+                    "left": {"title": f"{name} on the left", "text": "It is one."},
+                    "right": {"title": f"{name} on the right", "text": "It is too."},
+                },
+            }
+            for name in self.drawn
+        ]
+        file = self.making.folder / "drawn.json"
+        TextFile(path=file).write(text=json.dumps(drawn))
+        exported = self.making.folder / "exported"
+        CopiedPage(folder=exported).hold_only(documents=self.page)
+        manifest = self.making.make_from_list(exported=exported, comparisons=file)
+        pairs = self.making.documents(
+            collection=PageCollection.PAIRS, kind=PairDocument
+        )
+        assert DocumentChange.CHANGED not in {
+            listed.change
+            for listed in manifest.documents
+            if listed.path.collection is PageCollection.PAIRS
+        }
+        self.page |= {f"pairs/{name}": pair.to_json() for name, pair in pairs.items()}
+        names_by_set: dict[str, list[str]] = {}
+        for name in sorted(pairs, key=lambda name: pairs[name].order):
+            names_by_set.setdefault(pairs[name].set, []).append(name)
+        return names_by_set
+
+    def answer(self, *names: str) -> None:
+        """
+        :param names: The comparisons the owner answers.
+        """
+        for name in names:
+            self.page[f"pair_answers/{name}"] = {
+                "answer": "left",
+                "ms": 900,
+                "at": "2030-01-21T08:00:00Z",
+            }
+
+
+@pytest.fixture
+def comparing(making: PageMaking) -> ComparisonMornings:
+    """
+    Thirty comparisons drawn and none on the page.
+    """
+    return ComparisonMornings(
+        making=making, drawn=[f"p{number:03}" for number in range(1, 31)]
+    )
+
+
+def test_the_next_comparisons_are_there_before_the_last_begun_set_is_used_up(
+    comparing: ComparisonMornings,
+):
+    """
+    A set of twelve, one more once the first is begun, the rest after that.
+    """
+    first, second, rest = (
+        comparing.drawn[:12],
+        comparing.drawn[12:24],
+        comparing.drawn[24:],
+    )
+
+    assert comparing.make() == {"2030-01-21-1": first}
+    comparing.answer(first[0])
+    two_sets = comparing.make()
+    assert two_sets == {"2030-01-21-1": first, "2030-01-21-2": second}
+    comparing.answer(*first[1:])
+    assert comparing.make() == two_sets
+    comparing.answer(second[0])
+    assert comparing.make() == two_sets | {"2030-01-21-3": rest}
+    comparing.answer(rest[0])
+    assert comparing.make() == two_sets | {"2030-01-21-3": rest}
+
+
+@pytest.mark.parametrize(
+    ("last", "following"),
+    [
+        ("2030-01-20-9", "2030-01-21-1"),
+        ("2030-01-21-9", "2030-01-21-10"),
+        ("2030-02-01-1", "2030-02-01-2"),
+        ("trial", "trial-2"),
+    ],
+)
+def test_the_next_set_sorts_after_the_last(
+    comparing: ComparisonMornings, last: str, following: str
+):
+    """
+    Whatever the last was called, and a number counts as one.
+    """
+    asked, *_ = comparing.drawn
+    side = {"title": "One of them", "text": "It is one."}
+    comparing.page[f"pairs/{asked}"] = {
+        "left": side,
+        "right": side,
+        "question": "Which one?",
+        "set": last,
+        "order": 1,
+    }
+    comparing.answer(asked)
+
+    assert list(comparing.make()) == [last, following]
+
+
+def test_without_a_copy_of_the_page_no_comparison_is_written(making: PageMaking):
+    """
+    Nothing says which were asked already.
+    """
+    file = making.folder / "drawn.json"
+    side = {"title": "One of them"}
+    TextFile(path=file).write(
+        text=json.dumps([{"path": "pairs/p1", "data": {"left": side, "right": side}}])
+    )
+    manifest = making.make_from_list(comparisons=file)
+
+    assert PageCollection.PAIRS not in {
+        listed.path.collection for listed in manifest.documents
+    }

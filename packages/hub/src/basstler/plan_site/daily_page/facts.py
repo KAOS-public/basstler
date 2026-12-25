@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 from basstler.class_property import classproperty
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.daily_list import DailyList
+from basstler.recommender.comparison_sets import DrawnComparison
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.goal_outlook import GoalReview
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
@@ -81,6 +82,11 @@ class PageFacts:
     export: PageExport | None = None
     """
     The page as it is, ``None`` when nothing says.
+    """
+
+    drawn_comparisons: tuple[DrawnComparison, ...] = ()
+    """
+    Every comparison described for the page, asked already or not.
     """
 
     @property

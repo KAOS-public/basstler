@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 from cyclopts import App
 
 from basstler.plan_site.daily_list import DailyList
+from basstler.plan_site.daily_page.comparisons_section import ComparisonsSection
 from basstler.plan_site.daily_page.facts import PageFacts, PageSection
 from basstler.plan_site.daily_page.knowledge_sections import (
     NeedCountsSection,
@@ -28,6 +29,7 @@ from basstler.plan_site.daily_page.questions_section import QuestionsSection
 from basstler.plan_site.daily_page.weeks_section import WeeksSection
 from basstler.plan_site.published_task import PublishedTask
 from basstler.plan_site.recommendations import Recommendations
+from basstler.recommender.comparison_sets import DrawnComparison
 from basstler.recommender.answer_collection import (
     AnswerContext,
     AskedPair,
@@ -53,6 +55,7 @@ PAGE_SECTIONS: tuple[type[PageSection], ...] = (
     SettingsSection,
     WeeklyFindingsSection,
     NeedCountsSection,
+    ComparisonsSection,
     WeeksSection,
     QuestionsSection,
     RecommendationsSection,
@@ -138,6 +141,7 @@ def write_daily_page(
     policy: Path,
     output: Path,
     exported: Path | None = None,
+    comparisons: Path | None = None,
     time_zone: str = "UTC",
     made_at: datetime | None = None,
 ) -> None:
@@ -155,6 +159,8 @@ def write_daily_page(
     :param output: The folder to write, whose earlier documents are replaced.
     :param exported: A folder of the page's documents as they are; without it every
         document is new and nothing of an earlier morning is known.
+    :param comparisons: The drawn comparisons as the page shows them, of which the next
+        set is written ahead; only over an export, which says those already asked.
     :param time_zone: Where the owner's days begin, such as ``Europe/Berlin``.
     :param made_at: The moment of the run, by default now.
     :raises PrivateFolderMissing: If there is no private folder.
@@ -191,6 +197,11 @@ def write_daily_page(
             None
             if exported is None
             else PageExport.read_whole_page_from(folder=exported)
+        ),
+        drawn_comparisons=(
+            ()
+            if comparisons is None
+            else DrawnComparison.every_one_in(file=comparisons)
         ),
     )
     sections = [section(facts=facts) for section in PAGE_SECTIONS]

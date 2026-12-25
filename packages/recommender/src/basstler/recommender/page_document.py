@@ -44,13 +44,12 @@ class PageCollection(StrEnum):
     @property
     def is_made_for_page(self) -> bool:
         """
-        Whether a morning's run writes its documents anew, rather than the owner.
-
-        .. note:: The comparisons are drawn once and never made anew.
+        Whether a morning's run writes its documents, rather than the owner.
         """
         return self in (
             PageCollection.TODAY,
             PageCollection.RECOMMENDATIONS,
+            PageCollection.PAIRS,
             PageCollection.QUESTIONS,
             PageCollection.WEEKS,
             PageCollection.FINDINGS,

@@ -346,6 +346,53 @@ class PairVerdict(StrEnum):
     CANNOT_TELL = "cannot_tell"
 
 
+class ComparedSide(PageDocument):
+    """
+    One of the two pieces of work compared.
+    """
+
+    title: str
+    """
+    What it gives, in simple words.
+    """
+
+    text: str | None = None
+    """
+    More about it, ``None`` for nothing.
+    """
+
+
+class PairDocument(PageDocument):
+    """
+    One comparison the page asks.
+    """
+
+    left: ComparedSide
+    """
+    The work shown on the left.
+    """
+
+    right: ComparedSide
+    """
+    The work shown on the right.
+    """
+
+    question: str | None = None
+    """
+    What is asked, ``None`` for the page's own words.
+    """
+
+    set: str | None = None
+    """
+    The set it is asked in; the page asks one set after another.
+    """
+
+    order: int = 1
+    """
+    Its place in the set.
+    """
+
+
 class PairAnswerDocument(HasAnswerTimes):
     """
     The answer to one comparison.
