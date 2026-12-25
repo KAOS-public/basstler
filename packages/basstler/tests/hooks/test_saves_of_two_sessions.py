@@ -632,16 +632,136 @@ def test_the_progress_section_is_saved_for_its_own_branch_from_another(
     two_session_repository: ScratchRepository,
 ):
     """
-    The section's own branch may be named where another is checked out.
+    The refusal offers it, so that no other branch has to be checked out.
     """
     PROGRESS.start_session(two_session_repository)
     PROGRESS.edit(two_session_repository, FIRST)
     two_session_repository.run_git("switch", "--create", NEXT_BRANCH)
 
-    saving = PROGRESS.save(two_session_repository, "--branch", ScratchBranch.WORK)
+    stopped = PROGRESS.save(two_session_repository)
+    offered = ("--branch", ScratchBranch.WORK)
+    saving = PROGRESS.save(two_session_repository, *offered)
+
+    assert shlex.join(offered) in stopped.stderr
+    assert saving.returncode == 0, saving.stderr
+    assert PROGRESS.saved(two_session_repository) == FIRST
+
+
+@pytest.mark.parametrize(
+    "comment_ending",
+    ["'", "',", "', from another place than the notes"],
+)
+def test_a_comment_changed_after_the_branch_name_still_names_that_branch(
+    two_session_repository: ScratchRepository, comment_ending: str
+):
+    """
+    Only the branch the comment names decides what the section is saved for.
+    """
+    PROGRESS.start_session(two_session_repository)
+    PROGRESS.edit(two_session_repository, FIRST)
+    local_instructions = PROGRESS.local_instructions(two_session_repository)
+    named = f"PR progress for branch '{ScratchBranch.WORK}"
+    before, _, after = local_instructions.read().partition(named)
+    _, _, rest = after.partition("\n")
+    local_instructions.write(text=f"{before}{named}{comment_ending}\n{rest}")
+
+    saving = PROGRESS.save(two_session_repository)
 
     assert saving.returncode == 0, saving.stderr
     assert PROGRESS.saved(two_session_repository) == FIRST
+
+
+@pytest.mark.parametrize("tagged_first", [True, False])
+def test_a_tag_named_like_the_branch_does_not_stop_the_save(
+    two_session_repository: ScratchRepository, tagged_first: bool
+):
+    """
+    While a tag has the branch's name git calls the branch ``heads/<name>``, which is
+    the same branch.
+    """
+    tag = ("tag", ScratchBranch.WORK)
+    if tagged_first:
+        two_session_repository.run_git(*tag)
+    PROGRESS.start_session(two_session_repository)
+    PROGRESS.edit(two_session_repository, FIRST)
+    if not tagged_first:
+        two_session_repository.run_git(*tag)
+
+    saving = PROGRESS.save(two_session_repository)
+    named = PROGRESS.save(two_session_repository, "--branch", ScratchBranch.WORK)
+
+    assert (saving.returncode, named.returncode) == (0, 0), saving.stderr + named.stderr
+
+
+@pytest.mark.parametrize("arguments", [(), ("--branch", "HEAD")])
+def test_without_a_branch_checked_out_the_save_offers_the_section_s_own(
+    two_session_repository: ScratchRepository, arguments: tuple[str, ...]
+):
+    """
+    During a rebase the refusal gives the option that saves without a checkout, which
+    would undo the rebase.
+    """
+    PROGRESS.start_session(two_session_repository)
+    PROGRESS.edit(two_session_repository, FIRST)
+    two_session_repository.run_git("switch", "--detach")
+
+    stopped = PROGRESS.save(two_session_repository, *arguments)
+    offered = ("--branch", ScratchBranch.WORK)
+    saving = PROGRESS.save(two_session_repository, *offered)
+
+    assert stopped.returncode == 1
+    assert shlex.join(offered) in stopped.stderr
+    assert saving.returncode == 0, saving.stderr
+    assert PROGRESS.saved(two_session_repository) == FIRST
+
+
+def test_on_the_default_branch_the_save_offers_no_other_branch(
+    two_session_repository: ScratchRepository,
+):
+    """
+    The section there is seldom the one of the branch a person would name.
+    """
+    PROGRESS.start_session(two_session_repository)
+    two_session_repository.run_git("switch", "-C", ScratchBranch.INITIAL)
+
+    stopped = PROGRESS.save(two_session_repository)
+
+    assert stopped.returncode == 1
+    assert "is checked out" in stopped.stderr
+    assert "--branch" not in stopped.stderr
+
+
+def test_the_progress_of_a_renamed_branch_is_saved_under_its_new_name(
+    two_session_repository: ScratchRepository,
+):
+    """
+    The section still names the branch as it was called at the session start.
+    """
+    PROGRESS.start_session(two_session_repository)
+    PROGRESS.edit(two_session_repository, FIRST)
+    two_session_repository.run_git("branch", "--move", NEXT_BRANCH)
+
+    saving = PROGRESS.save(two_session_repository)
+
+    assert saving.returncode == 0, saving.stderr
+    assert NEXT_PROGRESS.saved(two_session_repository) == FIRST
+
+
+def test_a_new_branch_given_the_old_name_keeps_its_section_its_own(
+    two_session_repository: ScratchRepository,
+):
+    """
+    The section may be the new branch's, so it is not saved for the renamed one.
+    """
+    two_session_repository.run_git("branch", "--move", NEXT_BRANCH)
+    two_session_repository.run_git("switch", "--create", ScratchBranch.WORK)
+    PROGRESS.start_session(two_session_repository)
+    two_session_repository.run_git("switch", NEXT_BRANCH)
+
+    stopped = PROGRESS.save(two_session_repository)
+
+    assert stopped.returncode == 1
+    assert two_session_repository.published_file(path=NEXT_PROGRESS.saved_path) is None
 
 
 # %% progress from a file
