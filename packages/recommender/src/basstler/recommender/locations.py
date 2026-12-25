@@ -6,7 +6,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from basstler.locations import PathEnumeration, ProjectFile, ProjectLocation
+from basstler.locations import (
+    INSTALLED_PACKAGE,
+    PathEnumeration,
+    ProjectFile,
+    ProjectLocation,
+)
 
 
 class RecommenderProjectLocation(ProjectFile):
@@ -75,4 +80,17 @@ class PrivateInputFile(PathEnumeration):
     WEIGHTS = Path("weights.json")
     """
     How much each feature moves work in the benefit order.
+    """
+
+
+class RecommenderPageFile(PathEnumeration):
+    """
+    The web pages the recommender ships.
+    """
+
+    TRIAL = INSTALLED_PACKAGE.shipped(
+        path=Path("recommender") / "trial_page" / "index.html"
+    )
+    """
+    The first trial of the work recommender: a day's list and the answers to it.
     """
