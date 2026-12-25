@@ -475,6 +475,31 @@ class PriorityPolicy(PolicySection):
         """
         return tuple(area.name for area in self.focus_areas)
 
+    @property
+    def capped_target(self) -> WeeklyTarget | None:
+        """
+        The one weekly target with a most share, ``None`` when none or several have one.
+        """
+        capped = [
+            target
+            for target in self.weekly_targets
+            if target.most_point_share_of_the_week is not None
+        ]
+        return capped[0] if len(capped) == 1 else None
+
+    @property
+    def leading_target(self) -> WeeklyTarget | None:
+        """
+        The one weekly target with a least share, ``None`` when none or several have
+        one.
+        """
+        leading = [
+            target
+            for target in self.weekly_targets
+            if target.least_point_share_of_the_week is not None
+        ]
+        return leading[0] if len(leading) == 1 else None
+
     @classmethod
     def from_yaml(cls, *, text: str) -> PriorityPolicy:
         """

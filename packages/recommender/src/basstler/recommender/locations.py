@@ -82,6 +82,31 @@ class PrivateInputFile(PathEnumeration):
     How much each feature moves work in the benefit order.
     """
 
+    SETTINGS = Path("settings.json")
+    """
+    What the owner chose of the recommender's own rules.
+    """
+
+    EXTRA_WORK = Path("extra-work.json")
+    """
+    The work no plan holds, such as a decision to take.
+    """
+
+    SNOOZED = Path("snoozed.json")
+    """
+    The work put off, and until when.
+    """
+
+    PAGE_ANSWERS = Path("page-answers.json")
+    """
+    The answers of the page that no other file holds, kept as they were given.
+    """
+
+    HABITS = Path("habits.json")
+    """
+    What was seen of how the owner works, shown to them one a week.
+    """
+
 
 class RecommenderPageFile(PathEnumeration):
     """

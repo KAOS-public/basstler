@@ -19,8 +19,6 @@ from typing import Annotated
 
 from pydantic import AfterValidator, ConfigDict
 
-from basstler.github.repository import IssueReference
-from basstler.plan.dependencies import ItemReference
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.exceptions import QuestionsAlreadyDrawn
 from basstler.recommender.locations import PrivateInputFile
@@ -34,7 +32,11 @@ from basstler.recommender.private_inputs import (
     WorkPair,
 )
 from basstler.recommender.work_order import OrderStrategy, WorkOrder
-from basstler.recommender.work_reference import WorkReference, WorkReferenceText
+from basstler.recommender.work_reference import (
+    WorkNamedInFile,
+    WorkReference,
+    WorkReferenceText,
+)
 from basstler.text_file import TextFile
 
 # %% questions
@@ -103,12 +105,12 @@ class DrawnPair(NamedPolicyEntry, HasWorkPair):
     What a question must not tell: why its pair was drawn and what the orders say.
     """
 
-    left: Annotated[ItemReference | IssueReference, WorkReferenceText()]
+    left: WorkNamedInFile
     """
     The work shown on the left.
     """
 
-    right: Annotated[ItemReference | IssueReference, WorkReferenceText()]
+    right: WorkNamedInFile
     """
     The work shown on the right.
     """

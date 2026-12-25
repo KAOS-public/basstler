@@ -16,6 +16,7 @@ from basstler.recommender.day_plan import (
     DayPlan,
     DayPlanEntry,
     FindOutQuestion,
+    LeftOutReason,
     ListingReason,
 )
 from basstler.recommender.private_inputs import (
@@ -24,6 +25,8 @@ from basstler.recommender.private_inputs import (
     EvidenceBasis,
 )
 from basstler.recommender.work_order import OrderStrategy, PlacingReason
+from basstler.recommender.work_reference import WorkNamedInFile
+from basstler.recommender.work_task import WorkActivity
 
 
 class UnjudgedBenefit(StrEnum):
@@ -114,6 +117,11 @@ class EntryEffort(ValidatedJSONModel):
     what it counts as.
     """
 
+    minutes: int | None
+    """
+    How long it takes, ``None`` when nothing says.
+    """
+
 
 class DailyListEntry(ValidatedJSONModel):
     """
@@ -125,14 +133,34 @@ class DailyListEntry(ValidatedJSONModel):
     Its place on the list, 1 for the first.
     """
 
+    work: WorkNamedInFile
+    """
+    The work, as every private input names it.
+    """
+
     title: str
     """
-    What the work is.
+    What the work is, in the owner's plain words where they gave any.
+    """
+
+    activity: WorkActivity
+    """
+    What the owner does.
     """
 
     focus_area_name: str | None
     """
     The area it counts for, ``None`` when nothing says.
+    """
+
+    points_by_area: dict[str, float]
+    """
+    What it counts towards each area's week, also when its size is unknown.
+    """
+
+    is_area_judged: bool
+    """
+    Whether the owner's inputs give the area, rather than only the plan's own label.
     """
 
     kind: WorkKind | None
@@ -179,12 +207,17 @@ class DailyListEntry(ValidatedJSONModel):
 
     start_command: str | None
     """
-    The command that starts it, ``None`` for an issue.
+    The command that starts it, ``None`` when none does.
     """
 
-    page_url: str
+    page_url: str | None
     """
-    The page showing it.
+    The page showing it, ``None`` when none does.
+    """
+
+    first_step: str | None
+    """
+    What to do first, in one sentence, ``None`` when nothing says.
     """
 
     proposed_by: OrderStrategy
@@ -196,16 +229,19 @@ class DailyListEntry(ValidatedJSONModel):
     @classmethod
     def from_plan_entry(cls, *, entry: DayPlanEntry, place: int) -> DailyListEntry:
         """
-        :param entry: An entry about a :class:`~basstler.plan_site.published_task.PublishedTask`.
+        :param entry: An entry of a day's list.
         :param place: Its place on the list, 1 for the first.
         :return: The entry as written.
         """
         task = entry.task
-        published = task.root_persistent_entity.published
         return cls(
             order=place,
-            title=task.title,
+            work=task.work_reference,
+            title=task.plain_title,
+            activity=task.activity,
             focus_area_name=task.focus_area_name,
+            points_by_area=task.points_by_area,
+            is_area_judged=task.is_area_judged,
             kind=task.known_kind,
             effort=EntryEffort(
                 size_bucket_name=(
@@ -214,6 +250,7 @@ class DailyListEntry(ValidatedJSONModel):
                     else task.known_size_bucket.name
                 ),
                 points=task.ledger_points if task.is_effort_known else None,
+                minutes=task.minutes,
             ),
             reasons=tuple(
                 EntryReason.from_contribution(contribution=contribution, task=task)
@@ -227,8 +264,9 @@ class DailyListEntry(ValidatedJSONModel):
             listed_because=entry.listed_because,
             placed_because=entry.placed_because,
             question=entry.question,
-            start_command=published.command,
-            page_url=published.page_url,
+            start_command=task.start.command,
+            page_url=task.start.url,
+            first_step=task.start.text,
             proposed_by=entry.proposed_by,
         )
 
@@ -255,13 +293,13 @@ class DailyList(ValidatedJSONModel):
 
     ready_or_waiting: int
     """
-    How much work the ranking holds: what is ready, and what waits on someone else.
+    How much work there is: what is ready, and what waits on someone else.
 
     Work that is deferred, handed over or waits on the owner's own work is in no
     ranking.
     """
 
-    hidden: dict[str, int]
+    hidden: dict[LeftOutReason, int]
     """
     How much of :attr:`ready_or_waiting` is not on the list, by why.
     """
@@ -274,7 +312,7 @@ class DailyList(ValidatedJSONModel):
     @classmethod
     def from_day_plan(cls, *, plan: DayPlan) -> DailyList:
         """
-        :param plan: A list of :class:`~basstler.plan_site.published_task.PublishedTask` entries.
+        :param plan: A day's list.
         :return: The list as written.
         """
         return cls(
@@ -285,9 +323,7 @@ class DailyList(ValidatedJSONModel):
             ),
             shown=len(plan.entries),
             ready_or_waiting=plan.ready_or_waiting_count,
-            hidden={
-                reason.value: count for reason, count in plan.hidden_counts.items()
-            },
+            hidden=plan.hidden_counts,
             entries=tuple(
                 DailyListEntry.from_plan_entry(entry=entry, place=place)
                 for place, entry in enumerate(plan.entries, start=1)

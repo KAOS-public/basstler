@@ -13,6 +13,7 @@ from datetime import date, timedelta
 from basstler.recommender.exceptions import LeastShareMissedLastWeek, WeekBelowPlan
 from basstler.recommender.priority_policy import PriorityPolicy, WeeklyTarget
 from basstler.recommender.private_inputs import WorkDone
+from basstler.recommender.work_task import WorkActivity
 
 # %% the owner's weeks
 
@@ -205,7 +206,7 @@ class WeeklyLedger:
             target.most_point_share_of_the_week * self.planned_points_of_the_week, 6
         )
 
-    def has_room_for(self, *, area_name: str | None, points: int) -> bool:
+    def has_room_for(self, *, area_name: str | None, points: float) -> bool:
         """
         :param area_name: A focus area, ``None`` for work serving none.
         :param points: What a task of the area counts.
@@ -307,14 +308,32 @@ class WeeklyLedger:
 
     # %% planning
 
-    def with_planned(self, *, area_name: str | None, points: int) -> WeeklyLedger:
+    def with_planned(
+        self,
+        *,
+        area_name: str | None,
+        points: float,
+        activity: WorkActivity | None = None,
+    ) -> WeeklyLedger:
         """
         :param area_name: The area of a task planned for :attr:`day`, ``None`` when it
             serves none.
         :param points: What the task counts.
+        :param activity: What the owner does, ``None`` when nothing says.
         :return: The ledger holding it too; work serving no area takes no share.
         """
         if area_name is None:
             return self
-        planned = WorkDone(focus_area_name=area_name, day=self.day, points=points)
+        planned = WorkDone(
+            focus_area_name=area_name, day=self.day, points=points, activity=activity
+        )
         return replace(self, work_done=(*self.work_done, planned))
+
+    @property
+    def work_of_the_week(self) -> tuple[WorkDone, ...]:
+        """
+        The work done and planned from :attr:`monday` to :attr:`day`.
+        """
+        return tuple(
+            work for work in self.work_done if self.monday <= work.day <= self.day
+        )

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
@@ -184,6 +184,11 @@ class RecommendedTask(LinkedWork):
     plan item holds.
     """
 
+    focus_area_names: tuple[str, ...] = field(default=(), kw_only=True)
+    """
+    The focus areas its plan gives it, none when the plan or the ranking names none.
+    """
+
     findings: tuple[RankingFinding, ...]
     """
     What the owner should fix about the task for the policy to rank it well.
@@ -216,6 +221,7 @@ class RecommendedTask(LinkedWork):
             pull_request_url=ranked.pull_request_url,
             action_label=None if action is None else action.label,
             command=None if action is None else action.command,
+            focus_area_names=ranked.focus_area_names,
             findings=tuple(
                 RankingFinding.from_exception(exception=finding)
                 for finding in ranked.findings

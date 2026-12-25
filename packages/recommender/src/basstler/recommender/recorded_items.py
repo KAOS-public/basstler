@@ -27,7 +27,7 @@ from basstler.plan.dependencies import (
 )
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
-from basstler.recommender.work_task import WorkTask
+from basstler.recommender.work_task import RepositoryTask
 from basstler.text_file import TextFile
 
 # %% an item
@@ -169,7 +169,7 @@ class RecordedItem(ValidatedJSONModel):
 
 
 @dataclass(frozen=True, kw_only=True)
-class RecordedItemTask(WorkTask):
+class RecordedItemTask(RepositoryTask):
     """
     Starting a recorded item, as it could have been judged the day before.
     """

@@ -8,6 +8,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from datetime import date
 from enum import StrEnum
 from typing import Annotated
 
@@ -33,7 +34,11 @@ from basstler.plan.model import ManifestKey
 from basstler.plan.structure import Item, Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import ItemLacksRankingKey, ItemServesNoFocusArea
-from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
+from basstler.recommender.priority_policy import (
+    PolicySection,
+    PriorityPolicy,
+    SizeBucket,
+)
 from basstler.recommender.work_reference import WorkReference
 
 # %% an open pull request's stage
@@ -252,10 +257,44 @@ class ConflictsWithBase(PullRequestStage):
 # %% tasks
 
 
-@dataclass(frozen=True, kw_only=True)
-class WorkTask(HasRepository, HyphenatedClassName, ABC):
+class WorkStart(PolicySection):
     """
-    One thing the owner can do now, in the repository whose notes or issues hold it.
+    How a piece of work is taken up.
+    """
+
+    url: str | None = None
+    """
+    The page to open, ``None`` without one.
+    """
+
+    command: str | None = None
+    """
+    The command to run, ``None`` without one.
+    """
+
+    text: str | None = None
+    """
+    What to do first, in one sentence, ``None`` when nothing says.
+    """
+
+
+class WorkActivity(StrEnum):
+    """
+    What the owner does when they take a task up.
+    """
+
+    DECIDE = "decide"
+    READ = "read"
+    WRITE = "write"
+    REVIEW = "review"
+    EXPERIMENT = "experiment"
+    BUILD = "build"
+
+
+@dataclass(frozen=True, kw_only=True)
+class WorkTask(HyphenatedClassName, ABC):
+    """
+    One thing the owner can do now.
     """
 
     leverage: int = field(default=0, kw_only=True)
@@ -284,6 +323,34 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
         """
 
     @property
+    def activity(self) -> WorkActivity:
+        """
+        What the owner does, building for the work of a plan or an issue.
+        """
+        return WorkActivity.BUILD
+
+    @property
+    def deadline(self) -> date | None:
+        """
+        The last day the task's work is of use, ``None`` when nothing says.
+        """
+        return None
+
+    @property
+    def minutes(self) -> int | None:
+        """
+        How long the task takes, ``None`` when nothing says.
+        """
+        return None
+
+    @property
+    def start(self) -> WorkStart:
+        """
+        How the owner begins, empty when nothing says.
+        """
+        return WorkStart()
+
+    @property
     def takes_no_effort(self) -> bool:
         """
         Whether the task is one click that changes no code.
@@ -308,7 +375,7 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
     @abstractmethod
     def work_reference(self) -> WorkReference:
         """
-        The plan item or issue the task is about.
+        The work the task is about.
         """
 
     @property
@@ -356,7 +423,14 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PlanItemTask(WorkTask, ABC):
+class RepositoryTask(WorkTask, HasRepository, ABC):
+    """
+    A task whose work the notes or the issues of one repository hold.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanItemTask(RepositoryTask, ABC):
     """
     A task on one plan item, which holds its live pull request state.
     """
@@ -535,7 +609,7 @@ class PullRequestStageTask(PlanItemTask):
 
 
 @dataclass(frozen=True, kw_only=True)
-class IssueTask(WorkTask):
+class IssueTask(RepositoryTask):
     """
     Taking an open issue that nobody else is assigned to, ranked as a bug.
     """

@@ -26,6 +26,7 @@ from basstler.recommender.exceptions import (
     AnswersToNoQuestion,
     JudgementsMayKnowOutcome,
 )
+from basstler.recommender.extra_work import ExtraWork
 from basstler.recommender.order_catalogue import OrderCatalogue
 from basstler.recommender.order_comparison import (
     AnsweredQuestions,
@@ -34,6 +35,7 @@ from basstler.recommender.order_comparison import (
     PairOrigin,
     QuestionKey,
 )
+from basstler.recommender.owner_settings import EntriesADay
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import WorkComparisons
 from basstler.recommender.recorded_items import ItemRecord, RecordedEnd
@@ -216,11 +218,14 @@ def write_daily_list(
     knowledge = OwnerKnowledge.read_from(folder=settings.private_folder)
     ranking = Recommendations.read_from(file=recommendations)
     catalogue = settings.order_catalogue()
+    policy = knowledge.settings.applied_to(policy=catalogue.policy)
     plan = DayPlanner(
-        policy=catalogue.policy,
+        policy=policy,
         knowledge=knowledge,
         benefit_order=catalogue.benefit_order,
         orders=tuple(catalogue.order_by_strategy[chosen] for chosen in strategy),
+        most_tasks_a_day=knowledge.settings.in_effect(kind=EntriesADay).value,
+        fallback=ExtraWork.next_step_under(policy=policy),
     ).plan(
         tasks=PublishedTask.every_task_of(recommendations=ranking),
         waiting=ranking.waiting,

@@ -258,13 +258,32 @@ class MalformedWorkReference(PolicyViolation):
     """
 
     def error_message(self) -> str:
-        return f"{self.text!r} names no plan item, plan or issue of a repository"
+        return f"{self.text!r} names no plan item, plan, issue or work of your own"
 
     def suggest_correction(self) -> str:
         return (
             "write a plan item as owner/repository:plan/item, a plan as "
-            "owner/repository:plan and an issue as owner/repository#12"
+            "owner/repository:plan, an issue as owner/repository#12 and work no plan "
+            "holds as extra:name"
         )
+
+
+@dataclass(kw_only=True)
+class MalformedPageDocumentPath(PolicyViolation):
+    """
+    Raised when a private input names a document the page cannot hold.
+    """
+
+    text: str
+    """
+    The name as the file writes it.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.text!r} names no document of the page"
+
+    def suggest_correction(self) -> str:
+        return "write the collection and the document's name, such as needs/lost-key"
 
 
 @dataclass(kw_only=True)
@@ -1043,6 +1062,89 @@ class RankingOutdated(DataclassException):
 
     def suggest_correction(self) -> str:
         return "use the ranking of the newest site build"
+
+
+@dataclass(kw_only=True)
+class SettingFitsNoTarget(DataclassException):
+    """
+    Raised as a finding when a share the owner chose cannot be applied, because the
+    policy does not say which one of its areas it is about.
+    """
+
+    setting_name: str
+    """
+    The setting.
+    """
+
+    def error_message(self) -> str:
+        return f"the policy leaves open which area {self.setting_name} is about"
+
+    def suggest_correction(self) -> str:
+        return (
+            "give one area alone a most share, and one a larger least share than every "
+            "other"
+        )
+
+
+@dataclass(kw_only=True)
+class ScopeNotApplied(DataclassException):
+    """
+    Raised as a finding when what the owner lets count towards an area cannot be told,
+    so the area the private inputs give still counts.
+    """
+
+    setting_name: str
+    """
+    The setting.
+    """
+
+    value: str
+    """
+    The chosen value.
+    """
+
+    missing: str
+    """
+    What there is not.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.setting_name} {self.value!r} is not applied: {self.missing}"
+
+    def suggest_correction(self) -> str:
+        return "add it, or choose another value"
+
+
+@dataclass(kw_only=True)
+class TooLittleWriting(DataclassException):
+    """
+    Raised as a finding when less of the week's work for the PhD is reading, writing or
+    experiments than the owner chose.
+    """
+
+    focus_area_name: str
+    """
+    The PhD's area.
+    """
+
+    counting_points: float
+    """
+    The area's points of the week, done and planned, that are such work.
+    """
+
+    all_points: float
+    """
+    All of the area's points of the week, done and planned.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.counting_points:g} of this week's {self.all_points:g} points for "
+            f"{self.focus_area_name} are reading, writing or experiments, less than half"
+        )
+
+    def suggest_correction(self) -> str:
+        return "list something to read, write or try"
 
 
 # %% the private folder
