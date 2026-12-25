@@ -191,7 +191,7 @@ def test_the_fetch_stops_at_the_network_timeout(
         Note how long a remote command may run, and run it.
         """
         if arguments[0] in frozenset(RemoteSubcommand):
-            timeouts.append(runner.network_timeout)
+            timeouts.append(runner.silence_limit)
         return attempt(runner, *arguments, **options)
 
     monkeypatch.setattr(GitCommandRunner, "attempt", record)
