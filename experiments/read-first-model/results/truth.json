@@ -1,0 +1,13 @@
+{
+ "cases both readers call wrong": 296,
+ "carried over": 115,
+ "older than the sample": 32,
+ "without a ranked function": 1,
+ "repaired functions": 210,
+ "pull requests that wrote them": 93,
+ "hand-read cases where the rule agrees": {
+  "#523, as the judge read them": "40 of 40",
+  "14 others with a similar earlier line": "13 of 14",
+  "24 more, 5 of them unclear": "15 of 19"
+ }
+}

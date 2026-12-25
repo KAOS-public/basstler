@@ -1,0 +1,296 @@
+{"case": 26, "repair": 15, "passed": [6], "writer": null, "position": null, "earlier_lines": ["def render_new_item(request: ItemRecordRequest) -> str:", "    Render a brand-new item block, in the field order ``plan-schema.md`` documents.", "        raise IncompleteNewItemError(", "            item_identifier=request.item_identifier, missing_keys=missing"]}
+{"case": 34, "repair": 17, "passed": [16], "writer": null, "position": null, "earlier_lines": ["    configuration = load_configuration()", "    pull_requests = load_board(board)", "    fetch(configuration, [pull_request.head for pull_request in pull_requests])"]}
+{"case": 35, "repair": 17, "passed": [], "writer": 16, "position": 50, "earlier_lines": []}
+{"case": 36, "repair": 17, "passed": [], "writer": 16, "position": 53, "earlier_lines": []}
+{"case": 37, "repair": 17, "passed": [16], "writer": null, "position": null, "earlier_lines": ["    return [branch for branch in order(stack) if branch.status == BranchStatus.MERGED]"]}
+{"case": 38, "repair": 18, "passed": [], "writer": 16, "position": 48, "earlier_lines": []}
+{"case": 39, "repair": 18, "passed": [17, 16], "writer": null, "position": null, "earlier_lines": ["    configuration = load_configuration()", "    pull_requests = load_board(board)", "    fetch(configuration, [pull_request.head for pull_request in pull_requests])"]}
+{"case": 48, "repair": 28, "passed": [], "writer": 26, "position": 34, "earlier_lines": []}
+{"case": 49, "repair": 28, "passed": [], "writer": 26, "position": 35, "earlier_lines": []}
+{"case": 50, "repair": 28, "passed": [], "writer": 11, "position": 12, "earlier_lines": []}
+{"case": 53, "repair": 30, "passed": [15, 6], "writer": null, "position": null, "earlier_lines": ["    field_indent = existing_field_indent(lines, start, end)", "    for manifest_key, value in values_by_key.items():", "        rendered = manifest_key.render(value, field_indent=field_indent).rstrip(\"\\n\")"]}
+{"case": 70, "repair": 37, "passed": [], "writer": 12, "position": 6, "earlier_lines": []}
+{"case": 71, "repair": 37, "passed": [], "writer": 12, "position": 8, "earlier_lines": []}
+{"case": 73, "repair": 42, "passed": [16], "writer": null, "position": null, "earlier_lines": ["        if not command.needs_a_board:", "            return _run_without_a_board(command, arguments)", "        return _run_against_the_board(command, arguments, load_stack())"]}
+{"case": 74, "repair": 42, "passed": [16], "writer": null, "position": null, "earlier_lines": ["def load_board(path: Path = PackageLocation.BOARD.value) -> list[PullRequest]:", "    \"\"\"Parse ``board.json`` into the list of fork pull requests."]}
+{"case": 75, "repair": 42, "passed": [16], "writer": null, "position": null, "earlier_lines": ["def load_stack(board: Path = PackageLocation.BOARD.value) -> Stack:", "    \"\"\":param board: The exported board to derive the stack from.", "    :return: the full live stack: configuration + board export + git merged-detection."]}
+{"case": 77, "repair": 43, "passed": [16], "writer": null, "position": null, "earlier_lines": ["            f\"git remote add {self.preferred_upstream_name} \""]}
+{"case": 79, "repair": 44, "passed": [16], "writer": null, "position": null, "earlier_lines": ["            for entry in restack_plan(stack)"]}
+{"case": 80, "repair": 47, "passed": [], "writer": 16, "position": 37, "earlier_lines": []}
+{"case": 81, "repair": 47, "passed": [22], "writer": 11, "position": 166, "earlier_lines": ["            \"python -m basstler.setup_steps install-upstream-reviews-action \""]}
+{"case": 86, "repair": 50, "passed": [], "writer": 11, "position": 44, "earlier_lines": []}
+{"case": 89, "repair": 52, "passed": [40], "writer": 25, "position": null, "earlier_lines": ["        _, heading, recorded = self.text.partition(MaintenanceText.PROMOTION_HEADING)", "        words = recorded.split()", "        return words[0] if heading and words else None"]}
+{"case": 90, "repair": 52, "passed": [], "writer": 40, "position": 21, "earlier_lines": []}
+{"case": 92, "repair": 52, "passed": [], "writer": 25, "position": 13, "earlier_lines": []}
+{"case": 100, "repair": 58, "passed": [], "writer": 6, "position": 56, "earlier_lines": []}
+{"case": 101, "repair": 58, "passed": [], "writer": 6, "position": 61, "earlier_lines": []}
+{"case": 102, "repair": 60, "passed": [], "writer": 19, "position": 51, "earlier_lines": []}
+{"case": 115, "repair": 72, "passed": [52, 16], "writer": null, "position": null, "earlier_lines": ["            stack.configuration.upstream_base", "    When a branch's parent has **merged** into the upstream, its commits are already in the base, so", "    the child is reparented onto the upstream base: the restack rebases it there and it stops"]}
+{"case": 116, "repair": 72, "passed": [16], "writer": null, "position": null, "earlier_lines": ["    base = stack.configuration.upstream_base", "        if branch.status != BranchStatus.MERGED", "        and branch.parent != base", "        and stack.has_landed_upstream(branch.parent)"]}
+{"case": 205, "repair": 81, "passed": [], "writer": 62, "position": 38, "earlier_lines": []}
+{"case": 208, "repair": 85, "passed": [], "writer": 63, "position": 20, "earlier_lines": []}
+{"case": 209, "repair": 85, "passed": [70], "writer": 63, "position": 20, "earlier_lines": ["                f\"on {self.site.repository.full_name} and Contents: read on \"", "                f\"{PlanSiteSecret.TOKEN} --repo {self.notes_repository.full_name}\"", "            UserStep.STORE_TOKEN: (", "                f\"create a fine-grained token at {self.token_page} with Actions: write \"", "            UserStep.CREATE_SITE_REPOSITORY: (", "                f\"gh repo create {self.site.repository.full_name} --public\""]}
+{"case": 212, "repair": 85, "passed": [], "writer": 63, "position": 28, "earlier_lines": []}
+{"case": 217, "repair": 90, "passed": [], "writer": 89, "position": 6, "earlier_lines": []}
+{"case": 218, "repair": 90, "passed": [], "writer": 89, "position": 7, "earlier_lines": []}
+{"case": 232, "repair": 92, "passed": [89, 84], "writer": 83, "position": 7, "earlier_lines": ["        return self._exchange(HttpMethod.GET, path, None).body"]}
+{"case": 233, "repair": 92, "passed": [], "writer": 83, "position": 8, "earlier_lines": []}
+{"case": 240, "repair": 94, "passed": [85], "writer": 70, "position": 1, "earlier_lines": ["                    f\"Name the token and set Resource owner to {site.owner}.\",", "                    \"Under Repository access, choose Only select repositories and \"", "                    f\"select {site.full_name}, {', '.join(self.registered)}.\","]}
+{"case": 241, "repair": 94, "passed": [70], "writer": 63, "position": 20, "earlier_lines": ["                f\"create a fine-grained token at {self.token_page} with Actions: write \"", "                f\"on {self.site.repository.full_name} and Contents: read on \""]}
+{"case": 257, "repair": 100, "passed": [], "writer": 94, "position": 4, "earlier_lines": []}
+{"case": 266, "repair": 102, "passed": [11], "writer": null, "position": null, "earlier_lines": ["    upstream_repository = upstream_repository or upstream_repository_in(", "        values, CommittedStackConfiguration(path).project_file"]}
+{"case": 267, "repair": 102, "passed": [], "writer": 16, "position": 76, "earlier_lines": []}
+{"case": 268, "repair": 102, "passed": [11], "writer": null, "position": null, "earlier_lines": ["            values, CommittedStackConfiguration(path).project_file"]}
+{"case": 269, "repair": 106, "passed": [84], "writer": 83, "position": 11, "earlier_lines": ["        with opener.open(request) as response:", "            if response.status >= HTTPStatus.BAD_REQUEST:"]}
+{"case": 279, "repair": 114, "passed": [], "writer": 93, "position": 9, "earlier_lines": []}
+{"case": 309, "repair": 127, "passed": [], "writer": 3, "position": 43, "earlier_lines": []}
+{"case": 324, "repair": 128, "passed": [], "writer": 11, "position": 42, "earlier_lines": []}
+{"case": 328, "repair": 128, "passed": [], "writer": 11, "position": 44, "earlier_lines": []}
+{"case": 329, "repair": 128, "passed": [63], "writer": 11, "position": 44, "earlier_lines": ["        text = self.branch.read(tip, ActionFile.RESULT) if tip else None"]}
+{"case": 333, "repair": 129, "passed": [], "writer": 63, "position": 25, "earlier_lines": []}
+{"case": 337, "repair": 130, "passed": [], "writer": 84, "position": 22, "earlier_lines": []}
+{"case": 338, "repair": 130, "passed": [], "writer": 63, "position": 24, "earlier_lines": []}
+{"case": 339, "repair": 130, "passed": [84], "writer": 63, "position": 24, "earlier_lines": ["        remote = self.dispatch_workflow.site.repository.clone_url_under(", "            self.remote_root"]}
+{"case": 344, "repair": 132, "passed": [96], "writer": 84, "position": 24, "earlier_lines": ["            branch already had the workflow."]}
+{"case": 345, "repair": 133, "passed": [], "writer": 117, "position": 8, "earlier_lines": []}
+{"case": 347, "repair": 133, "passed": [], "writer": 117, "position": 16, "earlier_lines": []}
+{"case": 348, "repair": 134, "passed": [], "writer": 26, "position": 38, "earlier_lines": []}
+{"case": 350, "repair": 137, "passed": [], "writer": 26, "position": 27, "earlier_lines": []}
+{"case": 358, "repair": 139, "passed": [], "writer": 55, "position": 1, "earlier_lines": []}
+{"case": 359, "repair": 139, "passed": [], "writer": 124, "position": 9, "earlier_lines": []}
+{"case": 360, "repair": 139, "passed": [], "writer": 3, "position": 61, "earlier_lines": []}
+{"case": 361, "repair": 139, "passed": [], "writer": 49, "position": 7, "earlier_lines": []}
+{"case": 363, "repair": 160, "passed": [128, 50], "writer": 11, "position": 44, "earlier_lines": ["        result = ActionResult.from_json(json.loads(text))"]}
+{"case": 365, "repair": 162, "passed": [], "writer": 16, "position": 27, "earlier_lines": []}
+{"case": 367, "repair": 162, "passed": [], "writer": 34, "position": 0, "earlier_lines": []}
+{"case": 401, "repair": 172, "passed": [], "writer": 149, "position": 49, "earlier_lines": []}
+{"case": 404, "repair": 174, "passed": [55], "writer": 3, "position": 47, "earlier_lines": ["        pull_request_source=GitHubPullRequestSource(token=token),"]}
+{"case": 405, "repair": 180, "passed": [68], "writer": null, "position": null, "earlier_lines": ["        black_only_content = scratch_path.read_text()", "        black_succeeded_again = docformatter_succeeded and _run_black(scratch_path)", "            scratch_path.read_text() if black_succeeded_again else None"]}
+{"case": 406, "repair": 180, "passed": [], "writer": 86, "position": 8, "earlier_lines": []}
+{"case": 407, "repair": 180, "passed": [], "writer": 144, "position": 7, "earlier_lines": []}
+{"case": 408, "repair": 180, "passed": [], "writer": 86, "position": 23, "earlier_lines": []}
+{"case": 409, "repair": 180, "passed": [], "writer": 86, "position": 31, "earlier_lines": []}
+{"case": 410, "repair": 180, "passed": [], "writer": 100, "position": 8, "earlier_lines": []}
+{"case": 411, "repair": 180, "passed": [], "writer": 63, "position": 2, "earlier_lines": []}
+{"case": 412, "repair": 180, "passed": [], "writer": 80, "position": 11, "earlier_lines": []}
+{"case": 413, "repair": 180, "passed": [], "writer": 9, "position": 7, "earlier_lines": []}
+{"case": 414, "repair": 180, "passed": [], "writer": 75, "position": 50, "earlier_lines": []}
+{"case": 415, "repair": 180, "passed": [], "writer": 53, "position": 14, "earlier_lines": []}
+{"case": 416, "repair": 180, "passed": [], "writer": 39, "position": 7, "earlier_lines": []}
+{"case": 417, "repair": 180, "passed": [], "writer": 13, "position": 8, "earlier_lines": []}
+{"case": 418, "repair": 180, "passed": [], "writer": 13, "position": 9, "earlier_lines": []}
+{"case": 419, "repair": 180, "passed": [], "writer": 6, "position": 65, "earlier_lines": []}
+{"case": 420, "repair": 180, "passed": [19], "writer": null, "position": null, "earlier_lines": ["    raw_plan = yaml.safe_load(Path(arguments.plan).read_text())", "    roadmap_text = Path(arguments.roadmap).read_text()", "    raw_pull_request_data = json.loads(Path(arguments.pr_data).read_text())"]}
+{"case": 421, "repair": 180, "passed": [19], "writer": null, "position": null, "earlier_lines": ["    raw_plan = yaml.safe_load(Path(arguments.plan).read_text())", "    roadmap_text = Path(arguments.roadmap).read_text()", "    raw_pull_request_data = json.loads(Path(arguments.pr_data).read_text())"]}
+{"case": 422, "repair": 180, "passed": [], "writer": 176, "position": 10, "earlier_lines": []}
+{"case": 423, "repair": 180, "passed": [176], "writer": 175, "position": 19, "earlier_lines": ["            path.write_text(note)"]}
+{"case": 424, "repair": 180, "passed": [], "writer": 30, "position": 29, "earlier_lines": []}
+{"case": 425, "repair": 180, "passed": [49, 30, 6], "writer": null, "position": null, "earlier_lines": ["                    run_git(\"show\", f\"FETCH_HEAD:{path}\", project_root=project_root)", "                    + \"\\n\""]}
+{"case": 426, "repair": 180, "passed": [], "writer": 1, "position": 0, "earlier_lines": []}
+{"case": 427, "repair": 180, "passed": [1], "writer": null, "position": null, "earlier_lines": ["            arguments.scratch_dir, arguments.plans_dir, arguments.manifest_filename", "        arguments.output.write_text(index_content)"]}
+{"case": 428, "repair": 180, "passed": [], "writer": 62, "position": 20, "earlier_lines": []}
+{"case": 429, "repair": 180, "passed": [], "writer": 62, "position": 21, "earlier_lines": []}
+{"case": 430, "repair": 180, "passed": [], "writer": 135, "position": 19, "earlier_lines": []}
+{"case": 431, "repair": 180, "passed": [117], "writer": 6, "position": 30, "earlier_lines": ["        return cls(yaml.safe_load(path.read_text()) or {})"]}
+{"case": 432, "repair": 180, "passed": [175], "writer": 6, "position": 31, "earlier_lines": ["        path.write_text("]}
+{"case": 433, "repair": 180, "passed": [], "writer": 113, "position": 6, "earlier_lines": []}
+{"case": 434, "repair": 180, "passed": [], "writer": 6, "position": 58, "earlier_lines": []}
+{"case": 435, "repair": 180, "passed": [], "writer": 6, "position": 61, "earlier_lines": []}
+{"case": 436, "repair": 180, "passed": [58], "writer": 6, "position": 61, "earlier_lines": ["        Plan(manifest, Roadmap.from_text(self.roadmap.read_text())).check()"]}
+{"case": 438, "repair": 180, "passed": [], "writer": 3, "position": 26, "earlier_lines": []}
+{"case": 439, "repair": 180, "passed": [], "writer": 3, "position": 37, "earlier_lines": []}
+{"case": 440, "repair": 180, "passed": [], "writer": 69, "position": 11, "earlier_lines": []}
+{"case": 442, "repair": 180, "passed": [], "writer": 166, "position": 1, "earlier_lines": []}
+{"case": 444, "repair": 180, "passed": [115], "writer": 3, "position": 55, "earlier_lines": ["        return cls.from_text(path.read_text()) if path.is_file() else None"]}
+{"case": 445, "repair": 180, "passed": [3], "writer": null, "position": null, "earlier_lines": ["    Path(arguments.output).write_text(output)", "    logger.info(json.dumps(summary.to_json_dict()))"]}
+{"case": 446, "repair": 180, "passed": [], "writer": 115, "position": 16, "earlier_lines": []}
+{"case": 447, "repair": 180, "passed": [], "writer": 149, "position": 49, "earlier_lines": []}
+{"case": 448, "repair": 180, "passed": [], "writer": 172, "position": 3, "earlier_lines": []}
+{"case": 449, "repair": 180, "passed": [], "writer": 156, "position": 19, "earlier_lines": []}
+{"case": 450, "repair": 180, "passed": [], "writer": 11, "position": 12, "earlier_lines": []}
+{"case": 451, "repair": 180, "passed": [], "writer": 16, "position": 22, "earlier_lines": []}
+{"case": 452, "repair": 180, "passed": [], "writer": 16, "position": 45, "earlier_lines": []}
+{"case": 453, "repair": 180, "passed": [], "writer": 54, "position": 23, "earlier_lines": []}
+{"case": 454, "repair": 180, "passed": [22], "writer": 11, "position": 101, "earlier_lines": ["        source = self.code_only(Path(upstream_reviews_fetch.__file__).read_text())"]}
+{"case": 455, "repair": 180, "passed": [], "writer": 11, "position": 87, "earlier_lines": []}
+{"case": 456, "repair": 180, "passed": [], "writer": 11, "position": 97, "earlier_lines": []}
+{"case": 457, "repair": 180, "passed": [], "writer": 11, "position": 122, "earlier_lines": []}
+{"case": 458, "repair": 180, "passed": [], "writer": 11, "position": 150, "earlier_lines": []}
+{"case": 459, "repair": 183, "passed": [], "writer": 116, "position": 6, "earlier_lines": []}
+{"case": 554, "repair": 186, "passed": [], "writer": 176, "position": 42, "earlier_lines": []}
+{"case": 555, "repair": 191, "passed": [], "writer": 169, "position": 0, "earlier_lines": []}
+{"case": 587, "repair": 200, "passed": [139], "writer": 3, "position": 61, "earlier_lines": ["        self.git.attempt(\"checkout\", \"FETCH_HEAD\", \"--\", str(ProjectLocation.PLANS))"]}
+{"case": 614, "repair": 203, "passed": [], "writer": 202, "position": 23, "earlier_lines": []}
+{"case": 616, "repair": 206, "passed": [4], "writer": null, "position": null, "earlier_lines": ["            cursor = page.end_cursor", "        return PullRequestReviewSnapshot.from_json(repository.pull_request, threads)", "            page = repository.review_thread_page", "            if not page.has_next_page:", "    def read_current_state(self, pull_request_number: int) -> PullRequestReviewSnapshot:", "        Read every review and review thread on one upstream pull request."]}
+{"case": 621, "repair": 208, "passed": [], "writer": 3, "position": 46, "earlier_lines": []}
+{"case": 659, "repair": 230, "passed": [], "writer": 6, "position": 66, "earlier_lines": []}
+{"case": 804, "repair": 255, "passed": [], "writer": 211, "position": 16, "earlier_lines": []}
+{"case": 805, "repair": 255, "passed": [95, 90], "writer": 89, "position": 10, "earlier_lines": ["            f\"{unfinished} - for what is left, run: \"", "            f\"{sys.executable} -m {publication.__name__}\","]}
+{"case": 806, "repair": 255, "passed": [], "writer": 89, "position": 10, "earlier_lines": []}
+{"case": 809, "repair": 256, "passed": [], "writer": 250, "position": 35, "earlier_lines": []}
+{"case": 810, "repair": 256, "passed": [], "writer": 250, "position": 41, "earlier_lines": []}
+{"case": 819, "repair": 257, "passed": [], "writer": 253, "position": 105, "earlier_lines": []}
+{"case": 820, "repair": 257, "passed": [], "writer": 253, "position": 113, "earlier_lines": []}
+{"case": 821, "repair": 258, "passed": [], "writer": 92, "position": 4, "earlier_lines": []}
+{"case": 827, "repair": 262, "passed": [], "writer": 3, "position": 59, "earlier_lines": []}
+{"case": 844, "repair": 269, "passed": [], "writer": 256, "position": 1, "earlier_lines": []}
+{"case": 845, "repair": 274, "passed": [], "writer": 149, "position": 3, "earlier_lines": []}
+{"case": 853, "repair": 314, "passed": [33], "writer": 13, "position": 1, "earlier_lines": ["        return f\"run {PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT} first\""]}
+{"case": 858, "repair": 314, "passed": [], "writer": 279, "position": 43, "earlier_lines": []}
+{"case": 863, "repair": 314, "passed": [205], "writer": null, "position": null, "earlier_lines": ["                ProjectLocation.PERSONAL_PLAN_ITEM_MODES"]}
+{"case": 864, "repair": 314, "passed": [205], "writer": null, "position": null, "earlier_lines": ["                ProjectLocation.PERSONAL_PLAN_ITEM_MODES"]}
+{"case": 875, "repair": 331, "passed": [], "writer": 274, "position": 0, "earlier_lines": []}
+{"case": 876, "repair": 331, "passed": [279], "writer": 196, "position": 4, "earlier_lines": ["                \"ls-remote\", \"--heads\", self.repository.location, self.name"]}
+{"case": 878, "repair": 331, "passed": [], "writer": 84, "position": 10, "earlier_lines": []}
+{"case": 880, "repair": 331, "passed": [315], "writer": 211, "position": 4, "earlier_lines": ["    def next_cursors(self, page: Page) -> dict[str, str | None] | None:"]}
+{"case": 881, "repair": 331, "passed": [], "writer": 211, "position": 4, "earlier_lines": []}
+{"case": 882, "repair": 331, "passed": [], "writer": 218, "position": 13, "earlier_lines": []}
+{"case": 885, "repair": 331, "passed": [], "writer": 170, "position": 57, "earlier_lines": []}
+{"case": 886, "repair": 331, "passed": [315, 196], "writer": 170, "position": 58, "earlier_lines": ["        return f\"{self.url}/compare/{base.name}...{head.name_from(self)}\""]}
+{"case": 887, "repair": 331, "passed": [], "writer": 164, "position": 5, "earlier_lines": []}
+{"case": 888, "repair": 331, "passed": [], "writer": 170, "position": 63, "earlier_lines": []}
+{"case": 889, "repair": 331, "passed": [], "writer": 170, "position": 65, "earlier_lines": []}
+{"case": 890, "repair": 331, "passed": [], "writer": 252, "position": 15, "earlier_lines": []}
+{"case": 891, "repair": 331, "passed": [], "writer": 170, "position": 66, "earlier_lines": []}
+{"case": 914, "repair": 331, "passed": [279], "writer": null, "position": null, "earlier_lines": ["    listing = run_git(repository_path, \"diff\", \"--name-only\", f\"{merge_base}..{branch}\")"]}
+{"case": 916, "repair": 331, "passed": [], "writer": 176, "position": 39, "earlier_lines": []}
+{"case": 917, "repair": 331, "passed": [], "writer": 279, "position": 60, "earlier_lines": []}
+{"case": 918, "repair": 331, "passed": [], "writer": 55, "position": 1, "earlier_lines": []}
+{"case": 919, "repair": 331, "passed": [], "writer": 279, "position": 62, "earlier_lines": []}
+{"case": 920, "repair": 331, "passed": [175, 139], "writer": 55, "position": 1, "earlier_lines": ["            str(ProjectLocation.PLANS),"]}
+{"case": 921, "repair": 331, "passed": [], "writer": 30, "position": 57, "earlier_lines": []}
+{"case": 922, "repair": 331, "passed": [], "writer": 253, "position": 98, "earlier_lines": []}
+{"case": 923, "repair": 331, "passed": [], "writer": 61, "position": 2, "earlier_lines": []}
+{"case": 924, "repair": 331, "passed": [], "writer": 5, "position": 15, "earlier_lines": []}
+{"case": 925, "repair": 331, "passed": [249], "writer": 5, "position": 15, "earlier_lines": ["        job has no log to read, so both are left out rather than reported empty."]}
+{"case": 927, "repair": 332, "passed": [], "writer": 304, "position": 0, "earlier_lines": []}
+{"case": 928, "repair": 332, "passed": [315], "writer": 304, "position": 0, "earlier_lines": ["        return self.redacted(command).replace(f\"://{self.replacement}@\", \"://\")"]}
+{"case": 935, "repair": 332, "passed": [315], "writer": 185, "position": 71, "earlier_lines": ["        for occurrence in LocaleTextCall.found_in(module):", "            if BinaryOpen.matches(call, module.metadata):"]}
+{"case": 949, "repair": 332, "passed": [], "writer": 185, "position": 86, "earlier_lines": []}
+{"case": 950, "repair": 332, "passed": [], "writer": 27, "position": 15, "earlier_lines": []}
+{"case": 951, "repair": 332, "passed": [279], "writer": 27, "position": 15, "earlier_lines": ["        if self.git.attempt(\"branch\", \"--show-current\").output == self.base_branch:", "                \"merge\", \"--ff-only\", \"--quiet\", upstream_tip"]}
+{"case": 952, "repair": 332, "passed": [], "writer": 16, "position": 13, "earlier_lines": []}
+{"case": 963, "repair": 334, "passed": [331], "writer": 84, "position": 10, "earlier_lines": ["        except OSError as error:"]}
+{"case": 965, "repair": 334, "passed": [], "writer": 161, "position": 0, "earlier_lines": []}
+{"case": 969, "repair": 334, "passed": [], "writer": 74, "position": 16, "earlier_lines": []}
+{"case": 970, "repair": 334, "passed": [], "writer": 3, "position": 53, "earlier_lines": []}
+{"case": 971, "repair": 334, "passed": [], "writer": 3, "position": 58, "earlier_lines": []}
+{"case": 976, "repair": 334, "passed": [], "writer": 211, "position": 41, "earlier_lines": []}
+{"case": 978, "repair": 334, "passed": [17], "writer": 6, "position": 64, "earlier_lines": ["                or head_repository[PullRequestField.FULL_NAME] != repository.full_name"]}
+{"case": 980, "repair": 334, "passed": [279], "writer": 30, "position": 46, "earlier_lines": ["        return bool(self.run_git(\"ls-remote\", \"--heads\", remote, branch).strip())"]}
+{"case": 983, "repair": 334, "passed": [40], "writer": 17, "position": 2, "earlier_lines": ["        if repository is None:", "        return str(repository[PullRequestHeadKey.FULL_NAME])"]}
+{"case": 986, "repair": 334, "passed": [332, 315], "writer": 185, "position": 71, "earlier_lines": ["        for occurrence in LocaleTextCall.found_in(module):", "            if BinaryOpen.matches(call, module.metadata):"]}
+{"case": 987, "repair": 334, "passed": [], "writer": 17, "position": 8, "earlier_lines": []}
+{"case": 989, "repair": 335, "passed": [], "writer": 180, "position": 35, "earlier_lines": []}
+{"case": 991, "repair": 335, "passed": [139], "writer": 63, "position": 1, "earlier_lines": ["        shown = self.attempt(\"show\", f\"{commit}:{Path(path).as_posix()}\")"]}
+{"case": 992, "repair": 335, "passed": [], "writer": 3, "position": 60, "earlier_lines": []}
+{"case": 993, "repair": 335, "passed": [], "writer": 323, "position": 0, "earlier_lines": []}
+{"case": 995, "repair": 335, "passed": [], "writer": 63, "position": 2, "earlier_lines": []}
+{"case": 996, "repair": 335, "passed": [279], "writer": null, "position": null, "earlier_lines": ["        unmerged = self.attempt(\"diff\", \"--name-only\", \"--diff-filter=U\")"]}
+{"case": 997, "repair": 335, "passed": [279], "writer": 149, "position": 2, "earlier_lines": ["        :return: Every file the range changes, with its texts read unless it is binary."]}
+{"case": 998, "repair": 335, "passed": [], "writer": 149, "position": 2, "earlier_lines": []}
+{"case": 999, "repair": 335, "passed": [333, 315], "writer": 149, "position": 2, "earlier_lines": ["                    self.base_commit, change.previous_path or change.path", "                head_text=self.git.file_at(self.head_commit, change.path),"]}
+{"case": 1004, "repair": 335, "passed": [], "writer": 127, "position": 15, "earlier_lines": []}
+{"case": 1005, "repair": 335, "passed": [315, 127], "writer": null, "position": null, "earlier_lines": ["        :param pull_requests_by_repository: Live pull request state for every repository"]}
+{"case": 1008, "repair": 335, "passed": [], "writer": 127, "position": 11, "earlier_lines": []}
+{"case": 1009, "repair": 335, "passed": [], "writer": 155, "position": 0, "earlier_lines": []}
+{"case": 1010, "repair": 335, "passed": [], "writer": 235, "position": 6, "earlier_lines": []}
+{"case": 1011, "repair": 335, "passed": [315], "writer": 235, "position": 6, "earlier_lines": ["        item_indent = self.indentation_width(self.lines[candidates[0]])", "            if self.indentation_width(self.lines[index]) == item_indent"]}
+{"case": 1012, "repair": 335, "passed": [62, 30, 6], "writer": null, "position": null, "earlier_lines": ["    for start, end in item_block_bounds(manifest_lines):", "            manifest_lines[start].strip().removeprefix(opener).strip()"]}
+{"case": 1013, "repair": 335, "passed": [30], "writer": 15, "position": 0, "earlier_lines": ["        start, end = block", "        opening = self.lines[start]", "        marker = opening[: len(opening) - len(opening.lstrip(\" \"))] + \"- \"", "                return ItemIndentation(", "                    marker=marker,", "                    field_indent=line[: len(line) - len(line.lstrip(\" \"))],"]}
+{"case": 1015, "repair": 335, "passed": [], "writer": 331, "position": 92, "earlier_lines": []}
+{"case": 1016, "repair": 335, "passed": [315], "writer": 30, "position": 55, "earlier_lines": ["    def value_end(self, key_line: int, end: int, manifest_key: ManifestKey) -> int:", "        key_indent = self.indentation_width(self.lines[key_line])", "                or not ManifestLinePattern.SEQUENCE_ENTRY.matches(line)"]}
+{"case": 1017, "repair": 335, "passed": [], "writer": 30, "position": 55, "earlier_lines": []}
+{"case": 1020, "repair": 335, "passed": [315], "writer": 246, "position": 13, "earlier_lines": ["        return cls(f\"{repository} cannot be read: {failure.error_message()}\")"]}
+{"case": 1022, "repair": 335, "passed": [225, 19], "writer": null, "position": null, "earlier_lines": ["            waves=[Wave.from_mapping(wave) for wave in data.get(\"waves\", [])],", "            tracks=[Track.from_mapping(track) for track in data.get(\"tracks\", [])],", "            items=[Item.from_mapping(item) for item in data.get(\"items\", [])],"]}
+{"case": 1023, "repair": 335, "passed": [], "writer": 19, "position": 33, "earlier_lines": []}
+{"case": 1024, "repair": 335, "passed": [315, 11], "writer": 5, "position": 7, "earlier_lines": ["        summary = cls._from_marker(lines, LogMarker.PYTEST_SUMMARY)", "        if summary:", "            ended = cls._until_marker(summary, LogMarker.ERROR_ANNOTATION)", "            return cls(check_name, ended[: cls.line_limit])", "        annotations = [line for line in lines if LogMarker.ERROR_ANNOTATION in line]"]}
+{"case": 1026, "repair": 335, "passed": [315], "writer": 249, "position": 44, "earlier_lines": ["            [annotation.quoted_line for annotation in annotations][: cls.line_limit],", "            FailureLogSource.CHECK_ANNOTATIONS,"]}
+{"case": 1027, "repair": 335, "passed": [], "writer": 91, "position": 16, "earlier_lines": []}
+{"case": 1028, "repair": 336, "passed": [], "writer": 204, "position": 59, "earlier_lines": []}
+{"case": 1032, "repair": 336, "passed": [], "writer": 30, "position": 60, "earlier_lines": []}
+{"case": 1033, "repair": 336, "passed": [170, 96], "writer": 30, "position": 60, "earlier_lines": ["            f\"{self.api_root}/{pull_request.repository.api_path}/pulls\","]}
+{"case": 1034, "repair": 336, "passed": [68], "writer": null, "position": null, "earlier_lines": ["                detail=f\"{error.code} \"", "                f\"{error.read().decode(errors='replace').strip()}\""]}
+{"case": 1038, "repair": 336, "passed": [315], "writer": 314, "position": 18, "earlier_lines": ["    def of_module(cls, dotted_name: str) -> ImportableSourceFile | None:"]}
+{"case": 1039, "repair": 336, "passed": [], "writer": 314, "position": 18, "earlier_lines": []}
+{"case": 1042, "repair": 336, "passed": [279], "writer": 27, "position": 14, "earlier_lines": ["            self.git.attempt(\"merge\", \"--ff-only\", \"--quiet\", base_tip).succeeded"]}
+{"case": 1046, "repair": 336, "passed": [], "writer": 252, "position": 53, "earlier_lines": []}
+{"case": 1047, "repair": 336, "passed": [315], "writer": 252, "position": 53, "earlier_lines": ["            if local is None or git.contains(local.object_hash, published.object_hash):", "                git.restore_branch(head.name, published.object_hash)"]}
+{"case": 1052, "repair": 336, "passed": [315], "writer": 252, "position": 56, "earlier_lines": ["        self, worktree: GitCommandRunner, chain: RebasedChain", "            self._restore_branch_heads(before, kept=chain.pull_requests)", "        stopped_at = worktree.commit_or_none(RebaseState.STOPPED_AT)", "            return RebaseConflict(GitCommit(stopped_at), paths)"]}
+{"case": 1053, "repair": 336, "passed": [], "writer": 252, "position": 56, "earlier_lines": []}
+{"case": 1054, "repair": 336, "passed": [], "writer": 279, "position": 79, "earlier_lines": []}
+{"case": 1057, "repair": 336, "passed": [], "writer": 252, "position": 58, "earlier_lines": []}
+{"case": 1058, "repair": 336, "passed": [315], "writer": 252, "position": 58, "earlier_lines": ["        self, before: dict[str, str], kept: tuple[StackedPullRequest, ...]"]}
+{"case": 1062, "repair": 336, "passed": [], "writer": 252, "position": 62, "earlier_lines": []}
+{"case": 1063, "repair": 336, "passed": [315], "writer": 252, "position": 62, "earlier_lines": ["                branch.name, local.object_hash if local else None"]}
+{"case": 1064, "repair": 337, "passed": [279, 37], "writer": null, "position": null, "earlier_lines": ["        return self.attempt(\"merge\", \"--no-edit\", reference)"]}
+{"case": 1066, "repair": 337, "passed": [279], "writer": 13, "position": 9, "earlier_lines": ["                worktree.run(\"add\", \"--all\")", "                if worktree.attempt(\"diff\", \"--cached\", \"--quiet\").succeeded:"]}
+{"case": 1070, "repair": 337, "passed": [], "writer": 185, "position": 53, "earlier_lines": []}
+{"case": 1071, "repair": 338, "passed": [], "writer": 180, "position": 33, "earlier_lines": []}
+{"case": 1075, "repair": 338, "passed": [], "writer": 297, "position": 4, "earlier_lines": []}
+{"case": 1077, "repair": 338, "passed": [315], "writer": 170, "position": 32, "earlier_lines": ["            for pull_request in map(RestPullRequestSummary.from_json, listed.body)", "            and self._held_by(client, pull_request)"]}
+{"case": 1078, "repair": 338, "passed": [315], "writer": 161, "position": 3, "earlier_lines": ["            self.client_for(lineage.upstream_repository).open_pull_requests(),"]}
+{"case": 1079, "repair": 338, "passed": [127], "writer": 3, "position": 34, "earlier_lines": ["            if refused.status != HTTPStatus.NOT_FOUND:"]}
+{"case": 1080, "repair": 338, "passed": [], "writer": 3, "position": 34, "earlier_lines": []}
+{"case": 1081, "repair": 338, "passed": [279, 9], "writer": 2, "position": 20, "earlier_lines": ["        tags = self.git.run(\"tag\", \"--merged\", \"HEAD\", \"--list\").splitlines()", "        released = [ReleaseVersion.from_tag(tag) for tag in tags]"]}
+{"case": 1082, "repair": 338, "passed": [315, 279], "writer": 9, "position": 15, "earlier_lines": ["        return bool(self.released(self.git.run(\"tag\", \"--contains\", \"HEAD\", \"--list\")))"]}
+{"case": 1088, "repair": 338, "passed": [], "writer": 62, "position": 38, "earlier_lines": []}
+{"case": 1089, "repair": 338, "passed": [315], "writer": 62, "position": 38, "earlier_lines": ["            manifest_text = onto_text.with_item(block.rstrip(\"\\n\") + \"\\n\")", "            manifest_text = onto_text.with_lines_replaced(", "    def copied_from(self, session: PlanVersion, onto: PlanVersion) -> PlanVersion:", "        session_block = session_text.item_block_named(self.item_identifier)", "                onto_block, session_text.lines[session_block[0] : session_block[1]]"]}
+{"case": 1090, "repair": 338, "passed": [], "writer": 135, "position": 19, "earlier_lines": []}
+{"case": 1091, "repair": 338, "passed": [315], "writer": 135, "position": 19, "earlier_lines": ["            recorded.write(manifest_path)"]}
+{"case": 1092, "repair": 338, "passed": [315], "writer": 120, "position": 2, "earlier_lines": ["        merged_items = cls(PlanManifest.from_file(manifest_path), pull_request_source)", "        merged_items.recorded_manifest.write(manifest_path)"]}
+{"case": 1093, "repair": 338, "passed": [315], "writer": 6, "position": 61, "earlier_lines": ["        original = PlanManifest.from_file(self.manifest)", "        Write the plan, without its landed items, to *destination*; a plan with no", "        items left is finished, and its directory is deleted instead. A manifest with"]}
+{"case": 1094, "repair": 338, "passed": [315], "writer": 61, "position": 2, "earlier_lines": ["            dependent = PlanManifest.from_file(manifest_path)", "            released = dependent.without_dependencies(landed_references)", "                released.write(manifest_path)"]}
+{"case": 1095, "repair": 338, "passed": [], "writer": 252, "position": 46, "earlier_lines": []}
+{"case": 1096, "repair": 338, "passed": [315], "writer": 252, "position": 46, "earlier_lines": ["                RestPullRequestSummary.from_json(entry)", "                for entry in self.client.get_entries(path)"]}
+{"case": 1097, "repair": 341, "passed": [], "writer": 334, "position": 2, "earlier_lines": []}
+{"case": 1099, "repair": 341, "passed": [315, 286], "writer": 283, "position": 11, "earlier_lines": ["        return PytestExitStatus.passes(", "            subprocess.run(self.pytest_call(suite).words, env=variables).returncode"]}
+{"case": 1100, "repair": 341, "passed": [315, 291], "writer": 286, "position": 6, "earlier_lines": ["            self.pytest_call(suite), variables, Path.cwd()"]}
+{"case": 1103, "repair": 341, "passed": [], "writer": 209, "position": 1, "earlier_lines": []}
+{"case": 1105, "repair": 341, "passed": [315], "writer": 297, "position": 4, "earlier_lines": ["            self._kill_process_tree(process)"]}
+{"case": 1109, "repair": 341, "passed": [], "writer": 42, "position": 2, "earlier_lines": []}
+{"case": 1110, "repair": 341, "passed": [279], "writer": 42, "position": 2, "earlier_lines": ["            \"rev-parse\", \"--path-format=absolute\", \"--git-common-dir\""]}
+{"case": 1111, "repair": 341, "passed": [], "writer": 336, "position": 1, "earlier_lines": []}
+{"case": 1114, "repair": 341, "passed": [], "writer": 332, "position": 5, "earlier_lines": []}
+{"case": 1115, "repair": 341, "passed": [], "writer": 42, "position": 2, "earlier_lines": []}
+{"case": 1116, "repair": 341, "passed": [279], "writer": 42, "position": 2, "earlier_lines": ["            \"rev-parse\", \"--path-format=absolute\", \"--git-common-dir\""]}
+{"case": 1117, "repair": 341, "passed": [137], "writer": 121, "position": 1, "earlier_lines": ["            GitVariable.CONFIGURATION_COUNT: str(index + 1),", "            f\"{GitVariable.CONFIGURATION_KEY_PREFIX}{index}\": (", "                f\"credential.{GitHubAddress.WEB}.helper\"", "            f\"{GitVariable.CONFIGURATION_VALUE_PREFIX}{index}\": self.credential_helper,"]}
+{"case": 1118, "repair": 341, "passed": [], "writer": 121, "position": 1, "earlier_lines": []}
+{"case": 1119, "repair": 341, "passed": [336], "writer": 248, "position": 1, "earlier_lines": ["        How many of :attr:`threads` are not resolved.", "        return sum(not thread.is_resolved for thread in self.threads)"]}
+{"case": 1148, "repair": 341, "passed": [], "writer": 246, "position": 38, "earlier_lines": []}
+{"case": 1155, "repair": 341, "passed": [211, 206, 4], "writer": null, "position": null, "earlier_lines": ["            cursor = page.end_cursor", "        return PullRequestReviewSnapshot.from_json(repository.pull_request, threads)", "            page = repository.review_thread_page", "            if not page.has_next_page:"]}
+{"case": 1157, "repair": 341, "passed": [315], "writer": 196, "position": 91, "earlier_lines": ["            reference=PullRequestReference(self.route.repository, pull_request.number),", "            checks=self._checks(pull_request.head.commit),"]}
+{"case": 1158, "repair": 341, "passed": [315], "writer": 11, "position": 140, "earlier_lines": ["    def _reviews(self, pull_request_number: int) -> list[Review]:", "            RestReview.from_json(entry).review"]}
+{"case": 1159, "repair": 341, "passed": [], "writer": 11, "position": 140, "earlier_lines": []}
+{"case": 1160, "repair": 341, "passed": [], "writer": 11, "position": 141, "earlier_lines": []}
+{"case": 1161, "repair": 341, "passed": [315], "writer": 11, "position": 141, "earlier_lines": ["                RestReviewComment.from_json(entry).comment", "                    self.route.review_comments(pull_request_number)"]}
+{"case": 1164, "repair": 341, "passed": [315, 273], "writer": 86, "position": 5, "earlier_lines": ["        None if all_lines else StagedLines(GitCommandRunner(Path.cwd())),", "    code_rules_check = CodeRulesCheck("]}
+{"case": 1165, "repair": 341, "passed": [322, 315, 273], "writer": 86, "position": 5, "earlier_lines": ["    code_rules_check = CodeRulesCheck(", "        None if all_lines else StagedLines(GitCommandRunner(Path.cwd())),"]}
+{"case": 1167, "repair": 341, "passed": [315], "writer": 202, "position": 93, "earlier_lines": ["    fixer = SourceFixer(ProjectCodeRules.of_project(Path.cwd()).fixable_checkers)", "        for source_file in map(EditablePythonSourceFile, paths or [])"]}
+{"case": 1169, "repair": 341, "passed": [], "writer": 314, "position": 45, "earlier_lines": []}
+{"case": 1170, "repair": 341, "passed": [315], "writer": 314, "position": 45, "earlier_lines": ["            path = self.path_after_scheme(node)", "                yield PathAfterFileScheme(location, node, path)"]}
+{"case": 1171, "repair": 341, "passed": [], "writer": 314, "position": 46, "earlier_lines": []}
+{"case": 1172, "repair": 341, "passed": [315], "writer": 314, "position": 46, "earlier_lines": ["        if not PlainInterpolation.matches(replacement):"]}
+{"case": 1176, "repair": 341, "passed": [315], "writer": 218, "position": 26, "earlier_lines": ["        self, path: Path, module: PositionedModule", "        for occurrence in CommandLineSequence.found_in(module):", "                if not self.holds_in_order(words, post.words):", "                    f\"posts through `gh {post}`; send a NewIssue or IssueComment \""]}
+{"case": 1177, "repair": 341, "passed": [], "writer": 218, "position": 26, "earlier_lines": []}
+{"case": 1180, "repair": 341, "passed": [], "writer": 215, "position": 6, "earlier_lines": []}
+{"case": 1182, "repair": 341, "passed": [], "writer": 185, "position": 63, "earlier_lines": []}
+{"case": 1185, "repair": 341, "passed": [315], "writer": 185, "position": 64, "earlier_lines": ["                    BINARY_MODE in (ExpressionSyntax(value).literal_text or \"\")"]}
+{"case": 1186, "repair": 341, "passed": [], "writer": 334, "position": 40, "earlier_lines": []}
+{"case": 1189, "repair": 341, "passed": [], "writer": 185, "position": 65, "earlier_lines": []}
+{"case": 1190, "repair": 341, "passed": [], "writer": 185, "position": 66, "earlier_lines": []}
+{"case": 1195, "repair": 341, "passed": [], "writer": 334, "position": 44, "earlier_lines": []}
+{"case": 1196, "repair": 341, "passed": [], "writer": 185, "position": 87, "earlier_lines": []}
+{"case": 1197, "repair": 341, "passed": [315], "writer": 252, "position": 50, "earlier_lines": ["            DetachedCheckout.detaching(self.remote.git),", "            ScratchWorktree.added_to(self.remote.git) as worktree,"]}
+{"case": 1201, "repair": 341, "passed": [], "writer": 336, "position": 33, "earlier_lines": []}
+{"case": 1202, "repair": 341, "passed": [], "writer": 91, "position": 16, "earlier_lines": []}
+{"case": 1203, "repair": 341, "passed": [], "writer": 16, "position": 62, "earlier_lines": []}
+{"case": 1220, "repair": 342, "passed": [315], "writer": 11, "position": 43, "earlier_lines": ["            time.sleep(self.poll_interval)"]}
+{"case": 1221, "repair": 342, "passed": [315], "writer": 249, "position": 58, "earlier_lines": ["            time.sleep(self.poll_interval.total_seconds())"]}
+{"case": 1222, "repair": 342, "passed": [], "writer": 211, "position": 93, "earlier_lines": []}
+{"case": 1223, "repair": 342, "passed": [315, 206, 4], "writer": null, "position": null, "earlier_lines": ["    def read_current_state(self, pull_request_number: int) -> PullRequestReviewSnapshot:", "        Read every review and review thread on one upstream pull request."]}
+{"case": 1224, "repair": 342, "passed": [341], "writer": 185, "position": 65, "earlier_lines": ["    def matcher(cls) -> matchers.OneOf:", "        binary = BinaryModeArgument.matcher"]}
+{"case": 1225, "repair": 342, "passed": [], "writer": 341, "position": 83, "earlier_lines": []}
+{"case": 1226, "repair": 342, "passed": [], "writer": 341, "position": 87, "earlier_lines": []}
+{"case": 1227, "repair": 342, "passed": [], "writer": 341, "position": 88, "earlier_lines": []}
+{"case": 1230, "repair": 342, "passed": [], "writer": 341, "position": 94, "earlier_lines": []}
