@@ -27,6 +27,7 @@ from basstler.plan_site.local_commands import (
     open_site,
     plan_site_app,
     serve,
+    uninstall_service,
     update_service,
 )
 from basstler.github.release_version import ReleaseVersion
@@ -181,6 +182,52 @@ def test_reinstalling_while_the_service_itself_holds_the_port_restarts_it(
     )
 
 
+# %% removing the service
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_uninstalling_the_service_removes_what_installing_it_added(
+    systemctl_log: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Neither the service nor the desktop's launcher is left.
+    """
+    monkeypatch.setenv(
+        UserDirectoryVariable.CONFIGURATION_HOME.variable, str(tmp_path / "config")
+    )
+    monkeypatch.setenv(UserDirectoryVariable.DATA_HOME.variable, str(tmp_path / "data"))
+    monkeypatch.chdir(tmp_path)
+    port = free_port()
+    plan_site_app(
+        [LocalSiteCommand.INSTALL_SERVICE, ServeOption.PORT, str(port)],
+        result_action="return_value",
+    )
+
+    plan_site_app([LocalSiteCommand.UNINSTALL_SERVICE], result_action="return_value")
+
+    launcher = DesktopLauncher.from_current_user(
+        url=LocalSiteServer.url_on_port(port=port)
+    )
+    assert SystemdUserService.installed_for_current_user() is None
+    assert not launcher.entry_path.exists()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_uninstalling_with_no_service_installed_stops_nothing(
+    systemctl_log: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    ``systemctl``, which would refuse to stop an unknown service, is not called.
+    """
+    monkeypatch.setenv(
+        UserDirectoryVariable.CONFIGURATION_HOME.variable, str(tmp_path / "config")
+    )
+
+    uninstall_service()
+
+    assert not systemctl_log.exists()
+
+
 # %% following the plugin's release
 
 
@@ -333,6 +380,32 @@ def test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcu
         url=LocalSiteServer.url_on_port(port=settings.port)
     )
     assert TextFile(path=shortcut.entry_path).read() == f"{shortcut.render()}\n"
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_uninstalling_on_windows_removes_the_logon_task_and_the_start_menu_shortcut(
+    schtasks_log: Path, windows_desktop: Desktop
+):
+    """
+    On Windows the Task Scheduler forgets the task, and nothing installing it wrote is
+    left.
+    """
+    settings = ServeSettings(port=free_port())
+    install_service(settings=settings)
+    installed = LogonTaskService.installed_for_current_user()
+
+    uninstall_service()
+
+    assert TextFile(path=schtasks_log).read().splitlines()[-1] == (
+        f"{ScheduledTaskWord.DELETE} {ScheduledTaskWord.TASK_NAME} "
+        f"{installed.task_name} {ScheduledTaskWord.WITHOUT_ASKING}"
+    )
+    shortcut = StartMenuShortcut.from_current_user(
+        url=LocalSiteServer.url_on_port(port=settings.port)
+    )
+    assert not shortcut.entry_path.exists()
+    assert not installed.definition_path.exists()
+    assert not installed.record_path.exists()
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE

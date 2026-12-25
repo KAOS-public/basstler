@@ -12,9 +12,13 @@ import pytest
 from basstler.environment import OperatingSystemVariable
 from basstler.github.release_version import ReleaseVersion
 from basstler.environment import UserDirectoryVariable
-from basstler.plan_site.exceptions import UserServiceInstallError
+from basstler.plan_site.exceptions import (
+    UserServiceInstallError,
+    UserServiceRemovalError,
+)
 from basstler.plan_site.user_service import SystemdUserService
 
+from basstler_testing.constants.environment import ServiceControllerStubVariable
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler.program_call import ProgramCall
 from basstler.text_file import TextFile
@@ -178,6 +182,57 @@ def test_with_no_unit_installed_no_service_reads_back(tmp_path: Path):
     assert (
         SystemdUserService.installed_for_current_user(environment=environment) is None
     )
+
+
+# %% removing the service
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_uninstalling_stops_the_service_for_good_and_removes_its_unit(
+    service: SystemdUserService, systemctl_log: Path
+):
+    """
+    The service is stopped now and no longer started at a login, and its unit is gone.
+    """
+    service.install()
+
+    service.uninstall()
+
+    assert TextFile(path=systemctl_log).read().splitlines()[-1] == (
+        f"--user disable --now {service.unit_name}"
+    )
+    assert service.installed_command() is None
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_service_systemctl_refuses_to_stop_stays_installed(
+    service: SystemdUserService, systemctl_log: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The unit stays, so the service can be uninstalled once ``systemctl`` answers.
+    """
+    service.install()
+    monkeypatch.setenv(ServiceControllerStubVariable.EXIT_CODE, "1")
+
+    with pytest.raises(UserServiceRemovalError):
+        service.uninstall()
+
+    assert service.installed_command() == service.command
+
+
+def test_without_systemctl_a_service_is_not_uninstalled(
+    service: SystemdUserService, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    """
+    With nothing to stop the service with, its unit stays.
+    """
+    service.write_definition()
+    monkeypatch.setenv(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH, str(tmp_path))
+
+    with pytest.raises(UserServiceRemovalError):
+        service.uninstall()
+
+    assert service.installed_command() == service.command
 
 
 # %% following a newer release

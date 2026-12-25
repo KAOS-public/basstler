@@ -116,6 +116,11 @@ class LocalSiteCommand(StrEnum):
     Keep the site served from every login, with a launcher that opens it.
     """
 
+    UNINSTALL_SERVICE = "uninstall-service"
+    """
+    Stop serving the site and remove the service and its launcher.
+    """
+
     OPEN = "open"
     """
     Open the served site in the browser.
@@ -443,6 +448,30 @@ def install_service(
         f"Installed the service; the plan site is served at {url}. Open it from your "
         f"apps as '{launcher.listed_name}', or with: {sys.executable} -m "
         f"{__spec__.name} {LocalSiteCommand.OPEN}"
+    )
+
+
+@plan_site_app.command(name=LocalSiteCommand.UNINSTALL_SERVICE)
+def uninstall_service() -> None:
+    """
+    Stop the installed service, now and at every login, and remove it and its launcher
+    from the desktop's apps.
+
+    :raises UserServiceRemovalError: If the service's controller refuses to stop it.
+    """
+    desktop = Desktop.from_this_computer()
+    service = desktop.service_kind.installed_for_current_user()
+    if service is None:
+        logger.info("The plan site is not installed as a service; nothing to remove.")
+        return
+    settings = ServeSettings.from_service_command(command=service.command)
+    service.uninstall()
+    url = LocalSiteServer.url_on_port(port=settings.port)
+    desktop.launcher_kind.from_current_user(url=url).uninstall()
+    logger.info(
+        f"Removed the service; {url} is no longer served. Its last build is still in "
+        f"{settings.builds_directory().as_posix()}, private repositories' plans "
+        f"included, for you to delete."
     )
 
 

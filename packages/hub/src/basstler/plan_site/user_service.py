@@ -20,7 +20,10 @@ from basstler.class_property import classproperty
 from basstler.environment import OperatingSystemVariable
 from basstler.github.release_version import HasRelease, ReleaseVersion
 from basstler.environment import UserDirectoryVariable
-from basstler.plan_site.exceptions import UserServiceInstallError
+from basstler.plan_site.exceptions import (
+    UserServiceInstallError,
+    UserServiceRemovalError,
+)
 from basstler.plan_site.locations import SiteTemplate, UserServiceLocation
 from basstler.program_call import HasCommand, ProgramCall
 from basstler.render_common import TemplatePage
@@ -111,6 +114,20 @@ class UserService(ServedCommand, ABC):
             definition anew and at every login.
         """
 
+    @property
+    @abstractmethod
+    def definition_files(self) -> tuple[Path, ...]:
+        """
+        The files :meth:`write_definition` writes.
+        """
+
+    @abstractmethod
+    def ending_steps(self) -> tuple[ProgramCall, ...]:
+        """
+        :return: The calls that, in order, stop the service now and keep it from being
+            started at a login.
+        """
+
     def controller_call(self, *arguments: str) -> ProgramCall:
         """
         :param arguments: What :attr:`controller` is started with.
@@ -149,13 +166,39 @@ class UserService(ServedCommand, ABC):
         if shutil.which(self.controller) is None:
             raise UserServiceInstallError(reason=f"{self.controller} is not on PATH")
         self.write_definition()
-        for step in self.starting_steps():
+        refusal = self.first_refusal(steps=self.starting_steps())
+        if refusal is not None:
+            replace(self, release=None).write_definition()
+            raise UserServiceInstallError(reason=refusal)
+
+    def uninstall(self) -> None:
+        """
+        Stop the service for good, then remove its definition. A refused stop leaves the
+        definition, so the service can be uninstalled again.
+
+        :raises UserServiceRemovalError: If there is no :attr:`controller` or it
+            refuses.
+        """
+        if shutil.which(self.controller) is None:
+            raise UserServiceRemovalError(reason=f"{self.controller} is not on PATH")
+        refusal = self.first_refusal(steps=self.ending_steps())
+        if refusal is not None:
+            raise UserServiceRemovalError(reason=refusal)
+        for file in self.definition_files:
+            file.unlink(missing_ok=True)
+
+    @staticmethod
+    def first_refusal(*, steps: tuple[ProgramCall, ...]) -> str | None:
+        """
+        Run the steps in order, up to the first refused one.
+
+        :return: What the refused step answered, ``None`` when every step succeeded.
+        """
+        for step in steps:
             answer = step.run()
             if answer.returncode != 0:
-                replace(self, release=None).write_definition()
-                raise UserServiceInstallError(
-                    reason=(answer.stderr or answer.stdout).strip()
-                )
+                return (answer.stderr or answer.stdout).strip()
+        return None
 
 
 # %% the unit
@@ -169,6 +212,8 @@ class SystemctlWord(StrEnum):
     USER = "--user"
     DAEMON_RELOAD = "daemon-reload"
     ENABLE = "enable"
+    DISABLE = "disable"
+    NOW = "--now"
     RESTART = "restart"
     IS_ACTIVE = "is-active"
 
@@ -378,6 +423,20 @@ class SystemdUserService(UserService):
             ),
             self.controller_call(
                 SystemctlWord.USER, SystemctlWord.RESTART, self.unit_name
+            ),
+        )
+
+    @property
+    def definition_files(self) -> tuple[Path, ...]:
+        return (self.unit_path,)
+
+    def ending_steps(self) -> tuple[ProgramCall, ...]:
+        return (
+            self.controller_call(
+                SystemctlWord.USER,
+                SystemctlWord.DISABLE,
+                SystemctlWord.NOW,
+                self.unit_name,
             ),
         )
 

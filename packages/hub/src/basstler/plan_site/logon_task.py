@@ -41,11 +41,12 @@ class ScheduledTaskWord(StrEnum):
     """
 
     CREATE = "/Create"
+    DELETE = "/Delete"
     RUN = "/Run"
     QUERY = "/Query"
     TASK_NAME = "/TN"
     DEFINITION = "/XML"
-    REPLACE_EXISTING = "/F"
+    WITHOUT_ASKING = "/F"
     FORMAT = "/FO"
     COMMA_SEPARATED = "CSV"
     EVERY_PROPERTY = "/V"
@@ -290,6 +291,10 @@ class LogonTaskService(UserService):
             )
         )
 
+    @property
+    def definition_files(self) -> tuple[Path, ...]:
+        return (self.definition_path, self.record_path)
+
     def ending_call(self) -> ProgramCall:
         """
         :return: The call that ends every running instance of the task together with
@@ -318,9 +323,20 @@ class LogonTaskService(UserService):
                 *named,
                 ScheduledTaskWord.DEFINITION,
                 str(self.definition_path),
-                ScheduledTaskWord.REPLACE_EXISTING,
+                ScheduledTaskWord.WITHOUT_ASKING,
             ),
             self.controller_call(ScheduledTaskWord.RUN, *named),
+        )
+
+    def ending_steps(self) -> tuple[ProgramCall, ...]:
+        return (
+            self.ending_call(),
+            self.controller_call(
+                ScheduledTaskWord.DELETE,
+                ScheduledTaskWord.TASK_NAME,
+                self.task_name,
+                ScheduledTaskWord.WITHOUT_ASKING,
+            ),
         )
 
     def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:

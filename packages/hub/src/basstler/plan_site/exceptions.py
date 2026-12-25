@@ -415,6 +415,24 @@ class UserServiceInstallError(DataclassException):
 
 
 @dataclass(kw_only=True)
+class UserServiceRemovalError(DataclassException):
+    """
+    Raised when the plan site's user service cannot be stopped and removed.
+    """
+
+    reason: str
+    """
+    What the program controlling the service answered, or that there is none.
+    """
+
+    def error_message(self) -> str:
+        return f"the plan site's user service was not removed: {self.reason}"
+
+    def suggest_correction(self) -> str:
+        return "Its files were left in place; uninstall it again once that is solved."
+
+
+@dataclass(kw_only=True)
 class LocalSitePortTaken(DataclassException):
     """
     Raised when the port the local plan site is to be served on is already taken.

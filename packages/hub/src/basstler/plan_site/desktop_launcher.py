@@ -84,6 +84,12 @@ class SiteLauncher(ABC):
         self.application_directory.mkdir(parents=True, exist_ok=True)
         TextFile(path=self.entry_path).write(text=f"{self.render()}\n")
 
+    def uninstall(self) -> None:
+        """
+        Remove the entry, if there is one.
+        """
+        self.entry_path.unlink(missing_ok=True)
+
 
 # %% the desktop entry
 

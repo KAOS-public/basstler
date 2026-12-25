@@ -168,7 +168,7 @@ def test_installing_ends_the_running_task_then_registers_and_runs_it_anew(
     assert TextFile(path=schtasks_log).read().splitlines() == [
         " ".join(service.ending_call().arguments),
         f"{ScheduledTaskWord.CREATE} {named} {ScheduledTaskWord.DEFINITION} "
-        f"{service.definition_path} {ScheduledTaskWord.REPLACE_EXISTING}",
+        f"{service.definition_path} {ScheduledTaskWord.WITHOUT_ASKING}",
         f"{ScheduledTaskWord.RUN} {named}",
     ]
 
