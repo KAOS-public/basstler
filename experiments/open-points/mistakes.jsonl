@@ -1,0 +1,43 @@
+{"source": "one-sentence", "run": "layout-A-1", "rule": 7, "step": 10, "mistake": "What a directive inside a block changes for the text after it is not undone at the block's `.end`: values given with `.set` still hold after it.", "lines": [21]}
+{"source": "one-sentence", "run": "layout-A-1", "rule": 3, "step": 9, "mistake": "Verbatim lines that are longer than their room are printed in full instead of being shortened with `...`.", "lines": [18, 32]}
+{"source": "one-sentence", "run": "layout-A-1", "rule": 4, "step": 7, "mistake": "Errors that show at the end of the text are not compared by line number: the innermost open block is reported instead of the first one, and an open block is reported before an unknown note on an earlier line.", "lines": [13, 54]}
+{"source": "one-sentence", "run": "notes-A-1", "rule": 7, "step": 17, "mistake": "Ingredients that come from a used recipe are spelled by where the line naming that recipe stands, because the first spelling is taken in the order of the replaced lines, not by where the ingredient itself stands first in the text.", "lines": []}
+{"source": "one-sentence", "run": "query-A-1", "rule": 4, "step": 9, "mistake": "Arithmetic with a text on one side and a missing value on the other reports `not a number` instead of giving a missing value.", "lines": [309]}
+{"source": "one-sentence", "run": "query-A-1", "rule": 8, "step": 9, "mistake": "Duplicate column names are checked only after a stage has worked out all its values, so an error in a value is reported instead of `duplicate column`.", "lines": [280]}
+{"source": "one-sentence", "run": "query-A-1", "rule": 6, "step": 10, "mistake": "`sum` and `average` look for texts group by group and calculation by calculation instead of row by row from the top, so the wrong text is reported first.", "lines": [286]}
+{"source": "one-sentence", "run": "shifts-A-1", "rule": 2, "step": 6, "mistake": "A setting that is both repeated and has a bad value is reported as repeated setting instead of bad setting.", "lines": [470]}
+{"source": "one-sentence", "run": "shifts-A-1", "rule": 4, "step": 20, "mistake": "The option --step is accepted only by the command chart; every other command reports it as an unknown option.", "lines": [497]}
+{"source": "one-sentence", "run": "stock-A-1", "rule": 7, "step": 16, "mistake": "An error that an entry of a list causes after the fields of the entries were checked is answered without `line`.", "lines": [574]}
+{"source": "one-sentence", "run": "layout-A-2", "rule": 4, "step": 7, "mistake": "Of the errors at the end of the text the smallest line number is not chosen: the innermost open block is reported instead of the first one, and any open block before an unknown note on an earlier line.", "lines": [16]}
+{"source": "one-sentence", "run": "layout-A-2", "rule": 3, "step": 9, "mistake": "A line of a verbatim block that is longer than its room is printed in full instead of being shortened with `...`.", "lines": [20, 36]}
+{"source": "one-sentence", "run": "layout-A-2", "rule": 7, "step": 10, "mistake": "Values and the numbering switch are shared by all blocks, so what `.set` and `.numbering` change inside a block is not undone at its `.end`.", "lines": [27, 62]}
+{"source": "one-sentence", "run": "layout-A-2", "rule": 10, "step": 12, "mistake": "A table line is compared with `.end` before values are put in, so a `.end` that comes from a value does not close the table.", "lines": [43]}
+{"source": "one-sentence", "run": "notes-A-2", "rule": 7, "step": 17, "mistake": "The spelling of an ingredient is taken from its first place after used recipes have been put in place of their @ lines, not from its first place in the text.", "lines": [233]}
+{"source": "one-sentence", "run": "query-A-2", "rule": 4, "step": 9, "mistake": "a calculation with + - * / reports a text as not a number even when the other side is missing", "lines": [274]}
+{"source": "one-sentence", "run": "query-A-2", "rule": 8, "step": 9, "mistake": "duplicate column names are only looked for after a stage has worked out all its values, so an error in a value is reported first", "lines": [277]}
+{"source": "one-sentence", "run": "shifts-A-2", "rule": 1, "step": 2, "mistake": "The pattern for names allows '-' and '_' as the first character, although a name must start with a letter or digit.", "lines": [464]}
+{"source": "one-sentence", "run": "shifts-A-2", "rule": 2, "step": 6, "mistake": "A setting that is both repeated and has a bad value is reported as 'repeated setting', although the fault starting with 'bad' goes first.", "lines": [471]}
+{"source": "one-sentence", "run": "spans-A-2", "rule": 3, "step": 5, "mistake": "change and repeat look up the id in the calendar before they check the other arguments, so an unknown id raises NotFound even when a later argument is invalid or the given times are in the wrong order.", "lines": [517]}
+{"source": "one-sentence", "run": "stock-A-2", "rule": 7, "step": 16, "mistake": "In `recipe`, the error `own-part` is given without `line`, the position of the entry of `parts` that names the kit, because the check is made on the joined parts instead of entry by entry.", "lines": [570]}
+{"source": "many-changes", "run": "ledger2-A-1", "rule": 2, "step": 14, "mistake": "`left` and `available` also count the daily limit", "lines": [139]}
+{"source": "many-changes", "run": "ledger2-A-1", "rule": 4, "step": 9, "mistake": "a frozen account cannot be closed or get a hold, though only its balance is protected", "lines": [100, 111, 113, 155]}
+{"source": "many-changes", "run": "ledger2-A-1", "rule": 9, "step": 10, "mistake": "`holds` and `available` of a closed account are answered", "lines": [112]}
+{"source": "many-changes", "run": "ledger2-A-1", "rule": 1, "step": 18, "mistake": "owner names do not follow the rule for names", "lines": [177]}
+{"source": "many-changes", "run": "ledger2-A-2", "rule": 2, "step": 7, "mistake": "the fee is rounded down instead of up", "lines": [85]}
+{"source": "many-changes", "run": "ledger2-A-2", "rule": 2, "step": 10, "mistake": "`left` is missing in the answers of capture, interest and split", "lines": [191]}
+{"source": "many-changes", "run": "ledger2-A-2", "rule": 2, "step": 14, "mistake": "`left` also counts the daily limit", "lines": [133]}
+{"source": "many-changes", "run": "ledger2-A-2", "rule": 1, "step": 17, "mistake": "rename answers `reserved` or `closed` before `exists`", "lines": [158]}
+{"source": "many-changes", "run": "ledger2-A-3", "rule": 4, "step": 9, "mistake": "a frozen account cannot be closed", "lines": [154, 186]}
+{"source": "many-changes", "run": "ledger2-A-3", "rule": 9, "step": 10, "mistake": "`holds` and `available` of a closed account are answered", "lines": [110]}
+{"source": "many-changes", "run": "ledger2-A-3", "rule": 2, "step": 13, "mistake": "`left` is missing in the answer of interest", "lines": []}
+{"source": "many-changes", "run": "ledger2-A-3", "rule": 1, "step": 18, "mistake": "owner names do not follow the rule for names", "lines": [174]}
+{"source": "many-changes", "run": "rooms2-A-1", "rule": 3, "step": 5, "mistake": "`before` is an object instead of the plain value", "lines": [336]}
+{"source": "many-changes", "run": "rooms2-A-1", "rule": 1, "step": 10, "mistake": "waiting requests and blocks do not begin with the highest number", "lines": [375, 382]}
+{"source": "many-changes", "run": "rooms2-A-2", "rule": 3, "step": 5, "mistake": "`before` is an object instead of the plain value", "lines": [335]}
+{"source": "many-changes", "run": "rooms2-A-2", "rule": 1, "step": 10, "mistake": "waiting requests and blocks do not begin with the highest number", "lines": [380]}
+{"source": "many-changes", "run": "rooms2-A-3", "rule": 8, "step": 9, "mistake": "a series is refused with `over_quota` although an earlier booking of it is refused with `taken`", "lines": [360]}
+{"source": "many-changes", "run": "rooms2-A-3", "rule": 1, "step": 10, "mistake": "waiting requests and blocks do not begin with the highest number", "lines": [378]}
+{"source": "many-changes", "run": "tracker2-A-1", "rule": 1, "step": 6, "mistake": "names of users and sprints may be longer than 12 characters", "lines": [598]}
+{"source": "many-changes", "run": "tracker2-A-2", "rule": 1, "step": 6, "mistake": "names of users and sprints may be longer than 12 characters", "lines": [601]}
+{"source": "many-changes", "run": "tracker2-A-3", "rule": 3, "step": 5, "mistake": "lists of items show every field", "lines": []}
+{"source": "many-changes", "run": "tracker2-A-3", "rule": 1, "step": 6, "mistake": "names of users and sprints may be longer than 12 characters", "lines": [604]}

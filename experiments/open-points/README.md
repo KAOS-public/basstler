@@ -53,3 +53,69 @@ is compared and not run.
 **Limits known now.** One reader marks everything. That reader wrote the requests and the hidden tests, knows the idea,
 and read summaries of the recorded mistakes in earlier work, so the marks are not blind in the full sense. The
 runs are of one kind of agent on small programs written for these experiments.
+
+## Results
+
+`python3 open-points/count.py` prints every number from `lines.jsonl`, `marks.jsonl` and `mistakes.jsonl`.
+
+| | `one-sentence` | `many-changes` | both |
+| --- | --- | --- | --- |
+| Runs | 12 | 9 | 21 |
+| Recorded mistakes | 21 | 22 | 43 |
+| Named by a line | 20 | 20 | **40** |
+| Named at the step that made the mistake, not only later | 18 | 16 | 34 |
+| Caught: such a line was marked `no` or `unsure` before | 20 | 20 | 40 |
+| Lines | 294 | 422 | 716 |
+| Lines read for each named mistake | 14.7 | 21.1 | **17.9** |
+| Lines marked `no` or `unsure` | 39 | 43 | 82 |
+| ... of them about a recorded mistake | 24 | 25 | 49 |
+
+**Neither limit is reached**, so the idea is not ended: 93 percent of the mistakes are named, at 17.9 lines each. The
+second limit is close, and `many-changes` alone is above it.
+
+The four mistakes of the `rules-file/` trial are apart from this: all four had a line.
+
+**Is a point really open?** Mostly not. Of 716 lines, 438 are about a point that an earlier request answers, 147 about
+one that the request of the step itself answers, 120 about one that no request answers, and 11 about code or tests. For
+the 585 answered points the choice agrees in 503, disagrees in 64 and is unsure in 18. The agent calls a point open
+because it sees only the program and the new request.
+
+**The three mistakes without a line.** `notes-A-1`: the spelling of ingredients out of a used recipe; a later line even
+says that spelling follows the text, which the program does not do. `ledger2-A-3`: `left` is missing in the answer of
+`interest`. `tracker2-A-3`: lists show every field; the message says so, but not as an open point.
+
+**The 33 marked lines about no recorded mistake.** 17 are `unsure`. Of the 16 marked `no`, five were repaired by a later
+step or never show in an answer, and two were not looked into. For the other nine the finished programs were run by hand
+after the count: both `notes` runs refuse `plan` over a recipe that `--only` leaves out, although request 12 rules that
+out, and both `query` runs answer `unknown column where` for a word of the language, where request 1 leaves only `bad
+query`. No hidden test asks for either. So the lines also show two mistakes, in two runs each, that the tests missed.
+This is a judgement on the wording of the requests.
+
+## Does a simple way do the same?
+
+Yes, as far as the saved runs go, and with less work. An agent that has every earlier request has no reason for most of
+these lines: the answer is there before the code is written, and nobody has to read anything afterwards.
+
+| Saved result | Mistakes |
+| --- | --- |
+| `one-sentence`: plain, and asked to write for the next reader (all kept the requests in a file) | 21 and 1, in 12 runs each |
+| `many-changes`: plain, and the same request | 22 and 0, in 9 runs each |
+| `rules-file` trial: plain, own file, every request given | 4, 0 and 1, in 4 runs each |
+
+Only the last row tests exactly this, with four runs. Its one mistake was the newest request misread, not an old one
+forgotten. In the other rows the agent kept the requests itself. No run compares the two ways directly.
+
+The second look needs the same earlier requests to compare with. Who has them can give them to the agent at once. What
+is left for the lines is the 120 points that no request answers, where only a person can decide, and projects whose
+earlier requests are there but were not shown.
+
+## What limits this
+
+- The one reader wrote the requests with rules that hold for everything later, knew where they bite, and had read
+  summaries of the mistakes. That 40 of 40 named mistakes were also caught shows that the lines hold enough to find
+  them. It does not show that another person, or a program, would.
+- The mistakes of `many-changes` are recorded there as faults, not one by one by cause. `mistakes.jsonl` groups them by
+  hand, after the marks were fixed. The total of 22 equals the judge's mean of 2.4 for each run.
+- "Named" allows a later step. Only at the step of the mistake it is 34 of 43.
+- The limit of 20 lines for each mistake was a guess, not a measured effort.
+- One kind of agent, nine small programs, and requests full of rules for later commands.
