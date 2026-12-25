@@ -9,6 +9,7 @@ from krrood.adapters.json_serializer import to_json
 
 from basstler.git.commit import GitCommit
 from basstler.github.repository import PullRequestReference
+from basstler.github.repository_access import PullRequestListState
 from basstler.pull_request_stack.exceptions import (
     BranchWithoutOpenPullRequestError,
     CyclicBasesError,
@@ -186,6 +187,28 @@ def test_a_pull_request_from_another_repository_is_listed_apart_and_not_followed
         [pull_request.head.name for pull_request in stack.pull_requests],
         [pull_request.number for pull_request in stack.other_repository_pull_requests],
     ) == ([StackBranch.ENGINE], [foreign.number])
+
+
+def test_a_pull_request_whose_repository_was_deleted_is_left_out():
+    """
+    GitHub names no repository for the head of a pull request whose fork was deleted.
+    """
+    listed = ListedPullRequests()
+    listed.open_chain(StackBranch.BASE, StackBranch.ENGINE, StackBranch.ENGINE_UI)
+    client = listed.client()
+    onto_engine = PullRequestListState.OPEN.path_onto(
+        base=stack_branch(StackBranch.ENGINE)
+    )
+    client.pages[onto_engine][0][0]["head"]["repo"] = None
+
+    stack = PullRequestStackReader(
+        client=client, repository=STACK_REPOSITORY
+    ).read_from_branch(branch=stack_branch(StackBranch.ENGINE))
+
+    assert (
+        [pull_request.head.name for pull_request in stack.pull_requests],
+        list(stack.other_repository_pull_requests),
+    ) == ([StackBranch.ENGINE], [])
 
 
 # %% how the stack is named

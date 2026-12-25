@@ -232,8 +232,9 @@ class SenderOriginalPullRequests:
             self.git.run(
                 "push",
                 GitOption.QUIET,
-                self.remote,
                 GitOption.DELETE,
+                GitOption.END_OF_OPTIONS,
+                self.remote,
                 original.summary.head.name,
             )
             deleted.append(original)

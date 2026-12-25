@@ -330,11 +330,13 @@ class AbandonedRequests:
         """
         local = f"{RemoteBranch.local_reference_prefix}/{ActionBranch.REQUESTS}"
         self.git.fetch(
-            GitOption.NO_TAGS,
-            GitOption.NO_WRITE_FETCH_HEAD,
-            GitOption.PRUNE,
             f"+{Branch.namespace}/{ActionBranch.REQUESTS}/*:{local}/*",
             remote=self.remote,
+            options=(
+                GitOption.NO_TAGS,
+                GitOption.NO_WRITE_FETCH_HEAD,
+                GitOption.PRUNE,
+            ),
         )
         listed = self.git.run(
             "for-each-ref", GitOption.COMMIT_TIME_AND_REFERENCE_FORMAT, local

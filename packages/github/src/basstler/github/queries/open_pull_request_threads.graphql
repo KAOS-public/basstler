@@ -11,7 +11,7 @@ query OpenPullRequestThreads(
       }
       nodes {
         number
-        reviews {
+        reviews(states: [APPROVED, CHANGES_REQUESTED, COMMENTED, DISMISSED]) {
           totalCount
         }
         reviewThreads(first: 100) {
@@ -21,6 +21,11 @@ query OpenPullRequestThreads(
           nodes {
             id
             isResolved
+            comments(first: 1) {
+              nodes {
+                state
+              }
+            }
           }
         }
       }

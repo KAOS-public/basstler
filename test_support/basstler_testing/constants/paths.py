@@ -106,6 +106,11 @@ class RepositoryLocation(PathEnumeration):
     The workflow that records each run of the tests on main in its failure issue.
     """
 
+    RELEASE_LABEL_WORKFLOW = WORKFLOWS / "release-label.yml"
+    """
+    The workflow that compares a pull request's release label with its description.
+    """
+
     SUITE_READS_WORKFLOW = WORKFLOWS / "suite-reads.yml"
     """
     The workflow that records what each suite reads, on every push to main.
@@ -573,10 +578,30 @@ class DatasetLocation(PathEnumeration):
     A module standing in for :mod:`basstler.plan_site.build_start`, printing its name.
     """
 
+    SIGNER_STUB = STUBS / "gpg.sh"
+    """
+    Stands in for the ``gpg`` git signs a commit with, without a key to check a
+    signature by.
+    """
+
     GIT_IDENTITY_OF_A_COLLEAGUE_STUB = STUBS / "git_identity_of_a_colleague.py"
     """
     A module standing in for :mod:`basstler.personal_notes.git_identity`, printing the
     identity path of a colleague who does not own the notes repository.
+    """
+
+    GIT_IDENTITY_AFTER_AN_INSTALL_STUB = (
+        STUBS / "git_identity_of_a_colleague_after_an_install.py"
+    )
+    """
+    :attr:`GIT_IDENTITY_OF_A_COLLEAGUE_STUB`, failing until a file is there.
+    """
+
+    GIT_IDENTITY_FROM_ITS_SECOND_RUN_STUB = (
+        STUBS / "git_identity_of_a_colleague_from_its_second_run.py"
+    )
+    """
+    :attr:`GIT_IDENTITY_OF_A_COLLEAGUE_STUB`, failing the first time it runs.
     """
 
     DEPENDENCIES_MISSING_WINDOWS_LINES_STUB = (
@@ -652,6 +677,38 @@ class DatasetLocation(PathEnumeration):
     A catalogue of two confirmed review criteria, the second refining the first.
     """
 
+    RELEASE_DECLARATIONS = DIRECTORY / "release-declarations"
+    """
+    Pull request descriptions, each declaring a release.
+    """
+
+    MINOR_BESIDE_NO_LABEL_LINES = (
+        RELEASE_DECLARATIONS / "minor-beside-no-label-lines.md"
+    )
+    """
+    A minor release, beside lines about pull requests without a label.
+    """
+
+    PATCH_BESIDE_FENCED_CODE = RELEASE_DECLARATIONS / "patch-beside-fenced-code.md"
+    """
+    A patch, beside higher releases declared inside fenced code blocks.
+    """
+
+    PATCH_BESIDE_INDENTED_CODE = RELEASE_DECLARATIONS / "patch-beside-indented-code.md"
+    """
+    A patch, beside higher releases declared inside indented code blocks.
+    """
+
+    MINOR_LANDING_PARTS = RELEASE_DECLARATIONS / "minor-landing-parts.md"
+    """
+    The release of each pull request a landing holds, the highest a minor one.
+    """
+
+    PATCH_EDITED_TO_MINOR = RELEASE_DECLARATIONS / "patch-edited-to-minor.md"
+    """
+    A patch, corrected to a minor release on the same line.
+    """
+
     BRIEF_PLAN = DIRECTORY / "brief-plan.yaml"
     """
     A plan whose one item depends on a merged item, a draft item and an item of
@@ -687,6 +744,22 @@ class DatasetLocation(PathEnumeration):
     UNINSTALLED_PACKAGE = DIRECTORY / "uninstalled-package"
     """
     A package's sources in ``src``, not installed, and a module importing from it.
+    """
+
+    MANIFEST_CHANGES = DIRECTORY / "manifest-changes"
+    """
+    A commented plan as written by hand, and the same plan after each change a save makes.
+    """
+
+    LANDED_ITEMS_COUNTED_ABOVE_THE_ITEMS = MANIFEST_CHANGES / "counted-above-the-items"
+    """
+    Plans with one landed item and no count of them yet, one directory per way of
+    writing the key of the items, each with the plan before and after a save.
+    """
+
+    PLANS_WRITTEN_WHOLE = MANIFEST_CHANGES / "written-whole"
+    """
+    Plans written in ways that leave no single place to change, one per way.
     """
 
     PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
@@ -761,6 +834,11 @@ class DatasetLocation(PathEnumeration):
     """
     A directory that reads as installed distributions once it is on ``sys.path``, holding one
     whose name is spelled with every separator a distribution name may use.
+    """
+
+    MODULE_MISSING_A_DEPENDENCY = DIRECTORY / "module_missing_a_dependency.py"
+    """
+    A module that cannot be imported, as after an install that broke halfway.
     """
 
     ENTRY_POINT_REGISTRATIONS = DIRECTORY / "entry-point-registrations"
@@ -914,6 +992,14 @@ class RecordedRankedWorkAnswer(PathEnumeration):
     """
     Two pull requests with more review threads than one answer holds: every thread read
     of #13 is resolved, the one read of #14 is not.
+    """
+
+    OPEN_PULL_REQUEST_THREADS_WITH_A_DRAFT = (
+        DIRECTORY / "open-pull-request-threads-with-a-draft.json"
+    )
+    """
+    One pull request, #15, with two threads not resolved, one of them opened by a
+    comment that is not submitted.
     """
 
     OPEN_PULL_REQUEST_THREADS_REFUSED = (
@@ -1216,6 +1302,12 @@ class GitHubCommandLinePostSnippet(PathEnumeration):
     Command lines commenting, opening an issue and reviewing, marked as violations.
     """
 
+    POSTING_COMMANDS_IN_OTHER_FORMS = DIRECTORY / "posting-commands-in-other-forms.py"
+    """
+    Such command lines written as one string or with options between the words, marked
+    as violations, beside others that post nothing.
+    """
+
     READING_COMMANDS = DIRECTORY / "reading-commands.py"
     """
     Command lines that read issues and pull requests, and the words of a subcommand out
@@ -1260,6 +1352,27 @@ class BashByNameSnippet(PathEnumeration):
     """
     A call building its environment in place and one unpacking its options, marked as
     violations the fix leaves.
+    """
+
+
+class NestedMainWorkSnippet(PathEnumeration):
+    """
+    Source files the check for nested main work reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "nested-main-work"
+    """
+    The directory holding them.
+    """
+
+    NESTED = DIRECTORY / "nested.py"
+    """
+    Main work nested in conditions whose other case only leaves.
+    """
+
+    LEFT_ALONE = DIRECTORY / "left-alone.py"
+    """
+    Conditions that hold code and are not reported.
     """
 
 
@@ -1368,6 +1481,39 @@ class TextFileSnippet(PathEnumeration):
     """
 
 
+class ProgramToFix(PathEnumeration):
+    """
+    Programs that break rules and print what each place that may be fixed gives, which
+    is to stay the same once they are fixed.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "programs-to-fix"
+    """
+    The directory holding them.
+    """
+
+    TEXT_FILES = DIRECTORY / "text-files.py"
+    """
+    Text and bytes read and written through functions and methods named alike.
+    """
+
+    FILE_URLS = DIRECTORY / "file-urls.py"
+    """
+    Paths, hosts and texts put after ``file://``.
+    """
+
+    UNPROVED_NAMES = DIRECTORY / "unproved-names.py"
+    """
+    Functions and methods named as those of files and paths, of what the program does
+    not prove to be one.
+    """
+
+    OWN_MODULES = DIRECTORY / "own-modules.py"
+    """
+    Functions of objects that have the name of a module.
+    """
+
+
 class RelocationTree(PathEnumeration):
     """
     Source trees the module relocation tests move modules in.
@@ -1408,6 +1554,54 @@ class RuleFixExample(PathEnumeration):
     """
     A directory for each fixable checker, named after its class, holding one directory
     per example with a :class:`RuleFixExampleFile` of each kind.
+    """
+
+
+class ProjectToFix(PathEnumeration):
+    """
+    Projects whose code breaks the same rules, each holding its metadata and a
+    :class:`RuleFixExampleFile` of each kind.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "fixes-by-project"
+    """
+    The directory holding them.
+    """
+
+    WITHOUT_BASSTLER = DIRECTORY / "without-basstler"
+    """
+    A project that does not name basstler.
+    """
+
+    DEVELOPING_WITH_BASSTLER = DIRECTORY / "developing-with-basstler"
+    """
+    A project whose development alone needs basstler.
+    """
+
+    REQUIRING_BASSTLER = DIRECTORY / "requiring-basstler"
+    """
+    A project whose code needs basstler.
+    """
+
+
+class ProjectMetadataSnippets(PathEnumeration):
+    """
+    Directories of ``pyproject.toml`` texts, by what they tell of basstler.
+    """
+
+    DIRECTORY = ProjectToFix.DIRECTORY / "metadata"
+    """
+    The directory holding them.
+    """
+
+    NAMING_BASSTLER = DIRECTORY / "names-basstler"
+    """
+    Projects that basstler is certainly installed with.
+    """
+
+    NOT_NAMING_BASSTLER = DIRECTORY / "does-not-name-basstler"
+    """
+    Projects that basstler may be missing from, some of them written wrongly.
     """
 
 
@@ -1506,8 +1700,26 @@ class PlaybookSnippet(PathEnumeration):
 
     PACKAGE_STEPS = DIRECTORY / "package-steps"
     """
-    A project whose playbook module declares only the session start's step about the
+    A project whose playbook module declares only the session start's steps about the
     installed package.
+    """
+
+    SESSION_START_SLOW_CHANGE = DIRECTORY / "session-start-slow-change"
+    """
+    A project whose playbook module declares one step, whose change of the checkout takes
+    a while.
+    """
+
+    PACKAGE_INSTALL_SEEN = DIRECTORY / "package-install-seen"
+    """
+    A project whose playbook module declares the removal of abandoned environments and a
+    check of whether the package was installed, but no look for what is missing.
+    """
+
+    PACKAGE_COMPLETED_MEANWHILE = DIRECTORY / "package-completed-meanwhile"
+    """
+    A project whose playbook module declares the steps about the installed package, and
+    lacks a module the first time it is read.
     """
 
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
@@ -1591,6 +1803,11 @@ class TextFileUsageSnippet(PathEnumeration):
     and in the locale encoding.
     """
 
+    OTHER_OBJECTS = DIRECTORY / "other-objects.py"
+    """
+    Calls of an object that the file does not show to be a path.
+    """
+
     KEPT_CALLS = DIRECTORY / "kept-calls.py"
     """
     Reads and writes a text file cannot do: another encoding, error handling and
@@ -1624,10 +1841,28 @@ class LocaleEncodingSnippet(PathEnumeration):
     Text read and written with the encoding passed by position.
     """
 
+    OTHER_ENCODINGS = DIRECTORY / "other-encodings.py"
+    """
+    Text read and written in another encoding than UTF-8, marked as violations, and in
+    UTF-8 under its other names.
+    """
+
+    UNKNOWN_ENCODING = DIRECTORY / "unknown-encoding.py"
+    """
+    Text read and written in an encoding the call names or may be given by the
+    arguments it unpacks, marked as violations.
+    """
+
+    UNCERTAIN_FUNCTIONS = DIRECTORY / "uncertain-functions.py"
+    """
+    Calls of functions and methods named as those reading and writing text that may be
+    others, marked as violations, and one that opens no file.
+    """
+
     OTHER_CALLS = DIRECTORY / "other-calls.py"
     """
     A function and a method that are not :func:`open`, given a file name and a binary
-    mode.
+    mode, and a method of that name given what no file is opened with.
     """
 
     IMPORTED_SUBPROCESS = DIRECTORY / "imported-subprocess.py"
@@ -1676,11 +1911,29 @@ class FileUriSnippet(PathEnumeration):
     Two file URLs built by putting a path after ``file://``.
     """
 
+    BUILT_IN_OTHER_WAYS = DIRECTORY / "built-in-other-ways.py"
+    """
+    File URLs built by adding a path after ``file://``, and by putting one after a
+    slash of its own.
+    """
+
+    NO_CERTAIN_PATH = DIRECTORY / "no-certain-path.py"
+    """
+    File URLs built from text, from paths changed as text and from paths that may be
+    relative, marked as violations.
+    """
+
+    UNPROVED_PATHS = DIRECTORY / "unproved-paths.py"
+    """
+    File URLs built from paths that nothing in the file shows to be absolute: an
+    argument, a joined path and an attribute.
+    """
+
     OTHER_URLS = DIRECTORY / "other-urls.py"
     """
     A URL from :meth:`pathlib.PurePath.as_uri`, a web URL, a file URL with more text
-    after the path, a converted path after ``file://``, the bare scheme, and a file URL
-    concatenated with another string literal.
+    after the path, a converted path after ``file://``, a host added to it, the bare
+    scheme, and a file URL concatenated with another string literal.
     """
 
 
@@ -1748,6 +2001,12 @@ class HomeVariableSnippet(PathEnumeration):
     Two calls setting ``HOME`` through ``setenv``, marked as violations.
     """
 
+    SETS_HOME_IN_ENVIRONMENT = DIRECTORY / "sets-home-in-environment.py"
+    """
+    ``HOME`` set in the environment and by the enumeration naming it, marked as
+    violations, and settings of that name which are no variables.
+    """
+
     OTHER_VARIABLES = DIRECTORY / "other-variables.py"
     """
     Calls setting other variables, and one naming its variable only at runtime.
@@ -1779,6 +2038,11 @@ class PackageBoundarySnippet(PathEnumeration):
     UNLISTED_IMPORT = LOWER_DISTRIBUTION / "src" / "basstler" / "low" / "upward.py"
     """
     The lower distribution importing the higher one.
+    """
+
+    IMPORT_FORMS = DIRECTORY / "import-forms" / "import_forms.py"
+    """
+    A file outside both distributions holding every form of import statement.
     """
 
 
@@ -2018,6 +2282,11 @@ class SuiteInstallProgram(PathEnumeration):
     FAILING = DIRECTORY / "failing_install.py"
     """
     Prints why it failed and exits with an error.
+    """
+
+    PRINTING_DIRECTORY = DIRECTORY / "printing_directory_install.py"
+    """
+    Prints the directory it runs in.
     """
 
 

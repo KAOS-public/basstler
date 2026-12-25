@@ -10,7 +10,9 @@ import subprocess
 import pytest
 
 import basstler.stack.__main__
+from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode
+from basstler.git.command_options import GitOption
 from basstler.github.states import CombinedCheckState
 from basstler.locations import ProjectLocation
 from basstler.stack.__main__ import Command, CommandOption
@@ -18,11 +20,13 @@ from basstler.github.stack_configuration import StackSetting
 from basstler.stack.exceptions import OwnRemoteNotFoundError
 from basstler.stack.model import PullRequest
 from basstler.stack.promotion_link import PromotionLink
-from basstler.stack.report import StackReport, StatusColumn
+from basstler.stack.report import MergeVerdict, StackReport, StatusColumn
 from basstler.stack.settings import PrintedConfiguration
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName, StackBranch, StackLabel
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 from .dataset import (
@@ -330,6 +334,37 @@ def test_the_status_table_shows_the_verdict_over_each_branch_s_checks(
     assert (
         row[heading.index(StatusColumn.CHECKS) :].split()[0]
         == CombinedCheckState.FAILURE
+    )
+
+
+# %% whether each branch would merge
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_merge_git_cannot_try_is_unknown_for_the_reason_git_gives(
+    fork_checkout: ForkCheckout,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    A git too old to try it is not a reference that is missing.
+
+    What git says is shown without the session's token, here part of it.
+    """
+    monkeypatch.chdir(fork_checkout.git.working_directory)
+    fork_checkout.run_git("branch", StackBranch.FEATURE)
+    fork_checkout.commit_on(
+        branch=StackBranch.FEATURE, name="a-file", content="a change\n"
+    )
+    monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, "unknown rev --write-tree")
+    refused = fork_checkout.git.attempt("merge-tree", GitOption.WRITE_TREE, "a", "b")
+
+    StackReport(stack=build([a_ready_branch_whose_checks_failed()])).print_check()
+
+    assert (
+        f"{MergeVerdict.UNKNOWN} ({refused.error_output.strip()})"
+        in capsys.readouterr().out
     )
 
 

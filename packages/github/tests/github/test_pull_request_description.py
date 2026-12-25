@@ -167,3 +167,38 @@ def test_a_heading_of_the_description_s_own_that_starts_like_the_promotion_headi
     )
 
     assert written.startswith(prose.rstrip())
+
+
+# %% a description edited in the browser
+
+
+def edited_in_the_browser(*, text: str) -> PullRequestDescription:
+    """
+    :param text: A description as a pass wrote it.
+    :return: It as GitHub returns it once a person saved it from the browser, which ends
+        every line with a carriage return and a line feed.
+    """
+    return PullRequestDescription(text=text.replace("\n", "\r\n"))
+
+
+def test_the_upstream_link_is_read_from_a_description_edited_in_the_browser():
+    """
+    The upstream link is read from a description edited in the browser.
+    """
+    link = an_upstream_link()
+    linked = PullRequestDescription(text=PromotionSampleText.PROSE).add_upstream_link(
+        link=link
+    )
+
+    assert edited_in_the_browser(text=linked).upstream_link == link.url
+
+
+def test_the_prose_of_a_description_edited_in_the_browser_leaves_out_the_sections():
+    """
+    The prose of a description edited in the browser leaves out the sections.
+    """
+    promoted = PullRequestDescription(
+        text=PromotionSampleText.PROSE
+    ).add_promotion_link(url=PromotionSampleText.FIRST_LINK)
+
+    assert edited_in_the_browser(text=promoted).prose == PromotionSampleText.PROSE
