@@ -803,6 +803,11 @@ class DatasetLocation(PathEnumeration):
     A rules file in which two rules share an id.
     """
 
+    HUB_FILES = DIRECTORY / "hub-files"
+    """
+    Hub files a person wrote by hand, each with a slip in its list of repositories.
+    """
+
     SITE_PLANS = DIRECTORY / "site-plans"
     """
     A ``plans`` directory as the notes branch carries it: two valid plans, one whose

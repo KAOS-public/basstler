@@ -34,6 +34,7 @@ from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
 from basstler.plan_site.exceptions import (
     MalformedHubEntryError,
+    MalformedHubListError,
     MissingHubFileKeyError,
     PlansCheckoutFailedError,
     RegistryUnreadableError,
@@ -206,9 +207,10 @@ class PlanHub:
     repository records.
     """
 
-    repositories: list[str] = field(default_factory=list)
+    repositories: list[Any] = field(default_factory=list)
     """
-    Every ``owner/repo`` whose plans the site shows, in the order they are shown.
+    Every ``owner/repo`` whose plans the site shows, in the order they are shown, and
+    whatever else the file lists by mistake.
     """
 
     site_url: str | None = None
@@ -240,43 +242,59 @@ class PlanHub:
         :param data: The parsed hub file.
         :return: The hub it describes.
         :raises MissingHubFileKeyError: If the file names no registry.
+        :raises MalformedHubListError: If its repositories are no list.
         """
         if HubFileKey.REGISTRY not in data:
             raise MissingHubFileKeyError(
                 hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY
             )
+        listed = data.get(HubFileKey.REPOSITORIES) or []
+        if not isinstance(listed, list):
+            raise MalformedHubListError(
+                hub_path=SiteProjectLocation.PLAN_HUB, listed=listed
+            )
         return cls(
             registry=data[HubFileKey.REGISTRY],
-            repositories=cls.distinct_names(
-                names=data.get(HubFileKey.REPOSITORIES) or []
-            ),
+            repositories=cls.distinct_entries(entries=listed),
             site_url=data.get(HubFileKey.SITE_URL),
             notes_branch=data.get(HubFileKey.NOTES_BRANCH)
             or PersonalNotesSetting.BRANCH.default,
         )
 
     @staticmethod
-    def distinct_names(*, names: list[str]) -> list[str]:
+    def names_a_repository(*, entry: Any) -> bool:
         """
-        :param names: What a hub file lists, each as ``owner/repo`` unless it is
+        :param entry: One entry of a hub file's list, as its YAML reads.
+        :return: Whether it is an ``owner/repo``.
+        """
+        return isinstance(entry, str) and Repository.is_full_name(text=entry)
+
+    @classmethod
+    def distinct_entries(cls, *, entries: list[Any]) -> list[Any]:
+        """
+        :param entries: What a hub file lists, each as ``owner/repo`` unless it is
             malformed.
         :return: Each repository once, as it is spelled first, and each malformed entry
             as it is; a further spelling of a repository is warned about.
         """
-        listed_names: dict[Repository | str, str] = {}
-        for name in names:
-            listed_name = listed_names.setdefault(
-                Repository.parse(text=name)
-                if Repository.is_full_name(text=name)
-                else name,
-                name,
-            )
-            if listed_name != name:
+        distinct = []
+        listed_names: dict[Repository, str] = {}
+        for entry in entries:
+            if not cls.names_a_repository(entry=entry):
+                distinct.append(entry)
+                continue
+            repository = Repository.parse(text=entry)
+            if repository not in listed_names:
+                listed_names[repository] = entry
+                distinct.append(entry)
+                continue
+            listed_name = listed_names[repository]
+            if listed_name != entry:
                 logger.warning(
-                    f"{SiteProjectLocation.PLAN_HUB.as_posix()} lists {listed_name} and {name}, "
+                    f"{SiteProjectLocation.PLAN_HUB.as_posix()} lists {listed_name} and {entry}, "
                     f"which are one repository; it is shown once, as {listed_name}."
                 )
-        return list(listed_names.values())
+        return distinct
 
     @classmethod
     def from_yaml(cls, *, text: str | None) -> PlanHub | None:
@@ -401,7 +419,7 @@ class PlanHub:
         :raises MalformedHubEntryError: If an entry names no repository.
         """
         for entry in self.repositories:
-            if not Repository.is_full_name(text=entry):
+            if not self.names_a_repository(entry=entry):
                 raise MalformedHubEntryError(
                     hub_path=SiteProjectLocation.PLAN_HUB, entry=entry
                 )
@@ -415,7 +433,7 @@ class PlanHub:
         return tuple(
             Repository.parse(text=entry)
             for entry in self.repositories
-            if Repository.is_full_name(text=entry)
+            if self.names_a_repository(entry=entry)
         )
 
     @property
@@ -442,11 +460,9 @@ class PlanHub:
     def differs_from(self, *, path: Path) -> bool:
         """
         :param path: A hub file, which may not exist.
-        :return: Whether it says something else than this one, however it is laid out.
+        :return: Whether writing this one there changes it.
         """
-        return not path.is_file() or yaml.safe_load(
-            TextFile(path=path).read()
-        ) != yaml.safe_load(self.to_text())
+        return not path.is_file() or TextFile(path=path).read() != self.to_text()
 
 
 @dataclass(frozen=True, kw_only=True)

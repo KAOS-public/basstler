@@ -209,17 +209,19 @@ class WorkOpener:
         """
         Create the item's branch and draft pull request, record both on the item, and
         record the code review its pull request is owed. A pull request the remote
-        declines or does not answer leaves the published branch but not the manifest;
-        every other refusal leaves nothing behind.
+        declines or does not answer leaves the published branch; a refused save leaves
+        the pull request too. Every other refusal leaves nothing behind.
 
         :param request: The work to open.
         :param pull_request_opener: What creates the pull request, defaulting to GitHub.
         :raises UnknownItemError: If the plan does not track the item yet.
+        :raises ItemInBracketsError: If the item is not written over lines of its own.
         :raises PullRequestDetailsMissingError: If it must create a pull request but was
             given nothing to create one from.
         :raises BranchAlreadyPublishedError: If the branch already exists on the remote.
         :raises PullRequestRefusedError: If the pull request could not be created.
         :raises PullRequestUnconfirmedError: If GitHub did not answer the creation.
+        :raises PlanSaveRefusedError: If the edited plan breaks a rule or a size limit.
         :return: What was opened.
         """
         opener = pull_request_opener or GitHubPullRequestOpener()
