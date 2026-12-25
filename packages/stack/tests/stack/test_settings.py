@@ -206,7 +206,7 @@ def test_notes_that_cannot_be_reached_leave_the_defaults_with_a_warning(
 
     warning, *_ = capsys.readouterr().err.splitlines()
     assert configuration.upstream_remote == RemoteName.UPSTREAM
-    assert unreachable.as_posix() in warning
+    assert str(unreachable) in warning
 
 
 def test_the_warning_about_unread_settings_names_the_way_to_read_them(
@@ -286,7 +286,7 @@ def test_separate_notes_that_cannot_be_reached_are_warned_about(
     LayeredStackSettings().values()
 
     warning, *_ = capsys.readouterr().err.splitlines()
-    assert unreachable.as_posix() in warning
+    assert str(unreachable) in warning
 
 
 def test_separate_notes_repository_without_the_branch_is_no_warning(

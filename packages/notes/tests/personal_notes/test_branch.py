@@ -5,7 +5,6 @@ Tests for personal_notes/branch.py: writing the personal-notes branch.
 from __future__ import annotations
 
 import os
-import shlex
 import subprocess
 import sys
 import tempfile
@@ -51,10 +50,10 @@ from basstler.personal_notes.pointer import NOTES_REPOSITORY_POINTER_KEY
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
 
+from basstler_testing.recorded_hook_start import RecordedHookStart
 from basstler_testing.started_by_git import (
     CheckoutState,
     GitStart,
-    RecordedHookStart,
     add_linked_worktree,
 )
 from basstler_testing.constants.environment import (
@@ -71,6 +70,7 @@ from basstler_testing.constants.notes import (
 )
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.saves_during_a_push import (
+    LostNotesRemote,
     SaveDuringPush,
     run_during_the_next_push,
 )
@@ -1106,24 +1106,18 @@ def test_a_write_nobody_can_look_for_after_its_push_is_not_said_to_have_failed(
     """
     The commit arrived, and the error names it, so it can be looked for later.
     """
-    remote = notes_repository.notes_remote_path
-    unreachable = remote.with_name("unreachable.git")
-    run_during_the_next_push(
-        notes_repository,
-        monkeypatch,
-        command=SaveDuringPush.ITS_OWN_COMMIT.command_pushing_it(
-            repository=notes_repository,
-            next_command=shlex.join(["mv", remote.as_posix(), unreachable.as_posix()]),
-        ),
+    lost = LostNotesRemote.lose_during_the_next_push(
+        repository=notes_repository, monkeypatch=monkeypatch
     )
 
     with pytest.raises(NotesPushUnconfirmedError) as raised:
         write_a_note(notes_repository)
 
+    lost.find_again()
     assert raised.value == NotesPushUnconfirmedError(
         branch=ScratchBranch.PERSONAL_NOTES,
-        remote=str(remote),
-        commit=GitCommandRunner(working_directory=unreachable).commit_at(
+        remote=str(lost.remote),
+        commit=GitCommandRunner(working_directory=lost.remote).commit_at(
             reference=ScratchBranch.PERSONAL_NOTES
         ),
     )

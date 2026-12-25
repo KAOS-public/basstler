@@ -5,7 +5,6 @@ notes branch.
 
 from __future__ import annotations
 
-import shlex
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
@@ -31,10 +30,7 @@ from basstler_testing.executable_stubs import (
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
 )
-from basstler_testing.saves_during_a_push import (
-    SaveDuringPush,
-    run_during_the_next_push,
-)
+from basstler_testing.saves_during_a_push import LostNotesRemote
 from basstler_testing.scratch_repository import ScratchRepository
 
 # %% the notes branch
@@ -205,15 +201,8 @@ def test_an_edit_that_may_have_arrived_is_not_said_to_have_failed(
     """
     The push arrives, git reports it as failed, and nobody can look.
     """
-    remote = rules_repository.notes_remote_path
-    unreachable = remote.with_name("unreachable.git")
-    run_during_the_next_push(
-        rules_repository,
-        monkeypatch,
-        command=SaveDuringPush.ITS_OWN_COMMIT.command_pushing_it(
-            repository=rules_repository,
-            next_command=shlex.join(["mv", remote.as_posix(), unreachable.as_posix()]),
-        ),
+    LostNotesRemote.lose_during_the_next_push(
+        repository=rules_repository, monkeypatch=monkeypatch
     )
 
     with pytest.raises(NotesPushUnconfirmedError):

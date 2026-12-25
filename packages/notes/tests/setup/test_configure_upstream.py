@@ -228,7 +228,7 @@ def test_naming_an_upstream_stops_when_the_earlier_settings_cannot_be_read(
     )
 
     refusal = PersonalNotesWriteRefusedError(
-        detail=f"{NotesRepositoryNotReachedError(remote=unreadable.as_posix())}"
+        detail=f"{NotesRepositoryNotReachedError(remote=str(unreadable))}"
     )
     assert (status, capsys.readouterr().err) == (1, f"{refusal}\n")
 

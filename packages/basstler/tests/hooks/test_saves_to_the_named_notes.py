@@ -61,10 +61,10 @@ from basstler_testing.scratch_repository import (
     GitIdentity,
     ScratchRepository,
 )
+from basstler_testing.recorded_hook_start import RecordedHookStart
 from basstler_testing.started_by_git import (
     CheckoutState,
     GitStart,
-    RecordedHookStart,
     add_linked_worktree,
 )
 
