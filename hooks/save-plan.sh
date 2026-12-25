@@ -10,8 +10,9 @@ set -euo pipefail
 # The save carries only what the session changed since it read the plan: each
 # top-level field, item and the roadmap the session changed is applied onto the
 # branch as it is now, and the save is refused when another writer changed the
-# same part since. A push the branch rejects because it moved meanwhile is
-# repeated from the fetch, up to --attempts times.
+# same part since, or a field or the roadmap of a plan this save would remove. A
+# push the branch rejects because it moved meanwhile is repeated from the fetch,
+# up to --attempts times.
 #
 # Usage: save-plan.sh <plan-id> --manifest <plan.yaml> --roadmap <roadmap.md>
 #                     [--read-at <commit>] [--attempts <count>]
