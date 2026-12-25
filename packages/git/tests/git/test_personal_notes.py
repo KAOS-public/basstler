@@ -5,6 +5,8 @@ branch.
 
 from __future__ import annotations
 
+import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -195,6 +197,25 @@ def test_the_upstream_serves_the_branch_where_the_configured_remote_does_not_exi
     recovered.fetch()
 
     assert recovered.serving_remote() == str(configured)
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="only Linux allows any bytes in a file's name"
+)
+def test_a_remote_whose_path_is_not_utf_8_serves_the_branch(
+    notes_repository: ScratchRepository,
+):
+    """
+    Git takes any bytes in an address.
+    """
+    remote = notes_repository.notes_remote_path
+    renamed = remote.rename(remote.with_name(os.fsdecode(b"caf\xe9.git")))
+    notes_repository.add_remote(name="notes", url=str(renamed))
+    notes_repository.resolve_notes_remote_to(remote=Path("notes"))
+    branch = notes_branch(notes_repository)
+
+    assert branch.fetch() == "notes"
+    assert branch.text_of(path=NOTES_FILE) == "- a rule"
 
 
 def advance_notes(repository: ScratchRepository) -> str:

@@ -265,7 +265,9 @@ class PersonalNotesBranch:
         address = CredentialRedaction.from_environment().redacted(
             text=self.git.remote_address(remote=remote)
         )
-        digest = hashlib.sha256(address.encode(UTF_8)).hexdigest()
+        digest = hashlib.sha256(
+            address.encode(UTF_8, errors="surrogateescape")
+        ).hexdigest()
         return f"{NotesSourceReference.ADDRESSES}/{digest}"
 
     def serving_remote(self) -> str:

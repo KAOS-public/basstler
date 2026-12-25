@@ -4,6 +4,8 @@ Tests for personal_notes/branch.py: writing the personal-notes branch.
 
 from __future__ import annotations
 
+import os
+import sys
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
@@ -646,6 +648,32 @@ def test_notes_fetched_before_are_not_pushed_to_a_repository_named_since(
 
     assert raised.value.attempted_remotes == (str(empty_remote),)
     assert RemoteSubcommand.PUSH not in [call[0] for call in git_calls]
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="only Linux allows any bytes in a file's name"
+)
+def test_notes_are_saved_to_a_remote_whose_path_is_not_utf_8(
+    notes_repository: ScratchRepository,
+):
+    """
+    Git takes any bytes in an address.
+    """
+    remote = notes_repository.notes_remote_path
+    renamed = remote.rename(remote.with_name(os.fsdecode(b"caf\xe9.git")))
+    notes_repository.add_remote(name="notes", url=str(renamed))
+    notes_repository.resolve_notes_remote_to(remote=Path("notes"))
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+
+    outcome = NotesBranchWriter(branch=branch, has_fetched_notes=True).write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
+    )
+
+    assert outcome == NotesWriteOutcome.PUSHED
+    branch.fetch()
+    assert branch.text_of(path=NOTES_FILE) == "- another rule"
 
 
 def test_nothing_is_saved_beside_a_pointer_fetched_before(notes_repository):
