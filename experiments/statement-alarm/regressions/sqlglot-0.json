@@ -1979,5 +1979,459 @@
    "tests/test_optimizer.py::TestOptimizer::test_optimize_correlated_all",
    "tests/test_optimizer.py::TestOptimizer::test_unnest_subqueries"
   ]
+ },
+ "14f79fe818bd5a2dbe5743fcc88ab05acb9a1055": {
+  "date": "2026-11-11",
+  "title": "fix(optimizer): preserve merged keys in chained USING joins [CODEX] (#8992)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 147,
+  "probed": {
+   "2026-11-10": "failed",
+   "2026-11-09": "failed",
+   "2026-11-05": "failed",
+   "2026-10-26": "failed",
+   "2026-09-21": "failed",
+   "2026-06-05": "did not run"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_columns",
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_columns_using_after_outer_join"
+  ]
+ },
+ "6bff65f64f943e64d08be11965d77f4a81386b0b": {
+  "date": "2026-11-11",
+  "title": "fix(optimizer): preserve NULL semantics when unnesting IN subqueries (#8990)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 144,
+  "probed": {
+   "2026-11-10": "failed",
+   "2026-11-09": "failed",
+   "2026-11-05": "failed",
+   "2026-10-23": "failed",
+   "2026-09-21": "failed",
+   "2026-06-04": "did not run"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_optimize_uncorrelated_in_nulls",
+   "tests/test_optimizer.py::TestOptimizer::test_unnest_subqueries"
+  ]
+ },
+ "c14c9698e28527103b8a5cfe1c183d1334291d98": {
+  "date": "2026-11-10",
+  "title": "feat(teradata): parse TITLE display headings [CODEX] (#8974)",
+  "tests": [
+   "tests/dialects/test_teradata.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {
+   "2026-11-10": "failed",
+   "2026-11-09": "failed",
+   "2026-11-04": "failed",
+   "2026-10-23": "failed",
+   "2026-09-18": "failed",
+   "2026-06-03": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_teradata.py::TestTeradata::test_title"
+  ]
+ },
+ "69220135b19802256402fde01bd34f35034db69d": {
+  "date": "2026-11-10",
+  "title": "fix(postgres): preserve omitted REGEXP_REPLACE replacement [CODEX] (#8969)",
+  "tests": [
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-11-04": "failed",
+   "2026-10-22": "failed",
+   "2026-09-17": "failed",
+   "2026-06-02": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_regexp_replace_omitted_replacement"
+  ]
+ },
+ "e3963f55bb49a335e23cdfb14f991f0aae4472b4": {
+  "date": "2026-11-09",
+  "title": "fix(spark): handle a 0 start and a negative length in SUBSTRING for DuckDB [CLAUDE] (#8966)",
+  "tests": [
+   "tests/dialects/test_spark.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-11-04": "failed",
+   "2026-10-22": "failed",
+   "2026-09-17": "failed",
+   "2026-06-01": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_spark.py::TestSpark::test_spark"
+  ]
+ },
+ "5a8f4686b536050a9be0b337be9b55cab26c0cb6": {
+  "date": "2026-11-09",
+  "title": "fix: preserve safe division guards for typed integers (#8950)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-11-06": "failed",
+   "2026-11-04": "failed",
+   "2026-10-22": "failed",
+   "2026-09-16": "failed",
+   "2026-05-28": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_safe_div"
+  ]
+ },
+ "19d1cc7ea29224cd9adcdbf59bf5dedd6ae5c6d2": {
+  "date": "2026-11-09",
+  "title": "fix(sqlite): transpile DATE_SUB to DATE with a negated modifier [CLAUDE] (#8931)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-11-06": "failed",
+   "2026-11-03": "failed",
+   "2026-10-22": "failed",
+   "2026-09-15": "failed",
+   "2026-05-28": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_sqlite"
+  ]
+ },
+ "b0322790534dfcbd51f8d6bba3fb48e6e811e45f": {
+  "date": "2026-11-09",
+  "title": "fix(postgres): report unsupported star EXCEPT (#8933)",
+  "tests": [
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-11-05": "failed",
+   "2026-11-02": "failed",
+   "2026-10-21": "failed",
+   "2026-09-14": "failed",
+   "2026-05-27": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_star_except"
+  ]
+ },
+ "ff1c85d05f90008582582209801e901a2bbbf394": {
+  "date": "2026-11-09",
+  "title": "fix(teradata): set NORMALIZATION_STRATEGY to CASE_INSENSITIVE (#8940)",
+  "tests": [
+   "tests/test_lineage.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-11-05": "failed",
+   "2026-11-02": "failed",
+   "2026-10-21": "failed",
+   "2026-09-14": "failed",
+   "2026-05-25": "failed"
+  },
+  "repaired": [
+   "tests/test_lineage.py::TestLineage::test_lineage_normalize"
+  ]
+ },
+ "8a06b18aa63de673c7ad4f2fd304d68e87438573": {
+  "date": "2026-11-09",
+  "title": "fix(presto): preserve DATE_TRUNC input type when transpiling to DuckDB (#8945)",
+  "tests": [
+   "tests/dialects/test_presto.py"
+  ],
+  "regressions": {},
+  "ran": 23,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-11-05": "failed",
+   "2026-11-02": "failed",
+   "2026-10-21": "failed",
+   "2026-09-11": "failed",
+   "2026-05-25": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_presto.py::TestPresto::test_date_trunc_preserves_input_type"
+  ]
+ },
+ "dae5a7c533039f6a38d160bd67f23bfcad3670e7": {
+  "date": "2026-11-09",
+  "title": "fix(sqlite): parse REINDEX as a command [CLAUDE] (#8929)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-11-04": "failed",
+   "2026-11-02": "failed",
+   "2026-10-21": "failed",
+   "2026-09-11": "failed",
+   "2026-05-22": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_reindex"
+  ]
+ },
+ "b74097a1abddbdfefdf1ec4f470e4ea71bfddbc5": {
+  "date": "2026-11-06",
+  "title": "fix(tokenizer): parse SAVEPOINT and RELEASE as commands (#8920)",
+  "tests": [
+   "tests/test_transpile.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-11-04": "failed",
+   "2026-11-02": "failed",
+   "2026-10-20": "failed",
+   "2026-09-11": "failed",
+   "2026-05-21": "failed"
+  },
+  "repaired": [
+   "tests/test_transpile.py::TestTranspile::test_command_identity"
+  ]
+ },
+ "70315ab81b2c3d14f0e14e6abfb81ca47731e070": {
+  "date": "2026-11-06",
+  "title": "feat(snowflake): support ignore grants (#8917)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 113,
+  "probed": {
+   "2026-11-05": "failed",
+   "2026-11-04": "failed",
+   "2026-10-31": "failed",
+   "2026-10-20": "failed",
+   "2026-09-10": "failed",
+   "2026-05-20": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_create_view_ignore_grants"
+  ]
+ },
+ "4f4674e9b54f1e519af477e04dc3075f0d0dc13a": {
+  "date": "2026-11-06",
+  "title": "fix(hive): support PARTITION BY EXCLUDING in windows (#8912)",
+  "tests": [
+   "tests/dialects/test_dialect.py"
+  ],
+  "regressions": {},
+  "ran": 111,
+  "probed": {
+   "2026-11-05": "failed",
+   "2026-11-04": "failed",
+   "2026-10-30": "failed",
+   "2026-10-20": "failed",
+   "2026-09-09": "did not run",
+   "2026-05-19": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_partition_by_excluding"
+  ]
+ },
+ "8b0e00d41a20a5b6e278c0b1f44455f998d6b691": {
+  "date": "2026-11-05",
+  "title": "cleanup",
+  "tests": [
+   "tests/dialects/test_starrocks.py",
+   "tests/test_generator.py"
+  ],
+  "regressions": {
+   "b33976b6d5395044dc521ed7efcaba8325cb8c77": {
+    "date": "2026-11-05",
+    "title": "fix(duckdb): align Snowflake TIME_SLICE transpilation to epoch origin (#8899)",
+    "tests": [
+     "tests/test_generator.py::TestGenerator::test_time_slice_origin"
+    ],
+    "same failure": true,
+    "message": "AssertionError: \"SELECT TIME_SLICE(dt, 7, DAY, '0001-01-01')\" != 'SELECT TIME_SLICE(dt, 7, DAY)'\n- SELECT TIME_SLICE(dt, 7, DAY, '0001-01-01')\n?                             --------------\n+ SELECT TIME_SLICE(dt, 7, DAY)",
+    "message at the change": "AssertionError: \"SELECT TIME_SLICE(dt, 7, DAY, '0001-01-01')\" != 'SELECT TIME_SLICE(dt, 7, DAY)'\n- SELECT TIME_SLICE(dt, 7, DAY, '0001-01-01')\n?                             --------------\n+ SELECT TIME_SLICE(dt, 7, DAY)"
+   }
+  },
+  "ran": 36,
+  "probed": {
+   "2026-11-04": "passed"
+  },
+  "repaired": [
+   "tests/dialects/test_starrocks.py::TestStarrocks::test_time_slice_origin_roundtrip",
+   "tests/test_generator.py::TestGenerator::test_time_slice_origin"
+  ]
+ },
+ "8a0b36a1229d40e67b42f2c4627bca5306077c02": {
+  "date": "2026-11-05",
+  "title": "fix(databricks): drop timestamp precision Databricks doesn't support [CLAUDE] (#8905)",
+  "tests": [
+   "tests/dialects/test_databricks.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-11-04": "failed",
+   "2026-10-29": "failed",
+   "2026-10-19": "failed",
+   "2026-09-07": "failed",
+   "2026-05-16": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_databricks.py::TestDatabricks::test_timestamp_precision"
+  ]
+ },
+ "3c90c25c06e12070bac56eafb02d44d4bf546cb3": {
+  "date": "2026-11-04",
+  "title": "fix(duckdb): distinguish top-n min and max aggregates (#8896)",
+  "tests": [
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "probed": {
+   "2026-11-04": "failed",
+   "2026-11-02": "failed",
+   "2026-10-28": "failed",
+   "2026-10-16": "failed",
+   "2026-09-03": "failed",
+   "2026-05-12": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_min_max"
+  ]
+ },
+ "87db60bfed0b67e1e1cb28fea5568cddc76042d9": {
+  "date": "2026-11-04",
+  "title": "fix(optimizer): preserve outer aliases in BY NAME set operations",
+  "tests": [
+   "tests/test_expressions.py"
+  ],
+  "regressions": {},
+  "ran": 79,
+  "probed": {
+   "2026-11-03": "failed",
+   "2026-11-02": "failed",
+   "2026-10-27": "failed",
+   "2026-10-15": "failed",
+   "2026-08-31": "failed",
+   "2026-05-11": "failed"
+  },
+  "repaired": [
+   "tests/test_expressions.py::TestExprs::test_named_selects_long_by_name_chain"
+  ]
+ },
+ "d06bde08386831f42d6b3d4c881f3f1cf962c36c": {
+  "date": "2026-11-02",
+  "title": "cleanup",
+  "tests": [
+   "tests/dialects/test_duckdb.py",
+   "tests/dialects/test_postgres.py",
+   "tests/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 178,
+  "probed": {},
+  "repaired": []
+ },
+ "c39005c3438ef7d64930666e98824de242462682": {
+  "date": "2026-11-02",
+  "title": "fix(bigquery): escape backticks and backslashes in quoted identifiers (#8863)",
+  "tests": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "probed": {
+   "2026-11-02": "failed",
+   "2026-10-30": "failed",
+   "2026-10-26": "failed",
+   "2026-10-14": "failed",
+   "2026-08-26": "failed",
+   "2026-05-07": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_bigquery"
+  ]
+ },
+ "c9e673a2f18952ab82ed93b1fd34f3691161e5a6": {
+  "date": "2026-11-02",
+  "title": "clean up _replace_tables",
+  "tests": [
+   "tests/test_expressions.py"
+  ],
+  "regressions": {},
+  "ran": 77,
+  "probed": {
+   "2026-11-02": "failed",
+   "2026-10-29": "failed",
+   "2026-10-26": "failed",
+   "2026-10-14": "failed",
+   "2026-08-25": "failed",
+   "2026-05-07": "failed"
+  },
+  "repaired": [
+   "tests/test_expressions.py::TestExprs::test_replace_tables_builtin_parent",
+   "tests/test_expressions.py::TestExprs::test_replace_tables_function_copy"
+  ]
+ },
+ "518a36a505639b0f7225bca6a3f196ef87cc4670": {
+  "date": "2026-11-02",
+  "title": "cleanup",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 134,
+  "probed": {},
+  "repaired": []
+ },
+ "90659e63fc8f3c4626f41b162961210b9d619fe4": {
+  "date": "2026-11-02",
+  "title": "fix(parser): support PIVOT after a VALUES table in FROM (#8876)",
+  "tests": [
+   "tests/dialects/test_dialect.py",
+   "tests/dialects/test_redshift.py"
+  ],
+  "regressions": {},
+  "ran": 130,
+  "probed": {
+   "2026-10-30": "failed",
+   "2026-10-29": "failed",
+   "2026-10-26": "failed",
+   "2026-10-13": "failed",
+   "2026-08-22": "did not run",
+   "2026-05-06": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_values_with_pivot",
+   "tests/dialects/test_redshift.py::TestRedshift::test_values"
+  ]
  }
 }

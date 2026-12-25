@@ -643,5 +643,367 @@
    "tests/dialects/test_doris.py::TestDoris::test_time",
    "tests/dialects/test_doris.py::TestDoris::test_type_aliases"
   ]
+ },
+ "85dcfab5b2af3b101d55f09c72bd7ede3f6895b9": {
+  "date": "2026-12-01",
+  "title": "fix(optimizer): preserve date and interval arithmetic order (#9421)",
+  "tests": [
+   "tests/dialects/test_postgres.py",
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 234,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-26": "failed",
+   "2026-11-23": "failed",
+   "2026-11-16": "failed",
+   "2026-10-23": "failed",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_date_interval_timestamp",
+   "tests/test_optimizer.py::TestOptimizer::test_simplify",
+   "tests/test_optimizer.py::TestOptimizer::test_simplify_interval_addition_without_types"
+  ]
+ },
+ "a4c3e5e5b90e994b3a3fb7e1eb73a88940de3f9a": {
+  "date": "2026-11-30",
+  "title": "fix(sqlite): compare dates with interval arithmetic results as datetimes (#9419)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 59,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-26": "failed",
+   "2026-11-23": "failed",
+   "2026-11-16": "failed",
+   "2026-10-22": "failed",
+   "2026-07-30": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_date_timestamp_comparison"
+  ]
+ },
+ "2c7c416314cbb366acc30af253f48dff1474f53a": {
+  "date": "2026-11-30",
+  "title": "fix(postgres)!: preserve LIKE function argument order [CODEX] (#9416)",
+  "tests": [
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 54,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-26": "failed",
+   "2026-11-23": "failed",
+   "2026-11-16": "failed",
+   "2026-10-22": "failed",
+   "2026-07-30": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_postgres"
+  ]
+ },
+ "eef45a566c8cf764dff6a20ca7068e3cdab33b08": {
+  "date": "2026-11-27",
+  "title": "fix(doris): preserve PostgreSQL ARRAY_AGG null semantics [CODEX] (#9399)",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "probed": {
+   "2026-11-26": "failed",
+   "2026-11-25": "failed",
+   "2026-11-20": "failed",
+   "2026-11-16": "failed",
+   "2026-10-22": "failed",
+   "2026-07-30": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_array_agg"
+  ]
+ },
+ "ba0651085c690b8b49e9b9dba2f4a37dbb9055e0": {
+  "date": "2026-11-26",
+  "title": "fix(postgres): infer integer literal types by value (#9373)",
+  "tests": [
+   "tests/dialects/test_postgres.py",
+   "tests/dialects/test_redshift.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "probed": {
+   "2026-11-26": "failed",
+   "2026-11-25": "failed",
+   "2026-11-20": "failed",
+   "2026-11-16": "failed",
+   "2026-10-21": "failed",
+   "2026-07-28": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_postgres",
+   "tests/dialects/test_redshift.py::TestRedshift::test_redshift"
+  ]
+ },
+ "0a27bf8a5d05e0ea7e0c75ff149339c3be46d6cd": {
+  "date": "2026-11-26",
+  "title": "fix(clickhouse): parse usernames in view DEFINER clauses (#9382)",
+  "tests": [
+   "tests/dialects/test_clickhouse.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-20": "failed",
+   "2026-11-13": "failed",
+   "2026-10-21": "failed",
+   "2026-07-28": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_sql_security"
+  ]
+ },
+ "e35d4651ac99cca5cb99b9850ecb7e6354568d44": {
+  "date": "2026-11-26",
+  "title": "fix(tsql): translate PostgreSQL DOW and DOY extraction [CODEX] (#9376)",
+  "tests": [
+   "tests/dialects/test_tsql.py"
+  ],
+  "regressions": {},
+  "ran": 67,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-20": "failed",
+   "2026-11-13": "failed",
+   "2026-10-21": "failed",
+   "2026-07-28": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_tsql.py::TestTSQL::test_extract_dow_doy",
+   "tests/dialects/test_tsql.py::TestTSQL::test_extract_dow_doy_session_timezone"
+  ]
+ },
+ "8f5853c539dec75eb6f55ad79bf678ba4ee91a23": {
+  "date": "2026-11-25",
+  "title": "fix(trino): quote reserved keywords used as identifiers (#9367)",
+  "tests": [
+   "tests/dialects/test_trino.py",
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 209,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-19": "failed",
+   "2026-11-13": "failed",
+   "2026-10-20": "failed",
+   "2026-07-27": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_trino.py::TestTrino::test_current_path",
+   "tests/dialects/test_trino.py::TestTrino::test_group_by_auto",
+   "tests/dialects/test_trino.py::TestTrino::test_reserved_keyword_identifiers",
+   "tests/test_optimizer.py::TestOptimizer::test_merge_subqueries",
+   "tests/test_optimizer.py::TestOptimizer::test_pushdown_projection",
+   "tests/test_optimizer.py::TestOptimizer::test_unnest_trino_group_by_auto"
+  ]
+ },
+ "785366d6d18421914385bfb78acbd6f87fa1d4b2": {
+  "date": "2026-11-25",
+  "title": "fix(doris): generate native null ordering in ORDER BY (#9361)",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-19": "failed",
+   "2026-11-13": "failed",
+   "2026-10-20": "failed",
+   "2026-07-27": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_doris",
+   "tests/dialects/test_doris.py::TestDoris::test_identity"
+  ]
+ },
+ "a0baa2200b77617ece1b7de94b5333a250287861": {
+  "date": "2026-11-25",
+  "title": "fix(duckdb): preserve zero-based offsets for named UNNEST values (#9357)",
+  "tests": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-23": "failed",
+   "2026-11-19": "failed",
+   "2026-11-13": "failed",
+   "2026-10-20": "failed",
+   "2026-07-24": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_unnest_with_offset"
+  ]
+ },
+ "7b7c52660675501ddf4c5d04c5b9d9fbda124b4c": {
+  "date": "2026-11-25",
+  "title": "fix(spark): preserve STRING_AGG ordering on older runtimes (#9325)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_databricks.py",
+   "tests/dialects/test_duckdb.py",
+   "tests/dialects/test_postgres.py",
+   "tests/dialects/test_redshift.py",
+   "tests/dialects/test_snowflake.py",
+   "tests/dialects/test_spark.py",
+   "tests/dialects/test_sqlite.py",
+   "tests/dialects/test_trino.py"
+  ],
+  "regressions": {},
+  "ran": 498,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-23": "failed",
+   "2026-11-19": "failed",
+   "2026-11-12": "failed",
+   "2026-10-20": "failed",
+   "2026-07-24": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_string_agg",
+   "tests/dialects/test_databricks.py::TestDatabricks::test_listagg_default_separator",
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_duckdb",
+   "tests/dialects/test_postgres.py::TestPostgres::test_string_agg_spark_versions",
+   "tests/dialects/test_redshift.py::TestRedshift::test_listagg_comments",
+   "tests/dialects/test_redshift.py::TestRedshift::test_listagg_default_separator",
+   "tests/dialects/test_redshift.py::TestRedshift::test_redshift",
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_listagg",
+   "tests/dialects/test_spark.py::TestSpark::test_spark",
+   "tests/dialects/test_sqlite.py::TestSQLite::test_group_concat_null_separator",
+   "tests/dialects/test_trino.py::TestTrino::test_listagg"
+  ]
+ },
+ "e14b510233aa95c607cd2b892cc8ff114cc249b2": {
+  "date": "2026-11-24",
+  "title": "fix(bigquery): translate ISO week and year extraction (#9344)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_dialect.py"
+  ],
+  "regressions": {},
+  "ran": 191,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-23": "failed",
+   "2026-11-19": "failed",
+   "2026-11-12": "failed",
+   "2026-10-19": "failed",
+   "2026-07-24": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_week"
+  ]
+ },
+ "7576807fa36163b3f2e52921bbd2ce7c4da6f197": {
+  "date": "2026-11-24",
+  "title": "fix(expressions): preserve IS NOT predicates in the expression builder [CODEX] (#9340)",
+  "tests": [
+   "tests/test_build.py",
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 177,
+  "probed": {
+   "2026-11-23": "failed",
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-12": "failed",
+   "2026-10-19": "failed",
+   "2026-07-22": "did not run"
+  },
+  "repaired": [
+   "tests/test_build.py::TestBuild::test_build",
+   "tests/test_optimizer.py::TestOptimizer::test_optimize_built_is_not"
+  ]
+ },
+ "17fd48f5a2ade9838187be1dd7662604b040be8f": {
+  "date": "2026-11-24",
+  "title": "fix(bigquery): preserve null ordering in value windows (#9323)",
+  "tests": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "regressions": {},
+  "ran": 75,
+  "probed": {
+   "2026-11-23": "failed",
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-12": "failed",
+   "2026-10-17": "failed",
+   "2026-07-22": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_null_ordering_in_value_windows"
+  ]
+ },
+ "4caae634b78b538ee91173a29c670b6576599315": {
+  "date": "2026-11-23",
+  "title": "fix(parser): recognize ORDER BY ALL in ClickHouse and Snowflake (#9332)",
+  "tests": [
+   "tests/dialects/test_dialect.py",
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 192,
+  "probed": {
+   "2026-11-23": "failed",
+   "2026-11-20": "failed",
+   "2026-11-18": "failed",
+   "2026-11-12": "failed",
+   "2026-10-16": "failed",
+   "2026-07-21": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_order_by",
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_order_by_all"
+  ]
+ },
+ "ae01f91cd6364921462b037b01f59f71207dc977": {
+  "date": "2026-11-23",
+  "title": "fix(dialects): preserve NULL elements in ARRAY_REMOVE filters [CODEX] (#9322)",
+  "tests": [
+   "tests/dialects/test_clickhouse.py",
+   "tests/dialects/test_dialect.py",
+   "tests/dialects/test_duckdb.py",
+   "tests/dialects/test_trino.py"
+  ],
+  "regressions": {},
+  "ran": 259,
+  "probed": {
+   "2026-11-23": "failed",
+   "2026-11-20": "failed",
+   "2026-11-18": "failed",
+   "2026-11-11": "failed",
+   "2026-10-16": "failed",
+   "2026-07-21": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_array_remove",
+   "tests/dialects/test_dialect.py::TestDialect::test_operators",
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_array_remove",
+   "tests/dialects/test_trino.py::TestTrino::test_array_remove"
+  ]
  }
 }

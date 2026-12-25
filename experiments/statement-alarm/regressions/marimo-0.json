@@ -1562,5 +1562,163 @@
   "repaired": [
    "tests/_environments/test_pixi.py::test_activation_waits_for_child_and_preserves_io[True]"
   ]
+ },
+ "3091494b6a90f6146b040c8f56c47127314144c5": {
+  "date": "2026-11-17",
+  "title": "Restore a notebook's stored outputs as executions (#11871)",
+  "tests": [
+   "tests/_server/host/test_editor_websocket.py",
+   "tests/_server/host/test_host_bridge.py",
+   "tests/_server/host/test_host_restore.py",
+   "tests/_server/host/test_host_staleness.py"
+  ],
+  "regressions": {},
+  "ran": 105,
+  "probed": {},
+  "repaired": []
+ },
+ "91cb83c4e2f161251f150b21dd8e669f56279997": {
+  "date": "2026-11-16",
+  "title": "fix: use the detected package manager in install hints (#11846)",
+  "tests": [
+   "tests/_ai/llm/test_impl.py",
+   "tests/_cli/test_install_hints.py",
+   "tests/_server/api/endpoints/test_ai.py",
+   "tests/_server/test_lsp.py",
+   "tests/_sql/test_engines.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "db32393c9e3d306e7d8a276e64266238db10333f": {
+  "date": "2026-11-13",
+  "title": "fix: require edit capability for SQL validation requests (#11851)",
+  "tests": [
+   "tests/_session/test_control_request_enforcement.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-10": "failed",
+   "2026-11-06": "failed",
+   "2026-11-02": "failed",
+   "2026-10-02": "failed",
+   "2026-06-23": "did not run"
+  },
+  "repaired": [
+   "tests/_session/test_control_request_enforcement.py::test_non_editor_sql_validation_is_dropped[caps0]",
+   "tests/_session/test_control_request_enforcement.py::test_non_editor_sql_validation_is_dropped[caps1]"
+  ]
+ },
+ "63b0d3bcb5d6249a664a20af15a6ca154217883b": {
+  "date": "2026-11-13",
+  "title": "fix: drop stray f-prefix in generated date chart filter (#11854)",
+  "tests": [
+   "tests/_data/test_charts.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-10": "failed",
+   "2026-11-06": "failed",
+   "2026-11-02": "failed",
+   "2026-10-01": "failed",
+   "2026-06-22": "failed"
+  },
+  "repaired": [
+   "tests/_data/test_charts.py::test_charts_altair_code",
+   "tests/_data/test_charts.py::test_date_chart_filter_is_plain_string[False]",
+   "tests/_data/test_charts.py::test_date_chart_filter_is_plain_string[True]"
+  ]
+ },
+ "44f7ee6bf0ea90740d10485a387c8ec6bef21c8d": {
+  "date": "2026-11-13",
+  "title": "fix: stop SharedMemoryStorage.read_chunked at the end of the buffer (#11852)",
+  "tests": [
+   "tests/_runtime/test_storage.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-10": "failed",
+   "2026-11-06": "failed",
+   "2026-10-29": "failed",
+   "2026-10-01": "failed",
+   "2026-06-18": "failed"
+  },
+  "repaired": [
+   "tests/_runtime/test_storage.py::TestSharedMemoryStorage::test_read_chunked_byte_length_past_end"
+  ]
+ },
+ "82a1f1d24c96b7157b6335542540d93edad68ff3": {
+  "date": "2026-11-12",
+  "title": "Require input replies to name their prompt (#11834)",
+  "tests": [
+   "tests/_ipc/test_kernel_communication.py",
+   "tests/_messaging/test_input_replies.py",
+   "tests/_messaging/test_streams.py",
+   "tests/_pyodide/test_pyodide_session.py",
+   "tests/_pyodide/test_pyodide_streams.py",
+   "tests/_session/extensions/test_extensions.py",
+   "tests/_session/managers/test_ipc.py"
+  ],
+  "regressions": {},
+  "ran": 197,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-10": "failed",
+   "2026-11-06": "did not run",
+   "2026-10-29": "did not run",
+   "2026-09-29": "did not run",
+   "2026-06-18": "did not run"
+  },
+  "repaired": [
+   "tests/_pyodide/test_pyodide_session.py::test_pyodide_session_reply_input",
+   "tests/_session/managers/test_ipc.py::TestIPCConnection::test_input_channel_direction"
+  ]
+ },
+ "d8cc6ee8c495a4511cad150729f6e54b59789332": {
+  "date": "2026-11-11",
+  "title": "fix: preserve chat prompt caching across notebook edits (#11790)",
+  "tests": [
+   "tests/_server/ai/test_prompt_caching.py",
+   "tests/_server/ai/test_prompts.py",
+   "tests/_server/ai/test_providers.py",
+   "tests/_server/api/endpoints/test_ai.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
+ },
+ "c8963a4f4644c77c7ef7bbf890dbbc3069004bfd": {
+  "date": "2026-11-10",
+  "title": "Harden the types of the host protocol (#11826)",
+  "tests": [
+   "protocols/host/conformance/test_contract.py",
+   "protocols/host/conformance/test_host.py",
+   "tests/_core/test_protocol.py",
+   "tests/_server/host/test_host_api.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "003d983cf17c3809dc15171d85b8b0f9124c241b": {
+  "date": "2026-11-10",
+  "title": "Remove the kernel interrupt endpoint (#11809)",
+  "tests": [
+   "tests/_server/api/endpoints/test_execution.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "probed": {},
+  "repaired": []
  }
 }

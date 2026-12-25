@@ -385,5 +385,242 @@
   "repaired": [
    "sympy/solvers/tests/test_solveset.py::test_issue_23254"
   ]
+ },
+ "2ab88a235492ff3805a1fc2fe033147df403a78c": {
+  "date": "2026-12-14",
+  "title": "Improve free-group word operations and correct polycyclic collection (#31728)",
+  "tests": [
+   "sympy/combinatorics/tests/test_free_groups.py",
+   "sympy/combinatorics/tests/test_pc_groups.py"
+  ],
+  "regressions": {},
+  "ran": 32,
+  "probed": {},
+  "repaired": []
+ },
+ "f689572755392836b112f8e2cd9573900bd07d71": {
+  "date": "2026-12-14",
+  "title": "core.evalf: check imaginary-part accuracy in evalf_pow (#31658)",
+  "tests": [
+   "sympy/core/tests/test_evalf.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-10": "failed",
+   "2026-12-05": "failed",
+   "2026-11-17": "failed",
+   "2026-08-16": "failed"
+  },
+  "repaired": [
+   "sympy/core/tests/test_evalf.py::test_issue_31034"
+  ]
+ },
+ "d19b6f72b23e433b748278e3774d641ee31d0113": {
+  "date": "2026-12-14",
+  "title": "Determine polytope integrand degrees in the integration variables (#31224)",
+  "tests": [
+   "sympy/integrals/tests/test_intpoly.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-12-05": "failed",
+   "2026-11-17": "failed",
+   "2026-08-15": "failed"
+  },
+  "repaired": [
+   "sympy/integrals/tests/test_intpoly.py::test_polytope_integrate_polynomial_coefficients"
+  ]
+ },
+ "5db63808a961bebe2c412b6772219ff0fcdb7dfd": {
+  "date": "2026-12-13",
+  "title": "Add Polygon.as_curve() to parameterize the boundary by side index (#31689)",
+  "tests": [
+   "sympy/geometry/tests/test_polygon.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-10": "failed",
+   "2026-12-05": "failed",
+   "2026-11-16": "failed",
+   "2026-08-13": "failed"
+  },
+  "repaired": [
+   "sympy/geometry/tests/test_polygon.py::test_polygon_as_curve"
+  ]
+ },
+ "01b6ebeb449e853b01e3305bb23338dd3511b0ed": {
+  "date": "2026-12-13",
+  "title": "Support double factorials in the Lark LaTeX parser (#30550)",
+  "tests": [
+   "sympy/parsing/tests/test_latex_lark.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "probed": {},
+  "repaired": []
+ },
+ "6039c46eb7c33b58cda43d3b998bf2a332bbfb93": {
+  "date": "2026-12-13",
+  "title": "core: add evalf to Tuple (#31625)",
+  "tests": [
+   "sympy/core/tests/test_containers.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-10": "failed",
+   "2026-12-04": "failed",
+   "2026-11-16": "failed",
+   "2026-08-13": "failed"
+  },
+  "repaired": [
+   "sympy/core/tests/test_containers.py::test_Tuple_evalf"
+  ]
+ },
+ "d594f11317794e5955b4bd1ec96ee570bbdd1641": {
+  "date": "2026-12-13",
+  "title": "interpolation with float points; raising for zero denom (#31700)",
+  "tests": [
+   "sympy/polys/tests/test_polyfuncs.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-10": "failed",
+   "2026-12-04": "failed",
+   "2026-11-15": "failed",
+   "2026-08-13": "failed"
+  },
+  "repaired": [
+   "sympy/polys/tests/test_polyfuncs.py::test_interpolate"
+  ]
+ },
+ "0e56a08d97dfbf19efe1c788a0aabe71c7a2fc25": {
+  "date": "2026-12-12",
+  "title": "Support conversion of ITE to algebraic normal form (#31743)",
+  "tests": [
+   "sympy/logic/tests/test_boolalg.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-12-04": "failed",
+   "2026-11-15": "failed",
+   "2026-08-12": "failed"
+  },
+  "repaired": [
+   "sympy/logic/tests/test_boolalg.py::test_to_anf"
+  ]
+ },
+ "f47e87abc6a29e608eeb653914c29d5d089d4cb1": {
+  "date": "2026-12-12",
+  "title": "geometry: respect radius sign in RegularPolygon.vertices (#31704)",
+  "tests": [
+   "sympy/geometry/tests/test_polygon.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-12-04": "failed",
+   "2026-11-15": "failed",
+   "2026-08-11": "failed"
+  },
+  "repaired": [
+   "sympy/geometry/tests/test_polygon.py::test_reflect"
+  ]
+ },
+ "c6bdc7b415088ce17ce3c88379ddb8905cb4443a": {
+  "date": "2026-12-11",
+  "title": "Fix Xor handling of overlapping relational pairs (#31435)",
+  "tests": [
+   "sympy/logic/tests/test_boolalg.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-09": "failed",
+   "2026-12-04": "failed",
+   "2026-11-15": "failed",
+   "2026-08-05": "failed"
+  },
+  "repaired": [
+   "sympy/logic/tests/test_boolalg.py::test_Xor_relational_pairing"
+  ]
+ },
+ "65f62a72bc7c0b8650111a2e115226f0d61d2f9f": {
+  "date": "2026-12-11",
+  "title": "Merge pull request #31696 from akashdeep62992-star/solve-linear-system-error",
+  "tests": [
+   "sympy/solvers/tests/test_solvers.py"
+  ],
+  "regressions": {},
+  "ran": 141,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-09": "failed",
+   "2026-12-04": "failed",
+   "2026-11-15": "did not run",
+   "2026-08-04": "failed"
+  },
+  "repaired": [
+   "sympy/solvers/tests/test_solvers.py::test_linear_system"
+  ]
+ },
+ "1a7b9a2e8e5ae5322c6fd1ba94640ac66b91a3fe": {
+  "date": "2026-12-11",
+  "title": "simplify: preserve binding scopes during CSE (#31614)",
+  "tests": [
+   "sympy/simplify/tests/test_cse.py",
+   "sympy/utilities/tests/test_lambdify.py"
+  ],
+  "regressions": {},
+  "ran": 235,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-09": "failed",
+   "2026-12-04": "failed",
+   "2026-11-15": "did not run",
+   "2026-08-03": "did not run"
+  },
+  "repaired": [
+   "sympy/simplify/tests/test_cse.py::test_cse_Subs",
+   "sympy/simplify/tests/test_cse.py::test_cse_bound_variables",
+   "sympy/simplify/tests/test_cse.py::test_cse_integrals",
+   "sympy/utilities/tests/test_lambdify.py::test_lambdify_cse_bound_variables"
+  ]
+ },
+ "a5d042884184bfd9a7da154a0c350974b2a5e583": {
+  "date": "2026-12-11",
+  "title": "Improve the rationality gate and generator selection in heurisch (#31637)",
+  "tests": [
+   "sympy/integrals/tests/test_heurisch.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-09": "failed",
+   "2026-12-04": "failed",
+   "2026-11-15": "did not run",
+   "2026-07-31": "failed"
+  },
+  "repaired": [
+   "sympy/integrals/tests/test_heurisch.py::test_heurisch_function_derivative",
+   "sympy/integrals/tests/test_heurisch.py::test_heurisch_function_products"
+  ]
  }
 }

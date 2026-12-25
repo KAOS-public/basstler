@@ -1461,5 +1461,529 @@
   "repaired": [
    "astropy/io/fits/tests/test_groups.py::TestGroupsFunctions::test_create_groupdata_slice"
   ]
+ },
+ "2eab8394c10a426390085131b116c13582448364": {
+  "date": "2026-10-19",
+  "title": "BUG: keep empty VLA entries as (0,) when the column has a TDIM/dim (#20128)",
+  "tests": [
+   "astropy/io/fits/tests/test_table.py"
+  ],
+  "regressions": {},
+  "ran": 222,
+  "probed": {
+   "2026-10-16": "failed",
+   "2026-10-13": "failed",
+   "2026-09-25": "failed",
+   "2026-07-24": "failed"
+  },
+  "repaired": [
+   "astropy/io/fits/tests/test_table.py::TestVLATables::test_empty_vla_entry_with_dim"
+  ]
+ },
+ "a64a40bae76a201629e73ac0de0b1b85c353264a": {
+  "date": "2026-10-18",
+  "title": "Stop checking leap-second table expiry on UTC conversion (#20627)",
+  "tests": [
+   "astropy/time/tests/test_update_leap_seconds.py",
+   "astropy/utils/iers/tests/test_leap_second.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "probed": {
+   "2026-10-16": "failed",
+   "2026-10-12": "failed",
+   "2026-09-22": "failed",
+   "2026-07-21": "failed"
+  },
+  "repaired": [
+   "astropy/time/tests/test_update_leap_seconds.py::test_utc_conversion_does_not_update_erfa"
+  ]
+ },
+ "3af54f13f382966f6e6760ef5136a3584f7bf6f5": {
+  "date": "2026-10-16",
+  "title": "Fix pixel indexing origin in fit_wcs_from_points (#20383)",
+  "tests": [
+   "astropy/wcs/tests/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 147,
+  "probed": {},
+  "repaired": []
+ },
+ "01267186135539bbb9320983b9f8c93f575ff28e": {
+  "date": "2026-10-16",
+  "title": "Merge pull request #20051 from Debajeet-1411/fix/wcs-missing-mjd-obsgeo",
+  "tests": [
+   "astropy/wcs/wcsapi/tests/test_fitswcs.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "probed": {
+   "2026-10-15": "failed",
+   "2026-10-08": "failed",
+   "2026-09-20": "failed",
+   "2026-07-15": "failed"
+  },
+  "repaired": [
+   "astropy/wcs/wcsapi/tests/test_fitswcs.py::test_obsgeo_without_observation_time[None]",
+   "astropy/wcs/wcsapi/tests/test_fitswcs.py::test_obsgeo_without_observation_time[TOPOCENT]"
+  ]
+ },
+ "28615b3fae87d592c753ab3c2b6ebc218ffbb39e": {
+  "date": "2026-10-16",
+  "title": "Reduce memory needed to read VOTable BINARY and BINARY2 streams (#20509)",
+  "tests": [
+   "astropy/utils/xml/tests/test_c_iterparse.py",
+   "astropy/utils/xml/tests/test_iterparse.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "probed": {
+   "2026-10-14": "failed",
+   "2026-10-08": "failed",
+   "2026-09-18": "failed",
+   "2026-07-15": "failed"
+  },
+  "repaired": [
+   "astropy/utils/xml/tests/test_iterparse.py::test_parent_end_event_has_no_child_text[True]"
+  ]
+ },
+ "056fbf3da4e67049ad6a511e732b2c5bb648b8b4": {
+  "date": "2026-10-16",
+  "title": "Merge pull request #20625 from astrofrog/fix-emscripten-xfails",
+  "tests": [
+   "astropy/cosmology/_src/tests/flrw/test_w0wzcdm.py",
+   "astropy/io/fits/tests/test_checksum.py",
+   "astropy/io/fits/tests/test_hdulist.py",
+   "astropy/io/fits/tests/test_image.py",
+   "astropy/utils/tests/test_misc.py"
+  ],
+  "regressions": {},
+  "ran": 883,
+  "probed": {},
+  "repaired": []
+ },
+ "5319f16003c08a446a4042a4b475c407f84ed332": {
+  "date": "2026-10-16",
+  "title": "Merge pull request #20573 from astrofrog/fix-skycoord-pixel-axis-order",
+  "tests": [
+   "astropy/coordinates/tests/test_sky_coord.py",
+   "astropy/nddata/tests/test_utils.py",
+   "astropy/wcs/tests/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 617,
+  "probed": {
+   "2026-10-14": "failed",
+   "2026-10-07": "failed",
+   "2026-09-17": "failed",
+   "2026-07-14": "failed"
+  },
+  "repaired": [
+   "astropy/coordinates/tests/test_sky_coord.py::test_contained_by",
+   "astropy/coordinates/tests/test_sky_coord.py::test_wcs_methods_lat_lon_order[False]",
+   "astropy/coordinates/tests/test_sky_coord.py::test_wcs_methods_lat_lon_order[None]",
+   "astropy/coordinates/tests/test_sky_coord.py::test_wcs_methods_lat_lon_order[True]",
+   "astropy/nddata/tests/test_utils.py::TestCutout2D::test_skycoord_lat_lon_order",
+   "astropy/wcs/tests/test_utils.py::test_skycoord_to_pixel_lat_lon_order[False-all]",
+   "astropy/wcs/tests/test_utils.py::test_skycoord_to_pixel_lat_lon_order[False-wcs]",
+   "astropy/wcs/tests/test_utils.py::test_skycoord_to_pixel_lat_lon_order[None-all]",
+   "astropy/wcs/tests/test_utils.py::test_skycoord_to_pixel_lat_lon_order[None-wcs]",
+   "astropy/wcs/tests/test_utils.py::test_skycoord_to_pixel_lat_lon_order[True-all]",
+   "astropy/wcs/tests/test_utils.py::test_skycoord_to_pixel_lat_lon_order[True-wcs]",
+   "astropy/wcs/tests/test_utils.py::test_skycoord_to_pixel_swapped[all]",
+   "astropy/wcs/tests/test_utils.py::test_skycoord_to_pixel_swapped[wcs]"
+  ]
+ },
+ "43c5890bd0b9d0d9b049458b8da0e8639cf8b268": {
+  "date": "2026-10-16",
+  "title": "Merge pull request #20541 from astrofrog/fix-wcs-slice-bugs",
+  "tests": [
+   "astropy/wcs/tests/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 98,
+  "probed": {
+   "2026-10-14": "failed",
+   "2026-10-07": "failed",
+   "2026-09-17": "failed",
+   "2026-07-14": "failed"
+  },
+  "repaired": [
+   "astropy/wcs/tests/test_utils.py::test_slice_pixel_bounds",
+   "astropy/wcs/tests/test_utils.py::test_slice_step_non_si_units",
+   "astropy/wcs/tests/test_utils.py::test_slice_step_preserve_units"
+  ]
+ },
+ "c34f6634b818ecf375db898ccc80e077c9216248": {
+  "date": "2026-10-15",
+  "title": "Merge pull request #20517 from saimn/fits-blank-16636",
+  "tests": [
+   "astropy/io/fits/tests/test_image.py"
+  ],
+  "regressions": {},
+  "ran": 57,
+  "probed": {
+   "2026-10-14": "failed",
+   "2026-10-06": "failed",
+   "2026-09-17": "failed",
+   "2026-07-13": "failed"
+  },
+  "repaired": [
+   "astropy/io/fits/tests/test_image.py::TestImageFunctions::test_blanks[False-0-0]",
+   "astropy/io/fits/tests/test_image.py::TestImageFunctions::test_blanks[False-1-0]",
+   "astropy/io/fits/tests/test_image.py::TestImageFunctions::test_blanks[True-1-0]",
+   "astropy/io/fits/tests/test_image.py::TestImageFunctions::test_blanks[True-1-99999]",
+   "astropy/io/fits/tests/test_image.py::TestImageFunctions::test_uint_blanks[False-0]",
+   "astropy/io/fits/tests/test_image.py::TestImageFunctions::test_uint_blanks[False-1]"
+  ]
+ },
+ "8027ada9220ceedff0ef9511f7fd3712b9cbc4a4": {
+  "date": "2026-10-15",
+  "title": "Merge pull request #20391 from neutrinoceros/bug/np-2.6-minmax",
+  "tests": [
+   "astropy/units/tests/test_quantity_non_ufuncs.py",
+   "astropy/units/tests/test_quantity_ufuncs.py",
+   "astropy/utils/masked/tests/test_function_helpers.py"
+  ],
+  "regressions": {},
+  "ran": 1226,
+  "probed": {},
+  "repaired": []
+ },
+ "ed7ace61feed948701a39f5fc15e3b2d934cef85": {
+  "date": "2026-10-14",
+  "title": "Fix bug in parsing of frames in WCSAxes (#20480)",
+  "tests": [
+   "astropy/visualization/wcsaxes/tests/test_wcsapi.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "5266aa57a50ead31be7c9a11c10ea19a8d8ea4ff": {
+  "date": "2026-10-14",
+  "title": "Merge pull request #20600 from alasdairwilson/fix-wcsaxes-frame-transform-units",
+  "tests": [
+   "astropy/visualization/wcsaxes/tests/test_misc.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "2767e754facdd0517866cf539d5a436c23ed537b": {
+  "date": "2026-10-13",
+  "title": "Merge pull request #20538 from snbianco/logger-warnings",
+  "tests": [
+   "astropy/tests/test_logger.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "probed": {
+   "2026-10-08": "failed",
+   "2026-10-02": "failed",
+   "2026-09-14": "failed",
+   "2026-07-02": "failed"
+  },
+  "repaired": [
+   "astropy/tests/test_logger.py::test_set_defaults_with_overridden_exception_hook",
+   "astropy/tests/test_logger.py::test_set_defaults_with_overridden_warnings_hook"
+  ]
+ },
+ "3a96dc9bab418d037eec18b3864c0cdd3ba90b45": {
+  "date": "2026-10-13",
+  "title": "Merge pull request #20544 from astrofrog/fix-wcs-slice-negative-values",
+  "tests": [
+   "astropy/utils/tests/test_shapes.py",
+   "astropy/wcs/tests/test_utils.py",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py"
+  ],
+  "regressions": {},
+  "ran": 158,
+  "probed": {
+   "2026-10-07": "failed",
+   "2026-10-02": "failed",
+   "2026-09-12": "failed",
+   "2026-07-02": "failed"
+  },
+  "repaired": [
+   "astropy/utils/tests/test_shapes.py::test_simplify_basic_index_unknown_size[index0-expected0]",
+   "astropy/utils/tests/test_shapes.py::test_simplify_basic_index_unknown_size[index1-expected1]",
+   "astropy/utils/tests/test_shapes.py::test_simplify_basic_index_unknown_size[index2-expected2]",
+   "astropy/utils/tests/test_shapes.py::test_simplify_basic_index_unknown_size[index3-expected3]",
+   "astropy/utils/tests/test_shapes.py::test_simplify_basic_index_unknown_size_negative[-1]",
+   "astropy/utils/tests/test_shapes.py::test_simplify_basic_index_unknown_size_negative[index1]",
+   "astropy/utils/tests/test_shapes.py::test_simplify_basic_index_unknown_size_negative[index2]",
+   "astropy/wcs/tests/test_utils.py::test_slice_negative_values[negative0-positive0]",
+   "astropy/wcs/tests/test_utils.py::test_slice_negative_values[negative1-positive1]",
+   "astropy/wcs/tests/test_utils.py::test_slice_negative_values[negative2-positive2]",
+   "astropy/wcs/tests/test_utils.py::test_slice_negative_values[negative3-positive3]",
+   "astropy/wcs/tests/test_utils.py::test_slice_negative_values[negative5-positive5]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice120-slice220-expected20]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice121-3-3]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_invalid_slices",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_negative_indices[negative0-positive0]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_negative_indices[negative1-positive1]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_negative_indices[negative2-positive2]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_negative_indices[negative3-positive3]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_negative_indices[negative4-positive4]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_negative_indices[negative6-positive6]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_negative_indices_nested",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_sanitize_slice[item0-4-expected0]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_sanitize_slice[item1-5-expected1]",
+   "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_sanitize_slice[item2-10-expected2]"
+  ]
+ },
+ "fb41ce6b613cc77d9d58237b6545adbcd18b19e2": {
+  "date": "2026-10-12",
+  "title": "Merge pull request #20588 from samaloney/fix-fit-wcs-proj-coord",
+  "tests": [
+   "astropy/wcs/tests/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "probed": {},
+  "repaired": []
+ },
+ "1e001ee8985a63b931e81ca2c72199d3e1e08521": {
+  "date": "2026-10-12",
+  "title": "Merge pull request #20586 from taldcroft/table-join-key-units",
+  "tests": [
+   "astropy/table/tests/test_operations.py"
+  ],
+  "regressions": {},
+  "ran": 261,
+  "probed": {
+   "2026-10-07": "failed",
+   "2026-10-01": "failed",
+   "2026-09-11": "failed",
+   "2026-07-02": "failed"
+  },
+  "repaired": [
+   "astropy/table/tests/test_operations.py::test_join_quantity_keys_different_units[astropy]",
+   "astropy/table/tests/test_operations.py::test_join_quantity_keys_incompatible_units[astropy]"
+  ]
+ },
+ "780df7ba1eb6fa5774bf35d9ab9a41ee24aabc46": {
+  "date": "2026-10-12",
+  "title": "Raise when Column.searchsorted is given a Quantity (#20591)",
+  "tests": [
+   "astropy/table/tests/test_column.py",
+   "astropy/table/tests/test_index.py"
+  ],
+  "regressions": {},
+  "ran": 762,
+  "probed": {
+   "2026-10-07": "failed",
+   "2026-10-01": "failed",
+   "2026-09-11": "failed",
+   "2026-07-01": "failed"
+  },
+  "repaired": [
+   "astropy/table/tests/test_column.py::test_searchsorted_masked_quantity_raises[Column]",
+   "astropy/table/tests/test_column.py::test_searchsorted_masked_quantity_raises[MaskedColumn]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[Column-2.0 km-None]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[Column-2.0 km-a]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[Column-2.0-None]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[Column-2.0-a]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[Column-[0.5 2.5] m-None]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[Column-[0.5 2.5] m-a]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[MaskedColumn-2.0 km-None]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[MaskedColumn-2.0 km-a]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[MaskedColumn-2.0-None]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[MaskedColumn-2.0-a]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[MaskedColumn-[0.5 2.5] m-None]",
+   "astropy/table/tests/test_column.py::test_searchsorted_quantity_raises[MaskedColumn-[0.5 2.5] m-a]",
+   "astropy/table/tests/test_index.py::test_index_loc_quantity_slice_sorted_array"
+  ]
+ },
+ "32934a1a6e2988b64dbca73426af2ff1ad9f38da": {
+  "date": "2026-10-12",
+  "title": "Keep the mask when converting MaskedColumn to Quantity (#20587)",
+  "tests": [
+   "astropy/table/tests/test_column.py"
+  ],
+  "regressions": {},
+  "ran": 150,
+  "probed": {
+   "2026-10-06": "failed",
+   "2026-10-01": "failed",
+   "2026-09-11": "failed",
+   "2026-06-30": "failed"
+  },
+  "repaired": [
+   "astropy/table/tests/test_column.py::test_masked_column_to_quantity"
+  ]
+ },
+ "cad3b90e104cdb5ccb86772066eb50268026d87c": {
+  "date": "2026-10-10",
+  "title": "Set Table primary key when copied indices are attached (#20362)",
+  "tests": [
+   "astropy/table/tests/test_index.py"
+  ],
+  "regressions": {},
+  "ran": 595,
+  "probed": {
+   "2026-10-06": "failed",
+   "2026-10-01": "failed",
+   "2026-09-11": "failed",
+   "2026-06-30": "failed"
+  },
+  "repaired": [
+   "astropy/table/tests/test_index.py::test_primary_key_from_copied_indices"
+  ]
+ },
+ "cc66d290c9b31affdaf548c42f60ce6da831fb89": {
+  "date": "2026-10-07",
+  "title": "Joint fitting bug fix (#20074)",
+  "tests": [
+   "astropy/modeling/tests/test_fitters.py"
+  ],
+  "regressions": {},
+  "ran": 187,
+  "probed": {},
+  "repaired": []
+ },
+ "c38c7ee04abdf1c9a59d00facbe85a9501dd389f": {
+  "date": "2026-10-06",
+  "title": "Merge pull request #20547 from stvoutsin/votable-col-index-fix",
+  "tests": [
+   "astropy/io/votable/tests/test_vo.py"
+  ],
+  "regressions": {},
+  "ran": 187,
+  "probed": {
+   "2026-10-02": "failed",
+   "2026-09-28": "failed",
+   "2026-09-09": "failed",
+   "2026-06-23": "failed"
+  },
+  "repaired": [
+   "astropy/io/votable/tests/test_vo.py::test_select_columns_index_out_of_range[binary2]",
+   "astropy/io/votable/tests/test_vo.py::test_select_columns_index_out_of_range[binary]",
+   "astropy/io/votable/tests/test_vo.py::test_select_columns_index_out_of_range[tabledata]"
+  ]
+ },
+ "d7be1aa461ad11f7b2f7495019bea7fc0c0d1b8b": {
+  "date": "2026-10-06",
+  "title": "Always create masked Time/TimeDelta for masked input (#20291)",
+  "tests": [
+   "astropy/io/fits/tests/test_fitstime.py",
+   "astropy/time/tests/test_mask.py"
+  ],
+  "regressions": {},
+  "ran": 160,
+  "probed": {
+   "2026-10-02": "failed",
+   "2026-09-25": "failed",
+   "2026-09-08": "failed",
+   "2026-06-23": "failed"
+  },
+  "repaired": [
+   "astropy/io/fits/tests/test_fitstime.py::TestFitsTime::test_time_to_fits_serialize_method[formatted_value-False-MaskedArray]",
+   "astropy/io/fits/tests/test_fitstime.py::TestFitsTime::test_time_to_fits_serialize_method[formatted_value-False-Masked]",
+   "astropy/io/fits/tests/test_fitstime.py::TestFitsTime::test_time_to_fits_serialize_method[jd1_jd2-False-MaskedArray]",
+   "astropy/io/fits/tests/test_fitstime.py::TestFitsTime::test_time_to_fits_serialize_method[jd1_jd2-False-Masked]",
+   "astropy/time/tests/test_mask.py::test_masked_input",
+   "astropy/time/tests/test_mask.py::test_masked_input_stays_masked[all_false-Masked-TimeDelta]",
+   "astropy/time/tests/test_mask.py::test_masked_input_stays_masked[all_false-Masked-Time]",
+   "astropy/time/tests/test_mask.py::test_masked_input_stays_masked[all_false-MaskedArray-TimeDelta]",
+   "astropy/time/tests/test_mask.py::test_masked_input_stays_masked[all_false-MaskedArray-Time]",
+   "astropy/time/tests/test_mask.py::test_masked_input_stays_masked[nomask-Masked-TimeDelta]",
+   "astropy/time/tests/test_mask.py::test_masked_input_stays_masked[nomask-Masked-Time]",
+   "astropy/time/tests/test_mask.py::test_masked_input_stays_masked[nomask-MaskedArray-TimeDelta]",
+   "astropy/time/tests/test_mask.py::test_masked_input_stays_masked[nomask-MaskedArray-Time]"
+  ]
+ },
+ "1fefce0ed6c7d1163336c26f0960bf8d338a61ce": {
+  "date": "2026-10-06",
+  "title": "Merge pull request #20319 from taldcroft/timeseries-masked-time-downsample",
+  "tests": [
+   "astropy/timeseries/periodograms/bls/tests/test_bls.py",
+   "astropy/timeseries/tests/test_downsample.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "probed": {
+   "2026-10-01": "failed",
+   "2026-09-25": "failed",
+   "2026-09-08": "failed",
+   "2026-06-23": "failed"
+  },
+  "repaired": [
+   "astropy/timeseries/periodograms/bls/tests/test_bls.py::test_absolute_times_masked_only_if_needed",
+   "astropy/timeseries/tests/test_downsample.py::test_downsample_with_masked_bin_edges",
+   "astropy/timeseries/tests/test_downsample.py::test_downsample_with_masked_time[first-auto_bins]",
+   "astropy/timeseries/tests/test_downsample.py::test_downsample_with_masked_time[first-explicit_bins]",
+   "astropy/timeseries/tests/test_downsample.py::test_downsample_with_masked_time[last-auto_bins]",
+   "astropy/timeseries/tests/test_downsample.py::test_downsample_with_masked_time[last-explicit_bins]",
+   "astropy/timeseries/tests/test_downsample.py::test_downsample_with_masked_time[mid-auto_bins]",
+   "astropy/timeseries/tests/test_downsample.py::test_downsample_with_masked_time[mid-explicit_bins]",
+   "astropy/timeseries/tests/test_downsample.py::test_downsample_with_masked_time[nomask-auto_bins]",
+   "astropy/timeseries/tests/test_downsample.py::test_downsample_with_masked_time[nomask-explicit_bins]"
+  ]
+ },
+ "34e023cade1bc671ab6ce866cfce6695f2391b9f": {
+  "date": "2026-10-05",
+  "title": "BUG: preserve negative FFT interpolation weights (#20482)",
+  "tests": [
+   "astropy/convolution/tests/test_convolve_fft.py"
+  ],
+  "regressions": {},
+  "ran": 620,
+  "probed": {
+   "2026-10-01": "failed",
+   "2026-09-24": "failed",
+   "2026-09-08": "failed",
+   "2026-06-19": "failed"
+  },
+  "repaired": [
+   "astropy/convolution/tests/test_convolve_fft.py::TestConvolve2D::test_nan_interpolation_with_negative_kernel_weights"
+  ]
+ },
+ "bab4b9c4272336522b39a4e6cdcb125434bede22": {
+  "date": "2026-10-01",
+  "title": "Implement get group (#19924)",
+  "tests": [
+   "astropy/table/tests/test_groups.py"
+  ],
+  "regressions": {},
+  "ran": 66,
+  "probed": {
+   "2026-09-29": "failed",
+   "2026-09-17": "failed",
+   "2026-09-03": "failed",
+   "2026-06-17": "failed"
+  },
+  "repaired": [
+   "astropy/table/tests/test_groups.py::test_get_group_column[False]",
+   "astropy/table/tests/test_groups.py::test_get_group_column[True]",
+   "astropy/table/tests/test_groups.py::test_get_group_column_grouped_by_table[False]",
+   "astropy/table/tests/test_groups.py::test_get_group_column_grouped_by_table[True]",
+   "astropy/table/tests/test_groups.py::test_get_group_column_in_table[False]",
+   "astropy/table/tests/test_groups.py::test_get_group_column_in_table[True]",
+   "astropy/table/tests/test_groups.py::test_get_group_multi_key_and_errors[False]",
+   "astropy/table/tests/test_groups.py::test_get_group_multi_key_and_errors[True]",
+   "astropy/table/tests/test_groups.py::test_get_group_row_key[False-a]",
+   "astropy/table/tests/test_groups.py::test_get_group_row_key[False-keys1]",
+   "astropy/table/tests/test_groups.py::test_get_group_row_key[True-a]",
+   "astropy/table/tests/test_groups.py::test_get_group_row_key[True-keys1]",
+   "astropy/table/tests/test_groups.py::test_get_group_single_key[False]",
+   "astropy/table/tests/test_groups.py::test_get_group_single_key[True]"
+  ]
+ },
+ "62e141c41f9b6ed8f5a2913e4239aca1199472ca": {
+  "date": "2026-10-01",
+  "title": "Merge pull request #20516 from astrofrog/configobj-compat",
+  "tests": [
+   "astropy/config/tests/test_configs.py",
+   "astropy/utils/iers/tests/test_leap_second.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "probed": {},
+  "repaired": []
  }
 }
