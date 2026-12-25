@@ -34,9 +34,16 @@ from basstler.text_file import TextFile
 
 import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
-from basstler_testing.constants.environment import TemporaryDirectoryVariable
+from basstler_testing.constants.environment import (
+    LingeringRemoteStubVariable,
+    SearchPathVariable,
+    TemporaryDirectoryVariable,
+)
 from basstler_testing.constants.paths import DatasetLocation
-from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.executable_stubs import (
+    NEEDS_SCRIPT_AS_EXECUTABLE,
+    ExecutableStubDirectory,
+)
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
@@ -253,6 +260,135 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     )
 
 
+# %% a common commit a shallow clone may lack
+
+
+def an_empty_repository(directory: Path) -> GitCommandRunner:
+    """
+    :param directory: Where to make it.
+    :return: The runner in a repository without commits.
+    """
+    directory.mkdir()
+    git = GitCommandRunner(working_directory=directory)
+    git.run("init", "--quiet", "--initial-branch=main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    return git
+
+
+def a_clone_of(
+    complete: GitCommandRunner, first: str, second: str, *, depth: int
+) -> GitCommandRunner:
+    """
+    :param complete: The repository to clone.
+    :param first: The commit one branch of it is put at.
+    :param second: The commit another one is put at.
+    :param depth: How many commits of each branch the clone holds.
+    :return: The runner in the clone, which stands beside the repository.
+    """
+    for branch, commit in (("main", first), ("other", second)):
+        complete.run("update-ref", f"refs/heads/{branch}", commit)
+    shallow = replace(
+        complete, working_directory=complete.working_directory.parent / "shallow"
+    )
+    complete.run(
+        "clone",
+        "--quiet",
+        "--no-single-branch",
+        f"--depth={depth}",
+        complete.working_directory.as_uri(),
+        shallow.working_directory.as_posix(),
+    )
+    return shallow
+
+
+@pytest.mark.parametrize(
+    ("depth", "may_miss"),
+    [
+        pytest.param(1, True, id="cut off after the common commit"),
+        pytest.param(2, False, id="cut off at the common commit"),
+        pytest.param(3, False, id="nothing cut off"),
+    ],
+)
+def test_a_shallow_clone_may_miss_a_common_commit_only_where_it_is_cut_off_after_it(
+    tmp_path: Path, depth: int, may_miss: bool
+) -> None:
+    """
+    A clone holding the last commit two branches share misses none between them.
+    """
+    complete = an_empty_repository(tmp_path / "complete")
+    root = complete.commit_files(parent=None, files={"a.txt": "1"}, message="root")
+    shared = complete.commit_files(parent=root, files={"a.txt": "2"}, message="shared")
+    first, second = (
+        complete.commit_files(parent=shared, files={name: name}, message=name)
+        for name in ("first", "second")
+    )
+
+    shallow = a_clone_of(complete, first, second, depth=depth)
+
+    assert shallow.may_miss_a_common_commit(first=first, second=second) is may_miss
+
+
+@pytest.mark.parametrize(
+    "date",
+    [
+        pytest.param("2001-01-01T00:00:00Z", id="cut off beneath the older"),
+        pytest.param("2003-01-01T00:00:00Z", id="cut off beneath the newer"),
+    ],
+)
+def test_a_shallow_clone_may_miss_what_two_last_common_commits_share(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, date: str
+) -> None:
+    """
+    Git merges the last commits two branches share too, from what those share, whichever
+    of the two the clone is cut off beneath and git names first.
+    """
+    complete = an_empty_repository(tmp_path / "complete")
+    monkeypatch.setenv(GitVariable.COMMITTER_DATE, "2002-01-01T00:00:00Z")
+    root = complete.commit_files(parent=None, files={"a.txt": "1"}, message="root")
+    before = root
+    for text in ("2", "3"):
+        before = complete.commit_files(
+            parent=before, files={"a.txt": text}, message=text
+        )
+    whole = complete.commit_files(parent=root, files={"b.txt": "1"}, message="whole")
+    monkeypatch.setenv(GitVariable.COMMITTER_DATE, date)
+    cut_off = complete.commit_files(
+        parent=before, files={"c.txt": "1"}, message="cut off"
+    )
+    first, second = (
+        complete.commit_files(
+            parent=whole, files={}, message=name, merged_parents=(cut_off,)
+        )
+        for name in ("first", "second")
+    )
+
+    shallow = a_clone_of(complete, first, second, depth=4)
+
+    assert shallow.may_miss_a_common_commit(first=first, second=second)
+
+
+def test_a_shallow_clone_misses_nothing_where_only_an_unrelated_branch_is_cut_off(
+    tmp_path: Path,
+) -> None:
+    """
+    Two branches without a common commit share none in the whole history either.
+    """
+    complete = an_empty_repository(tmp_path / "complete")
+    first, second, unrelated = (
+        complete.commit_files(parent=None, files={name: name}, message=name)
+        for name in ("first", "second", "unrelated")
+    )
+    cut_off = complete.commit_files(parent=unrelated, files={}, message="cut off")
+    latest = complete.commit_files(parent=cut_off, files={}, message="latest")
+    complete.run("update-ref", "refs/heads/unrelated", latest)
+
+    shallow = a_clone_of(complete, first, second, depth=2)
+
+    assert shallow.cut_off_commits(latest) == {cut_off}
+    assert not shallow.may_miss_a_common_commit(first=first, second=second)
+
+
 # %% a git older than some of its options
 
 
@@ -408,7 +544,7 @@ def test_a_network_command_that_hangs_ends_at_the_timeout(tmp_path: Path) -> Non
     A network command that hangs ends at the timeout.
     """
     git = GitCommandRunner(
-        working_directory=tmp_path, network_timeout=timedelta(seconds=0.5)
+        working_directory=tmp_path, silence_limit=timedelta(seconds=0.5)
     )
     git.run("init", "--quiet")
 
@@ -443,7 +579,7 @@ def test_a_fetch_behind_a_configuration_option_ends_at_the_timeout(
     A fetch behind a configuration option ends at the timeout.
     """
     git = GitCommandRunner(
-        working_directory=tmp_path, network_timeout=timedelta(seconds=0.5)
+        working_directory=tmp_path, silence_limit=timedelta(seconds=0.5)
     )
     git.run("init", "--quiet")
 
@@ -462,7 +598,7 @@ def test_a_local_command_is_not_given_the_network_timeout(tmp_path: Path) -> Non
     """
     A local command is not given the network timeout.
     """
-    git = GitCommandRunner(working_directory=tmp_path, network_timeout=timedelta(0))
+    git = GitCommandRunner(working_directory=tmp_path, silence_limit=timedelta(0))
 
     assert git.attempt("init", "--quiet").succeeded
 
@@ -475,7 +611,7 @@ def test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol(
     A remote that never answers ends at the timeout over each protocol.
     """
     git = GitCommandRunner(
-        working_directory=tmp_path, network_timeout=timedelta(seconds=0.5)
+        working_directory=tmp_path, silence_limit=timedelta(seconds=0.5)
     )
     git.run("init", "--quiet")
 
@@ -485,11 +621,38 @@ def test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol(
     assert result.timed_out
 
 
+def test_a_command_ends_with_git_though_a_process_git_started_goes_on(
+    tmp_path: Path,
+) -> None:
+    """
+    What git answered counts, not that the process still holds git's output open.
+    """
+    git = GitCommandRunner(
+        working_directory=tmp_path, silence_limit=timedelta(seconds=5)
+    )
+    stub_directory = ExecutableStubDirectory.create(parent=tmp_path)
+    stub_directory.install(executable_name="git-remote-lingering")
+    process_ended = tmp_path / "ended"
+
+    result = git.attempt(
+        "ls-remote",
+        "lingering::host.invalid",
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_directory.ahead_of_inherited_path(),
+            LingeringRemoteStubVariable.PROCESS_ENDED: process_ended.as_posix(),
+        },
+    )
+
+    assert not result.timed_out
+    assert not result.succeeded
+    assert not process_ended.exists()
+
+
 def test_a_runner_has_no_network_limit_unless_told_otherwise(tmp_path: Path) -> None:
     """
     A runner has no network limit unless told otherwise.
     """
-    assert GitCommandRunner(working_directory=tmp_path).network_timeout is None
+    assert GitCommandRunner(working_directory=tmp_path).silence_limit is None
 
 
 def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
@@ -499,7 +662,7 @@ def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
     assert (
         GitCommandRunner.build_with_network_timeout(
             working_directory=tmp_path
-        ).network_timeout
+        ).silence_limit
         == NETWORK_TIMEOUT
     )
 
@@ -535,9 +698,7 @@ def impatient_reader(tmp_path: Path) -> GitCommandRunner:
     """
     clone = tmp_path / "clone"
     clone.mkdir()
-    git = GitCommandRunner(
-        working_directory=clone, network_timeout=timedelta(seconds=4)
-    )
+    git = GitCommandRunner(working_directory=clone, silence_limit=timedelta(seconds=4))
     git.run("init", "--quiet")
     return git
 
@@ -563,7 +724,7 @@ def test_a_remote_that_keeps_sending_is_waited_for_beyond_the_timeout(
     assert result == GitCommandResult(
         arguments=result.arguments, exit_status=0, output="", error_output=""
     )
-    assert elapsed > impatient_reader.network_timeout
+    assert elapsed > impatient_reader.silence_limit
 
 
 @pytest.mark.parametrize("transport", SlowTransport)
@@ -641,7 +802,7 @@ def test_a_remote_that_keeps_listing_its_references_is_waited_for(
         elapsed = timedelta(seconds=time.monotonic() - started)
 
     assert result.output.splitlines() == [f"{commit}\t{name}" for name in names]
-    assert elapsed > impatient_reader.network_timeout
+    assert elapsed > impatient_reader.silence_limit
 
 
 # %% a limit on the whole command
@@ -667,6 +828,22 @@ def test_a_remote_that_keeps_sending_is_stopped_at_the_total_limit(
 
     assert result.timed_out
     assert result.error_output == "not finished within 1 s"
+
+
+def test_a_total_limit_alone_stops_a_command(tmp_path: Path) -> None:
+    """
+    Without a limit on the silence, a remote that never answers is waited for as long.
+    """
+    git = GitCommandRunner(
+        working_directory=tmp_path, network_time_limit=timedelta(seconds=0.5)
+    )
+    git.run("init", "--quiet")
+
+    with silent_server() as port:
+        result = git.attempt("ls-remote", f"git://127.0.0.1:{port}/repository")
+
+    assert result.timed_out
+    assert result.error_output == "not finished within 0.5 s"
 
 
 @pytest.mark.parametrize(

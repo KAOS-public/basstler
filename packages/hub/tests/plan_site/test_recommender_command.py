@@ -15,6 +15,7 @@ from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
 from basstler.plan_site.contribution import HubContribution
 from basstler.plan_site.exceptions import (
+    MalformedHubEntryError,
     NoRegistryNamed,
     RegistryFileMissing,
     RegistryUnreadableError,
@@ -203,6 +204,20 @@ def test_a_plan_that_is_not_valid_is_left_out_of_the_focus_check(tmp_path: Path)
     hub_policy = HubPriorityPolicy(hub=HUB, policy=POLICY)
 
     assert hub_policy.undeclared_focus_for_hub_plans(remote_root=str(tmp_path)) == {}
+
+
+def test_an_entry_that_names_no_repository_ends_the_focus_check(tmp_path: Path):
+    """
+    A repository left out would pass a check none of its plans went through.
+    """
+    publish_registry(tmp_path, {})
+    hub_policy = HubPriorityPolicy(
+        hub=PlanHub(registry=str(REGISTRY), repositories=[str(REGISTRY), "oops"]),
+        policy=POLICY,
+    )
+
+    with pytest.raises(MalformedHubEntryError):
+        hub_policy.undeclared_focus_for_hub_plans(remote_root=str(tmp_path))
 
 
 def test_a_registry_without_a_hub_file_is_refused_by_the_focus_check(tmp_path: Path):

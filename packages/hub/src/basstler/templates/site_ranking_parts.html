@@ -1,4 +1,5 @@
 {# The hub's view of the ranking of what to work on next. #}
+{% from "site_parts.html" import blocker_text %}
 
 {# What to fix about one task, each finding with how to fix it. #}
 {% macro findings_of(task) %}
@@ -26,6 +27,7 @@
           {% if task.pull_request_url %}<a class="chip chip-info" href="{{ task.pull_request_url }}" target="_blank" rel="noopener">{{ task.actionable_because }}</a>{% else %}<span class="chip chip-info">{{ task.actionable_because }}</span>{% endif %}
           {% if task.was_reviewed %}<span class="chip chip-idle">reviewed before</span>{% endif %}
           {% if task.leverage %}<span class="chip chip-accent">committed items waiting on it: {{ task.leverage }}</span>{% endif %}
+          {% if task.freed_item_count %}<span class="chip chip-accent">can start once this lands: {{ task.freed_item_count }}</span>{% endif %}
           <span class="chip chip-idle">{% if task.size_bucket %}size {{ task.size_bucket.name }}, {{ task.points }} points{% else %}not sized{% endif %}</span>
           {% if task.findings %}<span class="chip chip-warn">to fix: {{ task.findings | length }}</span>{% endif %}
         </div>
@@ -106,7 +108,7 @@
   </aside>
 {% endmacro %}
 
-{# Every ranked task by kind, the tasks to fix and the work waiting on someone else. #}
+{# Every ranked task by kind, the tasks to fix, the items held by a blocker and the work waiting on someone else. #}
 {% macro recommended(recommendations) %}
     {% if recommendations.tasks_to_fix %}
     <details class="recommendations tasks-to-fix">
@@ -136,10 +138,21 @@
     <p class="empty">Nothing needs you right now.</p>
     {% endfor %}
 
+    {% if recommendations.held_by_blocker %}
+    <section class="recommendations">
+      <h2>Held by a blocker</h2>
+      <ul class="waiting-work">
+      {% for held in recommendations.held_by_blocker %}
+        <li><a href="{{ held.page_url }}">{{ held.title }}</a> <span class="item-identifier">{{ held.repository }}</span> <span class="next-reason">{{ blocker_text(held.blockers) }}</span></li>
+      {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
     <section class="recommendations">
       <h2>Waiting on someone else</h2>
       <ul class="waiting-work">
-      {% for waiting in recommendations.waiting %}
+      {% for waiting in recommendations.waiting_on_others %}
         <li><a href="{{ waiting.page_url }}">{{ waiting.title }}</a> <span class="item-identifier">{{ waiting.repository }}</span> <span class="next-reason">{{ waiting.reason }}</span></li>
       {% else %}
         <li class="empty">Nothing waits on anyone.</li>

@@ -364,6 +364,48 @@ def test_the_state_is_missing_then_current_then_stale(fork):
     )
 
 
+@pytest.mark.parametrize(
+    ("release", "installed", "state"),
+    [
+        ("v7.0.9", "v7.0.25", InstallationState.NEWER),
+        ("v7.0.25", "v7.0.9", InstallationState.STALE),
+    ],
+    ids=["the Action is newer", "the Action is older"],
+)
+def test_releases_differing_in_the_last_number_are_ordered_by_it(
+    fork: Fork, release: str, installed: str, state: InstallationState
+):
+    """
+    Compared as text, 9 would come after 25.
+    """
+    ActionInstallation(branch_or_tag=installed).install(branch=fork.branch)
+
+    assert ActionInstallation(branch_or_tag=release).state(branch=fork.branch) == (
+        state,
+        installed,
+    )
+
+
+def test_the_install_command_writes_an_older_release_over_a_newer_action(fork: Fork):
+    """
+    Whoever runs the command names the release to run, also to go back to one.
+    """
+    older = ActionInstallation(branch_or_tag="v7.0.9")
+    ActionInstallation(branch_or_tag="v7.0.25").install(branch=fork.branch)
+
+    status = main(
+        [
+            "--project-root",
+            str(fork.clone),
+            ActionCommand.INSTALL,
+            "--branch-or-tag",
+            older.branch_or_tag,
+        ]
+    )
+
+    assert (status, fork.files()) == (ActionExitCode.SUCCESS, older.files)
+
+
 def test_a_branch_installed_before_the_mirror_is_stale_and_installing_adds_it(fork):
     """
     A branch installed before the mirror is stale and installing adds it.
@@ -927,7 +969,7 @@ def test_the_run_on_the_actions_runner_has_no_network_limit(monkeypatch, tmp_pat
     """
     runner = runner_each_command_uses(monkeypatch, tmp_path, ActionCommand.RUN)
 
-    assert runner.network_timeout is None
+    assert runner.silence_limit is None
 
 
 def test_the_status_a_hook_prints_has_the_network_limit(monkeypatch, tmp_path):
@@ -938,4 +980,4 @@ def test_the_status_a_hook_prints_has_the_network_limit(monkeypatch, tmp_path):
         monkeypatch, tmp_path, ActionCommand.STATUS, "--branch-or-tag", "v10.0.0"
     )
 
-    assert runner.network_timeout == NETWORK_TIMEOUT
+    assert runner.silence_limit == NETWORK_TIMEOUT

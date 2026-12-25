@@ -111,6 +111,16 @@ class ConfigurationVariable(StrEnum):
     How long a caller waits for an install another process holds the lock for.
     """
 
+    PUSH_WAIT_SECONDS = "BASSTLER_PUSH_WAIT_SECONDS"
+    """
+    How long a save waits before it repeats a push refused by an unmoved notes branch.
+    """
+
+    SAVE_ATTEMPTS = "SAVE_ATTEMPTS"
+    """
+    How many pushes a save makes before it gives up.
+    """
+
     PYTHON_REQUIREMENT = "BASSTLER_PYTHON_REQUIREMENT"
     """
     The interpreters the package supports.
@@ -197,6 +207,17 @@ class TemporaryDirectoryVariable(EnvironmentVariable):
     TEMPORARY_DIRECTORY = "TMPDIR"
     """
     The directory, read on Linux and macOS.
+    """
+
+
+class ColourVariable(EnvironmentVariable):
+    """
+    The variables that make a program colour what it prints.
+    """
+
+    FORCE_COLOUR = "FORCE_COLOR"
+    """
+    Colours it even where no terminal reads it.
     """
 
 
@@ -305,6 +326,34 @@ class FailingFetchStubVariable(StrEnum):
     FETCH_COUNT_FILE = "FETCH_COUNT_FILE"
     """
     The file the stub keeps the number of those fetches in.
+    """
+
+
+class SilentRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-silent.sh`` reads.
+    """
+
+    CALL_LOG = "SILENT_REMOTE_CALL_LOG"
+    """
+    The file the stub adds a line to each time git asks the remote: how many seconds git
+    lets a web server send nothing, or ``without a limit``.
+    """
+
+    REASON = "SILENT_REMOTE_REASON"
+    """
+    Why git gave up on the remote, in git's words.
+    """
+
+
+class LingeringRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-lingering.sh`` reads.
+    """
+
+    PROCESS_ENDED = "LINGERING_PROCESS_ENDED"
+    """
+    The file the process the stub leaves behind creates when it ends.
     """
 
 

@@ -448,6 +448,21 @@ def test_a_refused_proposal_leaves_no_file_to_commit_by_hand():
     assert setup.user_steps == []
 
 
+def test_a_workflow_whose_state_cannot_be_read_is_not_reported_as_in_place():
+    """
+    Nothing is left to the user, yet the report does not end as a finished setup's does.
+    """
+    finished = MarkViewedSetup(workflow_repository=FORK)
+    unread = MarkViewedSetup(workflow_repository=FORK)
+    finished_ending = finished.run(client=answers()).split("\n\n")[-1].strip()
+
+    report = unread.run(client=answers(WORKFLOW=None))
+
+    assert unread.user_steps == []
+    assert (finished.is_complete, unread.is_complete) == (True, False)
+    assert finished_ending not in report
+
+
 def test_actions_turned_off_are_turned_on():
     """Actions turned off are turned on."""
     client = answers(ACTIONS={"enabled": False})

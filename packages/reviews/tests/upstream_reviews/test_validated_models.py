@@ -69,6 +69,14 @@ def test_a_value_is_read_by_its_github_name_in_any_case(member: ReviewState):
     assert ReviewState.from_github_name(spelling=member.name.lower()) is member
 
 
+@pytest.mark.parametrize("member", list(ReviewState))
+def test_a_value_reads_back_from_its_saved_form(member: ReviewState):
+    """
+    A model saves a member as its value, which reads back as the same member.
+    """
+    assert ReviewState.from_github_name(spelling=member.value) is member
+
+
 def test_a_member_reads_as_itself():
     """
     A value already read stays the member it is.

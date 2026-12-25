@@ -188,6 +188,34 @@ def test_the_task_more_committed_items_wait_on_ranks_first():
     ) == ["many", "few"]
 
 
+def test_what_a_task_frees_does_not_order_it():
+    """
+    ``frees-one`` frees the one item waiting on it; the two waiting on ``frees-none``
+    also wait on an answer.
+    """
+    ranked = ranker().rank(
+        repositories=[
+            repository_work(
+                resolved_plan(
+                    manifest_item("frees-one"),
+                    manifest_item("frees-none"),
+                    manifest_item("freed", depends_on=["frees-one"]),
+                    *(
+                        manifest_item(
+                            identifier, depends_on=["frees-none"], blockers=["Which?"]
+                        )
+                        for identifier in ("asks", "asks-too")
+                    ),
+                )
+            )
+        ]
+    )
+    assert [
+        (task.item.identifier, task.leverage, task.freed_item_count)
+        for task in ranked.tasks
+    ] == [("frees-none", 2, 0), ("frees-one", 1, 1)]
+
+
 def test_the_smaller_task_ranks_first_and_one_not_sized_last():
     """
     The items differ only in the size bucket their estimate names.

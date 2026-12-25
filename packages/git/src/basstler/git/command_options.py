@@ -340,6 +340,19 @@ class GitOption(StrEnum):
     says.
     """
 
+    RECEIVE_PACK_REFUSING_A_CHECKED_OUT_BRANCH = (
+        "--receive-pack=git -c receive.denyCurrentBranch=refuse receive-pack"
+    )
+    """
+    Refuses a push within the clone to a branch a worktree has checked out, whatever the
+    configuration says about moving it.
+    """
+
+    NO_VERIFY = "--no-verify"
+    """
+    Runs no hook that could refuse the push.
+    """
+
     NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
     """
     Leaves ``FETCH_HEAD`` to whoever else fetches.
@@ -498,6 +511,17 @@ class GitOption(StrEnum):
     STAGED = "--cached"
     """
     Compares the index instead of the working tree.
+    """
+
+    EVERY_BEST_COMMON_COMMIT = "--all"
+    """
+    Lists every best common ancestor instead of one of them.
+    """
+
+    WITHOUT_PARENTS_ONLY = "--max-parents=0"
+    """
+    Lists only commits whose parents the clone does not know, as where a shallow clone's
+    history is cut off.
     """
 
     SHOW_TOP_LEVEL = "--show-toplevel"

@@ -17,6 +17,8 @@ from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
 from basstler_testing.scratch_repository import ScratchRepository
 
+from .test_refused_pushes import run_while_another_writer_saves
+
 PERSONAL_SETTINGS = (DatasetLocation.DIRECTORY / "personal-settings.json").read_text(
     encoding="utf-8"
 )
@@ -270,6 +272,41 @@ def test_saving_without_local_settings_fails_with_a_clear_message(
     )
 
 
+@pytest.mark.parametrize(
+    "theirs", [UPDATED_PERSONAL_SETTINGS, None], ids=["edited", "removed"]
+)
+def test_settings_another_session_saves_meanwhile_are_not_replaced(
+    settings_repository: ScratchRepository, theirs: str | None
+):
+    """
+    A save stops where another session saves or removes the settings between its fetch
+    and its push, and leaves both versions where they are.
+    """
+    settings_repository.update_notes_branch_file(
+        relative_path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH,
+        content=PERSONAL_SETTINGS,
+    )
+    settings_repository.write(
+        relative_path=PersonalNotesPath.LOCAL_SETTINGS, content=LOCALLY_EDITED_SETTINGS
+    )
+
+    result = run_while_another_writer_saves(
+        settings_repository,
+        script_name=PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name,
+        saved_path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH,
+        content=theirs,
+    )
+
+    assert result.returncode == 1
+    assert (
+        settings_repository.published_file(
+            path=PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH
+        )
+        == theirs
+    )
+    assert local_settings_of(settings_repository) == LOCALLY_EDITED_SETTINGS
+
+
 # %% where the sync stamp lives
 
 
@@ -293,7 +330,7 @@ def test_records_the_settings_stamp_in_the_git_directory(
     assert (
         stamp.read_text(encoding="utf-8").strip()
         == settings_repository.run_git(
-            "hash-object", str(PersonalNotesPath.LOCAL_SETTINGS)
+            "hash-object", PersonalNotesPath.LOCAL_SETTINGS.as_posix()
         ).stdout.strip()
     )
     assert not (

@@ -88,7 +88,9 @@ next to the workflow it describes, because it is read rather than run.
     `conflicting_paths`, the `base_location` it read the base from, and the `base_commit` and
     `head_commit` it merged) and exits `0` (`success`) when clean and `13` (`merge-conflicts`) when
     conflicting, saying on stderr which commits conflict and where, so the answer never waits on
-    GitHub's lazily computed `mergeable_state`.
+    GitHub's lazily computed `mergeable_state`. A shallow clone is given the whole history when it
+    may lack the last commit both branches share; if that commit may still be missing, the command
+    prints no verdict and exits `14` (`history-incomplete`).
   - `"$BASSTLER_PYTHON" -m basstler.stack promotion-link --branch B --title T --body ...` - the upstream
     compare-and-create URL, encoded and within the length limit, warning on stderr when the body had
     to be shortened.

@@ -7,7 +7,11 @@ from __future__ import annotations
 import pytest
 
 from basstler.plan.item_bootstrap.check import ItemCheckRequest
-from basstler.plan.item_bootstrap.exceptions import UnknownItemError
+from basstler.plan.item_bootstrap.exceptions import (
+    ItemInBracketsError,
+    UnknownItemError,
+)
+from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 from basstler.plan.model import (
     ItemStatus,
@@ -20,11 +24,13 @@ from .bootstrap_scenario import (
     NEW_BRANCH,
     NEW_ITEM,
     PLAN_IDENTIFIER,
+    PLAN_MANIFEST,
     PULL_REQUEST_NUMBER,
     opened_item_fields,
     publish_new_branch,
     update_request,
 )
+from .conftest import repository_publishing
 
 # %% checking what the manifest claims against local git
 
@@ -124,3 +130,39 @@ def test_checking_an_unknown_item_is_refused(bootstrap_repository: ScratchReposi
         ItemCheckRequest(
             plan_identifier=PLAN_IDENTIFIER, item_identifier=NEW_ITEM
         ).check(project_root=bootstrap_repository.project_root)
+
+
+def test_checking_an_item_no_edit_reaches_into_is_refused(
+    repository_with_an_item_in_braces: ScratchRepository,
+):
+    """
+    Whoever pushes the item's branch themselves learns first that it cannot be recorded.
+    """
+    with pytest.raises(ItemInBracketsError):
+        check_existing_item(repository_with_an_item_in_braces)
+
+
+@pytest.mark.parametrize("is_branch_published", [True, False])
+def test_a_status_no_plan_has_is_reported_stale(
+    scratch_repository: ScratchRepository, is_branch_published: bool
+):
+    """
+    A misspelt status is named, whatever became of the item's branch.
+    """
+    misspelt = "startd"
+    manifest = ManifestText.from_text(manifest_text=PLAN_MANIFEST).set_item_fields(
+        plan_identifier=PLAN_IDENTIFIER,
+        item_identifier=EXISTING_ITEM,
+        values_by_key={**opened_item_fields(), ManifestKey.STATUS: misspelt},
+    )
+    repository = repository_publishing(scratch_repository, manifest)
+    if is_branch_published:
+        publish_new_branch(repository)
+
+    report = check_existing_item(repository)
+
+    assert [
+        finding.recorded
+        for finding in report.findings
+        if finding.manifest_key is ManifestKey.STATUS
+    ] == [misspelt]

@@ -163,14 +163,6 @@ class OwnerWordsReader:
         :param pull_request: The pull request to read.
         :return: Every comment on it, oldest first.
         """
-        comments = [
-            PostedIssueComment.from_json(data=entry)
-            for entry in self.github.get_entries(
-                path=pull_request.repository.issue_comments_path(
-                    number=pull_request.number
-                )
-            )
-        ]
         return [
             PullRequestWords(
                 pull_request=pull_request,
@@ -179,5 +171,7 @@ class OwnerWordsReader:
                 text=comment.body,
                 written_at=datetime.fromisoformat(comment.created_at),
             )
-            for comment in comments
+            for comment in PostedIssueComment.read_all_on(
+                pull_request=pull_request, github=self.github
+            )
         ]

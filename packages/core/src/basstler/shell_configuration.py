@@ -37,6 +37,13 @@ class FetchedBranchReference(StrEnum):
     shell configuration's ``PERSONAL_NOTES_REFERENCE``.
     """
 
+    NOTES_REPOSITORY_POINTER = "refs/basstler/notes-repository-pointer"
+    """
+    Origin's notes branch, as session start last fetched it to read the pointer to the
+    notes' own repository; the shell configuration's
+    ``NOTES_REPOSITORY_POINTER_REFERENCE``.
+    """
+
     def file_at(self, *, path: str | PurePath) -> str:
         """
         :param path: A file's path relative to the branch's root.
@@ -65,6 +72,12 @@ class NotesSourceReference(StrEnum):
     shell configuration's ``UPSTREAM_NOTES_SOURCES``.
     """
 
+    ADDRESSES = "refs/basstler/personal-notes-source/address"
+    """
+    The directory of one reference per address the package fetched the notes from, which
+    names that address by a digest. The shell configuration writes none.
+    """
+
 
 class ShellConfigurationFunction(StrEnum):
     """
@@ -80,15 +93,16 @@ class ShellConfigurationFunction(StrEnum):
     carry the branch.
     """
 
+    PLAN_ID_FOR_BRANCH = "plan_id_for_branch"
+    """
+    Prints the id of the plan that tracks the branch it is given, read from the fetched
+    personal-notes branch, and nothing when no plan tracks it.
+    """
+
     RECORDED_GIT_IDENTITY = "recorded_git_identity"
     """
     Prints the commit identity the personal-notes branch records, as its name and email
     separated by a tab.
-    """
-
-    PERSONAL_NOTES_REMOTE = "personal_notes_remote"
-    """
-    Prints the remote name or URL the personal-notes branch lives on.
     """
 
     RECORD_BASSTLER_PROJECT = "record_basstler_project"
@@ -173,6 +187,16 @@ class ShellConfigurationFunction(StrEnum):
     """
     Returns once the package is installed and current for the plugin running it,
     installing it first where it is not, and exits the caller when it still cannot run.
+    """
+
+    INSTALLER_ERROR = "installer_error"
+    """
+    Prints on one line the error in what git or uv printed, given as its argument.
+    """
+
+    TEXT_WITHOUT_CREDENTIALS = "text_without_credentials"
+    """
+    Prints its standard input with no URL's user name or password.
     """
 
     def run(
@@ -351,15 +375,10 @@ class PersonalNotesSettingSpecification:
         :return: The value session start last recorded from the pointer, or ``None``
             when it recorded none that names a repository.
         """
-        if self.pointer_record is None:
+        record = self.pointer_record_file(project_root=project_root)
+        if record is None or not record.is_file():
             return None
-        common_directory = git_value(project_root, "rev-parse", "--git-common-dir")
-        if common_directory is None:
-            return None
-        record = Path(project_root, common_directory) / self.pointer_record
-        if not record.is_file():
-            return None
-        recorded = TextFile(path=record).read().strip()
+        recorded = TextFile(path=record).read().rstrip("\n")
         configured_url = git_value(
             project_root, "config", "--get", f"remote.{recorded}.url"
         )
@@ -367,6 +386,19 @@ class PersonalNotesSettingSpecification:
             configured_url=configured_url
         )
         return recorded if is_followed else None
+
+    def pointer_record_file(self, *, project_root: Path) -> Path | None:
+        """
+        :param project_root: The clone session start follows the pointer in.
+        :return: The file :attr:`pointer_record` is in that clone, ``None`` for a
+            setting no pointer names and outside a repository.
+        """
+        if self.pointer_record is None:
+            return None
+        common_directory = git_value(project_root, "rev-parse", "--git-common-dir")
+        if common_directory is None:
+            return None
+        return Path(project_root, common_directory) / self.pointer_record
 
 
 class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):

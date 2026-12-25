@@ -5,7 +5,9 @@ The bash the plugin's scripts and its shell configuration run in.
 from __future__ import annotations
 
 import os
+import shlex
 import shutil
+import sys
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -116,6 +118,23 @@ class ShellQuote(StrEnum):
     """
 
 
+class GitBashWordCharacter(StrEnum):
+    """
+    The characters that make Git Bash change a word of the command line a Windows
+    program starts it with, unless the word is quoted.
+    """
+
+    QUOTE = ShellQuote.SINGLE_QUOTE
+    """
+    Starts quoted text, which takes in the words after it.
+    """
+
+    BRACE = "{"
+    """
+    Starts a list of alternatives, each becoming a word of its own.
+    """
+
+
 class ShellListOperator(StrEnum):
     """
     The operators that run one command after another.
@@ -219,4 +238,27 @@ class Bash:
         :param arguments: The script to run and its arguments, or ``-c`` and a command.
         :return: The command line running them in this bash.
         """
-        return [str(self.executable), *(os.fspath(argument) for argument in arguments)]
+        words = [os.fspath(argument) for argument in arguments]
+        if not any(self.is_misread_by_git_bash(word=word) for word in words):
+            return [str(self.executable), *words]
+        # One bash hands the words to another as they are. This text holds spaces, so
+        # Python quotes it on the command line.
+        return [
+            str(self.executable),
+            "-c",
+            f'exec "$BASH" {shlex.join(words)} "$@"',
+            LocatedProgram.BASH,
+        ]
+
+    @staticmethod
+    def is_misread_by_git_bash(*, word: str) -> bool:
+        """
+        :param word: A word of a command line.
+        :return: Whether Git Bash changes *word*, which Python quotes only when it holds
+            whitespace.
+        """
+        return (
+            sys.platform == "win32"
+            and any(character in word for character in GitBashWordCharacter)
+            and not any(character.isspace() for character in word)
+        )

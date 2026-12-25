@@ -21,7 +21,29 @@ notes_line_not_reached() {
   printf 'not loaded - this session cannot reach the notes repository yet'
 }
 
-# %% the notes repository line, printed only when origin's notes branch holds a pointer
+# notes_line_no_answer: a remote sent nothing for that many seconds, and CLAUDE.local.md
+# holds no notes.
+notes_line_no_answer() {
+  local seconds="$1"
+  printf 'not checked - no answer within %s s; this session starts without them' "${seconds}"
+}
+
+# notes_line_no_answer_earlier_notes: the same, where CLAUDE.local.md holds the notes an
+# earlier session start read.
+notes_line_no_answer_earlier_notes() {
+  local seconds="$1"
+  printf 'not checked - no answer within %s s; CLAUDE.local.md holds the notes of an earlier session start, which may have changed since' "${seconds}"
+}
+
+# %% the notes repository line, printed only when origin's notes branch holds a pointer or
+# origin did not answer
+
+# notes_repository_line_not_checked: origin sent nothing for that many seconds, so the
+# notes come from elsewhere or not at all.
+notes_repository_line_not_checked() {
+  local seconds="$1"
+  printf "not checked - no answer from origin within %s s; it may hold newer notes, or a pointer to another notes repository" "${seconds}"
+}
 
 # notes_repository_line_followed: the notes are read from the repository the pointer
 # on origin's notes branch names.
@@ -211,23 +233,6 @@ setup_line_not_checked() {
 }
 
 # %% the cited names line
-
-# cited_names_line_no_notes: there are no personal notes to read.
-cited_names_line_no_notes() {
-  printf 'not applicable (no personal notes)'
-}
-
-# cited_names_line_current: every module and skill the notes name is shipped.
-cited_names_line_current() {
-  printf 'every module and skill the notes name is shipped'
-}
-
-# cited_names_line_stale: the heading above the indented rows naming each
-# module or skill the notes cite that this release no longer ships.
-cited_names_line_stale() {
-  local stale_count="$1"
-  printf '%s name(s) in the notes are no longer shipped - correct them between the notes markers in CLAUDE.local.md, then run save-personal-notes.sh:' "${stale_count}"
-}
 
 # cited_names_line_not_checked: the module that reads the notes did not run.
 cited_names_line_not_checked() {

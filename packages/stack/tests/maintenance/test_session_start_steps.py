@@ -19,6 +19,8 @@ from basstler.maintenance.session_start_steps import DefaultBranchCatchUp
 from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.session_start import SessionStart, SummaryRow
+from basstler.shell_configuration import FetchedBranchReference
+from basstler.stack.checkout import GitArgument
 from basstler.stack.contribution import StackContribution
 from basstler_testing.github.visibility_client import visibility_client
 from basstler_testing.maintenance.forked_scratch_repository import (
@@ -76,6 +78,22 @@ def test_the_row_says_what_the_catching_up_s_own_report_says(
         )
         == report.render()
     )
+
+
+def test_the_catching_up_asks_no_remote_for_the_notes(
+    forked: ForkedScratchRepository, git_calls: list[tuple[str, ...]]
+):
+    """
+    The session start fetched them just before, so only the base is fetched.
+    """
+    DefaultBranchCatchUp().run(project_root=forked.repository.project_root)
+
+    assert not [
+        call
+        for call in git_calls
+        if any(FetchedBranchReference.PERSONAL_NOTES in argument for argument in call)
+        and call[0] == GitArgument.FETCH
+    ]
 
 
 # %% a deadline that passes on the way

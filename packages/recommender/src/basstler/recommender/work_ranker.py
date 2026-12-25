@@ -416,7 +416,7 @@ class QueueOfTheDay:
 @dataclass(frozen=True, kw_only=True)
 class RankedWork:
     """
-    What to work on next across repositories, and what waits on someone else.
+    What to work on next across repositories, and what waits.
     """
 
     tasks: tuple[RankedTask, ...]
@@ -426,7 +426,7 @@ class RankedWork:
 
     waiting: tuple[WaitingWork, ...]
     """
-    The work that waits on someone else, which is never ranked.
+    The work that waits on someone else or is held by a blocker, which is never ranked.
     """
 
     day_queues: tuple[QueueOfTheDay, ...]

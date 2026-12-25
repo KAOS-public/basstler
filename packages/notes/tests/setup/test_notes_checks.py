@@ -191,7 +191,7 @@ def test_the_fetch_stops_at_the_network_timeout(
         Note how long a remote command may run, and run it.
         """
         if arguments[0] in frozenset(RemoteSubcommand):
-            timeouts.append(runner.network_timeout)
+            timeouts.append(runner.silence_limit)
         return attempt(runner, *arguments, **options)
 
     monkeypatch.setattr(GitCommandRunner, "attempt", record)
@@ -585,6 +585,23 @@ def test_the_action_is_compared_with_the_session_s_release(
 
     assert result.status is status
     assert says in result.detail
+
+
+def test_an_action_at_a_newer_release_needs_no_setup(
+    fork_naming_the_upstream: ScratchRepository,
+):
+    """
+    Installing the session's release would move every other session's Action back.
+    """
+    clone = clone_of(fork_naming_the_upstream)
+    ActionInstallation(branch_or_tag="v1.1.0").install(
+        branch=UpstreamReviewsActionUpdate.fork_branch(project_root=clone.project_root)
+    )
+
+    result = UpstreamReviewsActionCheck().result(clone=clone)
+
+    assert result.status is CheckStatus.OK
+    assert "runs basstler v1.1.0's Action on " in result.detail
 
 
 def test_a_plugin_naming_no_release_compares_no_action(

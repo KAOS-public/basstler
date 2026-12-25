@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
-from typing import Self
+from typing import IO, Self
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
@@ -24,9 +24,10 @@ from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
+from basstler.git.command_output import CommandOutputFile
 from basstler.git.commit import GitCommit
 from basstler.git.exceptions import SettingKeyWithEqualsSign
-from basstler.git.locations import CommitScratchFile
+from basstler.git.locations import CommitScratchFile, CommonDirectoryFile
 from basstler.git.process_tree import StoppedProcessTree
 from basstler.git.remote_traffic import (
     FiledRemoteTraffic,
@@ -397,6 +398,7 @@ class ProposedPush:
         branch: str,
         strategy: IntegrationStrategy,
         replaces_superseded_merges: bool = False,
+        published_commit: GitCommit | None = None,
     ) -> ProposedPush:
         """
         Build the push that publishes a restacked branch.
@@ -408,15 +410,23 @@ class ProposedPush:
         :param replaces_superseded_merges: Whether the integration replaced merges that
             only brought in an earlier state of the parent, the one rewrite a merge is
             authorised to make.
+        :param published_commit: The only commit a rewrite may replace, ``None`` for
+            the one a plain fetch of this checkout last saw.
         :return: The push.
         """
         rewrites_history = (
             strategy is IntegrationStrategy.REBASE or replaces_superseded_merges
         )
-        return cls(
-            remote=remote,
-            refspec=f"{branch}:{branch}",
-            lease=PushLease() if rewrites_history else None,
+        push = cls(remote=remote, refspec=f"{branch}:{branch}")
+        if not rewrites_history:
+            return push
+        if published_commit is None:
+            return replace(push, lease=PushLease())
+        return replace(
+            push,
+            lease=CommitLease(
+                reference=f"refs/heads/{branch}", commit=published_commit
+            ),
         )
 
 
@@ -431,7 +441,7 @@ class GitCommandRunner:
     The checkout every command runs in.
     """
 
-    network_timeout: timedelta | None = None
+    silence_limit: timedelta | None = None
     """
     How long a remote may stay silent before the command talking to it is stopped,
     ``None`` for no limit.
@@ -459,7 +469,7 @@ class GitCommandRunner:
         session_waits = GitBasstlerVariable.SESSION_WAITS.is_true()
         return cls(
             working_directory=working_directory,
-            network_timeout=NETWORK_TIMEOUT,
+            silence_limit=NETWORK_TIMEOUT,
             network_time_limit=NETWORK_TIMEOUT if session_waits else None,
         )
 
@@ -471,7 +481,7 @@ class GitCommandRunner:
         """
         if InterruptibleThreads.interrupted.is_set():
             return "interrupted"
-        silence, duration = self.network_timeout, self.network_time_limit
+        silence, duration = self.silence_limit, self.network_time_limit
         if silence is not None and traffic.has_been_silent_for(limit=silence):
             return f"no answer within {silence.total_seconds():g} s"
         if duration is not None and traffic.has_lasted(limit=duration):
@@ -510,7 +520,7 @@ class GitCommandRunner:
         """
         variables = environment or {}
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
-        has_no_limit = self.network_timeout is None and self.network_time_limit is None
+        has_no_limit = self.silence_limit is None and self.network_time_limit is None
         if not talks_to_remote or has_no_limit:
             process = self._start(*arguments, environment=variables)
             output, error_output = process.communicate()
@@ -522,26 +532,33 @@ class GitCommandRunner:
                 strip_output=strip_output,
             )
         channel = FiledRemoteTraffic if os.name == "nt" else PipedRemoteTraffic
-        with channel.watched() as traffic:
+        # In files: a pipe ends only with the last process git started, long after git.
+        with (
+            channel.watched() as traffic,
+            CommandOutputFile.opened() as output,
+            CommandOutputFile.opened() as error_output,
+        ):
             process = self._start(
                 *arguments,
                 environment={**variables, **traffic.environment},
+                output=output.file,
+                error_output=error_output.file,
                 inherited_descriptors=traffic.inherited_descriptors,
                 has_own_session=True,
             )
             with process, StoppedProcessTree(process=process):
                 while (reason := self._reason_to_stop(traffic=traffic)) is None:
                     try:
-                        output, error_output = process.communicate(
+                        exit_status = process.wait(
                             timeout=self.silence_check_interval.total_seconds()
                         )
                     except subprocess.TimeoutExpired:
                         continue
                     return GitCommandResult.of_exited_process(
                         arguments=arguments,
-                        exit_status=process.returncode,
-                        output=output,
-                        error_output=error_output,
+                        exit_status=exit_status,
+                        output=output.text(),
+                        error_output=error_output.text(),
                         strip_output=strip_output,
                     )
         return GitCommandResult(
@@ -555,22 +572,26 @@ class GitCommandRunner:
         self,
         *arguments: str,
         environment: Mapping[str, str],
+        output: IO[bytes] | int = subprocess.PIPE,
+        error_output: IO[bytes] | int = subprocess.PIPE,
         inherited_descriptors: tuple[int, ...] = (),
         has_own_session: bool = False,
     ) -> subprocess.Popen[str]:
         """
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set on top of the process's own.
+        :param output: Where its stdout goes.
+        :param error_output: Where its stderr goes.
         :param inherited_descriptors: This process's file descriptors it can use, the
             standard ones aside.
         :param has_own_session: Whether it can be stopped with every process it starts.
-        :return: The running command, whose output is collected.
+        :return: The running command.
         """
         return subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stdout=output,
+            stderr=error_output,
             encoding=UTF_8,
             errors="surrogateescape",
             env={**os.environ, **environment},
@@ -645,8 +666,41 @@ class GitCommandRunner:
             GitOption.NO_WRITE_FETCH_HEAD,
             GitOption.END_OF_OPTIONS,
             location,
-            f"+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}",
+            self.tracking_refspec(branch=branch, remote=tracking_remote),
         )
+
+    def fetch_tracked_branches(self, *branches: str, remote: str) -> None:
+        """
+        Refresh the tracking refs of a remote's branches, also of those a plain fetch
+        leaves out in a clone made to follow only some.
+
+        :param branches: The branches to fetch.
+        :param remote: The remote's name.
+        """
+        self.fetch(
+            *(
+                self.tracking_refspec(branch=branch, remote=remote)
+                for branch in branches
+            ),
+            remote=remote,
+        )
+
+    @staticmethod
+    def tracking_refspec(*, branch: str, remote: str) -> str:
+        """
+        :param branch: A branch of a remote.
+        :param remote: The remote's name.
+        :return: The refspec that fetches the branch into its tracking ref, wherever the
+            branch moved to.
+        """
+        return f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}"
+
+    def remote_address(self, *, remote: str) -> str:
+        """
+        :param remote: A remote's name or address.
+        :return: Its address, *remote* itself where this clone configures none.
+        """
+        return self.configured_remote_url(remote=remote) or remote
 
     def configured_remote_url(self, *, remote: str) -> str | None:
         """
@@ -1105,6 +1159,55 @@ class GitCommandRunner:
         :return: Whether the two commits have a common ancestor.
         """
         return self.attempt("merge-base", first, second).succeeded
+
+    def cut_off_commits(
+        self, *references: str, excluding: Collection[str] = ()
+    ) -> frozenset[str]:
+        """
+        :param references: Any references git can resolve to commits.
+        :param excluding: Commits to leave out with everything they lead to.
+        :return: The commits the references lead to whose parents this shallow clone
+            lacks; none in a clone that is not shallow.
+        """
+        recorded = TextFile(path=self.common_directory() / CommonDirectoryFile.SHALLOW)
+        if not recorded.path.exists():
+            return frozenset()
+        without_parents = self.run(
+            "rev-list",
+            GitOption.WITHOUT_PARENTS_ONLY,
+            *references,
+            *(f"^{commit}" for commit in excluding),
+        )
+        return frozenset(without_parents.split()) & frozenset(recorded.read().split())
+
+    def may_miss_a_common_commit(self, *, first: str, second: str) -> bool:
+        """
+        :param first: Any reference git can resolve to a commit.
+        :param second: Another one.
+        :return: Whether the clone's history is cut off where a merge of the two needs
+            it: after their last common commit, or anywhere where they have several,
+            which git merges first from what those share.
+        """
+        last_common = self.attempt(
+            "merge-base", GitOption.EVERY_BEST_COMMON_COMMIT, first, second
+        ).output.split()
+        return bool(
+            self.cut_off_commits(
+                first, second, excluding=last_common if len(last_common) == 1 else ()
+            )
+        )
+
+    def follow_remote_branch(self, *, branch: str, remote: str) -> None:
+        """
+        Have this checkout's own copy of a branch pull from a remote's branch of the same
+        name and compare itself with it.
+
+        :param branch: The branch.
+        :param remote: The remote's name.
+        """
+        # `branch --set-upstream-to` refuses a branch a plain fetch leaves out.
+        self.run("config", f"branch.{branch}.remote", remote)
+        self.run("config", f"branch.{branch}.merge", f"refs/heads/{branch}")
 
     def merge_base(self, *, first: str, second: str) -> str:
         """
