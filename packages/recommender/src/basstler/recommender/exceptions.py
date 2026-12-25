@@ -111,6 +111,28 @@ class LeastShareOverMost(PolicyViolation):
 
 
 @dataclass(kw_only=True)
+class WeeklyTargetWithoutShare(PolicyViolation):
+    """
+    Raised when a weekly target sets neither a least nor a most share, so it asks for
+    nothing.
+    """
+
+    focus_area_name: str
+    """
+    The focus area the target is of.
+    """
+
+    def error_message(self) -> str:
+        return f"the weekly target of {self.focus_area_name} sets no share"
+
+    def suggest_correction(self) -> str:
+        return (
+            "set least_point_share_of_the_week, most_point_share_of_the_week or both, "
+            "or remove the target"
+        )
+
+
+@dataclass(kw_only=True)
 class SizeBucketsOutOfOrder(PolicyViolation):
     """
     Raised when a size bucket other than the last does not end above the one before it.

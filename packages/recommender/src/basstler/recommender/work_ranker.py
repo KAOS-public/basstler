@@ -261,6 +261,7 @@ class DiverseDay(DayQueueChoice):
         targets = {
             target.focus_area_name: target.least_point_share_of_the_week
             for target in self.weekly_targets
+            if target.least_point_share_of_the_week is not None
         }
         without_target = [area for area in areas if area not in targets]
         left_over = max(0.0, 1 - sum(targets.values()))

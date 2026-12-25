@@ -717,6 +717,23 @@ def test_a_diverse_day_alternates_focus_areas_toward_their_weekly_shares():
     ]
 
 
+def test_an_area_that_is_only_capped_takes_its_part_of_what_the_targets_leave():
+    """
+    The thesis is due half; tooling, which has only a most share, and teaching split the
+    rest.
+    """
+    policy = PriorityPolicy.from_yaml(
+        text=TextFile(path=PriorityPolicyFile.ONLY_MOST_SHARE.value).read()
+    )
+    day = DiverseDay(weekly_targets=policy.weekly_targets)
+
+    assert day.shares_among(areas=("thesis", "tooling", "teaching")) == {
+        "thesis": 0.5,
+        "tooling": 0.25,
+        "teaching": 0.25,
+    }
+
+
 def test_a_diverse_day_over_tasks_serving_no_area_keeps_the_ranking_order():
     """
     Tasks that all serve no area are one area, taken first ranked first.

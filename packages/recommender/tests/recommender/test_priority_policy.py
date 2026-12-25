@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pydantic
 import pytest
+import yaml
 
 from basstler.github.repository import MalformedRepositoryError, Repository
 from basstler.plan.exceptions import UnknownManifestValue
@@ -25,6 +26,7 @@ from basstler.recommender.exceptions import (
     EmptyWorkMatcher,
     SizeWithoutBucket,
     UndeclaredFocusArea,
+    WeeklyTargetWithoutShare,
 )
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.text_file import TextFile
@@ -102,12 +104,37 @@ def test_a_weekly_target_may_set_the_most_share_an_area_takes():
     } == {"thesis": None, "tooling": 0.3}
 
 
+def test_a_weekly_target_may_only_cap_an_area():
+    """
+    Its area is then due nothing, and counts nothing towards the whole.
+    """
+    policy = read_policy(PriorityPolicyFile.ONLY_MOST_SHARE)
+
+    assert {
+        target.focus_area_name: target.least_point_share_of_the_week
+        for target in policy.weekly_targets
+    } == {"thesis": 0.5, "tooling": None}
+
+
+def test_a_rendered_target_names_only_the_shares_it_sets():
+    """
+    A release that knows no most share refuses even an empty one.
+    """
+    rendered = yaml.safe_load(read_policy(PriorityPolicyFile.ONLY_MOST_SHARE).render())
+
+    assert rendered["weekly_targets"] == [
+        {"focus_area_name": "thesis", "least_point_share_of_the_week": 0.5},
+        {"focus_area_name": "tooling", "most_point_share_of_the_week": 0.3},
+    ]
+
+
 @pytest.mark.parametrize(
     "policy_file",
     [
         PriorityPolicyFile.EVERY_SECTION,
         PriorityPolicyFile.REQUIRED_SECTIONS,
         PriorityPolicyFile.DAILY_LIST,
+        PriorityPolicyFile.ONLY_MOST_SHARE,
     ],
     ids=str,
 )
@@ -132,6 +159,7 @@ def test_a_rendered_policy_reads_back_as_the_same_policy(
         (PriorityPolicyFile.REPEATED_SLOT_SOURCE, RepeatedName),
         (PriorityPolicyFile.SHARES_OVER_WHOLE, SharesOverWhole),
         (PriorityPolicyFile.LEAST_SHARE_OVER_MOST, LeastShareOverMost),
+        (PriorityPolicyFile.TARGET_WITHOUT_SHARE, WeeklyTargetWithoutShare),
         (PriorityPolicyFile.SIZE_BUCKETS_OUT_OF_ORDER, SizeBucketsOutOfOrder),
         (PriorityPolicyFile.SIZE_POINTS_NOT_RISING, SizePointsNotRising),
         (PriorityPolicyFile.SIZE_WITHOUT_BUCKET, SizeWithoutBucket),

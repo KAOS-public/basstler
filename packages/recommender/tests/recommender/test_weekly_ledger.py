@@ -5,13 +5,18 @@ the week needs served.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 import pytest
 
 from basstler.recommender.exceptions import WeekBelowPlan
+from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import WorkDone
 from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import PriorityPolicyFile
 
 from .ranked_work_builders import daily_list_policy
 
@@ -127,6 +132,21 @@ def test_the_area_missing_the_most_points_of_its_least_share_is_furthest_behind(
         week.area_furthest_behind(area_names=daily_list_policy().focus_area_names)
         == area_name
     )
+
+
+def test_an_area_that_is_only_capped_is_never_behind():
+    """
+    It misses no points, and still takes no more than its nine.
+    """
+    week = replace(
+        ledger(done("tooling", points=9)),
+        policy=PriorityPolicy.from_yaml(
+            text=TextFile(path=PriorityPolicyFile.ONLY_MOST_SHARE.value).read()
+        ),
+    )
+
+    assert week.points_missing_for(area_name="tooling") == 0
+    assert not week.has_room_for(area_name="tooling", points=1)
 
 
 @pytest.mark.parametrize(

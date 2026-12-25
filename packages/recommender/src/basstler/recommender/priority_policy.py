@@ -32,6 +32,7 @@ from basstler.recommender.exceptions import (
     SizePointsNotRising,
     SizeWithoutBucket,
     UndeclaredFocusArea,
+    WeeklyTargetWithoutShare,
 )
 
 # %% sections
@@ -42,6 +43,12 @@ class PolicySection(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     A part of a file the owner writes, such as the policy, refusing keys it does not
     read.
     """
+
+
+UNSET_LEFT_OUT = Field(exclude_if=lambda value: value is None)
+"""
+Marks a field written only when it is set.
+"""
 
 
 class NamedPolicyEntry(PolicySection, ABC):
@@ -151,33 +158,42 @@ class DailyQueue(PolicySection):
 
 class WeeklyTarget(NamedPolicyEntry, HasFocusAreaName):
     """
-    The shares of a week's points one focus area takes: at least one and, where the area
-    is capped, at most another.
+    The shares of a week's points one focus area takes: at least one, at most another,
+    or both.
     """
 
-    least_point_share_of_the_week: Annotated[float, Field(gt=0, le=1)]
+    least_point_share_of_the_week: Annotated[
+        float | None, Field(gt=0, le=1), UNSET_LEFT_OUT
+    ] = None
     """
-    The fraction of the week's points spent on the area's items, at least.
+    The fraction of the week's points spent on the area's items, at least; ``None`` for
+    an area that is only capped.
     """
 
-    most_point_share_of_the_week: Annotated[float, Field(gt=0, le=1)] | None = None
+    most_point_share_of_the_week: Annotated[
+        float | None, Field(gt=0, le=1), UNSET_LEFT_OUT
+    ] = None
     """
     The fraction of the week's points spent on the area's items, at most; ``None`` for
     an area without a cap.
     """
 
     @pydantic.model_validator(mode="after")
-    def refuse_least_share_over_most(self) -> Self:
+    def refuse_impossible_shares(self) -> Self:
         """
+        :raises WeeklyTargetWithoutShare: If the target sets neither share.
         :raises LeastShareOverMost: If the least share is above the most share.
         :return: The target.
         """
+        least_share = self.least_point_share_of_the_week
         most_share = self.most_point_share_of_the_week
-        if most_share is None or self.least_point_share_of_the_week <= most_share:
+        if least_share is None and most_share is None:
+            raise WeeklyTargetWithoutShare(focus_area_name=self.focus_area_name)
+        if least_share is None or most_share is None or least_share <= most_share:
             return self
         raise LeastShareOverMost(
             focus_area_name=self.focus_area_name,
-            least_share=self.least_point_share_of_the_week,
+            least_share=least_share,
             most_share=most_share,
         )
 
@@ -425,7 +441,9 @@ class PriorityPolicy(PolicySection):
         :raises SharesOverWhole: If their shares add up to more than one.
         :return: The same targets.
         """
-        total = sum(target.least_point_share_of_the_week for target in weekly_targets)
+        total = sum(
+            target.least_point_share_of_the_week or 0 for target in weekly_targets
+        )
         if total <= 1:
             return weekly_targets
         raise SharesOverWhole(total_share=total)

@@ -219,7 +219,7 @@ class WeeklyLedger:
             or below once it did or when it has none.
         """
         target = self.target_of(area_name=area_name)
-        if target is None:
+        if target is None or target.least_point_share_of_the_week is None:
             return 0
         least_points = (
             target.least_point_share_of_the_week * self.planned_points_of_the_week

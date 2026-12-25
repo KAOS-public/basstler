@@ -2216,6 +2216,17 @@ class PriorityPolicyFile(PathEnumeration):
     most three tenths.
     """
 
+    ONLY_MOST_SHARE = DIRECTORY / "only-most-share.yaml"
+    """
+    A policy whose week is at least half for the thesis and at most three tenths for
+    tooling, which has no least share.
+    """
+
+    TARGET_WITHOUT_SHARE = DIRECTORY / "target-without-share.yaml"
+    """
+    A weekly target naming neither share.
+    """
+
     LEAST_SHARE_OVER_MOST = DIRECTORY / "least-share-over-most.yaml"
     """
     A weekly target whose least share is above its most share.
