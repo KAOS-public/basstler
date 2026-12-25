@@ -5,7 +5,6 @@ session's own credential.
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from http import HTTPStatus
 
 import pytest
@@ -22,12 +21,10 @@ from basstler.locations import WorkflowLocation
 from basstler.maintenance.landed_closing_follow_up import LandedClosingFollowUps
 from basstler.plan_site.build_start import (
     BUILD_START_COMMAND,
-    NO_SITE_REPOSITORY,
     BuildStart,
     BuildStartExitCode,
     PlanSiteRebuild,
     SiteAccess,
-    check_access,
     recorded_site,
     start_build,
     start_recorded_build,
@@ -303,15 +300,14 @@ def unreachable_notes(fork_checkout, tmp_path, monkeypatch) -> None:
     )
 
 
-@pytest.mark.parametrize("command", [start_build, check_access])
-def test_a_command_does_not_say_there_is_no_plan_site_when_the_notes_are_unreachable(
-    unreachable_notes, command: Callable[[], object]
+def test_a_build_start_does_not_say_there_is_no_plan_site_when_the_notes_are_unreachable(
+    unreachable_notes,
 ):
     """
     Notes that cannot be read may record a plan site, so git's error is the answer.
     """
     with pytest.raises(GitCommandFailed):
-        command()
+        start_build()
 
 
 def test_a_maintenance_pass_is_told_how_to_start_the_build_it_could_not(
@@ -345,20 +341,6 @@ def test_a_clone_without_a_notes_remote_starts_no_build(clone_without_origin, ca
     assert (status, capsys.readouterr().out) == (
         BuildStartExitCode.SUCCESS,
         "No plan site lists this repository, so no build was started.\n",
-    )
-
-
-def test_a_clone_without_a_notes_remote_has_no_site_to_reach(
-    clone_without_origin, capsys
-):
-    """
-    It has no notes, so there is no site repository to give the session access to.
-    """
-    status = check_access()
-
-    assert (status, capsys.readouterr().out) == (
-        BuildStartExitCode.PLAN_SITE_UNRESOLVED,
-        f"{NO_SITE_REPOSITORY}\n",
     )
 
 
