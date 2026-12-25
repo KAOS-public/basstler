@@ -48,7 +48,6 @@ items:
     release pinning, notes sync and summary, plan state, default-branch sync, upstream-reviews
     Action, git identity and settings. Shared fixtures and helpers go to that package''s conftest.py
     or session_start_summary.py. No assertion changes; the suite''s test count stays the same.
-    Waits for #172, which edits the same file.
 
     '
 - id: session-start-source-split
