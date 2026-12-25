@@ -1,0 +1,12 @@
+{
+  "corrections": [
+    {
+      "work": "owner/repo#4",
+      "kind": "bug"
+    },
+    {
+      "work": "Owner/Repo#4",
+      "kind": "feature"
+    }
+  ]
+}

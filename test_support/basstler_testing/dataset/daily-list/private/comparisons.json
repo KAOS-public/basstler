@@ -1,0 +1,16 @@
+{
+  "comparisons": [
+    {
+      "preferred": "owner/repo:thesis/evaluation-chapter",
+      "other": "owner/repo:toolbox/new-theme"
+    },
+    {
+      "preferred": "owner/repo:toolbox/faster-build",
+      "other": "owner/repo#4"
+    },
+    {
+      "preferred": "owner/repo:teaching/course-page",
+      "other": "owner/repo:toolbox/new-theme"
+    }
+  ]
+}

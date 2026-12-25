@@ -4,7 +4,9 @@ The files and directories the recommender names.
 
 from __future__ import annotations
 
-from basstler.locations import ProjectFile, ProjectLocation
+from pathlib import Path
+
+from basstler.locations import PathEnumeration, ProjectFile, ProjectLocation
 
 
 class RecommenderProjectLocation(ProjectFile):
@@ -17,4 +19,55 @@ class RecommenderProjectLocation(ProjectFile):
     The priority policy, kept beside the hub file on a registry's notes.
 
     Mirrors ``PRIORITY_POLICY_PATH`` in ``resolve-personal-notes-config.sh``.
+    """
+
+
+class PrivateInputFile(PathEnumeration):
+    """
+    The files of the owner's private folder, relative to it.
+    """
+
+    PROBLEMS = Path("problems.json")
+    """
+    The problems met, with each occurrence.
+    """
+
+    BENEFITS = Path("benefits.json")
+    """
+    How much each piece of work helps whom.
+    """
+
+    CORRECTIONS = Path("corrections.json")
+    """
+    What a plan or issue leaves out or says wrongly.
+    """
+
+    PREFERENCES = Path("preferences.json")
+    """
+    What the owner wants more or less of for a while.
+    """
+
+    WORK_LOG = Path("work-log.json")
+    """
+    The points done for each focus area, day by day.
+    """
+
+    COMPARISONS = Path("comparisons.json")
+    """
+    Which of two pieces of work the owner would do first.
+    """
+
+    QUESTIONS = Path("questions.json")
+    """
+    The pairs of work the owner is asked to compare, and which orders put which first.
+    """
+
+    ISSUES = Path("issues.json")
+    """
+    The labels and descriptions of the open issues.
+    """
+
+    WEIGHTS = Path("weights.json")
+    """
+    How much each feature moves work in the benefit order.
     """

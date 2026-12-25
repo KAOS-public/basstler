@@ -1,0 +1,43 @@
+{
+  "problems": [
+    {
+      "id": "slow-build",
+      "statement": "Rebuilding the simulator takes so long that an experiment cannot be rerun the same day.",
+      "occurrences": [
+        {
+          "day": "2030-01-08",
+          "strength": "blocked",
+          "cost": "day_or_more",
+          "origin": "real",
+          "evidence_url": "https://github.com/owner/repo/issues/31"
+        },
+        {
+          "day": "2030-01-08",
+          "strength": "blocked",
+          "cost": "hours",
+          "origin": "real",
+          "evidence_url": "https://github.com/owner/repo/issues/32"
+        },
+        {
+          "day": "2030-01-15",
+          "strength": "blocked",
+          "cost": "hours",
+          "origin": "real",
+          "evidence_url": "https://github.com/owner/repo/issues/33"
+        },
+        {
+          "day": "2030-01-16",
+          "strength": "blocked",
+          "cost": "hours",
+          "origin": "simulated"
+        },
+        {
+          "day": "2030-01-17",
+          "strength": "would_have_helped",
+          "cost": "minutes",
+          "origin": "real"
+        }
+      ]
+    }
+  ]
+}

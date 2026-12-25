@@ -1,0 +1,220 @@
+"""
+Tests for basstler.recommender.private_inputs: reading the owner's private folder, and
+refusing a file that is broken.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+
+import pydantic
+import pytest
+
+from basstler.github.repository import IssueReference, Repository
+from basstler.plan.dependencies import ItemReference, PlanReference
+from basstler.recommender.exceptions import (
+    MalformedWorkReference,
+    PolicyViolation,
+    PreferenceMatchesNothing,
+    RepeatedName,
+)
+from basstler.recommender.private_inputs import (
+    BenefitJudgements,
+    Corrections,
+    DescribedIssues,
+    Preferences,
+    PrivateInputs,
+    Problems,
+    WorkComparisons,
+    WorkLog,
+)
+
+from basstler_testing.constants.paths import DailyListDataset
+
+INPUT_KINDS = (
+    Problems,
+    BenefitJudgements,
+    Corrections,
+    Preferences,
+    WorkLog,
+    WorkComparisons,
+    DescribedIssues,
+)
+"""
+Every kind of private input.
+"""
+
+REPOSITORY = Repository(owner="owner", name="repo")
+"""
+The repository the dataset's work is in.
+"""
+
+# %% reading
+
+
+@pytest.mark.parametrize("input_kind", INPUT_KINDS)
+def test_a_missing_file_means_nothing_known(
+    input_kind: type[PrivateInputs], tmp_path: Path
+):
+    """
+    An empty folder reads as inputs holding nothing.
+    """
+    assert input_kind.read_from(folder=tmp_path) == input_kind()
+
+
+@pytest.mark.parametrize("input_kind", INPUT_KINDS)
+def test_a_file_reads_back_from_what_it_is_written_as(input_kind: type[PrivateInputs]):
+    """
+    Each of the dataset's files holds something, which its JSON form keeps.
+    """
+    read = input_kind.read_from(folder=DailyListDataset.PRIVATE_FOLDER.value)
+
+    assert read != input_kind()
+    assert input_kind.from_json(data=read.to_json()) == read
+
+
+def test_work_is_named_by_its_plan_item_or_its_issue():
+    """
+    ``owner/repo:thesis/evaluation-chapter`` and ``owner/repo#4``.
+    """
+    corrections = Corrections.read_from(
+        folder=DailyListDataset.PRIVATE_FOLDER.value
+    ).corrections
+
+    assert (corrections[0].work, corrections[-1].work) == (
+        ItemReference(
+            notes_repository=REPOSITORY,
+            plan_id="thesis",
+            item_identifier="evaluation-chapter",
+        ),
+        IssueReference(repository=REPOSITORY, number=4),
+    )
+
+
+# %% refusing
+
+
+@pytest.mark.parametrize(
+    ("input_kind", "place", "error_type"),
+    [
+        (Problems, ("problems", 0, "occurences"), "unexpected_keyword_argument"),
+        (BenefitJudgements, (), "json_invalid"),
+        (WorkLog, ("work_done", 0, "points"), "greater_than_equal"),
+    ],
+)
+def test_a_broken_file_is_refused_by_its_name_and_the_place_it_breaks(
+    input_kind: type[PrivateInputs], place: tuple[str | int, ...], error_type: str
+):
+    """
+    A misspelt key, text that is not JSON and negative points.
+    """
+    with pytest.raises(pydantic.ValidationError) as refused:
+        input_kind.read_from(folder=DailyListDataset.BROKEN_PRIVATE_FOLDER.value)
+
+    [error] = refused.value.errors()
+    assert (refused.value.title, error["loc"], error["type"]) == (
+        input_kind.file_name,
+        place,
+        error_type,
+    )
+
+
+@pytest.mark.parametrize(
+    ("input_kind", "violation"),
+    [
+        (Preferences, PreferenceMatchesNothing),
+        (Corrections, RepeatedName),
+        (WorkComparisons, MalformedWorkReference),
+    ],
+)
+def test_an_input_breaking_a_rule_is_refused_for_that_rule(
+    input_kind: type[PrivateInputs], violation: type[PolicyViolation]
+):
+    """
+    A preference about nothing, one issue corrected twice in two spellings, and an item
+    named without its repository.
+    """
+    with pytest.raises(pydantic.ValidationError) as refused:
+        input_kind.read_from(folder=DailyListDataset.BROKEN_PRIVATE_FOLDER.value)
+
+    assert [type(error["ctx"]["error"]) for error in refused.value.errors()] == [
+        violation
+    ]
+
+
+# %% what an input says
+
+
+@pytest.mark.parametrize(
+    ("day", "in_effect"),
+    [
+        (date(2030, 1, 6), ("more", "less")),
+        (date(2030, 1, 7), ("more",)),
+        (date(2030, 4, 1), ()),
+    ],
+)
+def test_a_preference_has_no_effect_after_its_last_day(
+    day: date, in_effect: tuple[str, ...]
+):
+    """
+    One preference ends on 6 January, the other on 31 March.
+    """
+    preferences = Preferences.read_from(folder=DailyListDataset.PRIVATE_FOLDER.value)
+
+    assert (
+        tuple(preference.direction for preference in preferences.in_effect_on(day=day))
+        == in_effect
+    )
+
+
+@pytest.mark.parametrize(
+    ("work", "focus_area_name", "matching_direction"),
+    [
+        ("evaluation-chapter", "thesis", "more"),
+        ("faster-build", "tooling", "less"),
+        ("faster-build", "thesis", "more"),
+        ("course-page", None, None),
+    ],
+)
+def test_a_preference_matches_the_plans_and_areas_it_names(
+    work: str, focus_area_name: str | None, matching_direction: str | None
+):
+    """
+    The dataset wants more of the thesis area and less of the toolbox plan.
+    """
+    more, less = Preferences.read_from(
+        folder=DailyListDataset.PRIVATE_FOLDER.value
+    ).preferences
+    assert less.plans == (
+        PlanReference(notes_repository=REPOSITORY, plan_id="toolbox"),
+    )
+    plan_id = "toolbox" if work == "faster-build" else "thesis"
+    reference = ItemReference(
+        notes_repository=REPOSITORY, plan_id=plan_id, item_identifier=work
+    )
+
+    assert next(
+        (
+            preference.direction
+            for preference in (more, less)
+            if preference.matches(work=reference, focus_area_name=focus_area_name)
+        ),
+        None,
+    ) == (matching_direction)
+
+
+@pytest.mark.parametrize(
+    ("number", "is_bug", "tracks_plan"),
+    [(4, True, False), (6, False, True), (7, False, False)],
+)
+def test_an_issue_is_a_bug_or_a_plans_mailbox_only_when_marked_so(
+    number: int, is_bug: bool, tracks_plan: bool
+):
+    """
+    #4 is labelled as a bug, #6 opens with the tracking marker and #7 has neither.
+    """
+    issues = DescribedIssues.read_from(folder=DailyListDataset.PRIVATE_FOLDER.value)
+    issue = issues.by_url[REPOSITORY.issue_url(number=number)]
+
+    assert (issue.is_bug, issue.tracks_plan) == (is_bug, tracks_plan)

@@ -2137,6 +2137,32 @@ class DownstreamRequirementSnippet(PathEnumeration):
     """
 
 
+class DailyListDataset(PathEnumeration):
+    """
+    An invented person's open work and what they know of it, on Monday 2030-01-21.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "daily-list"
+    """
+    The directory holding it.
+    """
+
+    PRIVATE_FOLDER = DIRECTORY / "private"
+    """
+    One valid private input of each kind.
+    """
+
+    BROKEN_PRIVATE_FOLDER = DIRECTORY / "broken"
+    """
+    Private inputs each breaking one rule of its kind.
+    """
+
+    RECOMMENDATIONS = DIRECTORY / "recommendations.json"
+    """
+    The open work, as a site build ranked it.
+    """
+
+
 class PriorityPolicyFile(PathEnumeration):
     """
     Priority policy files: valid ones, and one breaking each rule the policy holds to.

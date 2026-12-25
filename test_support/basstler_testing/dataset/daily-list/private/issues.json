@@ -1,0 +1,25 @@
+{
+  "issues": [
+    {
+      "number": 4,
+      "html_url": "https://github.com/owner/repo/issues/4",
+      "title": "Calendar export loses an appointment",
+      "labels": [{ "name": "bug", "description": "A bug fix" }],
+      "body": "The export left out the last appointment."
+    },
+    {
+      "number": 6,
+      "html_url": "https://github.com/owner/repo/issues/6",
+      "title": "Changes to the thesis plan",
+      "labels": [],
+      "body": "<!-- basstler:plan-tracking -->\nEvery change is announced here."
+    },
+    {
+      "number": 7,
+      "html_url": "https://github.com/owner/repo/issues/7",
+      "title": "Print the weekly timetable",
+      "labels": [],
+      "body": null
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "corrections": [
+    {
+      "work": "owner/repo:thesis/evaluation-chapter",
+      "focus_area_name": "thesis",
+      "deadline": "2030-02-01"
+    },
+    {
+      "work": "owner/repo:thesis/figure-script",
+      "focus_area_name": "thesis",
+      "kind": "maintenance"
+    },
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "focus_area_name": "tooling"
+    },
+    {
+      "work": "owner/repo:toolbox/new-theme",
+      "focus_area_name": "tooling",
+      "size_bucket_name": "L"
+    },
+    {
+      "work": "owner/repo:toolbox/old-importer",
+      "focus_area_name": "tooling",
+      "set_aside": {
+        "reason": "superseded",
+        "explanation": "The new importer reads the same files."
+      }
+    },
+    {
+      "work": "owner/repo:teaching/exercise-sheet",
+      "focus_area_name": "teaching",
+      "deadline": "2030-01-18"
+    },
+    {
+      "work": "owner/repo#4",
+      "focus_area_name": "household"
+    }
+  ]
+}

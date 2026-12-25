@@ -16,16 +16,28 @@ from basstler.github.pull_request_state import (
 )
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.states import RestPullRequestState
-from basstler.plan.dependencies import DependencyResolver, PlanDirectory
+from basstler.plan.dependencies import (
+    DependencyResolver,
+    ItemReference,
+    PlanDirectory,
+)
 from basstler.plan.structure import Item, Plan
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.private_inputs import (
+    Beneficiary,
+    BenefitJudgement,
+    BenefitSize,
+    EvidenceBasis,
+)
 from basstler.recommender.task_source import RepositoryWork
+from basstler.recommender.work_ranker import WorkRanker
+from basstler.recommender.work_task import WorkTask
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import (
     PriorityPolicyFile,
     RecordedRankedWorkAnswer,
 )
-from basstler_testing.manifest_builders import minimal_plan
+from basstler_testing.manifest_builders import PLAN_UNDER_TEST_ID, minimal_plan
 
 REPOSITORY = Repository(owner="owner", name="repo")
 """
@@ -152,3 +164,77 @@ class RecordedIssues:
             opened_by_owner=opened_by_owner,
             assigned_to_owner=assigned_to_owner,
         )
+
+
+# %% open work
+
+
+def open_tasks(
+    *items: dict[str, Any], issues: tuple[AuthoredIssue, ...] = ()
+) -> tuple[WorkTask, ...]:
+    """
+    :param items: The items of one plan, as a manifest writes them; one naming a pull
+        request has it open as a draft.
+    :param issues: The open issues of :data:`REPOSITORY`.
+    :return: What the owner can do now, drawn from every source, in the plan's order
+        within each.
+    """
+    plan = resolved_plan(*items)
+    for item in plan.plan.items:
+        if item.pull_request_number is not None:
+            open_pull_request_on(item, draft=True)
+    work = repository_work(plan, issues=issues)
+    return tuple(
+        task
+        for source in WorkRanker(policy=ranking_policy()).sources
+        for task in source.tasks_in(work=work)
+    )
+
+
+def item_reference(identifier: str) -> ItemReference:
+    """
+    :param identifier: An item of the plan under test.
+    :return: The item, as a private input names it.
+    """
+    return ItemReference(
+        notes_repository=REPOSITORY,
+        plan_id=PLAN_UNDER_TEST_ID,
+        item_identifier=identifier,
+    )
+
+
+def benefit(
+    identifier: str,
+    *,
+    size: BenefitSize = BenefitSize.SOME,
+    basis: EvidenceBasis = EvidenceBasis.MEASURED,
+    beneficiary: Beneficiary = Beneficiary.RESEARCH,
+    solved_problem_ids: tuple[str, ...] = (),
+) -> BenefitJudgement:
+    """
+    :param identifier: An item of the plan under test.
+    :param size: How much it helps.
+    :param basis: What that rests on.
+    :param beneficiary: Whom it helps.
+    :param solved_problem_ids: The problems it solves.
+    :return: The judgement.
+    """
+    return BenefitJudgement(
+        work=item_reference(identifier),
+        beneficiary=beneficiary,
+        size=size,
+        basis=basis,
+        reason=f"{identifier} helps",
+        counter_argument=f"{identifier} may not help",
+        solved_problem_ids=solved_problem_ids,
+    )
+
+
+def daily_list_policy() -> PriorityPolicy:
+    """
+    :return: The dataset's policy with a least and a most share: thirty points a week,
+        at least fifteen for the thesis and at most nine for tooling.
+    """
+    return PriorityPolicy.from_yaml(
+        text=TextFile(path=PriorityPolicyFile.DAILY_LIST.value).read()
+    )

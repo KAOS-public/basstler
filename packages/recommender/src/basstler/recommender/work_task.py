@@ -18,7 +18,7 @@ from basstler.class_name import HyphenatedClassName
 from basstler.class_property import classproperty
 from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_state import PullRequestRecord
-from basstler.github.repository import HasRepository, Repository
+from basstler.github.repository import HasRepository, IssueReference, Repository
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
@@ -26,12 +26,14 @@ from basstler.github.stack_configuration import (
 from basstler.github.states import CombinedCheckState
 from basstler.github.wire_form import RepositoryFullName
 from basstler.json_model import ValidatedJSONModel
+from basstler.plan.dependencies import ItemReference
 from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.model import ManifestKey
 from basstler.plan.structure import Item, Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import ItemLacksRankingKey, ItemServesNoFocusArea
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
+from basstler.recommender.work_reference import WorkReference
 
 # %% an open pull request's stage
 
@@ -251,6 +253,13 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
 
     @property
     @abstractmethod
+    def work_reference(self) -> WorkReference:
+        """
+        The plan item or issue the task is about.
+        """
+
+    @property
+    @abstractmethod
     def title(self) -> str:
         """
         What the task's work is, as its plan or its issue titles it.
@@ -308,6 +317,14 @@ class PlanItemTask(WorkTask, ABC):
     """
     The item to work on.
     """
+
+    @property
+    def work_reference(self) -> ItemReference:
+        return ItemReference(
+            notes_repository=self.repository,
+            plan_id=self.plan.id,
+            item_identifier=self.item.identifier,
+        )
 
     @property
     def title(self) -> str:
@@ -478,6 +495,10 @@ class IssueTask(WorkTask):
     @classproperty
     def starts_new_work(cls) -> bool:
         return True
+
+    @property
+    def work_reference(self) -> IssueReference:
+        return IssueReference(repository=self.repository, number=self.issue.number)
 
     @property
     def title(self) -> str:

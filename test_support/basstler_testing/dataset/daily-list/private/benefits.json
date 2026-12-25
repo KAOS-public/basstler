@@ -1,0 +1,62 @@
+{
+  "judgements": [
+    {
+      "work": "owner/repo:thesis/evaluation-chapter",
+      "beneficiary": "phd",
+      "size": "lot",
+      "basis": "measured",
+      "reason": "The thesis outline has no evaluation chapter yet.",
+      "counter_argument": "The experiments it reports may still change."
+    },
+    {
+      "work": "owner/repo:thesis/figure-script",
+      "beneficiary": "phd",
+      "size": "some",
+      "basis": "repeated",
+      "reason": "Every figure is redrawn by hand when its data changes.",
+      "counter_argument": "Only four figures are left."
+    },
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "beneficiary": "tools",
+      "size": "lot",
+      "basis": "repeated",
+      "reason": "A cached build takes a tenth of the time.",
+      "counter_argument": "A faster computer would do the same.",
+      "solved_problem_ids": ["slow-build"]
+    },
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "beneficiary": "research",
+      "size": "some",
+      "basis": "once",
+      "reason": "An experiment had to wait for the build.",
+      "counter_argument": "Experiments can run overnight.",
+      "solved_problem_ids": ["slow-build"]
+    },
+    {
+      "work": "owner/repo:toolbox/new-theme",
+      "beneficiary": "tools",
+      "size": "little",
+      "basis": "opinion",
+      "reason": "The pages would look nicer.",
+      "counter_argument": "Nobody asked for it."
+    },
+    {
+      "work": "owner/repo:teaching/exercise-sheet",
+      "beneficiary": "daily_work",
+      "size": "some",
+      "basis": "once",
+      "reason": "Students asked for the sheet last year.",
+      "counter_argument": "Last year's sheet can be reused."
+    },
+    {
+      "work": "owner/repo#4",
+      "beneficiary": "daily_work",
+      "size": "some",
+      "basis": "once",
+      "reason": "The calendar export lost an appointment.",
+      "counter_argument": "It happened one time."
+    }
+  ]
+}

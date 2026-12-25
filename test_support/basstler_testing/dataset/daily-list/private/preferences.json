@@ -1,0 +1,16 @@
+{
+  "preferences": [
+    {
+      "text": "Finish the thesis before anything new.",
+      "direction": "more",
+      "last_day": "2030-03-31",
+      "focus_area_names": ["thesis"]
+    },
+    {
+      "text": "No toolbox work during the holidays.",
+      "direction": "less",
+      "last_day": "2030-01-06",
+      "plans": ["owner/repo:toolbox"]
+    }
+  ]
+}

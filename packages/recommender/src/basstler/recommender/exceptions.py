@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass
+from datetime import date
 
 from krrood.exceptions import DataclassException
 
@@ -189,13 +190,13 @@ class EmptyWorkMatcher(PolicyViolation):
 @dataclass(kw_only=True)
 class UndeclaredFocusArea(PolicyViolation):
     """
-    Raised when a weekly target or a topic names a focus area the policy's own
-    ``focus_areas`` do not declare, so no item can serve it.
+    Raised when an entry, such as a weekly target or a topic, names a focus area the
+    policy's own ``focus_areas`` do not declare.
     """
 
     focus_area_names: tuple[str, ...]
     """
-    The area names a weekly target or a topic gives that the policy does not declare.
+    The area names the policy does not declare.
     """
 
     declared_area_names: tuple[str, ...]
@@ -205,8 +206,8 @@ class UndeclaredFocusArea(PolicyViolation):
 
     def error_message(self) -> str:
         return (
-            "a weekly target or a topic names focus areas the policy does not "
-            f"declare: {', '.join(self.focus_area_names)}"
+            "focus areas are named that the policy does not declare: "
+            f"{', '.join(self.focus_area_names)}"
         )
 
     def suggest_correction(self) -> str:
@@ -215,6 +216,79 @@ class UndeclaredFocusArea(PolicyViolation):
             f"name one of the policy's focus areas ({declared}), or declare the area "
             "under focus_areas"
         )
+
+
+# %% a private input that names nothing
+
+
+@dataclass(kw_only=True)
+class MalformedWorkReference(PolicyViolation):
+    """
+    Raised when a private input names its work in a form that names none.
+    """
+
+    text: str
+    """
+    The name as the file writes it.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.text!r} names no plan item, plan or issue of a repository"
+
+    def suggest_correction(self) -> str:
+        return (
+            "write a plan item as owner/repository:plan/item, a plan as "
+            "owner/repository:plan and an issue as owner/repository#12"
+        )
+
+
+@dataclass(kw_only=True)
+class PreferenceMatchesNothing(PolicyViolation):
+    """
+    Raised when a preference names no plan and no focus area, so it moves no work.
+    """
+
+    text: str
+    """
+    The preference in the owner's words.
+    """
+
+    def error_message(self) -> str:
+        return f"the preference {self.text!r} names no plan and no focus area"
+
+    def suggest_correction(self) -> str:
+        return "name what it is about under plans or focus_area_names"
+
+
+@dataclass(kw_only=True)
+class CorrectionNamesNoSizeBucket(PolicyViolation):
+    """
+    Raised when a correction puts work in a size bucket the policy does not have.
+    """
+
+    work_name: str
+    """
+    The corrected work, as the file names it.
+    """
+
+    size_bucket_name: str
+    """
+    The bucket the correction names.
+    """
+
+    declared_bucket_names: tuple[str, ...]
+    """
+    The names of the policy's size buckets.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the correction of {self.work_name} names the size bucket "
+            f"{self.size_bucket_name!r}, which the policy does not have"
+        )
+
+    def suggest_correction(self) -> str:
+        return f"name one of {', '.join(self.declared_bucket_names)}"
 
 
 # %% what a ranked task lacks
@@ -310,4 +384,177 @@ class TaskExceedsPointBudgetOfTheDay(DataclassException):
         return (
             "split it into smaller items, or raise maximum_point_budget_for_the_day "
             "in the priority policy"
+        )
+
+
+# %% what a day's list has to say
+
+
+@dataclass(kw_only=True)
+class DeadlinePassed(DataclassException):
+    """
+    Raised as a finding when work that may be listed is past its deadline.
+    """
+
+    title: str
+    """
+    The work's title.
+    """
+
+    deadline: date
+    """
+    The last day the work was of use.
+    """
+
+    day: date
+    """
+    The day it was found on.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.title!r} was due on {self.deadline}, "
+            f"{(self.day - self.deadline).days} days ago"
+        )
+
+    def suggest_correction(self) -> str:
+        return "correct its deadline, or set it aside if it is of no use any more"
+
+
+@dataclass(kw_only=True)
+class OnlyCappedAreasReady(DataclassException):
+    """
+    Raised as a finding when the day has room left and all work ready to fill it is in
+    areas without room this week.
+    """
+
+    focus_area_names: tuple[str, ...]
+    """
+    The areas the work is in.
+    """
+
+    def error_message(self) -> str:
+        return (
+            "the only work left that is ready would take "
+            f"{', '.join(self.focus_area_names)} past the most of the week it may take"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "make work ready in another area, stop for the day, or raise the area's "
+            "most_point_share_of_the_week"
+        )
+
+
+@dataclass(kw_only=True)
+class TaskExceedsMostShare(DataclassException):
+    """
+    Raised as a finding when one task counts more points than its area may take in a
+    whole week, so it is never listed.
+    """
+
+    title: str
+    """
+    The task's title.
+    """
+
+    points: int
+    """
+    The points the task counts.
+    """
+
+    most_points: float
+    """
+    The most points its area takes in a week.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.title!r} counts {self.points} points, more than the "
+            f"{self.most_points:g} its area may take in a week"
+        )
+
+    def suggest_correction(self) -> str:
+        return "split it, or raise the area's most_point_share_of_the_week"
+
+
+@dataclass(kw_only=True)
+class WorkWithoutFocusArea(DataclassException):
+    """
+    Raised as a finding when work that may be listed counts for no focus area.
+    """
+
+    task_count: int
+    """
+    How many tasks count for none.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.task_count} tasks count for no focus area, so no weekly share "
+            "holds them back or brings them forward"
+        )
+
+    def suggest_correction(self) -> str:
+        return "give each a focus_area_name in the corrections"
+
+
+@dataclass(kw_only=True)
+class ProblemsNotDescribed(DataclassException):
+    """
+    Raised as a finding when benefit judgements name problems nothing describes.
+    """
+
+    problem_ids: tuple[str, ...]
+    """
+    The problems' names, as the judgements give them.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"no problem is described as {', '.join(self.problem_ids)}, so how often "
+            "it blocked you counts for nothing"
+        )
+
+    def suggest_correction(self) -> str:
+        return "describe it among the problems, or correct the name"
+
+
+@dataclass(kw_only=True)
+class WeekBelowPlan(DataclassException):
+    """
+    Raised as a finding when a finished week held fewer points than planned, so its
+    areas' real shares differ from the planned ones.
+    """
+
+    monday: date
+    """
+    The week's first day.
+    """
+
+    points_by_area: dict[str, int]
+    """
+    The points each focus area took, at least one point in all.
+    """
+
+    planned_points: int
+    """
+    The points the week was planned to hold.
+    """
+
+    def error_message(self) -> str:
+        done_points = sum(self.points_by_area.values())
+        shares = ", ".join(
+            f"{area_name} {points / done_points:.0%}"
+            for area_name, points in self.points_by_area.items()
+        )
+        return (
+            f"in the week of {self.monday} {done_points} of {self.planned_points} "
+            f"planned points were done; of those, the real shares were {shares}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "plan fewer working days or a smaller budget if weeks keep holding less "
+            "than planned"
         )

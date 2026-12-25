@@ -39,13 +39,14 @@ from basstler.recommender.exceptions import (
 
 class PolicySection(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
-    A part of the policy file, refusing keys it does not read.
+    A part of a file the owner writes, such as the policy, refusing keys it does not
+    read.
     """
 
 
 class NamedPolicyEntry(PolicySection, ABC):
     """
-    An entry of a policy list whose entries no two share a name.
+    An entry of a list of the owner's file whose entries no two share a name.
     """
 
     @property
