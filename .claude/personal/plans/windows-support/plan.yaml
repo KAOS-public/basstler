@@ -15,23 +15,6 @@ tracks:
   name: Windows bug fixes
   wave: fixes
 items:
-- id: windows-interpreter-candidates
-  size: M
-  title: Create the package environment on Windows without uv
-  branch: null
-  status: deferred
-  recommended_model: haiku
-  kind: feature
-  track: fixes
-  difficulty: mechanical
-  depends_on: []
-  pull_request_number: null
-  notes: 'Folded into basstler-packages/uv-workspace (owner, 2026-11-13): that item creates
-    the environment with uv sync --frozen and also covers creating it on Windows without uv
-    on PATH (py -3.x and a python on PATH as interpreter candidates). Nothing is left to do
-    here.
-
-    '
 - id: direct-setup-command-on-windows
   size: S
   title: python -m basstler.setup.personal_notes runs on Windows outside a session, as the
@@ -48,6 +31,6 @@ items:
     the POSIX path /c/Users/... under MSYS_NO_PATHCONV=1. Locate the plugin root without a
     session, and pass Windows paths to the Windows interpreter. A Windows CI case runs the
     command.'
-landed_item_count: 2
+landed_item_count: 3
 
 focus: [tooling, startup]
