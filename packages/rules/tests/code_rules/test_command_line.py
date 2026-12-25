@@ -20,10 +20,17 @@ from basstler.code_rules.command_line import (
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
+from basstler.code_rules.package_boundaries import PackageAtCommit
 from basstler.code_rules.ruleset import ProjectCodeRules
 from basstler.code_rules.text_file_usage import TextFileChecker
+from basstler.git.commands import GitCommandRunner
 from basstler.text_file import TextFile
 
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 from basstler_testing.constants.paths import (
     CodeModificationSnippet,
     DocstringSnippet,
@@ -32,6 +39,7 @@ from basstler_testing.constants.paths import (
     ProseSnippet,
     RuleFixExampleFile,
 )
+from basstler_testing.scratch_repository import ScratchRepository
 
 from .fix_example import FixExample
 from .new_repository_file import NewRepositoryFile
@@ -332,3 +340,32 @@ def test_verifying_a_stale_file_fails_without_writing_it(instructions):
         CodeRulesExitCode.CHANGES_NEEDED
     )
     assert not instructions.is_current()
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_the_package_at_a_commit_is_read_in_a_repository_of_its_own(
+    scratch_repository: ScratchRepository, start: GitStart
+):
+    """
+    The temporary worktree leaves the one git started the command in as it is.
+    """
+    scratch_repository.write(relative_path="a-file", content="the first line\n")
+    scratch_repository.commit_everything(message="initial commit")
+    checkout = add_linked_worktree(
+        checkout=scratch_repository.project_root, branch="linked"
+    )
+    git = GitCommandRunner(working_directory=checkout)
+    (checkout / "staged-file").touch()
+    git.run("add", "staged-file")
+    before = CheckoutState.read(checkout=checkout)
+
+    with (
+        start.start_this_process(checkout=checkout),
+        PackageAtCommit(git=git, commit="HEAD", workspace_root=checkout) as checker,
+    ):
+        assert checker is None
+
+    assert CheckoutState.read(checkout=checkout) == before

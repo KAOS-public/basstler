@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+from dataclasses import replace
 from enum import StrEnum
 from pathlib import Path
 
@@ -14,12 +15,14 @@ import pytest
 
 from basstler.bash import Bash
 from basstler.environment import UserDirectoryVariable
+from basstler.git.commands import GitCommandRunner
 from basstler.git.environment import GitVariable
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocation
 from basstler.text_file import TextFile
 from basstler_testing.constants.environment import ConfigurationVariable
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 GIT_RUN_TRACE = "trace: built-in: git "
 """
@@ -343,3 +346,44 @@ def test_a_common_directory_that_is_not_there_is_named_the_same_with_an_old_git(
     )
 
     assert Path(with_an_old_git).resolve() == Path(with_a_newer_git).resolve()
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+@pytest.mark.parametrize("project_is_the_worktree", [True, False])
+def test_git_works_in_the_project_whatever_its_environment_names(
+    configured_repository: ScratchRepository,
+    start: GitStart,
+    project_is_the_worktree: bool,
+):
+    """
+    The index of a commit stays named for a check of that commit, in its own worktree.
+    """
+    configured_repository.write(relative_path="a-file", content="a line\n")
+    configured_repository.commit_everything(message="initial commit")
+    worktree = add_linked_worktree(
+        checkout=configured_repository.project_root, branch="linked"
+    )
+    project = (
+        worktree if project_is_the_worktree else configured_repository.project_root
+    )
+    variables = start.variables(checkout=worktree)
+
+    shown = replace(configured_repository, project_root=worktree).configuration_output(
+        command=(
+            f'printf "%s\\n" "${{{GitVariable.INDEX_FILE}:-}}"'
+            " && git rev-parse --show-toplevel --symbolic-full-name HEAD"
+        ),
+        **variables,
+        **{ClaudeCodeVariable.PROJECT_DIRECTORY: str(project)},
+    )
+
+    index = variables.get(GitVariable.INDEX_FILE, "") if project == worktree else ""
+    branch = GitCommandRunner(working_directory=project).checked_out_branch()
+    assert shown.splitlines() == [
+        index,
+        project.resolve().as_posix(),
+        f"refs/heads/{branch}",
+    ]

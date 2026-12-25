@@ -260,6 +260,11 @@ class DatasetLocation(PathEnumeration):
     another session of the same clone does.
     """
 
+    SCRIPT_RUNNING_HOOK = DIRECTORY / "script-running-hook.sh"
+    """
+    A git hook that runs the script a test names.
+    """
+
     MEANWHILE_HOOK = DIRECTORY / "meanwhile-hook.sh"
     """
     A hook that runs a git command in another worktree while git works in this one, as

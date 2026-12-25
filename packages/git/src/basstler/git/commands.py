@@ -20,7 +20,11 @@ from typing import IO, Self
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
-from basstler.git.environment import GitBasstlerVariable, GitVariable
+from basstler.git.environment import (
+    VARIABLES_NAMING_A_CHECKOUT,
+    GitBasstlerVariable,
+    GitVariable,
+)
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
@@ -568,6 +572,22 @@ class GitCommandRunner:
             error_output=reason,
         )
 
+    def _inherited_environment(self, *, arguments: tuple[str, ...]) -> dict[str, str]:
+        """
+        :param arguments: The git subcommand and its arguments.
+        :return: This process's variables, those that name a checkout only for a command
+            run in the directory this process works in, which they are about. One that
+            adds a worktree is never told of an index, which it would fill.
+        """
+        variables = dict(os.environ)
+        named = VARIABLES_NAMING_A_CHECKOUT & variables.keys()
+        if not named:
+            return variables
+        if self.working_directory.resolve() == Path.cwd().resolve():
+            changes_worktrees = self._subcommand(arguments=arguments) == "worktree"
+            named = {GitVariable.INDEX_FILE} if changes_worktrees else set()
+        return {name: value for name, value in variables.items() if name not in named}
+
     def _start(
         self,
         *arguments: str,
@@ -594,7 +614,10 @@ class GitCommandRunner:
             stderr=error_output,
             encoding=UTF_8,
             errors="surrogateescape",
-            env={**os.environ, **environment},
+            env={
+                **self._inherited_environment(arguments=arguments),
+                **environment,
+            },
             pass_fds=inherited_descriptors,
             start_new_session=has_own_session,
         )

@@ -8,14 +8,13 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 import yaml
 
 from basstler.bash import Bash
-from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.repository import Repository
@@ -82,20 +81,10 @@ class ProjectCheckout:
         :return: The finished command, its output stripped of its trailing newlines
             alone, so a document it shows keeps its first lines.
         """
-        finished = subprocess.run(
-            ["git", *arguments],
-            cwd=self.project_root,
-            capture_output=True,
-            encoding="utf-8",
+        finished = GitCommandRunner(working_directory=self.project_root).attempt(
+            *arguments, strip_output=False
         )
-        return GitCommandResult(
-            arguments=arguments,
-            exit_status=finished.returncode,
-            output=finished.stdout.rstrip("\n"),
-            error_output=CredentialRedaction.from_environment().redacted(
-                text=finished.stderr.strip()
-            ),
-        )
+        return replace(finished, output=finished.output.rstrip("\n"))
 
     def run_git(self, *arguments: str) -> str:
         """

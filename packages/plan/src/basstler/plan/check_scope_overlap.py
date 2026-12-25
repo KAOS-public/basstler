@@ -13,7 +13,6 @@ Prints one line of JSON::
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -260,18 +259,15 @@ def run_git(repository_path: Path, *arguments: str) -> str:
     :raises UnknownBranchError: If git reports a revision it cannot resolve.
     :return: Git's standard output, stripped of the trailing newline.
     """
-    result = subprocess.run(
-        ["git", *arguments],
-        cwd=repository_path,
-        capture_output=True,
-        encoding="utf-8",
+    result = GitCommandRunner(working_directory=repository_path).attempt(
+        *arguments, strip_output=False
     )
-    if result.returncode != 0:
+    if not result.succeeded:
         raise UnknownBranchError(
             git_command=f"git {' '.join(arguments)}",
-            result_stderr=result.stderr.strip(),
+            result_stderr=result.error_output,
         )
-    return result.stdout.rstrip("\n")
+    return result.output.rstrip("\n")
 
 
 def paths_present_on(

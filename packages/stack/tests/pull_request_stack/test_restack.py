@@ -6,7 +6,7 @@ standing in for the fork.
 from __future__ import annotations
 
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
 
@@ -26,6 +26,11 @@ from basstler.pull_request_stack.restack import (
 )
 from basstler.text_file import TextFile
 
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 from basstler_testing.constants.environment import FileMode, MeanwhileHookVariable
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName, StackBranch
@@ -1317,3 +1322,37 @@ def test_a_checkout_without_copies_of_the_branches_gets_them(
     } == {
         branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in branches
     }
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_a_restack_leaves_the_worktree_git_started_it_in(
+    fork_checkout: ForkCheckout, start: GitStart
+):
+    """
+    The branches are switched in a temporary worktree, which works in its own repository.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE,
+        name=fork_checkout.own_file(branch=StackBranch.ENGINE),
+        content="the engine moved\n",
+    )
+    worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    before = CheckoutState.read(checkout=worktree)
+
+    with start.start_this_process(checkout=worktree):
+        run = restack(
+            replace(fork_checkout, project_root=worktree),
+            listed,
+            StackBranch.ENGINE_DOCS,
+        )
+
+    assert run.outcomes == {
+        StackBranch.ENGINE: BranchRestackOutcome.ALREADY_CURRENT,
+        StackBranch.ENGINE_UI: BranchRestackOutcome.RESTACKED,
+        StackBranch.ENGINE_DOCS: BranchRestackOutcome.RESTACKED,
+    }
+    assert CheckoutState.read(checkout=worktree) == before
