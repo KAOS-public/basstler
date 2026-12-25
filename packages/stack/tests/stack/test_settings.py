@@ -187,6 +187,44 @@ def test_load_configuration_takes_the_fork_from_a_personal_notes_override(
     assert configuration.fork_remote == RemoteName.THEIRS
 
 
+def test_notes_that_cannot_be_reached_leave_the_defaults_with_a_warning(
+    scratch_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    Personal settings that are not applied are said to be missing, so the defaults are
+    not taken for them.
+    """
+    configuration_path = _committed_configuration_path(scratch_repository)
+    unreachable = scratch_repository.project_root / "gone.git"
+    scratch_repository.resolve_notes_remote_to(remote=unreachable)
+    monkeypatch.chdir(scratch_repository.project_root)
+
+    configuration = Configuration.load(path=configuration_path)
+
+    warning, *_ = capsys.readouterr().err.splitlines()
+    assert configuration.upstream_remote == RemoteName.UPSTREAM
+    assert unreachable.as_posix() in warning
+
+
+def test_a_reachable_remote_without_notes_is_no_warning(
+    scratch_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    A project without personal notes misses no setting.
+    """
+    configuration_path = _committed_configuration_path(scratch_repository)
+    scratch_repository.resolve_notes_remote_to()
+    monkeypatch.chdir(scratch_repository.project_root)
+
+    Configuration.load(path=configuration_path)
+
+    assert capsys.readouterr().err == ""
+
+
 # %% when the notes are asked for
 
 
