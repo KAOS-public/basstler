@@ -6,13 +6,17 @@ standing in for the notes remote.
 
 from __future__ import annotations
 
+import os
 import shlex
+import shutil
 import subprocess
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.bash import Bash
 from basstler.locations import (
     FileSuffix,
     PluginLocation,
@@ -39,6 +43,7 @@ from basstler_testing.scratch_repository import (
 
 from .test_refused_pushes import (
     commit_of_another_writer,
+    refuse_first_pushes,
     run_while_another_writer_saves,
 )
 
@@ -395,6 +400,65 @@ A file of the notes branch no session here reads.
 """
 
 
+def save_while(
+    repository: ScratchRepository,
+    document: SavedSection,
+    *arguments: str,
+    commands: Sequence[Sequence[str]],
+) -> subprocess.CompletedProcess[str]:
+    """
+    Save while other commands run in the clone between the save's fetch and its first
+    push. The saves after it run without them.
+
+    :param repository: The repository the session works in.
+    :param document: What it saves.
+    :param arguments: The arguments of the saving script.
+    :param commands: What runs, each as its words.
+    :return: The finished save.
+    """
+    repository.run_git("config", "alias.meanwhile", alias_running(commands))
+    repository.install_git_hook(
+        hook=GitHook.PRE_PUSH, script=DatasetLocation.MEANWHILE_HOOK
+    )
+    return document.save(
+        repository,
+        *arguments,
+        **{
+            MeanwhileHookVariable.WORKTREE: repository.project_root.as_posix(),
+            MeanwhileHookVariable.COMMAND: "meanwhile",
+        },
+    )
+
+
+def alias_running(commands: Sequence[Sequence[str]]) -> str:
+    """
+    :param commands: Commands, each as its words.
+    :return: The value of a git alias that runs them one after the other.
+    """
+    return "!" + " && ".join(map(shlex.join, commands))
+
+
+def run_of(
+    repository: ScratchRepository,
+    script_name: str = PluginLocation.SESSION_START_SCRIPT.name,
+) -> list[str]:
+    """
+    :param repository: The repository a hook script runs in.
+    :param script_name: The script, which starts a session unless named.
+    :return: The command that runs it there.
+    """
+    script = repository.plugin_root / PluginLocation.HOOKS.value.name / script_name
+    return Bash.locate(environment=os.environ).command(script.as_posix())
+
+
+def push_of(writer: Path) -> tuple[str, ...]:
+    """
+    :param writer: Another writer's clone, with a save committed.
+    :return: The command that pushes it.
+    """
+    return ("git", "-C", writer.as_posix(), "push", "--quiet", "origin", "HEAD")
+
+
 def save_through_a_session_start(
     repository: ScratchRepository,
     document: SavedSection,
@@ -417,28 +481,14 @@ def save_through_a_session_start(
     writer = commit_of_another_writer(
         repository, saved_path=saved_path, content=content
     )
-    session_start = (
-        repository.plugin_root
-        / PluginLocation.HOOKS.value.name
-        / PluginLocation.SESSION_START_SCRIPT.name
-    )
-    commands = (
-        ("git", "-C", writer.as_posix(), "push", "--quiet", "origin", "HEAD"),
-        ("git", "checkout", "--quiet", branch),
-        ("bash", session_start.as_posix()),
-    )
-    repository.run_git(
-        "config", "alias.meanwhile", "!" + " && ".join(map(shlex.join, commands))
-    )
-    repository.install_git_hook(
-        hook=GitHook.PRE_PUSH, script=DatasetLocation.MEANWHILE_HOOK
-    )
-    return document.save(
+    return save_while(
         repository,
-        **{
-            MeanwhileHookVariable.WORKTREE: repository.project_root.as_posix(),
-            MeanwhileHookVariable.COMMAND: "meanwhile",
-        },
+        document,
+        commands=(
+            push_of(writer),
+            ("git", "checkout", "--quiet", branch),
+            run_of(repository),
+        ),
     )
 
 
@@ -545,6 +595,298 @@ def test_a_text_put_there_during_a_save_is_left_without_two_versions(
     assert document.saved(edited_repository) == theirs
     assert document.text(edited_repository) == theirs
     assert "- Ours.\n" in document.section.within(text=TextFile(path=copy).read())
+
+
+@either_section
+def test_a_text_a_session_start_puts_back_never_undoes_the_save_it_ran_during(
+    edited_repository: ScratchRepository, document: SavedSection
+):
+    """
+    The section then holds what was read before the edit, which nobody wrote since.
+    """
+    saving = save_while(
+        edited_repository, document, commands=(run_of(edited_repository),)
+    )
+    replaced = document.text(edited_repository)
+    saving_again = document.save(edited_repository)
+
+    ours = FIRST + MIDDLE + "- Ours.\n"
+    assert (saving.returncode, saving_again.returncode) == (0, 0), saving.stderr
+    assert replaced == FIRST + MIDDLE + LAST
+    assert document.saved(edited_repository) == ours
+    assert document.text(edited_repository) == ours
+
+
+@either_section
+def test_a_text_replaced_before_a_save_could_read_it_is_not_taken_for_saved(
+    edited_repository: ScratchRepository, document: SavedSection
+):
+    """
+    A session start while the save still fetches stops it.
+    """
+    edited_repository.add_remote(
+        name="notes", url=edited_repository.notes_remote_path.as_posix()
+    )
+    edited_repository.resolve_notes_remote_to(remote=Path("notes"))
+    document.start_session(edited_repository)
+    document.edit(edited_repository, FIRST + MIDDLE + "- Ours.\n")
+    hook = edited_repository.project_root.parent / "during-the-fetch"
+    shutil.copy(DatasetLocation.MEANWHILE_HOOK, hook)
+    edited_repository.run_git(
+        "config", "alias.meanwhile", alias_running((run_of(edited_repository),))
+    )
+    edited_repository.run_git(
+        "config",
+        "remote.notes.uploadpack",
+        f"{shlex.quote(hook.as_posix())} > /dev/null && git upload-pack",
+    )
+
+    stopped = document.save(
+        edited_repository,
+        **{
+            MeanwhileHookVariable.WORKTREE: edited_repository.project_root.as_posix(),
+            MeanwhileHookVariable.COMMAND: "meanwhile",
+        },
+    )
+
+    assert stopped.returncode == 1
+    assert document.text(edited_repository) == FIRST + MIDDLE + LAST
+
+
+# %% an edit while a save is under way
+
+
+UNDONE = FIRST + MIDDLE + LAST
+"""
+What the session read, its own change taken back.
+"""
+
+NEIGHBOUR_CHANGED = FIRST + "- Second.\n- Third, ours too.\n- Ours.\n"
+"""
+The session's change and one on the line beside it.
+"""
+
+later_text = pytest.mark.parametrize(
+    "later",
+    [
+        pytest.param(UNDONE, id="undone"),
+        pytest.param(NEIGHBOUR_CHANGED, id="neighbour changed"),
+    ],
+)
+"""
+Runs a test for what the session makes of its text while the save is under way.
+"""
+
+
+def writing_of(
+    repository: ScratchRepository, document: SavedSection, text: str
+) -> tuple[str, ...]:
+    """
+    :param repository: The repository the session works in.
+    :param document: The section it edits.
+    :param text: What the section is to hold.
+    :return: The command that edits the local instructions so.
+    """
+    local_instructions = document.local_instructions(repository)
+    before = local_instructions.read()
+    document.edit(repository, text)
+    edited = TextFile(path=repository.project_root.parent / "edited-later.md")
+    edited.write(text=local_instructions.read())
+    local_instructions.write(text=before)
+    return ("cp", edited.path.as_posix(), local_instructions.path.as_posix())
+
+
+@later_text
+@either_section
+def test_an_edit_during_a_save_is_what_the_next_one_saves(
+    edited_repository: ScratchRepository, document: SavedSection, later: str
+):
+    """
+    The first save is this session's own, whatever was edited while it pushed.
+    """
+    saving = save_while(
+        edited_repository,
+        document,
+        commands=(writing_of(edited_repository, document, later),),
+    )
+    saving_again = document.save(edited_repository)
+
+    assert (saving.returncode, saving_again.returncode) == (0, 0), saving_again.stderr
+    assert document.saved(edited_repository) == later
+    assert document.text(edited_repository) == later
+
+
+@later_text
+@either_section
+def test_an_edit_before_another_sessions_change_is_merged_is_kept_beside_it(
+    edited_repository: ScratchRepository, document: SavedSection, later: str
+):
+    """
+    The merge is saved and not shown, since the text was edited meanwhile; the next save
+    joins the two.
+    """
+    writer = commit_of_another_writer(
+        edited_repository,
+        saved_path=document.saved_path,
+        content="- Theirs.\n" + MIDDLE + LAST,
+    )
+
+    saving = save_while(
+        edited_repository,
+        document,
+        commands=(
+            push_of(writer),
+            writing_of(edited_repository, document, later),
+        ),
+    )
+    left = document.text(edited_repository)
+    saving_again = document.save(edited_repository)
+
+    both = later.replace(FIRST, "- Theirs.\n")
+    assert (saving.returncode, saving_again.returncode) == (0, 0), saving_again.stderr
+    assert left == later
+    assert "session start" not in saving.stdout + saving.stderr
+    assert document.saved(edited_repository) == both
+    assert document.text(edited_repository) == both
+
+
+@either_section
+def test_an_edit_of_the_merged_text_is_what_the_next_save_saves(
+    edited_repository: ScratchRepository, document: SavedSection
+):
+    """
+    The merge was shown to the session, which then took its own change back while the
+    save pushed again.
+    """
+    writer = commit_of_another_writer(
+        edited_repository,
+        saved_path=document.saved_path,
+        content="- Theirs.\n" + MIDDLE + LAST,
+    )
+    later = "- Theirs.\n" + MIDDLE + LAST
+    edit = alias_running((writing_of(edited_repository, document, later),))
+    hook = edited_repository.project_root / ".git" / "hooks" / GitHook.PRE_PUSH
+
+    saving = save_while(
+        edited_repository,
+        document,
+        commands=(
+            push_of(writer),
+            ("git", "config", "alias.meanwhile", edit),
+            ("rm", f"{hook.as_posix()}.has-run"),
+        ),
+    )
+    saved = document.saved(edited_repository)
+    saving_again = document.save(edited_repository)
+
+    assert (saving.returncode, saving_again.returncode) == (0, 0), saving_again.stderr
+    assert saved == "- Theirs.\n" + MIDDLE + "- Ours.\n"
+    assert document.saved(edited_repository) == later
+
+
+@either_section
+def test_a_save_that_a_later_one_overtakes_takes_nothing_back(
+    edited_repository: ScratchRepository, document: SavedSection
+):
+    """
+    Both are saves of this session, and the later one holds what it wants: its first
+    change taken back, and another made.
+    """
+    later = "- Ours instead.\n" + MIDDLE + LAST
+
+    saving = save_while(
+        edited_repository,
+        document,
+        commands=(
+            writing_of(edited_repository, document, later),
+            run_of(edited_repository, document.saving_script),
+        ),
+    )
+
+    assert saving.returncode == 0, saving.stderr
+    assert document.saved(edited_repository) == later
+    assert document.text(edited_repository) == later
+
+
+def test_a_checkout_alone_leaves_the_progress_the_sessions_own(
+    edited_repository: ScratchRepository,
+):
+    """
+    Back on the branch, the text is still the one that was saved.
+    """
+    saving = save_while(
+        edited_repository,
+        PROGRESS,
+        commands=(("git", "checkout", "--quiet", OTHER_BRANCH),),
+    )
+    edited_repository.run_git("checkout", "--quiet", ScratchBranch.WORK)
+    PROGRESS.edit(edited_repository, UNDONE)
+    saving_again = PROGRESS.save(edited_repository)
+
+    assert (saving.returncode, saving_again.returncode) == (0, 0), saving_again.stderr
+    assert PROGRESS.saved(edited_repository) == UNDONE
+
+
+@later_text
+def test_a_file_edited_during_a_save_is_what_the_next_one_saves(
+    edited_repository: ScratchRepository, tmp_path: Path, later: str
+):
+    """
+    Progress saved from a file is the session's own too.
+    """
+    source = TextFile(path=tmp_path / "progress.md")
+    source.write(text=FIRST + MIDDLE + "- Ours.\n")
+    edited = TextFile(path=tmp_path / "edited-later.md")
+    edited.write(text=later)
+    arguments = ("--source", source.path.as_posix())
+
+    saving = save_while(
+        edited_repository,
+        PROGRESS,
+        *arguments,
+        commands=(("cp", edited.path.as_posix(), source.path.as_posix()),),
+    )
+    saving_again = PROGRESS.save(edited_repository, *arguments)
+
+    assert (saving.returncode, saving_again.returncode) == (0, 0), saving_again.stderr
+    assert PROGRESS.saved(edited_repository) == later
+
+
+@later_text
+def test_a_session_start_replaces_no_progress_saved_from_a_file(
+    edited_repository: ScratchRepository, tmp_path: Path, later: str
+):
+    """
+    What the session start read is not what the file was made from, so the next save
+    keeps what the other session changed too.
+    """
+    source = TextFile(path=tmp_path / "progress.md")
+    source.write(text=FIRST + MIDDLE + "- Ours.\n")
+    edited = TextFile(path=tmp_path / "edited-later.md")
+    edited.write(text=later)
+    arguments = ("--source", source.path.as_posix())
+    writer = commit_of_another_writer(
+        edited_repository,
+        saved_path=PROGRESS.saved_path,
+        content="- Theirs.\n" + MIDDLE + LAST,
+    )
+
+    saving = save_while(
+        edited_repository,
+        PROGRESS,
+        *arguments,
+        commands=(
+            push_of(writer),
+            run_of(edited_repository),
+            ("cp", edited.path.as_posix(), source.path.as_posix()),
+        ),
+    )
+    saved = PROGRESS.saved(edited_repository)
+    saving_again = PROGRESS.save(edited_repository, *arguments)
+
+    assert (saving.returncode, saving_again.returncode) == (0, 0), saving_again.stderr
+    assert saved == "- Theirs.\n" + MIDDLE + "- Ours.\n"
+    assert PROGRESS.saved(edited_repository) == later.replace(FIRST, "- Theirs.\n")
 
 
 # %% a file with other line endings
@@ -686,6 +1028,32 @@ def test_a_save_says_that_it_puts_back_what_another_session_removed(
     assert saving.returncode == 0, saving.stderr
     assert document.saved(two_session_repository) == "- Ours.\n"
     assert f"removed '{document.saved_path.as_posix()}'" in saving.stderr
+
+
+@either_section
+def test_a_save_that_puts_nothing_back_does_not_say_so(
+    edited_repository: ScratchRepository, document: SavedSection
+):
+    """
+    Every push after the removal is refused.
+    """
+    writer = commit_of_another_writer(
+        edited_repository, saved_path=document.saved_path, content=None
+    )
+    remote = edited_repository.notes_remote_path
+    refuse_first_pushes(edited_repository, refusals=0)
+
+    stopped = save_while(
+        edited_repository,
+        document,
+        commands=(
+            push_of(writer),
+            ("git", "-C", remote.as_posix(), "config", "refusal.remaining", "99"),
+        ),
+    )
+
+    assert stopped.returncode == 1
+    assert "removed" not in stopped.stderr
 
 
 # %% progress from a file
