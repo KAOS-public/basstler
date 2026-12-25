@@ -15,6 +15,7 @@ import pytest
 
 import basstler.github
 from basstler.locations import PluginLocation, ProjectLocation
+from basstler.plan.item_bootstrap.vocabulary import PlanSavingOption
 from basstler.plan.locations import PlanPluginLocation
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
@@ -27,6 +28,7 @@ from basstler_testing.constants.paths import (
     RepositoryLocation,
 )
 from basstler_testing.fixture_plans import dataset_plan_repository
+from basstler_testing.saves_during_a_push import SaveDuringPush
 from basstler_testing.scratch_repository import (
     GitHook,
     ScratchRepository,
@@ -321,6 +323,58 @@ def test_a_push_that_went_through_without_an_answer_is_a_save(
     assert result.returncode == 0, result.stderr
     assert "No changes" not in result.stdout
     assert before < published_paths(saving_repository)
+
+
+@pytest.mark.parametrize("meanwhile", SaveDuringPush)
+@SAVING_SCRIPTS
+def test_a_save_the_branch_holds_says_whether_its_own_push_brought_it(
+    saving_repository: ScratchRepository,
+    script: PushingScript,
+    meanwhile: SaveDuringPush,
+):
+    """
+    Another writer's save on top of it, or of the same content, is never taken for a
+    version that keeps this one out.
+    """
+    result = run_while(
+        saving_repository,
+        *script.arguments,
+        script_name=script.script_name,
+        worktree=Path(),
+        command=meanwhile.command_pushing_it(repository=saving_repository),
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "Nothing was saved" not in result.stderr
+    assert ("The push went through all the same" in result.stderr) == (
+        meanwhile is not SaveDuringPush.THE_SAME_CONTENT
+    )
+
+
+@pytest.mark.parametrize("meanwhile", SaveDuringPush)
+def test_a_save_the_branch_holds_is_not_given_up_at_the_last_attempt(
+    saving_repository: ScratchRepository, meanwhile: SaveDuringPush
+):
+    """
+    The branch is looked at before the attempts are.
+    """
+    (script,) = [
+        script
+        for script in PUSHING_SCRIPTS
+        if script.location is PlanPluginLocation.PLAN_SAVING_SCRIPT
+    ]
+
+    result = run_while(
+        saving_repository,
+        *script.arguments,
+        PlanSavingOption.ATTEMPTS,
+        "1",
+        script_name=script.script_name,
+        worktree=Path(),
+        command=meanwhile.command_pushing_it(repository=saving_repository),
+    )
+
+    assert result.returncode == 0, result.stderr
 
 
 @SAVING_SCRIPTS

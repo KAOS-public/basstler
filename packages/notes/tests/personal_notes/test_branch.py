@@ -57,6 +57,7 @@ from basstler_testing.started_by_git import (
 )
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
+    MeanwhileHookVariable,
     ScriptRunningHookVariable,
 )
 from basstler_testing.constants.notes import (
@@ -68,6 +69,7 @@ from basstler_testing.constants.notes import (
     ScratchBranch,
 )
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.saves_during_a_push import SaveDuringPush
 from basstler_testing.scratch_repository import (
     GitHook,
     ScratchRepository,
@@ -1066,6 +1068,35 @@ def test_the_later_version_a_hook_saves_of_a_file_is_kept(
         )
 
     assert saved_note(notes_repository) == "- the later version"
+
+
+@pytest.mark.parametrize(
+    ("meanwhile", "outcome"),
+    [
+        (SaveDuringPush.ITS_OWN_COMMIT, NotesWriteOutcome.PUSHED),
+        (SaveDuringPush.ITS_OWN_COMMIT_THEN_REPLACED, NotesWriteOutcome.PUSHED),
+        (SaveDuringPush.THE_SAME_CONTENT, NotesWriteOutcome.UNCHANGED),
+    ],
+)
+def test_a_write_the_branch_holds_tells_whether_its_own_push_brought_it(
+    notes_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    meanwhile: SaveDuringPush,
+    outcome: NotesWriteOutcome,
+):
+    """
+    A push git reports refused is no refusal where the branch has the commit.
+    """
+    notes_repository.install_git_hook(
+        hook=GitHook.PRE_PUSH, script=DatasetLocation.MEANWHILE_HOOK
+    )
+    monkeypatch.setenv(MeanwhileHookVariable.WORKTREE, Path().as_posix())
+    monkeypatch.setenv(
+        MeanwhileHookVariable.COMMAND,
+        meanwhile.command_pushing_it(repository=notes_repository),
+    )
+
+    assert write_a_note(notes_repository) is outcome
 
 
 def test_a_save_a_hook_left_running_is_saved_after_the_push(

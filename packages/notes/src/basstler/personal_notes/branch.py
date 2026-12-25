@@ -481,6 +481,8 @@ class NotesBranchWriter:
                     )
                     return NotesWriteOutcome.PUSHED
                 fetched = notes.fetch()
+                if worktree.contains(candidate="HEAD", descendant=fetched.commit):
+                    return NotesWriteOutcome.PUSHED
                 if self._is_edit_held(worktree=worktree, commit=fetched.commit):
                     return NotesWriteOutcome.UNCHANGED
         raise NotesPushRejectedError(
