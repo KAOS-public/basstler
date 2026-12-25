@@ -6,5 +6,5 @@
 - One source per fact: plan.yaml owns structure, status and notes; the issue owns the responsible person and discussion; GitHub owns pull request, CI and review state. Nothing copies one into another.
 - An item is ready to start only when every dependency is merged or is an open pull request marked ready for review; a draft dependency blocks it.
 - A solo setup keeps working unchanged: every team setting defaults to the personal notes.
-- Site work lands as shared rendering in basstler.build_site; no further work on the Artifact-only dashboard.
+- Site work lands as shared rendering in basstler.plan_site; no further work on the Artifact-only dashboard.
 - Setup automates every step it can and asks for the rest interactively, one short copyable line each.
