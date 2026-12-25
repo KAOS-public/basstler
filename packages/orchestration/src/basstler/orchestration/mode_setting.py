@@ -225,7 +225,10 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
 
         :param setter: The session setting the mode.
         :raises ModeReservedToOwner: If *setter* may not set *mode*.
-        :raises NotesBranchMissingError: If no remote has the notes branch.
+        :raises NotesBranchMissingError: If no remote the notes may be saved to has the
+            notes branch.
+        :raises NotesRepositoryNotSavedToError: If the repository the notes are kept in
+            cannot be read.
         :return: Whether anything was pushed.
         """
         refusal = setter.refusal(mode=mode)
@@ -237,8 +240,8 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
                 login=setter.identity.login,
                 reason=refusal,
             )
-        return self.write(
-            document=self.read().copy_with_repository_mode(
+        return self.update(
+            change=lambda setting: setting.copy_with_repository_mode(
                 repository=repository, mode=mode
             ),
             message=f"Set the orchestration mode of {repository} to {mode}",

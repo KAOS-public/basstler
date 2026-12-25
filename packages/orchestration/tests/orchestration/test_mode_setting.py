@@ -39,6 +39,11 @@ from basstler.orchestration.mode_setting import (
     ModeSettingNotice,
     OrchestrationModeSetting,
 )
+from basstler.personal_notes.branch import (
+    NotesBranchWriter,
+    NotesEdit,
+    NotesWriteOutcome,
+)
 
 from basstler.text_file import TextFile
 
@@ -217,6 +222,39 @@ def test_setting_a_mode_keeps_another_repository_s(project: ScratchRepository):
             OTHER_PROJECT: OrchestrationMode.AUTONOMOUS,
             PROJECT: OrchestrationMode.SEMI_AUTONOMOUS,
         }
+    )
+
+
+def test_setting_a_mode_keeps_what_another_session_set_meanwhile(
+    project: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Another session may change another repository's mode after this one read the setting
+    and before it writes.
+    """
+    publish_mode(project, OrchestrationMode.AUTONOMOUS, OTHER_PROJECT)
+    changed_meanwhile = OrchestrationModeSetting(
+        modes={OTHER_PROJECT: OrchestrationMode.PRODUCTION}
+    )
+    write = NotesBranchWriter.write
+
+    def write_after_the_other_session(
+        writer: NotesBranchWriter, *, edit: NotesEdit, message: str
+    ) -> NotesWriteOutcome:
+        """
+        :return: What the write did, made once the other session has pushed its own.
+        """
+        project.update_notes_branch_file(
+            relative_path=SETTING_FILE, content=changed_meanwhile.render()
+        )
+        return write(writer, edit=edit, message=message)
+
+    monkeypatch.setattr(NotesBranchWriter, "write", write_after_the_other_session)
+
+    set_mode(OrchestrationMode.SEMI_AUTONOMOUS, PROJECT)
+
+    assert published_setting(project) == changed_meanwhile.copy_with_repository_mode(
+        repository=PROJECT, mode=OrchestrationMode.SEMI_AUTONOMOUS
     )
 
 
