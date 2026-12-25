@@ -121,7 +121,7 @@ and a key no section reads is refused rather than ignored.
 | `awaiting_review_limit` | No new item starts while more of the owner's own open pull requests wait for review than this. |
 | `size_buckets` | The size classes a change falls in, smallest first; see below. |
 | `focus_areas` | Optional. The areas of work plans and items serve, each a `name`: why work is done, such as a degree or a product. |
-| `weekly_targets` | Optional. A `focus_area_name` and the `least_point_share_of_the_week` its items take. The shares add up to 1 at most. |
+| `weekly_targets` | Optional. A `focus_area_name` and the `least_point_share_of_the_week` its items take. The shares add up to 1 at most. Optionally the `most_point_share_of_the_week` they take, at least the least share, which only `daily-list` below reads. |
 | `topics` | Optional. A subject within a focus area, such as a thesis chapter: a `name`, the `focus_area_name` it belongs to, and a `work_matcher` saying what marks work no plan item describes, such as someone else's pull request, as about it: `repositories`, `path_patterns` (globs over changed files), `labels` and `keywords`. |
 | `writing_projects` | Optional. A long document: its `repository`, `target_page_count` and `bibliography_files` (BibTeX, relative to the repository's root). |
 
@@ -161,8 +161,62 @@ policy does not declare, and exits with a status of its own when there is one.
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 
-The first two take `--registry <owner/repository>`; without it they use the registry the
-checkout's notes name.
+| `basstler recommender daily-list` | Experimental: writes one day's short list; see below. |
+| `basstler recommender draw-questions` | Experimental: draws pairs of work to compare two orders by. |
+| `basstler recommender score-orders` | Experimental: scores every order by your answers. |
+
+`show-policy` and `check-focus` take `--registry <owner/repository>`; without it they use
+the registry the checkout's notes name.
+
+## Experimental: a day's list by benefit
+
+`daily-list` orders a published ranking anew by what you know of the work, inside weekly
+shares. It fetches nothing and changes nothing the site publishes:
+
+```bash
+basstler recommender daily-list --recommendations recommendations.json \
+  --private-folder ~/private-ranking --policy _priorities.yaml --output today.json
+```
+
+`--day` picks another day than today and `--strategy` the order: `benefit`,
+`equal-weights`, `today`, `smallest-first` or `random` (with `--seed`). Several take turns.
+
+Your judgements are private: keep the folder and the written list outside every public
+repository. Each file of the folder is optional, and a missing one means nothing is known.
+A file that breaks a rule is refused, naming the place. Work is named
+`owner/repo:plan/item` or `owner/repo#12`.
+
+| File | What it holds |
+|---|---|
+| `problems.json` | Problems you met, each with its dated occurrences. |
+| `benefits.json` | How much a piece of work helps `daily_work`, `phd`, `research` or `tools`, and what that rests on. |
+| `corrections.json` | The one focus area of a piece of work, its deadline, kind or size, or why it is set aside. |
+| `preferences.json` | What you want more or less of, until a last day. |
+| `work-log.json` | The points done for each focus area, day by day. |
+| `issues.json` | Open issues with their labels and body, as GitHub's API returns them. |
+| `weights.json` | What each feature counts, where it differs from the equal weights. |
+| `questions.json`, `comparisons.json` | The pairs `draw-questions` drew, and your answers. |
+
+An invented example of each is in
+`test_support/basstler_testing/dataset/daily-list/private/`.
+
+The list takes its entries one by one:
+
+1. An area leaves the list for the week where a task would take it past its most share.
+   Shares count against the planned week: the day's point budget times five working days.
+2. An area with useful work whose fourteen days without any would run out before the next
+   list comes first, then the area missing the most points of its least share.
+3. Within the area, the order decides. The benefit order adds up a weighted value for each
+   beneficiary, the effort, a near deadline, your preferences and whether the work is
+   started. How many items wait on it decides only between equal sums.
+
+Work nobody judged is never ordered: one such task a day is listed last, with a question
+that would settle whether it helps. The published ranking names no focus area, so an area
+comes only from your corrections.
+
+To compare two orders, `draw-questions` draws pairs they disagree on and other pairs into
+`questions.json`. Decide on how many beforehand, answer in `comparisons.json` without
+looking at which order puts which first, then `score-orders` prints a two-sided sign test.
 
 ## Size buckets
 
