@@ -115,8 +115,8 @@ class MergeVerdict(StrEnum):
 
     UNKNOWN = "UNKNOWN"
     """
-    The merge could not be tried: a reference is missing, or this git cannot try one, as
-    before 2.38.
+    The merge could not be tried: a reference or the last commit both share may be
+    missing, or this git cannot try one, as before 2.38.
     """
 
 
@@ -178,15 +178,14 @@ class StackReport:
         for branch in self.stack.ordered():
             reference = configuration.reference_on_fork(name=branch.name)
             parent_reference = configuration.reference_on_fork(name=branch.parent)
-            merge = GitCommandRunner(working_directory=Path.cwd()).attempt(
+            git = GitCommandRunner(working_directory=Path.cwd())
+            merge = git.attempt(
                 GitArgument.MERGE_TREE,
                 GitOption.WRITE_TREE,
                 parent_reference,
                 reference,
             )
             match merge.exit_status:
-                case GitMergeTreeExitCode.SUCCESS:
-                    verdict = f"{MergeVerdict.CLEAN}"
                 case GitMergeTreeExitCode.CONFLICT if (
                     missing := CurrentCheckout.missing_references(
                         parent_reference, reference
@@ -197,6 +196,18 @@ class StackReport:
                         f"{MergeVerdict.UNKNOWN} (reference missing: "
                         f"{', '.join(missing)})"
                     )
+                case GitMergeTreeExitCode.SUCCESS | GitMergeTreeExitCode.CONFLICT if (
+                    git.may_miss_a_common_commit(
+                        first=parent_reference, second=reference
+                    )
+                ):
+                    verdict = (
+                        f"{MergeVerdict.UNKNOWN} (the last commit both share may be "
+                        "missing; get the whole history with 'git fetch --unshallow "
+                        f"{configuration.fork_remote}')"
+                    )
+                case GitMergeTreeExitCode.SUCCESS:
+                    verdict = f"{MergeVerdict.CLEAN}"
                 case GitMergeTreeExitCode.CONFLICT:
                     verdict = f"{MergeVerdict.CONFLICTS} onto {branch.parent}"
                 case _:
