@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
@@ -353,6 +354,23 @@ def test_the_note_fits_above_the_first_entry(making: PageMaking):
     making.make(day=date(2031, 9, 24))
 
     assert len(making.today.note) < MOST_NOTE_LETTERS
+
+
+def test_the_page_says_which_kinds_of_work_a_day_holds(making: PageMaking):
+    """
+    Each kind with its count, below the list; a day of one kind says nothing.
+    """
+    counts = Counter(entry.task_kind for entry in making.entries)
+
+    assert len(counts) > 1
+    for kind, count in counts.items():
+        assert f"{count} to {kind}" in making.today.footer
+    one_kind = making.daily_list.entries[:1]
+    TextFile(path=making.list_file).write(
+        text=json.dumps(replace(making.daily_list, entries=one_kind).to_json())
+    )
+    making.make_from_list()
+    assert "Today holds" not in making.today.footer
 
 
 def test_at_most_three_findings_are_shown(making: PageMaking):

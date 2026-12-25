@@ -5,6 +5,7 @@ for the list as a whole.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import date
@@ -288,8 +289,8 @@ class TodaySection(PageSection):
                 hidden=self._hidden_reasons,
                 note=self._note,
                 footer=(
-                    "This list is made anew every morning from your plans and your "
-                    "answers."
+                    f"{self._kinds_of_the_day}This list is made anew every morning "
+                    "from your plans and your answers."
                 ),
                 shares=tuple(self._shares()),
                 share_counts=self._counted.counts,
@@ -403,6 +404,18 @@ class TodaySection(PageSection):
         return WorkLinks(facts=self.facts).links_of_all(
             works=[work for _, work in begun], most=self.most_half_finished
         )
+
+    @property
+    def _kinds_of_the_day(self) -> str:
+        """
+        What the list asks for by its kinds, the most common first, with a space behind;
+        empty for a list of one kind.
+        """
+        counts = Counter(entry.task_kind for entry in self.facts.daily_list.entries)
+        if len(counts) < 2:
+            return ""
+        kinds = ", ".join(f"{count} to {kind}" for kind, count in counts.most_common())
+        return f"Today holds {kinds}. "
 
     @property
     def _note(self) -> str:
