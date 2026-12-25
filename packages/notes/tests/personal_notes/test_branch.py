@@ -18,7 +18,7 @@ from basstler.personal_notes.exceptions import (
     UnsafeNotesPathError,
 )
 from basstler.directory_tree import DirectoryTree
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandRunner, RemoteSubcommand
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.locations import (
@@ -27,7 +27,6 @@ from basstler.locations import (
     RepositoryStateLocation,
 )
 from basstler.personal_notes.branch import (
-    NOTES_REPOSITORY_POINTER_KEY,
     NOTES_TO_SAVE_REFERENCES,
     NotesBranchWriter,
     NotesEdit,
@@ -37,6 +36,7 @@ from basstler.personal_notes.branch import (
     ScratchWorktree,
 )
 from basstler.network_timeout import NETWORK_TIMEOUT
+from basstler.personal_notes.pointer import NOTES_REPOSITORY_POINTER_KEY
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
 
@@ -530,6 +530,104 @@ def test_writing_pushes_the_file(notes_repository):
     assert notes_repository.published_file(path=path) == "- Next: a step.\n"
 
 
+def test_a_write_leaves_the_clone_holding_what_it_pushed(notes_repository):
+    """
+    Whoever reads the notes next needs no fetch to see the write.
+    """
+    branch = notes_branch(notes_repository)
+
+    NotesBranchWriter(branch=branch).write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
+    )
+
+    assert branch.text_of(path=NOTES_FILE) == "- another rule"
+    assert branch.serving_remote() == str(notes_repository.notes_remote_path)
+
+
+def test_a_write_to_notes_fetched_before_fetches_nothing(notes_repository, git_calls):
+    """
+    The session's own fetch is recent enough to start from.
+    """
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+    git_calls.clear()
+
+    outcome = NotesBranchWriter(branch=branch, has_fetched_notes=True).write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
+    )
+
+    assert outcome == NotesWriteOutcome.PUSHED
+    assert notes_repository.published_file(path=NOTES_FILE) == "- another rule\n"
+    assert RemoteSubcommand.FETCH not in [call[0] for call in git_calls]
+
+
+def test_notes_fetched_before_from_the_upstream_are_not_saved_there(
+    notes_repository, upstream_holding_notes: UpstreamHoldingNotes
+):
+    """
+    A session reads them there, but the repository a setting names has no notes branch.
+    """
+    empty_remote = initialize_bare_repository(
+        notes_repository.project_root.parent / "empty.git"
+    )
+    notes_repository.resolve_notes_remote_to(remote=empty_remote)
+    branch = notes_branch(notes_repository)
+    assert branch.fetch() == upstream_holding_notes.name
+    commit_before = upstream_holding_notes.notes_commit()
+
+    with pytest.raises(NotesBranchMissingError) as raised:
+        NotesBranchWriter(branch=branch, has_fetched_notes=True).write(
+            edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+            message="Save notes",
+        )
+
+    assert raised.value.attempted_remotes == (str(empty_remote),)
+    assert upstream_holding_notes.notes_commit() == commit_before
+
+
+def test_nothing_is_saved_beside_a_pointer_fetched_before(notes_repository):
+    """
+    No session start followed it.
+    """
+    publish_pointer(notes_repository)
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+
+    with pytest.raises(PointerNotFollowedError) as raised:
+        NotesBranchWriter(branch=branch, has_fetched_notes=True).write(
+            edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+            message="Save notes",
+        )
+
+    assert raised.value.remote == RepositoryAddressSample.URL
+
+
+def test_a_push_rejected_for_notes_that_moved_on_starts_from_a_new_fetch(
+    notes_repository,
+):
+    """
+    What another session saved since the fetch is kept.
+    """
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+    notes_repository.update_notes_branch_file(
+        relative_path="another-note.md", content="saved elsewhere\n"
+    )
+
+    outcome = NotesBranchWriter(
+        branch=branch, push_attempts=2, has_fetched_notes=True
+    ).write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
+    )
+
+    assert outcome == NotesWriteOutcome.PUSHED
+    assert notes_repository.published_file(path=NOTES_FILE) == "- another rule\n"
+    assert branch.text_of(path="another-note.md") == "saved elsewhere"
+
+
 def test_writing_ignores_the_projects_commit_hooks(notes_repository):
     """
     A pre-commit hook of the project that rejects every commit does not stop the write.
@@ -711,8 +809,8 @@ def test_a_notes_worktree_keeps_the_network_timeout_of_its_checkout(tmp_path: Pa
     limited = GitCommandRunner.build_with_network_timeout(working_directory=tmp_path)
 
     with ScratchWorktree(git=limited) as limited_worktree:
-        limited_timeout = limited_worktree.network_timeout
+        limited_timeout = limited_worktree.silence_limit
     with ScratchWorktree(git=git) as unlimited_worktree:
-        unlimited_timeout = unlimited_worktree.network_timeout
+        unlimited_timeout = unlimited_worktree.silence_limit
 
     assert (limited_timeout, unlimited_timeout) == (NETWORK_TIMEOUT, None)

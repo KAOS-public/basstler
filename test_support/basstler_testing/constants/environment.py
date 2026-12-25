@@ -318,6 +318,34 @@ class FailingFetchStubVariable(StrEnum):
     """
 
 
+class SilentRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-silent.sh`` reads.
+    """
+
+    CALL_LOG = "SILENT_REMOTE_CALL_LOG"
+    """
+    The file the stub adds a line to each time git asks the remote: how many seconds git
+    lets a web server send nothing, or ``without a limit``.
+    """
+
+    REASON = "SILENT_REMOTE_REASON"
+    """
+    Why git gave up on the remote, in git's words.
+    """
+
+
+class LingeringRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-lingering.sh`` reads.
+    """
+
+    PROCESS_ENDED = "LINGERING_PROCESS_ENDED"
+    """
+    The file the process the stub leaves behind creates when it ends.
+    """
+
+
 class BashStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/bash.sh`` reads.
