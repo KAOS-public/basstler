@@ -21,6 +21,7 @@ from basstler.git.commands import (
     GitOutputMarker,
 )
 from basstler.stack.checkout import GitArgument
+from basstler.stack.exceptions import SharedHistoryIncomplete
 from basstler.stack.report import MergeVerdict
 from basstler.standard_streams import StandardStreamHandler
 
@@ -142,20 +143,26 @@ class MergeProbe:
 
     def run(self, *, working_directory: Path) -> MergeProbeResult:
         """
-        Fetch both branches and merge them. A shallow checkout whose history does not
-        reach a commit both branches share is given the whole history first.
+        Fetch both branches and merge them. A shallow checkout that may lack the last
+        commit both branches share is given the whole history first.
 
         :param working_directory: The checkout to fetch into.
         :return: The verdict on the commits just fetched.
         :raises GitCommandFailed: If either branch cannot be fetched, or git cannot
             merge them for a reason other than a conflict.
+        :raises SharedHistoryIncomplete: If the last commit they share may be missing
+            even then.
         """
         git = GitCommandRunner(working_directory=working_directory)
         self.fetch_branches(git=git)
-        if not git.share_history(
+        if git.may_miss_a_common_commit(
             first=ProbedReference.BASE, second=ProbedReference.HEAD
         ):
             self.fetch_branches(GitOption.WHOLE_HISTORY, git=git)
+            if git.may_miss_a_common_commit(
+                first=ProbedReference.BASE, second=ProbedReference.HEAD
+            ):
+                raise SharedHistoryIncomplete(base=self.base, head=self.head)
         merge = git.attempt(
             GitArgument.MERGE_TREE,
             GitOption.WRITE_TREE,
