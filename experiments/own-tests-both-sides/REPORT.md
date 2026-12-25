@@ -81,6 +81,8 @@ Repairing every defect would still leave 8 of 32 (25%) misleading, against a goa
 - Values changes the program it watches: on #418 it read an enum too early, and test files
   that load without it no longer loaded. This is not repaired.
 - The tool leaves child processes of tests running. Two had to be stopped by hand.
+- The code breaks some of the repository's own rules: 22 docstrings are missing, and one file is
+  read without `TextFile`.
 - One crash was repaired after the freeze (`8ccf4b9e5`). Everything else is as frozen.
 - Python and pytest only.
 
@@ -97,5 +99,6 @@ for it, try an existing coverage tool that follows child processes.
 
 `python experiments/own-tests-both-sides/measures/count_results.py` recomputes every share from
 `results/`; its output is in `results/numbers.txt`. `readers/README.md` says how the readers
-were asked and what counts. The script checks a known answer first, and the other measuring
+were asked and what counts. The numbers of Values need its recorded pages; where they are not
+stored, the script says so. The script checks a known answer first, and the other measuring
 scripts store the output of their control beside their results.
