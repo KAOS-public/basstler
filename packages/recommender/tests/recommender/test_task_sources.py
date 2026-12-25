@@ -185,6 +185,35 @@ def test_a_not_started_item_with_a_recorded_blocker_is_not_startable():
     assert StartableItemSource().tasks_in(work=repository_work(plan)) == []
 
 
+def test_an_item_held_only_by_its_blockers_waits_on_them():
+    """
+    Its blockers are what keeps it from being started, so they are reported with it.
+    """
+    blockers = ["A release of a library.", "An answer from Ann."]
+    plan = resolved_plan(manifest_item("a", blockers=blockers))
+    assert StartableItemSource().waiting_work_in(work=repository_work(plan)) == [
+        WaitingWork(
+            repository=REPOSITORY,
+            title=plan.plan.items[0].title,
+            page_url=REPOSITORY.url,
+            reason=WaitingReason.BLOCKER,
+            blockers=tuple(blockers),
+        )
+    ]
+
+
+def test_a_blank_blocker_holds_no_item_back():
+    """
+    A blocker without text names nothing to wait for.
+    """
+    plan = resolved_plan(manifest_item("a", blockers=["", " "]))
+    assert StartableItemSource().tasks_in(work=repository_work(plan)) == [
+        StartableItemTask(
+            repository=REPOSITORY, plan=plan.plan, item=plan.plan.items[0]
+        )
+    ]
+
+
 # %% pull request stages
 
 

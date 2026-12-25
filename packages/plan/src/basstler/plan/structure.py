@@ -439,7 +439,11 @@ class Item(PlannedWork):
                 for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []
             ],
             blockers=[
-                *(data.get(ManifestKey.BLOCKERS.key) or []),
+                *(
+                    blocker
+                    for blocker in data.get(ManifestKey.BLOCKERS.key) or []
+                    if str(blocker or "").strip()
+                ),
                 *(
                     []
                     if experiment_problem is None

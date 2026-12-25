@@ -140,7 +140,7 @@
       <h2>Waiting on someone else</h2>
       <ul class="waiting-work">
       {% for waiting in recommendations.waiting %}
-        <li><a href="{{ waiting.page_url }}">{{ waiting.title }}</a> <span class="item-identifier">{{ waiting.repository }}</span> <span class="next-reason">{{ waiting.reason }}</span></li>
+        <li><a href="{{ waiting.page_url }}">{{ waiting.title }}</a> <span class="item-identifier">{{ waiting.repository }}</span> <span class="next-reason">{{ waiting.reason }}{% if waiting.blockers %}: {{ waiting.blockers | join("; ") }}{% endif %}</span></li>
       {% else %}
         <li class="empty">Nothing waits on anyone.</li>
       {% endfor %}

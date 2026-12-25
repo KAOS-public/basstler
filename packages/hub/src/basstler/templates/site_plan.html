@@ -78,12 +78,12 @@
       </article>
 {% endmacro %}
 
-{% macro next_step_list(heading, items, reason) %}
+{% macro next_step_list(heading, items, reason, names_blockers=False) %}
 {% if items %}
     <h2>{{ heading }} ({{ items | length }})</h2>
     <ul>
     {% for item in items %}
-      <li><a href="#{{ item.anchor }}" data-item-identifier="{{ item.identifier }}" onclick="planPageHighlightItem(event, this)">{{ item.title }}</a> <span class="next-reason">{{ reason or item.drift_description }}</span></li>
+      <li><a href="#{{ item.anchor }}" data-item-identifier="{{ item.identifier }}" onclick="planPageHighlightItem(event, this)">{{ item.title }}</a> <span class="next-reason">{{ (names_blockers and item.blockers | join("; ")) or reason or item.drift_description }}</span></li>
     {% endfor %}
     </ul>
 {% endif %}
@@ -151,7 +151,7 @@
   <section class="next-steps" id="next-steps-card">
     {{ next_step_list("Fix the manifest", drift_items, None) }}
     {{ next_step_list("Ready to start", ready_to_start, "every dependency is at least ready for review") }}
-    {{ next_step_list("Blocker may be cleared", blocker_maybe_cleared, "a dependency is now ready for review") }}
+    {{ next_step_list("Blocker may be cleared", blocker_maybe_cleared, "a dependency is now ready for review", names_blockers=True) }}
     {{ next_step_list("Ready to review", ready_to_review, "open draft pull request") }}
   </section>
   {% endif %}

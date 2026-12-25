@@ -39,7 +39,8 @@ assigned only to other accounts. An item set aside is neither a task nor waiting
 counted as waiting on another: a deferred item, and every item of a plan handed over to
 someone else (its `handed_over` in `plan.yaml` names the receiver). An item not started
 that depends on handed-over work not done yet waits on its receiver, linking the handover
-pull request where there is one.
+pull request where there is one. An item that only its recorded blockers keep from being
+started waits too, listed with what they say.
 
 Six rules order the tasks, and each rule decides only what the rules before it leave equal:
 

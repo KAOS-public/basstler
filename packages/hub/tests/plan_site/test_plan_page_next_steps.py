@@ -157,6 +157,38 @@ def test_not_started_item_with_a_recorded_blocker_is_recheck_candidate():
     assert overview.blocker_maybe_cleared == ["b"]
 
 
+def test_item_held_only_by_its_blocker_is_listed_with_it():
+    """
+    Nothing else says why it does not start, so the page names the blocker beside it.
+    """
+    blocker = "A release of a library that carries the fix."
+    waiting = replace(item("a", ItemStatus.NOT_STARTED), blockers=[blocker])
+
+    page = make_renderer([waiting]).render()
+
+    assert page.overview.blocker_maybe_cleared == ["a"]
+    assert blocker in page.html
+
+
+def test_a_blocker_leaves_a_draft_pull_request_ready_to_review():
+    """
+    The blocker holds back the start of the work, not the review of what is there.
+    """
+    drafted = replace(
+        item("a", ItemStatus.NOT_STARTED, pull_request_number=1),
+        blockers=["A release of a library that carries the fix."],
+    )
+    renderer = make_renderer(
+        [drafted],
+        {
+            "owner/repo": {
+                "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+            }
+        },
+    )
+    assert renderer.render().overview.ready_to_review == ["a"]
+
+
 def test_no_item_of_a_handed_over_plan_is_ready_to_start():
     """
     The receiver starts the plan's items, so its sender's page lists none.

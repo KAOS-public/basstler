@@ -541,6 +541,11 @@ class WaitingReason(StrEnum):
     An item not started whose dependency someone else continues and has not finished.
     """
 
+    BLOCKER = "held by a recorded blocker"
+    """
+    An item only its blockers keep from being started.
+    """
+
     @classmethod
     def from_item(cls, *, item: Item) -> WaitingReason:
         """
@@ -600,4 +605,9 @@ class WaitingWork(LinkedWork):
     reason: WaitingReason
     """
     Whom or what it waits on.
+    """
+
+    blockers: tuple[str, ...] = ()
+    """
+    What the item's blockers say, where they are the reason.
     """
