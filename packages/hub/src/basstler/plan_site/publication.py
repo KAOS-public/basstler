@@ -689,15 +689,25 @@ class PlanSitePublication:
         """
         :param notes_repositories: The repositories whose notes branches hold plans.
         :return: Those, and every repository their plans' pull requests are on, each
-            once.
+            once. The plans of a repository that cannot be read are warned about.
+        :raises GitCommandFailed: If a repository that answered stops answering.
         """
-        manifests = [
-            PlanManifest.from_yaml(text=text)
-            for repository in notes_repositories
-            for text in self.notes_branch_of(repository=repository).read_every_latest(
-                directory=ProjectLocation.PLANS, file_name=PlanDocument.MANIFEST
+        manifests = []
+        for repository in notes_repositories:
+            notes_branch = self.notes_branch_of(repository=repository)
+            listing = notes_branch.listing_attempt()
+            if not listing.succeeded:
+                logger.warning(
+                    f"Whether the plans of {repository.full_name} name a private "
+                    f"repository could not be checked: {listing.error_output}"
+                )
+                continue
+            manifests.extend(
+                PlanManifest.from_yaml(text=text)
+                for text in notes_branch.read_every_latest(
+                    directory=ProjectLocation.PLANS, file_name=PlanDocument.MANIFEST
+                )
             )
-        ]
         return list(
             dict.fromkeys(
                 [

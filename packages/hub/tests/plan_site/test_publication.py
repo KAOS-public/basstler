@@ -2416,6 +2416,34 @@ def test_a_private_repository_already_on_the_site_is_left_as_the_read_access_ste
     )
 
 
+def test_a_repository_on_the_site_whose_plans_cannot_be_read_is_named(
+    published: Publishing, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The private repositories its plans name are not known, which stops nothing.
+    """
+    unreachable = Repository(owner="an-owner", name="gone")
+    hub = published.hub_on(repository=published.notes_repository)
+    notes_branch_of(published.checkout).write(
+        files={
+            SiteProjectLocation.PLAN_HUB.as_posix(): replace(
+                hub, repositories=[*hub.repositories, unreachable.full_name]
+            ).to_text()
+        },
+        message="List a repository that cannot be reached",
+    )
+
+    runs = published.runs_none()
+    runs.responses[unreachable.api_path] = json.loads(
+        TextFile(path=DatasetLocation.REPOSITORY_NOT_FORK).read()
+    )
+
+    published.publication(runs=runs).publish()
+
+    warning, *_ = capsys.readouterr().err.splitlines()
+    assert unreachable.full_name in warning
+
+
 def test_a_repository_whose_details_are_refused_is_published_and_left_to_check(
     private_publishing,
 ):
