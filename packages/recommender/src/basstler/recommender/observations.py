@@ -1,0 +1,240 @@
+"""
+What a look at the plans, their history and the merged code says about each piece of
+work, which the list is made from until the next look.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from enum import StrEnum
+from functools import cached_property
+from typing import Annotated
+
+from pydantic import AfterValidator, AwareDatetime, ConfigDict
+
+from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.priority_policy import (
+    UNSET_LEFT_OUT,
+    NamedPolicyEntry,
+    PolicySection,
+)
+from basstler.recommender.private_inputs import (
+    CalendarDayText,
+    HasWorkReference,
+    PrivateInputs,
+    SetAsideReason,
+)
+
+# %% one observation
+
+
+class ObservationCertainty(StrEnum):
+    """
+    Whether an observation settles the matter or has to be asked about.
+    """
+
+    CERTAIN = "certain"
+    LIKELY = "likely"
+
+
+class ObservedEnd(PolicySection):
+    """
+    A sign that a piece of work is over, or not the owner's to do now.
+    """
+
+    state: SetAsideReason
+    """
+    What became of the work.
+    """
+
+    certainty: ObservationCertainty
+    """
+    Whether the work is left out for it, or the owner is asked.
+    """
+
+    proof_text: str
+    """
+    What shows it, in one sentence.
+    """
+
+    seen_at: Annotated[date, CalendarDayText()]
+    """
+    The first day this proof was seen.
+    """
+
+    proof_url: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    Where to see it, ``None`` when it has no page.
+    """
+
+    def is_same_proof_as(self, *, other: ObservedEnd) -> bool:
+        """
+        :param other: Another sign.
+        :return: Whether both say the same but for the day they were seen.
+        """
+        return (self.state, self.certainty, self.proof_text) == (
+            other.state,
+            other.certainty,
+            other.proof_text,
+        )
+
+
+class DateMeaning(StrEnum):
+    """
+    What happens on a day a piece of work names.
+    """
+
+    DEADLINE = "deadline"
+    """
+    Others stop waiting for the work.
+    """
+
+    OWN_TARGET = "own_target"
+    """
+    The plan means to have it done by then.
+    """
+
+    EVENT = "event"
+    """
+    Something takes place that the work is for.
+    """
+
+
+class ObservedDate(PolicySection):
+    """
+    A day a piece of work names, which moves nothing before the owner confirmed it.
+    """
+
+    day: Annotated[date, CalendarDayText()]
+    """
+    The day.
+    """
+
+    meaning: DateMeaning
+    """
+    What happens on it.
+    """
+
+    text: str
+    """
+    The sentence that names it.
+    """
+
+    certainty: ObservationCertainty
+    """
+    Whether a field of the plan holds it, or only a sentence.
+    """
+
+    url: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    Where the sentence stands, ``None`` when it has no page.
+    """
+
+
+class ObservedWork(NamedPolicyEntry, HasWorkReference):
+    """
+    What was seen of one piece of work.
+    """
+
+    last_real_change: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
+    """
+    The last day a person changed what it is or its commits, ``None`` when unknown.
+    """
+
+    size: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The size bucket its plan estimates, ``None`` without an estimate.
+    """
+
+    end: Annotated[ObservedEnd | None, UNSET_LEFT_OUT] = None
+    """
+    The strongest sign that it is over, ``None`` without any.
+    """
+
+    dates: tuple[ObservedDate, ...] = ()
+    """
+    The days it names, the earliest first.
+    """
+
+    @property
+    def distinguishing_name(self) -> str:
+        return self.work_name
+
+    @property
+    def certain_end(self) -> ObservedEnd | None:
+        """
+        :attr:`end` when it is certain, else ``None``.
+        """
+        if self.end is None or self.end.certainty is ObservationCertainty.LIKELY:
+            return None
+        return self.end
+
+
+# %% what was read
+
+
+class ObservedSource(NamedPolicyEntry):
+    """
+    One place observations are read from.
+    """
+
+    name: str
+    """
+    The place, a repository as ``owner/name``.
+    """
+
+    read_at: AwareDatetime | None = None
+    """
+    When it was last read, ``None`` when it never was.
+    """
+
+    problem: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    Why it could not be read this time, ``None`` when it was.
+    """
+
+    @property
+    def distinguishing_name(self) -> str:
+        return self.name.casefold()
+
+
+class Observations(
+    PrivateInputs, config=ConfigDict(title=PrivateInputFile.OBSERVATIONS.name)
+):
+    """
+    Everything seen at the last look, nothing before the first one.
+    """
+
+    made_at: AwareDatetime | None = None
+    """
+    When the last look was, ``None`` before the first.
+    """
+
+    sources: Annotated[
+        tuple[ObservedSource, ...],
+        AfterValidator(NamedPolicyEntry.refuse_repeated_names),
+    ] = ()
+    """
+    Each place looked at.
+    """
+
+    works: Annotated[
+        tuple[ObservedWork, ...], AfterValidator(NamedPolicyEntry.refuse_repeated_names)
+    ] = ()
+    """
+    What was seen of each piece of work.
+    """
+
+    @cached_property
+    def work_by_name(self) -> dict[str, ObservedWork]:
+        """
+        Each observed work by its :attr:`~HasWorkReference.work_name`.
+        """
+        return {work.work_name: work for work in self.works}
+
+    @cached_property
+    def source_by_name(self) -> dict[str, ObservedSource]:
+        """
+        Each source by its name in lower case.
+        """
+        return {source.distinguishing_name: source for source in self.sources}

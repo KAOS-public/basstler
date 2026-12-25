@@ -806,6 +806,37 @@ class GitCommandRunner:
             "show", f"{commit}:{PurePosixPath(path)}", strip_output=False
         )
 
+    def texts_of(self, *, object_names: Collection[str]) -> dict[str, str]:
+        """
+        :param object_names: File contents, each by its full object hash.
+        :return: The text of each, all read by one command.
+        :raises GitCommandFailed: If the repository lacks one of them.
+        """
+        arguments = ("cat-file", GitOption.BATCH)
+        finished = subprocess.run(
+            ["git", *arguments],
+            cwd=self.working_directory,
+            input="".join(f"{name}\n" for name in object_names).encode(UTF_8),
+            capture_output=True,
+        )
+        texts: dict[str, str] = {}
+        start = 0
+        for name in object_names:
+            header_end = finished.stdout.index(b"\n", start)
+            *_, size = finished.stdout[start:header_end].split()
+            if not size.isdigit():
+                raise GitCommandFailed(
+                    status=finished.returncode,
+                    detail=finished.stdout[start:header_end].decode(UTF_8),
+                    arguments=arguments,
+                )
+            text_end = header_end + 1 + int(size)
+            texts[name] = finished.stdout[header_end + 1 : text_end].decode(
+                UTF_8, errors="surrogateescape"
+            )
+            start = text_end + 1
+        return texts
+
     def paths_at(
         self, *paths: str | PurePath, commit: str
     ) -> tuple[PurePosixPath, ...]:

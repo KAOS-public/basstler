@@ -302,6 +302,18 @@ class LocalBuildLocation(PathEnumeration):
     """
 
 
+class PrivateFolderLocation(PathEnumeration):
+    """
+    What the plan site keeps in the owner's private folder beside the owner's own files,
+    relative to it.
+    """
+
+    FETCHED_REPOSITORIES = Path("fetched-repositories")
+    """
+    A copy of each repository looked at, so that the next look only fetches what is new.
+    """
+
+
 class SiteWorkflowLocation(ActionsWorkflowFile):
     """
     The workflows that build the plan site.

@@ -51,6 +51,16 @@ class GitOption(StrEnum):
     Updates every reference of the push, or none of them.
     """
 
+    BARE = "--bare"
+    """
+    Creates a repository without a working tree.
+    """
+
+    BATCH = "--batch"
+    """
+    Prints every object named on standard input, each after a line with its size.
+    """
+
     BLOB = "--blob"
     """
     Reads the configuration from the file object named.
@@ -100,6 +110,11 @@ class GitOption(StrEnum):
     DELETE_REFERENCE = "-d"
     """
     Deletes the named reference.
+    """
+
+    DIFF_WITH_FIRST_PARENT = "--diff-merges=first-parent"
+    """
+    Compares a merge with its first parent alone.
     """
 
     DESTINATION_PREFIX = "--dst-prefix"
@@ -246,6 +261,11 @@ class GitOption(StrEnum):
     MESSAGE = "-m"
     """
     Gives the commit message as the next argument.
+    """
+
+    EVERY_BRANCH = "--branches"
+    """
+    Lists the commits of every local branch.
     """
 
     NAME_ONLY = "--name-only"
@@ -420,6 +440,11 @@ class GitOption(StrEnum):
     Lists only the references at the commit given as its value.
     """
 
+    NO_ABBREVIATION = "--no-abbrev"
+    """
+    Prints every object hash in full.
+    """
+
     NO_AUTOSTASH = "--no-autostash"
     """
     Refuses a merge or rebase uncommitted changes are in the way of, whatever the
@@ -461,6 +486,11 @@ class GitOption(StrEnum):
     QUIET = "--quiet"
     """
     Prints nothing but errors; for a diff, answers only in the exit status.
+    """
+
+    RAW_CHANGES = "--raw"
+    """
+    Lists each changed file with the objects holding it before and after.
     """
 
     RECURSIVE = "-r"

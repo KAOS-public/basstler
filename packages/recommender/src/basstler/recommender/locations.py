@@ -82,6 +82,16 @@ class PrivateInputFile(PathEnumeration):
     How much each feature moves work in the benefit order.
     """
 
+    OBSERVATIONS = Path("observations.json")
+    """
+    What was last seen of each piece of work: its end, its dates and its last change.
+    """
+
+    GOALS = Path("goals.json")
+    """
+    What the owner wants done by a day, and the work it takes.
+    """
+
 
 class RecommenderPageFile(PathEnumeration):
     """

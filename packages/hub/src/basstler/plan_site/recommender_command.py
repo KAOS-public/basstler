@@ -5,8 +5,11 @@ against it.
 
 from __future__ import annotations
 
+import json
 import tempfile
+from collections import Counter
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -14,7 +17,7 @@ from cyclopts import App
 
 from basstler.exit_codes import ExitCode
 from basstler.github.repository import GitHubAddress, Repository
-from basstler.github.repository_option import RepositoryOption
+from basstler.github.repository_option import RepositoryArguments, RepositoryOption
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.structure import Plan
@@ -25,8 +28,12 @@ from basstler.plan_site.hub import NotesBranch, PlanHub
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.private_ranking_command import private_ranking_app
+from basstler.github.pull_request_source import GitHubPullRequestSource
+from basstler.plan_site.work_observation.state_gathering import StateGathering
+from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.wording import CountedNoun
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -52,6 +59,20 @@ class RecommenderExitCode(ExitCode):
     """
     A plan or an item serves a focus area the policy does not declare.
     """
+
+
+# %% the registry
+
+
+def registry_of_checkout() -> Repository:
+    """
+    :raises NoRegistryNamed: If the checkout's notes name none.
+    :return: The registry the notes of the working directory's checkout name.
+    """
+    registry = ServeSettings.registry_of_checkout(project_root=Path.cwd())
+    if registry is None:
+        raise NoRegistryNamed(working_directory=Path.cwd())
+    return registry
 
 
 # %% a hub's policy
@@ -89,11 +110,7 @@ class HubPriorityPolicy:
         :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
         :return: The registry's policy beside its hub file.
         """
-        registry = registry or ServeSettings.registry_of_checkout(
-            project_root=Path.cwd()
-        )
-        if registry is None:
-            raise NoRegistryNamed(working_directory=Path.cwd())
+        registry = registry or registry_of_checkout()
         policy = HubSite.read_priority_policy(
             registry=registry, remote_root=remote_root
         )
@@ -266,6 +283,63 @@ def check_plan_focus(manifest: Path, policy: Path) -> RecommenderExitCode:
     return report_undeclared_focus(
         {plan.id: undeclared} if undeclared else {}, priority_policy
     )
+
+
+@recommender_app.command(name="gather-state")
+def gather_state(
+    *,
+    private_folder: Path,
+    registry: RepositoryOption = None,
+    landing_repository: RepositoryArguments = (),
+    remote_root: str = GitHubAddress.WEB.value,
+) -> None:
+    """
+    Look at every plan of the hub, its history, the merged code and the pull requests,
+    and write what became of each piece of work into the private folder.
+
+    A source that cannot be read is named, and what was seen of it before stays. The
+    repositories looked at are kept in the folder, so the next look is quick.
+
+    :param private_folder: The folder with the owner's private inputs.
+    :param registry: The repository whose notes hold the hub file, by default the
+        registry the checkout's notes name.
+    :param landing_repository: Each repository the work of its forks ends up in; other
+        repositories' work ends up on their own default branch.
+    :param remote_root: Where repositories are fetched from: GitHub, or a directory
+        standing in for it.
+    :raises PrivateFolderMissing: If there is no private folder.
+    :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
+    :raises RegistryUnreadableError: If the registry was never read.
+    :raises RegistryFileMissing: If the registry's notes lack the hub file.
+    """
+    if not private_folder.is_dir():
+        raise PrivateFolderMissing(folder=private_folder)
+    observations = StateGathering.open_in(
+        private_folder=private_folder,
+        made_at=datetime.now(tz=UTC),
+        remote_root=remote_root,
+        registry=registry or registry_of_checkout(),
+        landing_repositories=landing_repository,
+        pull_requests=GitHubPullRequestSource.from_environment(
+            reads_check_states=False, reads_upstream_pull_requests=False
+        ),
+    ).observations()
+    output = private_folder / observations.file_name
+    TextFile(path=output).write(
+        text=f"{json.dumps(observations.to_json(), indent=2, ensure_ascii=False)}\n"
+    )
+    for source in observations.sources:
+        if source.problem is not None:
+            logger.warning(f"{source.name} could not be read: {source.problem}")
+    ends = Counter(
+        f"{work.end.state} ({work.end.certainty})"
+        for work in observations.works
+        if work.end is not None
+    )
+    work_count = CountedNoun(count=len(observations.works), singular="item").text
+    logger.info(f"{work_count} looked at, in {output.as_posix()}")
+    for name, count in ends.most_common():
+        logger.info(f"  {count} {name}")
 
 
 if __name__ == "__main__":

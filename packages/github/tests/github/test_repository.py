@@ -12,6 +12,7 @@ import pytest
 
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.github.repository import (
     NewTokenPage,
     GitHubAddress,
@@ -193,6 +194,17 @@ def test_any_other_remote_s_repositories_are_reached_over_https(url: str):
 
 
 # %% pages
+
+
+def test_a_commit_url_is_the_commit_s_page_under_the_repository():
+    """
+    A commit url is the commit s page under the repository.
+    """
+    commit = GitCommit(object_hash="0" * 40)
+
+    assert REPOSITORY.commit_url(commit=commit) == (
+        f"{REPOSITORY.url}/commit/{commit.object_hash}"
+    )
 
 
 def test_a_workflow_run_url_is_the_run_s_page_under_the_repository_s_actions():

@@ -1,0 +1,672 @@
+"""
+The look at every plan, its history, the merged code and the pull requests, written down
+as the observations a day's list is made from.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import dataclass, field, replace
+from datetime import datetime
+from functools import cached_property
+from itertools import chain
+from pathlib import Path
+
+from basstler.github.pull_request_source import PullRequestSource
+from basstler.github.pull_request_state import LivePullRequests
+from basstler.github.repository import PullRequestReference, Repository
+from basstler.plan.dependencies import ItemReference, PlanReference
+from basstler.plan.exceptions import MissingPlanDirectory
+from basstler.plan.model import HandoverRecord
+from basstler.plan.structure import Item, Plan
+from basstler.plan.validation import PlanValidator
+from basstler.plan_site.exceptions import RegistryFileMissing, RegistryUnreadableError
+from basstler.plan_site.hub import PlanHub, SiteAddress
+from basstler.plan_site.locations import PrivateFolderLocation, SiteProjectLocation
+from basstler.plan_site.work_observation.fetched_repository import FetchedRepository
+from basstler.plan_site.work_observation.landed_work import (
+    BranchWork,
+    Landing,
+    LandingMap,
+)
+from basstler.plan_site.work_observation.plan_past import NotesHistory, PlansPast
+from basstler.plan_site.work_observation.work_sentences import WorkSentence
+from basstler.plan_site.workflows import PlanSiteSecret
+from basstler.recommender.observations import (
+    ObservationCertainty,
+    Observations,
+    ObservedEnd,
+    ObservedSource,
+    ObservedWork,
+)
+from basstler.recommender.private_inputs import SetAsideReason
+from basstler.shell_configuration import PersonalNotesSetting
+from basstler.standard_streams import StandardStreamHandler
+
+logger = StandardStreamHandler.logger_for(module_name=__name__)
+"""
+This module's logger, which warns of a plan that is left out.
+"""
+
+# %% the sources
+
+
+@dataclass(kw_only=True)
+class SourceLook:
+    """
+    The sources of one look, each fetched once, with how reading it went.
+    """
+
+    folder: Path
+    """
+    The folder holding the copies of the repositories.
+    """
+
+    remote_root: str
+    """
+    Where repositories are fetched from.
+    """
+
+    made_at: datetime
+    """
+    When the look is.
+    """
+
+    previous: Observations
+    """
+    What the look before saw.
+    """
+
+    source_by_name: dict[str, ObservedSource] = field(default_factory=dict)
+    """
+    How reading each source went so far.
+    """
+
+    copy_by_repository: dict[Repository, FetchedRepository | None] = field(
+        default_factory=dict
+    )
+    """
+    The copy of each repository looked at so far, ``None`` when there never was one.
+    """
+
+    def copy_of(self, *, repository: Repository) -> FetchedRepository | None:
+        """
+        :param repository: A repository.
+        :return: Its copy as fresh as it can be had: of an earlier look when the
+            repository cannot be read now, ``None`` when it never could.
+        """
+        if repository not in self.copy_by_repository:
+            copy = FetchedRepository.open_in(
+                folder=self.folder, repository=repository, remote_root=self.remote_root
+            )
+            fetched = copy.fetch()
+            self.record(
+                name=repository.full_name,
+                problem=(
+                    None
+                    if fetched.succeeded
+                    else " ".join(fetched.error_output.split())
+                ),
+            )
+            self.copy_by_repository[repository] = (
+                copy if fetched.succeeded or copy.was_ever_fetched else None
+            )
+        return self.copy_by_repository[repository]
+
+    def record(self, *, name: str, problem: str | None) -> None:
+        """
+        :param name: A source.
+        :param problem: Why it could not be read, ``None`` when it was.
+        """
+        before = self.previous.source_by_name.get(name.casefold())
+        read_at = self.made_at if problem is None else before and before.read_at
+        self.source_by_name[name] = ObservedSource(
+            name=name, read_at=read_at, problem=problem
+        )
+
+    def is_read_now(self, *, repository: Repository) -> bool:
+        """
+        :param repository: A repository.
+        :return: Whether this look read it.
+        """
+        source = self.source_by_name.get(repository.full_name)
+        return source is not None and source.problem is None
+
+    @property
+    def has_problem(self) -> bool:
+        """
+        Whether any source could not be read, so that a missing sign may only be unseen.
+        """
+        return any(
+            source.problem is not None for source in self.source_by_name.values()
+        )
+
+
+# %% the plans' work
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlannedPiece:
+    """
+    One item of a plan as it is now, with what the history says about it.
+    """
+
+    reference: ItemReference
+    """
+    The item, by the repository whose notes hold it.
+    """
+
+    plan: Plan
+    """
+    Its plan.
+    """
+
+    item: Item
+    """
+    The item.
+    """
+
+    sentences: tuple[WorkSentence, ...]
+    """
+    What its title and notes say.
+    """
+
+    @property
+    def repository(self) -> Repository:
+        """
+        The repository its branch is in.
+        """
+        return self.plan.repository_of(item=self.item)
+
+    @property
+    def pull_request(self) -> PullRequestReference | None:
+        """
+        Its pull request, ``None`` before it has one.
+        """
+        number = self.item.pull_request_number
+        if number is None:
+            return None
+        return PullRequestReference(repository=self.repository, number=number)
+
+
+@dataclass(frozen=True, kw_only=True)
+class StateGathering:
+    """
+    One look at everything, and what the look before saw where a source fails.
+    """
+
+    look: SourceLook
+    """
+    The sources.
+    """
+
+    registry: Repository
+    """
+    The repository whose notes hold the hub file.
+    """
+
+    landing_repositories: tuple[Repository, ...]
+    """
+    The repositories the work of others ends up in, such as a fork's upstream.
+    """
+
+    pull_requests: PullRequestSource
+    """
+    Reads the pull requests.
+    """
+
+    @classmethod
+    def open_in(
+        cls,
+        *,
+        private_folder: Path,
+        made_at: datetime,
+        remote_root: str,
+        registry: Repository,
+        landing_repositories: tuple[Repository, ...],
+        pull_requests: PullRequestSource,
+    ) -> StateGathering:
+        """
+        :param private_folder: The owner's private folder.
+        :param made_at: When the look is.
+        :param remote_root: Where repositories are fetched from.
+        :param registry: See :attr:`registry`.
+        :param landing_repositories: See :attr:`landing_repositories`.
+        :param pull_requests: See :attr:`pull_requests`.
+        :raises pydantic.ValidationError: If the earlier observations are broken.
+        :return: The look, not taken yet.
+        """
+        return cls(
+            look=SourceLook(
+                folder=private_folder / PrivateFolderLocation.FETCHED_REPOSITORIES,
+                remote_root=remote_root,
+                made_at=made_at,
+                previous=Observations.read_from(folder=private_folder),
+            ),
+            registry=registry,
+            landing_repositories=landing_repositories,
+            pull_requests=pull_requests,
+        )
+
+    def observations(self) -> Observations:
+        """
+        :raises RegistryUnreadableError: If the registry was never read.
+        :raises RegistryFileMissing: If its notes hold no hub file.
+        :return: What is seen now, and what was seen before of the plans that cannot be
+            read now.
+        """
+        present = {piece.reference: piece for piece in self.pieces}
+        finished_earlier = (
+            ObservedWork(
+                work=reference,
+                last_real_change=past.last_content_change,
+                end=self._finished_end(reference=reference),
+            )
+            for reference, past in self.past.past_by_item.items()
+            if past.finished_on is not None and reference not in present
+        )
+        seen = [
+            self._with_earlier_signs(work=work)
+            for work in chain(
+                (self._observed(piece=piece) for piece in present.values()),
+                finished_earlier,
+            )
+        ]
+        unread = (
+            work
+            for work in self.look.previous.works
+            if isinstance(work.work, ItemReference)
+            and self._plan_of(reference=work.work) not in self._read_plans
+        )
+        return Observations(
+            made_at=self.look.made_at,
+            sources=tuple(self.look.source_by_name.values()),
+            works=(*seen, *unread),
+        )
+
+    # %% the plans
+
+    @cached_property
+    def hub(self) -> PlanHub:
+        """
+        The registry's hub file.
+
+        :raises RegistryUnreadableError: If the registry was never read.
+        :raises RegistryFileMissing: If its notes hold no hub file.
+        """
+        notes_branch = PersonalNotesSetting.BRANCH.default
+        copy = self.look.copy_of(repository=self.registry)
+        if copy is None:
+            raise RegistryUnreadableError(
+                registry=self.registry,
+                notes_branch=notes_branch,
+                private_repository_correction=PlanSiteSecret.private_repository_correction,
+            )
+        hub = PlanHub.from_yaml(
+            text=copy.git.file_at(
+                commit=notes_branch, path=SiteProjectLocation.PLAN_HUB
+            )
+        )
+        if hub is None:
+            raise RegistryFileMissing(
+                registry=self.registry, path=SiteProjectLocation.PLAN_HUB
+            )
+        return hub
+
+    @cached_property
+    def past(self) -> PlansPast:
+        """
+        What the history of every plan that can be read says.
+        """
+        histories = []
+        for repository in self.hub.listed_repositories:
+            copy = self.look.copy_of(repository=repository)
+            if copy is None:
+                continue
+            if copy.git.local_commit(branch=self.hub.notes_branch) is None:
+                self.look.record(
+                    name=repository.full_name,
+                    problem=f"it has no branch {self.hub.notes_branch}",
+                )
+                continue
+            histories.append(
+                NotesHistory(
+                    repository=repository,
+                    git=copy.git,
+                    branch_name=self.hub.notes_branch,
+                )
+            )
+        return PlansPast.from_histories(histories=histories)
+
+    @cached_property
+    def plan_by_reference(self) -> dict[PlanReference, Plan]:
+        """
+        Each plan as it is now; one that is not valid is warned about and left out.
+        """
+        plans: dict[PlanReference, Plan] = {}
+        for reference, manifest in self.past.manifest_by_plan.items():
+            if not manifest:
+                continue
+            # Only the plan itself is read, so what it depends on elsewhere is no matter.
+            problems = [
+                problem
+                for problem in PlanValidator(manifest=manifest).problems
+                if not isinstance(problem, MissingPlanDirectory)
+            ]
+            if problems:
+                logger.warning(f"{reference.text} is not valid: {problems[0]}")
+                continue
+            plans[reference] = Plan.from_mapping(data=manifest)
+        return plans
+
+    @cached_property
+    def _read_plans(self) -> frozenset[PlanReference]:
+        """
+        The plans whose items are known now, those that are gone included.
+        """
+        return frozenset(
+            reference
+            for reference, manifest in self.past.manifest_by_plan.items()
+            if not manifest or reference in self.plan_by_reference
+        )
+
+    @staticmethod
+    def _plan_of(*, reference: ItemReference) -> PlanReference:
+        """
+        :param reference: An item by its plan and the repository of its notes.
+        :return: The plan.
+        """
+        return PlanReference(
+            plan_id=reference.plan_id, notes_repository=reference.notes_repository
+        )
+
+    @cached_property
+    def pieces(self) -> tuple[PlannedPiece, ...]:
+        """
+        Every item of every plan.
+        """
+        return tuple(
+            PlannedPiece(
+                reference=ItemReference(
+                    notes_repository=reference.notes_repository,
+                    plan_id=reference.plan_id,
+                    item_identifier=item.identifier,
+                ),
+                plan=plan,
+                item=item,
+                sentences=tuple(
+                    WorkSentence(
+                        text=sentence, first_written=self.past.day_by_sentence[sentence]
+                    )
+                    for text in (item.title, item.notes or "")
+                    for sentence in WorkSentence.split(text=text)
+                ),
+            )
+            for reference, plan in self.plan_by_reference.items()
+            for item in plan.items
+        )
+
+    # %% the code
+
+    @cached_property
+    def landing_map(self) -> LandingMap | None:
+        """
+        Where work ends up, ``None`` while one of :attr:`landing_repositories` was never
+        read, since work would seem to end up in its fork then.
+        """
+        landings = []
+        for repository in self.landing_repositories:
+            copy = self.look.copy_of(repository=repository)
+            if copy is None:
+                return None
+            landings.append(
+                Landing(repository=repository, history=copy.commit_history())
+            )
+        return LandingMap(landings=tuple(landings))
+
+    @cached_property
+    def branch_work_by_repository(self) -> dict[Repository, BranchWork]:
+        """
+        The branches of every repository the plans' work is in that can be read.
+        """
+        if self.landing_map is None:
+            return {}
+        copies = {
+            repository: self.look.copy_of(repository=repository)
+            for repository in dict.fromkeys(piece.repository for piece in self.pieces)
+        }
+        return {
+            repository: self.landing_map.branch_work_of(
+                repository=repository, history=copy.commit_history()
+            )
+            for repository, copy in copies.items()
+            if copy is not None
+        }
+
+    @cached_property
+    def live_pull_requests(self) -> LivePullRequests:
+        """
+        The pull requests of the repositories whose work ends where it is merged.
+        """
+        live = self.pull_requests.live_pull_requests_of(
+            references=[
+                piece.pull_request
+                for piece in self.pieces
+                if piece.pull_request is not None
+                and self.look.is_read_now(repository=piece.repository)
+                and piece.repository in self.branch_work_by_repository
+                and self.branch_work_by_repository[piece.repository].lands_in_itself
+            ]
+        )
+        for repository in dict.fromkeys(
+            (*live.pull_requests_by_repository, *live.read_failures)
+        ):
+            failure = live.read_failures.get(repository)
+            self.look.record(
+                name=f"pull requests of {repository}",
+                problem=None if failure is None else failure.error_message(),
+            )
+        return live
+
+    @cached_property
+    def replacement_by_pull_request(self) -> dict[PullRequestReference, str]:
+        """
+        What says that a pull request was replaced, by the pull request.
+        """
+        return {
+            PullRequestReference(
+                repository=piece.repository, number=number
+            ): f"{piece.item.title} says: {sentence.text}"
+            for piece in self.pieces
+            for sentence in piece.sentences
+            for number in sentence.replaced_pull_request_numbers
+            if number != piece.item.pull_request_number
+        }
+
+    # %% one piece of work
+
+    def _observed(self, *, piece: PlannedPiece) -> ObservedWork:
+        """
+        :param piece: An item of a plan.
+        :return: What is seen of it now.
+        """
+        days_changed = [self.past.past_by_item[piece.reference].last_content_change]
+        branch_work = self.branch_work_by_repository.get(piece.repository)
+        if branch_work is not None and piece.item.branch is not None:
+            worked_on = branch_work.last_day_worked_on(branch_name=piece.item.branch)
+            days_changed += [] if worked_on is None else [worked_on]
+        page_url = self._page_url_of(piece=piece)
+        return ObservedWork(
+            work=piece.reference,
+            last_real_change=max(days_changed),
+            size=piece.item.size_estimate,
+            end=next(self._ends_of(piece=piece), None),
+            dates=tuple(
+                replace(named, url=page_url)
+                for named in sorted(
+                    dict.fromkeys(
+                        named
+                        for sentence in piece.sentences
+                        for named in sentence.dates()
+                    ),
+                    key=lambda named: named.day,
+                )
+            ),
+        )
+
+    def _ends_of(self, *, piece: PlannedPiece) -> Iterator[ObservedEnd]:
+        """
+        :param piece: An item of a plan.
+        :return: Every sign that it is over, the certain ones first.
+        """
+        day = self.look.made_at.date()
+        past = self.past.past_by_item[piece.reference]
+        if past.finished_on is not None:
+            yield self._finished_end(reference=piece.reference)
+        set_aside = piece.plan.set_aside_of(item=piece.item)
+        if set_aside is not None:
+            is_handover = isinstance(set_aside, HandoverRecord)
+            yield ObservedEnd(
+                state=(
+                    SetAsideReason.HANDED_OVER
+                    if is_handover
+                    else SetAsideReason.DEFERRED
+                ),
+                certainty=ObservationCertainty.CERTAIN,
+                proof_text=f"Its plan says: {set_aside.label}.",
+                proof_url=set_aside.url or self._page_url_of(piece=piece),
+                seen_at=day,
+            )
+        branch_work = self.branch_work_by_repository.get(piece.repository)
+        if branch_work is not None:
+            yield from sorted(
+                (
+                    *branch_work.ends_seen(
+                        branch_name=piece.item.branch,
+                        title=piece.item.title,
+                        first_written=past.first_written,
+                        day=day,
+                    ),
+                    *self._pull_request_ends(piece=piece),
+                ),
+                key=lambda end: end.certainty is ObservationCertainty.LIKELY,
+            )
+        yield from self._replacements_of(piece=piece)
+
+    def _finished_end(self, *, reference: ItemReference) -> ObservedEnd:
+        """
+        :param reference: An item its plan recorded finished.
+        :return: That it did.
+        """
+        finished_on = self.past.past_by_item[reference].finished_on
+        return ObservedEnd(
+            state=SetAsideReason.FINISHED,
+            certainty=ObservationCertainty.CERTAIN,
+            proof_text=f"Its plan recorded it finished on {finished_on}.",
+            seen_at=finished_on,
+        )
+
+    def _pull_request_ends(self, *, piece: PlannedPiece) -> Iterator[ObservedEnd]:
+        """
+        :param piece: An item of a plan.
+        :return: That its pull request was merged, or closed without being merged.
+        """
+        reference = piece.pull_request
+        if reference is None:
+            return
+        record = self.live_pull_requests.pull_requests_by_repository.get(
+            reference.repository, {}
+        ).get(str(reference.number))
+        if record is None or record.is_open:
+            return
+        if not record.was_merged:
+            state = SetAsideReason.SUPERSEDED
+            certainty = ObservationCertainty.LIKELY
+            outcome = "closed without being merged"
+        elif record.merges_into_default_branch:
+            state = SetAsideReason.FINISHED
+            certainty = ObservationCertainty.CERTAIN
+            outcome = "merged"
+        else:
+            return
+        yield ObservedEnd(
+            state=state,
+            certainty=certainty,
+            proof_text=f"Its pull request #{reference.number} was {outcome}.",
+            proof_url=reference.url,
+            seen_at=self.look.made_at.date(),
+        )
+
+    def _replacements_of(self, *, piece: PlannedPiece) -> Iterator[ObservedEnd]:
+        """
+        :param piece: An item of a plan.
+        :return: Each sentence of its own or of other work saying that it was replaced.
+        """
+        own = (
+            f"Its plan says: {sentence.text}"
+            for sentence in piece.sentences
+            if sentence.names_replacement
+        )
+        other = self.replacement_by_pull_request.get(piece.pull_request)
+        for proof_text in (*own, *(() if other is None else (other,))):
+            yield ObservedEnd(
+                state=SetAsideReason.SUPERSEDED,
+                certainty=ObservationCertainty.LIKELY,
+                proof_text=proof_text,
+                proof_url=self._page_url_of(piece=piece),
+                seen_at=self.look.made_at.date(),
+            )
+
+    def _page_url_of(self, *, piece: PlannedPiece) -> str | None:
+        """
+        :param piece: An item of a plan.
+        :return: Its card on the plan site, ``None`` for a hub without one.
+        """
+        address: SiteAddress | None = self.hub.site_address
+        if address is None:
+            return None
+        return address.item_url(
+            repository=piece.reference.notes_repository,
+            plan_identifier=piece.reference.plan_id,
+            item_identifier=piece.reference.item_identifier,
+        )
+
+    # %% the look before
+
+    def _with_earlier_signs(self, *, work: ObservedWork) -> ObservedWork:
+        """
+        :param work: What is seen of a piece of work now.
+        :return: The same, a proof seen before keeping its first day; when a source
+            could not be read, also what only that source may have shown before.
+        """
+        before = self.look.previous.work_by_name.get(work.work_name)
+        if before is None:
+            return work
+        end = work.end
+        if (
+            end is None
+            and before.end is not None
+            and self._may_be_unseen(end=before.end)
+        ):
+            end = before.end
+        elif (
+            end is not None
+            and before.end is not None
+            and end.is_same_proof_as(other=before.end)
+        ):
+            end = replace(end, seen_at=before.end.seen_at)
+        last_changes = [work.last_real_change]
+        if self.look.has_problem and before.last_real_change is not None:
+            last_changes.append(before.last_real_change)
+        return replace(work, end=end, last_real_change=max(last_changes))
+
+    def _may_be_unseen(self, *, end: ObservedEnd) -> bool:
+        """
+        :param end: A sign of the look before that is gone now.
+        :return: Whether it may only be missing because a source could not be read; what
+            a plan says itself is read with the plan.
+        """
+        return self.look.has_problem and end.state not in (
+            SetAsideReason.HANDED_OVER,
+            SetAsideReason.DEFERRED,
+        )
