@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 import basstler.setup.steps
+from basstler.git.commands import GitCommandFailed
 from basstler.github.stack_configuration import StackSetting
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.setup.locations import SetupPluginLocation
@@ -191,6 +192,21 @@ def test_the_personal_stack_file_is_read_from_the_project_the_step_runs_for(
     existing = PersonalUpstream.existing(project_root=notes_repository.project_root)
 
     assert tomllib.loads(existing) == tomllib.loads(UpstreamSample.OTHER_SETTING)
+
+
+def test_naming_an_upstream_stops_when_the_earlier_settings_cannot_be_read(
+    upstream_repository: ScratchRepository,
+):
+    """
+    Settings that cannot be read are not taken for none, which would write a file
+    without them.
+    """
+    upstream_repository.resolve_notes_remote_to(
+        remote=upstream_repository.project_root / "gone.git"
+    )
+
+    with pytest.raises(GitCommandFailed):
+        PersonalUpstream.existing(project_root=upstream_repository.project_root)
 
 
 def test_a_value_naming_no_repository_is_refused_and_nothing_is_saved(

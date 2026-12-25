@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
@@ -29,6 +29,7 @@ from basstler.bash import Bash
 from basstler.git.branch import Branch
 from basstler.git.remote_branch import RemoteBranch
 from basstler.environment import GitHubCredentialVariable
+from basstler.git.command_options import GitOption
 from basstler.git.commands import (
     GitCommandFailed,
     GitCommandResult,
@@ -84,6 +85,8 @@ from basstler.plan_site.publication import (
     PUBLICATION_COMMAND,
     PlanSitePublication,
     PublicationOption,
+    PublicationReport,
+    clone_publication,
 )
 from basstler.plan_site.publication import app as publication_app
 from basstler.plan_site.site_read import (
@@ -483,6 +486,38 @@ def published_original(
     publishing.create(repository=publishing.site.repository)
     publishing.publication(runs=publishing.runs_none()).publish()
     return publishing
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnansweredOnce(GitCommandRunner):
+    """
+    Runs git, but the next listing of a repository's branches gets no answer, as when
+    the network fails for a moment.
+    """
+
+    unanswered: list[str]
+    """
+    The locations whose next listing fails, each taken out once it has.
+    """
+
+    def attempt(
+        self,
+        *arguments: str,
+        environment: Mapping[str, str] | None = None,
+        strip_output: bool = True,
+    ) -> GitCommandResult:
+        """
+        :meth:`GitCommandRunner.attempt`, failing a listing named in :attr:`unanswered`.
+        """
+        location = next((name for name in self.unanswered if name in arguments), None)
+        if location is None or GitOption.HEADS not in arguments:
+            return super().attempt(
+                *arguments, environment=environment, strip_output=strip_output
+            )
+        self.unanswered.remove(location)
+        return GitCommandResult(
+            arguments=arguments, exit_status=128, output="", error_output=NETWORK_DOWN
+        )
 
 
 @pytest.fixture
@@ -955,6 +990,22 @@ def test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one(
     assert SiteRepository.recorded_on(notes_branch=notes_branch) == site
 
 
+def test_publishing_takes_no_other_site_when_the_recorded_one_cannot_be_read(
+    fork_checkout, tmp_path, monkeypatch
+):
+    """
+    Notes that cannot be read may record a site, so the default one is not taken.
+    """
+    monkeypatch.setenv(
+        ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
+    )
+    unreachable = tmp_path / "github.com" / "an-owner" / "unreachable.git"
+    fork_checkout.run_git("remote", "set-url", RemoteName.ORIGIN, unreachable.as_uri())
+
+    with pytest.raises(GitCommandFailed):
+        clone_publication(BRANCH_OR_TAG)
+
+
 # %% the hub file
 
 
@@ -998,6 +1049,62 @@ def test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflo
     )
     assert published.hub_on(repository=published.notes_repository) == expected
     assert published.hub_on(repository=second_repository) == expected
+
+
+def test_a_hub_file_that_could_not_be_read_is_not_written_anew(published):
+    """
+    A registry that gives no answer may list other repositories, which a new hub file
+    would take off the site.
+    """
+    publication = published.publication(runs=published.runs_none())
+    notes_branch = publication.notes_branch_of(repository=published.notes_repository)
+    path = SiteProjectLocation.PLAN_HUB
+    hub = PlanHub.from_yaml(text=notes_branch.read_latest(path=path))
+    hub.register(repository="an-owner/another")
+    notes_branch.write(files={path.as_posix(): hub.to_text()}, message="List another")
+    interrupted = replace(
+        publication,
+        git=UnansweredOnce(
+            working_directory=publication.git.working_directory,
+            unanswered=[notes_branch.repository.location],
+        ),
+    )
+
+    with pytest.raises(GitCommandFailed):
+        interrupted.register(
+            registry=published.notes_repository,
+            report=PublicationReport(site_url=published.site.site_url),
+        )
+
+    assert published.hub_on(repository=published.notes_repository) == hub
+
+
+def test_a_site_workflow_that_could_not_be_read_keeps_its_registry(published):
+    """
+    A site that gives no answer may already have a registry, which publishing another
+    repository must not replace.
+    """
+    publication = published.publication(runs=published.runs_none())
+    another = replace(
+        publication,
+        site_workflow=replace(
+            publication.site_workflow, registry=published.site.repository
+        ),
+    )
+    site_branch = another.site_branch()
+    before = site_branch.read_latest(path=SiteWorkflow.location)
+    interrupted = replace(
+        another,
+        git=UnansweredOnce(
+            working_directory=another.git.working_directory,
+            unanswered=[site_branch.repository.location],
+        ),
+    )
+
+    with pytest.raises(GitCommandFailed):
+        interrupted.publish()
+
+    assert site_branch.read_latest(path=SiteWorkflow.location) == before
 
 
 # %% the dispatch workflow
