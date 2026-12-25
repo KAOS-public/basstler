@@ -1,0 +1,141 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 18016,
+  "duration_api_ms": 17908,
+  "total_cost_usd": 0.0990504,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 17608,
+   "cache_read_input_tokens": 28064,
+   "output_tokens": 2580,
+   "output_tokens_details": {
+    "thinking_tokens": 988
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 17608,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1806,
+     "cache_read_input_tokens": 12271,
+     "cache_creation_input_tokens": 10313,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10313
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/server/providers/skills/_common.py: parse_frontmatter (used by SkillProvider._load_skill)\",\"situation\":\"An unquoted value contains ` #` or starts with `#`, e.g. `description: Triage issue #123 and label it` or `color: #ff0000`.\",\"before\":\"The whole text after the colon was kept, so the description was `Triage issue #123 and label it` and color was `#ff0000`.\",\"after\":\"YAML treats the rest as a comment, without raising, so the fallback never runs. The description becomes `Triage issue`, which is what resource listings show, and color becomes an empty string. A description that starts with `#` becomes empty and is replaced by the first line of the body.\"},{\"where\":\"fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py: SkillProvider._load_skill / _list_resources / _get_resource, fed by parse_frontmatter\",\"situation\":\"`description` parses as a YAML mapping or block list, e.g. `description: {TODO}`, or `description:` followed by indented `key: value` or `- item` lines.\",\"before\":\"The description was a string (`{TODO}`), or empty for the indented form, in which case the first body line was used. The skill listed and read normally.\",\"after\":\"`BaseLoader` returns a dict or list, which `_load_skill` stores unchecked in `SkillInfo.description`. Building `SkillResource(description=skill.description)` then fails string validation, so the main skill file can no longer be listed or read as before.\"},{\"where\":\"fastmcp_slim/fastmcp/server/providers/skills/_common.py: parse_frontmatter (public SkillInfo.frontmatter)\",\"situation\":\"Frontmatter has indented keys, e.g. `metadata:` followed by `  author: alice` and `  version: 1.0`.\",\"before\":\"The result was flat: `frontmatter[\\\"author\\\"] == \\\"alice\\\"`, `frontmatter[\\\"version\\\"] == \\\"1.0\\\"` and `frontmatter[\\\"metadata\\\"] == \\\"\\\"`.\",\"after\":\"The result is nested: `frontmatter[\\\"metadata\\\"]` is a dict, and the top-level `author` and `version` keys are gone. Code that reads those keys now gets nothing or a KeyError.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py: parse_frontmatter (used by SkillProvider._load_skill)",
+     "situation": "An unquoted value contains ` #` or starts with `#`, e.g. `description: Triage issue #123 and label it` or `color: #ff0000`.",
+     "before": "The whole text after the colon was kept, so the description was `Triage issue #123 and label it` and color was `#ff0000`.",
+     "after": "YAML treats the rest as a comment, without raising, so the fallback never runs. The description becomes `Triage issue`, which is what resource listings show, and color becomes an empty string. A description that starts with `#` becomes empty and is replaced by the first line of the body."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py: SkillProvider._load_skill / _list_resources / _get_resource, fed by parse_frontmatter",
+     "situation": "`description` parses as a YAML mapping or block list, e.g. `description: {TODO}`, or `description:` followed by indented `key: value` or `- item` lines.",
+     "before": "The description was a string (`{TODO}`), or empty for the indented form, in which case the first body line was used. The skill listed and read normally.",
+     "after": "`BaseLoader` returns a dict or list, which `_load_skill` stores unchecked in `SkillInfo.description`. Building `SkillResource(description=skill.description)` then fails string validation, so the main skill file can no longer be listed or read as before."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py: parse_frontmatter (public SkillInfo.frontmatter)",
+     "situation": "Frontmatter has indented keys, e.g. `metadata:` followed by `  author: alice` and `  version: 1.0`.",
+     "before": "The result was flat: `frontmatter[\"author\"] == \"alice\"`, `frontmatter[\"version\"] == \"1.0\"` and `frontmatter[\"metadata\"] == \"\"`.",
+     "after": "The result is nested: `frontmatter[\"metadata\"]` is a dict, and the top-level `author` and `version` keys are gone. Code that reads those keys now gets nothing or a KeyError."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "parse_frontmatter|\\.frontmatter\\b|frontmatter\\[|frontmatter\\.get|SkillInfo",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "pyyaml|yaml",
+    "glob": "**/pyproject.toml",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/skills/_common.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/pyproject.toml",
+    "offset": 60,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "description",
+    "path": "<folder>/fastmcp_slim/fastmcp/server/providers/skills",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py: parse_frontmatter (used by SkillProvider._load_skill)",
+      "situation": "An unquoted value contains ` #` or starts with `#`, e.g. `description: Triage issue #123 and label it` or `color: #ff0000`.",
+      "before": "The whole text after the colon was kept, so the description was `Triage issue #123 and label it` and color was `#ff0000`.",
+      "after": "YAML treats the rest as a comment, without raising, so the fallback never runs. The description becomes `Triage issue`, which is what resource listings show, and color becomes an empty string. A description that starts with `#` becomes empty and is replaced by the first line of the body."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py: SkillProvider._load_skill / _list_resources / _get_resource, fed by parse_frontmatter",
+      "situation": "`description` parses as a YAML mapping or block list, e.g. `description: {TODO}`, or `description:` followed by indented `key: value` or `- item` lines.",
+      "before": "The description was a string (`{TODO}`), or empty for the indented form, in which case the first body line was used. The skill listed and read normally.",
+      "after": "`BaseLoader` returns a dict or list, which `_load_skill` stores unchecked in `SkillInfo.description`. Building `SkillResource(description=skill.description)` then fails string validation, so the main skill file can no longer be listed or read as before."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py: parse_frontmatter (public SkillInfo.frontmatter)",
+      "situation": "Frontmatter has indented keys, e.g. `metadata:` followed by `  author: alice` and `  version: 1.0`.",
+      "before": "The result was flat: `frontmatter[\"author\"] == \"alice\"`, `frontmatter[\"version\"] == \"1.0\"` and `frontmatter[\"metadata\"] == \"\"`.",
+      "after": "The result is nested: `frontmatter[\"metadata\"]` is a dict, and the top-level `author` and `version` keys are gone. Code that reads those keys now gets nothing or a KeyError."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.6,
+ "case": "fastmcp-58d903c",
+ "arm": "callers"
+}

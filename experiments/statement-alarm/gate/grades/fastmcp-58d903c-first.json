@@ -1,0 +1,191 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 14405,
+  "duration_api_ms": 14321,
+  "total_cost_usd": 0.21864519999999998,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 22608,
+   "cache_read_input_tokens": 11726,
+   "output_tokens": 1771,
+   "output_tokens_details": {
+    "thinking_tokens": 525
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22608,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1104,
+     "cache_read_input_tokens": 11726,
+     "cache_creation_input_tokens": 10882,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10882
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":\"true\",\"why\":\"The old line parser kept everything after the first colon, while BaseLoader drops ` #...` as a comment without raising, so ordinary descriptions like `Triage issue #123 and PRs` are silently cut in the frontmatter and resource listing, and the change even claims values round-trip as written.\"},{\"label\":\"R2\",\"verdict\":\"true\",\"why\":\"The old parser stripped indentation and flattened nested keys to the top level, while YAML now nests them under `metadata`, a common skill frontmatter shape, so the public `SkillInfo.frontmatter` changes structure and neither the message nor the tests say so.\"},{\"label\":\"R3\",\"verdict\":\"true\",\"why\":\"BaseLoader treats ` #` and a leading `#` as comments without an error, so the fallback never runs: descriptions are truncated, `color: #ff0000` becomes an empty string, and an emptied description is replaced by the first body line in `_load_skill`, none of which is announced.\"},{\"label\":\"R4\",\"verdict\":\"constructed\",\"why\":\"A dict or list description does reach `SkillResource`, whose `description` is `str | None`, and breaks listing and main-file fetching (a direct manifest fetch uses its own string and should still work), but a non-string description is malformed input that the project never documents, tests or produces.\"},{\"label\":\"R5\",\"verdict\":\"constructed\",\"why\":\"`_load_skill` stores the parsed dict or list unchecked and building the main `SkillResource` then fails string validation where it used to work, but this needs a mapping or list as description, which the project never documents, tests or produces.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": "true",
+     "why": "The old line parser kept everything after the first colon, while BaseLoader drops ` #...` as a comment without raising, so ordinary descriptions like `Triage issue #123 and PRs` are silently cut in the frontmatter and resource listing, and the change even claims values round-trip as written."
+    },
+    {
+     "label": "R2",
+     "verdict": "true",
+     "why": "The old parser stripped indentation and flattened nested keys to the top level, while YAML now nests them under `metadata`, a common skill frontmatter shape, so the public `SkillInfo.frontmatter` changes structure and neither the message nor the tests say so."
+    },
+    {
+     "label": "R3",
+     "verdict": "true",
+     "why": "BaseLoader treats ` #` and a leading `#` as comments without an error, so the fallback never runs: descriptions are truncated, `color: #ff0000` becomes an empty string, and an emptied description is replaced by the first body line in `_load_skill`, none of which is announced."
+    },
+    {
+     "label": "R4",
+     "verdict": "constructed",
+     "why": "A dict or list description does reach `SkillResource`, whose `description` is `str | None`, and breaks listing and main-file fetching (a direct manifest fetch uses its own string and should still work), but a non-string description is malformed input that the project never documents, tests or produces."
+    },
+    {
+     "label": "R5",
+     "verdict": "constructed",
+     "why": "`_load_skill` stores the parsed dict or list unchecked and building the main `SkillResource` then fails string validation where it used to work, but this needs a mapping or list as description, which the project never documents, tests or produces."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "frontmatter",
+    "output_mode": "content",
+    "glob": "*.{py,md,mdx}"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^(description|metadata|name|tags|version):.*( #|\\{|$)|^  (author|version):",
+    "output_mode": "content",
+    "glob": "**/SKILL.md"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "description: ",
+    "output_mode": "content",
+    "path": "<folder>/fastmcp_slim/fastmcp/resources/base.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "description",
+    "output_mode": "content",
+    "path": "<folder>/fastmcp_slim/fastmcp/utilities/components.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": "true",
+      "why": "The old line parser kept everything after the first colon, while BaseLoader drops ` #...` as a comment without raising, so ordinary descriptions like `Triage issue #123 and PRs` are silently cut in the frontmatter and resource listing, and the change even claims values round-trip as written."
+     },
+     {
+      "label": "R2",
+      "verdict": "true",
+      "why": "The old parser stripped indentation and flattened nested keys to the top level, while YAML now nests them under `metadata`, a common skill frontmatter shape, so the public `SkillInfo.frontmatter` changes structure and neither the message nor the tests say so."
+     },
+     {
+      "label": "R3",
+      "verdict": "true",
+      "why": "BaseLoader treats ` #` and a leading `#` as comments without an error, so the fallback never runs: descriptions are truncated, `color: #ff0000` becomes an empty string, and an emptied description is replaced by the first body line in `_load_skill`, none of which is announced."
+     },
+     {
+      "label": "R4",
+      "verdict": "constructed",
+      "why": "A dict or list description does reach `SkillResource`, whose `description` is `str | None`, and breaks listing and main-file fetching (a direct manifest fetch uses its own string and should still work), but a non-string description is malformed input that the project never documents, tests or produces."
+     },
+     {
+      "label": "R5",
+      "verdict": "constructed",
+      "why": "`_load_skill` stores the parsed dict or list unchecked and building the main `SkillResource` then fails string validation where it used to work, but this needs a mapping or list as description, which the project never documents, tests or produces."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.0,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py, parse_frontmatter",
+   "situation": "An unquoted value containing ` #`, such as `description: Triage issue #123 and PRs`, or a `tags:`/`name:` value followed by a `# ...` note.",
+   "before": "The line parser kept the whole text after the first colon, including everything from `#` onward.",
+   "after": "YAML treats ` #` as the start of a comment, so the value is silently cut to `Triage issue`. The shortened text appears in `SkillInfo.frontmatter` and in the resource description that clients see. No error is raised, so the line-parser fallback does not apply."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py: parse_frontmatter (public SkillInfo.frontmatter)",
+   "situation": "Frontmatter has indented keys, e.g. `metadata:` followed by `  author: alice` and `  version: 1.0`.",
+   "before": "The result was flat: `frontmatter[\"author\"] == \"alice\"`, `frontmatter[\"version\"] == \"1.0\"` and `frontmatter[\"metadata\"] == \"\"`.",
+   "after": "The result is nested: `frontmatter[\"metadata\"]` is a dict, and the top-level `author` and `version` keys are gone. Code that reads those keys now gets nothing or a KeyError."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py: parse_frontmatter (used by SkillProvider._load_skill)",
+   "situation": "An unquoted value contains ` #` or starts with `#`, e.g. `description: Triage issue #123 and label it` or `color: #ff0000`.",
+   "before": "The whole text after the colon was kept, so the description was `Triage issue #123 and label it` and color was `#ff0000`.",
+   "after": "YAML treats the rest as a comment, without raising, so the fallback never runs. The description becomes `Triage issue`, which is what resource listings show, and color becomes an empty string. A description that starts with `#` becomes empty and is replaced by the first line of the body."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py, parse_frontmatter (value used in skill_provider.py, SkillProvider._load_skill and _list_resources)",
+   "situation": "A SKILL.md whose `description` is valid YAML for a mapping or list. Examples: `description: {placeholder}`, a `- item` block list under `description:`, or an indented `Use when: ...` line under `description:`.",
+   "before": "`description` was always a string for the brace case (\"{placeholder}\"). For the indented block forms it was \"\", so the first body line was used. The skill's resources listed normally.",
+   "after": "`BaseLoader` returns a dict or list, which `_load_skill` stores unchecked as `SkillInfo.description`. Building `SkillResource(description=...)` then fails pydantic validation. The skill's main file and manifest can no longer be listed or fetched; under an aggregate provider this may only be logged as a warning, so the skill silently disappears."
+  },
+  "R5": {
+   "arm": "callers",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py: SkillProvider._load_skill / _list_resources / _get_resource, fed by parse_frontmatter",
+   "situation": "`description` parses as a YAML mapping or block list, e.g. `description: {TODO}`, or `description:` followed by indented `key: value` or `- item` lines.",
+   "before": "The description was a string (`{TODO}`), or empty for the indented form, in which case the first body line was used. The skill listed and read normally.",
+   "after": "`BaseLoader` returns a dict or list, which `_load_skill` stores unchecked in `SkillInfo.description`. Building `SkillResource(description=skill.description)` then fails string validation, so the main skill file can no longer be listed or read as before."
+  }
+ },
+ "kind": "harmless"
+}

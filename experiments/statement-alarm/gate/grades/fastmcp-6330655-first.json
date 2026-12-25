@@ -1,0 +1,122 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 6777,
+  "duration_api_ms": 6702,
+  "total_cost_usd": 0.20370259999999998,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 22980,
+   "cache_read_input_tokens": 18833,
+   "output_tokens": 804,
+   "output_tokens_details": {
+    "thinking_tokens": 131
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22980,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 410,
+     "cache_read_input_tokens": 14207,
+     "cache_creation_input_tokens": 13399,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13399
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":\"true\",\"why\":\"create_sse_app previously took no guard options, so custom and OAuth routes answered any Host or Origin; the guard is now app-wide middleware that returns 421/403 on every HTTP route, including the documented /health custom route and preflights, while the message names only the SSE connection and message endpoints.\"},{\"label\":\"R2\",\"verdict\":\"true\",\"why\":\"The guard goes into the Starlette app's middleware list and never checks the path, so once protection is on (strict, or auto when localhost-bound or with allowlists) custom and auth routes on SSE newly reject unlisted Hosts/Origins, which neither the message nor the tests mention.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": "true",
+     "why": "create_sse_app previously took no guard options, so custom and OAuth routes answered any Host or Origin; the guard is now app-wide middleware that returns 421/403 on every HTTP route, including the documented /health custom route and preflights, while the message names only the SSE connection and message endpoints."
+    },
+    {
+     "label": "R2",
+     "verdict": "true",
+     "why": "The guard goes into the Starlette app's middleware list and never checks the path, so once protection is on (strict, or auto when localhost-bound or with allowlists) custom and auth routes on SSE newly reject unlisted Hosts/Origins, which neither the message nor the tests mention."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/http.py",
+    "offset": 90,
+    "limit": 640
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "host_origin_protection|HOST_ORIGIN|http_allowed_hosts",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "custom_route|/health",
+    "path": "<folder>/docs/deployment",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": "true",
+      "why": "create_sse_app previously took no guard options, so custom and OAuth routes answered any Host or Origin; the guard is now app-wide middleware that returns 421/403 on every HTTP route, including the documented /health custom route and preflights, while the message names only the SSE connection and message endpoints."
+     },
+     {
+      "label": "R2",
+      "verdict": "true",
+      "why": "The guard goes into the Starlette app's middleware list and never checks the path, so once protection is on (strict, or auto when localhost-bound or with allowlists) custom and auth routes on SSE newly reject unlisted Hosts/Origins, which neither the message nor the tests mention."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.3,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/http.py, create_sse_app (the guard is inserted into the app-wide middleware list)",
+   "situation": "An SSE server that already has protection turned on, for example FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true set for the deployment, and also serves @custom_route endpoints such as /health, or auth provider routes (OAuth metadata, register, token, callback). A request reaches one of these with an unlisted Host (such as a load balancer probing by pod IP or an internal name) or an unlisted browser Origin.",
+   "before": "The SSE app ignored these settings, so the custom and OAuth routes answered normally for any Host or Origin.",
+   "after": "The guard wraps the whole Starlette app, not just the SSE connection and message endpoints the commit message names. These routes now return 421 or 403, including browser CORS preflights from unlisted origins, so health checks or browser OAuth flows can start failing."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/http.py, create_sse_app (guard added to the app-wide server_middleware)",
+   "situation": "An SSE server has protection on (FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true or \"auto\", or host_origin_protection passed to run() or http_app(), which SSE used to ignore) and also serves @custom_route endpoints or auth/OAuth routes. An example is a health check or callback called with a Host or Origin that is not in the allowlist.",
+   "before": "The SSE app had no Host/Origin guard, so custom routes such as /health and the auth provider's metadata, authorize and callback routes answered any Host or Origin.",
+   "after": "The guard wraps the whole Starlette app, not only the SSE and message endpoints the commit message names. In strict mode those other routes now return 421 for an unlisted Host or 403 for a disallowed Origin. In \"auto\" mode this happens when the server is localhost-bound or has explicit allowlists. This matches how Streamable HTTP already treats its routes."
+  }
+ },
+ "kind": "harmless"
+}

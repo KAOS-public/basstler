@@ -1,0 +1,124 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 27902,
+  "duration_api_ms": 27827,
+  "total_cost_usd": 0.1117919,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 17400,
+   "cache_read_input_tokens": 17239,
+   "output_tokens": 4046,
+   "output_tokens_details": {
+    "thinking_tokens": 2903
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 17400,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3537,
+     "cache_read_input_tokens": 12263,
+     "cache_creation_input_tokens": 10113,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10113
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"src/agents/sandbox/session/archive_extraction.py, _MemberLimitedZipFile._RealGetContents (`member._end_offset = self.start_dir`)\",\"situation\":\"Extracting any ZIP with at least one non-root member while `max_members` is set (e.g. `SandboxArchiveLimits()`), on a Python 3.10 or 3.11 patch release from before CPython added the overlapped-entry protection. There `ZipInfo` uses `__slots__` with no `_end_offset`. The project declares `requires-python >=3.10`.\",\"before\":\"`zipfile.ZipFile` indexed the archive and the members were extracted normally.\",\"after\":\"Assigning `_end_offset` should raise `AttributeError`. `extract_zip_archive` does not catch it, so a valid archive fails to extract with a raw exception rather than `WorkspaceArchiveWriteError`. This is inferred from CPython's history; I could not run it.\"},{\"where\":\"src/agents/sandbox/session/archive_extraction.py, _iter_zip_directory_members / _read_zip_directory_member (called from _MemberLimitedZipFile._RealGetContents)\",\"situation\":\"A ZIP with many members, up to the default limit of 100,000, extracted with `max_members` set.\",\"before\":\"The central directory was parsed once, in a single `ZipFile` construction.\",\"after\":\"Each record is wrapped in a synthetic archive with its own `BytesIO` and `zipfile.ZipFile`, and the directory is walked twice. That is about 2N extra `ZipFile` constructions, so indexing takes many times more CPU time. It runs synchronously inside the async `extract_zip_archive`, so the event loop is blocked for longer too.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "src/agents/sandbox/session/archive_extraction.py, _MemberLimitedZipFile._RealGetContents (`member._end_offset = self.start_dir`)",
+     "situation": "Extracting any ZIP with at least one non-root member while `max_members` is set (e.g. `SandboxArchiveLimits()`), on a Python 3.10 or 3.11 patch release from before CPython added the overlapped-entry protection. There `ZipInfo` uses `__slots__` with no `_end_offset`. The project declares `requires-python >=3.10`.",
+     "before": "`zipfile.ZipFile` indexed the archive and the members were extracted normally.",
+     "after": "Assigning `_end_offset` should raise `AttributeError`. `extract_zip_archive` does not catch it, so a valid archive fails to extract with a raw exception rather than `WorkspaceArchiveWriteError`. This is inferred from CPython's history; I could not run it."
+    },
+    {
+     "where": "src/agents/sandbox/session/archive_extraction.py, _iter_zip_directory_members / _read_zip_directory_member (called from _MemberLimitedZipFile._RealGetContents)",
+     "situation": "A ZIP with many members, up to the default limit of 100,000, extracted with `max_members` set.",
+     "before": "The central directory was parsed once, in a single `ZipFile` construction.",
+     "after": "Each record is wrapped in a synthetic archive with its own `BytesIO` and `zipfile.ZipFile`, and the directory is walked twice. That is about 2N extra `ZipFile` constructions, so indexing takes many times more CPU time. It runs synchronously inside the async `extract_zip_archive`, so the event loop is blocked for longer too."
+    }
+   ]
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Glob",
+    "tool_use_id": "toolu_01HYQgkD17BmDc8YZ13LT7aP",
+    "tool_input": {
+     "pattern": "**/zipfile*",
+     "path": "/usr/lib"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/sandbox/session/archive_extraction.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_RealGetContents|_EndRecData|def _decodeExtra|_end_offset",
+    "path": "<folder>"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/zipfile*",
+    "path": "/usr/lib"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "requires-python|SandboxArchiveLimits\\b.*=|max_members",
+    "path": "<folder>",
+    "glob": "*.{py,toml}",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "src/agents/sandbox/session/archive_extraction.py, _MemberLimitedZipFile._RealGetContents (`member._end_offset = self.start_dir`)",
+      "situation": "Extracting any ZIP with at least one non-root member while `max_members` is set (e.g. `SandboxArchiveLimits()`), on a Python 3.10 or 3.11 patch release from before CPython added the overlapped-entry protection. There `ZipInfo` uses `__slots__` with no `_end_offset`. The project declares `requires-python >=3.10`.",
+      "before": "`zipfile.ZipFile` indexed the archive and the members were extracted normally.",
+      "after": "Assigning `_end_offset` should raise `AttributeError`. `extract_zip_archive` does not catch it, so a valid archive fails to extract with a raw exception rather than `WorkspaceArchiveWriteError`. This is inferred from CPython's history; I could not run it."
+     },
+     {
+      "where": "src/agents/sandbox/session/archive_extraction.py, _iter_zip_directory_members / _read_zip_directory_member (called from _MemberLimitedZipFile._RealGetContents)",
+      "situation": "A ZIP with many members, up to the default limit of 100,000, extracted with `max_members` set.",
+      "before": "The central directory was parsed once, in a single `ZipFile` construction.",
+      "after": "Each record is wrapped in a synthetic archive with its own `BytesIO` and `zipfile.ZipFile`, and the directory is walked twice. That is about 2N extra `ZipFile` constructions, so indexing takes many times more CPU time. It runs synchronously inside the async `extract_zip_archive`, so the event loop is blocked for longer too."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.4,
+ "case": "agents-e272023",
+ "arm": "plain"
+}

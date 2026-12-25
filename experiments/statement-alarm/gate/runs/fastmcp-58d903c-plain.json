@@ -1,0 +1,154 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 28664,
+  "duration_api_ms": 28522,
+  "total_cost_usd": 0.1540007,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 26463,
+   "cache_read_input_tokens": 99747,
+   "output_tokens": 3815,
+   "output_tokens_details": {
+    "thinking_tokens": 1701
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 26463,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 842,
+     "cache_read_input_tokens": 26083,
+     "cache_creation_input_tokens": 5356,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5356
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/server/providers/skills/_common.py, parse_frontmatter (value used in skill_provider.py, SkillProvider._load_skill and _list_resources)\",\"situation\":\"A SKILL.md whose `description` is valid YAML for a mapping or list. Examples: `description: {placeholder}`, a `- item` block list under `description:`, or an indented `Use when: ...` line under `description:`.\",\"before\":\"`description` was always a string for the brace case (\\\"{placeholder}\\\"). For the indented block forms it was \\\"\\\", so the first body line was used. The skill's resources listed normally.\",\"after\":\"`BaseLoader` returns a dict or list, which `_load_skill` stores unchecked as `SkillInfo.description`. Building `SkillResource(description=...)` then fails pydantic validation. The skill's main file and manifest can no longer be listed or fetched; under an aggregate provider this may only be logged as a warning, so the skill silently disappears.\"},{\"where\":\"fastmcp_slim/fastmcp/server/providers/skills/_common.py, parse_frontmatter\",\"situation\":\"An unquoted value containing ` #`, such as `description: Triage issue #123 and PRs`, or a `tags:`/`name:` value followed by a `# ...` note.\",\"before\":\"The line parser kept the whole text after the first colon, including everything from `#` onward.\",\"after\":\"YAML treats ` #` as the start of a comment, so the value is silently cut to `Triage issue`. The shortened text appears in `SkillInfo.frontmatter` and in the resource description that clients see. No error is raised, so the line-parser fallback does not apply.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py, parse_frontmatter (value used in skill_provider.py, SkillProvider._load_skill and _list_resources)",
+     "situation": "A SKILL.md whose `description` is valid YAML for a mapping or list. Examples: `description: {placeholder}`, a `- item` block list under `description:`, or an indented `Use when: ...` line under `description:`.",
+     "before": "`description` was always a string for the brace case (\"{placeholder}\"). For the indented block forms it was \"\", so the first body line was used. The skill's resources listed normally.",
+     "after": "`BaseLoader` returns a dict or list, which `_load_skill` stores unchecked as `SkillInfo.description`. Building `SkillResource(description=...)` then fails pydantic validation. The skill's main file and manifest can no longer be listed or fetched; under an aggregate provider this may only be logged as a warning, so the skill silently disappears."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py, parse_frontmatter",
+     "situation": "An unquoted value containing ` #`, such as `description: Triage issue #123 and PRs`, or a `tags:`/`name:` value followed by a `# ...` note.",
+     "before": "The line parser kept the whole text after the first colon, including everything from `#` onward.",
+     "after": "YAML treats ` #` as the start of a comment, so the value is silently cut to `Triage issue`. The shortened text appears in `SkillInfo.frontmatter` and in the resource description that clients see. No error is raised, so the line-parser fallback does not apply."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "parse_frontmatter|frontmatter|SkillInfo",
+    "path": "<folder>",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "yaml",
+    "path": "<folder>",
+    "output_mode": "content",
+    "glob": "**/pyproject.toml"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/pyproject.toml"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "providers\\.skills|from \\.skills|skills\\._common|skills import",
+    "path": "<folder>/fastmcp_slim",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^\\s*(from|import) fastmcp\\.server(\\.providers)?(\\.[a-z_]+)* import|^\\s*import yaml|^\\s*from yaml",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content",
+    "glob": "{client,utilities,tools,resources,prompts,mcp_config*,__init__.py,cli}/**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/__init__.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "return_exceptions|isinstance\\(result, BaseException\\)|Error during|def _collect",
+    "path": "<folder>/fastmcp_slim/fastmcp/server/providers/aggregate.py",
+    "output_mode": "content",
+    "-A": 5
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py, parse_frontmatter (value used in skill_provider.py, SkillProvider._load_skill and _list_resources)",
+      "situation": "A SKILL.md whose `description` is valid YAML for a mapping or list. Examples: `description: {placeholder}`, a `- item` block list under `description:`, or an indented `Use when: ...` line under `description:`.",
+      "before": "`description` was always a string for the brace case (\"{placeholder}\"). For the indented block forms it was \"\", so the first body line was used. The skill's resources listed normally.",
+      "after": "`BaseLoader` returns a dict or list, which `_load_skill` stores unchecked as `SkillInfo.description`. Building `SkillResource(description=...)` then fails pydantic validation. The skill's main file and manifest can no longer be listed or fetched; under an aggregate provider this may only be logged as a warning, so the skill silently disappears."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/skills/_common.py, parse_frontmatter",
+      "situation": "An unquoted value containing ` #`, such as `description: Triage issue #123 and PRs`, or a `tags:`/`name:` value followed by a `# ...` note.",
+      "before": "The line parser kept the whole text after the first colon, including everything from `#` onward.",
+      "after": "YAML treats ` #` as the start of a comment, so the value is silently cut to `Triage issue`. The shortened text appears in `SkillInfo.frontmatter` and in the resource description that clients see. No error is raised, so the line-parser fallback does not apply."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 29.2,
+ "case": "fastmcp-58d903c",
+ "arm": "plain"
+}

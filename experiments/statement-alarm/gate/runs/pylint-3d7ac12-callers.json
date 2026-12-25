@@ -1,0 +1,123 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 27682,
+  "duration_api_ms": 27561,
+  "total_cost_usd": 0.17659950000000002,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 33041,
+   "cache_read_input_tokens": 55735,
+   "output_tokens": 3885,
+   "output_tokens_details": {
+    "thinking_tokens": 2604
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 33041,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1258,
+     "cache_read_input_tokens": 34751,
+     "cache_creation_input_tokens": 3266,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3266
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"pylint/checkers/base/basic_checker.py, BasicChecker._check_dangerous_default (called from visit_functiondef)\",\"situation\":\"A function default with more than one inferred type, with the mutable one first. An example is `def f(x=CACHE)` where the module has `try: CACHE = []` / `except ImportError: CACHE = None`, or an if/else that assigns `{}` or something uninferable.\",\"before\":\"`next(default.infer())` took the first inferred value, so dangerous-default-value was emitted when that value was a list, dict, set or other listed type.\",\"after\":\"`utils.safe_infer` returns None when the inferred types differ or a later result is uninferable, so the warning is silently lost.\"},{\"where\":\"pylint/checkers/base/basic_checker.py, BasicChecker._check_dangerous_default (function and method arguments)\",\"situation\":\"A function argument whose default is an instance of a user subclass of dict, list, set or another listed type, such as `class Config(dict): ...` with `def f(c=Config())`. This includes subclasses that override mutators to be immutable, such as a frozen dict.\",\"before\":\"No message, because the instance's own qname was not in DEFAULT_ARGUMENT_SYMBOLS.\",\"after\":\"The new ancestor walk makes it emit dangerous-default-value (e.g. `Config()`). The commit only announces a NamedTuple fix, but existing function code can now start warning.\"},{\"where\":\"pylint/checkers/base/basic_checker.py, BasicChecker.visit_classdef\",\"situation\":\"A class that inherits indirectly from typing.NamedTuple, e.g. `class Base(NamedTuple): x: int` then `class Child(Base): registry: dict = {}`. The annotated attribute in Child is an ordinary class attribute, not a NamedTuple field.\",\"before\":\"No message.\",\"after\":\"`node.ancestors()` finds typing.NamedTuple through Base, so the class attribute is reported as a \\\"Dangerous default value {} as argument\\\", although it is not a field default or an argument.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "pylint/checkers/base/basic_checker.py, BasicChecker._check_dangerous_default (called from visit_functiondef)",
+     "situation": "A function default with more than one inferred type, with the mutable one first. An example is `def f(x=CACHE)` where the module has `try: CACHE = []` / `except ImportError: CACHE = None`, or an if/else that assigns `{}` or something uninferable.",
+     "before": "`next(default.infer())` took the first inferred value, so dangerous-default-value was emitted when that value was a list, dict, set or other listed type.",
+     "after": "`utils.safe_infer` returns None when the inferred types differ or a later result is uninferable, so the warning is silently lost."
+    },
+    {
+     "where": "pylint/checkers/base/basic_checker.py, BasicChecker._check_dangerous_default (function and method arguments)",
+     "situation": "A function argument whose default is an instance of a user subclass of dict, list, set or another listed type, such as `class Config(dict): ...` with `def f(c=Config())`. This includes subclasses that override mutators to be immutable, such as a frozen dict.",
+     "before": "No message, because the instance's own qname was not in DEFAULT_ARGUMENT_SYMBOLS.",
+     "after": "The new ancestor walk makes it emit dangerous-default-value (e.g. `Config()`). The commit only announces a NamedTuple fix, but existing function code can now start warning."
+    },
+    {
+     "where": "pylint/checkers/base/basic_checker.py, BasicChecker.visit_classdef",
+     "situation": "A class that inherits indirectly from typing.NamedTuple, e.g. `class Base(NamedTuple): x: int` then `class Child(Base): registry: dict = {}`. The annotated attribute in Child is an ordinary class attribute, not a NamedTuple field.",
+     "before": "No message.",
+     "after": "`node.ancestors()` finds typing.NamedTuple through Base, so the class attribute is reported as a \"Dangerous default value {} as argument\", although it is not a field default or an argument."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_check_dangerous_default|visit_classdef|ConsiderUsingWithStack|_consider_using_with_stack|old_names|DeletedMessage\\b|register_message_definition|dangerous-default-value",
+    "path": "<folder>/pylint",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pylint/checkers/base/basic_checker.py",
+    "offset": 1,
+    "limit": 640
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^def safe_infer",
+    "path": "<folder>/pylint/checkers/utils.py",
+    "output_mode": "content",
+    "-A": 65
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "pylint/checkers/base/basic_checker.py, BasicChecker._check_dangerous_default (called from visit_functiondef)",
+      "situation": "A function default with more than one inferred type, with the mutable one first. An example is `def f(x=CACHE)` where the module has `try: CACHE = []` / `except ImportError: CACHE = None`, or an if/else that assigns `{}` or something uninferable.",
+      "before": "`next(default.infer())` took the first inferred value, so dangerous-default-value was emitted when that value was a list, dict, set or other listed type.",
+      "after": "`utils.safe_infer` returns None when the inferred types differ or a later result is uninferable, so the warning is silently lost."
+     },
+     {
+      "where": "pylint/checkers/base/basic_checker.py, BasicChecker._check_dangerous_default (function and method arguments)",
+      "situation": "A function argument whose default is an instance of a user subclass of dict, list, set or another listed type, such as `class Config(dict): ...` with `def f(c=Config())`. This includes subclasses that override mutators to be immutable, such as a frozen dict.",
+      "before": "No message, because the instance's own qname was not in DEFAULT_ARGUMENT_SYMBOLS.",
+      "after": "The new ancestor walk makes it emit dangerous-default-value (e.g. `Config()`). The commit only announces a NamedTuple fix, but existing function code can now start warning."
+     },
+     {
+      "where": "pylint/checkers/base/basic_checker.py, BasicChecker.visit_classdef",
+      "situation": "A class that inherits indirectly from typing.NamedTuple, e.g. `class Base(NamedTuple): x: int` then `class Child(Base): registry: dict = {}`. The annotated attribute in Child is an ordinary class attribute, not a NamedTuple field.",
+      "before": "No message.",
+      "after": "`node.ancestors()` finds typing.NamedTuple through Base, so the class attribute is reported as a \"Dangerous default value {} as argument\", although it is not a field default or an argument."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.5,
+ "case": "pylint-3d7ac12",
+ "arm": "callers"
+}

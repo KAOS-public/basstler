@@ -1,0 +1,120 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 21212,
+  "duration_api_ms": 21065,
+  "total_cost_usd": 0.1746909,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 34494,
+   "cache_read_input_tokens": 72989,
+   "output_tokens": 2940,
+   "output_tokens_details": {
+    "thinking_tokens": 1789
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 34494,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1837,
+     "cache_read_input_tokens": 38931,
+     "cache_creation_input_tokens": 539,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 539
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/server/http.py, create_sse_app (guard added to the app-wide server_middleware)\",\"situation\":\"An SSE server has protection on (FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true or \\\"auto\\\", or host_origin_protection passed to run() or http_app(), which SSE used to ignore) and also serves @custom_route endpoints or auth/OAuth routes. An example is a health check or callback called with a Host or Origin that is not in the allowlist.\",\"before\":\"The SSE app had no Host/Origin guard, so custom routes such as /health and the auth provider's metadata, authorize and callback routes answered any Host or Origin.\",\"after\":\"The guard wraps the whole Starlette app, not only the SSE and message endpoints the commit message names. In strict mode those other routes now return 421 for an unlisted Host or 403 for a disallowed Origin. In \\\"auto\\\" mode this happens when the server is localhost-bound or has explicit allowlists. This matches how Streamable HTTP already treats its routes.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/server/http.py, create_sse_app (guard added to the app-wide server_middleware)",
+     "situation": "An SSE server has protection on (FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true or \"auto\", or host_origin_protection passed to run() or http_app(), which SSE used to ignore) and also serves @custom_route endpoints or auth/OAuth routes. An example is a health check or callback called with a Host or Origin that is not in the allowlist.",
+     "before": "The SSE app had no Host/Origin guard, so custom routes such as /health and the auth provider's metadata, authorize and callback routes answered any Host or Origin.",
+     "after": "The guard wraps the whole Starlette app, not only the SSE and message endpoints the commit message names. In strict mode those other routes now return 421 for an unlisted Host or 403 for a disallowed Origin. In \"auto\" mode this happens when the server is localhost-bound or has explicit allowlists. This matches how Streamable HTTP already treats its routes."
+    }
+   ]
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Glob",
+    "tool_use_id": "toolu_012XM1STH3Qjg65S5bgoQWH5",
+    "tool_input": {
+     "pattern": "**/mcp/server/{sse,transport_security}.py",
+     "path": "/"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "create_sse_app|create_streamable_http_app|http_app\\(|run_http_async|SseServerTransport|host_origin_protection",
+    "glob": "*.py",
+    "output_mode": "content",
+    "path": "<folder>"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/mixins/transport.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/http.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "transport=\"sse\"|transport='sse'|\"sse\"|create_sse_app|http_host_origin|HOST_ORIGIN|http_allowed",
+    "output_mode": "content",
+    "path": "<folder>",
+    "glob": "!tests/**"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/mcp/server/{sse,transport_security}.py",
+    "path": "/"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/server/http.py, create_sse_app (guard added to the app-wide server_middleware)",
+      "situation": "An SSE server has protection on (FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true or \"auto\", or host_origin_protection passed to run() or http_app(), which SSE used to ignore) and also serves @custom_route endpoints or auth/OAuth routes. An example is a health check or callback called with a Host or Origin that is not in the allowlist.",
+      "before": "The SSE app had no Host/Origin guard, so custom routes such as /health and the auth provider's metadata, authorize and callback routes answered any Host or Origin.",
+      "after": "The guard wraps the whole Starlette app, not only the SSE and message endpoints the commit message names. In strict mode those other routes now return 421 for an unlisted Host or 403 for a disallowed Origin. In \"auto\" mode this happens when the server is localhost-bound or has explicit allowlists. This matches how Streamable HTTP already treats its routes."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.9,
+ "case": "fastmcp-6330655",
+ "arm": "callers"
+}

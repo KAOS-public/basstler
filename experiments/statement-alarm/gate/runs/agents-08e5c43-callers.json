@@ -1,0 +1,85 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 25217,
+  "duration_api_ms": 25149,
+  "total_cost_usd": 0.12201340000000001,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 21473,
+   "cache_read_input_tokens": 20134,
+   "output_tokens": 3410,
+   "output_tokens_details": {
+    "thinking_tokens": 2795
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 21473,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2850,
+     "cache_read_input_tokens": 15158,
+     "cache_creation_input_tokens": 11291,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11291
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[]}",
+  "structured_output": {
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "persist_workspace\\b|hydrate_workspace\\b|_archive_workspace|UnixLocalSandboxSession",
+    "path": "<folder>/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/sandbox/sandboxes/unix_local.py",
+    "offset": 1180,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def should_skip_tar_member|def safe_extract|hardlink|def validate_tar|symlink",
+    "path": "<folder>/src/agents/sandbox",
+    "output_mode": "content",
+    "glob": "**/{util,files,archive*,workspace*,snapshot*,tar*}*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": []
+   }
+  }
+ ],
+ "seconds": 26.0,
+ "case": "agents-08e5c43",
+ "arm": "callers"
+}

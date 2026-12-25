@@ -1,0 +1,168 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 14,
+  "duration_ms": 42106,
+  "duration_api_ms": 41973,
+  "total_cost_usd": 0.2177581,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 36945,
+   "cache_read_input_tokens": 106281,
+   "output_tokens": 5933,
+   "output_tokens_details": {
+    "thinking_tokens": 3623
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 36945,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3207,
+     "cache_read_input_tokens": 37769,
+     "cache_creation_input_tokens": 4152,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4152
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_tasks/fastmcp_tasks/extension.py, TasksExtension.intercept_tool_call (with the claim set only in MCPOperationsMixin._on_call_tool)\",\"situation\":\"Server-side Python code calls `await mcp.call_tool(...)` directly, outside any client tools/call (for example in-process use or a test harness), on a `mode=\\\"required\\\"` task tool. This is not a call from a tool, resource or prompt.\",\"before\":\"Without a tasks opt-in it raised `MCPError` with code -32021 (missing required client capability) and the matching error data. Code with a bound request context carrying the opt-in got a task created.\",\"after\":\"No claim exists, so the call counts as nested and raises `ToolError` (\\\"only runs as a background task ... by calling it directly\\\") in both cases, even though the caller did call it directly. Callers that catch `MCPError` or check the -32021 code no longer match. The existing legacy-era test had to be wrapped in `_serving_client_tool_call()` to keep getting `MCPError`.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_tasks/fastmcp_tasks/extension.py, TasksExtension.intercept_tool_call (with the claim set only in MCPOperationsMixin._on_call_tool)",
+     "situation": "Server-side Python code calls `await mcp.call_tool(...)` directly, outside any client tools/call (for example in-process use or a test harness), on a `mode=\"required\"` task tool. This is not a call from a tool, resource or prompt.",
+     "before": "Without a tasks opt-in it raised `MCPError` with code -32021 (missing required client capability) and the matching error data. Code with a bound request context carrying the opt-in got a task created.",
+     "after": "No claim exists, so the call counts as nested and raises `ToolError` (\"only runs as a background task ... by calling it directly\") in both cases, even though the caller did call it directly. Callers that catch `MCPError` or check the -32021 code no longer match. The existing legacy-era test had to be wrapped in `_serving_client_tool_call()` to keep getting `MCPError`."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "call_tool\\(|_compose_tool_call_interceptors|intercept_tool_call|run_middleware=",
+    "glob": "{fastmcp_slim,fastmcp_tasks,fastmcp_remote}/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_tasks/fastmcp_tasks/extension.py",
+    "offset": 150,
+    "limit": 250
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/server.py",
+    "offset": 1375,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+    "offset": 50,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/middleware/tool_injection.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "bind_request_context\\(|\\.call_tool\\(|_on_call_tool|tools/call",
+    "glob": "{fastmcp_slim/fastmcp/server,fastmcp_tasks}/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "mount",
+    "path": "<folder>/tests/tasks",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "TasksExtension|supports_tasks|add_extension|_extensions",
+    "glob": "{fastmcp_slim/fastmcp/server,fastmcp_tasks/fastmcp_tasks}/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "mount|TasksExtension",
+    "path": "<folder>/docs/servers/tasks.mdx",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/tasks/server/test_task_mount.py",
+    "offset": 470,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/mixins/lifespan.py",
+    "offset": 85,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "call_tool|run_middleware|\\.run\\(",
+    "glob": "{fastmcp_tasks/fastmcp_tasks/*.py,fastmcp_slim/fastmcp/tools/*.py,fastmcp_slim/fastmcp/server/providers/openapi/*.py,fastmcp_slim/fastmcp/apps/*.py}",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_tasks/fastmcp_tasks/extension.py, TasksExtension.intercept_tool_call (with the claim set only in MCPOperationsMixin._on_call_tool)",
+      "situation": "Server-side Python code calls `await mcp.call_tool(...)` directly, outside any client tools/call (for example in-process use or a test harness), on a `mode=\"required\"` task tool. This is not a call from a tool, resource or prompt.",
+      "before": "Without a tasks opt-in it raised `MCPError` with code -32021 (missing required client capability) and the matching error data. Code with a bound request context carrying the opt-in got a task created.",
+      "after": "No claim exists, so the call counts as nested and raises `ToolError` (\"only runs as a background task ... by calling it directly\") in both cases, even though the caller did call it directly. Callers that catch `MCPError` or check the -32021 code no longer match. The existing legacy-era test had to be wrapped in `_serving_client_tool_call()` to keep getting `MCPError`."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 42.7,
+ "case": "fastmcp-57fb604",
+ "arm": "callers"
+}

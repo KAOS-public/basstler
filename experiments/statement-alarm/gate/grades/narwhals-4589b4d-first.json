@@ -1,0 +1,147 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 17922,
+  "duration_api_ms": 17798,
+  "total_cost_usd": 0.45279519999999995,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 50100,
+   "cache_read_input_tokens": 39056,
+   "output_tokens": 2208,
+   "output_tokens_details": {
+    "thinking_tokens": 596
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 50100,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 759,
+     "cache_read_input_tokens": 29413,
+     "cache_creation_input_tokens": 20687,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20687
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":\"false\",\"why\":\"The broadcast flag is not carried through the division: when all inputs are scalar-like they are never flagged, and the whole mean_horizontal expression is marked scalar-like in its metadata, so `with_columns`, `select` and binary operations wrap it in `.broadcast()`, which sets `_broadcast = True` on the final result whatever `_with_native` did, and these expressions still broadcast (the existing test_sumh_broadcasting covers the with_columns case).\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": "false",
+     "why": "The broadcast flag is not carried through the division: when all inputs are scalar-like they are never flagged, and the whole mean_horizontal expression is marked scalar-like in its metadata, so `with_columns`, `select` and binary operations wrap it in `.broadcast()`, which sets `_broadcast = True` on the final result whatever `_with_native` did, and these expressions still broadcast (the existing test_sumh_broadcasting covers the with_columns case)."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_broadcast|def _with_native|def _with_binary|def __r?truediv__|def __radd__|def __rsub__|def fill_null|def is_null",
+    "path": "<folder>/src/narwhals",
+    "output_mode": "content",
+    "glob": "**/{_arrow,_pandas_like,_compliant}/*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "mean_horizontal|sum_horizontal\\(",
+    "path": "<folder>",
+    "output_mode": "content",
+    "glob": "*.{py,md}"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_arrow/series.py",
+    "offset": 90,
+    "limit": 360
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_pandas_like/namespace.py",
+    "offset": 60,
+    "limit": 210
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_compliant/expr.py",
+    "offset": 225,
+    "limit": 290
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_opt_metadata|_metadata\\b|is_scalar_like|broadcast\\(",
+    "path": "<folder>/src/narwhals",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/expr_and_series/horizontal_broadcasts_test.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def __call__|def _to_compliant_expr|def combine_metadata|def from_horizontal_op|def evaluate_nodes|def evaluate_node",
+    "path": "<folder>/src/narwhals",
+    "output_mode": "content",
+    "-A": 45,
+    "glob": "**/{expr,_expression_parsing}.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": "false",
+      "why": "The broadcast flag is not carried through the division: when all inputs are scalar-like they are never flagged, and the whole mean_horizontal expression is marked scalar-like in its metadata, so `with_columns`, `select` and binary operations wrap it in `.broadcast()`, which sets `_broadcast = True` on the final result whatever `_with_native` did, and these expressions still broadcast (the existing test_sumh_broadcasting covers the with_columns case)."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.6,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 1,
+   "where": "src/narwhals/_pandas_like/namespace.py `PandasLikeNamespace.mean_horizontal` and src/narwhals/_arrow/namespace.py `ArrowNamespace.mean_horizontal`",
+   "situation": "pandas-like or PyArrow backend, where every input to `mean_horizontal` is an aggregation or literal, and the result is combined with full-length columns. For example `df.select(nw.col('a'), nw.mean_horizontal(nw.col('a').sum(), nw.col('b').sum()))`, the same expression in `with_columns`, or `nw.col('a') - nw.mean_horizontal(nw.col('a').max(), nw.col('b').max())`.",
+   "before": "The length-1 result kept the `_broadcast` flag, because both sides of the final division were broadcast. It was repeated to the frame's length.",
+   "after": "The flag is lost. pandas-like calls `mean._with_native(...)` without `preserve_broadcast=True`. Arrow builds `denominator` with `_with_native(...)` without it, so the division drops the flag too. The length-1 result is treated as a full column, and these expressions raise a shape or length-mismatch error instead of broadcasting."
+  }
+ },
+ "kind": "harmless"
+}
