@@ -834,12 +834,12 @@ def test_an_earlier_run_is_read_from_the_workflows_that_run_the_tests(
 # %% the steps run as GitHub runs them
 
 
-HEAD_COMMIT = "head"
+HEAD_COMMIT = "the-change"
 """
 The branch holding a scratch pull request's head commit.
 """
 
-BASE_COMMIT = "base"
+BASE_COMMIT = "the-base"
 """
 The branch holding the commit a scratch pull request is merged onto.
 """
