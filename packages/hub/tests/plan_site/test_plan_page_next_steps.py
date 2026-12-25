@@ -444,6 +444,31 @@ def test_blocked_item_with_draft_pull_request_is_not_ready_to_review():
     assert summary.ready_to_review == []
 
 
+def test_not_started_item_with_a_blocker_and_a_draft_pull_request_is_not_ready_to_review():
+    """
+    Its blocker holds it whatever its manifest's status still says, so its draft is not
+    offered for review.
+    """
+    held = replace(
+        item("a", ItemStatus.NOT_STARTED, pull_request_number=1),
+        blockers=["A release of a library that carries the fix."],
+    )
+    overview = (
+        make_renderer(
+            [held],
+            pull_requests_by_repository={
+                "owner/repo": {
+                    "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+                }
+            },
+        )
+        .render()
+        .overview
+    )
+    assert overview.held_by_blocker == ["a"]
+    assert overview.ready_to_review == []
+
+
 def test_deferred_item_with_draft_pull_request_is_not_ready_to_review():
     """
     Deferred item with draft pull request is not ready to review.
