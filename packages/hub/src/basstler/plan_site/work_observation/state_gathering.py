@@ -974,6 +974,7 @@ class StateGathering:
         return ObservedWork(
             work=piece.reference,
             title=piece.item.title,
+            page_url=page_url,
             focus_area_name=next(iter(piece.item.focus), None),
             earlier_names=self._earlier_names_of(past=planned),
             is_started=is_started,

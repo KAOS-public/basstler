@@ -57,6 +57,8 @@ class PlacingReason(StrEnum):
         "the order cannot tell it from the next, which the site ranks lower"
     )
     NEXT_STEP = "it is the next step of the goal with the least time to spare"
+    REVIEW_BEGUN = "a review you began and never sent comes before a new one"
+    BELOW_IN_STACK = "what builds on it is read after it"
     ONLY_CHOICE = "there was no other work to choose from"
 
 

@@ -176,9 +176,9 @@ def write_daily_page(
         findings=WorkFindings.read_from(folder=private_folder),
         policy=written_policy,
         tasks=knowledge.assess(
-            tasks=(
-                *PublishedTask.every_task_of(recommendations=ranking),
-                *knowledge.extra_work.tasks,
+            tasks=knowledge.own_tasks(
+                ranked=PublishedTask.every_task_of(recommendations=ranking),
+                waiting=ranking.waiting,
             ),
             policy=knowledge.settings.applied_to(policy=written_policy),
             day=written_list.day,

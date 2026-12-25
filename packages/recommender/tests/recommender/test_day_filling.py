@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.benefit_order import BenefitOrder
 from basstler.recommender.commitments import (
@@ -56,14 +57,16 @@ from basstler.recommender.private_inputs import (
     WorkDone,
     WorkLog,
 )
+from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import RestRule, ShownDay, ShownDays
 from basstler.recommender.work_order import PlacingReason
 from basstler.recommender.work_state import WorkState
-from basstler.recommender.work_task import TaskKind
+from basstler.recommender.work_task import TaskKind, WaitingReason, WaitingWork
 
 from basstler_testing.manifest_builders import manifest_item
 
 from .ranked_work_builders import (
+    REPOSITORY,
     benefit,
     daily_list_policy,
     item_reference,
@@ -917,3 +920,156 @@ def test_a_goal_whose_work_has_to_begin_now_lets_none_of_it_rest(
     )
 
     assert ("chapter" in [entry.task.title for entry in plan.entries]) == is_listed
+
+
+# %% reviews
+
+
+def open_on(
+    identifier: str | None,
+    *,
+    number: int,
+    builds_on: tuple[str, ...] = (),
+    **fields: Any,
+) -> ObservedWork | SeenPullRequest:
+    """
+    :param identifier: The item a pull request lands, ``None`` when no plan names it.
+    :param number: Its number.
+    :param builds_on: The items its plan says it cannot start before.
+    :param fields: What else was read of it.
+    :return: What a look saw of it.
+    """
+    pull_request = SeenPullRequest(
+        repository=REPOSITORY,
+        number=number,
+        state=RestPullRequestState.OPEN,
+        read_at=NOW,
+        **fields,
+    )
+    if identifier is None:
+        return pull_request
+    return ObservedWork(
+        work=item_reference(identifier),
+        title=identifier,
+        focus_area_name="teaching",
+        is_started=True,
+        waits_for=tuple(item_reference(needed) for needed in builds_on),
+        pull_request=pull_request,
+    )
+
+
+def test_an_open_pull_request_the_ranking_does_not_name_is_a_review():
+    """
+    It takes a quarter of its change, and is begun on its page on GitHub.
+    """
+    work = open_on("shelf", number=12, changed_line_count=400)
+    plan = plan_day(
+        knowledge=knowing("shelf", observations=Observations(works=(work,)))
+    )
+
+    (entry,) = plan.entries
+    bucket = daily_list_policy().size_bucket_holding(changed_line_count=400)
+    assert entry.task.task_kind is TaskKind.REVIEW
+    assert entry.task.ledger_points == bucket.for_review().points
+    assert entry.task.start.url == work.pull_request.reference.url
+
+
+@pytest.mark.parametrize(
+    ("fields", "task_kind"),
+    [
+        ({}, TaskKind.REVIEW),
+        ({"checks": CombinedCheckState.FAILURE}, TaskKind.BUILD),
+        ({"conflicts_with_base": True}, TaskKind.BUILD),
+        ({"conflicts_with_base": True, "unsent_comment_count": 2}, TaskKind.REVIEW),
+    ],
+    ids=["nothing broken", "checks failed", "conflicts", "comments not sent"],
+)
+def test_what_an_open_pull_request_needs_says_what_the_owner_does(
+    fields: dict[str, Any], task_kind: TaskKind
+):
+    """
+    Also where the ranking names its item as one to start.
+    """
+    plan = plan_day(
+        item("shelf"),
+        knowledge=knowing(
+            "shelf",
+            observations=Observations(works=(open_on("shelf", number=12, **fields),)),
+        ),
+    )
+
+    assert [entry.task.task_kind for entry in plan.entries] == [task_kind]
+
+
+def test_a_begun_review_comes_before_a_new_one_although_nobody_judged_its_use():
+    """
+    Its comments help nobody until they are sent.
+    """
+    plan = plan_day(
+        knowledge=knowing(
+            best=("shelf",),
+            observations=Observations(
+                works=(open_on("shelf", number=12),),
+                waiting_pull_requests=(
+                    open_on(None, number=13, title="lamp", unsent_comment_count=4),
+                ),
+            ),
+        )
+    )
+
+    assert listed(plan) == [
+        ("lamp", ListingReason.REVIEW_BEGUN),
+        ("shelf", ListingReason.HALF_FINISHED),
+    ]
+
+
+def test_a_stack_is_reviewed_from_its_bottom():
+    """
+    However much more what builds on it helps.
+    """
+    plan = plan_day(
+        knowledge=knowing(
+            "base",
+            "middle",
+            best=("top",),
+            observations=Observations(
+                works=(
+                    open_on("top", number=14, builds_on=("middle",)),
+                    open_on("middle", number=13, builds_on=("base",)),
+                    open_on("base", number=12),
+                )
+            ),
+        )
+    )
+
+    assert [entry.task.title for entry in plan.entries] == ["base", "middle", "top"]
+    assert plan.entries[0].placed_because is PlacingReason.BELOW_IN_STACK
+
+
+@pytest.mark.parametrize(("unsent_comment_count", "count"), [(0, 0), (2, 1)])
+def test_what_waits_for_someone_else_is_listed_only_for_a_begun_review(
+    unsent_comment_count: int, count: int
+):
+    """
+    A pull request the ranking says waits for a colleague.
+    """
+    work = open_on("shelf", number=12, unsent_comment_count=unsent_comment_count)
+    order = BenefitOrder(day=MONDAY)
+    plan = DayPlanner(
+        policy=daily_list_policy(),
+        knowledge=knowing("shelf", observations=Observations(works=(work,))),
+        benefit_order=order,
+        orders=(order,),
+    ).plan(
+        tasks=(),
+        waiting=(
+            WaitingWork(
+                repository=REPOSITORY,
+                title="shelf",
+                page_url=work.pull_request.reference.url,
+                reason=WaitingReason.REVIEW,
+            ),
+        ),
+    )
+
+    assert len(plan.entries) == count

@@ -293,6 +293,13 @@ class TaskKind(StrEnum):
     BUILD = "build"
     ANSWER = "answer"
 
+    @property
+    def is_about_existing_work(self) -> bool:
+        """
+        Whether something that exists already is decided or reviewed.
+        """
+        return self in (TaskKind.DECIDE, TaskKind.REVIEW)
+
 
 WrittenTaskKind = Annotated[
     TaskKind | None,
@@ -337,13 +344,6 @@ class WorkTask(HyphenatedClassName, ABC):
         """
         Whether the task begins work, rather than moving on work a pull request holds.
         """
-
-    @property
-    def is_about_existing_work(self) -> bool:
-        """
-        Whether the task decides or reviews something that exists already.
-        """
-        return self.task_kind in (TaskKind.DECIDE, TaskKind.REVIEW)
 
     @property
     def task_kind(self) -> TaskKind:

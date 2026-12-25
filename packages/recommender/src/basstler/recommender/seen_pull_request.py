@@ -15,7 +15,24 @@ from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.github.wire_form import RepositoryFullName
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT, PolicySection
 from basstler.recommender.private_inputs import CalendarDayText
+from basstler.recommender.wording import CountedNoun, PlainDay
 from basstler.recommender.work_reference import IssueReference, WorkReferenceText
+from basstler.recommender.work_task import TaskKind
+
+# %% the words of its checks
+
+CHECK_WORDS: dict[CombinedCheckState | None, str] = {
+    None: "checks not read",
+    CombinedCheckState.SUCCESS: "checks passed",
+    CombinedCheckState.FAILURE: "checks failed",
+    CombinedCheckState.ERROR: "checks failed",
+    CombinedCheckState.PENDING: "checks still running",
+    CombinedCheckState.EXPECTED: "checks still running",
+    CombinedCheckState.NOT_REPORTED: "no checks ran",
+}
+"""
+What the page says of each verdict over the checks, ``None`` for one not read.
+"""
 
 # %% one pull request
 
@@ -117,3 +134,36 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
         Whether it still waits to be merged.
         """
         return self.state is RestPullRequestState.OPEN and not self.was_merged
+
+    @property
+    def needed_task_kind(self) -> TaskKind:
+        """
+        What the owner does next with it while it is open: what they wrote is sent
+        first, then what is broken is mended, else it is read.
+        """
+        is_broken = self.conflicts_with_base or (
+            self.checks is not None and self.checks.failed
+        )
+        if is_broken and self.unsent_comment_count == 0:
+            return TaskKind.BUILD
+        return TaskKind.REVIEW
+
+    def state_text_on(self, *, day: date) -> str:
+        """
+        :param day: The day it is read on.
+        :return: How it stands, in words, naming only what was read.
+        """
+        if self.was_merged:
+            if self.merged_on is None:
+                return "merged"
+            return f"merged on {PlainDay(named_day=self.merged_on, day=day).text}"
+        if not self.is_open:
+            return "closed without a merge"
+        words = ["open, a draft" if self.is_draft else "open"]
+        if self.unsent_comment_count > 0:
+            unsent = CountedNoun(count=self.unsent_comment_count, singular="comment")
+            words.append(f"{unsent.text} of yours not sent yet")
+        words.append(CHECK_WORDS[self.checks])
+        if self.conflicts_with_base:
+            words.append("conflicts with its base")
+        return ", ".join(words)

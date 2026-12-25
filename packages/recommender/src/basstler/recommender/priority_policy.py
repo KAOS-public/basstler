@@ -229,6 +229,17 @@ class SizeBucket(NamedPolicyEntry):
     def distinguishing_name(self) -> str:
         return self.name
 
+    def for_review(self, *, reviews_per_change: int = 4) -> SizeBucket:
+        """
+        :param reviews_per_change: How many reviews of a change count as much as making
+            it.
+        :return: What reviewing a change of the bucket counts, at least a point.
+        """
+        return SizeBucket(
+            name=f"review of {self.name}",
+            points=max(round(self.points / reviews_per_change), 1),
+        )
+
 
 # %% topics
 

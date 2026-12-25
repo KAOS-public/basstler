@@ -23,6 +23,7 @@ from basstler.github.repository import IssueReference, PullRequestReference, Rep
 from basstler.github.rest_models import WrittenReviewComment
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.plan.model import ItemStatus
+from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.recommender_command import recommender_app
 from basstler.recommender.observations import (
     DateMeaning,
@@ -1448,6 +1449,25 @@ def test_work_waits_for_the_items_its_plan_names(observed_world: ObservedWorld):
         observed_world.reference_of(item_identifier="lay-floor", plan_id="house"),
     )
     assert observed_world.observed(item_identifier="sand-door").waits_for == ()
+
+
+def test_work_names_its_place_on_the_plan_site(observed_world: ObservedWorld):
+    """
+    So that every page naming it can link to it.
+    """
+    observed_world.notes.save_plans(plan_of(finishing()), day=PLANNED_DAY)
+    reference = observed_world.reference_of(item_identifier="paint-door")
+
+    page_url = observed_world.observed(item_identifier="paint-door").page_url
+
+    assert page_url == SiteAddress(
+        site_url="https://plans.example",
+        listed_repositories=(reference.notes_repository,),
+    ).item_url(
+        repository=reference.notes_repository,
+        plan_identifier=reference.plan_id,
+        item_identifier=reference.item_identifier,
+    )
 
 
 # %% the days a plan names

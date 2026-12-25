@@ -38,6 +38,7 @@ from basstler.recommender.observations import (
     ObservedEnd,
     ObservedWork,
 )
+from basstler.recommender.open_pull_request_task import OpenPullRequestTask
 from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.page_answers import PageAnswers
 from basstler.recommender.phd_problem import FinishedParts, PhdProblem, ServedParts
@@ -61,6 +62,7 @@ from basstler.recommender.private_inputs import (
     SetAsideReason,
     WorkLog,
 )
+from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import Rest, RestRule, ShownDays
 from basstler.recommender.snoozed_work import SnoozedWorks
 from basstler.recommender.work_ranker import JudgedTask
@@ -71,7 +73,13 @@ from basstler.recommender.work_reference import (
     WorkReferenceText,
 )
 from basstler.recommender.work_state import WorkAims, WorkState
-from basstler.recommender.work_task import WaitingWork, WorkTask
+from basstler.recommender.wording import CountedNoun
+from basstler.recommender.work_task import (
+    TaskKind,
+    WaitingWork,
+    WorkStart,
+    WorkTask,
+)
 
 # %% one task
 
@@ -182,6 +190,16 @@ class AssessedTask(Role[JudgedTask]):
     Why the task counts for the PhD, none when it does not.
     """
 
+    observed: ObservedWork | None = None
+    """
+    What was seen of its work, ``None`` when nothing was.
+    """
+
+    open_pull_request: SeenPullRequest | None = None
+    """
+    The open pull request with its work as last read, ``None`` when none was seen.
+    """
+
     counted_area_names: tuple[str, ...]
     """
     The areas the task's points are split between, the one it is listed for first; none
@@ -194,6 +212,61 @@ class AssessedTask(Role[JudgedTask]):
         The name every private input knows its work by, in one letter case.
         """
         return WorkReferenceText().caseless_name_of(reference=self.work_reference)
+
+    @property
+    def task_kind(self) -> TaskKind:
+        """
+        What the owner does: with an open pull request what that needs, else what the
+        task says.
+        """
+        if self.open_pull_request is None:
+            return self.associated_object.task_kind
+        return self.open_pull_request.needed_task_kind
+
+    @property
+    def is_about_existing_work(self) -> bool:
+        """
+        Whether the owner decides or reviews something that exists already.
+        """
+        return self.task_kind.is_about_existing_work
+
+    @property
+    def names_waited_for(self) -> tuple[str, ...]:
+        """
+        The name of each piece of work its plan says it builds on.
+        """
+        if self.observed is None:
+            return ()
+        return tuple(
+            WorkReferenceText().caseless_name_of(reference=needed)
+            for needed in self.observed.waits_for
+        )
+
+    @property
+    def unsent_comment_count(self) -> int:
+        """
+        How many comments of a review the owner began and never sent.
+        """
+        if self.open_pull_request is None:
+            return 0
+        return self.open_pull_request.unsent_comment_count
+
+    @property
+    def start(self) -> WorkStart:
+        """
+        How the owner begins: a review on the page of its pull request, any other task
+        as it says itself.
+        """
+        if self.open_pull_request is None or self.task_kind is not TaskKind.REVIEW:
+            return self.associated_object.start
+        text = "Read the change on GitHub, write what you see and send the review."
+        if self.unsent_comment_count > 0:
+            unsent = CountedNoun(count=self.unsent_comment_count, singular="comment")
+            text = (
+                f"Send the {unsent.text} you wrote already: open the changes on GitHub "
+                "and finish your review."
+            )
+        return WorkStart(url=self.open_pull_request.reference.url, text=text)
 
     @property
     def plain_title(self) -> str:
@@ -380,6 +453,16 @@ class AssessedTask(Role[JudgedTask]):
         return any(benefit.size is not BenefitSize.NONE for benefit in self.benefits)
 
     @property
+    def is_worth_listing(self) -> bool:
+        """
+        Whether the list may hold the task without asking first whom it helps: it helps
+        someone, or it is a review whose comments help nobody until they are sent.
+        """
+        return self.is_known_useful or (
+            self.unsent_comment_count > 0 and not self.helps_nobody
+        )
+
+    @property
     def helps_nobody(self) -> bool:
         """
         Whether every beneficiary is known to get nothing from the task.
@@ -391,9 +474,9 @@ class AssessedTask(Role[JudgedTask]):
     @property
     def is_usefulness_open(self) -> bool:
         """
-        Whether the task helps nobody it was judged for, and may help someone else.
+        Whether nobody knows whom a task helps that is not listed without knowing it.
         """
-        return not self.is_known_useful and not self.helps_nobody
+        return not self.is_worth_listing and not self.helps_nobody
 
     @property
     def sizes_by_beneficiary(self) -> dict[Beneficiary, BenefitSize | None]:
@@ -721,6 +804,47 @@ class OwnerKnowledge:
         for benefit in last_judgements.values():
             benefits[benefit.work_name] += (benefit,)
         return dict(benefits)
+
+    def own_tasks(
+        self, *, ranked: Iterable[WorkTask], waiting: Iterable[WaitingWork]
+    ) -> tuple[WorkTask, ...]:
+        """
+        :param ranked: The tasks of a ranking.
+        :param waiting: The work it says waits on someone else.
+        :return: Those tasks, the extra work and each open pull request seen that the
+            ranking does not name; one said to wait only where a review was begun.
+        """
+        ranked = tuple(ranked)
+        ranked_names = {
+            WorkReferenceText().caseless_name_of(reference=task.work_reference)
+            for task in ranked
+        }
+        waiting_urls = {work.page_url.lower() for work in waiting}
+        seen_tasks = (
+            *(
+                OpenPullRequestTask(pull_request=work.pull_request, landed_work=work)
+                for work in self.observations.works
+                if work.has_open_pull_request
+            ),
+            *(
+                OpenPullRequestTask(pull_request=pull_request)
+                for pull_request in self.observations.waiting_pull_requests
+            ),
+        )
+        return (
+            *ranked,
+            *self.extra_work.tasks,
+            *(
+                task
+                for task in seen_tasks
+                if WorkReferenceText().caseless_name_of(reference=task.work_reference)
+                not in ranked_names
+                and (
+                    task.pull_request.unsent_comment_count > 0
+                    or waiting_urls.isdisjoint(task.page_urls)
+                )
+            ),
+        )
 
     def absence_reason_of(self, *, task: WorkTask, day: date) -> AbsenceReason | None:
         """
@@ -1101,11 +1225,30 @@ class OwnerKnowledge:
             for benefit in benefits
             for problem_id in benefit.solved_problem_ids
         }
+        observed = self.observations.work_by_name.get(work_name)
+        pull_request = self._open_pull_request_of(task=task, observed=observed)
+        known_size_bucket = self._known_size_bucket_of(task=task, policy=policy)
+        if (
+            pull_request is not None
+            and pull_request.needed_task_kind is TaskKind.REVIEW
+        ):
+            assumed_size_bucket = assumed_size_bucket.for_review()
+            if (
+                correction.size_bucket_name is None
+                and pull_request.changed_line_count is not None
+            ):
+                known_size_bucket = policy.size_bucket_holding(
+                    changed_line_count=pull_request.changed_line_count
+                )
+            if known_size_bucket is not None:
+                known_size_bucket = known_size_bucket.for_review()
         return AssessedTask(
             associated_object=task,
             size_buckets=policy.size_buckets,
-            known_size_bucket=self._known_size_bucket_of(task=task, policy=policy),
+            known_size_bucket=known_size_bucket,
             assumed_size_bucket=assumed_size_bucket,
+            observed=observed,
+            open_pull_request=pull_request,
             correction=correction,
             counted_area_names=area_scope.areas_counted(
                 judged_area_name=correction.focus_area_name,
@@ -1135,6 +1278,21 @@ class OwnerKnowledge:
             ),
             observed_end=self.aims.end_of(work_name=work_name),
         )
+
+    @staticmethod
+    def _open_pull_request_of(
+        *, task: JudgedTask, observed: ObservedWork | None
+    ) -> SeenPullRequest | None:
+        """
+        :param task: A task.
+        :param observed: What was seen of its work, ``None`` when nothing was.
+        :return: Its open pull request, ``None`` when none was seen.
+        """
+        if isinstance(task.associated_object, OpenPullRequestTask):
+            return task.associated_object.pull_request
+        if observed is None or not observed.has_open_pull_request:
+            return None
+        return observed.pull_request
 
     def _issue_of(self, *, task: JudgedTask) -> DescribedIssue | None:
         """

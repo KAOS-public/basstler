@@ -183,6 +183,11 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
     The last day a person changed what it is or its commits, ``None`` when unknown.
     """
 
+    page_url: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    Its place on the plan site, ``None`` when it has none there.
+    """
+
     waits_for: Annotated[
         tuple[WorkNamedInFile, ...], Field(exclude_if=lambda given: not given)
     ] = ()

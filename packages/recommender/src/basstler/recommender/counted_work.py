@@ -96,16 +96,11 @@ class CountedWork:
         knowledge: OwnerKnowledge,
         scope: AreaScope,
         assumed_size_bucket: SizeBucket,
-        reviews_per_build: int = 4,
-        least_points: int = 1,
     ) -> Iterator[CountedPiece]:
         """
         :param knowledge: What the owner's private inputs say.
         :param scope: Which work counts for which area.
         :param assumed_size_bucket: What a pull request counts as that nothing sizes.
-        :param reviews_per_build: How many reviews of a change count as much as making
-            it.
-        :param least_points: The least a review counts.
         :return: Each review they sent for each area of its work.
         """
         for review in knowledge.observations.sent_reviews:
@@ -116,7 +111,7 @@ class CountedWork:
                     changed_line_count=review.changed_line_count
                 )
             )
-            points = max(bucket.points / reviews_per_build, least_points)
+            points = bucket.for_review().points
             correction = knowledge.correction_by_work_name.get(review.work_name)
             area_names = scope.areas_counted(
                 judged_area_name=(

@@ -461,7 +461,7 @@ class DailyListEntry(ValidatedJSONModel):
             order=place,
             work=task.work_reference,
             title=task.plain_title,
-            task_kind=task.task_kind,
+            task_kind=(TaskKind.ANSWER if entry.question else task.task_kind),
             focus_area_name=task.focus_area_name,
             points_by_area=task.points_by_area,
             is_area_judged=task.is_area_judged,

@@ -54,6 +54,7 @@ from basstler.recommender.work_order import OrderStrategy, PlacingReason, WorkOr
 from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import (
     RepositoryTask,
+    TaskKind,
     WaitingReason,
     WaitingWork,
     WorkTask,
@@ -115,6 +116,7 @@ class ListingReason(StrEnum):
     GOAL_STEP = "it is the next step of what you aim at"
     HALF_FINISHED = "it brings something begun closer to its end"
     ABOUT_EXISTING_WORK = "it is a decision or a review about work that exists already"
+    REVIEW_BEGUN = "you began a review of it and never sent it"
     IDEA_ADMITTED = "something was brought to an end, which makes room for a new idea"
     IDEAS_ONLY = "nothing you aim at and nothing you began can be done today"
     RANK = "it ranks first"
@@ -523,6 +525,18 @@ class DayPlanDraft:
             else order.arrange(tasks=choice.tasks)
         )
         listed_because = choice.listed_because
+        placed_because = (
+            PlacingReason.NEXT_STEP
+            if choice.are_goal_steps
+            else order.placing_reason_of(task=task, others=others)
+        )
+        first_review = self._review_before(task=task, awake=awake, order=order)
+        if first_review.unsent_comment_count > task.unsent_comment_count:
+            listed_because = ListingReason.REVIEW_BEGUN
+            placed_because = PlacingReason.REVIEW_BEGUN
+        elif first_review is not task:
+            placed_because = PlacingReason.BELOW_IN_STACK
+        task = first_review
         if (
             listed_because is ListingReason.NEAR_DEADLINE
             and task.frees_dated_work_first
@@ -542,11 +556,7 @@ class DayPlanDraft:
                 task=task,
                 proposed_by=order.strategy,
                 listed_because=listed_because,
-                placed_because=(
-                    PlacingReason.NEXT_STEP
-                    if choice.are_goal_steps
-                    else order.placing_reason_of(task=task, others=others)
-                ),
+                placed_because=placed_because,
                 contributions=contributions,
                 idea_case=idea_case,
             )
@@ -562,6 +572,47 @@ class DayPlanDraft:
                 area_name=area_name, points=points, task_kind=task.task_kind
             )
         return True
+
+    def _review_before(
+        self, *, task: AssessedTask, awake: list[AssessedTask], order: WorkOrder
+    ) -> AssessedTask:
+        """
+        :param task: The task the list would take.
+        :param awake: The tasks that fit and do not rest.
+        :param order: The order proposing it.
+        :return: What the owner reviews before it: a review they began and never sent,
+            else the lowest of its stack; the task itself when it is no new review.
+        """
+        if (
+            task.task_kind is not TaskKind.REVIEW
+            or task.open_pull_request is None
+            or task.unsent_comment_count > 0
+        ):
+            return task
+        reviews = [
+            other
+            for other in awake
+            if other.task_kind is TaskKind.REVIEW
+            and other.open_pull_request is not None
+        ]
+        begun = [review for review in reviews if review.unsent_comment_count > 0]
+        if begun:
+            return order.arrange(tasks=begun)[0]
+        review_by_name = {
+            review.work_name: review for review in reviews if review is not task
+        }
+        lowest, below = task, task
+        while below is not None:
+            lowest = below
+            below = next(
+                (
+                    review_by_name.pop(name)
+                    for name in lowest.names_waited_for
+                    if name in review_by_name
+                ),
+                None,
+            )
+        return lowest
 
     def _woken_for_areas(self, *, resting: list[AssessedTask]) -> list[AssessedTask]:
         """
@@ -1018,7 +1069,7 @@ class DayPlanner:
         """
         self.knowledge.refuse_names_undeclared_in(policy=self.policy)
         waiting = tuple(waiting)
-        review = self._review_of(tasks=tasks)
+        review = self._review_of(tasks=tasks, waiting=waiting)
         assessed = review.tasks
         listable = [task for task in assessed if task.is_listable]
         draft = self._filled_draft(listable=listable, review=review)
@@ -1111,15 +1162,18 @@ class DayPlanner:
             ),
         )
 
-    def _review_of(self, *, tasks: Iterable[WorkTask]) -> GoalReview:
+    def _review_of(
+        self, *, tasks: Iterable[WorkTask], waiting: tuple[WaitingWork, ...]
+    ) -> GoalReview:
         """
-        :param tasks: What the owner can do now, their extra work left out.
+        :param tasks: What the ranking says the owner can do now.
+        :param waiting: The work that waits on someone else.
         :return: All of it assessed, with how their aims stand.
         """
         return GoalReview.from_assessed(
             knowledge=self.knowledge,
             tasks=self.knowledge.assess(
-                tasks=(*tasks, *self.knowledge.extra_work.tasks),
+                tasks=self.knowledge.own_tasks(ranked=tasks, waiting=waiting),
                 policy=self.policy,
                 day=self.day,
             ),
@@ -1185,7 +1239,7 @@ class DayPlanner:
         draft = DayPlanDraft(
             ledger=ledger,
             benefit_order=self.benefit_order,
-            unlisted=[task for task in listable if task.is_known_useful],
+            unlisted=[task for task in listable if task.is_worth_listing],
             logged_points=ledger.points_by_area(
                 first_day=self.day, last_day=self.day
             ).total(),
