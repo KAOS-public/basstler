@@ -148,6 +148,26 @@ An object of unknown origin.
 
 
 @cache
+def union_of[Member](sets: tuple[frozenset[Member], ...]) -> frozenset[Member]:
+    """
+    :param sets: Some sets.
+    :return: What is in any of them, always the same object for the same sets, which
+        makes comparing it fast.
+    """
+    return frozenset().union(*sets)
+
+
+@cache
+def is_subset[Member](one: frozenset[Member], other: frozenset[Member]) -> bool:
+    """
+    :param one: A set.
+    :param other: A set.
+    :return: Whether the other holds all of the first, compared once.
+    """
+    return one is other or one <= other
+
+
+@cache
 def origins_of(references: frozenset[ObjectReference]) -> frozenset[Origin]:
     """
     :param references: Objects.
@@ -654,11 +674,11 @@ class Value:
         if len(every) == 1:
             return self
         return Value(
-            frozenset().union(*(value.shapes for value in every)),
-            frozenset().union(*(value.references for value in every)),
-            frozenset().union(*(value.sources for value in every)),
-            frozenset().union(*(value.assumptions for value in every)),
-            frozenset().union(*(value.reasons for value in every)),
+            union_of(tuple(value.shapes for value in every)),
+            union_of(tuple(value.references for value in every)),
+            union_of(tuple(value.sources for value in every)),
+            union_of(tuple(value.assumptions for value in every)),
+            union_of(tuple(value.reasons for value in every)),
         )
 
     def is_part_of(self, other: Value) -> bool:
@@ -667,11 +687,11 @@ class Value:
         :return: Whether joining this value to the other adds nothing.
         """
         return self is other or (
-            self.sources <= other.sources
-            and self.references <= other.references
-            and self.shapes <= other.shapes
-            and self.assumptions <= other.assumptions
-            and self.reasons <= other.reasons
+            is_subset(self.shapes, other.shapes)
+            and is_subset(self.reasons, other.reasons)
+            and is_subset(self.assumptions, other.assumptions)
+            and is_subset(self.sources, other.sources)
+            and is_subset(self.references, other.references)
         )
 
     def decided_by(self, sources: Iterable[ValueSource]) -> Value:
