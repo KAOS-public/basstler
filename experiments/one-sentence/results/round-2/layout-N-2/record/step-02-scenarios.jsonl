@@ -1,0 +1,11 @@
+{"scenario": "paragraph line of exactly 60 characters, 61 wraps; blanks between words and blank lines between paragraphs collapse", "since": 1, "rule": 1, "passed": true}
+{"scenario": "input without words prints nothing; missing or unknown command", "since": 1, "rule": 1, "passed": true}
+{"scenario": "long word is cut into full lines", "since": 1, "rule": 1, "passed": true}
+{"scenario": "word exactly as long as the line is not cut", "since": 1, "rule": 1, "passed": true}
+{"scenario": "outline is no command yet", "since": 1, "rule": 1, "passed": true}
+{"scenario": "width sets the line length", "since": 2, "rule": 2, "passed": true}
+{"scenario": "bad values of width", "since": 2, "rule": 2, "passed": true}
+{"scenario": "unknown options; option given twice comes before missing and bad value", "since": 2, "rule": 2, "passed": true}
+{"scenario": "missing value and values that look like options; arguments are checked from left to right", "since": 2, "rule": 2, "passed": true}
+{"scenario": "usage error comes before option errors", "since": 2, "rule": 2, "passed": true}
+{"scenario": "page is no option yet", "since": 2, "rule": 2, "passed": true}
