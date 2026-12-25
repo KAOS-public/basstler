@@ -39,7 +39,7 @@ from basstler.github.stack_configuration import CommittedStackConfiguration
 from basstler.github.states import CheckOutcome, CombinedCheckState, ReviewState
 from basstler.json_model import JSONModel
 from basstler.locations import ProjectLocation
-from basstler.markdown_code_block import CodeFenceMark
+from basstler.markdown_code_block import MAXIMUM_FENCE_LENGTH, CodeFenceMark
 from basstler.render_common import render_markdown_to_html
 from basstler.upstream_reviews.__main__ import (
     main,
@@ -1475,6 +1475,60 @@ def test_an_error_flagged_after_a_failed_step_is_excerpted_too():
     assert excerpt.lines[-1] == flagged
 
 
+FLAGGED = f"{LogMarker.ERROR_ANNOTATION}Retrying the download"
+"""
+An error a step reported before it went on and passed.
+"""
+
+SKIPPED_TESTS = [
+    LogMarker.PYTEST_SUMMARY,
+    *["SKIPPED [1] test_module.py:7: needs a display"] * 60,
+]
+"""
+What pytest lists at the end of a passing run that skipped tests.
+"""
+
+
+def test_a_step_that_passed_does_not_hide_the_later_one_that_failed():
+    """
+    A passing step may list its skipped tests or report an error; the whole failed step
+    is quoted, below the error reported before it.
+    """
+    failed_step = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log=RecordedJobLog.FAILED_FORMATTING_CHECK.load(),
+    )
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log="\n".join(
+            [*SKIPPED_TESTS, FLAGGED, RecordedJobLog.FAILED_FORMATTING_CHECK.load()]
+        ),
+    )
+
+    assert excerpt.lines == [FLAGGED, *failed_step.lines]
+
+
+def test_the_last_of_many_failed_steps_are_quoted_with_what_they_printed():
+    """
+    The step that failed the job is among the last ones, and an exit code alone says
+    nothing about it.
+    """
+    steps = [
+        [f"problem {number}", f"{LogMarker.EXIT_CODE_ANNOTATION} 1."]
+        for number in range(45)
+    ]
+    lines = [line for step in steps for line in step]
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log="\n".join(lines)
+    )
+
+    quoted_count = 2 * FailureLog.quoted_step_limit
+    assert excerpt.lines == lines[-quoted_count:]
+    assert excerpt.omitted_line_count == len(lines) - quoted_count
+
+
 @pytest.mark.parametrize("excess", [0, 1])
 def test_a_line_is_quoted_up_to_the_length_limit(excess: int):
     """
@@ -1650,6 +1704,22 @@ def test_annotations_past_the_line_limit_are_said_to_be_left_out(
     assert excerpt.omission_note == note
 
 
+def test_each_line_of_an_annotation_counts_as_one():
+    """
+    A message of several lines is held to the limits line by line.
+    """
+    message_lines = ["x" * FailureLog.line_length_limit] * 3
+    annotation = CheckRunAnnotation.from_json(
+        data={**ANNOTATION, "message": "\n".join(["", *message_lines])}
+    )
+
+    excerpt = FailureLog.from_annotations(
+        check_name=str(RecordedCheck.FAILING), annotations=[annotation]
+    )
+
+    assert excerpt.lines[1:] == message_lines
+
+
 def test_a_job_whose_log_and_annotations_are_refused_says_nothing_was_readable(
     current_checks,
 ):
@@ -1750,6 +1820,111 @@ def test_a_fence_a_failed_command_printed_does_not_end_the_quoted_block(
     assert f"<pre><code>{failure.text}\n</code></pre>" in render_markdown_to_html(
         rendered
     )
+
+
+def test_a_line_of_backticks_leaves_the_fence_short_enough_for_github(
+    paginated_client,
+):
+    """
+    GitHub counts a longer fence as one of the longest length it knows, which the quoted
+    line would then end.
+    """
+    snapshot = make_reader(paginated_client).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+    failure = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log="`" * MAXIMUM_FENCE_LENGTH * 2
+    )
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=snapshot, failure_logs=[failure]
+    ).render()
+
+    fences = [line for line in rendered.splitlines() if line and not line.strip("`")]
+    assert len(fences) == 2
+    assert max(map(len, fences)) <= MAXIMUM_FENCE_LENGTH
+
+
+@pytest.mark.parametrize("check_count", [80, 400])
+def test_a_report_of_many_failed_checks_fits_in_one_comment(
+    current_state: UpstreamPullRequestSnapshot, check_count: int
+):
+    """
+    The checks past the limit are counted, and the check lines, headings and notes count
+    towards the comment as the quoted logs do.
+    """
+    failed_check = CheckResult(
+        name="Tests of the recommender package (ubuntu-24.04, 3.13) / run-the-test-suite",
+        outcome=CheckOutcome.FAILURE,
+        target_url="https://github.com/octo/example/actions/runs/51724484130/job/153",
+    )
+    snapshot = dataclasses.replace(
+        current_state, checks=CheckStatus.over(results=[failed_check] * check_count)
+    )
+    failure = FailureLog.excerpt(
+        check_name=failed_check.name,
+        log="\n".join(["x" * FailureLog.line_length_limit] * FailureLog.line_limit),
+    )
+    report = UpstreamPullRequestReport(
+        snapshot=snapshot, failure_logs=[failure] * check_count
+    )
+
+    rendered = report.render()
+
+    unlisted_count = check_count - report.listed_check_limit
+    assert len(rendered) <= report.character_limit < MAXIMUM_BODY_LENGTH
+    assert rendered.count(f"- **{failed_check.name}**") == report.listed_check_limit
+    assert rendered.count(f"### {failed_check.name}") == report.listed_check_limit
+    assert rendered.count(f"_{unlisted_count} more checks are not listed._") == 2
+
+
+def test_a_failed_check_is_listed_before_the_skipped_ones(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    Many skipped checks do not push the failed one past the limit.
+    """
+    skipped, failed = (
+        CheckResult(name=outcome.name, outcome=outcome, target_url="")
+        for outcome in (CheckOutcome.SKIPPED, CheckOutcome.FAILURE)
+    )
+    snapshot = dataclasses.replace(
+        current_state, checks=CheckStatus.over(results=[*[skipped] * 100, failed])
+    )
+
+    rendered = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert f"- **{failed.name}**" in rendered
+
+
+def test_a_log_that_holds_nothing_is_said_to_be_empty(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    A failed check's heading is never left with nothing below it.
+    """
+    failure = FailureLog.excerpt(check_name=str(RecordedCheck.FAILING), log="")
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=current_state, failure_logs=[failure]
+    ).render()
+
+    assert f"### {failure.check_name}\n\n{ReportText.NOTHING_TO_QUOTE}\n" in rendered
+
+
+def test_the_report_says_which_lines_of_a_log_it_quotes(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    What the quoted lines leave out may be what went wrong.
+    """
+    failure = FailureLog(check_name=str(RecordedCheck.FAILING), lines=["FAILED"])
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=current_state, failure_logs=[failure]
+    ).render()
+
+    assert ReportText.QUOTED_LINES in rendered
 
 
 def test_the_logs_of_many_failed_checks_leave_the_report_within_one_comment(

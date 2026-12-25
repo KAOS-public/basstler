@@ -9,6 +9,12 @@ from itertools import groupby
 
 from basstler.class_property import classproperty
 
+MAXIMUM_FENCE_LENGTH = 255
+"""
+The most characters GitHub counts in a fence: a longer one is read as this long, so a
+line of this many inside the block already closes it.
+"""
+
 # %% what marks a block
 
 

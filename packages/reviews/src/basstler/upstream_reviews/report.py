@@ -31,6 +31,12 @@ class ReportText(StrEnum):
     CHECKS_HEADING = "## Checks"
     NO_CHECKS = "No checks have reported."
     FAILURE_LOGS_HEADING = "## What each failed check left behind"
+    QUOTED_LINES = (
+        f"_At most {FailureLog.line_limit} lines of each: pytest's summary or the errors "
+        "a step flagged, else the last lines the failed step printed. What went wrong "
+        "may be in a line left out; the check's link leads to its log._"
+    )
+    NOTHING_TO_QUOTE = "_It holds nothing to quote._"
     LOG_NOT_QUOTED = (
         "_Left out: the logs quoted above fill this report. The check's link leads to "
         "its log._"
@@ -69,6 +75,17 @@ class UpstreamPullRequestReport:
     of a comment to the checks, reviews and threads.
     """
 
+    character_limit: int = MAXIMUM_BODY_LENGTH - 1_000
+    """
+    How many characters the quoted excerpts may bring the whole report to, which leaves
+    the rest of a comment to what it says about the report.
+    """
+
+    listed_check_limit: int = 50
+    """
+    How many checks each section names one by one.
+    """
+
     def render(self) -> str:
         """:return: The report as markdown."""
         lines = [
@@ -78,10 +95,11 @@ class UpstreamPullRequestReport:
             "",
         ]
         lines.extend(self._render_checks())
-        lines.extend(self._render_failure_logs())
-        lines.extend(self._render_reviews())
-        lines.extend(self._render_threads())
-        return "\n".join(lines)
+        discussion = [*self._render_reviews(), *self._render_threads()]
+        room = self.character_limit - len("\n".join([*lines, *discussion]))
+        return "\n".join(
+            [*lines, *self._render_failure_logs(character_limit=room), *discussion]
+        )
 
     def heading(self, *, shown_count: int) -> str:
         """
@@ -116,31 +134,66 @@ class UpstreamPullRequestReport:
             f"({succeeded}/{len(checks.results)} passed)",
             "",
         ]
-        for result in unsuccessful:
+        failed_first = sorted(
+            unsuccessful, key=lambda result: result not in checks.holding_back
+        )
+        for result in failed_first[: self.listed_check_limit]:
             location = f" <{result.target_url}>" if result.target_url else ""
             lines.append(f"- **{result.name}** — {result.outcome}{location}")
-        lines.append("")
-        return lines
+        return [*lines, "", *self._note_unlisted(check_count=len(unsuccessful))]
 
-    def _render_failure_logs(self) -> list[str]:
-        """:return: The quoted-log section, empty where nothing was read."""
+    def _note_unlisted(self, *, check_count: int) -> list[str]:
+        """
+        :param check_count: How many checks a section has to name.
+        :return: The lines saying how many of them it does not, empty where it names all.
+        """
+        unlisted_count = check_count - self.listed_check_limit
+        if unlisted_count <= 0:
+            return []
+        return [f"_{unlisted_count} more checks are not listed._", ""]
+
+    def _render_failure_logs(self, *, character_limit: int) -> list[str]:
+        """
+        :param character_limit: How long the section may be.
+        :return: The quoted-log section, empty where nothing was read.
+        """
         if not self.failure_logs:
             return []
-        lines = [ReportText.FAILURE_LOGS_HEADING, ""]
-        room = self.quoted_character_limit
-        for failure in self.failure_logs:
-            lines.extend([f"### {failure.check_name}", ""])
-            if failure.source is not FailureLogSource.JOB_LOG:
-                lines.extend([failure.source.note, ""])
-            if len(failure.text) > room:
-                lines.extend([ReportText.LOG_NOT_QUOTED, ""])
-                continue
-            room -= len(failure.text)
-            if failure.lines:
-                fence = CodeFenceMark.BACKTICKS.enclosing(content=failure.text)
-                lines.extend([fence, failure.text, fence, ""])
-            if failure.omission_note is not None:
-                lines.extend([failure.omission_note, ""])
+        lines = [ReportText.FAILURE_LOGS_HEADING, "", ReportText.QUOTED_LINES, ""]
+        ending = self._note_unlisted(check_count=len(self.failure_logs))
+        listed = self.failure_logs[: self.listed_check_limit]
+        unquoted = [
+            f"### {failure.check_name}\n\n{ReportText.LOG_NOT_QUOTED}\n"
+            for failure in listed
+        ]
+        room = min(
+            self.quoted_character_limit,
+            character_limit - len("\n".join([*lines, *unquoted, *ending])),
+        )
+        for failure in listed:
+            quoted = "\n".join(self._quote(failure=failure))
+            if len(quoted) > room:
+                quoted = f"{ReportText.LOG_NOT_QUOTED}\n"
+            else:
+                room -= len(quoted)
+            lines.extend([f"### {failure.check_name}", "", quoted])
+        return [*lines, *ending]
+
+    def _quote(self, *, failure: FailureLog) -> list[str]:
+        """
+        :param failure: What a failed check left behind.
+        :return: Its excerpt in a code block, with what a reader has to know about it.
+        """
+        lines = []
+        if failure.source is not FailureLogSource.JOB_LOG:
+            lines.extend([failure.source.note, ""])
+        if failure.text.strip():
+            fence = CodeFenceMark.BACKTICKS.enclosing(content=failure.text)
+            lines.extend([fence, failure.text, fence, ""])
+        elif failure.source is not FailureLogSource.NOTHING_READABLE:
+            lines.extend([ReportText.NOTHING_TO_QUOTE, ""])
+        if failure.omission_note is not None:
+            lines.extend([failure.omission_note, ""])
         return lines
 
     @property

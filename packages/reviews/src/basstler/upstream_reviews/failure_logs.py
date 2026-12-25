@@ -18,6 +18,7 @@ from basstler.github.pull_request_models import (
 from basstler.github.repository import MAXIMUM_ANNOTATIONS_PER_PAGE, Repository
 from basstler.github.rest_models import CheckRunAnnotation
 from basstler.github.states import CheckOutcome
+from basstler.markdown_code_block import MAXIMUM_FENCE_LENGTH
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -82,6 +83,11 @@ class LogMarker(StrEnum):
     Opens pytest's own list of what failed, which is the answer wherever there is one.
     """
 
+    COMMAND_GROUP = "##[group]Run "
+    """
+    Opens what a step prints by naming the command or action it runs.
+    """
+
     ERROR_ANNOTATION = "##[error]"
     """
     Marks a line the runner itself flagged.
@@ -136,26 +142,47 @@ class FailedStep:
 
     lines: list[str]
     """
-    The lines since the failed step before it, or since the job started.
+    What the step printed, or only the errors flagged where the log does not say which
+    step failed.
     """
 
     @classmethod
     def all_in(cls, *, lines: list[str]) -> list[FailedStep]:
         """
         :param lines: The lines of a failed job's log.
-        :return: Its failed steps, in order: each that ended with an exit code, and what
-            follows them when the runner flagged an error there or none did.
+        :return: Its failed steps, in order: each that ended with an exit code, the
+            errors flagged between them, and what follows them when the runner flagged
+            an error there or none did.
         """
         steps = []
         printed = []
         for line in lines:
             printed.append(line)
             if LogMarker.EXIT_CODE_ANNOTATION in line:
-                steps.append(cls(lines=printed))
+                steps.extend(cls.ended_by_exit_code(lines=printed))
                 printed = []
         if not steps or any(LogMarker.ERROR_ANNOTATION in line for line in printed):
             steps.append(cls(lines=printed))
         return steps
+
+    @classmethod
+    def ended_by_exit_code(cls, *, lines: list[str]) -> list[FailedStep]:
+        """
+        :param lines: What a job printed up to where a step ended with an exit code.
+        :return: That step, after the errors flagged in the steps before it, which may
+            have failed or passed.
+        """
+        start = max(
+            (
+                index
+                for index, line in enumerate(lines)
+                if line.startswith(LogMarker.COMMAND_GROUP)
+            ),
+            default=0,
+        )
+        flagged = [line for line in lines[:start] if LogMarker.ERROR_ANNOTATION in line]
+        earlier_steps = [cls(lines=flagged)] if flagged else []
+        return [*earlier_steps, cls(lines=lines[start:])]
 
     @property
     def test_summary(self) -> list[str]:
@@ -321,7 +348,7 @@ class FailureLog:
 
     omitted_line_count: int = 0
     """
-    How many lines past :attr:`line_limit` the excerpt leaves out.
+    How many lines worth quoting the excerpt leaves out.
     """
 
     omits_unread_annotations: bool = False
@@ -355,11 +382,20 @@ class FailureLog:
         return 40
 
     @classproperty
+    def quoted_step_limit(cls) -> int:
+        """
+        How many failed steps share :attr:`line_limit`, so that each has room for more
+        than its exit code.
+        """
+        return 8
+
+    @classproperty
     def line_length_limit(cls) -> int:
         """
-        How many characters of one line the report is willing to quote.
+        How many characters of one line the report is willing to quote, which keeps a
+        fence longer than any run of backticks in it.
         """
-        return 500
+        return MAXIMUM_FENCE_LENGTH - 1
 
     @classmethod
     def shortened(cls, *, line: str) -> str:
@@ -376,8 +412,8 @@ class FailureLog:
     @classmethod
     def excerpt(cls, *, check_name: str, log: str) -> FailureLog:
         """
-        Cut one whole job log down to the :attr:`FailedStep.telling_lines` of every step
-        that failed, without timestamps or colour.
+        Cut one whole job log down to the :attr:`FailedStep.telling_lines` of the last
+        steps that failed, without timestamps or colour.
 
         :param check_name: The check the job reported for.
         :param log: The job log, exactly as the runner recorded it.
@@ -387,12 +423,16 @@ class FailureLog:
             lines=[LogFormatting.remove_from(line=line) for line in log.splitlines()]
         )
         sizes = [len(step.telling_lines) for step in steps]
-        shares = SharedLimit(maximum=cls.line_limit).shares(sizes=sizes)
+        shares = SharedLimit(maximum=cls.line_limit).shares(
+            sizes=sizes[-cls.quoted_step_limit :]
+        )
         return cls(
             check_name=check_name,
             lines=[
                 cls.shortened(line=line)
-                for step, share in zip(steps, shares, strict=True)
+                for step, share in zip(
+                    steps[-cls.quoted_step_limit :], shares, strict=True
+                )
                 for line in step.excerpt(line_count=share)
             ],
             omitted_line_count=sum(sizes) - sum(shares),
@@ -414,13 +454,17 @@ class FailureLog:
                 lines=[],
                 source=FailureLogSource.NOTHING_READABLE,
             )
-        lines = [annotation.quoted_line for annotation in annotations]
+        lines = [
+            line
+            for annotation in annotations
+            for line in annotation.quoted_line.splitlines()
+        ]
         return cls(
             check_name=check_name,
             lines=[cls.shortened(line=line) for line in lines[: cls.line_limit]],
             source=FailureLogSource.CHECK_ANNOTATIONS,
             omitted_line_count=max(len(lines) - cls.line_limit, 0),
-            omits_unread_annotations=len(lines) >= MAXIMUM_ANNOTATIONS_PER_PAGE,
+            omits_unread_annotations=len(annotations) >= MAXIMUM_ANNOTATIONS_PER_PAGE,
         )
 
 
