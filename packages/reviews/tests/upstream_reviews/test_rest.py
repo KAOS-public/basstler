@@ -122,6 +122,26 @@ def test_a_pending_review_s_comments_are_left_out_of_the_rest_read(
     )
 
 
+def test_a_comment_of_a_review_that_is_not_listed_is_left_out():
+    """
+    A review not sent yet can be begun or thrown away between the two requests, so that
+    only its comments are listed.
+    """
+    responses = pull_request_responses()
+    responses[ROUTE.review_comments(number=NUMBER)] = (
+        RecordedRestResponse.REVIEW_COMMENTS_WITH_DRAFTS.load()
+    )
+    responses[ROUTE.review_threads(number=NUMBER)] = (
+        RecordedRestResponse.REVIEW_THREADS_WITH_DRAFTS.load()
+    )
+
+    without_drafts = make_reader(pull_request_responses())
+
+    assert make_reader(responses).read_review_discussion(
+        pull_request_number=NUMBER
+    ) == without_drafts.read_review_discussion(pull_request_number=NUMBER)
+
+
 # %% threads
 
 
@@ -228,8 +248,8 @@ def test_the_reviews_and_threads_are_read_from_their_three_routes():
     assert (discussion, client.calls) == (
         ReviewDiscussion(reviews=full_read.reviews, threads=full_read.threads),
         [
-            ROUTE.reviews(number=NUMBER),
             ROUTE.review_comments(number=NUMBER),
+            ROUTE.reviews(number=NUMBER),
             ROUTE.review_threads(number=NUMBER),
         ],
     )

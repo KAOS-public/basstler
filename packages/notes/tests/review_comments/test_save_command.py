@@ -138,11 +138,11 @@ def test_text_from_a_stranger_stays_inside_one_printed_line(
 ):
     """
     A comment holding line breaks, a code fence and a terminal escape is printed as one
-    JSON string, never at the start of a line.
+    JSON string.
     """
     save(pull_request=NUMBER)
 
-    printed = capsys.readouterr().out
-    assert [
-        line for line in printed.splitlines() if line.startswith(tuple("`@\x1b"))
-    ] == []
+    lines = capsys.readouterr().out.splitlines()
+    assert [line.strip() for line in lines if "Must fix" in line] == [
+        f'"body": {json.dumps(COMMENT.body)},'
+    ]
