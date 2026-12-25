@@ -454,6 +454,41 @@ def test_the_command_prints_the_brief(
     )
 
 
+def test_the_program_prints_the_brief_its_arguments_ask_for(
+    briefed_repository: ScratchRepository,
+    pull_request_source: RecordedPullRequestSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The item is chosen by the program's own arguments, in the plan of the directory it
+    runs in.
+    """
+    monkeypatch.setattr(
+        LiveStateSources,
+        "from_environment",
+        lambda *, project_root: sources_over(pull_request_source),
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "item_brief",
+            ItemBriefOption.PLAN,
+            BRIEFED_MANIFEST.identifier,
+            ItemBriefOption.ITEM,
+            BRIEFED_ITEM.identifier,
+        ],
+    )
+    monkeypatch.chdir(briefed_repository.project_root)
+
+    main()
+
+    assert yaml.safe_load(capsys.readouterr().out) == read_brief(
+        briefed_repository, pull_request_source
+    )
+
+
 def test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread(
     briefed_repository: ScratchRepository,
     monkeypatch: pytest.MonkeyPatch,

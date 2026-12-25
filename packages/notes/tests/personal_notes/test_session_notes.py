@@ -23,6 +23,7 @@ from basstler.shell_configuration import (
     PersonalNotesSetting,
 )
 
+from basstler_testing.constants.notes import RepositoryAddressSample
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.silent_server import silent_server
 
@@ -85,7 +86,7 @@ def test_notes_on_origin_are_fetched_once(
 
     assert notes == SessionNotes(
         pointer=NotesRepositoryPointer(state=PointerState.NONE),
-        source=NotesSource(serving_remote=ORIGIN),
+        source=NotesSource(notes_remote=ORIGIN, serving_remote=ORIGIN),
         missing_access=None,
     )
     assert fetched_remotes(git_calls) == [ORIGIN]
@@ -120,7 +121,7 @@ def test_an_origin_whose_first_fetch_failed_is_asked_again(
 
     assert notes == SessionNotes(
         pointer=NotesRepositoryPointer(state=PointerState.NOT_READ),
-        source=NotesSource(serving_remote=ORIGIN),
+        source=NotesSource(notes_remote=ORIGIN, serving_remote=ORIGIN),
         missing_access=None,
     )
     assert fetched_remotes(git_calls) == [ORIGIN, ORIGIN]
@@ -143,7 +144,9 @@ def test_a_silent_origin_is_not_asked_again(
 
     assert notes == SessionNotes(
         pointer=NotesRepositoryPointer(state=PointerState.ORIGIN_SILENT),
-        source=NotesSource(serving_remote="fork", silent_remotes=(ORIGIN,)),
+        source=NotesSource(
+            notes_remote=ORIGIN, serving_remote="fork", silent_remotes=(ORIGIN,)
+        ),
         missing_access=None,
     )
     assert fetched_remotes(git_calls) == [ORIGIN, "fork"]
@@ -162,7 +165,7 @@ def test_a_configured_notes_remote_is_the_only_one_asked(
     notes_remote = str(unconfigured_clone.notes_remote_path)
     assert notes == SessionNotes(
         pointer=NotesRepositoryPointer(state=PointerState.OVERRIDDEN),
-        source=NotesSource(serving_remote=notes_remote),
+        source=NotesSource(notes_remote=notes_remote, serving_remote=notes_remote),
         missing_access=None,
     )
     assert fetched_remotes(git_calls) == [notes_remote]
@@ -174,7 +177,8 @@ def test_a_repository_followed_before_serves_while_origin_cannot_be_read(
     """
     An unread pointer leaves the record of the last one standing.
     """
-    notes_remote = str(unconfigured_clone.notes_remote_path)
+    notes_remote = RepositoryAddressSample.URL
+    unconfigured_clone.serve_url_from_notes_remote(clone_url=notes_remote)
     unconfigured_clone.point_origin_at(notes_repository=notes_remote)
     fetch_notes(unconfigured_clone)
     unconfigured_clone.run_git(
@@ -196,16 +200,17 @@ def test_the_repository_a_pointer_names_serves_the_notes(
     """
     Origin is asked for the pointer, and the repository it names for the notes.
     """
-    notes_remote = str(unconfigured_clone.notes_remote_path)
+    notes_remote = RepositoryAddressSample.URL
+    unconfigured_clone.serve_url_from_notes_remote(clone_url=notes_remote)
     unconfigured_clone.point_origin_at(notes_repository=notes_remote)
 
     notes = fetch_notes(unconfigured_clone)
 
     assert notes == SessionNotes(
         pointer=NotesRepositoryPointer(
-            state=PointerState.FOLLOWED, repository_url=notes_remote
+            state=PointerState.NAMES_ANOTHER_REPOSITORY, repository_address=notes_remote
         ),
-        source=NotesSource(serving_remote=notes_remote),
+        source=NotesSource(notes_remote=notes_remote, serving_remote=notes_remote),
         missing_access=None,
     )
     assert fetched_remotes(git_calls) == [ORIGIN, notes_remote]
@@ -222,21 +227,24 @@ def test_every_row_is_labelled_and_shows_no_credential():
     address = "notes.example/owner/notes"
     notes = SessionNotes(
         pointer=NotesRepositoryPointer(
-            state=PointerState.FOLLOWED,
-            repository_url=f"https://user:a-token@{address}",
+            state=PointerState.NAMES_ANOTHER_REPOSITORY,
+            repository_address=f"https://user:a-token@{address}",
         ),
-        source=NotesSource(serving_remote=f"https://user:a-token@{address}"),
+        source=NotesSource(
+            notes_remote=f"https://user:a-token@{address}",
+            serving_remote=f"https://user:a-token@{address}",
+        ),
         missing_access="not attached\nattach it",
     )
 
     assert list(notes.rows()) == [
-        (SessionNotesRow.POINTER_STATE, PointerState.FOLLOWED),
+        (SessionNotesRow.POINTER_STATE, PointerState.NAMES_ANOTHER_REPOSITORY),
         (SessionNotesRow.POINTED_REPOSITORY, f"https://***@{address}"),
         (
             SessionNotesRow.POINTER_CREDENTIAL,
             ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix(),
         ),
-        (SessionNotesRow.SERVING_REMOTE, f"https://***@{address}"),
+        (SessionNotesRow.NOTES_REMOTE, f"https://***@{address}"),
         (SessionNotesRow.MISSING_ACCESS, "not attached"),
         (SessionNotesRow.MISSING_ACCESS, "attach it"),
     ]
@@ -251,12 +259,24 @@ def test_notes_no_remote_has_leave_the_remote_out():
     notes = SessionNotes(
         pointer=NotesRepositoryPointer(state=PointerState.OVERRIDDEN),
         source=NotesSource(
-            serving_remote=None, silent_remotes=(f"https://user:a-token@{address}",)
+            notes_remote=f"https://user:a-token@{address}",
+            serving_remote=None,
+            silent_remotes=(f"https://user:a-token@{address}", "fork"),
         ),
         missing_access=None,
     )
 
     assert list(notes.rows()) == [
         (SessionNotesRow.POINTER_STATE, PointerState.OVERRIDDEN),
-        (SessionNotesRow.SILENT_REMOTE, f"https://***@{address}"),
+        (SessionNotesRow.SILENT_NOTES_REMOTE, f"https://***@{address}"),
+        (SessionNotesRow.OTHER_SILENT_REMOTE, "fork"),
     ]
+
+
+def test_notes_of_the_upstream_are_told_from_those_of_the_notes_remote():
+    """
+    Nothing is saved to the upstream, so the hook has to know.
+    """
+    source = NotesSource(notes_remote=ORIGIN, serving_remote="fork")
+
+    assert list(source.rows()) == [(SessionNotesRow.UPSTREAM_REMOTE, "fork")]

@@ -119,7 +119,7 @@ class ActionRead:
                     fork=self.branch.repository.github_repository,
                     waited=int(timeout),
                 )
-            time.sleep(seconds=self.poll_interval)
+            time.sleep(self.poll_interval)
 
     def collect(self) -> OpenPullRequestsAnswer | None:
         """

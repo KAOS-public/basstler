@@ -118,6 +118,29 @@ def test_a_branch_awaiting_its_link_is_described_from_its_pull_request_and_commi
     )
 
 
+def test_the_commits_are_listed_without_their_signatures(
+    fork_checkout: ForkCheckout, signed_commits_shown: None
+):
+    """
+    Each commit gives its subject alone where git is set to show signatures too.
+    """
+    a_parent_and_child(fork_checkout)
+    second = fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-second-file", content="more\n"
+    )
+
+    (context,) = a_context_reader(fork_checkout, RecordingPullRequests()).read()
+
+    subjects = fork_checkout.run_git(
+        "log",
+        "--no-show-signature",
+        "--reverse",
+        "--format=%s",
+        f"{RemoteName.UPSTREAM}/main..{second}",
+    ).splitlines()
+    assert context.commit_subjects == tuple(subjects)
+
+
 def test_a_branch_whose_link_a_pass_recorded_is_not_described_again(
     fork_checkout: ForkCheckout,
 ):

@@ -5,6 +5,8 @@ waits through.
 
 from __future__ import annotations
 
+import pytest
+
 from basstler.git.commands import IntegrationStrategy, ProposedPush, PushLease
 from basstler.maintenance.restack_procedure import restack
 from basstler.maintenance.restack_steps import (
@@ -14,6 +16,7 @@ from basstler.maintenance.restack_steps import (
 from basstler.stack.model import PullRequest
 
 from basstler_testing.constants.stack import RemoteName, StackBranch
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.github.pull_request_samples import StackPullRequestNumber
 from basstler_testing.maintenance.fork import (
@@ -91,6 +94,27 @@ def test_a_second_restack_replaces_the_merge_the_first_one_left(
     assert fork_checkout.git.contains(candidate=parent_tip, descendant="origin/a-child")
 
 
+def test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits(
+    fork_checkout: ForkCheckout,
+):
+    """
+    A merge is still known as a restack's own where git is set to write the subjects of
+    the merged commits into its message.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.git.run("config", "merge.log", "true")
+    for content in ("the parent moved\n", "moved again\n"):
+        fork_checkout.commit_on(
+            branch=StackBranch.PARENT,
+            name=fork_checkout.own_file(branch=StackBranch.PARENT),
+            content=content,
+        )
+        child = restack_once(fork_checkout)[StackBranch.CHILD]
+        assert child.outcome is RestackOutcome.PUSHED
+
+    assert merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD) == 1
+
+
 def test_a_child_replaces_its_merge_of_a_parent_whose_own_merge_was_replaced(
     fork_checkout: ForkCheckout,
 ):
@@ -114,6 +138,25 @@ def test_a_child_replaces_its_merge_of_a_parent_whose_own_merge_was_replaced(
     assert outcomes["a-child"].outcome == RestackOutcome.PUSHED
     assert merges_between(fork_checkout, UPSTREAM_BASE, "a-parent") == 1
     assert merges_between(fork_checkout, "a-parent", "a-child") == 1
+
+
+def test_a_second_restack_replaces_a_signed_merge_where_git_shows_signatures(
+    fork_checkout: ForkCheckout, signed_commits_shown: None
+):
+    """
+    What git says about a merge's signature is not read as part of its message.
+    """
+    a_parent_and_child(fork_checkout)
+    for content in ("the parent moved\n", "moved again\n"):
+        fork_checkout.commit_on(
+            branch=StackBranch.PARENT,
+            name=fork_checkout.own_file(branch=StackBranch.PARENT),
+            content=content,
+        )
+        child = restack_once(fork_checkout)[StackBranch.CHILD]
+        assert child.outcome is RestackOutcome.PUSHED
+
+    assert merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD) == 1
 
 
 def test_a_merge_carrying_a_change_of_its_own_is_kept(fork_checkout: ForkCheckout):
@@ -224,6 +267,41 @@ def test_a_replacement_that_conflicts_falls_back_to_merging_onto_the_tip(
     )
     assert fork.label_writes == []
     assert fork.comments == []
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_git_that_cannot_try_a_merge_keeps_it_and_restacks_onto_the_tip(
+    fork_checkout: ForkCheckout,
+):
+    """
+    Whether the merge is superseded is not known, which stops neither branch.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-parent-file", content="the parent moved\n"
+    )
+    restack_once(fork_checkout)
+    first_merge = fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-parent-file", content="it moved again\n"
+    )
+    fork_checkout.commit_on(
+        branch=UPSTREAM_BASE, name="a-base-file", content="the base moved\n"
+    )
+
+    outcomes = restack_once(fork_checkout)
+
+    assert {branch: outcome.outcome for branch, outcome in outcomes.items()} == {
+        StackBranch.PARENT: RestackOutcome.PUSHED,
+        StackBranch.CHILD: RestackOutcome.PUSHED,
+    }
+    for commit in (first_merge, f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"):
+        assert fork_checkout.git.contains(
+            candidate=commit, descendant=f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
+        )
 
 
 def test_a_conflicting_replacement_falls_back_to_the_next_shallower_one(

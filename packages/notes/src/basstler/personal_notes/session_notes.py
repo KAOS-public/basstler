@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Self
@@ -61,14 +61,25 @@ class SessionNotesRow(StrEnum):
     Printed where the pointer holds a credential.
     """
 
-    SERVING_REMOTE = "remote"
+    NOTES_REMOTE = "remote"
     """
-    The remote the notes came from, without any credential; absent where none has them.
+    The remote the notes are kept on, without any credential, where it served them.
     """
 
-    SILENT_REMOTE = "silent"
+    UPSTREAM_REMOTE = "upstream"
     """
-    A remote that did not answer within the network timeout, without any credential.
+    The remote of the branch's upstream, where that one served them.
+    """
+
+    SILENT_NOTES_REMOTE = "silent-remote"
+    """
+    The remote the notes are kept on, without any credential, where it did not answer
+    within the network timeout.
+    """
+
+    OTHER_SILENT_REMOTE = "silent"
+    """
+    Another remote that did not answer within the network timeout.
     """
 
     MISSING_ACCESS = "access"
@@ -81,6 +92,11 @@ class SessionNotesRow(StrEnum):
 class NotesSource:
     """
     What became of asking the remotes for the notes.
+    """
+
+    notes_remote: str
+    """
+    The remote the notes are kept on.
     """
 
     serving_remote: str | None
@@ -109,10 +125,38 @@ class NotesSource:
                 continue
             fetched = branch.fetch_attempt(remote=remote)
             if fetched.succeeded:
-                return cls(serving_remote=remote, silent_remotes=silent_remotes)
+                return cls(
+                    notes_remote=branch.location.remote,
+                    serving_remote=remote,
+                    silent_remotes=silent_remotes,
+                )
             if fetched.timed_out:
                 silent_remotes = (*silent_remotes, remote)
-        return cls(serving_remote=None, silent_remotes=silent_remotes)
+        return cls(
+            notes_remote=branch.location.remote,
+            serving_remote=None,
+            silent_remotes=silent_remotes,
+        )
+
+    def rows(self) -> Iterator[tuple[SessionNotesRow, str]]:
+        """
+        :return: The rows about the remotes asked.
+        """
+        redaction = CredentialRedaction.from_environment()
+        if self.serving_remote is not None:
+            yield (
+                SessionNotesRow.NOTES_REMOTE
+                if self.serving_remote == self.notes_remote
+                else SessionNotesRow.UPSTREAM_REMOTE,
+                redaction.redacted(text=self.serving_remote),
+            )
+        for remote in self.silent_remotes:
+            yield (
+                SessionNotesRow.SILENT_NOTES_REMOTE
+                if remote == self.notes_remote
+                else SessionNotesRow.OTHER_SILENT_REMOTE,
+                redaction.redacted(text=remote),
+            )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -154,13 +198,6 @@ class SessionNotes:
         pointer = follower.follow()
         branch = PersonalNotesBranch.from_clone(git=git, environment=environment)
         source = cls._source(branch=branch, pointer=pointer, origin=follower.origin)
-        if (
-            source.serving_remote is not None
-            and pointer.state is PointerState.FOLLOWED
-            and branch.text_of(path=ProjectLocation.NOTES_REPOSITORY_POINTER)
-            is not None
-        ):
-            pointer = replace(pointer, state=PointerState.POINTS_ON)
         return cls(
             pointer=pointer,
             source=source,
@@ -192,31 +229,24 @@ class SessionNotes:
         branch.take(
             reference=FetchedBranchReference.NOTES_REPOSITORY_POINTER, remote=origin
         )
-        return NotesSource(serving_remote=origin)
+        return NotesSource(notes_remote=origin, serving_remote=origin)
 
     def rows(self) -> Iterator[tuple[SessionNotesRow, str]]:
         """
         :return: Each row's label and value, a value of several lines as one row a line.
         """
         yield SessionNotesRow.POINTER_STATE, self.pointer.state
-        if self.pointer.shown_repository_url is not None:
+        if self.pointer.shown_repository_address is not None:
             yield (
                 SessionNotesRow.POINTED_REPOSITORY,
-                self.pointer.shown_repository_url,
+                self.pointer.shown_repository_address,
             )
         if self.pointer.holds_credential:
             yield (
                 SessionNotesRow.POINTER_CREDENTIAL,
                 ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix(),
             )
-        redaction = CredentialRedaction.from_environment()
-        if self.source.serving_remote is not None:
-            yield (
-                SessionNotesRow.SERVING_REMOTE,
-                redaction.redacted(text=self.source.serving_remote),
-            )
-        for remote in self.source.silent_remotes:
-            yield SessionNotesRow.SILENT_REMOTE, redaction.redacted(text=remote)
+        yield from self.source.rows()
         for line in (self.missing_access or "").splitlines():
             yield SessionNotesRow.MISSING_ACCESS, line
 

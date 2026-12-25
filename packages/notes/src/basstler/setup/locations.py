@@ -9,6 +9,7 @@ from pathlib import Path
 
 from basstler.environment import UserDirectoryVariable
 from basstler.locations import (
+    INSTALLED_PACKAGE,
     PathEnumeration,
     PluginFile,
     PluginLocation,
@@ -85,7 +86,41 @@ class BasstlerHomeFile(PathEnumeration):
     under the environment's own name.
     """
 
+    ENVIRONMENTS = Path("environments")
+    """
+    The directory holding one package environment for each project.
+    """
+
     SESSION_PLUGIN = Path("session-plugin.json")
     """
     The release and source of the plugin the last session started with.
+    """
+
+
+class PackageEnvironmentFile(PathEnumeration):
+    """
+    What the shell configuration records about a package environment.
+    """
+
+    PROJECT_RECORD = Path("basstler-project")
+    """
+    The project directory the environment belongs to, relative to the environment.
+    """
+
+    LOCK_HOLDER = Path("pid")
+    """
+    The id of the process holding an install lock, relative to the lock.
+    """
+
+
+class SetupScript(PathEnumeration):
+    """
+    The bash scripts the setup runs.
+    """
+
+    HOLD_INSTALL_LOCK = INSTALLED_PACKAGE.shipped(
+        path=Path("setup") / "hold_install_lock.sh"
+    )
+    """
+    Holds an install lock for as long as it runs.
     """

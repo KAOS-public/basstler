@@ -20,6 +20,7 @@ import basstler.playbook.session_start
 import basstler_testing
 from basstler.credential_redaction import CredentialRedaction
 from basstler.environment import PythonVariable
+from basstler.exit_codes import INTERRUPTED_EXIT_STATUS
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.playbook.exceptions import ReportLineNotPrintable
 from basstler.playbook.playbook import Playbook, PlaybookFile
@@ -33,6 +34,7 @@ from basstler.playbook.session_start import (
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import PlaybookSnippet
+from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.session_start_steps import (
     Check,
     CheckoutChange,
@@ -44,6 +46,7 @@ from basstler_testing.session_start_steps import (
     RepeatableWaitingStep,
     SilentStep,
     SlowCheck,
+    PrintingStep,
     SlowUpdate,
     WaitingCheck,
     WaitingStep,
@@ -527,6 +530,73 @@ def test_every_row_s_line_starts_in_the_same_column():
     assert len({row.rendered.index(row.line) for row in rows}) == 1
 
 
+# %% a run that continues an earlier one
+
+
+def test_a_change_an_earlier_run_reported_is_neither_lost_nor_made_again(
+    tmp_path: Path,
+):
+    """
+    The step would find nothing left to change and say so; a check is made again, for
+    what it reads may have changed since.
+    """
+    runs: list[str] = []
+    update = LocalStep(line="nothing to do", runs=runs)
+    check = Check(line="ready", runs=runs)
+    changed = SummaryRow(
+        summary_label=update.summary_label, line="changed", details=("a file",)
+    )
+
+    rows = SessionStart(playbook=Playbook(components=(update, check))).run(
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        earlier_rows=(
+            changed,
+            SummaryRow(summary_label=check.summary_label, line="not ready"),
+        ),
+    )
+
+    assert rows == (
+        changed,
+        SummaryRow(summary_label=check.summary_label, line=check.line),
+    )
+    assert runs == [check.summary_label]
+
+
+def test_a_step_an_earlier_run_got_no_answer_from_runs_again(tmp_path: Path):
+    """
+    It may have failed for what was missing then.
+    """
+    step = LocalStep(line="done")
+
+    rows = SessionStart(playbook=Playbook(components=(step,))).run(
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        earlier_rows=(
+            SummaryRow.from_failure(
+                summary_label=step.summary_label, error=ImportError("gone")
+            ),
+        ),
+    )
+
+    assert rows == (SummaryRow(summary_label=step.summary_label, line=step.line),)
+
+
+def test_printed_rows_are_read_back_as_they_were():
+    """
+    A label may be longer than its column, and a line may hold a colon.
+    """
+    rows = (
+        SummaryRow(summary_label="checkout", line="changed: 2", details=("a: b", "c")),
+        SummaryRow(summary_label="a label longer than its column", line="done"),
+    )
+
+    assert (
+        SummaryRow.from_rendered(text="".join(f"{row.rendered}\n" for row in rows))
+        == rows
+    )
+
+
 # %% the local instructions
 
 
@@ -614,7 +684,64 @@ def test_local_instructions_no_step_has_a_section_of_are_left_as_they_are(
     assert local_instructions.read() == "written by hand\n"
 
 
+def test_a_run_that_continues_an_earlier_one_writes_every_section_again(
+    local_instructions: TextFile, tmp_path: Path
+):
+    """
+    The file is written whole, though the earlier run already answered one step's row.
+    """
+    answered = InstructingStep(section="the notes\n", line="loaded")
+    SessionStart(
+        playbook=Playbook(components=(answered, InstructingStep(section="the rules\n")))
+    ).run(
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        earlier_rows=(
+            SummaryRow(summary_label=answered.summary_label, line=answered.line),
+        ),
+    )
+    assert local_instructions.read() == "the notes\n\nthe rules\n"
+
+
 # %% the command
+
+
+def test_the_command_continues_the_run_whose_rows_it_reads(tmp_path: Path):
+    """
+    The rows of the steps before the checks are printed as they were.
+    """
+    TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(
+            path=PlaybookSnippet.SESSION_START_MISBEHAVING / ProjectLocation.PLAYBOOK
+        ).read()
+    )
+    earlier = SummaryRow(
+        summary_label=PrintingStep.summary_label, line="changed before"
+    )
+
+    result = subprocess.run(
+        (
+            sys.executable,
+            "-m",
+            basstler.playbook.session_start.__name__,
+            "--continues-earlier-run",
+            "--deadline-seconds",
+            str(DEADLINE_SECONDS),
+        ),
+        input=f"{earlier.rendered}\n",
+        capture_output=True,
+        encoding="utf-8",
+        env={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert SummaryRow.from_rendered(text=result.stdout)[0] == earlier
 
 
 def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
@@ -663,6 +790,43 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
         0,
         "".join(f"{row.rendered}\n" for row in rows),
     ), result.stderr
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows has no process group to interrupt"
+)
+@pytest.mark.parametrize("interruptions", [1, 2])
+def test_an_interrupted_command_finishes_the_change_it_makes(
+    interruptions: int, tmp_path: Path
+):
+    """
+    Ctrl-C ends the command, but leaves no change of the checkout halfway.
+    """
+    TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(
+            path=PlaybookSnippet.SESSION_START_SLOW_CHANGE / ProjectLocation.PLAYBOOK
+        ).read()
+    )
+    (change,) = PlaybookFile(project_root=tmp_path).read().components
+
+    interrupted = InterruptedCommand.run(
+        [sys.executable, "-m", basstler.playbook.session_start.__name__],
+        directory=tmp_path,
+        environment={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: tmp_path.as_posix(),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
+        },
+        is_underway=(tmp_path / change.begun_file).exists,
+        interruptions=interruptions,
+    )
+
+    assert interrupted == InterruptedCommand(
+        exit_status=INTERRUPTED_EXIT_STATUS, output=""
+    )
+    assert TextFile(path=tmp_path / change.changed_file).read() == change.line
 
 
 @pytest.mark.parametrize("closing", ["the plan\n", ""], ids=["a section", "nothing"])
