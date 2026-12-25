@@ -648,7 +648,9 @@ class QuestionsSection(PageSection):
         last_day = self._day_text(day=question.day)
         document = self._blank_document_of(
             question=question,
-            text=f"Its work does not fit until {last_day}. What gives way?",
+            text=(
+                f"At your pace its work is not finished by {last_day}. What gives way?"
+            ),
             why="Until you answer, what can still be ready in time comes first.",
             options=(
                 QuestionOption(

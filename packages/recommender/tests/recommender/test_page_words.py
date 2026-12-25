@@ -124,7 +124,7 @@ def test_the_most_urgent_finding_comes_first(words: FindingWords):
 
     assert [finding.text for finding in findings] == [
         "\u201cSend the form\u201d was due on 20 January, 1 day ago.",
-        "No share counts 1 piece of work without a known area.",
+        "1 piece of work has no known area, so no share counts it.",
     ]
 
 

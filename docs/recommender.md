@@ -291,8 +291,8 @@ The findings name what the list cannot do:
   a waiting plan item by its pull request alone, so its area is unknown, and such work is
   counted apart;
 - an area short of its least share whose useful ready work the list leaves out, and why:
-  dated work comes first, another area comes first, the list already holds its most
-  tasks, or the work does not fit what is left of the day or of the area's most share. An
+  dated work comes first, another area comes first, the list is
+  full, or the work does not fit what is left of the day or of the area's most share. An
   area is given enough once it takes, on the
   day, an equal part of what it misses for each working day left of the week;
 - a last week below its plan, and each area that ended it below its least share;

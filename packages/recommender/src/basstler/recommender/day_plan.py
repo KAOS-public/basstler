@@ -142,7 +142,7 @@ class ShareShortfallReason(StrEnum):
     NO_ROOM_LEFT = "none of it fits what is left of the day"
     AREA_AT_MOST_SHARE = "each of it would take the area past its most share"
     ONLY_IDEAS_LEFT = "only new ideas of it are left, which your rule keeps for now"
-    LIST_FULL = "the list already holds its most tasks"
+    LIST_FULL = "the list is full"
 
 
 class FindOutQuestion(StrEnum):

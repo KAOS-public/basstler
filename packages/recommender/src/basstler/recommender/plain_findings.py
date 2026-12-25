@@ -333,8 +333,12 @@ class FindingWords:
         Work of no area.
         """
         pieces = CountedNoun(count=finding.task_count, singular="piece").text
+        is_one = finding.task_count == 1
         return PlainFinding(
-            text=f"No share counts {pieces} of work without a known area."
+            text=(
+                f"{pieces} of work {'has' if is_one else 'have'} no known area, so no "
+                f"share counts {'it' if is_one else 'them'}."
+            )
         )
 
     @words_of.register
