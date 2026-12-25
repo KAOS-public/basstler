@@ -49,6 +49,7 @@ packages = ["src/basstler"]
 [tool.basstler.suite-reads]
 paths = [
     "AGENTS.md",
+    "basstler_abbreviations.json",
     "basstler_playbook.py",
     "packages",
     "scripts",

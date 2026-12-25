@@ -379,9 +379,9 @@ class NamingRules(Section):
     NEVER_ABBREVIATE = "Never abbreviate an identifier"
 
     NO_LISTED_ABBREVIATIONS = (
-        "No name outside the tests holds an abbreviation basstler lists, such as "
-        "`cfg` or `msg`; a project adds to the list and allows entries of it in "
-        f"`{CodeRulesProjectLocation.ABBREVIATIONS.name}` at its repository's root",
+        "In a project that lists abbreviations in "
+        f"`{CodeRulesProjectLocation.ABBREVIATIONS.name}` at its repository's root, no "
+        "name outside the tests holds one of them",
         (),
         AbbreviatedNameChecker(),
     )

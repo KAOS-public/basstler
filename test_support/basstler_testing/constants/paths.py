@@ -1409,7 +1409,7 @@ class AbbreviatedNameSnippet(PathEnumeration):
 
     PROJECT_LIST = DIRECTORY / "project_list.json"
     """
-    A project's own list, adding one abbreviation and allowing another.
+    A project's own list, of one abbreviation.
     """
 
     PROJECT_NAMES = DIRECTORY / "project_names.py"

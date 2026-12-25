@@ -27,14 +27,10 @@ from libcst.metadata import (
 from pydantic import ConfigDict, Field, StringConstraints
 
 from basstler.class_name import ClassNameWords
-from basstler.class_property import classproperty
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_rules.checker import CodeRuleViolation
 from basstler.code_rules.docstring_presence import ImportedModule
-from basstler.code_rules.locations import (
-    CodeRulesPackageLocation,
-    CodeRulesProjectLocation,
-)
+from basstler.code_rules.locations import CodeRulesProjectLocation
 from basstler.code_rules.syntax_tree_checker import SyntaxTreeChecker
 from basstler.json_model import ValidatedJSONModel
 from basstler.playbook.playbook import PlaybookFile
@@ -50,17 +46,12 @@ A word of a list, read in lower case however the file writes it.
 
 class AbbreviationList(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
-    Abbreviations no name may use, as basstler or a project lists them.
+    The abbreviations a project's names may not use.
     """
 
     abbreviations: dict[LowerCaseWord, LowerCaseWord] = Field(default_factory=dict)
     """
     The word each abbreviation stands for.
-    """
-
-    allowed: tuple[LowerCaseWord, ...] = ()
-    """
-    Abbreviations listed elsewhere that names may use after all.
     """
 
     @classmethod
@@ -70,22 +61,6 @@ class AbbreviationList(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
         :return: The list.
         """
         return cls.from_json(data=json.loads(TextFile(path=path).read()))
-
-    def changed_by(self, *, project_list: AbbreviationList) -> AbbreviationList:
-        """
-        :param project_list: A project's additions and allowances.
-        :return: This list with them applied.
-        """
-        return AbbreviationList(
-            abbreviations={
-                abbreviation: word
-                for abbreviation, word in {
-                    **self.abbreviations,
-                    **project_list.abbreviations,
-                }.items()
-                if abbreviation not in project_list.allowed
-            }
-        )
 
     def used_in(self, *, identifier: str) -> Mapping[str, str]:
         """
@@ -298,42 +273,23 @@ class ChosenName:
 class AbbreviatedNameChecker(SyntaxTreeChecker):
     """
     Finds the functions, classes, fields, parameters and variables outside the tests
-    whose names hold a listed abbreviation, once in the scope that chooses the name.
+    whose names hold an abbreviation their repository lists, once in the scope that
+    chooses the name.
     """
-
-    @classproperty
-    def shipped_list(cls) -> AbbreviationList:
-        """
-        The abbreviations every project starts from.
-        """
-        return AbbreviationList.from_file(path=CodeRulesPackageLocation.ABBREVIATIONS)
-
-    def list_for(self, *, repository_root: Path | None) -> AbbreviationList:
-        """
-        :param repository_root: The root of the checked file's repository, if any.
-        :return: The shipped list, changed by the project's own where it has one.
-        """
-        if repository_root is None:
-            return self.shipped_list
-        project_file = repository_root / CodeRulesProjectLocation.ABBREVIATIONS
-        if not project_file.is_file():
-            return self.shipped_list
-        return self.shipped_list.changed_by(
-            project_list=AbbreviationList.from_file(path=project_file)
-        )
 
     @override
     def violations_of_module(
         self, *, path: Path, module: PositionedModule
     ) -> Iterator[CodeRuleViolation]:
         root = PlaybookFile.repository_root_above(directory=path.parent)
-        if WordForTests.appears_in(
-            path=Path(path.name)
-            if root is None
-            else (path.parent.resolve() / path.name).relative_to(root)
+        if root is None:
+            return
+        list_file = root / CodeRulesProjectLocation.ABBREVIATIONS
+        if not list_file.is_file() or WordForTests.appears_in(
+            path=(path.parent.resolve() / path.name).relative_to(root)
         ):
             return
-        abbreviation_list = self.list_for(repository_root=root)
+        abbreviation_list = AbbreviationList.from_file(path=list_file)
         for chosen in self.names_in(module=module, path=path):
             used = abbreviation_list.used_in(identifier=chosen.assignment.name)
             if not used or chosen.is_dictated_elsewhere:

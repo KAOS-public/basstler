@@ -39,13 +39,6 @@ class CodeRulesPackageLocation(PackageFile):
     address within a repository.
     """
 
-    ABBREVIATIONS = INSTALLED_PACKAGE.shipped(
-        path=ShippedPath.TEMPLATES / "abbreviations.json"
-    )
-    """
-    The abbreviations no name may use, each with the word it stands for.
-    """
-
 
 class CodeRulesProjectLocation(ProjectFile):
     """
@@ -59,5 +52,5 @@ class CodeRulesProjectLocation(ProjectFile):
 
     ABBREVIATIONS = Path("basstler_abbreviations.json")
     """
-    A project's own changes to the abbreviations no name may use.
+    The abbreviations the project's names may not use.
     """
