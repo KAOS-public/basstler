@@ -62,6 +62,12 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
     What the item does to the code; ``None`` leaves an existing item's as it is.
     """
 
+    size_bucket_name: str | None = None
+    """
+    The size bucket the item's change is expected to fall in; ``None`` leaves an
+    existing item's as it is.
+    """
+
     roadmap_entry: str | None = None
     """
     A standing rule of the plan the item settled, added to its roadmap; ``None`` leaves
@@ -79,13 +85,16 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
         return {ManifestKey.DIFFICULTY: self.difficulty.value}
 
     @property
-    def kind_value(self) -> dict[ManifestKey, str]:
+    def classification_values(self) -> dict[ManifestKey, str]:
         """
-        :return: The manifest value to write for :attr:`kind`, empty when it is not set.
+        :return: The manifest values to write for :attr:`kind` and
+            :attr:`size_bucket_name`, without the one that is not set.
         """
-        if self.kind is None:
-            return {}
-        return {ManifestKey.KIND: self.kind.value}
+        values = {
+            ManifestKey.KIND: self.kind,
+            ManifestKey.SIZE: self.size_bucket_name,
+        }
+        return {key: str(value) for key, value in values.items() if value is not None}
 
     @property
     def placement_values(self) -> dict[ManifestKey, str]:
@@ -123,7 +132,7 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
             ManifestKey.DEPENDS_ON: (),
             ManifestKey.STATUS: self.status.value,
             **self.difficulty_value,
-            **self.kind_value,
+            **self.classification_values,
             **PlanItem(content={}).values_adding_sources(added=self.sources_to_add),
         }
         return ManifestKey.IDENTIFIER.render(
@@ -171,7 +180,7 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
                     **self.placement_values,
                     ManifestKey.STATUS: self.status.value,
                     **self.difficulty_value,
-                    **self.kind_value,
+                    **self.classification_values,
                     **PlanItem(
                         content=documents.item(item_identifier=self.item_identifier)
                     ).values_adding_sources(added=self.sources_to_add),

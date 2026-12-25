@@ -28,6 +28,7 @@ from .bootstrap_scenario import (
     CONFLICT_REASON,
     EXISTING_ITEM,
     NEW_BRANCH,
+    NEW_ITEM,
     NO_PLANS_BRANCH,
     OWNER,
     PLAN_IDENTIFIER,
@@ -39,6 +40,11 @@ from .bootstrap_scenario import (
     the_length_violation_of,
     update_request,
 )
+
+ITEM_SIZE = "small"
+"""
+The name of a size bucket an item is given.
+"""
 
 # %% the command line
 
@@ -184,6 +190,64 @@ def test_the_record_subcommand_writes_the_kind_it_is_given(
     assert (
         published_items(bootstrap_repository)[EXISTING_ITEM][ManifestKey.KIND.key]
         == WorkKind.MAINTENANCE
+    )
+
+
+def test_the_record_subcommand_sizes_a_new_item(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    ``--size`` puts the bucket a new item is expected to fall in into its entry.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        "record",
+        "--plan",
+        PLAN_IDENTIFIER,
+        "--item",
+        NEW_ITEM,
+        "--title",
+        "A brand new item",
+        "--track",
+        "a-track",
+        "--status",
+        ItemStatus.NOT_STARTED.value,
+        "--difficulty",
+        ItemDifficulty.ROUTINE.value,
+        "--kind",
+        WorkKind.FEATURE.value,
+        "--size",
+        ITEM_SIZE,
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    assert (
+        published_items(bootstrap_repository)[NEW_ITEM][ManifestKey.SIZE.key]
+        == ITEM_SIZE
+    )
+
+
+def test_the_update_subcommand_sizes_an_item(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    An item the ranking reports as unsized gets its size without an edit by hand.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        "update",
+        "--plan",
+        PLAN_IDENTIFIER,
+        "--item",
+        EXISTING_ITEM,
+        "--size",
+        ITEM_SIZE,
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    assert (
+        published_items(bootstrap_repository)[EXISTING_ITEM][ManifestKey.SIZE.key]
+        == ITEM_SIZE
     )
 
 

@@ -86,6 +86,23 @@ class BootstrapCommand(Command):
         )
 
     @staticmethod
+    def declare_classification_arguments(*, parser: argparse.ArgumentParser) -> None:
+        """
+        Let the command set what the item does to the code and how large its change is
+        expected to be.
+
+        :param parser: The command's own parser.
+        """
+        parser.add_argument("--kind", type=WorkKind)
+        parser.add_argument(
+            "--size",
+            help=(
+                "The size bucket of the priority policy the item's change is expected "
+                "to fall in"
+            ),
+        )
+
+    @staticmethod
     def declare_sources_argument(*, parser: argparse.ArgumentParser) -> None:
         """
         Let the command set the pages to read while implementing the item.
@@ -126,7 +143,7 @@ class RecordCommand(BootstrapCommand):
         parser.add_argument("--title")
         parser.add_argument("--track")
         self.declare_difficulty_argument(parser=parser)
-        parser.add_argument("--kind", type=WorkKind)
+        self.declare_classification_arguments(parser=parser)
         self.declare_sources_argument(parser=parser)
 
     def run(
@@ -141,6 +158,7 @@ class RecordCommand(BootstrapCommand):
             track=arguments.track,
             difficulty=arguments.difficulty,
             kind=arguments.kind,
+            size_bucket_name=arguments.size,
             sources_to_add=arguments.sources,
         ).record(project_root=project_root)
 
@@ -224,7 +242,7 @@ class UpdateCommand(BootstrapCommand):
         parser.add_argument("--pull-request-number", type=int)
         parser.add_argument("--session")
         self.declare_difficulty_argument(parser=parser)
-        parser.add_argument("--kind", type=WorkKind)
+        self.declare_classification_arguments(parser=parser)
         notes = parser.add_mutually_exclusive_group()
         notes.add_argument(
             "--notes", type=Path, help="A file whose text becomes the item's notes"
@@ -254,6 +272,7 @@ class UpdateCommand(BootstrapCommand):
                 (ManifestKey.SESSION, arguments.session),
                 (ManifestKey.DIFFICULTY, arguments.difficulty),
                 (ManifestKey.KIND, arguments.kind),
+                (ManifestKey.SIZE, arguments.size),
             )
             if value is not None
         }

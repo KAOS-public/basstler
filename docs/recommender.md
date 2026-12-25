@@ -78,7 +78,7 @@ finding says how to fix it:
 | Finding | Fix |
 |---|---|
 | The item names no `kind` | Set `kind` in `plan.yaml`. |
-| Nothing sizes the item | Set `size` in `plan.yaml` to one of the policy's size buckets. |
+| Nothing sizes the item | Set `size` in `plan.yaml` to one of the policy's size buckets, by hand or with `plan.item_bootstrap update --plan <plan-id> --item <item-id> --size <bucket>`. |
 | A `focus` or a `size` the policy does not declare | Declare it in the policy, or correct the item. |
 | Neither the item nor its plan names a `focus`, while the policy declares areas | Set `focus` on the item or its plan. |
 | The task counts more points than a day's budget | Split the item, or raise the budget. |

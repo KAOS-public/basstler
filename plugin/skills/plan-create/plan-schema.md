@@ -95,7 +95,7 @@ items:                         # the actual trackable units of work - flat,
     kind: bug | maintenance | feature  # required on new items by default: what the item does to the code
     focus: <area>  # optional: the one area the item serves, replacing the plan's focus
     experiment: [question]  # optional, verdict too: experiments.md
-    size: <bucket>  # optional: a policy size bucket
+    size: <bucket>  # optional: a policy size bucket, `item_bootstrap update --size`
     session: <url or omitted>
     notes: "short, freeform"
     blockers: ["freeform reasons", ...]   # optional, defaults to []
