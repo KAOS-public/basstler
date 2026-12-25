@@ -126,6 +126,15 @@ def written_into(section: ClaudeLocalSection) -> Callable[[str], str]:
     return lambda text: text.replace(closing, f"{EDIT}{closing}")
 
 
+def change_notes_in_another_session(repository: ScratchRepository) -> None:
+    """
+    Save other notes to the notes branch, as a session in another clone does.
+    """
+    repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content="- another\n"
+    )
+
+
 # %% edits that may not be saved
 
 
@@ -342,6 +351,30 @@ def test_a_directory_in_place_of_the_file_does_not_stop_the_start(
     start_session(session_repository)
 
     assert kept_copies(session_repository) == []
+
+
+def test_copies_made_without_a_record_push_out_none(
+    session_repository: ScratchRepository,
+):
+    """
+    A start that finds no record copies a file nobody edited too.
+    """
+    TextFile(path=local_instructions(session_repository)).write(text=EDIT)
+    in_the_way = state_path(
+        session_repository, WorktreeStateLocation.WRITTEN_LOCAL_INSTRUCTIONS_HASH
+    )
+    in_the_way.mkdir(parents=True)
+    start_session(session_repository)
+    (edited,) = kept_copies(session_repository)
+    for day in range(1, KEPT_COPIES):
+        shutil.copy(edited, edited.with_name(f"299901{day:02}T000000Z-0123456789ab.md"))
+    change_notes_in_another_session(session_repository)
+
+    start_session(session_repository)
+
+    copies = kept_copies(session_repository)
+    assert len(copies) == KEPT_COPIES + 1
+    assert edited in copies
 
 
 # %% nothing that could be lost
