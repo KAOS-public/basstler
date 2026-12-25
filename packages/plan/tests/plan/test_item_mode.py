@@ -13,6 +13,8 @@ from pathlib import Path
 import pytest
 
 import basstler.plan.item_mode
+from basstler.exit_codes import StackExitCode
+from basstler.git.commands import GitCommandFailed
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.locations import PlanPackageLocation, PlanProjectLocation
 from basstler.plan.item_mode import (
@@ -27,6 +29,7 @@ from basstler.plan.item_mode import (
     Subcommand,
     UnknownModeError,
     personal_settings,
+    write_mode,
 )
 
 from basstler_testing.scratch_repository import ScratchRepository
@@ -249,6 +252,55 @@ def test_no_personal_setting_is_read_from_notes_the_fetch_did_not_bring(
     )
 
     assert personal_settings(notes_repository.project_root) == {}
+
+
+@pytest.fixture
+def unreachable_notes(mode_repository: ScratchRepository) -> ScratchRepository:
+    """
+    :param mode_repository: The repository whose notes hold the personal settings.
+    :return: It, pinned to asking before a kickoff, with a notes remote that cannot be
+        reached.
+    """
+    mode_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.ASK}"\n',
+    )
+    mode_repository.resolve_notes_remote_to(
+        remote=mode_repository.project_root / "unreachable"
+    )
+    return mode_repository
+
+
+def test_no_mode_is_resolved_while_a_pinned_one_cannot_be_read(
+    unreachable_notes: ScratchRepository,
+):
+    """
+    Someone who pinned being asked is not worked for unasked because the notes gave no
+    answer.
+    """
+    finished = run_mode(
+        unreachable_notes,
+        Subcommand.RESOLVE,
+        CommandLineOption.SKILL,
+        PlanItemSkill.KICKOFF,
+    )
+
+    assert (finished.returncode, finished.stdout) == (
+        StackExitCode.GIT_COMMAND_FAILED,
+        "",
+    )
+
+
+def test_pinning_one_mode_stops_while_the_other_cannot_be_read(
+    unreachable_notes: ScratchRepository,
+):
+    """
+    The settings file is written whole, so a mode that cannot be read would be lost.
+    """
+    with pytest.raises(GitCommandFailed):
+        write_mode(
+            [PlanItemSkill.RESOLVE], ExecutionMode.PLAN, unreachable_notes.project_root
+        )
 
 
 # %% refusals

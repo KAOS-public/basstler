@@ -39,6 +39,7 @@ from basstler.locations import (
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.plan.locations import PlanPackageLocation, PlanProjectLocation
 from basstler.plugin_root import PluginRoot
+from basstler.shell_configuration import FetchedBranchReference
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -363,14 +364,18 @@ def personal_settings(project_root: Path) -> dict[str, Any]:
 
     :param project_root: The repository to read within.
     :raises MalformedModeSettingsError: If the file exists but will not parse.
+    :raises GitCommandFailed: If git cannot read the notes branch or the file.
     :return: The parsed overrides, empty when there is no file or no notes branch.
     """
     branch = PersonalNotesBranch.from_clone(
         git=GitCommandRunner(working_directory=project_root), environment=os.environ
     )
-    if branch.fetch_if_present() is None:
+    if branch.fetch_unless_absent() is None:
         return {}
-    settings = branch.text_of(path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES)
+    settings = branch.git.read_file_at(
+        commit=FetchedBranchReference.PERSONAL_NOTES,
+        path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+    )
     if settings is None:
         return {}
     with tempfile.TemporaryDirectory() as scratch_directory:
@@ -524,6 +529,7 @@ def resolve_mode(
     :param project_root: The repository to read within.
     :raises UnknownModeError: If a named mode is not one this tool defines.
     :raises MalformedModeSettingsError: If a settings file cannot be read.
+    :raises GitCommandFailed: If git cannot read the personal settings.
     :return: The mode and what decided it.
     """
     if requested is not None:
@@ -621,6 +627,7 @@ def write_mode(
     :param project_root: The repository to write from.
     :raises UnknownModeError: If the file already holds a value naming no mode.
     :raises MalformedModeSettingsError: If a settings file cannot be read.
+    :raises GitCommandFailed: If git cannot read the settings to keep.
     :raises SettingsWriteRefusedError: If the notes writer refused the push.
     :return: What was pinned.
     """
@@ -745,7 +752,7 @@ def main() -> int:
     """
     try:
         report = item_mode_app(sys.argv[1:], result_action="return_value")
-    except ModeError as error:
+    except CommandFailure as error:
         logger.error(f"{error.exit_code.name_for_a_caller}: {error}")
         return int(error.exit_code)
 
