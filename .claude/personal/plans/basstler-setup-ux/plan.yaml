@@ -31,19 +31,18 @@ tracks:
 items:
 - id: run-as-proof
   size: M
-  title: A successful run after the last config change counts as proof
+  title: The plan_site row says when this environment cannot read the runs
   track: status
   difficulty: routine
   depends_on: []
   status: not started
   recommended_model: sonnet
   kind: feature
-  notes: Judge by the latest run after the last configuration change, not by failure counts.
-    A 403 on the secrets endpoint or an unreadable other repository must not leave the row
-    unverified; separate "cannot read from this environment" from "unverified".
+  notes: A 403 on the repository's own dispatch runs still reads as unverified; separate
+    "cannot read from this environment" from "unverified".
 - id: short-summary
   size: M
-  title: One-line plan_site in the session-start summary
+  title: The plan_site line leaves details to the skill and shows no raw GitHub error
   track: status
   difficulty: mechanical
   depends_on: []
@@ -69,8 +68,7 @@ items:
   title: Start the site build without a no-op push and print done
   track: setup-flow
   difficulty: routine
-  depends_on:
-  - run-as-proof
+  depends_on: []
   status: not started
   recommended_model: sonnet
   kind: feature
@@ -86,8 +84,7 @@ items:
   kind: feature
   difficulty: routine
   notes: setup.steps lists missing labels, or a cached list is used, when the session has
-    no token, instead of one get_label call per label. An invalid GH_TOKEN made setup skip
-    its owner and label checks silently (main-red went unnoticed); report them unchecked.
+    no token, instead of one get_label call per label.
 - id: retry-dispatch-step
   size: S
   title: Retry the gh workflow run step of the dispatch workflow
@@ -159,8 +156,7 @@ items:
   title: Report the plan site's failed builds, with GitHub's reason, where the user sees them
   track: status
   difficulty: routine
-  depends_on:
-  - run-as-proof
+  depends_on: []
   status: not started
   recommended_model: sonnet
   kind: feature
