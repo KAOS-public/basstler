@@ -1,0 +1,11 @@
+Read the file named in your task from beginning to end, and only that file; do not open the repository, git, the web or anything else. It holds several proposed changes to basstler, a Python repository (workflow tooling for Claude Code sessions, plans and stacked pull requests): for each its number, its description and the full diff. They come from different authors.
+
+Judge each on its own, as the maintainer who has to live with it. You cannot run anything; judge from the text and the diff.
+
+- merge: true if you would merge it exactly as it is; false if you would ask for any change first or decline it.
+- real: true if the description names a real problem or a missing thing that the change is needed for; false if it is not a defect, was already there, or does nothing for anybody.
+- worth: 0 nobody would notice, 1 small, 2 a user would be glad, 3 it prevents lost work or a wrong result.
+- why: one sentence, at most 25 words; when merge is false, the one thing that stops you.
+
+Answer with one JSON object and nothing else, keyed by the change's number:
+{"1": {"merge": true, "real": true, "worth": 2, "why": "..."}, ...}

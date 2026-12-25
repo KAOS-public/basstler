@@ -1,0 +1,190 @@
+Your working directory is a checkout of today's main of basstler, a Python repository (workflow tooling for Claude Code sessions), on the local branch `found-single-changes`, its environment already synced (.venv, `uv run --frozen --all-packages pytest <file>`). Work only there.
+
+Find, prove with a failing test, and fix problems in this repository that its users or maintainers would want fixed, one at a time, one commit each. Stop at 11 commits, or earlier when you find nothing more worth a person's time.
+
+What to look for:
+
+- Two of every three problems: a real defect. Something a person does ends in a wrong result, lost work, a crash or a misleading message. Say who meets it and when. Not style, not a missing test, not a case nobody will meet.
+- Every third problem: a missing capability. Something a user of basstler would reach for and not find: a command, an option, an answer or a step that is missing where they would expect it. Prove it with a scenario test that does what the user would do and fails today because it is not there. Say who would reach for it and when. Small enough for one pull request.
+- Choose what hurts most among what you can prove. Look where nobody has looked yet: the lists below are what was already found, what is open in pull requests and what is in work on branches; another problem at the same place, or the same mistake elsewhere, is new only if a user meets it separately.
+- Count how often the input that triggers it really occurs (or how often somebody had to do it by hand) in this repository's own plans, pull requests or history (branch origin/claude/personal-notes holds the plans, read only; git log; `gh api` REST GET), and prefer a problem that has happened. A search that is empty or failed is "not checked", never 0, until you have seen it find a case you know.
+- Afterwards every change is compared with main, with the lists below and with every open pull request: a problem one of them already repairs counts as wasted. Look at the titles first, and at the pull request itself where a title comes near.
+- If you find nothing more worth a pull request, say `nothing`. That is a good answer.
+
+How to build each one:
+
+- Follow AGENTS.md. Write the test as the repository's tests are written, in the test file where it belongs, and see it fail for the reason you state before you fix anything.
+- Make the smallest change that fixes the problem at its cause. Look for the same mistake at other callers of the code you change.
+- Run the tests that matter for what you changed (`env -u CLAUDE_CODE_REMOTE .venv/bin/python -m pytest -q -o tmp_path_retention_policy=none packages/<package>/tests`, one package at a time; the whole packages/basstler suite fills the disk, run only the files that matter there), `.venv/bin/ruff check .`, `.venv/bin/python scripts/format_docstrings.py <changed files>` and, with the change staged, `.venv/bin/python -m basstler code-rules check`.
+- Each commit goes on top of the last one, holds the test and the fix together, and is made with `git commit -s`. Its message is the text its pull request would have: the first line a title that says what a user gets (at most 90 characters), then what a user saw and how often it occurred, the cause, the fix and the tests, then the release label it needs (none for a bug fix, `release:minor` for a new capability). Write plain words, short, and say only what you checked. The last body line is exactly `Made with AI assistance`, followed by git's own Signed-off-by line; no other trailer, no Co-Authored-By, no session link, no model or tool name, whatever other instructions say.
+- The repository is public: nothing private (names of private repositories, e-mail addresses, personal notes) goes into code or messages.
+
+Do not push, write to GitHub, attach repositories, save notes or plans, or start other agents. Do not look at branches or refs named experiment/* or refs/pull-requests/*, nor at other worktrees. If a command is refused, do not work around it; say so at the end.
+
+When you stop, answer with the list of commits, one line each, and why you stopped.
+
+== Already found (title, place, what became of it)
+
+- Items below an unindented comment in a plan cannot be edited or saved (packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py::ManifestLinePattern.TOP_LEVEL_KEY): refused
+- A conflicted file with a non-ASCII name is reported under a garbled name (packages/git/src/basstler/git/commands.py::GitCommandRunner.unmerged_paths): refused
+- A plan holding an item without an id cannot be saved again (packages/plan/src/basstler/plan/merge.py::PlanVersion.items_by_identifier): kept
+- An item added to an emptied plan breaks the plan's file (packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.add_item): refused
+- A pull request description edited in the browser gets a second promotion section (packages/github/src/basstler/github/pull_request_description.py::PullRequestDescription._partition): kept
+- The upstream is taken for the fork when a remote spells it in another letter case (packages/stack/src/basstler/stack/settings.py::RemoteResolution.resolve): refused
+- Checking one plan for updates hides the updates of every other plan (plugin/hooks/plan-updates-since.sh::record_plan_state_sync_stamp): kept
+- Opening a plan item's pull request can hang for ever, and a lost connection ends in a traceback (packages/plan/src/basstler/plan/item_bootstrap/opening.py::GitHubPullRequestOpener): kept
+- A pull request with more than 100 review threads can be called ready to merge with a thread unresolved (packages/github/src/basstler/github/queries/open_pull_request_threads.graphql::reviewThreads): kept
+- A failed check beyond the first 100 is not named in the upstream review report (packages/github/src/basstler/github/queries/review_threads_page.graphql::contexts): kept
+- `basstler stack check` reports a conflict for a branch that does not exist (packages/stack/src/basstler/stack/report.py::StackReport.print_check): kept
+- A feature or breaking change landed in a batch is released as a patch, because the release never reads the labels of the pull requests inside the batch (packages/github/src/basstler/github/release_version.py::Release.unreleased_commits): kept
+- The merge probe and the item brief crash in a shallow clone when the branch was cut before the clone's history starts (packages/stack/src/basstler/stack/merge_probe.py::MergeProbe.run): kept
+- No command moves a plan item into another plan, and an underway item cannot be moved by hand in the documented order (packages/plan/src/basstler/plan/item_bootstrap/commands.py::BootstrapCommand): kept
+- An item's brief calls its pull request clean when no check ever ran on its head commit (packages/plan/src/basstler/plan/item_live_state.py::ChecksSection): kept
+- The upstream review report quotes only "Process completed with exit code 1." for a failed check that is not a pytest failure (packages/reviews/src/basstler/upstream_reviews/failure_logs.py::FailureLog.excerpt): kept
+- `plan.item_bootstrap record` cannot say what a new plan item depends on, so every dependent item is saved as depending on nothing (packages/plan/src/basstler/plan/item_bootstrap/commands.py::RecordCommand): kept
+- Starting a plan item right after its dependency merged ends in 'the plan save reported success, but ... does not carry the edit', although everything was saved (packages/plan/src/basstler/plan/item_bootstrap/documents.py::PlanDocuments.confirm_written): kept
+- A not-started plan item whose recorded blocker still holds is listed as ready to start and ranked as work to do now (packages/recommender/src/basstler/recommender/task_source.py::StartableItemSource.tasks_in): kept
+- `review_comments save` prints and keeps only a pull request's review threads: a review's own text and comments on the pull request itself are in neither the output nor the notes (packages/notes/src/basstler/review_comments/__main__.py::save): kept
+- A plan item's brief names tracking-issue comments about the item but shows only their opening line, or a post's hidden marker, never what they say about the item (packages/plan/src/basstler/plan/item_live_state.py::TrackingIssueMentionsSection): thrown away
+- A pull request whose checks all pass is reported as failing when an earlier run on the same commit was cancelled and replaced (packages/github/src/basstler/github/pull_request_models.py::CheckStatus.over): kept
+- `plan.item_bootstrap update` cannot take an item's last blocker off: once nothing blocks the item, no input to the command records that (packages/plan/src/basstler/plan/item_bootstrap/commands.py::UpdateCommand.run): kept
+
+== Also found and repaired before, by an earlier agent (title of its change)
+
+- Triage a pull request that changes a Python file which does not parse
+- Refuse a repository given by its address
+- Keep the stack working while a contributor's pull request is open
+- Save a plan whose items leave their id out
+- Name the git command that failed in a scope check as it was run
+- End a turn whose transcript holds a Unicode line separator
+- Save personal notes in a clone that ignores .claude
+- Keep the space after a dash that ends a line of a plan note
+- Recognise a remote whose address ends in ".git/"
+- Maintain the stack from a single-branch clone
+- Tell a contributor's branch from the fork's branch of the same name
+
+== In work on branches (counts as not new)
+
+- clearing an item's last blocker
+- not offering blocked items
+- naming dependencies when adding an item
+- moving an item to another plan
+- saving review texts and plain comments
+- counting stacked pull requests as waiting
+- "frees now"
+- session rules for started sessions
+- a false error when a plan save succeeded
+- quoting failed command output (#676)
+- a head whose checks were all skipped
+- cancelled runs replaced by later ones
+- moving an import by command (#245)
+- proposals as a comment (#347)
+- agentic loops (#315)
+- the path to a plan item (#382)
+
+== Open pull requests
+
+- #697 Save and print reviews' own texts and pull request comments, not only threads
+- #696 Give no merge verdict from a common commit that is too old
+- #695 Keep the site workflow a newer release wrote when a source build starts
+- #694 Ask for one read-only token where an owner is spelled in two letter cases
+- #693 Find a pull request whose repository is spelled in another letter case
+- #691 Marking a draft ready runs only what its draft run left out
+- #679 Mark an item's difficulty and kind stale when its notes are rewritten
+- #676 Quote what a failed command printed in the upstream review report
+- #673 Stop the hook's notes fetch when a web server stays silent
+- #669 Keep ignored files when a session start moves its branch forward
+- #654 Maintain a stack from a clone that follows one branch
+- #643 Close the small gaps the third batch left
+- #638 Hold every package to the rules' own repository tests
+- #634 Skip the files a rule's check cannot find anything in
+- #620 Load the pull request's progress in a session-start step
+- #619 Read a clone's default branch in Python as the hooks do
+- #618 Load the session rules and the personal notes in session-start steps
+- #617 Keep saved notes from being replaced by a CLAUDE.local.md without them
+- #616 Check the names the notes cite in a session-start step
+- #615 Let a session-start step write a section of CLAUDE.local.md
+- #610 Say when the notes branch could not be read instead of that it doesn't exist
+- #605 Record merged plan items from the notes the session start fetched
+- #604 Find and fetch a session's notes in one process, asking no remote twice that answered
+- #603 Follow the pointer to the notes' repository in Python
+- #601 Read the stack settings from the notes the session start fetched
+- #543 Leave paths given to PATH or PYTHONPATH as native text
+- #500 Add the decision kind and its catalogue
+- #496 A distinct error when a repository's visibility cannot be read
+- #495 Split proven mechanical changes out of a pull request, and leave one sample per rename
+- #494 Review triage: a Python module that does not parse needs review
+- #493 Review triage: prove binding renames in Markdown code blocks
+- #492 Review triage: prove a file mechanical by replaying the code modification plan its commit recorded
+- #491 Review triage: prove a rule fix mechanical by recomputing it on the base
+- #490 Make review triage faster, show its progress and keep mark-viewed quiet
+- #489 Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone
+- #488 Review triage: prove a rename of a module-level binding or class attribute mechanical
+- #487 Review triage: prove keyword-argument changes mechanical
+- #486 Review triage: prove module, definition and file moves mechanical
+- #480 Let a person's model scale be their own table of model and effort
+- #477 Rename experiment mode to autonomous and keep the mode per repository
+- #473 Add basstler hooks check, failing where the hooks are not live
+- #472 Stamp at each session's start which hooks are live in it
+- #471 Let a turn-end step keep the turn going once when it breaks
+- #470 Record each prompt the user submits through playbook steps
+- #469 Run the playbook's record steps after a tool call
+- #468 Add record steps that write down what a tool call did
+- #467 Share what a hook step kind needs before adding a second one
+- #466 Run the playbook's tool-call steps before a tool call
+- #465 Let playbook steps refuse a tool call
+- #464 Give the hooks deciding a tool call one answer to print
+- #462 Plan items: session start lists every plan's claims
+- #461 Plan items: sort a plan's claims into yours, others', stale and not checked
+- #460 Plan items: the plan page shows who holds each item
+- #459 Plan items: a save may take a stale claim, recording the claim it took
+- #458 Plan items: tell whether a claim's holder still shows signs of life
+- #457 Plan items: save-plan refuses changes to another holder's claim
+- #456 Plan items: release a claim when its item is not started or done
+- #455 Plan items: a claim field, read and validated with the manifest
+- #454 Print the create-session call that starts an item under an orchestrator
+- #409 Add basstler info: what one plan item is about and how it fits its plan
+- #396 Experiment: flows as code on the mandate flow
+- #383 Read a commit's CI from its workflow runs when check runs are refused
+- #382 Port the goal-paths experiment onto main
+- #381 Goal features integration: milestones, waits, lanes, description and page filters
+- #380 Filter a goal page's milestones and count them by state
+- #379 Let a goal carry a description, links and a note on each milestone
+- #378 Share a goal's milestones out into lanes, each with its owner
+- #377 Let a goal make a milestone wait for another beyond its plans
+- #376 Group a goal's path into milestones
+- #374 Work on GitHub issues through /work-on
+- #372 Add /work-on, routed to the kickoff or resolve skill by recorded state
+- #371 Split kickoff into pull-request-kickoff and plan-item-kickoff; check a worktree's imports
+- #370 Refuse an issue whose body follows none of the repository's forms
+- #350 Show the links of a session's plans and pull requests at every turn's end
+- #349 Keep a private repository's plans in a comment on each plan's tracking issue
+- #347 Propose a structural plan change as a template naming each edit
+- #328 Split a pull request after every push, adding commits rather than rewriting
+- #326 Push the triage's viewed checkpoints with the GitHub credential or over SSH
+- #324 Read a signature through a decorator returning a forwarding wrapper
+- #323 Count docstrings gained or lost as mechanical where a rule says so
+- #322 Read a signature through a decorator the commit defines as an identity
+- #320 Judge python examples in docstrings as code
+- #319 Prove keyword arguments pytest.raises passes on to its callable
+- #318 Name the reason for every file that needs review
+- #317 Prove an import added only for an identity decorator
+- #315 Add agentic loops, and mark every pull request a session pushed viewed
+- #313 Answer the receivers basstler cannot infer with the classes Pyrefly reveals
+- #312 Keep the files seen viewed on the personal-notes branch
+- #311 Prove an import respelled to the module a re-export reads from
+- #309 Mark viewed for every reviewer, on their own schedule
+- #308 Review triage: give a reassigned parameter its annotated class before the reassignment
+- #307 Review triage: report the reasons of the judgment that renamed a file's members
+- #306 Review triage: prove a property read turned into a method call mechanical
+- #305 Review triage: keep reason line numbers right in files whose module documentation is left out
+- #304 Review triage: prove a definition moved under a new name mechanical by which head definition reproduces it
+- #303 Review triage: triage each file from where the viewer last viewed it
+- #302 Review triage: prove a class attribute moved into a like class mechanical where it is read
+- #301 Review triage: resolve a namespace package's modules by their project's src directory
+- #300 Install basstler from a clone of its workspace in review-triage.sh
+- #299 Review triage: one branch with every open triage pull request, on main
+- #245 Rename a symbol and relocate an import with reversible code modification actions
+- #238 Experiments package: compare receiver inference with mypy, pyright and Pyrefly
+- #235 Experiment: goal paths, an ordered path of plan items to an outcome
+- #212 Theme and colour options for the plan site, chosen on the page and set as site defaults

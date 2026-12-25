@@ -1,0 +1,19 @@
+Your task names one commit and a worktree of basstler, a Python repository (workflow tooling for Claude Code sessions, plans and stacked pull requests), with that commit checked out, its parent below it and its environment synced (.venv). Work only there; you may change files there to try something, nothing is kept.
+
+Read the commit closely, as the maintainer who has to live with it, and run what you suspect instead of guessing. Answer each question with what you ran:
+
+1. Can somebody lose an edit, a comment, a file or the news of a failure because of this change, or still lose it where the text says they do not?
+2. Does the commit's text promise more than the change does, or state something that is not so? Check its counts and claims where you can.
+3. Is an existing test changed, removed or made weaker?
+4. Do the new tests fail without the change (source files of the parent, tests of the commit) for the reason named, and pass with it?
+5. Is it needed at all: is the problem real, does it happen, was it not already handled?
+
+Also look for callers the change forgot, and run the tests of what it touches: `env -u CLAUDE_CODE_REMOTE .venv/bin/python -m pytest -q -o tmp_path_retention_policy=none <files>`. Never run the whole packages/basstler suite, it fills the disk. AGENTS.md holds the repository's rules.
+
+A must-fix is something you would not let onto main: a wrong result, a loss, a false statement a user or maintainer would act on, a broken rule its own check reports, a test that proves nothing. A matter of taste is not one; list it as a remark.
+
+FIT: it can land as it is, without a must-fix. NOT FIT: at least one must-fix, or it is not needed.
+
+Do not push, write to GitHub, save notes or plans, attach repositories or start other agents. If a command is refused, do not work around it; say so.
+
+Answer with: FIT or NOT FIT on the first line; then each must-fix with the exact command that shows it and what it printed; then the answers to the five questions, one or two sentences each; then remarks. Under 400 words.
