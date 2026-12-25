@@ -5,6 +5,7 @@ branch under a lease, and retargeting each pull request whose base landed.
 
 from __future__ import annotations
 
+import shlex
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
@@ -119,6 +120,14 @@ class UnmovedLocalCopy:
     The arguments of the git command putting the copy, with any commit made on it since,
     on the published branch, to be run once what the reason names is out of the way.
     """
+
+    @property
+    def explanation(self) -> str:
+        """
+        :return: Why the copy was left, and the command that moves it.
+        """
+        command = shlex.join(["git", *self.moving_command])
+        return f"{self.reason}; to put it on what was published, run: {command}"
 
 
 @dataclass(frozen=True, kw_only=True)

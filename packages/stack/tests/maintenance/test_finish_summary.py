@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 from pathlib import Path
 
 import pytest
@@ -29,6 +30,7 @@ from basstler.maintenance.upstream_pull_request_synchronization import (
     UpstreamPullRequestSynchronizationAction,
     UpstreamPullRequestSynchronizationChange,
 )
+from basstler.pull_request_stack.restack import UnmovedLocalCopy
 from basstler.stack.checkout import ForkRefresh
 from basstler.stack.model import (
     PullRequest,
@@ -37,6 +39,7 @@ from basstler.stack.model import (
     SkipReason,
     Stack,
 )
+from basstler.git.command_options import GitOption
 from basstler.git.commands import IntegrationStrategy
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -315,6 +318,32 @@ def test_a_reported_branch_names_its_files_the_session_addressed_and_the_comment
     assert "`a.py`, `b.py`" in entry
     assert A_SESSION_LINK in entry
     assert entry.endswith(f"[comment]({comment})")
+
+
+def test_a_local_copy_left_as_it_was_is_named_with_why_and_the_command():
+    """
+    The branch is published, so nothing else tells its owner the copy here is behind.
+    """
+    copy = UnmovedLocalCopy(
+        reason="it is checked out in 'a-worktree'",
+        moving_command=("rebase", GitOption.ONTO, "new", "old", StackBranch.CHILD),
+    )
+    report = MaintenanceReport(
+        restacked=(
+            an_outcome(StackBranch.PARENT, RestackOutcome.PUSHED),
+            an_outcome(
+                StackBranch.CHILD, RestackOutcome.PUSHED, unmoved_local_copy=copy
+            ),
+        )
+    )
+
+    entries = section_of(
+        FinishSummary(report=report, stack=a_titled_stack()).to_markdown(),
+        FinishSummaryHeading.UNMOVED_LOCAL_COPIES,
+    )
+
+    assert entries == [f"- `{StackBranch.CHILD}`: {copy.explanation}"]
+    assert shlex.join(["git", *copy.moving_command]) in copy.explanation
 
 
 def test_each_upstream_review_refresh_names_its_pull_request():

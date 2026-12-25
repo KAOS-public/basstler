@@ -125,13 +125,14 @@ named subtree leaves it to the caller instead, as it does a conflict.
 
 `unpublished-local-commits` means the checkout holds commits on the branch that the fork lacks, such as
 a resolved conflict not yet pushed. A restack starts from the fork's copy, so what it publishes would
-lack them, and nothing is published. Publish or discard the commits and run the pass again. Commits the
-fork's copy held before the pass replaced them do not count.
+lack them, and nothing is published. Publish or discard the commits and run the pass again. A commit the
+fork's branch was at before, as far as this clone has seen, does not count: an earlier pass may have
+replaced it, or somebody may have taken it off the fork.
 
-A pass moves this repository's own copy of a branch only to what it published, and only where no
-worktree has the branch checked out. Where one has, the fork has the new commits and the worktree keeps
-its own: update it there, with `git pull` or, after a rebase or a replaced merge,
-`git reset --keep origin/<branch>`.
+After publishing a branch, the pass moves this repository's own copy of it there too. It leaves the copy
+as it is where a worktree has the branch checked out, where the copy holds commits the fork's branch no
+longer has, or where somebody moved it during the pass. The report then says why, and names the
+`git rebase --onto` command that puts the copy, with any commit only it holds, on what was published.
 
 A `skipped` pull request has a head the credential cannot push to (`head-on-another-fork`) or one
 whose repository is gone (`head-repository-deleted`). Its base is still on the fork, so the session still
