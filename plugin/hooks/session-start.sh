@@ -43,8 +43,66 @@ fi
 RECOVER_PLUGIN_ROOT
 fi
 
-# Before anything reads the notes: origin's pointer may name where they live.
-follow_notes_repository_pointer
+# A remote that says nothing must not hold the session. As long as
+# basstler.network_timeout.NETWORK_TIMEOUT, which the package's own fetches take.
+NETWORK_LIMIT_SECONDS=10
+
+# fetch_notes_in_package: follows origin's pointer to where the notes live and fetches
+# them in one run of the package, which asks origin once where it answers. Sets what
+# fetch_notes_in_shell sets, or nothing and returns 1 where the package cannot run it.
+fetch_notes_in_package() {
+  local rows label value serving="" notes_remote_is_silent=""
+  rows="$("${BASSTLER_PYTHON}" -m "${SESSION_NOTES_MODULE}" \
+    --retry "${RETRY_COMMAND}" 2>/dev/null)" || return 1
+  rows="${rows//$'\r'/}"
+  case "${rows}" in
+    pointer$'\t'*) ;;
+    *) return 1 ;;
+  esac
+  while IFS=$'\t' read -r label value; do
+    case "${label}" in
+      pointer) NOTES_REPOSITORY_POINTER_STATE="${value}" ;;
+      pointed) SHOWN_NOTES_REPOSITORY_POINTED="${value}" ;;
+      credential) POINTER_HOLDS_CREDENTIAL=1 ;;
+      remote | upstream) serving="${label}" SHOWN_NOTES_REMOTE="${value}" ;;
+      silent-remote) notes_remote_is_silent=1 ;;
+      silent) remember_silent_remote "${value}" "${NETWORK_LIMIT_SECONDS}" ;;
+      access) NOTES_ACCESS="${NOTES_ACCESS:+${NOTES_ACCESS}${LINE_BREAK}}${value}" ;;
+    esac
+  done <<< "${rows}"
+  # The rows show no credential, so the remote itself is the one resolved here.
+  resolve_notes_remote
+  case "${serving}" in
+    remote) ACTIVE_NOTES_REMOTE="${NOTES_REMOTE}" ;;
+    upstream) ACTIVE_NOTES_REMOTE="${SHOWN_NOTES_REMOTE}" ;;
+    *) NOTES_FETCHED=0 ;;
+  esac
+  [ -z "${notes_remote_is_silent}" ] \
+    || remember_silent_remote "${NOTES_REMOTE}" "${NETWORK_LIMIT_SECONDS}"
+}
+
+# fetch_notes_in_shell: the same where the package is not installed yet, or is of a
+# release without that module.
+fetch_notes_in_shell() {
+  follow_notes_repository_pointer
+  if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; then
+    POINTER_HOLDS_CREDENTIAL=1
+  fi
+  NOTES_ACCESS="$(notes_repository_access "${RETRY_COMMAND}")"
+  fetch_personal_notes_branch || NOTES_FETCHED=0
+}
+
+LINE_BREAK=$'\n'
+RETRY_COMMAND="\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\""
+SHOWN_NOTES_REPOSITORY_POINTED=""
+POINTER_HOLDS_CREDENTIAL=0
+ACTIVE_NOTES_REMOTE=""
+# In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
+NOTES_ACCESS=""
+NOTES_FETCHED=1
+fetch_notes_in_package || fetch_notes_in_shell
+NOTES_NOT_READ="$(notes_line_not_reached)"
+
 case "${NOTES_REPOSITORY_POINTER_STATE}" in
   followed)
     SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
@@ -53,21 +111,18 @@ case "${NOTES_REPOSITORY_POINTER_STATE}" in
   unreadable)
     SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_unreadable "${NOTES_REPOSITORY_POINTER_PATH}")" ;;
   *)
-    SUMMARY_NOTES_REPOSITORY="" ;;
+    SUMMARY_NOTES_REPOSITORY=""
+    ORIGIN_SILENT_SECONDS="$(seconds_without_answer origin)"
+    if [ -n "${ORIGIN_SILENT_SECONDS}" ]; then
+      SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_not_checked "${ORIGIN_SILENT_SECONDS}")"
+    fi ;;
 esac
 POINTER_CREDENTIAL_WARNING=""
-if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; then
+if [ "${POINTER_HOLDS_CREDENTIAL}" = 1 ]; then
   POINTER_CREDENTIAL_WARNING="$(printf '\n    %s' \
     "$(notes_repository_line_credential_in_pointer "${NOTES_REPOSITORY_POINTER_PATH}")")"
 fi
 
-# In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
-RETRY_COMMAND="\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\""
-NOTES_ACCESS="$(notes_repository_access "${RETRY_COMMAND}")"
-NOTES_NOT_READ="$(notes_line_not_reached)"
-
-NOTES_FETCHED=1
-fetch_personal_notes_branch || NOTES_FETCHED=0
 if [ -z "${NOTES_ACCESS}" ] && ! named_repository_serves_the_notes; then
   if ! notes_repository_is_reachable; then
     NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
@@ -79,10 +134,28 @@ fi
 
 if [ "${NOTES_FETCHED}" = 0 ]; then
   # Said, so a session never starts without its notes and no word why.
-  if [ -n "${NOTES_ACCESS}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
+  SUMMARY_NOTES=""
+  SILENT_SECONDS="$(seconds_without_answer "${NOTES_REMOTE}")"
+  if [ -z "${SILENT_SECONDS}" ] && [ -z "${NOTES_ACCESS}" ]; then
+    SILENT_SECONDS="$(seconds_without_answer "$(current_branch_upstream_remote)")"
+  fi
+  if [ -n "${SILENT_SECONDS}" ]; then
+    SUMMARY_NOTES="$(notes_line_no_answer "${SILENT_SECONDS}")"
+    if local_instructions_have_section PERSONAL-NOTES; then
+      SUMMARY_NOTES="$(notes_line_no_answer_earlier_notes "${SILENT_SECONDS}")"
+    fi
+    # The line above is about origin then.
+    [ "${NOTES_REMOTE}" != origin ] || SUMMARY_NOTES_REPOSITORY=""
+  elif [ -n "${NOTES_ACCESS}" ]; then
+    SUMMARY_NOTES="${NOTES_NOT_READ}"
+  fi
+  if [ -n "${SUMMARY_NOTES}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
     printf 'session-start.sh summary:\n'
+    if [ -n "${SUMMARY_NOTES}" ]; then
+      printf '  personal notes:  %s\n' "${SUMMARY_NOTES}"
+    fi
     if [ -n "${NOTES_ACCESS}" ]; then
-      printf '  personal notes:  %s\n    %s\n' "${NOTES_NOT_READ}" "${NOTES_ACCESS}"
+      printf '    %s\n' "${NOTES_ACCESS}"
     fi
     if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
       printf '  notes repository: %s\n' \
@@ -153,7 +226,7 @@ ensure_basstler_environment() {
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_failed \
         "${BASSTLER_PACKAGE_REQUIREMENTS}" "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
         "$(installer_error "${BASSTLER_INSTALL_OUTPUT}")" \
-        "${BASSTLER_INSTALL_COMMAND[*]}")" ;;
+        "$(print_basstler_install_command)")" ;;
     locked)
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_running \
         "${BASSTLER_INSTALL_LOCK}")" ;;
@@ -252,12 +325,12 @@ SCAFFOLD
 fi
 
 # Every plan records its merged items done and drops them before this branch's
-# item is read.
+# item is read. The clone then holds the notes as pushed.
 SUMMARY_MERGED_ITEMS="$(merged_items_line_no_plans)"
 if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLANS_DIR}" 2>/dev/null; then
   if RECORDED_MERGED_ITEMS="$("${BASSTLER_PYTHON}" -m "${PLAN_MERGED_ITEMS_MODULE}" \
-      "${PLAN_MERGED_ITEMS_EVERY_PLAN_COMMAND}" --project-root "${PROJECT_ROOT}")" \
-      && fetch_personal_notes_branch; then
+      "${PLAN_MERGED_ITEMS_EVERY_PLAN_COMMAND}" --project-root "${PROJECT_ROOT}" \
+      --has-fetched-notes)"; then
     record_plan_state_sync_stamp
     SUMMARY_MERGED_ITEMS="${RECORDED_MERGED_ITEMS}"
   else

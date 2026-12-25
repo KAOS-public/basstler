@@ -171,6 +171,65 @@ resolve_notes_remote() {
 }
 resolve_notes_remote
 
+# NETWORK_LIMIT_SECONDS: how long a web server may send nothing while it is asked for the
+# notes, empty for no limit. Git counts only once the connection stands: a server silent
+# before that, while an https connection is set up, is waited for 300 s.
+NETWORK_LIMIT_SECONDS=""
+# SILENT_NOTES_REMOTES: the remotes given up on, which are not asked again: a line each,
+# holding how many seconds it was waited for and its address.
+SILENT_NOTES_REMOTES=""
+
+# remember_silent_remote <remote> <seconds>: adds one that was waited for that long.
+remember_silent_remote() {
+  SILENT_NOTES_REMOTES+="$2 $(remote_url "$1")"$'\n'
+}
+
+# seconds_without_answer <remote>: prints how long <remote>, given up on, was waited for;
+# nothing for any other.
+seconds_without_answer() {
+  local address silent seconds
+  address="$(remote_url "$1")"
+  while read -r seconds silent; do
+    [ -z "${seconds}" ] || [ "${silent}" != "${address}" ] || printf '%s\n' "${seconds}"
+  done <<< "${SILENT_NOTES_REMOTES}"
+}
+
+# ask_remote <remote> <git arguments...>: runs a git command that reaches <remote>. Under a
+# limit git itself gives up, so nothing it started stays. What it had received by then can
+# stay as .git/objects/pack/tmp_pack_*, until git cleans up.
+ask_remote() {
+  local remote="$1" started="${SECONDS}" errors reason seconds
+  shift
+  if [ -z "${NETWORK_LIMIT_SECONDS}" ]; then
+    git "$@" 2>/dev/null
+    return
+  fi
+  [ -z "$(seconds_without_answer "${remote}")" ] || return 1
+  # A file, as a pipe would wait for every process that git's ssh leaves behind.
+  errors="$(mktemp)" || return 1
+  # Set as variables, as only those go before a personal limit for one address.
+  if LC_ALL=C GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME="${NETWORK_LIMIT_SECONDS}" \
+      git "$@" 2> "${errors}"; then
+    rm -f "${errors}" || true
+    return 0
+  fi
+  reason="$(cat "${errors}")"
+  rm -f "${errors}" || true
+  case "${reason}" in
+    *"Operation too slow"*) seconds="${NETWORK_LIMIT_SECONDS}" ;;
+    *"connection timeout"* | *"due to timeout"* | *"Timeout was reached"* | *"timed out"*)
+      seconds="$((SECONDS - started))" ;;
+    *) return 1 ;;
+  esac
+  remember_silent_remote "${remote}" "${seconds}"
+  return 1
+}
+
+# fetch_quietly <remote> <refspec>: fetches, leaving FETCH_HEAD to whoever else fetches.
+fetch_quietly() {
+  ask_remote "$1" fetch --quiet --no-write-fetch-head -- "$@"
+}
+
 # follow_notes_repository_pointer: reads the pointer on origin's notes branch, records
 # the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
@@ -187,8 +246,8 @@ follow_notes_repository_pointer() {
     NOTES_REPOSITORY_POINTER_STATE="overridden"
     return 0
   fi
-  if ! git fetch --quiet --no-write-fetch-head origin \
-      "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}" 2>/dev/null; then
+  if ! fetch_quietly origin \
+      "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}"; then
     NOTES_REPOSITORY_POINTER_STATE="not-read"
     return 0
   fi
@@ -291,16 +350,16 @@ CONFIGURED_NOTES_SOURCE="refs/basstler/personal-notes-source/configured"
 UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
 
 # fetch_personal_notes_branch_from: fetches NOTES_BRANCH from the remote $1 into
-# PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches, then keeps the
-# commit in that remote's own ref $2. The notes are read even where that ref cannot be
-# written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
+# PERSONAL_NOTES_REFERENCE, then keeps the commit in that remote's own ref $2. The notes
+# are read even where that ref cannot be written; it then differs from
+# PERSONAL_NOTES_REFERENCE and does not count.
 # Git refuses to move a reference another session of the clone moved meanwhile, so the
 # branch is then fetched again.
 fetch_personal_notes_branch_from() {
   local before after
   before="$(git rev-parse --verify --quiet "${PERSONAL_NOTES_REFERENCE}" || true)"
-  until git fetch --quiet --no-write-fetch-head -- "$1" \
-      "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null; do
+  until fetch_quietly "$1" \
+      "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}"; do
     after="$(git rev-parse --verify --quiet "${PERSONAL_NOTES_REFERENCE}" || true)"
     [ "${after}" != "${before}" ] || return 1
     before="${after}"
@@ -371,7 +430,7 @@ notes_repository_access() {
 
 # notes_repository_is_reachable: whether git can read NOTES_REMOTE.
 notes_repository_is_reachable() {
-  git ls-remote -- "${NOTES_REMOTE}" > /dev/null 2>&1
+  ask_remote "${NOTES_REMOTE}" ls-remote -- "${NOTES_REMOTE}" > /dev/null
 }
 
 # notes_not_served_line: prints why the named NOTES_REMOTE did not serve the notes
@@ -409,12 +468,12 @@ fetch_notes_commit() {
 # answers_without_notes <remote>: whether <remote> can be read and has no NOTES_BRANCH.
 answers_without_notes() {
   local found
-  found="$(git ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" && [ -z "${found}" ]
+  found="$(ask_remote "$1" ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}")" && [ -z "${found}" ]
 }
 
 # serves_notes <remote>: whether <remote> can be read and has NOTES_BRANCH.
 serves_notes() {
-  [ -n "$(git ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" ]
+  [ -n "$(ask_remote "$1" ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}")" ]
 }
 
 # notes_not_stored_line <remote>: prints that <remote> has the notes branch and this clone
@@ -860,6 +919,9 @@ PLAN_SITE_BUILD_START_MODULE="basstler.plan_site.build_start"
 # basstler.personal_notes.access: in a cloud session, prints how to attach a notes
 # repository other than the checkout's own when the session cannot reach it.
 NOTES_ACCESS_MODULE="basstler.personal_notes.access"
+# basstler.personal_notes.session_notes: follows origin's pointer and fetches the notes a
+# session starts with, printing a row for each thing session-start.sh says about them.
+SESSION_NOTES_MODULE="basstler.personal_notes.session_notes"
 # basstler.personal_notes.git_identity: prints where the notes branch records the
 # git identity of the account this session works as.
 GIT_IDENTITY_MODULE="basstler.personal_notes.git_identity"
@@ -1310,10 +1372,12 @@ basstler_install_command() {
 }
 
 # print_basstler_install_command: prints basstler_install_command's command on
-# one line, for a reader to run.
+# one line, for a reader to run: each word is quoted where a shell needs it.
 print_basstler_install_command() {
   basstler_install_command || return 1
-  printf '%s\n' "${BASSTLER_INSTALL_COMMAND[*]}"
+  local quoted
+  quoted="$(printf ' %q' "${BASSTLER_INSTALL_COMMAND[@]}")"
+  printf '%s\n' "${quoted# }"
 }
 
 # clone_basstler_release: clones the plugin's release into BASSTLER_WORKSPACE,
@@ -1717,14 +1781,13 @@ basstler_package_failure_line() {
     install-failed)
       printf 'could not install %s: %s - run: %s\n' "${BASSTLER_PACKAGE_REQUIREMENTS}" \
         "$(installer_error "${BASSTLER_INSTALL_OUTPUT}")" \
-        "${BASSTLER_INSTALL_COMMAND[*]}" ;;
+        "$(print_basstler_install_command)" ;;
     release-not-named)
       printf 'the plugin at %s names no release in its plugin.json, so there is no basstler package of its release to run - reinstall the plugin from the marketplace\n' \
         "${PLUGIN_ROOT}" ;;
     *)
-      basstler_install_command
       printf 'could not read what the basstler package requires for %s - run: %s\n' \
-        "${BASSTLER_PYTHON}" "${BASSTLER_INSTALL_COMMAND[*]}" ;;
+        "${BASSTLER_PYTHON}" "$(print_basstler_install_command)" ;;
   esac
 }
 
@@ -1815,8 +1878,7 @@ require_basstler_python() {
   fi
   if [ -n "${missing}" ]; then
     echo "The basstler package's requirements are not installed for ${BASSTLER_PYTHON}: ${missing}" >&2
-    basstler_install_command
-    echo "Start a new session, or run: ${BASSTLER_INSTALL_COMMAND[*]}" >&2
+    echo "Start a new session, or run: $(print_basstler_install_command)" >&2
     exit 1
   fi
 }

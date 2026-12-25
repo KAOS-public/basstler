@@ -98,6 +98,7 @@ def test_repository_rejects_a_reference_that_is_not_owner_and_name(malformed: st
     [
         f"{GitHubAddress.WEB}/{REPOSITORY.full_name}.git",
         f"{GitHubAddress.WEB}/{REPOSITORY.full_name}",
+        f"{GitHubAddress.WEB}/{REPOSITORY.full_name}.git/",
         f"git@{GITHUB_HOST}:{REPOSITORY.full_name}.git",
         f"http://127.0.0.1:41729/git/{REPOSITORY.full_name}",
     ],

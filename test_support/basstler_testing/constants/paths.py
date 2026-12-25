@@ -573,6 +573,11 @@ class DatasetLocation(PathEnumeration):
     Prints a path as the bash running it writes it.
     """
 
+    SELF_NAMING_SCRIPT = DIRECTORY / "naming-itself.sh"
+    """
+    Prints the path it was started by.
+    """
+
     STUBS = DIRECTORY / "stubs"
     """
     Executables copied onto a scratch ``PATH`` to stand in for a real ``gh``, ``curl`` or

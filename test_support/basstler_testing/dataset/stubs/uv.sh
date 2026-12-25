@@ -62,7 +62,7 @@ if [ "${1:-}" = "sync" ] && [ "${2:-}" = "--frozen" ] && [ "${3:-}" = "--package
     printf '\nhint: stub uv ends with a hint, as uv does\n' >&2
     exit "${STATUS}"
   fi
-  echo "Installed $7"
+  echo "Installed $7 into ${UV_PROJECT_ENVIRONMENT:-}"
   exit 0
 fi
 

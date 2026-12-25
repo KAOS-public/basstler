@@ -10,7 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from importlib.metadata import version
@@ -22,7 +22,12 @@ from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.document_references import CitedNames, ShippedModules
-from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.commands import (
+    GitCommandFailed,
+    GitCommandRunner,
+    RemoteSubcommand,
+)
+from basstler.git.environment import GitVariable
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import Repository
 from basstler.locations import (
@@ -36,7 +41,7 @@ from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocati
 from basstler.setup.locations import SetupPluginLocation
 from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
-from basstler.personal_notes import access, git_identity
+from basstler.personal_notes import access, git_identity, session_notes
 import basstler.github
 import basstler.playbook.session_start
 import basstler_testing
@@ -872,6 +877,154 @@ def test_a_pointer_removed_from_origin_returns_the_notes_to_origin(
     )
 
 
+# %% the notes fetched in the shell, where the package cannot fetch them
+
+
+def follow_the_pointer(repository: ScratchRepository) -> None:
+    """
+    Leave origin's pointer as it is: naming the repository that holds the notes.
+
+    :param repository: The scratch repository.
+    """
+
+
+def point_origin_at_itself(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    point_origin_at(repository, str(repository.work_remote_path))
+
+
+def point_origin_nowhere(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    repository.publish_origin_notes_branch(
+        files={ProjectLocation.NOTES_REPOSITORY_POINTER: ""}
+    )
+
+
+def point_back_to_origin(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    repository.update_notes_branch_file(
+        relative_path=ProjectLocation.NOTES_REPOSITORY_POINTER,
+        content=repository.notes_repository_pointer(
+            repository=str(repository.work_remote_path)
+        ),
+    )
+
+
+def put_a_credential_in_the_pointer(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    url = f"https://user:{POINTER_TOKEN}@notes.example/owner/notes"
+    point_origin_at(repository, url)
+    repository.run_git(
+        "config",
+        repository.url_rewriting_key(replacement=str(repository.notes_remote_path)),
+        url,
+    )
+
+
+def configure_the_remote_of_the_notes(repository: ScratchRepository) -> None:
+    """
+    Name the notes remote, while origin's pointer names an empty repository.
+
+    :param repository: The scratch repository.
+    """
+    empty = initialize_bare_repository(repository.project_root.parent / "empty")
+    point_origin_at(repository, str(empty))
+    repository.resolve_notes_remote_to()
+
+
+def replace_the_pointer_by_notes(repository: ScratchRepository) -> None:
+    """
+    Follow the pointer in one session start, and keep the notes on origin from then on.
+
+    :param repository: The scratch repository.
+    """
+    run_session_start(repository)
+    repository.publish_origin_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "origin's own notes\n"}
+    )
+
+
+@dataclass(frozen=True, kw_only=True)
+class NotesOfASessionStart:
+    """
+    What a session start did with the notes it fetched.
+    """
+
+    rows: str
+    """
+    The summary's rows on the notes and on their repository.
+    """
+
+    local_instructions: str
+    """
+    What it wrote into the project's local instructions.
+    """
+
+    remote: str
+    """
+    The remote every later read and write of the notes uses.
+    """
+
+    @classmethod
+    def from_run_in(cls, *, repository: ScratchRepository) -> NotesOfASessionStart:
+        """
+        :param repository: The scratch repository to run a session start in.
+        :return: What it did there.
+        """
+        result = run_session_start(repository)
+        assert result.returncode == 0, result.stderr
+        return cls(
+            rows=result.stdout.partition(f"  {SummaryLine.CITED_NAMES}:")[0],
+            local_instructions=TextFile(
+                path=repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+            ).read(),
+            remote=repository.configuration_value(
+                variable_name=ConfigurationVariable.NOTES_REMOTE
+            ),
+        )
+
+
+@pytest.mark.parametrize(
+    "arrange",
+    [
+        follow_the_pointer,
+        point_origin_at_itself,
+        point_origin_nowhere,
+        point_back_to_origin,
+        put_a_credential_in_the_pointer,
+        configure_the_remote_of_the_notes,
+        replace_the_pointer_by_notes,
+    ],
+    ids=lambda arrange: arrange.__name__,
+)
+def test_the_shell_does_with_a_pointer_what_the_package_does(
+    pointing_origin: ScratchRepository, arrange: Callable[[ScratchRepository], None]
+):
+    """
+    A session start before the package's first install follows, refuses and reports a
+    pointer the same way. The shell runs first, so nothing the package left helps it.
+    """
+    declare_playbook(pointing_origin, PlaybookSnippet.EMPTY)
+    arrange(pointing_origin)
+    pointing_origin.replace_package_module(
+        module=session_notes, stand_in=DatasetLocation.MODULE_FAILING_TO_IMPORT_STUB
+    )
+    in_the_shell = NotesOfASessionStart.from_run_in(repository=pointing_origin)
+    pointing_origin.replace_package_module(
+        module=session_notes, stand_in=Path(session_notes.__file__)
+    )
+
+    assert in_the_shell == NotesOfASessionStart.from_run_in(repository=pointing_origin)
+
+
 # %% the plan line
 
 
@@ -1292,6 +1445,39 @@ def test_plans_with_nothing_landed_are_left_as_they_were(
         path=published_manifest(session_start_repository, unlanded.identifier)
     )
     assert saved == unlanded
+
+
+def test_recording_merged_items_fetches_the_notes_no_second_time(
+    session_start_repository: ScratchRepository,
+    tracked_plan: LandedItemsPlan,
+    tmp_path: Path,
+):
+    """
+    They start from the notes the session start has just fetched.
+    """
+    trace = tmp_path / "git-programs"
+
+    result = publish_tracked_plan_and_run(
+        session_start_repository,
+        tracked_plan.manifest,
+        tmp_path,
+        {
+            PullRequestStubVariable.RECORDING: (
+                DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
+            ),
+            GitVariable.TRACE_PROGRAMS: trace.as_posix(),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    fetches_of_notes = [
+        line
+        for line in TextFile(path=trace).read().splitlines()
+        if " start " in line
+        and f" {RemoteSubcommand.FETCH} " in line
+        and f"refs/heads/{ScratchBranch.PERSONAL_NOTES}" in line
+    ]
+    assert len(fetches_of_notes) == 1
 
 
 def test_unread_pull_requests_are_reported_and_leave_the_plan_as_it_was(

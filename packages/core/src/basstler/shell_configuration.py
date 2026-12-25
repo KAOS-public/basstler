@@ -37,6 +37,13 @@ class FetchedBranchReference(StrEnum):
     shell configuration's ``PERSONAL_NOTES_REFERENCE``.
     """
 
+    NOTES_REPOSITORY_POINTER = "refs/basstler/notes-repository-pointer"
+    """
+    Origin's notes branch, as session start last fetched it to read the pointer to the
+    notes' own repository; the shell configuration's
+    ``NOTES_REPOSITORY_POINTER_REFERENCE``.
+    """
+
     def file_at(self, *, path: str | PurePath) -> str:
         """
         :param path: A file's path relative to the branch's root.
@@ -84,11 +91,6 @@ class ShellConfigurationFunction(StrEnum):
     """
     Prints the commit identity the personal-notes branch records, as its name and email
     separated by a tab.
-    """
-
-    PERSONAL_NOTES_REMOTE = "personal_notes_remote"
-    """
-    Prints the remote name or URL the personal-notes branch lives on.
     """
 
     RECORD_BASSTLER_PROJECT = "record_basstler_project"
@@ -361,13 +363,8 @@ class PersonalNotesSettingSpecification:
         :return: The value session start last recorded from the pointer, or ``None``
             when it recorded none that names a repository.
         """
-        if self.pointer_record is None:
-            return None
-        common_directory = git_value(project_root, "rev-parse", "--git-common-dir")
-        if common_directory is None:
-            return None
-        record = Path(project_root, common_directory) / self.pointer_record
-        if not record.is_file():
+        record = self.pointer_record_file(project_root=project_root)
+        if record is None or not record.is_file():
             return None
         recorded = TextFile(path=record).read().strip()
         configured_url = git_value(
@@ -377,6 +374,19 @@ class PersonalNotesSettingSpecification:
             configured_url=configured_url
         )
         return recorded if is_followed else None
+
+    def pointer_record_file(self, *, project_root: Path) -> Path | None:
+        """
+        :param project_root: The clone session start follows the pointer in.
+        :return: The file :attr:`pointer_record` is in that clone, ``None`` for a
+            setting no pointer names and outside a repository.
+        """
+        if self.pointer_record is None:
+            return None
+        common_directory = git_value(project_root, "rev-parse", "--git-common-dir")
+        if common_directory is None:
+            return None
+        return Path(project_root, common_directory) / self.pointer_record
 
 
 class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):
