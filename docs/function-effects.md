@@ -14,65 +14,79 @@ and its assumptions. `--detail` adds those. On click, half of the short descript
 at most 31 lines and nine of ten at most 236, where nine of ten detailed ones have up to
 2,706.
 
-The functions are read again for each question, which takes between 4 and 64
-seconds for every 10,000 lines of the commit: about eight minutes on basstler itself.
+The functions are read again for each question. That took between 4 and 61 seconds for every
+10,000 lines of the nine projects below. On basstler as of commit `46ec1308` it took 23
+minutes, as a few long functions of this analysis itself take most of the time.
 
 ## How far to trust it
 
-An independent judge wrote 40 small programs with the expected facts first, then checked
-30 functions of basstler and ten questions. The verdict was *not trustworthy yet as
-stated*. No fact told as proved was false, and three claims fell:
+Two independent judges tried to make it state something false. Both said: *not trustworthy
+yet as stated*. Every example they said must be corrected is corrected since, but no
+independent judge has checked the last corrections. One relative of a corrected fault is
+known to be left: a generator inside a collection can still run without being told.
 
-- An assumed fact could be false: `UndeclaredDistribution` and `NoneType` were said to be
-  raised by functions that never raise them. Corrected, but 723 functions are still said to
-  raise `UndeclaredDistribution`, which nobody checked.
-- "Does not change" could be false without a warning: `apply(items, print)` was said to
-  change no streams. Corrected.
-- The table of real runs counted some things several times. Corrected below.
+| | First judge | Second judge |
+|---|---|---|
+| What was asked | 40 small programs, 30 functions of basstler | 301 statements about new programs, 10 functions of basstler |
+| Wrong without a warning | `apply(items, print)` was said to change no streams | 14 of the 301 |
+| False facts told as assumed | `UndeclaredDistribution` and `NoneType` raised by functions that never do | 4 of the 301, and `UndeclaredDistribution` again in all 10 functions |
+| False facts told as proved | 0 | 2, both of a step after `os._exit(0)` |
+| Undecided | 54 functions with open steps | 70 of the 301 |
 
-A method of a parent class is told as doing what any child's method does, unless the
-function creates the object itself. So "who reaches this function" counts every child.
+The second judge found these causes. Each is corrected, with a failing test first:
 
-After the corrections everything was measured again, with what counts as a win and as a loss
-[written down first](../test_support/basstler_testing/dataset/code-catalogue/judged/second/criteria.md):
+- A decorated function did not tell what its decorator does. It is now open.
+- A generator or a `map` kept in a field, a parameter or a default ran where nobody was
+  told. Now the function looping over it tells what it runs, or is open.
+- `sys.path = []` was not told as a change of the interpreter.
+- A mapping with keys of one class was taken for a mapping with keys of any class.
+- `super()` and `cls()` on an object of known class counted every child's method.
+- Steps after `os._exit(0)` were told as proved. They are no longer told.
 
-| Measured | Result |
+Asked again, its 14 silent faults and its 4 false facts are gone. 590 functions are now said to
+raise `UndeclaredDistribution`, no longer 1,163; nobody checked those. What still differs are two
+of its own expectations, which it calls its error. This second asking is not independent.
+
+What counts as a win and as a loss was
+[written down before the runs](../test_support/basstler_testing/dataset/code-catalogue/judged/second/criteria.md):
+
+| Measured before the second judge | Result |
 |---|---|
 | Nine projects, first run | *Loss.* 4 uses of files, environment and processes were missed, no fewer than before. |
 | Nine projects, after one more correction | *Win.* 1 is missed, and no other number of missed things grew. |
-| The judge's 40 programs | *Win.* Four descriptions changed, each from wrong to right. |
-| 20 new programs with 288 statements, first run | *Loss.* 1 was wrong without a warning, none was a false fact, 68 were undecided. |
+| The first judge's 40 programs | *Win.* Four descriptions changed, each from wrong to right. |
+| 20 new programs with 288 statements, first run | *Loss.* 219 were right, 68 undecided, 1 was wrong without a warning, none was a false fact. |
 | Size of the answers | *Win.* |
 
-Both losses had one cause: `os.environ` passed to a parameter annotated `Mapping`. The
-first correction told the caller only, not the function that reads it, and lost it in a
-field without an annotation. The 20 programs were asked again after the correction: 0 wrong
-and 69 undecided. That second number is not independent, as one of them led to the correction.
+Both losses had one cause, corrected since: `os.environ` passed to a parameter annotated
+`Mapping`. Asked again after all corrections, the 20 programs give 0 wrong and 69 undecided.
+That number is not independent either.
+
+A method of a parent class is told as doing what any child's method does, unless the
+function creates the object itself. So "who reaches this function" counts every child.
 
 A part of the outside world put into a list or a dictionary is not followed. While the
 commit does so anywhere, each use of something a collection holds is left open, if its
 annotation allows that part.
 
-The judge also compared ten questions about basstler with a text search and reading of
-less than two minutes:
+Both judges compared ten questions about basstler with a text search and reading of less
+than two minutes, and came to the same winners:
 
 | Question | Better answer from |
 |---|---|
 | Who can post to GitHub? | the catalogue |
 | Who reaches `GitCommandRunner.abandon`? | the catalogue, slightly |
 | Which functions write files? | the catalogue for indirect writers, the search for direct ones |
-| Which functions change nothing? | the catalogue, except for the `print` fault, corrected since |
+| Which functions change nothing? | the catalogue, except for the faults above, corrected since |
 | What raises `GitCommandFailed`? | the catalogue, with much noise; not verified |
 | What changes `CommitKnowledge.used_as_values`? | the search |
 | What uses the network? | the search |
-| What raises `UndeclaredDistribution`? | the search; the catalogue is wrong |
+| What raises `UndeclaredDistribution`? | the search; the catalogue was wrong |
 | What reads the environment? | the search |
 | What can `PlanSitePublication.run` change? | neither |
 
-The judge did not check the comparison with other tools, the five libraries named below,
-the tests said to have failed, whether the missed files and processes are real, and most
-of the 26 proved calls no run showed. The programs, their expected facts and the report are in
-`test_support/basstler_testing/dataset/code-catalogue/judged/`.
+Neither judge checked the comparison with other tools. The programs, their expected facts and
+the unedited reports are in `test_support/basstler_testing/dataset/code-catalogue/judged/`.
 
 ## What is told of a function
 
@@ -178,6 +192,11 @@ only, so each condition gives two queries: where it surely holds, and where it m
 - What inherits from a class only because `ABCMeta.register` says so.
 - That an object held by one thing is also held by another. A change of something a class
   or an argument holds is told of that holder, and stays undecided for every other name.
+- That a generator given straight to code of the commit may never be looped over. What it
+  runs is then told of the function making it, as assumed.
+- What a generator inside a list or a dictionary runs, once the collection is a field or an
+  argument: `Box([numbers()]).drain()` tells nothing of `numbers`, *without a warning*. The
+  answer only names the assumption "operations are plain".
 - Names a star import brings, and modules imported from a directory no `pyproject.toml`
   declares: they are unknown.
 
@@ -190,24 +209,23 @@ commit `ce65c7f7`.
 
 | Project | Calls seen | Missed | Assumption broken | Exceptions seen | Missed | Assumption broken | Argument changes seen | Missed | Assumption broken | Seconds for 10,000 lines |
 |---|---|---|---|---|---|---|---|---|---|---|
-| h11 | 537 | 0 | 0 | 44 | 0 | 0 | 123 | 0 | 0 | 35 |
-| click | 4,201 | 8 | 7 | 260 | 0 | 0 | 746 | 0 | 1 | 21 |
-| packaging | 4,599 | 1 | 110 | 192 | 0 | 2 | 510 | 0 | 4 | 15 |
-| itsdangerous | 234 | 0 | 0 | 22 | 0 | 0 | 35 | 0 | 0 | 4 |
-| idna | 1,271 | 0 | 0 | 117 | 0 | 0 | 70 | 0 | 0 | 17 |
-| tomlkit | 2,380 | 0 | 50 | 139 | 0 | 1 | 334 | 0 | 0 | 19 |
-| jinja2 | 3,263 | 4 | 33 | 200 | 0 | 3 | 793 | 0 | 4 | 64 |
+| h11 | 537 | 0 | 0 | 44 | 0 | 0 | 123 | 0 | 0 | 25 |
+| click | 4,201 | 1 | 3 | 260 | 0 | 0 | 746 | 0 | 1 | 26 |
+| packaging | 4,599 | 1 | 98 | 192 | 0 | 2 | 510 | 0 | 4 | 12 |
+| itsdangerous | 234 | 0 | 0 | 22 | 0 | 0 | 35 | 0 | 0 | 5 |
+| idna | 1,271 | 0 | 0 | 117 | 0 | 0 | 70 | 0 | 0 | 14 |
+| tomlkit | 2,380 | 0 | 50 | 139 | 0 | 1 | 334 | 0 | 0 | 21 |
+| jinja2 | 3,263 | 4 | 23 | 200 | 0 | 3 | 793 | 0 | 4 | 61 |
 | more-itertools | 1,599 | 1 | 65 | 238 | 0 | 8 | 101 | 0 | 6 | 4 |
-| basstler | 18,857 | 3 | 229 | 353 | 0 | 1 | 3,700 | 0 | 177 | 22 |
+| basstler | 18,857 | 3 | 212 | 353 | 0 | 1 | 3,700 | 0 | 168 | 19 |
 
 "Missed" means the facts said nothing, not even that a step is open. "Assumption broken"
 means the facts rest on "operations are plain", and an operator or a loop did run code of
 the commit. Functions a test puts in place of others are not counted. Neither are calls
 that code outside the commit makes, such as a test runner calling a test: of 16,223 of
-those, 17 were missed and 207 broke the assumption.
+those, 9 were missed and 200 broke the assumption.
 
-The misses in click come from tests replacing `sys.stdin` and from Python closing
-forgotten files. Those in jinja2 come from an annotation that is not true and from
+The miss in click comes from Python closing forgotten files. Those in jinja2 come from an annotation that is not true and from
 `weakref`. In two of the three misses in basstler, a test gives a function an object its
 annotation does not allow. In the third, a test replaces a method with a function of its
 own.
@@ -216,19 +234,19 @@ One quarter of the tests of basstler's own `basstler` package did not finish und
 tracer. Its tests that need a browser did not run, and 15 tests of the owner's words
 failed in this environment.
 
-Every call told as proved was looked for in the runs too. Of 14,885 such calls in
+Every call told as proved was looked for in the runs too. Of 14,886 such calls in
 functions that ran, 26 were not seen, and of 47 exceptions told as proved, one. In each
 case a test had replaced something, or an earlier step raised.
 
-Being told is far from being seen for assumed facts. The runs showed 19,048 of 24,572
-calls told as assumed in functions that ran, but only 944 of 26,757 exceptions. The runs
-cannot tell whether the others are false, as tests do not take every branch. The judge
-found false ones in 10 of the 30 functions read by hand.
+Being told is far from being seen for assumed facts. The runs showed 18,989 of 24,476
+calls told as assumed in functions that ran, but only 944 of 26,222 exceptions. The runs
+cannot tell whether the others are false, as tests do not take every branch. The first
+judge found false ones in 10 of the 30 functions read by hand.
 
 Of 13,041 uses of files, the environment and processes, 1 was missed, in
-`ParsedSource.tree`, and 11 broke the assumption.
+`ParsedSource.tree`, and 7 broke the assumption.
 
-The price is silence. Something is left open in 60 to 80 of 100 functions, and in 99 of
+The price is silence. Something is left open in 67 to 83 of 100 functions, and in 99 of
 100 in idna. On basstler most open steps come from five libraries: pydantic, PyYAML,
 jinja2, rustworkx and `urllib.request` of the standard library.
 
@@ -249,5 +267,8 @@ some, and tells nothing of changes and exceptions.
 
 ## Next step
 
-Describe the libraries that leave the most steps open, starting with pydantic. Before that,
-a second judge checks the claims above.
+Keep the facts of a commit, and read only the files that changed again. Every question now
+waits for the whole commit to be read. The second judge named this as the first of the things that
+would make a developer use the tool weekly, and expects 8 of 100 to do so today.
+
+After that, describe the libraries that leave the most steps open, starting with pydantic.
