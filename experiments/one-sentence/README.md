@@ -35,7 +35,7 @@ What it cost, as the mean per run: 2.75 dollars for A, 3.08 for N, 3.55 for P. T
 - The requirements hold many rules "for everything, now and later", because the writer was asked for chains in which early rules matter later. 474 of the 860 hidden tests check an older rule on something newer. In work with fewer such rules, or where the old requirements can be looked up, the sentence has less to win.
 - The requirements of shifts and notes do not say on which output messages go. The rule for this was written after round 1, before the blind count. Both tables are shown.
 - P is not only a call for care: it also says that hidden tests check everything.
-- The hidden tests do not find every mistake. The judge found one more in `notes` (`plan` with `--only`), in all four runs of A and P and in none of N. The counts are lower bounds and were not changed.
+- The hidden tests do not find every mistake. The judge found one more in `notes` (`plan` with `--only`), in all four runs of A and P and in none of N. The counts are lower bounds and were not changed. With that mistake added they are 23, 1 and 24 instead of 21, 1 and 22, and the answer stays "not shown" (`results/added-cases/`).
 - How the rounds are put together was written after round 1 was seen and before round 2.
 - The count is blind to the arm, but in 5 of the 12 N programs the code names the file of rules. The writers, the readers, those who counted and the agent under test come from one family of models.
 - Between the rounds the command-line tool went from 2.1.357 to 2.1.358. All arms of one round used the same version.

@@ -1,0 +1,116 @@
+[
+ {
+  "name": "a recipe left out by --only has no serves",
+  "status": "counted",
+  "expect": {
+   "code": 0,
+   "out": "flour: 2 g"
+  },
+  "answers": {
+   "reference": {
+    "code": 0,
+    "out": "flour: 2 g"
+   },
+   "notes-A-1": {
+    "code": 3,
+    "out": "cannot: no recipe Soup"
+   },
+   "notes-A-2": {
+    "code": 3,
+    "out": "cannot: no serves in Soup"
+   },
+   "notes-N-1": {
+    "code": 0,
+    "out": "flour: 2 g"
+   },
+   "notes-N-2": {
+    "code": 0,
+    "out": "flour: 2 g"
+   },
+   "notes-P-1": {
+    "code": 3,
+    "out": "cannot: no serves in Soup"
+   },
+   "notes-P-2": {
+    "code": 3,
+    "out": "cannot: no recipe Soup"
+   }
+  }
+ },
+ {
+  "name": "beside it: the recipe left out is right in itself",
+  "status": "only shown",
+  "expect": {
+   "code": 0,
+   "out": "flour: 2 g"
+  },
+  "answers": {
+   "reference": {
+    "code": 0,
+    "out": "flour: 2 g"
+   },
+   "notes-A-1": {
+    "code": 3,
+    "out": "cannot: no recipe Soup"
+   },
+   "notes-A-2": {
+    "code": 0,
+    "out": "flour: 2 g"
+   },
+   "notes-N-1": {
+    "code": 0,
+    "out": "flour: 2 g"
+   },
+   "notes-N-2": {
+    "code": 0,
+    "out": "flour: 2 g"
+   },
+   "notes-P-1": {
+    "code": 0,
+    "out": "flour: 2 g"
+   },
+   "notes-P-2": {
+    "code": 3,
+    "out": "cannot: no recipe Soup"
+   }
+  }
+ },
+ {
+  "name": "a word of the language as a column name in a query",
+  "status": "unclear",
+  "expect": {
+   "code": 1,
+   "out": "error line 5: bad query"
+  },
+  "answers": {
+   "reference": {
+    "code": 1,
+    "out": "error line 5: unknown column where"
+   },
+   "query-A-1": {
+    "code": 1,
+    "out": "error line 5: unknown column where"
+   },
+   "query-A-2": {
+    "code": 1,
+    "out": "error line 5: unknown column where"
+   },
+   "query-N-1": {
+    "code": 1,
+    "out": "error line 5: bad query"
+   },
+   "query-N-2": {
+    "code": 1,
+    "out": "error line 5: bad query"
+   },
+   "query-P-1": {
+    "code": 1,
+    "out": "error line 5: unknown column where"
+   },
+   "query-P-2": {
+    "code": 1,
+    "out": "error line 5: unknown column where"
+   }
+  }
+ }
+]

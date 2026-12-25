@@ -91,6 +91,10 @@ out, and both `query` runs answer `unknown column where` for a word of the langu
 query`. No hidden test asks for either. So the lines also show two mistakes, in two runs each, that the tests missed.
 This is a judgement on the wording of the requests.
 
+*Corrected later:* the `query` case is open, not a mistake. Request 1 can also be read as a promise about the input, and
+the reference program has no check either. So the lines show one missed mistake, in two runs, and the judge of
+`one-sentence` had already found it. All three ways were run on both cases: `one-sentence/results/added-cases/`.
+
 ## Does a simple way do the same?
 
 Yes, as far as the saved runs go, and with less work. An agent that has every earlier request has no reason for most of
@@ -111,6 +115,7 @@ earlier requests are there but were not shown.
 
 ## What limits this
 
+- The 716 marks were made in one quick pass of about two minutes, by one reader.
 - The one reader wrote the requests with rules that hold for everything later, knew where they bite, and had read
   summaries of the mistakes. That 40 of 40 named mistakes were also caught shows that the lines hold enough to find
   them. It does not show that another person, or a program, would.
