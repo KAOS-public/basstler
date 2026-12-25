@@ -203,6 +203,7 @@ class UnderwayWork:
         self.git.run(
             "push",
             GitOption.QUIET,
+            GitOption.END_OF_OPTIONS,
             self.remote,
             f"{fetched.local_reference}:{branch.reference}",
         )

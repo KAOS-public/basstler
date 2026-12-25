@@ -108,7 +108,7 @@ def test_notes_are_fetched_while_another_session_fetches_them(notes_repository):
 
     assert (
         branch.git.read_file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES, path=str(NOTES_FILE)
+            commit=FetchedBranchReference.PERSONAL_NOTES, path=NOTES_FILE.as_posix()
         )
         == "second"
     )

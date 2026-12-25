@@ -226,6 +226,11 @@ class FileMode(IntEnum):
     A directory everyone can list and enter but no one can add to or delete from.
     """
 
+    READ_ONLY_FILE = 0o444
+    """
+    A file everyone can read but no one can write to.
+    """
+
 
 class InterpreterName(StrEnum):
     """
@@ -271,6 +276,38 @@ class MeanwhileHookVariable(StrEnum):
     """
 
 
+class AnotherSessionStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git_with_another_session.sh`` reads.
+    """
+
+    NOTES_BRANCH = "NOTES_BRANCH_OF_ANOTHER_SESSION"
+    """
+    The notes branch the other session fetches from ``origin``.
+    """
+
+    FETCHED_NOTES_REFERENCE = "FETCHED_NOTES_REFERENCE"
+    """
+    The reference every session of the clone fetches it into.
+    """
+
+
+class FailingFetchStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git_failing_one_fetch.sh`` reads.
+    """
+
+    FAILING_FETCH = "FAILING_FETCH"
+    """
+    Which fetch from ``origin`` fails, counted from one.
+    """
+
+    FETCH_COUNT_FILE = "FETCH_COUNT_FILE"
+    """
+    The file the stub keeps the number of those fetches in.
+    """
+
+
 class BashStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/bash.sh`` reads.
@@ -293,6 +330,17 @@ class ShellExitStatus(IntEnum):
     """
 
 
+class SessionStartStepVariable(StrEnum):
+    """
+    The environment variables the session-start steps of the tests read.
+    """
+
+    CHECKED_FILE = "BASSTLER_TESTING_CHECKED_FILE"
+    """
+    The file a check says whether it is there.
+    """
+
+
 class CheckSetupStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/check_setup_fails.sh`` reads.
@@ -306,6 +354,17 @@ class CheckSetupStubVariable(StrEnum):
     STATUS = "STUB_CHECK_SETUP_STATUS"
     """
     The status the stub exits with.
+    """
+
+
+class GitStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/old_git.sh`` reads.
+    """
+
+    GIT = "STUB_GIT"
+    """
+    The git each run is handed to.
     """
 
 

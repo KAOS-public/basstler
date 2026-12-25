@@ -5,6 +5,8 @@ waits through.
 
 from __future__ import annotations
 
+import pytest
+
 from basstler.git.commands import IntegrationStrategy, ProposedPush, PushLease
 from basstler.maintenance.restack_procedure import restack
 from basstler.maintenance.restack_steps import (
@@ -14,6 +16,7 @@ from basstler.maintenance.restack_steps import (
 from basstler.stack.model import PullRequest
 
 from basstler_testing.constants.stack import RemoteName, StackBranch
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.github.pull_request_samples import StackPullRequestNumber
 from basstler_testing.maintenance.fork import (
@@ -264,6 +267,41 @@ def test_a_replacement_that_conflicts_falls_back_to_merging_onto_the_tip(
     )
     assert fork.label_writes == []
     assert fork.comments == []
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_git_that_cannot_try_a_merge_keeps_it_and_restacks_onto_the_tip(
+    fork_checkout: ForkCheckout,
+):
+    """
+    Whether the merge is superseded is not known, which stops neither branch.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-parent-file", content="the parent moved\n"
+    )
+    restack_once(fork_checkout)
+    first_merge = fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-parent-file", content="it moved again\n"
+    )
+    fork_checkout.commit_on(
+        branch=UPSTREAM_BASE, name="a-base-file", content="the base moved\n"
+    )
+
+    outcomes = restack_once(fork_checkout)
+
+    assert {branch: outcome.outcome for branch, outcome in outcomes.items()} == {
+        StackBranch.PARENT: RestackOutcome.PUSHED,
+        StackBranch.CHILD: RestackOutcome.PUSHED,
+    }
+    for commit in (first_merge, f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"):
+        assert fork_checkout.git.contains(
+            candidate=commit, descendant=f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
+        )
 
 
 def test_a_conflicting_replacement_falls_back_to_the_next_shallower_one(
