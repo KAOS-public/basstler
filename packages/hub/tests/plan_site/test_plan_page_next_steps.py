@@ -4,6 +4,7 @@ Tests for :mod:`basstler.plan_site.plan_page`: which items the page lists as nex
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
 
 from basstler.github.pull_request_state import (
@@ -131,6 +132,29 @@ def test_dependency_free_not_started_item_is_ready_to_start():
     renderer = make_renderer(items)
     summary = renderer.render().overview
     assert summary.ready_to_start == ["a"]
+
+
+def test_not_started_item_with_a_recorded_blocker_is_not_ready_to_start():
+    """
+    What it waits for is no plan item, so only its blocker says that it waits.
+    """
+    waiting = replace(
+        item("a", ItemStatus.NOT_STARTED),
+        blockers=["A release of a library that carries the fix."],
+    )
+    assert make_renderer([waiting]).render().overview.ready_to_start == []
+
+
+def test_not_started_item_with_a_recorded_blocker_is_recheck_candidate():
+    """
+    One of its dependencies being ready is a reason to look at its blocker again.
+    """
+    waiting = replace(
+        item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
+        blockers=["A release of a library that carries the fix."],
+    )
+    overview = make_renderer([item("a", ItemStatus.DONE), waiting]).render().overview
+    assert overview.blocker_maybe_cleared == ["b"]
 
 
 def test_no_item_of_a_handed_over_plan_is_ready_to_start():
