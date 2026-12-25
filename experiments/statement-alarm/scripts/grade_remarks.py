@@ -53,6 +53,7 @@ def grade(case):
         return case["key"], "kept"
     remarks = []
     files = [runs / f"{case['key']}-{arm}.json" for arm in ARMS]
+    files = [f for f in files if not f.with_suffix(".none").exists()]
     if missing := [f.name for f in files if not f.exists()]:
         raise FileNotFoundError(f"no valid run yet: {missing}")
     for file in files:

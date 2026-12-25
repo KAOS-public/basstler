@@ -1,0 +1,443 @@
+{
+ "case": "django-4bbc27c",
+ "functions touched": [
+  "`BaseDatabaseOperations.conditional_expression_supported_in_where_clause` in `django/db/backends/base/operations.py`",
+  "`DatabaseOperations.conditional_expression_supported_in_where_clause` in `django/db/backends/oracle/operations.py`",
+  "`DatabaseOperations.conditional_expression_supported_in_where_clause` in `django/db/backends/mysql/operations.py`",
+  "`Lookup.as_oracle` in `django/db/models/lookups.py`"
+ ],
+ "described": [
+  "`BaseDatabaseOperations.conditional_expression_supported_in_where_clause` in `django/db/backends/base/operations.py`",
+  "`DatabaseOperations.conditional_expression_supported_in_where_clause` in `django/db/backends/oracle/operations.py`",
+  "`DatabaseOperations.conditional_expression_supported_in_where_clause` in `django/db/backends/mysql/operations.py`",
+  "`Lookup.as_oracle` in `django/db/models/lookups.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "BaseDatabaseOperations.conditional_expression_supported_in_where_clause",
+   "situation": "Any argument is passed: a boolean column, a boolean Value, a non-conditional Value, or a value that is not an expression (None).",
+   "outcome": "It returns True for all of them, without rejecting or inspecting the input.",
+   "check": "from django.db import models\nfrom django.db.backends.base.operations import BaseDatabaseOperations\nfrom django.db.models.expressions import Col\n\n\ndef test_base_accepts_everything():\n    ops = BaseDatabaseOperations(connection=None)\n    field = models.BooleanField()\n    field.set_attributes_from_name(\"flag\")\n    for value in (Col(\"t\", field), models.Value(True), models.Value(1), None, object()):\n        assert ops.conditional_expression_supported_in_where_clause(value) is True\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_base_accepts_everything _________________________\ntest_one_statement.py:11: in test_base_accepts_everything\n    assert ops.conditional_expression_supported_in_where_clause(value) is True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_base_accepts_everything - AttributeError: ...\n1 failed in 1.23s\n"
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "BaseDatabaseOperations.conditional_expression_supported_in_where_clause",
+   "situation": "A backend that does not override the method (such as SQLite) compiles the negation of a boolean column, or an Exact lookup of that column against False.",
+   "outcome": "The column is used directly as a predicate with a NOT prefix. It is not compared to a value or wrapped in CASE WHEN.",
+   "check": "import django\nfrom django.conf import settings\n\nsettings.configure(\n    DATABASES={\"default\": {\"ENGINE\": \"django.db.backends.sqlite3\", \"NAME\": \":memory:\"}}\n)\ndjango.setup()\n\nfrom django.db import models\n\n\nclass Thing(models.Model):\n    flag = models.BooleanField()\n\n    class Meta:\n        app_label = \"checks\"\n\n\ndef test_bare_negated_predicate():\n    for queryset in (\n        Thing.objects.filter(~models.ExpressionWrapper(models.F(\"flag\"), output_field=models.BooleanField())),\n        Thing.objects.filter(flag=False),\n    ):\n        where = str(queryset.query).split(\" WHERE \")[1]\n        assert where.startswith(\"NOT \"), where\n        assert \"CASE\" not in where and \"=\" not in where, where\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_bare_negated_predicate __________________________\ntest_one_statement.py:25: in test_bare_negated_predicate\n    assert where.startswith(\"NOT \"), where\nE   AssertionError: CASE WHEN \"checks_thing\".\"flag\" = 0 THEN 1 ELSE 0 END = True\nE   assert False\nE    +  where False = <built-in method startswith of str object at 0x7f6c0c1e89d0>('NOT ')\nE    +    where <built-in method startswith of str object at 0x7f6c0c1e89d0> = 'CASE WHEN \"checks_thing\".\"flag\" = 0 THEN 1 ELSE 0 END = True'.startswith\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_bare_negated_predicate - AssertionError: C...\n1 failed in 1.46s\n"
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "DatabaseOperations.conditional_expression_supported_in_where_clause (oracle)",
+   "situation": "The argument is an Exists, a Lookup instance or a WhereNode.",
+   "outcome": "It returns True, so callers may use it as a predicate without comparing it to True.",
+   "check": "import sys\nfrom unittest import mock\n\ntry:\n    import oracledb  # noqa: F401\nexcept ImportError:\n    sys.modules[\"oracledb\"] = mock.MagicMock()\n\nimport django\nfrom django.conf import settings\n\nsettings.configure()\ndjango.setup()\n\nfrom django.db import models\nfrom django.db.backends.oracle import base  # noqa: F401\nfrom django.db.backends.oracle.operations import DatabaseOperations\nfrom django.db.models.lookups import GreaterThan\nfrom django.db.models.sql.where import WhereNode\n\n\nclass Thing(models.Model):\n    class Meta:\n        app_label = \"checks\"\n\n\ndef test_predicates_supported():\n    ops = DatabaseOperations(connection=None)\n    for expr in (\n        models.Exists(Thing.objects.all()),\n        GreaterThan(models.Value(2), 1),\n        WhereNode(),\n    ):\n        assert ops.conditional_expression_supported_in_where_clause(expr) is True\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________ test_predicates_supported ___________________________\ntest_one_statement.py:34: in test_predicates_supported\n    assert ops.conditional_expression_supported_in_where_clause(expr) is True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_predicates_supported - AttributeError: 'No...\n1 failed in 1.18s\n"
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "DatabaseOperations.conditional_expression_supported_in_where_clause (oracle)",
+   "situation": "The argument is a boolean-valued expression that is not a predicate, such as a BooleanField column, Value(True) or a Func with a BooleanField output.",
+   "outcome": "It returns False, so callers must compare it to a value or leave it unwrapped by CASE WHEN.",
+   "check": "import sys\nfrom unittest import mock\n\ntry:\n    import oracledb  # noqa: F401\nexcept ImportError:\n    sys.modules[\"oracledb\"] = mock.MagicMock()\n\nfrom django.db import models\nfrom django.db.backends.oracle import base  # noqa: F401\nfrom django.db.backends.oracle.operations import DatabaseOperations\nfrom django.db.models.expressions import Col\n\n\ndef test_boolean_values_not_supported():\n    ops = DatabaseOperations(connection=None)\n    field = models.BooleanField()\n    field.set_attributes_from_name(\"flag\")\n    for expr in (\n        Col(\"t\", field),\n        models.Value(True),\n        models.Func(function=\"F\", output_field=models.BooleanField()),\n    ):\n        assert ops.conditional_expression_supported_in_where_clause(expr) is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_boolean_values_not_supported _______________________\ntest_one_statement.py:24: in test_boolean_values_not_supported\n    assert ops.conditional_expression_supported_in_where_clause(expr) is False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_boolean_values_not_supported - AttributeEr...\n1 failed in 1.35s\n"
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "DatabaseOperations.conditional_expression_supported_in_where_clause (oracle)",
+   "situation": "The argument is a boolean ExpressionWrapper, including a negation made with ~, around another expression at any depth.",
+   "outcome": "The answer is the one for the innermost wrapped expression: True around a lookup, False around a boolean value.",
+   "check": "import sys\nfrom unittest import mock\n\ntry:\n    import oracledb  # noqa: F401\nexcept ImportError:\n    sys.modules[\"oracledb\"] = mock.MagicMock()\n\nfrom django.db import models\nfrom django.db.backends.oracle import base  # noqa: F401\nfrom django.db.backends.oracle.operations import DatabaseOperations\nfrom django.db.models.lookups import GreaterThan\n\n\ndef test_wrapper_delegates():\n    check = DatabaseOperations(None).conditional_expression_supported_in_where_clause\n\n    def wrap(expr):\n        return models.ExpressionWrapper(expr, output_field=models.BooleanField())\n\n    lookup = GreaterThan(models.Value(2), 1)\n    value = models.Value(True)\n    assert check(wrap(wrap(lookup))) is True\n    assert check(~lookup) is True\n    assert check(wrap(wrap(value))) is False\n    assert check(~value) is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________________ test_wrapper_delegates ____________________________\ntest_one_statement.py:23: in test_wrapper_delegates\n    assert check(wrap(wrap(lookup))) is True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_wrapper_delegates - AttributeError: 'NoneT...\n1 failed in 1.45s\n"
+   }
+  },
+  {
+   "number": 6,
+   "at first": "passed",
+   "function": "DatabaseOperations.conditional_expression_supported_in_where_clause (oracle)",
+   "situation": "The argument is a RawSQL expression.",
+   "outcome": "It returns True only when its output_field is a BooleanField. With the default output_field it returns False.",
+   "check": "import sys\nfrom unittest import mock\n\ntry:\n    import oracledb  # noqa: F401\nexcept ImportError:\n    sys.modules[\"oracledb\"] = mock.MagicMock()\n\nfrom django.db import models\nfrom django.db.backends.oracle import base  # noqa: F401\nfrom django.db.backends.oracle.operations import DatabaseOperations\nfrom django.db.models.expressions import RawSQL\n\n\ndef test_rawsql():\n    check = DatabaseOperations(None).conditional_expression_supported_in_where_clause\n    boolean = RawSQL(\"1 = 1\", [], output_field=models.BooleanField())\n    assert check(boolean) is True\n    assert check(RawSQL(\"1 = 1\", [])) is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________________ test_rawsql __________________________________\ntest_one_statement.py:18: in test_rawsql\n    assert check(boolean) is True\n           ^^^^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_rawsql - AttributeError: 'NoneType' object...\n1 failed in 1.04s\n"
+   }
+  },
+  {
+   "number": 7,
+   "at first": "passed",
+   "function": "DatabaseOperations.conditional_expression_supported_in_where_clause (oracle)",
+   "situation": "The argument is not conditional or not an expression at all: None, a Python bool, an integer Value, or a non-boolean ExpressionWrapper around a lookup.",
+   "outcome": "It returns False without raising. Lookup.as_oracle relies on this to leave plain right-hand values unwrapped.",
+   "check": "import sys\nfrom unittest import mock\n\ntry:\n    import oracledb  # noqa: F401\nexcept ImportError:\n    sys.modules[\"oracledb\"] = mock.MagicMock()\n\nfrom django.db import models\nfrom django.db.backends.oracle import base  # noqa: F401\nfrom django.db.backends.oracle.operations import DatabaseOperations\nfrom django.db.models.lookups import GreaterThan\n\n\ndef test_non_conditional():\n    check = DatabaseOperations(None).conditional_expression_supported_in_where_clause\n    wrapper = models.ExpressionWrapper(\n        GreaterThan(models.Value(2), 1), output_field=models.IntegerField()\n    )\n    for value in (None, True, False, 1, [1, 2], models.Value(1), wrapper):\n        assert check(value) is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________________ test_non_conditional _____________________________\ntest_one_statement.py:21: in test_non_conditional\n    assert check(value) is False\n           ^^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_non_conditional - AttributeError: 'NoneTyp...\n1 failed in 1.19s\n"
+   }
+  },
+  {
+   "number": 8,
+   "at first": "passed",
+   "function": "DatabaseOperations.conditional_expression_supported_in_where_clause (mysql)",
+   "situation": "The argument is an Exists or a Lookup instance.",
+   "outcome": "It returns True, so it is used as a predicate without comparing it to True.",
+   "check": "import django\nfrom django.conf import settings\n\nsettings.configure()\ndjango.setup()\n\nfrom django.db import models\nfrom django.db.backends.mysql.operations import DatabaseOperations\nfrom django.db.models.lookups import GreaterThan\n\n\nclass Thing(models.Model):\n    class Meta:\n        app_label = \"checks\"\n\n\ndef test_predicates():\n    check = DatabaseOperations(None).conditional_expression_supported_in_where_clause\n    assert check(models.Exists(Thing.objects.all())) is True\n    assert check(GreaterThan(models.Value(2), 1)) is True\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_predicates ________________________________\ntest_one_statement.py:19: in test_predicates\n    assert check(models.Exists(Thing.objects.all())) is True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_predicates - AttributeError: 'NoneType' ob...\n1 failed in 1.06s\n"
+   }
+  },
+  {
+   "number": 9,
+   "at first": "passed",
+   "function": "DatabaseOperations.conditional_expression_supported_in_where_clause (mysql)",
+   "situation": "The argument is any other conditional expression: a boolean column, Value(True) or boolean RawSQL.",
+   "outcome": "It returns False, so these stay compared to a boolean value, which MySQL needs in order to use indexes.",
+   "check": "from django.db import models\nfrom django.db.backends.mysql.operations import DatabaseOperations\nfrom django.db.models.expressions import Col, RawSQL\n\n\ndef test_other_conditionals():\n    check = DatabaseOperations(None).conditional_expression_supported_in_where_clause\n    field = models.BooleanField()\n    field.set_attributes_from_name(\"flag\")\n    for expr in (\n        Col(\"t\", field),\n        models.Value(True),\n        RawSQL(\"1 = 1\", [], output_field=models.BooleanField()),\n    ):\n        assert check(expr) is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_other_conditionals ____________________________\ntest_one_statement.py:15: in test_other_conditionals\n    assert check(expr) is False\n           ^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_other_conditionals - AttributeError: 'None...\n1 failed in 1.17s\n"
+   }
+  },
+  {
+   "number": 10,
+   "at first": "passed",
+   "function": "DatabaseOperations.conditional_expression_supported_in_where_clause (mysql)",
+   "situation": "The argument is a WhereNode or a Q object.",
+   "outcome": "It returns False. This differs from Oracle, which returns True for a WhereNode.",
+   "check": "from django.db.backends.mysql.operations import DatabaseOperations\nfrom django.db.models import Q\nfrom django.db.models.sql.where import WhereNode\n\n\ndef test_where_node_and_q():\n    check = DatabaseOperations(None).conditional_expression_supported_in_where_clause\n    assert check(WhereNode()) is False\n    assert check(Q(a=1)) is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________________ test_where_node_and_q _____________________________\ntest_one_statement.py:8: in test_where_node_and_q\n    assert check(WhereNode()) is False\n           ^^^^^^^^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_where_node_and_q - AttributeError: 'NoneTy...\n1 failed in 1.15s\n"
+   }
+  },
+  {
+   "number": 11,
+   "at first": "passed",
+   "function": "DatabaseOperations.conditional_expression_supported_in_where_clause (mysql)",
+   "situation": "The argument is a boolean ExpressionWrapper, including a negation made with ~.",
+   "outcome": "The answer is the one for the wrapped expression: True around a lookup, False around a boolean value.",
+   "check": "from django.db import models\nfrom django.db.backends.mysql.operations import DatabaseOperations\nfrom django.db.models.lookups import GreaterThan\n\n\ndef test_wrapper_delegates():\n    check = DatabaseOperations(None).conditional_expression_supported_in_where_clause\n\n    def wrap(expr):\n        return models.ExpressionWrapper(expr, output_field=models.BooleanField())\n\n    lookup = GreaterThan(models.Value(2), 1)\n    value = models.Value(True)\n    assert check(wrap(wrap(lookup))) is True\n    assert check(~lookup) is True\n    assert check(wrap(value)) is False\n    assert check(~value) is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________________ test_wrapper_delegates ____________________________\ntest_one_statement.py:14: in test_wrapper_delegates\n    assert check(wrap(wrap(lookup))) is True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_wrapper_delegates - AttributeError: 'NoneT...\n1 failed in 1.12s\n"
+   }
+  },
+  {
+   "number": 12,
+   "at first": "passed",
+   "function": "DatabaseOperations.conditional_expression_supported_in_where_clause (mysql)",
+   "situation": "The argument is not conditional: None, a plain object, an integer Value or a non-boolean ExpressionWrapper.",
+   "outcome": "It returns True, as the base backend does. This is the opposite of Oracle's answer.",
+   "check": "from django.db import models\nfrom django.db.backends.mysql.operations import DatabaseOperations\n\n\ndef test_non_conditional():\n    check = DatabaseOperations(None).conditional_expression_supported_in_where_clause\n    wrapper = models.ExpressionWrapper(\n        models.Value(1), output_field=models.IntegerField()\n    )\n    for value in (None, object(), models.Value(1), wrapper):\n        assert check(value) is True\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________________ test_non_conditional _____________________________\ntest_one_statement.py:11: in test_non_conditional\n    assert check(value) is True\n           ^^^^^^^^^^^^\ndjango/db/backends/base/operations.py:726: in conditional_expression_supported_in_where_clause\n    if self.connection.features.has_native_boolean_field:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'features'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_non_conditional - AttributeError: 'NoneTyp...\n1 failed in 1.12s\n"
+   }
+  },
+  {
+   "number": 13,
+   "at first": "passed",
+   "function": "Lookup.as_oracle",
+   "situation": "Either or both sides of the lookup are expressions that Oracle accepts as predicates (lookup, Exists, WhereNode, boolean RawSQL).",
+   "outcome": "Each such side is rendered inside its own CASE WHEN, so that it is compared as a value.",
+   "check": "import sys\nfrom unittest import mock\n\ntry:\n    import oracledb  # noqa: F401\nexcept ImportError:\n    sys.modules[\"oracledb\"] = mock.MagicMock()\n\nimport django\nfrom django.conf import settings\n\nsettings.configure(\n    DATABASES={\"default\": {\"ENGINE\": \"django.db.backends.sqlite3\", \"NAME\": \":memory:\"}}\n)\ndjango.setup()\n\nfrom django.db import connection, models\nfrom django.db.backends.oracle import base  # noqa: F401\nfrom django.db.backends.oracle.operations import DatabaseOperations\nfrom django.db.models.lookups import Exact, GreaterThan\nfrom django.db.models.sql.query import Query\n\n\nclass Thing(models.Model):\n    class Meta:\n        app_label = \"checks\"\n\n\ndef test_each_predicate_side_wrapped():\n    compiler = Query(Thing).get_compiler(connection=connection)\n    oracle = DatabaseOperations(connection)\n    name = \"conditional_expression_supported_in_where_clause\"\n    condition = GreaterThan(models.Value(2), 1)\n    exists = models.Exists(Thing.objects.all())\n    with mock.patch.object(connection.ops, name, getattr(oracle, name)):\n        both, _ = Exact(condition, exists).as_oracle(compiler, connection)\n        left, _ = Exact(condition, True).as_oracle(compiler, connection)\n        right, _ = Exact(models.Value(True), condition).as_oracle(compiler, connection)\n    assert both.count(\"CASE WHEN\") == 2, both\n    assert left.count(\"CASE WHEN\") == 1 and left.startswith(\"CASE WHEN\"), left\n    assert right.count(\"CASE WHEN\") == 1 and not right.startswith(\"CASE\"), right\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________ test_each_predicate_side_wrapped _______________________\ntest_one_statement.py:40: in test_each_predicate_side_wrapped\n    assert left.count(\"CASE WHEN\") == 1 and left.startswith(\"CASE WHEN\"), left\nE   AssertionError: (%s > %s)\nE   assert (0 == 1)\nE    +  where 0 = <built-in method count of str object at 0x7f8cde404d30>('CASE WHEN')\nE    +    where <built-in method count of str object at 0x7f8cde404d30> = '(%s > %s)'.count\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_each_predicate_side_wrapped - AssertionErr...\n1 failed in 1.19s\n"
+   }
+  },
+  {
+   "number": 14,
+   "at first": "passed",
+   "function": "Lookup.as_oracle",
+   "situation": "An Exact lookup compares a predicate with the Python bool True or False.",
+   "outcome": "The SQL compares the CASE WHEN result with the bool as a parameter. It does not use the shortcut Exact.as_sql would take (the bare predicate or NOT predicate).",
+   "check": "import sys\nfrom unittest import mock\n\ntry:\n    import oracledb  # noqa: F401\nexcept ImportError:\n    sys.modules[\"oracledb\"] = mock.MagicMock()\n\nimport django\nfrom django.conf import settings\n\nsettings.configure(\n    DATABASES={\"default\": {\"ENGINE\": \"django.db.backends.sqlite3\", \"NAME\": \":memory:\"}}\n)\ndjango.setup()\n\nfrom django.db import connection, models\nfrom django.db.backends.oracle import base  # noqa: F401\nfrom django.db.backends.oracle.operations import DatabaseOperations\nfrom django.db.models.lookups import Exact, GreaterThan\nfrom django.db.models.sql.query import Query\n\n\nclass Thing(models.Model):\n    class Meta:\n        app_label = \"checks\"\n\n\ndef test_bool_rhs_is_compared():\n    compiler = Query(Thing).get_compiler(connection=connection)\n    oracle = DatabaseOperations(connection)\n    name = \"conditional_expression_supported_in_where_clause\"\n    with mock.patch.object(connection.ops, name, getattr(oracle, name)):\n        for value in (True, False):\n            lookup = Exact(GreaterThan(models.Value(2), 1), value)\n            sql, params = lookup.as_oracle(compiler, connection)\n            assert sql.startswith(\"CASE WHEN\"), sql\n            assert sql.endswith(\"END = %s\"), sql\n            assert params[-1] is value\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________ test_bool_rhs_is_compared ___________________________\ntest_one_statement.py:37: in test_bool_rhs_is_compared\n    assert sql.startswith(\"CASE WHEN\"), sql\nE   AssertionError: (%s > %s)\nE   assert False\nE    +  where False = <built-in method startswith of str object at 0x7fd9f5b79c70>('CASE WHEN')\nE    +    where <built-in method startswith of str object at 0x7fd9f5b79c70> = '(%s > %s)'.startswith\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_bool_rhs_is_compared - AssertionError: (%s...\n1 failed in 1.47s\n"
+   }
+  },
+  {
+   "number": 15,
+   "at first": "passed",
+   "function": "Lookup.as_oracle",
+   "situation": "A side needs wrapping in CASE WHEN.",
+   "outcome": "The original lookup is left unchanged: lhs and rhs are still the same objects, and compiling it again gives the same result.",
+   "check": "import sys\nfrom unittest import mock\n\ntry:\n    import oracledb  # noqa: F401\nexcept ImportError:\n    sys.modules[\"oracledb\"] = mock.MagicMock()\n\nimport django\nfrom django.conf import settings\n\nsettings.configure(\n    DATABASES={\"default\": {\"ENGINE\": \"django.db.backends.sqlite3\", \"NAME\": \":memory:\"}}\n)\ndjango.setup()\n\nfrom django.db import connection, models\nfrom django.db.backends.oracle import base  # noqa: F401\nfrom django.db.backends.oracle.operations import DatabaseOperations\nfrom django.db.models.lookups import Exact, GreaterThan\nfrom django.db.models.sql.query import Query\n\n\nclass Thing(models.Model):\n    class Meta:\n        app_label = \"checks\"\n\n\ndef test_original_untouched():\n    compiler = Query(Thing).get_compiler(connection=connection)\n    oracle = DatabaseOperations(connection)\n    name = \"conditional_expression_supported_in_where_clause\"\n    lhs = GreaterThan(models.Value(2), 1)\n    rhs = GreaterThan(models.Value(3), 1)\n    lookup = Exact(lhs, rhs)\n    with mock.patch.object(connection.ops, name, getattr(oracle, name)):\n        first = lookup.as_oracle(compiler, connection)\n        second = lookup.as_oracle(compiler, connection)\n    assert lookup.lhs is lhs\n    assert lookup.rhs is rhs\n    assert first == second\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 16,
+   "at first": "passed",
+   "function": "Lookup.as_oracle",
+   "situation": "Neither side is a predicate, for example a value compared with a plain Python value.",
+   "outcome": "It returns exactly the SQL and parameters that the lookup's own as_sql returns.",
+   "check": "import sys\nfrom unittest import mock\n\ntry:\n    import oracledb  # noqa: F401\nexcept ImportError:\n    sys.modules[\"oracledb\"] = mock.MagicMock()\n\nimport django\nfrom django.conf import settings\n\nsettings.configure(\n    DATABASES={\"default\": {\"ENGINE\": \"django.db.backends.sqlite3\", \"NAME\": \":memory:\"}}\n)\ndjango.setup()\n\nfrom django.db import connection, models\nfrom django.db.backends.oracle import base  # noqa: F401\nfrom django.db.backends.oracle.operations import DatabaseOperations\nfrom django.db.models.lookups import Exact, GreaterThan\nfrom django.db.models.sql.query import Query\n\n\nclass Thing(models.Model):\n    class Meta:\n        app_label = \"checks\"\n\n\ndef test_same_as_as_sql():\n    compiler = Query(Thing).get_compiler(connection=connection)\n    oracle = DatabaseOperations(connection)\n    name = \"conditional_expression_supported_in_where_clause\"\n    with mock.patch.object(connection.ops, name, getattr(oracle, name)):\n        for lookup in (\n            Exact(models.Value(1), 1),\n            GreaterThan(models.Value(2), 1),\n            Exact(models.Value(True), False),\n        ):\n            result = lookup.as_oracle(compiler, connection)\n            assert result == lookup.as_sql(compiler, connection)\n            assert \"CASE\" not in result[0]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 17,
+   "at first": "passed",
+   "function": "Lookup.as_oracle",
+   "situation": "A predicate side can match nothing, such as an __in lookup with an empty list.",
+   "outcome": "EmptyResultSet is not raised for the outer lookup. That side is compiled as a False value and compared normally.",
+   "check": "import sys\nfrom unittest import mock\n\ntry:\n    import oracledb  # noqa: F401\nexcept ImportError:\n    sys.modules[\"oracledb\"] = mock.MagicMock()\n\nimport django\nfrom django.conf import settings\n\nsettings.configure(\n    DATABASES={\"default\": {\"ENGINE\": \"django.db.backends.sqlite3\", \"NAME\": \":memory:\"}}\n)\ndjango.setup()\n\nfrom django.db import connection, models\nfrom django.db.backends.oracle import base  # noqa: F401\nfrom django.db.backends.oracle.operations import DatabaseOperations\nfrom django.db.models.lookups import Exact, In\nfrom django.db.models.sql.query import Query\n\n\nclass Thing(models.Model):\n    class Meta:\n        app_label = \"checks\"\n\n\ndef test_empty_predicate_becomes_false():\n    compiler = Query(Thing).get_compiler(connection=connection)\n    oracle = DatabaseOperations(connection)\n    name = \"conditional_expression_supported_in_where_clause\"\n    lookup = Exact(In(models.Value(1), []), True)\n    with mock.patch.object(connection.ops, name, getattr(oracle, name)):\n        sql, params = lookup.as_oracle(compiler, connection)\n    assert \" = %s\" in sql, sql\n    assert list(params) == [False, True]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_empty_predicate_becomes_false ______________________\ntest_one_statement.py:35: in test_empty_predicate_becomes_false\n    sql, params = lookup.as_oracle(compiler, connection)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/models/lookups.py:165: in as_oracle\n    return lookup.as_sql(compiler, connection)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/models/lookups.py:404: in as_sql\n    lhs_sql, params = self.process_lhs(compiler, connection)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/models/lookups.py:235: in process_lhs\n    lhs_sql, params = super().process_lhs(compiler, connection, lhs)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/models/lookups.py:110: in process_lhs\n    sql, params = compiler.compile(lhs)\n                  ^^^^^^^^^^^^^^^^^^^^^\ndjango/db/models/sql/compiler.py:578: in compile\n    sql, params = node.as_sql(self, self.connection)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/models/lookups.py:556: in as_sql\n    return super().as_sql(compiler, connection)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/models/lookups.py:244: in as_sql\n    rhs_sql, rhs_params = self.process_rhs(compiler, connection)\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndjango/db/models/lookups.py:536: in process_rhs\n    raise EmptyResultSet\nE   django.core.exceptions.EmptyResultSet\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_empty_predicate_becomes_false - django.cor...\n1 failed in 1.27s\n"
+   }
+  }
+ ],
+ "dollars": 0.3018756
+}

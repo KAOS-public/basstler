@@ -1,0 +1,498 @@
+{
+ "case": "django-0804aed",
+ "functions touched": [
+  "`Parser.invalid_block_tag` in `django/template/base.py`",
+  "`Token.__init__` in `django/template/base.py`",
+  "`Lexer.create_token` in `django/template/base.py`",
+  "`Template.get_exception_info` in `django/template/base.py`",
+  "`Lexer._raw_end_tag_re` in `django/template/base.py`",
+  "`Parser.unclosed_block_tag` in `django/template/base.py`",
+  "`do_block` in `django/template/loader_tags.py`",
+  "`partialdef_func` in `django/template/defaulttags.py`"
+ ],
+ "described": [
+  "`Parser.invalid_block_tag` in `django/template/base.py`",
+  "`Token.__init__` in `django/template/base.py`",
+  "`Lexer.create_token` in `django/template/base.py`",
+  "`Template.get_exception_info` in `django/template/base.py`",
+  "`Lexer._raw_end_tag_re` in `django/template/base.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "Parser.invalid_block_tag",
+   "situation": "Any call with a token that has a line number, whether parse_until is omitted, empty or non-empty.",
+   "outcome": "It never returns. It raises TemplateSyntaxError whose `token` attribute is the very token passed in.",
+   "check": "import django\nimport pytest\nfrom django.conf import settings\n\nsettings.configure()\ndjango.setup()\n\nfrom django.template import TemplateSyntaxError\nfrom django.template.base import Parser, Token, TokenType\n\n\ndef test_always_raises_with_token():\n    for parse_until in (None, [], (), [\"endif\"]):\n        token = Token(TokenType.BLOCK, \"foo\", lineno=3)\n        with pytest.raises(TemplateSyntaxError) as info:\n            Parser([]).invalid_block_tag(token, \"foo\", parse_until)\n        assert info.value.token is token\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "Parser.invalid_block_tag",
+   "situation": "A built-in tag such as block calls it from inside its compile function, rejecting a later closing tag (`{% endblock b %}` for block a).",
+   "outcome": "The error that leaves parsing still points at the rejected closing tag, not at the enclosing opening tag, so the debug information highlights the closing tag.",
+   "check": "import django\nimport pytest\nfrom django.conf import settings\n\nsettings.configure()\ndjango.setup()\n\nfrom django.template import Engine, TemplateSyntaxError\n\n\ndef test_inner_token_is_kept():\n    with pytest.raises(TemplateSyntaxError) as info:\n        Engine(debug=True).from_string(\"{% block a %}x{% endblock b %}\")\n    assert info.value.token.contents == \"endblock b\"\n    assert info.value.template_debug[\"during\"] == \"{% endblock b %}\"\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "Parser.invalid_block_tag",
+   "situation": "parse_until lists several acceptable tags.",
+   "outcome": "The message names the line and the bad command, then lists the expected tags quoted, in the given order, with the last joined by 'or'.",
+   "check": "import django\nimport pytest\nfrom django.conf import settings\n\nsettings.configure()\ndjango.setup()\n\nfrom django.template import TemplateSyntaxError\nfrom django.template.base import Parser, Token, TokenType\n\n\ndef test_message_lists_expected_tags():\n    token = Token(TokenType.BLOCK, \"foo x\", lineno=7)\n    with pytest.raises(TemplateSyntaxError) as info:\n        Parser([]).invalid_block_tag(token, \"foo\", (\"elif\", \"else\", \"endif\"))\n    assert str(info.value) == (\n        \"Invalid block tag on line 7: 'foo', expected 'elif', 'else' or \"\n        \"'endif'. Did you forget to register or load this tag?\"\n    )\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "Parser.invalid_block_tag",
+   "situation": "No parse_until is given, or it is empty.",
+   "outcome": "The message names only the line and the bad command, with no 'expected' clause.",
+   "check": "import pytest\n\nfrom django.template import TemplateSyntaxError\nfrom django.template.base import Parser, Token, TokenType\n\n\ndef test_message_without_expected_clause():\n    for parse_until in (None, [], ()):\n        token = Token(TokenType.BLOCK, \"foo\", lineno=2)\n        with pytest.raises(TemplateSyntaxError) as info:\n            Parser([]).invalid_block_tag(token, \"foo\", parse_until)\n        assert str(info.value) == (\n            \"Invalid block tag on line 2: 'foo'. Did you forget to register \"\n            \"or load this tag?\"\n        )\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "Token.__init__",
+   "situation": "A token is built with only a type and contents, as custom code and tests do.",
+   "outcome": "Both position and lineno are None.",
+   "check": "from django.template.base import Token, TokenType\n\n\ndef test_defaults():\n    token = Token(TokenType.TEXT, \"content\")\n    assert token.position is None\n    assert token.lineno is None\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 6,
+   "at first": "passed",
+   "function": "Token.__init__",
+   "situation": "All four arguments are passed positionally.",
+   "outcome": "The order is token_type, contents, position, lineno: position comes before lineno.",
+   "check": "from django.template.base import Token, TokenType\n\n\ndef test_positional_order():\n    token = Token(TokenType.VAR, \"x\", (4, 11), 9)\n    assert token.token_type is TokenType.VAR\n    assert token.contents == \"x\"\n    assert token.position == (4, 11)\n    assert token.lineno == 9\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 7,
+   "at first": "passed",
+   "function": "Token.__init__",
+   "situation": "Contents have surrounding whitespace or delimiters, and position is a mutable or unusual object.",
+   "outcome": "The values are stored as the same objects, with no stripping, copying or validation.",
+   "check": "from django.template.base import Token, TokenType\n\n\ndef test_values_stored_as_given():\n    contents = \"  {{ x }}\\n \"\n    position = [9, 2]\n    token = Token(TokenType.BLOCK, contents, position)\n    assert token.contents is contents\n    assert token.position is position\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 8,
+   "at first": "passed",
+   "function": "Lexer.create_token",
+   "situation": "in_tag is False, even when the string looks like a tag (as inside verbatim or comment blocks).",
+   "outcome": "A TEXT token is returned whose contents are the string unchanged, with delimiters and whitespace kept.",
+   "check": "from django.template.base import Lexer, TokenType\n\n\ndef test_text_is_untouched():\n    for text in (\"  {{ x }}  \", \"{% if a %}\", \"{# c #}\", \"\\n plain \\n\"):\n        token = Lexer(\"\").create_token(text, None, 1, False)\n        assert token.token_type is TokenType.TEXT\n        assert token.contents == text\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 9,
+   "at first": "passed",
+   "function": "Lexer.create_token",
+   "situation": "in_tag is True and the string is a block, variable or comment tag.",
+   "outcome": "The token has the matching type, and its contents are the inside of the delimiters with surrounding whitespace removed, which may be an empty string.",
+   "check": "from django.template.base import Lexer, TokenType\n\n\ndef test_tag_tokens():\n    cases = [\n        (\"{%  if a  b %}\", TokenType.BLOCK, \"if a  b\"),\n        (\"{{\\tx|f }}\", TokenType.VAR, \"x|f\"),\n        (\"{# note #}\", TokenType.COMMENT, \"note\"),\n        (\"{%   %}\", TokenType.BLOCK, \"\"),\n        (\"{{}}\", TokenType.VAR, \"\"),\n    ]\n    for source, token_type, contents in cases:\n        token = Lexer(\"\").create_token(source, None, 1, True)\n        assert (token.token_type, token.contents) == (token_type, contents)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 10,
+   "at first": "passed",
+   "function": "Lexer.create_token",
+   "situation": "position and lineno are supplied, for both text and tag strings (position is None from Lexer, a tuple from DebugLexer).",
+   "outcome": "Both are put on the returned token unchanged and are not computed from the lexer's template.",
+   "check": "from django.template.base import Lexer\n\n\ndef test_position_and_lineno_passed_through():\n    lexer = Lexer(\"\")\n    for source, in_tag in ((\"abc\", False), (\"{{ a }}\", True)):\n        for position, lineno in ((None, 4), ((100, 107), 12)):\n            token = lexer.create_token(source, position, lineno, in_tag)\n            assert token.position == position\n            assert token.lineno == lineno\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 11,
+   "at first": "passed",
+   "function": "Lexer.create_token",
+   "situation": "in_tag is True but the string does not start with a block, variable or comment opener.",
+   "outcome": "KeyError is raised; it does not fall back to a text token.",
+   "check": "import pytest\n\nfrom django.template.base import Lexer\n\n\ndef test_non_tag_in_tag_raises():\n    with pytest.raises(KeyError):\n        Lexer(\"\").create_token(\"plain text\", None, 1, True)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 12,
+   "at first": "passed",
+   "function": "Template.get_exception_info",
+   "situation": "The token lies within a single line of the template source.",
+   "outcome": "`line` is that line's 1-based number; `before`, `during` and `after` split that line, including its newline, around the token; `start` and `end` are the token's position.",
+   "check": "import django\nfrom django.conf import settings\n\nsettings.configure()\ndjango.setup()\n\nfrom django.template import Engine\nfrom django.template.base import Token, TokenType\n\n\ndef test_line_is_split_around_token():\n    source = \"first\\nab{{ x }}cd\\nlast\"\n    template = Engine().from_string(source)\n    start = source.index(\"{{\")\n    end = start + len(\"{{ x }}\")\n    token = Token(TokenType.VAR, \"x\", (start, end))\n    info = template.get_exception_info(ValueError(\"boom\"), token)\n    assert info[\"line\"] == 2\n    assert (info[\"before\"], info[\"during\"], info[\"after\"]) == (\n        \"ab\",\n        \"{{ x }}\",\n        \"cd\\n\",\n    )\n    assert (info[\"start\"], info[\"end\"]) == (start, end)\n    assert info[\"message\"] == \"boom\"\n    assert info[\"name\"] == template.origin.name\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 13,
+   "at first": "passed",
+   "function": "Template.get_exception_info",
+   "situation": "The error is in the middle of a long template.",
+   "outcome": "`source_lines` holds (number, text) pairs for up to 10 lines on each side of the error line; `top` is the first number, `bottom` is one past the last, and `total` is one more than the number of lines.",
+   "check": "import django\nfrom django.conf import settings\n\nsettings.configure()\ndjango.setup()\n\nfrom django.template import Engine\nfrom django.template.base import Token, TokenType\n\n\ndef test_context_window():\n    source = \"\\n\".join(\"L%02d\" % i for i in range(1, 31))\n    template = Engine().from_string(source)\n    start = source.index(\"L15\")\n    token = Token(TokenType.TEXT, \"L15\", (start, start + 3))\n    info = template.get_exception_info(ValueError(\"x\"), token)\n    assert info[\"source_lines\"] == [(i, \"L%02d\\n\" % i) for i in range(5, 26)]\n    assert (info[\"top\"], info[\"bottom\"], info[\"total\"]) == (5, 26, 31)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 14,
+   "at first": "passed",
+   "function": "Template.get_exception_info",
+   "situation": "The exception has no args, or its first arg is not a string.",
+   "outcome": "`message` is str() of the first arg, or '(Could not get exception message)' when there are no args; no further error is raised.",
+   "check": "import django\nfrom django.conf import settings\n\nsettings.configure()\ndjango.setup()\n\nfrom django.template import Engine\nfrom django.template.base import Token, TokenType\n\n\ndef test_message_fallbacks():\n    template = Engine().from_string(\"abc\")\n    token = Token(TokenType.TEXT, \"abc\", (0, 3))\n    empty = template.get_exception_info(ValueError(), token)\n    assert empty[\"message\"] == \"(Could not get exception message)\"\n    several = template.get_exception_info(ValueError(42, \"other\"), token)\n    assert several[\"message\"] == \"42\"\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 15,
+   "at first": "passed",
+   "function": "Template.get_exception_info",
+   "situation": "The token's position spans more than one line, so no single line contains it.",
+   "outcome": "It does not fail: `line` is 0 and `before`, `during` and `after` are empty, while `start` and `end` still report the position.",
+   "check": "import django\nfrom django.conf import settings\n\nsettings.configure()\ndjango.setup()\n\nfrom django.template import Engine\nfrom django.template.base import Token, TokenType\n\n\ndef test_multiline_token():\n    template = Engine().from_string(\"ab\\ncd\\nef\")\n    token = Token(TokenType.TEXT, \"b\\nc\", (1, 4))\n    info = template.get_exception_info(ValueError(\"x\"), token)\n    assert info[\"line\"] == 0\n    assert (info[\"before\"], info[\"during\"], info[\"after\"]) == (\"\", \"\", \"\")\n    assert (info[\"start\"], info[\"end\"]) == (1, 4)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________________ test_multiline_token _____________________________\ntest_one_statement.py:15: in test_multiline_token\n    assert info[\"line\"] == 0\nE   assert 1 == 0\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_multiline_token - assert 1 == 0\n1 failed in 1.39s\n"
+   }
+  },
+  {
+   "number": 16,
+   "at first": "passed",
+   "function": "Lexer._raw_end_tag_re",
+   "situation": "A verbatim block is opened with a name, including one containing regex special characters.",
+   "outcome": "Only `{% endverbatim <same name> %}`, matched literally, closes it; a bare endverbatim or a different name inside stays text.",
+   "check": "from django.template.base import Lexer, TokenType\n\n\ndef test_named_verbatim():\n    inner = \"{% endverbatim %}{% endverbatim aXb %}{{ v }}\"\n    source = \"{% verbatim a.b %}\" + inner + \"{% endverbatim a.b %}\"\n    tokens = Lexer(source).tokenize()\n    assert [(t.token_type, t.contents) for t in tokens] == [\n        (TokenType.BLOCK, \"verbatim a.b\"),\n        (TokenType.TEXT, inner),\n        (TokenType.BLOCK, \"endverbatim a.b\"),\n    ]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 17,
+   "at first": "passed",
+   "function": "Lexer._raw_end_tag_re",
+   "situation": "A comment block is opened, with or without a note after `comment`.",
+   "outcome": "It is closed only by an endcomment tag without arguments, with optional spaces inside the delimiters; everything before that is one text token.",
+   "check": "from django.template.base import Lexer, TokenType\n\n\ndef test_comment_end():\n    inner = \"{% endcomment note %}{{ a }}\"\n    for opening in (\"{% comment %}\", \"{% comment 'note' %}\"):\n        source = opening + inner + \"{%endcomment  %}{{ b }}\"\n        tokens = Lexer(source).tokenize()\n        assert [(t.token_type, t.contents) for t in tokens[1:]] == [\n            (TokenType.TEXT, inner),\n            (TokenType.BLOCK, \"endcomment\"),\n            (TokenType.VAR, \"b\"),\n        ]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 18,
+   "at first": "passed",
+   "function": "Lexer._raw_end_tag_re",
+   "situation": "The string is a variable, a `{# #}` comment, or a block tag whose first word is not exactly comment or verbatim (including an empty tag).",
+   "outcome": "No raw mode starts: the tags that follow are still tokenized as tags.",
+   "check": "from django.template.base import DebugLexer, TokenType\n\n\ndef test_other_tags_do_not_start_raw_mode():\n    openers = [\n        \"{{ comment }}\",\n        \"{{ verbatim }}\",\n        \"{# comment #}\",\n        \"{% commentary %}\",\n        \"{% verbatim-x %}\",\n        \"{% endcomment %}\",\n        \"{% if verbatim %}\",\n        \"{%  %}\",\n    ]\n    for opener in openers:\n        tokens = DebugLexer(opener + \"{{ x }}\").tokenize()\n        assert [t.token_type for t in tokens][1:] == [TokenType.VAR], opener\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 19,
+   "at first": "passed",
+   "function": "Lexer._raw_end_tag_re",
+   "situation": "An unnamed verbatim block contains a named endverbatim tag.",
+   "outcome": "The named tag does not close it; only a bare `{% endverbatim %}` does.",
+   "check": "from django.template.base import Lexer, TokenType\n\n\ndef test_unnamed_verbatim():\n    inner = \"{% endverbatim x %}{% if a %}\"\n    source = \"{% verbatim %}\" + inner + \"{% endverbatim %}\"\n    tokens = Lexer(source).tokenize()\n    assert [(t.token_type, t.contents) for t in tokens] == [\n        (TokenType.BLOCK, \"verbatim\"),\n        (TokenType.TEXT, inner),\n        (TokenType.BLOCK, \"endverbatim\"),\n    ]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  }
+ ],
+ "dollars": 0.19307039999999998
+}

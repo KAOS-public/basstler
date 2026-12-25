@@ -1,6 +1,8 @@
 """Let a model read each change, once per arm, in a folder of its own holding the project before the change.
 
 usage: run_readers.py CASES.json CLONES WORK OUT_FOLDER ARMS PARALLEL (model from READER_MODEL)
+
+An arm whose prompt has a place for a list takes it from LISTS/<case>-<arm>.md. A case without one gets no run: its prompt would be the plain one.
 """
 
 import concurrent.futures
@@ -31,6 +33,13 @@ def one_run(case, arm):
     target = out / f"{name}.json"
     if target.exists():
         return name, "kept"
+    extra = "" if arm == "memory" else (prompts / f"arm-{arm}.md").read_text().strip()
+    if "{list}" in extra:
+        listed = pathlib.Path(os.environ["LISTS"], f"{name}.md")
+        if not listed.exists():
+            target.with_suffix(".none").write_text("no list\n")
+            return name, "no list"
+        extra = extra.replace("{list}", listed.read_text().strip())
     repo, folder = clones / case["project"], work / "readers" / out.name / name
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
@@ -45,7 +54,6 @@ def one_run(case, arm):
         for path in [*folder.rglob(name_)]:
             shutil.rmtree(path) if path.is_dir() and not path.is_symlink() else path.unlink(missing_ok=True)
     diff = subprocess.run(["git", "-C", repo, "diff", f"{case['change']}^1", case["change"]], capture_output=True, encoding="utf-8", errors="replace").stdout
-    extra = (prompts / f"arm-{arm}.md").read_text().strip()
     prompt = (prompts / "reader.md").read_text().format(project=case["project"], message=case["message"], diff=diff, extra=f"{extra}\n\n" if extra else "")
     outcome = run(prompt, folder, os.environ["READER_MODEL"], schema=SCHEMA, extra=["--restricted"], timeout=900)
     outcome |= {"case": case["key"], "arm": arm}
