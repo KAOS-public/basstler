@@ -6,13 +6,13 @@ The program is a Python module `payslip` (file `payslip.py`), imported by other 
 - `log(name, date, minutes)`: minutes worked, 1 to 1440; several logs for one date add up.
 - `slip(name, month)`: returns `{"employee": "Ana", "month": "2024-03", "minutes": 90, "base": 3000, "gross": 3000, "net": 3000}` for 90 minutes at wage 2000. `base` is minutes × wage / 60, rounded once per month to whole cents, half a cent up; gross and net equal it. Without hours all numbers are 0.
 
-The first two return `None`. Names are non-empty strings, wages integers from 1, dates real days `"YYYY-MM-DD"` and months `"YYYY-MM"`, years 2000 to 2099. Booleans are not integers.
+The first two return `None`. Names are non-empty strings (blanks alone are allowed), wages integers from 1, dates real days `"YYYY-MM-DD"` and months `"YYYY-MM"`, years 2000 to 2099. Booleans are not integers.
 
 Errors are classes of the module, subclasses of `PayError` (an `Exception`), checked in this order: `InvalidValue` (any bad argument), `DuplicateEmployee` (name exists) or `UnknownEmployee`, `DayFull` (the date would exceed 1440 minutes). A call that raises changes nothing.
 
 ## 2. Extra pay
 
-`add_extra(name, month, label, amount)` gives an employee extra pay in one month, such as a bonus. The label is a non-empty string, the amount an integer from 1, in cents. It returns `None`. A bad argument raises `InvalidValue`; otherwise an unknown name raises `UnknownEmployee`.
+`add_extra(name, month, label, amount)` gives an employee extra pay in one month, such as a bonus. The label is a non-empty string (blanks alone are allowed), the amount an integer from 1, in cents. It returns `None`. A bad argument raises `InvalidValue`; otherwise an unknown name raises `UnknownEmployee`.
 
 The slip gets the key `"extras"`: a list of `[label, amount]` in the order they were added, `[]` when there are none. The same label may occur several times and stays as separate entries. Gross is now base plus all extras of the month, and net equals gross.
 
@@ -42,7 +42,7 @@ Example: wage 1000, and 1300 from `"2024-03-15"`. One minute on the 14th and one
 
 ## 6. Tax
 
-`set_tax(bands)` sets the tax table for all employees and all months, replacing the previous one; until it is called there is no tax. `bands` is a non-empty list of `[start, percent]` lists: starts are integers in cents, the first 0 and each greater than the one before; percents are integers from 0 to 100. Anything else raises `InvalidValue`. It returns `None`.
+`set_tax(bands)` sets the tax table for all employees and all months, replacing the previous one; until it is called there is no tax. `bands` is a non-empty list of `[start, percent]` lists: starts are integers in cents, the first 0 and each greater than the one before; percents are integers from 0 to 100. Anything else, tuples included, raises `InvalidValue`. It returns `None`.
 
 Each percent applies only to the part of the month's gross between its own start and the next one; the last band has no end. The parts are added up exactly and rounded once, half a cent up.
 
@@ -86,7 +86,7 @@ Example: gross 1000, no tax, deductions meals 800 and tools 500: `[["meals", 800
 
 ## 11. Percentage deductions
 
-`set_percent(name, label, percent)` sets a standing deduction of an employee for all months, such as a union fee. The label is a non-empty string, the percent an integer from 0 to 100. The same label again replaces the percent and keeps its place; 0 removes it, and does nothing if it was not set. It returns `None`. A bad argument raises `InvalidValue`; otherwise an unknown name raises `UnknownEmployee`.
+`set_percent(name, label, percent)` sets a standing deduction of an employee for all months, such as a union fee. The label is a non-empty string (blanks alone are allowed), the percent an integer from 0 to 100. The same label again replaces the percent and keeps its place; 0 removes it, and does nothing if it was not set. A removed label that is set again goes to the end. It returns `None`. A bad argument raises `InvalidValue`; otherwise an unknown name raises `UnknownEmployee`.
 
 Its amount is that percent of the month's gross, before tax, rounded half a cent up. It appears in `"deductions"` as `[label, amount]`, after a `"carried over"` entry and before the fixed deductions, in the order the labels were set. If the percent works out to 0 cents, it is not listed.
 
@@ -96,7 +96,7 @@ Example: gross 1000, union 5 % and meals 100 give `[["union", 50], ["meals", 100
 
 ## 12. Tax-free extra pay
 
-Until now tax was always worked out on the whole gross. Extra pay may now be an exception: `add_extra` takes a fifth, optional argument `taxfree`, `False` when left out. A value other than `True` or `False` raises `InvalidValue`.
+Until now tax was always worked out on the whole gross. Extra pay may now be an exception: `add_extra` takes a fifth, optional argument `taxfree`, `False` when left out. A value other than `True` or `False`, also `1` or `0`, raises `InvalidValue`.
 
 An extra added with `taxfree=True` is still listed in `"extras"` as `[label, amount]` in its usual place, and is still part of gross and of net. But the tax bands are applied to gross without the tax-free extras. All other pay is taxed as before, the attendance bonus included. Percentage deductions are still worked out on the whole gross.
 
@@ -118,7 +118,7 @@ Example: 480 worked and 60 leave minutes on one date give no overtime.
 
 `close(month)` closes that month and all months before it, for all employees. It returns `None`. A bad month, or `"2099-12"`, raises `InvalidValue`; a month that is already closed raises `MonthClosed`.
 
-`slip` for a closed month always gives what it gave at the moment of closing, whatever is set later: new tax bands, attendance bonus or percentage deductions act only on open months. The sum carried from the last closed month goes into the first open one as usual.
+`slip` for a closed month always gives what it gave at the moment of closing, whatever is set later: new tax bands, attendance bonus or percentage deductions act only on open months. Changing a returned slip changes no later answer. The sum carried from the last closed month goes into the first open one as usual.
 
 `log`, `log_leave`, `add_extra`, `add_deduction`, `set_wage` and `add_holiday` raise `MonthClosed` if their date or month is closed. This is checked after `InvalidValue` and `UnknownEmployee` and before `DayFull`.
 

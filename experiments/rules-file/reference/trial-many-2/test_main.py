@@ -85,6 +85,23 @@ class Requirements(unittest.TestCase):
             (do("list_guests"), {"ok": True, "guests": [{"guest": "ann LEE", "phone": "7"},
                 {"guest": "Bob", "phone": None}, {"guest": "Zoe", "phone": None}, {"guest": "Ärn", "phone": None}]}))
 
+    def test_spaces_and_code_points(self):
+        for step in range(3, 25):
+            got = run(step, do("set_guest", guest=" \tA\t\tb\n ", phone="e\u0301" * 15), do("set_guest", guest="\U0001f600" * 40),
+                do("set_guest", guest="e\u0301" * 20 + "x"), do("set_guest", guest="B", phone="e\u0301" * 15 + "x"), do("list_guests"))
+            self.assertEqual(got[:4], [OK, OK, error("bad guest"), error("bad phone")])
+            self.assertEqual([one["guest"] for one in got[4]["guests"]], ["\tA\t\tb\n", "\U0001f600" * 40])
+
+    def test_minus_zero(self):
+        for step in range(1, 25):
+            done = subprocess.run([sys.executable, str(MAIN)], capture_output=True, encoding="utf-8", check=True,
+                input='{"action": "add_room", "room": "a", "beds": -0, "price": 1}\n{"action": "add_room", "room": "a", "beds": 1, "price": -0}\n{"action": "list_rooms"}\n',
+                env={**os.environ, "REFERENCE_STEP": str(step)})
+            got = [json.loads(line) for line in done.stdout.splitlines()]
+            self.assertEqual(got[:2], [error("bad beds"), OK])
+            self.assertEqual(got[2]["rooms"], [{"room": "a", "beds": 1, "price": 0}])
+            self.assertNotIn("-0", done.stdout)
+
     def test_booking_and_dates(self):
         self.check(4, (room(), OK), (room("r2"), OK),
             (book("r9", to="2027-02-30"), error("bad to")), (book("r9", start="2100-01-01"), error("bad from")),

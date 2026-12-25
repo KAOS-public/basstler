@@ -1,6 +1,6 @@
 ## 1. Rooms of the guest house
 
-The program keeps the bookings of a small guest house in memory. `python3 main.py` reads one JSON object per line from standard input and, before reading the next, writes the answer as one JSON object on one line of standard output. Nothing else is written. The order of keys never matters.
+The program keeps the bookings of a small guest house in memory. `python3 main.py` reads one JSON object per line from standard input and, before reading the next, writes the answer as one JSON object on one line of standard output. Nothing else is written. Lines that are not a JSON object do not occur. The order of keys never matters.
 
 `action` says what to do. A request that is carried out is answered with `"ok": true` and the fields named for the action, if any; a refused one with exactly `{"ok": false, "error": "<text>"}`. Without a known `action` the error is `unknown action`.
 
@@ -15,15 +15,17 @@ These rules hold for every action.
 - Only then come the action's other errors, in the order in which they are listed. Only the first that applies is reported.
 - Fields and errors that an action gains later are checked after those it already has, unless another place is given.
 - A field with the value `null` counts as left out. Fields that the action does not know are ignored.
-- A whole number is a JSON number written without fraction or exponent: `2.0`, `"2"` and `true` do not fit.
+- A whole number is a JSON number written without fraction or exponent: `2.0`, `"2"` and `true` do not fit. `-0` is 0.
 
 ## 3. Guest register and names
 
 `set_guest` with `guest` and optional `phone` (text of 1 to 30 characters, kept as written) registers a guest. If the guest is registered already, the phone is replaced, or removed if `phone` is left out. `list_guests` answers `guests`, a list of `{"guest": "Ann Lee", "phone": "555"}` sorted by `guest`; `phone` is `null` if there is none.
 
+Lengths of texts count Unicode code points.
+
 The following holds for the fields `guest` and `name` of every action:
 
-- The value is a text. Spaces at both ends are dropped, and several spaces in a row become one. After that 1 to 40 characters must be left, otherwise the value does not fit.
+- The value is a text. Spaces (only U+0020, no other white space) at both ends are dropped, and several spaces in a row become one. After that 1 to 40 characters must be left, otherwise the value does not fit.
 - Names that differ only in `A`-`Z` against `a`-`z` are the same name. Answers show the spelling with which the name was first stored.
 - Sorting by a name treats `A`-`Z` as `a`-`z` and otherwise compares character codes.
 

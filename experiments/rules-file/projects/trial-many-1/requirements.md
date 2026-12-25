@@ -2,17 +2,17 @@
 
 Build a program that checks and prints the text file in which a club keeps its members. It is started as `python3 main.py <command>` and reads the file, as UTF-8, from standard input. Results and messages all go to standard output.
 
-Each line holds one statement: words separated by one or more spaces. Spaces around it do not matter. The only statement is
+Each line holds one statement: words separated by one or more spaces. Spaces around it do not matter; other white space does not occur. The only statement is
 
 `member anna "Anna Berg"`
 
-with an id and a quoted name. Quoted text is one word, has at least one character and contains no double quote. Blank lines are skipped, but counted.
+with an id and a quoted name. Quoted text is one word, has at least one character (a space is enough) and contains no double quote. Blank lines are skipped, but counted.
 
 `check` prints `ok`. `print` prints every member in the form above, with single spaces, ordered by id. Whenever a command, now or later, has nothing to print, it prints `none`. The exit code is 0.
 
 For every other line the program prints `line 3: bad statement` (lines count from 1) and no results; exit code 1.
 
-Any other way of starting it prints only `usage: main.py <command>`, literally, whatever the file holds; exit code 2.
+Any other way of starting it prints only `usage: main.py <command>`, literally, whatever the file holds; exit code 2. Empty arguments do not occur.
 
 ## 2. Rules for ids
 
@@ -97,7 +97,7 @@ If the file has no errors but declares no group with the given id, the only outp
 
 `fee choir 2024 30` says that being in the group `choir` costs 30 in the year 2024. A second fee for the same group and year gives `line 5: fee for choir 2024 already set`.
 
-Two rules hold for the whole program, also for later statements:
+Two rules hold for the whole program, also for later statements; digits in all numbers are only `0` to `9`:
 
 - A year is exactly four digits, from `1900` to `2099`. Otherwise: `line 5: bad year 24`.
 - An amount of money is one to six digits, optionally followed by a dot and exactly two digits: `30`, `0`, `7.50`. Otherwise: `line 5: bad amount 7.5`. Amounts are always printed with two decimals and without needless leading zeros: `30.00`, `0.50`. Sums may grow beyond six digits.
@@ -127,7 +127,7 @@ The id may be that of a member or of a group. If it is neither, the error is `li
 
 ## 10. Comments
 
-A `#` outside quoted text starts a comment. The comment goes to the end of the line; the program treats the line as if it ended just before the `#`, even when no space stands there. A line that has only a comment is skipped like a blank line, but counted.
+A `#` outside quoted text starts a comment. Reading from the left, a double quote opens quoted text and the next one, even after a `#`, closes it. The comment goes to the end of the line; the program treats the line as if it ended just before the `#`, even when no space stands there. A line that has only a comment is skipped like a blank line, but counted.
 
 ```
 # founders
@@ -167,7 +167,7 @@ Where two lines contradict each other, such as two declarations of one id, two e
 
 ## 13. Options, and output for spreadsheets
 
-Arguments that begin with `--` are options. For every option, now and later: it may stand anywhere among the arguments, even before the command, and at most once. An option that is given twice, is unknown, or is not meant for the command is a wrong way of starting the program.
+Arguments that begin with `--` are options. For every option, now and later: it may stand anywhere among the arguments, even before the command, and at most once. An option that is given twice, is unknown, or is not meant for the command is a wrong way of starting the program. `--` alone and forms with an equals sign, such as `--csv=x`, are unknown options.
 
 The first option is `--csv`. It is meant for every command, now and later, whose results are lines of fields separated by ` | `; so not for `check` and `print`. With it, the fields are separated by a comma without spaces, and a field that itself contains a comma is put in double quotes:
 
@@ -267,7 +267,7 @@ zoe | Zoe Adler | leader
 anna | Anna Berg
 ```
 
-All other lists keep their order.
+All other lists keep their order, and `show` does not mention leaders.
 
 ## 22. Results in spite of errors
 

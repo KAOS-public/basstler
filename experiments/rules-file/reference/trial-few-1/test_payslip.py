@@ -356,6 +356,62 @@ def ending_midway():
     has(p, "2024-04", deductions=[["carried over", 0]], carried=1000)
 
 
+@case(1, 24)
+def blank_name():
+    p = payslip.Payroll()
+    p.add_employee(" ", 60)
+    assert p.slip(" ", M)["employee"] == " "
+
+
+@case(2, 24)
+def blank_label():
+    p = ana()
+    p.add_extra(A, M, " ", 5)
+    has(p, extras=[[" ", 5]])
+    if payslip.STEP >= 3:
+        p.add_deduction(A, M, " ", 5)
+        has(p, deductions=[[" ", 5]])
+
+
+@case(6, 24)
+def tuple_bands():
+    p = ana()
+    for bad in (((0, 5),), [(0, 5)], ([0, 5],)):
+        raises("InvalidValue", p.set_tax, bad)
+
+
+@case(11, 24)
+def percent_set_again():
+    p = ana()
+    p.add_extra(A, M, "x", 100)
+    for label, percent in ((" ", 1), ("b", 2), (" ", 0), (" ", 3)):
+        p.set_percent(A, label, percent)
+    has(p, deductions=[["b", 2], [" ", 3]])
+
+
+@case(12, 24)
+def taxfree_integers():
+    p = ana()
+    for bad in (0, 1):
+        raises("InvalidValue", p.add_extra, A, M, "x", 5, bad)
+
+
+@case(14, 24)
+def returned_slip_changed():
+    p = ana()
+    p.add_extra(A, M, "x", 100)
+    p.add_deduction(A, M, "d", 10)
+    for _ in range(2):
+        before = p.slip(A, M)
+        changed = p.slip(A, M)
+        changed["extras"][0][1] = 9
+        changed["deductions"].clear()
+        changed["net"] = 0
+        assert p.slip(A, M) == before
+        if M not in p._employees[A].closed_slips:
+            p.close(M)
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 1:
         for step in range(1, 25):
