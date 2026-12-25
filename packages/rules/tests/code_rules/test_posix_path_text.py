@@ -87,11 +87,6 @@ HANDED_TO_WINDOWS = (
     ),
     PathTextInSource(
         file=LOGON_TASK_TESTS,
-        source="arguments=(str(DatasetLocation.CONSOLE_PROGRAM_EXITING), "
-        "str(exit_code)),",
-    ),
-    PathTextInSource(
-        file=LOGON_TASK_TESTS,
         source="assert arguments[arguments.index(PowerShellWord.FILE) + 1] == str("
         "SiteTemplate.END_LOGON_TASK)",
     ),
