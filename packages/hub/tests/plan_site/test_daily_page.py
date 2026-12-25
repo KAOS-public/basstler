@@ -26,6 +26,7 @@ from basstler.plan_site.private_ranking_command import (
     PrivateRankingSettings,
     write_daily_list,
 )
+from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.commitments import Commitments
 from basstler.recommender.counted_needs import (
     CountedNeed,
@@ -93,17 +94,20 @@ from basstler.recommender.page_words import OWN_TOOLS_WORD, PHD_WORD
 from basstler.recommender.phd_problem import PhdProblem, ServedParts
 from basstler.recommender.private_inputs import (
     Beneficiary,
+    BenefitJudgement,
+    BenefitJudgements,
+    BenefitSize,
     Corrections,
     EvidenceBasis,
     NeedStrength,
     OccurrenceOrigin,
+    Preference,
+    PreferenceDirection,
+    Preferences,
     Problem,
     ProblemOccurrence,
     Problems,
     SetAsideReason,
-    Preference,
-    PreferenceDirection,
-    Preferences,
 )
 from basstler.recommender.snoozed_work import (
     ReturnCondition,
@@ -459,7 +463,7 @@ def test_each_entry_stands_where_the_list_has_it(making: PageMaking):
 
 def test_an_entry_gives_the_reason_somebody_judged(making: PageMaking):
     """
-    After the day it is needed by, and before what the owner merely wishes.
+    After the day it is needed by; what the owner merely wishes has no room.
     """
     first, *_ = making.entries
     [judged] = [
@@ -471,9 +475,57 @@ def test_an_entry_gives_the_reason_somebody_judged(making: PageMaking):
     assert [reason.basis for reason in first.reasons] == [
         EvidenceBasis.MEASURED,
         judged.basis,
-        EvidenceBasis.OPINION,
     ]
     assert first.reasons[1].text == judged.explanation
+
+
+def test_no_entry_says_what_another_says_or_gives_more_than_two_reasons(
+    making: PageMaking,
+):
+    """
+    Although each serves the same question of the PhD for the same reason.
+    """
+    [served] = ServedParts.read_from(folder=DailyListDataset.SERVING_INPUTS.value).works
+    ServedParts(
+        works=tuple(
+            replace(served, work=entry.work) for entry in making.daily_list.entries
+        )
+    ).write_to(folder=making.private)
+
+    making.make()
+
+    texts = [reason.text for entry in making.entries for reason in entry.reasons]
+    assert len(texts) == len(set(texts))
+    assert max(len(entry.reasons) for entry in making.entries) == 2
+
+
+def test_an_entry_gives_only_what_speaks_most_against_it(making: PageMaking):
+    """
+    One sentence, although each benefit has one.
+    """
+    first, *_ = making.daily_list.entries
+    BenefitJudgements(
+        judgements=tuple(
+            BenefitJudgement(
+                work=first.work,
+                beneficiary=beneficiary,
+                size=size,
+                basis=EvidenceBasis.OPINION,
+                reason="It is faster",
+                counter_argument=f"Little for {beneficiary}.",
+            )
+            for beneficiary, size in (
+                (Beneficiary.PHD, BenefitSize.LOT),
+                (Beneficiary.TOOLS, BenefitSize.LITTLE),
+            )
+        )
+    ).write_to(folder=making.private)
+
+    making.make()
+
+    [entry] = [entry for entry in making.entries if entry.work == first.work]
+    assert entry.details.count("Speaks against it") == 1
+    assert f"Little for {Beneficiary.PHD}." in entry.details
 
 
 def test_a_size_is_shown_as_the_guess_it_is(making: PageMaking):
@@ -515,22 +567,22 @@ def test_an_entry_names_the_question_of_the_phd_it_serves(making: PageMaking):
     In the words of the problem's file.
     """
     problem = PhdProblem.read_from(folder=making.private)
-    first, *_ = making.daily_list.entries
+    *_, last = making.daily_list.entries
     [served] = ServedParts.read_from(folder=DailyListDataset.SERVING_INPUTS.value).works
-    ServedParts(works=(replace(served, work=first.work),)).write_to(
+    ServedParts(works=(replace(served, work=last.work),)).write_to(
         folder=making.private
     )
 
     making.make()
 
-    [entry] = [entry for entry in making.entries if entry.work == first.work]
+    [entry] = [entry for entry in making.entries if entry.work == last.work]
     question = problem.part_by_identifier[served.part].question
     assert any(question in reason.text for reason in entry.reasons)
 
 
 def test_an_entry_names_the_goal_it_is_a_step_of(making: PageMaking):
     """
-    With the days left; an entry nobody aims at names none.
+    Or of work the goal waits for, which says so; an entry nobody aims at names none.
     """
     [goal] = [
         goal
@@ -543,9 +595,20 @@ def test_an_entry_names_the_goal_it_is_a_step_of(making: PageMaking):
         for entry in making.entries
         if entry.work in goal.works
     } == {goal.title: (goal.deadline, (goal.deadline - MONDAY).days)}
-    assert all(
-        entry.goal is None for entry in making.entries if entry.work not in goal.works
-    )
+    [step_names] = OwnerKnowledge.read_from(
+        folder=making.private
+    ).step_names_by_goal.values()
+    for entry in making.entries:
+        if entry.work in goal.works:
+            continue
+        is_step = (
+            WorkReferenceText().caseless_name_of(reference=entry.work) in step_names
+        )
+        assert (entry.goal is not None) is is_step
+        assert is_step is any(
+            "cannot start before it" in reason.text or "waits for it" in reason.text
+            for reason in entry.reasons
+        )
 
 
 def test_a_day_only_a_sentence_names_is_shown_and_moves_nothing(making: PageMaking):
@@ -1996,12 +2059,9 @@ def test_an_entry_outside_the_ranking_links_what_was_read_of_it(
     ]
     assert entry.task_kind is TaskKind.ANSWER
     assert entry.next_action == "one choice of words; then it lands with #8"
-    assert any(
-        reason.text.startswith(
-            "It may help other people's research somewhat, too unsure to count here."
-        )
-        for reason in entry.reasons
-    )
+    assert (
+        "It may help other people's research somewhat, too unsure to count here."
+    ) in entry.details
 
 
 def test_a_question_about_work_links_it(mornings: AskingMornings):

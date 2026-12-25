@@ -18,6 +18,7 @@ from basstler.recommender.new_ideas import BENEFICIARY_WORDS, IdeaAdmission
 from basstler.recommender.page_documents import ShownReason
 from basstler.recommender.page_words import PLAIN_SIZES
 from basstler.recommender.counted_needs import ReviewLinkCertainty
+from basstler.recommender.phd_work import BelongsToGoal, NeededFirst
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitSize,
@@ -66,35 +67,60 @@ class EntryReasons:
     The entry.
     """
 
+    repeated_texts: frozenset[str] = frozenset()
+    """
+    What other entries of the list say too.
+    """
+
+    most_reasons: int = 2
+    """
+    How many reasons an entry shows.
+    """
+
     @property
     def shown(self) -> tuple[ShownReason, ...]:
         """
-        Each reason once, the one the page shows unfolded first.
+        The reasons that set the entry apart, one other entries give too only where it
+        has no other.
         """
-        reasons = {
-            reason.text: reason
-            for reason in (
-                *self._waiting_reasons(),
-                *self._find_out_reasons(),
-                *self._deadline_reasons(),
-                *self._named_day_reasons(),
-                *self._benefit_reasons(),
-                *self._only_shown_reasons(),
-                *self._need_reasons(),
-                *self._review_reasons(),
-                *self._phd_reasons(),
-                *self._listing_reasons(),
-                *self._preference_reasons(),
-                *self._return_reasons(),
-            )
-        }
+        reasons = self.by_text
+        own = [
+            reason
+            for text, reason in reasons.items()
+            if text not in self.repeated_texts
+        ]
+        if own:
+            return tuple(own[: self.most_reasons])
         if reasons:
-            return tuple(reasons.values())
+            return tuple(reasons.values())[:1]
         return (
             ShownReason(
                 text="Nothing says yet why it matters.", basis=UnknownBasis.UNKNOWN
             ),
         )
+
+    @property
+    def by_text(self) -> dict[str, ShownReason]:
+        """
+        Every reason once by what it says, the one that says most of this entry first.
+        """
+        return {
+            reason.text: reason
+            for reason in (
+                *self._waiting_reasons(),
+                *self._find_out_reasons(),
+                *self._return_reasons(),
+                *self._deadline_reasons(),
+                *self._goal_work_reasons(),
+                *self._need_reasons(),
+                *self._benefit_reasons(),
+                *self._phd_reasons(),
+                *self._named_day_reasons(),
+                *self._review_reasons(),
+                *self._preference_reasons(),
+                *self._listing_reasons(),
+            )
+        }
 
     @property
     def _task(self) -> AssessedTask | None:
@@ -139,6 +165,22 @@ class EntryReasons:
             due = DueDay(deadline=freed_work.deadline, day=self.facts.day).plain_text
             yield ShownReason(
                 text=f"\u201c{freed_work.title}\u201d waits for it and {due}.",
+                basis=EvidenceBasis.MEASURED,
+            )
+
+    def _goal_work_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: The work of a goal that cannot start before it, unless its day is told.
+        """
+        if (
+            self._task is not None
+            and self._task.goal_work_waiting is not None
+            and self._task.freed_work is None
+        ):
+            yield ShownReason(
+                text=(
+                    f"\u201c{self._task.goal_work_waiting}\u201d cannot start before it."
+                ),
                 basis=EvidenceBasis.MEASURED,
             )
 
@@ -190,23 +232,6 @@ class EntryReasons:
                 url=PageSection.shown_url(url=reason.evidence_url),
             )
 
-    def _only_shown_reasons(self) -> Iterator[ShownReason]:
-        """
-        :return: Whom it may help by a judgement too unsure to order work by.
-        """
-        if self._task is None:
-            return
-        for benefit in self._task.benefits_only_shown:
-            if benefit.size is not BenefitSize.NONE:
-                yield ShownReason(
-                    text=(
-                        f"It may help {BENEFICIARY_WORDS[benefit.beneficiary]} "
-                        f"{PLAIN_SIZES[benefit.size]}, too unsure to count here. "
-                        f"{benefit.reason}"
-                    ),
-                    basis=benefit.basis,
-                )
-
     def _need_reasons(self) -> Iterator[ShownReason]:
         """
         :return: On how many days what it solves stopped the owner's work.
@@ -248,34 +273,34 @@ class EntryReasons:
 
     def _phd_reasons(self) -> Iterator[ShownReason]:
         """
-        :return: Every reason it counts for the PhD.
+        :return: Why it counts for the PhD, without what the entry says of its goal.
         """
         if self._task is None:
             return
         problem = self.facts.knowledge.phd_problem
         for reason in self._task.phd_reasons:
+            if isinstance(reason, BelongsToGoal) or (
+                isinstance(reason, NeededFirst)
+                and reason.waiting_title == self._task.goal_work_waiting
+            ):
+                continue
             yield ShownReason(
                 text=reason.plain_text(problem=problem), basis=reason.basis
             )
 
     def _listing_reasons(self) -> Iterator[ShownReason]:
         """
-        :return: What made the list take it before work that helps more, if anything.
+        :return: What made the list take it before work that helps more, if anything; the
+            shares of the week are shown on their own.
         """
         area_name = self.entry.focus_area_name
-        ledger = self.facts.ledger
-        word = self.facts.areas.word_of(area_name=area_name)
         text = TEXT_BY_LISTING_REASON.get(self.entry.listed_because)
-        if self.entry.listed_because is ListingReason.AREA_BEHIND_LEAST_SHARE:
-            text = (
-                f"{word} has {ledger.points_of(area_name=area_name):g} of the "
-                f"{ledger.least_points_of(area_name=area_name):g} points it should have "
-                "this week."
-            )
         if self.entry.listed_because is ListingReason.AREA_WAITED_LONGEST:
             waited = CountedNoun(
-                count=ledger.days_waited_by(area_name=area_name), singular="day"
+                count=self.facts.ledger.days_waited_by(area_name=area_name),
+                singular="day",
             ).text
+            word = self.facts.areas.word_of(area_name=area_name)
             text = f"Nothing was finished for {word} in {waited}."
         if text is not None:
             yield ShownReason(text=text, basis=EvidenceBasis.MEASURED)

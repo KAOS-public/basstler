@@ -6,12 +6,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from functools import cached_property
-from itertools import chain
 
-from basstler.recommender.commitments import Verdicts
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks
 from basstler.recommender.goals import Goal, GoalState
 from basstler.recommender.phd_problem import (
@@ -20,13 +18,10 @@ from basstler.recommender.phd_problem import (
     ServedPart,
     ServedParts,
 )
-from basstler.recommender.private_inputs import (
-    Corrections,
-    EvidenceBasis,
-    SetAsideReason,
-)
+from basstler.recommender.private_inputs import EvidenceBasis
 from basstler.recommender.work_dependencies import WorkDependencies
 from basstler.recommender.work_reference import WorkReferenceText
+from basstler.recommender.wording import QuotedWords
 from basstler.recommender.work_state import WorkAims
 
 # %% the reasons
@@ -87,8 +82,8 @@ class ServesQuestion(PhdReason):
         if part is None:
             return f"It serves your PhD. {self.served.reason}"
         return (
-            f"It serves this question of your PhD: \u201c{part.question}\u201d "
-            f"{self.served.reason}"
+            "It serves this question of your PhD: "
+            f"{QuotedWords(words=part.question).text} {self.served.reason}"
         )
 
 
@@ -221,14 +216,9 @@ class PhdWork:
     What each piece of work cannot start before.
     """
 
-    corrections: Corrections
+    title_by_work_name: Mapping[str, str]
     """
-    The titles the owner gave work, and what they set aside.
-    """
-
-    verdicts: Verdicts
-    """
-    The work they closed with what they learned.
+    What each piece of work is.
     """
 
     @cached_property
@@ -243,14 +233,14 @@ class PhdWork:
         needed_first: dict[str, NeededFirst] = {}
         for waiting_name, own_reasons in reasons.items():
             if (
-                waiting_name in self._closed_names
+                waiting_name in self.dependencies.over_names
                 or waiting_name in self.dependencies.begun_names
                 or not any(reason.needs_its_first_step for reason in own_reasons)
             ):
                 continue
             reason = NeededFirst(
                 waiting_name=waiting_name,
-                waiting_title=self._title_by_name.get(waiting_name, waiting_name),
+                waiting_title=self.title_by_work_name.get(waiting_name, waiting_name),
             )
             for needed_name in self.dependencies.names_waited_for.get(waiting_name, ()):
                 needed_first.setdefault(needed_name, reason)
@@ -279,50 +269,3 @@ class PhdWork:
                     WorkReferenceText().caseless_name_of(reference=extra.reference),
                     WrittenDownForPhd(extra=extra),
                 )
-
-    @cached_property
-    def _closed_names(self) -> frozenset[str]:
-        """
-        The work that is over for certain, whose needs no longer matter.
-        """
-        return frozenset(
-            chain(
-                self.verdicts.by_work_name,
-                (
-                    observed.work_name
-                    for observed in self.aims.observations.works
-                    if self.aims.certain_end_of(work_name=observed.work_name)
-                    is not None
-                ),
-                (
-                    correction.work_name
-                    for correction in self.corrections.corrections
-                    if correction.set_aside is not None
-                    and correction.set_aside.reason is not SetAsideReason.DEFERRED
-                ),
-            )
-        )
-
-    @cached_property
-    def _title_by_name(self) -> dict[str, str]:
-        """
-        What each piece of work is, in the owner's plain words where they gave any.
-        """
-        return {
-            **{
-                observed.work_name: observed.title
-                for observed in self.aims.observations.works
-                if observed.title is not None
-            },
-            **{
-                WorkReferenceText().caseless_name_of(
-                    reference=extra.reference
-                ): extra.title
-                for extra in self.extra_work.works
-            },
-            **{
-                correction.work_name: correction.plain_title
-                for correction in self.corrections.corrections
-                if correction.plain_title is not None
-            },
-        }

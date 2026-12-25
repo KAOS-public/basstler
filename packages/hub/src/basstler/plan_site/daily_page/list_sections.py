@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import date
+from functools import cached_property
 from typing import Any
 
 from basstler.class_property import classproperty
@@ -47,10 +48,15 @@ from basstler.recommender.page_export import LIST_DOCUMENT
 from basstler.recommender.page_words import (
     OWN_TOOLS_WORD,
     PHD_WORD,
+    PLAIN_SIZES,
     WORDS_BY_LEFT_OUT_REASON,
 )
 from basstler.recommender.phd_work import NeededFirst
-from basstler.recommender.private_inputs import Beneficiary, PreferenceDirection
+from basstler.recommender.private_inputs import (
+    Beneficiary,
+    BenefitSize,
+    PreferenceDirection,
+)
 from basstler.recommender.wording import PlainDay
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.recommender.work_state import WorkState
@@ -126,6 +132,18 @@ class RecommendationsSection(PageSection):
                 self._document_of(entry=entry),
             )
 
+    @cached_property
+    def _repeated_reason_texts(self) -> frozenset[str]:
+        """
+        What more than one entry of the list gives as a reason.
+        """
+        counts = Counter(
+            text
+            for entry in self.facts.daily_list.entries
+            for text in EntryReasons(facts=self.facts, entry=entry).by_text
+        )
+        return frozenset(text for text, count in counts.items() if count > 1)
+
     def _document_of(self, *, entry: DailyListEntry) -> RecommendationDocument:
         """
         :param entry: An entry of the list.
@@ -143,7 +161,11 @@ class RecommendationsSection(PageSection):
             effort=self._effort_text_of(entry=entry),
             minutes=entry.effort.minutes,
             task_kind=entry.task_kind,
-            reasons=EntryReasons(facts=self.facts, entry=entry).shown,
+            reasons=EntryReasons(
+                facts=self.facts,
+                entry=entry,
+                repeated_texts=self._repeated_reason_texts,
+            ).shown,
             helps={
                 HELP_BY_BENEFICIARY[beneficiary]: size
                 for beneficiary, size in entry.helps.items()
@@ -248,14 +270,14 @@ class RecommendationsSection(PageSection):
     def _details_of(self, *, entry: DailyListEntry) -> str | None:
         """
         :param entry: An entry of the list.
-        :return: What speaks against it and what is not known of it, ``None`` when
+        :return: What speaks most against it and what is not known of it, ``None`` when
             nothing.
         """
         details = [
             f"Speaks against it: {reason.counter_argument}"
             for reason in entry.reasons
             if reason.counter_argument
-        ]
+        ][:1]
         if entry.effort.points is None:
             details.append(
                 "Nobody wrote down how big it is, so it counts as a piece of middle size."
@@ -263,11 +285,15 @@ class RecommendationsSection(PageSection):
         task = self.facts.task_of(work=entry.work)
         if task is not None and task.observed_end is not None:
             details.append(f"It may be over already: {task.observed_end.proof_text}")
+        benefits_only_shown = () if task is None else task.benefits_only_shown
+        details.extend(
+            f"It may help {BENEFICIARY_WORDS[benefit.beneficiary]} "
+            f"{PLAIN_SIZES[benefit.size]}, too unsure to count here. {benefit.reason}"
+            for benefit in benefits_only_shown
+            if benefit.size is not BenefitSize.NONE
+        )
         if entry.state is WorkState.IDEA:
-            only_shown = {
-                benefit.beneficiary
-                for benefit in (() if task is None else task.benefits_only_shown)
-            }
+            only_shown = {benefit.beneficiary for benefit in benefits_only_shown}
             unknown = [
                 BENEFICIARY_WORDS[beneficiary]
                 for beneficiary, size in entry.helps.items()

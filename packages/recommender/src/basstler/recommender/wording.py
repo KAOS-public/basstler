@@ -34,6 +34,33 @@ class CountedNoun:
 
 
 @dataclass(frozen=True, kw_only=True)
+class QuotedWords:
+    """
+    The beginning of a longer text, in quotation marks.
+    """
+
+    words: str
+    """
+    The text.
+    """
+
+    most_words: int = 12
+    """
+    How many of its words are quoted.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        Them, with an ellipsis where the text goes on.
+        """
+        words = self.words.split()
+        quoted = " ".join(words[: self.most_words])
+        goes_on = "\u2026" if len(words) > self.most_words else ""
+        return f"\u201c{quoted}{goes_on}\u201d"
+
+
+@dataclass(frozen=True, kw_only=True)
 class FullDay:
     """
     A day named with its year.

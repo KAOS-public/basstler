@@ -221,6 +221,12 @@ class AssessedTask(Role[JudgedTask]):
     What the owner put off until the task is over.
     """
 
+    goal_work_waiting: str | None = None
+    """
+    What the work of a goal is that cannot start before the task, ``None`` when the task
+    belongs to the goal itself or to none.
+    """
+
     observed: ObservedWork | None = None
     """
     What was seen of its work, ``None`` when nothing was.
@@ -1119,6 +1125,30 @@ class OwnerKnowledge:
         return dict(waiting)
 
     @cached_property
+    def title_by_work_name(self) -> dict[str, str]:
+        """
+        What each piece of work is, in the owner's plain words where they gave any.
+        """
+        return {
+            **{
+                observed.work_name: observed.title
+                for observed in self.observations.works
+                if observed.title is not None
+            },
+            **{
+                WorkReferenceText().caseless_name_of(
+                    reference=extra.reference
+                ): extra.title
+                for extra in self.extra_work.works
+            },
+            **{
+                correction.work_name: correction.plain_title
+                for correction in self.corrections.corrections
+                if correction.plain_title is not None
+            },
+        }
+
+    @cached_property
     def dependencies(self) -> WorkDependencies:
         """
         What each piece of work cannot start before.
@@ -1165,6 +1195,25 @@ class OwnerKnowledge:
             for goal, step_names in self.step_names_by_goal.items()
             if goal.is_aimed_at_on(day=day) and work_name in step_names
         )
+
+    def _goal_work_waiting_for(
+        self, *, work_name: str, goals: tuple[Goal, ...]
+    ) -> str | None:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :param goals: The goals it is a step of.
+        :return: What the first step is that cannot start before it, of the goal due
+            first; ``None`` when a goal names the work itself.
+        """
+        if not goals or any(work_name in goal.work_names for goal in goals):
+            return None
+        first_due = min(goals, key=lambda goal: goal.deadline)
+        waiting_name = next(
+            step_name
+            for step_name in self.step_names_by_goal[first_due]
+            if work_name in self.dependencies.names_waited_for.get(step_name, ())
+        )
+        return self.title_by_work_name.get(waiting_name, waiting_name)
 
     @cached_property
     def not_needed_by_work_name(self) -> dict[str, NotNeededAnswer]:
@@ -1371,8 +1420,7 @@ class OwnerKnowledge:
             aims=self.aims,
             extra_work=self.extra_work,
             dependencies=self.dependencies,
-            corrections=self.corrections,
-            verdicts=self.verdicts,
+            title_by_work_name=self.title_by_work_name,
         )
         return replace(scope, phd_reasons_by_work_name=phd_work.reasons_by_work_name)
 
@@ -1599,7 +1647,7 @@ class OwnerKnowledge:
             ),
             preferences_in_effect=self.preferences_on(day=day),
             titles_waiting=tuple(
-                titles.get(name, name)
+                titles.get(name) or self.title_by_work_name.get(name, name)
                 for name in self.names_waiting_by_awaited_name.get(work_name, ())
             ),
             issue=self._issue_of(task=task),
@@ -1608,6 +1656,9 @@ class OwnerKnowledge:
             ),
             absence_reason=self.absence_reason_of(task=task.associated_object, day=day),
             goals=goals,
+            goal_work_waiting=self._goal_work_waiting_for(
+                work_name=work_name, goals=goals
+            ),
             commitment=self.aims.commitment_of(work_name=work_name, day=day),
             state=self.aims.state_of(
                 work_name=work_name,

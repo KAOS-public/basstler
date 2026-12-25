@@ -26,6 +26,7 @@ from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.commitments import Verdict, Verdicts
 from basstler.recommender.goals import Goals, GoalState
 from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.recommender.wording import QuotedWords
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
@@ -326,6 +327,21 @@ def test_a_reason_is_one_short_statement(work_name: str, text: str):
     assert reason.plain_text(problem=KNOWLEDGE.phd_problem) == text
 
 
+@pytest.mark.parametrize(
+    ("words", "text"),
+    [
+        ("one two", "\u201cone two\u201d"),
+        ("one two three", "\u201cone two\u2026\u201d"),
+    ],
+    ids=["short enough", "too long"],
+)
+def test_a_long_question_is_quoted_by_its_first_words(words: str, text: str):
+    """
+    Whoever wants the rest finds it on the page of the PhD.
+    """
+    assert QuotedWords(words=words, most_words=2).text == text
+
+
 def test_a_served_question_is_quoted():
     """
     Each of them in its own words.
@@ -334,8 +350,8 @@ def test_a_served_question_is_quoted():
         reason.plain_text(problem=KNOWLEDGE.phd_problem)
         for reason in reasons_of(work_name="owner/repo:toolbox/faster-build")
     ] == [
-        f"It serves this question of your PhD: \u201c{part.question}\u201d "
-        f"{served.reason}"
+        "It serves this question of your PhD: "
+        f"{QuotedWords(words=part.question).text} {served.reason}"
         for part, served in zip(
             KNOWLEDGE.phd_problem.parts, KNOWLEDGE.served_parts.works, strict=True
         )
