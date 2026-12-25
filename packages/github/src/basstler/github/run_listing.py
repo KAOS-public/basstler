@@ -131,6 +131,21 @@ class RunListing(ValidatedJSONModel):
             None,
         )
 
+    def latest_result(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
+        """
+        :param workflow: The workflow.
+        :return: Its latest run that has a result, its latest run when none has, and
+            ``None`` when the listing holds no run of it.
+        """
+        return next(
+            (
+                run
+                for run in self.workflow_runs
+                if run.workflow_file_path == workflow and run.has_result
+            ),
+            self.latest(workflow=workflow),
+        )
+
     def latest_success(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
         """
         :param workflow: The workflow.
@@ -149,7 +164,7 @@ class RunListing(ValidatedJSONModel):
     def succeeded(self, *, workflow: ActionsWorkflowFile) -> bool:
         """
         :param workflow: The workflow.
-        :return: Whether its latest run succeeded.
+        :return: Whether its latest run that has a result succeeded.
         """
-        latest = self.latest(workflow=workflow)
+        latest = self.latest_result(workflow=workflow)
         return latest is not None and latest.outcome is CheckOutcome.SUCCESS

@@ -44,6 +44,14 @@ class WorkflowRun(ValidatedJSONModel):
         """:return: Whether it ended without succeeding."""
         return self.outcome not in {CheckOutcome.SUCCESS, CheckOutcome.PENDING}
 
+    @property
+    def has_result(self) -> bool:
+        """
+        :return: Whether it ran to its end, so it says whether its workflow works; a
+            cancelled run, such as one a later run replaced, does not.
+        """
+        return self.outcome not in {CheckOutcome.PENDING, CheckOutcome.CANCELLED}
+
 
 # %% the jobs it ran
 

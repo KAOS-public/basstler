@@ -227,6 +227,29 @@ def test_a_run_failing_after_an_earlier_success_is_told_apart():
     assert dispatch.state is DispatchState.STOPPED_STARTING_BUILD
 
 
+def test_a_run_that_has_not_ended_leaves_the_verdict_to_the_last_result():
+    """
+    A queued run, and one a later push cancelled, say nothing of the token: the run that
+    succeeded before them decides.
+    """
+    dispatch = dispatch_of(
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED, TOKEN_BEFORE_FAILURE
+    )
+
+    assert dispatch.state is DispatchState.STARTS_BUILD
+
+
+def test_a_first_run_that_has_not_ended_is_not_a_failure():
+    """
+    While the only run is still running, the dispatch is unverified.
+    """
+    dispatch = dispatch_of(
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING, TOKEN_BEFORE_FAILURE
+    )
+
+    assert dispatch.status is CheckStatus.UNVERIFIED
+
+
 def test_a_run_failing_after_an_earlier_success_names_every_cause_to_look_for():
     """
     A run failing after an earlier success names every cause to look for.

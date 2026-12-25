@@ -118,7 +118,7 @@ class PendingStep:
 
     latest_run: ListedRun | None = None
     """
-    The latest run of the workflow whose failure to succeed makes the step necessary,
+    The run of the workflow that makes the step necessary by not having succeeded,
     ``None`` when it has not run.
     """
 

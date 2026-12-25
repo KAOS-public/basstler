@@ -436,7 +436,7 @@ class PlanSitePublication:
             report.pending.append(
                 user_steps.pending(
                     step=UserStep.TURN_ON_PAGES,
-                    latest_run=site_runs.latest(workflow=SiteWorkflow.location),
+                    latest_run=site_runs.latest_result(workflow=SiteWorkflow.location),
                 )
             )
         token_in_viewed_steps = (
@@ -452,7 +452,9 @@ class PlanSitePublication:
         if not token_in_viewed_steps and not notes_runs.succeeded(
             workflow=DispatchWorkflow.location
         ):
-            latest_dispatch = notes_runs.latest(workflow=DispatchWorkflow.location)
+            latest_dispatch = notes_runs.latest_result(
+                workflow=DispatchWorkflow.location
+            )
             report.pending.extend(
                 user_steps.pending(step=step, latest_run=latest_dispatch)
                 for step in (UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN)

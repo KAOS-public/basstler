@@ -2367,6 +2367,20 @@ def test_once_both_workflows_succeeded_nothing_is_left(published):
     assert published.publication(runs=runs).publish().complete
 
 
+def test_a_run_that_has_not_ended_leaves_nothing_to_the_user(published):
+    """
+    A run still running after a succeeded one asks for no token and no Pages setting.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_REPLACED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED,
+    )
+
+    assert [
+        pending.step for pending in published.publication(runs=runs).publish().pending
+    ] == []
+
+
 def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
     """A failed latest dispatch leaves the token to the user."""
     runs = published.runs(

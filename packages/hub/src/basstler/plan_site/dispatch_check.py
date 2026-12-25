@@ -240,16 +240,22 @@ class DispatchState(StrEnum):
     The dispatch has not run on the notes branch.
     """
 
+    NO_RESULT_YET = "no result yet"
+    """
+    Every listed run is still running or was cancelled, so none says whether the token
+    works.
+    """
+
     TOKEN_STORED_AFTER_FAILURE = "token stored after failure"
     """
-    The latest run did not succeed, but the token was set after it started, so no run
+    The latest run with a result did not succeed, but the token was set after it started, so no run
     has used the token yet.
     """
 
     STOPPED_STARTING_BUILD = "stopped starting build"
     """
-    The latest run did not succeed with the token as it is stored, but an earlier one
-    did.
+    The latest run with a result did not succeed with the token as it is stored, but an
+    earlier one did.
     """
 
     RUN_FAILED = "run failed"
@@ -259,7 +265,7 @@ class DispatchState(StrEnum):
 
     STARTS_BUILD = "starts build"
     """
-    The latest run succeeded.
+    The latest run with a result succeeded.
     """
 
     @property
@@ -269,7 +275,10 @@ class DispatchState(StrEnum):
         """
         if self is DispatchState.STARTS_BUILD:
             return CheckStatus.OK
-        if self is DispatchState.TOKEN_STORED_AFTER_FAILURE:
+        if self in {
+            DispatchState.TOKEN_STORED_AFTER_FAILURE,
+            DispatchState.NO_RESULT_YET,
+        }:
             return CheckStatus.UNVERIFIED
         return CheckStatus.NEEDS_SETUP
 
@@ -376,6 +385,14 @@ class RepositoryDispatch(DispatchReading):
         return self.runs.latest(workflow=DispatchWorkflow.location)
 
     @property
+    def latest_result(self) -> ListedRun | None:
+        """
+        :return: Its latest dispatch run that has a result, its latest one when none
+            has, and ``None`` when it has none.
+        """
+        return self.runs.latest_result(workflow=DispatchWorkflow.location)
+
+    @property
     def latest_success(self) -> ListedRun | None:
         """
         :return: Its latest dispatch run that succeeded, ``None`` when none listed did.
@@ -389,13 +406,15 @@ class RepositoryDispatch(DispatchReading):
         """
         if self.token.state is SecretState.MISSING:
             return DispatchState.TOKEN_MISSING
-        if self.latest_run is None:
+        if self.latest_result is None:
             return DispatchState.NEVER_RAN
-        if self.latest_run.outcome is CheckOutcome.SUCCESS:
+        if not self.latest_result.has_result:
+            return DispatchState.NO_RESULT_YET
+        if self.latest_result.outcome is CheckOutcome.SUCCESS:
             return DispatchState.STARTS_BUILD
         if (
             self.token.updated_at is not None
-            and self.token.updated_at > self.latest_run.created_at
+            and self.token.updated_at > self.latest_result.created_at
         ):
             return DispatchState.TOKEN_STORED_AFTER_FAILURE
         if self.latest_success is not None:
@@ -433,25 +452,32 @@ class RepositoryDispatch(DispatchReading):
                     f"{name} has never run {DispatchWorkflow.location} on "
                     f"'{self.notes_branch}'; {self.token.describe(repository=self.repository)}"
                 )
+            case DispatchState.NO_RESULT_YET:
+                return (
+                    f"no dispatch run of {name} has a result yet; {self.run_history}; "
+                    f"{self.token.describe(repository=self.repository)}. Run the check "
+                    "again once one has ended"
+                )
             case DispatchState.TOKEN_STORED_AFTER_FAILURE:
                 return (
                     f"{name}'s {PlanSiteSecret.TOKEN} was set after its latest "
-                    f"dispatch run ({self.latest_run.web_url}), and takes effect at the "
+                    f"dispatch run ({self.latest_result.web_url}), and takes effect at the "
                     f"next push to '{self.notes_branch}'; {self.run_history}"
                 )
             case DispatchState.STOPPED_STARTING_BUILD:
                 causes = "; or ".join(FailureAfterSuccessCause)
                 return (
-                    f"{name}'s latest dispatch run is {self.latest_run.outcome} "
-                    f"({self.latest_run.web_url}), though {self.latest_success.web_url} "
+                    f"{name}'s latest dispatch run with a result is "
+                    f"{self.latest_result.outcome} ({self.latest_result.web_url}), though {self.latest_success.web_url} "
                     f"succeeded on {self.latest_success.created_at:%Y-%m-%d}; "
                     f"{self.run_history}; {self.token.describe(repository=self.repository)}. "
                     f"Open the failed run's log to see which happened: {causes}"
                 )
             case DispatchState.RUN_FAILED:
                 return (
-                    f"{name}'s latest dispatch run is {self.latest_run.outcome} "
-                    f"({self.latest_run.web_url}); {self.run_history}; "
+                    f"{name}'s latest dispatch run with a result is "
+                    f"{self.latest_result.outcome} ({self.latest_result.web_url}); "
+                    f"{self.run_history}; "
                     f"{self.token.describe(repository=self.repository)}"
                 )
             case DispatchState.STARTS_BUILD:
