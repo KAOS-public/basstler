@@ -630,10 +630,21 @@ add_notes_worktree() {
 }
 
 # push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
-# any credential in it, and returns git's own status.
+# any credential in it, and returns git's own status. The push runs the project's hooks; a
+# save one of them starts ends the script, having said why, where it changes only files the
+# push already saves, which BASSTLER_FILES_BEING_SAVED names. It would start itself again.
 push_notes_branch() {
+  local files
+  files="$(git -C "$1" diff-tree --root -r --no-commit-id --name-only \
+    --line-prefix="$(remote_without_credentials "$(remote_url "$2")") ${NOTES_BRANCH} " HEAD)"
+  if [ -n "${BASSTLER_FILES_BEING_SAVED:-}" ] && [ -z "$(printf '%s\n' "${files}" \
+      | LC_ALL=C grep -avxF -e "${BASSTLER_FILES_BEING_SAVED}")" ]; then
+    echo "Nothing more is saved: the push that runs this hook is already saving to '${NOTES_BRANCH}' what this save changes." >&2
+    exit 0
+  fi
   {
-    git -C "$1" push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
+    BASSTLER_FILES_BEING_SAVED="${BASSTLER_FILES_BEING_SAVED:-}
+${files}" git -C "$1" push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
     return "${PIPESTATUS[0]}"
   } 3>&1
 }
@@ -1418,6 +1429,13 @@ print_basstler_install_command() {
   printf '%s\n' "${quoted# }"
 }
 
+# told_of_no_checkout <command...>: runs it without the variables that name one, so the
+# git it starts works in the repository of the clone it is given.
+told_of_no_checkout() (
+  unset GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE GIT_INDEX_FILE
+  "$@"
+)
+
 # clone_basstler_release: clones the plugin's release into BASSTLER_WORKSPACE,
 # outside a checkout and where it is missing, leaving what git said in
 # BASSTLER_INSTALL_OUTPUT and returning its exit status.
@@ -1425,7 +1443,8 @@ clone_basstler_release() {
   [ -z "${BASSTLER_CHECKOUT}" ] || return 0
   [ ! -d "${BASSTLER_WORKSPACE}/.git" ] || return 0
   mkdir -p "${BASSTLER_RELEASES_DIRECTORY}"
-  BASSTLER_INSTALL_OUTPUT="$(git clone --quiet --depth 1 --branch "$(plugin_release)" \
+  BASSTLER_INSTALL_OUTPUT="$(told_of_no_checkout git clone --quiet --depth 1 \
+    --branch "$(plugin_release)" \
     "${BASSTLER_REPOSITORY_URL}" "${BASSTLER_WORKSPACE}" 2>&1)"
 }
 
@@ -2041,7 +2060,8 @@ install_basstler_into_environment() {
   fi
   if ! install_basstler_from_pypi; then
     clone_basstler_release || return
-    BASSTLER_INSTALL_OUTPUT="$(NO_COLOR=1 "${BASSTLER_INSTALL_COMMAND[@]}" 2>&1)" || return
+    BASSTLER_INSTALL_OUTPUT="$(NO_COLOR=1 told_of_no_checkout \
+      "${BASSTLER_INSTALL_COMMAND[@]}" 2>&1)" || return
   fi
   printf '%s\n' "${source}" > "${BASSTLER_INSTALLED_SOURCE_FILE}"
   plugin_content_digest > "${BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE}"
