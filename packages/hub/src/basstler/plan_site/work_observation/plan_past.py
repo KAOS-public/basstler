@@ -827,6 +827,7 @@ class PlansPast:
                 for other in self.past_by_item.values()
                 if other.is_in_plan
                 and other.last_record.plan != past.last_record.plan
+                and (past.finished_on is None or other.finished_on is not None)
                 and other.last_record.is_recognisably(other=past.last_record)
             ),
             None,

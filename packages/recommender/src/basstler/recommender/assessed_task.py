@@ -60,6 +60,7 @@ from basstler.recommender.private_inputs import (
     SetAsideReason,
     WorkLog,
 )
+from basstler.recommender.shown_days import Rest, RestRule, ShownDays
 from basstler.recommender.snoozed_work import SnoozedWorks
 from basstler.recommender.work_ranker import JudgedTask
 from basstler.recommender.work_renames import WorkRenames
@@ -534,6 +535,11 @@ class OwnerKnowledge:
     The work they closed with what they learned.
     """
 
+    shown: ShownDays = ShownDays()
+    """
+    What the page showed on each day.
+    """
+
     unknown_file_names: tuple[str, ...] = ()
     """
     The files of the folder that hold no kind of input, such as one misspelt.
@@ -567,6 +573,7 @@ class OwnerKnowledge:
             verdicts=Verdicts.read_from(folder=folder),
             phd_problem=PhdProblem.read_from(folder=folder),
             served_parts=ServedParts.read_from(folder=folder),
+            shown=ShownDays.read_from(folder=folder),
             unknown_file_names=tuple(
                 sorted(
                     file.name
@@ -634,6 +641,35 @@ class OwnerKnowledge:
                     size_bucket_name=bucket_name,
                     declared_bucket_names=policy.size_bucket_names,
                 )
+
+    def last_sign_of(self, *, work_name: str) -> date | None:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: The last day the owner answered about it or somebody worked on it,
+            ``None`` when nothing says.
+        """
+        observed = self.observations.work_by_name.get(work_name)
+        commitment = self.commitments.by_work_name.get(work_name)
+        put_off = self.snoozed.last_about(work_name=work_name)
+        signs = (
+            None if observed is None else observed.last_real_change,
+            None if commitment is None else commitment.given_at.date(),
+            None if put_off is None else put_off.put_off_on,
+            self.work_log.last_day_by_work_name.get(work_name),
+            self.page_answers.last_day_answered_about(work_name=work_name),
+        )
+        return max(filter(None, signs), default=None)
+
+    def last_rest_of(self, *, work_name: str, day: date) -> Rest | None:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :param day: The day of a list.
+        :return: Its last rest begun before that day, over or not, ``None`` without one.
+        """
+        return RestRule().last_rest(
+            shown_on=self.shown.days_of_work(work_name=work_name, before=day),
+            last_sign=self.last_sign_of(work_name=work_name),
+        )
 
     @cached_property
     def correction_by_work_name(self) -> dict[str, Correction]:

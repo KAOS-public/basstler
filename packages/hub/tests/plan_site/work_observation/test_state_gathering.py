@@ -335,6 +335,25 @@ def test_other_work_with_the_title_of_finished_work_is_its_own(
     } == {"paint-door": SetAsideReason.FINISHED, RENAMED: None}
 
 
+def test_open_work_on_the_branch_of_finished_work_is_its_own(
+    observed_world: ObservedWorld,
+):
+    """
+    Another plan goes on with a branch after the piece that began it is done.
+    """
+    observed_world.notes.save_plans(
+        plan_of(finishing(status=ItemStatus.DONE.value)),
+        plan_of(manifest_item("varnish-door", branch="paint-door"), id="house"),
+        day=PLANNED_DAY,
+    )
+    observed_world.notes.remove_plan(plan_id=plan_of()["id"], day=LATER_DAY)
+
+    assert {
+        work.work.item_identifier: work.end and work.end.state
+        for work in observed_world.look().works
+    } == {"paint-door": SetAsideReason.FINISHED, "varnish-door": None}
+
+
 # %% a save that broke a plan
 
 

@@ -81,6 +81,7 @@ class EntryReasons:
                 *self._phd_reasons(),
                 *self._listing_reasons(),
                 *self._preference_reasons(),
+                *self._return_reasons(),
             )
         }
         if reasons:
@@ -227,6 +228,22 @@ class EntryReasons:
             text = f"Nothing was finished for {word} in {waited}."
         if text is not None:
             yield ShownReason(text=text, basis=EvidenceBasis.MEASURED)
+
+    def _return_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: That it stands on the list again after a rest.
+        """
+        rest = self.facts.knowledge.last_rest_of(
+            work_name=WorkReferenceText().caseless_name_of(reference=self.entry.work),
+            day=self.facts.day,
+        )
+        if rest is None:
+            return
+        days = CountedNoun(count=rest.shown_day_count, singular="day").text
+        yield ShownReason(
+            text=f"It is back: it was shown on {days} without an answer from you.",
+            basis=EvidenceBasis.MEASURED,
+        )
 
     def _preference_reasons(self) -> Iterator[ShownReason]:
         """

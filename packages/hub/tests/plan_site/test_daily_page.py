@@ -80,6 +80,7 @@ from basstler.recommender.private_inputs import (
     Problems,
     SetAsideReason,
 )
+from basstler.recommender.shown_days import ShownDay, ShownDays
 from basstler.recommender.work_findings import (
     FindingBasis,
     FindingConfidence,
@@ -1020,6 +1021,69 @@ def test_the_list_says_how_much_is_begun_and_how_much_an_idea(making: PageMaking
     As the engine counted it.
     """
     assert making.today.states == making.daily_list.states
+
+
+# %% what was passed over
+
+
+def test_what_the_page_showed_is_noted_once_for_each_day(
+    making: PageMaking, mornings: AskingMornings
+):
+    """
+    A second run of a day takes the place of the first; a question keeps its name.
+    """
+    mornings.ask(LIKELY_END, day=MONDAY)
+    mornings.ask(GOAL_DECISION, day=MONDAY)
+    next_day = MONDAY + timedelta(days=1)
+    mornings.ask(GOAL_DECISION, day=next_day)
+
+    first, second = ShownDays.read_from(folder=making.private).days
+    assert (first.day, second.day) == (MONDAY, next_day)
+    assert first.works == tuple(entry.work for entry in making.daily_list.entries)
+    assert first.questions == second.questions
+    assert len(first.questions) == 1
+
+
+@pytest.mark.parametrize(
+    ("days_later", "is_asked"),
+    [(3, False), (9, False), (10, True)],
+    ids=["the next day", "a week after the third day", "the day after that"],
+)
+@pytest.mark.parametrize("question", [GOAL_DECISION, BEGUN_WORK])
+def test_a_question_without_an_answer_rests_for_a_week(
+    mornings: AskingMornings, question: ListedQuestion, days_later: int, is_asked: bool
+):
+    """
+    After three working days; then it is asked again.
+    """
+    for day_count in range(3):
+        assert mornings.ask(question, day=MONDAY + timedelta(days=day_count))
+
+    later = mornings.ask(question, day=MONDAY + timedelta(days=days_later))
+
+    assert bool(later) == is_asked
+
+
+def test_work_that_returns_after_a_rest_says_so(making: PageMaking):
+    """
+    With the days it was shown on.
+    """
+    returned, *_ = making.daily_list.entries
+    ShownDays(
+        days=tuple(
+            ShownDay(day=MONDAY - timedelta(days=before), works=(returned.work,))
+            for before in (12, 11, 10)
+        )
+    ).write_to(folder=making.private)
+
+    making.make_from_list()
+
+    reason = "It is back: it was shown on 3 days without an answer from you."
+    assert [
+        entry.work
+        for entry in making.entries
+        if reason in [shown.text for shown in entry.reasons]
+    ] == [returned.work]
 
 
 # %% what stays and what goes

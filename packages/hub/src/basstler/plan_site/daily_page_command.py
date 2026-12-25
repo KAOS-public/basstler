@@ -38,6 +38,7 @@ from basstler.recommender.page_edition import DocumentChange, PageEdition
 from basstler.recommender.page_export import PageExport
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_files import AnsweredFiles
+from basstler.recommender.shown_days import ShownDay, ShownDays
 from basstler.recommender.work_findings import WorkFindings
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -133,7 +134,8 @@ def write_daily_page(
     Write the documents of the owner's page, ``<collection>/<id>.json``, with a manifest
     naming each and what copying it changes.
 
-    Only what the page shows is written, never an answer.
+    Only what the page shows is written, never an answer. What it shows is also noted in
+    the private folder, so that what was passed over again and again can rest.
 
     :param daily_list: The day's list, as ``daily-list`` wrote it.
     :param recommendations: The ranking the list was made from.
@@ -188,6 +190,13 @@ def write_daily_page(
         ),
         export=facts.export,
     ).write_to(folder=output)
+    ShownDays.read_from(folder=private_folder).with_day(
+        shown=ShownDay(
+            day=facts.day,
+            works=tuple(entry.work for entry in written_list.entries),
+            questions=QuestionsSection(facts=facts).asked_names,
+        )
+    ).write_to(folder=private_folder)
     counts = Counter(document.change for document in manifest.documents)
     logger.info(
         ", ".join(f"{counts[change]} {change}" for change in DocumentChange)

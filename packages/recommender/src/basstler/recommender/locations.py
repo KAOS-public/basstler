@@ -122,6 +122,11 @@ class PrivateInputFile(PathEnumeration):
     Which work serves which part of that problem.
     """
 
+    SHOWN = Path("shown.json")
+    """
+    What the page showed on each day.
+    """
+
     OBSERVATIONS = Path("observations.json")
     """
     What was last seen of each piece of work: its end, its dates and its last change.

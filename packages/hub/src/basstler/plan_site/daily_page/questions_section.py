@@ -39,6 +39,7 @@ from basstler.recommender.page_documents import (
 )
 from basstler.recommender.page_words import PLAIN_SIZES
 from basstler.recommender.private_inputs import BenefitSize
+from basstler.recommender.shown_days import RestRule
 from basstler.recommender.wording import PlainDay
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.recommender.work_task import WorkActivity
@@ -114,14 +115,22 @@ class QuestionSubject:
             return goal or ""
         return WorkReferenceText().caseless_name_of(reference=work)
 
+    @property
+    def text(self) -> str:
+        """
+        It as one name, the same on every day.
+        """
+        parts = (self.kind, self.name, self.about_day)
+        return "--".join(str(part) for part in parts if part is not None)
+
     def path_on(self, *, day: date) -> PageDocumentPath:
         """
         :param day: The day it is first asked.
         :return: The document asking it.
         """
-        parts = (self.kind, self.name, self.about_day, day)
-        name = "--".join(str(part) for part in parts if part is not None)
-        return PageDocumentPath.of_name(collection=PageCollection.QUESTIONS, name=name)
+        return PageDocumentPath.of_name(
+            collection=PageCollection.QUESTIONS, name=f"{self.text}--{day}"
+        )
 
 
 # %% the questions on the page
@@ -261,9 +270,11 @@ class QuestionsSection(PageSection):
         for asked in of_the_week:
             task = self._task_of(work=asked.document.work)
             is_open_still = task is not None and not task.is_never_listed
-            if asked.answered_on is None and is_open_still:
+            if asked.answered_on is not None or not is_open_still:
+                continue
+            if not self._rests(subject=asked.subject):
                 yield asked.path, replace(asked.document, day=self.facts.day)
-                return
+            return
         if any(asked.answered_on is not None for asked in of_the_week):
             return
         for question in self._raised:
@@ -299,7 +310,7 @@ class QuestionsSection(PageSection):
     @property
     def _raised(self) -> tuple[ListedQuestion, ...]:
         """
-        What the day's list raises and the owner did not answer lately.
+        What the day's list raises, the owner did not answer lately and does not rest.
         """
         first_day = self.facts.day - timedelta(days=self.days_until_asked_again)
         answered = {
@@ -310,7 +321,38 @@ class QuestionsSection(PageSection):
         return tuple(
             question
             for question in self.facts.daily_list.questions
-            if QuestionSubject.of_listed(question=question) not in answered
+            if (subject := QuestionSubject.of_listed(question=question)) not in answered
+            and not self._rests(subject=subject)
+        )
+
+    def _rests(self, *, subject: QuestionSubject) -> bool:
+        """
+        :param subject: What a question is about.
+        :return: Whether it was asked on so many days without an answer that it rests.
+        """
+        rest = RestRule().last_rest(
+            shown_on=self.facts.knowledge.shown.days_of_question(
+                name=subject.text, before=self.facts.day
+            ),
+            last_sign=max(
+                (
+                    asked.answered_on
+                    for asked in self._asked
+                    if asked.answered_on is not None and asked.subject == subject
+                ),
+                default=None,
+            ),
+        )
+        return rest is not None and rest.holds_on(day=self.facts.day)
+
+    @property
+    def asked_names(self) -> tuple[str, ...]:
+        """
+        The name of each question the page asks on the day.
+        """
+        return tuple(
+            QuestionSubject.of_document(document=document).text
+            for _, document in self.made_documents()
         )
 
     def _task_of(self, *, work: WorkReference | None) -> AssessedTask | None:

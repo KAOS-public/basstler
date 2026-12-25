@@ -92,6 +92,11 @@ class HiddenReason(StrEnum):
     Work nobody began and nothing aims at, which the owner's rule keeps for now.
     """
 
+    RESTS = "it was shown on three days without an answer, and rests for a week"
+    """
+    Work that gives its place to the next of its kind for a while.
+    """
+
     RANKED_LOWER = "the day is full with work that comes first"
     """
     Work that may be listed on another day.
@@ -354,6 +359,12 @@ class DayPlanDraft:
     How many more new ideas that rule lets in, ``None`` for as many as there are.
     """
 
+    last_shown_by_resting_name: dict[str, date] = field(default_factory=dict)
+    """
+    The last day each piece of work was shown that rests on the day planned, by its
+    name.
+    """
+
     entries: list[DayPlanEntry] = field(default_factory=list)
     """
     What is listed so far.
@@ -384,6 +395,8 @@ class DayPlanDraft:
             return HiddenReason.AREA_AT_MOST_SHARE
         if not self._lets_in(task=task):
             return HiddenReason.IDEA_KEPT
+        if task.work_name in self.last_shown_by_resting_name:
+            return HiddenReason.RESTS
         return HiddenReason.RANKED_LOWER
 
     def _lets_in(self, *, task: AssessedTask) -> bool:
@@ -485,7 +498,17 @@ class DayPlanDraft:
             for task in self.unlisted
             if self.fits_day(task=task) and self.fits_week(task=task)
         ]
-        choice = self._choice_among(fitting=fitting)
+        awake = [
+            task
+            for task in fitting
+            if task.work_name not in self.last_shown_by_resting_name
+        ]
+        resting = [task for task in fitting if task not in awake]
+        choice = self._choice_among(
+            fitting=[*awake, *self._woken_for_areas(resting=resting)]
+        )
+        if choice is None and not self.entries:
+            choice = self._choice_among(fitting=self._longest_resting(tasks=resting))
         if choice is None:
             return False
         task, *others = (
@@ -533,6 +556,42 @@ class DayPlanDraft:
                 area_name=area_name, points=points, activity=task.activity
             )
         return True
+
+    def _woken_for_areas(self, *, resting: list[AssessedTask]) -> list[AssessedTask]:
+        """
+        :param resting: The tasks that fit but rest.
+        :return: For each area below its least share that has nothing else to do, the
+            one of them it was longest without.
+        """
+        areas_with_other_work = {
+            task.focus_area_name
+            for task in self.unlisted
+            if task.work_name not in self.last_shown_by_resting_name
+            and self._lets_in(task=task)
+        }
+        area_names = dict.fromkeys(
+            task.focus_area_name
+            for task in resting
+            if task.focus_area_name is not None
+            and task.focus_area_name not in areas_with_other_work
+        )
+        return [
+            task
+            for area_name in area_names
+            if self.ledger.points_missing_for(area_name=area_name) > 0
+            for task in self._longest_resting(
+                tasks=[task for task in resting if task.focus_area_name == area_name]
+            )
+        ]
+
+    def _longest_resting(self, *, tasks: list[AssessedTask]) -> list[AssessedTask]:
+        """
+        :param tasks: Tasks that rest.
+        :return: The one not shown for the longest time, none without any.
+        """
+        return sorted(
+            tasks, key=lambda task: self.last_shown_by_resting_name[task.work_name]
+        )[:1]
 
     def _admission_of(
         self, *, task: AssessedTask, listed_because: ListingReason
@@ -1120,11 +1179,39 @@ class DayPlanner:
             ideas_left=NewIdeaAllowance(
                 rule=self.new_work, knowledge=self.knowledge
             ).count,
+            last_shown_by_resting_name=self._last_shown_by_resting_name(
+                listable=listable, review=review
+            ),
         )
         for position in range(self.most_tasks_a_day):
             if not draft.add_next(order=self.orders[position % len(self.orders)]):
                 break
         return draft
+
+    def _last_shown_by_resting_name(
+        self, *, listable: list[AssessedTask], review: GoalReview
+    ) -> dict[str, date]:
+        """
+        :param listable: Every task that may be listed.
+        :param review: How everything the owner aims at stands.
+        :return: The last day each of them was shown that rests, by its name; one that
+            has to begin now for a goal that can still be met does not.
+        """
+        last_shown = {}
+        for task in listable:
+            rest = self.knowledge.last_rest_of(work_name=task.work_name, day=self.day)
+            outlook = review.outlook_by_work_name.get(task.work_name)
+            has_to_begin = (
+                outlook is not None
+                and outlook.can_still_be_met
+                and outlook.start_by is not None
+                and outlook.start_by <= self.day
+            )
+            if rest is not None and rest.holds_on(day=self.day) and not has_to_begin:
+                [*_, last_shown[task.work_name]] = self.knowledge.shown.days_of_work(
+                    work_name=task.work_name, before=self.day
+                )
+        return last_shown
 
     def _questions_about(
         self,
@@ -1146,6 +1233,7 @@ class DayPlanner:
             task
             for task in listable
             if task.is_usefulness_open
+            and task.work_name not in draft.last_shown_by_resting_name
             and draft.ledger.has_room_for(area_name=task.focus_area_name, points=0)
         ]
         tasks_out_of_reach = (

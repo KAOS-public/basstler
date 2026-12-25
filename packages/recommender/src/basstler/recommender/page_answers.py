@@ -311,6 +311,24 @@ class PageAnswers(
             default=None,
         )
 
+    def last_day_answered_about(self, *, work_name: str) -> date | None:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: The last day the owner answered anything about it here, ``None`` when
+            they never did.
+        """
+        return max(
+            (
+                *(
+                    answer.answered_at.date()
+                    for answer in self.questions
+                    if answer.work_name == work_name
+                ),
+                *(place.day for place in self.places if place.work_name == work_name),
+            ),
+            default=None,
+        )
+
     def last_ending_of(self, *, work_name: str) -> QuestionAnswer | None:
         """
         :param work_name: A piece of work, its name in lower case.

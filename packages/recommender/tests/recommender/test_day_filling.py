@@ -56,6 +56,7 @@ from basstler.recommender.private_inputs import (
     WorkDone,
     WorkLog,
 )
+from basstler.recommender.shown_days import RestRule, ShownDay, ShownDays
 from basstler.recommender.work_order import PlacingReason
 from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import WorkActivity
@@ -211,18 +212,40 @@ def knowing(*useful: str, best: tuple[str, ...] = (), **inputs: Any) -> OwnerKno
     )
 
 
+def shown_on(*days: date, works: tuple[str, ...]) -> ShownDays:
+    """
+    :param days: Some days.
+    :param works: Items.
+    :return: That the page showed them on each of the days.
+    """
+    return ShownDays(
+        days=tuple(
+            ShownDay(day=day, works=tuple(item_reference(work) for work in works))
+            for day in days
+        )
+    )
+
+
+LAST_WORKING_DAYS = tuple(MONDAY - timedelta(days=before) for before in (5, 4, 3))
+"""
+The last three days before :data:`MONDAY` the owner worked on.
+"""
+
+
 def plan_day(
     *items: dict,
     knowledge: OwnerKnowledge,
     new_work: NewWorkRule = NewWorkRule.ONE_OUT_ONE_IN,
+    day: date = MONDAY,
 ) -> DayPlan:
     """
     :param items: The open items.
     :param knowledge: What the owner knows of them.
     :param new_work: When a new idea may be listed.
-    :return: The list of :data:`MONDAY`, a day of six points.
+    :param day: The day of the list.
+    :return: Its list, of six points.
     """
-    order = BenefitOrder(day=MONDAY)
+    order = BenefitOrder(day=day)
     return DayPlanner(
         policy=daily_list_policy(),
         knowledge=knowledge,
@@ -727,3 +750,120 @@ def test_the_owner_is_asked_what_only_they_know():
         (QuestionKind.REAL_DATE, None, item_reference("booth"), likely.text),
         (QuestionKind.FINISH_OR_CLOSE, None, item_reference("begun-5"), None),
     ]
+
+
+# %% what was passed over
+
+
+@pytest.mark.parametrize(
+    ("days_later", "listed_first"),
+    [(0, "second"), (4, "second"), (5, "first")],
+    ids=["the next working day", "a week after the third day", "the day after that"],
+)
+def test_a_piece_passed_over_on_three_days_gives_its_place_for_a_week(
+    days_later: int, listed_first: str
+):
+    """
+    To the next of its kind, although it helps more.
+    """
+    plan = plan_day(
+        item("first"),
+        item("second"),
+        knowledge=knowing(
+            "second",
+            best=("first",),
+            observations=begun("first", "second"),
+            shown=shown_on(*LAST_WORKING_DAYS, works=("first",)),
+        ),
+        day=MONDAY + timedelta(days=days_later),
+    )
+
+    assert plan.entries[0].task.title == listed_first
+
+
+@pytest.mark.parametrize(
+    ("shown_on", "last_sign", "rests"),
+    [
+        (LAST_WORKING_DAYS, None, True),
+        (LAST_WORKING_DAYS[1:], None, False),
+        (LAST_WORKING_DAYS, LAST_WORKING_DAYS[0], False),
+        (LAST_WORKING_DAYS, LAST_WORKING_DAYS[0] - timedelta(days=1), True),
+        ((*LAST_WORKING_DAYS[1:], MONDAY - timedelta(days=2)), None, False),
+    ],
+    ids=["three", "two", "worked on it", "worked on it before", "one was a Saturday"],
+)
+def test_only_three_working_days_without_a_sign_make_something_rest(
+    shown_on: tuple[date, ...], last_sign: date | None, rests: bool
+):
+    """
+    A day the owner worked on it or answered counts for nothing.
+    """
+    rest = RestRule().last_rest(shown_on=shown_on, last_sign=last_sign)
+
+    assert (rest is not None) == rests
+
+
+def test_an_area_behind_its_share_shows_what_it_was_longest_without():
+    """
+    When all of its work rests, rather than nothing of it.
+    """
+    earlier = tuple(day - timedelta(days=1) for day in LAST_WORKING_DAYS[:2])
+    shown = {
+        day: tuple(
+            work
+            for work, days in (
+                ("shown-lately", LAST_WORKING_DAYS),
+                ("shown-before", (MONDAY - timedelta(days=7), *earlier)),
+            )
+            if day in days
+        )
+        for day in {MONDAY - timedelta(days=7), *earlier, *LAST_WORKING_DAYS}
+    }
+    works = ("shown-lately", "shown-before")
+    plan = plan_day(
+        *(item(work, area="thesis", size="L") for work in works),
+        item("lesson"),
+        knowledge=knowing(
+            "shown-before",
+            "lesson",
+            best=("shown-lately",),
+            observations=begun(*works, "lesson"),
+            shown=ShownDays(
+                days=tuple(
+                    ShownDay(day=day, works=tuple(item_reference(work) for work in on))
+                    for day, on in sorted(shown.items())
+                )
+            ),
+        ),
+    )
+
+    assert [entry.task.title for entry in plan.entries] == ["shown-before", "lesson"]
+    assert plan.hidden_counts == {HiddenReason.RESTS: 1}
+
+
+@pytest.mark.parametrize(
+    ("days_left", "is_listed"),
+    [(1, True), (60, False)],
+    ids=["it has to begin now", "it can wait"],
+)
+def test_a_goal_whose_work_has_to_begin_now_lets_none_of_it_rest(
+    days_left: int, is_listed: bool
+):
+    """
+    As long as the goal can still be met.
+    """
+    plan = plan_day(
+        item("chapter", size="L"),
+        item("lesson"),
+        knowledge=knowing(
+            "chapter",
+            "lesson",
+            observations=begun("lesson"),
+            goals=Goals(
+                goals=(goal("chapter", deadline=MONDAY + timedelta(days=days_left)),)
+            ),
+            shown=shown_on(*LAST_WORKING_DAYS, works=("chapter",)),
+        ),
+    )
+
+    assert ("chapter" in [entry.task.title for entry in plan.entries]) == is_listed

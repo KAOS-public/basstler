@@ -46,6 +46,13 @@ class WeeklyRhythm:
     before the log counts as outdated.
     """
 
+    def is_working_day(self, *, day: date) -> bool:
+        """
+        :param day: A day.
+        :return: Whether the owner works on it.
+        """
+        return day.weekday() < self.working_days_per_week
+
     def count_working_days(self, *, after: date, until: date) -> int:
         """
         :param after: A day.
@@ -53,7 +60,7 @@ class WeeklyRhythm:
         :return: How many days the owner works after the first, up to the second.
         """
         return sum(
-            (after + timedelta(days=days_later)).weekday() < self.working_days_per_week
+            self.is_working_day(day=after + timedelta(days=days_later))
             for days_later in range(1, (until - after).days + 1)
         )
 
