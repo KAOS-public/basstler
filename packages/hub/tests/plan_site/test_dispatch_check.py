@@ -26,10 +26,11 @@ from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.run_listing import RunListing
 from basstler.github.states import CheckOutcome
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
+from basstler.personal_notes.fetched_notes import NotesFetch
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.git.personal_notes import PersonalNotesLocation
-from basstler.plan_site import dispatch_check, local_commands
+from basstler.plan_site import local_commands
 from basstler.plan_site.dispatch_check import (
     UNVERIFIED_PREFIX,
     DispatchCheck,
@@ -46,6 +47,7 @@ from basstler.plan_site.exceptions import NotesRepositoryUnresolvedError
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.logon_task import LogonTaskService, WindowsAccount
 from basstler.plan_site.publication import PublicationOption
+from basstler.plan_site.site_record import FetchedSiteRecord
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.workflows import DispatchWorkflow, PlanSiteSecret
 from basstler.program_call import ProgramCall
@@ -1186,20 +1188,22 @@ def test_a_read_that_raises_is_raised_not_turned_into_a_pass():
         )
 
 
-# %% the command
+# %% what a clone's notes record
 
 
-def test_a_notes_remote_off_github_cannot_be_checked(
-    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
-):
+def test_a_notes_remote_off_github_cannot_be_checked(fork_checkout: ForkCheckout):
     """
     A notes remote off github cannot be checked.
     """
-    monkeypatch.chdir(fork_checkout.project_root)
-    monkeypatch.delenv(ClaudeCodeVariable.PROJECT_DIRECTORY, raising=False)
+    notes = NotesFetch(
+        project_root=fork_checkout.project_root, is_already_made=False
+    ).answer()
 
     with pytest.raises(NotesRepositoryUnresolvedError):
-        dispatch_check.report_dispatch()
+        DispatchCheck.read_recorded(
+            record=FetchedSiteRecord(notes=notes),
+            client=SecretAnsweringClient(answers={}),
+        )
 
 
 def test_runs_that_cannot_be_read_are_reported_as_not_verified():

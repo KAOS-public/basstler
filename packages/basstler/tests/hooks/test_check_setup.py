@@ -368,18 +368,6 @@ def plan_site_not_checked(
     return check_setup_repository
 
 
-def test_the_dispatch_workflow_path_matches_the_shell_configuration(
-    check_setup_repository: ScratchRepository,
-):
-    """The dispatch workflow path matches the shell configuration."""
-    assert (
-        check_setup_repository.configuration_value(
-            variable_name="PLAN_SITE_DISPATCH_WORKFLOW_PATH"
-        )
-        == Path(SiteWorkflowLocation.PLAN_SITE_DISPATCH).as_posix()
-    )
-
-
 # %% the package's version
 
 

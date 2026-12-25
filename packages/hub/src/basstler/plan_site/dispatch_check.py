@@ -1,14 +1,10 @@
 """
-Print check-setup.sh's plan site rows: whether the clone's own repository stores the
-token and starts the site's build, then what each other published repository reports.
-
-Usage:
-    "${BASSTLER_PYTHON}" -m basstler.plan_site.dispatch_check
+Whether the clone's own repository stores the token and starts the plan site's build,
+and what each other published repository reports.
 """
 
 from __future__ import annotations
 
-import os
 import sys
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
@@ -16,13 +12,10 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from http import HTTPStatus
-from pathlib import Path
 from typing import Any
 
-from cyclopts import App
-
 from basstler.environment import GitHubCredentialVariable
-from basstler.github.client import GitHubAttemptReader, GitHubRestClient
+from basstler.github.client import GitHubAttemptReader
 from basstler.github.exceptions import (
     GitHubCallFailed,
     GitHubCredentialRejected,
@@ -37,7 +30,6 @@ from basstler.github.run_listing import ListedRun, RunListing
 from basstler.github.states import CheckOutcome
 from basstler.json_model import JSONModel
 from basstler.locations import ClaudeCodeVariable
-from basstler.personal_notes.fetched_notes import NotesFetch
 from basstler.plan_site import publication
 from basstler.plan_site.exceptions import NotesRepositoryUnresolvedError
 from basstler.plan_site.local_commands import Desktop
@@ -48,12 +40,6 @@ from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.plan_site.workflows import DispatchWorkflow, PlanSiteSecret
 from basstler.setup.report import CheckResult, CheckStatus
 from basstler.setup.steps import resolve_repository
-from basstler.standard_streams import StandardStreamHandler
-
-logger = StandardStreamHandler.logger_for(module_name=__name__)
-"""
-This module's logger, which is also what its command prints through.
-"""
 
 # %% a read GitHub refused
 
@@ -743,37 +729,3 @@ class DispatchCheck:
             printed.
         """
         return [self.result(), *self.other_results()]
-
-
-# %% the command
-
-
-app = App(help=__doc__)
-"""
-The command, which takes no arguments.
-"""
-
-
-@app.default
-def report_dispatch() -> int:
-    """
-    Print this clone's dispatch check, one row per published repository. See the module
-    docstring.
-
-    :return: 0 once printed.
-    :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
-    """
-    project_root = Path(
-        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
-    )
-    notes = NotesFetch(project_root=project_root, is_already_made=False).answer()
-    check = DispatchCheck.read_recorded(
-        record=FetchedSiteRecord(notes=notes), client=GitHubRestClient()
-    )
-    for row in check.rows():
-        logger.info(row.fields)
-    return 0
-
-
-if __name__ == "__main__":
-    app()

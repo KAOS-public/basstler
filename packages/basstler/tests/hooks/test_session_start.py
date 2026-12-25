@@ -45,6 +45,7 @@ from basstler.personal_notes.session_start_steps import CitedNamesCheck
 import basstler.document_references
 import basstler.github
 import basstler.playbook.session_start
+import basstler.upstream_reviews.action
 import basstler_testing
 from basstler.plan.merged_items.every_plan import (
     MergedItemsCommand,
@@ -3748,7 +3749,7 @@ def test_the_steps_bringing_things_up_to_date_run_before_the_setup_check(
         content=TextFile(path=DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION).read(),
     )
     session_start_repository.configuration_output(
-        command='"${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" '
+        command=f'"${{BASSTLER_PYTHON}}" -m {basstler.upstream_reviews.action.__name__} '
         '--remote "${NOTES_REMOTE}" install --branch-or-tag v0.0.1'
     )
 
