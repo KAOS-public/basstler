@@ -35,7 +35,7 @@ from basstler.recommender.order_comparison import (
     PairOrigin,
     QuestionKey,
 )
-from basstler.recommender.owner_settings import EntriesADay
+from basstler.recommender.owner_settings import EntriesADay, NewWorkSetting
 from basstler.recommender.page_words import AreaWords
 from basstler.recommender.plain_findings import FindingWords
 from basstler.recommender.priority_policy import PriorityPolicy
@@ -227,6 +227,7 @@ def write_daily_list(
         benefit_order=catalogue.benefit_order,
         orders=tuple(catalogue.order_by_strategy[chosen] for chosen in strategy),
         most_tasks_a_day=knowledge.settings.in_effect(kind=EntriesADay).value,
+        new_work=knowledge.settings.in_effect(kind=NewWorkSetting).value,
         fallback=ExtraWork.next_step_under(policy=policy),
     ).plan(
         tasks=PublishedTask.every_task_of(recommendations=ranking),

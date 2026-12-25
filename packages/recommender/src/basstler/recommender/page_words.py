@@ -101,6 +101,7 @@ WORDS_BY_LEFT_OUT_REASON: dict[LeftOutReason, str] = {
     HiddenReason.TRACKS_PLAN: "notes that only announce changes to a plan",
     HiddenReason.BENEFIT_UNKNOWN: "of unknown use, asked about one a day",
     HiddenReason.AREA_AT_MOST_SHARE: "in an area that has its most for this week",
+    HiddenReason.IDEA_KEPT: "new ideas, kept until you bring something to an end",
     HiddenReason.HELPS_NOBODY: "judged to help nobody",
 }
 """

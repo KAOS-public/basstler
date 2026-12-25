@@ -34,6 +34,25 @@ class CountedNoun:
 
 
 @dataclass(frozen=True, kw_only=True)
+class FullDay:
+    """
+    A day named with its year.
+    """
+
+    day: date
+    """
+    The day.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        Such as ``24 January 2030``.
+        """
+        return f"{self.day.day} {self.day:%B %Y}"
+
+
+@dataclass(frozen=True, kw_only=True)
 class PlainDay:
     """
     A day as a reader names it.

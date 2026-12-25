@@ -144,6 +144,23 @@ def committed(*, day: date | None) -> Commitments:
     )
 
 
+def extra_work(*, activity: WorkActivity) -> ExtraWork:
+    """
+    :param activity: What the owner does.
+    :return: Work no plan holds.
+    """
+    return ExtraWork(
+        identifier="extra",
+        title="Extra",
+        focus_area_name="thesis",
+        activity=activity,
+        effort_points=1,
+        why="It is needed.",
+        basis=EvidenceBasis.OPINION,
+        benefits={},
+    )
+
+
 # %% the states
 
 
@@ -206,22 +223,41 @@ def test_extra_work_is_an_idea_unless_it_helps_something_begun_to_end(
     """
     A decision and a review are about something that exists.
     """
-    extra = ExtraWork(
-        identifier="extra",
-        title="Extra",
-        focus_area_name="thesis",
-        activity=activity,
-        effort_points=1,
-        why="It is needed.",
-        basis=EvidenceBasis.OPINION,
-        benefits={},
-    )
+    extra = extra_work(activity=activity)
     knowledge = OwnerKnowledge(extra_work=ExtraWorks(works=(extra,)))
     (task,) = knowledge.assess(
         tasks=knowledge.extra_work.tasks, policy=daily_list_policy(), day=TODAY
     )
 
     assert task.state is state
+
+
+def test_a_goal_names_extra_work_as_a_plan_item():
+    """
+    By ``extra:`` and its name.
+    """
+    goals = Goals.from_json(
+        data={
+            "goals": [
+                {
+                    "id": "defence",
+                    "title": "the defence",
+                    "area": "thesis",
+                    "deadline": "2030-03-29",
+                    "works": ["extra:extra"],
+                }
+            ]
+        }
+    )
+    knowledge = OwnerKnowledge(
+        goals=goals,
+        extra_work=ExtraWorks(works=(extra_work(activity=WorkActivity.READ),)),
+    )
+    (task,) = knowledge.assess(
+        tasks=knowledge.extra_work.tasks, policy=daily_list_policy(), day=TODAY
+    )
+
+    assert (task.state, task.goals) == (WorkState.AIMED, goals.goals)
 
 
 # %% what ends or holds work

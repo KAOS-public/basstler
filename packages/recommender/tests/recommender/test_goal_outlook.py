@@ -21,8 +21,10 @@ from basstler.recommender.exceptions import (
 from basstler.recommender.goal_outlook import GoalOutlook, GoalReview
 from basstler.recommender.goals import Goal, GoalFit, Goals, GoalState, WorkResult
 from basstler.recommender.observations import (
+    DateMeaning,
     ObservationCertainty,
     Observations,
+    ObservedDate,
     ObservedSource,
     ObservedEnd,
     ObservedWork,
@@ -36,6 +38,7 @@ from basstler.recommender.private_inputs import (
     WorkLog,
 )
 from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
+from basstler.recommender.work_state import WorkState
 
 from basstler_testing.manifest_builders import manifest_item
 
@@ -98,7 +101,7 @@ def review(
     knowledge = OwnerKnowledge(
         goals=Goals(goals=goals), work_log=WorkLog(work_done=work_done), **inputs
     )
-    return GoalReview(
+    return GoalReview.from_assessed(
         knowledge=knowledge,
         tasks=knowledge.assess(tasks=open_tasks(*items), policy=policy, day=MONDAY),
         ledger=WeeklyLedger(
@@ -152,6 +155,16 @@ def end(reason: SetAsideReason) -> ObservedEnd:
         certainty=ObservationCertainty.CERTAIN,
         proof_text="Its plan says so.",
         seen_at=MONDAY,
+    )
+
+
+def due(deadline: date) -> Corrections:
+    """
+    :param deadline: A day the owner gives.
+    :return: The item ``write`` due then.
+    """
+    return Corrections(
+        corrections=(Correction(work=item_reference("write"), deadline=deadline),)
     )
 
 
@@ -304,7 +317,7 @@ def test_a_goal_is_tight_when_only_the_planned_pace_brings_it_there():
         ),
     )
 
-    assert (stands.real_pace, stands.fits) == (2, GoalFit.TIGHT)
+    assert (stands.pace.measured, stands.fits) == (2, GoalFit.TIGHT)
 
 
 def test_a_few_logged_days_say_nothing_of_the_real_pace():
@@ -321,7 +334,7 @@ def test_a_few_logged_days_say_nothing_of_the_real_pace():
         ),
     )
 
-    assert (stands.real_pace, stands.fits) == (None, GoalFit.YES)
+    assert (stands.pace.measured, stands.fits) == (None, GoalFit.YES)
 
 
 def test_what_the_same_area_has_due_earlier_comes_first():
@@ -370,6 +383,65 @@ def test_only_active_goals_and_results_with_a_day_are_looked_at():
     assert [(stands.aim.title, stands.open_points) for stands in outlooks] == [
         ("a film of it", 1)
     ]
+
+
+# %% an idea with a day
+
+
+@pytest.mark.parametrize(
+    ("deadline", "state"),
+    [
+        (date(2030, 2, 5), WorkState.AIMED),
+        (date(2030, 2, 6), WorkState.IDEA),
+        (MONDAY - timedelta(days=1), WorkState.IDEA),
+    ],
+    ids=["has to start in 14 days", "in 15 days", "day over"],
+)
+def test_an_idea_with_a_day_is_aimed_once_it_has_to_start_soon(
+    deadline: date, state: WorkState
+):
+    """
+    Four points take two working days at three points a day.
+    """
+    (task,) = review(
+        manifest_item("write", size="L", focus="thesis"), corrections=due(deadline)
+    ).tasks
+
+    assert task.state is state
+
+
+def test_the_measured_pace_decides_when_an_idea_has_to_start():
+    """
+    At two points a week, four points take ten working days.
+    """
+    (task,) = review(
+        manifest_item("write", size="L", focus="thesis"),
+        corrections=due(date(2030, 2, 15)),
+        work_done=(
+            WorkDone(
+                focus_area_name="thesis", day=MONDAY - timedelta(weeks=1), points=2
+            ),
+        ),
+    ).tasks
+
+    assert task.state is WorkState.AIMED
+
+
+def test_a_day_only_a_sentence_names_aims_at_nothing():
+    """
+    The owner is asked about it first.
+    """
+    likely = ObservedDate(
+        day=MONDAY + timedelta(days=3),
+        meaning=DateMeaning.DEADLINE,
+        text="The booth opens on Thursday.",
+        certainty=ObservationCertainty.LIKELY,
+    )
+    (task,) = review(
+        manifest_item("write"), observations=seen("write", dates=(likely,))
+    ).tasks
+
+    assert task.state is WorkState.IDEA
 
 
 # %% what the owner is told
