@@ -5,6 +5,7 @@ Tests for personal_notes/branch.py: writing the personal-notes branch.
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, replace
@@ -51,9 +52,13 @@ from basstler.text_file import TextFile
 from basstler_testing.started_by_git import (
     CheckoutState,
     GitStart,
+    RecordedHookStart,
     add_linked_worktree,
 )
-from basstler_testing.constants.environment import ConfigurationVariable
+from basstler_testing.constants.environment import (
+    ConfigurationVariable,
+    ScriptRunningHookVariable,
+)
 from basstler_testing.constants.notes import (
     KEPT_NOTES_PATH,
     AddressOfNoRepository,
@@ -62,7 +67,9 @@ from basstler_testing.constants.notes import (
     RepositoryAddressSample,
     ScratchBranch,
 )
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.scratch_repository import (
+    GitHook,
     ScratchRepository,
     initialize_bare_repository,
 )
@@ -971,3 +978,112 @@ def test_a_temporary_worktree_works_in_its_own_repository(
         ScratchBranch.PERSONAL_NOTES,
     ) == str(path)
     assert CheckoutState.read(checkout=checkout) == before
+
+
+# %% saves a hook of the project starts during a push
+
+
+def note_saving_command(*, text: str) -> tuple[str, ...]:
+    """
+    :param text: What to save as :data:`NOTES_FILE`.
+    :return: The command that saves it to the notes branch.
+    """
+    return (
+        *(sys.executable, DatasetLocation.NOTE_SAVING_SCRIPT.as_posix()),
+        *(NOTES_FILE.as_posix(), text),
+    )
+
+
+def variables_of_a_saving_hook(
+    repository: ScratchRepository, *, text: str
+) -> dict[str, str]:
+    """
+    Give the project a hook that saves a note before every push.
+
+    :param repository: The project.
+    :param text: What the hook saves as :data:`NOTES_FILE`.
+    :return: The variables the hook reads.
+    """
+    repository.install_git_hook(
+        hook=GitHook.PRE_PUSH, script=DatasetLocation.SCRIPT_RUNNING_HOOK
+    )
+    program, *arguments = note_saving_command(text=text)
+    return {
+        ScriptRunningHookVariable.SCRIPT: program,
+        ScriptRunningHookVariable.ARGUMENTS: "\n".join(arguments),
+    }
+
+
+def saved_note(repository: ScratchRepository) -> str:
+    """
+    :param repository: The project.
+    :return: What the notes branch holds as :data:`NOTES_FILE`.
+    """
+    return GitCommandRunner(working_directory=repository.notes_remote_path).run(
+        "show", f"{ScratchBranch.PERSONAL_NOTES}:{NOTES_FILE}"
+    )
+
+
+def test_a_save_in_the_pre_push_hook_saves_once(notes_repository: ScratchRepository):
+    """
+    The save's own push runs the hook as well, and the user's push goes through.
+    """
+    commits_before = notes_commit_count(notes_repository)
+    variables = variables_of_a_saving_hook(notes_repository, text="- saved")
+
+    result = subprocess.run(
+        [
+            *("git", "push", "--quiet", notes_repository.notes_remote_path.as_posix()),
+            "HEAD:refs/heads/pushed",
+        ],
+        cwd=notes_repository.project_root,
+        capture_output=True,
+        encoding="utf-8",
+        env=notes_repository.runner_environment(**variables),
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert saved_note(notes_repository) == "- saved"
+    assert notes_commit_count(notes_repository) == commits_before + 1
+
+
+def test_the_later_version_a_hook_saves_of_a_file_is_kept(
+    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A notes save started during a notes push is saved too, and the push then does not
+    replace it.
+    """
+    for name, value in variables_of_a_saving_hook(
+        notes_repository, text="- the later version"
+    ).items():
+        monkeypatch.setenv(name, value)
+
+    with pytest.raises(NotesPushRejectedError):
+        NotesBranchWriter(branch=notes_branch(notes_repository)).write(
+            edit=NotesFileChanges(changes={NOTES_FILE: "- the earlier version"}),
+            message="Save notes",
+        )
+
+    assert saved_note(notes_repository) == "- the later version"
+
+
+def test_a_save_a_hook_left_running_is_saved_after_the_push(
+    notes_repository: ScratchRepository,
+):
+    """
+    It saves what it is given, whatever the push had saved of the file, and the push had
+    run the project's hook.
+    """
+    hook_start = RecordedHookStart.install_recorder(
+        repository=notes_repository, hook=GitHook.PRE_PUSH
+    )
+    NotesBranchWriter(branch=notes_branch(notes_repository)).write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- the push's"}),
+        message="Save notes",
+    )
+
+    result = hook_start.run_afterwards(*note_saving_command(text="- a later one"))
+
+    assert result.returncode == 0, result.stderr
+    assert saved_note(notes_repository) == "- a later one"

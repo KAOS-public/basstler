@@ -18,6 +18,8 @@ from pathlib import Path, PurePosixPath
 from types import TracebackType
 
 from basstler.directory_tree import DirectoryTree
+from basstler.environment import EnvironmentFlag
+from basstler.personal_notes.environment import NotesBasstlerVariable
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
     NotesPushRejectedError,
@@ -378,9 +380,9 @@ class NotesBranchWriter:
     def write(self, *, edit: NotesEdit, message: str) -> NotesWriteOutcome:
         """
         Apply *edit* to the latest notes branch in one commit, push it to the remote it
-        was fetched from, and leave the clone holding it; a rejected push is retried
-        from a fresh fetch. The project's commit hooks do not run, since the branch has
-        none of the files they check, and files the clone ignores are written too.
+        was fetched from, and leave the clone holding it; a refused push is repeated onto
+        what that remote then holds, unless that has the edit. The project's commit hooks
+        do not run, and files the clone ignores are written too.
 
         :param edit: The change to make.
         :param message: The commit message.
@@ -411,20 +413,54 @@ class NotesBranchWriter:
                     GitOption.MESSAGE,
                     message,
                 )
-                if worktree.attempt(
-                    "push",
-                    GitOption.QUIET,
-                    GitOption.END_OF_OPTIONS,
-                    fetched.remote,
-                    f"HEAD:{self.branch.location.branch}",
-                ).succeeded:
+                if self._push(worktree=worktree, remote=fetched.remote):
                     notes.keep(
                         fetched=replace(
                             fetched, commit=worktree.commit_at(reference="HEAD")
                         )
                     )
                     return NotesWriteOutcome.PUSHED
-                fetched = None
+                fetched = notes.fetch()
+                if self._is_edit_held(worktree=worktree, commit=fetched.commit):
+                    return NotesWriteOutcome.UNCHANGED
         raise NotesPushRejectedError(
             branch=self.branch.location.branch, attempts=self.push_attempts
         )
+
+    def _push(self, *, worktree: GitCommandRunner, remote: str) -> bool:
+        """
+        Push the commit made in *worktree*. The project's pre-push hook runs, but for the
+        push of a write that hook starts.
+
+        :param worktree: The checkout holding the commit.
+        :param remote: The remote to push it to.
+        :return: Whether the remote took it.
+        """
+        is_started_by_a_push = NotesBasstlerVariable.PUSHING_NOTES.is_true()
+        return worktree.attempt(
+            *((GitOption.CONFIGURATION, NO_HOOKS) if is_started_by_a_push else ()),
+            "push",
+            GitOption.QUIET,
+            GitOption.END_OF_OPTIONS,
+            remote,
+            f"HEAD:{self.branch.location.branch}",
+            environment={NotesBasstlerVariable.PUSHING_NOTES: EnvironmentFlag.TRUE},
+        ).succeeded
+
+    @staticmethod
+    def _is_edit_held(*, worktree: GitCommandRunner, commit: str) -> bool:
+        """
+        :param worktree: The checkout holding the commit of the edit.
+        :param commit: What the notes branch holds now.
+        :return: Whether that leaves every file as the edit does, as where a hook its
+            push ran saved the same.
+        """
+        edited, held = (
+            set(
+                worktree.run("diff-tree", GitOption.RECURSIVE, "HEAD~1", changed).split(
+                    "\n"
+                )
+            )
+            for changed in ("HEAD", commit)
+        )
+        return edited <= held
