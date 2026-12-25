@@ -114,21 +114,6 @@ items:
 
     '
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
-- id: repository-field-once
-  size: M
-  title: Declare the repository field once in every GitHub model
-  branch: null
-  track: triage
-  difficulty: mechanical
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  kind: maintenance
-  notes: 'Folded into branch-owns-its-repository at the user''s request; it lands in that
-    item''s pull request, #257, which also moves each remaining model that redeclares repository
-    onto HasRepository.
-
-    '
 - id: untokenizable-modules
   title: Treat a Python module that does not parse as needing review
   track: triage
@@ -191,7 +176,7 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
-landed_item_count: 8
+landed_item_count: 9
 tracking_issue: 391
 focus:
 - tooling
