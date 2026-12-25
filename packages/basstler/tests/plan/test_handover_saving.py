@@ -17,6 +17,7 @@ from basstler.plan.exceptions import (
     PlanAlreadyTrackedError,
     PlanStillNamedError,
 )
+from basstler.plan.handover_command import PlanHandoverExitCode
 from basstler.plan.handover import HandoverGuide, PlanHandover
 from basstler.plan.model import (
     HandoverRecord,
@@ -31,6 +32,7 @@ from basstler_testing.plan.handover import (
     plan_named,
     UNRELATED_BRANCH,
     HandedOverPlan,
+    plans_repository,
 )
 from basstler.text_file import TextFile
 
@@ -311,6 +313,43 @@ def test_removing_handed_over_plans_leaves_only_what_they_do_not_carry(
         for path in (checkout / PlanProjectLocation.PULL_REQUEST_PROGRESS).rglob("*")
         if path.is_file()
     ] == [PlanHandover.progress_note_path(branch=UNRELATED_BRANCH).as_posix()]
+
+
+def test_a_plan_handed_over_without_the_plan_it_depends_on_is_removed_alone(
+    exporting_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The plan it depends on was not handed over, so it stays on the notes branch.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+
+    handover_command.remove_plans([HandedOverPlan.DOWNSTREAM])
+
+    checkout = exporting_repository.clone_notes_branch(destination=tmp_path / "notes")
+    assert [
+        path.parent.name
+        for path in (checkout / ProjectLocation.PLANS).glob(
+            f"*/{PlanDocument.MANIFEST.value}"
+        )
+    ] == [HandedOverPlan.UPSTREAM]
+
+
+def test_branches_are_deleted_for_a_plan_named_without_the_plan_it_depends_on(
+    exporting_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The command accepts the plan alone, as ``--without-dependencies`` offered it.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+
+    assert (
+        handover_command.delete_branches(
+            [HandedOverPlan.DOWNSTREAM], receiver_repository=plans_repository()
+        )
+        is PlanHandoverExitCode.SUCCESS
+    )
 
 
 def test_a_plan_another_plan_still_depends_on_is_not_removed(

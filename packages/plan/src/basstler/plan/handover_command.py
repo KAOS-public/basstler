@@ -183,12 +183,13 @@ def delete_branches(
     :param plans: The ids of the plans handed over, as offered.
     :param receiver_repository: The receiver's repository as ``owner/name``, as
         offered.
-    :raises PlanOutsideHandoverError: If a plan depends on a plan not named.
     """
     project_root = Path.cwd()
     deletions = SenderOriginalPullRequests(
         handover=PlanHandover.from_notes_branch(
-            project_root=project_root, plan_identifiers=plans
+            project_root=project_root,
+            plan_identifiers=plans,
+            leaves_out_dependencies=True,
         ),
         receiver_repository=receiver_repository,
         git=GitCommandRunner(working_directory=project_root),
@@ -212,13 +213,14 @@ def remove_plans(plans: list[str]) -> PlanHandoverExitCode:
     notes branch.
 
     :param plans: The ids of the plans handed over, as offered.
-    :raises PlanOutsideHandoverError: If a plan depends on a plan not named.
     :raises PlanStillNamedError: If a plan staying on the notes branch depends on one
         of them.
     """
     project_root = Path.cwd()
     handover = PlanHandover.from_notes_branch(
-        project_root=project_root, plan_identifiers=plans
+        project_root=project_root,
+        plan_identifiers=plans,
+        leaves_out_dependencies=True,
     )
     handover.remove_from_notes_branch(project_root=project_root)
     logger.info(

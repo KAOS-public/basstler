@@ -120,6 +120,7 @@ then see the same pull requests' live state. To remove them:
 basstler plan-handover remove <plan-id> [<plan-id>...]
 ```
 
-It removes the plans and their items' progress notes. A plan that another of your plans
+It removes the plans and their items' progress notes. The plans they depend on stay
+unless you name them too. A plan that another of your plans
 depends on is refused, naming the items that depend on it, until those dependencies are
 dropped or that plan is removed with it.
