@@ -12,8 +12,11 @@ from basstler.code_modification.command_line import (
     CodeModificationExitCode,
     relocate_import,
 )
-from basstler.code_modification.exceptions import ImportRelocationUnsupportedError
+from basstler.code_modification.exceptions import (
+    ImportRelocationUnsupportedError,
+)
 from basstler.code_modification.import_relocation import ImportRelocation
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import CodeModificationSnippet
 
@@ -67,7 +70,9 @@ def test_an_import_of_other_names_beside_the_moved_one_is_refused(relocation):
     One statement cannot import from two modules, so the relocation names the line it
     cannot move instead of dropping the other names.
     """
-    module = libcst.parse_module("from helpers import Mover, Other\n")
+    module = libcst.parse_module(
+        TextFile(path=CodeModificationSnippet.IMPORT_OF_SEVERAL_NAMES).read()
+    )
 
     with pytest.raises(ImportRelocationUnsupportedError):
         relocation.apply(target=module)
@@ -93,3 +98,29 @@ def test_the_command_relocates_each_file_and_reports_the_change(tmp_path):
     assert source.read_text(encoding="utf-8") == (
         CodeModificationSnippet.RELOCATED_IMPORT_AFTER.read_text(encoding="utf-8")
     )
+
+
+def test_the_command_names_each_file_it_refuses_and_writes_none(tmp_path, capsys):
+    """
+    One file importing other names beside the moved one keeps every file as it is, and
+    the message names that file and the line.
+    """
+    refused = tmp_path / "refused.py"
+    relocatable = tmp_path / "relocatable.py"
+    contents = {
+        refused: TextFile(path=CodeModificationSnippet.IMPORT_OF_SEVERAL_NAMES).read(),
+        relocatable: TextFile(
+            path=CodeModificationSnippet.RELOCATED_IMPORT_BEFORE
+        ).read(),
+    }
+    for path, content in contents.items():
+        TextFile(path=path).write(text=content)
+
+    status = relocate_import("Mover", "helpers", "relocated", [relocatable, refused])
+
+    line = 1 + contents[refused].splitlines().index("from helpers import Mover, Other")
+    assert status == CodeModificationExitCode.CHANGES_REFUSED
+    reported = capsys.readouterr().err
+    assert f"{refused.as_posix()}:{line}: " in reported
+    assert relocatable.as_posix() not in reported
+    assert {path: TextFile(path=path).read() for path in contents} == contents

@@ -12,8 +12,10 @@ from cyclopts import App
 
 from basstler.code_modification.actions import Action, ActionPlan
 from basstler.code_modification.commands import CodeModificationCommand
+from basstler.code_modification.exceptions import ImportRelocationUnsupportedError
 from basstler.code_modification.file_actions import ModuleEdit
 from basstler.code_modification.import_relocation import ImportRelocation
+from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.renames import SymbolRename
 from basstler.code_modification.source_tree import SourceTree
 from basstler.exit_codes import ExitCode
@@ -38,6 +40,11 @@ class CodeModificationExitCode(ExitCode):
     CHANGES_MADE = 1
     """
     At least one file was rewritten.
+    """
+
+    CHANGES_REFUSED = 2
+    """
+    A file holds a place the command cannot change, so no file was rewritten.
     """
 
 
@@ -127,17 +134,33 @@ def relocate_import(
     name: str, old_module: str, new_module: str, paths: list[Path] | None = None
 ) -> CodeModificationExitCode:
     """
-    Import a name from the module it moved to in each Python file in *paths*; a file is
-    written only once every file is relocated.
+    Import a name from the module it moved to in each Python file in *paths*; none is
+    written when one imports other names in the same statement.
 
     :param name: The name that moved.
     :param old_module: The dotted name of the module it moved out of.
     :param new_module: The dotted name of the module it moved to.
     :param paths: The Python files to relocate the import in.
     """
-    return FileRewrite(
-        action=ImportRelocation(
-            name=name, old_module=old_module, new_module=new_module
-        ),
-        paths=tuple(paths or ()),
-    ).write()
+    relocation = ImportRelocation(
+        name=name, old_module=old_module, new_module=new_module
+    )
+    rewrite = FileRewrite(action=relocation, paths=tuple(paths or ()))
+    refusals = [
+        (path, occurrence.location)
+        for path in rewrite.paths
+        for occurrence in relocation.occurrences(
+            module=PositionedModule(module=libcst.parse_module(path.read_bytes()))
+        )
+        if occurrence.names_others
+    ]
+    for path, location in refusals:
+        logger.error(
+            "%s:%d: %s",
+            path.as_posix(),
+            location.start.line,
+            ImportRelocationUnsupportedError(location=location),
+        )
+    if refusals:
+        return CodeModificationExitCode.CHANGES_REFUSED
+    return rewrite.write()

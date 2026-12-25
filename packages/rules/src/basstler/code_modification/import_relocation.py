@@ -34,6 +34,13 @@ class ImportOccurrence(Specification):
     The statement.
     """
 
+    @property
+    def names_others(self) -> bool:
+        """
+        Whether the statement imports other names beside the one relocated.
+        """
+        return len(self.node.names) > 1
+
 
 # %% the relocation
 
@@ -63,6 +70,14 @@ class ImportRelocation(Action[libcst.Module]):
     """
 
     def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:
+        """
+        :raises ImportRelocationUnsupportedError: If a statement importing :attr:`name`
+            from :attr:`old_module` also imports other names.
+        """
+        occurrences = self.occurrences(module=PositionedModule(module=target))
+        for occurrence in occurrences:
+            if occurrence.names_others:
+                raise ImportRelocationUnsupportedError(location=occurrence.location)
         replacements = [
             NodeReplacement(
                 location=occurrence.location,
@@ -71,7 +86,7 @@ class ImportRelocation(Action[libcst.Module]):
                     module=libcst.parse_expression(self.new_module)
                 ),
             )
-            for occurrence in self.occurrences(module=PositionedModule(module=target))
+            for occurrence in occurrences
         ]
         return NodeReplacements(replacements=tuple(replacements)).apply(target=target)
 
@@ -80,17 +95,11 @@ class ImportRelocation(Action[libcst.Module]):
         :param module: The module to search.
         :return: Every statement of *module* importing :attr:`name` from
             :attr:`old_module` by its absolute name, in source order.
-        :raises ImportRelocationUnsupportedError: If such a statement also imports other
-            names.
         """
-        occurrences = [
+        return [
             ImportOccurrence(location=module.positions[statement], node=statement)
             for statement in matchers.findall(module.module, self.matcher)
         ]
-        for occurrence in occurrences:
-            if len(occurrence.node.names) > 1:
-                raise ImportRelocationUnsupportedError(location=occurrence.location)
-        return occurrences
 
     @property
     def matcher(self) -> matchers.ImportFrom:
