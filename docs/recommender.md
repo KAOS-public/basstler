@@ -47,7 +47,7 @@ assigned only to other accounts. An item set aside is neither a task nor waiting
 counted as waiting on another: a deferred item, and every item of a plan handed over to
 someone else (its `handed_over` in `plan.yaml` names the receiver). An item not started
 that depends on handed-over work not done yet waits on its receiver, linking the handover
-pull request where there is one. A blocked item without an open pull request whose
+pull request where there is one, else its own card. A blocked item without an open pull request whose
 dependencies are all ready is held by its blocker alone: it is listed apart, with what the
 blocker says, since that can be your own decision.
 

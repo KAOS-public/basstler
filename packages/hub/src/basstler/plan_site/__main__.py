@@ -52,7 +52,7 @@ from basstler.plan.exceptions import PlanValidationError
 from basstler.plan.model import PlanDocument
 from basstler.plan.model_scale import ModelScale, ModelScaleSetting
 from basstler.plan.repository_rules import RepositoryRules
-from basstler.plan.structure import Plan
+from basstler.plan.structure import Item, Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan.validation_configuration import ValidationConfiguration
 from basstler.playbook.playbook import DefaultPlaybook
@@ -568,6 +568,19 @@ class RepositorySite(SiteSection[RepositorySummary]):
                 self.pull_request_source.open_issues(repository=self.notes.repository)
             ),
             owner=owner,
+            locate_item_card=lambda plan, item: self.item_url_of(plan=plan, item=item),
+        )
+
+    def item_url_of(self, *, plan: Plan, item: Item) -> str:
+        """
+        :param plan: A plan :meth:`build` rendered.
+        :param item: An item of it.
+        :return: The address of the item's card on the plan's page.
+        """
+        return self.address.item_url(
+            repository=self.notes.repository,
+            plan_identifier=self.published_plans[plan.id].directory_name,
+            item_identifier=item.identifier,
         )
 
     def entry_point_of(self, *, task: PlanItemTask) -> TaskEntryPoint:
@@ -575,15 +588,11 @@ class RepositorySite(SiteSection[RepositorySummary]):
         :param task: A task on an item of a plan :meth:`build` rendered.
         :return: The item's card on that plan's page, and what starts or resolves it.
         """
-        published = self.published_plans[task.plan.id]
+        page = self.published_plans[task.plan.id].page
         return TaskEntryPoint.on_item_card(
             task=task,
-            card=published.page.cards_by_identifier[task.item.identifier],
-            card_url=self.address.item_url(
-                repository=self.notes.repository,
-                plan_identifier=published.directory_name,
-                item_identifier=task.item.identifier,
-            ),
+            card=page.cards_by_identifier[task.item.identifier],
+            card_url=self.item_url_of(plan=task.plan, item=task.item),
         )
 
     def tracking_url_of(self, *, plan: Plan) -> str | None:

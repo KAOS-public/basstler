@@ -6,6 +6,7 @@ what the owner can do there now, and what waits on someone else.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cached_property
 
@@ -15,7 +16,7 @@ from basstler.github.issue import AuthoredIssue
 from basstler.github.repository import HasRepository
 from basstler.github.repository_resources import TypeBinding
 from basstler.plan.dependencies import DependencyResolver
-from basstler.plan.structure import Item
+from basstler.plan.structure import Item, Plan
 from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.recommender.dependent_items import DependentItems
 from basstler.recommender.work_task import (
@@ -52,6 +53,22 @@ class RepositoryWork(HasRepository):
     """
     The account the work is ranked for, ``None`` when it is unknown.
     """
+
+    locate_item_card: Callable[[Plan, Item], str] | None = None
+    """
+    The address of the card of an item of :attr:`plans`, given its plan and the item,
+    ``None`` when the plans have no published page.
+    """
+
+    def page_url_of(self, *, plan: Plan, item: Item) -> str:
+        """
+        :param plan: One of :attr:`plans`.
+        :param item: An item of it.
+        :return: The page showing the item: its card, or the repository without one.
+        """
+        if self.locate_item_card is None:
+            return self.repository.url
+        return self.locate_item_card(plan, item)
 
     @cached_property
     def dependent_items(self) -> DependentItems:
@@ -132,7 +149,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
             WaitingWork(
                 work.repository,
                 item.title,
-                handover.url or work.repository.url,
+                handover.url or work.page_url_of(plan=resolver.plan, item=item),
                 WaitingReason.HANDED_OVER,
             )
             for resolver in work.plans
@@ -143,7 +160,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
             WaitingWork(
                 work.repository,
                 item.title,
-                work.repository.url,
+                work.page_url_of(plan=resolver.plan, item=item),
                 WaitingReason.BLOCKER,
                 tuple(item.blockers),
             )
