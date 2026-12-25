@@ -240,15 +240,21 @@ class DispatchState(StrEnum):
     The dispatch has not run on the notes branch.
     """
 
+    NO_RESULT_YET = "no result yet"
+    """
+    The latest run has not ended, and no run before it tells whether the token works as
+    it is stored.
+    """
+
     TOKEN_STORED_AFTER_FAILURE = "token stored after failure"
     """
-    The latest run did not succeed, but the token was set after it started, so no run
-    has used the token yet.
+    The deciding run did not succeed, but the token was set after the latest run started,
+    so no run has used the token yet.
     """
 
     STOPPED_STARTING_BUILD = "stopped starting build"
     """
-    The latest run did not succeed with the token as it is stored, but an earlier one
+    The deciding run did not succeed with the token as it is stored, but an earlier one
     did.
     """
 
@@ -259,7 +265,7 @@ class DispatchState(StrEnum):
 
     STARTS_BUILD = "starts build"
     """
-    The latest run succeeded.
+    The deciding run succeeded.
     """
 
     @property
@@ -269,7 +275,10 @@ class DispatchState(StrEnum):
         """
         if self is DispatchState.STARTS_BUILD:
             return CheckStatus.OK
-        if self is DispatchState.TOKEN_STORED_AFTER_FAILURE:
+        if self in {
+            DispatchState.NO_RESULT_YET,
+            DispatchState.TOKEN_STORED_AFTER_FAILURE,
+        }:
             return CheckStatus.UNVERIFIED
         return CheckStatus.NEEDS_SETUP
 
@@ -376,6 +385,14 @@ class RepositoryDispatch(DispatchReading):
         return self.runs.latest(workflow=DispatchWorkflow.location)
 
     @property
+    def deciding_run(self) -> ListedRun | None:
+        """
+        :return: Its dispatch run that tells whether the dispatch works, ``None`` when
+            none does.
+        """
+        return self.runs.deciding_run(workflow=DispatchWorkflow.location)
+
+    @property
     def latest_success(self) -> ListedRun | None:
         """
         :return: Its latest dispatch run that succeeded, ``None`` when none listed did.
@@ -391,13 +408,19 @@ class RepositoryDispatch(DispatchReading):
             return DispatchState.TOKEN_MISSING
         if self.latest_run is None:
             return DispatchState.NEVER_RAN
-        if self.latest_run.outcome is CheckOutcome.SUCCESS:
+        if self.deciding_run is None:
+            return DispatchState.NO_RESULT_YET
+        if self.deciding_run.outcome is CheckOutcome.SUCCESS:
             return DispatchState.STARTS_BUILD
         if (
             self.token.updated_at is not None
-            and self.token.updated_at > self.latest_run.created_at
+            and self.token.updated_at > self.deciding_run.created_at
         ):
-            return DispatchState.TOKEN_STORED_AFTER_FAILURE
+            return (
+                DispatchState.TOKEN_STORED_AFTER_FAILURE
+                if self.token.updated_at > self.latest_run.created_at
+                else DispatchState.NO_RESULT_YET
+            )
         if self.latest_success is not None:
             return DispatchState.STOPPED_STARTING_BUILD
         return DispatchState.RUN_FAILED
@@ -419,6 +442,22 @@ class RepositoryDispatch(DispatchReading):
             f"({self.latest_run.web_url})"
         )
 
+    @property
+    def deciding_run_description(self) -> str:
+        """
+        :return: How the deciding run ended, and that it is not the latest where it is
+            not.
+        """
+        kind = (
+            "latest dispatch run"
+            if self.deciding_run == self.latest_run
+            else "latest dispatch run with a result"
+        )
+        return (
+            f"{self.repository.full_name}'s {kind} is {self.deciding_run.outcome} "
+            f"({self.deciding_run.web_url})"
+        )
+
     def describe(self) -> str:
         name = self.repository.full_name
         match self.state:
@@ -433,6 +472,13 @@ class RepositoryDispatch(DispatchReading):
                     f"{name} has never run {DispatchWorkflow.location} on "
                     f"'{self.notes_branch}'; {self.token.describe(repository=self.repository)}"
                 )
+            case DispatchState.NO_RESULT_YET:
+                return (
+                    f"{name}'s latest dispatch run has not ended, and no run before it "
+                    f"tells whether the token works; {self.run_history}; "
+                    f"{self.token.describe(repository=self.repository)}. Wait until the "
+                    "run has ended, then run the check again"
+                )
             case DispatchState.TOKEN_STORED_AFTER_FAILURE:
                 return (
                     f"{name}'s {PlanSiteSecret.TOKEN} was set after its latest "
@@ -442,20 +488,24 @@ class RepositoryDispatch(DispatchReading):
             case DispatchState.STOPPED_STARTING_BUILD:
                 causes = "; or ".join(FailureAfterSuccessCause)
                 return (
-                    f"{name}'s latest dispatch run is {self.latest_run.outcome} "
-                    f"({self.latest_run.web_url}), though {self.latest_success.web_url} "
+                    f"{self.deciding_run_description}, though {self.latest_success.web_url} "
                     f"succeeded on {self.latest_success.created_at:%Y-%m-%d}; "
                     f"{self.run_history}; {self.token.describe(repository=self.repository)}. "
                     f"Open the failed run's log to see which happened: {causes}"
                 )
             case DispatchState.RUN_FAILED:
                 return (
-                    f"{name}'s latest dispatch run is {self.latest_run.outcome} "
-                    f"({self.latest_run.web_url}); {self.run_history}; "
+                    f"{self.deciding_run_description}; {self.run_history}; "
                     f"{self.token.describe(repository=self.repository)}"
                 )
             case DispatchState.STARTS_BUILD:
                 starts = f"{name} starts the plan site's build on every push"
+                if self.deciding_run != self.latest_run:
+                    starts = (
+                        f"{starts}, as of {self.deciding_run.web_url}; its latest "
+                        f"dispatch run, started {self.latest_run.created_at:%Y-%m-%d %H:%M %Z}, "
+                        f"is {self.latest_run.outcome} ({self.latest_run.web_url})"
+                    )
                 if self.token.state is SecretState.UNREADABLE:
                     return (
                         f"{starts}; {self.token.describe(repository=self.repository)}"

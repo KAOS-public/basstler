@@ -55,8 +55,8 @@ below says, and run the check once more before reading either row as a fault.
 List what was found (the remote, branch and path in play, that dependencies
 and `CLAUDE.local.md` are in place, and the `basstler_version` row), then check
 the labels as step 5 describes. Offer the local site if the `plan_site` row
-recommends it (step 8). If the row is `ok`, tell the user everything is set up
-and stop. Otherwise the plan site is not publishing: say
+recommends it (step 8). If the row is `ok`, tell the user everything is set up,
+and which run has not ended when the row names one, and stop. Otherwise the plan site is not publishing: say
 so, run step 8, and never call the clone fully set up. Do not ask anything
 else. Do not re-verify by hand what the script just verified.
 
@@ -239,7 +239,8 @@ mirrored review to read and says so.
 ## 8. `plan_site` — publish this repository's plans on the user's plan site
 
 Unless the row is `ok`, which it is only once this clone's own repository stores
-`PLAN_SITE_TOKEN` and its notes branch's latest dispatch run succeeded. Where the
+`PLAN_SITE_TOKEN` and its notes branch's latest dispatch run succeeded; while that
+run has not ended, the last one before it that ended without being cancelled. Where the
 credential may not read secrets, the row says so and judges by the runs alone.
 Pass on what the row says: whether the repository stores the token, how many of its
 dispatch runs failed, and the command it gives to store the token.

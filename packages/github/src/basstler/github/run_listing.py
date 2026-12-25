@@ -149,6 +149,25 @@ class RunListing(ValidatedJSONModel):
             None,
         )
 
+    def deciding_run(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
+        """
+        :param workflow: The workflow.
+        :return: The run that tells whether the workflow works: its latest, or, while
+            that has not ended, the latest before it that ended without being cancelled;
+            ``None`` when no listed run tells.
+        """
+        latest = self.latest(workflow=workflow)
+        if latest is None or latest.outcome is not CheckOutcome.PENDING:
+            return latest
+        return next(
+            (
+                run
+                for run in self.select(workflow=workflow).workflow_runs
+                if run.outcome not in {CheckOutcome.PENDING, CheckOutcome.CANCELLED}
+            ),
+            None,
+        )
+
     def latest_success(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
         """
         :param workflow: The workflow.
@@ -167,7 +186,7 @@ class RunListing(ValidatedJSONModel):
     def succeeded(self, *, workflow: ActionsWorkflowFile) -> bool:
         """
         :param workflow: The workflow.
-        :return: Whether its latest run succeeded.
+        :return: Whether its :meth:`deciding_run` succeeded.
         """
-        latest = self.latest(workflow=workflow)
-        return latest is not None and latest.outcome is CheckOutcome.SUCCESS
+        deciding = self.deciding_run(workflow=workflow)
+        return deciding is not None and deciding.outcome is CheckOutcome.SUCCESS

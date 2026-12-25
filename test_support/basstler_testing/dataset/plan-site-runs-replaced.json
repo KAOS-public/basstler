@@ -1,0 +1,8 @@
+{
+  "total_count": 3,
+  "workflow_runs": [
+    {"id": 3004, "head_sha": "3004300430043004300430043004300430043004", "created_at": "2026-10-03T11:00:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/3004", "name": "Plan site", "path": ".github/workflows/plan-site.yml", "status": "in_progress", "conclusion": null},
+    {"id": 3003, "head_sha": "3003300330033003300330033003300330033003", "created_at": "2026-10-03T10:00:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/3003", "name": "Plan site", "path": ".github/workflows/plan-site.yml", "status": "completed", "conclusion": "cancelled"},
+    {"id": 3002, "head_sha": "3002300230023002300230023002300230023002", "created_at": "2026-10-01T11:00:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/3002", "name": "Plan site", "path": ".github/workflows/plan-site.yml", "status": "completed", "conclusion": "success"}
+  ]
+}

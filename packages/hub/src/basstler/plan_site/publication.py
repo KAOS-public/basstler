@@ -432,13 +432,14 @@ class PlanSitePublication:
         )
         if access is not None:
             report.pending.append(access.pending)
-        if not site_runs.succeeded(workflow=SiteWorkflow.location):
-            report.pending.append(
-                user_steps.pending(
-                    step=UserStep.TURN_ON_PAGES,
-                    latest_run=site_runs.latest(workflow=SiteWorkflow.location),
-                )
+        report.pending.extend(
+            user_steps.pending_until_success(
+                steps=[UserStep.TURN_ON_PAGES],
+                runs=site_runs,
+                workflow=SiteWorkflow.location,
+                repository=site.repository,
             )
+        )
         token_in_viewed_steps = (
             viewed is not None
             and viewed.token_left
@@ -449,13 +450,14 @@ class PlanSitePublication:
                 "the plan site's token steps, because one token starts the build and "
                 "marks files viewed: its steps are in the mark-viewed part below"
             )
-        if not token_in_viewed_steps and not notes_runs.succeeded(
-            workflow=DispatchWorkflow.location
-        ):
-            latest_dispatch = notes_runs.latest(workflow=DispatchWorkflow.location)
+        else:
             report.pending.extend(
-                user_steps.pending(step=step, latest_run=latest_dispatch)
-                for step in (UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN)
+                user_steps.pending_until_success(
+                    steps=[UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN],
+                    runs=notes_runs,
+                    workflow=DispatchWorkflow.location,
+                    repository=notes_repository,
+                )
             )
         if removal is not None:
             report.pending.append(removal)

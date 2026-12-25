@@ -2367,6 +2367,38 @@ def test_once_both_workflows_succeeded_nothing_is_left(published):
     assert published.publication(runs=runs).publish().complete
 
 
+def test_a_run_that_has_not_ended_leaves_nothing_to_the_user(published):
+    """
+    A run still running after a succeeded one asks for no token and no Pages setting.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_REPLACED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED,
+    )
+
+    assert [
+        pending.step for pending in published.publication(runs=runs).publish().pending
+    ] == []
+
+
+def test_a_first_run_that_has_not_ended_is_waited_for(published):
+    """
+    While the only dispatch run is still running, no token is asked for again.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING,
+    )
+
+    [waiting] = published.publication(runs=runs).publish().pending
+
+    assert waiting.step is UserStep.WAIT_FOR_RUN
+    assert waiting.line == (
+        f"gh run watch {waiting.latest_run.identifier} --repo "
+        f"{published.notes_repository.full_name}"
+    )
+
+
 def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
     """A failed latest dispatch leaves the token to the user."""
     runs = published.runs(
@@ -2722,6 +2754,24 @@ def test_a_rendered_step_shows_its_warning_right_under_its_heading():
     )
 
     assert pending.render().splitlines()[1] == f"    Warning: {pending.warning}"
+
+
+def test_a_rendered_step_tells_the_failed_run_from_a_newer_one(published):
+    """
+    A failed run that a run still going on followed is not called the latest.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_RETRIED,
+    )
+    pending = pending_step(
+        published.publication(runs=runs).publish(), UserStep.STORE_TOKEN
+    )
+
+    assert pending.render().splitlines()[1] == (
+        f"  Latest run with a result, {CheckOutcome.FAILURE}: "
+        f"{pending.latest_run.web_url}; {pending.newer_run.web_url} has not ended"
+    )
 
 
 def test_a_rendered_step_links_the_latest_run_that_made_it_necessary(published):
