@@ -8,6 +8,14 @@ All 10 changes are new, all 5 read closely are fit to land, at 134,000 tokens ea
 third of the loop's price. By the rule written down before, this is **not** a standing way of
 working yet. It is also far from what would drop it.
 
+**Added the same day, after the report:** three of the five changes not read closely then have now been
+read closely, and **all three were not fit**. Saves at the same moment (`97db408d`) could silently overwrite
+another session's settings; the plan site check (`f86f8e0c`) hid a build that hangs until its time
+limit; the install error (`b215ca1b`) dropped the real cause. So 5 of 8 were fit, not 5 of 5. These
+readers had a stricter text: look for what somebody can lose, and run it. Number N3 still holds
+as it was written, but it says less than it seems to: do not land a change of this kind on a FIT
+from the milder text alone. The three are being repaired on branches of their own.
+
 ## Results against the numbers
 
 | | claimed | result | |
