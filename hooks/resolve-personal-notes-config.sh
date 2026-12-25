@@ -556,19 +556,16 @@ push_notes_branch() {
 # SAVE_ATTEMPTS: how many pushes a save makes before it gives up; SAVE_ATTEMPT: which one
 # it is at. BASSTLER_PUSH_WAIT_SECONDS: how long it waits before repeating a push that was
 # refused although the notes branch did not move, as while another push to it is under way.
-# PUSHED_ONTO: the commit the last refused push was made onto.
 SAVE_ATTEMPTS=5
 SAVE_ATTEMPT=1
-PUSHED_ONTO=""
 BASSTLER_PUSH_WAIT_SECONDS="${BASSTLER_PUSH_WAIT_SECONDS:-1}"
 
 # push_save <worktree>: pushes the save committed in <worktree>. Returns 1 where another
 # writer pushed first, with NOTES_COMMIT set to what it pushed, to make the save onto that.
 # Ends the script, having said why, where the save is over.
 push_save() {
-  local shown="${SHOWN_NOTES_REMOTE}" address
+  local pushed_onto="${NOTES_COMMIT}" shown="${SHOWN_NOTES_REMOTE}" address
   address="$(remote_url "${ACTIVE_NOTES_REMOTE}")"
-  PUSHED_ONTO="${NOTES_COMMIT}"
   until push_notes_branch "$1" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; do
     if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
       echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved. The last refusal is above." >&2
@@ -580,11 +577,11 @@ push_save() {
     fi
     if [ "$(remote_url "${ACTIVE_NOTES_REMOTE}")" != "${address}" ]; then
       say_nothing_was_saved
-      echo "The notes now come from '${SHOWN_NOTES_REMOTE}', and a save goes on only with the notes repository it started with, '${shown}'. Check which of the two keeps your notes, then save again." >&2
+      echo "The address the notes are read from changed during the save, which started with '${shown}', and a save goes on only with the notes repository it started with. Check where your notes are kept, then save again." >&2
       exit 1
     fi
     SAVE_ATTEMPT=$((SAVE_ATTEMPT + 1))
-    if [ "${NOTES_COMMIT}" != "${PUSHED_ONTO}" ]; then
+    if [ "${NOTES_COMMIT}" != "${pushed_onto}" ]; then
       echo "'${NOTES_BRANCH}' moved during the save; making it again onto that (attempt ${SAVE_ATTEMPT} of ${SAVE_ATTEMPTS})." >&2
       return 1
     fi
@@ -593,12 +590,11 @@ push_save() {
   done
 }
 
-# say_what_is_put_back <path>: says so where another session removed <path> from the notes
-# branch during the save, which puts it back.
-say_what_is_put_back() {
-  if [ -n "${PUSHED_ONTO}" ] && git cat-file -e "${PUSHED_ONTO}:$1" 2>/dev/null \
-      && ! git cat-file -e "${NOTES_COMMIT}:$1" 2>/dev/null; then
-    echo "Another session removed '$1' from '${NOTES_BRANCH}' meanwhile; this save puts it back." >&2
+# say_what_was_put_back <commit> <path>: says so where another session removed <path> since
+# <commit>, which the finished save started from, and the save put it back.
+say_what_was_put_back() {
+  if git cat-file -e "$1:$2" 2>/dev/null && ! git cat-file -e "${NOTES_COMMIT}:$2" 2>/dev/null; then
+    echo "Another session removed '$2' from '${NOTES_BRANCH}' meanwhile; this save put it back." >&2
   fi
 }
 
@@ -640,88 +636,136 @@ read_notes_reference() {
     "$(printf '%s' "${SHOWN_NOTES_REMOTE}:${NOTES_BRANCH}:$1" | git hash-object --stdin)"
 }
 
-# read_notes_text <path>: prints that text, and nothing where none is recorded.
-read_notes_text() {
-  git cat-file blob "$(read_notes_reference "$1")" 2>/dev/null || true
-}
-
 # record_read_notes <path>: records the text on standard input as that text.
 record_read_notes() {
   git update-ref "$(read_notes_reference "$1")" "$(git hash-object -w --stdin)"
 }
 
-# session_still_edits <file> <print command>: whether the text <print command> prints from
-# where the session edits it is still that of <file>. Another session start or a checkout
-# during a save may have put another text there, which the save then leaves alone.
-session_still_edits() {
-  "$2" | cmp -s - "$1"
+# SESSION_START_REFERENCE: the ref each session start points at a blob of its own once it has
+# written CLAUDE.local.md. SESSION_START_BEFORE_SAVE: that blob when a save started, which
+# tells a session start apart from an edit. SAVES_LOCAL_INSTRUCTIONS: 0 where a save's text is
+# in a file of its own, which no session start replaces.
+SESSION_START_REFERENCE="refs/worktree/basstler/session-start"
+SESSION_START_BEFORE_SAVE=""
+SAVES_LOCAL_INSTRUCTIONS=1
+
+# last_session_start: prints the blob of the last session start.
+last_session_start() {
+  git -C "${PROJECT_ROOT}" rev-parse --verify --quiet "${SESSION_START_REFERENCE}" || true
 }
 
-# record_saved_notes <path> <file> <print command>: records <file> as read, unless the
-# session edits another text by now.
-record_saved_notes() {
-  if session_still_edits "$2" "$3"; then
-    record_read_notes "$1" < "$2"
+# a_session_started_meanwhile: whether one did since the save started.
+a_session_started_meanwhile() {
+  [ "$(last_session_start)" != "${SESSION_START_BEFORE_SAVE}" ]
+}
+
+# a_session_start_replaced_the_text: whether one that did also replaced what the save is of.
+a_session_start_replaced_the_text() {
+  [ "${SAVES_LOCAL_INSTRUCTIONS}" = 1 ] && a_session_started_meanwhile
+}
+
+# say_a_session_start_replaced_the_text: says so of a save that saved nothing.
+say_a_session_start_replaced_the_text() {
+  echo "Nothing was saved: a session start replaced the text during the save. Its summary names a" >&2
+  echo "copy of your edits: put them back, then save again." >&2
+}
+
+# last_read_notes <path>: prints the blob of the text recorded as read, nothing for none.
+last_read_notes() {
+  git rev-parse --verify --quiet "$(read_notes_reference "$1")" || true
+}
+
+# take_session_text <path> <print command>: takes what the session saves at <path>, which
+# <print command> prints from where the session edits it, into the directory SAVED_TEXTS:
+# to-save, what the save pushes; shown, the text the session's edits since then started from;
+# read, what to-save was made from. Returns 1, having said why, where it was replaced.
+take_session_text() {
+  "$2" > "${SAVED_TEXTS}/to-save"
+  cp "${SAVED_TEXTS}/to-save" "${SAVED_TEXTS}/shown"
+  READ_NOTES_BLOB="$(last_read_notes "$1")"
+  git cat-file blob "${READ_NOTES_BLOB}" > "${SAVED_TEXTS}/read" 2>/dev/null || true
+  if a_session_start_replaced_the_text; then
+    say_a_session_start_replaced_the_text
+    return 1
   fi
 }
 
-# merge_saved_notes <path> <file> <read file> <print command> <put command>: merges into
-# <file> what another session saved at <path> since the text of <read file> was read, which
-# becomes what was saved. Where the session still edits <file>'s text, <put command> puts the
-# result there, and what was saved is recorded as read. Returns 1, having said why, where
-# nothing may be saved: both changed the same lines, which then hold both versions.
+# record_saved_notes <path>: records, once to-save is on the notes branch, the text the
+# session's edits started from as read, so the next save finds just the edits since then.
+# Leaves the record of another save made meanwhile, and of a session start that replaced it.
+record_saved_notes() {
+  if ! a_session_start_replaced_the_text; then
+    ! a_session_started_meanwhile || READ_NOTES_BLOB="$(last_read_notes "$1")"
+    git update-ref "$(read_notes_reference "$1")" \
+      "$(git hash-object -w --stdin < "${SAVED_TEXTS}/shown")" "${READ_NOTES_BLOB}" 2>/dev/null || true
+  fi
+}
+
+# merge_saved_notes <path> <print command> <put command>: merges into to-save what another
+# session saved at <path> since the text was read. Where the session has not edited its text
+# since, <put command> puts the result there, and what was saved is recorded as read. Takes the
+# text anew where another save of it was recorded meanwhile. Returns 1, having said why, where
+# nothing may be saved, as where both changed the same lines, which then hold both versions.
 # Call it as a plain statement, so set -e stops the save at any step that fails.
 merge_saved_notes() {
-  local path="$1" file="$2" read_text="$3" saved_text reason still_edited=0 status=0
+  local path="$1" file="${SAVED_TEXTS}/to-save" read_text="${SAVED_TEXTS}/read"
+  local saved_text="${SAVED_TEXTS}/saved" reason left="" status=0
   local this_session="this session" another_session="saved by another session"
+  if ! a_session_started_meanwhile \
+      && [ "$(last_read_notes "${path}")" != "${READ_NOTES_BLOB}" ]; then
+    take_session_text "${path}" "$2"
+  fi
   if LC_ALL=C grep -aqxF -e "<<<<<<< ${this_session}" -e ">>>>>>> ${another_session}" "${file}"; then
     echo "Nothing was saved: the text still holds both versions of lines two sessions changed." >&2
     echo "Join them, remove the lines starting with <<<<<<<, ======= and >>>>>>>, and save again." >&2
     return 1
   fi
   git cat-file -e "${NOTES_COMMIT}:${path}" 2>/dev/null || return 0
-  saved_text="$(mktemp)"
   saved_notes_text "${NOTES_COMMIT}:${path}" > "${saved_text}"
   if cmp -s "${read_text}" "${saved_text}" || cmp -s "${file}" "${saved_text}"; then
-    mv "${saved_text}" "${read_text}"
+    cp "${saved_text}" "${read_text}"
     return 0
   fi
-  session_still_edits "${file}" "$4" && still_edited=1
   # The style that shows no third version, whatever the user set for their own merges.
   git -c merge.conflictStyle=merge merge-file --quiet \
     -L "${this_session}" -L "read before" -L "${another_session}" \
     "${file}" "${read_text}" "${saved_text}" || status=$?
   # git merge-file returns the number of conflicts, at most 127, and more for an error.
   if [ "${status}" -gt 127 ]; then
-    rm -f "${saved_text}"
     echo "Nothing was saved: git could not merge '${path}' with what another session saved." >&2
     return 1
   fi
   reason="another session changed the same lines of '${path}' on '${NOTES_BRANCH}'."
-  git show-ref --verify --quiet "$(read_notes_reference "${path}")" \
+  [ -n "${READ_NOTES_BLOB}" ] \
     || reason="'${NOTES_BRANCH}' holds another '${path}', which this worktree has no record of reading."
-  if [ "${still_edited}" = 1 ]; then
-    "$5" "${file}"
-    record_read_notes "${path}" < "${saved_text}"
-  fi
-  mv "${saved_text}" "${read_text}"
-  if [ "${status}" -gt 0 ]; then
-    echo "Nothing was saved: ${reason}" >&2
-    if [ "${still_edited}" = 0 ]; then
-      echo "What you saved from was replaced during the save, or another branch was checked out, so it is" >&2
-      echo "left as it is now. Where a session start replaced your edits, its summary names a copy of" >&2
-      echo "them: put them back, then save again." >&2
-      return 1
-    fi
-    echo "Both versions are now in the text you saved from, between <<<<<<< and >>>>>>>. Join them," >&2
-    echo "remove those lines and save again." >&2
-    return 1
-  fi
-  if [ "${still_edited}" = 1 ]; then
-    echo "Another session changed '${path}' too: its changes are kept, and are now in the text you saved from."
+  cp "${saved_text}" "${read_text}"
+  if a_session_start_replaced_the_text; then
+    left="replaced"
+  elif ! "$2" | cmp -s - "${SAVED_TEXTS}/shown"; then
+    left="edited"
   else
-    echo "Another session changed '${path}' too: its changes are kept. What you saved from was replaced meanwhile, and is left as it is now."
+    "$3" "${file}"
+    cp "${file}" "${SAVED_TEXTS}/shown"
+    record_read_notes "${path}" < "${saved_text}"
+    READ_NOTES_BLOB="$(last_read_notes "${path}")"
   fi
+  case "$((status > 0))${left}" in
+    1replaced) say_a_session_start_replaced_the_text ;;
+    1edited)
+      echo "Nothing was saved: ${reason}" >&2
+      echo "The text you saved from was edited during the save, so it is left as it is. Save again to" >&2
+      echo "get both versions into it." >&2
+      ;;
+    1)
+      echo "Nothing was saved: ${reason}" >&2
+      echo "Both versions are now in the text you saved from, between <<<<<<< and >>>>>>>. Join them," >&2
+      echo "remove those lines and save again." >&2
+      ;;
+    0replaced) echo "Another session changed '${path}' too: its changes are kept. A session start replaced the text you saved from, so it is left as it is." ;;
+    0edited) echo "Another session changed '${path}' too: its changes are kept. The text you saved from was edited during the save, so they are put into it when you save again." ;;
+    0) echo "Another session changed '${path}' too: its changes are kept, and are now in the text you saved from." ;;
+  esac
+  [ "${status}" = 0 ]
 }
 
 # default_branch_name: prints the repo's actual default branch name, with no
