@@ -1062,11 +1062,11 @@ personal_notes_remote() {
 ' "${NOTES_REMOTE}"
 }
 
-# text_without_credentials: standard input with no URL's user name, password or query, but for
+# text_without_credentials: standard input with no URL's user name and password, but for
 # the user every SSH address of GitHub's names, alone before the host. Mirrors
 # basstler.credential_redaction.
 text_without_credentials() {
-  sed -E 's#://git@([^@/[:space:]]*)([/[:space:]]|$)#:git@//\1\2#g; s#://[^/[:space:]]+@#://***@#g; s#:git@//#://git@#g; s#(://[^?[:space:]]*\?)[^[:space:])`]+#\1***#g'
+  sed -E 's#://git@([^@/[:space:]]*)([/[:space:]]|$)#:git@//\1\2#g; s#://[^/[:space:]]+@#://***@#g; s#:git@//#://git@#g'
 }
 
 # remote_without_credentials: remote $1 (a name or a URL) as it may be shown.
@@ -1680,13 +1680,13 @@ record_basstler_project() {
 
 # installer_error: prints, on one line, the error in $1, what git or uv printed: its
 # first two lines, its last four, where the innermost cause is, and a hint naming an
-# option. The last line where none is marked as an error.
+# option. The last line where none is marked as an error. Leaves out every URL's query.
 installer_error() {
   local error
   error="$(printf '%s\n' "$1" | LC_ALL=C awk '
     /^ *(hint|help):/ { hinting = 1; if (/`--/) remedy = $0 }
     !NF { hinting = 0; next }
-    /^ *(error:|fatal:|×)/ { found = 1 }
+    /^ *(error:|fatal:|×)/ { found = 1; hinting = 0 }
     found && !hinting { line[++count] = $0 }
     END {
       for (i = 1; i <= count; i++) if (i <= 2 || i > count - 4) print line[i]; else if (i == 3) print "..."
@@ -1694,7 +1694,7 @@ installer_error() {
     }' | tr -s ' \r\n' ' ')"
   [ -n "${error// }" ] || error="$(printf '%s' "$1" | tail -1)"
   error="${error# }"
-  printf '%s' "${error% }"
+  printf '%s' "${error% }" | sed -E 's#(://[^?[:space:]]*\?)[^[:space:]]+#\1***#g'
 }
 
 # basstler_package_failure_line: prints, on one line, why the package cannot be
