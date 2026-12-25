@@ -606,6 +606,28 @@ def test_the_command_of_a_refused_reference_move_leaves_a_base_checked_out_since
     assert GitCommandRunner(working_directory=worktree).run("status", "--short") == ""
 
 
+def test_the_command_of_a_refused_reference_move_writes_over_no_ignored_file(
+    forked: ForkedScratchRepository, ignored_file_in_the_way: IgnoredFileInTheWay
+):
+    """
+    A person may have set git to move a branch checked out since with its files, which
+    writes over a file git ignores.
+    """
+    upstream_reference = f"refs/remotes/{UPSTREAM_REMOTE}/{DEFAULT_BRANCH}"
+    forked.repository.run_git("config", "receive.denyCurrentBranch", "updateInstead")
+    move = ReferenceMove(
+        worktree=forked.repository.project_root,
+        command=sync(forked).refused_move.command,
+        reference=f"refs/heads/{DEFAULT_BRANCH}",
+        tip=forked.commit_at(reference=upstream_reference),
+    )
+
+    status = run_by_hand(move=move, forked=forked)
+
+    assert status != 0
+    assert ignored_file_in_the_way.ignored.read() == ignored_file_in_the_way.text
+
+
 def test_the_command_of_a_refused_reference_move_never_drops_a_commit(
     forked: ForkedScratchRepository, refused_reference_move: ReferenceMove
 ):

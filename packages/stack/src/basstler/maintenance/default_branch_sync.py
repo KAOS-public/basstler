@@ -205,6 +205,7 @@ class ReferenceMove(BranchMove):
             RemoteSubcommand.PUSH,
             GitOption.QUIET,
             GitOption.NO_VERIFY,
+            GitOption.RECEIVE_PACK_REFUSING_A_CHECKED_OUT_BRANCH,
             THIS_REPOSITORY,
             f"{self.tip}:{self.reference}",
         )

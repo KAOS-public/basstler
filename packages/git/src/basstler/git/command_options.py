@@ -340,6 +340,14 @@ class GitOption(StrEnum):
     says.
     """
 
+    RECEIVE_PACK_REFUSING_A_CHECKED_OUT_BRANCH = (
+        "--receive-pack=git -c receive.denyCurrentBranch=refuse receive-pack"
+    )
+    """
+    Refuses a push within the clone to a branch a worktree has checked out, whatever the
+    configuration says about moving it.
+    """
+
     NO_VERIFY = "--no-verify"
     """
     Runs no hook that could refuse the push.
