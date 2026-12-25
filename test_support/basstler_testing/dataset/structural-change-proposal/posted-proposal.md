@@ -12,7 +12,8 @@ Thread replies need their own template before intake can read them, so they beco
   track: templates
   depends_on:
   - github-post-templates
-  recommended_model: sonnet
+  difficulty: routine
+  kind: feature
   change: added
 - item: old-experiment
   change: removed

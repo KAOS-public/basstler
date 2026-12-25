@@ -9,7 +9,7 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from basstler.github.exceptions import SectionIsNotACodeBlock
-from basstler.plan.model_alias import ModelAlias
+from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.structural_change import (
     AnyPlanEdit,
     DependenciesRewired,
@@ -19,6 +19,7 @@ from basstler.plan.structural_change import (
     ItemRescoped,
     StructuralChangeProposalPost,
 )
+from basstler.plan.work_classification import WorkKind
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import StructuralChangeProposalSnippet
@@ -35,7 +36,8 @@ PROPOSAL = StructuralChangeProposalPost(
             item="thread-templates",
             title="Every review-thread reply is a template",
             track="templates",
-            recommended_model=ModelAlias.SONNET,
+            difficulty=ItemDifficulty.ROUTINE,
+            kind=WorkKind.FEATURE,
             depends_on=("github-post-templates",),
         ),
         ItemRemoved(item="old-experiment"),

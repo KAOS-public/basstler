@@ -12,7 +12,8 @@ from pydantic import ConfigDict, Field, SerializerFunctionWrapHandler, model_ser
 
 from basstler.github.post import GitHubPost, PostSection, YAMLCodeBlock
 from basstler.json_model import ValidatedJSONModel
-from basstler.plan.model_alias import ModelAlias
+from basstler.plan.difficulty import ItemDifficulty
+from basstler.plan.work_classification import WorkKind
 
 # %% edits
 
@@ -87,9 +88,14 @@ class ItemAdded(HasDependencies, HasTrack, HasTitle):
     A new item added to the plan.
     """
 
-    recommended_model: ModelAlias
+    difficulty: ItemDifficulty
     """
-    The model suited to the item's difficulty.
+    How hard the item is to carry out.
+    """
+
+    kind: WorkKind | None = None
+    """
+    What the item does to the code; ``None`` when the edit says nothing about it.
     """
 
     change: Literal["added"] = "added"

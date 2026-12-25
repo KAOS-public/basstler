@@ -12,6 +12,7 @@ An item is added with its dependency's key misspelled.
   track: templates
   depends-on:
   - github-post-templates
-  recommended_model: sonnet
+  difficulty: routine
+  kind: feature
   change: added
 ```
