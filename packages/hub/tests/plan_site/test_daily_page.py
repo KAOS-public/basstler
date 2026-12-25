@@ -1633,6 +1633,33 @@ def test_an_entry_that_left_the_list_long_ago_leaves_the_page(
     assert shown[GONE.identifier].work == making.entries[0].work
 
 
+def test_work_with_a_plain_title_is_linked_by_that_title_alone(making: PageMaking):
+    """
+    Its pull request keeps its number and loses the title only its plan's readers know.
+    """
+    work, seen = next(
+        (entry.work, entry.links[1])
+        for entry in making.entries
+        if [link.kind for link in entry.links]
+        == [LinkKind.PLAN_ITEM, LinkKind.PULL_REQUEST]
+    )
+    number_text, _, _ = seen.title.partition(":")
+    plain_title = "Doors that stay open"
+    others = [
+        known
+        for known in Corrections.read_from(folder=making.private).corrections
+        if known.work != work
+    ]
+    Corrections(
+        corrections=(*others, Correction(work=work, plain_title=plain_title))
+    ).write_to(folder=making.private)
+
+    making.make_from_list()
+
+    [entry] = [entry for entry in making.entries if entry.work == work]
+    assert [link.title for link in entry.links] == [plain_title, number_text]
+
+
 def test_an_entry_takes_the_place_of_the_one_written_by_hand(making: PageMaking):
     """
     So an answer given there is seen as given.

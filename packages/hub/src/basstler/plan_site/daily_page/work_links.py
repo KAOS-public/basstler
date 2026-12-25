@@ -5,7 +5,7 @@ Where the owner can see a piece of work the page names, and how it stands there.
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 from urllib.parse import urldefrag
 
@@ -99,10 +99,9 @@ class WorkLinks:
         if task is not None:
             return task.plain_title
         name = WorkReferenceText().caseless_name_of(reference=work)
-        observed = self.facts.knowledge.observations.work_by_name.get(name)
-        if observed is not None and observed.title is not None:
-            return observed.title
-        return WorkReferenceText().write(owned=work)
+        return self.facts.knowledge.title_by_work_name.get(
+            name, WorkReferenceText().write(owned=work)
+        )
 
     # %% work outside the ranking
 
@@ -117,7 +116,12 @@ class WorkLinks:
         }
         for link in work.links[: self.most_outside_links]:
             seen = seen_by_url.get(link.url.lower())
-            yield link if seen is None else self._link_of_seen(pull_request=seen)
+            if seen is not None:
+                yield self._link_of_seen(pull_request=seen)
+            elif link.title == work.title:
+                yield replace(link, title=self.title_of(work=work.work))
+            else:
+                yield link
 
     # %% plan items
 
@@ -188,6 +192,21 @@ class WorkLinks:
         )
         return {pull_request.reference: pull_request for pull_request in seen}
 
+    @cached_property
+    def _plainly_named(self) -> frozenset[PullRequestReference]:
+        """
+        The pull requests of work with a title in plain words, which their own titles
+        beside it would only repeat in the words of a branch or a plan.
+        """
+        knowledge = self.facts.knowledge
+        return frozenset(
+            observed.pull_request.reference
+            for name, observed in knowledge.observations.work_by_name.items()
+            if observed.pull_request is not None
+            and (correction := knowledge.correction_by_work_name.get(name)) is not None
+            and correction.plain_title is not None
+        )
+
     def _link_of_seen(self, *, pull_request: SeenPullRequest) -> PageLink:
         """
         :param pull_request: A pull request that was read.
@@ -199,6 +218,7 @@ class WorkLinks:
             title=(
                 number_text
                 if pull_request.title is None
+                or pull_request.reference in self._plainly_named
                 else f"{number_text}: {pull_request.title}"
             ),
             url=pull_request.reference.url,
