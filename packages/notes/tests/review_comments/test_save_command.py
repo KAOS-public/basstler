@@ -1,24 +1,28 @@
 """
-Tests for the ``save`` command of review_comments: what a session resolving a pull
-request reads of what its reviewers said.
+Tests for the commands of review_comments: what a session resolving a pull request reads
+of what its reviewers said, and what a session start says it collected.
 """
 
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import PurePosixPath
 
 import pytest
 
-from basstler.environment import EnvironmentFlag
+from basstler.environment import EnvironmentFlag, GitHubCredentialVariable
 from basstler.github.client import GitHubRestClient
-from basstler.github.issue import PostedIssueComment
+from basstler.github.issue import IssueListing, IssueState, PostedIssueComment
 from basstler.github.repository import HasRepository
 from basstler.github.rest_models import RestReview
 from basstler.locations import ClaudeCodeVariable
-from basstler.review_comments.__main__ import save
-from basstler.review_comments.records import PullRequestReviewRecord
+from basstler.review_comments.__main__ import collect, save
+from basstler.review_comments.locations import ReviewCommentLocation
+from basstler.review_comments.records import CollectionMark, PullRequestReviewRecord
+from basstler.text_file import TextFile
 
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
     NUMBER,
@@ -46,6 +50,11 @@ A reviewer's comment on the pull request itself, whose code block, mention and t
 escape must reach the reader as text.
 """
 
+LAST_COLLECTION = CollectionMark(datetime(2026, 8, 6, 10, tzinfo=UTC))
+"""
+When the recorded upstream's comments were last collected.
+"""
+
 # %% the session running the command
 
 
@@ -60,14 +69,25 @@ def cloud_session(
     scratch_repository.write(relative_path="README.md", content="scratch repo\n")
     scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        files={PurePosixPath(".claude/personal/notes.md"): "- a rule\n"}
+        files={
+            PurePosixPath(".claude/personal/notes.md"): "- a rule\n",
+            PurePosixPath(ReviewCommentLocation.COLLECTION.as_posix()): json.dumps(
+                LAST_COLLECTION.to_json()
+            ),
+        }
     )
     scratch_repository.add_remote(name="origin", url=UPSTREAM.clone_url)
     scratch_repository.serve_notes_remote_as(clone_url=UPSTREAM.clone_url)
+    updated = json.loads(TextFile(path=DatasetLocation.ISSUES_UPDATED_SINCE).read())
+    listing = IssueListing(state=IssueState.ALL, since=LAST_COLLECTION.collected_at)
     github = ReplayingRestClient(
         responses={
             **pull_request_responses(),
             UPSTREAM.issue_comments_path(number=NUMBER): [[COMMENT.to_json()]],
+            UPSTREAM.issue_listing_path(query=listing.query): [
+                [entry for entry in page if entry["number"] == NUMBER]
+                for page in updated
+            ],
         }
     )
     monkeypatch.setattr(
@@ -81,6 +101,7 @@ def cloud_session(
         scratch_repository.project_root.as_posix(),
     )
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, EnvironmentFlag.TRUE)
+    monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, "a-token")
 
 
 # %% what the command prints
@@ -146,3 +167,19 @@ def test_text_from_a_stranger_stays_inside_one_printed_line(
     assert [line.strip() for line in lines if "Must fix" in line] == [
         f'"body": {json.dumps(COMMENT.body)},'
     ]
+
+
+def test_collecting_prints_the_pull_requests_and_all_that_was_collected(
+    cloud_session: None, capsys: pytest.CaptureFixture[str]
+):
+    """
+    A session start collects more than the comments on lines of code, and says so.
+    """
+    collect()
+
+    printed = capsys.readouterr().out
+    assert [
+        collected
+        for collected in (f"#{NUMBER}", "review threads", "reviews", "comments")
+        if collected not in printed
+    ] == []

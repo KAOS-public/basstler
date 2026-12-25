@@ -142,6 +142,32 @@ def test_a_comment_of_a_review_that_is_not_listed_is_left_out():
     ) == without_drafts.read_review_discussion(pull_request_number=NUMBER)
 
 
+def test_a_comment_that_names_no_review_is_kept():
+    """
+    GitHub may name no review for a comment, which no list of reviews can then hold.
+    """
+    responses = pull_request_responses()
+    responses[ROUTE.reviews(number=NUMBER)] = [
+        [
+            {**review, "id": identifier}
+            for page in RecordedRestResponse.REVIEWS.load()
+            for identifier, review in enumerate(page, start=1)
+        ]
+    ]
+    responses[ROUTE.review_comments(number=NUMBER)] = [
+        [{**comment, "pull_request_review_id": None} for comment in page]
+        for page in RecordedRestResponse.REVIEW_COMMENTS.load()
+    ]
+
+    discussion = make_reader(responses).read_review_discussion(
+        pull_request_number=NUMBER
+    )
+
+    assert discussion.threads == make_reader(
+        pull_request_responses()
+    ).read_review_threads(pull_request_number=NUMBER)
+
+
 # %% threads
 
 

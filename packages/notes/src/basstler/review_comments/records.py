@@ -4,8 +4,6 @@ The saved form of a pull request's review comments.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
-from dataclasses import field
 from datetime import datetime
 from typing import Annotated
 
@@ -43,16 +41,16 @@ class PullRequestReviewRecord(ValidatedJSONModel):
     which GraphQL and REST report alike.
     """
 
-    reviews: list[Review] = field(default_factory=list)
+    reviews: list[Review] | None = None
     """
     The submitted reviews that carry a text or a verdict of their own, oldest first;
-    none in a record saved before they were kept.
+    ``None`` when they were not collected.
     """
 
-    comments: list[PostedIssueComment] = field(default_factory=list)
+    comments: list[PostedIssueComment] | None = None
     """
-    The comments on the pull request itself, oldest first; none in a record saved before
-    they were kept.
+    The comments on the pull request itself, oldest first; ``None`` when they were not
+    collected.
     """
 
     @classmethod
@@ -62,15 +60,16 @@ class PullRequestReviewRecord(ValidatedJSONModel):
         pull_request: PullRequestReference,
         threads: list[ReviewThread],
         read_at: datetime,
-        reviews: Iterable[Review] = (),
-        comments: Iterable[PostedIssueComment] = (),
+        reviews: list[Review] | None = None,
+        comments: list[PostedIssueComment] | None = None,
     ) -> PullRequestReviewRecord:
         """
         :param pull_request: The pull request read.
         :param threads: Its review threads, as read.
         :param read_at: When they were read.
-        :param reviews: Its submitted reviews.
-        :param comments: The comments on the pull request itself.
+        :param reviews: Its submitted reviews, ``None`` when they were not collected.
+        :param comments: The comments on the pull request itself, ``None`` when they
+            were not collected.
         :return: What was said on it, as saved.
         """
         return cls(
@@ -81,8 +80,12 @@ class PullRequestReviewRecord(ValidatedJSONModel):
                 for thread in threads
                 if thread.comments
             },
-            reviews=[review for review in reviews if review.says_something],
-            comments=list(comments),
+            reviews=(
+                None
+                if reviews is None
+                else [review for review in reviews if review.says_something]
+            ),
+            comments=comments,
         )
 
     def was_read_since(self, *, update: datetime) -> bool:

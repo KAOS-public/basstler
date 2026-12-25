@@ -1,7 +1,7 @@
 """
-Keep the clone's review comments in its personal notes: by default collect those of the
-pull requests updated since the last collection that no resolve read since, as a
-session-start hook; or save and print one pull request's, for the session reading them.
+Keep the clone's review threads, reviews and pull request comments in its personal
+notes: by default, as a session-start hook, those of pull requests updated since the
+last collection that no resolve read since; or save and print one pull request's.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.review_comments
@@ -64,24 +64,31 @@ def clone_collection(github: GitHubRestClient) -> ReviewCommentCollection:
 @app.default
 def collect() -> StackExitCode:
     """
-    Collect the review comments the clone's repository gained since the last collection.
+    Collect the review threads, reviews and comments of the pull requests updated in the
+    clone's repository since the last collection.
 
     :return: :attr:`StackExitCode.SUCCESS`, also when nothing could be collected: the
         line printed says why.
     """
     github = GitHubRestClient()
     if github.found_credential is None:
-        logger.info("Review comments were not collected: no GitHub token is available.")
+        logger.info(
+            "Review threads, reviews and comments were not collected: no GitHub token "
+            "is available."
+        )
         return StackExitCode.SUCCESS
     collected = clone_collection(github).collect(now=datetime.now(UTC))
     if collected is None:
-        logger.info("Review comments were not collected: there are no personal notes.")
+        logger.info(
+            "Review threads, reviews and comments were not collected: there are no "
+            "personal notes."
+        )
         return StackExitCode.SUCCESS
     if collected:
         numbers = ", ".join(f"#{pull_request.number}" for pull_request in collected)
         logger.info(
-            f"Collected the review comments of {numbers} and pushed them to the "
-            "personal-notes branch."
+            f"Collected the review threads, reviews and comments of {numbers} and "
+            "pushed them to the personal-notes branch."
         )
     return StackExitCode.SUCCESS
 

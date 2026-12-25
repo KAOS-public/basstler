@@ -189,7 +189,25 @@ def test_a_record_reads_back_from_its_saved_form_in_its_repository():
     )
 
 
-def test_a_record_saved_before_reviews_and_comments_were_kept_reads_back():
+def test_a_record_read_without_reviews_and_comments_says_they_were_not_collected():
+    """
+    Nothing collected is written as null, which an empty list, nobody having said
+    anything, is not.
+    """
+    not_collected = PullRequestReviewRecord.from_threads(
+        pull_request=PULL_REQUEST, threads=[], read_at=READ_AT
+    ).to_json()
+    nothing_said = PullRequestReviewRecord.from_threads(
+        pull_request=PULL_REQUEST, threads=[], read_at=READ_AT, reviews=[], comments=[]
+    ).to_json()
+
+    assert [
+        (record["reviews"], record["comments"])
+        for record in (not_collected, nothing_said)
+    ] == [(None, None), ([], [])]
+
+
+def test_a_record_saved_before_reviews_and_comments_were_kept_has_neither_collected():
     """
     Records already in the notes hold neither key.
     """
@@ -202,12 +220,11 @@ def test_a_record_saved_before_reviews_and_comments_were_kept_reads_back():
         if key in {"number", "read_at", "threads"}
     }
 
-    assert (
-        PullRequestReviewRecord.from_json(
-            data=saved, read=HasRepository(repository=UPSTREAM)
-        )
-        == record
+    read_back = PullRequestReviewRecord.from_json(
+        data=saved, read=HasRepository(repository=UPSTREAM)
     )
+
+    assert (read_back.reviews, read_back.comments) == (None, None)
 
 
 def test_a_record_was_read_since_an_update_no_later_than_its_read():

@@ -52,8 +52,8 @@ stall almost always is:
   JSON object: `verdict`, every `conflicting_paths` entry, the `base_location` it read
   and the `base_commit` and `head_commit` it merged. Exit 0 (`success`) is clean and 13
   (`merge-conflicts`) is conflicting; any other status means the conflict state is *not
-  checked* - stderr says why - so say so, and never report the pull request as mergeable. Then read what was
-  said on it with
+  checked* - stderr says why - so say so, and never report the pull request as
+  mergeable. Then read what was said on it with
 
   ```bash
   "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" review_comments save --pull-request <number>
@@ -61,14 +61,14 @@ stall almost always is:
 
   which saves it in the personal notes and prints it as JSON: `threads`, each with its
   path, quoted code and comments; `reviews`, each with its verdict or text; and
-  `comments`, those on the pull request itself. If it exits non-zero, relay its
-  stderr, say the comments were not saved, and read the same instead with
+  `comments`, those on the pull request itself. If it exits non-zero, relay its stderr,
+  say the comments were not saved, and read the same instead with
   `method: "get_review_comments"`, `method: "get_reviews"` and
-  `method: "get_comments"`, every page of each. Read every one, not just the most recent, since an older
-  unresolved thread is exactly the kind of thing this skill exists to surface, and a
-  review's text or a plain comment is in no thread. A failing check or a requested-changes review is
-  usually the actual blocker; state exactly which one and why, don't just
-  say "CI is failing."
+  `method: "get_comments"`, every page of each. Read every one, not just the most
+  recent, since an older unresolved thread is exactly the kind of thing this skill
+  exists to surface, and a review's text or a plain comment is in no thread. A failing
+  check or a requested-changes review is usually the actual blocker; state exactly which
+  one and why, don't just say "CI is failing."
 - Invoke `/upstream-reviews` for the branch and read every
   unresolved thread it reports — always, whatever state the fork PR is in. The
   branch may also have a pull request on the upstream, whose review threads
