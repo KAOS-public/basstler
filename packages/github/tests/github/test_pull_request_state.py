@@ -165,6 +165,37 @@ def test_a_conflict_is_githubs_verdict_and_the_label_while_that_is_unread(
     )
 
 
+# %% whether a pull request is under review upstream
+
+
+@pytest.mark.parametrize(
+    ("record_fields", "is_under_review"),
+    [
+        ({}, False),
+        ({"upstream_link": "https://example.org/pull/1"}, True),
+        ({"is_listed_upstream": True}, True),
+        ({"is_listed_upstream": None}, None),
+        (
+            {
+                "is_listed_upstream": None,
+                "upstream_link": "https://example.org/pull/1",
+            },
+            True,
+        ),
+    ],
+)
+def test_a_pull_request_is_under_review_upstream_once_linked_or_listed(
+    record_fields, is_under_review
+):
+    """
+    Either is enough: a pull request is listed before a maintenance pass links it, and
+    linked where the upstream could not be read; without a link that one is unknown.
+    """
+    record = PullRequestRecord(state=RestPullRequestState.OPEN, **record_fields)
+
+    assert record.is_under_review_upstream is is_under_review
+
+
 # %% PullRequestRecord.from_mapping - the linked upstream pull request
 
 

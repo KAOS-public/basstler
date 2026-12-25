@@ -161,6 +161,35 @@ def test_github_source_records_no_pull_request_of_an_upstream_it_may_not_read(
     assert fork["parent"]["full_name"] in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    ("lists_upstream", "reads_upstream_pull_requests", "unread"),
+    [
+        pytest.param(False, True, {PLAN_REPOSITORY}, id="refused"),
+        pytest.param(True, False, {PLAN_REPOSITORY}, id="told not to read it"),
+        pytest.param(True, True, set(), id="read, none open"),
+    ],
+)
+def test_github_source_tells_an_unread_upstream_from_one_with_nothing_open(
+    lists_upstream: bool, reads_upstream_pull_requests: bool, unread: set[Repository]
+):
+    """
+    A fork is named as one whose upstream was not read only when it was not.
+    """
+    fork = json.loads(TextFile(path=DatasetLocation.REPOSITORY_FORK).read())
+    upstream = Repository.parse(text=fork["parent"]["full_name"])
+    pages = {listing_path(PLAN_REPOSITORY): [[api_pull_request(MERGED_PULL_REQUEST)]]}
+    if lists_upstream:
+        pages[listing_path(upstream, PullRequestListState.OPEN)] = [[]]
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={f"/{PLAN_REPOSITORY.api_path}": fork}, pages=pages
+        ),
+        reads_upstream_pull_requests=reads_upstream_pull_requests,
+    )
+    live_pull_requests = source.live_pull_requests_of(references=[MERGED_PULL_REQUEST])
+    assert live_pull_requests.forks_with_unread_upstream == unread
+
+
 def test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unread():
     """
     A source told not to read upstream pull requests reads nothing of the upstream.

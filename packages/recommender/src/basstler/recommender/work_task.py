@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Annotated
 
@@ -16,6 +16,7 @@ from krrood.patterns.specificity_ranking import SpecificityRankedAlternative
 
 from basstler.class_name import HyphenatedClassName
 from basstler.class_property import classproperty
+from basstler.github.constants import MergeableState
 from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import HasRepository, Repository
@@ -89,12 +90,40 @@ class PullRequestStage(SpecificityRankedAlternative, ABC):
         """
 
 
-class ReadyToMerge(PullRequestStage):
+class NothingHoldsMerge(PullRequestStage, ABC):
     """
-    The pull request merges into the default branch and is out of draft with passed
-    checks, every review thread resolved and no reviewer asked for: only merging it is
-    left.
+    The pull request merges into the default branch, not through an upstream one, and is
+    out of draft with every review thread resolved and no reviewer asked for, so its
+    checks decide what is left.
     """
+
+    @classproperty
+    @abstractmethod
+    def check_state(cls) -> CombinedCheckState:
+        """
+        The verdict over the checks of a pull request at the stage.
+        """
+
+    @classmethod
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
+        return (
+            not record.draft
+            and record.check_state is cls.check_state
+            and record.unresolved_review_thread_count == 0
+            and record.requested_reviewers == []
+            and record.merges_into_default_branch is True
+            and record.is_under_review_upstream is False
+        )
+
+
+class ReadyToMerge(NothingHoldsMerge):
+    """
+    The checks passed: only merging the pull request is left.
+    """
+
+    @classproperty
+    def check_state(cls) -> CombinedCheckState:
+        return CombinedCheckState.SUCCESS
 
     @classproperty
     def owner_action(cls) -> str:
@@ -112,14 +141,33 @@ class ReadyToMerge(PullRequestStage):
         """
         return True
 
+
+class ReadyButUntested(NothingHoldsMerge):
+    """
+    No check tested the pull request, so its owner is the one to test it.
+    """
+
+    @classproperty
+    def check_state(cls) -> CombinedCheckState:
+        return CombinedCheckState.NOT_REPORTED
+
+    @classproperty
+    def owner_action(cls) -> str:
+        return "test it yourself and merge it, as no check tested it"
+
+    @classproperty
+    def outranked_stage(cls) -> type[PullRequestStage] | None:
+        return ReadyToMerge
+
     @classmethod
     def is_due_on(cls, *, record: PullRequestRecord) -> bool:
+        """
+        :meth:`NothingHoldsMerge.is_due_on`, and GitHub does not hold the pull request
+        until a review or check it requires.
+        """
         return (
-            not record.draft
-            and record.check_state is CombinedCheckState.SUCCESS
-            and record.unresolved_review_thread_count == 0
-            and record.requested_reviewers == []
-            and record.merges_into_default_branch is True
+            super().is_due_on(record=record)
+            and record.mergeable_state is not MergeableState.BLOCKED
         )
 
 
@@ -134,7 +182,7 @@ class DraftToReview(PullRequestStage):
 
     @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
-        return ReadyToMerge
+        return ReadyButUntested
 
     @classmethod
     def is_due_on(cls, *, record: PullRequestRecord) -> bool:
@@ -531,6 +579,12 @@ class WaitingReason(StrEnum):
     owner to fix and no reviewer asked for.
     """
 
+    UPSTREAM_UNREAD = "its upstream could not be read, so it may be under review there"
+    """
+    A fork's pull request that would need its owner if its upstream, which was not read,
+    held no open one for it.
+    """
+
     EXPERIMENT = "an experiment, kept open until its verdict"
     """
     An experiment's pull request, which is never merged.
@@ -579,6 +633,14 @@ class WaitingReason(StrEnum):
             and not record.requested_reviewers
         ):
             return cls.STACKED
+        if (
+            record.is_under_review_upstream is None
+            and PullRequestStage.most_applicable(
+                record=replace(record, is_listed_upstream=False)
+            )
+            is not None
+        ):
+            return cls.UPSTREAM_UNREAD
         return cls.REVIEW
 
 

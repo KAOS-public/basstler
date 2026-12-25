@@ -183,6 +183,14 @@ class UncheckedReason(StrEnum):
     Nothing tested the commit, which says nothing about whether it passes.
     """
 
+    NO_CHECK_TESTED = (
+        "every check on the pull request's head commit was skipped or neutral"
+    )
+    """
+    Checks reported, but none passed or failed, so the commit is as untested as with
+    :attr:`NO_CHECK_REPORTED`.
+    """
+
     BRANCHES_UNKNOWN = "the pull request's base or the item's branch is not known"
     """
     A merge needs both branches by name.
@@ -594,12 +602,17 @@ class ChecksSection(ReviewStateSection):
     def unchecked(self, *, context: ItemLiveContext) -> UncheckedSection | None:
         """
         See :meth:`ReviewStateSection.unchecked`: also unread while no check has
-        reported.
+        reported, or none that did tested the commit.
         """
         unchecked = super().unchecked(context=context)
-        if unchecked is not None or context.review_state.checks is not None:
+        if unchecked is not None:
             return unchecked
-        return UncheckedSection(reason=UncheckedReason.NO_CHECK_REPORTED)
+        checks = context.review_state.checks
+        if checks is None:
+            return UncheckedSection(reason=UncheckedReason.NO_CHECK_REPORTED)
+        if checks.tested_nothing:
+            return UncheckedSection(reason=UncheckedReason.NO_CHECK_TESTED)
+        return None
 
     def findings(self, *, context: ItemLiveContext) -> list[str]:
         return [

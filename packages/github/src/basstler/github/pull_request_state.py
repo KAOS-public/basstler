@@ -159,6 +159,12 @@ class PullRequestRecord:
     description, ``None`` while none is linked.
     """
 
+    is_listed_upstream: bool | None = False
+    """
+    Whether the upstream lists an open pull request opened from the pull request's
+    branch, ``None`` for one in a fork whose upstream was not read.
+    """
+
     head_commit: str | None = None
     """
     The commit the pull request's head branch points at, ``None`` when the source it was
@@ -381,6 +387,15 @@ class PullRequestRecord:
         return self.mergeable_state is MergeableState.DIRTY
 
     @property
+    def is_under_review_upstream(self) -> bool | None:
+        """
+        Whether the pull request lands through an upstream one last seen open, by its
+        link or by the upstream's own listing; ``None`` without a link while the
+        upstream was not read.
+        """
+        return self.upstream_link is not None or self.is_listed_upstream
+
+    @property
     def is_open(self) -> bool:
         """
         Whether the pull request is open, as a draft or out of draft.
@@ -505,5 +520,11 @@ class LivePullRequests:
     )
     """
     The number of the open upstream pull request opened from each branch, by the fork
-    the branch is in.
+    the branch is in; empty for each of :attr:`forks_with_unread_upstream`.
+    """
+
+    forks_with_unread_upstream: set[Repository] = field(default_factory=set)
+    """
+    Each fork whose upstream's pull requests were not read, so an open one may be
+    missing from :attr:`upstream_pull_requests`.
     """

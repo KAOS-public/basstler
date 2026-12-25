@@ -26,6 +26,7 @@ from basstler.upstream_reviews.readers import (
     UpstreamPullRequestReader,
 )
 from basstler.upstream_reviews.report import (
+    ReportText,
     UpstreamPullRequestReport,
 )
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
@@ -338,6 +339,40 @@ def test_a_head_commit_nothing_reported_against_has_no_checks():
         make_reader(responses).read_current_state(pull_request_number=NUMBER).checks
         is None
     )
+
+
+def test_the_report_of_a_head_no_check_tested_names_no_success():
+    """
+    The checks were all skipped or neutral, so the report says none reported how the
+    commit does.
+    """
+    snapshot = make_reader(
+        pull_request_responses(
+            check_runs=RecordedRestResponse.CHECK_RUNS_NONE_TESTED,
+            status=RecordedRestResponse.STATUS_NONE,
+        )
+    ).read_current_state(pull_request_number=NUMBER)
+
+    rendered = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert f"{ReportText.CHECKS_HEADING}: {CombinedCheckState.NOT_REPORTED}" in rendered
+
+
+def test_a_report_listing_untested_checks_does_not_call_them_unreported():
+    """
+    Both checks are listed by name below the verdict, so they did report.
+    """
+    snapshot = make_reader(
+        pull_request_responses(
+            check_runs=RecordedRestResponse.CHECK_RUNS_NONE_TESTED,
+            status=RecordedRestResponse.STATUS_NONE,
+        )
+    ).read_current_state(pull_request_number=NUMBER)
+
+    rendered = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert all(f"**{result.name}**" in rendered for result in snapshot.checks.results)
+    assert "report" not in CombinedCheckState.NOT_REPORTED
 
 
 @pytest.mark.parametrize(
