@@ -365,6 +365,16 @@ def test_goals_and_verdicts_keep_work_off_the_list(
     assert assessed(knowledge).absence_reason is reason
 
 
+def test_work_its_plan_calls_blocked_stays_off_the_list():
+    """
+    It is not work the day had no room for.
+    """
+    seen = ObservedWork(work=item_reference("piece"), is_blocked=True)
+    knowledge = OwnerKnowledge(observations=Observations(made_at=NOW, works=(seen,)))
+
+    assert assessed(knowledge).absence_reason is AbsenceReason.BLOCKED
+
+
 def test_the_day_a_result_is_wanted_by_is_the_works_deadline():
     """
     Unless the work is due earlier.

@@ -58,6 +58,11 @@ class AbsenceReason(StrEnum):
     Extra work that is still open unblocks it.
     """
 
+    BLOCKED = "its plan says that something blocks it"
+    """
+    It comes back when its plan says so no more.
+    """
+
     LAPSED = "the last day it made sense is over"
     """
     Extra work past its last day.

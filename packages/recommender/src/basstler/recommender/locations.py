@@ -112,6 +112,11 @@ class PrivateInputFile(PathEnumeration):
     The work put off, and until when.
     """
 
+    WAIT_READINGS = Path("wait-readings.json")
+    """
+    Which work the owner's sentences on what put off work waits for mean.
+    """
+
     PAGE_ANSWERS = Path("page-answers.json")
     """
     The answers of the page that no other file holds, kept as they were given.

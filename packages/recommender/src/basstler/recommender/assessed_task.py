@@ -84,6 +84,7 @@ from basstler.recommender.shown_days import Rest, RestRule, ShownDays
 from basstler.recommender.snoozed_work import (
     SnoozedWork,
     SnoozedWorks,
+    WaitReadings,
 )
 from basstler.recommender.work_dependencies import WorkDependencies
 from basstler.recommender.work_ranker import JudgedTask
@@ -799,7 +800,9 @@ class OwnerKnowledge:
             outside_works=OutsideWorks.read_from(folder=folder),
             outside_benefits=OutsideBenefits.read_from(folder=folder),
             outside_waits=OutsideWaits.read_from(folder=folder),
-            snoozed=SnoozedWorks.read_from(folder=folder),
+            snoozed=SnoozedWorks.read_from(folder=folder).understood_by(
+                readings=WaitReadings.read_from(folder=folder)
+            ),
             page_answers=page_answers,
             settings=OwnerSettings.read_from(folder=folder),
             goals=Goals.read_from(folder=folder)
@@ -1092,6 +1095,8 @@ class OwnerKnowledge:
             return AbsenceReason.HELD
         if work_name in self._names_waiting_for_owner(day=day):
             return AbsenceReason.WAITS_FOR_OWNER
+        if self._is_blocked(work_name=work_name):
+            return AbsenceReason.BLOCKED
         if isinstance(task, ExtraWorkTask) and (
             early := self._early_reason_of(extra=task.extra, day=day)
         ):
@@ -1117,6 +1122,14 @@ class OwnerKnowledge:
         if self._is_asked_if_finished(work_name=work_name, day=day):
             return AbsenceReason.MAY_BE_FINISHED
         return None
+
+    def _is_blocked(self, *, work_name: str) -> bool:
+        """
+        :param work_name: A piece of work.
+        :return: Whether its plan was seen to say that something blocks it.
+        """
+        observed = self.observations.work_by_name.get(work_name)
+        return observed is not None and observed.is_blocked
 
     def _is_asked_if_finished(self, *, work_name: str, day: date) -> bool:
         """

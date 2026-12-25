@@ -4,14 +4,20 @@ The work the owner put off, which stays off the list until a day of their choice
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from enum import StrEnum
+from functools import cached_property
 from typing import Annotated
 
 from pydantic import AwareDatetime, ConfigDict
 
 from basstler.recommender.locations import PrivateInputFile
-from basstler.recommender.page_document import HasPageAnswer
+from basstler.recommender.page_document import (
+    HasPageAnswer,
+    PageDocumentPath,
+    PageDocumentPathText,
+)
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT, PolicySection
 from basstler.recommender.private_inputs import (
     CalendarDayText,
@@ -126,6 +132,62 @@ class SnoozedWork(HasWorkReference, HasPageAnswer):
         return self.until is None or day < self.until
 
 
+# %% what a sentence means
+
+
+class WaitReading(PolicySection):
+    """
+    What one sentence of the owner on what put off work waits for means, read by hand.
+    """
+
+    page_answer: Annotated[PageDocumentPath, PageDocumentPathText()]
+    """
+    The answer the sentence stands in.
+    """
+
+    sentence: str
+    """
+    The sentence that was read; the reading holds only while the answer says the same.
+    """
+
+    returns_after: Annotated[ReturnCondition | None, UNSET_LEFT_OUT] = None
+    """
+    The work it means, ``None`` when it describes a rule of the list, which then
+    decides when the work comes back.
+    """
+
+    def applied_to(self, *, put_off: SnoozedWork) -> SnoozedWork:
+        """
+        :param put_off: Work put off by the answer.
+        :return: It with what the sentence means.
+        """
+        if put_off.waits_for != self.sentence.strip():
+            return put_off
+        if self.returns_after is None:
+            return replace(put_off, until=put_off.put_off_on)
+        return replace(put_off, returns_after=self.returns_after)
+
+
+class WaitReadings(
+    PrivateInputs, config=ConfigDict(title=PrivateInputFile.WAIT_READINGS.name)
+):
+    """
+    Each sentence that was read.
+    """
+
+    readings: tuple[WaitReading, ...] = ()
+    """
+    The readings, one an answer.
+    """
+
+    @cached_property
+    def reading_by_answer(self) -> dict[PageDocumentPath, WaitReading]:
+        """
+        Each reading by the answer it is of.
+        """
+        return {reading.page_answer: reading for reading in self.readings}
+
+
 # %% the file
 
 
@@ -140,6 +202,21 @@ class SnoozedWorks(
     """
     Each of them, a piece of work as often as it was put off.
     """
+
+    def understood_by(self, *, readings: WaitReadings) -> SnoozedWorks:
+        """
+        :param readings: What the owner's sentences mean.
+        :return: The work put off, with the work each sentence read means.
+        """
+        reading_by_answer = readings.reading_by_answer
+        return SnoozedWorks(
+            works=tuple(
+                put_off
+                if (reading := reading_by_answer.get(put_off.page_answer)) is None
+                else reading.applied_to(put_off=put_off)
+                for put_off in self.works
+            )
+        )
 
     def last_about(self, *, work_name: str) -> SnoozedWork | None:
         """

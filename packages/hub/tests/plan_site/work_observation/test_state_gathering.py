@@ -108,6 +108,35 @@ def test_a_deferred_item_is_put_off_for_certain(observed_world: ObservedWorld):
     )
 
 
+@pytest.mark.parametrize(
+    ("fields", "is_blocked"),
+    [
+        ({"status": ItemStatus.BLOCKED.value}, True),
+        (
+            {
+                "status": ItemStatus.IN_PROGRESS.value,
+                "blockers": ["The paint is not delivered."],
+            },
+            True,
+        ),
+        ({"status": ItemStatus.NOT_STARTED.value, "blockers": [""]}, False),
+        ({"status": ItemStatus.IN_PROGRESS.value}, False),
+    ],
+    ids=["the status", "a blocker of begun work", "an empty blocker", "neither"],
+)
+def test_an_item_is_blocked_by_its_status_or_by_what_blocks_it(
+    observed_world: ObservedWorld, fields: dict[str, Any], is_blocked: bool
+):
+    """
+    Work that began can wait for something too.
+    """
+    observed_world.notes.save_plans(plan_of(finishing(**fields)), day=PLANNED_DAY)
+
+    observed = observed_world.observed(item_identifier="paint-door")
+
+    assert observed.is_blocked == is_blocked
+
+
 def test_every_item_of_a_plan_handed_over_is_handed_over(
     observed_world: ObservedWorld,
 ):

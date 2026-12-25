@@ -195,6 +195,11 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
     The work its plan says it cannot start before, whether or not that is over.
     """
 
+    is_blocked: Annotated[bool, Field(exclude_if=lambda given: not given)] = False
+    """
+    Whether its plan calls it blocked or records what blocks it.
+    """
+
     size: Annotated[str | None, UNSET_LEFT_OUT] = None
     """
     The size bucket its plan estimates, ``None`` without an estimate.

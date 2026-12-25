@@ -31,7 +31,7 @@ from basstler.plan.dependencies import (
     PlanReference,
 )
 from basstler.plan.exceptions import MissingPlanDirectory
-from basstler.plan.model import HandoverRecord
+from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.plan.structure import Item, Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan_site.exceptions import RegistryFileMissing, RegistryUnreadableError
@@ -991,6 +991,10 @@ class StateGathering:
             else None,
             last_real_change=max((planned.last_content_change, *days_worked_on)),
             waits_for=tuple(dict.fromkeys(self._items_waited_for_by(piece=piece))),
+            is_blocked=(
+                piece.item.status is ItemStatus.BLOCKED
+                or any(blocker.strip() for blocker in piece.item.blockers)
+            ),
             size=piece.item.size_estimate,
             pull_request=self._seen_pull_request_of(piece=piece),
             changed_line_count=(
