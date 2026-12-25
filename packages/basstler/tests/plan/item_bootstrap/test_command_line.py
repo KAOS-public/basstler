@@ -28,6 +28,7 @@ from .bootstrap_scenario import (
     CONFLICT_REASON,
     EXISTING_ITEM,
     NEW_BRANCH,
+    NEW_ITEM,
     NO_PLANS_BRANCH,
     OWNER,
     PLAN_IDENTIFIER,
@@ -185,6 +186,40 @@ def test_the_record_subcommand_writes_the_kind_it_is_given(
         published_items(bootstrap_repository)[EXISTING_ITEM][ManifestKey.KIND.key]
         == WorkKind.MAINTENANCE
     )
+
+
+def test_the_record_subcommand_adds_an_item_depending_on_another(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    An item added to a plan with ``record`` names the item it builds on, so no second
+    save is needed before the plan stops offering it as ready to start.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        "record",
+        "--plan",
+        PLAN_IDENTIFIER,
+        "--item",
+        NEW_ITEM,
+        "--title",
+        "An item that builds on the second",
+        "--track",
+        "a-track",
+        "--status",
+        ItemStatus.NOT_STARTED.value,
+        "--difficulty",
+        ItemDifficulty.ROUTINE.value,
+        "--kind",
+        WorkKind.FEATURE.value,
+        "--depends-on",
+        SECOND_ITEM,
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    assert published_items(bootstrap_repository)[NEW_ITEM][
+        ManifestKey.DEPENDS_ON.key
+    ] == [SECOND_ITEM]
 
 
 def test_the_record_subcommand_writes_the_sources_a_file_lists(
