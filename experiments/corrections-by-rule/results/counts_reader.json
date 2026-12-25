@@ -1,0 +1,417 @@
+{
+ "agreement": {
+  "answers": {
+   "none / rule different": 7,
+   "none / none same": 166,
+   "rule / rule same": 24,
+   "rule / rule different": 3
+  },
+  "why": {
+   "follows / rule": 6,
+   "behaviour / behaviour": 79,
+   "rule / rule": 27,
+   "follows / follows": 72,
+   "behaviour / follows": 10,
+   "other / other": 4,
+   "follows / other": 1,
+   "behaviour / rule": 1
+  },
+  "planted_right": [
+   10,
+   10
+  ]
+ },
+ "both_name_it": {
+  "with_rule": 24,
+  "interval": [
+   0.07106598984771574,
+   0.17647058823529413
+  ],
+  "rules_in_5": 0,
+  "rules_in_5_interval": [
+   0,
+   2
+  ],
+  "rules": [
+   {
+    "rule": 29,
+    "name": "NEVER_DUPLICATE_CODE",
+    "has_checker": false,
+    "pull_requests": 3,
+    "corrections": [
+     "drawn-119",
+     "drawn-177",
+     "drawn-196"
+    ]
+   },
+   {
+    "rule": 52,
+    "name": "HARD_TO_MISUSE_INTERFACES",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-80",
+     "drawn-152"
+    ]
+   },
+   {
+    "rule": 56,
+    "name": "SHARED_FIELDS_IN_ONE_MIXIN",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-29",
+     "drawn-122"
+    ]
+   },
+   {
+    "rule": 75,
+    "name": "FROZEN_BY_DEFAULT",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-117",
+     "drawn-143"
+    ]
+   },
+   {
+    "rule": 92,
+    "name": "MOST_SPECIFIC_TYPE",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-9",
+     "drawn-175"
+    ]
+   },
+   {
+    "rule": 15,
+    "name": "ASSERT_EXACT_EXPECTED_VALUES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-188"
+    ]
+   },
+   {
+    "rule": 16,
+    "name": "ASSERT_AGAINST_THE_DEFINITION",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-183",
+     "drawn-185"
+    ]
+   },
+   {
+    "rule": 42,
+    "name": "VERB_AND_NOUN_PHRASES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-138"
+    ]
+   },
+   {
+    "rule": 49,
+    "name": "OBJECT_ORIENTED_AND_SOLID",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-62"
+    ]
+   },
+   {
+    "rule": 67,
+    "name": "ONE_EXCEPTION_TYPE_PER_FAILURE",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-32"
+    ]
+   },
+   {
+    "rule": 87,
+    "name": "PATTERN_ALTERNATIVES_AS_ENUMS",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-157",
+     "drawn-162"
+    ]
+   },
+   {
+    "rule": 91,
+    "name": "ACCURATE_TYPE_HINTS",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-10"
+    ]
+   },
+   {
+    "rule": 93,
+    "name": "DOMAIN_TYPE_OVER_PRIMITIVE",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-33"
+    ]
+   },
+   {
+    "rule": 115,
+    "name": "ONLY_DECLARED_DEPENDENCIES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-166",
+     "drawn-199"
+    ]
+   },
+   {
+    "rule": 122,
+    "name": "WRITE_PATHS_AS_POSIX_TEXT",
+    "has_checker": true,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-31"
+    ]
+   }
+  ]
+ },
+ "either_names_it": {
+  "with_rule": 34,
+  "interval": [
+   0.109375,
+   0.2391304347826087
+  ],
+  "rules_in_5": 0,
+  "rules_in_5_interval": [
+   0,
+   3
+  ],
+  "rules": [
+   {
+    "rule": 29,
+    "name": "NEVER_DUPLICATE_CODE",
+    "has_checker": false,
+    "pull_requests": 4,
+    "corrections": [
+     "drawn-112",
+     "drawn-119",
+     "drawn-177",
+     "drawn-196"
+    ]
+   },
+   {
+    "rule": 31,
+    "name": "NEVER_REIMPLEMENT",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-24",
+     "drawn-191"
+    ]
+   },
+   {
+    "rule": 52,
+    "name": "HARD_TO_MISUSE_INTERFACES",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-80",
+     "drawn-152"
+    ]
+   },
+   {
+    "rule": 56,
+    "name": "SHARED_FIELDS_IN_ONE_MIXIN",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-29",
+     "drawn-122"
+    ]
+   },
+   {
+    "rule": 75,
+    "name": "FROZEN_BY_DEFAULT",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-117",
+     "drawn-143",
+     "drawn-153"
+    ]
+   },
+   {
+    "rule": 92,
+    "name": "MOST_SPECIFIC_TYPE",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-9",
+     "drawn-175"
+    ]
+   },
+   {
+    "rule": 93,
+    "name": "DOMAIN_TYPE_OVER_PRIMITIVE",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-30",
+     "drawn-33"
+    ]
+   },
+   {
+    "rule": 15,
+    "name": "ASSERT_EXACT_EXPECTED_VALUES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-188"
+    ]
+   },
+   {
+    "rule": 16,
+    "name": "ASSERT_AGAINST_THE_DEFINITION",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-183",
+     "drawn-185"
+    ]
+   },
+   {
+    "rule": 17,
+    "name": "TEST_ONE_BEHAVIOUR",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-14"
+    ]
+   },
+   {
+    "rule": 32,
+    "name": "CORRECT_SIMPLE_DESCRIPTIVE_NAMES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-35"
+    ]
+   },
+   {
+    "rule": 33,
+    "name": "NAMES_READ_ON_THEIR_OWN",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-149"
+    ]
+   },
+   {
+    "rule": 42,
+    "name": "VERB_AND_NOUN_PHRASES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-138"
+    ]
+   },
+   {
+    "rule": 43,
+    "name": "ONE_NAME_PER_OPERATION",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-125"
+    ]
+   },
+   {
+    "rule": 49,
+    "name": "OBJECT_ORIENTED_AND_SOLID",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-62"
+    ]
+   },
+   {
+    "rule": 55,
+    "name": "ASSOCIATE_OR_SUBCLASS_FIRST",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-24",
+     "drawn-125"
+    ]
+   },
+   {
+    "rule": 57,
+    "name": "FIX_THE_CLASS_THAT_DOES_NOT_FIT",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-153"
+    ]
+   },
+   {
+    "rule": 67,
+    "name": "ONE_EXCEPTION_TYPE_PER_FAILURE",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-32"
+    ]
+   },
+   {
+    "rule": 79,
+    "name": "FIXED_NAMES_AS_STRING_ENUMS",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-144"
+    ]
+   },
+   {
+    "rule": 87,
+    "name": "PATTERN_ALTERNATIVES_AS_ENUMS",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-157",
+     "drawn-162"
+    ]
+   },
+   {
+    "rule": 91,
+    "name": "ACCURATE_TYPE_HINTS",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-10"
+    ]
+   },
+   {
+    "rule": 115,
+    "name": "ONLY_DECLARED_DEPENDENCIES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-166",
+     "drawn-199"
+    ]
+   },
+   {
+    "rule": 122,
+    "name": "WRITE_PATHS_AS_POSIX_TEXT",
+    "has_checker": true,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-31"
+    ]
+   }
+  ]
+ }
+}

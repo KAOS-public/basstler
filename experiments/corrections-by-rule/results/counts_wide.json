@@ -1,0 +1,682 @@
+{
+ "agreement": {
+  "answers": {
+   "rule / rule different": 7,
+   "none / none same": 124,
+   "rule / rule same": 60,
+   "none / rule different": 9
+  },
+  "why": {
+   "rule / rule": 67,
+   "behaviour / behaviour": 91,
+   "behaviour / rule": 3,
+   "follows / follows": 15,
+   "follows / rule": 6,
+   "behaviour / follows": 13,
+   "other / other": 5
+  },
+  "planted_right": [
+   10,
+   10
+  ]
+ },
+ "both_name_it": {
+  "with_rule": 60,
+  "interval": [
+   0.21243523316062177,
+   0.39790575916230364
+  ],
+  "rules_in_5": 0,
+  "rules_in_5_interval": [
+   0,
+   4
+  ],
+  "rules": [
+   {
+    "rule": 29,
+    "name": "NEVER_DUPLICATE_CODE",
+    "has_checker": false,
+    "pull_requests": 4,
+    "corrections": [
+     "drawn-112",
+     "drawn-119",
+     "drawn-177",
+     "drawn-196"
+    ]
+   },
+   {
+    "rule": 49,
+    "name": "OBJECT_ORIENTED_AND_SOLID",
+    "has_checker": false,
+    "pull_requests": 3,
+    "corrections": [
+     "drawn-8",
+     "drawn-59",
+     "drawn-62"
+    ]
+   },
+   {
+    "rule": 93,
+    "name": "DOMAIN_TYPE_OVER_PRIMITIVE",
+    "has_checker": false,
+    "pull_requests": 3,
+    "corrections": [
+     "drawn-17",
+     "drawn-30",
+     "drawn-33",
+     "drawn-41",
+     "drawn-83"
+    ]
+   },
+   {
+    "rule": 31,
+    "name": "NEVER_REIMPLEMENT",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-24",
+     "drawn-191"
+    ]
+   },
+   {
+    "rule": 32,
+    "name": "CORRECT_SIMPLE_DESCRIPTIVE_NAMES",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-1",
+     "drawn-19"
+    ]
+   },
+   {
+    "rule": 35,
+    "name": "NO_AMBIGUOUS_NAMES",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-73",
+     "drawn-89"
+    ]
+   },
+   {
+    "rule": 52,
+    "name": "HARD_TO_MISUSE_INTERFACES",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-80",
+     "drawn-128",
+     "drawn-152",
+     "drawn-194"
+    ]
+   },
+   {
+    "rule": 56,
+    "name": "SHARED_FIELDS_IN_ONE_MIXIN",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-96",
+     "drawn-116",
+     "drawn-122"
+    ]
+   },
+   {
+    "rule": 79,
+    "name": "FIXED_NAMES_AS_STRING_ENUMS",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-9",
+     "drawn-167"
+    ]
+   },
+   {
+    "rule": 92,
+    "name": "MOST_SPECIFIC_TYPE",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-13",
+     "drawn-25",
+     "drawn-57",
+     "drawn-175"
+    ]
+   },
+   {
+    "rule": 15,
+    "name": "ASSERT_EXACT_EXPECTED_VALUES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-188"
+    ]
+   },
+   {
+    "rule": 16,
+    "name": "ASSERT_AGAINST_THE_DEFINITION",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-183",
+     "drawn-185"
+    ]
+   },
+   {
+    "rule": 17,
+    "name": "TEST_ONE_BEHAVIOUR",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-14"
+    ]
+   },
+   {
+    "rule": 33,
+    "name": "NAMES_READ_ON_THEIR_OWN",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-12",
+     "drawn-149"
+    ]
+   },
+   {
+    "rule": 36,
+    "name": "NO_BARE_PREPOSITION_NAMES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-69"
+    ]
+   },
+   {
+    "rule": 42,
+    "name": "VERB_AND_NOUN_PHRASES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-138",
+     "drawn-182",
+     "drawn-184"
+    ]
+   },
+   {
+    "rule": 50,
+    "name": "MODULAR_AND_DECOUPLED",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-181"
+    ]
+   },
+   {
+    "rule": 55,
+    "name": "ASSOCIATE_OR_SUBCLASS_FIRST",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-20",
+     "drawn-22",
+     "drawn-27",
+     "drawn-66"
+    ]
+   },
+   {
+    "rule": 57,
+    "name": "FIX_THE_CLASS_THAT_DOES_NOT_FIT",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-143",
+     "drawn-153"
+    ]
+   },
+   {
+    "rule": 66,
+    "name": "NEVER_TRY_EXCEPT",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-38"
+    ]
+   },
+   {
+    "rule": 70,
+    "name": "TRUE_CONSTANTS_AT_MODULE_LEVEL",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-49"
+    ]
+   },
+   {
+    "rule": 75,
+    "name": "FROZEN_BY_DEFAULT",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-117"
+    ]
+   },
+   {
+    "rule": 87,
+    "name": "PATTERN_ALTERNATIVES_AS_ENUMS",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-157",
+     "drawn-162"
+    ]
+   },
+   {
+    "rule": 90,
+    "name": "PATH_ENUMS_SUBCLASS_PATH_ENUMERATION",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-87"
+    ]
+   },
+   {
+    "rule": 91,
+    "name": "ACCURATE_TYPE_HINTS",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-10"
+    ]
+   },
+   {
+    "rule": 114,
+    "name": "NAME_FILES_AND_VARIABLES_ONCE",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-123",
+     "drawn-173"
+    ]
+   },
+   {
+    "rule": 115,
+    "name": "ONLY_DECLARED_DEPENDENCIES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-166",
+     "drawn-199"
+    ]
+   },
+   {
+    "rule": 122,
+    "name": "WRITE_PATHS_AS_POSIX_TEXT",
+    "has_checker": true,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-31"
+    ]
+   }
+  ]
+ },
+ "either_names_it": {
+  "with_rule": 76,
+  "interval": [
+   0.28078817733990147,
+   0.48292682926829267
+  ],
+  "rules_in_5": 1,
+  "rules_in_5_interval": [
+   0,
+   5
+  ],
+  "rules": [
+   {
+    "rule": 29,
+    "name": "NEVER_DUPLICATE_CODE",
+    "has_checker": false,
+    "pull_requests": 5,
+    "corrections": [
+     "drawn-106",
+     "drawn-112",
+     "drawn-119",
+     "drawn-163",
+     "drawn-177",
+     "drawn-196"
+    ]
+   },
+   {
+    "rule": 31,
+    "name": "NEVER_REIMPLEMENT",
+    "has_checker": false,
+    "pull_requests": 3,
+    "corrections": [
+     "drawn-24",
+     "drawn-84",
+     "drawn-99",
+     "drawn-191"
+    ]
+   },
+   {
+    "rule": 32,
+    "name": "CORRECT_SIMPLE_DESCRIPTIVE_NAMES",
+    "has_checker": false,
+    "pull_requests": 3,
+    "corrections": [
+     "drawn-1",
+     "drawn-19",
+     "drawn-35"
+    ]
+   },
+   {
+    "rule": 49,
+    "name": "OBJECT_ORIENTED_AND_SOLID",
+    "has_checker": false,
+    "pull_requests": 3,
+    "corrections": [
+     "drawn-8",
+     "drawn-32",
+     "drawn-59",
+     "drawn-62"
+    ]
+   },
+   {
+    "rule": 55,
+    "name": "ASSOCIATE_OR_SUBCLASS_FIRST",
+    "has_checker": false,
+    "pull_requests": 3,
+    "corrections": [
+     "drawn-20",
+     "drawn-22",
+     "drawn-27",
+     "drawn-29",
+     "drawn-66",
+     "drawn-125"
+    ]
+   },
+   {
+    "rule": 56,
+    "name": "SHARED_FIELDS_IN_ONE_MIXIN",
+    "has_checker": false,
+    "pull_requests": 3,
+    "corrections": [
+     "drawn-29",
+     "drawn-96",
+     "drawn-116",
+     "drawn-122"
+    ]
+   },
+   {
+    "rule": 79,
+    "name": "FIXED_NAMES_AS_STRING_ENUMS",
+    "has_checker": false,
+    "pull_requests": 3,
+    "corrections": [
+     "drawn-9",
+     "drawn-144",
+     "drawn-167"
+    ]
+   },
+   {
+    "rule": 93,
+    "name": "DOMAIN_TYPE_OVER_PRIMITIVE",
+    "has_checker": false,
+    "pull_requests": 3,
+    "corrections": [
+     "drawn-7",
+     "drawn-16",
+     "drawn-17",
+     "drawn-30",
+     "drawn-33",
+     "drawn-35",
+     "drawn-41",
+     "drawn-83"
+    ]
+   },
+   {
+    "rule": 16,
+    "name": "ASSERT_AGAINST_THE_DEFINITION",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-183",
+     "drawn-185",
+     "drawn-186"
+    ]
+   },
+   {
+    "rule": 35,
+    "name": "NO_AMBIGUOUS_NAMES",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-73",
+     "drawn-89"
+    ]
+   },
+   {
+    "rule": 42,
+    "name": "VERB_AND_NOUN_PHRASES",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-58",
+     "drawn-138",
+     "drawn-182",
+     "drawn-184"
+    ]
+   },
+   {
+    "rule": 52,
+    "name": "HARD_TO_MISUSE_INTERFACES",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-80",
+     "drawn-128",
+     "drawn-152",
+     "drawn-194"
+    ]
+   },
+   {
+    "rule": 92,
+    "name": "MOST_SPECIFIC_TYPE",
+    "has_checker": false,
+    "pull_requests": 2,
+    "corrections": [
+     "drawn-13",
+     "drawn-25",
+     "drawn-57",
+     "drawn-175"
+    ]
+   },
+   {
+    "rule": 15,
+    "name": "ASSERT_EXACT_EXPECTED_VALUES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-186",
+     "drawn-188"
+    ]
+   },
+   {
+    "rule": 17,
+    "name": "TEST_ONE_BEHAVIOUR",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-14"
+    ]
+   },
+   {
+    "rule": 28,
+    "name": "GROUP_PRIMITIVES_INTO_DATACLASSES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-16"
+    ]
+   },
+   {
+    "rule": 33,
+    "name": "NAMES_READ_ON_THEIR_OWN",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-12",
+     "drawn-149"
+    ]
+   },
+   {
+    "rule": 36,
+    "name": "NO_BARE_PREPOSITION_NAMES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-69"
+    ]
+   },
+   {
+    "rule": 43,
+    "name": "ONE_NAME_PER_OPERATION",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-125"
+    ]
+   },
+   {
+    "rule": 50,
+    "name": "MODULAR_AND_DECOUPLED",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-181"
+    ]
+   },
+   {
+    "rule": 57,
+    "name": "FIX_THE_CLASS_THAT_DOES_NOT_FIT",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-143",
+     "drawn-153"
+    ]
+   },
+   {
+    "rule": 66,
+    "name": "NEVER_TRY_EXCEPT",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-38"
+    ]
+   },
+   {
+    "rule": 67,
+    "name": "ONE_EXCEPTION_TYPE_PER_FAILURE",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-32",
+     "drawn-58"
+    ]
+   },
+   {
+    "rule": 70,
+    "name": "TRUE_CONSTANTS_AT_MODULE_LEVEL",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-49"
+    ]
+   },
+   {
+    "rule": 75,
+    "name": "FROZEN_BY_DEFAULT",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-117"
+    ]
+   },
+   {
+    "rule": 78,
+    "name": "PREFER_STRUCTURED_DATA",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-154",
+     "drawn-195"
+    ]
+   },
+   {
+    "rule": 85,
+    "name": "NO_POSITIONAL_TUPLES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-171"
+    ]
+   },
+   {
+    "rule": 87,
+    "name": "PATTERN_ALTERNATIVES_AS_ENUMS",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-157",
+     "drawn-162"
+    ]
+   },
+   {
+    "rule": 90,
+    "name": "PATH_ENUMS_SUBCLASS_PATH_ENUMERATION",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-87"
+    ]
+   },
+   {
+    "rule": 91,
+    "name": "ACCURATE_TYPE_HINTS",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-10"
+    ]
+   },
+   {
+    "rule": 114,
+    "name": "NAME_FILES_AND_VARIABLES_ONCE",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-123",
+     "drawn-173"
+    ]
+   },
+   {
+    "rule": 115,
+    "name": "ONLY_DECLARED_DEPENDENCIES",
+    "has_checker": false,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-166",
+     "drawn-199"
+    ]
+   },
+   {
+    "rule": 122,
+    "name": "WRITE_PATHS_AS_POSIX_TEXT",
+    "has_checker": true,
+    "pull_requests": 1,
+    "corrections": [
+     "drawn-31"
+    ]
+   }
+  ]
+ }
+}
