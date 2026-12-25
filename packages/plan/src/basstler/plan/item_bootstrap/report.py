@@ -77,6 +77,11 @@ class BootstrapReport(OperationReport):
     How many paragraphs the written note reads as, when one was written.
     """
 
+    blocker_count: int | None = None
+    """
+    How many blockers were written, when they were set.
+    """
+
     @property
     def exit_code(self) -> PlanItemBootstrapExitCode:
         return PlanItemBootstrapExitCode.SUCCESS
@@ -96,4 +101,6 @@ class BootstrapReport(OperationReport):
             document[ReportKey.PULL_REQUEST_URL] = self.pull_request_url
         if self.note_paragraphs is not None:
             document[ReportKey.NOTE_PARAGRAPHS] = self.note_paragraphs
+        if self.blocker_count is not None:
+            document[ReportKey.BLOCKER_COUNT] = self.blocker_count
         return document

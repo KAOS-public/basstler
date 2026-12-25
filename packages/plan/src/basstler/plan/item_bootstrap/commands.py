@@ -28,6 +28,11 @@ from basstler.plan.model_alias import ModelAlias
 from basstler.plan.work_classification import WorkKind
 from basstler.text_file import TextFile
 
+BYTE_ORDER_MARK = "\ufeff"
+"""
+What some editors write at the start of a UTF-8 file, before its text.
+"""
+
 # %% commands
 
 
@@ -238,7 +243,10 @@ class UpdateCommand(BootstrapCommand):
             "--blockers",
             type=Path,
             action="append",
-            help="A file whose text becomes one blocker; repeat for each",
+            help=(
+                "A file whose text becomes one blocker; repeat for each. An empty file "
+                "adds none, so one alone leaves the item without blockers"
+            ),
         )
         self.declare_sources_argument(parser=parser)
 
@@ -260,8 +268,12 @@ class UpdateCommand(BootstrapCommand):
         if arguments.notes:
             values_by_key[ManifestKey.NOTES] = TextFile(path=arguments.notes).read()
         if arguments.blockers:
+            blocker_texts = [
+                TextFile(path=blocker).read().removeprefix(BYTE_ORDER_MARK).strip()
+                for blocker in arguments.blockers
+            ]
             values_by_key[ManifestKey.BLOCKERS] = [
-                TextFile(path=blocker).read().strip() for blocker in arguments.blockers
+                text for text in blocker_texts if text
             ]
         return ItemUpdateRequest(
             plan_identifier=arguments.plan,

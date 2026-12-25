@@ -127,6 +127,7 @@ class ItemUpdateRequest(HasSourcesToAdd):
             project_root=project_root,
         )
         written_note = values_by_key.get(ManifestKey.NOTES)
+        written_blockers = values_by_key.get(ManifestKey.BLOCKERS)
         return BootstrapReport(
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
@@ -135,4 +136,5 @@ class ItemUpdateRequest(HasSourcesToAdd):
                 if written_note is not None
                 else None
             ),
+            blocker_count=None if written_blockers is None else len(written_blockers),
         )
