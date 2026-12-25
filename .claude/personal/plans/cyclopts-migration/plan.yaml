@@ -39,8 +39,7 @@ items:
   recommended_model: sonnet
   kind: maintenance
   notes: >
-    Port upstream_reviews/__main__.py, request.py, action/__main__.py, helper/__main__.py and
-    helper/fetch.py.
+    Port upstream_reviews/__main__.py, request.py and action/__main__.py.
 - id: plan-site-command-lines
   size: L
   title: basstler.plan_site's command lines run on cyclopts
