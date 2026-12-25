@@ -165,7 +165,7 @@ items:
     replace them with a ValidatedJSONModel parsed once at the boundary, its nested head and
     accounts as models of their own, and move every reader (maintenance, plan_site, plan,
     personal_notes and the tests building dict records, ~290 references) onto its attributes.
-    Pure refactor, no release label.
+    assignees become list[Account] (review of #419). Pure refactor, no release label.
 
     '
 - id: workflow-model
