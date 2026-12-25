@@ -93,23 +93,6 @@ items:
     or central), merge or rebase, force-push allowed or never, GitHub-native stacks or basstler
     restacking, commit attribution policy, protected branches, command name. Defaults equal
     today's behaviour; no owner, branch name or label is hardcoded outside it. release:minor.
-- id: write-guard
-  size: L
-  title: 'basstler-guard: hooks generated from the playbook that enforce its write rules'
-  track: playbook
-  difficulty: intricate
-  depends_on:
-  - playbook-settings
-  - extension-points
-  status: deferred
-  recommended_model: haiku
-  kind: feature
-  notes: 'Folded into rule-enforcement/playbook-guard (2026-11-09, owner''s decision). Was:
-    new opt-in distribution basstler-guard (git, github), in DefaultPlaybook. Every CommandGroup
-    command declares who may run it: the session alone, the session when told, or only the
-    person. Generates a PreToolUse guard denying direct git and GitHub writes (falling back
-    to the standard library when the runtime is broken), a pre-push hook, and auto-approval
-    of the commands a session may run alone. release:minor.'
 - id: session-report-sections
   size: L
   title: Session start as a list of report sections a playbook composes
@@ -205,7 +188,7 @@ items:
   branch: null
   track: package-split
   difficulty: routine
-  notes: 'After KAOS-public/basstler#260 lands. Move basstler.regular_expression and
+  notes: 'Move basstler.regular_expression and
     basstler.markdown_code_block from basstler-core into packages/regular-expression (basstler-regular-expression),
     which core depends on, with their doctests and tests. Add the workspace member, uv.lock
     entry, sibling-pin hook and package_map layer; move REGULAR_EXPRESSION_MODULE''s shipped
