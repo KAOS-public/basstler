@@ -607,6 +607,15 @@ add_notes_worktree() {
   git -c core.hooksPath=/dev/null worktree add --quiet "$@"
 }
 
+# restart_notes_worktree <directory>: makes <directory> a worktree of NOTES_COMMIT, whatever
+# it held, and says so where a save is made again.
+restart_notes_worktree() {
+  [ "${SAVE_ATTEMPT}" = 1 ] \
+    || echo "'${NOTES_BRANCH}' moved during the save; making it again onto that (attempt ${SAVE_ATTEMPT} of ${SAVE_ATTEMPTS})." >&2
+  git worktree remove --force "$1" 2>/dev/null || rm -rf "$1"
+  add_notes_worktree --detach "$1" "${NOTES_COMMIT}"
+}
+
 # push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
 # any credential in it, and returns git's own status.
 push_notes_branch() {
@@ -614,6 +623,46 @@ push_notes_branch() {
     git -C "$1" push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
     return "${PIPESTATUS[0]}"
   } 3>&1
+}
+
+# SAVE_ATTEMPTS: how many pushes a save makes before it gives up; SAVE_ATTEMPT: which one
+# it is at. BASSTLER_PUSH_WAIT_SECONDS: how long it waits before repeating a push that was
+# refused although the notes branch did not move, as while another push to it is under way.
+SAVE_ATTEMPTS=5
+SAVE_ATTEMPT=1
+BASSTLER_PUSH_WAIT_SECONDS="${BASSTLER_PUSH_WAIT_SECONDS:-1}"
+
+# push_save <worktree>: pushes the save committed in <worktree>. Returns 1 where another
+# session pushed first, with NOTES_COMMIT set to what it pushed. Ends the script, having
+# said why, where the save is over.
+push_save() {
+  local pushed_onto="${NOTES_COMMIT}" shown="${SHOWN_NOTES_REMOTE}" address
+  address="$(remote_url "${ACTIVE_NOTES_REMOTE}")"
+  until push_notes_branch "$1" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; do
+    if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
+      echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved. The last refusal is above." >&2
+      exit 1
+    fi
+    fetch_notes_to_save || exit 1
+    if [ "$(remote_url "${ACTIVE_NOTES_REMOTE}")" != "${address}" ]; then
+      say_nothing_was_saved
+      echo "The address the notes are read from changed during the save, which started with '${shown}', and a save goes on only with the notes repository it started with. Check where your notes are kept, then save again." >&2
+      exit 1
+    fi
+    SAVE_ATTEMPT=$((SAVE_ATTEMPT + 1))
+    [ "${NOTES_COMMIT}" = "${pushed_onto}" ] || return 1
+    echo "'${NOTES_BRANCH}' did not move, so the refusal may pass; pushing again (attempt ${SAVE_ATTEMPT} of ${SAVE_ATTEMPTS})." >&2
+    sleep "${BASSTLER_PUSH_WAIT_SECONDS}"
+  done
+}
+
+# push_edited_text <worktree>: push_save for a text the session may be editing, so the save
+# is not made again where another session pushed first: the script ends, having said so.
+push_edited_text() {
+  push_save "$1" && return 0
+  say_nothing_was_saved
+  echo "Another session saved to '${NOTES_BRANCH}' during the save. Save again to merge the two." >&2
+  exit 1
 }
 
 # local_instructions_section <NAME>: prints what CLAUDE.local.md holds between the
@@ -662,6 +711,22 @@ read_notes_text() {
 # record_read_notes <path>: records the text on standard input as that text.
 record_read_notes() {
   git update-ref "$(read_notes_reference "$1")" "$(git hash-object -w --stdin)"
+}
+
+# SESSION_START_REFERENCE: the ref each session start points at a blob of its own once it has
+# written CLAUDE.local.md.
+SESSION_START_REFERENCE="refs/worktree/basstler/session-start"
+
+# last_session_start: prints that blob, or "none".
+last_session_start() {
+  git rev-parse --verify --quiet "${SESSION_START_REFERENCE}" || echo none
+}
+
+# record_saved_notes <path> [<session start>]: record_read_notes for a text just saved. Not
+# where it is from CLAUDE.local.md, as <session start> wrote it, and another wrote that file
+# since: the next save would take what that one put there for an edit of the saved text.
+record_saved_notes() {
+  [ "${2:-$(last_session_start)}" != "$(last_session_start)" ] || record_read_notes "$1"
 }
 
 # merge_saved_notes <path> <file> <command...>: merges into <file> what another session

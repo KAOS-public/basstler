@@ -35,7 +35,6 @@ PLAN_ID=""
 MANIFEST_SOURCE_FILE=""
 ROADMAP_SOURCE_FILE=""
 READ_AT=""
-ATTEMPTS=5
 while [ $# -gt 0 ]; do
   case "$1" in
     --read-at)
@@ -43,7 +42,7 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     --attempts)
-      ATTEMPTS="$2"
+      SAVE_ATTEMPTS="$2"
       shift 2
       ;;
     --manifest)
@@ -65,8 +64,8 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if ! printf '%s' "${ATTEMPTS}" | grep -qE '^[1-9][0-9]*$'; then
-  echo "--attempts must be a positive whole number, not '${ATTEMPTS}'." >&2
+if ! printf '%s' "${SAVE_ATTEMPTS}" | grep -qE '^[1-9][0-9]*$'; then
+  echo "--attempts must be a positive whole number, not '${SAVE_ATTEMPTS}'." >&2
   exit 1
 fi
 
@@ -138,13 +137,8 @@ ROADMAP_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
 READ_PLAN_DIR="$(mktemp -d)"
 SESSION_PLAN_DIR="$(mktemp -d)"
-SCRATCH_BRANCH="__save-plan-tmp-$$"
-remove_scratch_worktree() {
-  git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
-  git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
-}
 cleanup() {
-  remove_scratch_worktree
+  git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
   rm -rf "${READ_PLAN_DIR}" "${SESSION_PLAN_DIR}"
   rm -f "${MANIFEST_FILE}" "${ROADMAP_FILE}"
 }
@@ -193,10 +187,8 @@ done
 # origin's configured URL, not git's insteadOf rewrite of it; empty without an origin.
 ORIGIN_URL="$(git config --get remote.origin.url || true)"
 
-ATTEMPT=1
 while :; do
-  remove_scratch_worktree
-  add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${NOTES_COMMIT}"
+  restart_notes_worktree "${SCRATCH_DIR}"
 
   # Exits CHANGED_SINCE_READ when another writer changed a part this save changes; a
   # plan whose every item landed is removed from the checkout.
@@ -229,19 +221,7 @@ while :; do
   fi
 
   commit_personal_notes "${SCRATCH_DIR}" "Update plan manifest for ${PLAN_ID}"
-  if push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; then
-    break
-  fi
-  if [ "${ATTEMPT}" -ge "${ATTEMPTS}" ]; then
-    echo "Gave up after ${ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved." >&2
-    exit 1
-  fi
-  ATTEMPT=$((ATTEMPT + 1))
-  echo "'${NOTES_BRANCH}' moved during the save; merging onto it again (attempt ${ATTEMPT} of ${ATTEMPTS})." >&2
-  if ! fetch_notes_to_save; then
-    echo "Could not fetch '${NOTES_BRANCH}' again - nothing was saved." >&2
-    exit 1
-  fi
+  push_save "${SCRATCH_DIR}" && break
 done
 
 if [ ! -e "${SCRATCH_DIR}/${MANIFEST_PATH}" ]; then

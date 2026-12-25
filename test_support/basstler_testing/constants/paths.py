@@ -296,6 +296,12 @@ class DatasetLocation(PathEnumeration):
     config names.
     """
 
+    PASSING_REFUSAL_HOOK = DIRECTORY / "refuse-first-pushes-pre-receive.sh"
+    """
+    A pre-receive hook that refuses as many pushes as its repository's git config
+    names, and lets the next through.
+    """
+
     WORKFLOW_SCOPE_REFUSING_HOOK = DIRECTORY / "refuse-workflow-scope-pre-receive.sh"
     """
     A pre-receive hook that refuses every push as GitHub refuses a token without the

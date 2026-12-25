@@ -25,6 +25,7 @@ from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSe
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import (
+    MeanwhileHookVariable,
     AnotherSessionStubVariable,
     ConfigurationVariable,
     FailingFetchStubVariable,
@@ -51,7 +52,11 @@ from basstler_testing.hooks.session_start_summary import (
     summary_message,
     summary_value,
 )
-from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
+from basstler_testing.scratch_repository import (
+    SCRATCH_IDENTITY,
+    GitHook,
+    ScratchRepository,
+)
 
 from .test_save_plan import DatasetPlan
 
@@ -596,6 +601,35 @@ def test_an_origin_without_a_notes_branch_leaves_the_fallback(
 
     assert result.returncode == 0, result.stderr
     assert project.notes_commits()["fork"] != commits_before["fork"]
+
+
+@pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
+def test_a_save_goes_on_only_with_the_notes_repository_it_started_with(
+    project: ProjectWithNotesElsewhere, command: SaveCommand
+):
+    """
+    A save whose notes come from another repository after a refused push stops.
+    """
+    project.repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
+    project.track_a_fork_holding_notes()
+    notes_branch = f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+    project.repository.run_git(
+        *("push", "--quiet", "--force", "fork"),
+        f"{project.fetched_from_origin()}:{notes_branch}",
+    )
+    project.repository.install_git_hook(
+        hook=GitHook.PRE_PUSH, script=DatasetLocation.MEANWHILE_HOOK
+    )
+    project.variables |= {
+        MeanwhileHookVariable.WORKTREE: project.repository.project_root.as_posix(),
+        MeanwhileHookVariable.COMMAND: f"push --quiet origin :{notes_branch}",
+    }
+    commits_before = project.notes_commits()
+
+    result = project.save(command=command)
+
+    assert result.returncode == 1
+    assert project.notes_commits() == commits_before | {"origin": ""}
 
 
 def test_the_pointer_of_another_remote_is_not_recorded_as_origins(
