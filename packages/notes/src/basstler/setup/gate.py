@@ -1,0 +1,268 @@
+"""
+The setup gate a skill passes before its first step: check-setup.sh reports only the
+checks that skill needs, so a row it does not use never stops it.
+
+Usage:
+    basstler.sh setup.gate --skill <skill>
+"""
+
+from __future__ import annotations
+
+import os
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+from typing import Annotated
+
+from cyclopts import App, Parameter
+
+from basstler.class_name import HyphenatedClassName
+from basstler.class_property import classproperty
+from basstler.exit_codes import CommandFailure, ExitCode
+from basstler.locations import ClaudeCodeVariable
+from basstler.plugin_root import PluginRoot
+from basstler.setup.exceptions import UnknownSkillError
+from basstler.setup.inspection import SetupFinding
+from basstler.setup.report import (
+    InspectedClone,
+    SetupCheckName,
+    SetupCheckScript,
+    SetupReport,
+)
+from basstler.standard_streams import StandardStreamHandler
+
+logger = StandardStreamHandler.logger_for(module_name=__name__)
+"""
+This module's logger, which is also what its command prints through.
+"""
+
+# %% the skills that gate on their setup
+
+
+@dataclass(frozen=True, kw_only=True)
+class BasstlerSkill(HyphenatedClassName, ABC):
+    """
+    A skill that checks its setup before its first step.
+
+    A subclass declares the checks it needs beyond the ones every skill needs, and the
+    gate follows; :meth:`named` finds it among the direct subclasses.
+    """
+
+    @classproperty
+    def skill_name(cls) -> str:
+        """
+        The name a session invokes the skill with: its class name, hyphenated.
+        """
+        return cls.hyphenated_class_name()
+
+    @classproperty
+    @abstractmethod
+    def additional_checks(cls) -> frozenset[SetupCheckName]:
+        """
+        The checks this skill needs beyond :attr:`shared_checks`.
+        """
+
+    @classproperty
+    def shared_checks(cls) -> frozenset[SetupCheckName]:
+        """
+        What every gated skill needs: the plugin, the session start it registers, the
+        package its commands run at the plugin's own release, and the notes branch.
+        """
+        return frozenset(
+            {
+                SetupCheckName.TOOLING_FILES,
+                SetupCheckName.SESSION_START_HOOK,
+                SetupCheckName.CLAUDE_LOCAL_MD_IGNORED,
+                SetupCheckName.PACKAGE_DEPENDENCIES,
+                SetupCheckName.BASSTLER_VERSION,
+                SetupCheckName.CLAUDE_LOCAL_MD,
+                SetupCheckName.NOTES_REPOSITORY_ACCESS,
+                SetupCheckName.NOTES_BRANCH,
+            }
+        )
+
+    @classproperty
+    def required_checks(cls) -> frozenset[SetupCheckName]:
+        """
+        The checks this skill's steps depend on; no other row stops it.
+        """
+        return cls.shared_checks | cls.additional_checks
+
+    @classmethod
+    def gate(cls, *, script: SetupCheckScript) -> SetupReport:
+        """
+        :param script: The clone's check-setup.sh.
+        :return: What it reports for exactly :attr:`required_checks`, requiring an
+            upstream when :attr:`SetupCheckName.STACK_UPSTREAM` is among them.
+        :raises CheckSetupFailedError: If it exits with a status that carries no report,
+            or its report lacks one of those checks or holds an unreadable row.
+        """
+        return script.report(
+            requested_checks=cls.required_checks,
+            requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks,
+        )
+
+    @classmethod
+    def every_skill(cls) -> tuple[type[BasstlerSkill], ...]:
+        """
+        :return: Every gated skill, in the order they are defined.
+        """
+        return tuple(
+            skill for family in cls.__subclasses__() for skill in family.leaves()
+        )
+
+    @classmethod
+    def leaves(cls) -> tuple[type[BasstlerSkill], ...]:
+        """
+        :return: This class when no skill subclasses it, else the skills that do.
+        """
+        subclasses = cls.__subclasses__()
+        if not subclasses:
+            return (cls,)
+        return tuple(skill for subclass in subclasses for skill in subclass.leaves())
+
+    @classmethod
+    def named(cls, *, skill_name: str) -> type[BasstlerSkill]:
+        """
+        :param skill_name: A name a session invokes a skill with.
+        :return: The gated skill of that name.
+        :raises UnknownSkillError: If no gated skill has that name.
+        """
+        for skill in BasstlerSkill.every_skill():
+            if skill.skill_name == skill_name:
+                return skill
+        raise UnknownSkillError(
+            skill_name=skill_name,
+            gated_skill_names=[
+                skill.skill_name for skill in BasstlerSkill.every_skill()
+            ],
+        )
+
+
+class PlanSavingSkill(BasstlerSkill, ABC):
+    """
+    A skill that saves a plan, so it needs the notes file, a session that can start the
+    plan site's build, and the identity its commits carry.
+    """
+
+    @classproperty
+    def additional_checks(cls) -> frozenset[SetupCheckName]:
+        return frozenset(
+            {
+                SetupCheckName.NOTES_FILE,
+                SetupCheckName.PLAN_SITE_ACCESS,
+                SetupCheckName.GIT_IDENTITY,
+            }
+        )
+
+
+class PlanCreate(PlanSavingSkill):
+    """
+    Creates a plan on the personal-notes branch.
+    """
+
+
+class AddPlanItem(PlanSavingSkill):
+    """
+    Decides where new work belongs and adds it to a plan.
+    """
+
+
+class PlanItemKickoff(PlanSavingSkill):
+    """
+    Starts a plan item.
+    """
+
+
+class PlanItemResolve(PlanSavingSkill):
+    """
+    Unblocks or resumes a plan item already underway.
+    """
+
+
+class PullRequestResolve(BasstlerSkill):
+    """
+    Unblocks or resumes a pull request, saving its progress note and committing to it.
+    """
+
+    @classproperty
+    def additional_checks(cls) -> frozenset[SetupCheckName]:
+        return frozenset({SetupCheckName.NOTES_FILE, SetupCheckName.GIT_IDENTITY})
+
+
+class UpstreamReviews(BasstlerSkill):
+    """
+    Reports a fork branch's upstream pull request.
+    """
+
+    @classproperty
+    def additional_checks(cls) -> frozenset[SetupCheckName]:
+        return frozenset(
+            {SetupCheckName.STACK_UPSTREAM, SetupCheckName.UPSTREAM_REVIEWS_ACTION}
+        )
+
+
+# %% the command line
+
+
+class GateOption(StrEnum):
+    """
+    The options the command takes.
+    """
+
+    SKILL = "--skill"
+    """
+    The skill about to start.
+    """
+
+
+gate_app = App(help=__doc__)
+"""
+The command, which takes the skill about to start.
+"""
+
+
+@gate_app.default
+def check_skill_setup(
+    *, skill: Annotated[str, Parameter(name=GateOption.SKILL)]
+) -> ExitCode:
+    """
+    Print check-setup.sh's rows for the checks a skill needs, and exit as it does.
+
+    :param skill: The name of the skill about to start.
+    :return: check-setup.sh's status for that skill's checks.
+    :raises UnknownSkillError: If no gated skill has that name.
+    """
+    project_root = Path(
+        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+    )
+    report = BasstlerSkill.named(skill_name=skill).gate(
+        script=SetupCheckScript(
+            clone=InspectedClone(
+                project_root=project_root,
+                plugin_root=PluginRoot.locate(environment=os.environ),
+            ),
+            environment=os.environ,
+        )
+    )
+    for check, result in report.results.items():
+        logger.info(SetupFinding(subject=check, result=result).report_row)
+    return report.exit_code
+
+
+def main() -> ExitCode:
+    """
+    Run the gate, ending with the status a refusal carries.
+
+    :return: The process exit code.
+    """
+    try:
+        return gate_app(result_action="return_value")
+    except CommandFailure as failure:
+        logger.error(f"{failure}")
+        return failure.exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

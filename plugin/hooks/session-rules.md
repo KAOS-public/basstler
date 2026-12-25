@@ -21,15 +21,22 @@ When the permission system or its classifier denies a command or tool call a ski
 
 A plan save starts the plan site's build itself, with this session's credential (`basstler.plan_site.build_start`). In a cloud session that works only once the site repository is attached:
 
-- When the session-start summary's `plan site` line says a plan save cannot start the build yet, attach the site repository it names before the first save: call `mcp__claude-code-remote__add_repo` with it and `access: "push"`.
+- When the session-start summary's `plan site` line says a plan save cannot start the build yet, attach the site repository it names before the first save: call `mcp__claude-code-remote__add_repo` with it and `access: "push"`. The build needs only the attachment's credential: skip the clone and the `mcp__claude-code-remote__register_repo_root` call the attach answer asks for.
 - When a save prints that the build did not start, attach it the same way, then run the command the save names, `"${BASSTLER_PYTHON}" -m basstler.plan_site.build_start`. Saving again does not retry it: a save with no changes starts no build.
 - If the attach is refused, ask the user with `AskUserQuestion` to allow it, with "Attach it (Recommended)" first, saying why: every plan save then updates the plan site within a minute, without a stored token.
+
+## The plan site's merge workflow is removed
+
+The merge workflow an earlier release put on the notes repository's default branch is no longer needed and fails to start on every pull request. Session start proposes removing it in a pull request (`basstler.plan_site.merge_workflow_removal`):
+
+- When the session-start summary's `plan site` line names a pull request removing the merge workflow, say so in your first reply: the pull request, the command it gives, and why - until it merges, every pull request in the repository shows a failed workflow run. Merging it is the user's; never merge it yourself. Say too that closing it without merging, with its title unchanged, means no: the workflow stays, and the removal is not proposed again.
+- When the line says the check could not run, run the command it names once; if it fails again, tell the user the error.
 
 ## A separate notes repository is attached in a cloud session
 
 When the notes live in another repository than the checkout's, a cloud session reads and saves them only once that repository is attached (`basstler.personal_notes.access`):
 
-- When the session-start summary's `personal notes` line, or a refused save, says this session cannot reach the notes repository, call `mcp__claude-code-remote__add_repo` with the repository it names and `access: "push"`, then run the command it names.
+- When the session-start summary's `personal notes` line, or a refused save, says this session cannot reach the notes repository, call `mcp__claude-code-remote__add_repo` with the repository it names and `access: "push"`, then run the command it names. Only the attachment's credential is needed: skip the clone and the `mcp__claude-code-remote__register_repo_root` call the attach answer asks for.
 - If the attach is refused, ask the user with `AskUserQuestion` to allow it, with "Attach it (Recommended)" first, saying why: the session then reads and saves the notes, plans and PR progress kept there.
 
 ## Every pull request keeps a plan, what is done and what is next
@@ -38,11 +45,13 @@ When the notes live in another repository than the checkout's, a cloud session r
 - Run `"${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh"` whenever it changes.
 - Never write it into a file tracked on the pull request's branch: it lives on the personal-notes branch and is never merged.
 
-## An approved plan that spans several pull requests becomes a persistent plan
+## An approved plan that spans several pull requests becomes a persistent plan, and the session stops there
 
 The moment a plan-mode plan is approved, before implementing, judge whether the work spans several pull requests, branches or sessions. If one pull request in this session contains it, implement it and go no further.
 
 - If no plan covers it, run `/plan-create <plan-id>` with the approved plan as its source: the skill accepts a freeform plan that lives only in this conversation.
 - If a plan covers or extends it, ask what the change should be rather than deciding alone, then edit `plan.yaml` and run `"${BASSTLER_PLUGIN_ROOT}/hooks/save-plan.sh"` - see `skills/plan-create/plan-schema.md`, "Proposing structural changes".
+- Approving the plan is not approval to implement its items. Once it is saved, report each item with its `/plan-item-kickoff <plan-id> <item-id>` command and ask with `AskUserQuestion` whether to start one in this session, with "Leave them for me (Recommended)" first.
+- Work only the item the user chose, and stop again once its pull request is open: every further item is asked for anew.
 
 This moment decides whether the plan is kept or lost when the session ends.

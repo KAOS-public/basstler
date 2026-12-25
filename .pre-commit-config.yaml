@@ -15,19 +15,41 @@ repos:
         name: Check the code the staged change touches against the rules
         description: >
           Fails when code the staged change touches breaks a rule a checker in
-          src/basstler/code_rules enforces, such as a missing or overlong docstring.
-        entry: env PYTHONPATH=src .venv/bin/python -m basstler code-rules check
+          packages/rules/src/basstler/code_rules enforces, such as a missing or overlong docstring
+          or a distribution's requirement of one that requires basstler.
+        entry: .venv/bin/python -m basstler code-rules check
         language: unsupported
-        files: \.py$
-        exclude: ^tests/dataset/
+        files: (\.py|(^|/)pyproject\.toml)$
+        exclude: ^test_support/basstler_testing/dataset/
       - id: agents-md
         name: Generate AGENTS.md from the rules
         description: >
-          Rewrites AGENTS.md from the sections in src/basstler/code_rules/rules.
-        entry: env PYTHONPATH=src .venv/bin/python -m basstler code-rules agents-md
+          Rewrites AGENTS.md from the sections in packages/rules/src/basstler/code_rules/rules.
+        entry: .venv/bin/python -m basstler code-rules agents-md
         language: unsupported
         pass_filenames: false
         always_run: true
+      - id: skills-build
+        name: Generate the plugin's hooks.json and check its skills against the playbook
+        description: >
+          Rewrites plugin/hooks/hooks.json from the playbook's hook definitions and fails
+          when plugin/skills and the playbook's skill definitions disagree.
+        entry: .venv/bin/python -m basstler skills build
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+      - id: krrood-check
+        name: Report what krrood check finds on the staged lines
+        description: >
+          Runs krrood check on the lines the staged change touches. A manual stage, so it
+          reports without blocking a commit: basstler keeps imports from typing, which
+          krrood check refuses. Run it with
+          `pre-commit run krrood-check --hook-stage manual`.
+        entry: scripts/krrood-check.sh
+        language: unsupported_script
+        stages: [manual]
+        files: \.py$
+        exclude: ^test_support/basstler_testing/dataset/
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.3
     hooks:

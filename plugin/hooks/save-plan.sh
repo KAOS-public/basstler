@@ -4,7 +4,8 @@ set -euo pipefail
 # Saves a plan's plan.yaml and roadmap.md to the personal-notes branch and
 # regenerates the branch index in the same commit. Items GitHub reports merged are
 # recorded done, landed items are pruned, an emptied plan is removed, and a plan
-# over basstler.plan.size_limits is refused.
+# over basstler.plan.size_limits is refused. A saved plan names the items left
+# depending on a deferred item.
 #
 # The save carries only what the session changed since it read the plan: each
 # top-level field, item and the roadmap the session changed is applied onto the
@@ -113,11 +114,7 @@ if [ -n "${NOTES_ACCESS}" ]; then
   exit 1
 fi
 
-if ! fetch_personal_notes_branch; then
-  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
-  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
-  exit 1
-fi
+fetch_notes_to_save || exit 1
 
 if [ -z "${PLAN_ID}" ]; then
   PLAN_ID="$(plan_id_for_branch "$(git rev-parse --abbrev-ref HEAD)" || true)"
@@ -140,7 +137,6 @@ ROADMAP_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
 READ_PLAN_DIR="$(mktemp -d)"
 SESSION_PLAN_DIR="$(mktemp -d)"
-MERGED_PLAN_DIR="$(mktemp -d)"
 SCRATCH_BRANCH="__save-plan-tmp-$$"
 remove_scratch_worktree() {
   git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
@@ -148,7 +144,7 @@ remove_scratch_worktree() {
 }
 cleanup() {
   remove_scratch_worktree
-  rm -rf "${READ_PLAN_DIR}" "${SESSION_PLAN_DIR}" "${MERGED_PLAN_DIR}"
+  rm -rf "${READ_PLAN_DIR}" "${SESSION_PLAN_DIR}"
   rm -f "${MANIFEST_FILE}" "${ROADMAP_FILE}"
 }
 trap cleanup EXIT
@@ -182,7 +178,7 @@ ROADMAP_PATH="$(plan_roadmap_path "${PLAN_ID}")"
 cp "${MANIFEST_FILE}" "${SESSION_PLAN_DIR}/${PLAN_MANIFEST_FILENAME}"
 cp "${ROADMAP_FILE}" "${SESSION_PLAN_DIR}/${PLAN_ROADMAP_FILENAME}"
 
-[ -n "${READ_AT}" ] || READ_AT="$(git rev-parse "${PERSONAL_NOTES_REFERENCE}")"
+[ -n "${READ_AT}" ] || READ_AT="${NOTES_COMMIT}"
 if ! git cat-file -e "${READ_AT}^{commit}" 2>/dev/null; then
   echo "--read-at '${READ_AT}' is not a commit of '${NOTES_BRANCH}' this clone has fetched." >&2
   exit 1
@@ -199,77 +195,59 @@ ORIGIN_URL="$(git config --get remote.origin.url || true)"
 ATTEMPT=1
 while :; do
   remove_scratch_worktree
-  git worktree add -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+  add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${NOTES_COMMIT}"
 
-  rm -rf "${MERGED_PLAN_DIR}"
-  # Exits CHANGED_SINCE_READ when another writer changed a part this save changes.
-  "${BASSTLER_PYTHON}" -m "${PLAN_MANIFEST_TOOLS_MODULE}" merge \
+  # Exits CHANGED_SINCE_READ when another writer changed a part this save changes; a
+  # plan whose every item landed is removed from the checkout.
+  "${BASSTLER_PYTHON}" -m "${PLAN_SAVE_STAGING_MODULE}" "${PLAN_ID}" \
     --read "${READ_PLAN_DIR}" \
     --session "${SESSION_PLAN_DIR}" \
-    --latest "${SCRATCH_DIR}/${PLAN_DIRECTORY_PATH}" \
-    --output "${MERGED_PLAN_DIR}" || exit
+    --notes-checkout "${SCRATCH_DIR}" \
+    --origin-url "${ORIGIN_URL}" || {
+    status=$?
+    echo "Nothing was saved - fix what is named above and save again." >&2
+    exit "${status}"
+  }
 
-  # Recorded done here, so the staging below drops them; a failed read changes nothing.
-  if ! "${BASSTLER_PYTHON}" -m "${PLAN_MERGED_ITEMS_MODULE}" \
-    "${MERGED_PLAN_DIR}/${PLAN_MANIFEST_FILENAME}"; then
-    echo "Saving without recording merged items; the save records them once GitHub can be read." >&2
+  # Names each focus the priority policy on this notes branch does not declare; a
+  # save warns of one and is never refused for it. A removed plan has none to name.
+  if [ -f "${SCRATCH_DIR}/${PRIORITY_POLICY_PATH}" ] && [ -f "${SCRATCH_DIR}/${MANIFEST_PATH}" ]; then
+    "${BASSTLER_PYTHON}" -m "${RECOMMENDER_COMMAND_MODULE}" check-plan-focus \
+      "${SCRATCH_DIR}/${MANIFEST_PATH}" \
+      --policy "${SCRATCH_DIR}/${PRIORITY_POLICY_PATH}" >&2 \
+      || echo "Saving all the same: the priority policy never refuses a save." >&2
   fi
 
-  # Validated against the fetched notes branch, so a <plan-id>/<item-id> entry resolves,
-  # and against origin, so a plan is saved only from a checkout of its own repository.
-  if ! "${BASSTLER_PYTHON}" -m "${PLAN_MANIFEST_TOOLS_MODULE}" validate \
-    "${MERGED_PLAN_DIR}/${PLAN_MANIFEST_FILENAME}" \
-    --plans-dir "${SCRATCH_DIR}/${PLANS_DIR}" \
-    --origin-url "${ORIGIN_URL}" \
-    --saving; then
-    echo "Nothing was saved - fix the manifest and save again." >&2
-    exit 1
-  fi
-
-  # Prints "saved" or "removed"; exits 1 naming each broken limit.
-  STAGED_PLAN="$("${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" stage \
-    "${MERGED_PLAN_DIR}/${PLAN_MANIFEST_FILENAME}" \
-    "${MERGED_PLAN_DIR}/${PLAN_ROADMAP_FILENAME}" \
-    --manifest-destination "${SCRATCH_DIR}/${MANIFEST_PATH}" \
-    --roadmap-destination "${SCRATCH_DIR}/${ROADMAP_PATH}")" || exit 1
-
-  mkdir -p "$(dirname "${SCRATCH_DIR}/${PLAN_BRANCH_INDEX_PATH}")"
-  "${BASSTLER_PYTHON}" -m "${PLAN_MANIFEST_TOOLS_MODULE}" regenerate-branch-index \
-    --scratch-dir "${SCRATCH_DIR}" \
-    --plans-dir "${PLANS_DIR}" \
-    --manifest-filename "${PLAN_MANIFEST_FILENAME}" \
-    --output "${SCRATCH_DIR}/${PLAN_BRANCH_INDEX_PATH}"
-
-  git -C "${SCRATCH_DIR}" add --all -- \
+  git -C "${SCRATCH_DIR}" add --force --all -- \
     "${PLANS_DIR}" \
     "${PLAN_BRANCH_INDEX_PATH}"
 
   if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
-    echo "No changes to save - plan '${PLAN_ID}' on '${NOTES_BRANCH}' (remote '${ACTIVE_NOTES_REMOTE}') is already up to date."
+    echo "No changes to save - plan '${PLAN_ID}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
     exit 0
   fi
 
-  git -C "${SCRATCH_DIR}" commit --quiet -m "Update plan manifest for ${PLAN_ID}"
-  if git -C "${SCRATCH_DIR}" push "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; then
+  commit_personal_notes "${SCRATCH_DIR}" "Update plan manifest for ${PLAN_ID}"
+  if push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; then
     break
   fi
   if [ "${ATTEMPT}" -ge "${ATTEMPTS}" ]; then
-    echo "Gave up after ${ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}' - nothing was saved." >&2
+    echo "Gave up after ${ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved." >&2
     exit 1
   fi
   ATTEMPT=$((ATTEMPT + 1))
   echo "'${NOTES_BRANCH}' moved during the save; merging onto it again (attempt ${ATTEMPT} of ${ATTEMPTS})." >&2
-  if ! fetch_personal_notes_branch; then
+  if ! fetch_notes_to_save; then
     echo "Could not fetch '${NOTES_BRANCH}' again - nothing was saved." >&2
     exit 1
   fi
 done
 
-if [ "${STAGED_PLAN}" = "removed" ]; then
-  echo "Every item of plan '${PLAN_ID}' has landed, so the plan was removed from '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}'."
+if [ ! -e "${SCRATCH_DIR}/${MANIFEST_PATH}" ]; then
+  echo "Plan '${PLAN_ID}' has no item left, so it was removed from '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
   exit 0
 fi
-echo "Saved plan '${PLAN_ID}' (plan.yaml, roadmap.md, and the branch index) back to '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}'."
+echo "Saved plan '${PLAN_ID}' (plan.yaml, roadmap.md, and the branch index) back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
 if ! SITE_URL="$(recorded_site_url)" || [ -z "${SITE_URL}" ]; then
   echo "No plan site lists this repository yet - /setup-personal-notes publishes one."
 else

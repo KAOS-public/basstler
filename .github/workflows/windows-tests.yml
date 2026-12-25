@@ -1,11 +1,23 @@
 name: Windows tests
 
-# Runs the whole suite on a Windows runner for every pull request ready for review, since
-# what breaks only on Windows passes the Linux tests unnoticed. A draft and a push to main
-# run nothing here: a Windows runner costs twice the minutes of a Linux one.
+# Runs every suite on a Windows runner with the command the Linux shards run, since what
+# breaks only on Windows passes the Linux tests unnoticed. Every push to main runs all of
+# it as a job of the tests, which the release waits for; a pull request runs it from
+# windows-pull-request-tests.yml. Any branch can be run here by hand.
+# A Windows runner costs twice the minutes of a Linux one.
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
+    inputs:
+      selection:
+        description: The options choosing the suites a change can affect; none runs every suite.
+        type: string
+        default: ""
+      one-shard:
+        description: Whether the first shard alone runs every chosen suite.
+        type: boolean
+        required: false
+        default: false
+  workflow_dispatch:
 
 concurrency:
   group: windows-tests-${{ github.ref }}
@@ -16,11 +28,27 @@ permissions:
 
 jobs:
   test:
-    name: pytest on Windows
-    if: "!github.event.pull_request.draft"
+    name: pytest on Windows (shard ${{ matrix.shard }})
     runs-on: windows-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        # One shard runs what needs no more; no shard is numbered -1.
+        exclude:
+          - shard: ${{ inputs.one-shard && 2 || -1 }}
+          - shard: ${{ inputs.one-shard && 3 || -1 }}
+          - shard: ${{ inputs.one-shard && 4 || -1 }}
+          - shard: ${{ inputs.one-shard && 5 || -1 }}
+          - shard: ${{ inputs.one-shard && 6 || -1 }}
+          - shard: ${{ inputs.one-shard && 7 || -1 }}
+          - shard: ${{ inputs.one-shard && 8 || -1 }}
     steps:
+      # Defender scans every file git and the tests write and every process they start.
+      - name: Stop scanning files as they are written
+        run: Set-MpPreference -DisableRealtimeMonitoring $true
+
       # The tags give the installed package its release version, which the tests read.
       - uses: actions/checkout@v4
         with:
@@ -31,14 +59,45 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install basstler and the test runner
+      # The command running the suites, at the versions uv.lock names, into the
+      # interpreter setup-python put on PATH.
+      - name: Install the core distribution
+        shell: bash
         run: |
-          python -m pip install --upgrade pip
-          pip install --editable . --group dev
+          python -m pip install uv
+          UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
+            uv sync --frozen --package basstler-core --no-dev
 
-      # The plan page's script is tested in a headless Chromium.
-      - name: Install the browser the page tests run in
-        run: python -m playwright install chromium
+      - name: Read the locked Playwright version
+        id: playwright
+        shell: bash
+        run: >-
+          python -c "import tomllib;
+          locked = tomllib.load(open('uv.lock', 'rb'))['package'];
+          print('version=' + next(p['version'] for p in locked if p['name'] == 'playwright'))"
+          >> "${GITHUB_OUTPUT}"
 
-      - name: Run the tests
-        run: pytest tests -n auto
+      # The browser each Playwright release downloads, kept from run to run.
+      - name: Restore the browser
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/ms-playwright
+          key: playwright-windows-${{ steps.playwright.outputs.version }}
+
+      # Each suite runs its shard's share in an environment holding only its distribution
+      # and what its pyproject.toml lists for it and its tests, the browser installed into
+      # each that holds Playwright. The runner's temporary directory is on its faster
+      # drive.
+      - name: Run the shard of every suite
+        shell: bash
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: >-
+          python -m basstler.affected_tests run
+          ${{ inputs.selection }}
+          -- -p basstler_testing.suite_shard
+          --shard-index "${{ strategy.job-index }}"
+          --shard-count "${{ strategy.job-total }}"
+          --durations=20

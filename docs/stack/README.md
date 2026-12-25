@@ -29,7 +29,7 @@ You never hand-edit a ledger. The stack is read from **GitHub itself** plus git:
 
 ## Files
 
-Every module named below lives in the `basstler` package, `src/basstler/`, and runs
+Every module named below lives in the `basstler` package, `packages/stack/src/basstler/`, and runs
 from the package's own environment; `stack.toml` sits beside them. This document stays here,
 next to the workflow it describes, because it is read rather than run.
 
@@ -99,8 +99,8 @@ next to the workflow it describes, because it is read rather than run.
     that instead; a base whose commits reached nothing is not listed, since no target follows from it
     - the restack hands that branch back to its owner as `parent-gone`.
   - `"$BASSTLER_PYTHON" -m basstler.stack landed` - one `name<TAB>pr` line per open fork PR whose branch
-    is already in the upstream base. Reporting only: fast-forwarding the fork's copy of the
-    upstream base is what actually closes them.
+    is already in the upstream base. Reporting only: `maintenance run-report` closes and labels
+    them, and fast-forwarding the fork's copy of the upstream base closes those based on it.
 - **`basstler.maintenance`** - the executor: the half of a pass that moves commits, where `basstler.stack`
   only derives and prints. `board --write`, `push` (publish the checked-out branch to the fork,
   only once the move checks clear it), `prepare` (the reparents and what each upstream
@@ -122,6 +122,31 @@ next to the workflow it describes, because it is read rather than run.
   `/plan-item-resolve`. It takes `fork=` / `upstream=` arguments, falls back to
   `configuration`, and asks when neither answers. It carries only the steps; why each rule
   holds is in [maintenance-pass.md](maintenance-pass.md).
+
+## The v3 stack engine
+
+`basstler stack` reads one stack from GitHub alone and restacks it, with no board and no
+local state. It sits beside the v2 tools above until the items replacing them remove them.
+
+- `basstler stack show <branch>` or `--pull-request N` prints the stack as JSON, written
+  by krrood's serializer so `krrood.adapters.json_serializer.from_json` reads it back: the
+  root, and each pull request as GitHub reports it with the merged pull requests between
+  it and the branch it builds on (`landed_bases`). A base whose pull request merged is
+  followed to where it landed.
+- `basstler stack restack <branch>` or `--pull-request N` rebases the commits of each branch
+  of the stack in a worktree of their own, which moves no branch. It pushes every moved
+  branch in one atomic push, leased on the commit it fetched, moves the checkout's copy of
+  what it published, and retargets each pull request whose base landed. A conflict is
+  reported on the branch whose commit conflicts, never resolved; the branches above it are
+  reported blocked. A branch that has to move while another worktree has it checked out, or
+  is rebasing or bisecting it, stays where it is and is reported as
+  `checked-out-elsewhere`, with git's message naming that worktree. One git cannot write is
+  reported as `local-copy-not-writable`. The command exits `10` when any branch was left
+  behind.
+- The checkout stays on its branch while it works. A copy that cannot follow its published
+  branch - somebody committed on it meanwhile, or a changed, untracked or ignored file is in
+  the way - stays where it is. `unmoved_local_copy` then gives git's reason and the arguments
+  of the git command that moves it, commits made meanwhile included.
 
 ## The state machine (your approval gate)
 

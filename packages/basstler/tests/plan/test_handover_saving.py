@@ -1,0 +1,369 @@
+"""
+Tests for exporting a plan handover from a notes branch and importing it onto another,
+through the plugin's plan saving.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from basstler.locations import ProjectLocation
+from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
+from basstler.plan import handover_command
+from basstler.plan.dependencies import DependencyReference, ItemReference
+from basstler.plan.exceptions import (
+    PlanAlreadyTrackedError,
+    PlanStillNamedError,
+)
+from basstler.plan.handover import HandoverGuide, PlanHandover
+from basstler.plan.model import (
+    HandoverRecord,
+    ManifestKey,
+    PlanDocument,
+    PlanManifest,
+)
+from basstler.plan.repository_rules import RepositoryRules
+
+from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.plan.handover import (
+    plan_named,
+    UNRELATED_BRANCH,
+    HandedOverPlan,
+)
+from basstler.text_file import TextFile
+
+# %% exporting and importing through the notes branch
+
+
+def test_an_export_reads_the_plans_without_sessions_and_only_their_progress_notes(
+    exporting_repository: ScratchRepository, dataset_handover: PlanHandover
+):
+    """
+    An export carries the named plans, the progress notes of their items' branches
+    alone, and the repository's rules.
+    """
+    identifiers = [HandedOverPlan.UPSTREAM, HandedOverPlan.DOWNSTREAM]
+
+    exported = PlanHandover.from_notes_branch(
+        project_root=exporting_repository.project_root,
+        plan_identifiers=identifiers,
+    )
+
+    assert exported == PlanHandover(
+        plans=tuple(
+            plan_named(dataset_handover, identifier).without_sessions()
+            for identifier in identifiers
+        ),
+        progress_notes=dataset_handover.progress_notes,
+        repository_rules=dataset_handover.repository_rules,
+    )
+
+
+def test_an_export_carries_the_progress_note_of_a_branch_named_beyond_ascii(
+    exporting_repository: ScratchRepository, dataset_handover: PlanHandover
+):
+    """
+    A branch name git may hold but quotes when it lists paths keeps its progress note.
+    """
+    upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
+    (former_branch_name,) = [
+        item.branch for item in upstream.manifest.items if item.branch
+    ]
+    branch_name = f"{former_branch_name}-größe"
+    note = dataset_handover.progress_notes[former_branch_name]
+    exporting_repository.update_notes_branch_file(
+        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=upstream.identifier
+        ),
+        content=upstream.manifest.text.replace(former_branch_name, branch_name),
+    )
+    exporting_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PULL_REQUEST_PROGRESS
+        / PlanHandover.progress_note_path(branch=branch_name),
+        content=note,
+    )
+
+    exported = PlanHandover.from_notes_branch(
+        project_root=exporting_repository.project_root,
+        plan_identifiers=[HandedOverPlan.UPSTREAM],
+    )
+
+    assert exported.progress_notes == {branch_name: note}
+
+
+def test_the_export_command_writes_the_handover_with_its_guide(
+    exporting_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The command writes the handover and the guide rendered from it.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+    output = tmp_path / "handover"
+
+    handover_command.export_plans(list(HandedOverPlan), output=output)
+
+    assert (
+        TextFile(path=output / PlanHandoverLocation.GUIDE).read()
+        == HandoverGuide(
+            handover=PlanHandover.from_directory(directory=output)
+        ).render()
+    )
+
+
+def saved_handover_records(
+    repository: ScratchRepository, checkout_directory: Path
+) -> dict[str, object]:
+    """
+    :param repository: A clone whose notes branch holds the dataset's plans.
+    :param checkout_directory: Where to check its notes branch out.
+    :return: What each of the dataset's plans holds as ``handed_over`` on the branch.
+    """
+    checkout = repository.clone_notes_branch(destination=checkout_directory)
+    return {
+        identifier: PlanManifest.from_file(
+            path=checkout
+            / PlanDocument.MANIFEST.path_within_notes_branch(plan_identifier=identifier)
+        ).content.get(ManifestKey.HANDED_OVER.key)
+        for identifier in HandedOverPlan
+    }
+
+
+def test_a_handover_recorded_marks_every_plan_and_keeps_the_rest_of_it(
+    exporting_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    Each plan handed over records the receiver and the pull request on the sender's
+    notes branch, and reads back as it was handed over.
+    """
+    handover = PlanHandover.from_notes_branch(
+        project_root=exporting_repository.project_root,
+        plan_identifiers=list(HandedOverPlan),
+    )
+    record = HandoverRecord(
+        receiver_login="receiver",
+        pull_request_url="https://github.com/receiver/repo/pull/31",
+    )
+
+    handover.record_on_notes_branch(
+        project_root=exporting_repository.project_root, record=record
+    )
+
+    assert saved_handover_records(exporting_repository, tmp_path / "notes") == {
+        identifier: record.manifest_entry for identifier in HandedOverPlan
+    }
+    assert (
+        PlanHandover.from_notes_branch(
+            project_root=exporting_repository.project_root,
+            plan_identifiers=list(HandedOverPlan),
+        )
+        == handover
+    )
+
+
+def test_the_export_command_records_the_receiver_it_is_given(
+    exporting_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    An export is handed over without a pull request.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+    receiver_login = "receiver"
+
+    handover_command.export_plans(
+        list(HandedOverPlan),
+        output=tmp_path / "handover",
+        receiver_login=receiver_login,
+    )
+
+    assert saved_handover_records(exporting_repository, tmp_path / "notes") == {
+        identifier: HandoverRecord(receiver_login=receiver_login).manifest_entry
+        for identifier in HandedOverPlan
+    }
+
+
+def test_the_export_command_records_nothing_without_a_receiver(
+    exporting_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    An export may be no handover, so it leaves the plans in the ranking unless told whom
+    it is for.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+
+    handover_command.export_plans(list(HandedOverPlan), output=tmp_path / "handover")
+
+    assert saved_handover_records(exporting_repository, tmp_path / "notes") == {
+        identifier: None for identifier in HandedOverPlan
+    }
+
+
+def test_an_import_saves_every_plan_progress_note_and_rule_onto_the_notes_branch(
+    receiving_repository: ScratchRepository,
+    dataset_handover: PlanHandover,
+    tmp_path: Path,
+):
+    """
+    An import leaves the notes branch holding every plan, progress note and rule as
+    handed over.
+    """
+    dataset_handover.save_to_notes_branch(
+        project_root=receiving_repository.project_root
+    )
+
+    checkout = receiving_repository.clone_notes_branch(destination=tmp_path / "notes")
+    assert {
+        plan.identifier: (
+            PlanManifest.from_file(
+                path=checkout
+                / PlanDocument.MANIFEST.path_within_notes_branch(
+                    plan_identifier=plan.identifier
+                )
+            ).content,
+            TextFile(
+                path=checkout
+                / PlanDocument.ROADMAP.path_within_notes_branch(
+                    plan_identifier=plan.identifier
+                )
+            ).read(),
+        )
+        for plan in dataset_handover.plans
+    } == {
+        plan.identifier: (plan.manifest.content, plan.roadmap_text)
+        for plan in dataset_handover.plans
+    }
+    assert {
+        branch: TextFile(
+            path=checkout
+            / PlanProjectLocation.PULL_REQUEST_PROGRESS
+            / PlanHandover.progress_note_path(branch=branch)
+        ).read()
+        for branch in dataset_handover.progress_notes
+    } == dataset_handover.progress_notes
+    assert (
+        RepositoryRules.from_file(path=checkout / ProjectLocation.PLAN_RULES)
+        == dataset_handover.repository_rules
+    )
+
+
+def test_an_import_refuses_a_plan_the_notes_branch_already_holds_and_saves_nothing(
+    exporting_repository: ScratchRepository,
+    dataset_handover: PlanHandover,
+    tmp_path: Path,
+):
+    """
+    An import never overwrites a plan the receiver already tracks, and saves none of the
+    others.
+    """
+    upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
+    exporting_repository.remove_from_notes_branch(
+        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=HandedOverPlan.DOWNSTREAM
+        )
+    )
+
+    with pytest.raises(PlanAlreadyTrackedError):
+        dataset_handover.save_to_notes_branch(
+            project_root=exporting_repository.project_root
+        )
+
+    checkout = exporting_repository.clone_notes_branch(destination=tmp_path / "notes")
+    assert [
+        path.parent.name
+        for path in (checkout / ProjectLocation.PLANS).glob(
+            f"*/{PlanDocument.MANIFEST.value}"
+        )
+    ] == [upstream.identifier]
+
+
+def test_removing_handed_over_plans_leaves_only_what_they_do_not_carry(
+    exporting_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    Removing the plans deletes them and their items' progress notes from the notes
+    branch, and keeps the progress note of a branch no plan names.
+    """
+    handover = PlanHandover.from_notes_branch(
+        project_root=exporting_repository.project_root,
+        plan_identifiers=list(HandedOverPlan),
+    )
+
+    handover.remove_from_notes_branch(project_root=exporting_repository.project_root)
+
+    checkout = exporting_repository.clone_notes_branch(destination=tmp_path / "notes")
+    assert (
+        list(
+            (checkout / ProjectLocation.PLANS).glob(f"*/{PlanDocument.MANIFEST.value}")
+        )
+        == []
+    )
+    assert [
+        path.relative_to(
+            checkout / PlanProjectLocation.PULL_REQUEST_PROGRESS
+        ).as_posix()
+        for path in (checkout / PlanProjectLocation.PULL_REQUEST_PROGRESS).rglob("*")
+        if path.is_file()
+    ] == [PlanHandover.progress_note_path(branch=UNRELATED_BRANCH).as_posix()]
+
+
+def test_a_plan_another_plan_still_depends_on_is_not_removed(
+    exporting_repository: ScratchRepository,
+    dataset_handover: PlanHandover,
+    tmp_path: Path,
+):
+    """
+    The plan staying on the notes branch would name an item that no longer exists, so
+    the removal is refused, naming its item, and nothing is removed.
+    """
+    downstream = plan_named(dataset_handover, HandedOverPlan.DOWNSTREAM)
+    upstream_only = PlanHandover.from_notes_branch(
+        project_root=exporting_repository.project_root,
+        plan_identifiers=[HandedOverPlan.UPSTREAM],
+    )
+
+    with pytest.raises(PlanStillNamedError) as refusal:
+        upstream_only.remove_from_notes_branch(
+            project_root=exporting_repository.project_root
+        )
+
+    assert refusal.value.named_by == tuple(
+        ItemReference(item_identifier=item.identifier, plan_id=plan.identifier).text
+        for plan in [downstream]
+        for item in plan.manifest.items
+        if any(
+            DependencyReference.from_text(text=entry).plan_id == HandedOverPlan.UPSTREAM
+            for entry in item.dependencies
+        )
+    )
+    checkout = exporting_repository.clone_notes_branch(destination=tmp_path / "notes")
+    assert sorted(
+        path.parent.name
+        for path in (checkout / ProjectLocation.PLANS).glob(
+            f"*/{PlanDocument.MANIFEST.value}"
+        )
+    ) == sorted(HandedOverPlan)
+
+
+def test_a_notes_branch_plan_is_read_detached_when_asked(
+    exporting_repository: ScratchRepository,
+):
+    """
+    Reading the downstream plan alone from the notes branch, asked to leave out its
+    dependencies, gives the plan detached from the upstream plan.
+    """
+    handover = PlanHandover.from_notes_branch(
+        project_root=exporting_repository.project_root,
+        plan_identifiers=[HandedOverPlan.DOWNSTREAM],
+        leaves_out_dependencies=True,
+    )
+
+    (plan,) = handover.plans
+    assert plan.depended_on_plans == set()
+    assert any(item.external_dependencies for item in plan.manifest.items)

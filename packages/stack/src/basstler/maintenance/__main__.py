@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""
+Deterministic executor for the stacked-PR maintenance pass, carrying out the plan
+``basstler.stack`` derives. Retargeting a base, which GitHub refuses this credential, is
+reported for the caller to perform. The exit status is the result::
+
+    python -m basstler.maintenance board --write     # export the fork's open pull requests
+    python -m basstler.maintenance push              # publish the checked-out branch, once the move checks clear it
+    python -m basstler.maintenance fast-forward      # move the fork's base onto the upstream
+    python -m basstler.maintenance restack           # integrate every moved parent, report every conflict
+    python -m basstler.maintenance restack --stacked-on <branch>  # carry one branch into what is stacked on it
+    python -m basstler.maintenance promote           # record the upstream link on every ready branch
+    python -m basstler.maintenance run-report        # the whole pass, as its finish summary
+    python -m basstler.maintenance run-report --summaries <file>  # with what each upstream pull request opens with
+    python -m basstler.maintenance run-report --json # the whole pass as one document
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
+from basstler.git.commands import GitCommandRunner
+from basstler.github.exceptions import GraphQLErrorsReturned, UpstreamReadError
+from basstler.stack.locations import StackStateLocation
+from basstler.maintenance.commands import MaintenanceCommand, MaintenancePass
+from basstler.maintenance.landed_closing_follow_up import LandedClosingFollowUps
+from basstler.maintenance.upstream_read_route import UpstreamReadRoute
+from basstler.stack.settings import Configuration
+from basstler.standard_streams import StandardStreamHandler
+
+logger = StandardStreamHandler.logger_for(module_name=__name__)
+"""
+This module's logger, which is also what its command prints through.
+"""
+
+
+def _argument_parser() -> argparse.ArgumentParser:
+    """:return: The parser, built from the commands rather than from a list of them."""
+    parser = argparse.ArgumentParser(
+        prog="basstler.maintenance",
+        description="Stacked-PR maintenance: perform the pass, report what happened.",
+    )
+    parser.add_argument(
+        "--upstream-read",
+        choices=list(UpstreamReadRoute),
+        default=UpstreamReadRoute.from_this_session(),
+        help=(
+            "read the upstream's open pull requests with this session's own "
+            "credential, or through the fork's upstream-reviews Action - the default "
+            "in a Claude Code cloud session, whose proxy refuses the upstream's API"
+        ),
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    for command in MaintenanceCommand.every_command():
+        command.declare_arguments(
+            parser=subparsers.add_parser(command.invoked_as, help=command.description)
+        )
+    return parser
+
+
+def main() -> ExitCode:
+    """
+    Run the command line and say, in words, what its status means.
+
+    The status itself can only be a number, so the name accompanies it on stderr for
+    anything other than a clean run - success stays silent, since announcing it would
+    make every run noisy.
+
+    :return: The process exit code.
+    """
+    status = _dispatch()
+    if status is not StackExitCode.SUCCESS:
+        logger.error(
+            f"basstler.maintenance: {status.name_for_a_caller} ({int(status)})"
+        )
+    return status
+
+
+def _dispatch() -> ExitCode:
+    """
+    Run the requested command, mapping every refusal to its own status.
+
+    :return: The process exit code.
+    """
+    arguments = _argument_parser().parse_args()
+    requested = next(
+        entry
+        for entry in MaintenanceCommand.every_command()
+        if entry.invoked_as == arguments.command
+    )
+    try:
+        git = GitCommandRunner(working_directory=Path.cwd())
+        maintenance = MaintenancePass(
+            configuration=Configuration.load(),
+            git=git,
+            board=git.repository_state_path(location=StackStateLocation.BOARD),
+            upstream_read=UpstreamReadRoute(arguments.upstream_read),
+            closing_follow_ups=LandedClosingFollowUps.installed(),
+        )
+        return requested.run(maintenance=maintenance, arguments=arguments)
+    except CommandFailure as error:
+        logger.error(f"{error}")
+        return error.exit_code
+    except (UpstreamReadError, GraphQLErrorsReturned) as error:
+        logger.error(f"{error}")
+        return StackExitCode.UPSTREAM_UNREADABLE
+
+
+if __name__ == "__main__":
+    sys.exit(main())

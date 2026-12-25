@@ -1,0 +1,602 @@
+#!/usr/bin/env python3
+"""
+Prints the setup steps held by a service rather than a file, filled in for the fork the
+clone points at, and performs the two a script can: naming the upstream, and installing
+``/upstream-reviews``' Action on the fork.
+
+Usage:
+    "${BASSTLER_PYTHON}" -m basstler.setup.steps
+    "${BASSTLER_PYTHON}" -m basstler.setup.steps configure-upstream --repository <owner>/<name>
+    "${BASSTLER_PYTHON}" -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag <branch or tag>
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from collections.abc import Mapping
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+
+from basstler.git.remote_branch import RemoteBranch
+from basstler.bash import Bash
+from basstler.class_property import classproperty
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.github.remote import GitHubRemote
+from basstler.github.repository import HasRepository, Repository
+from basstler.github.stack_configuration import StackSetting
+from basstler.github.tooling_labels import GitHubLabel
+from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
+from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.playbook.playbook import PlaybookFile
+from basstler.playbook.setup_steps import (
+    RepositoryCheckout,
+    SetupChecklist,
+    SetupStep,
+    SetupSteps,
+)
+from basstler.plugin_root import PluginRoot
+from basstler.regular_expression import Anchor, RegularExpression, Separator, Wildcard
+from basstler.shell_configuration import PersonalNotesSetting, git_value
+from basstler.standard_streams import StandardStreamHandler
+from basstler.text_file import TextFile
+from basstler.upstream_reviews.action.branch import ActionBranch, ActionInstallation
+
+logger = StandardStreamHandler.logger_for(module_name=__name__)
+"""
+This module's logger, which is also what its command prints through.
+"""
+
+
+class Host(StrEnum):
+    """
+    The services the printed steps send a reader to, each named once.
+
+    A member is the bare host, which is how a remote URL carries it; :attr:`url` is
+    the same host addressed over HTTPS, which is how a link carries it.
+    """
+
+    CLAUDE = "claude.ai"
+    """
+    Where Claude's own settings and cloud sessions live.
+    """
+
+    CLAUDE_DOCUMENTATION = "code.claude.com"
+    """
+    Where Claude Code's documentation lives.
+    """
+
+    GITHUB = "github.com"
+    """
+    Where the fork, its labels and its pull requests live.
+    """
+
+    @property
+    def url(self) -> str:
+        """
+        This host addressed the way every link in this module addresses it.
+        """
+        return f"https://{self}"
+
+
+class SetupLink(StrEnum):
+    """
+    Every fixed page the printed steps link to, composed from the host serving it.
+
+    A link that varies with the repository is built by the step that shows it instead -
+    see :attr:`ForkLabels.labels_url`.
+    """
+
+    GITHUB_AUTHORIZATION = (
+        f"{Host.CLAUDE.url}/customize/connectors?auth_start=github&auth_start_force=1"
+    )
+    """
+    Where a user grants Claude access to their own GitHub repositories.
+
+    The query opens the GitHub authorization directly rather than the connector list.
+    """
+
+    ORGANIZATION_CONNECTORS = f"{Host.CLAUDE.url}/admin-settings/connectors"
+    """
+    Where an owner enables the GitHub connector for a Team or Enterprise Claude plan.
+
+    Until they do, the authorization above offers no sign-in button at all.
+    """
+
+    ENVIRONMENT_SELECTOR = f"{Host.CLAUDE.url}/code"
+    """
+    Where an environment is edited, which is the selector rather than a settings page.
+    """
+
+    ENVIRONMENT_VARIABLES = (
+        f"{Host.CLAUDE_DOCUMENTATION.url}/docs/en/cloud-environments"
+        "#set-environment-variables"
+    )
+    """
+    Where the environment-level variable list for cloud sessions is documented.
+
+    The section rather than the page: the overview only mentions that an environment
+    carries variables, and points here for the list itself.
+    """
+
+
+# %% the repository the steps are about
+
+
+def resolve_repository(project_root: Path, notes_remote: str) -> Repository | None:
+    """
+    Find the repository a user's pull requests and notes go to.
+
+    :param project_root: The clone to read remotes from.
+    :param notes_remote: The resolved notes remote, either a remote name or a URL.
+    :return: The repository, or ``None`` when no remote resolves to a GitHub URL, so
+        nothing is guessed from another host's path.
+    """
+    remote_url = git_value(project_root, "remote", "get-url", notes_remote)
+    for candidate in (remote_url, notes_remote):
+        if candidate is None:
+            continue
+        if Host.GITHUB in candidate and Repository.names_a_repository(url=candidate):
+            return Repository.from_remote_url(url=candidate)
+    return None
+
+
+# %% the steps themselves
+
+
+@dataclass(frozen=True, kw_only=True)
+class ForkLabels(HasRepository, SetupStep):
+    """
+    Creating the labels this tooling reads and applies, in the user's fork.
+    """
+
+    @property
+    def title(self) -> str:
+        """See :attr:`SetupStep.title`."""
+        return f"Add {len(GitHubLabel)} labels to {self.repository.full_name}"
+
+    @property
+    def reason(self) -> str:
+        """See :attr:`SetupStep.reason`."""
+        return (
+            "A fresh fork has none of them: the plan site misreads landed work, and "
+            "applying a label a repository lacks fails mid-pull-request."
+        )
+
+    @property
+    def labels_url(self) -> str:
+        """
+        The page where the fork's labels are created by hand.
+        """
+        return f"{Host.GITHUB.url}/{self.repository.full_name}/labels"
+
+    def instructions(self) -> list[str]:
+        """See :meth:`SetupStep.instructions`."""
+        commands = [
+            label.creation_command(repository=self.repository) for label in GitHubLabel
+        ]
+        return [
+            f"By hand: {self.labels_url}",
+            "Or, if you have the gh CLI:",
+            *commands,
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class RepositoryAccess(HasRepository, SetupStep):
+    """
+    Giving Claude access to the repository sessions read and open pull requests
+    against.
+    """
+
+    @property
+    def title(self) -> str:
+        """See :attr:`SetupStep.title`."""
+        return f"Connect GitHub, so Claude can work in {self.repository.full_name}"
+
+    @property
+    def reason(self) -> str:
+        """See :attr:`SetupStep.reason`."""
+        return (
+            "This is what lets a session clone the fork, push a branch, open a pull "
+            "request and comment on one - and read the state the plan site is built from."
+        )
+
+    def instructions(self) -> list[str]:
+        """See :meth:`SetupStep.instructions`."""
+        return [
+            f"Authorize GitHub: {SetupLink.GITHUB_AUTHORIZATION}",
+            "One authorization covers every repository your GitHub account can see.",
+            "If your Claude plan is Team or Enterprise, an owner enables the GitHub "
+            f"connector first or no sign-in appears: "
+            f"{SetupLink.ORGANIZATION_CONNECTORS}",
+            "The Claude GitHub App is separate and optional: it adds auto-fix on pull "
+            "requests, and is not what grants access.",
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class ForkActions(HasRepository, SetupStep):
+    """
+    Switching Actions on in a fork, where ``/upstream-reviews``' Action runs.
+    """
+
+    @property
+    def title(self) -> str:
+        """See :attr:`SetupStep.title`."""
+        return f"Enable Actions on {self.repository.full_name}, if it is a fork"
+
+    @property
+    def reason(self) -> str:
+        """See :attr:`SetupStep.reason`."""
+        return (
+            "GitHub starts every fork with Actions off, and /upstream-reviews reads "
+            f"the upstream from a run on the fork's {ActionBranch.NAME} branch."
+        )
+
+    def instructions(self) -> list[str]:
+        """See :meth:`SetupStep.instructions`."""
+        return [
+            f"Open {Host.GITHUB.url}/{self.repository.full_name}/actions and press "
+            '"I understand my workflows, go ahead and enable them".',
+            "Nothing to do if that page lists workflows already, or the repository "
+            "is not a fork.",
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class PersistentVariables(SetupStep):
+    """
+    Carrying the personal-notes settings into environments that clone fresh every
+    session.
+    """
+
+    variable_lines: tuple[str, ...]
+    """
+    The ``NAME=value`` lines to paste, empty when every setting is still its default.
+    """
+
+    @classproperty
+    def comment_marker(cls) -> str:
+        """
+        What starts a comment in the ``.env`` format an environment's variable list uses.
+        """
+        return "#"
+
+    @classmethod
+    def quoted_if_needed(cls, *, value: str) -> str:
+        """
+        Quote a variable's value when leaving it bare would truncate it.
+
+        An unquoted value is read to the first comment marker and the rest of the line
+        is dropped, which is silent - the variable is set, to a prefix of what was
+        pasted.
+
+        :param value: The value to write after the ``=``.
+        :return: The value, quoted only when it carries a comment marker.
+        """
+        if cls.comment_marker not in value:
+            return value
+        return f'"{value}"'
+
+    @classmethod
+    def resolve(
+        cls, *, project_root: Path, environment: Mapping[str, str]
+    ) -> PersistentVariables:
+        """
+        Work out which settings this clone has moved off their defaults.
+
+        :param project_root: The clone to read settings from.
+        :param environment: The environment to read them from.
+        :return: The step, carrying only the lines that differ from the defaults.
+        """
+        lines = []
+        for setting in PersonalNotesSetting:
+            value = setting.resolve(project_root=project_root, environment=environment)
+            if value != setting.default:
+                lines.append(
+                    f"{setting.environment_variable}={cls.quoted_if_needed(value=value)}"
+                )
+        return cls(variable_lines=tuple(lines))
+
+    @property
+    def title(self) -> str:
+        """See :attr:`SetupStep.title`."""
+        return "Carry your settings into environments that clone fresh"
+
+    @property
+    def reason(self) -> str:
+        """See :attr:`SetupStep.reason`."""
+        return (
+            "Claude Code on the web starts from a new clone every session, so git "
+            "config set inside one is gone by the next."
+        )
+
+    def instructions(self) -> list[str]:
+        """See :meth:`SetupStep.instructions`."""
+        if not self.variable_lines:
+            return ["Nothing to paste: every setting is still its default."]
+        return [
+            f"Open your environment at {SetupLink.ENVIRONMENT_SELECTOR} and paste these into "
+            f"its variable list ({SetupLink.ENVIRONMENT_VARIABLES}):",
+            *self.variable_lines,
+        ]
+
+
+# %% the steps this distribution contributes
+
+
+@dataclass(frozen=True, kw_only=True)
+class ForkSetupSteps(SetupSteps):
+    """
+    The steps the fork a repository checkout points at, and its own settings, leave to
+    its user; the fork's steps are omitted when no GitHub repository resolves from the
+    repository checkout's remotes.
+    """
+
+    def steps_for_repository_checkout(
+        self, *, repository_checkout: RepositoryCheckout
+    ) -> tuple[SetupStep, ...]:
+        notes_remote = PersonalNotesSetting.REMOTE.resolve(
+            project_root=repository_checkout.working_tree,
+            environment=repository_checkout.environment,
+        )
+        repository = resolve_repository(repository_checkout.working_tree, notes_remote)
+        steps: list[SetupStep] = []
+        if repository is not None:
+            steps.extend(
+                [
+                    ForkLabels(repository=repository),
+                    RepositoryAccess(repository=repository),
+                    ForkActions(repository=repository),
+                ]
+            )
+        steps.append(
+            PersistentVariables.resolve(
+                project_root=repository_checkout.working_tree,
+                environment=repository_checkout.environment,
+            )
+        )
+        return tuple(steps)
+
+
+# %% the steps a script performs
+
+
+@dataclass(kw_only=True)
+class PersonalNotesWriteRefusedError(RuntimeError):
+    """
+    Raised when the personal-notes writer would not push a file.
+    """
+
+    detail: str
+    """
+    What the writer said.
+    """
+
+    def __str__(self) -> str:
+        """:return: Why nothing was saved."""
+        return f"could not save to the personal-notes branch: {self.detail}"
+
+
+@dataclass(frozen=True, kw_only=True)
+class PersonalUpstream(HasRepository):
+    """
+    Naming the project's upstream in the user's personal ``stack.toml``, so a project
+    that commits nothing of basstler's still has one.
+    """
+
+    @classproperty
+    def setting_line(cls) -> re.Pattern[str]:
+        r"""
+        A ``stack.toml`` line naming the upstream, wherever it sits in the file.
+
+        >>> pattern = PersonalUpstream.setting_line
+        >>> pattern.search('fork = "a/b"\nupstream_repository = "o/r"\n')[0]
+        'upstream_repository = "o/r"\n'
+        """
+        return RegularExpression.sequence(
+            Anchor.LINE_START,
+            Separator.SPACE_OR_TAB.zero_or_more(),
+            StackSetting.UPSTREAM_REPOSITORY,
+            Separator.SPACE_OR_TAB.zero_or_more(),
+            "=",
+            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.zero_or_more(),
+            RegularExpression.either(Separator.LINE_BREAK, Anchor.LINE_END),
+        ).compiled()
+
+    def written_over(self, *, existing: str) -> str:
+        """
+        Name the upstream in a personal ``stack.toml``, keeping every other setting.
+
+        :param existing: The file as it is, empty when there is none yet.
+        :return: The file with any earlier upstream replaced by this one.
+        """
+        kept = self.setting_line.sub("", existing)
+        if kept and not kept.endswith("\n"):
+            kept += "\n"
+        return (
+            f"{kept}{StackSetting.UPSTREAM_REPOSITORY} = "
+            f'"{self.repository.full_name}"\n'
+        )
+
+    @staticmethod
+    def existing(*, project_root: Path) -> str:
+        """
+        :param project_root: The clone to fetch the personal-notes branch from.
+        :return: The personal ``stack.toml`` on that branch, empty when there is none.
+        """
+        branch = PersonalNotesBranch.from_clone(
+            git=GitCommandRunner(working_directory=project_root),
+            environment=os.environ,
+        )
+        if branch.fetch_if_present() is None:
+            return ""
+        return branch.text_of(path=ProjectLocation.PERSONAL_STACK_CONFIGURATION) or ""
+
+    def save(self, *, project_root: Path) -> None:
+        """
+        Push the personal ``stack.toml`` naming this upstream to the notes branch.
+
+        :param project_root: The clone to save from.
+        :raises PersonalNotesWriteRefusedError: If the writer would not push it.
+        """
+        with tempfile.TemporaryDirectory() as scratch_directory:
+            scratch_file = Path(scratch_directory) / "stack.toml"
+            TextFile(path=scratch_file).write(
+                text=self.written_over(
+                    existing=self.existing(project_root=project_root)
+                )
+            )
+            written = subprocess.run(
+                Bash.locate(environment=os.environ).command(
+                    PluginRoot.locate(environment=os.environ).path_of(
+                        location=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT
+                    ),
+                    "--source",
+                    str(scratch_file),
+                    "--destination",
+                    ProjectLocation.PERSONAL_STACK_CONFIGURATION,
+                    "--message",
+                    f"Name {self.repository.full_name} as the upstream",
+                ),
+                cwd=project_root,
+                capture_output=True,
+                encoding="utf-8",
+            )
+        if written.returncode != 0:
+            raise PersonalNotesWriteRefusedError(
+                detail=written.stderr.strip() or "the notes writer reported no detail"
+            )
+
+
+# %% command line
+
+
+class SetupCommand(StrEnum):
+    """
+    The steps this module performs rather than prints.
+    """
+
+    CONFIGURE_UPSTREAM = "configure-upstream"
+    """
+    Name the project's upstream in the personal ``stack.toml``.
+    """
+
+    INSTALL_UPSTREAM_REVIEWS_ACTION = "install-upstream-reviews-action"
+    """
+    Write ``/upstream-reviews``' Action onto the fork's own branch, or update it.
+    """
+
+
+class SetupCommandOption(StrEnum):
+    """
+    Every option a command takes, named once so no caller spells one out.
+    """
+
+    REPOSITORY = "--repository"
+    """
+    The ``owner/name`` a command is about.
+    """
+
+    BRANCH_OR_TAG = "--branch-or-tag"
+    """
+    The basstler branch or release tag an installed workflow runs.
+    """
+
+
+def _parse_arguments(argv: list[str] | None) -> argparse.Namespace:
+    """
+    Parse the command line.
+
+    :param argv: The arguments to parse, defaulting to the process's own.
+    :return: The parsed arguments, with no command when the checklist is wanted.
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command")
+    configure_upstream = commands.add_parser(
+        SetupCommand.CONFIGURE_UPSTREAM,
+        help="name the project's upstream in your personal stack.toml",
+    )
+    configure_upstream.add_argument(
+        SetupCommandOption.REPOSITORY,
+        type=lambda text: Repository.parse(text=text),
+        required=True,
+        help="the owner/name repository the project's pull requests are reviewed on",
+    )
+    install_action = commands.add_parser(
+        SetupCommand.INSTALL_UPSTREAM_REVIEWS_ACTION,
+        help="write /upstream-reviews' Action onto the fork's own branch",
+    )
+    install_action.add_argument(
+        SetupCommandOption.BRANCH_OR_TAG,
+        required=True,
+        help="the basstler branch or release tag it runs, the one the session installed",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """
+    Print the checklist for this clone, or perform the step a command names.
+
+    :param argv: The arguments to parse, defaulting to the process's own.
+    :return: The process exit status.
+    """
+    arguments = _parse_arguments(argv)
+    project_root = Path(
+        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+    )
+    if arguments.command == SetupCommand.CONFIGURE_UPSTREAM:
+        try:
+            PersonalUpstream(repository=arguments.repository).save(
+                project_root=project_root
+            )
+        except PersonalNotesWriteRefusedError as failure:
+            logger.error(failure)
+            return 1
+        logger.info(
+            f"{StackSetting.UPSTREAM_REPOSITORY} = {arguments.repository.full_name} "
+            f"saved to {ProjectLocation.PERSONAL_STACK_CONFIGURATION.as_posix()} on the "
+            "personal-notes branch"
+        )
+        return 0
+    if arguments.command == SetupCommand.INSTALL_UPSTREAM_REVIEWS_ACTION:
+        remote = PersonalNotesSetting.REMOTE.resolve(
+            project_root=project_root, environment=os.environ
+        )
+        branch = RemoteBranch(
+            repository=GitHubRemote(
+                git=GitCommandRunner(working_directory=project_root), location=remote
+            ),
+            name=ActionBranch.NAME,
+        )
+        try:
+            changed = ActionInstallation(branch_or_tag=arguments.branch_or_tag).install(
+                branch=branch
+            )
+        except GitCommandFailed as failure:
+            logger.error(failure)
+            return 1
+        logger.info(
+            f"{ActionBranch.NAME} on {branch.repository.description} "
+            f"{'now runs' if changed else 'already runs'} basstler {arguments.branch_or_tag}"
+        )
+        return 0
+    checklist = SetupChecklist.from_repository_checkout(
+        playbook=PlaybookFile(project_root=project_root).read(),
+        repository_checkout=RepositoryCheckout(
+            working_tree=project_root, environment=os.environ
+        ),
+    )
+    logger.info(checklist.render())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""
+The plan.yaml manifest utilities the hooks call; ``--help`` lists the commands.
+"""
+
+from __future__ import annotations
+
+import sys
+from dataclasses import dataclass
+from enum import StrEnum
+from functools import cached_property
+import os
+from pathlib import Path
+from typing import Annotated, Any
+
+import yaml
+from cyclopts import App, Parameter
+
+from basstler.command_line import plan_item_selection
+from basstler.exit_codes import CommandFailure, ExitCode, ManifestToolsExitCode
+from basstler.github.repository import Repository
+from basstler.plan import model
+from basstler.plan.dependencies import PlanDirectory
+from basstler.plan.exceptions import (
+    MalformedBranchIndexError,
+    OriginNamesNoRepository,
+    PlanValidationError,
+    YamlBooleanCoercionError,
+)
+from basstler.locations import ClaudeCodeVariable, ProjectLocation
+from basstler.plan.validation import PlanValidator
+from basstler.plan.validation_configuration import ValidationConfiguration
+from basstler.standard_streams import StandardStreamHandler
+
+logger = StandardStreamHandler.logger_for(module_name=__name__)
+"""
+This module's logger, which is also what its command prints through.
+"""
+
+
+class ManifestToolsCommand(StrEnum):
+    """
+    The subcommands this tool answers.
+    """
+
+    READ_ID = "read-id"
+    """
+    Print a manifest's ``id`` field.
+    """
+
+    ITEM = "item"
+    """
+    Print the plan's header and one item's entry.
+    """
+
+    UNMODELLED_ITEMS = "unmodelled-items"
+    """
+    Print the identifiers of the items whose difficulty was never judged.
+    """
+
+
+class ManifestToolsOption(StrEnum):
+    """
+    The options the subcommands take.
+    """
+
+    ITEM_IDENTIFIER = "--id"
+    """
+    The id of the item to print.
+    """
+
+    BRANCH = "--branch"
+    """
+    The branch whose item to print.
+    """
+
+
+@dataclass(kw_only=True)
+class PlanManifest:
+    """
+    One plan.yaml manifest on disk, read once.
+    """
+
+    path: Path
+    """
+    Where the manifest is.
+    """
+
+    @cached_property
+    def content(self) -> dict[str, Any]:
+        """
+        :return: The manifest, parsed.
+        """
+        with self.path.open(encoding="utf-8") as manifest_file:
+            return yaml.safe_load(manifest_file)
+
+    @property
+    def identifier(self) -> str:
+        """
+        :raises YamlBooleanCoercionError: If ``id`` was parsed as a boolean.
+        :return: The manifest's ``id`` field, or an empty string if it has none.
+        """
+        return self.string_field(value=self.content.get("id", ""), field_name="id")
+
+    @property
+    def item_identifiers(self) -> frozenset[str]:
+        """
+        :return: Every item's ``id``, or its ``branch`` for an item with no id.
+        """
+        return frozenset(
+            item.get("id") or item.get("branch")
+            for item in self.content.get("items") or []
+        )
+
+    @property
+    def item_branches(self) -> list[str]:
+        """
+        :raises YamlBooleanCoercionError: If an item's ``branch`` was parsed as a
+            boolean.
+        :return: Every item's branch, in the manifest's order, leaving out the items that
+            name none.
+        """
+        branches = []
+        for item in self.content.get("items", []):
+            raw_branch = item.get("branch")
+            if raw_branch is None:
+                continue
+            branch = self.string_field(value=raw_branch, field_name="branch")
+            if branch:
+                branches.append(branch)
+        return branches
+
+    def validate(
+        self,
+        *,
+        plan_directory: PlanDirectory | None = None,
+        checkout_repository: Repository | None = None,
+        saved_item_identifiers: frozenset[str] | None = None,
+    ) -> None:
+        """
+        Check the manifest against the same rules a plan page is built under, so nothing
+        is saved that no page could then be built from, nor from a checkout of another
+        repository than the one its work is for.
+
+        :param plan_directory: The plans a ``<plan-id>/<item-id>`` entry resolves
+            against; without one, such an entry is refused.
+        :param checkout_repository: The repository the ``origin`` of the checkout saving
+            the manifest names, or ``None`` when no save is being checked.
+        :param saved_item_identifiers: The items the plan's saved copy holds, or
+            ``None`` when no save is being checked.
+        :raises PlanValidationError: If it breaks any rule, carrying every problem
+            found.
+        """
+        PlanValidator(
+            manifest=self.content,
+            plan_directory=plan_directory,
+            checkout_repository=checkout_repository,
+            saved_item_identifiers=saved_item_identifiers,
+            configuration=ValidationConfiguration.from_project(
+                project_root=Path(
+                    os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+                )
+            ),
+        ).validate()
+
+    @staticmethod
+    def checkout_repository(*, origin_url: str | None) -> Repository | None:
+        """
+        :param origin_url: The URL of the saving checkout's ``origin``, or ``None`` when
+            no save is being checked.
+        :return: The repository that URL names, or ``None`` for no URL.
+        :raises PlanValidationError: If the URL names no repository.
+        """
+        if origin_url is None:
+            return None
+        if not Repository.names_a_repository(url=origin_url):
+            raise PlanValidationError(
+                problems=[OriginNamesNoRepository(origin_url=origin_url)]
+            )
+        return Repository.from_remote_url(url=origin_url)
+
+    def saved_item_identifiers(self, *, plans_directory: Path) -> frozenset[str]:
+        """
+        :param plans_directory: The directory holding every plan as
+            ``<plan-id>/plan.yaml``.
+        :return: The items this plan's copy there holds, none for a plan not saved yet.
+        """
+        saved = plans_directory / self.identifier / model.PlanDocument.MANIFEST
+        if not saved.is_file():
+            return frozenset()
+        return PlanManifest(path=saved).item_identifiers
+
+    def string_field(self, *, value: object, field_name: str) -> str:
+        """
+        Guard against PyYAML's YAML 1.1 boolean coercion silently corrupting a
+        plan/branch identifier that happens to read as a bare ``no``/``yes``/
+        ``on``/``off`` token.
+
+        :param value: The field's already-parsed value.
+        :param field_name: The field's name, for the error message.
+        :raises YamlBooleanCoercionError: If *value* was coerced to ``bool``.
+        :return: *value* as a ``str``.
+        """
+        if isinstance(value, bool):
+            raise YamlBooleanCoercionError(
+                manifest_path=self.path, field_name=field_name, value=value
+            )
+        return str(value)
+
+
+@dataclass(kw_only=True)
+class BranchIndex:
+    """
+    The branch -> plan-id reverse index, rebuilt from every plan.yaml in a checkout of
+    the personal-notes branch.
+
+    See ``resolve-personal-notes-config.sh``'s ``plan_id_for_branch`` for why the format
+    is TSV, not YAML.
+    """
+
+    scratch_directory: Path
+    """
+    The scratch worktree root to scan within.
+    """
+
+    plans_directory: Path
+    """
+    The plans directory, relative to :attr:`scratch_directory` (e.g.
+    ``.claude/personal/plans``).
+    """
+
+    manifest_filename: str
+    """
+    The manifest's fixed filename (e.g. ``plan.yaml``).
+    """
+
+    @property
+    def manifests(self) -> list[PlanManifest]:
+        """
+        :return: Every ``<plans_directory>/*/<manifest_filename>``, in sorted order.
+        """
+        plans_root = self.scratch_directory / self.plans_directory
+        return [
+            PlanManifest(path=path)
+            for path in sorted(plans_root.glob(f"*/{self.manifest_filename}"))
+        ]
+
+    def render(self) -> str:
+        """
+        One ``"<branch>\\t<plan-id>"`` line per item branch; the first plan wins on a
+        duplicate branch.
+
+        :raises YamlBooleanCoercionError: If a plan's ``id`` or an item's ``branch`` was
+            parsed as a boolean.
+        :return: The regenerated index content, ready to write to disk.
+        """
+        lines = []
+        seen_branches = set()
+        for manifest in self.manifests:
+            plan_id = manifest.string_field(
+                value=manifest.content["id"], field_name="id"
+            )
+            for branch in manifest.item_branches:
+                if branch in seen_branches:
+                    logger.error(
+                        f"plan/manifest_tools.py: duplicate branch {branch!r} in "
+                        f"{manifest.path} - keeping the first plan it was seen "
+                        "under, dropping this one."
+                    )
+                    continue
+                seen_branches.add(branch)
+                lines.append(f"{branch}\t{plan_id}")
+        return "\n".join(lines) + ("\n" if lines else "")
+
+    @staticmethod
+    def plan_identifiers_by_branch(*, text: str) -> dict[str, str]:
+        """
+        :param text: An index as :meth:`render` writes it, in which blank lines name no
+            branch.
+        :return: The id of the first plan listed for each branch the index names.
+        :raises MalformedBranchIndexError: If another line is not a branch and a plan.
+        """
+        identifiers = {}
+        for line in text.splitlines():
+            if not line.strip():
+                continue
+            fields = line.split("\t")
+            if len(fields) != 2:
+                raise MalformedBranchIndexError(
+                    index_path=ProjectLocation.PLAN_BRANCH_INDEX, line=line
+                )
+            branch, plan_identifier = fields
+            identifiers.setdefault(branch, plan_identifier)
+        return identifiers
+
+
+# %% command line
+
+
+manifest_tools_app = App(
+    name="basstler.plan.manifest_tools",
+    help="The plan.yaml manifest utilities the hooks call.",
+)
+"""
+This module's command line: one command per :class:`ManifestToolsCommand`.
+"""
+
+
+@manifest_tools_app.command(name=ManifestToolsCommand.READ_ID)
+def read_id(manifest_path: Path, /) -> ManifestToolsExitCode:
+    """
+    Print a manifest's ``id`` field.
+
+    :param manifest_path: The manifest to read.
+    """
+    logger.info(PlanManifest(path=manifest_path).identifier)
+    return ManifestToolsExitCode.SUCCESS
+
+
+@manifest_tools_app.command(name=ManifestToolsCommand.UNMODELLED_ITEMS)
+def unmodelled_items(manifest_path: Path, /) -> ManifestToolsExitCode:
+    """
+    Print the items whose difficulty was never judged, comma separated.
+
+    :param manifest_path: The manifest to read.
+    """
+    manifest = model.PlanManifest.from_file(path=manifest_path)
+    logger.info(
+        ", ".join(item.identifier for item in manifest.items_without_difficulty)
+    )
+    return ManifestToolsExitCode.SUCCESS
+
+
+@manifest_tools_app.command(name=ManifestToolsCommand.ITEM)
+def item(
+    manifest_path: Path,
+    /,
+    *,
+    item_identifier: Annotated[
+        str | None,
+        Parameter(name=ManifestToolsOption.ITEM_IDENTIFIER, group=plan_item_selection),
+    ] = None,
+    branch: Annotated[
+        str | None,
+        Parameter(name=ManifestToolsOption.BRANCH, group=plan_item_selection),
+    ] = None,
+) -> ManifestToolsExitCode:
+    """
+    Print the plan's header and one item's entry.
+
+    :param manifest_path: The manifest holding the item.
+    :param item_identifier: The id of the item to print.
+    :param branch: The branch whose item to print.
+    """
+    manifest = model.PlanManifest.from_file(path=manifest_path)
+    selected_item = (
+        manifest.item_on_branch(branch=branch)
+        if branch is not None
+        else manifest.item_named(identifier=item_identifier)
+    )
+    logger.info(manifest.item_summary(item=selected_item).rstrip("\n"))
+    return ManifestToolsExitCode.SUCCESS
+
+
+# %% entry point
+
+
+def main() -> ExitCode:
+    """
+    Run the invoked command, ending with the status a refusal carries.
+
+    :return: The process exit code.
+    """
+    try:
+        return manifest_tools_app(sys.argv[1:], result_action="return_value")
+    except CommandFailure as error:
+        logger.error(f"{error}")
+        return error.exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

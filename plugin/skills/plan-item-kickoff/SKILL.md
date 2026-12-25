@@ -4,7 +4,7 @@ description: Start one tracked plan item: gather its context, open its branch an
 allowed-tools: Bash, Read, Grep, Glob, Edit, Write, AskUserQuestion, Skill, EnterPlanMode, ExitPlanMode, mcp__github__list_pull_requests, mcp__github__pull_request_read, mcp__github__get_file_contents, mcp__github__create_pull_request, mcp__github__update_pull_request, mcp__claude-code-remote__subscribe_pr_activity, mcp__github__issue_read
 ---
 
-# Plan Item Kickoff
+# Plan item kickoff
 
 Run commands as [`running-commands.md`](../running-commands.md) says, with
 `${CLAUDE_PLUGIN_ROOT}` as the `${BASSTLER_PLUGIN_ROOT}` it and every linked document name.
@@ -13,7 +13,14 @@ Plan-agnostic: never hardcode a plan id, item or branch. Step 1 creates nothing.
 
 ## 1. Gather
 
-Follow [`plan-item-gathering.md`](../plan-item-kickoff/plan-item-gathering.md). Then learn
+Follow [`pull-request-gathering.md`](../pull-request-gathering.md), then
+[`plan-item-gathering.md`](../plan-item-gathering.md), with this setup gate:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" setup.gate --skill plan-item-kickoff; echo "setup gate exit status: $?"
+```
+
+Then learn
 the pattern this item follows from what landed: for the files it will touch, find the
 merged pull requests that last changed them (`git log <base> -- <paths>`) and read their
 diffs and descriptions (`mcp__github__pull_request_read`), including review-driven
@@ -76,5 +83,6 @@ Work the plan with tests first, committing in the user's own identity. Keep the 
 request a draft and its description and progress note true to the work; record
 decisions as they are made, and stop to ask only past the bar in
 [`execution-modes.md`](../plan-item-mode/execution-modes.md). Work that needs more than
-this pull request goes to the plan's tracking issue and the user. Finish by reporting
-what was built and decided.
+this pull request goes to the plan's tracking issue and the user. Finish by pushing the
+work, then at once run `"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.kickoff_review`
+and run the code review it prints; push its fixes, then report what was built and decided.

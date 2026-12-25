@@ -4,7 +4,7 @@ description: Decide where new work belongs - folded into an unlanded item, a new
 allowed-tools: Bash, Read, Grep, Glob, AskUserQuestion, Skill, EnterPlanMode, ExitPlanMode, mcp__github__list_pull_requests, mcp__github__pull_request_read, mcp__github__get_file_contents, mcp__github__issue_read, mcp__claude-code-remote__subscribe_pr_activity
 ---
 
-# Add Plan Item
+# Add plan item
 
 Run commands as [`running-commands.md`](../running-commands.md) says, with
 `${CLAUDE_PLUGIN_ROOT}` as the `${BASSTLER_PLUGIN_ROOT}` it and every linked document name.
@@ -24,11 +24,12 @@ There are exactly four outcomes, and step 6 picks one:
 
 ## 0. Check the setup is in place, and run it if not
 
-Every plan's manifest lives on the personal-notes branch, which the user may not
-have set up yet. Follow
-`skills/setup-personal-notes/prerequisite-check.md` before step 1: run
-the check, and if it reports anything missing, run `/setup-personal-notes`
-without asking first, rather than failing on a branch that isn't there.
+Follow [`prerequisite-check.md`](../setup-personal-notes/prerequisite-check.md) before step 1, with this
+skill's gate:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" setup.gate --skill add-plan-item; echo "setup gate exit status: $?"
+```
 
 ## 1. Pin down what the work actually touches
 
@@ -89,7 +90,7 @@ the files are called.
 ## 5. Check whether a covering plan still has room
 
 A plan whose `description` covers the work also needs room. For each such plan
-from step 2, count its current items against `Measure.ITEM_COUNT`
+from step 2, count its current items against `DocumentMeasure.ITEM_COUNT`
 (`plan/size_limits.py`):
 
 ```bash
@@ -142,12 +143,15 @@ the plan's `tracking_issue` — `${PLANS_DIR}/README.md`'s "Proposing structural
 changes" section governs. Either way the proposal ends with `save-plan.sh`
 in the same turn, whose push rebuilds the plan's page on the plan site.
 
-**If the outcome is a new item**, invoke the `plan-recommend-models` skill (`Skill` tool) for the item to get the `recommended_model`
-its difficulty calls for, and pass it as
-`--recommended-model <alias>`, which `record` requires for a new item. The `record` operation of
+**If the outcome is a new item**, invoke the `plan-recommend-models` skill (`Skill` tool) for the item to get its `difficulty`,
+and pass it as
+`--difficulty <difficulty>`, which `record` requires for a new item. The `record` operation of
 `"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap` writes its `plan.yaml` entry and `roadmap.md` section and runs the save
 for you — `record` only, never `open`, which creates the branch and pull request
-this skill does not.
+this skill does not. When the conversation fetched and discussed pages the work should be
+checked against, pass them as `--sources <file>` to the same `record`
+([`plan-schema.md`](../plan-create/plan-schema.md)'s "Sources"); never add a page that
+was not fetched and read.
 
 Flag explicitly, never silently paper over:
 

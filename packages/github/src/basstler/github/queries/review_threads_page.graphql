@@ -1,0 +1,84 @@
+query ReviewThreadsPage(
+  $owner: String!
+  $name: String!
+  $number: Int!
+  $threadCursor: String
+  $reviewCursor: String
+  $checkCursor: String
+) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      number
+      title
+      url
+      commits(last: 1) {
+        nodes {
+          commit {
+            statusCheckRollup {
+              state
+              contexts(first: 100, after: $checkCursor) {
+                pageInfo {
+                  hasNextPage
+                  endCursor
+                }
+                nodes {
+                  __typename
+                  ... on CheckRun {
+                    name
+                    conclusion
+                    detailsUrl
+                  }
+                  ... on StatusContext {
+                    context
+                    state
+                    targetUrl
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      reviews(first: 100, after: $reviewCursor) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        nodes {
+          author {
+            login
+          }
+          state
+          body
+          submittedAt
+        }
+      }
+      reviewThreads(first: 100, after: $threadCursor) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        nodes {
+          id
+          isResolved
+          isOutdated
+          path
+          line
+          comments(first: 100) {
+            nodes {
+              databaseId
+              author {
+                login
+              }
+              state
+              body
+              diffHunk
+              createdAt
+              url
+            }
+          }
+        }
+      }
+    }
+  }
+}
