@@ -648,6 +648,13 @@ class GitCommandRunner:
             f"+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}",
         )
 
+    def remote_address(self, *, remote: str) -> str:
+        """
+        :param remote: A remote's name or address.
+        :return: Its address, *remote* itself where this clone configures none.
+        """
+        return self.configured_remote_url(remote=remote) or remote
+
     def configured_remote_url(self, *, remote: str) -> str | None:
         """
         :param remote: A remote's name.

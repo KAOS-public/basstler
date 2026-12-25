@@ -22,6 +22,7 @@ from basstler.shell_configuration import (
     NotesSourceReference,
     PersonalNotesSetting,
 )
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.notes import RepositoryAddressSample
 from basstler_testing.scratch_repository import ScratchRepository
@@ -150,6 +151,35 @@ def test_a_silent_origin_is_not_asked_again(
         missing_access=None,
     )
     assert fetched_remotes(git_calls) == [ORIGIN, "fork"]
+
+
+def test_no_silent_remote_is_asked_again(
+    unconfigured_clone: ScratchRepository, git_calls: list[tuple[str, ...]]
+):
+    """
+    Neither origin nor the notes repository followed before, though the current branch
+    follows a remote of the same address.
+    """
+    unconfigured_clone.track_notes_on_fork()
+    with silent_server() as port:
+        origin_address = f"git://127.0.0.1:{port}/notes"
+        notes_address = f"git://127.0.0.1:{port}/other"
+        unconfigured_clone.run_git("remote", "set-url", ORIGIN, origin_address)
+        unconfigured_clone.run_git("remote", "set-url", "fork", notes_address)
+        record = PersonalNotesSetting.REMOTE.pointer_record_file(
+            project_root=unconfigured_clone.project_root
+        )
+        record.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=record).write(text=f"{notes_address}\n")
+
+        notes = fetch_notes(unconfigured_clone)
+
+    assert notes.source == NotesSource(
+        notes_remote=notes_address,
+        serving_remote=None,
+        silent_remotes=(ORIGIN, notes_address),
+    )
+    assert fetched_remotes(git_calls) == [ORIGIN, notes_address]
 
 
 def test_a_configured_notes_remote_is_the_only_one_asked(

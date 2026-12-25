@@ -126,6 +126,31 @@ class GitBashVariable(EnvironmentVariable):
     """
 
 
+class SessionStartVariable(EnvironmentVariable):
+    """
+    The files ``session-start.sh`` hands :mod:`basstler.playbook.session_start`, each
+    unset or empty for none.
+    """
+
+    CLOSING_INSTRUCTIONS = "BASSTLER_CLOSING_INSTRUCTIONS"
+    """
+    The file whose text ends the project's local instructions, below the steps' own
+    sections.
+    """
+
+    LOCAL_INSTRUCTIONS_COPY = "BASSTLER_LOCAL_INSTRUCTIONS_COPY"
+    """
+    The file the same text as the local instructions' is written to.
+    """
+
+    def file(self) -> Path | None:
+        """
+        :return: The file the variable names.
+        """
+        named = self.read()
+        return Path(named) if named else None
+
+
 class GitHubCredentialVariable(CredentialOrigin, EnvironmentVariable):
     """
     The variables a GitHub token is read from, in the order they are tried.

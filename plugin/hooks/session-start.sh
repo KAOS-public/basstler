@@ -66,7 +66,7 @@ fetch_notes_in_package() {
       credential) POINTER_HOLDS_CREDENTIAL=1 ;;
       remote | upstream) serving="${label}" SHOWN_NOTES_REMOTE="${value}" ;;
       silent-remote) notes_remote_is_silent=1 ;;
-      silent) SILENT_NOTES_REMOTE="${value}" ;;
+      silent) remember_silent_remote "${value}" "${NETWORK_LIMIT_SECONDS}" ;;
       access) NOTES_ACCESS="${NOTES_ACCESS:+${NOTES_ACCESS}${LINE_BREAK}}${value}" ;;
     esac
   done <<< "${rows}"
@@ -77,8 +77,8 @@ fetch_notes_in_package() {
     upstream) ACTIVE_NOTES_REMOTE="${SHOWN_NOTES_REMOTE}" ;;
     *) NOTES_FETCHED=0 ;;
   esac
-  [ -z "${notes_remote_is_silent}" ] || SILENT_NOTES_REMOTE="${NOTES_REMOTE}"
-  SILENT_NOTES_REMOTE_SECONDS="${NETWORK_LIMIT_SECONDS}"
+  [ -z "${notes_remote_is_silent}" ] \
+    || remember_silent_remote "${NOTES_REMOTE}" "${NETWORK_LIMIT_SECONDS}"
 }
 
 # fetch_notes_in_shell: the same where the package is not installed yet, or is of a
@@ -111,7 +111,11 @@ case "${NOTES_REPOSITORY_POINTER_STATE}" in
   unreadable)
     SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_unreadable "${NOTES_REPOSITORY_POINTER_PATH}")" ;;
   *)
-    SUMMARY_NOTES_REPOSITORY="" ;;
+    SUMMARY_NOTES_REPOSITORY=""
+    ORIGIN_SILENT_SECONDS="$(seconds_without_answer origin)"
+    if [ -n "${ORIGIN_SILENT_SECONDS}" ]; then
+      SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_not_checked "${ORIGIN_SILENT_SECONDS}")"
+    fi ;;
 esac
 POINTER_CREDENTIAL_WARNING=""
 if [ "${POINTER_HOLDS_CREDENTIAL}" = 1 ]; then
@@ -131,11 +135,17 @@ fi
 if [ "${NOTES_FETCHED}" = 0 ]; then
   # Said, so a session never starts without its notes and no word why.
   SUMMARY_NOTES=""
-  if [ -n "${SILENT_NOTES_REMOTE}" ]; then
-    SUMMARY_NOTES="$(notes_line_no_answer "${SILENT_NOTES_REMOTE_SECONDS}")"
+  SILENT_SECONDS="$(seconds_without_answer "${NOTES_REMOTE}")"
+  if [ -z "${SILENT_SECONDS}" ] && [ -z "${NOTES_ACCESS}" ]; then
+    SILENT_SECONDS="$(seconds_without_answer "$(current_branch_upstream_remote)")"
+  fi
+  if [ -n "${SILENT_SECONDS}" ]; then
+    SUMMARY_NOTES="$(notes_line_no_answer "${SILENT_SECONDS}")"
     if local_instructions_have_section PERSONAL-NOTES; then
-      SUMMARY_NOTES="$(notes_line_no_answer_earlier_notes "${SILENT_NOTES_REMOTE_SECONDS}")"
+      SUMMARY_NOTES="$(notes_line_no_answer_earlier_notes "${SILENT_SECONDS}")"
     fi
+    # The line above is about origin then.
+    [ "${NOTES_REMOTE}" != origin ] || SUMMARY_NOTES_REPOSITORY=""
   elif [ -n "${NOTES_ACCESS}" ]; then
     SUMMARY_NOTES="${NOTES_NOT_READ}"
   fi

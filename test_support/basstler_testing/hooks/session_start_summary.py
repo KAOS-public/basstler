@@ -174,6 +174,11 @@ class SummaryMessage(StrEnum):
     The URL in origin's pointer holds a credential.
     """
 
+    NOTES_REPOSITORY_POINTER_NOT_CHECKED = "notes_repository_line_not_checked"
+    """
+    Origin stayed silent, so neither its notes nor its pointer was read.
+    """
+
     PLAN_NOT_APPLICABLE = "plan_line_not_applicable"
     """
     The branch is one no plan item could ever track.
