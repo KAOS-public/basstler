@@ -72,6 +72,7 @@ class DatedRepository(HasRepository):
         day: date,
         files: Mapping[Path, str] | None = None,
         author_name: str = "Someone",
+        author_email: str = "someone@example.com",
     ) -> None:
         """
         Commit to the branch checked out.
@@ -80,6 +81,7 @@ class DatedRepository(HasRepository):
         :param day: The day it is written and committed on.
         :param files: What to write first, by path in the repository.
         :param author_name: Who writes it.
+        :param author_email: Their address.
         """
         for path, text in (files or {}).items():
             file = self.git.working_directory / path
@@ -87,7 +89,7 @@ class DatedRepository(HasRepository):
             TextFile(path=file).write(text=text)
         self.git.run("add", "--all")
         self.git.run(
-            *("-c", f"user.name={author_name}", "-c", "user.email=someone@example.com"),
+            *("-c", f"user.name={author_name}", "-c", f"user.email={author_email}"),
             *("commit", "--quiet", "--allow-empty", "--message", subject),
             environment=self._dated(day=day),
         )

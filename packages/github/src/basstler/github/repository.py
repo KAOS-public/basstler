@@ -454,6 +454,13 @@ class Repository(GitRepository):
         """
         return f"{self.pull_request_path(number=number)}/reviews"
 
+    def pull_request_commits_path(self, *, number: int) -> str:
+        """
+        :param number: The pull request's number.
+        :return: The REST path listing that pull request's commits, oldest first.
+        """
+        return f"{self.pull_request_path(number=number)}/commits"
+
     def review_comments_path(self, *, number: int, review_identifier: int) -> str:
         """
         :param number: The pull request's number.

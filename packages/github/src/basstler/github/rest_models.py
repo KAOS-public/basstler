@@ -222,6 +222,39 @@ class IssueUpdate(RestResponse, ValidatedJSONModel):
     """
 
 
+class CommitAuthor(ValidatedJSONModel):
+    """
+    Whom git names as the author of a commit.
+    """
+
+    email: str
+    """
+    Their address, whatever account it belongs to.
+    """
+
+
+class CommitContent(ValidatedJSONModel):
+    """
+    What git holds of a commit REST lists.
+    """
+
+    author: CommitAuthor
+    """
+    Who wrote it.
+    """
+
+
+class RestPullRequestCommit(RestResponse, ValidatedJSONModel):
+    """
+    One commit of a pull request, as REST lists it.
+    """
+
+    commit: CommitContent
+    """
+    What git holds of it.
+    """
+
+
 class RestReview(RestResponse, ValidatedJSONModel):
     """
     One review, as REST lists it, whose body and submission time are null until it is

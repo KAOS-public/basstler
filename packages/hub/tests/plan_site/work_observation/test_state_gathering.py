@@ -18,7 +18,7 @@ from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubUnreachableError
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
-from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.repository import IssueReference, PullRequestReference, Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.recommender_command import recommender_app
@@ -27,7 +27,10 @@ from basstler.recommender.observations import (
     ObservationCertainty,
     Observations,
     ObservedEnd,
+    ObservedWork,
+    PaperDay,
 )
+from basstler.recommender.owner_identity import OwnerIdentity
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.text_file import TextFile
@@ -35,6 +38,7 @@ from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.recorded_pull_requests import MERGED, OPEN
 
 from .conftest import FIRST_DAY, FORK, LOOK, UPSTREAM, ObservedWorld
+from .dated_repository import DatedRepository
 
 # %% what the tests share
 
@@ -739,6 +743,201 @@ def test_work_keeps_what_its_pull_request_said_and_when(observed_world: Observed
     second = observed_world.look(made_at=NEXT_LOOK).works[0]
 
     assert (first.pull_request, second.pull_request) == (seen, seen)
+
+
+@pytest.mark.parametrize(
+    ("record", "finished_on"),
+    [
+        (MERGED, MERGED.merged_at.date()),
+        (OPEN, None),
+        (PullRequestRecord(state=RestPullRequestState.CLOSED), None),
+    ],
+    ids=["merged", "open", "closed without a merge"],
+)
+@pytest.mark.parametrize("plan_recorded_it_done", [True, False])
+def test_the_pull_request_of_a_dropped_item_says_whether_it_was_finished(
+    record: PullRequestRecord,
+    finished_on: date | None,
+    plan_recorded_it_done: bool,
+    observed_world: ObservedWorld,
+):
+    """
+    Whatever its plan recorded, and on the day of the merge.
+    """
+    status = ItemStatus.DONE if plan_recorded_it_done else ItemStatus.IN_PROGRESS
+    observed_world.notes.save_plans(
+        plan_of(
+            finishing(pull_request_number=7, status=status.value),
+            manifest_item("mow-lawn"),
+        ),
+        day=PLANNED_DAY,
+    )
+    observed_world.notes.save_plans(plan_of(manifest_item("mow-lawn")), day=LATER_DAY)
+    observed_world.pull_requests.records[
+        PullRequestReference(repository=FORK, number=7)
+    ] = record
+
+    observed = observed_world.observed(item_identifier="paint-door")
+
+    end = None if observed is None else observed.end
+    assert (None if end is None else end.seen_at) == finished_on
+
+
+# %% merged pull requests of no plan
+
+OWNER = OwnerIdentity(commit_emails=("Me@Example.com",))
+"""
+The owner, who writes commits with one address.
+"""
+
+
+@pytest.fixture
+def merging_world(observed_world: ObservedWorld) -> ObservedWorld:
+    """
+    :return: A world with a merged pull request no plan holds, the owner among those who
+        wrote it, one item done in the same repository.
+    """
+    world = replace(observed_world, owner=OWNER)
+    world.notes.save_plans(plan_of(finishing(focus="tooling")), day=PLANNED_DAY)
+    reference = PullRequestReference(repository=FORK, number=9)
+    world.pull_requests.records[reference] = replace(
+        MERGED,
+        merged_at=LOOK - timedelta(days=3),
+        title="Oil the door",
+        changed_line_count=40,
+    )
+    world.pull_requests.author_emails[reference] = frozenset(
+        {"me@example.com", "colleague@example.com"}
+    )
+    return world
+
+
+def merged_works(*, observations: Observations) -> list[ObservedWork]:
+    """
+    :param observations: What a look saw.
+    :return: The finished work no plan holds.
+    """
+    return [
+        work for work in observations.works if isinstance(work.work, IssueReference)
+    ]
+
+
+def test_a_merged_pull_request_of_no_plan_is_finished_work(
+    merging_world: ObservedWorld,
+):
+    """
+    Of the area the items in its repository serve, and once however often it is seen.
+    """
+    merging_world.look()
+
+    [work] = merged_works(observations=merging_world.look(made_at=NEXT_LOOK))
+
+    assert work.title == "Oil the door"
+    assert work.focus_area_name == "tooling"
+    assert work.changed_line_count == 40
+    assert work.certain_end.state is SetAsideReason.FINISHED
+    assert work.certain_end.seen_at == (LOOK - timedelta(days=3)).date()
+
+
+def test_a_merged_pull_request_an_item_names_is_no_work_of_its_own(
+    merging_world: ObservedWorld,
+):
+    """
+    Its item stands for it, whether its plan still holds it.
+    """
+    merging_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=9)), day=LATER_DAY
+    )
+    held = merged_works(observations=merging_world.look())
+    merging_world.notes.save_plans(
+        plan_of(manifest_item("mow-lawn")), day=LATER_DAY + timedelta(days=1)
+    )
+
+    assert (held, merged_works(observations=merging_world.look())) == ([], [])
+
+
+@pytest.mark.parametrize(
+    ("owner", "author_email"),
+    [(OWNER, "colleague@example.com"), (OwnerIdentity(), "me@example.com")],
+    ids=["nobody but a colleague wrote it", "nobody says who the owner is"],
+)
+def test_a_merged_pull_request_without_a_known_commit_of_the_owner_is_left_out(
+    owner: OwnerIdentity, author_email: str, merging_world: ObservedWorld
+):
+    """
+    Whoever opened or merged it.
+    """
+    world = replace(merging_world, owner=owner)
+    [reference] = world.pull_requests.author_emails
+    world.pull_requests.author_emails[reference] = frozenset({author_email})
+
+    assert merged_works(observations=world.look()) == []
+
+
+def test_a_merged_pull_request_stays_while_its_repository_cannot_be_read(
+    merging_world: ObservedWorld,
+):
+    """
+    As it was last seen.
+    """
+    before = merged_works(observations=merging_world.look())
+    merging_world.pull_requests.read_failures[FORK] = GitHubUnreachableError(
+        method="GET", path="pulls/9", reason="gone"
+    )
+
+    after = merged_works(observations=merging_world.look(made_at=NEXT_LOOK))
+
+    assert [work.title for work in before] == ["Oil the door"]
+    assert after == before
+
+
+def test_work_says_whether_the_owner_wrote_a_commit_of_it(
+    merging_world: ObservedWorld,
+):
+    """
+    An item's merged pull request may be another person's alone.
+    """
+    merging_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=9)), day=LATER_DAY
+    )
+    [reference] = merging_world.pull_requests.author_emails
+    merging_world.pull_requests.author_emails[reference] = frozenset(
+        {"colleague@example.com"}
+    )
+
+    observed = merging_world.observed(item_identifier="paint-door")
+
+    assert observed.pull_request.has_owner_commit is False
+
+
+# %% papers
+
+
+def test_the_days_of_a_paper_are_those_of_the_owners_commits(
+    observed_world: ObservedWorld,
+):
+    """
+    On any branch, each day once; the commits of the others do not count.
+    """
+    paper = Repository(owner="someone", name="paper")
+    dated = DatedRepository.create_under(
+        remote_root=observed_world.remote_root, repository=paper
+    )
+    for author_email, day in (
+        ("colleague@example.com", FIRST_DAY),
+        ("me@example.com", LATER_DAY),
+        ("me@example.com", LATER_DAY),
+    ):
+        dated.commit(subject="Write", day=day, author_email=author_email)
+    dated.start_branch(branch_name="answer")
+    answer_day = LATER_DAY + timedelta(days=2)
+    dated.commit(subject="Answer", day=answer_day, author_email="me@example.com")
+    world = replace(observed_world, owner=replace(OWNER, paper_repositories=(paper,)))
+
+    assert world.look().paper_days == (
+        PaperDay(repository=paper, day=LATER_DAY),
+        PaperDay(repository=paper, day=answer_day),
+    )
 
 
 def test_lines_are_asked_of_the_repository_the_plan_names_today(

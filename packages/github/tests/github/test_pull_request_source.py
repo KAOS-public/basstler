@@ -6,6 +6,7 @@ pull requests from GitHub.
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from http import HTTPStatus
 from typing import Any
 
@@ -99,6 +100,64 @@ def test_github_source_counts_the_comments_of_a_review_not_sent(
     )
 
     assert source.unsent_comment_count(reference=OPEN_PULL_REQUEST) == count
+
+
+# %% merged pull requests
+
+
+def test_github_source_names_who_wrote_the_commits_of_a_pull_request():
+    """
+    Each address once.
+    """
+    repository, number = OPEN_PULL_REQUEST.repository, OPEN_PULL_REQUEST.number
+    path = f"/{repository.pull_request_commits_path(number=number)}"
+    emails = ("one@example.com", "other@example.com", "one@example.com")
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            pages={
+                path: [[{"commit": {"author": {"email": email}}} for email in emails]]
+            }
+        )
+    )
+
+    assert source.commit_author_emails(reference=OPEN_PULL_REQUEST) == set(emails)
+
+
+def test_github_source_lists_what_was_merged_since_a_moment():
+    """
+    An open pull request, a closed one and an earlier merge are left out.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    merged_at_by_number = {
+        1: "2030-01-20T10:00:00Z",
+        2: "2030-01-10T10:00:00Z",
+        3: None,
+    }
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={f"/{repository.api_path}": details_of(repository)},
+            pages={
+                listing_path(repository): [
+                    [
+                        api_pull_request(
+                            PullRequestReference(repository=repository, number=number),
+                            {
+                                PullRequestField.STATE: "closed",
+                                PullRequestField.MERGED_AT: merged_at,
+                            },
+                        )
+                        for number, merged_at in merged_at_by_number.items()
+                    ]
+                ]
+            },
+        )
+    )
+
+    merged = source.merged_since(
+        repository=repository, moment=datetime(2030, 1, 15, tzinfo=UTC)
+    )
+
+    assert [reference.number for reference in merged] == [1]
 
 
 # %% reading pull requests

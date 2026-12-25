@@ -78,6 +78,13 @@ class RecordedPullRequestSource(PullRequestSource):
     How many comments the reading account holds back on each pull request that has any.
     """
 
+    author_emails: dict[PullRequestReference, frozenset[str]] = field(
+        default_factory=dict
+    )
+    """
+    Who wrote the commits of each pull request, by address.
+    """
+
     looked_up: list[PullRequestReference] = field(default_factory=list)
     """
     Every pull request asked for, in order.
@@ -118,6 +125,29 @@ class RecordedPullRequestSource(PullRequestSource):
         :attr:`unsent_comment_counts`.
         """
         return self.unsent_comment_counts.get(reference, 0)
+
+    def commit_author_emails(
+        self, *, reference: PullRequestReference
+    ) -> frozenset[str] | None:
+        """
+        :meth:`PullRequestSource.commit_author_emails`, answered from
+        :attr:`author_emails`.
+        """
+        return self.author_emails.get(reference)
+
+    def merged_since(
+        self, *, repository: Repository, moment: datetime
+    ) -> dict[PullRequestReference, PullRequestRecord]:
+        """
+        :meth:`PullRequestSource.merged_since`, answered from :attr:`records`.
+        """
+        return {
+            reference: record
+            for reference, record in self.records.items()
+            if reference.repository == repository
+            and record.merged_at is not None
+            and record.merged_at >= moment
+        }
 
     def account(self) -> GitHubAccount | None:
         """

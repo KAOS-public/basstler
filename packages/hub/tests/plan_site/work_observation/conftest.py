@@ -15,6 +15,7 @@ from basstler.github.repository import Repository
 from basstler.plan.dependencies import ItemReference
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.work_observation.state_gathering import StateGathering
+from basstler.recommender.owner_identity import OwnerIdentity
 from basstler.recommender.observations import Observations, ObservedWork
 from basstler_testing.manifest_builders import PLAN_UNDER_TEST_ID
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
@@ -86,6 +87,11 @@ class ObservedWorld:
     The repositories named as the end of other repositories' work.
     """
 
+    owner: OwnerIdentity = OwnerIdentity()
+    """
+    Whose work is counted.
+    """
+
     skipped_plan_commits: frozenset[GitCommit] = frozenset()
     """
     The commits whose saved plans are left out.
@@ -103,6 +109,7 @@ class ObservedWorld:
             registry=self.notes.dated_repository.repository,
             landing_repositories=self.landing_repositories,
             pull_requests=self.pull_requests,
+            owner=self.owner,
             previous=Observations.read_from(folder=self.private_folder),
             skipped_plan_commits=self.skipped_plan_commits,
         ).observations()

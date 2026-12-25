@@ -142,6 +142,11 @@ class PrivateInputFile(PathEnumeration):
     The work the owner gave a result and a day.
     """
 
+    OWNER = Path("owner.json")
+    """
+    Which commits are the owner's, and where they write their papers.
+    """
+
     VERDICTS = Path("verdicts.json")
     """
     The work the owner stopped, with what they learned.

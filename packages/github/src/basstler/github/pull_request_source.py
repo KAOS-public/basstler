@@ -7,6 +7,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from http import HTTPStatus
 from typing import Any
 
@@ -46,7 +47,7 @@ from basstler.github.repository_access import (
     PullRequestListState,
 )
 from basstler.github.repository_details import RepositoryDetailsRead
-from basstler.github.rest_models import RestReview
+from basstler.github.rest_models import RestPullRequestCommit, RestReview
 from basstler.github.states import RestPullRequestState, ReviewState
 from basstler.standard_streams import StandardStreamHandler
 
@@ -101,6 +102,27 @@ class PullRequestSource(ABC):
             reading account began and never sent; 0 unless the source finds one.
         """
         return 0
+
+    def commit_author_emails(
+        self, *, reference: PullRequestReference
+    ) -> frozenset[str] | None:
+        """
+        :param reference: A pull request of a repository that can be read.
+        :return: The address of everybody who wrote a commit of it, ``None`` when the
+            source cannot tell.
+        """
+        return None
+
+    def merged_since(
+        self, *, repository: Repository, moment: datetime
+    ) -> dict[PullRequestReference, PullRequestRecord]:
+        """
+        :param repository: A repository.
+        :param moment: A moment.
+        :return: Each of its pull requests merged from then on, none unless the source
+            lists them.
+        """
+        return {}
 
     @abstractmethod
     def issue_url(self, *, repository: Repository, number: int) -> str | None:
@@ -447,6 +469,38 @@ class GitHubPullRequestSource(PullRequestSource):
             for review in reviews
             if review.state is ReviewState.PENDING
         )
+
+    def commit_author_emails(
+        self, *, reference: PullRequestReference
+    ) -> frozenset[str] | None:
+        """
+        :meth:`PullRequestSource.commit_author_emails`, of the first 250 commits, which
+        is as many as GitHub lists.
+        """
+        repository, number = reference.repository, reference.number
+        return frozenset(
+            RestPullRequestCommit.from_json(data=entry).commit.author.email
+            for entry in self.client.get_entries(
+                path=f"/{repository.pull_request_commits_path(number=number)}"
+            )
+        )
+
+    def merged_since(
+        self, *, repository: Repository, moment: datetime
+    ) -> dict[PullRequestReference, PullRequestRecord]:
+        """
+        :meth:`PullRequestSource.merged_since`, by the merges GitHub itself recorded.
+        """
+        if self.read_failure_of(repository=repository) is not None:
+            return {}
+        self.list_pull_requests_of(repository=repository)
+        return {
+            reference: record
+            for reference, record in self.pull_requests.items()
+            if reference.repository == repository
+            and record.merged_at is not None
+            and record.merged_at >= moment
+        }
 
     def read_on_its_own(
         self, *, reference: PullRequestReference

@@ -33,6 +33,7 @@ from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.plan_site.work_observation.state_gathering import StateGathering
 from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.locations import RecommenderProjectLocation
+from basstler.recommender.owner_identity import OwnerIdentity
 from basstler.recommender.observations import Observations
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.wording import CountedNoun
@@ -326,6 +327,12 @@ def gather_state(
     """
     if not private_folder.is_dir():
         raise PrivateFolderMissing(folder=private_folder)
+    owner = OwnerIdentity.read_from(folder=private_folder)
+    if not owner.commit_emails:
+        logger.warning(
+            f"{owner.file_name} names no commit_emails, so nobody knows which merged "
+            "pull requests are yours: those no plan holds are not counted"
+        )
     observations = StateGathering.open_in(
         private_folder=private_folder,
         made_at=datetime.now(tz=UTC),
@@ -337,6 +344,7 @@ def gather_state(
             reads_changed_line_counts=True,
             reads_upstream_pull_requests=False,
         ),
+        owner=owner,
         skipped_plan_commits=frozenset(
             GitCommit(object_hash=name) for name in skipped_plan_version
         ),

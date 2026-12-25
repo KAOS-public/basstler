@@ -87,6 +87,11 @@ class SeenPullRequest(PolicySection):
     these on GitHub.
     """
 
+    has_owner_commit: Annotated[bool | None, UNSET_LEFT_OUT] = None
+    """
+    Whether the owner wrote a commit of it, ``None`` while that was not read.
+    """
+
     @property
     def reference(self) -> PullRequestReference:
         """

@@ -24,6 +24,8 @@ from basstler.recommender.private_inputs import (
     PrivateInputs,
     SetAsideReason,
 )
+from basstler.github.repository import Repository
+from basstler.github.wire_form import RepositoryFullName
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.work_reference import WorkNamedInFile
 
@@ -259,6 +261,22 @@ class ObservedSource(NamedPolicyEntry):
         return self.name.casefold()
 
 
+class PaperDay(PolicySection):
+    """
+    A day the owner committed to the repository of a paper.
+    """
+
+    repository: Annotated[Repository, RepositoryFullName()]
+    """
+    The repository.
+    """
+
+    day: Annotated[date, CalendarDayText()]
+    """
+    The day.
+    """
+
+
 class Observations(
     PrivateInputs, config=ConfigDict(title=PrivateInputFile.OBSERVATIONS.name)
 ):
@@ -284,6 +302,13 @@ class Observations(
     ] = ()
     """
     What was seen of each piece of work.
+    """
+
+    paper_days: Annotated[
+        tuple[PaperDay, ...], Field(exclude_if=lambda given: not given)
+    ] = ()
+    """
+    The days the owner worked on their papers, the earliest first.
     """
 
     @cached_property
