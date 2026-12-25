@@ -70,7 +70,8 @@ tracks:                        # a parallel line of work within a wave
 items:                         # the actual trackable units of work - flat,
                                 # not nested under wave/track, so any item can
                                 # depend_on any other regardless of nesting
-  - id: <item-id>               # defaults to `branch` if omitted; must be
+  - id: <item-id>               # defaults to `branch` if omitted or empty -
+                                 # an item needs one of the two; must be
                                  # unique. Prefer the real branch name unless
                                  # it's an auto-generated session slug, in
                                  # which case a readable id is worth the
