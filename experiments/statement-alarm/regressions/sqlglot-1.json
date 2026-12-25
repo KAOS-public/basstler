@@ -372,5 +372,276 @@
    "tests/dialects/test_bigquery.py::TestBigQuery::test_date_diff_timestamp",
    "tests/dialects/test_exasol.py::TestExasol::test_datetime_functions"
   ]
+ },
+ "3eb5f2c25a637b95b762e0522f1c0481b9b45a70": {
+  "date": "2026-12-03",
+  "title": "fix(optimizer): scope date interval folding by dialect (#9488)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 186,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-12-02": "failed",
+   "2026-11-30": "failed",
+   "2026-11-18": "failed",
+   "2026-10-27": "failed",
+   "2026-08-06": "did not run"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_annotate_types",
+   "tests/test_optimizer.py::TestOptimizer::test_canonicalize",
+   "tests/test_optimizer.py::TestOptimizer::test_date_interval_column",
+   "tests/test_optimizer.py::TestOptimizer::test_date_interval_dialects",
+   "tests/test_optimizer.py::TestOptimizer::test_duckdb_timestamp_precision_in_interval_arithmetic",
+   "tests/test_optimizer.py::TestOptimizer::test_optimize",
+   "tests/test_optimizer.py::TestOptimizer::test_presto_date_interval_predicate",
+   "tests/test_optimizer.py::TestOptimizer::test_simplify"
+  ]
+ },
+ "c4f748e0d51c6d02d0ae60c3939fadb61e0f19a7": {
+  "date": "2026-12-03",
+  "title": "fix(expressions): preserve negative decimal literal precision (#9493)",
+  "tests": [
+   "tests/test_expressions.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-12-02": "failed",
+   "2026-11-27": "failed",
+   "2026-11-18": "failed",
+   "2026-10-27": "failed",
+   "2026-08-06": "failed"
+  },
+  "repaired": [
+   "tests/test_expressions.py::TestExprs::test_literal_number_decimal"
+  ]
+ },
+ "976ddf9a80b83d3dfeb9b88b875e44f8d1f6c075": {
+  "date": "2026-12-03",
+  "title": "fix(duckdb,postgres): parse 'ago' modifier in INTERVAL strings (#9436)",
+  "tests": [
+   "tests/dialects/test_postgres.py",
+   "tests/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 141,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-12-01": "failed",
+   "2026-11-26": "failed",
+   "2026-11-17": "failed",
+   "2026-10-27": "failed",
+   "2026-08-06": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_single_unit_interval",
+   "tests/dialects/test_postgres.py::TestPostgres::test_single_unit_iso_interval",
+   "tests/test_parser.py::TestParser::test_parse_intervals"
+  ]
+ },
+ "6368089af0b710706be47f853ad9f278f2d95c51": {
+  "date": "2026-12-03",
+  "title": "fix(doris): preserve the separator in GROUP_CONCAT with DISTINCT",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-12-01": "failed",
+   "2026-11-26": "failed",
+   "2026-11-17": "failed",
+   "2026-10-26": "failed",
+   "2026-08-06": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_group_concat"
+  ]
+ },
+ "96f87cf54ac4ee392ef69a7a00d6516da594d493": {
+  "date": "2026-12-03",
+  "title": "fix(bigquery): cast the DATETIME side of a comparison with a TIMESTAMP (#9461)",
+  "tests": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "regressions": {},
+  "ran": 77,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-12-01": "failed",
+   "2026-11-26": "failed",
+   "2026-11-17": "failed",
+   "2026-10-26": "failed",
+   "2026-08-06": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_compare_zoned_with_zoneless"
+  ]
+ },
+ "c321d9fd487a2ef4280b81fa915d1dc30f166dad": {
+  "date": "2026-12-02",
+  "title": "feat(presto): translate Joda zone offsets in FORMAT_DATETIME (#9470)",
+  "tests": [
+   "tests/dialects/test_trino.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-26": "failed",
+   "2026-11-17": "failed",
+   "2026-10-26": "failed",
+   "2026-08-04": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_trino.py::TestTrino::test_format_datetime"
+  ]
+ },
+ "a7124cf8e695a28cdac946837111949d55ed20d2": {
+  "date": "2026-12-02",
+  "title": "fix(duckdb): handle dynamic time zones in BigQuery TIMESTAMP (#9448)",
+  "tests": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-25": "failed",
+   "2026-11-17": "failed",
+   "2026-10-26": "failed",
+   "2026-08-04": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_bigquery"
+  ]
+ },
+ "b08c2e47d7684f320d3eaa3c154e9e1c49d88ae2": {
+  "date": "2026-12-01",
+  "title": "fix(optimizer): scope subqueries in UNNEST expressions (#9462)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 179,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-25": "failed",
+   "2026-11-16": "failed",
+   "2026-10-26": "failed",
+   "2026-08-03": "failed"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_columns",
+   "tests/test_optimizer.py::TestOptimizer::test_scope"
+  ]
+ },
+ "a3f9d24f20ceb3fda2bd2a602d2cb4a5471d36c6": {
+  "date": "2026-12-01",
+  "title": "fix(clickhouse): preserve lambda arguments in arrayMin and arrayMax",
+  "tests": [
+   "tests/dialects/test_clickhouse.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-25": "failed",
+   "2026-11-16": "failed",
+   "2026-10-26": "failed",
+   "2026-08-03": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_array_min_max"
+  ]
+ },
+ "d2a892be2f0b96b44c43758e1c23e433f3ed4de5": {
+  "date": "2026-12-01",
+  "title": "fix(doris): preserve TRY_CAST on output",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "failed",
+   "2026-10-26": "failed",
+   "2026-08-03": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_identity"
+  ]
+ },
+ "6fdb9b457a2fbc9f98ba060c6d43faee5a9b4f6a": {
+  "date": "2026-12-01",
+  "title": "fix(doris): preserve struct field names and type separators (#9446)",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "failed",
+   "2026-10-23": "failed",
+   "2026-08-03": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_struct"
+  ]
+ },
+ "ae43b8423c9ae094aa30c89746b3a09e32e0bcc5": {
+  "date": "2026-12-01",
+  "title": "fix(presto): fold the sign before a quoted interval amount (#9443)",
+  "tests": [
+   "tests/dialects/test_mysql.py",
+   "tests/dialects/test_trino.py"
+  ],
+  "regressions": {},
+  "ran": 103,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-27": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "failed",
+   "2026-10-23": "failed",
+   "2026-07-31": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_trino.py::TestTrino::test_interval_signed_string_amount"
+  ]
+ },
+ "675a832f22914db2edb156829ed624df73608485": {
+  "date": "2026-12-01",
+  "title": "fix(doris): parse versioned types and timezone-naive timestamps",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-27": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "failed",
+   "2026-10-23": "failed",
+   "2026-07-31": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_time",
+   "tests/dialects/test_doris.py::TestDoris::test_type_aliases"
+  ]
  }
 }

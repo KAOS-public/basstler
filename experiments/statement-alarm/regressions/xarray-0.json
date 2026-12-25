@@ -1102,5 +1102,295 @@
   "ran": 1,
   "probed": {},
   "repaired": []
+ },
+ "95e59c3ab4cb4bb2eb6734b662a4fb3ee811b152": {
+  "date": "2026-12-06",
+  "title": "Use constrained layout for facet grids (#11979)",
+  "tests": [
+   "xarray/tests/test_plot.py"
+  ],
+  "regressions": {},
+  "ran": 615,
+  "probed": {},
+  "repaired": []
+ },
+ "cf7fdbf134c8519af68966859b9101b54aba6a81": {
+  "date": "2026-12-06",
+  "title": "Raise a clear error when broadcast is given non-xarray objects (#11858)",
+  "tests": [
+   "xarray/tests/test_dataarray.py"
+  ],
+  "regressions": {},
+  "ran": 723,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-20": "failed",
+   "2026-10-29": "failed",
+   "2026-10-06": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_dataarray.py::TestDataArray::test_broadcast_non_xarray_input_raises[1]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_broadcast_non_xarray_input_raises[a]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_broadcast_non_xarray_input_raises[other1]"
+  ]
+ },
+ "e2b85507449e96837f72692976a5aae6ecede43c": {
+  "date": "2026-12-06",
+  "title": "Treat masked values as missing in in-place binary operations (#11955)",
+  "tests": [
+   "xarray/tests/test_variable.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "1c0e968213732da8b304f89de85d881a06c2a986": {
+  "date": "2026-12-06",
+  "title": "Treat missing dimensions as size 1 in weighted Dataset reductions (#11895)",
+  "tests": [
+   "xarray/tests/test_weighted.py"
+  ],
+  "regressions": {},
+  "ran": 659,
+  "probed": {
+   "2026-11-29": "failed",
+   "2026-11-19": "failed",
+   "2026-10-29": "failed",
+   "2026-10-06": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[None-quantile]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim3-mean]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim3-quantile]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim3-std]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim3-sum]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim3-sum_of_squares]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim3-sum_of_weights]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim3-var]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim4-mean]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim4-quantile]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim4-std]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim4-sum]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim4-sum_of_squares]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim4-sum_of_weights]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim4-var]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim5-mean]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim5-quantile]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim5-std]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim5-sum]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim5-sum_of_squares]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim5-sum_of_weights]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[dim5-var]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[y-mean]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[y-quantile]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[y-std]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[y-sum]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[y-sum_of_squares]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[y-sum_of_weights]",
+   "xarray/tests/test_weighted.py::test_dataset_weighted_variables_without_reduced_dims[y-var]"
+  ]
+ },
+ "03b5863403c78fe40eab33edbe9b14bc3af18cb9": {
+  "date": "2026-12-05",
+  "title": "Don't pass reduction kwargs to coord_func in Coarsen reductions (#11938)",
+  "tests": [
+   "xarray/tests/test_coarsen.py"
+  ],
+  "regressions": {},
+  "ran": 191,
+  "probed": {
+   "2026-11-29": "failed",
+   "2026-11-18": "failed",
+   "2026-10-29": "failed",
+   "2026-10-06": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_coarsen.py::test_coarsen_min_count_with_coords[False-prod-6.0]",
+   "xarray/tests/test_coarsen.py::test_coarsen_min_count_with_coords[False-sum-5.0]",
+   "xarray/tests/test_coarsen.py::test_coarsen_min_count_with_coords[True-prod-6.0]",
+   "xarray/tests/test_coarsen.py::test_coarsen_min_count_with_coords[True-sum-5.0]"
+  ]
+ },
+ "b1906649a3c24a1e4610c5c6b6d3a8361dd5caab": {
+  "date": "2026-12-05",
+  "title": "Align quiver hue values with vector coordinates (#11980)",
+  "tests": [
+   "xarray/tests/test_plot.py"
+  ],
+  "regressions": {},
+  "ran": 615,
+  "probed": {},
+  "repaired": []
+ },
+ "b2fd042edb01bc46a9575d158a3d2eac6f9bd874": {
+  "date": "2026-12-01",
+  "title": "fix(interp): convert datetime coordinates using common unit in _floatize_x (#11947)",
+  "tests": [
+   "xarray/tests/test_interp.py"
+  ],
+  "regressions": {},
+  "ran": 251,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-18": "failed",
+   "2026-10-27": "failed",
+   "2026-10-05": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_interp.py::test_datetime_mismatched_units[ms-s]",
+   "xarray/tests/test_interp.py::test_datetime_mismatched_units[ns-ms]",
+   "xarray/tests/test_interp.py::test_datetime_mismatched_units[ns-s]",
+   "xarray/tests/test_interp.py::test_datetime_mismatched_units[ns-us]",
+   "xarray/tests/test_interp.py::test_datetime_mismatched_units[us-ms]",
+   "xarray/tests/test_interp.py::test_datetime_mismatched_units[us-s]",
+   "xarray/tests/test_interp.py::test_datetime_mismatched_units_nd_and_dataset",
+   "xarray/tests/test_interp.py::test_timedelta_mismatched_units"
+  ]
+ },
+ "dd55260aabf1f5ee14bd34de0e88a04a50b3e64e": {
+  "date": "2026-12-01",
+  "title": "Normalize Dask datetime units on Variable input (#11836)",
+  "tests": [
+   "xarray/tests/test_dataarray.py"
+  ],
+  "regressions": {},
+  "ran": 720,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-18": "failed",
+   "2026-10-27": "failed",
+   "2026-10-04": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_dataarray.py::TestDataArray::test_astype_time_unit_matches_dask[M8[D]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_astype_time_unit_matches_dask[M8[M]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_astype_time_unit_matches_dask[M8[Y]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_astype_time_unit_matches_dask[M8[ps]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_astype_time_unit_matches_dask[m8[D]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_astype_time_unit_matches_dask[m8[ps]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_dask_time_input_unit_matches_numpy[M8[D]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_dask_time_input_unit_matches_numpy[M8[M]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_dask_time_input_unit_matches_numpy[M8[Y]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_dask_time_input_unit_matches_numpy[M8[ps]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_dask_time_input_unit_matches_numpy[m8[D]]",
+   "xarray/tests/test_dataarray.py::TestDataArray::test_dask_time_input_unit_matches_numpy[m8[ps]]"
+  ]
+ },
+ "44814839645bc895b7898a7655583fd2ce89ef1f": {
+  "date": "2026-11-29",
+  "title": "Convert non-native byte order arrays before creating a pandas.Index (#11941)",
+  "tests": [
+   "xarray/tests/test_indexes.py"
+  ],
+  "regressions": {},
+  "ran": 88,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-18": "failed",
+   "2026-10-27": "failed",
+   "2026-10-02": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_indexes.py::test_safe_cast_to_index"
+  ]
+ },
+ "a433fbb7400ffd92111a8a107db6478609ca2939": {
+  "date": "2026-11-29",
+  "title": "Fix Dataset.std and Dataset.var with numbagg for variables without the reduced dimensions (#11926)",
+  "tests": [
+   "xarray/tests/test_dataset.py"
+  ],
+  "regressions": {},
+  "ran": 624,
+  "probed": {},
+  "repaired": []
+ },
+ "b9fc24e0cbe6bc430d38273e468eb9d1c3bc324c": {
+  "date": "2026-11-29",
+  "title": "Make DataTree a Dask collection (#11852)",
+  "tests": [
+   "xarray/tests/test_datatree.py"
+  ],
+  "regressions": {},
+  "ran": 203,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-18": "failed",
+   "2026-10-27": "failed",
+   "2026-10-02": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_datatree.py::TestDask::test_dask_child_only",
+   "xarray/tests/test_datatree.py::TestDask::test_dask_collection_protocol",
+   "xarray/tests/test_datatree.py::TestDask::test_dask_compute_and_persist_subtree",
+   "xarray/tests/test_datatree.py::TestDask::test_dask_empty_tree",
+   "xarray/tests/test_datatree.py::TestDask::test_dask_mixed_nodes",
+   "xarray/tests/test_datatree.py::TestDask::test_dask_preserves_closers"
+  ]
+ },
+ "3add779862583cb73da01a850a762d94b6655c41": {
+  "date": "2026-11-29",
+  "title": "Fix dimension reconstruction in to_unstacked_dataset (#11837)",
+  "tests": [
+   "xarray/tests/test_dataset.py"
+  ],
+  "regressions": {},
+  "ran": 618,
+  "probed": {
+   "2026-11-22": "failed",
+   "2026-11-18": "failed",
+   "2026-10-26": "failed",
+   "2026-10-02": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask--1-1-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask--1-1-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask--1-3-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask--1-3-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask-0-1-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask-0-1-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask-0-3-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask-0-3-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask-variable-1-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask-variable-1-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask-variable-3-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[dask-variable-3-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy--1-1-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy--1-1-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy--1-3-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy--1-3-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy-0-1-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy-0-1-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy-0-3-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy-0-3-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy-variable-1-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy-variable-1-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy-variable-3-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_distinct_dimensions[numpy-variable-3-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_multiple_dimensions[dask-1-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_multiple_dimensions[dask-1-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_multiple_dimensions[dask-3-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_multiple_dimensions[dask-3-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_multiple_dimensions[numpy-1-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_multiple_dimensions[numpy-1-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_multiple_dimensions[numpy-3-1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_multiple_dimensions[numpy-3-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_selected_multiple_dimensions[dask]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_selected_multiple_dimensions[numpy]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_variable_order[dask]",
+   "xarray/tests/test_dataset.py::TestDataset::test_to_unstacked_dataset_variable_order[numpy]"
+  ]
+ },
+ "28884dd60e469360361ca5818f07496c1faef625": {
+  "date": "2026-11-29",
+  "title": "Return booleans when comparing with a masked array (#11911)",
+  "tests": [
+   "xarray/tests/test_variable.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
  }
 }

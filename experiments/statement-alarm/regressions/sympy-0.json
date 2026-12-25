@@ -308,5 +308,82 @@
   "repaired": [
    "sympy/logic/tests/test_boolalg.py::test_unevaluated_xor_normal_forms"
   ]
+ },
+ "6e0fbf835526ba851c5c2fdcf2822dcf98c1562f": {
+  "date": "2026-12-14",
+  "title": "Fix a bug with function_range with trig functions (#30655)",
+  "tests": [
+   "sympy/calculus/tests/test_util.py",
+   "sympy/solvers/tests/test_solveset.py"
+  ],
+  "regressions": {},
+  "ran": 231,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-10": "failed",
+   "2026-12-06": "failed",
+   "2026-11-17": "failed",
+   "2026-08-19": "failed"
+  },
+  "repaired": [
+   "sympy/calculus/tests/test_util.py::test_issue_30386",
+   "sympy/solvers/tests/test_solveset.py::test_issue_30386",
+   "sympy/solvers/tests/test_solveset.py::test_issue_30401"
+  ]
+ },
+ "ac205a16ebfd3cf98269796b0a838cae7be48efe": {
+  "date": "2026-12-14",
+  "title": "Optimize imaginary assumptions for Mul expressions (#31611)",
+  "tests": [
+   "sympy/assumptions/tests/test_sathandlers.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "probed": {},
+  "repaired": []
+ },
+ "e9214f4b585bdf3737241ec8ef23e016b2bff711": {
+  "date": "2026-12-14",
+  "title": "functions: do not narrow Eq and Ne conditions to the reals in Piecewise (#31192)",
+  "tests": [
+   "sympy/integrals/tests/test_integrals.py",
+   "sympy/stats/tests/test_compound_rv.py"
+  ],
+  "regressions": {},
+  "ran": 212,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-10": "failed",
+   "2026-12-05": "failed",
+   "2026-11-17": "failed",
+   "2026-08-17": "did not run"
+  },
+  "repaired": [
+   "sympy/integrals/tests/test_integrals.py::test_integrate_returns_piecewise",
+   "sympy/integrals/tests/test_integrals.py::test_issue_15509",
+   "sympy/integrals/tests/test_integrals.py::test_issue_5547",
+   "sympy/integrals/tests/test_integrals.py::test_issue_7827",
+   "sympy/integrals/tests/test_integrals.py::test_piecewise_condition_with_Ne_not_restricted_to_reals",
+   "sympy/stats/tests/test_compound_rv.py::test_Compound_Distribution"
+  ]
+ },
+ "4f24dff4e7a2f3fa77289a23d9944625874aa325": {
+  "date": "2026-12-14",
+  "title": "fix: preserve excluded points in rational solveset (#30744)",
+  "tests": [
+   "sympy/solvers/tests/test_solveset.py"
+  ],
+  "regressions": {},
+  "ran": 210,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-10": "failed",
+   "2026-12-05": "failed",
+   "2026-11-17": "failed",
+   "2026-08-17": "failed"
+  },
+  "repaired": [
+   "sympy/solvers/tests/test_solveset.py::test_issue_23254"
+  ]
  }
 }

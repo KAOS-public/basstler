@@ -1807,5 +1807,177 @@
   "repaired": [
    "tests/dialects/test_teradata.py::TestTeradata::test_dayofweek"
   ]
+ },
+ "e7e7f6c45fdcdb5d56ecd4e90279e46503f331dd": {
+  "date": "2026-11-13",
+  "title": "fix(optimizer): preserve semi and anti join aliases in ON clauses (#9043)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 152,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-11-11": "failed",
+   "2026-11-09": "failed",
+   "2026-10-27": "failed",
+   "2026-09-29": "failed",
+   "2026-06-15": "did not run"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_columns",
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_semi_anti_join_alias_shadowing_column",
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_semi_anti_join_column_aliases"
+  ]
+ },
+ "8c0c82e4b4cc083683942e38d69c266557ee97f0": {
+  "date": "2026-11-12",
+  "title": "fix(teradata): recognize CHARACTERS as character length [CODEX] (#9044)",
+  "tests": [
+   "tests/dialects/test_teradata.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-11-11": "failed",
+   "2026-11-09": "failed",
+   "2026-10-26": "failed",
+   "2026-09-28": "failed",
+   "2026-06-12": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_teradata.py::TestTeradata::test_characters"
+  ]
+ },
+ "3f22a0eef026441c27e718ee68ccacd959ca42e9": {
+  "date": "2026-11-12",
+  "title": "fix(postgres): preserve generate_series step semantics [CODEX] (#9023)",
+  "tests": [
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 44,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-11-11": "failed",
+   "2026-11-09": "failed",
+   "2026-10-26": "failed",
+   "2026-09-28": "failed",
+   "2026-06-12": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_generate_series_decimal_steps",
+   "tests/dialects/test_postgres.py::TestPostgres::test_generate_series_steps"
+  ]
+ },
+ "c7be595d85b232e62bf0b39bd604a26fe4331f34": {
+  "date": "2026-11-12",
+  "title": "fix: preserve Snowflake ASOF join semantics when transpiling (#9029)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 115,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-11-11": "failed",
+   "2026-11-09": "failed",
+   "2026-10-26": "failed",
+   "2026-09-26": "failed",
+   "2026-06-11": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_asof_join"
+  ]
+ },
+ "8e9f43a9919ef702ce478fad39ffac3ecef301ef": {
+  "date": "2026-11-12",
+  "title": "fix(postgres): avoid duplicate function parameter modes (#9020)",
+  "tests": [
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-11-11": "failed",
+   "2026-11-06": "failed",
+   "2026-10-26": "failed",
+   "2026-09-25": "failed",
+   "2026-06-11": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_function_parameter_mode_without_copy"
+  ]
+ },
+ "0ccd0ab4542b53a8f6055da52b679db53ef3cc1f": {
+  "date": "2026-11-12",
+  "title": "fix(parser): require valid unit for interval + continuation (#9015)",
+  "tests": [
+   "tests/dialects/test_postgres.py",
+   "tests/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 118,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-10": "failed",
+   "2026-11-06": "failed",
+   "2026-10-26": "failed",
+   "2026-09-25": "failed",
+   "2026-06-11": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_postgres",
+   "tests/test_parser.py::TestParser::test_parse_intervals"
+  ]
+ },
+ "39ea442e9b0fcbed8704b78b2a82563e41095af6": {
+  "date": "2026-11-12",
+  "title": "fix(teradata): handle overloaded TRUNC and DateTrunc transpilation (#8980)",
+  "tests": [
+   "tests/dialects/test_oracle.py",
+   "tests/dialects/test_teradata.py",
+   "tests/dialects/test_tsql.py"
+  ],
+  "regressions": {},
+  "ran": 127,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-10": "failed",
+   "2026-11-06": "failed",
+   "2026-10-26": "failed",
+   "2026-09-25": "failed",
+   "2026-06-09": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_oracle.py::TestOracle::test_trunc",
+   "tests/dialects/test_teradata.py::TestTeradata::test_trunc",
+   "tests/dialects/test_tsql.py::TestTSQL::test_datetrunc"
+  ]
+ },
+ "600e73b05805b3dffd6189288b473cd45ce19d8c": {
+  "date": "2026-11-11",
+  "title": "fix(duckdb): preserve correlated ALL semantics (#8991)",
+  "tests": [
+   "tests/dialects/test_duckdb.py",
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 215,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-09": "failed",
+   "2026-11-05": "failed",
+   "2026-10-26": "failed",
+   "2026-09-22": "failed",
+   "2026-06-08": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_array_all",
+   "tests/test_optimizer.py::TestOptimizer::test_optimize_correlated_all",
+   "tests/test_optimizer.py::TestOptimizer::test_unnest_subqueries"
+  ]
  }
 }

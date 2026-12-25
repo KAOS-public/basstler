@@ -1259,5 +1259,308 @@
    "tests/_pyodide/test_pyodide_runtime.py::test_worker_input_reply_reaches_its_prompt[True]",
    "tests/_server/host/test_host_index.py::test_untitled_notebooks_offer_editing_and_the_runtime"
   ]
+ },
+ "0e309892be0c40a4cc8be57b1c841bcbf106088d": {
+  "date": "2026-11-20",
+  "title": "fix: preserve cached outputs across repeated session restores (#12002)",
+  "tests": [
+   "tests/_session/state/test_serialize_session.py"
+  ],
+  "regressions": {},
+  "ran": 59,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-19": "did not run",
+   "2026-11-17": "did not run",
+   "2026-11-06": "did not run",
+   "2026-10-16": "did not run",
+   "2026-07-09": "did not run"
+  },
+  "repaired": [
+   "tests/_session/state/test_serialize_session.py::TestSessionCacheManager::test_read_session_view_cache_hit",
+   "tests/_session/state/test_serialize_session.py::test_cached_outputs_survive_repeated_serialization[cell1]",
+   "tests/_session/state/test_serialize_session.py::test_cached_outputs_survive_repeated_serialization[cell2]",
+   "tests/_session/state/test_serialize_session.py::test_execution_replaces_cached_output_hash[]",
+   "tests/_session/state/test_serialize_session.py::test_execution_replaces_cached_output_hash[print(43)]"
+  ]
+ },
+ "10030d77fb6ba09bb5d21a1512ddfea953dee103": {
+  "date": "2026-11-20",
+  "title": "Record when each run and execution was created (#11993)",
+  "tests": [
+   "tests/_core/test_executions.py",
+   "tests/_core/test_notebook.py",
+   "tests/_server/host/test_host_restore.py"
+  ],
+  "regressions": {},
+  "ran": 108,
+  "probed": {
+   "2026-11-19": "did not run",
+   "2026-11-17": "did not run",
+   "2026-11-06": "did not run",
+   "2026-10-16": "did not run",
+   "2026-07-09": "did not run"
+  },
+  "repaired": [
+   "tests/_core/test_executions.py::test_a_cell_result_outlives_its_run_until_the_next_replaces_it",
+   "tests/_core/test_executions.py::test_a_kernel_exit_fails_the_running_execution_and_cancels_the_queued",
+   "tests/_core/test_executions.py::test_a_run_completes_only_after_its_executions_and_reports_failures",
+   "tests/_core/test_executions.py::test_a_run_with_skipped_cells_succeeds",
+   "tests/_core/test_executions.py::test_clear_console_removes_only_this_executions_output_items",
+   "tests/_core/test_executions.py::test_clearing_removes_results_and_releases_runs",
+   "tests/_core/test_executions.py::test_completion_freezes_the_outcome_and_input_revisions[False]",
+   "tests/_core/test_executions.py::test_completion_freezes_the_outcome_and_input_revisions[True]",
+   "tests/_core/test_executions.py::test_current_result_keeps_its_outputs_as_the_execution_changes",
+   "tests/_core/test_executions.py::test_interrupting_completes_everything_in_flight",
+   "tests/_core/test_executions.py::test_late_display_updates_preserve_completion_and_stop_after_replacement",
+   "tests/_core/test_executions.py::test_planning_does_not_scan_unrelated_cells",
+   "tests/_core/test_executions.py::test_removing_a_cell_drops_its_result_or_disowns_active_work",
+   "tests/_core/test_executions.py::test_restore_rejects_inconsistent_executions[duplicate-item-unique]",
+   "tests/_core/test_executions.py::test_restore_rejects_inconsistent_executions[duplicate-output-unique]",
+   "tests/_core/test_executions.py::test_restore_rejects_inconsistent_executions[missing-cell-not in the document]",
+   "tests/_core/test_executions.py::test_restore_rejects_inconsistent_executions[other-cell-containing cell]",
+   "tests/_core/test_executions.py::test_restore_rejects_inconsistent_executions[output-owner-belong to their execution]",
+   "tests/_core/test_executions.py::test_restore_rejects_inconsistent_executions[scratch-containing cell]",
+   "tests/_core/test_executions.py::test_restore_rejects_inconsistent_executions[unfinished-completed]",
+   "tests/_core/test_executions.py::test_restore_rejects_inconsistent_executions[variable-owner-belong to their execution]",
+   "tests/_core/test_executions.py::test_restored_executions_are_current_until_replaced",
+   "tests/_core/test_executions.py::test_scratch_work_leaves_with_its_run",
+   "tests/_core/test_notebook.py::test_edits_preserve_results_and_deletion_removes_them",
+   "tests/_core/test_notebook.py::test_initial_results_are_published_and_replaced_by_live_execution[None]",
+   "tests/_core/test_notebook.py::test_initial_results_are_published_and_replaced_by_live_execution[previous-run]",
+   "tests/_core/test_notebook.py::test_restoration_preserves_revisions_and_outputs[False]",
+   "tests/_core/test_notebook.py::test_restoration_preserves_revisions_and_outputs[True]",
+   "tests/_server/host/test_host_restore.py::test_a_stored_output_is_a_completed_execution_of_no_run"
+  ]
+ },
+ "c9d39989695a23163f97a94bb3792bc0ecce4d97": {
+  "date": "2026-11-20",
+  "title": "Merge display items into the console (#11988)",
+  "tests": [
+   "protocols/host/conformance/test_contract.py",
+   "protocols/host/conformance/test_host.py",
+   "tests/_core/test_executions.py",
+   "tests/_core/test_host.py",
+   "tests/_core/test_notebook.py",
+   "tests/_core/test_protocol.py",
+   "tests/_pyodide/test_pyodide_runtime.py",
+   "tests/_server/host/test_editor_websocket.py",
+   "tests/_server/host/test_host_execution.py",
+   "tests/_server/host/test_host_restore.py",
+   "tests/_server/host/test_host_staleness.py",
+   "tests/_server/host/test_host_translate.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "7497ea3c7487fbfe4ee58d9697b44798dd30fbd1": {
+  "date": "2026-11-19",
+  "title": "Carry scratch code on its run (#11973)",
+  "tests": [
+   "protocols/host/conformance/test_host.py",
+   "tests/_core/test_executions.py",
+   "tests/_core/test_notebook.py",
+   "tests/_core/test_protocol.py",
+   "tests/_server/host/test_host_backend.py",
+   "tests/_server/host/test_host_execution.py",
+   "tests/_server/host/test_host_restore.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "4bf077981c2de7146824c32f5db7af4a197177fe": {
+  "date": "2026-11-19",
+  "title": "Replay execution items and command output in order (#11976)",
+  "tests": [
+   "tests/_server/api/endpoints/test_notification_filter.py",
+   "tests/_server/host/test_host_events.py",
+   "tests/_session/state/test_session_view.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "probed": {},
+  "repaired": []
+ },
+ "661655f69d466539b918684db62283b8f7a9ed9f": {
+  "date": "2026-11-19",
+  "title": "Keep post-mortem debugger I/O with the editor session (#11974)",
+  "tests": [
+   "tests/_messaging/test_console_output_worker.py",
+   "tests/_messaging/test_input_replies.py",
+   "tests/_messaging/test_streams.py",
+   "tests/_pyodide/test_pyodide_streams.py",
+   "tests/_server/host/test_host_bridge.py",
+   "tests/_server/host/test_host_input.py"
+  ],
+  "regressions": {},
+  "ran": 127,
+  "probed": {},
+  "repaired": []
+ },
+ "9d51b0dde26ff8b34f335dc1597aac3bc3610b4a": {
+  "date": "2026-11-18",
+  "title": "fix: honor Polars temporal conversion error handling (#11947)",
+  "tests": [
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py"
+  ],
+  "regressions": {},
+  "ran": 304,
+  "probed": {
+   "2026-11-17": "failed",
+   "2026-11-18": "failed",
+   "2026-11-13": "failed",
+   "2026-11-05": "failed",
+   "2026-10-13": "failed",
+   "2026-07-07": "failed"
+  },
+  "repaired": [
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-*-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-*-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-^other$-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-^other$-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-event \"time\"-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-event \"time\"-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-event\\ntime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-event\\ntime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-event\\rtime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-event\\rtime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-event\\x00time-eventtime-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[date-2026-10-07-expected_value0-event\\x00time-eventtime-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-*-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-*-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-^other$-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-^other$-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-event \"time\"-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-event \"time\"-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-event\\ntime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-event\\ntime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-event\\rtime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-event\\rtime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-event\\x00time-eventtime-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_temporal_conversion_invalid_strings[datetime64-2026-10-07 12:34:56.123456-expected_value1-event\\x00time-eventtime-ignore-True]"
+  ]
+ },
+ "1e4af90f4945da5164a2d2bbdc3402dabafcacb0": {
+  "date": "2026-11-17",
+  "title": "feat(pair): auto connect supported harnesses on execution (#11756)",
+  "tests": [
+   "tests/_cli/test_cli_pair.py",
+   "tests/_cli/test_pair_auto_connection.py",
+   "tests/_cli/test_pair_client.py",
+   "tests/_cli/test_pair_delivery_integration.py",
+   "tests/_cli/test_pair_forwarder.py",
+   "tests/_cli/test_pair_opencode.py",
+   "tests/_cli/test_pair_target.py"
+  ],
+  "regressions": {},
+  "ran": 257,
+  "probed": {},
+  "repaired": []
+ },
+ "8d7c32ad00c160250dfea15238c032bf85d66839": {
+  "date": "2026-11-17",
+  "title": "fix: seed mo.watch.file with the file's current mtime (#11939)",
+  "tests": [
+   "tests/_runtime/watch/test_watch.py"
+  ],
+  "regressions": {},
+  "ran": 10,
+  "probed": {
+   "2026-11-17": "failed",
+   "2026-11-13": "failed",
+   "2026-11-04": "failed",
+   "2026-10-13": "failed",
+   "2026-07-01": "failed"
+  },
+  "repaired": [
+   "tests/_runtime/watch/test_watch.py::test_unchanged_file_does_not_rerun_dependents"
+  ]
+ },
+ "07e7455afcfe64a442c3b31d6b5927acf5930bac": {
+  "date": "2026-11-17",
+  "title": "Remove the instantiate endpoint and the kernel-ready flag (#11873)",
+  "tests": [
+   "tests/_server/api/endpoints/test_auto_instantiate.py",
+   "tests/_server/api/endpoints/test_execution.py",
+   "tests/_server/api/endpoints/test_ws.py",
+   "tests/_server/host/test_app_websocket.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "probed": {},
+  "repaired": []
+ },
+ "03f19d47075b355dc87ee750998dc37c04de000d": {
+  "date": "2026-11-17",
+  "title": "fix(server): ensure absolute path and preserve query params in ASGI trailing slash redirect (#11523)",
+  "tests": [
+   "tests/_server/test_asgi.py"
+  ],
+  "regressions": {},
+  "ran": 92,
+  "probed": {},
+  "repaired": []
+ },
+ "ef494a35dcb1fa6ee2696b4a5dd86ae05ddb7053": {
+  "date": "2026-11-17",
+  "title": "fix: escape attribute values in Html builder (#11858)",
+  "tests": [
+   "tests/_output/formatters/test_formatter_utils.py",
+   "tests/_plugins/stateless/test_image.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-10": "failed",
+   "2026-11-03": "failed",
+   "2026-10-08": "failed",
+   "2026-06-29": "failed"
+  },
+  "repaired": [
+   "tests/_output/formatters/test_formatter_utils.py::test_srcdoc_in_notebook",
+   "tests/_plugins/stateless/test_image.py::test_image_alt_with_quotes"
+  ]
+ },
+ "870e602ebac448675aa6dfc07b89b52d506e8dae": {
+  "date": "2026-11-17",
+  "title": "feat: support CLI configuration overrides (#11820)",
+  "tests": [
+   "tests/_cli/test_config_overrides.py",
+   "tests/_config/test_config_snapshots.py",
+   "tests/_config/test_env_var_reader.py",
+   "tests/_config/test_secrets_config.py",
+   "tests/_server/api/test_api_lifespans.py",
+   "tests/_server/test_start.py"
+  ],
+  "regressions": {},
+  "ran": 202,
+  "probed": {},
+  "repaired": []
+ },
+ "0e90e0e7ab02c89c65deb9fec32c4308829ada64": {
+  "date": "2026-11-17",
+  "title": "Wait for Pixi kernels on Windows (#11202)",
+  "tests": [
+   "tests/_environments/test_pixi.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "probed": {
+   "2026-11-17": "failed",
+   "2026-11-13": "failed",
+   "2026-11-10": "failed",
+   "2026-11-03": "failed",
+   "2026-10-06": "failed",
+   "2026-06-25": "did not run"
+  },
+  "repaired": [
+   "tests/_environments/test_pixi.py::test_activation_waits_for_child_and_preserves_io[True]"
+  ]
  }
 }
