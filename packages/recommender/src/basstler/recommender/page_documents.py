@@ -10,7 +10,7 @@ from datetime import date
 from enum import StrEnum
 from typing import Annotated, Any
 
-from pydantic import AwareDatetime, ConfigDict, Field
+from pydantic import AwareDatetime, BeforeValidator, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from basstler.json_model import ValidatedJSONModel
@@ -22,7 +22,12 @@ from basstler.recommender.noted_work import (
     NotedLength,
 )
 from basstler.recommender.owner_settings import ShareCounts
-from basstler.recommender.page_answers import FindingVerdict, QuestionKind, RightPlace
+from basstler.recommender.page_answers import (
+    FindingVerdict,
+    QuestionKind,
+    RightPlace,
+    WaitsForOption,
+)
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT
 from basstler.recommender.private_inputs import (
     CalendarDayText,
@@ -30,6 +35,7 @@ from basstler.recommender.private_inputs import (
     NeedStrength,
     PreferenceDirection,
 )
+from basstler.recommender.snoozed_work import ReturnCondition
 from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_reference import WorkNamedInFile
 from basstler.recommender.work_state import WorkState
@@ -167,6 +173,10 @@ class PutOffUntil(StrEnum):
     NEXT_WEEK = "next_week"
     AFTER = "after"
     NEVER = "never"
+    DAY = "day"
+    """
+    The day chosen with it.
+    """
 
 
 class FeedbackDetail(PageDocument):
@@ -307,9 +317,11 @@ class PreferenceDocument(HasAnswerTimes):
     Whether matching work moves up or down.
     """
 
-    until: PageDay | None = None
+    until: Annotated[PageDay | None, BeforeValidator(lambda given: given or None)] = (
+        None
+    )
     """
-    The last day it has an effect, ``None`` when they gave none.
+    The last day it has an effect, ``None`` until the owner changes it.
     """
 
     area: str | None = None
@@ -432,6 +444,27 @@ class WorkNoteDocument(HasAnswerTimes):
 
 
 # %% today's list
+
+
+class HeldBackPreference(PageWritten):
+    """
+    A preference that a limit keeps from having its whole effect.
+    """
+
+    preference: str
+    """
+    The preference.
+    """
+
+    text: str
+    """
+    What holds it back, in words.
+    """
+
+    setting: str
+    """
+    The setting that changes the limit.
+    """
 
 
 class CountedReason(PageDocument):
@@ -650,6 +683,15 @@ class TodayDocument(PageDocument):
     The work somebody began and nothing aims, the latest changed first.
     """
 
+    preferences_held_back: Annotated[
+        tuple[HeldBackPreference, ...],
+        Field(alias="preferences_held_back"),
+        HIDDEN_WHEN_EMPTY,
+    ] = ()
+    """
+    The preferences a limit holds back today.
+    """
+
 
 # %% recommendations
 
@@ -846,6 +888,11 @@ class AnswerNeed(StrEnum):
     One sentence in the note.
     """
 
+    WORK = "work"
+    """
+    The owner's word that the work found by the note is the one they mean.
+    """
+
 
 class QuestionOption(PageDocument):
     """
@@ -975,6 +1022,18 @@ class QuestionDocument(PageWritten):
     Where what it is about can be seen.
     """
 
+    returns_after: Annotated[
+        ReturnCondition | None, Field(alias="returns_after"), UNSET_LEFT_OUT
+    ] = None
+    """
+    What work put off most likely waits for, ``None`` for any other question.
+    """
+
+    preference: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The preference it is about, ``None`` for a question about none.
+    """
+
     def option_of(self, *, key: str) -> QuestionOption | None:
         """
         :param key: What an answer stored.
@@ -992,6 +1051,8 @@ class QuestionDocument(PageWritten):
             A proposed day holds for an answer without any word on the day; one with a
             note may mean another, so the owner is asked.
         """
+        if self.kind is QuestionKind.WAITS_FOR:
+            return self._need_left_to_wait(answer=answer, answered_on=answered_on)
         option = self.option_of(key=answer.option)
         if option is None or option.needs is None:
             return None
@@ -1001,6 +1062,23 @@ class QuestionDocument(PageWritten):
             return AnswerNeed.DAY if answer.day < answered_on else None
         is_proposal_taken = self.proposed_day is not None and not answer.sentence
         return None if is_proposal_taken else AnswerNeed.DAY
+
+    @staticmethod
+    def _need_left_to_wait(
+        *, answer: QuestionAnswerDocument, answered_on: date
+    ) -> AnswerNeed | None:
+        """
+        :param answer: An answer to what work put off waits for.
+        :param answered_on: The day it was given.
+        :return: What it lacks: a day to come, or for other work its name and then the
+            owner's word that the right one was found.
+        """
+        if answer.option == WaitsForOption.DAY:
+            is_day_to_come = answer.day is not None and answer.day >= answered_on
+            return None if is_day_to_come else AnswerNeed.DAY
+        if answer.option == WaitsForOption.ANOTHER:
+            return AnswerNeed.WORK if answer.sentence else AnswerNeed.SENTENCE
+        return None
 
 
 # %% weeks

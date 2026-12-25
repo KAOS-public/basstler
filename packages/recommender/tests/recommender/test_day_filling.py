@@ -45,7 +45,14 @@ from basstler.recommender.observations import (
 )
 from basstler.recommender.open_work import OpenWork
 from basstler.recommender.owner_settings import NewWorkRule
-from basstler.recommender.page_answers import QuestionKind
+from basstler.recommender.page_answers import (
+    NotNeededAnswer,
+    PageAnswers,
+    QuestionAnswer,
+    QuestionKind,
+    StillWantedOption,
+)
+from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgements,
@@ -53,12 +60,26 @@ from basstler.recommender.private_inputs import (
     Correction,
     Corrections,
     EvidenceBasis,
+    NeedStrength,
+    OccurrenceOrigin,
+    Preference,
+    PreferenceDirection,
+    Preferences,
+    Problem,
+    ProblemOccurrence,
+    Problems,
     SetAsideReason,
     WorkDone,
     WorkLog,
 )
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import RestRule, ShownDay, ShownDays
+from basstler.recommender.snoozed_work import (
+    ReturnCondition,
+    ReturnEvent,
+    SnoozedWork,
+    SnoozedWorks,
+)
 from basstler.recommender.work_order import PlacingReason
 from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import TaskKind, WaitingReason, WaitingWork
@@ -1073,3 +1094,279 @@ def test_what_waits_for_someone_else_is_listed_only_for_a_begun_review(
     )
 
     assert len(plan.entries) == count
+
+
+# %% work put off until something else happened
+
+
+def waiting_until(words: str, **fields: Any) -> SnoozedWorks:
+    """
+    :param words: What the owner wrote.
+    :param fields: What they confirmed since.
+    :return: That the poster stays away until then.
+    """
+    return SnoozedWorks(
+        works=(
+            SnoozedWork(
+                work=item_reference("poster"),
+                until=None,
+                reason="not now",
+                waits_for=words,
+                **fields,
+            ),
+        )
+    )
+
+
+SEEN_OPEN = Observations(
+    made_at=NOW,
+    works=(
+        open_on("menu-prices", number=7),
+        open_on("menu-colours", number=12),
+        ObservedWork(work=item_reference("prices-table"), title="prices-table"),
+    ),
+)
+"""
+Two open pull requests and an item without one.
+"""
+
+MENU_MERGED = ReturnCondition(
+    work=item_reference("menu-prices"), pull_request_number=7, event=ReturnEvent.MERGED
+)
+"""
+That the first of them is merged.
+"""
+
+ONLY_OWNER_CAN_TELL = ReturnCondition(event=ReturnEvent.ASKED)
+"""
+That the owner says so.
+"""
+
+
+@pytest.mark.parametrize(
+    ("words", "proposed"),
+    [
+        ("when #7 is in", MENU_MERGED),
+        ("After https://example.org/owner/repo/pull/7.", MENU_MERGED),
+        ("The menu with the prices has to be there.", MENU_MERGED),
+        (
+            "Once the prices table is there",
+            ReturnCondition(
+                work=item_reference("prices-table"), event=ReturnEvent.DONE
+            ),
+        ),
+        ("when #99 is in", ONLY_OWNER_CAN_TELL),
+        ("My talk with the printer.", ONLY_OWNER_CAN_TELL),
+        ("Something about prices.", ONLY_OWNER_CAN_TELL),
+    ],
+)
+def test_the_owner_is_asked_which_work_they_wait_for(
+    words: str, proposed: ReturnCondition
+):
+    """
+    The match is only proposed, and one shared word is no match.
+    """
+    plan = plan_day(
+        item("poster"),
+        knowledge=knowing(
+            "poster", snoozed=waiting_until(words), observations=SEEN_OPEN
+        ),
+    )
+
+    assert [
+        (question.kind, question.work, question.proof_text, question.returns_after)
+        for question in plan.questions
+        if question.kind is QuestionKind.WAITS_FOR
+    ] == [(QuestionKind.WAITS_FOR, item_reference("poster"), words, proposed)]
+    assert "poster" not in dict(listed(plan))
+
+
+def poster_after_menu(*, menu: ObservedWork) -> DayPlan:
+    """
+    :param menu: What the last look saw of the menu, which the owner said the poster
+        waits for.
+    :return: The day's list.
+    """
+    return plan_day(
+        item("poster"),
+        item("menu-prices"),
+        knowledge=knowing(
+            "poster",
+            "menu-prices",
+            snoozed=waiting_until("The menu.", returns_after=MENU_MERGED),
+            observations=Observations(made_at=NOW, works=(menu,)),
+        ),
+    )
+
+
+def test_what_other_work_waits_for_is_on_the_list_in_its_place():
+    """
+    It knows what waits, and the owner is not asked again.
+    """
+    plan = poster_after_menu(menu=open_on("menu-prices", number=7))
+
+    assert [
+        (entry.task.title, entry.task.titles_waiting) for entry in plan.entries
+    ] == [("menu-prices", ("poster",))]
+    assert QuestionKind.WAITS_FOR not in {question.kind for question in plan.questions}
+
+
+def test_work_returns_when_what_it_waited_for_is_over():
+    """
+    The end is read, no day is guessed.
+    """
+    (merged,) = ended("menu-prices")
+    plan = poster_after_menu(menu=merged)
+
+    assert [entry.task.title for entry in plan.entries] == ["poster"]
+
+
+def test_a_likely_end_brings_nothing_back():
+    """
+    It is asked about first.
+    """
+    (maybe_merged,) = ended("menu-prices", certainty=ObservationCertainty.LIKELY)
+    plan = poster_after_menu(menu=maybe_merged)
+
+    assert "poster" not in dict(listed(plan))
+
+
+# %% work the owner can do without
+
+
+NOT_NEEDED = NotNeededAnswer(
+    work=item_reference("lamp"),
+    day=MONDAY - timedelta(days=2),
+    words="It is only a convenience.",
+)
+"""
+The owner's word about the lamp.
+"""
+
+
+def with_lamp_problem(*days: date, strength: NeedStrength) -> OwnerKnowledge:
+    """
+    :param days: The days the problem the lamp solves was met.
+    :param strength: How much a solution was needed then.
+    :return: An owner who judged the lamp to help a lot, then said they need it little.
+    """
+    judged = benefit("lamp", size=BenefitSize.LOT, solved_problem_ids=("dark",))
+    return OwnerKnowledge(
+        benefits=BenefitJudgements(judgements=(judged,)),
+        problems=Problems(
+            problems=(
+                Problem(
+                    identifier="dark",
+                    statement="The desk is dark.",
+                    occurrences=tuple(
+                        ProblemOccurrence(
+                            day=day, strength=strength, origin=OccurrenceOrigin.REAL
+                        )
+                        for day in days
+                    ),
+                ),
+            )
+        ),
+        page_answers=PageAnswers(not_needed=(NOT_NEEDED,)),
+    )
+
+
+@pytest.mark.parametrize(
+    ("day", "strength", "is_listed"),
+    [
+        (NOT_NEEDED.day, NeedStrength.BLOCKED, False),
+        (MONDAY - timedelta(days=1), NeedStrength.WAS_THERE, False),
+        (MONDAY - timedelta(days=1), NeedStrength.BLOCKED, True),
+    ],
+    ids=["met before they said so", "there again", "stopped them since"],
+)
+def test_work_the_owner_can_do_without_returns_when_something_new_speaks_for_it(
+    day: date, strength: NeedStrength, is_listed: bool
+):
+    """
+    Until then it is off the list and judged to help little.
+    """
+    knowledge = with_lamp_problem(day, strength=strength)
+    plan = plan_day(item("lamp"), knowledge=knowledge)
+    (judged,) = knowledge.benefits_by_work_name[NOT_NEEDED.work_name]
+
+    assert bool(plan.entries) is is_listed
+    assert judged.size is (BenefitSize.LOT if is_listed else BenefitSize.LITTLE)
+
+
+# %% wishes without an end
+
+
+def wish(*, stated_on: date, last_day: date | None = None) -> Preference:
+    """
+    :param stated_on: The day the owner stated it.
+    :param last_day: The last day it holds, ``None`` until they change it.
+    :return: A wish for more teaching.
+    """
+    return Preference(
+        text="more teaching",
+        direction=PreferenceDirection.MORE,
+        focus_area_names=("teaching",),
+        stated_on=stated_on,
+        last_day=last_day,
+        page_answer=PageDocumentPath(
+            collection=PageCollection.PREFERENCES, identifier="more-teaching"
+        ),
+    )
+
+
+EIGHT_WEEKS_AGO = MONDAY - timedelta(weeks=8)
+"""
+The latest day a wish was stated on that is asked about.
+"""
+
+
+@pytest.mark.parametrize(
+    ("stated", "is_asked"),
+    [
+        (wish(stated_on=EIGHT_WEEKS_AGO), True),
+        (wish(stated_on=EIGHT_WEEKS_AGO + timedelta(days=1)), False),
+        (wish(stated_on=EIGHT_WEEKS_AGO, last_day=MONDAY), False),
+    ],
+    ids=["eight weeks", "a day less", "with an end"],
+)
+def test_a_wish_without_an_end_is_asked_about_after_eight_weeks(
+    stated: Preference, is_asked: bool
+):
+    """
+    One with an end takes care of itself.
+    """
+    plan = plan_day(knowledge=knowing(preferences=Preferences(preferences=(stated,))))
+
+    assert [question.preference_identifier for question in plan.questions] == (
+        ["more-teaching"] if is_asked else []
+    )
+
+
+@pytest.mark.parametrize("option", list(StillWantedOption))
+def test_a_wish_is_asked_about_once_and_ends_when_the_owner_drops_it(
+    option: StillWantedOption,
+):
+    """
+    Kept, it holds on without another question.
+    """
+    knowledge = knowing(
+        preferences=Preferences(preferences=(wish(stated_on=EIGHT_WEEKS_AGO),)),
+        page_answers=PageAnswers(
+            questions=(
+                QuestionAnswer(
+                    kind=QuestionKind.STILL_WANTED,
+                    option=option,
+                    title="more teaching",
+                    option_text=option,
+                    answered_at=NOW,
+                    preference_identifier="more-teaching",
+                ),
+            )
+        ),
+    )
+
+    assert plan_day(knowledge=knowledge).questions == ()
+    assert bool(knowledge.preferences_on(day=MONDAY)) is (
+        option is StillWantedOption.KEEP
+    )

@@ -148,7 +148,10 @@ def test_the_step_directly_before_counted_work_is_needed_first(work_name: str):
     Whether a plan or extra work says that the work waits.
     """
     assert reasons_of(work_name=work_name) == (
-        NeededFirst(waiting_title="Build in under a minute"),
+        NeededFirst(
+            waiting_name="owner/repo:toolbox/faster-build",
+            waiting_title="Build in under a minute",
+        ),
     )
 
 

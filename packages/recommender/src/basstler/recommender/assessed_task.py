@@ -40,7 +40,11 @@ from basstler.recommender.observations import (
 )
 from basstler.recommender.open_pull_request_task import OpenPullRequestTask
 from basstler.recommender.owner_settings import OwnerSettings
-from basstler.recommender.page_answers import PageAnswers
+from basstler.recommender.page_answers import (
+    NotNeededAnswer,
+    PageAnswers,
+    StillWantedOption,
+)
 from basstler.recommender.phd_problem import FinishedParts, PhdProblem, ServedParts
 from basstler.recommender.phd_work import PhdReason, PhdWork
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
@@ -53,6 +57,7 @@ from basstler.recommender.private_inputs import (
     Corrections,
     DescribedIssue,
     DescribedIssues,
+    NeedStrength,
     OccurrenceOrigin,
     Preference,
     Preferences,
@@ -64,7 +69,10 @@ from basstler.recommender.private_inputs import (
 )
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import Rest, RestRule, ShownDays
-from basstler.recommender.snoozed_work import SnoozedWorks
+from basstler.recommender.snoozed_work import (
+    SnoozedWork,
+    SnoozedWorks,
+)
 from basstler.recommender.work_ranker import JudgedTask
 from basstler.recommender.work_renames import WorkRenames
 from basstler.recommender.work_reference import (
@@ -73,7 +81,10 @@ from basstler.recommender.work_reference import (
     WorkReferenceText,
 )
 from basstler.recommender.work_state import WorkAims, WorkState
-from basstler.recommender.wording import CountedNoun
+from basstler.recommender.wording import (
+    CountedNoun,
+    FullDay,
+)
 from basstler.recommender.work_task import (
     TaskKind,
     WaitingWork,
@@ -188,6 +199,11 @@ class AssessedTask(Role[JudgedTask]):
     phd_reasons: tuple[PhdReason, ...] = ()
     """
     Why the task counts for the PhD, none when it does not.
+    """
+
+    titles_waiting: tuple[str, ...] = ()
+    """
+    What the owner put off until the task is over.
     """
 
     observed: ObservedWork | None = None
@@ -456,11 +472,11 @@ class AssessedTask(Role[JudgedTask]):
     def is_worth_listing(self) -> bool:
         """
         Whether the list may hold the task without asking first whom it helps: it helps
-        someone, or it is a review whose comments help nobody until they are sent.
+        someone, the owner waits for it, or it is a review whose comments help nobody
+        until they are sent.
         """
-        return self.is_known_useful or (
-            self.unsent_comment_count > 0 and not self.helps_nobody
-        )
+        is_wanted_now = self.unsent_comment_count > 0 or bool(self.titles_waiting)
+        return self.is_known_useful or (is_wanted_now and not self.helps_nobody)
 
     @property
     def helps_nobody(self) -> bool:
@@ -783,8 +799,47 @@ class OwnerKnowledge:
             for correction in self.corrections.corrections
         }
 
+    def preferences_on(self, *, day: date) -> tuple[Preference, ...]:
+        """
+        :param day: A day.
+        :return: The preferences that hold then, without those the owner ended when they
+            were asked.
+        """
+        return tuple(
+            preference
+            for preference in self.preferences.in_effect_on(day=day)
+            if preference.page_answer is None
+            or (
+                answer := self.page_answers.last_answer_about_preference(
+                    identifier=preference.page_answer.identifier
+                )
+            )
+            is None
+            or answer.option != StillWantedOption.DROP
+        )
+
     @cached_property
     def benefits_by_work_name(self) -> dict[str, tuple[BenefitJudgement, ...]]:
+        """
+        The judgements of each piece of work by its :attr:`~HasWorkReference.work_name`,
+        at most a little of what the owner said their work goes on without.
+        """
+        lowered = {
+            work_name: tuple(
+                benefit.at_most_little(
+                    reason=(
+                        f"You said on {FullDay(day=answer.day).text} that your work "
+                        f"goes on without it: \u201c{answer.words}\u201d"
+                    )
+                )
+                for benefit in self._judged_by_work_name.get(work_name, ())
+            )
+            for work_name, answer in self.not_needed_by_work_name.items()
+        }
+        return {**self._judged_by_work_name, **lowered}
+
+    @cached_property
+    def _judged_by_work_name(self) -> dict[str, tuple[BenefitJudgement, ...]]:
         """
         The judgements of each piece of work by its :attr:`~HasWorkReference.work_name`;
         one of :attr:`benefits` replaces what the extra work says of itself.
@@ -861,11 +916,16 @@ class OwnerKnowledge:
             return AbsenceReason.DONE
         if work_name in self._names_waiting_for_owner(day=day):
             return AbsenceReason.WAITS_FOR_OWNER
+        if work_name in self.not_needed_by_work_name:
+            return AbsenceReason.NOT_NEEDED
         snoozed = self.snoozed.last_about(work_name=work_name)
         if snoozed is not None and snoozed.holds_on(day=day):
-            if snoozed.until is None:
+            if snoozed.is_waiting and not self.is_awaited_over(put_off=snoozed):
+                return AbsenceReason.WAITS_FOR_OTHER_WORK
+            if snoozed.until is None and not snoozed.is_waiting:
                 return AbsenceReason.PUT_OFF_FOR_GOOD
-            return AbsenceReason.PUT_OFF
+            if snoozed.until is not None:
+                return AbsenceReason.PUT_OFF
         days_put_off = self.snoozed.count_days_put_off(
             work_name=work_name,
             after=self.page_answers.last_day_wanted(work_name=work_name),
@@ -873,6 +933,92 @@ class OwnerKnowledge:
         if days_put_off > self.most_days_put_off:
             return AbsenceReason.ASKED_ABOUT
         return self.aims.held_reason_of(work_name=work_name)
+
+    def is_over(self, *, work_name: str) -> bool:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: Whether the owner ended it, or it was seen to be merged or finished.
+        """
+        observed = self.observations.work_by_name.get(work_name)
+        return (
+            work_name in self.verdicts.by_work_name
+            or work_name in self.done_day_by_work_name
+            or self.aims.certain_end_of(work_name=work_name) is not None
+            or (
+                observed is not None
+                and observed.pull_request is not None
+                and observed.pull_request.was_merged
+            )
+        )
+
+    def is_awaited_over(self, *, put_off: SnoozedWork) -> bool:
+        """
+        :param put_off: Work put off until something else happened.
+        :return: Whether the other work the owner confirmed is over.
+        """
+        condition = put_off.returns_after
+        return (
+            condition is not None
+            and condition.work is not None
+            and self.is_over(
+                work_name=WorkReferenceText().caseless_name_of(reference=condition.work)
+            )
+        )
+
+    @cached_property
+    def names_waiting_by_awaited_name(self) -> dict[str, tuple[str, ...]]:
+        """
+        The work the owner put off until other work is over, by the name of that other
+        work; none once it is.
+        """
+        waiting: defaultdict[str, tuple[str, ...]] = defaultdict(tuple)
+        for work_name in dict.fromkeys(
+            put_off.work_name for put_off in self.snoozed.works
+        ):
+            condition = self.snoozed.last_about(work_name=work_name).returns_after
+            if condition is None or condition.work is None:
+                continue
+            awaited_name = WorkReferenceText().caseless_name_of(
+                reference=condition.work
+            )
+            if not self.is_over(work_name=awaited_name):
+                waiting[awaited_name] += (work_name,)
+        return dict(waiting)
+
+    @cached_property
+    def not_needed_by_work_name(self) -> dict[str, NotNeededAnswer]:
+        """
+        What the owner said their work goes on without and nothing spoke for since: no
+        problem it solves was met again, they never said that they want it after all.
+        """
+        solved_ids_by_name = {
+            work_name: {
+                problem_id
+                for benefit in benefits
+                for problem_id in benefit.solved_problem_ids
+            }
+            for work_name, benefits in self._judged_by_work_name.items()
+        }
+        needed_strengths = (NeedStrength.BLOCKED, NeedStrength.WOULD_HAVE_HELPED)
+        in_effect = {}
+        for answer in self.page_answers.not_needed:
+            solved_ids = solved_ids_by_name.get(answer.work_name, set())
+            wanted_on = self.page_answers.last_day_wanted(work_name=answer.work_name)
+            commitment = self.commitments.by_work_name.get(answer.work_name)
+            later_signs = (
+                wanted_on,
+                None if commitment is None else commitment.given_at.date(),
+                *(
+                    occurrence.day
+                    for problem in self.problems.problems
+                    if problem.identifier in solved_ids
+                    for occurrence in problem.real_occurrences
+                    if occurrence.strength in needed_strengths
+                ),
+            )
+            if all(sign is None or sign <= answer.day for sign in later_signs):
+                in_effect[answer.work_name] = answer
+        return in_effect
 
     @cached_property
     def done_day_by_work_name(self) -> dict[str, date]:
@@ -990,7 +1136,7 @@ class OwnerKnowledge:
             },
             self.preferences.file_name: [
                 PlanReferenceText().write(owned=plan)
-                for preference in self.preferences.in_effect_on(day=day)
+                for preference in self.preferences_on(day=day)
                 for plan in preference.plans
                 if PlanReferenceText().caseless_name_of(reference=plan)
                 not in plan_names
@@ -1263,7 +1409,11 @@ class OwnerKnowledge:
                 for problem in self.problems.problems
                 if problem.identifier in solved_problem_ids
             ),
-            preferences_in_effect=self.preferences.in_effect_on(day=day),
+            preferences_in_effect=self.preferences_on(day=day),
+            titles_waiting=tuple(
+                titles.get(name, name)
+                for name in self.names_waiting_by_awaited_name.get(work_name, ())
+            ),
             issue=self._issue_of(task=task),
             freed_work=self._freed_work_of(
                 task=task.associated_object, day=day, titles=titles

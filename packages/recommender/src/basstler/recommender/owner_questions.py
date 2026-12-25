@@ -11,6 +11,7 @@ from datetime import date
 
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
+from basstler.recommender.awaited_work import AwaitedWorkFinder
 from basstler.recommender.benefit_order import BenefitOrder
 from basstler.recommender.goal_outlook import GoalOutlook
 from basstler.recommender.goals import GoalState
@@ -18,6 +19,7 @@ from basstler.recommender.observations import ObservationCertainty
 from basstler.recommender.open_work import OpenWork
 from basstler.recommender.page_answers import QuestionKind
 from basstler.recommender.extra_work import ExtraWorkTask
+from basstler.recommender.snoozed_work import ReturnCondition, ReturnEvent
 from basstler.recommender.wording import FullDay
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.recommender.work_state import WorkState
@@ -71,6 +73,16 @@ class OwnerQuestion:
     Whether the proof shows that the whole of the work was merged where it ends up.
     """
 
+    returns_after: ReturnCondition | None = None
+    """
+    What work put off most likely waits for, ``None`` for any other question.
+    """
+
+    preference_identifier: str | None = None
+    """
+    The preference, ``None`` for a question about none.
+    """
+
 
 # %% all of them
 
@@ -117,15 +129,19 @@ class OwnerQuestions:
     How long the owner's plan may still call open what they did before they are asked.
     """
 
+    days_until_preference_is_asked: int = 56
+    """
+    How long a preference without an end holds before the owner is asked about it.
+    """
+
     def about_open_work(self, *, open_work: OpenWork) -> Iterator[OwnerQuestion]:
         """
         :param open_work: All the open work.
-        :return: What was learned from stopped work, what becomes of each aim that
-            passed or cannot be met, whether each undecided goal goes on, which work is
-            over, whether each day only a sentence names is real, then how the begun
-            piece that helps most of those not listed ends.
+        :return: Every question, those first whose answer changes today's or tomorrow's
+            list.
         """
         yield from self._about_missing_sentences(open_work=open_work)
+        yield from self._about_awaited_work()
         yield from self._about_passed_days()
         yield from self._about_aims_out_of_reach()
         for goal in self.knowledge.goals.goals:
@@ -143,7 +159,61 @@ class OwnerQuestions:
         yield from self._about_done_work()
         yield from self._about_ends(title_by_name=title_by_name)
         yield from self._about_days(title_by_name=title_by_name)
+        yield from self._about_preferences()
         yield from self._about_begun_piece()
+
+    def _about_awaited_work(self) -> Iterator[OwnerQuestion]:
+        """
+        :return: Which work each task waits for that the owner put off until something
+            else happened, with what they wrote; their word that it did where nothing
+            seen fits.
+        """
+        finder = AwaitedWorkFinder(knowledge=self.knowledge)
+        for task in self.tasks:
+            if task.absence_reason is not AbsenceReason.WAITS_FOR_OTHER_WORK:
+                continue
+            put_off = self.knowledge.snoozed.last_about(work_name=task.work_name)
+            if not put_off.lacks_condition:
+                continue
+            yield OwnerQuestion(
+                kind=QuestionKind.WAITS_FOR,
+                title=task.plain_title,
+                work=task.work_reference,
+                proof_text=put_off.waits_for,
+                returns_after=finder.proposal_for(put_off=put_off)
+                or ReturnCondition(event=ReturnEvent.ASKED),
+            )
+
+    def _about_preferences(self) -> Iterator[OwnerQuestion]:
+        """
+        :return: Whether each preference without an end still holds that was stated
+            :attr:`days_until_preference_is_asked` ago, once.
+        """
+        day = self.benefit_order.day
+        for preference in self.knowledge.preferences_on(day=day):
+            if (
+                preference.last_day is not None
+                or preference.stated_on is None
+                or preference.page_answer is None
+                or (day - preference.stated_on).days
+                < self.days_until_preference_is_asked
+            ):
+                continue
+            identifier = preference.page_answer.identifier
+            if (
+                self.knowledge.page_answers.last_answer_about_preference(
+                    identifier=identifier
+                )
+                is None
+            ):
+                yield OwnerQuestion(
+                    kind=QuestionKind.STILL_WANTED,
+                    title=preference.text,
+                    preference_identifier=identifier,
+                    proof_text=(
+                        f"You said so on {FullDay(day=preference.stated_on).text}."
+                    ),
+                )
 
     def _about_passed_days(self) -> Iterator[OwnerQuestion]:
         """

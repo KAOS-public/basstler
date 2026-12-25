@@ -22,6 +22,16 @@ class AbsenceReason(StrEnum):
     It was put off without a day to come back on.
     """
 
+    WAITS_FOR_OTHER_WORK = "you put it off until something else is over"
+    """
+    It comes back once that was read, or the owner says so.
+    """
+
+    NOT_NEEDED = "you said that your work goes on without it"
+    """
+    It comes back when something new speaks for it.
+    """
+
     ASKED_ABOUT = "you put it off several times and are asked whether you still want it"
     """
     It stays away until the question is answered.

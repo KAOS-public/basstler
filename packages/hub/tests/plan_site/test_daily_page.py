@@ -41,6 +41,7 @@ from basstler.recommender.owner_settings import (
     OwnerSettings,
     PhdScopeSetting,
     ToolsMostShare,
+    SettingIdentifier,
 )
 from basstler.recommender.page_answers import (
     DecisionOption,
@@ -49,6 +50,8 @@ from basstler.recommender.page_answers import (
     GoalCannotBeMetOption,
     GoalPassedOption,
     QuestionKind,
+    StillWantedOption,
+    WaitsForOption,
 )
 from basstler.recommender.noted_work import CountOrigin
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
@@ -84,7 +87,17 @@ from basstler.recommender.private_inputs import (
     ProblemOccurrence,
     Problems,
     SetAsideReason,
+    Preference,
+    PreferenceDirection,
+    Preferences,
 )
+from basstler.recommender.snoozed_work import (
+    ReturnCondition,
+    ReturnEvent,
+    SnoozedWork,
+    SnoozedWorks,
+)
+from basstler.github.repository import Repository
 from basstler.recommender.shown_days import ShownDay, ShownDays
 from basstler.recommender.work_findings import (
     FindingBasis,
@@ -756,6 +769,24 @@ BEGUN_WORK = raised(
 How begun work ends.
 """
 
+AWAITED_WORK = raised(
+    QuestionKind.WAITS_FOR,
+    "owner/repo:thesis/evaluation-chapter",
+    proof_text="after the build",
+    returns_after=ReturnCondition(
+        work=ItemReference(
+            plan_id="toolbox",
+            item_identifier="faster-build",
+            notes_repository=Repository(owner="owner", name="repo"),
+        ),
+        pull_request_number=41,
+        event=ReturnEvent.MERGED,
+    ),
+)
+"""
+Which work the chapter waits for, with the one that fits.
+"""
+
 OTHER_BEGUN_WORK = raised(
     QuestionKind.FINISH_OR_CLOSE, "owner/repo:toolbox/old-importer"
 )
@@ -1069,6 +1100,14 @@ def test_a_question_shows_what_was_seen(mornings: AskingMornings):
                 EndingOption.FINISH: AnswerNeed.DAY,
                 EndingOption.CLOSE: AnswerNeed.SENTENCE,
                 EndingOption.LATER: None,
+            },
+        ),
+        (
+            AWAITED_WORK,
+            {
+                WaitsForOption.YES: None,
+                WaitsForOption.ANOTHER: AnswerNeed.SENTENCE,
+                WaitsForOption.DAY: AnswerNeed.DAY,
             },
         ),
     ],
@@ -1685,3 +1724,135 @@ def test_an_entry_says_what_to_do_first_and_what_waits_for_it(making: PageMaking
     assert [waiting.title for waiting in decision.needed_first_for] == [
         "Write the evaluation chapter"
     ]
+
+
+# %% work put off until something else happened
+
+
+def test_the_owner_is_shown_which_work_they_seem_to_wait_for(mornings: AskingMornings):
+    """
+    Their own words, the work proposed as the first link, and the condition itself.
+    """
+    [asked] = mornings.ask(AWAITED_WORK, day=MONDAY).values()
+
+    assert AWAITED_WORK.proof_text in asked.text
+    assert asked.proof is None
+    assert asked.returns_after == AWAITED_WORK.returns_after
+    assert asked.links[0].title == "Cache the simulator's build"
+    assert [option.key for option in asked.options if option.recommended] == [
+        WaitsForOption.YES
+    ]
+
+
+def test_without_a_match_the_owner_says_when_it_is_time(mornings: AskingMornings):
+    """
+    Nothing is recommended, because nothing was seen.
+    """
+    unknown = replace(
+        AWAITED_WORK, returns_after=ReturnCondition(event=ReturnEvent.ASKED)
+    )
+    [asked] = mornings.ask(unknown, day=MONDAY).values()
+
+    assert [option.key for option in asked.options] == [
+        WaitsForOption.YES,
+        WaitsForOption.LATER,
+        WaitsForOption.ANOTHER,
+        WaitsForOption.DAY,
+    ]
+    assert not any(option.recommended for option in asked.options)
+
+
+def test_an_entry_other_work_waits_for_says_so_first(making: PageMaking):
+    """
+    With the title of the work the owner put off.
+    """
+    awaited = next(
+        entry
+        for entry in making.daily_list.entries
+        if isinstance(entry.work, ItemReference)
+    )
+    SnoozedWorks(
+        works=(
+            SnoozedWork(
+                work=AWAITED_WORK.work,
+                until=None,
+                reason="not now",
+                waits_for="after that",
+                returns_after=ReturnCondition(
+                    work=awaited.work, event=ReturnEvent.DONE
+                ),
+            ),
+        )
+    ).write_to(folder=making.private)
+    making.make()
+    entry = next(entry for entry in making.entries if entry.work == awaited.work)
+
+    assert entry.reasons[0] == ShownReason(
+        text="You said “Write the evaluation chapter” waits for it.",
+        basis=EvidenceBasis.OPINION,
+    )
+
+
+# %% wishes
+
+
+@pytest.mark.parametrize(
+    ("direction", "area_name", "setting"),
+    [
+        (PreferenceDirection.LESS, "thesis", SettingIdentifier.PHD_LEAST_SHARE),
+        (PreferenceDirection.MORE, "tooling", SettingIdentifier.TOOLS_MOST_SHARE),
+        (PreferenceDirection.MORE, "thesis", None),
+        (PreferenceDirection.LESS, "tooling", None),
+    ],
+)
+def test_a_wish_a_share_holds_back_names_the_setting(
+    making: PageMaking,
+    direction: PreferenceDirection,
+    area_name: str,
+    setting: SettingIdentifier | None,
+):
+    """
+    The PhD is behind its least share, and the own tools have used up their most.
+    """
+    for file in DailyListDataset.COUNTED_INPUTS.value.iterdir():
+        shutil.copy(file, making.private)
+    SnoozedWorks().write_to(folder=making.private)
+    path = PageDocumentPath(collection=PageCollection.PREFERENCES, identifier="wish")
+    Preferences(
+        preferences=(
+            Preference(
+                text="A wish.",
+                direction=direction,
+                focus_area_names=(area_name,),
+                stated_on=MONDAY,
+                last_day=None,
+                page_answer=path,
+            ),
+        )
+    ).write_to(folder=making.private)
+    making.make(day=date(2030, 1, 24))
+
+    assert [
+        (held.preference, held.setting) for held in making.today.preferences_held_back
+    ] == ([] if setting is None else [(path.identifier, setting)])
+
+
+def test_a_wish_without_an_end_is_asked_about_on_the_page(mornings: AskingMornings):
+    """
+    An answer once given is not asked for again.
+    """
+    question = replace(
+        raised(QuestionKind.STILL_WANTED, "More teaching"),
+        goal_identifier=None,
+        preference_identifier="more-teaching",
+        proof_text="You said so on 26 November 2029.",
+    )
+    [(identifier, asked)] = mornings.ask(question, day=MONDAY).items()
+    mornings.answer(identifier=identifier, option=StillWantedOption.KEEP, day=MONDAY)
+
+    assert asked.preference == "more-teaching"
+    assert [option.key for option in asked.options] == [
+        StillWantedOption.KEEP,
+        StillWantedOption.DROP,
+    ]
+    assert mornings.ask(question, day=MONDAY + timedelta(days=1)) == {}

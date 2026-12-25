@@ -103,6 +103,8 @@ WORDS_BY_LEFT_OUT_REASON: dict[LeftOutReason, str] = {
     WaitingReason.BLOCKER: "held up by something else",
     AbsenceReason.PUT_OFF: "put off by you",
     AbsenceReason.PUT_OFF_FOR_GOOD: "put off by you for good",
+    AbsenceReason.WAITS_FOR_OTHER_WORK: "put off by you until something else is over",
+    AbsenceReason.NOT_NEEDED: "not needed, as you said",
     AbsenceReason.ASKED_ABOUT: "put off so often that you are asked about it",
     AbsenceReason.DONE: "done, as you said",
     AbsenceReason.WAITS_FOR_OWNER: "waiting for something else you do first",

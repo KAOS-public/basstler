@@ -30,6 +30,7 @@ from basstler.recommender.private_inputs import (
     BenefitSize,
     EvidenceBasis,
 )
+from basstler.recommender.snoozed_work import ReturnCondition
 from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_order import OrderStrategy, PlacingReason
 from basstler.recommender.work_reference import WorkNamedInFile
@@ -294,6 +295,16 @@ class ListedQuestion(ValidatedJSONModel):
     Whether the proof shows that the whole of the work was merged where it ends up.
     """
 
+    returns_after: ReturnCondition | None = None
+    """
+    What work put off most likely waits for, ``None`` for any other question.
+    """
+
+    preference_identifier: str | None = None
+    """
+    The preference, ``None`` for a question about none.
+    """
+
     @classmethod
     def from_question(cls, *, question: OwnerQuestion) -> ListedQuestion:
         """
@@ -309,6 +320,8 @@ class ListedQuestion(ValidatedJSONModel):
             proof_text=question.proof_text,
             proof_url=question.proof_url,
             is_landing_proven=question.is_landing_proven,
+            returns_after=question.returns_after,
+            preference_identifier=question.preference_identifier,
         )
 
 

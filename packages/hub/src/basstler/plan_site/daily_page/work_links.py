@@ -14,7 +14,7 @@ from basstler.plan.dependencies import ItemReference
 from basstler.plan_site.daily_page.facts import PageFacts, PageSection
 from basstler.recommender.observations import ObservationCertainty, ObservedWork
 from basstler.recommender.page_documents import LinkKind, NamedWork, PageLink
-from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.page_words import WORDS_BY_LEFT_OUT_REASON
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.wording import PlainDay
 from basstler.recommender.work_reference import (
@@ -23,18 +23,6 @@ from basstler.recommender.work_reference import (
     WorkReference,
     WorkReferenceText,
 )
-
-WORDS_BY_END: dict[SetAsideReason, str] = {
-    SetAsideReason.FINISHED: "finished",
-    SetAsideReason.SUPERSEDED: "replaced by other work",
-    SetAsideReason.DONE_ELSEWHERE: "done elsewhere",
-    SetAsideReason.HANDED_OVER: "handed over",
-    SetAsideReason.DEFERRED: "put off by its plan",
-    SetAsideReason.NOT_MINE: "not yours to do",
-}
-"""
-How work whose end was seen stands.
-"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -142,7 +130,7 @@ class WorkLinks:
         :return: How far it is, in words.
         """
         if observed.end is not None:
-            word = WORDS_BY_END[observed.end.state]
+            word = WORDS_BY_LEFT_OUT_REASON[observed.end.state]
             if observed.end.certainty is ObservationCertainty.LIKELY:
                 return f"maybe {word}"
             return word

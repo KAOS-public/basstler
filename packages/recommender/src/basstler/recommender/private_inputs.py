@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date
 from enum import StrEnum
 from functools import cached_property
@@ -541,6 +541,17 @@ class BenefitJudgement(NamedPolicyEntry, HasWorkReference):
     def distinguishing_name(self) -> str:
         return f"{self.work_name} for {self.beneficiary.value}"
 
+    def at_most_little(self, *, reason: str) -> Self:
+        """
+        :param reason: What the owner said against it.
+        :return: The judgement with its size lowered to little at most.
+        """
+        if self.size in (BenefitSize.LITTLE, BenefitSize.NONE):
+            return self
+        return replace(
+            self, size=BenefitSize.LITTLE, basis=EvidenceBasis.OPINION, reason=reason
+        )
+
     @property
     def may_know_outcome(self) -> bool:
         """
@@ -715,17 +726,31 @@ class StatedPreference(HasPageAnswer):
     Whether matching work moves up or down.
     """
 
-    last_day: Annotated[date, CalendarDayText()]
+    last_day: Annotated[date | None, CalendarDayText()]
     """
-    The last day the preference has an effect.
+    The last day the preference has an effect, ``None`` until the owner changes it.
     """
+
+    stated_on: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = field(
+        default=None, kw_only=True
+    )
+    """
+    The day the owner said so, ``None`` when nothing tells.
+    """
+
+    def holds_on(self, *, day: date) -> bool:
+        """
+        :param day: A day.
+        :return: Whether it has not ended by then.
+        """
+        return self.last_day is None or day <= self.last_day
 
     def ended_by(self, *, day: date) -> Self:
         """
         :param day: A day.
         :return: The preference with no effect after that day.
         """
-        return replace(self, last_day=min(self.last_day, day))
+        return replace(self, last_day=min(self.last_day or day, day))
 
 
 class Preference(StatedPreference):
@@ -803,7 +828,9 @@ class Preferences(
         :return: The preferences that have not ended by then.
         """
         return tuple(
-            preference for preference in self.preferences if day <= preference.last_day
+            preference
+            for preference in self.preferences
+            if preference.holds_on(day=day)
         )
 
 

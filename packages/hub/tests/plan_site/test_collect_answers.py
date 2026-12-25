@@ -308,6 +308,160 @@ def test_not_now_puts_work_off(collected: AnsweredFiles):
     assert until_by_answer["build-not-now"][0] == date(2030, 1, 28)
 
 
+FIGURES_WORK = work_named("owner/repo:thesis/figure-script")
+"""
+The work an answer puts off.
+"""
+
+
+def not_now(**detail: Any) -> dict[str, dict[str, Any]]:
+    """
+    :param detail: Until when the figures are put off.
+    :return: The page with that one answer.
+    """
+    answer = DOCUMENTS["feedback/figures-not-now"] | {"detail": detail}
+    return {
+        "recommendations/figure-script": DOCUMENTS["recommendations/figure-script"],
+        "feedback/figures-not-now": answer,
+    }
+
+
+def test_work_put_off_until_something_happened_gets_no_guessed_day(page: PageFolder):
+    """
+    The words are kept to be asked about.
+    """
+    [put_off] = page.collect(
+        not_now(until="after", after="The menu is merged.")
+    ).snoozed.works
+
+    assert (put_off.work, put_off.until) == (FIGURES_WORK, None)
+    assert put_off.waits_for == "The menu is merged."
+    assert put_off.returns_after is None
+
+
+def test_work_is_put_off_until_the_day_chosen(page: PageFolder):
+    """
+    Any day of the date field.
+    """
+    [put_off] = page.collect(not_now(until="day", untilDay="2030-03-05")).snoozed.works
+
+    assert put_off.until == date(2030, 3, 5)
+
+
+MENU_MERGED = {
+    "work": "owner/repo:toolbox/menu",
+    "pull_request_number": 41,
+    "event": "merged",
+}
+"""
+The end of other work, as a question proposes it.
+"""
+
+
+def waiting_question(**fields: Any) -> dict[str, dict[str, Any]]:
+    """
+    :param fields: What the question proposes.
+    :return: The question which work the figures wait for.
+    """
+    return {
+        "questions/waits": {
+            "day": "2030-01-21",
+            "order": 1,
+            "kind": "waits_for",
+            "title": "Draw the figures",
+            "text": "Right?",
+            "options": [
+                {"key": key, "text": key} for key in ("yes", "another", "day", "later")
+            ],
+            "note_allowed": True,
+            "work": "owner/repo:thesis/figure-script",
+            "asked_on": "2030-01-21",
+            **fields,
+        }
+    }
+
+
+@pytest.mark.parametrize(
+    ("proposal", "option", "fields", "held"),
+    [
+        (MENU_MERGED, "yes", {}, {"returns_after": MENU_MERGED}),
+        ({"event": "asked"}, "yes", {}, {"until": "2030-01-21"}),
+        (MENU_MERGED, "day", {"day": "2030-02-04"}, {"until": "2030-02-04"}),
+        (
+            MENU_MERGED,
+            "another",
+            {"note": "The colours."},
+            {"waits_for": "The colours."},
+        ),
+    ],
+    ids=["the right work", "it happened", "a day instead", "other work"],
+)
+def test_the_owner_says_what_put_off_work_waits_for(
+    page: PageFolder,
+    proposal: dict[str, Any],
+    option: str,
+    fields: dict[str, Any],
+    held: dict[str, Any],
+):
+    """
+    Their last word on it holds, whatever they wrote with the button.
+    """
+    files = page.collect(
+        not_now(until="after", after="The menu is merged.")
+        | waiting_question(returns_after=proposal)
+        | answered("waits", option, hour=9, **fields)
+    )
+    last = files.snoozed.last_about(
+        work_name=WorkReferenceText().caseless_name_of(reference=FIGURES_WORK)
+    ).to_json()
+    nothing = {"until": None}
+
+    assert {
+        key: last[key] for key in ("until", "waits_for", "returns_after") if key in last
+    } == nothing | held
+
+
+@pytest.mark.parametrize("option", ["another", "day"])
+def test_an_answer_that_names_nothing_leaves_work_put_off(
+    page: PageFolder, option: str
+):
+    """
+    Other work without its name, and a day without one, change nothing.
+    """
+    documents = not_now(until="after", after="The menu is merged.") | waiting_question(
+        returns_after=MENU_MERGED
+    )
+    before = page.collect(documents).snoozed
+
+    assert page.collect(documents | answered("waits", option)).snoozed == before
+
+
+@pytest.mark.parametrize(
+    ("detail", "is_not_needed"),
+    [
+        ({"strength": "was_there", "instead": "It is only a convenience."}, True),
+        ({"strength": "was_there", "note": "I didn\u2019t need it."}, True),
+        ({"strength": "was_there", "instead": "I looked at the old one."}, False),
+        ({"strength": "blocked", "instead": "I went on without it."}, False),
+    ],
+)
+def test_work_used_only_because_it_was_there_is_said_to_be_little_needed(
+    page: PageFolder, detail: dict[str, Any], is_not_needed: bool
+):
+    """
+    Only where the owner's words say so, and never when it stopped them.
+    """
+    answer = DOCUMENTS["feedback/figures-not-now"] | {
+        "action": "needed",
+        "detail": detail,
+    }
+    files = page.collect(not_now() | {"feedback/figures-needed": answer})
+
+    assert [given.work for given in files.page_answers.not_needed] == (
+        [FIGURES_WORK] if is_not_needed else []
+    )
+
+
 def test_done_work_goes_into_the_work_log_for_each_of_its_areas(
     collected: AnsweredFiles,
 ):
@@ -380,6 +534,28 @@ def test_a_wish_for_an_area_of_the_page_names_the_policys(collected: AnsweredFil
         "more-thesis": (("thesis",), PreferenceDirection.MORE, date(2030, 2, 28)),
         "ended-early": (("teaching",), PreferenceDirection.LESS, date(2030, 1, 20)),
     }
+
+
+@pytest.mark.parametrize("until", [{}, {"until": None}, {"until": ""}])
+def test_a_wish_without_an_end_holds_until_it_is_changed(
+    page: PageFolder, until: dict[str, Any]
+):
+    """
+    Whichever way the page leaves the last day out.
+    """
+    wish = {
+        key: given
+        for key, given in DOCUMENTS["preferences/more-thesis"].items()
+        if key != "until"
+    }
+    files = page.collect({"preferences/more-thesis": wish | until})
+    [held] = [
+        preference
+        for preference in files.preferences.in_effect_on(day=date(2035, 1, 1))
+        if preference.page_answer is not None
+    ]
+
+    assert (held.last_day, held.stated_on) == (None, MONDAY)
 
 
 def test_a_wish_for_no_area_waits_for_a_reader(collected: AnsweredFiles):

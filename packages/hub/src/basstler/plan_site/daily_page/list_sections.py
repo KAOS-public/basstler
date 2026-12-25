@@ -17,8 +17,8 @@ from basstler.plan_site.daily_page.facts import PageSection
 from basstler.plan_site.daily_page.knowledge_sections import SettingsSection
 from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.recommender.counted_work import CountedWork
-from basstler.recommender.day_plan import HiddenReason, LeftOutReason
-from basstler.recommender.owner_settings import ShareCounts
+from basstler.recommender.day_plan import HiddenReason, LeftOutReason, ListingReason
+from basstler.recommender.owner_settings import SettingIdentifier, ShareCounts
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS
 from basstler.recommender.noted_work import CountOrigin, CountedPiece
 from basstler.recommender.open_work import OpenWork
@@ -29,6 +29,7 @@ from basstler.recommender.page_documents import (
     CountedWords,
     FactSource,
     FeedbackDocument,
+    HeldBackPreference,
     NamedWork,
     PageLink,
     RecommendationDocument,
@@ -37,9 +38,13 @@ from basstler.recommender.page_documents import (
     TodayDocument,
 )
 from basstler.recommender.page_export import LIST_DOCUMENT
-from basstler.recommender.page_words import WORDS_BY_LEFT_OUT_REASON
+from basstler.recommender.page_words import (
+    OWN_TOOLS_WORD,
+    PHD_WORD,
+    WORDS_BY_LEFT_OUT_REASON,
+)
 from basstler.recommender.phd_work import NeededFirst
-from basstler.recommender.private_inputs import Beneficiary
+from basstler.recommender.private_inputs import Beneficiary, PreferenceDirection
 from basstler.recommender.wording import PlainDay
 from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_state import WorkState
@@ -289,6 +294,7 @@ class TodaySection(PageSection):
                 shares=tuple(self._shares()),
                 share_counts=self._counted.counts,
                 half_finished=self._half_finished,
+                preferences_held_back=tuple(self._preferences_held_back()),
                 counted=self._counted_words,
                 sources=self._sources,
                 findings=daily_list.plain_findings[: self.most_findings],
@@ -326,6 +332,52 @@ class TodaySection(PageSection):
             ],
             most=self.most_left_out_links,
         )
+
+    def _preferences_held_back(self) -> Iterator[HeldBackPreference]:
+        """
+        :return: Each wish for more of the area with a most share while that is used
+            up, and each for less of the one with a least share while that is behind.
+        """
+        policy = self.facts.settled_policy
+        ledger = self.facts.ledger
+        for preference in self.facts.knowledge.preferences_on(day=self.facts.day):
+            if preference.page_answer is None:
+                continue
+            identifier = preference.page_answer.identifier
+            capped, leading = policy.capped_target, policy.leading_target
+            if (
+                preference.direction is PreferenceDirection.MORE
+                and capped is not None
+                and capped.focus_area_name in preference.focus_area_names
+                and HiddenReason.AREA_AT_MOST_SHARE in self.facts.daily_list.hidden
+            ):
+                most = ledger.most_points_of(area_name=capped.focus_area_name)
+                yield HeldBackPreference(
+                    preference=identifier,
+                    text=(
+                        f"Your {OWN_TOOLS_WORD} may take at most {most:g} points this "
+                        "week, so more of them has no room."
+                    ),
+                    setting=SettingIdentifier.TOOLS_MOST_SHARE,
+                )
+            if (
+                preference.direction is PreferenceDirection.LESS
+                and leading is not None
+                and leading.focus_area_name in preference.focus_area_names
+                and any(
+                    entry.listed_because is ListingReason.AREA_BEHIND_LEAST_SHARE
+                    for entry in self.facts.daily_list.entries
+                )
+            ):
+                least = ledger.least_points_of(area_name=leading.focus_area_name)
+                yield HeldBackPreference(
+                    preference=identifier,
+                    text=(
+                        f"Your {PHD_WORD} should take at least {least:g} points this "
+                        "week and is behind, so it still comes first."
+                    ),
+                    setting=SettingIdentifier.PHD_LEAST_SHARE,
+                )
 
     @property
     def _half_finished(self) -> tuple[PageLink, ...]:

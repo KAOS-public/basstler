@@ -73,6 +73,7 @@ class EntryReasons:
         reasons = {
             reason.text: reason
             for reason in (
+                *self._waiting_reasons(),
                 *self._find_out_reasons(),
                 *self._deadline_reasons(),
                 *self._named_day_reasons(),
@@ -98,6 +99,16 @@ class EntryReasons:
         What is known of the entry's work, ``None`` when no plan, issue or file has it.
         """
         return self.facts.task_of(work=self.entry.work)
+
+    def _waiting_reasons(self) -> Iterator[ShownReason]:
+        """
+        :return: The work the owner put off until this is over.
+        """
+        for title in () if self._task is None else self._task.titles_waiting:
+            yield ShownReason(
+                text=f"You said \u201c{title}\u201d waits for it.",
+                basis=EvidenceBasis.OPINION,
+            )
 
     def _find_out_reasons(self) -> Iterator[ShownReason]:
         """

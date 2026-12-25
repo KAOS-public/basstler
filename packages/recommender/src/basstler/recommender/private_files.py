@@ -19,6 +19,7 @@ from basstler.recommender.noted_work import WorkNote, WorkNotes
 from basstler.recommender.owner_settings import OwnerSetting, OwnerSettings
 from basstler.recommender.page_answers import (
     FindingAnswer,
+    NotNeededAnswer,
     PageAnswers,
     PlaceAnswer,
     QuestionAnswer,
@@ -259,6 +260,7 @@ class AnsweredFiles:
             *self.comparisons.undecided,
             *self.snoozed.works,
             *self.page_answers.places,
+            *self.page_answers.not_needed,
             *self.page_answers.questions,
             *self.page_answers.findings,
             *self.commitments.works,
@@ -308,6 +310,9 @@ class AnsweredFiles:
             page_answers=PageAnswers(
                 places=answered.brought_into(
                     records=self.page_answers.places, kind=PlaceAnswer
+                ),
+                not_needed=answered.brought_into(
+                    records=self.page_answers.not_needed, kind=NotNeededAnswer
                 ),
                 questions=answered.brought_into(
                     records=self.page_answers.questions, kind=QuestionAnswer
@@ -483,4 +488,5 @@ class AnsweredFiles:
             text=stated.text,
             direction=stated.direction,
             last_day=stated.last_day,
+            stated_on=stated.stated_on,
         )

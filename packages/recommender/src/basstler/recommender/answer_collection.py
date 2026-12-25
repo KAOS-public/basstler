@@ -33,11 +33,14 @@ from basstler.recommender.page_answers import (
     FindingAnswer,
     FindingVerdict,
     FinishedOption,
+    NotNeededAnswer,
+    NotNeededWord,
     PlaceAnswer,
     QuestionAnswer,
     QuestionKind,
     RightPlace,
     StillWantedOption,
+    WaitsForOption,
 )
 from basstler.recommender.page_document import (
     HasPageAnswer,
@@ -87,7 +90,10 @@ from basstler.recommender.private_inputs import (
     WorkDoneWithoutArea,
 )
 from basstler.recommender.shown_days import ShownDays, ShownEntry
-from basstler.recommender.snoozed_work import SnoozedWork
+from basstler.recommender.snoozed_work import (
+    ReturnEvent,
+    SnoozedWork,
+)
 from basstler.recommender.work_reference import (
     WorkNamedInFile,
     WorkReference,
@@ -621,12 +627,13 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         :param document: What it holds.
         :param entry: The entry it is about.
         :return: That the one problem the work is judged to solve was met, else one of
-            the work's own; the work itself earns nothing by it.
+            the work's own; the work itself earns nothing by it, and it helps less when
+            the owner wrote that they can do without it.
         """
         detail = document.detail
         solved = self.context.solved_problem_ids_of(work=entry.work)
         own = PageDocumentPath.of_work(collection=path.collection, work=entry.work)
-        return self.occurrence_reading(
+        met = self.occurrence_reading(
             problem_id=(
                 solved[0]
                 if len(solved) == 1
@@ -647,6 +654,25 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
                 strength=detail.strength, cost=detail.cost
             ),
         )
+        written = " ".join(
+            filter(None, (detail.instead, detail.doing, detail.note))
+        ).strip()
+        if detail.strength is not NeedStrength.WAS_THERE or not NotNeededWord.is_in(
+            text=written
+        ):
+            return met
+        return replace(
+            met,
+            explanation=f"{met.explanation}; counts as little needed, as you said",
+            records=(
+                NotNeededAnswer(
+                    work=entry.work,
+                    day=document.day,
+                    words=written,
+                    page_answer=path,
+                ),
+            ),
+        )
 
     def _read_not_now(
         self,
@@ -659,7 +685,8 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         :param path: The answer.
         :param document: What it holds.
         :param entry: The entry it is about.
-        :return: That the work stays away until a day, the settings' when it names none.
+        :return: That the work stays away until a day, the settings' when it names none,
+            or until what the owner wrote happened.
         """
         detail = document.detail
         until = detail.until_day or document.day + timedelta(
@@ -668,22 +695,31 @@ class FeedbackReader(ProblemReader[FeedbackDocument]):
         reason = "; ".join(
             filter(None, (detail.after and f"after: {detail.after}", detail.note))
         )
+        is_after_something = (
+            detail.until is PutOffUntil.AFTER or detail.until_day is None
+        )
+        waits_for = (detail.after or "").strip() or None if is_after_something else None
+        has_no_day = waits_for is not None or detail.until is PutOffUntil.NEVER
         snoozed = SnoozedWork(
             work=entry.work,
-            until=None if detail.until is PutOffUntil.NEVER else until,
+            until=None if has_no_day else until,
             reason=reason,
+            waits_for=waits_for,
             put_off_on=document.day,
             put_off_at=document.last_change,
             page_answer=path,
         )
+        if waits_for is not None:
+            explanation = (
+                f"stays off the list until {waits_for!r}; you are asked which work "
+                "that is"
+            )
+        elif snoozed.until is None:
+            explanation = "stays off every list"
+        else:
+            explanation = f"stays off the list until {snoozed.until}"
         return AnswerReading(
-            use=AnswerUse.USED,
-            explanation=(
-                "stays off every list"
-                if snoozed.until is None
-                else f"stays off the list until {snoozed.until}"
-            ),
-            records=(snoozed,),
+            use=AnswerUse.USED, explanation=explanation, records=(snoozed,)
         )
 
     def _read_wrong_rank(
@@ -789,18 +825,17 @@ class PreferenceReader(AnswerReader[PreferenceDocument]):
             return AnswerReading.refused(
                 explanation=f"{document.direction!r} is neither more nor less"
             )
-        if document.until is None:
-            return AnswerReading.refused(explanation="it names no last day")
+        changed_on = self.context.day_of(moment=document.last_change)
         stated = StatedPreference(
             text=document.text,
             direction=document.direction,
             last_day=document.until,
+            stated_on=changed_on,
             page_answer=path,
         )
         if document.ended:
-            changed_on = self.context.day_of(moment=document.last_change)
             stated = stated.ended_by(day=changed_on - timedelta(days=1))
-        until = f"has an effect until {stated.last_day}"
+        until = f"has an effect until {stated.last_day or 'you change it'}"
         area_name = AreaWords(policy=self.context.policy).area_named(word=document.area)
         if area_name is None:
             missing = f"no area {document.area!r}" if document.area else "no area"
@@ -820,6 +855,7 @@ class PreferenceReader(AnswerReader[PreferenceDocument]):
                     text=stated.text,
                     direction=stated.direction,
                     last_day=stated.last_day,
+                    stated_on=stated.stated_on,
                     focus_area_names=(area_name,),
                     page_answer=path,
                 ),
@@ -954,6 +990,7 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
             work=question.work,
             goal_identifier=question.goal,
             about_day=question.about_day,
+            preference_identifier=question.preference,
             new_day=document.day,
             note=document.note,
             page_answer=path,
@@ -962,6 +999,8 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
             answer=document,
             answered_on=self.context.day_of(moment=document.last_change),
         )
+        if question.work is not None and question.kind is QuestionKind.WAITS_FOR:
+            return self._waiting(question=question, answer=answer, need=need)
         if need is AnswerNeed.DAY:
             return self._asking_for_day(question=question, answer=answer)
         if need is AnswerNeed.SENTENCE and question.work is None:
@@ -1013,6 +1052,62 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
             answer=answer,
             day=question.proposed_day,
             origin="proposed, since you chose no other",
+        )
+
+    def _waiting(
+        self,
+        *,
+        question: QuestionDocument,
+        answer: QuestionAnswer,
+        need: AnswerNeed | None,
+    ) -> AnswerReading:
+        """
+        :param question: What work put off waits for.
+        :param answer: The answer.
+        :param need: What the answer lacks, ``None`` for nothing.
+        :return: The work put off until the event the question proposed, until the end
+            of the work the note names, which is asked about again, or until the day.
+        """
+        if need is AnswerNeed.DAY:
+            return self._asking_for_day(question=question, answer=answer)
+        if need is AnswerNeed.SENTENCE:
+            return AnswerReading.refused(
+                explanation="write which work you mean; until then nothing changes"
+            )
+        put_off = SnoozedWork(
+            work=answer.work,
+            until=None,
+            reason=answer.option_text,
+            put_off_at=answer.answered_at,
+            page_answer=answer.page_answer,
+        )
+        condition = question.returns_after
+        is_told_by_owner = condition is None or condition.event is ReturnEvent.ASKED
+        match answer.option:
+            case WaitsForOption.ANOTHER:
+                put_off = replace(put_off, waits_for=answer.sentence)
+                effect = f"waits for {answer.sentence!r}; you are asked whether the "
+                effect += "right work was found"
+            case WaitsForOption.DAY:
+                put_off = replace(put_off, until=answer.new_day)
+                effect = f"stays off the list until {answer.new_day}"
+            case WaitsForOption.YES if is_told_by_owner:
+                answered_on = self.context.day_of(moment=answer.answered_at)
+                put_off = replace(put_off, until=answered_on)
+                effect = "comes back now"
+            case WaitsForOption.YES:
+                put_off = replace(put_off, returns_after=condition)
+                effect = f"comes back once that is {condition.event}"
+            case _:
+                return AnswerReading(
+                    use=AnswerUse.USED,
+                    explanation=f"{question.title}: stays off the list",
+                    records=(answer,),
+                )
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"{question.title}: {effect}",
+            records=(answer, put_off),
         )
 
     @staticmethod
@@ -1419,9 +1514,7 @@ class CollectedAnswers:
         ]
         answered = AnsweredRecords(
             records_by_answer={
-                outcome.path: outcome.reading.records
-                for outcome in used
-                if outcome.reading.problem is None
+                outcome.path: outcome.reading.records for outcome in used
             },
             problem_by_answer={
                 outcome.path: outcome.reading.problem

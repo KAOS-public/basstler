@@ -29,6 +29,8 @@ from basstler.recommender.page_answers import (
     GoalPassedOption,
     QuestionKind,
     RealDateOption,
+    StillWantedOption,
+    WaitsForOption,
 )
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
@@ -90,7 +92,10 @@ class QuestionSubject:
         """
         return cls(
             kind=question.kind,
-            name=cls._name_of(work=question.work, goal=question.goal_identifier),
+            name=cls._name_of(
+                work=question.work,
+                goal=question.goal_identifier or question.preference_identifier,
+            ),
             about_day=question.day if question.kind.is_about_day else None,
         )
 
@@ -102,7 +107,9 @@ class QuestionSubject:
         """
         return cls(
             kind=document.kind,
-            name=cls._name_of(work=document.work, goal=document.goal),
+            name=cls._name_of(
+                work=document.work, goal=document.goal or document.preference
+            ),
             about_day=document.about_day,
         )
 
@@ -110,7 +117,7 @@ class QuestionSubject:
     def _name_of(*, work: WorkReference | None, goal: str | None) -> str:
         """
         :param work: The work asked about, ``None`` for none.
-        :param goal: The goal asked about, ``None`` for none.
+        :param goal: The goal or the preference asked about, ``None`` for none.
         :return: The name of the one there is, empty without either.
         """
         if work is None:
@@ -175,7 +182,8 @@ class AskedQuestion:
         is_asked_apart = (
             self.need_left is AnswerNeed.SENTENCE
             and self.document.work is not None
-            and self.document.kind is not QuestionKind.WHAT_LEARNED
+            and self.document.kind
+            not in (QuestionKind.WHAT_LEARNED, QuestionKind.WAITS_FOR)
         )
         return self.need_left is None or is_asked_apart
 
@@ -451,6 +459,10 @@ class QuestionsSection(PageSection):
                 return self._out_of_reach_document_of(question=question)
             case QuestionKind.WHAT_LEARNED:
                 return self._stopped_document_of(question=question)
+            case QuestionKind.WAITS_FOR:
+                return self._waiting_document_of(question=question)
+            case QuestionKind.STILL_WANTED:
+                return self._still_wanted_document_of(question=question)
         return self._blank_document_of(
             question=question,
             text="Your plan still calls this open. Is it finished?",
@@ -489,6 +501,74 @@ class QuestionsSection(PageSection):
             ),
         )
         return self._about_wanted_result(question=question, document=document)
+
+    def _still_wanted_document_of(
+        self, *, question: ListedQuestion
+    ) -> QuestionDocument:
+        """
+        :param question: Whether a preference without an end still holds.
+        :return: It as the page shows it.
+        """
+        return self._blank_document_of(
+            question=question,
+            text="Do you still want this?",
+            why="It moves work up or down every day until you end it.",
+            options=(
+                QuestionOption(
+                    key=StillWantedOption.KEEP, text="Yes, until I change it"
+                ),
+                QuestionOption(key=StillWantedOption.DROP, text="No, end it"),
+            ),
+        )
+
+    def _waiting_document_of(self, *, question: ListedQuestion) -> QuestionDocument:
+        """
+        :param question: What work put off waits for.
+        :return: It as the page shows it, the work proposed as its first link; what the
+            owner wrote stands in the text and is no proof.
+        """
+        condition = question.returns_after
+        written = (
+            f"You put it off until this is done: \u201c{question.proof_text}\u201d."
+        )
+        other_options = (
+            QuestionOption(
+                key=WaitsForOption.ANOTHER,
+                text="I mean other work",
+                needs=AnswerNeed.SENTENCE,
+            ),
+            QuestionOption(
+                key=WaitsForOption.DAY,
+                text="Bring it back on a day",
+                needs=AnswerNeed.DAY,
+            ),
+        )
+        asked = replace(question, proof_text=None)
+        if condition is None or condition.work is None:
+            document = self._blank_document_of(
+                question=asked,
+                text=f"{written} No open work I know fits. Is it done now?",
+                why="It stays off the list until you say so.",
+                options=(
+                    QuestionOption(key=WaitsForOption.YES, text="Yes, bring it back"),
+                    QuestionOption(key=WaitsForOption.LATER, text="Not yet"),
+                    *other_options,
+                ),
+            )
+            return replace(document, returns_after=condition)
+        awaited = WorkLinks(facts=self.facts).links_of(work=condition.work)
+        document = self._blank_document_of(
+            question=asked,
+            text=f"{written} I think you mean the work linked first below. Right?",
+            why="It stays off the list until that is over, and that work can come on it.",
+            options=(
+                QuestionOption(key=WaitsForOption.YES, text="Yes", recommended=True),
+                *other_options,
+            ),
+        )
+        return replace(
+            document, returns_after=condition, links=(*awaited, *document.links)
+        )
 
     def _decision_document_of(self, *, question: ListedQuestion) -> QuestionDocument:
         """
@@ -690,6 +770,7 @@ class QuestionsSection(PageSection):
             ),
             work=question.work,
             goal=question.goal_identifier,
+            preference=question.preference_identifier,
             asked_on=self.facts.day,
         )
 

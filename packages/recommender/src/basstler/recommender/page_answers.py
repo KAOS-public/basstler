@@ -55,6 +55,44 @@ class PlaceAnswer(HasWorkReference, HasPageAnswer):
     """
 
 
+class NotNeededWord(StrEnum):
+    """
+    What the owner writes when they used something only because it was there.
+    """
+
+    CONVENIENCE = "convenien"
+    NICE_TO_HAVE = "nice to have"
+    WITHOUT_IT = "without it"
+    DID_NOT_NEED = "did not need"
+    DIDNT_NEED = "didn't need"
+    NOT_NEEDED = "not needed"
+
+    @classmethod
+    def is_in(cls, *, text: str) -> bool:
+        """
+        :param text: What the owner wrote.
+        :return: Whether it holds one of them.
+        """
+        written = text.casefold().replace("\u2019", "'")
+        return any(word in written for word in cls)
+
+
+class NotNeededAnswer(HasWorkReference, HasPageAnswer):
+    """
+    The owner's word that their work goes on without a piece of work.
+    """
+
+    day: Annotated[date, CalendarDayText()]
+    """
+    The day of the list.
+    """
+
+    words: str
+    """
+    What they wrote.
+    """
+
+
 # %% questions
 
 
@@ -72,6 +110,7 @@ class QuestionKind(StrEnum):
     GOAL_PASSED = "goal_passed"
     GOAL_CANNOT_BE_MET = "goal_cannot_be_met"
     WHAT_LEARNED = "what_learned"
+    WAITS_FOR = "waits_for"
 
     @property
     def is_about_day(self) -> bool:
@@ -121,6 +160,24 @@ class RealDateOption(StrEnum):
 
     YES = "yes"
     NO = "no"
+
+
+class WaitsForOption(StrEnum):
+    """
+    The answers to what work put off waits for.
+    """
+
+    YES = "yes"
+    ANOTHER = "another"
+    """
+    The note names other work.
+    """
+
+    DAY = "day"
+    LATER = "later"
+    """
+    It is not over yet, and nothing that is read can tell.
+    """
 
 
 class EndingOption(StrEnum):
@@ -198,6 +255,13 @@ class QuestionAnswer(HasPageAnswer):
     about_day: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
     """
     The day it is about, ``None`` for a question about none.
+    """
+
+    preference_identifier: Annotated[
+        str | None, Field(alias="preference"), UNSET_LEFT_OUT
+    ] = None
+    """
+    The preference it is about, ``None`` for a question about none.
     """
 
     new_day: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
@@ -285,6 +349,13 @@ class PageAnswers(
     places: tuple[PlaceAnswer, ...] = ()
     """
     What stood at the wrong place.
+    """
+
+    not_needed: Annotated[
+        tuple[NotNeededAnswer, ...], Field(exclude_if=lambda given: not given)
+    ] = ()
+    """
+    What the owner said their work goes on without.
     """
 
     questions: tuple[QuestionAnswer, ...] = ()
@@ -398,6 +469,22 @@ class PageAnswers(
                 ),
                 key=lambda answer: answer.answered_at,
             )
+        )
+
+    def last_answer_about_preference(self, *, identifier: str) -> QuestionAnswer | None:
+        """
+        :param identifier: A preference.
+        :return: The owner's last word on whether they still want it, ``None`` when they
+            were never asked.
+        """
+        return max(
+            (
+                answer
+                for answer in self.questions
+                if answer.preference_identifier == identifier
+            ),
+            key=lambda answer: answer.answered_at,
+            default=None,
         )
 
     def last_decision_about(self, *, goal_identifier: str) -> QuestionAnswer | None:

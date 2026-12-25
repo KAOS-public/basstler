@@ -5,18 +5,65 @@ The work the owner put off, which stays off the list until a day of their choice
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+from enum import StrEnum
 from typing import Annotated
 
 from pydantic import AwareDatetime, ConfigDict
 
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.page_document import HasPageAnswer
-from basstler.recommender.priority_policy import UNSET_LEFT_OUT
+from basstler.recommender.priority_policy import UNSET_LEFT_OUT, PolicySection
 from basstler.recommender.private_inputs import (
     CalendarDayText,
     HasWorkReference,
     PrivateInputs,
 )
+from basstler.recommender.work_reference import WorkNamedInFile
+
+# %% what brings it back
+
+
+class ReturnEvent(StrEnum):
+    """
+    What has to happen before work put off comes back.
+    """
+
+    MERGED = "merged"
+    """
+    The pull request of other work is merged.
+    """
+
+    DONE = "done"
+    """
+    Other work is finished.
+    """
+
+    ASKED = "asked"
+    """
+    The owner says that it is time; nothing that is read can tell.
+    """
+
+
+class ReturnCondition(PolicySection):
+    """
+    The other work whose end brings work back that was put off.
+    """
+
+    event: ReturnEvent
+    """
+    What has to happen.
+    """
+
+    work: Annotated[WorkNamedInFile | None, UNSET_LEFT_OUT] = None
+    """
+    The other work, ``None`` when only the owner can tell.
+    """
+
+    pull_request_number: Annotated[int | None, UNSET_LEFT_OUT] = None
+    """
+    The number of its pull request, ``None`` without one.
+    """
+
 
 # %% one piece of work
 
@@ -28,7 +75,7 @@ class SnoozedWork(HasWorkReference, HasPageAnswer):
 
     until: Annotated[date | None, CalendarDayText()]
     """
-    The first day it may be listed again, ``None`` for never.
+    The first day it may be listed again, ``None`` when no day brings it back.
     """
 
     reason: str
@@ -46,10 +93,35 @@ class SnoozedWork(HasWorkReference, HasPageAnswer):
     The moment it was put off, ``None`` when nothing says.
     """
 
+    waits_for: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What has to happen before it comes back, in the owner's words, ``None`` when they
+    named nothing.
+    """
+
+    returns_after: Annotated[ReturnCondition | None, UNSET_LEFT_OUT] = None
+    """
+    The same as the owner confirmed it, ``None`` while they did not.
+    """
+
+    @property
+    def is_waiting(self) -> bool:
+        """
+        Whether something else has to happen before it comes back.
+        """
+        return self.waits_for is not None or self.returns_after is not None
+
+    @property
+    def lacks_condition(self) -> bool:
+        """
+        Whether the owner still has to say which work they mean.
+        """
+        return self.waits_for is not None and self.returns_after is None
+
     def holds_on(self, *, day: date) -> bool:
         """
         :param day: A day.
-        :return: Whether the work stays off that day's list.
+        :return: Whether no day has brought the work back by then.
         """
         return self.until is None or day < self.until
 
