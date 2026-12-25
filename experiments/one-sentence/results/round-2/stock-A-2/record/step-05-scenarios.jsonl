@@ -1,0 +1,23 @@
+{"scenario": "receive adds up per place and stock lists the places", "since": 1, "rule": 1, "passed": true}
+{"scenario": "places sort by character codes with hyphen and digits", "since": 1, "rule": 1, "passed": true}
+{"scenario": "other or missing do is an unknown command", "since": 1, "rule": 1, "passed": true}
+{"scenario": "fields not described are ignored", "since": 1, "rule": 1, "passed": true}
+{"scenario": "a place emptied by take or move is not listed", "since": 2, "rule": 1, "passed": true}
+{"scenario": "move answers both places", "since": 2, "rule": 2, "passed": true}
+{"scenario": "take more than the place holds is refused and changes nothing", "since": 2, "rule": 2, "passed": true}
+{"scenario": "move more than the place holds is refused and changes nothing", "since": 2, "rule": 2, "passed": true}
+{"scenario": "move to the same place is refused, enough pieces or not", "since": 2, "rule": 2, "passed": true}
+{"scenario": "names are trimmed and made small in the first commands", "since": 3, "rule": 3, "passed": true}
+{"scenario": "wrong item names", "since": 3, "rule": 3, "passed": true}
+{"scenario": "a name has at most 20 characters after trimming", "since": 3, "rule": 3, "passed": true}
+{"scenario": "only the letters A to Z become small, a kelvin sign does not", "since": 3, "rule": 3, "passed": true}
+{"scenario": "the first wrong name in field order is reported", "since": 3, "rule": 3, "passed": true}
+{"scenario": "move between two spellings of one place is the same place", "since": 3, "rule": 2, "passed": true}
+{"scenario": "the command itself is not a name", "since": 3, "rule": 3, "passed": true}
+{"scenario": "wrong counts of receive", "since": 4, "rule": 4, "passed": true}
+{"scenario": "the bounds of a count are allowed and sums may exceed them", "since": 4, "rule": 4, "passed": true}
+{"scenario": "wrong counts of take and move come before not-enough and same-place", "since": 4, "rule": 4, "passed": true}
+{"scenario": "names and counts are checked in field order", "since": 4, "rule": 4, "passed": true}
+{"scenario": "place lists its items sorted", "since": 5, "rule": 5, "passed": true}
+{"scenario": "place and items without pieces are empty lists", "since": 5, "rule": 5, "passed": true}
+{"scenario": "place takes a name like every command", "since": 5, "rule": 3, "passed": true}
