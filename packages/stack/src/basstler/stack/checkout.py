@@ -243,11 +243,12 @@ class CurrentCheckout:
             :return: Whether *candidate*, as the fork has it, is an ancestor of
             *descendant*.
             """
+            # Named in full, so a tag of the same name is not taken for the branch.
             return cls.succeeds(
                 GitArgument.MERGE_BASE,
                 GitOption.IS_ANCESTOR,
                 configuration.reference_on_fork(name=candidate),
-                descendant,
+                f"{GitArgument.BRANCH_REFERENCES}/{descendant}",
             )
 
         return is_ancestor
