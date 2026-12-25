@@ -28,7 +28,12 @@ from basstler.recommender.commitments import Commitments
 from basstler.recommender.day_plan import HiddenReason
 from basstler.recommender.goals import Goals, GoalState, WorkResult
 from basstler.recommender.locations import PageEditionFile
-from basstler.recommender.observations import Observations
+from basstler.recommender.observations import (
+    ObservationCertainty,
+    Observations,
+    ObservedEnd,
+    ObservedWork,
+)
 from basstler.recommender.owner_settings import (
     OwnerSettings,
     PhdScopeSetting,
@@ -69,6 +74,7 @@ from basstler.recommender.private_inputs import (
     Problem,
     ProblemOccurrence,
     Problems,
+    SetAsideReason,
 )
 from basstler.recommender.work_findings import (
     FindingBasis,
@@ -531,6 +537,37 @@ def test_the_first_week_holds_only_the_days_left_of_it(making: PageMaking):
     assert points == pytest.approx(share.least / 5, abs=0.05)
 
 
+def test_a_goal_of_an_area_that_finished_nothing_lately_is_not_said_to_fit(
+    making: PageMaking,
+):
+    """
+    Its note says that the pace is not known, in the words of the list's finding.
+    """
+    [goal, *_] = Goals.read_from(folder=making.private).goals
+    [planned] = [one for one in making.weeks.goals if one.identifier == goal.identifier]
+    [finding] = [
+        finding
+        for finding in making.daily_list.plain_findings
+        if goal.title in finding.text
+    ]
+
+    assert planned.fits is None
+    assert planned.note.startswith(finding.text)
+    assert "The pace of your last weeks is not known yet." in making.weeks.note
+
+
+def test_the_weeks_say_how_much_the_last_weeks_really_finished(making: PageMaking):
+    """
+    Beside the shares the bars are drawn with, which only say what is planned.
+    """
+    finish_every_week(private=making.private, area_name="thesis", size="S")
+
+    making.make()
+
+    pace = making.daily_list.pace_of_all_areas
+    assert f"Your last weeks finished {pace.text}." in making.weeks.note
+
+
 def test_a_goal_without_work_says_that_nothing_is_planned(making: PageMaking):
     """
     Rather than that it fits.
@@ -678,6 +715,32 @@ class AskingMornings:
         self.answers[identifier] = {"option": option, "at": f"{day}T08:00:00Z"}
 
 
+def finish_every_week(*, private: Path, area_name: str, size: str) -> None:
+    """
+    Say that one piece was finished on the Friday of each of the last eight weeks.
+
+    :param private: The private folder.
+    :param area_name: The area each was for.
+    :param size: The size the plan gave each.
+    """
+    observed = Observations.read_from(folder=private)
+    finished = tuple(
+        ObservedWork(
+            work=f"owner/repo:finished/piece-{weeks_ago}",
+            focus_area_name=area_name,
+            size=size,
+            end=ObservedEnd(
+                state=SetAsideReason.FINISHED,
+                certainty=ObservationCertainty.CERTAIN,
+                proof_text="Its plan says so.",
+                seen_at=MONDAY - timedelta(weeks=weeks_ago) + timedelta(days=4),
+            ),
+        )
+        for weeks_ago in range(1, 9)
+    )
+    replace(observed, works=(*observed.works, *finished)).write_to(folder=private)
+
+
 @pytest.fixture
 def mornings(making: PageMaking) -> AskingMornings:
     """
@@ -797,6 +860,19 @@ def test_finishing_names_a_day_and_whom_it_helps(mornings: AskingMornings):
     assert finish.key == EndingOption.FINISH
     assert finish.text == "Finish it by 1 February: it helps your PhD a lot"
     assert question.result is WorkResult.TOOL
+
+
+def test_the_day_to_finish_by_keeps_to_the_pace_of_the_last_weeks(
+    mornings: AskingMornings,
+):
+    """
+    Its four points take four weeks at one a week, and then there is a week to spare.
+    """
+    finish_every_week(private=mornings.making.private, area_name="thesis", size="S")
+
+    [question] = mornings.ask(BEGUN_WORK, day=MONDAY).values()
+
+    assert question.proposed_day == date(2030, 2, 22)
 
 
 def test_nobody_is_told_that_unjudged_work_helps(mornings: AskingMornings):

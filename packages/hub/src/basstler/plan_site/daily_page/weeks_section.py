@@ -11,7 +11,6 @@ from datetime import timedelta
 
 from basstler.class_property import classproperty
 from basstler.plan_site.daily_page.facts import PageSection
-from basstler.recommender.exceptions import GoalPiecesNotFound, GoalWaitsForOtherWork
 from basstler.recommender.goal_outlook import GoalOutlook
 from basstler.recommender.goals import GoalState
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
@@ -120,10 +119,17 @@ class WeeksSection(PageSection):
             for goal in self.facts.knowledge.goals.goals
             if goal.state is GoalState.UNDECIDED
         ]
+        pace = self.facts.goal_review.finished.pace
+        pace_note = (
+            "The pace of your last weeks is not known yet."
+            if pace is None
+            else f"Your last weeks finished {pace.text}."
+        )
         return " ".join(
             (
                 "The bars hold only the open work of your goals, as many points a week "
                 "as your shares plan for it.",
+                pace_note,
                 *undecided,
             )
         )
@@ -157,8 +163,7 @@ class WeeksSection(PageSection):
             yield "Nothing is planned for it yet."
         words = FindingWords(areas=self.facts.areas)
         for finding in outlook.findings():
-            if isinstance(finding, GoalWaitsForOtherWork | GoalPiecesNotFound):
-                yield words.words_of(finding).text
+            yield words.words_of(finding).text
         if outlook.unsized_count > 0:
             pieces = CountedNoun(count=outlook.unsized_count, singular="piece").text
             yield f"The size of {pieces} is a guess."
