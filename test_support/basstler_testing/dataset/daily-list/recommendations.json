@@ -12,6 +12,7 @@
       "starts_new_work": true,
       "was_reviewed": false,
       "leverage": 0,
+      "freed_item_count": 0,
       "size_bucket": null,
       "points": 0,
       "pull_request_url": null,
@@ -30,6 +31,7 @@
       "starts_new_work": true,
       "was_reviewed": false,
       "leverage": 0,
+      "freed_item_count": 0,
       "size_bucket": null,
       "points": 0,
       "pull_request_url": null,
@@ -48,6 +50,7 @@
       "starts_new_work": true,
       "was_reviewed": false,
       "leverage": 0,
+      "freed_item_count": 0,
       "size_bucket": null,
       "points": 0,
       "pull_request_url": null,
@@ -66,6 +69,7 @@
       "starts_new_work": true,
       "was_reviewed": false,
       "leverage": 0,
+      "freed_item_count": 0,
       "size_bucket": null,
       "points": 0,
       "pull_request_url": null,
@@ -84,6 +88,7 @@
       "starts_new_work": true,
       "was_reviewed": false,
       "leverage": 1,
+      "freed_item_count": 1,
       "size_bucket": {
         "name": "M",
         "points": 2,
@@ -106,6 +111,7 @@
       "starts_new_work": true,
       "was_reviewed": false,
       "leverage": 0,
+      "freed_item_count": 0,
       "size_bucket": {
         "name": "S",
         "points": 1,
@@ -128,6 +134,7 @@
       "starts_new_work": false,
       "was_reviewed": true,
       "leverage": 0,
+      "freed_item_count": 0,
       "size_bucket": {
         "name": "S",
         "points": 1,
@@ -150,6 +157,7 @@
       "starts_new_work": true,
       "was_reviewed": false,
       "leverage": 2,
+      "freed_item_count": 2,
       "size_bucket": {
         "name": "L",
         "points": 4,
@@ -172,6 +180,7 @@
       "starts_new_work": true,
       "was_reviewed": false,
       "leverage": 0,
+      "freed_item_count": 0,
       "size_bucket": {
         "name": "S",
         "points": 1,
@@ -194,6 +203,7 @@
       "starts_new_work": true,
       "was_reviewed": false,
       "leverage": 0,
+      "freed_item_count": 0,
       "size_bucket": null,
       "points": 0,
       "pull_request_url": null,
@@ -212,6 +222,7 @@
       "starts_new_work": true,
       "was_reviewed": false,
       "leverage": 0,
+      "freed_item_count": 0,
       "size_bucket": {
         "name": "S",
         "points": 1,
@@ -240,6 +251,7 @@
           "starts_new_work": true,
           "was_reviewed": false,
           "leverage": 1,
+          "freed_item_count": 1,
           "size_bucket": {
             "name": "M",
             "points": 2,
