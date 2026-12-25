@@ -22,9 +22,11 @@ from basstler.github.release_version import (
     ReleaseVersion,
     SharedPublishedReleases,
 )
+from basstler.package_map import Distribution
 from basstler.plan_site.build_start import recorded_site
 from basstler.plan_site.publication import clone_publication
 from basstler.plan_site.site_repository import SiteRepository
+from basstler.shell_configuration import ShellConfigurationFunction
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
 
@@ -84,12 +86,22 @@ class SiteWorkflowRefresh:
         :return: Why the site workflow was left as it is, and what helps where the
             build is of a current checkout.
         """
-        return (
+        left_alone = (
             f"the site workflow on {self.site.repository.full_name} was left as it is: "
-            f"this build of basstler, {build.version}, counts as older than the "
-            f"published {release.tag}. If its checkout is current, fetch the whole "
-            "history with its tags (`git fetch --tags`, with `--unshallow` in a shallow "
-            "clone) and reinstall it (`uv sync --reinstall-package basstler`)"
+            f"this build of basstler, {build.version},"
+        )
+        if build.upcoming_release is None:
+            return (
+                f"{left_alone} cannot be told to be newer than the published "
+                f"{release.tag}"
+            )
+        install = ShellConfigurationFunction.PRINT_BASSTLER_INSTALL_COMMAND.run()
+        install.check_returncode()
+        return (
+            f"{left_alone} counts as older than the published {release.tag}. If its "
+            "checkout is current, fetch the whole history with its tags there (`git "
+            "fetch --tags`, with `--unshallow` in a shallow clone) and reinstall it: "
+            f"{install.stdout.strip()} --reinstall-package {Distribution.META_PACKAGE}"
         )
 
     def write_and_describe(self, *, write: Callable[[], None]) -> str:

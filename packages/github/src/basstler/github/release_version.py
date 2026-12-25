@@ -326,10 +326,12 @@ class InstalledBuild:
     def upcoming_release(self) -> ReleaseVersion | None:
         """
         :return: The release it was built on the way to, the release it is where it is
-            one, ``None`` when its version names none.
+            one, ``None`` when its version names none. A build of a clone without tags
+            leaves out the zeros its version ends in.
         """
         upcoming, _, _ = self.version.partition(".dev")
-        return replace(self, version=upcoming).release
+        missing_zeros = ".0" * (len(VersionPart) - 1 - upcoming.count("."))
+        return replace(self, version=f"{upcoming}{missing_zeros}").release
 
 
 @dataclass(frozen=True, kw_only=True)
