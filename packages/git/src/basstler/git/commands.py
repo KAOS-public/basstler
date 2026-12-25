@@ -20,11 +20,8 @@ from typing import IO, Self
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
-from basstler.git.environment import (
-    VARIABLES_NAMING_A_CHECKOUT,
-    GitBasstlerVariable,
-    GitVariable,
-)
+from basstler.environment import GitCheckoutVariable
+from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
@@ -575,18 +572,15 @@ class GitCommandRunner:
     def _inherited_environment(self, *, arguments: tuple[str, ...]) -> dict[str, str]:
         """
         :param arguments: The git subcommand and its arguments.
-        :return: This process's variables, those that name a checkout only for a command
-            run in the directory this process works in, which they are about. One that
-            adds a worktree is never told of an index, which it would fill.
+        :return: What :meth:`GitCheckoutVariable.environment_in` gives the command; one
+            on worktrees works with the index each of them has of its own.
         """
-        variables = dict(os.environ)
-        named = VARIABLES_NAMING_A_CHECKOUT & variables.keys()
-        if not named:
-            return variables
-        if self.working_directory.resolve() == Path.cwd().resolve():
-            changes_worktrees = self._subcommand(arguments=arguments) == "worktree"
-            named = {GitVariable.INDEX_FILE} if changes_worktrees else set()
-        return {name: value for name, value in variables.items() if name not in named}
+        variables = GitCheckoutVariable.environment_in(
+            working_directory=self.working_directory
+        )
+        if self._subcommand(arguments=arguments) == "worktree":
+            variables.pop(GitCheckoutVariable.INDEX_FILE, None)
+        return variables
 
     def _start(
         self,

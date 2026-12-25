@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
@@ -123,6 +123,11 @@ from basstler_testing.scratch_repository import (
 )
 from basstler_testing.script_runner import configuration_value
 from basstler_testing.session_start_steps import Check, FileCheck
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 
 from ..bash_path import BashPath
 from .test_git_identity_sync import COLLEAGUE_IDENTITY, COLLEAGUE_IDENTITY_PATH
@@ -173,6 +178,11 @@ class StubVariable(StrEnum):
     UV_WATCHED_FILE_COPY = "STUB_UV_WATCHED_FILE_COPY"
     """
     Where the ``uv`` stub copies :attr:`UV_WATCHED_FILE` to.
+    """
+
+    UV_WORKSPACE_CHANGES = "STUB_UV_WORKSPACE_CHANGES"
+    """
+    Where the ``uv`` stub writes what git finds changed in the workspace it installs.
     """
 
     UV_ENVIRONMENT_INTERPRETER = "STUB_UV_ENVIRONMENT_INTERPRETER"
@@ -2824,6 +2834,52 @@ def test_a_release_pypi_does_not_have_is_installed_from_a_clone_of_its_tag(
             "rev-parse", f"{SampleReleaseTag.OLDER}^{{commit}}"
         ).stdout
     )
+
+
+@pytest.mark.parametrize("start", GitStart)
+@pytest.mark.parametrize("is_linked", [True, False])
+def test_the_clone_of_a_release_works_in_its_own_repository(
+    session_start_repository: ScratchRepository,
+    tagged_release_repository: str,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+    is_linked: bool,
+    start: GitStart,
+):
+    """
+    The release is installed as it was tagged, and the checkout is left as it was,
+    whatever git's environment names.
+    """
+    install_latest_release_for_another_plugin(
+        session_start_repository, tagged_release_repository
+    )
+    repository = session_start_repository
+    if is_linked:
+        repository = replace(
+            session_start_repository,
+            project_root=add_linked_worktree(
+                checkout=session_start_repository.project_root, branch="linked"
+            ),
+        )
+    repository.write(relative_path="staged-file", content="not committed yet\n")
+    repository.run_git("add", "staged-file")
+    state = CheckoutState.read(checkout=repository.project_root)
+    workspace_changes = tmp_path / "workspace-changes"
+
+    ready_package(
+        repository,
+        tagged_release_repository,
+        stub_bin,
+        tmp_path,
+        **{
+            StubVariable.UV_PIP_STATUS: "1",
+            StubVariable.UV_WORKSPACE_CHANGES: str(workspace_changes),
+        },
+        **start.variables(checkout=repository.project_root),
+    )
+
+    assert CheckoutState.read(checkout=repository.project_root) == state
+    assert TextFile(path=workspace_changes).read() == ""
 
 
 def test_a_release_that_does_not_load_once_installed_from_pypi_is_installed_from_its_tag(

@@ -29,6 +29,7 @@ from basstler_testing.constants.notes import (
 )
 from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 FORK_REMOTE_URL = "https://github.com/some-user/some-repository.git"
 """
@@ -115,6 +116,32 @@ def test_a_value_git_does_answer_comes_back_trimmed(
     """
     root = clone_with_fork_remote
     assert git_value(root, "remote", "get-url", "origin") == FORK_REMOTE_URL
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_a_value_is_the_named_clone_s_whatever_git_s_environment_names(
+    clone_with_fork_remote: Path,
+    tmp_path_factory: pytest.TempPathFactory,
+    start: GitStart,
+) -> None:
+    """
+    A command git starts in one repository can be about another.
+    """
+    root = clone_with_fork_remote
+    another = tmp_path_factory.mktemp("another") / "clone"
+    another.mkdir()
+    run_git(another, "init", "--quiet")
+    run_git(another, "remote", "add", "origin", SEPARATE_NOTES_REPOSITORY_URL)
+    run_git(another, "commit", "--quiet", "--allow-empty", "-m", "first")
+    worktree = add_linked_worktree(checkout=another, branch="linked")
+
+    with start.start_this_process(checkout=worktree):
+        read = [
+            git_value(clone, "remote", "get-url", "origin")
+            for clone in (root, worktree)
+        ]
+
+    assert read == [FORK_REMOTE_URL, SEPARATE_NOTES_REPOSITORY_URL]
 
 
 @pytest.fixture

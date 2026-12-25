@@ -297,6 +297,11 @@ class ScriptRunningHookVariable(StrEnum):
     The script it runs.
     """
 
+    ARGUMENTS = "ARGUMENTS_OF_THE_SCRIPT"
+    """
+    What it gives the script, one argument on each line.
+    """
+
 
 class AnotherSessionStubVariable(StrEnum):
     """
