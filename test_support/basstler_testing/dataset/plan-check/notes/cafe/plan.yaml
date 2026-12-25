@@ -1,0 +1,12 @@
+id: cafe
+title: A cafe
+default_repository: cook/bakery
+items:
+  - id: cake-tin
+    title: "Paper for the tin"
+    status: not started
+    notes: |-
+      Put paper in CakeTin.
+  - id: menu
+    title: "Write a menu of drinks"
+    status: not started

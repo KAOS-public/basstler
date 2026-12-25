@@ -16,6 +16,7 @@ from pydantic import Field
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.repository import GitRepository
 from basstler.git.command_options import GitOption
 from basstler.github.account import GitHubAccount
@@ -303,6 +304,13 @@ class Repository(GitRepository):
         :return: The issue's page on GitHub.
         """
         return f"{self.url}/issues/{number}"
+
+    def commit_url(self, *, commit: GitCommit) -> str:
+        """
+        :param commit: One of the repository's commits.
+        :return: The commit's page on GitHub.
+        """
+        return f"{self.url}/commit/{commit.object_hash}"
 
     def workflow_run_url(self, *, run: int) -> str:
         """

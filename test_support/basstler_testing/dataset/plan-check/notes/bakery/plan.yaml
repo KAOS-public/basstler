@@ -1,0 +1,80 @@
+id: bakery
+title: A bakery
+default_repository: cook/bakery
+items:
+  # Another pull request does all of this one's work.
+  - id: hand-kneading
+    title: "Knead by hand"
+    status: in progress
+    notes: |-
+      Folded into dough-mixer; it lands in that item's pull request, #7.
+  - id: scones
+    title: "Bake scones"
+    status: in progress
+    notes: |-
+      Folded into dough-mixer, #7. The recipe is still to be written.
+  - id: open-fold
+    title: "Shape rolls"
+    status: in progress
+    notes: |-
+      Folded into roll-press, #8.
+  - id: mixer
+    title: "Knead the dough in a mixer"
+    status: not started
+  - id: rolls
+    title: "Bake rolls"
+    status: not started
+    notes: |-
+      Rolls for breakfast. Starts after #7 merges.
+  - id: baguettes
+    title: "Bake baguettes"
+    status: not started
+    notes: |-
+      Waits for #8. After #7 merged, the flour ran out.
+  - id: sourdough
+    title: "Bake sourdough"
+    status: not started
+    notes: |-
+      Waits for proofing-box, which keeps the dough warm.
+  - id: pizza
+    title: "Bake pizza"
+    status: blocked
+    blockers:
+      - dough-mixer has not landed.
+  - id: chimney
+    title: "Sweep the chimney"
+    status: not started
+    notes: |-
+      Sweep it. Keep light_the_wood of kitchen/oven.py.
+  - id: opinions
+    title: "Ask for opinions"
+    status: not started
+    notes: |-
+      Ask with AskTheBaker.
+  - id: waffles
+    title: "Bake waffles"
+    branch: waffles
+    pull_request_number: 9
+    status: in progress
+  - id: pretzels
+    title: "Bake pretzels"
+    status: deferred
+    notes: |-
+      Dropped: nobody eats them.
+  - id: donuts
+    title: "Fry donuts"
+    status: deferred
+    notes: |-
+      After the summer.
+  - id: cake-tin
+    title: "Line the tin"
+    status: not started
+    notes: |-
+      Give CakeTin a lining.
+  - id: menu
+    title: "Write a menu of breads"
+    status: not started
+  - id: delivery
+    title: "Deliver bread"
+    status: not started
+    repository: cook/courier

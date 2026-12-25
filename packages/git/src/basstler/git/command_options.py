@@ -228,6 +228,11 @@ class GitOption(StrEnum):
     Fetches only the latest commit of each reference, without its history.
     """
 
+    LINE_PORCELAIN = "--line-porcelain"
+    """
+    ``blame``: print each line's commit in full, for a script to read.
+    """
+
     LIST = "--list"
     """
     Lists the tags instead of creating one.
@@ -276,6 +281,11 @@ class GitOption(StrEnum):
     NO_CONTEXT = "--unified=0"
     """
     Shows each hunk without any unchanged line around it.
+    """
+
+    NO_FILE_NAMES = "-h"
+    """
+    ``grep``: print what matches without the file it is in.
     """
 
     NO_JOINED_HUNKS = "--inter-hunk-context=0"
@@ -377,6 +387,11 @@ class GitOption(StrEnum):
     OBJECT_NAME_FORMAT = "--format=%(objectname)"
     """
     Prints each entry's object hash and nothing else.
+    """
+
+    OCCURRENCES_CHANGED = "-S"
+    """
+    ``log``: list the commits that changed how often a file holds a text.
     """
 
     ONE_COMMIT = "--max-count=1"
@@ -573,6 +588,11 @@ class GitOption(StrEnum):
     WHOLE_WORDS = "--word-regexp"
     """
     Matches the pattern only as a whole word.
+    """
+
+    WITHOUT_BINARY_FILES = "-I"
+    """
+    ``grep``: leave files that hold no text out.
     """
 
     WITHOUT_FILE_CONTENTS = "--filter=blob:none"

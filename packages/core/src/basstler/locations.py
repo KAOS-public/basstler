@@ -529,6 +529,36 @@ class FileSuffix(StrEnum):
     A Python stub, holding type hints only.
     """
 
+    SHELL = ".sh"
+    """
+    A shell script.
+    """
+
+    YAML = ".yaml"
+    """
+    A YAML document.
+    """
+
+    SHORT_YAML = ".yml"
+    """
+    A YAML document, as GitHub's workflows are named.
+    """
+
+    TOML = ".toml"
+    """
+    A TOML document.
+    """
+
+    JAVASCRIPT = ".js"
+    """
+    A JavaScript file.
+    """
+
+    HTML = ".html"
+    """
+    A web page.
+    """
+
 
 class ProjectFile(PathEnumeration):
     """

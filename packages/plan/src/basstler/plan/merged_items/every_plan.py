@@ -5,8 +5,6 @@ Recording the merged items of every plan on a notes branch and dropping the land
 from __future__ import annotations
 
 import os
-import shutil
-import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -20,12 +18,9 @@ from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ProjectLocation
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.personal_notes.branch import NotesBranchWriter, NotesEdit
-from basstler.plan.manifest_change import ManifestChange
-from basstler.plan.manifest_tools import BranchIndex
+from basstler.plan.merged_items.landed_items import LandedItems
 from basstler.plan.merged_items.plan_items import MergedItems
 from basstler.plan.model import PlanDocument, PlanManifest
-from basstler.plan.size_limits import PlanFiles
-from basstler.text_file import TextFile
 
 # %% every plan on a notes branch
 
@@ -243,54 +238,15 @@ class MergedItemsInEveryPlan(NotesEdit):
         self.summary = summary
         if not landed_identifiers:
             return
+        landed_items = LandedItems(root=root)
         for manifest_path, identifiers in landed_identifiers.items():
-            # Saving an earlier plan may have released dependencies of this one.
-            written_text = TextFile(path=manifest_path).read()
-            written = PlanManifest.from_yaml(text=written_text, path=manifest_path)
-            ManifestChange(
-                written_text=written_text,
-                changed_manifest=written.mark_items_done(identifiers=identifiers),
-            ).write(path=manifest_path)
+            plan_identifier = landed_items.drop(
+                manifest_path=manifest_path, identifiers=identifiers
+            )
             summary.dropped_items.extend(
-                f"{written.identifier}/{identifier}"
-                for identifier in sorted(identifiers)
+                f"{plan_identifier}/{identifier}" for identifier in sorted(identifiers)
             )
-            self.save_without_landed_items(plan_directory=manifest_path.parent)
-        index = root / ProjectLocation.PLAN_BRANCH_INDEX
-        index.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=index).write(
-            text=BranchIndex(
-                scratch_directory=root,
-                plans_directory=ProjectLocation.PLANS,
-                manifest_filename=PlanDocument.MANIFEST,
-            ).render()
-        )
-
-    @staticmethod
-    def save_without_landed_items(*, plan_directory: Path) -> None:
-        """
-        Save the plan in *plan_directory* again through :meth:`PlanFiles.stage`, which
-        leaves out its landed items and removes the plan once none are left.
-
-        :param plan_directory: The plan's own directory on the notes branch.
-        """
-        destination = PlanFiles(
-            manifest=plan_directory / PlanDocument.MANIFEST,
-            roadmap=plan_directory / PlanDocument.ROADMAP,
-        )
-        # stage reads its source while it writes its destination, so it saves a copy.
-        with tempfile.TemporaryDirectory() as copy_directory:
-            copy = PlanFiles(
-                manifest=Path(copy_directory) / PlanDocument.MANIFEST,
-                roadmap=Path(copy_directory) / PlanDocument.ROADMAP,
-            )
-            shutil.copyfile(destination.manifest, copy.manifest)
-            TextFile(path=copy.roadmap).write(
-                text=TextFile(path=destination.roadmap).read()
-                if destination.roadmap.exists()
-                else ""
-            )
-            copy.stage(destination=destination)
+        landed_items.write_branch_index()
 
     def record_on_notes_branch(
         self, *, project_root: Path, push_attempts: int, has_fetched_notes: bool

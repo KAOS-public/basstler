@@ -602,6 +602,12 @@ class DatasetLocation(PathEnumeration):
     depend on.
     """
 
+    PLAN_CHECK = DIRECTORY / "plan-check"
+    """
+    A small project before and after a change, and the plans written in between: each
+    open item has one fault a plan check finds, or comes close to one without having it.
+    """
+
     BASH_PATH_SCRIPT = DIRECTORY / "bash-path.sh"
     """
     Prints a path as the bash running it writes it.

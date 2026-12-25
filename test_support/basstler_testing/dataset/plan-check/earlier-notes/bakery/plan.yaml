@@ -1,0 +1,9 @@
+id: bakery
+title: A bakery
+default_repository: cook/bakery
+items:
+  - id: proofing-box
+    title: "Let the dough rise in a warm box"
+    branch: proofing-box
+    pull_request_number: 5
+    status: in progress

@@ -10,6 +10,7 @@ from basstler.class_property import classproperty
 from basstler.plan.handover_command import plan_handover_app
 from basstler.plan.model_scale import ModelScale
 from basstler.plan.model_scale_command import model_scale_app
+from basstler.plan.plan_check.command import plan_check_app
 from basstler.plan.repository_rules_command import repository_rules_app
 from basstler.plan.tracking_issue_command import plan_tracking_issue_app
 from basstler.plan.work_classification import NewItemRequirement
@@ -300,6 +301,7 @@ class PlanContribution(PackageContribution):
             CommandGroup(app=plan_handover_app),
             CommandGroup(app=repository_rules_app),
             CommandGroup(app=plan_tracking_issue_app),
+            CommandGroup(app=plan_check_app),
             CommandGroup(app=model_scale_app),
             FeatureHint(
                 feature="model-scale",

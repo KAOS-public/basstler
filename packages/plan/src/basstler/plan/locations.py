@@ -120,6 +120,11 @@ class PlanProjectLocation(ProjectFile):
     The per-user override of :attr:`PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS`.
     """
 
+    PLAN_CHECK_ANSWERS = ProjectLocation.PLANS / "_plan-check.yaml"
+    """
+    What was said no to of what plan checks reported.
+    """
+
 
 class PlanPluginLocation(PluginFile):
     """
