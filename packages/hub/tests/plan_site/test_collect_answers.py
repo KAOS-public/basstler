@@ -452,6 +452,7 @@ def test_an_answer_that_names_nothing_leaves_work_put_off(
         ({"strength": "was_there", "note": "I didn\u2019t need it."}, True),
         ({"strength": "was_there", "instead": "I looked at the old one."}, False),
         ({"strength": "blocked", "instead": "I went on without it."}, False),
+        ({"strength": "would_have_helped", "note": "It is not needed."}, False),
     ],
 )
 def test_work_used_only_because_it_was_there_is_said_to_be_little_needed(

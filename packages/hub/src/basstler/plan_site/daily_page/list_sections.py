@@ -182,13 +182,25 @@ class RecommendationsSection(PageSection):
             points_by_area=entry.points_by_area,
             links=WorkLinks(facts=self.facts).links_of(work=entry.work),
             needed_first_for=tuple(self._works_waiting_for(entry=entry)),
-            next_action=entry.first_step,
+            next_action=self._next_action_of(entry=entry),
             why_new=entry.why_new,
             state=entry.state,
             came_from=self._reviews_naming(named=named),
             problem=None if named is None else named.problem,
             days=None if named is None else named.day_count,
         )
+
+    @staticmethod
+    def _next_action_of(*, entry: DailyListEntry) -> str:
+        """
+        :param entry: An entry of the list.
+        :return: What the owner does first, in one sentence.
+        """
+        if entry.first_step is not None:
+            return entry.first_step
+        if entry.start_command is not None:
+            return "Start a session with the command under \u201cHow to start\u201d."
+        return "Open it, read what it asks for and start a session on it."
 
     @staticmethod
     def _reviews_naming(*, named: ReviewedWork | None) -> tuple[NamedInReview, ...]:
@@ -635,10 +647,28 @@ class TodaySection(PageSection):
     @property
     def _sources(self) -> tuple[FactSource, ...]:
         """
-        Where the facts come from, the plans first.
+        Where the facts come from, the plans first, then what the list was made without.
         """
+        knowledge = self.facts.knowledge
         return (
             FactSource(name="Your plans", read_at=self.facts.ranked_at),
+            *(
+                FactSource(name=name, read_at=None, problem=problem)
+                for name, problem, is_missing in (
+                    (
+                        "What became of your work",
+                        "Nobody looked at your pull requests and finished work, so some "
+                        "of the list may be over, and the shares hold less than you did.",
+                        knowledge.observations.made_at is None,
+                    ),
+                    (
+                        "Whom your work helps",
+                        "There are no judgements, so nothing says what helps most.",
+                        not knowledge.benefits.judgements,
+                    ),
+                )
+                if is_missing
+            ),
             *(
                 FactSource(name=source.name, read_at=source.read_at)
                 for source in self.facts.knowledge.observations.sources

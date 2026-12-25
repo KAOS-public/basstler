@@ -227,6 +227,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `verdicts.json` | Work you closed with what you learned, which never comes back. |
 | `extra-work.json` | Work no plan holds, such as a decision, reading or writing. It is ranked by the same rules. Reading is offered only just before the work it names in `needed_by`, and once `summary_url` links its summary. Writing is offered only for a goal or a result with a day. |
 | `snoozed.json` | Work you put off, until a day or for good. |
+| `wait-readings.json` | What a sentence of yours on what put off work waits for means: the `page_answer`, the `sentence` that was read, and the work it `returns_after`. Without that the sentence describes a rule of the list, which then decides. A reading no longer counts once you write another sentence. |
 | `settings.json` | The rules you chose; see below. |
 | `problem.json`, `serves.json` | The problem your PhD solves, and which work serves it; see below. |
 | `served.json` | The same for finished work, as `works`. One marked unsure is named and not counted. |
@@ -238,7 +239,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `counted-needs.json` | On how many `days` you named a `need`, by its `source`: `reviews` or `chats`. |
 | `outside-work.json`, `outside-work-benefits.json`, `outside-work-waiting.json` | Work of repositories the ranking does not cover, whom it helps, and what of it waits for you. Only its help for `phd` and `tools` orders it. |
 | `effort.json` | What finished work says of the effort of open work. Only what a finished piece usually took is read, for work whose size nothing says; no estimate was better than a plan's own size, which the page shows as a guess. |
-| `observations.json` | What `gather-state` saw. |
+| `observations.json` | What `gather-state` saw. Work whose plan calls it blocked, or records a blocker, stays off the list. |
 | `shown.json` | The work and the questions the page showed on each day. `daily-page` writes it. |
 | `issues.json` | Open issues with their labels and body, as GitHub's API returns them. |
 | `weights.json` | What each feature counts, where it differs from the default. |

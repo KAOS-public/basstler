@@ -56,8 +56,14 @@ def test_a_problem_says_on_how_many_days_it_was_met(daily_page: TrialPage):
 
 def test_a_problem_shows_the_readers_words_and_the_work_on_it(daily_page: TrialPage):
     """
-    A problem nobody works on says so.
+    A problem nobody works on says so, and one whose work was not looked up says
+    nothing.
     """
+    problems = daily_page.database.documents(collection=Collection.NEED_COUNTS)
+    problems["need-timer"]["openWork"] = []
+    problems["need-oven"] = {**problems["need-timer"], "order": 3}
+    del problems["need-oven"]["openWork"]
+    daily_page.load()
     open_you(daily_page)
     counts = daily_page.page.locator("#need-count-entries > li")
     count = daily_page.database.documents(collection=Collection.NEED_COUNTS)[
@@ -70,6 +76,7 @@ def test_a_problem_shows_the_readers_words_and_the_work_on_it(daily_page: TrialP
     link = counts.first.get_by_role("link", name=work["title"])
     expect(link).to_have_attribute("href", work["url"])
     expect(counts.nth(1)).to_contain_text("No open work is about it.")
+    expect(counts.nth(2)).not_to_contain_text("pen work")
 
 
 # %% the finding of the week

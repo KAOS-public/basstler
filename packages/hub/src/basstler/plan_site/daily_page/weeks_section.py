@@ -154,7 +154,8 @@ class WeeksSection(PageSection):
         sentences_by_credit = {
             MergeCredit.SOMEBODY_ELSE: "Left out: {merges} that somebody else made.",
             MergeCredit.SESSION_COMMITS: (
-                "Counted: {merges} you opened with commits of an assistant alone."
+                "Counted as yours: {merges} you opened, although an assistant wrote "
+                "every commit."
             ),
         }
         doubts = [

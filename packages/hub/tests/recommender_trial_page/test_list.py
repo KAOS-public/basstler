@@ -45,7 +45,7 @@ def test_every_entry_of_the_total_is_accounted_for(trial_page: TrialPage):
     trial_page.load()
 
     expect(trial_page.page.locator("#counts")).to_have_text(
-        "3 on today's list, 37 more not on it."
+        "3 on today's list, 37 more open or waiting."
     )
     trial_page.page.get_by_text("Why 37 more are not on it").click()
     expect(trial_page.page.locator("#left-out-reasons li")).to_have_text(

@@ -169,7 +169,8 @@ def test_the_header_counts_begun_work_and_ideas_without_a_reproach(
     further_page.load()
 
     expect(further_page.page.locator("#counts")).to_have_text(
-        "3 on today's list, 37 more not on it. 6 half finished, 25 ideas kept."
+        "3 on today's list, 37 more open or waiting. "
+        "All your open work: 6 half finished and 25 ideas."
     )
     further_page.page.get_by_text("Why 37 more are not on it").click()
     expect(further_page.page.locator("#left-out-reasons li")).to_contain_text(

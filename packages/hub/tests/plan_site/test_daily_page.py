@@ -487,6 +487,40 @@ def test_every_place_looked_at_is_a_source(making: PageMaking):
     ]
 
 
+@pytest.mark.parametrize(
+    ("missing", "source_name"),
+    [
+        (PrivateInputFile.OBSERVATIONS, "What became of your work"),
+        (PrivateInputFile.BENEFITS, "Whom your work helps"),
+    ],
+)
+def test_a_missing_file_the_list_depends_on_is_named_as_a_source_not_read(
+    making: PageMaking, missing: PrivateInputFile, source_name: str
+):
+    """
+    The list looks the same without it, so the page has to say so.
+    """
+    (making.private / missing.name).unlink()
+    making.make_from_list()
+
+    assert source_name in [
+        source.name for source in making.today.sources if source.problem is not None
+    ]
+
+
+def test_every_entry_says_what_to_do_now(making: PageMaking):
+    """
+    One that only has a command says to start a session with it.
+    """
+    commands = [entry for entry in making.entries if entry.start.text is None]
+
+    assert commands
+    assert all(entry.next_action for entry in making.entries)
+    assert {entry.next_action for entry in commands if entry.start.command} == {
+        "Start a session with the command under \u201cHow to start\u201d."
+    }
+
+
 def test_only_work_of_the_day_is_planned(making: PageMaking):
     """
     The question is no work.
@@ -913,8 +947,8 @@ def test_the_weeks_say_whose_merges_are_counted(making: PageMaking):
         making.weeks.note
     )
     assert (
-        "Counted: 2 merged pull requests you opened with commits of an assistant alone."
-        in making.weeks.note
+        "Counted as yours: 2 merged pull requests you opened, although an assistant "
+        "wrote every commit." in making.weeks.note
     )
 
 
@@ -1598,11 +1632,19 @@ def test_an_entry_that_left_the_list_long_ago_leaves_the_page(
     assert shown[GONE.identifier].work == making.entries[0].work
 
 
+@pytest.mark.parametrize(
+    ("undone", "change"),
+    [(False, DocumentChange.UNCHANGED), (True, DocumentChange.DELETE)],
+    ids=["an answer", "an answer taken back"],
+)
 def test_an_entry_with_an_answer_nobody_read_stays(
-    making: PageMaking, page_with_gone_entry: Path
+    making: PageMaking,
+    page_with_gone_entry: Path,
+    undone: bool,
+    change: DocumentChange,
 ):
     """
-    However long ago it was listed.
+    However long ago it was listed, unless the answer was taken back.
     """
     making.export(
         feedback={
@@ -1610,6 +1652,7 @@ def test_an_entry_with_an_answer_nobody_read_stays(
             "day": "2030-01-06",
             "action": FeedbackAction.NEEDED,
             "at": "2030-01-21T08:00:00Z",
+            "undone": undone,
         }
     )
 
@@ -1617,7 +1660,7 @@ def test_an_entry_with_an_answer_nobody_read_stays(
 
     assert [
         document.change for document in manifest.documents if document.path == GONE
-    ] == [DocumentChange.UNCHANGED]
+    ] == [change]
 
 
 @pytest.mark.parametrize(("days_later", "is_kept"), [(14, True), (15, False)])

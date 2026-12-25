@@ -350,7 +350,7 @@ class HalfFinishedWork(WorkHabit):
         return WorkFinding(
             id="half-finished-work",
             week=self.monday,
-            title=f"{open_pieces} of work started and not finished",
+            title=f"{open_pieces} of planned work started and not finished",
             text=self._text,
             evidence=(
                 f"{self._untouched_text} {self._finished_text} Open at the start of "

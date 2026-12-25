@@ -585,7 +585,7 @@ const BASES = {
   measured: { sure: "high", words: "counted, not guessed" },
   repeated: { sure: "high", words: "seen several times" },
   once: { sure: "some", words: "seen once" },
-  opinion: { sure: "some", words: "an opinion, not a count" },
+  opinion: { sure: "some", words: "judged, not measured" },
 };
 const UNKNOWN_BASIS = { sure: "none", words: "not known how sure" };
 const ACTIONS = [
@@ -2093,8 +2093,9 @@ function countWords(list) {
   const { shown, states } = list;
   const [begun, ideas] = [numberOf(fieldsOf(states).half_finished), numberOf(fieldsOf(states).idea)];
   const others = notShown(list) + hiddenOf(list).reduce((sum, { count }) => sum + Number(count), 0);
-  const kept = [begun !== null && `${begun} half finished`, ideas !== null && `${counted(ideas, "idea")} kept`].filter(Boolean).join(", ");
-  return [textOf(shown) && `${shown} on today's list${others ? `, ${others} more not on it` : ""}.`, kept && `${kept}.`].filter(Boolean).join(" ");
+  const kept = [begun !== null && `${begun} half finished`, ideas !== null && counted(ideas, "idea")].filter(Boolean).join(" and ");
+  return [textOf(shown) && `${shown} on today's list${others ? `, ${others} more open or waiting` : ""}.`,
+    kept && `All your open work: ${kept}.`].filter(Boolean).join(" ");
 }
 
 const hiddenOf = ({ hidden }) => listOf(hidden).filter(({ count }) => Number(count) > 0);
@@ -2109,7 +2110,7 @@ function showLeftOut() {
   const reasons = [others && { words: `${others} had no room today.` }, ...hidden.map(({ reason, count, links }) => ({ words: `${count} ${textOf(reason)}.`, links }))].filter(Boolean);
   const begun = worksOf(list.half_finished);
   const meanings = [
-    (numberOf(states.half_finished) !== null || begun.length > 0) && { words: "Half finished: you began it, and it has no end yet. That is a fact, not a fault.", links: begun },
+    (numberOf(states.half_finished) !== null || begun.length > 0) && { words: "Half finished: you began it, and it has no end yet, also where it is not your turn or in no plan. A finding counts fewer: only planned work whose first day is known. That is a fact, not a fault.", links: begun },
     numberOf(states.idea) !== null && { words: "Ideas: nobody has begun them. They are kept and never lost." },
   ].filter(Boolean);
   const total = others + hidden.reduce((sum, { count }) => sum + Number(count), 0);
@@ -3031,16 +3032,21 @@ function showNeedCounts() {
   fill(byId("need-count-entries"), counts, () => counts.map(needCountRow));
 }
 
+/** What stands above the open work about a problem: nothing where no field says that it was looked up. */
+function openWorkWords(openWork) {
+  if (!Array.isArray(openWork)) return "";
+  return openWork.length ? build("p", {}, "Open work about it:") : build("p", { className: "soft" }, "No open work is about it.");
+}
+
 function needCountRow({ title, source, days, stopped, helped, namedSolution, firstAt, lastAt, wordsShown, openWork }) {
   const span = [...new Set([firstAt, lastAt].filter(textOf).map(momentDay))].join(" to ");
   const helpedWords = helped > 0 ? ` and would have helped ${counted(helped, "time")}` : "";
   const stoppedWords = numberOf(stopped) === null ? "" : `${stopped > 0 ? `It stopped your work ${counted(stopped, "time")}` : "It never stopped your work"}${helpedWords}.`;
-  const works = linkList(openWork);
   return build("li", {}, wordOf(NEED_SOURCES, source) ? build("p", { className: "facts card-kind" }, NEED_SOURCES[source]) : "", build("h3", {}, textOf(title)),
     build("p", {}, `${numberOf(stopped) === null ? "Named" : "Met"} on ${counted(numberOf(days) ?? 0, "day")}${span ? `, ${span}` : ""}. ${stoppedWords}`),
     textOf(wordsShown) ? build("p", { className: "soft" }, `You wrote: \u201c${textOf(wordsShown)}\u201d`) : "",
     namedSolution > 0 ? build("p", { className: "soft" }, `You had a solution in mind ${counted(namedSolution, "time")}.`) : "",
-    works.length ? build("p", {}, "Open work about it:") : build("p", { className: "soft" }, "No open work is about it."), ...works);
+    openWorkWords(openWork), ...linkList(openWork));
 }
 
 // %% the finding of the week
