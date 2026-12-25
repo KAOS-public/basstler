@@ -16,6 +16,7 @@ from basstler.recommender.exceptions import (
     GoalFinding,
     GoalFitsPlannedPaceOnly,
     GoalNoLongerFits,
+    GoalPaceNotKnown,
     GoalPiecesNotFound,
     GoalWaitsForOtherWork,
     LeastShareNotServed,
@@ -33,6 +34,7 @@ from basstler.recommender.page_words import (
 from basstler.recommender.plain_findings import FindingWords
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.wording import DueDay, PlainDay
 from basstler.recommender.work_task import WaitingReason
 from basstler.text_file import TextFile
@@ -149,28 +151,59 @@ def test_an_area_is_named_in_the_pages_words(words: FindingWords):
     )
 
 
+GOAL_PACE = {
+    "title": "the defence",
+    "deadline": date(2030, 3, 29),
+    "open_points": 40,
+    "points_due_earlier": 0,
+    "measured_pace": WeeklyPace(middle=6, lowest=0, highest=9, unsized_count=0),
+    "points_that_fit": 13,
+    "planned_pace": 15,
+    "points_that_fit_as_planned": 31,
+}
+"""
+A goal with more open points than its area's pace gets done.
+"""
+
+
 @pytest.mark.parametrize(
     ("finding", "text"),
     [
         (
-            GoalNoLongerFits(
-                title="the defence",
-                deadline=date(2030, 3, 29),
-                open_points=40,
-                points_that_fit=31,
-            ),
+            GoalNoLongerFits(**GOAL_PACE),
             "\u201cthe defence\u201d no longer fits before 29 March 2030: 40 points are "
-            "open and about 31 fit.",
+            "open; at the pace of your last weeks (6 points a week, between 0 and 9) "
+            "about 13 fit; at your planned pace (15 points a week) about 31.",
         ),
         (
-            GoalFitsPlannedPaceOnly(
-                title="the defence",
-                deadline=date(2030, 3, 29),
-                planned_pace=1.8,
-                real_pace=0.94,
+            GoalFitsPlannedPaceOnly(**GOAL_PACE),
+            "\u201cthe defence\u201d is ready before 29 March 2030 only if you go faster "
+            "than lately: 40 points are open; at the pace of your last weeks (6 points a "
+            "week, between 0 and 9) about 13 fit; at your planned pace (15 points a "
+            "week) about 31.",
+        ),
+        (
+            GoalNoLongerFits(
+                **{
+                    **GOAL_PACE,
+                    "points_due_earlier": 64,
+                    "measured_pace": WeeklyPace(
+                        middle=6, lowest=0, highest=9, unsized_count=14
+                    ),
+                }
             ),
-            "\u201cthe defence\u201d fits only at the planned 1.8 points a day; your last "
-            "weeks had 0.9.",
+            "\u201cthe defence\u201d no longer fits before 29 March 2030: 40 points are "
+            "open, after 64 due earlier; at the pace of your last weeks (6 points a "
+            "week, between 0 and 9, the size of 14 finished pieces guessed) about 13 "
+            "fit; at your planned pace (15 points a week) about 31.",
+        ),
+        (
+            GoalPaceNotKnown(
+                **{**GOAL_PACE, "measured_pace": None, "points_that_fit": None}
+            ),
+            "Nobody knows whether \u201cthe defence\u201d is ready before 29 March 2030: "
+            "40 points are open; the pace of your last weeks is not known; at your "
+            "planned pace (15 points a week) about 31 fit.",
         ),
         (
             GoalWaitsForOtherWork(title="the defence"),

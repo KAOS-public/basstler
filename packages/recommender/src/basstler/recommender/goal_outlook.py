@@ -19,13 +19,16 @@ from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.exceptions import (
     GoalFitsPlannedPaceOnly,
     GoalNoLongerFits,
+    GoalPaceNotKnown,
     GoalPiecesNotFound,
     GoalWaitsForOtherWork,
 )
+from basstler.recommender.finish_pace import FinishedWork
 from basstler.recommender.goals import Goal, GoalFit, GoalState, WorkResult
 from basstler.recommender.priority_policy import SizeBucket
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.weekly_ledger import WeeklyLedger
+from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_reference import WorkReference
 from basstler.recommender.work_state import WorkState
 
@@ -156,19 +159,14 @@ class AreaPace:
     The shares and the work done, up to the day it is looked at.
     """
 
+    finished: FinishedWork
+    """
+    The work finished so far.
+    """
+
     focus_area_name: str | None
     """
     The area, ``None`` for work serving none.
-    """
-
-    counted_days: int = 28
-    """
-    The last days whose log says how much of the area's work really gets done.
-    """
-
-    least_logged_working_days: int = 5
-    """
-    The fewest working days the log has to cover before it says so.
     """
 
     @property
@@ -190,25 +188,29 @@ class AreaPace:
         return week_points / self.ledger.rhythm.working_days_per_week
 
     @property
+    def planned_week(self) -> float:
+        """
+        The points a week the week plans for the area.
+        """
+        return round(self.planned * self.ledger.rhythm.working_days_per_week, 1)
+
+    @property
+    def measured_week(self) -> WeeklyPace | None:
+        """
+        The points a week the area really finished lately, ``None`` when too few weeks
+        have finished work of it.
+        """
+        return self.finished.pace_of(area_name=self.focus_area_name)
+
+    @property
     def measured(self) -> float | None:
         """
-        The points a day the area really took lately, ``None`` while the log covers too
-        few working days to say.
+        The points a day of the middle one of those weeks, ``None`` without them.
         """
-        yesterday = self.ledger.day - timedelta(days=1)
-        first_logged = min(
-            (work.day for work in self.ledger.work_done), default=self.ledger.day
-        )
-        first_day = max(
-            first_logged, self.ledger.day - timedelta(days=self.counted_days)
-        )
-        working_days = self.ledger.rhythm.count_working_days(
-            after=first_day - timedelta(days=1), until=yesterday
-        )
-        if working_days < self.least_logged_working_days:
+        week = self.measured_week
+        if week is None:
             return None
-        points = self.ledger.points_by_area(first_day=first_day, last_day=yesterday)
-        return points[self.focus_area_name] / working_days
+        return week.middle / self.ledger.rhythm.working_days_per_week
 
     def last_day_to_start(self, *, working_days: int, deadline: date) -> date:
         """
@@ -253,6 +255,11 @@ class GoalOutlook:
     The shares and the work done, up to the day it is looked at.
     """
 
+    finished: FinishedWork
+    """
+    The work finished so far.
+    """
+
     @property
     def open_points(self) -> int:
         """
@@ -288,7 +295,11 @@ class GoalOutlook:
         """
         The pace of its area.
         """
-        return AreaPace(ledger=self.ledger, focus_area_name=self.aim.focus_area_name)
+        return AreaPace(
+            ledger=self.ledger,
+            finished=self.finished,
+            focus_area_name=self.aim.focus_area_name,
+        )
 
     @property
     def working_days_left(self) -> int:
@@ -332,47 +343,69 @@ class GoalOutlook:
             deadline=self.aim.deadline,
         )
 
+    def _points_that_fit_at(self, *, points_a_day: float) -> int:
+        """
+        :param points_a_day: A pace.
+        :return: The points of its own that fit the working days left at that pace,
+            after what is due earlier.
+        """
+        points = round(self.working_days_left * points_a_day, 6)
+        return max(0, int(points) - self.points_due_earlier)
+
+    @property
+    def fits_as_planned(self) -> bool:
+        """
+        Whether what is known to be open fits the working days left at the planned pace.
+        """
+        return self.open_points == 0 or self.slack_days >= 0
+
     @property
     def fits(self) -> GoalFit | None:
         """
-        Whether the open work fits the working days left: tight when only at the planned
-        pace and not at the real one, ``None`` when pieces were not found.
+        Whether the open work fits the working days left at the measured pace: tight
+        when only the planned one brings it there, ``None`` when pieces were not found
+        or, with work open, the measured pace is not known.
         """
-        if self.slack_days < 0 and self.open_points > 0:
+        measured = self.pace.measured
+        fits_as_measured = self.open_points == 0 or (
+            measured is not None
+            and self.open_points <= self._points_that_fit_at(points_a_day=measured)
+        )
+        if not fits_as_measured and not self.fits_as_planned:
             return GoalFit.NO
         if self.not_found_count > 0:
             return None
-        points = self.points_due_earlier + self.open_points
-        if (
-            self.pace.measured is not None
-            and self.open_points > 0
-            and self.pace.measured * self.working_days_left < points
-        ):
-            return GoalFit.TIGHT
-        return GoalFit.YES
+        if fits_as_measured:
+            return GoalFit.YES
+        return None if measured is None else GoalFit.TIGHT
 
     def findings(self) -> Iterator[DataclassException]:
         """
-        :return: That it does not fit or only barely does, that nothing of it can start,
-            and that pieces were not found.
+        :return: That it does not fit, only as planned, or that nobody knows how fast
+            its area goes; that nothing of it can start, and that pieces were not found.
         """
-        if self.fits is GoalFit.NO:
-            yield GoalNoLongerFits(
+        pace_finding = {
+            GoalFit.NO: GoalNoLongerFits,
+            GoalFit.TIGHT: GoalFitsPlannedPaceOnly,
+        }.get(self.fits)
+        if self.fits is None and self.pace.measured is None:
+            pace_finding = GoalPaceNotKnown
+        if pace_finding is not None:
+            yield pace_finding(
                 title=self.aim.title,
                 deadline=self.aim.deadline,
                 open_points=self.open_points,
-                points_that_fit=max(
-                    0,
-                    int(self.working_days_left * self.pace.planned)
-                    - self.points_due_earlier,
+                points_due_earlier=self.points_due_earlier,
+                measured_pace=self.pace.measured_week,
+                points_that_fit=(
+                    None
+                    if self.pace.measured is None
+                    else self._points_that_fit_at(points_a_day=self.pace.measured)
                 ),
-            )
-        if self.fits is GoalFit.TIGHT:
-            yield GoalFitsPlannedPaceOnly(
-                title=self.aim.title,
-                deadline=self.aim.deadline,
-                planned_pace=self.pace.planned,
-                real_pace=self.pace.measured,
+                planned_pace=self.pace.planned_week,
+                points_that_fit_as_planned=self._points_that_fit_at(
+                    points_a_day=self.pace.planned
+                ),
             )
         if self.open_points > 0 and not any(piece.is_ready for piece in self.pieces):
             yield GoalWaitsForOtherWork(title=self.aim.title)
@@ -406,6 +439,16 @@ class GoalReview:
     The shares and the work done, up to the day.
     """
 
+    finished: FinishedWork
+    """
+    The work finished so far.
+    """
+
+    assumed_size_bucket: SizeBucket
+    """
+    What work counts as that nothing sizes.
+    """
+
     @classmethod
     def from_assessed(
         cls,
@@ -423,27 +466,46 @@ class GoalReview:
             a deadline is close enough to aim at it.
         :return: The review, in which such ideas are aimed.
         """
+        tasks = tuple(tasks)
+        buckets = ledger.policy.size_buckets
+        # The same as an unsized task counts as, the policy's middle bucket without any.
+        assumed_size_bucket = next(
+            (task.assumed_size_bucket for task in tasks), buckets[len(buckets) // 2]
+        )
+        finished = FinishedWork.from_knowledge(
+            knowledge=knowledge,
+            policy=ledger.policy,
+            assumed_size_bucket=assumed_size_bucket,
+            day=ledger.day,
+        )
         last_close_day = ledger.day + timedelta(days=longest_lead_days)
         return cls(
             knowledge=knowledge,
             tasks=tuple(
                 replace(task, state=WorkState.AIMED)
-                if (start_by := cls._last_day_to_start_idea(task=task, ledger=ledger))
+                if (
+                    start_by := cls._last_day_to_start_idea(
+                        task=task, ledger=ledger, finished=finished
+                    )
+                )
                 is not None
                 and start_by <= last_close_day
                 else task
                 for task in tasks
             ),
             ledger=ledger,
+            finished=finished,
+            assumed_size_bucket=assumed_size_bucket,
         )
 
     @staticmethod
     def _last_day_to_start_idea(
-        *, task: AssessedTask, ledger: WeeklyLedger
+        *, task: AssessedTask, ledger: WeeklyLedger, finished: FinishedWork
     ) -> date | None:
         """
         :param task: A task.
         :param ledger: The shares and the work done, up to the day.
+        :param finished: The work finished so far.
         :return: The last day to begin it at the measured pace of its area, the planned
             one where none is known; ``None`` when it is no idea with a day to come.
         """
@@ -454,7 +516,9 @@ class GoalReview:
             or deadline < ledger.day
         ):
             return None
-        pace = AreaPace(ledger=ledger, focus_area_name=task.focus_area_name)
+        pace = AreaPace(
+            ledger=ledger, finished=finished, focus_area_name=task.focus_area_name
+        )
         return pace.last_day_to_start(
             working_days=ceil(
                 round(task.ledger_points / (pace.measured or pace.planned), 6)
@@ -462,16 +526,16 @@ class GoalReview:
             deadline=deadline,
         )
 
-    @cached_property
-    def _assumed_size_bucket(self) -> SizeBucket:
+    @property
+    def paces(self) -> tuple[AreaPace, ...]:
         """
-        What work counts as that nothing sizes: the same as an unsized task, the
-        policy's middle bucket without any task.
+        The pace of each area of the policy.
         """
-        buckets = self.ledger.policy.size_buckets
-        return next(
-            (task.assumed_size_bucket for task in self.tasks),
-            buckets[len(buckets) // 2],
+        return tuple(
+            AreaPace(
+                ledger=self.ledger, finished=self.finished, focus_area_name=area_name
+            )
+            for area_name in self.ledger.policy.focus_area_names
         )
 
     @cached_property
@@ -519,6 +583,7 @@ class GoalReview:
                     ),
                     points_due_earlier=sum(earlier.values()),
                     ledger=self.ledger,
+                    finished=self.finished,
                 )
             )
         return tuple(outlooks)
@@ -579,12 +644,12 @@ class GoalReview:
         observed = self.knowledge.observations.work_by_name.get(work_name)
         if observed is None or not self._was_plan_read(work=observed.work):
             return AimedPiece(work_name=work_name, points=None)
-        bucket = self._size_bucket_named_for(
-            work_name=work_name, planned_name=observed.size
+        bucket = self.knowledge.size_bucket_of_observed(
+            work=observed, policy=self.ledger.policy
         )
         return AimedPiece(
             work_name=work_name,
-            points=(bucket or self._assumed_size_bucket).points,
+            points=(bucket or self.assumed_size_bucket).points,
             is_size_known=bucket is not None,
         )
 
@@ -620,17 +685,3 @@ class GoalReview:
             work.notes_repository.full_name.casefold()
         )
         return source is not None and source.problem is None
-
-    def _size_bucket_named_for(
-        self, *, work_name: str, planned_name: str | None
-    ) -> SizeBucket | None:
-        """
-        :param work_name: A piece of work that is no task yet.
-        :param planned_name: The size its plan names, ``None`` without one.
-        :return: The bucket the owner's correction or else the plan puts it in.
-        """
-        correction = self.knowledge.correction_by_work_name.get(work_name)
-        corrected_name = None if correction is None else correction.size_bucket_name
-        return self.ledger.policy.size_bucket_named(
-            bucket_name=corrected_name or planned_name
-        )

@@ -17,6 +17,7 @@ from basstler.recommender.exceptions import (
     DeadlinePassed,
     GoalFitsPlannedPaceOnly,
     GoalNoLongerFits,
+    GoalPaceNotKnown,
     GoalPiecesNotFound,
     GoalWaitsForOtherWork,
     IdeasFillDay,
@@ -52,6 +53,7 @@ URGENCY: tuple[type[DataclassException], ...] = (
     IdeasFillDay,
     GoalWaitsForOtherWork,
     GoalFitsPlannedPaceOnly,
+    GoalPaceNotKnown,
     GoalPiecesNotFound,
     LeastShareOutOfReach,
     LeastShareNotServed,
@@ -147,8 +149,7 @@ class FindingWords:
         return PlainFinding(
             text=(
                 f"\u201c{finding.title}\u201d no longer fits before "
-                f"{FullDay(day=finding.deadline).text}: {finding.open_points} points are open "
-                f"and about {finding.points_that_fit} fit."
+                f"{FullDay(day=finding.deadline).text}: {finding.standing_text}."
             ),
             fix="Take work out of it, or move its last day.",
         )
@@ -160,11 +161,23 @@ class FindingWords:
         """
         return PlainFinding(
             text=(
-                f"\u201c{finding.title}\u201d fits only at the planned "
-                f"{finding.planned_pace:.1f} points a day; your last weeks had "
-                f"{finding.real_pace:.1f}."
+                f"\u201c{finding.title}\u201d is ready before "
+                f"{FullDay(day=finding.deadline).text} only if you go faster than lately: "
+                f"{finding.standing_text}."
             ),
             fix="Give it more of the coming weeks, or take work out of it.",
+        )
+
+    @words_of.register
+    def _(self, finding: GoalPaceNotKnown) -> PlainFinding:
+        """
+        A goal of an area that finished too little lately to say.
+        """
+        return PlainFinding(
+            text=(
+                f"Nobody knows whether \u201c{finding.title}\u201d is ready before "
+                f"{FullDay(day=finding.deadline).text}: {finding.standing_text}."
+            )
         )
 
     @words_of.register

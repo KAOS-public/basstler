@@ -33,7 +33,12 @@ from basstler.plan_site.work_observation.landed_work import (
     Landing,
     LandingMap,
 )
-from basstler.plan_site.work_observation.plan_past import NotesHistory, PlansPast
+from basstler.plan_site.work_observation.plan_past import (
+    ItemPast,
+    NotesHistory,
+    PlansPast,
+    PlanVersion,
+)
 from basstler.plan_site.work_observation.work_sentences import WorkSentence
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.recommender.observations import (
@@ -44,6 +49,7 @@ from basstler.recommender.observations import (
     ObservedWork,
 )
 from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.work_reference import WorkReferenceText
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 
@@ -263,11 +269,7 @@ class StateGathering:
             read now.
         """
         finished_earlier = (
-            ObservedWork(
-                work=reference,
-                last_real_change=past.last_content_change,
-                end=self._finished_end(reference=reference),
-            )
+            self._observed_finished(reference=reference, past=past)
             for reference, past in self.past.past_by_item.items()
             if past.finished_on is not None
             and reference not in self._piece_by_reference
@@ -507,6 +509,50 @@ class StateGathering:
 
     # %% one piece of work
 
+    def _observed_finished(
+        self, *, reference: ItemReference, past: ItemPast
+    ) -> ObservedWork:
+        """
+        :param reference: An item its plan finished and dropped.
+        :param past: What the history says about it.
+        :return: What is seen of it now.
+        """
+        plan_today = PlanVersion(
+            manifest=self.past.manifest_by_plan[self._plan_of(reference=reference)]
+        )
+        return ObservedWork(
+            work=reference,
+            focus_area_name=past.dropped.area_name_in(plan_today=plan_today),
+            size=past.dropped.size,
+            changed_line_count=self._changed_line_count_of(
+                reference=reference,
+                pull_request=past.dropped.pull_request_in(plan_today=plan_today),
+            ),
+            last_real_change=past.last_content_change,
+            end=self._finished_end(reference=reference),
+        )
+
+    def _changed_line_count_of(
+        self, *, reference: ItemReference, pull_request: PullRequestReference | None
+    ) -> int | None:
+        """
+        :param reference: A finished item.
+        :param pull_request: Its pull request, ``None`` without one.
+        :return: How many lines it changed, asked only of an item no look before knew it
+            of; ``None`` when nothing says.
+        """
+        work_name = WorkReferenceText().caseless_name_of(reference=reference)
+        before = self.look.previous.work_by_name.get(work_name)
+        if before is not None and before.changed_line_count is not None:
+            return before.changed_line_count
+        if (
+            pull_request is None
+            or self.pull_requests.read_failure_of(repository=pull_request.repository)
+            is not None
+        ):
+            return None
+        return self.pull_requests.changed_line_count(reference=pull_request)
+
     def _observed(self, *, piece: PlannedPiece) -> ObservedWork:
         """
         :param piece: An item of a plan.
@@ -520,6 +566,7 @@ class StateGathering:
         )
         planned = self.past.past_by_item[piece.reference]
         page_url = self._page_url_of(piece=piece)
+        end = next(self._ends_of(piece=piece), None)
         return ObservedWork(
             work=piece.reference,
             title=piece.item.title,
@@ -533,7 +580,14 @@ class StateGathering:
             last_real_change=max((planned.last_content_change, *days_worked_on)),
             waits_for=tuple(dict.fromkeys(self._items_waited_for_by(piece=piece))),
             size=piece.item.size_estimate,
-            end=next(self._ends_of(piece=piece), None),
+            changed_line_count=(
+                self._changed_line_count_of(
+                    reference=piece.reference, pull_request=piece.pull_request
+                )
+                if end is not None and end.state is SetAsideReason.FINISHED
+                else None
+            ),
+            end=end,
             dates=tuple(
                 replace(named, url=page_url)
                 for named in sorted(
@@ -630,6 +684,7 @@ class StateGathering:
         ).get(str(reference.number))
         if record is None or record.is_open:
             return
+        ended_at = self.look.made_at
         if not record.was_merged:
             state = SetAsideReason.SUPERSEDED
             certainty = ObservationCertainty.LIKELY
@@ -638,6 +693,7 @@ class StateGathering:
             state = SetAsideReason.FINISHED
             certainty = ObservationCertainty.CERTAIN
             outcome = "merged"
+            ended_at = record.merged_at or ended_at
         else:
             return
         yield ObservedEnd(
@@ -645,7 +701,7 @@ class StateGathering:
             certainty=certainty,
             proof_text=f"Its pull request #{reference.number} was {outcome}.",
             proof_url=reference.url,
-            seen_at=self.look.made_at.date(),
+            seen_at=ended_at.date(),
         )
 
     def _replacements_of(self, *, piece: PlannedPiece) -> Iterator[ObservedEnd]:

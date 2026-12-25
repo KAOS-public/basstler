@@ -352,11 +352,18 @@ A piece is brought to an end when it is certain to be finished, merged elsewhere
 replaced, when your work log names it, or when you close it with a verdict. The entry of a
 new idea says why one is offered now, why this one, whom it helps, and what nobody knows.
 
-A goal fits when its open points, after those its area has due earlier, take no more
-working days than are left without its reserve. The pace is the area's share of the week.
-It is `tight` when it fits at that pace and not at the real one of the last four weeks,
-which counts once the log covers five working days. Pieces nobody could find leave the
-answer open. The work of an undecided goal is held, and the list asks you about the goal.
+A goal fits when its open points, after those its area has due earlier, can be done in the
+working days left without its reserve at the pace its area really had: the points of finished
+work a week, the middle one of the last eight full weeks. It is `tight` when only the planned
+pace, the area's share of the week, brings it there, and `no` when neither does. When fewer
+than four of those weeks finished work of the area, the pace is not known and the goal is never
+said to fit; pieces nobody could find leave the answer open too. Each finding names both paces.
+The last day to start is counted at the planned pace, so it is the latest one possible.
+
+Finished work counts by the lines its pull request changed, else by its plan's estimate, else
+as the middle size, and the list says how many sizes are guessed. It counts for the area its
+plan gave it, or gives its work today. `paces` in the written list holds the pace of each area.
+The work of an undecided goal is held, and the list asks you about the goal.
 Work that an active goal names acts by that goal, whatever a dropped one says.
 
 ### What became of the work

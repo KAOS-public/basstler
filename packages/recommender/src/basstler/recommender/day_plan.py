@@ -36,7 +36,7 @@ from basstler.recommender.exceptions import (
     WorkWithoutFocusArea,
 )
 from basstler.recommender.extra_work import ExtraWork, ExtraWorkTask
-from basstler.recommender.goal_outlook import GoalOutlook, GoalReview
+from basstler.recommender.goal_outlook import AreaPace, GoalOutlook, GoalReview
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.new_ideas import (
     IdeaAdmission,
@@ -48,6 +48,7 @@ from basstler.recommender.owner_questions import OwnerQuestion, OwnerQuestions
 from basstler.recommender.owner_settings import NewWorkRule
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
 from basstler.recommender.work_order import OrderStrategy, PlacingReason, WorkOrder
 from basstler.recommender.work_state import WorkState
@@ -240,6 +241,17 @@ class DayPlan:
     outlooks: tuple[GoalOutlook, ...]
     """
     How everything the owner aims at stands, the earliest deadline first.
+    """
+
+    paces: tuple[AreaPace, ...]
+    """
+    How fast each area goes, as planned and as it really was.
+    """
+
+    pace_of_all_areas: WeeklyPace | None
+    """
+    The points finished a week over all areas, ``None`` when too few weeks have finished
+    work.
     """
 
     open_work: OpenWork
@@ -885,6 +897,8 @@ class DayPlanner:
             ),
             hidden_counts=dict(Counter(hidden_reasons)),
             outlooks=review.outlooks,
+            paces=review.paces,
+            pace_of_all_areas=review.finished.pace,
             outlook_by_work_name=review.outlook_by_work_name,
             open_work=open_work,
             questions=tuple(

@@ -5,6 +5,7 @@ time, and which step comes next.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -15,6 +16,8 @@ from basstler.recommender.commitments import Commitment, Commitments
 from basstler.recommender.exceptions import (
     GoalFitsPlannedPaceOnly,
     GoalNoLongerFits,
+    GoalPaceFinding,
+    GoalPaceNotKnown,
     GoalPiecesNotFound,
     GoalWaitsForOtherWork,
 )
@@ -38,6 +41,7 @@ from basstler.recommender.private_inputs import (
     WorkLog,
 )
 from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
+from basstler.recommender.weekly_pace import WeeklyPace
 from basstler.recommender.work_state import WorkState
 
 from basstler_testing.manifest_builders import manifest_item
@@ -143,6 +147,41 @@ def seen(identifier: str, **fields: Any) -> Observations:
         sources=(ObservedSource(name=REPOSITORY.full_name, read_at=NOW),),
         works=(ObservedWork(work=item_reference(identifier), **fields),),
     )
+
+
+def finished_in_weeks(
+    points_by_weeks_ago: dict[int, int], *, area: str = "thesis"
+) -> Observations:
+    """
+    :param points_by_weeks_ago: The points finished on the Friday of each week, by how
+        many weeks before :data:`MONDAY` it began, in pieces of one point.
+    :param area: The area they were for.
+    :return: A look that saw them.
+    """
+    return Observations(
+        made_at=NOW,
+        works=tuple(
+            ObservedWork(
+                work=item_reference(f"{area}-{weeks_ago}-{number}"),
+                focus_area_name=area,
+                changed_line_count=10,
+                end=replace(
+                    end(SetAsideReason.FINISHED),
+                    seen_at=MONDAY - timedelta(weeks=weeks_ago) + timedelta(days=4),
+                ),
+            )
+            for weeks_ago, points in points_by_weeks_ago.items()
+            for number in range(points)
+        ),
+    )
+
+
+def every_week(points: int) -> dict[int, int]:
+    """
+    :param points: The points finished in each of the last eight weeks.
+    :return: Them as :func:`finished_in_weeks` takes them.
+    """
+    return dict.fromkeys(range(1, 9), points)
 
 
 def end(reason: SetAsideReason) -> ObservedEnd:
@@ -269,14 +308,50 @@ def test_a_finished_piece_of_a_plan_that_could_not_be_read_is_not_known():
 
 
 @pytest.mark.parametrize(
-    ("count", "fits", "slack_days", "start_by"),
-    [
-        (6, GoalFit.YES, 2, date(2030, 1, 23)),
-        (8, GoalFit.NO, -1, date(2030, 1, 18)),
-    ],
+    ("finished_a_week", "fits"),
+    [(15, GoalFit.YES), (11, GoalFit.TIGHT), (12, GoalFit.YES)],
 )
-def test_a_goal_fits_while_its_open_work_takes_no_more_than_the_days_left(
-    count: int, fits: GoalFit, slack_days: int, start_by: date
+def test_a_goal_fits_when_the_pace_of_the_last_weeks_brings_it_there(
+    finished_a_week: int, fits: GoalFit
+):
+    """
+    24 points in two weeks take twelve a week, where the plan has fifteen.
+    """
+    items = large_items(6)
+    stands = outlook(
+        *items.values(),
+        works=tuple(items),
+        observations=finished_in_weeks(every_week(finished_a_week)),
+    )
+
+    assert (stands.fits, stands.fits_as_planned) == (fits, True)
+
+
+@pytest.mark.parametrize(
+    ("finished_a_week", "fits"), [(15, GoalFit.NO), (16, GoalFit.YES)]
+)
+def test_a_goal_too_large_for_the_plan_fits_only_an_area_that_really_goes_faster(
+    finished_a_week: int, fits: GoalFit
+):
+    """
+    32 points in two weeks take sixteen a week, where the plan has fifteen.
+    """
+    items = large_items(8)
+    stands = outlook(
+        *items.values(),
+        works=tuple(items),
+        observations=finished_in_weeks(every_week(finished_a_week)),
+    )
+
+    assert (stands.fits, stands.fits_as_planned) == (fits, False)
+
+
+@pytest.mark.parametrize(
+    ("count", "slack_days", "start_by"),
+    [(6, 2, date(2030, 1, 23)), (8, -1, date(2030, 1, 18))],
+)
+def test_the_last_day_to_start_is_at_the_planned_pace(
+    count: int, slack_days: int, start_by: date
 ):
     """
     Three points a day: 24 take eight of the ten days, 32 take eleven.
@@ -284,11 +359,7 @@ def test_a_goal_fits_while_its_open_work_takes_no_more_than_the_days_left(
     items = large_items(count)
     stands = outlook(*items.values(), works=tuple(items))
 
-    assert (stands.fits, stands.slack_days, stands.start_by) == (
-        fits,
-        slack_days,
-        start_by,
-    )
+    assert (stands.slack_days, stands.start_by) == (slack_days, start_by)
 
 
 def test_the_reserve_is_kept_free():
@@ -301,40 +372,83 @@ def test_the_reserve_is_kept_free():
     assert (stands.fits, stands.start_by) == (GoalFit.NO, date(2030, 1, 18))
 
 
-def test_a_goal_is_tight_when_only_the_planned_pace_brings_it_there():
+def test_the_measured_pace_is_the_middle_of_the_last_eight_full_weeks():
     """
-    Two points a day over the last two weeks, where the plan has three.
+    Weeks without finished work count as nothing; this week, the ninth and the work of
+    another area do not count.
     """
-    items = large_items(6)
-    stands = outlook(
-        *items.values(),
-        works=tuple(items),
-        work_done=tuple(
-            WorkDone(
-                focus_area_name="thesis", day=MONDAY - timedelta(weeks=weeks), points=10
-            )
-            for weeks in (1, 2)
-        ),
-    )
-
-    assert (stands.pace.measured, stands.fits) == (2, GoalFit.TIGHT)
-
-
-def test_a_few_logged_days_say_nothing_of_the_real_pace():
-    """
-    The log begins last Friday.
-    """
+    weeks = finished_in_weeks({0: 9, 1: 6, 2: 2, 4: 8, 5: 4, 7: 1, 9: 30})
+    other = finished_in_weeks({3: 5}, area="tooling")
     stands = outlook(
         manifest_item("write"),
         works=("write",),
-        work_done=(
-            WorkDone(
-                focus_area_name="thesis", day=MONDAY - timedelta(days=3), points=1
-            ),
+        observations=replace(weeks, works=(*weeks.works, *other.works)),
+    )
+
+    assert stands.pace.measured_week == WeeklyPace(
+        middle=1.5, lowest=0, highest=8, unsized_count=0
+    )
+    assert stands.finished.pace == WeeklyPace(
+        middle=3, lowest=0, highest=8, unsized_count=0
+    )
+
+
+@pytest.mark.parametrize(
+    ("weeks_with_work", "is_known"), [(3, False), (4, True)], ids=["three", "four"]
+)
+def test_an_area_that_finished_work_in_too_few_weeks_has_no_known_pace(
+    weeks_with_work: int, is_known: bool
+):
+    """
+    Its goal is never said to fit.
+    """
+    stands = outlook(
+        manifest_item("write", size="S"),
+        works=("write",),
+        observations=finished_in_weeks(
+            dict.fromkeys(range(1, weeks_with_work + 1), 10)
         ),
     )
 
-    assert (stands.pace.measured, stands.fits) == (None, GoalFit.YES)
+    assert stands.fits is (GoalFit.YES if is_known else None)
+    assert [type(finding) for finding in stands.findings()] == (
+        [] if is_known else [GoalPaceNotKnown]
+    )
+
+
+def test_the_weeks_since_the_last_look_say_nothing_of_the_pace():
+    """
+    A look of two weeks ago does not make the last weeks idle ones.
+    """
+    seen_before = replace(
+        finished_in_weeks(dict.fromkeys(range(3, 11), 10)),
+        made_at=NOW - timedelta(weeks=2),
+    )
+    stands = outlook(manifest_item("write"), works=("write",), observations=seen_before)
+
+    assert stands.pace.measured_week.lowest == 10
+
+
+def test_finished_work_counts_by_the_lines_it_changed():
+    """
+    What its plan estimated comes second, the middle size last.
+    """
+    weeks = finished_in_weeks({1: 3, 2: 1, 3: 1, 4: 1})
+    by_lines, by_estimate, unsized, *others = weeks.works
+    works = (
+        replace(by_lines, size="S", changed_line_count=1000),
+        replace(by_estimate, size="S", changed_line_count=None),
+        replace(unsized, changed_line_count=None),
+        *others,
+    )
+    stands = outlook(
+        manifest_item("write", size="M"),
+        works=("write",),
+        observations=replace(weeks, works=works),
+    )
+
+    week = stands.pace.measured_week
+    assert (week.highest, week.unsized_count) == (4 + 1 + 2, 1)
 
 
 def test_what_the_same_area_has_due_earlier_comes_first():
@@ -417,11 +531,7 @@ def test_the_measured_pace_decides_when_an_idea_has_to_start():
     (task,) = review(
         manifest_item("write", size="L", focus="thesis"),
         corrections=due(date(2030, 2, 15)),
-        work_done=(
-            WorkDone(
-                focus_area_name="thesis", day=MONDAY - timedelta(weeks=1), points=2
-            ),
-        ),
+        observations=finished_in_weeks(every_week(2)),
     ).tasks
 
     assert task.state is WorkState.AIMED
@@ -447,38 +557,32 @@ def test_a_day_only_a_sentence_names_aims_at_nothing():
 # %% what the owner is told
 
 
-def test_a_goal_that_does_not_fit_says_how_much_does():
+@pytest.mark.parametrize(
+    ("count", "finding"), [(8, GoalNoLongerFits), (6, GoalFitsPlannedPaceOnly)]
+)
+def test_a_goal_that_does_not_fit_says_how_much_does_at_both_paces(
+    count: int, finding: type[GoalPaceFinding]
+):
     """
-    30 of the 32 points.
+    Two weeks at ten points and at the fifteen planned.
     """
-    items = large_items(8)
-    stands = outlook(*items.values(), works=tuple(items))
-
-    assert list(stands.findings()) == [
-        GoalNoLongerFits(
-            title="defence", deadline=NEXT_FRIDAY, open_points=32, points_that_fit=30
-        )
-    ]
-
-
-def test_a_tight_goal_names_both_paces():
-    """
-    Two points a day where the plan has three.
-    """
-    items = large_items(6)
+    items = large_items(count)
     stands = outlook(
         *items.values(),
         works=tuple(items),
-        work_done=(
-            WorkDone(
-                focus_area_name="thesis", day=MONDAY - timedelta(weeks=1), points=10
-            ),
-        ),
+        observations=finished_in_weeks(every_week(10)),
     )
 
     assert list(stands.findings()) == [
-        GoalFitsPlannedPaceOnly(
-            title="defence", deadline=NEXT_FRIDAY, planned_pace=3, real_pace=2
+        finding(
+            title="defence",
+            deadline=NEXT_FRIDAY,
+            open_points=4 * count,
+            points_due_earlier=0,
+            measured_pace=WeeklyPace(middle=10, lowest=10, highest=10, unsized_count=0),
+            points_that_fit=20,
+            planned_pace=15,
+            points_that_fit_as_planned=30,
         )
     ]
 
@@ -487,7 +591,11 @@ def test_a_goal_whose_open_work_waits_and_whose_pieces_are_missing_says_both():
     """
     One piece is open and no task, one was never seen, so it is not called fitting.
     """
-    stands = outlook(works=("check", "unheard-of"), observations=seen("check"))
+    weeks = finished_in_weeks(every_week(10))
+    stands = outlook(
+        works=("check", "unheard-of"),
+        observations=replace(seen("check"), works=(*seen("check").works, *weeks.works)),
+    )
 
     assert stands.fits is None
     assert list(stands.findings()) == [
