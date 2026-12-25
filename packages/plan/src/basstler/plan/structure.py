@@ -322,14 +322,17 @@ class Item(PlannedWork):
         :return: Whether this item's open pull request is known to merge into the branch
             of that item's open one, in the same repository.
         """
+        record = self.pull_request_record
+        if (
+            not (self.has_open_pull_request and base.has_open_pull_request)
+            or record is None
+            or record.base is None
+            or record.base != base.branch
+            or record.merges_into_default_branch
+        ):
+            return False
         return (
-            self.has_open_pull_request
-            and base.has_open_pull_request
-            and self.pull_request_record is not None
-            and self.pull_request_record.base is not None
-            and self.pull_request_record.merges_into_default_branch is not True
-            and self.pull_request_record.base == base.branch
-            and self.pull_request_reference.repository
+            self.pull_request_reference.repository
             == base.pull_request_reference.repository
         )
 

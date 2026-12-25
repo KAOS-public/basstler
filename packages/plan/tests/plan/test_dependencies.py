@@ -9,8 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from basstler.github.pull_request_state import LiveState
+from basstler.github.pull_request_state import (
+    LivePullRequests,
+    LiveState,
+    PullRequestRecord,
+)
 from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.states import RestPullRequestState
 from basstler.plan.dependencies import (
     DependencyReference,
     DependencyResolver,
@@ -295,6 +300,32 @@ def test_the_resolver_names_the_pull_request_of_every_item_of_a_plan_depended_on
         for item in other_manifest.items
         if item.pull_request_number is not None
     ]
+
+
+def test_classifying_fills_in_the_pull_request_of_an_item_of_another_plan():
+    """
+    The item depended on holds its pull request and what GitHub answered for it, as the
+    plan's own items do.
+    """
+    plan_directory = PlanDirectory(directory=DatasetLocation.PLANS)
+    resolver = DependencyResolver(
+        plan=plan_directory.plan(plan_id=FixturePlanId.EXPERIMENT),
+        plan_directory=plan_directory,
+    )
+    dependency = resolver.resolve(
+        dependency_identifier=foreign_reference(ForeignItemId.READY)
+    )
+    [reference] = dependency.pull_request_references
+    record = PullRequestRecord(state=RestPullRequestState.OPEN)
+    resolver.classify_live_states(
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository={
+                str(reference.repository): {str(reference.number): record}
+            }
+        )
+    )
+    assert dependency.item.pull_request_reference == reference
+    assert dependency.item.pull_request_record is record
 
 
 # %% deferred dependencies

@@ -273,3 +273,28 @@ def test_a_forks_branch_named_like_the_default_branch_is_not_the_base():
     for item in plan.plan.items:
         open_pull_request_on(item, base="main", merges_into_default_branch=True)
     assert waiting_counts(plan) == {"a": 0, "b": 0}
+
+
+@pytest.mark.parametrize(
+    ("status", "waiting_count"), [(ItemStatus.IN_PROGRESS, 2), (ItemStatus.DEFERRED, 1)]
+)
+def test_an_item_set_aside_in_a_plan_not_given_does_not_count_as_waiting(
+    status, waiting_count
+):
+    """
+    ``c`` waits on ``a`` through an item stacked on it, whose plan is only depended on.
+    """
+    between = resolved_plan(
+        manifest_item("b", pull_request_number=2, status=status.value),
+        id=FixturePlanId.OTHER.value,
+    ).plan
+    open_pull_request_on(between.items[0], base="a")
+    plan = resolved_plan(
+        manifest_item("a", pull_request_number=1),
+        manifest_item("c", depends_on=[f"{between.id}/b"]),
+        plan_directory=PlanDirectory(
+            directory=DatasetLocation.PLANS.value, plans_by_id={between.id: between}
+        ),
+    )
+    open_pull_request_on(plan.plan.items_by_identifier["a"], base="main")
+    assert waiting_counts(plan) == {"a": waiting_count, "c": 0}

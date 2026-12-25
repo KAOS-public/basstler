@@ -51,9 +51,7 @@ class DependentItems:
         plans = tuple(plans)
         for resolver in plans:
             for item in resolver.plan.items:
-                index = dependents._node_index_of(plan=resolver.plan, item=item)
-                if resolver.plan.set_aside_of(item=item) is not None:
-                    dependents.set_aside_node_indices.add(index)
+                dependents._node_index_of(plan=resolver.plan, item=item)
         for resolver in plans:
             for item in resolver.plan.items:
                 dependents._add_dependencies_of(item=item, resolver=resolver)
@@ -113,5 +111,8 @@ class DependentItems:
         """
         reference = ItemReference(item_identifier=item.identifier, plan_id=plan.id)
         if reference not in self.node_indices_by_reference:
-            self.node_indices_by_reference[reference] = self.graph.add_node(item)
+            index = self.graph.add_node(item)
+            self.node_indices_by_reference[reference] = index
+            if plan.set_aside_of(item=item) is not None:
+                self.set_aside_node_indices.add(index)
         return self.node_indices_by_reference[reference]
