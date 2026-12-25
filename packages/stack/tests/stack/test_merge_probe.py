@@ -69,12 +69,15 @@ def conflicting_feature(checkout: ForkCheckout) -> str:
     return shared_file
 
 
-def shallow_clone_of(checkout: ForkCheckout, *, parent_directory: Path) -> ForkCheckout:
+def shallow_clone_of(
+    checkout: ForkCheckout, *, parent_directory: Path, depth: int = 1
+) -> ForkCheckout:
     """
-    Clone only the latest commit of the fork's base, as a cloud session's checkout holds
-    only the latest commits of the branch it starts on.
+    Clone only the latest commits of the fork's base, as a cloud session's checkout
+    holds only the latest commits of the branch it starts on.
 
     :param checkout: The checkout whose fork is cloned.
+    :param depth: How many commits of the base's history the clone holds.
     :param parent_directory: Where to put the clone.
     :return: The clone.
     """
@@ -82,12 +85,70 @@ def shallow_clone_of(checkout: ForkCheckout, *, parent_directory: Path) -> ForkC
     checkout.run_git(
         "clone",
         "--quiet",
-        "--depth=1",
+        f"--depth={depth}",
         f"--branch={StackBranch.BASE}",
         checkout.fork_path.as_uri(),
         project_root.as_posix(),
     )
     return replace(checkout, project_root=project_root)
+
+
+def shared_file_seen_by_both(checkout: ForkCheckout, *, feature_content: str) -> str:
+    """
+    Publish a feature cut from a base commit that added a file, and a base that has
+    since deleted the file and merged a side branch cut before it was added.
+
+    :param checkout: The checkout to build them in.
+    :param feature_content: What the feature writes to the file.
+    :return: The file.
+    """
+    side_branch = StackBranch.PARSER
+    shared_file = checkout.own_file(branch=StackBranch.BASE)
+    checkout.run_git("branch", "--quiet", side_branch, StackBranch.BASE)
+    checkout.commit_on(
+        branch=StackBranch.BASE, name=shared_file, content="the shared line\n"
+    )
+    checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
+    checkout.commit_on(
+        branch=StackBranch.FEATURE, name=shared_file, content=feature_content
+    )
+    checkout.commit_on(
+        branch=side_branch,
+        name=checkout.own_file(branch=side_branch),
+        content="the side's line\n",
+    )
+    checkout.run_git("checkout", "--quiet", StackBranch.BASE)
+    checkout.run_git("rm", "--quiet", shared_file)
+    checkout.run_git("commit", "--quiet", "--message", "delete the shared file")
+    checkout.commit_on(
+        branch=StackBranch.BASE, name="later.txt", content="a later line\n"
+    )
+    checkout.run_git("merge", "--quiet", "--no-edit", side_branch)
+    checkout.run_git("push", "--quiet", RemoteName.ORIGIN, StackBranch.BASE)
+    return shared_file
+
+
+def clone_seeing_only_an_older_common_commit(
+    checkout: ForkCheckout, *, parent_directory: Path
+) -> ForkCheckout:
+    """
+    Clone the history :func:`shared_file_seen_by_both` publishes, cut off so that the
+    side branch still leads to a commit older than the one the feature was cut from.
+
+    :param checkout: The checkout whose fork is cloned.
+    :param parent_directory: Where to put the clone.
+    :return: The clone.
+    """
+    clone = shallow_clone_of(checkout, parent_directory=parent_directory, depth=3)
+    clone.run_git(
+        "fetch",
+        "--quiet",
+        RemoteName.ORIGIN,
+        f"{StackBranch.FEATURE}:refs/remotes/{RemoteName.ORIGIN}/{StackBranch.FEATURE}",
+        f"{StackBranch.FEATURE}:{StackBranch.FEATURE}",
+    )
+    assert clone.git.share_history(first=StackBranch.BASE, second=StackBranch.FEATURE)
+    return clone
 
 
 # %% the verdict
@@ -163,6 +224,55 @@ def test_a_shallow_clone_gives_the_verdict_of_a_full_one(
         StackExitCode.SUCCESS,
         in_full.stdout,
     ), in_shallow.stderr
+
+
+def test_a_shallow_clone_seeing_an_older_common_commit_gives_the_verdict_of_a_full_one(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Merged from the older commit, the feature's change to a file the base deleted would
+    read as a file only the feature adds.
+    """
+    shared_file = shared_file_seen_by_both(
+        fork_checkout, feature_content="the feature's line\n"
+    )
+    shallow = clone_seeing_only_an_older_common_commit(
+        fork_checkout, parent_directory=tmp_path
+    )
+
+    in_full = probe(fork_checkout, base=StackBranch.BASE, head=StackBranch.FEATURE)
+    in_shallow = probe(shallow, base=StackBranch.BASE, head=StackBranch.FEATURE)
+
+    assert json.loads(in_full.stdout)["conflicting_paths"] == [shared_file]
+    assert (in_shallow.returncode, in_shallow.stdout) == (
+        StackExitCode.MERGE_CONFLICTS,
+        in_full.stdout,
+    ), in_shallow.stderr
+
+
+def test_a_remote_lacking_the_history_too_gives_no_verdict(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Where the missing commits cannot be fetched, the probe does not say the branches
+    merge.
+    """
+    shared_file_seen_by_both(fork_checkout, feature_content="the feature's line\n")
+    remote = clone_seeing_only_an_older_common_commit(
+        fork_checkout, parent_directory=tmp_path
+    )
+    project_root = tmp_path / "clone-of-the-shallow-clone"
+    remote.run_git(
+        "clone", "--quiet", remote.project_root.as_uri(), project_root.as_posix()
+    )
+
+    result = probe(
+        replace(remote, project_root=project_root),
+        base=StackBranch.BASE,
+        head=StackBranch.FEATURE,
+    )
+
+    assert (result.returncode, result.stdout) == (StackExitCode.HISTORY_INCOMPLETE, "")
 
 
 def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):
@@ -348,6 +458,47 @@ def test_the_stack_check_names_each_branch_with_its_verdict(
         ),
         StackBranch.PARSER: MergeVerdict.UNKNOWN,
     }
+
+
+def test_the_stack_check_does_not_judge_from_an_older_common_commit(
+    fork_checkout: ForkCheckout,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    A shallow clone that may lack the commit both branches share gives no verdict, and
+    says how to get the history.
+    """
+    shared_file_seen_by_both(fork_checkout, feature_content="the feature's line\n")
+    shallow = clone_seeing_only_an_older_common_commit(
+        fork_checkout, parent_directory=tmp_path
+    )
+    monkeypatch.chdir(shallow.project_root)
+    stack = build(
+        [
+            PullRequest(
+                number=1,
+                head=StackBranch.FEATURE,
+                base=StackBranch.BASE,
+                draft=True,
+                head_repository=StackRepository.FORK.value.full_name,
+            )
+        ]
+    )
+    advised = ("fetch", "--unshallow", RemoteName.ORIGIN)
+
+    StackReport(stack=stack).print_check()
+    before = capsys.readouterr().out.splitlines()[-1]
+    shallow.run_git(*advised)
+    StackReport(stack=stack).print_check()
+    after = capsys.readouterr().out.splitlines()[-1]
+
+    assert " ".join(advised) in before
+    assert [line.split()[:2] for line in (before, after)] == [
+        [StackBranch.FEATURE, MergeVerdict.UNKNOWN],
+        [StackBranch.FEATURE, MergeVerdict.CONFLICTS],
+    ]
 
 
 def test_the_stack_check_names_a_parent_that_is_missing(

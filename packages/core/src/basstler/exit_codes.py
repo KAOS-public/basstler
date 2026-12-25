@@ -120,6 +120,12 @@ class StackExitCode(ExitCode):
     The two branches compared conflict; the report names every conflicting path.
     """
 
+    HISTORY_INCOMPLETE = 14
+    """
+    The clone and the remote may both lack the last commit the two branches share, so
+    whether they conflict is not known.
+    """
+
     @property
     def name_for_a_caller(self) -> str:
         """
