@@ -1085,11 +1085,14 @@ GITHUB_PULL_REQUEST_READ_TOOL="mcp__github__pull_request_read"
 # already has (see the module docstring: session-start.sh must not gain a
 # hard dependency on python3/PyYAML just to check whether the current
 # branch belongs to a plan).
+#
+# The empty text joined to each side makes awk compare them as text: it compares two
+# names that both read as numbers by value, so 7.3 would be 7.30.
 plan_id_for_branch() {
   local branch="$1"
   git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLAN_BRANCH_INDEX_PATH}" 2>/dev/null || return 1
   git show "${PERSONAL_NOTES_REFERENCE}:${PLAN_BRANCH_INDEX_PATH}" 2>/dev/null \
-    | awk -F'\t' -v branch="${branch}" '$1 == branch { print $2; exit }'
+    | awk -F'\t' -v branch="${branch}" '$1 "" == branch "" { print $2; exit }'
 }
 
 # recorded_site_url: the plan site's address from the fetched hub file. Fails
