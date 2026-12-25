@@ -175,32 +175,53 @@ resolve_notes_remote
 # notes, empty for no limit. Git counts only once the connection stands: a server silent
 # before that, while an https connection is set up, is waited for 300 s.
 NETWORK_LIMIT_SECONDS=""
-# SILENT_NOTES_REMOTE: the remote last given up on, which is not asked again, and
-# SILENT_NOTES_REMOTE_SECONDS: how long it was waited for.
-SILENT_NOTES_REMOTE=""
-SILENT_NOTES_REMOTE_SECONDS=""
+# SILENT_NOTES_REMOTES: the remotes given up on, which are not asked again: a line each,
+# holding how many seconds it was waited for and its address.
+SILENT_NOTES_REMOTES=""
+
+# remember_silent_remote <remote> <seconds>: adds one that was waited for that long.
+remember_silent_remote() {
+  SILENT_NOTES_REMOTES+="$2 $(remote_url "$1")"$'\n'
+}
+
+# seconds_without_answer <remote>: prints how long <remote>, given up on, was waited for;
+# nothing for any other.
+seconds_without_answer() {
+  local address silent seconds
+  address="$(remote_url "$1")"
+  while read -r seconds silent; do
+    [ -z "${seconds}" ] || [ "${silent}" != "${address}" ] || printf '%s\n' "${seconds}"
+  done <<< "${SILENT_NOTES_REMOTES}"
+}
 
 # ask_remote <remote> <git arguments...>: runs a git command that reaches <remote>. Under a
 # limit git itself gives up, so nothing it started stays. What it had received by then can
 # stay as .git/objects/pack/tmp_pack_*, until git cleans up.
 ask_remote() {
-  local remote="$1" started="${SECONDS}" errors
+  local remote="$1" started="${SECONDS}" errors reason seconds
   shift
   if [ -z "${NETWORK_LIMIT_SECONDS}" ]; then
     git "$@" 2>/dev/null
     return
   fi
-  [ "${remote}" != "${SILENT_NOTES_REMOTE}" ] || return 1
+  [ -z "$(seconds_without_answer "${remote}")" ] || return 1
+  # A file, as a pipe would wait for every process that git's ssh leaves behind.
+  errors="$(mktemp)" || return 1
   # Set as variables, as only those go before a personal limit for one address.
-  { errors="$(LC_ALL=C GIT_HTTP_LOW_SPEED_LIMIT=1 \
-    GIT_HTTP_LOW_SPEED_TIME="${NETWORK_LIMIT_SECONDS}" git "$@" 2>&1 >&3)"; } 3>&1 && return
-  case "${errors}" in
-    *"Operation too slow"*) SILENT_NOTES_REMOTE_SECONDS="${NETWORK_LIMIT_SECONDS}" ;;
+  if LC_ALL=C GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME="${NETWORK_LIMIT_SECONDS}" \
+      git "$@" 2> "${errors}"; then
+    rm -f "${errors}" || true
+    return 0
+  fi
+  reason="$(cat "${errors}")"
+  rm -f "${errors}" || true
+  case "${reason}" in
+    *"Operation too slow"*) seconds="${NETWORK_LIMIT_SECONDS}" ;;
     *"connection timeout"* | *"due to timeout"* | *"Timeout was reached"* | *"timed out"*)
-      SILENT_NOTES_REMOTE_SECONDS="$((SECONDS - started))" ;;
+      seconds="$((SECONDS - started))" ;;
     *) return 1 ;;
   esac
-  SILENT_NOTES_REMOTE="${remote}"
+  remember_silent_remote "${remote}" "${seconds}"
   return 1
 }
 
