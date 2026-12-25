@@ -692,7 +692,7 @@ class SessionStart:
         if not written:
             return
         for path in paths:
-            TextFile(path=path).write(text=written)
+            TextFile(path=path, keeps_undecodable_bytes=True).write(text=written)
 
 
 # %% the command line
@@ -750,7 +750,9 @@ def start_session(
             closing_instructions=(
                 ""
                 if closing_instructions is None
-                else TextFile(path=closing_instructions).read()
+                else TextFile(
+                    path=closing_instructions, keeps_undecodable_bytes=True
+                ).read()
             ),
             local_instructions_paths=(
                 ()
