@@ -8,6 +8,7 @@ from __future__ import annotations
 import pytest
 
 from basstler.github.pull_request_state import LiveState
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.dependencies import DependencyResolver, PlanDirectory
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.recommender.dependent_items import DependentItems
@@ -21,7 +22,7 @@ from basstler_testing.fixture_plans import (
 )
 from basstler_testing.manifest_builders import manifest_item
 
-from .ranked_work_builders import resolved_plan
+from .ranked_work_builders import open_pull_request_on, resolved_plan
 
 # %% within one plan
 
@@ -167,3 +168,149 @@ def test_an_item_depending_on_a_whole_plan_waits_on_every_item_of_it(
         )
         == 1
     )
+
+
+# %% pull requests stacked on another
+
+
+def plan_of_open_pull_requests(
+    *, base_branches: dict[str, str], dependencies: dict[str, list[str]] | None = None
+) -> DependencyResolver:
+    """
+    :param base_branches: The branch each item's pull request merges into, by the item,
+        whose own branch is named after it.
+    :param dependencies: What some of the items' ``depends_on`` name.
+    :return: A plan of items that each have an open pull request.
+    """
+    resolver = resolved_plan(
+        *(
+            manifest_item(
+                identifier,
+                pull_request_number=number,
+                depends_on=(dependencies or {}).get(identifier),
+            )
+            for number, identifier in enumerate(base_branches, start=1)
+        )
+    )
+    for item in resolver.plan.items:
+        open_pull_request_on(item, base=base_branches[item.identifier])
+    return resolver
+
+
+def waiting_counts(resolver: DependencyResolver) -> dict[str, int]:
+    """
+    :param resolver: A plan.
+    :return: How many committed items wait on each of its items.
+    """
+    dependents = DependentItems.from_plans(plans=[resolver])
+    return {
+        item.identifier: dependents.count_committed_items_waiting_on(
+            plan=resolver.plan, item=item
+        )
+        for item in resolver.plan.items
+    }
+
+
+@pytest.mark.parametrize(
+    ("base_branches", "dependencies", "expected_counts"),
+    [
+        pytest.param(
+            {"a": "main", "b": "a", "c": "b"},
+            {},
+            {"a": 2, "b": 1, "c": 0},
+            id="a stack of three",
+        ),
+        pytest.param(
+            {"a": "main", "b": "a"},
+            {"b": ["a"]},
+            {"a": 1, "b": 0},
+            id="stacked on the item it also depends on",
+        ),
+        pytest.param({"a": "b", "b": "a"}, {}, {"a": 1, "b": 1}, id="a circle"),
+    ],
+)
+def test_an_item_waits_on_those_its_pull_request_is_stacked_on(
+    base_branches, dependencies, expected_counts
+):
+    """
+    Each waiting item counts once, however many ways it waits.
+    """
+    plan = plan_of_open_pull_requests(
+        base_branches=base_branches, dependencies=dependencies
+    )
+    assert waiting_counts(plan) == expected_counts
+
+
+@pytest.mark.parametrize("base_state", [LiveState.MERGED, LiveState.CLOSED_UNMERGED])
+def test_a_pull_request_that_is_not_open_holds_up_none_stacked_on_it(base_state):
+    """
+    ``b`` still names the branch of ``a`` as its base.
+    """
+    plan = plan_of_open_pull_requests(base_branches={"a": "main", "b": "a"})
+    plan.plan.items_by_identifier["a"].live_state = base_state
+    assert waiting_counts(plan) == {"a": 0, "b": 0}
+
+
+def test_a_branch_of_the_same_name_in_another_repository_is_not_the_base():
+    """
+    ``b`` merges into a branch named ``a`` of its own repository.
+    """
+    plan = plan_of_open_pull_requests(base_branches={"a": "main", "b": "a"})
+    plan.plan.items_by_identifier["b"].pull_request_reference = PullRequestReference(
+        repository=Repository(owner="owner", name="another"), number=2
+    )
+    assert waiting_counts(plan) == {"a": 0, "b": 0}
+
+
+def test_a_forks_branch_named_like_the_default_branch_is_not_the_base():
+    """
+    ``a`` comes from the ``main`` of a fork, ``b`` merges into the repository's own.
+    """
+    plan = resolved_plan(
+        manifest_item("a", branch="main", pull_request_number=1),
+        manifest_item("b", pull_request_number=2),
+    )
+    for item in plan.plan.items:
+        open_pull_request_on(item, base="main", merges_into_default_branch=True)
+    assert waiting_counts(plan) == {"a": 0, "b": 0}
+
+
+def test_a_forks_branch_named_like_another_base_is_not_the_base():
+    """
+    ``a`` comes from the ``develop`` of a fork, ``b`` merges into the repository's own.
+    """
+    plan = resolved_plan(
+        manifest_item("a", branch="develop", pull_request_number=1),
+        manifest_item("b", pull_request_number=2),
+    )
+    a, b = plan.plan.items
+    open_pull_request_on(
+        a, base="main", head_repository=Repository(owner="contributor", name="repo")
+    )
+    open_pull_request_on(b, base="develop", merges_into_default_branch=False)
+    assert waiting_counts(plan) == {"a": 0, "b": 0}
+
+
+@pytest.mark.parametrize(
+    ("status", "waiting_count"), [(ItemStatus.IN_PROGRESS, 2), (ItemStatus.DEFERRED, 1)]
+)
+def test_an_item_set_aside_in_a_plan_not_given_does_not_count_as_waiting(
+    status, waiting_count
+):
+    """
+    ``c`` waits on ``a`` through an item stacked on it, whose plan is only depended on.
+    """
+    between = resolved_plan(
+        manifest_item("b", pull_request_number=2, status=status.value),
+        id=FixturePlanId.OTHER.value,
+    ).plan
+    open_pull_request_on(between.items[0], base="a")
+    plan = resolved_plan(
+        manifest_item("a", pull_request_number=1),
+        manifest_item("c", depends_on=[f"{between.id}/b"]),
+        plan_directory=PlanDirectory(
+            directory=DatasetLocation.PLANS.value, plans_by_id={between.id: between}
+        ),
+    )
+    open_pull_request_on(plan.plan.items_by_identifier["a"], base="main")
+    assert waiting_counts(plan) == {"a": waiting_count, "c": 0}

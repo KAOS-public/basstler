@@ -210,8 +210,8 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
 
     leverage: int = field(default=0, kw_only=True)
     """
-    How many committed plan items wait on the task's work, directly or through other
-    items.
+    How many committed plan items wait on the task's work, by depending on it or by a
+    pull request stacked on its own, directly or through other items.
     """
 
     @classproperty

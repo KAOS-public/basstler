@@ -21,8 +21,11 @@ import yaml
 from playwright.sync_api import Locator, Page, Route, expect
 
 from basstler.github.issue import AuthoredIssue
-from basstler.github.repository import Repository
+from basstler.github.pull_request_state import PullRequestRecord
+from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.states import RestPullRequestState
 from basstler.locations import ProjectLocation
+from basstler.plan.dependencies import ItemReference
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument
 from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
@@ -67,7 +70,9 @@ from basstler_testing.constants.paths import (
 )
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
 from basstler_testing.github.visibility_client import visibility_client
-from basstler_testing.plan.first_plan import FIRST_PLAN
+from basstler_testing.manifest_builders import manifest_item
+from basstler_testing.plan.first_plan import FIRST_PLAN, PLAN_REPOSITORY
+from basstler_testing.plan.other_repository_notes import item_in_other_repository
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
@@ -518,6 +523,101 @@ def test_a_task_says_whether_it_starts_new_work(recommendations: Recommendations
         IssueTask.starts_new_work,
         PullRequestStageTask.starts_new_work,
     ]
+
+
+# %% pull requests stacked across a plan the repository does not publish
+
+LOWEST_ITEM = "lowest-item"
+"""
+The second plan's item whose pull request the first plan's open item is stacked on.
+"""
+
+
+def second_plan_stacked_through(open_item: ItemReference) -> dict[Path, str]:
+    """
+    :param open_item: The first plan's open item, as the second plan names it.
+    :return: The second plan's file, by its path inside the plans directory: its item
+        depends on the open item, and it holds :data:`LOWEST_ITEM`.
+    """
+    manifest_path = Path(SitePlan.SECOND) / PlanDocument.MANIFEST
+    manifest = yaml.safe_load(dataset_plans()[manifest_path])
+    [highest] = manifest[ManifestKey.ITEMS.key]
+    highest[ManifestKey.PULL_REQUEST_NUMBER.key] = 4
+    highest[ManifestKey.DEPENDS_ON.key] = [open_item.text]
+    manifest[ManifestKey.ITEMS.key].append(
+        manifest_item(LOWEST_ITEM, pull_request_number=3)
+    )
+    return {manifest_path: yaml.safe_dump(manifest)}
+
+
+def lowest_item_leverage(
+    remote_root: Path, pull_request_source: RecordedPullRequestSource, output: Path
+) -> int:
+    """
+    Build the site while the second plan's item is stacked on the first plan's open
+    item, which is stacked on :data:`LOWEST_ITEM`.
+
+    :param remote_root: The directory :func:`publish_registry` filled.
+    :param pull_request_source: The live state of the first plan's pull requests.
+    :param output: The directory to build into.
+    :return: The leverage the ranking gives :data:`LOWEST_ITEM`.
+    """
+    for number, base in ((2, LOWEST_ITEM), (3, "main"), (4, OPEN_ITEM.branch)):
+        pull_request_source.records[
+            PullRequestReference(repository=PLAN_REPOSITORY, number=number)
+        ] = PullRequestRecord(state=RestPullRequestState.OPEN, draft=True, base=base)
+    hub_site_over(remote_root, pull_request_source).build(output=output)
+    [leverage] = [
+        task.leverage
+        for task in published_recommendations(output).tasks
+        if task.title == manifest_item(LOWEST_ITEM)[ManifestKey.TITLE.key]
+    ]
+    return leverage
+
+
+def test_a_stack_through_a_plan_that_fails_validation_is_counted(
+    tmp_path: Path, pull_request_source: RecordedPullRequestSource
+):
+    """
+    The first plan is left out of the site, its track naming a wave it does not have.
+    """
+    open_item = ItemReference(
+        item_identifier=OPEN_ITEM.identifier, plan_id=SitePlan.FIRST
+    )
+    plans = dataset_plans() | second_plan_stacked_through(open_item)
+    manifest_path = Path(SitePlan.FIRST) / PlanDocument.MANIFEST
+    manifest = yaml.safe_load(plans[manifest_path])
+    for track in manifest[ManifestKey.TRACKS.key]:
+        track[ManifestKey.WAVE.key] = "unknown-wave"
+    plans[manifest_path] = yaml.safe_dump(manifest)
+
+    remote_root = publish_registry(tmp_path / "remotes", plans)
+    assert (
+        lowest_item_leverage(remote_root, pull_request_source, tmp_path / "site") == 2
+    )
+
+
+def test_a_stack_through_a_plan_in_another_repositorys_notes_is_counted(
+    tmp_path: Path, pull_request_source: RecordedPullRequestSource
+):
+    """
+    The first plan is kept in the notes of another repository the hub lists.
+    """
+    open_item = item_in_other_repository(OPEN_ITEM.identifier, SitePlan.FIRST)
+    remote_root = publish_registry(
+        tmp_path / "remotes",
+        second_plan_stacked_through(open_item),
+        listed=(NOTES_REPOSITORY, open_item.notes_repository),
+    )
+    manifest_path = Path(SitePlan.FIRST) / PlanDocument.MANIFEST
+    publish_notes(
+        remote_root,
+        open_item.notes_repository,
+        {manifest_path: dataset_plans()[manifest_path]},
+    )
+    assert (
+        lowest_item_leverage(remote_root, pull_request_source, tmp_path / "site") == 2
+    )
 
 
 # %% work in progress against the limit

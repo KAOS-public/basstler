@@ -49,6 +49,8 @@ Six rules order the tasks, and each rule decides only what the rules before it l
 4. An open pull request that already has a review comes before one that has none.
 5. Higher leverage first. A task's leverage is the number of items still to be done that
    wait on its item, directly or through other items, in any plan of the same repository.
+   An item waits on the items its `depends_on` names. If its open pull request merges into
+   the branch of another item's open pull request, it waits on that item too.
    A done or deferred item does not count. Nothing is written in `plan.yaml` for it.
 6. The smaller size bucket first. A task that is not sized comes last.
 

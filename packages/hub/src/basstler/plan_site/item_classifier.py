@@ -14,10 +14,7 @@ from basstler.github.pull_request_state import (
     LiveState,
     PullRequestRecord,
 )
-from basstler.github.repository import (
-    PullRequestReference,
-    Repository,
-)
+from basstler.github.repository import Repository
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
@@ -111,12 +108,6 @@ class ItemClassifier(HasPublishedPlanPages):
         """
         if item.live_state is LiveState.MERGED:
             item.status = ItemStatus.DONE
-        item.pull_request_record = self._pull_request_record_of(item=item)
-        if item.pull_request_number is not None:
-            item.pull_request_reference = PullRequestReference(
-                repository=self.plan.repository_of(item=item),
-                number=item.pull_request_number,
-            )
         if item.pull_request_record is not None:
             item.upstream_pull_request_url = item.pull_request_record.upstream_link
         item.drift_description = (
@@ -215,20 +206,6 @@ class ItemClassifier(HasPublishedPlanPages):
             candidate.branch == record.base and candidate.live_state is LiveState.MERGED
             for candidate in self.plan.items
         )
-
-    def _pull_request_record_of(self, *, item: Item) -> PullRequestRecord | None:
-        """
-        One item's live pull request, or ``None`` if it has none or GitHub returned
-        none.
-        """
-        if item.pull_request_number is None:
-            return None
-        repository_pull_requests = (
-            self.live_pull_requests.pull_requests_by_repository.get(
-                self.plan.repository_of(item=item), {}
-            )
-        )
-        return repository_pull_requests.get(str(item.pull_request_number))
 
     def _action_for(self, *, item: Item) -> PlanItemAction | None:
         """

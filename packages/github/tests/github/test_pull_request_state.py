@@ -470,6 +470,32 @@ def test_from_api_reads_a_merge():
     assert record.merged_at.isoformat() == merged_at
 
 
+@pytest.mark.parametrize(
+    ("head", "head_repository"),
+    [
+        (
+            {
+                PullRequestHeadKey.HEAD_REPOSITORY: {
+                    PullRequestHeadKey.FULL_NAME: OPEN_PULL_REQUEST.repository.full_name
+                }
+            },
+            OPEN_PULL_REQUEST.repository,
+        ),
+        ({PullRequestHeadKey.HEAD_REPOSITORY: None}, None),
+        ("a-branch", None),
+    ],
+    ids=["named", "deleted", "not described"],
+)
+def test_from_api_reads_the_repository_of_the_head(head, head_repository):
+    """
+    A deleted repository, or one the record does not describe, is unknown.
+    """
+    record = PullRequestRecord.from_api(
+        api_record=api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.HEAD: head})
+    )
+    assert record.head_repository == head_repository
+
+
 def test_from_api_reads_the_head_commit():
     """
     From api reads the head commit.

@@ -407,8 +407,8 @@ class Dependency(ABC):
         live_pull_requests: LivePullRequests,
     ) -> None:
         """
-        Fill in the live GitHub state of every item this dependency names, against the
-        repository that item's own plan uses.
+        Fill in the live GitHub state and the pull request of every item this dependency
+        names, against the repository that item's own plan uses.
 
         :param live_pull_requests: What was read of the plans' repositories.
         """
@@ -496,6 +496,14 @@ class ItemDependency(Dependency):
             pull_request_number=self.item.pull_request_number,
             repository=self.repository,
             live_pull_requests=live_pull_requests,
+        )
+        if self.item.pull_request_number is None:
+            return
+        [self.item.pull_request_reference] = self.pull_request_references
+        self.item.pull_request_record = (
+            live_pull_requests.pull_requests_by_repository.get(self.repository, {}).get(
+                str(self.item.pull_request_number)
+            )
         )
 
 
@@ -947,8 +955,8 @@ class DependencyResolver:
         live_pull_requests: LivePullRequests,
     ) -> None:
         """
-        Fill in the live GitHub state of every item some entry here names, each against
-        its own plan's repository.
+        Fill in the live GitHub state and the pull request of every item some entry here
+        names, each against its own plan's repository.
 
         :param live_pull_requests: What was read of the plans' repositories.
         """
