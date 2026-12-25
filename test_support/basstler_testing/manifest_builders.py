@@ -7,15 +7,38 @@ from __future__ import annotations
 
 from typing import Any
 
-from basstler.plan.exceptions import InvalidSchemaVersion
-from basstler.plan.model import ItemStatus, ManifestKey
-from basstler.plan.model_alias import ModelAlias
+import pydantic
 
-from .fixture_plans import (
-    PLAN_UNDER_TEST_ID,
-)
+from basstler.plan.citation_type import CitationType
+from basstler.plan.exceptions import InvalidSchemaVersion
+from basstler.plan.model import ItemStatus, ManifestKey, ReferenceSource
+from basstler.plan.difficulty import ItemDifficulty
+from basstler.plan.work_classification import WorkKind
+
+from basstler_testing.fixture_plans import PLAN_UNDER_TEST_ID
 
 # %% manifests
+
+ITEM_SOURCE = ReferenceSource(
+    citation_key="reference-implementation",
+    citation_type=CitationType.SOFTWARE,
+    title="A reference implementation",
+    web_url=pydantic.HttpUrl("https://example.org/reference-implementation"),
+    relevance="How it orders the work, to compare with ours",
+)
+"""
+A page an item names to read while implementing it.
+"""
+
+ANOTHER_SOURCE = ReferenceSource(
+    citation_key="design-notes",
+    citation_type=CitationType.WEBPAGE,
+    title="The design notes",
+    web_url=pydantic.HttpUrl("https://example.org/design-notes"),
+)
+"""
+A second page, at another address than :data:`ITEM_SOURCE` and with no note.
+"""
 
 
 def minimal_plan(**overrides: Any) -> dict[str, Any]:
@@ -65,7 +88,8 @@ def manifest_item(identifier: str, **overrides: Any) -> dict[str, Any]:
         ManifestKey.BRANCH.key: identifier,
         ManifestKey.TRACK.key: "track-1",
         ManifestKey.STATUS.key: ItemStatus.NOT_STARTED.value,
-        ManifestKey.RECOMMENDED_MODEL.key: ModelAlias.SONNET.value,
+        ManifestKey.DIFFICULTY.key: ItemDifficulty.ROUTINE.value,
+        ManifestKey.KIND.key: WorkKind.FEATURE.value,
     }
     entry.update(
         {

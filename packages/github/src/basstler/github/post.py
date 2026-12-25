@@ -31,10 +31,22 @@ from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.regular_expression import CodeFence, RegularExpression, Wildcard
 from basstler.render_common import TemplatePage
 
+# %% markers
+
+
+class GitHubPostMarker(StrEnum):
+    """
+    The two ends of the hidden line every post opens with, around its kind.
+    """
+
+    OPENING = "<!-- basstler:"
+    CLOSING = " -->"
+
+
 # %% sections
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PostSection:
     """
     The title of one part of a post, annotating the field that holds the part's text.
@@ -53,7 +65,7 @@ class PostSection:
         return f"### {self.label}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FilledSection(PostSection):
     """
     A section with the text a post holds in it.
@@ -79,7 +91,7 @@ class CodeBlockGroup(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class YAMLCodeBlock:
     """
     A field annotation posting a section's data as one YAML code block, and reading the
@@ -95,12 +107,12 @@ class YAMLCodeBlock:
             CodeFence(
                 CodeBlockLanguage.YAML,
                 Wildcard.ANY_CHARACTER.zero_or_more().captured_as(
-                    CodeBlockGroup.CONTENT
+                    group=CodeBlockGroup.CONTENT
                 ),
             )
         ).compiled()
 
-    def read_data(self, value: Any) -> Any:
+    def read_data(self, *, value: Any) -> Any:
         """
         :param value: The section's text, or its data already built.
         :return: The data its code block holds.
@@ -114,11 +126,11 @@ class YAMLCodeBlock:
             line.startswith(CodeBlockLanguage.fence)
             for line in block[CodeBlockGroup.CONTENT].splitlines()
         ):
-            raise SectionIsNotACodeBlock(CodeBlockLanguage.YAML)
+            raise SectionIsNotACodeBlock(language=CodeBlockLanguage.YAML)
         return yaml.safe_load(block[CodeBlockGroup.CONTENT])
 
     def write_markdown(
-        self, value: Any, serialize: SerializerFunctionWrapHandler
+        self, *, value: Any, serialize: SerializerFunctionWrapHandler
     ) -> str:
         """
         :param value: The section's data.
@@ -126,7 +138,7 @@ class YAMLCodeBlock:
         :return: The data as the section's code block.
         """
         written = yaml.safe_dump(serialize(value), sort_keys=False)
-        return CodeBlockLanguage.YAML.fenced(written.rstrip("\n"))
+        return CodeBlockLanguage.YAML.fenced(content=written.rstrip("\n"))
 
     def __get_pydantic_core_schema__(
         self, source: type[Any], handler: GetCoreSchemaHandler
@@ -139,10 +151,14 @@ class YAMLCodeBlock:
         """
         schema = handler(source)
         return core_schema.no_info_before_validator_function(
-            self.read_data,
+            lambda value: self.read_data(value=value),
             schema,
             serialization=core_schema.wrap_serializer_function_ser_schema(
-                self.write_markdown, schema=schema, when_used="json"
+                lambda value, serialize: self.write_markdown(
+                    value=value, serialize=serialize
+                ),
+                schema=schema,
+                when_used="json",
             ),
         )
 
@@ -165,7 +181,7 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
 
         .. note:: A class renamed once posts of it exist keeps its old name as its kind.
         """
-        words = ClassNameWords.split(cls.__name__.removesuffix("Post"))
+        words = ClassNameWords.split(name=cls.__name__.removesuffix("Post"))
         return "-".join(word.lower() for word in words)
 
     @classproperty
@@ -177,7 +193,7 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
         """
         The hidden line every post of this kind opens with.
         """
-        return f"<!-- basstler:{cls.kind} -->"
+        return f"{GitHubPostMarker.OPENING}{cls.kind}{GitHubPostMarker.CLOSING}"
 
     @classproperty
     def sections(cls) -> dict[str, PostSection]:
@@ -208,15 +224,34 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
         return self.render_template(
             marker=self.marker,
             sections=[
-                FilledSection(section.label, texts[name])
+                FilledSection(label=section.label, text=texts[name])
                 for name, section in self.sections.items()
                 if texts[name] is not None
             ],
         )
 
-    @classmethod
-    def from_markdown(cls, markdown: str) -> Self:
+    @staticmethod
+    def is_marked(*, markdown: str) -> bool:
         """
+        :param markdown: A body posted on GitHub.
+        :return: Whether it opens with a marker, after any blank space, so a post is not taken for something else.
+        """
+        return markdown.lstrip().startswith(GitHubPostMarker.OPENING)
+
+    @classmethod
+    def opens_with_marker(cls, *, markdown: str) -> bool:
+        """
+        :param markdown: A body posted on GitHub.
+        :return: Whether it is a post of this kind.
+        """
+        return markdown.splitlines()[:1] == [cls.marker]
+
+    @classmethod
+    def from_markdown(cls, *, markdown: str) -> Self:
+        """
+        Read a post back, taking its sections in the order the post declares them, so a
+        section's text may hold the heading of its own or of an earlier one.
+
         :param markdown: A body posted on GitHub.
         :return: The post it renders.
         :raises PostKindMismatch: If the body does not open with this kind's marker.
@@ -225,25 +260,23 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
             anything else.
         :raises yaml.YAMLError: If such a code block does not hold YAML.
         """
-        lines = markdown.splitlines()
-        if not lines or lines[0] != cls.marker:
+        if not cls.opens_with_marker(markdown=markdown):
             raise PostKindMismatch(kind=cls.kind)
-        headings = {section.heading for section in cls.sections.values()}
-        texts = {}
+        lines = markdown.splitlines()
+        heading_lines: dict[str, int] = {}
+        unread_from = 0
         for name, section in cls.sections.items():
-            if section.heading not in lines:
-                continue
-            start = lines.index(section.heading) + 1
-            end = next(
-                (
-                    index
-                    for index in range(start, len(lines))
-                    if lines[index] in headings
-                ),
-                len(lines),
+            if section.heading in lines[unread_from:]:
+                heading_lines[name] = lines.index(section.heading, unread_from)
+                unread_from = heading_lines[name] + 1
+        section_ends = [*heading_lines.values(), len(lines)][1:]
+        texts = {
+            name: "\n".join(lines[heading_line + 1 : section_end]).strip()
+            for (name, heading_line), section_end in zip(
+                heading_lines.items(), section_ends, strict=True
             )
-            texts[name] = "\n".join(lines[start:end]).strip()
-        return cls.from_json(texts)
+        }
+        return cls.from_json(data=texts)
 
 
 # %% the wire form of a body
@@ -255,8 +288,8 @@ class PostMarkdown(WireForm[GitHubPost]):
     body.
     """
 
-    def read(self, value: Any, read: HasRepository | None) -> GitHubPost:
+    def read(self, *, value: Any, read: HasRepository | None) -> GitHubPost:
         raise BodyIsNotAKnownTemplate(given_type=type(value).__name__)
 
-    def write(self, owned: GitHubPost) -> str:
+    def write(self, *, owned: GitHubPost) -> str:
         return owned.markdown

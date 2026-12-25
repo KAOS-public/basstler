@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Any
 from urllib.parse import urlencode
@@ -20,9 +20,19 @@ from basstler.github.repository_access import (
     ListingParameter,
     PullRequestListState,
 )
+from basstler.plan_site.cards import PlanTimeAttribute
+from basstler.plan_site.local_site import LocalBuildAttribute
 from basstler.plan_site.locations import SiteTemplate
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import ItemStatus, SetAside
 from basstler.plan.structure import Item, Plan, ProgressStage
+from basstler.plan_site.recommendations import (
+    HubTab,
+    RankingAddressParameter,
+    RankingPanel,
+    RankingPanelAttribute,
+    RankingStorageKey,
+)
+from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.plan_site.site_vocabulary import LiveStateVocabulary
 from basstler.render_common import TemplatePage
 
@@ -71,6 +81,23 @@ class ProgressCardAttribute(StrEnum):
     """
 
 
+class SetAsidePlanAttribute(StrEnum):
+    """
+    The attributes that mark a repository index's plans set aside, which the index
+    hides until its checkbox shows them.
+    """
+
+    PLAN = "data-set-aside-plan"
+    """
+    The hidden card of a plan set aside.
+    """
+
+    TOGGLE = "data-show-set-aside-plans"
+    """
+    The checkbox showing the plans set aside.
+    """
+
+
 class LabelPlaceholder(StrEnum):
     """
     The placeholders a label format holds for the numbers a card counts.
@@ -87,7 +114,7 @@ class LabelPlaceholder(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CountedItem:
     """
     One item a card counts, as its script recounts it live.
@@ -115,7 +142,7 @@ class CountedItem:
     """
 
     @classmethod
-    def from_item(cls, item: Item) -> CountedItem:
+    def from_item(cls, *, item: Item) -> CountedItem:
         """
         :param item: A classified item.
         :return: What a card counts of it.
@@ -130,7 +157,7 @@ class CountedItem:
             )
         query = urlencode(
             {
-                ListingParameter.STATE: PullRequestListState.ALL.query,
+                ListingParameter.STATE: PullRequestListState.ALL.state_parameter_value,
                 ListingParameter.PAGE_SIZE: MAXIMUM_PULL_REQUESTS_PER_PAGE,
             }
         )
@@ -144,12 +171,14 @@ class CountedItem:
         )
 
     @classmethod
-    def from_plan(cls, plan: Plan) -> list[CountedItem]:
+    def from_plan(cls, *, plan: Plan) -> list[CountedItem]:
         """
         :param plan: A plan whose items are classified.
-        :return: What a card counts of the plan: every item it lists, and every item
-            that landed and was dropped from it, which reached every stage.
+        :return: What a card counts of the plan: every item it lists, those set aside
+            left out unless the whole plan is, and every item that landed and was
+            dropped from it, which reached every stage.
         """
+        counted = plan.items if plan.set_aside is not None else plan.items_worked_on
         landed = cls(
             status=ItemStatus.DONE,
             reached_stages=list(ProgressStage),
@@ -157,7 +186,7 @@ class CountedItem:
             number=None,
         )
         return [
-            *(cls.from_item(item) for item in plan.items),
+            *(cls.from_item(item=item) for item in counted),
             *[landed] * plan.landed_item_count,
         ]
 
@@ -165,7 +194,7 @@ class CountedItem:
 # %% the cards a page lists
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StageShare:
     """
     The share of a card's items that reached one :class:`ProgressStage`.
@@ -233,12 +262,8 @@ class StageShare:
 @dataclass(kw_only=True)
 class ProgressCard(ABC):
     """
-    One card on a site page: a heading, a progress label and a bar showing how many
-    items are started, reviewed and done.
-
-    The plan cards on a repository's index and the repository cards on the hub are drawn
-    by the same markup, so what the bar and the card's class are worked out from is
-    shared here.
+    One card on a site page: a heading, a progress label and a bar showing how many items
+    are started, reviewed and done, for a plan or for a repository.
     """
 
     counted_items: list[CountedItem] = field(default_factory=list)
@@ -247,14 +272,14 @@ class ProgressCard(ABC):
     """
 
     @staticmethod
-    def items_over(cards: Sequence[ProgressCard]) -> list[CountedItem]:
+    def items_over(*, cards: Sequence[ProgressCard]) -> list[CountedItem]:
         """
         :param cards: The cards a larger card stands for.
         :return: Every item they count, in their order.
         """
         return [item for card in cards for item in card.counted_items]
 
-    def count_reaching(self, stage: ProgressStage) -> int:
+    def count_reaching(self, *, stage: ProgressStage) -> int:
         """
         :param stage: A progress stage.
         :return: How many of the card's items reached *stage*.
@@ -273,14 +298,14 @@ class ProgressCard(ABC):
         """
         How many items are done.
         """
-        return self.count_reaching(ProgressStage.DONE)
+        return self.count_reaching(stage=ProgressStage.DONE)
 
     @property
     def started(self) -> int:
         """
         How many items have begun: see :attr:`Item.is_started`.
         """
-        return self.count_reaching(ProgressStage.STARTED)
+        return self.count_reaching(stage=ProgressStage.STARTED)
 
     @property
     def reviewed(self) -> int:
@@ -288,7 +313,7 @@ class ProgressCard(ABC):
         How many items' pull requests are past their author's review: see
         :attr:`Item.is_reviewed`.
         """
-        return self.count_reaching(ProgressStage.REVIEWED)
+        return self.count_reaching(stage=ProgressStage.REVIEWED)
 
     @classproperty
     def card_css_class(cls) -> str:
@@ -332,7 +357,7 @@ class ProgressCard(ABC):
         """
         return self.total > 0 and self.done == self.total
 
-    def percentage_of(self, count: int) -> float:
+    def percentage_of(self, *, count: int) -> float:
         """
         :param count: How many of the card's items to express as a share.
         :return: *count*'s share of :attr:`total`, from 0 to 100.
@@ -347,7 +372,8 @@ class ProgressCard(ABC):
         """
         return [
             StageShare(
-                stage=stage, percentage=self.percentage_of(self.count_reaching(stage))
+                stage=stage,
+                percentage=self.percentage_of(count=self.count_reaching(stage=stage)),
             )
             for stage in ProgressStage
         ]
@@ -395,11 +421,10 @@ class PlanSummary(ProgressCard):
     """
 
     id: str
-    """The plan's stable identifier: a short kebab-case slug (e.g.
-    ``rdr-refactor``), not a UUID - it is chosen by whoever bootstraps the
-    plan, doubles as its directory name, and is what a person types as the
-    ``<plan-id>`` argument to ``/plan-create``, so it
-    needs to stay human-readable and human-typable."""
+    """
+    The plan's identifier: a short kebab-case slug such as ``rdr-refactor``, which is also
+    its directory name and the ``<plan-id>`` a person types.
+    """
 
     title: str
     """
@@ -416,6 +441,11 @@ class PlanSummary(ProgressCard):
     The address of the plan's page on the site, or ``None`` when it has none.
     """
 
+    set_aside: SetAside | None = None
+    """
+    Why the whole plan is not worked on for now, ``None`` while it is.
+    """
+
     @property
     def progress_label_format(self) -> str:
         if not self.total:
@@ -426,7 +456,7 @@ class PlanSummary(ProgressCard):
 # %% the pages
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkippedPage:
     """
     A part of the site the build left out, and why.
@@ -478,6 +508,7 @@ class RepositorySummary(ProgressCard):
     @classmethod
     def over_plans(
         cls,
+        *,
         name: str,
         index_url: str,
         plans: list[PlanSummary],
@@ -488,18 +519,18 @@ class RepositorySummary(ProgressCard):
         :param index_url: The repository's own index page.
         :param plans: The repository's published plans.
         :param skipped_plans: The repository's plans the build left out.
-        :return: The repository's card, counting every published plan's items.
+        :return: The repository's card, counting the items of every published plan
+            not set aside.
         """
-        return cls(
-            name=name,
-            index_url=index_url,
-            plans=plans,
+        repository = cls(name=name, index_url=index_url, plans=plans)
+        return replace(
+            repository,
             skipped_plans=skipped_plans,
-            counted_items=cls.items_over(plans),
+            counted_items=cls.items_over(cards=repository.plans_worked_on),
         )
 
     @classmethod
-    def left_out(cls, name: str, reason: str) -> RepositorySummary:
+    def left_out(cls, *, name: str, reason: str) -> RepositorySummary:
         """
         :param name: The repository, as ``owner/repo``.
         :param reason: Why the build left it out.
@@ -508,8 +539,24 @@ class RepositorySummary(ProgressCard):
         return cls(name=name, index_url=None, left_out_reason=reason)
 
     @property
+    def plans_worked_on(self) -> list[PlanSummary]:
+        """
+        The repository's plans not set aside.
+        """
+        return [plan for plan in self.plans if plan.set_aside is None]
+
+    @property
+    def set_aside_plans(self) -> list[PlanSummary]:
+        """
+        The repository's plans not worked on for now.
+        """
+        return [plan for plan in self.plans if plan.set_aside is not None]
+
+    @property
     def progress_label_format(self) -> str:
-        return f"{len(self.plans)} plans · {LabelPlaceholder.DONE} / {self.total} items done"
+        if self.left_out_reason is not None:
+            return "plans not read"
+        return f"{len(self.plans_worked_on)} plans · {LabelPlaceholder.DONE} / {self.total} items done"
 
     @property
     def skipped_pages(self) -> list[SkippedPage]:
@@ -534,13 +581,13 @@ class SiteSummary(ProgressCard):
     """
 
     @classmethod
-    def over_repositories(cls, repositories: list[RepositorySummary]) -> SiteSummary:
+    def over_repositories(cls, *, repositories: list[RepositorySummary]) -> SiteSummary:
         """
         :param repositories: Every repository on the site.
         :return: The site's summary, counting every repository's items.
         """
         return cls(
-            repositories=repositories, counted_items=cls.items_over(repositories)
+            repositories=repositories, counted_items=cls.items_over(cards=repositories)
         )
 
     @property
@@ -572,7 +619,7 @@ class SiteSummary(ProgressCard):
 # %% the pages
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SiteStylesheet(TemplatePage):
     """
     The one stylesheet every page of the site links.
@@ -589,7 +636,7 @@ class SiteStylesheet(TemplatePage):
         return self.render_template()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HubPageVocabulary(LiveStateVocabulary):
     """
     The names the hub's and repository indexes' templates and scripts share.
@@ -629,6 +676,13 @@ class HubPageVocabulary(LiveStateVocabulary):
     The query parameter a listing's page is asked for by.
     """
 
+    set_aside_plan_attribute: type[SetAsidePlanAttribute] = field(
+        default=SetAsidePlanAttribute, init=False
+    )
+    """
+    The attributes that mark the plans set aside and the checkbox showing them.
+    """
+
     pull_requests_per_page: int = field(
         default=MAXIMUM_PULL_REQUESTS_PER_PAGE, init=False
     )
@@ -636,8 +690,59 @@ class HubPageVocabulary(LiveStateVocabulary):
     How many pull requests a full page of a listing holds.
     """
 
+    ranking_panel_attribute: type[RankingPanelAttribute] = field(
+        default=RankingPanelAttribute, init=False
+    )
+    """
+    The attributes that mark what the hub's ranking script reads and rewrites.
+    """
 
-@dataclass
+    hub_tab: type[HubTab] = field(default=HubTab, init=False)
+    """
+    The hub's tabs.
+    """
+
+    ranking_address_parameter: type[RankingAddressParameter] = field(
+        default=RankingAddressParameter, init=False
+    )
+    """
+    The query parameters of the hub's address its ranking script sets.
+    """
+
+    ranking_storage_key: type[RankingStorageKey] = field(
+        default=RankingStorageKey, init=False
+    )
+    """
+    What the hub's ranking script keeps in the browser between visits.
+    """
+
+    day_queue_basis: type[DayQueueBasis] = field(default=DayQueueBasis, init=False)
+    """
+    What a day's queue picks its tasks by.
+    """
+
+    plan_time_attribute: type[PlanTimeAttribute] = field(
+        default=PlanTimeAttribute, init=False
+    )
+    """
+    The attribute marking the time the ranking was built, which the site's digest
+    leaves out.
+    """
+
+    ranking_build_time_key: str = field(default="built_at", init=False)
+    """
+    The key the ranking's file holds :attr:`Recommendations.built_at` under.
+    """
+
+    local_build_attribute: type[LocalBuildAttribute] = field(
+        default=LocalBuildAttribute, init=False
+    )
+    """
+    The attributes of the build status the local server puts on every page.
+    """
+
+
+@dataclass(kw_only=True)
 class LiveProgressPage(TemplatePage, ABC):
     """
     A site page whose progress cards its script recounts from GitHub's live pull
@@ -655,17 +760,18 @@ class LiveProgressPage(TemplatePage, ABC):
         the :class:`HubPageVocabulary` they are written with.
         """
         return super().render_template(
-            vocabulary=HubPageVocabulary(self.api_root),
+            vocabulary=HubPageVocabulary(api_root=self.api_root),
             live_state_script_template=SiteTemplate.LIVE_STATE_SCRIPT.name,
             live_progress_script_template=SiteTemplate.LIVE_PROGRESS_SCRIPT.name,
             **context,
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HubPage(LiveProgressPage):
     """
-    The hub page: a card per registered repository.
+    The hub page: a card per registered repository, and the ranking of what to work on
+    next when the site publishes one.
     """
 
     site: SiteSummary
@@ -676,6 +782,11 @@ class HubPage(LiveProgressPage):
     stylesheet_url: str
     """
     The address of the site's :class:`SiteStylesheet`.
+    """
+
+    ranking_panel: RankingPanel | None = field(default=None, kw_only=True)
+    """
+    The ranking of what to work on next, ``None`` when the site publishes none.
     """
 
     @classproperty
@@ -690,10 +801,13 @@ class HubPage(LiveProgressPage):
             site=self.site,
             repositories=self.site.repositories,
             stylesheet_url=self.stylesheet_url,
+            ranking_panel=self.ranking_panel,
+            ranking_script_template=SiteTemplate.RANKING_SCRIPT.name,
+            copy_command_script_template=SiteTemplate.COPY_COMMAND_SCRIPT.name,
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RepositoryIndexPage(LiveProgressPage):
     """
     One repository's index on the site: a card per published plan, and a banner naming

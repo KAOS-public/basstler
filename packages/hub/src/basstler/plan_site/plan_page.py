@@ -5,7 +5,7 @@ next steps its live pull-request state calls for.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from basstler.class_property import classproperty
@@ -14,12 +14,14 @@ from basstler.github.repository import GitHubAddress, Repository
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan.dependencies import DependencyResolver, PlanDirectory
 from basstler.plan.model import ItemStatus
-from basstler.plan.model_alias import ModelAlias
+from basstler.plan.model_scale import ModelScale
 from basstler.plan.repository_rules import RepositoryRules
 from basstler.plan.structure import Item, Plan
+from basstler.plan_site.published_plan_pages import HasPublishedPlanPages
 from basstler.plan_site.cards import ItemCard, TrackSection, WaveSection
 from basstler.plan_site.handover_button import HandoverButton
 from basstler.plan_site.item_classifier import ItemClassifier
+from basstler.plan_site.item_records import PlanItemRecords
 from basstler.plan_site.plan_overview import NextSteps, PlanOverview
 from basstler.plan_site.plan_page_header import PlanPageHeader
 from basstler.plan_site.plan_page_vocabulary import PlanPageVocabulary
@@ -28,7 +30,7 @@ from basstler.render_common import TemplatePage, render_markdown_to_html
 # %% the rendered page
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RenderedPlanPage:
     """
     What rendering one plan's page produces.
@@ -49,6 +51,12 @@ class RenderedPlanPage:
     The card the page shows for each item, by item id.
     """
 
+    item_records: PlanItemRecords
+    """
+    The item records the page was built from, which the open page compares re-read ones
+    with.
+    """
+
     handover_button: HandoverButton
     """
     The button copying the command that offers the plan to another person.
@@ -59,7 +67,7 @@ class RenderedPlanPage:
 
 
 @dataclass(kw_only=True)
-class PlanPage(TemplatePage):
+class PlanPage(HasPublishedPlanPages, TemplatePage):
     """
     A plan's page on the site: one column per wave, each item a card with its status,
     pull request, CI, assignee and dependency chips, plus the plan's next steps.
@@ -98,6 +106,12 @@ class PlanPage(TemplatePage):
     The rules every plan of the repository follows.
     """
 
+    model_scale: ModelScale = ModelScale.STANDARD
+    """
+    The scale of the person building the site, whose choice each action button's picker
+    preselects.
+    """
+
     header: PlanPageHeader = field(default_factory=PlanPageHeader)
     """
     The links and dates the top of the page shows.
@@ -108,10 +122,10 @@ class PlanPage(TemplatePage):
     The other plans this plan's ``depends_on`` entries may name, if any were loaded.
     """
 
-    locate_plan_page: Callable[[str], str] | None = None
+    item_records_url: str | None = None
     """
-    Where another plan's page is published, given its id, or ``None`` when plan pages
-    have no known address.
+    Where the open page re-reads its plan's item records, ``None`` to never re-read
+    them.
     """
 
     dependencies: DependencyResolver = field(init=False)
@@ -124,6 +138,9 @@ class PlanPage(TemplatePage):
         return SiteTemplate.PLAN.name
 
     def __post_init__(self) -> None:
+        """
+        Resolve the plan's dependencies once, for every card on the page.
+        """
         self.dependencies = DependencyResolver(
             plan=self.plan, plan_directory=self.plan_directory
         )
@@ -132,27 +149,29 @@ class PlanPage(TemplatePage):
         """
         :return: The rendered page, and the plan's state it shows.
         """
+        item_records = PlanItemRecords.from_plan(plan=self.plan)
         cards_by_identifier = ItemClassifier(
             plan=self.plan,
             live_pull_requests=self.live_pull_requests,
             dependencies=self.dependencies,
-            locate_plan_page=self.locate_plan_page,
+            published_plan_pages=self.published_plan_pages,
         ).classify()
-        next_steps = NextSteps.of_plan(self.plan, self.dependencies)
-        overview = PlanOverview.of_plan(self.plan, next_steps)
+        next_steps = NextSteps.from_plan(plan=self.plan, dependencies=self.dependencies)
+        overview = PlanOverview.from_plan(plan=self.plan, next_steps=next_steps)
         handover_button = HandoverButton(
             plan_identifiers=(
                 self.plan.id,
                 *self.dependencies.collect_plans_depended_on(),
             ),
-            plan_repository=Repository.parse(self.plan.default_repository),
+            plan_repository=Repository.parse(text=self.plan.default_repository),
         )
         html = self.render_template(
             stylesheet_url=self.stylesheet_url,
             script_template=SiteTemplate.PLAN_SCRIPT.name,
+            copy_command_script_template=SiteTemplate.COPY_COMMAND_SCRIPT.name,
             live_state_script_template=SiteTemplate.LIVE_STATE_SCRIPT.name,
             recheck_script_template=SiteTemplate.PLAN_PULL_REQUEST_RECHECK_SCRIPT.name,
-            vocabulary=PlanPageVocabulary(self.api_root),
+            vocabulary=PlanPageVocabulary(api_root=self.api_root),
             plan=self.plan,
             header=self.header,
             item_statuses=list(ItemStatus),
@@ -165,14 +184,19 @@ class PlanPage(TemplatePage):
             repository_rules=self.repository_rules.rules,
             waves=self._wave_sections(),
             cards_by_identifier=cards_by_identifier,
-            available_models=list(ModelAlias),
+            model_scales=list(ModelScale),
+            owner_model_scale=self.model_scale,
             handover_button=handover_button,
+            item_records=item_records,
+            item_records_url=self.item_records_url,
+            item_records_script_template=SiteTemplate.PLAN_ITEM_RECORDS_SCRIPT.name,
         )
         return RenderedPlanPage(
             html=html,
             overview=overview,
             cards_by_identifier=cards_by_identifier,
             handover_button=handover_button,
+            item_records=item_records,
         )
 
     def _wave_sections(self) -> list[WaveSection]:
@@ -186,7 +210,9 @@ class PlanPage(TemplatePage):
             WaveSection(
                 wave=wave,
                 tracks=[
-                    TrackSection.of_track(track, items_by_track.get(track.id, []))
+                    TrackSection.from_track(
+                        track=track, track_items=items_by_track.get(track.id, [])
+                    )
                     for track in self.plan.tracks
                     if track.wave == wave.id
                 ],

@@ -69,6 +69,50 @@ class OperatingSystemVariable(EnvironmentVariable):
     lists it in a copy of the environment.
     """
 
+    WINDOWS_USER_NAME = "USERNAME"
+    """
+    The logged-on user's account name, set only on Windows.
+    """
+
+    WINDOWS_USER_DOMAIN = "USERDOMAIN"
+    """
+    The domain of the logged-on user's account, the computer's name for a local one,
+    set only on Windows.
+    """
+
+
+class PythonVariable(EnvironmentVariable):
+    """
+    The variables an interpreter reads when it starts.
+    """
+
+    IMPORT_PATH = "PYTHONPATH"
+    """
+    The directories an interpreter searches for imports ahead of its installed packages.
+    """
+
+    NO_BYTECODE = "PYTHONDONTWRITEBYTECODE"
+    """
+    Set to anything, keeps an interpreter from caching the bytecode of what it imports.
+    """
+
+    BYTECODE_DIRECTORY = "PYTHONPYCACHEPREFIX"
+    """
+    The directory an interpreter keeps and looks for cached bytecode in, instead of a
+    ``__pycache__`` beside each source.
+    """
+
+
+class UvVariable(EnvironmentVariable):
+    """
+    The variables ``uv`` reads.
+    """
+
+    PROJECT_ENVIRONMENT = "UV_PROJECT_ENVIRONMENT"
+    """
+    The directory ``uv sync`` installs a project into, in place of its ``.venv``.
+    """
+
 
 class GitBashVariable(EnvironmentVariable):
     """
@@ -140,6 +184,11 @@ class GitHubActionsVariable(GitHubActionsRunnerVariable):
     The runner's variables several distributions read.
     """
 
+    ACTIONS = "GITHUB_ACTIONS"
+    """
+    :attr:`EnvironmentFlag.TRUE` in every step GitHub Actions runs.
+    """
+
     STEP_SUMMARY = "GITHUB_STEP_SUMMARY"
     """
     The file a step appends its Markdown job summary to.
@@ -171,7 +220,7 @@ class UserDirectorySpecification:
     The directory when the variable is unset or empty, relative to the home directory.
     """
 
-    def directory(self, environment: Mapping[str, str]) -> Path:
+    def directory(self, *, environment: Mapping[str, str]) -> Path:
         """
         :param environment: The environment that may set :attr:`variable`.
         :return: The directory it names, or its default.
@@ -184,8 +233,8 @@ class UserDirectorySpecification:
 
 class UserDirectoryVariable(UserDirectorySpecification, Enum):
     """
-    The variables naming a user's own directories, as the XDG Base Directory
-    specification defines them.
+    The variables naming a user's own directories: those the XDG Base Directory
+    specification defines, and the one Windows sets.
     """
 
     CONFIGURATION_HOME = "XDG_CONFIG_HOME", Path(".config")
@@ -201,4 +250,10 @@ class UserDirectoryVariable(UserDirectorySpecification, Enum):
     CACHE_HOME = "XDG_CACHE_HOME", Path(".cache")
     """
     Where programs keep what they can build again.
+    """
+
+    ROAMING_APPLICATION_DATA = "APPDATA", Path("AppData") / "Roaming"
+    """
+    Where Windows keeps what follows the user between computers, the Start Menu's
+    shortcuts included.
     """

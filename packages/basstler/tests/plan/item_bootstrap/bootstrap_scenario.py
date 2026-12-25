@@ -4,8 +4,14 @@ The fixture plan's items, and the requests and stand-ins the item-bootstrap test
 
 from __future__ import annotations
 
+import io
+import json
+import urllib.request
 from dataclasses import dataclass, field
+from email.message import Message
+from http import HTTPStatus
 from typing import Any
+from urllib.response import addinfourl
 
 import yaml
 
@@ -21,7 +27,7 @@ from basstler.plan.item_bootstrap.opening import (
 )
 from basstler.plan.item_bootstrap.record import ItemRecordRequest
 from basstler.plan.item_bootstrap.update import ItemUpdateRequest
-from basstler.plan.model_alias import ModelAlias
+from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import (
     ItemLayout,
     ItemStatus,
@@ -30,7 +36,7 @@ from basstler.plan.model import (
     Prose,
 )
 from basstler.plan.size_limits import (
-    Measure,
+    DocumentMeasure,
     Roadmap,
     RoadmapEntryLocation,
     SizeViolation,
@@ -169,13 +175,13 @@ def manifest_line(manifest_key: ManifestKey, value: Any) -> str:
     :param value: The value it carries.
     :return: The rendered line.
     """
-    return manifest_key.render(value)
+    return manifest_key.render(value=value)
 
 
 # %% mimics
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordingPullRequestOpener(PullRequestOpener):
     """
     Stands in for the GitHub pull request endpoint, recording what it was asked to
@@ -192,27 +198,79 @@ class RecordingPullRequestOpener(PullRequestOpener):
     Every request this opener was given, in call order.
     """
 
-    def open_pull_request(self, pull_request: NewPullRequest) -> PullRequestReference:
+    def open_pull_request(
+        self, *, pull_request: NewPullRequest
+    ) -> PullRequestReference:
         """
         Record *pull_request* and hand back a pull request as GitHub would.
         """
         self.requests.append(pull_request)
-        return PullRequestReference(pull_request.base.repository, self.number)
+        return PullRequestReference(
+            repository=pull_request.base.repository, number=self.number
+        )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RefusingPullRequestOpener(PullRequestOpener):
     """
     Stands in for a GitHub endpoint that refuses the creation.
     """
 
-    def open_pull_request(self, pull_request: NewPullRequest) -> PullRequestReference:
+    def open_pull_request(
+        self, *, pull_request: NewPullRequest
+    ) -> PullRequestReference:
         """
         Refuse the creation the way the real opener does on a non-success response.
 
         :raises PullRequestRefusedError: Always.
         """
         raise PullRequestRefusedError(detail="422 refused")
+
+
+@dataclass(kw_only=True)
+class AnswersEveryRequest:
+    """
+    Answers every HTTP request the same way without a network, recording each request and
+    how long it was allowed to wait.
+    """
+
+    body: dict[str, Any]
+    """
+    The JSON body answered.
+    """
+
+    status: HTTPStatus
+    """
+    The status answered.
+    """
+
+    requests: list[urllib.request.Request] = field(default_factory=list)
+    """
+    Every request made, in call order.
+    """
+
+    allowed_waits: list[float] = field(default_factory=list)
+    """
+    How many seconds each request was allowed to wait for an answer, in call order.
+    """
+
+    def open(
+        self,
+        request: urllib.request.Request,
+        data: bytes | None = None,
+        timeout: float | None = None,
+    ) -> addinfourl:
+        """
+        Stand in for :meth:`urllib.request.OpenerDirector.open`.
+        """
+        self.requests.append(request)
+        self.allowed_waits.append(timeout)
+        return addinfourl(
+            io.BytesIO(json.dumps(self.body).encode()),
+            Message(),
+            request.full_url,
+            self.status,
+        )
 
 
 # %% the scenario
@@ -230,11 +288,12 @@ def published_plan(repository: ScratchRepository) -> dict[PlanDocument, str]:
     :return: Each document's content.
     """
     checkout = repository.project_root.parent / "published-plan-checkout"
-    DirectoryTree(checkout).remove()
-    repository.clone_notes_branch(checkout)
+    DirectoryTree(root=checkout).remove()
+    repository.clone_notes_branch(destination=checkout)
     return {
         document: (
-            checkout / document.path_within_notes_branch(PLAN_IDENTIFIER)
+            checkout
+            / document.path_within_notes_branch(plan_identifier=PLAN_IDENTIFIER)
         ).read_text(encoding="utf-8")
         for document in PlanDocument
     }
@@ -252,7 +311,7 @@ def record_request(repository: ScratchRepository, **overrides: object):
         plan_identifier=PLAN_IDENTIFIER,
         item_identifier=EXISTING_ITEM,
         status=ItemStatus.IN_PROGRESS,
-        recommended_model=ModelAlias.SONNET,
+        difficulty=ItemDifficulty.ROUTINE,
     )
     defaults.update(overrides)
     return ItemRecordRequest(**defaults)
@@ -324,7 +383,7 @@ def publish_the_branch_index(repository: ScratchRepository) -> None:
 
     :param repository: The scratch repository to save within.
     """
-    update_request().update(repository.project_root)
+    update_request().update(project_root=repository.project_root)
 
 
 def publish_new_branch(repository: ScratchRepository) -> None:
@@ -347,7 +406,7 @@ def entry_wrapping_across(unbreakable: str) -> str:
     :param unbreakable: The token that has to survive the wrap intact.
     :return: The blocker's text.
     """
-    indentation = ManifestText.from_text(PLAN_MANIFEST).item_indentation()
+    indentation = ManifestText.from_text(manifest_text=PLAN_MANIFEST).item_indentation()
     body_width = Prose.line_width - len(indentation.nested + ItemLayout.NESTING_STEP)
     lead = "word "
     return (
@@ -381,7 +440,7 @@ def an_entry_over_the_length_limit() -> str:
     """
     :return: A roadmap entry one character longer than the plan's limits allow.
     """
-    return "x" * (Measure.ROADMAP_ENTRY_LENGTH.maximum + 1)
+    return "x" * (DocumentMeasure.ROADMAP_ENTRY_LENGTH.maximum + 1)
 
 
 def the_length_violation_of(entry: str) -> SizeViolation:
@@ -390,7 +449,9 @@ def the_length_violation_of(entry: str) -> SizeViolation:
     :return: The violation the plan save names for it.
     """
     return SizeViolation(
-        measure=Measure.ROADMAP_ENTRY_LENGTH,
-        location=RoadmapEntryLocation(len(Roadmap.from_text(PLAN_ROADMAP).entries) + 1),
+        measure=DocumentMeasure.ROADMAP_ENTRY_LENGTH,
+        location=RoadmapEntryLocation(
+            entry_number=len(Roadmap.from_text(text=PLAN_ROADMAP).entries) + 1
+        ),
         measured=len(entry),
     )

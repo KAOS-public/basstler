@@ -25,42 +25,56 @@ class PatternPart:
         """
         :return: This part, matched once or not at all.
         """
-        return RegularExpression(f"{self.grouped}?")
+        return RegularExpression(source=f"{self.grouped}?")
 
-    def zero_or_more(self, shortest: bool = False) -> RegularExpression:
+    def zero_or_more(self, *, shortest: bool = False) -> RegularExpression:
         """
         :param shortest: Whether to match as few repeats as let the rest match.
         :return: This part, repeated any number of times.
         """
-        return RegularExpression(f"{self.grouped}*{self.laziness(shortest)}")
+        return RegularExpression(
+            source=f"{self.grouped}*{self.laziness(shortest=shortest)}"
+        )
 
-    def one_or_more(self, shortest: bool = False) -> RegularExpression:
+    def one_or_more(self, *, shortest: bool = False) -> RegularExpression:
         """
         :param shortest: Whether to match as few repeats as let the rest match.
         :return: This part, repeated at least once.
         """
-        return RegularExpression(f"{self.grouped}+{self.laziness(shortest)}")
+        return RegularExpression(
+            source=f"{self.grouped}+{self.laziness(shortest=shortest)}"
+        )
 
-    def repeated(self, minimum: int, maximum: int) -> RegularExpression:
+    def repeated(
+        self, *, minimum: int, maximum: int, keeping_all: bool = False
+    ) -> RegularExpression:
         """
+        >>> digits = CharacterClass.DIGIT.repeated(minimum=1, maximum=2, keeping_all=True)
+        >>> RegularExpression.sequence(digits, "1").compiled().findall("11 211")
+        ['211']
+
         :param minimum: The fewest repeats.
         :param maximum: The most repeats.
+        :param keeping_all: Whether to match as many repeats as there are, never fewer
+            to let the rest match.
         :return: This part, repeated within those bounds.
         """
-        return RegularExpression(f"{self.grouped}{{{minimum},{maximum}}}")
+        return RegularExpression(
+            source=f"{self.grouped}{{{minimum},{maximum}}}{'+' if keeping_all else ''}"
+        )
 
-    def captured_as(self, group: str) -> RegularExpression:
+    def captured_as(self, *, group: str) -> RegularExpression:
         """
         :param group: The name the matched text is read back under.
         :return: This part, its matched text kept under that name.
         """
-        return RegularExpression(f"(?P<{group}>{str(self)})")
+        return RegularExpression(source=f"(?P<{group}>{str(self)})")
 
     def case_insensitive(self) -> RegularExpression:
         """
         :return: This part, matching its letters in either case.
         """
-        return RegularExpression(f"(?i:{str(self)})")
+        return RegularExpression(source=f"(?i:{str(self)})")
 
     def compiled(self) -> re.Pattern[str]:
         """
@@ -93,7 +107,7 @@ class PatternPart:
         return f"(?:{str(self)})"
 
     @staticmethod
-    def laziness(shortest: bool) -> str:
+    def laziness(*, shortest: bool) -> str:
         """
         :param shortest: Whether a repeat matches as few times as it can.
         :return: What follows a quantifier to make it so.
@@ -247,7 +261,7 @@ characters of a text.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CharacterSet(PatternPart):
     """
     One character, chosen from the members it lists or from outside them.
@@ -272,7 +286,7 @@ class CharacterSet(PatternPart):
         :param members: The characters to choose from.
         :return: The set matching one of them.
         """
-        return cls(members)
+        return cls(members=members)
 
     @classmethod
     def any_except(cls, *members: CharacterSetMember) -> CharacterSet:
@@ -280,7 +294,7 @@ class CharacterSet(PatternPart):
         :param members: The characters to refuse.
         :return: The set matching any other character.
         """
-        return cls(members, is_complement=True)
+        return cls(members=members, is_complement=True)
 
     def __str__(self) -> str:
         """
@@ -304,7 +318,7 @@ A part of a pattern, or a text that matches only itself.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RegularExpression(PatternPart):
     """
     A pattern composed from other parts.
@@ -321,15 +335,26 @@ class RegularExpression(PatternPart):
         :param pieces: The parts to match, in order.
         :return: The pattern matching each part right after the one before.
         """
-        return cls("".join(cls.source_of(piece) for piece in pieces))
+        return cls(source="".join(cls.source_of(piece=piece) for piece in pieces))
 
     @classmethod
-    def literal(cls, text: str) -> RegularExpression:
+    def literal(cls, *, text: str) -> RegularExpression:
         """
         :param text: Text that matches only itself.
         :return: The part matching it, which can be repeated or made optional.
         """
-        return cls(re.escape(text))
+        return cls(source=re.escape(text))
+
+    @classmethod
+    def whole_word(cls, *, text: str) -> RegularExpression:
+        """
+        >>> RegularExpression.whole_word(text="name").compiled().findall("name names name")
+        ['name', 'name']
+
+        :param text: Text that matches only itself.
+        :return: The part matching it only where no word character adjoins it.
+        """
+        return cls.sequence(Anchor.WORD_BOUNDARY, text, Anchor.WORD_BOUNDARY)
 
     @classmethod
     def either(cls, *alternatives: PatternPiece) -> RegularExpression:
@@ -337,42 +362,44 @@ class RegularExpression(PatternPart):
         :param alternatives: The parts that may match.
         :return: The pattern matching any one of them.
         """
-        return cls(f"(?:{'|'.join(cls.source_of(piece) for piece in alternatives)})")
+        return cls(
+            source=f"(?:{'|'.join(cls.source_of(piece=piece) for piece in alternatives)})"
+        )
 
     @classmethod
-    def lookahead(cls, piece: PatternPiece) -> RegularExpression:
+    def lookahead(cls, *, piece: PatternPiece) -> RegularExpression:
         """
         The position before a part, which the match does not take in.
 
-        >>> before_one = RegularExpression.lookahead("1")
+        >>> before_one = RegularExpression.lookahead(piece="1")
         >>> RegularExpression.sequence("v", before_one).compiled().search("v2 v1")
         <re.Match object; span=(3, 4), match='v'>
 
         :param piece: The part that has to come next.
         :return: The position it follows, matching no character.
         """
-        return cls(f"(?={cls.source_of(piece)})")
+        return cls(source=f"(?={cls.source_of(piece=piece)})")
 
     @classmethod
-    def negative_lookahead(cls, piece: PatternPiece) -> RegularExpression:
+    def negative_lookahead(cls, *, piece: PatternPiece) -> RegularExpression:
         """
         A position not before a part.
 
-        >>> not_before_one = RegularExpression.negative_lookahead("1")
+        >>> not_before_one = RegularExpression.negative_lookahead(piece="1")
         >>> RegularExpression.sequence("v", not_before_one).compiled().search("v1 v2")
         <re.Match object; span=(3, 4), match='v'>
 
         :param piece: The part that must not come next.
         :return: A position it does not follow, matching no character.
         """
-        return cls(f"(?!{cls.source_of(piece)})")
+        return cls(source=f"(?!{cls.source_of(piece=piece)})")
 
     @classmethod
-    def lookbehind(cls, piece: PatternPiece) -> RegularExpression:
+    def lookbehind(cls, *, piece: PatternPiece) -> RegularExpression:
         """
         The position after a part, which the match does not take in.
 
-        >>> after_link_text = RegularExpression.lookbehind("](")
+        >>> after_link_text = RegularExpression.lookbehind(piece="](")
         >>> url = RegularExpression.sequence(after_link_text, "url")
         >>> url.compiled().findall("[a](url)")
         ['url']
@@ -380,14 +407,14 @@ class RegularExpression(PatternPart):
         :param piece: The part that has to come before, of a fixed length.
         :return: The position right after it, matching no character.
         """
-        return cls(f"(?<={cls.source_of(piece)})")
+        return cls(source=f"(?<={cls.source_of(piece=piece)})")
 
     @classmethod
-    def negative_lookbehind(cls, piece: PatternPiece) -> RegularExpression:
+    def negative_lookbehind(cls, *, piece: PatternPiece) -> RegularExpression:
         """
         A position not after a part.
 
-        >>> not_after_hyphen = RegularExpression.negative_lookbehind("-")
+        >>> not_after_hyphen = RegularExpression.negative_lookbehind(piece="-")
         >>> identifier = RegularExpression.sequence(not_after_hyphen, "id")
         >>> identifier.compiled().search("x-id id")
         <re.Match object; span=(5, 7), match='id'>
@@ -395,18 +422,18 @@ class RegularExpression(PatternPart):
         :param piece: The part that must not come before, of a fixed length.
         :return: A position not right after it, matching no character.
         """
-        return cls(f"(?<!{cls.source_of(piece)})")
+        return cls(source=f"(?<!{cls.source_of(piece=piece)})")
 
     @classmethod
-    def backreference(cls, group: str) -> RegularExpression:
+    def backreference(cls, *, group: str) -> RegularExpression:
         """
         :param group: The name of a part captured earlier in the pattern.
         :return: The pattern matching the text that part matched.
         """
-        return cls(f"(?P={group})")
+        return cls(source=f"(?P={group})")
 
     @staticmethod
-    def source_of(piece: PatternPiece) -> str:
+    def source_of(*, piece: PatternPiece) -> str:
         """
         :param piece: A part of a pattern, or a text.
         :return: The pattern text of the part, or of the text matching only itself.

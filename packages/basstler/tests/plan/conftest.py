@@ -13,7 +13,7 @@ from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanPluginLocation
 from basstler.plan.handover import PlanHandover
-from basstler.plan.merged_items import __main__ as merged_items_command
+import basstler.github
 from basstler.plan.model import PlanDocument
 from basstler.plan_site import build_start
 
@@ -44,7 +44,7 @@ def notes_branch_files(handover: PlanHandover) -> dict[Path, str]:
     """
     files = {
         PlanProjectLocation.PULL_REQUEST_PROGRESS
-        / handover.progress_note_path(branch): note
+        / handover.progress_note_path(branch=branch): note
         for branch, note in handover.progress_notes.items()
     }
     for plan in handover.plans:
@@ -52,7 +52,9 @@ def notes_branch_files(handover: PlanHandover) -> dict[Path, str]:
             (PlanDocument.MANIFEST, plan.manifest.text),
             (PlanDocument.ROADMAP, plan.roadmap_text),
         ):
-            files[Path(document.path_within_notes_branch(plan.identifier))] = text
+            files[
+                Path(document.path_within_notes_branch(plan_identifier=plan.identifier))
+            ] = text
     files[ProjectLocation.PLAN_RULES] = handover.repository_rules.render()
     return files
 
@@ -75,15 +77,17 @@ def handover_repository(
         PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )
     repository.install_package()
-    repository.replace_package_module(build_start, DatasetLocation.BUILD_START_STUB)
     repository.replace_package_module(
-        merged_items_command, DatasetLocation.MERGED_ITEMS_STUB
+        module=build_start, stand_in=DatasetLocation.BUILD_START_STUB
     )
-    repository.write("README.md", "scratch repo\n")
-    repository.commit_everything("initial commit")
-    repository.publish_notes_branch(notes)
+    repository.replace_package_module(
+        module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
+    )
+    repository.write(relative_path="README.md", content="scratch repo\n")
+    repository.commit_everything(message="initial commit")
+    repository.publish_notes_branch(files=notes)
     repository.resolve_notes_remote_to()
-    repository.serve_origin_as(origin.clone_url)
+    repository.serve_origin_as(clone_url=origin.clone_url)
     repository.run_git("push", "--quiet", "origin", "HEAD:refs/heads/main")
     return repository
 
@@ -100,8 +104,8 @@ def exporting_repository(
     notes = notes_branch_files(dataset_handover)
     notes[
         PlanProjectLocation.PULL_REQUEST_PROGRESS
-        / PlanHandover.progress_note_path(UNRELATED_BRANCH)
-    ] = TextFile(DatasetLocation.UNRELATED_PROGRESS_NOTE).read()
+        / PlanHandover.progress_note_path(branch=UNRELATED_BRANCH)
+    ] = TextFile(path=DatasetLocation.UNRELATED_PROGRESS_NOTE).read()
     return handover_repository(scratch_repository, notes, plans_repository())
 
 
@@ -124,7 +128,7 @@ def receivers_fork(tmp_path: Path) -> ScratchRepository:
         notes branch holds no plan.
     """
     return handover_repository(
-        ScratchRepository.create(tmp_path / "receiver"),
+        ScratchRepository.create(parent_directory=tmp_path / "receiver"),
         {ProjectLocation.PERSONAL_NOTES_DOCUMENT: "notes\n"},
         RECEIVERS_FORK,
     )

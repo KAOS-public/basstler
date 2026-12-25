@@ -20,11 +20,6 @@ class ActionRequestKind(StrEnum):
     The reads the fork's Action answers.
     """
 
-    PULL_REQUEST_REPORT = "pull-request-report"
-    """
-    The checks and review threads of one upstream pull request.
-    """
-
     OPEN_PULL_REQUESTS = "open-pull-requests"
     """
     The upstream's open pull requests opened from the fork's branches.
@@ -33,16 +28,24 @@ class ActionRequestKind(StrEnum):
 
 class ActionRequestKey(StrEnum):
     """
-    The field of a sent request that names its kind.
+    The fields every sent request, and every answer, carries.
     """
 
     KIND = "kind"
+    """
+    Names the read a request asks for.
+    """
+
+    REQUEST_IDENTIFIER = "request_identifier"
+    """
+    Names the request, in the request and in its answer.
+    """
 
 
 # %% the exchange
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionAnswer(JSONModel, JSONSerializable, ABC):
     """
     What the Action commits for one request.
@@ -54,7 +57,7 @@ class ActionAnswer(JSONModel, JSONSerializable, ABC):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionRequest(JSONModel, ABC):
     """
     One read a session pushes to the Action branch, which starts a run answering it.
@@ -76,12 +79,12 @@ class ActionRequest(JSONModel, ABC):
     def to_json(self) -> dict[str, Any]:
         """:return: The request's own fields."""
 
-    def as_sent(self) -> dict[str, Any]:
+    def to_sent_json(self) -> dict[str, Any]:
         """:return: The request as pushed: its fields and its kind."""
         return {ActionRequestKey.KIND: self.kind, **self.to_json()}
 
     @staticmethod
-    def kind_of(data: dict[str, Any]) -> ActionRequestKind:
+    def kind_of(*, data: dict[str, Any]) -> ActionRequestKind:
         """
         :param data: A pushed request.
         :return: The read it asks for.

@@ -1,13 +1,16 @@
 """
-The desktop launcher that opens the locally served plan site in the browser.
+The launchers among the user's apps that open the locally served plan site in the
+browser.
 """
 
 from __future__ import annotations
 
 import os
+from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Self
 
 from basstler.class_property import classproperty
 from basstler.environment import UserDirectoryVariable
@@ -18,10 +21,10 @@ from basstler.text_file import TextFile
 # %% the launcher
 
 
-@dataclass(frozen=True)
-class DesktopLauncher:
+@dataclass(frozen=True, kw_only=True)
+class SiteLauncher(ABC):
     """
-    A desktop entry in the user's applications that opens an address in their browser.
+    A file among the user's applications that opens an address in their browser.
     """
 
     url: str
@@ -41,39 +44,101 @@ class DesktopLauncher:
         """
         return "Basstler plans"
 
+    @classproperty
+    @abstractmethod
+    def template(cls) -> SiteTemplate:
+        """
+        The template the launcher's file is rendered from.
+        """
+
     @classmethod
-    def for_current_user(
-        cls, url: str, environment: Mapping[str, str] = os.environ
-    ) -> DesktopLauncher:
+    @abstractmethod
+    def from_current_user(
+        cls, *, url: str, environment: Mapping[str, str] = os.environ
+    ) -> Self:
         """
         :param url: The address it opens.
         :param environment: The environment naming the user's directories.
-        :return: The launcher in the user's own data directory.
+        :return: The launcher where the user's own desktop reads applications from.
         """
+
+    @property
+    @abstractmethod
+    def entry_path(self) -> Path:
+        """
+        The launcher's file.
+        """
+
+    def render(self) -> str:
+        """
+        :return: The text of the launcher's file.
+        """
+        return TemplatePage.render_named_template(
+            template_name=self.template.name, name=self.listed_name, url=self.url
+        ).strip()
+
+    def install(self) -> None:
+        """
+        Write the launcher's file, replacing an earlier one.
+        """
+        self.application_directory.mkdir(parents=True, exist_ok=True)
+        TextFile(path=self.entry_path).write(text=f"{self.render()}\n")
+
+
+# %% the desktop entry
+
+
+class DesktopLauncher(SiteLauncher):
+    """
+    A freedesktop.org desktop entry in the user's applications.
+    """
+
+    @classproperty
+    def template(cls) -> SiteTemplate:
+        return SiteTemplate.LAUNCHER
+
+    @classmethod
+    def from_current_user(
+        cls, *, url: str, environment: Mapping[str, str] = os.environ
+    ) -> Self:
         return cls(
-            url,
-            UserDirectoryVariable.DATA_HOME.directory(environment)
+            url=url,
+            application_directory=UserDirectoryVariable.DATA_HOME.directory(
+                environment=environment
+            )
             / LauncherLocation.APPLICATIONS,
         )
 
     @property
     def entry_path(self) -> Path:
-        """
-        The desktop entry's file.
-        """
         return self.application_directory / LauncherLocation.PLAN_SITE_ENTRY
 
-    def render(self) -> str:
-        """
-        :return: The desktop entry's text.
-        """
-        return TemplatePage.render_named_template(
-            SiteTemplate.LAUNCHER.name, name=self.listed_name, url=self.url
-        ).strip()
 
-    def install(self) -> None:
-        """
-        Write the desktop entry, replacing an earlier one.
-        """
-        self.application_directory.mkdir(parents=True, exist_ok=True)
-        TextFile(self.entry_path).write(f"{self.render()}\n")
+# %% the Start Menu shortcut
+
+
+class StartMenuShortcut(SiteLauncher):
+    """
+    An Internet shortcut in the user's own Start Menu on Windows, which lists it by its
+    file's name.
+    """
+
+    @classproperty
+    def template(cls) -> SiteTemplate:
+        return SiteTemplate.START_MENU_SHORTCUT
+
+    @classmethod
+    def from_current_user(
+        cls, *, url: str, environment: Mapping[str, str] = os.environ
+    ) -> Self:
+        return cls(
+            url=url,
+            application_directory=UserDirectoryVariable.ROAMING_APPLICATION_DATA.directory(
+                environment=environment
+            )
+            / LauncherLocation.START_MENU_PROGRAMS,
+        )
+
+    @property
+    def entry_path(self) -> Path:
+        return self.application_directory / f"{self.listed_name}.url"

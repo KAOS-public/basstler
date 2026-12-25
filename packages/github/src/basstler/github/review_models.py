@@ -5,15 +5,17 @@ them.
 
 from __future__ import annotations
 
+from krrood.patterns.called_positionally import called_positionally
+
 from enum import StrEnum
 from typing import Annotated, Any
 
-from pydantic import Field, model_validator
+from pydantic import ConfigDict, Field, model_validator
 
 from basstler.class_property import classproperty
 from basstler.github.graphql import GraphQLConnection
-from basstler.github.states import PullRequestState, ReviewState
-from basstler.json_model import ValidatedJSONModel
+from basstler.github.states import PullRequestState, ReviewCommentState, ReviewState
+from basstler.json_model import RenamedKeys, ValidatedJSONModel
 
 # %% the report's thread markers
 
@@ -47,6 +49,7 @@ class Author(ValidatedJSONModel):
         """
         return "(unknown)"
 
+    @called_positionally
     @model_validator(mode="before")
     @classmethod
     def read_deleted_account(cls, data: Any) -> Any:
@@ -60,12 +63,15 @@ class Author(ValidatedJSONModel):
         return data
 
 
-class ThreadComment(ValidatedJSONModel):
+class ReviewComment(ValidatedJSONModel):
     """
-    One comment inside a review thread.
+    One comment inside a review thread, read under its field names.
+
+    Each shape GitHub reports a comment in is a subclass renaming the keys it spells
+    its own way.
     """
 
-    database_identifier: Annotated[int, Field(alias="databaseId")]
+    database_identifier: int
     """
     GitHub's numeric identifier, the one that appears in comment permalinks.
     """
@@ -80,20 +86,48 @@ class ThreadComment(ValidatedJSONModel):
     The comment text, exactly as written.
     """
 
-    created_at: Annotated[str, Field(alias="createdAt")]
+    quoted_code: str
+    """
+    The diff hunk the comment was written on, empty for a comment on a whole file.
+    """
+
+    created_at: str
     """
     When the comment was posted, as an ISO 8601 timestamp.
     """
 
-    page_url: Annotated[str, Field(alias="url")]
+    page_url: str
     """
     The permalink to this comment.
     """
 
 
-class ReviewThread(ValidatedJSONModel):
+class ThreadComment(
+    ReviewComment,
+    config=ConfigDict(
+        alias_generator=RenamedKeys(
+            keys={
+                "database_identifier": "databaseId",
+                "quoted_code": "diffHunk",
+                "created_at": "createdAt",
+                "page_url": "url",
+            }
+        )
+    ),
+):
     """
-    A conversation anchored to one location in the pull request's diff.
+    A review comment, as GraphQL lists it in its thread.
+    """
+
+    state: ReviewCommentState = ReviewCommentState.SUBMITTED
+    """
+    Whether the comment is submitted, which one read or saved without a state is.
+    """
+
+
+class ReviewThreadState(ValidatedJSONModel):
+    """
+    One review thread of a pull request, and whether it still asks for an answer.
     """
 
     identifier: Annotated[str, Field(alias="id")]
@@ -104,6 +138,12 @@ class ReviewThread(ValidatedJSONModel):
     is_resolved: Annotated[bool, Field(alias="isResolved")]
     """
     Whether a reviewer has marked the thread resolved.
+    """
+
+
+class ReviewThread(ReviewThreadState):
+    """
+    A conversation anchored to one location in the pull request's diff.
     """
 
     is_outdated: Annotated[bool, Field(alias="isOutdated")]
@@ -127,6 +167,15 @@ class ReviewThread(ValidatedJSONModel):
     """
 
     @property
+    def submitted_comments(self) -> list[ThreadComment]:
+        """:return: The comments everyone can read, oldest first."""
+        return [
+            comment
+            for comment in self.comments
+            if comment.state is ReviewCommentState.SUBMITTED
+        ]
+
+    @property
     def location(self) -> str:
         """:return: The thread's ``path:line``, or just its path when it is outdated."""
         if self.line is None:
@@ -146,7 +195,7 @@ class ReviewThread(ValidatedJSONModel):
 
 class Review(ValidatedJSONModel):
     """
-    A submitted review, separate from the threads it may have opened.
+    A review, separate from the threads it may have opened.
     """
 
     author: Author
@@ -164,10 +213,18 @@ class Review(ValidatedJSONModel):
     The review's summary text, which is often empty.
     """
 
-    submitted_at: Annotated[str, Field(alias="submittedAt")]
+    submitted_at: Annotated[str | None, Field(alias="submittedAt")]
     """
-    When the review was submitted, as an ISO 8601 timestamp.
+    When the review was submitted, as an ISO 8601 timestamp, ``None`` while it is not.
     """
+
+    @property
+    def is_submitted(self) -> bool:
+        """
+        Whether everyone can read the review, which GitHub lists to its author alone
+        until then.
+        """
+        return self.state is not ReviewState.PENDING
 
     @property
     def says_something(self) -> bool:
@@ -217,7 +274,7 @@ class PageInfo(ValidatedJSONModel):
 
 class ReviewPage(ValidatedJSONModel):
     """
-    One page of submitted reviews, with where it stands in the whole list.
+    One page of reviews, with where it stands in the whole list.
     """
 
     reviews: Annotated[list[Review], Field(alias="nodes")]

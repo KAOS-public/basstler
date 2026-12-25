@@ -63,6 +63,7 @@
 <!-- from NamingRules in basstler/code_rules/rules/code_quality.py -->
 - Names are technically correct, simple and descriptive, in that order. An inaccurate name is worse than a vague one, because a reader who trusts it stops reading
 - A name stays correct and understandable when read on its own, without its class or a keyword argument next to it - after `value = instance.attribute`, in a log line, in a traceback, or when passed on positionally. A `Pipe` field `size` says nothing once it leaves the class; `inner_diameter` does. A generic word that would fit anything never passes this test
+- A name that holds a primitive standing for a richer concept says so: `pull_request_number` for the `int`, `branch_name` for the `str`. A bare `pull_request`, `branch`, `head` or `base` promises the concept's own type
 - A name is unambiguous: a word that also names something else a reader may know - a wheel, a release, a package - carries the word that says which, as `PythonWheel` does, so the name says what the class represents without its module beside it
 - A method name is never a bare preposition such as `of`, `for` or `with`: it says nothing without its class and its arguments beside it. Name what it builds from or does, as in `RenameMap.from_decisions`
 - Use the plain word every reader already knows. Use a specialist, metaphorical or in-house term only where it is genuinely the precise word, never as shorthand between the people who were in the discussion
@@ -93,6 +94,7 @@
 - A thing that always belongs to another - a branch to its repository, a pull request to the repository it is opened on - holds its owner as a required field of its own class: never an optional field, and never a subclass that adds the owner to an ownerless original
 - Before writing a new class, look for an existing class it can hold as a field or subclass, and use it; when related classes share fields or behaviour, give them a common base
 - A field that means the same thing in several classes is declared once, in a mixin or base those classes inherit, never redeclared in each; a set of fields that travels together, such as a pull request's base and head, is one such mixin. Two classes that mean the same thing under different names are one class
+- When one class cannot share what its related classes share - a base, a mixin, a required field, being frozen or hashable - change the class that does not fit, never weaken the classes that do to match it. A class that does not fit almost always holds two concerns: split it until each part fits. For example, a plan item holding both what its manifest says and the live state a page fills in later cannot be frozen, so it cannot inherit the frozen mixin that declares the difficulty its frozen record request and card actions share: move the live state into a class of its own and freeze the item, never unfreeze the request and the actions
 - A model of an external resource or payload is bound to the concept it describes, so every representation of one concept can be found from it: a repository setting's model, the read that parses it and the write that changes it are generic over that setting or hold it as a field, and the step a user takes when the write is refused belongs to the write. Never a free-standing copy of a concept another class already models
 - Every address of an external service - a REST path, a web page - is built by a method of the class of what it addresses (`Repository` for one within a repository), never appended to that class's address by hand where it is used (checked by `basstler code-rules check`)
 
@@ -103,15 +105,16 @@
 - Never write a method that only forwards to or renames another call. A one-line method is allowed only when it implements an abstract method or a `classproperty`, caches its result, or removes duplication - and in the last case, first try to abstract the duplicated code itself
 - A method with a single caller must earn its place under these rules; otherwise inline it
 - Reduce nesting and complexity with guard clauses: handle alternative outputs first by inverting conditions and returning early, so the main branch holds the main output and the biggest compute. A single level of abstraction never justifies deep nesting; split the method instead
+- A condition does not hold the main work of its block when its other case only leaves: leave first. Main work is 4 statements or more and at least half of the block's, with an `if`, loop, `with`, `try` or `match` directly in the condition. A test with more than one `and` or `or`, or a conditional expression, is exempt, and so is a block's last condition after one that does its work and goes on (checked by `basstler code-rules check`)
 
 ### Errors
 <!-- from ErrorsRules in basstler/code_rules/rules/code_quality.py -->
-- Never use try-except; a program in an illegal state raises an appropriate exception
+- Never use try-except; a program in an illegal state raises an appropriate exception. The one exception is `GitCommandRunner.attempt` catching `subprocess.TimeoutExpired`: `subprocess.run` reports a timeout only by raising, and a hung git network command has to become a result. It is not a precedent for any other boundary
 - Define a few exception types, one per kind of failure (a git command that fails, a GitHub request that is refused, a configuration that does not parse), each a dataclass carrying what the reader needs to fix it. Never a new class for every place that raises
 - Put each exception in the `exceptions.py` closest to the code that raises it:
   - An exception raised only within one subpackage goes in that subpackage's `exceptions.py`; create the file if the subpackage has none
   - An exception raised across several subpackages goes in the `exceptions.py` of their nearest common package
-- Custom exceptions subclass `basstler.exceptions.DataclassException`, implementing its `error_message` and `suggest_correction`
+- Custom exceptions subclass `krrood.exceptions.DataclassException`, implementing its `error_message` and `suggest_correction`
 
 ### Constants and class level values
 <!-- from ConstantsAndClassLevelValuesRules in basstler/code_rules/rules/code_quality.py -->
@@ -120,6 +123,12 @@
 - A default a caller may want to change is a parameter of the method that uses it if only that method does, otherwise a dataclass field with that default. For example, a `Heater` takes `target_temperature: float = 20.0` as a field instead of declaring `DEFAULT_TARGET_TEMPERATURE = 20.0`
 - A value each subclass declares for itself is a `basstler.class_property.classproperty`
 - Never keep mutable state at module level. `ClassVar` is allowed only for state that explicitly has to be shared and mutable across every instance of a class. This almost never applies
+
+### Mutability
+<!-- from MutabilityRules in basstler/code_rules/rules/code_quality.py -->
+- A dataclass is `frozen=True` by default: a value that is built once and then only read - a request, a parsed payload, a setting, a result, a button on a page - is frozen, so it can be hashed, used as a key, shared and cached, and no reader sees it change after reading it
+- A dataclass is mutable only when changing is what it is for over its life - a builder collecting parts, an accumulator, a record a long-running step advances. It holds only that changing state; what it was built from, such as what was read from a file or an API, is a frozen class it holds as a field
+- To change a frozen value, build a new one with `dataclasses.replace`: never remove `frozen=True` from a class to assign to its instances, and never assign to a frozen instance once it is built, not even through `object.__setattr__`
 
 ### Structured data
 <!-- from StructuredDataRules in basstler/code_rules/rules/code_quality.py -->
@@ -141,13 +150,14 @@
 <!-- from TypeHintsRules in basstler/code_rules/rules/code_quality.py -->
 - Type hints are accurate: `Any` where the value genuinely is anything, never as a shortcut
 - A field, parameter or return value takes the most specific type that is correct for its meaning and every one of its uses - a `Branch`, not the `str` of its name; a `Path`, not a `str` - and a payload converts it to and from its wire form at the boundary
+- Never use a primitive where a type for the concept exists or should exist: a commit is a `GitCommit`, a pull request a `PullRequestReference`, a remote a `Remote`, a file in a repository a `PurePosixPath`. When no type models the concept yet, create one instead of passing its `str` or `int`
 - When each class in a family declares the type it handles, carry that type as a bound generic parameter, not a `ClassVar`, so it is part of the signature and cannot disagree with a separate attribute: bind it in each member (`class MemberOfFamily(Family[ConcreteType])`)
 
 ## Documentation
 <!-- from DocumentationRules in basstler/code_rules/rules/code_quality.py -->
 - Every module, class, function and field has a docstring. A field's docstring goes directly below the field, not in the class docstring. A method implementing an abstract method is exempt: the abstract method's docstring is enough (checked by `basstler code-rules check`)
 - Documentation is written in reStructuredText and says something the name and the type hints do not: a module's or class's responsibility, a function's contract, a field's unit or meaning
-- An implementation of an abstract method has no docstring and inherits the base one. An override of an implemented method documents only what differs from the base and references the overridden method with `:meth:`
+- An implementation of an abstract method has no docstring and inherits the base one, unless its own parameters or result mean something the base cannot describe: then its docstring holds only the `:param:` and `:return:` fields that describe them. An override of an implemented method documents only what differs from the base and references the overridden method with `:meth:`
 - A docstring states what the code does and its contract, short and to the point. It never contains:
   - how the code does it
   - the ways a caller can supply a value (for example, that it may also be given as a query instead of a concrete object)
@@ -174,9 +184,12 @@
 ## Package and plugin
 <!-- from PackageAndPluginRules in basstler/code_rules/rules/project.py -->
 - Every Python module lives in the `basstler` namespace package, under `packages/<part>/src/` of the distribution that owns its subject, and its tests under that distribution's `packages/<part>/tests/`; helpers the tests of several distributions share live in `test_support/`. The plugin under `plugin/` carries only its skills' files, manifest and bash entry points, which call the installed package with `python -m basstler.<module>`
-- A distribution adds its command groups, skills, hooks, code rulesets and setup steps to the default playbook through one `basstler.playbook.contribution.PackageContribution`, registered under the `basstler.contributions` entry point group of its `pyproject.toml`. `plugin/hooks/hooks.json` and the frontmatter and title of every skill's `SKILL.md` are generated from the playbook: change a hook or a `basstler.playbook.skill.Skill` class in its contribution and run `basstler skills build`, never edit the generated parts; a skill's instructions below its title are written by hand
+- A distribution adds its command groups, skills, hooks, code rulesets and setup steps to the default playbook through one `basstler.playbook.contribution.PackageContribution`, registered under the `basstler.contributions` entry point group of its `pyproject.toml`; a turn-end step is registered there on its own instead, under its `basstler.playbook.hook_step.HookStepGroup`, so a turn's end can import only the steps it runs. `plugin/hooks/hooks.json` and the frontmatter and title of every skill's `SKILL.md` are generated from the playbook: change a hook or a `basstler.playbook.skill.Skill` class in its contribution and run `basstler skills build`, never edit the generated parts; a skill's instructions below its title are written by hand
+- A skill that follows another skill's steps, adding to them, is declared as a subclass of that skill's `basstler.playbook.skill.Skill` class, whose generated part links the base, and declares only the tools it adds; extensions may chain. Its `SKILL.md` only adds, never replacing a step: every section is headed `## At step <n>:`, naming a `## <n>. ` step of its root skill (checked by `basstler skills build`)
+- Instructions only some skills need are a `basstler.playbook.skill.SkillPart` mixin: a document beside the skills' directories with one section per `basstler.playbook.skill.ProcedureStep` it adds to, at least one, which the generated part of each skill mixing it in links at that step's number in its root skill, which declares each step once (checked by `basstler skills build`)
 - Name every file and directory once, in the `locations` module of the distribution whose code alone names it, or in `basstler.locations` when several distributions name it or only the plugin's shell scripts and the tests that check them do; every environment variable once, in that distribution's `environment` module, or in `basstler.environment` on the same terms
-- Each distribution depends only on the libraries its `pyproject.toml` lists, and `uv.lock` pins what the workspace installs; change a requirement there and run `uv lock`. Code that comes from `krrood` is copied, never imported; until krrood's light core is released, a copied module says so and cites krrood with `` :cite:`krrood` ``, whose entry is in `docs/references.bib`
+- Each distribution depends only on the libraries its `pyproject.toml` lists, and `uv.lock` pins what the workspace installs; change a requirement there and run `uv lock`. Code that comes from `krrood` is imported from the released krrood distribution that ships it, listed in `pyproject.toml`; code no release ships in a form basstler can use is copied, and the copied module says so and cites krrood with `` :cite:`krrood` ``, whose entry is in `docs/references.bib`
+- No basstler distribution requires `krrood-development-tools`, which requires basstler: dependencies run from `krrood-core` to basstler to `krrood-development-tools` (checked by `basstler code-rules check`)
 - A package imports only the basstler packages its pyproject lists: every module belongs to the distribution whose `packages/<part>` folder holds it, and imports only from that distribution and the ones its `pyproject.toml` lists, which `basstler.package_map` reads into layers; it imports only the third-party libraries that `pyproject.toml` or a distribution it lists requires, directly or through what those libraries require (checked by `basstler code-rules check`)
 
 ## Portability
@@ -184,6 +197,8 @@
 - Start bash through `basstler.bash.Bash`, never by its name: Windows resolves a bare `bash` to WSL's launcher instead of Git Bash (checked by `basstler code-rules check`)
 - Read and write text through `basstler.text_file.TextFile`, never with a path's `read_text` and `write_text`: it is always UTF-8, so no caller spells the encoding (checked by `basstler code-rules check`)
 - Read and write text as UTF-8: pass `encoding="utf-8"` to every `read_text`, `write_text`, text-mode `open` and `subprocess` call that decodes its output, never `text=True`. Windows falls back to a code page that cannot encode most of Unicode (checked by `basstler code-rules check`)
+- Build a file URL with `Path.as_uri()`, never by putting a path after `file://`: a Windows path gives no valid URL that way (checked by `basstler code-rules check`)
+- Turn a path into text with `as_posix()`, never with `str()`, an f-string field or a bare `os.path.relpath`: Windows separates the parts with `\`, where git, the documents and every comparison expect `/` (checked by `basstler code-rules check`)
 - Remove a directory through `basstler.directory_tree.DirectoryTree`, never with `shutil.rmtree`: Windows refuses to delete the read-only object files git leaves in a clone (checked by `basstler code-rules check`)
 - Move the home directory in a test by patching `Path.home`, never by setting `HOME`: Windows reads `USERPROFILE`, so a test that sets `HOME` reads the real home there (checked by `basstler code-rules check`)
 
@@ -197,8 +212,9 @@
 - `AGENTS.md` is generated from the sections in `basstler.code_rules.rules`; change a rule there and run `basstler code-rules agents-md`, never edit the file
 - A script that finds code breaking a rule is a `basstler.code_rules.checker.CodeRuleChecker`, set as that rule's `checker`, so the rule and its check are declared together
 - Where every violation of a rule has one correct fix, its checker is a `basstler.code_rules.fixes.FixableChecker`: its `basstler.code_rules.fixes.CodeFix` builds the replacement and declares whether behaviour changes. Give the fix examples as `before.py` and `after.py` in `test_support/basstler_testing/dataset/rule-fixes/<checker class>/<example>/`, which the suite tests, and apply it with `basstler code-rules fix`, never by hand
+- The docstring of every `basstler.code_modification.patterns.CodePattern` shows, as a doctest the suite runs, code it matches, and close to it code it does not where that is not plain (checked by `basstler code-rules check`)
 
 ## Releases
 <!-- from ReleasesRules in basstler/code_rules/rules/project.py -->
 - No file carries the version: the release workflow tags the merge commit, and `hatch-vcs` reads the version from that tag
-- Every pull request decides its release: label it `release:minor` for a new feature or capability, `release:major` for a breaking change (removed or renamed commands, flags, files or settings a user relies on), and leave it unlabelled for a patch. Say which and why in the description
+- Every pull request decides its release: label it `release:minor` for a new feature or capability, `release:major` for a breaking change (removed or renamed commands, flags, files or settings a user relies on), and leave it unlabelled for a patch. A user relies on a name when the user documentation tells people to type or write it. Say which and why in the description

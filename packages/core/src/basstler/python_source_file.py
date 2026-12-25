@@ -4,6 +4,7 @@ Files holding a Python module's source.
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,13 +19,19 @@ The stem of the file that holds a package's own source.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PythonSourceFile(TextFile):
     """
     A file holding a Python module's source.
     """
 
-    def module_below(self, directory: Path, package: PythonModule) -> PythonModule:
+    def syntax_tree(self) -> ast.Module:
+        """
+        :return: The syntax tree Python compiles the source from, without its comments.
+        """
+        return ast.parse(self.path.read_bytes(), filename=self.path.as_posix())
+
+    def module_below(self, *, directory: Path, package: PythonModule) -> PythonModule:
         """
         :param directory: The directory of *package*, which holds this file.
         :param package: The package whose directory is *directory*.
@@ -35,7 +42,7 @@ class PythonSourceFile(TextFile):
         )
         if parts[-1] == INITIALIZER_STEM:
             parts = parts[:-1]
-        return PythonModule(parts, package)
+        return PythonModule(parts=parts, root=package)
 
     def load_module(self) -> ModuleType:
         """

@@ -62,20 +62,30 @@ jobs:
             uv sync --frozen --package basstler --no-dev --project basstler
 
       # Every pull request merged since the latest release, so a run a later merge
-      # cancelled while it waited still counts its labels.
+      # cancelled while it waited still counts its labels. One that landed inside another
+      # is found by its own merge commit: asked which pull requests a commit belongs to,
+      # GitHub names only the outer one. The repository's first commit has no parent to
+      # leave out. Bash fails the step on any failed request, instead of releasing without
+      # that request's labels.
       - name: Read the merged pull requests
+        shell: bash
         working-directory: basstler
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python -m basstler.github.release_version unreleased --checkout . \
             | while read -r commit; do
-                gh api "repos/${GITHUB_REPOSITORY}/commits/${commit}/pulls"
-              done \
-            | jq --slurp 'add // []' > "${RUNNER_TEMP}/pull-requests.json"
+                parent="$(git rev-list --first-parent --skip=1 --max-count=1 "${commit}")"
+                git rev-list "${commit}" ${parent:+"^${parent}"}
+              done > "${RUNNER_TEMP}/unreleased-commits.txt"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=closed&per_page=100" \
+            | jq --slurp --rawfile commits "${RUNNER_TEMP}/unreleased-commits.txt" \
+              'add // [] | map(select(.merge_commit_sha | IN($commits | splits("\n"))))' \
+              > "${RUNNER_TEMP}/pull-requests.json"
 
       - name: Tag the release
         id: release
+        shell: bash
         working-directory: basstler
         run: |
           release="$(python -m basstler.github.release_version release --checkout . \

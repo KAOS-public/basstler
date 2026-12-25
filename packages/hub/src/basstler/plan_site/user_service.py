@@ -1,5 +1,6 @@
 """
-The systemd user unit that keeps the locally served plan site running.
+The service that keeps the locally served plan site running from every login, and the
+systemd user unit that is one.
 """
 
 from __future__ import annotations
@@ -8,30 +9,161 @@ import os
 import shlex
 import shutil
 import subprocess
+from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
+from typing import Self
 
+from basstler.class_property import classproperty
 from basstler.environment import OperatingSystemVariable
-from basstler.github.release_version import ReleaseVersion
+from basstler.github.release_version import HasRelease, ReleaseVersion
 from basstler.environment import UserDirectoryVariable
 from basstler.plan_site.exceptions import UserServiceInstallError
 from basstler.plan_site.locations import SiteTemplate, UserServiceLocation
+from basstler.program_call import HasCommand, ProgramCall
 from basstler.render_common import TemplatePage
 from basstler.text_file import TextFile
 
-SYSTEMCTL = "systemctl"
-"""
-The command that controls systemd's units.
-"""
+# %% the service
+
+
+@dataclass(frozen=True, kw_only=True)
+class ServedCommand(HasCommand, HasRelease):
+    """
+    The command that serves the plan site, and the basstler release it serves.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class UserService(ServedCommand, ABC):
+    """
+    One command the user's own login keeps running, installed through the program
+    that controls such services on this computer.
+    """
+
+    @classproperty
+    @abstractmethod
+    def controller(cls) -> str:
+        """
+        The program that installs, starts and reports on services of this kind.
+        """
+
+    @classmethod
+    @abstractmethod
+    def from_current_user(
+        cls,
+        *,
+        command: ProgramCall,
+        release: ReleaseVersion | None = None,
+        environment: Mapping[str, str] = os.environ,
+    ) -> Self:
+        """
+        :param command: The command the service runs.
+        :param release: The basstler release the command serves.
+        :param environment: The environment naming the user and their directories.
+        :return: The service as it is installed for the user running this.
+        """
+
+    @classmethod
+    @abstractmethod
+    def installed_for_current_user(
+        cls, *, environment: Mapping[str, str] = os.environ
+    ) -> Self | None:
+        """
+        :param environment: The environment naming the user and their directories.
+        :return: The service installed for the user running this, ``None`` when none
+            is.
+        """
+
+    @abstractmethod
+    def installed_command(self) -> ProgramCall | None:
+        """
+        :return: The command the installed service runs, ``None`` when none is
+            installed.
+        """
+
+    @abstractmethod
+    def running_query(self) -> ProgramCall:
+        """
+        :return: The call of :attr:`controller` that asks whether the service runs.
+        """
+
+    @abstractmethod
+    def answers_running(self, *, answer: subprocess.CompletedProcess[str]) -> bool:
+        """
+        :param answer: How :attr:`controller` answered :meth:`running_query`.
+        :return: Whether it says the service runs now.
+        """
+
+    @abstractmethod
+    def write_definition(self) -> None:
+        """
+        Write the files :attr:`controller` and a later read of the installed service
+        take the service from.
+        """
+
+    @abstractmethod
+    def starting_steps(self) -> tuple[ProgramCall, ...]:
+        """
+        :return: The calls of :attr:`controller` that, in order, start the written
+            definition anew and at every login.
+        """
+
+    def controller_call(self, *arguments: str) -> ProgramCall:
+        """
+        :param arguments: What :attr:`controller` is started with.
+        :return: That call of :attr:`controller`.
+        """
+        return ProgramCall(program=self.controller, arguments=arguments)
+
+    def should_move_to(self, *, release: ReleaseVersion) -> bool:
+        """
+        :return: Whether the service serves a release older than *release*, or one not
+            recorded, or runs an interpreter that is gone.
+        """
+        return (
+            self.release is None
+            or self.release < release
+            or not Path(self.command.program).is_file()
+        )
+
+    def is_active(self) -> bool:
+        """
+        :return: Whether the service runs now; ``False`` without :attr:`controller`.
+        """
+        if shutil.which(self.controller) is None:
+            return False
+        return self.answers_running(answer=self.running_query().run())
+
+    def install(self) -> None:
+        """
+        Write the service's definition, then start it anew and at every login. A
+        refused start leaves no release recorded, so the service still
+        :meth:`should_move_to` any.
+
+        :raises UserServiceInstallError: If there is no :attr:`controller` or it
+            refuses.
+        """
+        if shutil.which(self.controller) is None:
+            raise UserServiceInstallError(reason=f"{self.controller} is not on PATH")
+        self.write_definition()
+        for step in self.starting_steps():
+            answer = step.run()
+            if answer.returncode != 0:
+                replace(self, release=None).write_definition()
+                raise UserServiceInstallError(
+                    reason=(answer.stderr or answer.stdout).strip()
+                )
+
 
 # %% the unit
 
 
 class SystemctlWord(StrEnum):
     """
-    The words :data:`SYSTEMCTL` is called with.
+    The words :attr:`SystemdUserService.controller` is called with.
     """
 
     USER = "--user"
@@ -39,6 +171,16 @@ class SystemctlWord(StrEnum):
     ENABLE = "enable"
     RESTART = "restart"
     IS_ACTIVE = "is-active"
+
+
+class SystemdRunWord(StrEnum):
+    """
+    The words that start a command as a unit of its own, outside the service's.
+    """
+
+    PROGRAM = "systemd-run"
+    COLLECT = "--collect"
+    QUIET = "--quiet"
 
 
 class UnitSetting(StrEnum):
@@ -62,15 +204,10 @@ class UnitSetting(StrEnum):
     """
 
 
-@dataclass(frozen=True)
-class SystemdUserService:
+@dataclass(frozen=True, kw_only=True)
+class SystemdUserService(UserService):
     """
-    A user unit running one command from the time the user logs in.
-    """
-
-    command: tuple[str, ...]
-    """
-    The words of the command the unit runs.
+    A systemd user unit running the command from the time the user logs in.
     """
 
     unit_directory: Path
@@ -88,55 +225,62 @@ class SystemdUserService:
     The unit's file name.
     """
 
-    release: ReleaseVersion | None = None
-    """
-    The basstler release the command serves, ``None`` when not known.
-    """
+    @classproperty
+    def controller(cls) -> str:
+        return "systemctl"
+
+    @staticmethod
+    def user_unit_directory(*, environment: Mapping[str, str]) -> Path:
+        """
+        :param environment: The environment naming the user's directories.
+        :return: Where systemd reads that user's units from.
+        """
+        return (
+            UserDirectoryVariable.CONFIGURATION_HOME.directory(environment=environment)
+            / UserServiceLocation.UNIT_DIRECTORY
+        )
 
     @classmethod
-    def for_current_user(
+    def from_current_user(
         cls,
-        command: tuple[str, ...],
+        *,
+        command: ProgramCall,
         release: ReleaseVersion | None = None,
         environment: Mapping[str, str] = os.environ,
-    ) -> SystemdUserService:
+    ) -> Self:
         """
-        :param command: The words of the command the unit runs.
-        :param release: The basstler release the command serves.
-        :param environment: The environment naming the user's directories.
         :return: The unit in the user's own configuration directory, running with this
             process's ``PATH``.
         """
         return cls(
-            command,
-            UserDirectoryVariable.CONFIGURATION_HOME.directory(environment)
-            / UserServiceLocation.UNIT_DIRECTORY,
-            environment.get(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH, os.defpath),
+            command=command,
+            unit_directory=cls.user_unit_directory(environment=environment),
+            search_path=environment.get(
+                OperatingSystemVariable.EXECUTABLE_SEARCH_PATH, os.defpath
+            ),
             release=release,
         )
 
     @classmethod
     def installed_for_current_user(
-        cls, environment: Mapping[str, str] = os.environ
-    ) -> SystemdUserService | None:
-        """
-        :param environment: The environment naming the user's directories.
-        :return: The unit installed in the user's configuration directory, ``None``
-            when none is.
-        """
-        service = cls.for_current_user((), environment=environment)
-        command = service.installed_command()
+        cls, *, environment: Mapping[str, str] = os.environ
+    ) -> Self | None:
+        unit_directory = cls.user_unit_directory(environment=environment)
+        unit_path = unit_directory / UserServiceLocation.PLAN_SITE_UNIT.name
+        command = cls.read_command(unit_path=unit_path)
         if command is None:
             return None
-        (variable,) = service.installed_words(UnitSetting.ENVIRONMENT)
-        release = service.installed_words(UnitSetting.RELEASE)
-        return replace(
-            service,
+        (variable,) = cls.read_setting(
+            unit_path=unit_path, setting=UnitSetting.ENVIRONMENT
+        )
+        release = cls.read_setting(unit_path=unit_path, setting=UnitSetting.RELEASE)
+        return cls(
             command=command,
+            unit_directory=unit_directory,
             search_path=variable.removeprefix(
                 f"{OperatingSystemVariable.EXECUTABLE_SEARCH_PATH}="
             ),
-            release=ReleaseVersion.parse(release[0]) if release else None,
+            release=ReleaseVersion.parse(text=release[0]) if release else None,
         )
 
     @property
@@ -151,21 +295,21 @@ class SystemdUserService:
         :return: The unit file's text.
         """
         return TemplatePage.render_named_template(
-            SiteTemplate.USER_SERVICE.name,
+            template_name=SiteTemplate.USER_SERVICE.name,
             environment=self.quoted(
-                f"{OperatingSystemVariable.EXECUTABLE_SEARCH_PATH}={self.search_path}"
+                word=f"{OperatingSystemVariable.EXECUTABLE_SEARCH_PATH}={self.search_path}"
             ),
             environment_setting=UnitSetting.ENVIRONMENT,
             start_command_setting=UnitSetting.START_COMMAND,
             release_setting=UnitSetting.RELEASE,
             release=self.release,
             command=" ".join(
-                self.quoted(word).replace("$", "$$") for word in self.command
+                self.quoted(word=word).replace("$", "$$") for word in self.command.words
             ),
         ).strip()
 
     @staticmethod
-    def quoted(word: str) -> str:
+    def quoted(*, word: str) -> str:
         """
         :param word: One word of a unit's setting.
         :return: The word as systemd reads it back unchanged.
@@ -173,9 +317,11 @@ class SystemdUserService:
         escaped = word.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%")
         return f'"{escaped}"'
 
-    def installed_words(self, setting: UnitSetting) -> tuple[str, ...]:
+    @staticmethod
+    def read_setting(*, unit_path: Path, setting: UnitSetting) -> tuple[str, ...]:
         """
-        :param setting: A setting of the installed unit.
+        :param unit_path: An installed unit's file.
+        :param setting: A setting of that unit.
         :return: Its words, quoting and ``%`` escapes undone; none when the unit has no
             such setting.
         """
@@ -183,7 +329,7 @@ class SystemdUserService:
         line = next(
             (
                 line
-                for line in TextFile(self.unit_path).read().splitlines()
+                for line in TextFile(path=unit_path).read().splitlines()
                 if line.startswith(prefix)
             ),
             prefix,
@@ -192,63 +338,59 @@ class SystemdUserService:
             word.replace("%%", "%") for word in shlex.split(line.removeprefix(prefix))
         )
 
-    def installed_command(self) -> tuple[str, ...] | None:
+    @classmethod
+    def read_command(cls, *, unit_path: Path) -> ProgramCall | None:
         """
-        :return: The words of the command the installed unit runs, ``None`` when no unit
-            is installed.
+        :param unit_path: Where a unit's file is, if it is installed.
+        :return: The command that unit runs, ``None`` when no unit is installed there.
         """
-        if not self.unit_path.is_file():
+        if not unit_path.is_file():
             return None
-        return tuple(
-            word.replace("$$", "$")
-            for word in self.installed_words(UnitSetting.START_COMMAND)
-        )
-
-    def should_move_to(self, release: ReleaseVersion) -> bool:
-        """
-        :return: Whether the unit serves a release older than *release*, or one not
-            recorded, or runs an interpreter that is gone.
-        """
-        return (
-            self.release is None
-            or self.release < release
-            or not Path(self.command[0]).is_file()
-        )
-
-    def is_active(self) -> bool:
-        """
-        :return: Whether systemd runs the unit now; ``False`` without systemd.
-        """
-        systemctl = shutil.which(SYSTEMCTL)
-        if systemctl is None:
-            return False
-        completed = subprocess.run(
-            [systemctl, SystemctlWord.USER, SystemctlWord.IS_ACTIVE, self.unit_name],
-            capture_output=True,
-            encoding="utf-8",
-        )
-        return completed.returncode == 0
-
-    def install(self) -> None:
-        """
-        Write the unit, enable it and start it anew.
-
-        :raises UserServiceInstallError: If there is no systemd or it refuses.
-        """
-        systemctl = shutil.which(SYSTEMCTL)
-        if systemctl is None:
-            raise UserServiceInstallError(f"{SYSTEMCTL} is not on PATH")
-        self.unit_directory.mkdir(parents=True, exist_ok=True)
-        TextFile(self.unit_path).write(f"{self.render()}\n")
-        for words in (
-            (SystemctlWord.DAEMON_RELOAD,),
-            (SystemctlWord.ENABLE, self.unit_name),
-            (SystemctlWord.RESTART, self.unit_name),
-        ):
-            completed = subprocess.run(
-                [systemctl, SystemctlWord.USER, *words],
-                capture_output=True,
-                encoding="utf-8",
+        return ProgramCall.from_words(
+            words=(
+                word.replace("$$", "$")
+                for word in cls.read_setting(
+                    unit_path=unit_path, setting=UnitSetting.START_COMMAND
+                )
             )
-            if completed.returncode != 0:
-                raise UserServiceInstallError(completed.stderr.strip())
+        )
+
+    def installed_command(self) -> ProgramCall | None:
+        return self.read_command(unit_path=self.unit_path)
+
+    def running_query(self) -> ProgramCall:
+        return self.controller_call(
+            SystemctlWord.USER, SystemctlWord.IS_ACTIVE, self.unit_name
+        )
+
+    def answers_running(self, *, answer: subprocess.CompletedProcess[str]) -> bool:
+        return answer.returncode == 0
+
+    def write_definition(self) -> None:
+        self.unit_directory.mkdir(parents=True, exist_ok=True)
+        TextFile(path=self.unit_path).write(text=f"{self.render()}\n")
+
+    def starting_steps(self) -> tuple[ProgramCall, ...]:
+        return (
+            self.controller_call(SystemctlWord.USER, SystemctlWord.DAEMON_RELOAD),
+            self.controller_call(
+                SystemctlWord.USER, SystemctlWord.ENABLE, self.unit_name
+            ),
+            self.controller_call(
+                SystemctlWord.USER, SystemctlWord.RESTART, self.unit_name
+            ),
+        )
+
+    def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:
+        """
+        :return: *command*, run as a transient user unit that outlives this session.
+        """
+        return ProgramCall(
+            program=SystemdRunWord.PROGRAM,
+            arguments=(
+                SystemctlWord.USER,
+                SystemdRunWord.COLLECT,
+                SystemdRunWord.QUIET,
+                *command.words,
+            ),
+        )

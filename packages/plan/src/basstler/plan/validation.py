@@ -6,30 +6,31 @@ every :class:`~basstler.plan.exceptions.ValidationProblem` it carries at once.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from typing import Any
-
-import rustworkx
 
 from basstler.github.repository import Repository
 from basstler.plan.dependencies import (
     DependencyReference,
+    ItemReference,
     PlanDirectory,
-    ResolvedDependency,
+    PlanReference,
+    UnresolvedDependency,
 )
+from basstler.plan.dependency_graph import DependencyGraph
 from basstler.plan.exceptions import (
     DependencyCycle,
     DuplicateItemId,
-    InvalidBlockers,
-    InvalidDependsOn,
-    InvalidExternalDependencies,
+    InvalidFocus,
     InvalidLandedItemCount,
     InvalidManifestRoot,
     InvalidSchemaVersion,
+    ItemDependsOnOwnPlan,
     MalformedDependencyReference,
+    MalformedExperiment,
+    MalformedHandoverRecord,
     MissingPlanDirectory,
-    MissingRecommendedModel,
     PlanInAnotherRepository,
     PlanValidationError,
     RemovedItemStillNamed,
@@ -37,194 +38,34 @@ from basstler.plan.exceptions import (
     SharedBranch,
     UnknownDependency,
     UnknownDependencyPlan,
-    UnknownRecommendedModel,
-    UnknownStatus,
-    UnknownTrack,
     UnknownWave,
     ValidationProblem,
 )
-from basstler.plan.model import ExternalDependency, ItemStatus, ManifestKey
-from basstler.plan.model_alias import ModelAlias
-
-# %% dependency cycles
-
-
-@dataclass
-class DependencyGraph:
-    """
-    The ``depends_on`` graph reachable from one plan's own items.
-
-    Each node holds its key, written the way a manifest names it: a bare id for an item
-    of that plan, ``<plan-id>/<item-id>`` for an item of another plan. Only what the
-    plan can reach is walked, so a cycle wholly inside some other plan is that plan's
-    own to report.
-    """
-
-    plan_id: Any
-    """The validated plan's own id."""
-
-    plan_directory: PlanDirectory | None = None
-    """
-    The plans a cross-plan reference resolves against.
-    """
-
-    graph: rustworkx.PyDiGraph = field(default_factory=rustworkx.PyDiGraph)
-    """
-    Every node reached so far, with an edge from each node to every entry it depends on.
-    """
-
-    node_indices_by_key: dict[str, int] = field(default_factory=dict)
-    """
-    Each node's index in :attr:`graph`, by its key.
-    """
-
-    walked_keys: set[str] = field(default_factory=set)
-    """
-    The keys of the nodes whose own edges are already recorded.
-    """
-
-    @classmethod
-    def reachable_from(
-        cls,
-        plan_id: Any,
-        references_by_identifier: dict[str, list[DependencyReference]],
-        plan_directory: PlanDirectory | None,
-    ) -> DependencyGraph:
-        """
-        Build the graph one plan's own items reach.
-
-        :param plan_id: The validated plan's own id.
-        :param references_by_identifier: Each of its items' parsed ``depends_on``.
-        :param plan_directory: The plans a cross-plan reference resolves against.
-        :return: The built graph.
-        """
-        graph = cls(plan_id=plan_id, plan_directory=plan_directory)
-        for identifier, references in references_by_identifier.items():
-            graph.add_node(identifier, None, references)
-        return graph
-
-    def find_cycle(self) -> list[str] | None:
-        """
-        Find one cycle in this graph, if any exists.
-
-        :return: The cycle's node keys in order, starting from its earliest reached node
-            and repeating it at the end, or ``None`` if the graph is acyclic.
-        """
-        found = next(iter(rustworkx.simple_cycles(self.graph)), None)
-        if found is None:
-            return None
-        cycle = list(found)
-        start = cycle.index(min(cycle))
-        node_indices = [*cycle[start:], *cycle[:start], cycle[start]]
-        return [self.graph[node_index] for node_index in node_indices]
-
-    def add_node(
-        self,
-        node_key: str,
-        holding_plan_id: str | None,
-        references: list[DependencyReference],
-    ) -> None:
-        """
-        Record one node's edges, then walk the foreign items it names.
-
-        :param node_key: This node's key in the graph.
-        :param holding_plan_id: The plan whose manifest wrote *references*, or ``None``
-            for the validated plan itself.
-        :param references: That node's own parsed ``depends_on``.
-        """
-        if node_key in self.walked_keys:
-            return
-        self.walked_keys.add(node_key)
-        node_index = self.index_of(node_key)
-        for reference in references:
-            target_index = self.index_of(self.key_of(reference, holding_plan_id))
-            self.graph.add_edge(node_index, target_index, None)
-        for reference in references:
-            self._add_node_in_another_plan(reference, holding_plan_id)
-
-    def index_of(self, node_key: str) -> int:
-        """
-        The index of one node in :attr:`graph`, adding the node when it is reached for
-        the first time.
-
-        :param node_key: The node's key.
-        """
-        if node_key not in self.node_indices_by_key:
-            self.node_indices_by_key[node_key] = self.graph.add_node(node_key)
-        return self.node_indices_by_key[node_key]
-
-    def key_of(
-        self, reference: DependencyReference, holding_plan_id: str | None
-    ) -> str:
-        """
-        The graph key for one reference.
-
-        :param reference: The reference to key.
-        :param holding_plan_id: The plan whose manifest wrote it, or ``None`` for the
-            validated plan itself.
-        :return: A bare id for an item of the validated plan, the full ``<plan-
-            id>/<item-id>`` reference otherwise.
-        """
-        target_plan_id = self._plan_holding(reference, holding_plan_id)
-        if target_plan_id is None:
-            return reference.item_identifier
-        return DependencyReference(
-            item_identifier=reference.item_identifier, plan_id=target_plan_id
-        ).text
-
-    def _add_node_in_another_plan(
-        self, reference: DependencyReference, holding_plan_id: str | None
-    ) -> None:
-        """
-        Walk one reference onwards, if it names an item of another plan.
-
-        :param reference: One parsed ``depends_on`` entry.
-        :param holding_plan_id: The plan whose manifest wrote it, or ``None`` for the
-            validated plan itself.
-        """
-        if self.plan_directory is None:
-            return
-        target_plan_id = self._plan_holding(reference, holding_plan_id)
-        if target_plan_id is None:
-            return
-        dependency = self.plan_directory.resolve(
-            DependencyReference(
-                item_identifier=reference.item_identifier, plan_id=target_plan_id
-            )
-        )
-        if not isinstance(dependency, ResolvedDependency):
-            return
-        self.add_node(
-            self.key_of(reference, holding_plan_id),
-            target_plan_id,
-            [
-                DependencyReference.from_text(entry)
-                for entry in dependency.item.depends_on
-            ],
-        )
-
-    def _plan_holding(
-        self, reference: DependencyReference, holding_plan_id: str | None
-    ) -> str | None:
-        """
-        Which other plan holds the item one reference names.
-
-        :param reference: The reference to place.
-        :param holding_plan_id: The plan whose manifest wrote it, or ``None`` for the
-            validated plan itself.
-        :return: That plan's id, or ``None`` when the item belongs to the plan being
-            validated.
-        """
-        target_plan_id = reference.plan_id or holding_plan_id
-        if target_plan_id == self.plan_id:
-            return None
-        return target_plan_id
-
+from basstler.plan.item_checks import (
+    BlockersCheck,
+    DependsOnCheck,
+    DifficultyCheck,
+    ExperimentCheck,
+    ExternalDependenciesCheck,
+    ItemCheck,
+    ItemFocusCheck,
+    KindCheck,
+    NewItemRequirementCheck,
+    RecommendedModelCheck,
+    SizeCheck,
+    SourcesCheck,
+    StatusCheck,
+    TrackCheck,
+    VerdictCheck,
+    VerdictMarkCheck,
+)
+from basstler.plan.model import HandoverRecord, ManifestKey
+from basstler.plan.validation_configuration import ValidationConfiguration
 
 # %% the validator
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanValidator:
     """
     Checks one freshly loaded plan.yaml against the schema rules plan-create is required
@@ -254,8 +95,42 @@ class PlanValidator:
     """
     The items the plan's saved copy holds when a save is being checked, else ``None``.
 
-    An item outside it is new and must carry a ``recommended_model``.
+    An item outside it is new and must carry a ``difficulty``.
     """
+
+    configuration: ValidationConfiguration = field(
+        default_factory=lambda: ValidationConfiguration()
+    )
+    """
+    What the playbook configures about the rules; the default playbook's, unless the
+    caller passes the playbook it runs.
+    """
+
+    @cached_property
+    def item_checks(self) -> tuple[ItemCheck, ...]:
+        """
+        The rules each item follows, in the order their problems are reported.
+        """
+        return tuple(
+            check(validator=self)
+            for check in (
+                TrackCheck,
+                StatusCheck,
+                DifficultyCheck,
+                RecommendedModelCheck,
+                KindCheck,
+                ItemFocusCheck,
+                SizeCheck,
+                NewItemRequirementCheck,
+                DependsOnCheck,
+                ExternalDependenciesCheck,
+                BlockersCheck,
+                SourcesCheck,
+                ExperimentCheck,
+                VerdictMarkCheck,
+                VerdictCheck,
+            )
+        )
 
     def validate(self) -> None:
         """
@@ -266,7 +141,7 @@ class PlanValidator:
         """
         problems = self.problems
         if problems:
-            raise PlanValidationError(problems)
+            raise PlanValidationError(problems=problems)
 
     @property
     def problems(self) -> list[ValidationProblem]:
@@ -274,14 +149,21 @@ class PlanValidator:
         Every rule the manifest violates, empty when it passes validation.
         """
         if not isinstance(self.manifest, dict):
-            return [InvalidManifestRoot(self.manifest)]
+            return [InvalidManifestRoot(actual_value=self.manifest)]
         return [
             *self.schema_version_problems(),
             *self.landed_item_count_problems(),
             *self.duplicate_identifier_problems(),
             *self.shared_branch_problems(),
             *self.removed_item_problems(),
-            *(problem for item in self.items for problem in self.item_problems(item)),
+            *self.plan_focus_problems(),
+            *self.plan_experiment_problems(),
+            *self.handover_record_problems(),
+            *(
+                problem
+                for item in self.items
+                for problem in self.item_problems(item=item)
+            ),
             *self.cycle_problems(),
             *self.wave_problems(),
             *self.repository_problems(),
@@ -299,14 +181,14 @@ class PlanValidator:
         """
         The manifest's items, as loaded.
         """
-        return self.manifest.get(ManifestKey.ITEMS.key, [])
+        return self.manifest.get(ManifestKey.ITEMS.key) or []
 
     @cached_property
     def item_identifiers(self) -> list[str]:
         """
         Every item's effective id, in manifest order, duplicates included.
         """
-        return [self.identifier_of(item) for item in self.items]
+        return [self.identifier_of(item=item) for item in self.items]
 
     @cached_property
     def track_identifiers(self) -> set[str]:
@@ -328,7 +210,7 @@ class PlanValidator:
             for wave in self.manifest.get(ManifestKey.WAVES.key, [])
         }
 
-    def identifier_of(self, item: dict[str, Any]) -> str:
+    def identifier_of(self, *, item: dict[str, Any]) -> str:
         """
         One item's effective id: its ``id``, else its ``branch``.
 
@@ -343,7 +225,7 @@ class PlanValidator:
         schema_version = self.manifest.get(ManifestKey.SCHEMA_VERSION.key)
         if schema_version == InvalidSchemaVersion.supported_version:
             return []
-        return [InvalidSchemaVersion(schema_version)]
+        return [InvalidSchemaVersion(actual_value=schema_version)]
 
     def landed_item_count_problems(self) -> list[ValidationProblem]:
         """
@@ -356,7 +238,7 @@ class PlanValidator:
             and landed_item_count >= 0
         ):
             return []
-        return [InvalidLandedItemCount(landed_item_count)]
+        return [InvalidLandedItemCount(actual_value=landed_item_count)]
 
     def duplicate_identifier_problems(self) -> list[ValidationProblem]:
         """
@@ -369,7 +251,7 @@ class PlanValidator:
         )
         if not duplicate_identifiers:
             return []
-        return [DuplicateItemId(duplicate_identifiers)]
+        return [DuplicateItemId(duplicate_identifiers=duplicate_identifiers)]
 
     def shared_branch_problems(self) -> list[ValidationProblem]:
         """
@@ -380,7 +262,9 @@ class PlanValidator:
         for item in self.items:
             branch = item.get(ManifestKey.BRANCH.key)
             if isinstance(branch, str) and branch:
-                claiming_items.setdefault(branch, []).append(self.identifier_of(item))
+                claiming_items.setdefault(branch, []).append(
+                    self.identifier_of(item=item)
+                )
         references_by_branch = (
             self.plan_directory.references_by_branch if self.plan_directory else {}
         )
@@ -393,7 +277,9 @@ class PlanValidator:
             ]
             if len(identifiers) + len(other_plans_items) > 1:
                 problems.append(
-                    SharedBranch(branch, [*identifiers, *other_plans_items])
+                    SharedBranch(
+                        branch=branch, claiming_items=[*identifiers, *other_plans_items]
+                    )
                 )
         return problems
 
@@ -408,13 +294,17 @@ class PlanValidator:
         for identifier in sorted(
             self.saved_item_identifiers - set(self.item_identifiers)
         ):
-            reference = DependencyReference(identifier, self.plan_id).text
-            named_by = self.plan_directory.items_naming(reference)
+            reference = ItemReference(
+                item_identifier=identifier, plan_id=self.plan_id
+            ).text
+            named_by = self.plan_directory.items_naming(reference_text=reference)
             if named_by:
-                problems.append(RemovedItemStillNamed(reference, named_by))
+                problems.append(
+                    RemovedItemStillNamed(reference_text=reference, named_by=named_by)
+                )
         return problems
 
-    def is_new_item(self, item_identifier: str) -> bool:
+    def is_new_item(self, *, item_identifier: str) -> bool:
         """
         :param item_identifier: An item's effective id.
         :return: Whether a save is being checked and the saved plan lacks that item.
@@ -424,59 +314,84 @@ class PlanValidator:
             and item_identifier not in self.saved_item_identifiers
         )
 
-    def item_problems(self, item: dict[str, Any]) -> list[ValidationProblem]:
+    @cached_property
+    def of_saved_copy(self) -> PlanValidator | None:
         """
-        Every problem one item carries.
+        The validator of the plan as :attr:`plan_directory` holds it, ``None`` when it
+        holds none.
+        """
+        if self.plan_directory is None or not isinstance(self.plan_id, str):
+            return None
+        saved = self.plan_directory.manifest(plan_id=self.plan_id)
+        return None if saved is None else replace(self, manifest=saved.content)
+
+    def item_problems(self, *, item: dict[str, Any]) -> list[ValidationProblem]:
+        """
+        Every problem one item carries, under each of :attr:`item_checks`.
 
         :param item: The item, as loaded.
         """
-        item_identifier = self.identifier_of(item)
-        problems: list[ValidationProblem] = []
-        if item.get(ManifestKey.TRACK.key) not in self.track_identifiers:
-            problems.append(
-                UnknownTrack(item_identifier, item.get(ManifestKey.TRACK.key))
+        item_identifier = self.identifier_of(item=item)
+        return [
+            problem
+            for check in self.item_checks
+            for problem in check.problems(item=item, item_identifier=item_identifier)
+        ]
+
+    def plan_focus_problems(self) -> list[ValidationProblem]:
+        """
+        :return: A problem for a plan ``focus`` that is no list of area names.
+        """
+        focus = self.manifest.get(ManifestKey.FOCUS.key)
+        if focus is None:
+            return []
+        if isinstance(focus, list) and all(isinstance(entry, str) for entry in focus):
+            return []
+        return [InvalidFocus(value=focus, item_identifier=None)]
+
+    def plan_experiment_problems(self) -> list[ValidationProblem]:
+        """
+        :return: A problem for a plan ``experiment`` that lists no questions.
+        """
+        experiment = self.manifest.get(ManifestKey.EXPERIMENT.key)
+        if experiment is None:
+            return []
+        problem = MalformedExperiment.from_experiment(
+            experiment=experiment, item_identifier=None
+        )
+        return [] if problem is None else [problem]
+
+    def handover_record_problems(self) -> list[ValidationProblem]:
+        """
+        :return: A problem for a ``handed_over`` that is no :class:`HandoverRecord`.
+        """
+        handed_over = self.manifest.get(ManifestKey.HANDED_OVER.key)
+        if handed_over is None or HandoverRecord.is_readable(content=handed_over):
+            return []
+        return [MalformedHandoverRecord(value=handed_over)]
+
+    def names_experiment(self, *, entry: str) -> bool:
+        """
+        :param entry: A ``depends_on`` entry, as the manifest wrote it.
+        :return: Whether it names an item or a plan marked as an experiment.
+        """
+        reference = DependencyReference.from_text(text=entry)
+        if not reference.names_another_plan:
+            return any(
+                self.identifier_of(item=item) == entry
+                and MalformedExperiment.from_experiment(
+                    experiment=item.get(ManifestKey.EXPERIMENT.key),
+                    item_identifier=None,
+                )
+                is None
+                for item in self.items
             )
-        if item.get(ManifestKey.STATUS.key) not in ItemStatus.accepted_spellings():
-            problems.append(
-                UnknownStatus(item_identifier, item.get(ManifestKey.STATUS.key))
-            )
-        recommended_model = item.get(ManifestKey.RECOMMENDED_MODEL.key)
-        if recommended_model is None and self.is_new_item(item_identifier):
-            problems.append(MissingRecommendedModel(item_identifier))
-        elif recommended_model is not None and recommended_model not in list(
-            ModelAlias
-        ):
-            problems.append(UnknownRecommendedModel(item_identifier, recommended_model))
-        depends_on = item.get(ManifestKey.DEPENDS_ON.key)
-        if depends_on is not None and not isinstance(depends_on, list):
-            problems.append(InvalidDependsOn(item_identifier, type(depends_on)))
-        else:
-            problems.extend(
-                problem
-                for entry in depends_on or []
-                if (problem := self.dependency_problem(item_identifier, entry))
-                is not None
-            )
-        external_dependencies = item.get(ManifestKey.EXTERNAL_DEPENDENCIES.key)
-        if external_dependencies is not None and not isinstance(
-            external_dependencies, list
-        ):
-            problems.append(
-                InvalidExternalDependencies(item_identifier, external_dependencies)
-            )
-        else:
-            problems.extend(
-                InvalidExternalDependencies(item_identifier, entry)
-                for entry in external_dependencies or []
-                if not ExternalDependency.is_readable(entry)
-            )
-        blockers = item.get(ManifestKey.BLOCKERS.key)
-        if blockers is not None and not isinstance(blockers, list):
-            problems.append(InvalidBlockers(item_identifier, type(blockers)))
-        return problems
+        if self.plan_directory is None:
+            return False
+        return self.plan_directory.resolve(reference=reference).names_experiment
 
     def dependency_problem(
-        self, item_identifier: str, entry: Any
+        self, *, item_identifier: str, entry: Any
     ) -> ValidationProblem | None:
         """
         Check one ``depends_on`` entry.
@@ -486,23 +401,46 @@ class PlanValidator:
         :return: The problem the entry carries, or ``None`` if it resolves.
         """
         if not isinstance(entry, str):
-            return UnknownDependency(item_identifier, entry)
-        reference = DependencyReference.from_text(entry)
+            return UnknownDependency(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
+        reference = DependencyReference.from_text(text=entry)
         if not reference.is_well_formed:
-            return MalformedDependencyReference(item_identifier, entry)
+            return MalformedDependencyReference(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
         if not reference.names_another_plan:
-            if reference.item_identifier in self.item_identifiers:
+            if entry in self.item_identifiers:
                 return None
-            return UnknownDependency(item_identifier, entry)
-        if reference.plan_id == self.plan_id:
-            return SelfPlanReference(item_identifier, entry)
+            return UnknownDependency(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
+        if self.plan_directory is not None:
+            reference = reference.relative_to(
+                notes_repository=self.plan_directory.repository
+            )
+        if reference.plan_id == self.plan_id and not reference.names_another_repository:
+            if isinstance(reference, PlanReference):
+                return ItemDependsOnOwnPlan(
+                    item_identifier=item_identifier, dependency_identifier=entry
+                )
+            return SelfPlanReference(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
         if self.plan_directory is None:
-            return MissingPlanDirectory(item_identifier, entry)
-        if self.plan_directory.plan(reference.plan_id) is None:
-            return UnknownDependencyPlan(item_identifier, entry)
-        if not isinstance(self.plan_directory.resolve(reference), ResolvedDependency):
-            return UnknownDependency(item_identifier, entry)
-        return None
+            return MissingPlanDirectory(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
+        resolved = self.plan_directory.resolve(reference=reference)
+        if not isinstance(resolved, UnresolvedDependency):
+            return None
+        if self.plan_directory.plan_named(reference=reference) is None:
+            return UnknownDependencyPlan(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
+        return UnknownDependency(
+            item_identifier=item_identifier, dependency_identifier=entry
+        )
 
     def cycle_problems(self) -> list[ValidationProblem]:
         """
@@ -510,8 +448,8 @@ class PlanValidator:
         from this plan's items does.
         """
         references_by_identifier = {
-            self.identifier_of(item): [
-                DependencyReference.from_text(entry)
+            self.identifier_of(item=item): [
+                DependencyReference.from_text(text=entry)
                 for entry in item.get(ManifestKey.DEPENDS_ON.key) or []
                 if isinstance(entry, str)
             ]
@@ -519,11 +457,13 @@ class PlanValidator:
             if isinstance(item.get(ManifestKey.DEPENDS_ON.key) or [], list)
         }
         cycle = DependencyGraph.reachable_from(
-            self.plan_id, references_by_identifier, self.plan_directory
+            plan_id=self.plan_id,
+            references_by_identifier=references_by_identifier,
+            plan_directory=self.plan_directory,
         ).find_cycle()
         if cycle is None:
             return []
-        return [DependencyCycle(cycle)]
+        return [DependencyCycle(cycle_identifiers=cycle)]
 
     def wave_problems(self) -> list[ValidationProblem]:
         """
@@ -531,7 +471,8 @@ class PlanValidator:
         """
         return [
             UnknownWave(
-                track[ManifestKey.IDENTIFIER.key], track.get(ManifestKey.WAVE.key)
+                track_identifier=track[ManifestKey.IDENTIFIER.key],
+                wave=track.get(ManifestKey.WAVE.key),
             )
             for track in self.manifest.get(ManifestKey.TRACKS.key, [])
             if track.get(ManifestKey.WAVE.key) not in self.wave_identifiers
@@ -546,18 +487,16 @@ class PlanValidator:
         if (
             self.checkout_repository is None
             or not isinstance(default_repository, str)
-            or not Repository.is_full_name(default_repository)
+            or not Repository.is_full_name(text=default_repository)
         ):
             return []
-        if (
-            default_repository.casefold()
-            == self.checkout_repository.full_name.casefold()
-        ):
+        repository = Repository.parse(text=default_repository)
+        if repository == self.checkout_repository:
             return []
         return [
             PlanInAnotherRepository(
-                self.plan_id,
-                Repository.parse(default_repository),
-                self.checkout_repository,
+                plan_identifier=self.plan_id,
+                default_repository=repository,
+                checkout_repository=self.checkout_repository,
             )
         ]

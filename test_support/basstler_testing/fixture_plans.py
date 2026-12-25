@@ -1,11 +1,6 @@
 """
-The plans directory the cross-plan reference tests resolve against.
-
-Every value a test asserts about these fixtures - a repository, a title, a
-pull request number - is read back out of the manifest that declares it, so
-nothing here is a second copy of the fixture that keeps passing once the
-fixture changes. Only the ids are named in code, since they are how a test
-points at one plan or item in the first place.
+The plans directory the cross-plan reference tests resolve against, every value a test
+asserts being read back out of the manifest that declares it.
 """
 
 from __future__ import annotations
@@ -16,10 +11,11 @@ from typing import Any
 import yaml
 
 from basstler.github.repository import Repository
-from basstler.plan.dependencies import DependencyReference
+from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
 
-from .constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.exceptions import UnknownFixtureItemError
 
 PLAN_UNDER_TEST_ID = "test-plan"
 """
@@ -36,6 +32,11 @@ class FixturePlanId(StrEnum):
     OTHER = "other-plan"
     """
     The plan every reference into another plan points at.
+    """
+
+    EXPERIMENT = "experiment-plan"
+    """
+    A plan marked as an experiment, for a verdict to depend on as a whole.
     """
 
     ABSENT = "ghost-plan"
@@ -75,6 +76,16 @@ class ForeignItemId(StrEnum):
     In :attr:`FixturePlanId.OTHER`, depending on :data:`PLAN_UNDER_TEST_ID`.
     """
 
+    TRIAL_DONE = "trial-done"
+    """
+    In :attr:`FixturePlanId.EXPERIMENT`, landed and itself marked as an experiment.
+    """
+
+    TRIAL_NOT_STARTED = "trial-not-started"
+    """
+    In :attr:`FixturePlanId.EXPERIMENT`, with no pull request at all.
+    """
+
     ABSENT = "ghost-item"
     """
     No such item, for the reference that must be rejected.
@@ -88,7 +99,24 @@ def foreign_reference(item_identifier: str, plan_id: str = FixturePlanId.OTHER) 
     :param item_identifier: The foreign item's own id.
     :param plan_id: The plan holding it.
     """
-    return DependencyReference(item_identifier=item_identifier, plan_id=plan_id).text
+    return ItemReference(item_identifier=item_identifier, plan_id=plan_id).text
+
+
+def whole_plan_reference(plan_id: str = FixturePlanId.EXPERIMENT) -> str:
+    """
+    The ``depends_on`` text naming every item of another plan.
+
+    :param plan_id: The plan depended on.
+    """
+    return PlanReference(plan_id=plan_id).text
+
+
+def experiment_plan_questions() -> list[str]:
+    """
+    The questions the fixture experiment plan sets out to answer, as its manifest writes
+    them.
+    """
+    return fixture_manifest(FixturePlanId.EXPERIMENT)[ManifestKey.EXPERIMENT.key]
 
 
 def fixture_manifest(plan_id: str) -> dict[str, Any]:
@@ -111,7 +139,9 @@ def fixture_item(plan_id: str, item_identifier: str) -> dict[str, Any]:
     for entry in fixture_manifest(plan_id)[ManifestKey.ITEMS.key]:
         if entry[ManifestKey.IDENTIFIER.key] == item_identifier:
             return entry
-    raise KeyError(f"no item {item_identifier!r} in fixture plan {plan_id!r}")
+    raise UnknownFixtureItemError(
+        plan_identifier=plan_id, item_identifier=item_identifier
+    )
 
 
 def fixture_repository(plan_id: str) -> str:
@@ -120,14 +150,14 @@ def fixture_repository(plan_id: str) -> str:
 
     :param plan_id: The plan's id.
     """
-    return PlanManifest(fixture_manifest(plan_id)).default_repository.full_name
+    return PlanManifest(content=fixture_manifest(plan_id)).default_repository.full_name
 
 
 def dataset_plan_repository() -> Repository:
     """
     :return: The repository the dataset plan's work is for.
     """
-    return PlanManifest.from_file(DatasetLocation.PLAN.value).default_repository
+    return PlanManifest.from_file(path=DatasetLocation.PLAN.value).default_repository
 
 
 def fixture_pull_request_number(plan_id: str, item_identifier: str) -> str:
@@ -138,7 +168,7 @@ def fixture_pull_request_number(plan_id: str, item_identifier: str) -> str:
     :param item_identifier: That item's own id.
     """
     return str(
-        PlanManifest(fixture_manifest(plan_id))
-        .item_named(item_identifier)
+        PlanManifest(content=fixture_manifest(plan_id))
+        .item_named(identifier=item_identifier)
         .pull_request_number
     )

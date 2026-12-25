@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path, PurePosixPath
 
 import pytest
+from krrood.exceptions import DataclassException
 
 from basstler import locations
 from basstler.code_rules import rules
@@ -17,12 +18,11 @@ from basstler.code_rules.rule_module import RuleModule
 from basstler.code_rules.rules import code_quality
 from basstler.code_rules.rules.code_quality import DocumentationRules
 from basstler.code_rules.rules.project import (
+    AgentInstructionsRules,
     PackageAndPluginRules,
     PortabilityRules,
     TemplatedPostsRules,
 )
-from basstler.exceptions import DataclassException
-
 from basstler_testing.constants.paths import RepositoryLocation, RuleSectionsFile
 from basstler_testing.dataset.code_rules.rule_sections import (
     DesignPrinciplesRules,
@@ -39,7 +39,7 @@ def repository_sections() -> list[type[Section]]:
     """
     :return: The repository's top-level sections.
     """
-    return RuleModule(rules).sections
+    return RuleModule(module=rules).sections
 
 
 def test_the_file_lists_the_rules_of_its_sections_under_their_headings(tmp_path):
@@ -48,7 +48,7 @@ def test_the_file_lists_the_rules_of_its_sections_under_their_headings(tmp_path)
     and a checked rule names the command that checks it.
     """
     instructions = AgentsInstructions(
-        tmp_path, [DesignPrinciplesRules, VerificationRules]
+        repository_root=tmp_path, sections=[DesignPrinciplesRules, VerificationRules]
     )
 
     assert instructions.text == RuleSectionsFile.EXPECTED_TEXT.read_text(
@@ -107,18 +107,23 @@ def test_the_checkers_are_those_of_the_checked_rules():
     """
     The checkers the repository's rules declare, in the order the rules are listed.
     """
-    assert RuleModule(rules).checkers == (
+    assert RuleModule(module=rules).checkers == (
         code_quality.DesignPrinciplesRules.ADDRESSES_ON_THEIR_SUBJECT.checker,
+        code_quality.MethodsRules.NO_MAIN_WORK_IN_A_CONDITION.checker,
         code_quality.StructuredDataRules.NO_PATTERN_TEXT.checker,
         DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker,
         DocumentationRules.SHORT_DOCSTRINGS.checker,
+        PackageAndPluginRules.NEVER_REQUIRE_A_DOWNSTREAM_DISTRIBUTION.checker,
         PackageAndPluginRules.IMPORT_ONLY_LISTED_PACKAGES.checker,
         PortabilityRules.START_BASH_THROUGH_ITS_LOCATOR.checker,
         PortabilityRules.READ_AND_WRITE_TEXT_THROUGH_TEXT_FILE.checker,
         PortabilityRules.READ_AND_WRITE_TEXT_AS_UTF_8.checker,
+        PortabilityRules.BUILD_FILE_URLS_WITH_AS_URI.checker,
+        PortabilityRules.WRITE_PATHS_AS_POSIX_TEXT.checker,
         PortabilityRules.REMOVE_TREES_THROUGH_DIRECTORY_TREE.checker,
         PortabilityRules.MOVE_THE_HOME_DIRECTORY_BY_PATCHING_PATH_HOME.checker,
         TemplatedPostsRules.NEVER_POST_THROUGH_THE_COMMAND_LINE.checker,
+        AgentInstructionsRules.SHOW_WHAT_A_PATTERN_MATCHES.checker,
     )
 
 
@@ -126,7 +131,9 @@ def test_the_repository_agents_file_is_generated_from_its_rules():
     """
     The committed ``AGENTS.md`` is what the rules generate.
     """
-    assert AgentsInstructions.of_repository(RepositoryLocation.ROOT).is_current()
+    assert AgentsInstructions.from_repository(
+        repository_root=RepositoryLocation.ROOT
+    ).is_current()
 
 
 # %% code named by rules
@@ -136,7 +143,7 @@ def test_a_class_is_named_by_its_import_path():
     """
     A class is named by the module defining it and its qualified name.
     """
-    assert CodeReference(DataclassException).path == (
+    assert CodeReference(target=DataclassException).path == (
         f"`{DataclassException.__module__}.{DataclassException.__qualname__}`"
     )
 
@@ -145,14 +152,14 @@ def test_a_module_is_named_by_its_import_path():
     """
     A module is named by its own name.
     """
-    assert CodeReference(locations).path == f"`{locations.__name__}`"
+    assert CodeReference(target=locations).path == f"`{locations.__name__}`"
 
 
 def test_an_object_is_named_by_the_module_it_is_imported_from():
     """
     An object re-exported by another module is named by that module.
     """
-    assert CodeReference(pytest.raises, pytest).path == (
+    assert CodeReference(target=pytest.raises, public_module=pytest).path == (
         f"`{pytest.__name__}.{pytest.raises.__qualname__}`"
     )
 
@@ -164,7 +171,7 @@ def test_writing_replaces_the_file_with_the_rules(tmp_path: Path):
     """
     Writing makes a stale ``AGENTS.md`` current.
     """
-    instructions = AgentsInstructions.of_repository(tmp_path)
+    instructions = AgentsInstructions.from_repository(repository_root=tmp_path)
     instructions.path.write_text("stale", encoding="utf-8")
 
     instructions.write()

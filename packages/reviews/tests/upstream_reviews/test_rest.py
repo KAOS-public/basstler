@@ -1,19 +1,16 @@
 """
-Tests for reading an upstream pull request over REST, the way a Claude Code session can.
-
-A session's proxy refuses GraphQL but answers REST, including a review-threads route of
-its own that carries each thread's resolved state. The REST reader parses those
-responses into the same models the GraphQL reader builds, so the recordings here
-describe the same pull request the GraphQL recordings do and the two readers are held to
-the same report.
+Tests for reading an upstream pull request over REST, as a Claude Code session does,
+held to the same report as the GraphQL reader for the same recorded pull request.
 """
 
 from __future__ import annotations
 
 import pytest
 
+from basstler.github.pull_request_models import UpstreamPullRequestSnapshot
 from basstler.github.rest_models import (
     RestPullRequestSummary,
+    RestReviewComment,
 )
 from basstler.github.states import CheckOutcome, CombinedCheckState, PullRequestState
 from basstler.locations import ClaudeCodeVariable
@@ -34,12 +31,13 @@ from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
     UPSTREAM,
     Example,
     make_reader,
+    graphql_reader,
     pull_request_responses,
+    read_over_graphql,
 )
 from basstler_testing.upstream_reviews.replay import (
-    RecordedResponse,
     RecordedRestResponse,
-    ReplayingClient,
+    ReplayingRestClient,
 )
 
 
@@ -48,18 +46,8 @@ def graphql_report(include_resolved: bool) -> str:
     :param include_resolved: Whether to list resolved threads too.
     :return: The report the GraphQL reader renders for the recorded pull request.
     """
-    snapshot = UpstreamPullRequestReader(
-        ReplayingClient(
-            [
-                RecordedResponse.PULL_REQUEST_PAGE_ONE.load(),
-                RecordedResponse.PULL_REQUEST_PAGE_TWO.load(),
-            ]
-        ),
-        UPSTREAM,
-        Example.FORK_OWNER,
-    ).read_current_state(NUMBER)
     return UpstreamPullRequestReport(
-        snapshot, include_resolved=include_resolved
+        snapshot=read_over_graphql(), include_resolved=include_resolved
     ).render()
 
 
@@ -72,18 +60,75 @@ def test_the_rest_read_reports_what_the_graphql_read_does(include_resolved: bool
     Both readers describe one pull request, so a session and a runner tell the user the
     same thing.
     """
-    snapshot = make_reader(pull_request_responses()).read_current_state(NUMBER)
+    snapshot = make_reader(pull_request_responses()).read_current_state(
+        pull_request_number=NUMBER
+    )
 
     assert UpstreamPullRequestReport(
-        snapshot, include_resolved=include_resolved
+        snapshot=snapshot, include_resolved=include_resolved
     ).render() == graphql_report(include_resolved)
+
+
+# %% what a reviewer has not submitted yet
+
+
+def test_a_review_not_submitted_is_left_out_of_the_rest_read():
+    """
+    REST lists a pending review to its author, without the time it was submitted at.
+    """
+    responses = pull_request_responses()
+    responses[ROUTE.reviews(number=NUMBER)] = (
+        RecordedRestResponse.REVIEWS_WITH_A_DRAFT.load()
+    )
+
+    snapshot = make_reader(responses).read_current_state(pull_request_number=NUMBER)
+
+    assert snapshot.reviews == read_over_graphql().reviews
+
+
+@pytest.mark.parametrize(
+    "comments",
+    [
+        pytest.param(RecordedRestResponse.REVIEW_COMMENTS, id="drafts not listed"),
+        pytest.param(
+            RecordedRestResponse.REVIEW_COMMENTS_WITH_DRAFTS, id="drafts listed"
+        ),
+    ],
+)
+def test_a_pending_review_s_comments_are_left_out_of_the_rest_read(
+    comments: RecordedRestResponse,
+):
+    """
+    The pending review replies in one thread and starts another, which reads as if it
+    did neither.
+    """
+    responses = pull_request_responses()
+    responses[ROUTE.reviews(number=NUMBER)] = (
+        RecordedRestResponse.REVIEWS_WITH_A_DRAFT.load()
+    )
+    responses[ROUTE.review_threads(number=NUMBER)] = (
+        RecordedRestResponse.REVIEW_THREADS_WITH_DRAFTS.load()
+    )
+    responses[ROUTE.review_comments(number=NUMBER)] = comments.load()
+
+    without_drafts = make_reader(pull_request_responses())
+
+    assert (
+        make_reader(responses).read_current_state(pull_request_number=NUMBER).threads
+        == without_drafts.read_current_state(pull_request_number=NUMBER).threads
+    )
 
 
 # %% threads
 
 
 def test_a_thread_gathers_its_comments_from_every_page():
-    snapshot = make_reader(pull_request_responses()).read_current_state(NUMBER)
+    """
+    A thread gathers its comments from every page.
+    """
+    snapshot = make_reader(pull_request_responses()).read_current_state(
+        pull_request_number=NUMBER
+    )
 
     [middle] = [thread for thread in snapshot.threads if thread.line == 506]
     assert [comment.author.login for comment in middle.comments] == [
@@ -93,7 +138,12 @@ def test_a_thread_gathers_its_comments_from_every_page():
 
 
 def test_a_thread_carries_its_resolved_and_outdated_state():
-    snapshot = make_reader(pull_request_responses()).read_current_state(NUMBER)
+    """
+    A thread carries its resolved and outdated state.
+    """
+    snapshot = make_reader(pull_request_responses()).read_current_state(
+        pull_request_number=NUMBER
+    )
 
     assert [
         (thread.is_resolved, thread.is_outdated) for thread in snapshot.threads
@@ -104,6 +154,70 @@ def test_a_thread_carries_its_resolved_and_outdated_state():
     ]
 
 
+def quoted_code(snapshot: UpstreamPullRequestSnapshot) -> list[str]:
+    """
+    :param snapshot: A read of the recorded pull request.
+    :return: The diff hunk each comment quotes, thread by thread.
+    """
+    return [
+        comment.quoted_code
+        for thread in snapshot.threads
+        for comment in thread.comments
+    ]
+
+
+@pytest.mark.parametrize(
+    "snapshot",
+    [
+        pytest.param(
+            lambda: make_reader(pull_request_responses()).read_current_state(
+                pull_request_number=NUMBER
+            ),
+            id="rest",
+        ),
+        pytest.param(read_over_graphql, id="graphql"),
+    ],
+)
+def test_a_comment_quotes_the_code_it_was_written_on(snapshot):
+    """
+    The recorded comments are listed in the order their threads hold them.
+    """
+    assert quoted_code(snapshot()) == [
+        RestReviewComment.from_json(data=entry).quoted_code
+        for page in RecordedRestResponse.REVIEW_COMMENTS.load()
+        for entry in page
+    ]
+
+
+def test_the_threads_alone_are_read_from_their_two_routes():
+    """
+    Reading the threads alone skips the pull request, its reviews and its checks.
+    """
+    client = ReplayingRestClient(responses=pull_request_responses())
+    reader = RestPullRequestReader(
+        client=client, upstream_repository=UPSTREAM, fork_owner=Example.FORK_OWNER
+    )
+
+    threads = reader.read_review_threads(pull_request_number=NUMBER)
+
+    assert (threads, client.calls) == (
+        make_reader(pull_request_responses())
+        .read_current_state(pull_request_number=NUMBER)
+        .threads,
+        [ROUTE.review_comments(number=NUMBER), ROUTE.review_threads(number=NUMBER)],
+    )
+
+
+def test_the_graphql_read_of_the_threads_alone_is_its_full_read_s():
+    """
+    GraphQL reads the threads in the same query as the rest.
+    """
+    assert (
+        graphql_reader().read_review_threads(pull_request_number=NUMBER)
+        == read_over_graphql().threads
+    )
+
+
 def test_a_comment_no_longer_listed_is_left_out_of_its_thread():
     """
     A comment deleted between the two reads leaves the rest of its thread readable.
@@ -111,9 +225,9 @@ def test_a_comment_no_longer_listed_is_left_out_of_its_thread():
     responses = pull_request_responses()
     threads = RecordedRestResponse.REVIEW_THREADS.load()
     threads[1]["comment_ids"].append(1)
-    responses[ROUTE.review_threads(NUMBER)] = threads
+    responses[ROUTE.review_threads(number=NUMBER)] = threads
 
-    snapshot = make_reader(responses).read_current_state(NUMBER)
+    snapshot = make_reader(responses).read_current_state(pull_request_number=NUMBER)
 
     assert len(snapshot.threads[1].comments) == 2
 
@@ -122,7 +236,14 @@ def test_a_comment_no_longer_listed_is_left_out_of_its_thread():
 
 
 def test_check_runs_and_commit_statuses_are_read_together_in_order():
-    checks = make_reader(pull_request_responses()).read_current_state(NUMBER).checks
+    """
+    Check runs and commit statuses are read together in order.
+    """
+    checks = (
+        make_reader(pull_request_responses())
+        .read_current_state(pull_request_number=NUMBER)
+        .checks
+    )
 
     assert [(result.name, result.outcome) for result in checks.results] == [
         ("test (krrood)", CheckOutcome.SUCCESS),
@@ -133,11 +254,17 @@ def test_check_runs_and_commit_statuses_are_read_together_in_order():
 
 
 def test_a_head_commit_nothing_reported_against_has_no_checks():
+    """
+    A head commit nothing reported against has no checks.
+    """
     responses = pull_request_responses(
         RecordedRestResponse.CHECK_RUNS_NONE, RecordedRestResponse.STATUS_NONE
     )
 
-    assert make_reader(responses).read_current_state(NUMBER).checks is None
+    assert (
+        make_reader(responses).read_current_state(pull_request_number=NUMBER).checks
+        is None
+    )
 
 
 @pytest.mark.parametrize(
@@ -161,33 +288,44 @@ def test_the_verdict_is_the_worst_outcome_reported(
     REST carries no combined state of its own, so the verdict GitHub computes is
     computed here, the way GitHub does.
     """
-    assert CombinedCheckState.over(outcomes) is verdict
+    assert CombinedCheckState.over(outcomes=outcomes) is verdict
 
 
 # %% finding the pull request a branch opened
 
 
 def test_a_branch_resolves_to_its_open_pull_request_over_a_merged_one():
+    """
+    A branch resolves to its open pull request over a merged one.
+    """
     reader = make_reader(
         {
             ROUTE.pull_requests_for_head(
-                Example.FORK_OWNER, Example.BRANCH
+                owner=Example.FORK_OWNER, branch=Example.BRANCH
             ): RecordedRestResponse.PULL_REQUESTS_FOR_BRANCH.load()
         }
     )
 
-    assert reader.resolve_pull_request_number(Example.BRANCH) == NUMBER
+    assert reader.resolve_pull_request_number(branch=Example.BRANCH) == NUMBER
 
 
 def test_the_search_names_the_fork_owner_and_the_branch():
-    path = ROUTE.pull_requests_for_head(Example.FORK_OWNER, Example.BRANCH)
+    """
+    The search names the fork owner and the branch.
+    """
+    path = ROUTE.pull_requests_for_head(owner=Example.FORK_OWNER, branch=Example.BRANCH)
 
     assert f"head={Example.FORK_OWNER}:{Example.BRANCH}" in path
     assert "state=all" in path
 
 
 def test_a_branch_path_is_escaped_in_the_search():
-    path = ROUTE.pull_requests_for_head(Example.FORK_OWNER, "feature/part&more")
+    """
+    A branch path is escaped in the search.
+    """
+    path = ROUTE.pull_requests_for_head(
+        owner=Example.FORK_OWNER, branch="feature/part&more"
+    )
 
     assert "feature%2Fpart%26more" in path
 
@@ -202,22 +340,28 @@ def test_a_branch_path_is_escaped_in_the_search():
 def test_a_branch_with_no_pull_request_of_the_forks_own_is_not_found(
     recorded: RecordedRestResponse,
 ):
+    """
+    A branch with no pull request of the forks own is not found.
+    """
     reader = make_reader(
         {
             ROUTE.pull_requests_for_head(
-                Example.FORK_OWNER, Example.BRANCH
+                owner=Example.FORK_OWNER, branch=Example.BRANCH
             ): recorded.load()
         }
     )
 
     with pytest.raises(UpstreamPullRequestNotFound):
-        reader.resolve_pull_request_number(Example.BRANCH)
+        reader.resolve_pull_request_number(branch=Example.BRANCH)
 
 
 def test_a_closed_pull_request_that_merged_reads_as_merged():
+    """
+    A closed pull request that merged reads as merged.
+    """
     [merged, _] = RecordedRestResponse.PULL_REQUESTS_FOR_BRANCH.load()[0]
 
-    summary = RestPullRequestSummary.from_json(merged)
+    summary = RestPullRequestSummary.from_json(data=merged)
 
     assert summary.branch_pull_request.state is PullRequestState.MERGED
 
@@ -226,12 +370,18 @@ def test_a_closed_pull_request_that_merged_reads_as_merged():
 
 
 def test_a_claude_code_cloud_session_reads_over_rest(monkeypatch):
+    """
+    A claude code cloud session reads over rest.
+    """
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, "true")
 
     assert ReadSource.detect() is ReadSource.REST
 
 
 def test_anywhere_else_reads_over_graphql(monkeypatch):
+    """
+    Anywhere else reads over graphql.
+    """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
 
     assert ReadSource.detect() is ReadSource.GRAPHQL
@@ -245,6 +395,9 @@ def test_anywhere_else_reads_over_graphql(monkeypatch):
     ],
 )
 def test_each_source_builds_its_own_reader(source: ReadSource, reader_type: type):
-    reader = source.reader(UPSTREAM, Example.FORK_OWNER)
+    """
+    Each source builds its own reader.
+    """
+    reader = source.reader(upstream_repository=UPSTREAM, fork_owner=Example.FORK_OWNER)
 
     assert isinstance(reader, reader_type)

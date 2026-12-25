@@ -8,18 +8,22 @@ from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.plan.handover_command import plan_handover_app
-from basstler.plan.kickoff_review import KickoffReviewStep
+from basstler.plan.model_scale import ModelScale
+from basstler.plan.model_scale_command import model_scale_app
 from basstler.plan.repository_rules_command import repository_rules_app
+from basstler.plan.tracking_issue_command import plan_tracking_issue_app
+from basstler.plan.work_classification import NewItemRequirement
 from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
-from basstler.playbook.skill import Skill
+from basstler.playbook.feature_hint import FeatureHint
+from basstler.playbook.skill import ProcedureStep, Skill, SkillPart
 from basstler.session_tool import BuiltInTool, CloudSessionTool, GitHubTool, SessionTool
 
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AddPlanItemSkill(Skill):
     """
     The ``/add-plan-item`` skill.
@@ -36,7 +40,7 @@ class AddPlanItemSkill(Skill):
         )
 
     @classproperty
-    def allowed_tools(cls) -> tuple[SessionTool, ...]:
+    def added_tools(cls) -> tuple[SessionTool, ...]:
         return (
             BuiltInTool.RUN_SHELL_COMMAND,
             BuiltInTool.READ_FILE,
@@ -54,7 +58,7 @@ class AddPlanItemSkill(Skill):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanCreateSkill(Skill):
     """
     The ``/plan-create`` skill.
@@ -70,7 +74,7 @@ class PlanCreateSkill(Skill):
         )
 
     @classproperty
-    def allowed_tools(cls) -> tuple[SessionTool, ...]:
+    def added_tools(cls) -> tuple[SessionTool, ...]:
         return (
             BuiltInTool.RUN_SHELL_COMMAND,
             BuiltInTool.READ_FILE,
@@ -87,7 +91,7 @@ class PlanCreateSkill(Skill):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItemKickoffSkill(Skill):
     """
     The ``/plan-item-kickoff`` skill.
@@ -103,7 +107,7 @@ class PlanItemKickoffSkill(Skill):
         )
 
     @classproperty
-    def allowed_tools(cls) -> tuple[SessionTool, ...]:
+    def added_tools(cls) -> tuple[SessionTool, ...]:
         return (
             BuiltInTool.RUN_SHELL_COMMAND,
             BuiltInTool.READ_FILE,
@@ -125,7 +129,7 @@ class PlanItemKickoffSkill(Skill):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItemModeSkill(Skill):
     """
     The ``/plan-item-mode`` skill.
@@ -141,32 +145,30 @@ class PlanItemModeSkill(Skill):
         )
 
     @classproperty
-    def allowed_tools(cls) -> tuple[SessionTool, ...]:
+    def added_tools(cls) -> tuple[SessionTool, ...]:
         return (
             BuiltInTool.RUN_SHELL_COMMAND,
             BuiltInTool.READ_FILE,
         )
 
 
-@dataclass(frozen=True)
-class PlanItemResolveSkill(Skill):
+@dataclass(frozen=True, kw_only=True)
+class PullRequestResolveSkill(Skill):
     """
-    The ``/plan-item-resolve`` skill.
+    The ``/pull-request-resolve`` skill.
     """
 
     @classproperty
     def description(cls) -> str:
         return (
-            "Resolve what stalls an underway plan item - conflicts, CI, review "
-            "threads, tracking-issue discussion - on its existing branch, per the"
-            ' execution mode. Invoke as "/plan-item-resolve {plan-id} {item-id}" '
-            'or "/plan-item-resolve {pull-request-number}". Use from a plan '
-            "page's Resolve/Resume/Reconsider link or when asked to resolve, "
-            "unblock or resume an item."
+            "Resolve what stalls a pull request - conflicts, CI, review threads, "
+            "upstream reviews - on its existing branch, per the execution mode. "
+            'Invoke as "/pull-request-resolve {pull-request-number}". Use when asked '
+            "to resolve, unblock or resume a pull request no plan tracks."
         )
 
     @classproperty
-    def allowed_tools(cls) -> tuple[SessionTool, ...]:
+    def added_tools(cls) -> tuple[SessionTool, ...]:
         return (
             BuiltInTool.RUN_SHELL_COMMAND,
             BuiltInTool.READ_FILE,
@@ -180,14 +182,86 @@ class PlanItemResolveSkill(Skill):
             BuiltInTool.EXIT_PLAN_MODE,
             GitHubTool.LIST_PULL_REQUESTS,
             GitHubTool.READ_PULL_REQUEST,
-            GitHubTool.READ_ISSUE,
             GitHubTool.READ_REPOSITORY_FILE,
             GitHubTool.UPDATE_PULL_REQUEST,
             CloudSessionTool.SUBSCRIBE_PULL_REQUEST_ACTIVITY,
         )
 
+    @classproperty
+    def steps(cls) -> tuple[ProcedureStep, ...]:
+        """
+        :attr:`Skill.steps`: gathering, choosing the mode, planning and carrying out.
+        """
+        return (
+            ProcedureStep.GATHERING,
+            ProcedureStep.MODE,
+            ProcedureStep.PLANNING,
+            ProcedureStep.CARRYING_OUT,
+        )
 
-@dataclass(frozen=True)
+
+@dataclass(frozen=True, kw_only=True)
+class PlanItemGatheringPart(SkillPart):
+    """
+    Reading a plan item's brief and its plan's tracking issue.
+    """
+
+    @classproperty
+    def required_tools(cls) -> tuple[SessionTool, ...]:
+        return (GitHubTool.READ_ISSUE,)
+
+    @classproperty
+    def extended_steps(cls) -> tuple[ProcedureStep, ...]:
+        return (ProcedureStep.GATHERING,)
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanItemRecordPart(SkillPart):
+    """
+    Keeping a plan item's entry in its plan to what is true now.
+    """
+
+    @classproperty
+    def required_tools(cls) -> tuple[SessionTool, ...]:
+        return ()
+
+    @classproperty
+    def extended_steps(cls) -> tuple[ProcedureStep, ...]:
+        return (ProcedureStep.PLANNING, ProcedureStep.CARRYING_OUT)
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanItemResolveSkill(
+    PullRequestResolveSkill, PlanItemGatheringPart, PlanItemRecordPart
+):
+    """
+    The ``/plan-item-resolve`` skill, which resolves a pull request with its plan item's
+    context.
+    """
+
+    @classproperty
+    def description(cls) -> str:
+        """
+        :attr:`PullRequestResolveSkill.description`, for an item of a plan.
+        """
+        return (
+            "Resolve what stalls an underway plan item - conflicts, CI, review "
+            "threads, tracking-issue discussion - on its existing branch, per the"
+            ' execution mode. Invoke as "/plan-item-resolve {plan-id} {item-id}" '
+            'or "/plan-item-resolve {pull-request-number}". Use from a plan '
+            "page's Resolve/Resume/Reconsider link or when asked to resolve, "
+            "unblock or resume an item."
+        )
+
+    @classproperty
+    def added_tools(cls) -> tuple[SessionTool, ...]:
+        """
+        :attr:`PullRequestResolveSkill.added_tools`: none beyond the base skill's.
+        """
+        return ()
+
+
+@dataclass(frozen=True, kw_only=True)
 class PlanRecommendModelsSkill(Skill):
     """
     The ``/plan-recommend-models`` skill.
@@ -196,15 +270,15 @@ class PlanRecommendModelsSkill(Skill):
     @classproperty
     def description(cls) -> str:
         return (
-            "Judge and set the recommended model (opus, sonnet or haiku) of plan "
-            'items by task difficulty. Invoke as "/plan-recommend-models '
+            "Judge and set the difficulty of plan items, which decides the model "
+            'and effort each is recommended on. Invoke as "/plan-recommend-models '
             '{plan-id} [{item-id}...]". Use when session start lists items '
             "without a recommended model, and from plan-create and add-plan-item "
             "when they add items."
         )
 
     @classproperty
-    def allowed_tools(cls) -> tuple[SessionTool, ...]:
+    def added_tools(cls) -> tuple[SessionTool, ...]:
         return (
             BuiltInTool.RUN_SHELL_COMMAND,
             BuiltInTool.READ_FILE,
@@ -216,20 +290,29 @@ class PlanRecommendModelsSkill(Skill):
 
 class PlanContribution(PackageContribution):
     """
-    The plan commands, the skills that create and work plans, and the turn-end step that
-    ends a kickoff with its code review.
+    The plan commands, the skills that create and work plans, and the keys a new item
+    must set.
     """
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
-            CommandGroup(plan_handover_app),
-            CommandGroup(repository_rules_app),
+            CommandGroup(app=plan_handover_app),
+            CommandGroup(app=repository_rules_app),
+            CommandGroup(app=plan_tracking_issue_app),
+            CommandGroup(app=model_scale_app),
+            FeatureHint(
+                feature="model-scale",
+                usage="On a Claude Max subscription? Run `basstler model-scale set "
+                f"{ModelScale.MAX}` to have your plan items recommended on Sonnet, "
+                "Opus and Fable.",
+            ),
             AddPlanItemSkill(),
             PlanCreateSkill(),
             PlanItemKickoffSkill(),
             PlanItemModeSkill(),
+            PullRequestResolveSkill(),
             PlanItemResolveSkill(),
             PlanRecommendModelsSkill(),
-            KickoffReviewStep(),
+            *NewItemRequirement.defaults,
         )

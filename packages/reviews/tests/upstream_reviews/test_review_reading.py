@@ -1,12 +1,6 @@
 """
-What the resolve skill's reads of a pull request's reviews must and must not do.
-
-The skill is instructions, so most of what it says can only be checked by reading it.
-Two things are worth asserting: what the upstream read must *not* condition on, and that
-the fork pull request's reviews are read at all, since a review's own body is in neither
-its threads nor its conversation comments.
-
-Filesystem only: no network, no credentials, no scratch repository.
+What the resolve skill's reads of a pull request's reviews must not condition on, and
+that the fork pull request's reviews are read at all.
 """
 
 from __future__ import annotations
@@ -26,7 +20,8 @@ from basstler.regular_expression import (
     Separator,
 )
 
-from basstler_testing.constants.paths import RepositoryLocation, SkillDirectory
+from basstler_testing.constants.paths import SkillDirectory
+from basstler_testing.skill_reading import SkillReading
 
 # %% the documents under test
 
@@ -34,9 +29,9 @@ from basstler_testing.constants.paths import RepositoryLocation, SkillDirectory
 def skill_document(skill: SkillDirectory) -> str:
     """
     :param skill: The skill to read.
-    :return: The skill's instructions.
+    :return: What a session following the skill reads: its instructions and its base's.
     """
-    return (RepositoryLocation.PLUGIN / skill / "SKILL.md").read_text(encoding="utf-8")
+    return SkillReading(directory=skill).text
 
 
 def promotion_label() -> str:
@@ -76,7 +71,7 @@ def upstream_reviews_invocation() -> str:
             "name:",
             Separator.WHITESPACE.zero_or_more(),
             CharacterClass.NON_WHITESPACE.one_or_more().captured_as(
-                FrontMatterGroup.NAME
+                group=FrontMatterGroup.NAME
             ),
             Separator.WHITESPACE.zero_or_more(),
             Anchor.LINE_END,

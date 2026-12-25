@@ -1,6 +1,6 @@
 """
-Tests for plan/manifest_tools.py: reading a plan.yaml's id, validating it and
-regenerating the branch->plan-id reverse index, used by save-plan.sh.
+Tests for plan/manifest_tools.py: reading a plan.yaml's id and items, validating it and
+rendering the branch->plan-id reverse index.
 """
 
 from __future__ import annotations
@@ -12,7 +12,9 @@ import pytest
 import yaml
 
 import basstler.plan.manifest_tools
-from basstler.plan.exceptions import PlanValidationError
+from basstler.plan.dependencies import PlanDirectory
+from basstler.locations import ProjectLocation
+from basstler.plan.exceptions import MalformedBranchIndexError, PlanValidationError
 from basstler.github.repository import Repository
 from basstler.plan.manifest_tools import (
     BranchIndex,
@@ -20,10 +22,9 @@ from basstler.plan.manifest_tools import (
     ManifestToolsExitCode,
     ManifestToolsOption,
     PlanManifest,
-    YamlBooleanCoercionError,
     main,
 )
-from basstler.plan.merge import PlanVersion
+from basstler.plan.exceptions import YamlBooleanCoercionError
 from basstler.plan.model import (
     ItemNotTrackedError,
     ItemStatus,
@@ -31,7 +32,7 @@ from basstler.plan.model import (
     ManifestKey,
     PlanDocument,
 )
-from basstler.plan.validation import PlanValidator
+
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
@@ -42,13 +43,6 @@ from basstler_testing.fixture_plans import (
 )
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.plan_dataset import LandedItemsPlan
-from basstler_testing.plan.concurrent_edits import (
-    FIRST_ITEM,
-    SECOND_ITEM,
-    blocked,
-    deferred,
-    read_version,
-)
 
 SCRIPT_NAME = Path(basstler.plan.manifest_tools.__file__).name
 """
@@ -77,26 +71,38 @@ def write_manifest(
 
 
 def test_reads_the_id_field(tmp_path):
+    """
+    Reads the id field.
+    """
     manifest_path = write_manifest(tmp_path, "rdr-refactor")
-    assert PlanManifest(manifest_path).identifier == "rdr-refactor"
+    assert PlanManifest(path=manifest_path).identifier == "rdr-refactor"
 
 
 def test_defaults_to_empty_string_when_id_is_missing(tmp_path):
+    """
+    Defaults to empty string when id is missing.
+    """
     manifest_path = tmp_path / PlanDocument.MANIFEST
     manifest_path.write_text("title: No id here\n", encoding="utf-8")
-    assert PlanManifest(manifest_path).identifier == ""
+    assert PlanManifest(path=manifest_path).identifier == ""
 
 
 def test_raises_when_id_is_coerced_to_a_boolean(tmp_path):
+    """
+    Raises when id is coerced to a boolean.
+    """
     manifest_path = write_manifest(tmp_path, "no")
     with pytest.raises(YamlBooleanCoercionError, match="'id'"):
-        PlanManifest(manifest_path).identifier
+        PlanManifest(path=manifest_path).identifier
 
 
 # %% BranchIndex.render
 
 
 def _write_plan(plans_directory: Path, plan_id: str, items_yaml: str) -> None:
+    """
+    Write the plan.yaml of *plan_id*, holding *items_yaml*, under *plans_directory*.
+    """
     plan_directory = plans_directory / plan_id
     plan_directory.mkdir(parents=True)
     (plan_directory / PlanDocument.MANIFEST).write_text(
@@ -105,41 +111,132 @@ def _write_plan(plans_directory: Path, plan_id: str, items_yaml: str) -> None:
 
 
 def test_indexes_every_item_branch(tmp_path):
+    """
+    Indexes every item branch.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(
         plans_directory,
         "plan-a",
         "  - branch: branch-1\n  - branch: branch-2\n",
     )
-    content = BranchIndex(tmp_path, Path("plans"), PlanDocument.MANIFEST).render()
+    content = BranchIndex(
+        scratch_directory=tmp_path,
+        plans_directory=Path("plans"),
+        manifest_filename=PlanDocument.MANIFEST,
+    ).render()
     assert content == "branch-1\tplan-a\nbranch-2\tplan-a\n"
 
 
 def test_skips_items_with_no_branch(tmp_path):
+    """
+    Skips items with no branch.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(plans_directory, "plan-a", "  - title: no branch here\n")
-    assert BranchIndex(tmp_path, Path("plans"), PlanDocument.MANIFEST).render() == ""
+    assert (
+        BranchIndex(
+            scratch_directory=tmp_path,
+            plans_directory=Path("plans"),
+            manifest_filename=PlanDocument.MANIFEST,
+        ).render()
+        == ""
+    )
+
+
+def test_the_index_names_the_plan_of_each_of_its_branches(tmp_path):
+    """
+    The index names the plan of each of its branches.
+    """
+    _write_plan(tmp_path / "plans", "plan-a", "  - branch: branch-1\n")
+    _write_plan(tmp_path / "plans", "plan-b", "  - branch: branch-10\n")
+    index = BranchIndex(
+        scratch_directory=tmp_path,
+        plans_directory=Path("plans"),
+        manifest_filename=PlanDocument.MANIFEST,
+    ).render()
+
+    assert BranchIndex.plan_identifiers_by_branch(text=index) == {
+        "branch-1": "plan-a",
+        "branch-10": "plan-b",
+    }
+
+
+def test_a_blank_line_of_the_index_names_no_branch():
+    """
+    The hooks' own lookup skips it too.
+    """
+    assert BranchIndex.plan_identifiers_by_branch(
+        text="branch-1\tplan-a\n\nbranch-2\tplan-b\n"
+    ) == {"branch-1": "plan-a", "branch-2": "plan-b"}
+
+
+def test_a_branch_listed_twice_is_its_first_plan_s():
+    """
+    As in the hooks' own lookup.
+    """
+    assert BranchIndex.plan_identifiers_by_branch(
+        text="branch-1\tplan-a\nbranch-1\tplan-b\n"
+    ) == {"branch-1": "plan-a"}
+
+
+@pytest.mark.parametrize("line", ["branch-2 plan-b", "branch-2\tplan-b\textra"])
+def test_a_malformed_line_of_the_index_is_named(line: str):
+    """
+    The reader is told which file to correct, and which line of it.
+    """
+    with pytest.raises(MalformedBranchIndexError) as raised:
+        BranchIndex.plan_identifiers_by_branch(text=f"branch-1\tplan-a\n{line}\n")
+
+    assert raised.value == MalformedBranchIndexError(
+        index_path=ProjectLocation.PLAN_BRANCH_INDEX, line=line
+    )
+    assert ProjectLocation.PLAN_BRANCH_INDEX.as_posix() in str(raised.value)
 
 
 def test_empty_when_no_plans_exist(tmp_path):
+    """
+    Empty when no plans exist.
+    """
     (tmp_path / "plans").mkdir()
-    assert BranchIndex(tmp_path, Path("plans"), PlanDocument.MANIFEST).render() == ""
+    assert (
+        BranchIndex(
+            scratch_directory=tmp_path,
+            plans_directory=Path("plans"),
+            manifest_filename=PlanDocument.MANIFEST,
+        ).render()
+        == ""
+    )
 
 
 def test_first_plan_wins_on_a_duplicate_branch(tmp_path):
+    """
+    First plan wins on a duplicate branch.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(plans_directory, "plan-a", "  - branch: shared\n")
     _write_plan(plans_directory, "plan-b", "  - branch: shared\n")
-    content = BranchIndex(tmp_path, Path("plans"), PlanDocument.MANIFEST).render()
+    content = BranchIndex(
+        scratch_directory=tmp_path,
+        plans_directory=Path("plans"),
+        manifest_filename=PlanDocument.MANIFEST,
+    ).render()
     # plans are scanned in sorted glob order, so plan-a wins over plan-b.
     assert content == "shared\tplan-a\n"
 
 
 def test_warns_on_stderr_when_a_duplicate_branch_is_dropped(tmp_path, capsys):
+    """
+    Warns on stderr when a duplicate branch is dropped.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(plans_directory, "plan-a", "  - branch: shared\n")
     _write_plan(plans_directory, "plan-b", "  - branch: shared\n")
-    BranchIndex(tmp_path, Path("plans"), PlanDocument.MANIFEST).render()
+    BranchIndex(
+        scratch_directory=tmp_path,
+        plans_directory=Path("plans"),
+        manifest_filename=PlanDocument.MANIFEST,
+    ).render()
     duplicate_manifest_path = plans_directory / "plan-b" / PlanDocument.MANIFEST
     assert capsys.readouterr().err == (
         f"plan/manifest_tools.py: duplicate branch 'shared' in "
@@ -149,23 +246,40 @@ def test_warns_on_stderr_when_a_duplicate_branch_is_dropped(tmp_path, capsys):
 
 
 def test_raises_when_plan_id_is_coerced_to_a_boolean(tmp_path):
+    """
+    Raises when plan id is coerced to a boolean.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(plans_directory, "no", "  - branch: branch-1\n")
     with pytest.raises(YamlBooleanCoercionError, match="'id'"):
-        BranchIndex(tmp_path, Path("plans"), PlanDocument.MANIFEST).render()
+        BranchIndex(
+            scratch_directory=tmp_path,
+            plans_directory=Path("plans"),
+            manifest_filename=PlanDocument.MANIFEST,
+        ).render()
 
 
 def test_raises_when_a_branch_is_coerced_to_a_boolean(tmp_path):
+    """
+    Raises when a branch is coerced to a boolean.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(plans_directory, "plan-a", "  - branch: no\n")
     with pytest.raises(YamlBooleanCoercionError, match="'branch'"):
-        BranchIndex(tmp_path, Path("plans"), PlanDocument.MANIFEST).render()
+        BranchIndex(
+            scratch_directory=tmp_path,
+            plans_directory=Path("plans"),
+            manifest_filename=PlanDocument.MANIFEST,
+        ).render()
 
 
 # %% main - subcommand dispatch
 
 
 def test_main_dispatches_read_id(tmp_path, monkeypatch, capsys):
+    """
+    Main dispatches read id.
+    """
     manifest_path = write_manifest(tmp_path, "rdr-refactor")
     monkeypatch.setattr(
         sys,
@@ -177,88 +291,36 @@ def test_main_dispatches_read_id(tmp_path, monkeypatch, capsys):
     assert capsys.readouterr().out.strip() == "rdr-refactor"
 
 
-def test_main_dispatches_regenerate_branch_index(tmp_path, monkeypatch):
-    plans_directory = tmp_path / "plans"
-    _write_plan(plans_directory, "plan-a", "  - branch: branch-1\n")
-    output_path = tmp_path / "branch-index.tsv"
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            SCRIPT_NAME,
-            ManifestToolsCommand.REGENERATE_BRANCH_INDEX,
-            ManifestToolsOption.SCRATCH_DIRECTORY,
-            str(tmp_path),
-            ManifestToolsOption.PLANS_DIRECTORY,
-            "plans",
-            ManifestToolsOption.MANIFEST_FILENAME,
-            PlanDocument.MANIFEST,
-            ManifestToolsOption.OUTPUT,
-            str(output_path),
-        ],
-    )
-    exit_code = main()
-    assert exit_code == ManifestToolsExitCode.SUCCESS
-    assert output_path.read_text(encoding="utf-8") == "branch-1\tplan-a\n"
+# %% PlanManifest.validate - checking a manifest before it is saved
 
 
-# %% main - validating a manifest before it is saved
-
-
-def run_validate(monkeypatch, manifest_path: Path) -> int:
+def test_validation_accepts_a_manifest_the_plan_site_builds():
     """
-    :param monkeypatch: pytest's monkeypatch fixture.
-    :param manifest_path: The manifest to validate.
-    :return: The exit status the command line returns.
+    A manifest the plan site builds passes the save's validation.
     """
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [SCRIPT_NAME, ManifestToolsCommand.VALIDATE, str(manifest_path)],
-    )
-    return main()
+    PlanManifest(path=DatasetLocation.PLAN.value).validate()
 
 
-def test_validate_accepts_a_manifest_the_plan_site_builds(monkeypatch):
-    assert run_validate(monkeypatch, DatasetLocation.PLAN.value) == (
-        ManifestToolsExitCode.SUCCESS
-    )
-
-
-def test_validate_refuses_a_manifest_the_plan_site_rejects_and_says_why(
-    monkeypatch, capsys
-):
+def test_validation_refuses_a_manifest_the_plan_site_rejects():
     """
     A manifest saved past the plan site's own validation is one no plan page can be
-    built from, so the save refuses it with the same problems the build would report.
+    built from, so the save refuses it.
     """
-    with pytest.raises(PlanValidationError) as expected:
-        PlanValidator(
-            yaml.safe_load(
-                DatasetLocation.PLAN_WITH_UNKNOWN_STATUS.read_text(encoding="utf-8")
-            )
-        ).validate()
-
-    status = run_validate(monkeypatch, DatasetLocation.PLAN_WITH_UNKNOWN_STATUS.value)
-
-    assert status == ManifestToolsExitCode.INVALID_MANIFEST
-    assert str(expected.value) in capsys.readouterr().err
+    with pytest.raises(PlanValidationError):
+        PlanManifest(path=DatasetLocation.PLAN_WITH_UNKNOWN_STATUS.value).validate()
 
 
-# %% main - validating a manifest that names another plan
+# %% PlanManifest.validate - a manifest that names another plan
 
 
-def run_validate_against_plans(
-    monkeypatch, tmp_path: Path, dependency_text: str
-) -> int:
+def validate_against_plans(tmp_path: Path, dependency_text: str) -> None:
     """
     Validate a one-item manifest depending on *dependency_text* against the fixture
     plans directory.
 
-    :param monkeypatch: pytest's monkeypatch fixture.
     :param tmp_path: Where the manifest is written.
     :param dependency_text: The one entry of that item's ``depends_on``.
-    :return: The exit status the command line returns.
+    :raises PlanValidationError: If the reference does not resolve.
     """
     manifest_path = tmp_path / PlanDocument.MANIFEST
     manifest_path.write_text(
@@ -267,109 +329,81 @@ def run_validate_against_plans(
         ),
         encoding="utf-8",
     )
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            SCRIPT_NAME,
-            ManifestToolsCommand.VALIDATE,
-            str(manifest_path),
-            ManifestToolsOption.PLANS_DIRECTORY,
-            str(DatasetLocation.PLANS.value),
-        ],
-    )
-    return main()
-
-
-def test_validate_accepts_a_reference_the_plans_directory_resolves(
-    monkeypatch, tmp_path
-):
-    assert run_validate_against_plans(
-        monkeypatch, tmp_path, foreign_reference(ForeignItemId.READY)
-    ) == (ManifestToolsExitCode.SUCCESS)
-
-
-def test_validate_refuses_a_reference_to_a_plan_the_directory_lacks(
-    monkeypatch, tmp_path
-):
-    assert run_validate_against_plans(
-        monkeypatch,
-        tmp_path,
-        foreign_reference(ForeignItemId.READY, FixturePlanId.ABSENT),
-    ) == (ManifestToolsExitCode.INVALID_MANIFEST)
-
-
-# %% main - validating a manifest against the repository whose checkout saves it
-
-
-def run_validate_for_origin(monkeypatch, origin_url: str) -> int:
-    """
-    :param monkeypatch: pytest's monkeypatch fixture.
-    :param origin_url: The URL of the ``origin`` of the checkout saving the manifest.
-    :return: The exit status the command line returns for the dataset plan.
-    """
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            SCRIPT_NAME,
-            ManifestToolsCommand.VALIDATE,
-            str(DatasetLocation.PLAN.value),
-            ManifestToolsOption.ORIGIN_URL,
-            origin_url,
-        ],
-    )
-    return main()
-
-
-def test_validate_refuses_a_plan_for_another_repository(monkeypatch):
-    """
-    The command line refuses what the validator refuses.
-    """
-    another_repository = Repository("another-owner", "another-repository")
-    assert run_validate_for_origin(monkeypatch, another_repository.url) == (
-        ManifestToolsExitCode.INVALID_MANIFEST
+    PlanManifest(path=manifest_path).validate(
+        plan_directory=PlanDirectory(directory=DatasetLocation.PLANS.value)
     )
 
 
-def test_validate_accepts_a_plan_saved_from_its_own_repository(monkeypatch):
+def test_validation_accepts_a_reference_the_plans_directory_resolves(tmp_path):
+    """
+    A reference into a plan the plans directory holds resolves.
+    """
+    validate_against_plans(tmp_path, foreign_reference(ForeignItemId.READY))
+
+
+def test_validation_refuses_a_reference_to_a_plan_the_directory_lacks(tmp_path):
+    """
+    A reference into a plan the plans directory lacks is refused.
+    """
+    with pytest.raises(PlanValidationError):
+        validate_against_plans(
+            tmp_path, foreign_reference(ForeignItemId.READY, FixturePlanId.ABSENT)
+        )
+
+
+# %% PlanManifest.checkout_repository - the repository whose checkout saves a plan
+
+
+def test_a_plan_for_another_repository_is_refused():
+    """
+    A plan for another repository than the saving checkout's is refused.
+    """
+    another_repository = Repository(owner="another-owner", name="another-repository")
+    with pytest.raises(PlanValidationError):
+        PlanManifest(path=DatasetLocation.PLAN.value).validate(
+            checkout_repository=PlanManifest.checkout_repository(
+                origin_url=another_repository.url
+            )
+        )
+
+
+def test_a_plan_saved_from_its_own_repository_is_accepted():
     """
     A clone URL names the same repository as the plan's ``owner/name``.
     """
-    assert run_validate_for_origin(
-        monkeypatch, dataset_plan_repository().clone_url
-    ) == (ManifestToolsExitCode.SUCCESS)
+    PlanManifest(path=DatasetLocation.PLAN.value).validate(
+        checkout_repository=PlanManifest.checkout_repository(
+            origin_url=dataset_plan_repository().clone_url
+        )
+    )
 
 
-def test_validate_refuses_an_origin_naming_no_repository(monkeypatch, tmp_path):
+def test_an_origin_naming_no_repository_is_refused(tmp_path):
     """
     An ``origin`` with no ``owner/name``, such as a local path, leaves nothing to
     compare the plan's repository against, so the plan is not saved.
     """
-    assert run_validate_for_origin(monkeypatch, str(tmp_path)) == (
-        ManifestToolsExitCode.INVALID_MANIFEST
-    )
+    with pytest.raises(PlanValidationError):
+        PlanManifest.checkout_repository(origin_url=str(tmp_path))
 
 
-def test_validate_without_an_origin_checks_no_repository(monkeypatch):
+def test_no_origin_names_no_repository():
     """
     A manifest validated with no save in mind has no ``origin`` to compare against.
     """
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [SCRIPT_NAME, ManifestToolsCommand.VALIDATE, str(DatasetLocation.PLAN.value)],
-    )
-    assert main() == ManifestToolsExitCode.SUCCESS
+    assert PlanManifest.checkout_repository(origin_url=None) is None
 
 
 # %% item - one item's slice of a plan
 
 
 def test_item_summary_holds_the_one_item_and_the_plan_header():
+    """
+    Item summary holds the one item and the plan header.
+    """
     plan = LandedItemsPlan.read()
-    item = plan.item_with_status(ItemStatus.IN_PROGRESS)
-    summary = yaml.safe_load(plan.manifest.item_summary(item))
+    item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
+    summary = yaml.safe_load(plan.manifest.item_summary(item=item))
     assert summary == {
         ManifestKey.IDENTIFIER.key: plan.manifest.identifier,
         ManifestKey.TITLE.key: plan.manifest.content[ManifestKey.TITLE.key],
@@ -381,18 +415,27 @@ def test_item_summary_holds_the_one_item_and_the_plan_header():
 
 
 def test_an_item_the_plan_does_not_track_is_refused():
+    """
+    An item the plan does not track is refused.
+    """
     with pytest.raises(ItemNotTrackedError):
-        LandedItemsPlan.read().manifest.item_named("missing")
+        LandedItemsPlan.read().manifest.item_named(identifier="missing")
 
 
 def test_a_branch_no_item_is_worked_on_is_refused():
+    """
+    A branch no item is worked on is refused.
+    """
     with pytest.raises(ItemNotTrackedError):
-        LandedItemsPlan.read().manifest.item_on_branch("missing")
+        LandedItemsPlan.read().manifest.item_on_branch(branch="missing")
 
 
 def test_main_dispatches_item_by_id(monkeypatch, capsys):
+    """
+    Main dispatches item by id.
+    """
     plan = LandedItemsPlan.read()
-    item = plan.item_with_status(ItemStatus.NOT_STARTED)
+    item = plan.item_with_status(status=ItemStatus.NOT_STARTED)
     monkeypatch.setattr(
         sys,
         "argv",
@@ -405,12 +448,15 @@ def test_main_dispatches_item_by_id(monkeypatch, capsys):
         ],
     )
     assert main() == ManifestToolsExitCode.SUCCESS
-    assert capsys.readouterr().out == plan.manifest.item_summary(item)
+    assert capsys.readouterr().out == plan.manifest.item_summary(item=item)
 
 
 def test_main_dispatches_item_by_branch(monkeypatch, capsys):
+    """
+    Main dispatches item by branch.
+    """
     plan = LandedItemsPlan.read()
-    item = plan.item_with_status(ItemStatus.IN_PROGRESS)
+    item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
     monkeypatch.setattr(
         sys,
         "argv",
@@ -423,7 +469,7 @@ def test_main_dispatches_item_by_branch(monkeypatch, capsys):
         ],
     )
     assert main() == ManifestToolsExitCode.SUCCESS
-    assert capsys.readouterr().out == plan.manifest.item_summary(item)
+    assert capsys.readouterr().out == plan.manifest.item_summary(item=item)
 
 
 # %% usage errors
@@ -462,7 +508,7 @@ def test_item_selected_both_by_id_and_by_branch_is_a_usage_error(monkeypatch):
     """
     An item named both ways could be named as two different items.
     """
-    item = LandedItemsPlan.read().item_with_status(ItemStatus.IN_PROGRESS)
+    item = LandedItemsPlan.read().item_with_status(status=ItemStatus.IN_PROGRESS)
     with pytest.raises(SystemExit) as exited:
         run_item(
             monkeypatch,
@@ -486,125 +532,67 @@ def test_an_unknown_subcommand_is_a_usage_error(monkeypatch):
     assert exited.value.code == ManifestToolsExitCode.USAGE
 
 
-# %% merging a session's save
+# %% PlanManifest.saved_item_identifiers - a save requires a difficulty on a new item
 
 
-def run_merge(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-    session: PlanVersion,
-    latest: PlanVersion,
-) -> ManifestToolsExitCode:
+def validate_as_save(manifest_path: Path, plans_directory: Path) -> None:
     """
-    Run the merge subcommand on the fixture plan as read, *session* and *latest*.
-
-    :return: How the command ended; what it wrote is under ``tmp_path / "output"``.
-    """
-    arguments = [SCRIPT_NAME, ManifestToolsCommand.MERGE]
-    for option, version in (
-        (ManifestToolsOption.READ, read_version()),
-        (ManifestToolsOption.SESSION, session),
-        (ManifestToolsOption.LATEST, latest),
-    ):
-        version.write(tmp_path / option.lstrip("-"))
-        arguments += [option, str(tmp_path / option.lstrip("-"))]
-    arguments += [ManifestToolsOption.OUTPUT, str(tmp_path / "output")]
-    monkeypatch.setattr(sys, "argv", arguments)
-    return main()
-
-
-def test_main_writes_the_merged_plan(monkeypatch, tmp_path: Path):
-    latest = deferred(read_version(), SECOND_ITEM)
-
-    status = run_merge(
-        monkeypatch, tmp_path, blocked(read_version(), FIRST_ITEM), latest
-    )
-
-    assert status == ManifestToolsExitCode.SUCCESS
-    assert PlanVersion.from_directory(tmp_path / "output") == blocked(
-        latest, FIRST_ITEM
-    )
-
-
-def test_main_refuses_an_item_both_writers_changed(monkeypatch, tmp_path: Path):
-    status = run_merge(
-        monkeypatch,
-        tmp_path,
-        blocked(read_version(), FIRST_ITEM),
-        deferred(read_version(), FIRST_ITEM),
-    )
-
-    assert status == ManifestToolsExitCode.CHANGED_SINCE_READ
-    assert not (tmp_path / "output").exists()
-
-
-# %% main - a save requires a recommended model on a new item
-
-
-def run_validate_as_save(
-    monkeypatch, manifest_path: Path, plans_directory: Path
-) -> int:
-    """
-    :param monkeypatch: pytest's monkeypatch fixture.
     :param manifest_path: The manifest about to be saved.
     :param plans_directory: The plans, holding the manifest's saved copy if it has one.
-    :return: The exit status the command line returns.
+    :raises PlanValidationError: If the save would add an item without a difficulty.
     """
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            SCRIPT_NAME,
-            ManifestToolsCommand.VALIDATE,
-            str(manifest_path),
-            ManifestToolsOption.PLANS_DIRECTORY,
-            str(plans_directory),
-            ManifestToolsOption.SAVING,
-        ],
+    manifest = PlanManifest(path=manifest_path)
+    manifest.validate(
+        plan_directory=PlanDirectory(directory=plans_directory),
+        saved_item_identifiers=manifest.saved_item_identifiers(
+            plans_directory=plans_directory
+        ),
     )
-    return main()
 
 
 def write_plan(path: Path, item_identifiers: list[str]) -> Path:
     """
     :param path: The manifest to write.
-    :param item_identifiers: The items it holds, none with a recommended model.
+    :param item_identifiers: The items it holds, none with a difficulty.
     :return: *path*.
     """
-    items = [manifest_item(item, recommended_model=None) for item in item_identifiers]
+    items = [manifest_item(item, difficulty=None) for item in item_identifiers]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump(minimal_plan(items=items)), encoding="utf-8")
     return path
 
 
-def test_a_save_refuses_a_new_item_without_a_recommended_model(monkeypatch, tmp_path):
+def test_a_save_refuses_a_new_item_without_a_difficulty(tmp_path):
+    """
+    An item the saved copy lacks needs a difficulty to be saved.
+    """
     plan_identifier = minimal_plan()[ManifestKey.IDENTIFIER.key]
     plans = tmp_path / "plans"
     write_plan(plans / plan_identifier / PlanDocument.MANIFEST, ["old"])
     saving = write_plan(tmp_path / PlanDocument.MANIFEST, ["old", "new"])
 
-    assert run_validate_as_save(monkeypatch, saving, plans) == (
-        ManifestToolsExitCode.INVALID_MANIFEST
-    )
+    with pytest.raises(PlanValidationError):
+        validate_as_save(saving, plans)
 
 
-def test_a_save_accepts_items_the_saved_plan_already_holds(monkeypatch, tmp_path):
+def test_a_save_accepts_items_the_saved_plan_already_holds(tmp_path):
+    """
+    An item the saved copy already holds is saved without a difficulty.
+    """
     plan_identifier = minimal_plan()[ManifestKey.IDENTIFIER.key]
     plans = tmp_path / "plans"
     write_plan(plans / plan_identifier / PlanDocument.MANIFEST, ["old"])
     saving = write_plan(tmp_path / PlanDocument.MANIFEST, ["old"])
 
-    assert run_validate_as_save(monkeypatch, saving, plans) == (
-        ManifestToolsExitCode.SUCCESS
-    )
+    validate_as_save(saving, plans)
 
 
-def test_a_save_of_a_new_plan_refuses_items_without_a_recommended_model(
-    monkeypatch, tmp_path
-):
+def test_a_save_of_a_new_plan_refuses_items_without_a_difficulty(tmp_path):
+    """
+    Every item of a plan not saved before needs a difficulty.
+    """
     saving = write_plan(tmp_path / PlanDocument.MANIFEST, ["new"])
     (tmp_path / "plans").mkdir()
 
-    assert run_validate_as_save(monkeypatch, saving, tmp_path / "plans") == (
-        ManifestToolsExitCode.INVALID_MANIFEST
-    )
+    with pytest.raises(PlanValidationError):
+        validate_as_save(saving, tmp_path / "plans")

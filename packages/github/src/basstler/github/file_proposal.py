@@ -39,7 +39,7 @@ class RepositoryFile(GitObject, EncodedContent):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileRead(RepositoryRead[RepositoryFile]):
     """
     Reads one file of a repository at one revision.
@@ -58,7 +58,7 @@ class FileRead(RepositoryRead[RepositoryFile]):
     @property
     def path(self) -> str:
         return self.repository.contents_path(
-            self.file_path_from_repository_root, self.revision
+            file_path=self.file_path_from_repository_root, revision=self.revision
         )
 
 
@@ -97,10 +97,12 @@ class FileWrite(ResourceWrite[RepositoryFile], EncodedContent):
 
     @property
     def path(self) -> str:
-        return self.repository.contents_path(self.file_path_from_repository_root)
+        return self.repository.contents_path(
+            file_path=self.file_path_from_repository_root
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileCommit:
     """
     One file's whole content, committed to a branch of a repository.
@@ -126,16 +128,18 @@ class FileCommit:
     The commit's message.
     """
 
-    def read_at(self, revision: str) -> FileRead:
+    def read_at(self, *, revision: str) -> FileRead:
         """
         :param revision: The branch or commit to read the file at.
         :return: The read of the file there.
         """
         return FileRead(
-            self.branch.repository, self.file_path_from_repository_root, revision
+            repository=self.branch.repository,
+            file_path_from_repository_root=self.file_path_from_repository_root,
+            revision=revision,
         )
 
-    def write_replacing(self, current: RepositoryFile | None) -> FileWrite:
+    def write_replacing(self, *, current: RepositoryFile | None) -> FileWrite:
         """
         :param current: The file on :attr:`branch` now, ``None`` when there is none.
         :return: The write making the file hold :attr:`text`.
@@ -144,7 +148,7 @@ class FileCommit:
             repository=self.branch.repository,
             file_path_from_repository_root=self.file_path_from_repository_root,
             message=self.message,
-            content=EncodedContent.encode(self.text),
+            content=EncodedContent.encode(text=self.text),
             branch=self.branch,
             replaced_object_hash=None if current is None else current.object_hash,
         )
@@ -175,7 +179,7 @@ class ExistingBranch(BranchReference):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BranchReferenceRead(RepositoryRead[ExistingBranch]):
     """
     Reads where one branch of a repository points.
@@ -188,7 +192,7 @@ class BranchReferenceRead(RepositoryRead[ExistingBranch]):
 
     @property
     def path(self) -> str:
-        return self.repository.branch_reference_path(self.branch)
+        return self.repository.branch_reference_path(branch=self.branch)
 
 
 class NewBranch(RepositoryWrite, BranchReference):
@@ -213,7 +217,7 @@ class NewBranch(RepositoryWrite, BranchReference):
 # %% proposing the file
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProposalOutcome:
     """
     What proposing a file came to.
@@ -247,7 +251,7 @@ class ProposalOutcome:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileProposal:
     """
     One file proposed for a repository's default branch: committed to a branch of its
@@ -279,10 +283,10 @@ class FileProposal:
         opened ready to merge.
         """
         return NewPullRequest(
-            self.base,
-            self.commit.branch,
-            self.commit.message,
-            self.description,
+            base=self.base,
+            head=self.commit.branch,
+            title=self.commit.message,
+            body=self.description,
             draft=False,
         )
 
@@ -292,14 +296,16 @@ class FileProposal:
         The form opening :attr:`opening`, with its title and description filled in.
         """
         opening = self.opening
-        return PullRequestForm(opening.base, opening.head, opening.title, opening.body)
+        return PullRequestForm(
+            base=opening.base, head=opening.head, title=opening.title, body=opening.body
+        )
 
     @property
     def open_pull_requests_path(self) -> str:
         """
         The REST path listing every open pull request on the base's repository.
         """
-        return PullRequestListState.OPEN.path_on(self.base.repository)
+        return PullRequestListState.OPEN.path_on(repository=self.base.repository)
 
     @property
     def open_from_branch_path(self) -> str:
@@ -307,9 +313,9 @@ class FileProposal:
         The REST path listing the open pull requests from the commit's branch into
         :attr:`base`.
         """
-        return PullRequestListState.OPEN.path_between(self.opening)
+        return PullRequestListState.OPEN.path_between(ends=self.opening)
 
-    def propose(self, client: GitHubAttemptClient) -> ProposalOutcome:
+    def propose(self, *, client: GitHubAttemptClient) -> ProposalOutcome:
         """
         Find an open pull request carrying the file, else put the file on the commit's
         branch and open a pull request for it, unless one is open already.
@@ -317,25 +323,27 @@ class FileProposal:
         :param client: Reads and writes both repositories.
         :return: The pull request, or why none could be opened.
         """
-        carrying = self._pull_request_carrying(client)
+        carrying = self._pull_request_carrying(client=client)
         if carrying is not None:
             merges_into = carrying.base
             return ProposalOutcome(
-                carrying,
+                pull_request=carrying,
                 merges_into=None if merges_into.name == self.base.name else merges_into,
             )
-        from_branch = client.attempt_get(self.open_from_branch_path)
+        from_branch = client.attempt_get(path=self.open_from_branch_path)
         failed = (
             from_branch if from_branch.failure is not None else None
-        ) or self._put_on_branch(client)
+        ) or self._put_on_branch(client=client)
         if failed is not None:
             return ProposalOutcome(failure=failed.failure)
         if from_branch.body:
-            return ProposalOutcome(PullRequestPage.from_json(from_branch.body[0]))
-        return self._open_pull_request(client)
+            return ProposalOutcome(
+                pull_request=PullRequestPage.from_json(data=from_branch.body[0])
+            )
+        return self._open_pull_request(client=client)
 
     def _pull_request_carrying(
-        self, client: GitHubAttemptClient
+        self, *, client: GitHubAttemptClient
     ) -> RestPullRequestSummary | None:
         """
         :param client: Reads the repository.
@@ -343,14 +351,14 @@ class FileProposal:
             head holds the file with this content and which is not stacked on another
             such pull request, ``None`` when none does or they cannot be read.
         """
-        listed = client.attempt_get(self.open_pull_requests_path)
+        listed = client.attempt_get(path=self.open_pull_requests_path)
         if listed.failure is not None:
             return None
         carrying = [
             pull_request
-            for pull_request in map(RestPullRequestSummary.from_json, listed.body)
+            for pull_request in RestPullRequestSummary.from_listing(entries=listed.body)
             if pull_request.head.name != self.commit.branch.name
-            and self._held_by(client, pull_request)
+            and self._held_by(client=client, pull_request=pull_request)
         ]
         heads = {pull_request.head.name for pull_request in carrying}
         lowest = [
@@ -361,7 +369,7 @@ class FileProposal:
         return lowest[0] if lowest else None
 
     def _held_by(
-        self, client: GitHubAttemptClient, pull_request: RestPullRequestSummary
+        self, *, client: GitHubAttemptClient, pull_request: RestPullRequestSummary
     ) -> bool:
         """
         :param client: Reads the repository.
@@ -369,22 +377,22 @@ class FileProposal:
         :return: Whether its head holds the file with this content.
         """
         held = FileRead(
-            self.base.repository,
-            self.commit.file_path_from_repository_root,
-            pull_request.head.commit,
-        ).attempt(client)
+            repository=self.base.repository,
+            file_path_from_repository_root=self.commit.file_path_from_repository_root,
+            revision=pull_request.head.commit,
+        ).attempt(client=client)
         return held.resource is not None and held.resource.text == self.commit.text
 
-    def _put_on_branch(self, client: GitHubAttemptClient) -> GitHubResponse | None:
+    def _put_on_branch(self, *, client: GitHubAttemptClient) -> GitHubResponse | None:
         """
         Start the commit's branch when it does not exist, then commit the file to it.
 
         :param client: Reads and writes the repository carrying the branch.
         :return: The answer that failed, ``None`` once the branch holds the file.
         """
-        return self._create_branch(client) or self._write_file(client)
+        return self._create_branch(client=client) or self._write_file(client=client)
 
-    def _create_branch(self, client: GitHubAttemptClient) -> GitHubResponse | None:
+    def _create_branch(self, *, client: GitHubAttemptClient) -> GitHubResponse | None:
         """
         Start the commit's branch at :attr:`base`'s head when it does not exist.
 
@@ -392,16 +400,20 @@ class FileProposal:
         :return: The answer that failed, ``None`` when the branch exists now.
         """
         carrier = self.commit.branch.repository
-        existing = BranchReferenceRead(carrier, self.commit.branch).attempt(client)
+        existing = BranchReferenceRead(
+            repository=carrier, branch=self.commit.branch
+        ).attempt(client=client)
         if existing.resource is not None:
             return None
         if not existing.response.is_not_found:
             return existing.response
-        base = BranchReferenceRead(self.base.repository, self.base).attempt(client)
+        base = BranchReferenceRead(
+            repository=self.base.repository, branch=self.base
+        ).attempt(client=client)
         if base.resource is None:
             return base.response
         created = client.attempt_send(
-            NewBranch(
+            write=NewBranch(
                 repository=carrier,
                 branch=self.commit.branch,
                 start_commit=base.resource.target.object_hash,
@@ -409,32 +421,38 @@ class FileProposal:
         )
         return created if created.failure is not None else None
 
-    def _write_file(self, client: GitHubAttemptClient) -> GitHubResponse | None:
+    def _write_file(self, *, client: GitHubAttemptClient) -> GitHubResponse | None:
         """
         Commit the file to the commit's branch unless it holds this content already.
 
         :param client: Reads and writes the repository carrying the branch.
         :return: The answer that failed, ``None`` when the branch holds the file now.
         """
-        existing = self.commit.read_at(self.commit.branch.name).attempt(client)
+        existing = self.commit.read_at(revision=self.commit.branch.name).attempt(
+            client=client
+        )
         if existing.resource is None and not existing.response.is_not_found:
             return existing.response
         if existing.resource is not None and existing.resource.text == self.commit.text:
             return None
-        written = client.attempt_send(self.commit.write_replacing(existing.resource))
+        written = client.attempt_send(
+            write=self.commit.write_replacing(current=existing.resource)
+        )
         return written if written.failure is not None else None
 
-    def _open_pull_request(self, client: GitHubAttemptClient) -> ProposalOutcome:
+    def _open_pull_request(self, *, client: GitHubAttemptClient) -> ProposalOutcome:
         """
         :param client: Opens pull requests on the base's repository.
         :return: The pull request opened, or the form that opens it when GitHub
             refuses.
         """
-        opened = client.attempt_send(self.opening)
+        opened = client.attempt_send(write=self.opening)
         if opened.failure is not None:
             link = self.form.link
             return ProposalOutcome(
                 failure=opened.failure,
                 form_url="" if link is None else link.url,
             )
-        return ProposalOutcome(PullRequestPage.from_json(opened.body), opened_now=True)
+        return ProposalOutcome(
+            pull_request=PullRequestPage.from_json(data=opened.body), opened_now=True
+        )

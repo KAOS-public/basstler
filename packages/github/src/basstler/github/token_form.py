@@ -65,7 +65,7 @@ class RepositoryPermission(UrlQueryParameter):
 # %% the filled-in form
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FineGrainedTokenForm(PrefilledForm):
     """
     The form with a token's name, description, owner and permissions filled in; the
@@ -111,7 +111,7 @@ class FineGrainedTokenForm(PrefilledForm):
 # %% one token for several jobs
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TokenUse:
     """
     One job a person's fine-grained token does, and the secret it is stored as.
@@ -150,7 +150,7 @@ class TokenUse:
         return self.repositories[0].owner
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StoredSecret(HasRepository):
     """
     One Actions secret a token is stored as, on one repository.
@@ -162,7 +162,7 @@ class StoredSecret(HasRepository):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SharedToken(TemplatePage):
     """
     One fine-grained token doing several jobs on one owner's repositories.
@@ -181,6 +181,7 @@ class SharedToken(TemplatePage):
     @classmethod
     def from_requested_use(
         cls,
+        *,
         name: str,
         requested_use: TokenUse,
         candidate_uses: tuple[TokenUse, ...] = (),
@@ -193,8 +194,8 @@ class SharedToken(TemplatePage):
             with it.
         """
         return cls(
-            name,
-            (
+            name=name,
+            uses=(
                 requested_use,
                 *(
                     use
@@ -216,7 +217,7 @@ class SharedToken(TemplatePage):
         """
         permissions = {
             permission: PermissionLevel.broadest(
-                [
+                levels=[
                     use.permissions[permission]
                     for use in self.uses
                     if permission in use.permissions
@@ -226,10 +227,10 @@ class SharedToken(TemplatePage):
             for permission in use.permissions
         }
         return FineGrainedTokenForm(
-            self.name,
-            self.description,
-            self.uses[0].resource_owner,
-            permissions,
+            name=self.name,
+            description=self.description,
+            resource_owner=self.uses[0].resource_owner,
+            permissions=permissions,
         )
 
     @property
@@ -287,7 +288,7 @@ class SharedToken(TemplatePage):
 # %% the steps only the user can take
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TokenStep(UserStep, ABC):
     """
     A step of creating or storing a shared token, which may have been taken before.
@@ -311,7 +312,7 @@ class TokenStep(UserStep, ABC):
         return "unless it is stored already, " if self.may_be_done else ""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CreateToken(TokenStep):
     """
     Creating the token from its filled-in form.
@@ -333,7 +334,7 @@ class CreateToken(TokenStep):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StoreToken(TokenStep):
     """
     Storing the token as every secret its jobs read.
@@ -357,4 +358,5 @@ class StoreToken(TokenStep):
 
     @property
     def command(self) -> str | None:
+        """:attr:`UserStep.command`: the command storing the token."""
         return self.token.store_command

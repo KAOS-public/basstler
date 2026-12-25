@@ -9,6 +9,7 @@ from pathlib import Path
 from basstler.locations import (
     INSTALLED_PACKAGE,
     BasstlerRepositoryFile,
+    BasstlerRepositoryLocation,
     PathEnumeration,
     RepositoryStateFile,
     RepositoryStateLocation,
@@ -24,21 +25,21 @@ class ReviewTriageLocation(PathEnumeration):
     """
 
     MARK_FILE_AS_VIEWED = INSTALLED_PACKAGE.shipped(
-        Path("review_triage") / "mark_file_as_viewed.graphql"
+        path=Path("review_triage") / "mark_file_as_viewed.graphql"
     )
     """
     The GraphQL mutation marking one file of a pull request viewed.
     """
 
     REPORT_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "review_triage_report.md.jinja"
+        path=ShippedPath.TEMPLATES / "review_triage_report.md.jinja"
     )
     """
     The Markdown report of which files of a pull request need review.
     """
 
     PULL_REQUEST_FILES = INSTALLED_PACKAGE.shipped(
-        Path("review_triage") / "pull_request_files.graphql"
+        path=Path("review_triage") / "pull_request_files.graphql"
     )
     """
     The GraphQL query reading one page of the files GitHub lists in a pull request,
@@ -46,14 +47,14 @@ class ReviewTriageLocation(PathEnumeration):
     """
 
     MARK_VIEWED_SETUP_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "review_triage_mark_viewed_setup.md.jinja"
+        path=ShippedPath.TEMPLATES / "review_triage_mark_viewed_setup.md.jinja"
     )
     """
     The report of setting a repository's Actions up to mark files viewed.
     """
 
     MARK_VIEWED_CALLER_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "review_triage_mark_viewed_caller.yml"
+        path=ShippedPath.TEMPLATES / "review_triage_mark_viewed_caller.yml"
     )
     """
     The workflow installed on a user's repository that calls basstler's reusable
@@ -89,7 +90,7 @@ class ReviewTriageRepositoryLocation(BasstlerRepositoryFile):
     The files of basstler's own repository the review triage names.
     """
 
-    README = Path("docs") / "review-triage" / "README.md"
+    README = BasstlerRepositoryLocation.DOCUMENTATION / "review-triage" / "README.md"
     """
     How to use the review triage and set up marking files viewed.
     """

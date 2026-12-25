@@ -12,12 +12,110 @@ from collections.abc import Callable
 from types import TracebackType
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 from basstler.directory_tree import DirectoryTree
-from basstler.json_model import ValidatedJSONModel
+from basstler.json_model import JSONSerializable, ValidatedJSONModel
 from basstler.plan_site.locations import LocalBuildLocation
 from basstler.text_file import TextFile
+
+# %% the markup every locally served page carries
+
+
+class LocalBuildAttribute(StrEnum):
+    """
+    The data attributes of the build status the local server puts on every page.
+    """
+
+    REBUILD_FORM = "data-local-rebuild"
+    """
+    On the form that asks the server to build the site anew.
+    """
+
+    SERVED_BUILD = "data-served-build"
+    """
+    On the form of a page served while rebuilding: the build it was served from, as
+    :attr:`LocalBuildStateField.SERVED_BUILD` names it.
+    """
+
+    STATE_PATH = "data-build-state-path"
+    """
+    On the same form: where the page reads the :class:`LocalBuildState`.
+    """
+
+    POLL_MILLISECONDS = "data-poll-milliseconds"
+    """
+    On the same form: how long the page waits between two reads of the build's state.
+    """
+
+    REBUILDING_NOTE = "data-rebuilding-note"
+    """
+    On the note saying the site is rebuilding.
+    """
+
+    EARLIER_FAILURE = "data-earlier-failure"
+    """
+    On the alert saying why the build before the one a page waits for failed.
+    """
+
+    REBUILD_FAILURE = "data-rebuild-failure"
+    """
+    On the hidden alert a page fills with why the rebuild it waited for failed.
+    """
+
+
+class LocalBuildStateField(StrEnum):
+    """
+    The keys of a :class:`LocalBuildState` as the server sends it to a page.
+    """
+
+    SERVED_BUILD = "served_build"
+    """
+    The served build, ``null`` before one succeeded.
+    """
+
+    REBUILDING = "rebuilding"
+    """
+    Whether a rebuild is running.
+    """
+
+    FAILURE = "failure"
+    """
+    Why the last build failed, ``null`` when it succeeded.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class LocalBuildState(JSONSerializable):
+    """
+    Which build a site serves and whether a newer one is being made, as a page waiting
+    for a rebuild reads it.
+    """
+
+    served_build: str | None
+    """
+    The name of the served build's directory, ``None`` before one succeeded.
+    """
+
+    rebuilding: bool
+    """
+    Whether a rebuild is running.
+    """
+
+    failure: str | None
+    """
+    Why the last build failed, ``None`` when it succeeded.
+    """
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            LocalBuildStateField.SERVED_BUILD: self.served_build,
+            LocalBuildStateField.REBUILDING: self.rebuilding,
+            LocalBuildStateField.FAILURE: self.failure,
+        }
+
 
 # %% building
 
@@ -28,7 +126,7 @@ class SiteBuild(ABC):
     """
 
     @abstractmethod
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         """
         :param output: The directory to write the site into, which does not exist.
         :return: ``None`` on success, otherwise why the build failed.
@@ -54,14 +152,14 @@ class RecordedBuild(ValidatedJSONModel):
     """
 
     @staticmethod
-    def directory_name(number: int) -> str:
+    def directory_name(*, number: int) -> str:
         """
         :return: The name of the directory build *number* is written into.
         """
         return f"build-{number}"
 
     @classmethod
-    def read(cls, directory: Path) -> RecordedBuild | None:
+    def read(cls, *, directory: Path) -> RecordedBuild | None:
         """
         :param directory: The directory holding the builds.
         :return: The build recorded there, ``None`` when none is or its directory is
@@ -70,25 +168,25 @@ class RecordedBuild(ValidatedJSONModel):
         record = directory / LocalBuildLocation.RECORDED_BUILD
         if not record.is_file():
             return None
-        recorded = cls.from_json(json.loads(TextFile(record).read()))
-        if not (directory / cls.directory_name(recorded.number)).is_dir():
+        recorded = cls.from_json(data=json.loads(TextFile(path=record).read()))
+        if not (directory / cls.directory_name(number=recorded.number)).is_dir():
             return None
         return recorded
 
-    def write(self, directory: Path) -> None:
+    def write(self, *, directory: Path) -> None:
         """
         Record this build in *directory*, replacing the earlier record only once the
         new one is whole.
         """
         unfinished = directory / LocalBuildLocation.UNFINISHED_RECORD
-        TextFile(unfinished).write(json.dumps(self.to_json()))
+        TextFile(path=unfinished).write(text=json.dumps(self.to_json()))
         os.replace(unfinished, directory / LocalBuildLocation.RECORDED_BUILD)
 
 
 # %% the current build
 
 
-@dataclass
+@dataclass(kw_only=True)
 class LocalSite:
     """
     The latest successful build, and why a later one failed.
@@ -115,7 +213,9 @@ class LocalSite:
     """
 
     start_rebuild: Callable[[Callable[[], None]], None] = field(
-        default_factory=lambda: LocalSite.start_in_a_thread
+        default_factory=lambda: (
+            lambda rebuild: LocalSite.start_in_a_thread(rebuild=rebuild)
+        )
     )
     """
     Starts a rebuild without waiting for it to finish.
@@ -168,10 +268,24 @@ class LocalSite:
     """
 
     def __post_init__(self) -> None:
+        """Start idle, with no rebuild running."""
         self.idle.set()
 
+    @property
+    def state(self) -> LocalBuildState:
+        """
+        The build served now, and whether a newer one is being made.
+        """
+        with self.state_lock:
+            served_build = None if self.current is None else self.current.name
+            return LocalBuildState(
+                served_build=served_build,
+                rebuilding=self.rebuilding,
+                failure=self.failure,
+            )
+
     @staticmethod
-    def start_in_a_thread(rebuild: Callable[[], None]) -> None:
+    def start_in_a_thread(*, rebuild: Callable[[], None]) -> None:
         """
         Run *rebuild* on a thread of its own, which never keeps the process alive.
         """
@@ -191,10 +305,10 @@ class LocalSite:
         every other directory it left.
         """
         self.directory.mkdir(parents=True, exist_ok=True)
-        recorded = RecordedBuild.read(self.directory)
+        recorded = RecordedBuild.read(directory=self.directory)
         if recorded is not None:
             self.current = self.directory / RecordedBuild.directory_name(
-                recorded.number
+                number=recorded.number
             )
             self.built_at = self.attempted_at = recorded.built_at
             self.attempts = recorded.number
@@ -236,7 +350,7 @@ class LocalSite:
         :meth:`refresh`, then mark the rebuild :meth:`refresh_in_background` started as
         finished, however it ended.
         """
-        with BackgroundRebuild(self):
+        with BackgroundRebuild(site=self):
             self.refresh()
 
     def refresh(self) -> None:
@@ -254,14 +368,16 @@ class LocalSite:
         """
         self.attempted_at = self.clock()
         self.attempts += 1
-        output = self.directory / RecordedBuild.directory_name(self.attempts)
-        self.failure = self.site_build.build(output)
+        output = self.directory / RecordedBuild.directory_name(number=self.attempts)
+        self.failure = self.site_build.build(output=output)
         if self.failure is not None:
-            DirectoryTree(output).remove()
+            DirectoryTree(root=output).remove()
             return
         previous, self.current = self.current, output
         self.built_at = self.attempted_at
-        RecordedBuild(self.attempts, self.built_at).write(self.directory)
+        RecordedBuild(number=self.attempts, built_at=self.built_at).write(
+            directory=self.directory
+        )
         # The previous build stays for requests still reading it.
         self.remove_builds_except(previous, self.current)
 
@@ -271,10 +387,10 @@ class LocalSite:
         """
         for build in self.directory.iterdir():
             if build.is_dir() and build not in kept:
-                DirectoryTree(build).remove()
+                DirectoryTree(root=build).remove()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BackgroundRebuild:
     """
     The rebuild :meth:`LocalSite.refresh_in_background` started, which marks its site

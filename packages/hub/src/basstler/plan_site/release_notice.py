@@ -7,13 +7,15 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 from datetime import timedelta
+from pathlib import Path
 
 from basstler.github.release_version import PublishedReleases, ReleaseVersion
+from basstler.setup.plugin_updates import SessionPluginRecord
 
 # %% the notice
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReleaseNotice:
     """
     The release serving the site, and the newest one seen published.
@@ -39,6 +41,11 @@ class ReleaseNotice:
     The newest release the last check read, ``None`` before one read any.
     """
 
+    plugin_record: Path | None = None
+    """
+    Where sessions record the plugin they run, ``None`` to tell nothing of it.
+    """
+
     @property
     def newer_release(self) -> ReleaseVersion | None:
         """
@@ -49,6 +56,30 @@ class ReleaseNotice:
         if self.newest_published <= self.served_release:
             return None
         return self.newest_published
+
+    @property
+    def session_plugin(self) -> SessionPluginRecord | None:
+        """
+        The plugin the last session ran, ``None`` when none is recorded.
+        """
+        if self.plugin_record is None:
+            return None
+        return SessionPluginRecord.read(path=self.plugin_record)
+
+    def plugin_behind(
+        self, *, release: ReleaseVersion | None
+    ) -> SessionPluginRecord | None:
+        """
+        :param release: A release the site runs or may update to.
+        :return: The plugin the last session ran when its release is older than
+            *release*, ``None`` otherwise or when none is recorded.
+        """
+        plugin = self.session_plugin
+        if release is None or plugin is None or plugin.release is None:
+            return None
+        if plugin.release >= release:
+            return None
+        return plugin
 
     def check(self) -> None:
         """

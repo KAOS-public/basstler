@@ -90,7 +90,7 @@ the files are called.
 ## 5. Check whether a covering plan still has room
 
 A plan whose `description` covers the work also needs room. For each such plan
-from step 2, count its current items against `Measure.ITEM_COUNT`
+from step 2, count its current items against `DocumentMeasure.ITEM_COUNT`
 (`plan/size_limits.py`):
 
 ```bash
@@ -143,12 +143,15 @@ the plan's `tracking_issue` — `${PLANS_DIR}/README.md`'s "Proposing structural
 changes" section governs. Either way the proposal ends with `save-plan.sh`
 in the same turn, whose push rebuilds the plan's page on the plan site.
 
-**If the outcome is a new item**, invoke the `plan-recommend-models` skill (`Skill` tool) for the item to get the `recommended_model`
-its difficulty calls for, and pass it as
-`--recommended-model <alias>`, which `record` requires for a new item. The `record` operation of
+**If the outcome is a new item**, invoke the `plan-recommend-models` skill (`Skill` tool) for the item to get its `difficulty`,
+and pass it as
+`--difficulty <difficulty>`, which `record` requires for a new item. The `record` operation of
 `"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap` writes its `plan.yaml` entry and `roadmap.md` section and runs the save
 for you — `record` only, never `open`, which creates the branch and pull request
-this skill does not.
+this skill does not. When the conversation fetched and discussed pages the work should be
+checked against, pass them as `--sources <file>` to the same `record`
+([`plan-schema.md`](../plan-create/plan-schema.md)'s "Sources"); never add a page that
+was not fetched and read.
 
 Flag explicitly, never silently paper over:
 

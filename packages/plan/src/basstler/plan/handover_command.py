@@ -24,9 +24,10 @@ from basstler.plan.handover_continuation import HandoverImport
 from basstler.plan.handover_options import PlanHandoverCommand, PlanHandoverOption
 from basstler.plan.handover_originals import SenderOriginalPullRequests
 from basstler.plan.handover_pull_request import HandoverOffer, HandoverPullRequests
+from basstler.plan.model import HandoverRecord
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -60,6 +61,9 @@ def export_plans(
     without_dependencies: Annotated[
         bool, Parameter(name=PlanHandoverOption.WITHOUT_DEPENDENCIES)
     ] = False,
+    receiver_login: Annotated[
+        str | None, Parameter(name=PlanHandoverOption.RECEIVER_LOGIN)
+    ] = None,
 ) -> PlanHandoverExitCode:
     """
     Write plans of this repository's notes branch, their items' progress notes and the
@@ -69,6 +73,8 @@ def export_plans(
     :param output: The directory to write, created if missing.
     :param without_dependencies: Hand the plans over without the plans they depend on,
         recording those dependencies as external ones.
+    :param receiver_login: The receiver's GitHub login, recorded on the plans, which
+        leaves them out of the ranking; nothing is recorded when not given.
     :raises PlanOutsideHandoverError: If a plan depends on a plan not named and
         *without_dependencies* is not given.
     """
@@ -77,7 +83,12 @@ def export_plans(
         plan_identifiers=plans,
         leaves_out_dependencies=without_dependencies,
     )
-    handover.write(output)
+    handover.write(directory=output)
+    if receiver_login is not None:
+        handover.record_on_notes_branch(
+            project_root=Path.cwd(),
+            record=HandoverRecord(receiver_login=receiver_login),
+        )
     logger.info(
         f"Handed over {len(handover.plans)} plans with "
         f"{sum(len(plan.manifest.items) for plan in handover.plans)} items and "
@@ -112,7 +123,9 @@ def offer_plans(
         fork, or this one if they push to it.
     :param base: The branch the pull request is opened against; the repository's
         default branch when not given.
-    :param receiver_login: The receiver's GitHub login, mentioned in the pull request.
+    :param receiver_login: The receiver's GitHub login, mentioned in the pull request
+        and recorded on the plans as their receiver; the receiver repository's owner is
+        recorded when not given.
     :param close_pull_requests: Close the open pull requests of the plans' underway
         items on this repository, which the receiver continues on theirs.
     :param without_dependencies: Hand the plans over without the plans they depend on,
@@ -122,32 +135,35 @@ def offer_plans(
     """
     project_root = Path.cwd()
     client = GitHubRestClient()
-    git = GitCommandRunner(project_root)
+    git = GitCommandRunner(working_directory=project_root)
     if base is None:
-        details = RepositoryDetailsRead(receiver_repository)
-        base = details.parse(client.get(details.path)).default_branch.name
+        details = RepositoryDetailsRead(repository=receiver_repository)
+        base = details.parse(body=client.get(path=details.path)).default_branch.name
     handover = PlanHandover.from_notes_branch(
         project_root=project_root,
         plan_identifiers=plans,
         leaves_out_dependencies=without_dependencies,
     )
-    offered = HandoverOffer(
+    offer = HandoverOffer(
         handover=handover,
-        base=Branch(receiver_repository, base),
+        base=Branch(repository=receiver_repository, name=base),
         receiver_login=receiver_login,
         git=git,
-    ).push_and_open_pull_request(client=client)
+    )
+    offered = offer.push_and_open_pull_request(client=client)
     logger.info(f"Offered the plans in {offered.url}.")
-    if not close_pull_requests:
-        return PlanHandoverExitCode.SUCCESS
-    closed = SenderOriginalPullRequests(
-        handover=handover,
-        receiver_repository=receiver_repository,
-        git=git,
-        client=client,
-    ).close_open_originals(handover_pull_request=offered)
-    for original in closed:
-        logger.info(f"Closed {original.url}.")
+    if close_pull_requests:
+        closed = SenderOriginalPullRequests(
+            handover=handover,
+            receiver_repository=receiver_repository,
+            git=git,
+            client=client,
+        ).close_open_originals(handover_pull_request=offered)
+        for original in closed:
+            logger.info(f"Closed {original.url}.")
+    handover.record_on_notes_branch(
+        project_root=project_root, record=offer.handover_record(offered=offered)
+    )
     return PlanHandoverExitCode.SUCCESS
 
 
@@ -175,7 +191,7 @@ def delete_branches(
             project_root=project_root, plan_identifiers=plans
         ),
         receiver_repository=receiver_repository,
-        git=GitCommandRunner(project_root),
+        git=GitCommandRunner(working_directory=project_root),
         client=GitHubRestClient(),
     ).delete_continued_branches()
     for original in deletions.deleted:
@@ -257,10 +273,12 @@ def import_plans(
         continues_underway_work=not leave_underway_work,
     )
     if directory is not None:
-        taken_over = [importing.save(PlanHandover.from_directory(directory))]
+        taken_over = [
+            importing.save(handover=PlanHandover.from_directory(directory=directory))
+        ]
     else:
         taken_over = HandoverPullRequests(
-            git=GitCommandRunner(importing.project_root)
+            git=GitCommandRunner(working_directory=importing.project_root)
         ).import_and_close(
             importing=importing,
             requested_number=pull_request,

@@ -7,14 +7,20 @@ from __future__ import annotations
 import json
 import subprocess
 
+import yaml
+
 from basstler.plan.item_bootstrap.commands import BootstrapCommand
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode, ReportKey
 from basstler.plan.model_alias import ModelAlias
+from basstler.plan.difficulty import ItemDifficulty
+from basstler.plan.work_classification import WorkKind
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
+    PlanItem,
 )
 
+from basstler_testing.manifest_builders import ITEM_SOURCE
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 from .bootstrap_scenario import (
@@ -75,7 +81,9 @@ def record_arguments(plan: str = PLAN_IDENTIFIER, *extra: str) -> list[str]:
 def test_the_record_subcommand_reports_status_and_exit_code_first(
     bootstrap_repository: ScratchRepository,
 ):
-
+    """
+    The record subcommand reports status and exit code first.
+    """
     result = run_bootstrap(bootstrap_repository, *record_arguments())
 
     assert result.returncode == 0, result.stderr
@@ -87,28 +95,138 @@ def test_the_record_subcommand_reports_status_and_exit_code_first(
     assert report[ReportKey.EXIT_CODE] == PlanItemBootstrapExitCode.SUCCESS
 
 
-def test_the_record_subcommand_writes_the_recommended_model_it_is_given(
+def test_the_record_subcommand_writes_the_difficulty_it_is_given(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    ``--difficulty`` reaches the item's manifest entry.
+    """
     result = run_bootstrap(
         bootstrap_repository,
         *record_arguments(
-            PLAN_IDENTIFIER, "--recommended-model", ModelAlias.SONNET.value
+            PLAN_IDENTIFIER, "--difficulty", ItemDifficulty.INTRICATE.value
         ),
     )
 
     assert result.returncode == 0, result.stderr
     assert (
-        published_items(bootstrap_repository)[EXISTING_ITEM][
-            ManifestKey.RECOMMENDED_MODEL.key
-        ]
-        == ModelAlias.SONNET
+        published_items(bootstrap_repository)[EXISTING_ITEM][ManifestKey.DIFFICULTY.key]
+        == ItemDifficulty.INTRICATE
     )
+
+
+def test_the_record_subcommand_writes_a_recommended_model_as_the_difficulty_it_stood_for(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    ``--recommended-model`` still works for a caller written before items had a
+    difficulty.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        *record_arguments(
+            PLAN_IDENTIFIER, "--recommended-model", ModelAlias.OPUS.value
+        ),
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert published_items(bootstrap_repository)[EXISTING_ITEM][
+        ManifestKey.DIFFICULTY.key
+    ] == ItemDifficulty.from_recommended_model(recommended_model=ModelAlias.OPUS)
+
+
+def test_the_record_subcommand_refuses_a_difficulty_together_with_a_recommended_model(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The two flags set the same key, so giving both is a usage error.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        *record_arguments(
+            PLAN_IDENTIFIER,
+            "--difficulty",
+            ItemDifficulty.ROUTINE.value,
+            "--recommended-model",
+            ModelAlias.SONNET.value,
+        ),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.USAGE
+
+
+def test_the_record_subcommand_refuses_a_difficulty_that_is_no_level(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A difficulty outside the five levels is a usage error, not a value to write.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        *record_arguments(PLAN_IDENTIFIER, "--difficulty", "hard"),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.USAGE
+
+
+def test_the_record_subcommand_writes_the_kind_it_is_given(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The record subcommand writes the kind it is given.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        *record_arguments(PLAN_IDENTIFIER, "--kind", WorkKind.MAINTENANCE.value),
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert (
+        published_items(bootstrap_repository)[EXISTING_ITEM][ManifestKey.KIND.key]
+        == WorkKind.MAINTENANCE
+    )
+
+
+def test_the_record_subcommand_writes_the_sources_a_file_lists(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The record subcommand writes the sources a file lists.
+    """
+    sources = bootstrap_repository.write(
+        relative_path="sources.yaml",
+        content=yaml.safe_dump([ITEM_SOURCE.manifest_entry]),
+    )
+
+    result = run_bootstrap(
+        bootstrap_repository,
+        *record_arguments(PLAN_IDENTIFIER, "--sources", str(sources)),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
+    assert item.sources == [ITEM_SOURCE]
+
+
+def test_the_record_subcommand_refuses_a_kind_that_is_no_member(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The record subcommand refuses a kind that is no member.
+    """
+    result = run_bootstrap(
+        bootstrap_repository, *record_arguments(PLAN_IDENTIFIER, "--kind", "cleanup")
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.USAGE
 
 
 def test_the_record_subcommand_refuses_a_model_that_is_no_alias(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    The record subcommand refuses a model that is no alias.
+    """
     result = run_bootstrap(
         bootstrap_repository,
         *record_arguments(PLAN_IDENTIFIER, "--recommended-model", "claude-opus-5"),
@@ -120,7 +238,9 @@ def test_the_record_subcommand_refuses_a_model_that_is_no_alias(
 def test_the_command_line_names_the_status_it_failed_with(
     bootstrap_repository: ScratchRepository,
 ):
-
+    """
+    The command line names the status it failed with.
+    """
     result = run_bootstrap(bootstrap_repository, *record_arguments(plan="no-such-plan"))
 
     assert result.returncode == PlanItemBootstrapExitCode.UNKNOWN_PLAN
@@ -130,6 +250,9 @@ def test_the_command_line_names_the_status_it_failed_with(
 def test_the_command_line_prints_why_the_plan_save_refused(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    The command line prints why the plan save refused.
+    """
     entry = an_entry_over_the_length_limit()
 
     result = run_bootstrap(
@@ -144,7 +267,12 @@ def test_the_command_line_prints_why_the_plan_save_refused(
 def test_the_update_subcommand_writes_a_note_from_a_file(
     bootstrap_repository: ScratchRepository,
 ):
-    note = bootstrap_repository.write("note.md", "What the run found.\n")
+    """
+    The update subcommand writes a note from a file.
+    """
+    note = bootstrap_repository.write(
+        relative_path="note.md", content="What the run found.\n"
+    )
 
     result = run_bootstrap(
         bootstrap_repository,
@@ -165,11 +293,43 @@ def test_the_update_subcommand_writes_a_note_from_a_file(
     assert item[ManifestKey.STATUS.key] == ItemStatus.BLOCKED
 
 
+def test_the_update_subcommand_writes_the_sources_a_file_lists(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The update subcommand writes the sources a file lists.
+    """
+    sources = bootstrap_repository.write(
+        relative_path="sources.yaml",
+        content=yaml.safe_dump([ITEM_SOURCE.manifest_entry]),
+    )
+
+    result = run_bootstrap(
+        bootstrap_repository,
+        "update",
+        "--plan",
+        PLAN_IDENTIFIER,
+        "--item",
+        EXISTING_ITEM,
+        "--sources",
+        str(sources),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
+    assert item.sources == [ITEM_SOURCE]
+
+
 def test_replacing_a_note_and_extending_it_cannot_be_asked_for_at_once(
     bootstrap_repository: ScratchRepository,
 ):
-    note = bootstrap_repository.write("note.md", "Replaces it.\n")
-    addition = bootstrap_repository.write("addition.md", "Extends it.\n")
+    """
+    Replacing a note and extending it cannot be asked for at once.
+    """
+    note = bootstrap_repository.write(relative_path="note.md", content="Replaces it.\n")
+    addition = bootstrap_repository.write(
+        relative_path="addition.md", content="Extends it.\n"
+    )
 
     result = run_bootstrap(
         bootstrap_repository,
@@ -191,8 +351,11 @@ def test_replacing_a_note_and_extending_it_cannot_be_asked_for_at_once(
 def test_the_check_subcommand_exits_stale_and_names_the_field(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    The check subcommand exits stale and names the field.
+    """
     update_request(values_by_key={ManifestKey.BRANCH: NEW_BRANCH}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     result = run_bootstrap(
@@ -215,6 +378,9 @@ def test_the_check_subcommand_exits_stale_and_names_the_field(
 def test_the_resolve_subcommand_names_the_plan_and_item_a_branch_carries(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    The resolve subcommand names the plan and item a branch carries.
+    """
     publish_the_branch_index(bootstrap_repository)
 
     result = run_bootstrap(
@@ -230,8 +396,13 @@ def test_the_resolve_subcommand_names_the_plan_and_item_a_branch_carries(
 def test_the_block_subcommand_exits_on_a_branch_that_belongs_to_no_plan(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    The block subcommand exits on a branch that belongs to no plan.
+    """
     publish_the_branch_index(bootstrap_repository)
-    reason = bootstrap_repository.write("reasons/conflict.md", CONFLICT_REASON)
+    reason = bootstrap_repository.write(
+        relative_path="reasons/conflict.md", content=CONFLICT_REASON
+    )
 
     result = run_bootstrap(
         bootstrap_repository,
@@ -249,6 +420,9 @@ def test_the_block_subcommand_exits_on_a_branch_that_belongs_to_no_plan(
 
 
 def test_every_command_answers_to_a_word_of_its_own():
+    """
+    Every command answers to a word of its own.
+    """
     commands = BootstrapCommand.every_command()
 
     assert {type(command) for command in commands} == set(

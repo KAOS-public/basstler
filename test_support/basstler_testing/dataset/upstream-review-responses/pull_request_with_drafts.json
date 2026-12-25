@@ -1,0 +1,89 @@
+{
+  "repository": {
+    "pullRequest": {
+      "number": 513,
+      "title": "[DevTools] Even more scripted and Less agentic stacked PRs maintenance",
+      "url": "https://github.com/example-upstream/example-repo/pull/513",
+      "commits": {
+        "nodes": [{"commit": {"statusCheckRollup": null}}]
+      },
+      "reviews": {
+        "pageInfo": {"hasNextPage": false, "endCursor": "REVIEWS_CURSOR_PAGE_TWO"},
+        "nodes": [
+          {
+            "author": {"login": "first-reviewer"},
+            "state": "CHANGES_REQUESTED",
+            "body": "A few naming things.",
+            "submittedAt": "2026-08-06T09:15:00Z"
+          },
+          {
+            "author": {"login": "second-reviewer"},
+            "state": "COMMENTED",
+            "body": "",
+            "submittedAt": "2026-08-06T11:02:00Z"
+          },
+          {
+            "author": {"login": "pull-request-author"},
+            "state": "PENDING",
+            "body": "Draft: the summary is not finished.",
+            "submittedAt": null
+          }
+        ]
+      },
+      "reviewThreads": {
+        "pageInfo": {"hasNextPage": false, "endCursor": "CURSOR_PAGE_TWO"},
+        "nodes": [
+          {
+            "id": "THREAD_UNRESOLVED_OUTDATED",
+            "isResolved": false,
+            "isOutdated": true,
+            "path": ".claude/stack/maintenance.py",
+            "line": null,
+            "comments": {
+              "nodes": [
+                {
+                  "databaseId": 3728039105,
+                  "author": {"login": "second-reviewer"},
+                  "body": "does quit mean here it is not printing it?",
+                  "state": "SUBMITTED",
+                  "diffHunk": "@@ -880,4 +880,5 @@ def report(run):\n     if run.quiet:\n+        quit()",
+                  "createdAt": "2026-08-06T11:02:30Z",
+                  "url": "https://github.com/example-upstream/example-repo/pull/513#discussion_r3728039105"
+                },
+                {
+                  "databaseId": 3728039200,
+                  "author": {"login": "pull-request-author"},
+                  "body": "Draft: the reply is not finished.",
+                  "state": "PENDING",
+                  "diffHunk": "@@ -880,4 +880,5 @@ def report(run):\n     if run.quiet:\n+        quit()",
+                  "createdAt": "2026-08-06T12:00:00Z",
+                  "url": "https://github.com/example-upstream/example-repo/pull/513#discussion_r3728039200"
+                }
+              ]
+            }
+          },
+          {
+            "id": "THREAD_OF_A_DRAFT",
+            "isResolved": false,
+            "isOutdated": false,
+            "path": ".claude/stack/maintenance.py",
+            "line": 12,
+            "comments": {
+              "nodes": [
+                {
+                  "databaseId": 3728039201,
+                  "author": {"login": "pull-request-author"},
+                  "body": "Draft: the question is not finished.",
+                  "state": "PENDING",
+                  "diffHunk": "@@ -10,2 +10,3 @@ import sys\n import json\n+import os",
+                  "createdAt": "2026-08-06T12:01:00Z",
+                  "url": "https://github.com/example-upstream/example-repo/pull/513#discussion_r3728039201"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -17,7 +17,7 @@ from basstler.playbook.playbook import Playbook
 # %% one step
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupStep(ABC):
     """
     One setup step basstler leaves to its user, because it changes a setting held by
@@ -46,7 +46,7 @@ class SetupStep(ABC):
         :return: The lines, printed under the title.
         """
 
-    def render(self, number: int) -> str:
+    def render(self, *, number: int) -> str:
         """
         Render this step as the numbered block the reader sees.
 
@@ -61,7 +61,7 @@ class SetupStep(ABC):
 # %% the steps a distribution contributes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryCheckout:
     """
     A local checkout of the repository basstler runs in, together with the environment
@@ -79,7 +79,7 @@ class RepositoryCheckout:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupSteps(PlaybookComponent, ABC):
     """
     The setup steps one distribution leaves to the user of a repository checkout.
@@ -87,7 +87,7 @@ class SetupSteps(PlaybookComponent, ABC):
 
     @abstractmethod
     def steps_for_repository_checkout(
-        self, repository_checkout: RepositoryCheckout
+        self, *, repository_checkout: RepositoryCheckout
     ) -> tuple[SetupStep, ...]:
         """
         :param repository_checkout: The repository checkout the steps are about.
@@ -98,7 +98,7 @@ class SetupSteps(PlaybookComponent, ABC):
 # %% the checklist they add up to
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupChecklist:
     """
     The steps one repository checkout leaves to its user, in the order they should be
@@ -119,7 +119,7 @@ class SetupChecklist:
 
     @classmethod
     def from_repository_checkout(
-        cls, playbook: Playbook, repository_checkout: RepositoryCheckout
+        cls, *, playbook: Playbook, repository_checkout: RepositoryCheckout
     ) -> SetupChecklist:
         """
         :param playbook: The playbook whose :class:`SetupSteps` apply.
@@ -127,11 +127,11 @@ class SetupChecklist:
         :return: The steps of every :class:`SetupSteps` in the playbook, in its order.
         """
         return cls(
-            tuple(
+            steps=tuple(
                 step
-                for setup_steps in playbook.components_of(SetupSteps)
+                for setup_steps in playbook.components_of(kind=SetupSteps)
                 for step in setup_steps.steps_for_repository_checkout(
-                    repository_checkout
+                    repository_checkout=repository_checkout
                 )
             )
         )
@@ -143,6 +143,7 @@ class SetupChecklist:
         :return: The full output.
         """
         blocks = [
-            step.render(number) for number, step in enumerate(self.steps, start=1)
+            step.render(number=number)
+            for number, step in enumerate(self.steps, start=1)
         ]
         return "\n\n".join([self.heading, *blocks])

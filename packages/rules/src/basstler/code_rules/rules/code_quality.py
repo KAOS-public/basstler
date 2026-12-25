@@ -6,15 +6,17 @@ from __future__ import annotations
 
 from typing import override
 
+from krrood.exceptions import DataclassException
+
+from basstler import regular_expression
 from basstler.class_property import classproperty
 from basstler.code_rules.address_building import HandBuiltAddressChecker
 from basstler.code_rules.docstring_presence import MissingDocstringChecker
+from basstler.code_rules.nested_main_work import NestedMainWorkChecker
 from basstler.code_rules.pattern_building import HandWrittenPatternChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.rule import CodeReference, Section
-from basstler.exceptions import DataclassException
 from basstler.locations import PathEnumeration
-from basstler import regular_expression
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
 
 
@@ -32,6 +34,9 @@ class RuleApplicationRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     LEAVE_UNTOUCHED_CODE_ALONE = (
@@ -78,6 +83,9 @@ class AskTheDeveloperRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     ASK_INSTEAD_OF_INVENTING_REASONS = (
@@ -111,6 +119,9 @@ class TestingRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
 
@@ -122,6 +133,9 @@ class WritingTestsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     WRITE_TESTS_WITH_PYTEST = (
@@ -159,6 +173,9 @@ class AssertionsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     ASSERT_EXACT_EXPECTED_VALUES = (
@@ -199,6 +216,9 @@ class ExternalServicesAndCIRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     EVERY_TEST_RUNS_IN_CI = (
@@ -231,6 +251,9 @@ class RunningTestsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     RUN_TESTS_WITH_PYTEST = "Run tests with pytest"
@@ -248,6 +271,9 @@ class CodeStyleRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     RUFF_CHECK_PASSES = (
@@ -298,6 +324,9 @@ class NamingRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeStyleRules`.
+        """
         return CodeStyleRules
 
     CORRECT_SIMPLE_DESCRIPTIVE_NAMES = (
@@ -313,6 +342,12 @@ class NamingRules(Section):
         "positionally. A `Pipe` field `size` says nothing once it leaves the class;"
         " `inner_diameter` does. A generic word that would fit anything never "
         "passes this test"
+    )
+
+    NAME_SAYS_THE_PRIMITIVE_IT_HOLDS = (
+        "A name that holds a primitive standing for a richer concept says so: "
+        "`pull_request_number` for the `int`, `branch_name` for the `str`. A bare "
+        "`pull_request`, `branch`, `head` or `base` promises the concept's own type"
     )
 
     NO_AMBIGUOUS_NAMES = (
@@ -405,6 +440,9 @@ class DesignPrinciplesRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     OBJECT_ORIENTED_AND_SOLID = (
@@ -465,6 +503,18 @@ class DesignPrinciplesRules(Section):
         "are one class"
     )
 
+    FIX_THE_CLASS_THAT_DOES_NOT_FIT = (
+        "When one class cannot share what its related classes share - a base, a "
+        "mixin, a required field, being frozen or hashable - change the class that "
+        "does not fit, never weaken the classes that do to match it. A class that "
+        "does not fit almost always holds two concerns: split it until each part "
+        "fits. For example, a plan item holding both what its manifest says and the "
+        "live state a page fills in later cannot be frozen, so it cannot inherit "
+        "the frozen mixin that declares the difficulty its frozen record request "
+        "and card actions share: move the live state into a class of its own and "
+        "freeze the item, never unfreeze the request and the actions"
+    )
+
     MODELS_BOUND_TO_THEIR_CONCEPT = (
         "A model of an external resource or payload is bound to the concept it "
         "describes, so every representation of one concept can be found from it: a "
@@ -492,6 +542,9 @@ class MethodsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     EXTRACT_METHODS_THAT_EARN_THEIR_ABSTRACTION = (
@@ -525,6 +578,18 @@ class MethodsRules(Section):
         "abstraction never justifies deep nesting; split the method instead"
     )
 
+    NO_MAIN_WORK_IN_A_CONDITION = (
+        "A condition does not hold the main work of its block when its other case "
+        "only leaves: leave first. Main work is "
+        f"{NestedMainWorkChecker.fewest_statements} statements or more and at least "
+        "half of the block's, with an `if`, loop, `with`, `try` or `match` directly "
+        "in the condition. A test with more than one `and` or `or`, or a conditional "
+        "expression, is exempt, and so is a block's last condition after one that "
+        "does its work and goes on",
+        (),
+        NestedMainWorkChecker(),
+    )
+
 
 class ErrorsRules(Section):
     """
@@ -534,11 +599,17 @@ class ErrorsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     NEVER_TRY_EXCEPT = (
         "Never use try-except; a program in an illegal state raises an appropriate "
-        "exception"
+        "exception. The one exception is `GitCommandRunner.attempt` catching "
+        "`subprocess.TimeoutExpired`: `subprocess.run` reports a timeout only by "
+        "raising, and a hung git network command has to become a result. It is not a "
+        "precedent for any other boundary"
     )
 
     ONE_EXCEPTION_TYPE_PER_FAILURE = (
@@ -567,7 +638,7 @@ class ErrorsRules(Section):
     )
 
     SUBCLASS_THE_BASE_EXCEPTION = (
-        f"Custom exceptions subclass {CodeReference(DataclassException).path}, "
+        f"Custom exceptions subclass {CodeReference(target=DataclassException).path}, "
         "implementing its `error_message` and `suggest_correction`"
     )
 
@@ -580,6 +651,9 @@ class ConstantsAndClassLevelValuesRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     TRUE_CONSTANTS_AT_MODULE_LEVEL = (
@@ -598,13 +672,49 @@ class ConstantsAndClassLevelValuesRules(Section):
 
     PER_SUBCLASS_VALUES_AS_CLASSPROPERTIES = (
         "A value each subclass declares for itself is a "
-        f"{CodeReference(classproperty).path}"
+        f"{CodeReference(target=classproperty).path}"
     )
 
     NO_MUTABLE_MODULE_STATE = (
         "Never keep mutable state at module level. `ClassVar` is allowed only for "
         "state that explicitly has to be shared and mutable across every instance "
         "of a class. This almost never applies"
+    )
+
+
+class MutabilityRules(Section):
+    """
+    The rules on which objects may change after they are built.
+    """
+
+    @classproperty
+    @override
+    def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
+        return DesignPrinciplesRules
+
+    FROZEN_BY_DEFAULT = (
+        "A dataclass is `frozen=True` by default: a value that is built once and "
+        "then only read - a request, a parsed payload, a setting, a result, a button"
+        " on a page - is frozen, so it can be hashed, used as a key, shared and "
+        "cached, and no reader sees it change after reading it"
+    )
+
+    MUTABLE_ONLY_FOR_CHANGING_STATE = (
+        "A dataclass is mutable only when changing is what it is for over its life "
+        "- a builder collecting parts, an accumulator, a record a long-running step "
+        "advances. It holds only that changing state; what it was built from, such "
+        "as what was read from a file or an API, is a frozen class it holds as a "
+        "field"
+    )
+
+    REPLACE_A_FROZEN_VALUE_TO_CHANGE_IT = (
+        "To change a frozen value, build a new one with `dataclasses.replace`: never"
+        " remove `frozen=True` from a class to assign to its instances, and never "
+        "assign to a frozen instance once it is built, not even through "
+        "`object.__setattr__`"
     )
 
 
@@ -616,6 +726,9 @@ class StructuredDataRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     PREFER_STRUCTURED_DATA = (
@@ -677,13 +790,13 @@ class StructuredDataRules(Section):
 
     PATTERNS_FROM_NAMED_PARTS = (
         "A regular expression reads as a sentence of what each part means, composed "
-        f"with {CodeReference(RegularExpression).path}: a delimiter or keyword the "
+        f"with {CodeReference(target=RegularExpression).path}: a delimiter or keyword the "
         "matched input holds as written is written as text, adjacent pieces joined "
         "into one string or f-string; pattern syntax - a character class, a repeat, a "
         "lookaround - is a named part; a separator standing as a piece of its own is "
-        f"a {CodeReference(Separator).path} member; text between two delimiters - "
+        f"a {CodeReference(target=Separator).path} member; text between two delimiters - "
         "quotes, a tag, an HTML comment, a code fence - is a "
-        f"{CodeReference(EnclosedPattern).path}; and a group's name is an enum member"
+        f"{CodeReference(target=EnclosedPattern).path}; and a group's name is an enum member"
     )
 
     PATTERN_ALTERNATIVES_AS_ENUMS = (
@@ -695,7 +808,7 @@ class StructuredDataRules(Section):
 
     NO_PATTERN_TEXT = (
         "Never write a regular expression as pattern text: only "
-        f"{CodeReference(regular_expression).path} "
+        f"{CodeReference(target=regular_expression).path} "
         "calls the functions of `re` that take one",
         (),
         HandWrittenPatternChecker(),
@@ -707,7 +820,7 @@ class StructuredDataRules(Section):
     )
 
     PATH_ENUMS_SUBCLASS_PATH_ENUMERATION = (
-        f"A path enum subclasses {CodeReference(PathEnumeration).path}, so every "
+        f"A path enum subclasses {CodeReference(target=PathEnumeration).path}, so every "
         "path derived from a member is a plain `Path`; its members' `name` is the "
         "path's last component, so read the member name as `_name_`"
     )
@@ -721,6 +834,9 @@ class TypeHintsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     ACCURATE_TYPE_HINTS = (
@@ -733,6 +849,13 @@ class TypeHintsRules(Section):
         "correct for its meaning and every one of its uses - a `Branch`, not the "
         "`str` of its name; a `Path`, not a `str` - and a payload converts it to and "
         "from its wire form at the boundary"
+    )
+
+    DOMAIN_TYPE_OVER_PRIMITIVE = (
+        "Never use a primitive where a type for the concept exists or should exist: "
+        "a commit is a `GitCommit`, a pull request a `PullRequestReference`, a remote "
+        "a `Remote`, a file in a repository a `PurePosixPath`. When no type models "
+        "the concept yet, create one instead of passing its `str` or `int`"
     )
 
     BOUND_GENERIC_PARAMETERS = (
@@ -751,6 +874,9 @@ class DocumentationRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     DOCUMENT_EVERY_CONSTRUCT = (
@@ -770,8 +896,11 @@ class DocumentationRules(Section):
 
     OVERRIDES_INHERIT_DOCSTRINGS = (
         "An implementation of an abstract method has no docstring and inherits the "
-        "base one. An override of an implemented method documents only what differs "
-        "from the base and references the overridden method with `:meth:`"
+        "base one, unless its own parameters or result mean something the base "
+        "cannot describe: then its docstring holds only the `:param:` and "
+        "`:return:` fields that describe them. An override of an implemented "
+        "method documents only what differs from the base and references the "
+        "overridden method with `:meth:`"
     )
 
     DOCSTRINGS_STATE_THE_CONTRACT = (
@@ -844,6 +973,9 @@ class VersionControlRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     AUTHOR_AS_THE_HUMAN = (

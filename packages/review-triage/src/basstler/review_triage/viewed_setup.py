@@ -84,7 +84,7 @@ class ProposalBranch(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupStep:
     """
     One step of the setup and what it came to.
@@ -109,7 +109,7 @@ class SetupStep:
 # %% the setup
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MarkViewedSetup(TemplatePage):
     """
     Sets one repository's Actions up to mark files viewed on another's pull requests.
@@ -158,7 +158,7 @@ class MarkViewedSetup(TemplatePage):
         """
         return (
             self.render_named_template(
-                ReviewTriageLocation.MARK_VIEWED_CALLER_TEMPLATE.name,
+                template_name=ReviewTriageLocation.MARK_VIEWED_CALLER_TEMPLATE.name,
                 reusable_workflow=self.reusable_workflow,
                 branch_or_tag=self.branch_or_tag,
                 token_secret=ReviewTriageSecret.VIEWER_TOKEN,
@@ -182,7 +182,7 @@ class MarkViewedSetup(TemplatePage):
             f"{ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED.as_posix()}@{self.branch_or_tag}"
         )
 
-    def run(self, client: GitHubAttemptClient) -> str:
+    def run(self, *, client: GitHubAttemptClient) -> str:
         """
         Take every step a command can, then report them and the steps left.
 
@@ -191,17 +191,20 @@ class MarkViewedSetup(TemplatePage):
         :return: The report, as Markdown.
         :raises MarkViewedWorkflowRefused: If the workflow repository cannot be read.
         """
-        read = RepositoryDetailsRead(self.workflow_repository).attempt(client)
+        read = RepositoryDetailsRead(repository=self.workflow_repository).attempt(
+            client=client
+        )
         if read.resource is None:
             raise MarkViewedWorkflowRefused(
-                self.workflow_repository, read.response.failure.error_message()
+                workflow_repository=self.workflow_repository,
+                reason=read.response.failure.error_message(),
             )
         details = read.resource
-        installed = self.install_workflow(client, details)
-        self.enable_actions(client, details)
+        installed = self.install_workflow(client=client, details=details)
+        self.enable_actions(client=client, details=details)
         if installed:
-            self.enable_workflow(client, details)
-        self.check_secret(client, details)
+            self.enable_workflow(client=client, details=details)
+        self.check_secret(client=client, details=details)
         return self.render_template(
             setup=self,
             workflow_location=WorkflowLocation.MARK_VIEWED.as_posix(),
@@ -210,7 +213,7 @@ class MarkViewedSetup(TemplatePage):
     # %% the workflow file
 
     def install_workflow(
-        self, client: GitHubAttemptClient, details: RepositoryDetails
+        self, *, client: GitHubAttemptClient, details: RepositoryDetails
     ) -> bool:
         """
         Check that the workflow repository's default branch holds the caller workflow,
@@ -226,26 +229,31 @@ class MarkViewedSetup(TemplatePage):
             f"{self.workflow_repository.full_name}'s {details.default_branch.name}"
         )
         installed = (
-            self.workflow_commit(details.default_branch)
-            .read_at(details.default_branch.name)
-            .attempt(client)
+            self.workflow_commit(branch=details.default_branch)
+            .read_at(revision=details.default_branch.name)
+            .attempt(client=client)
             .resource
         )
         if installed is not None and installed.text == self.caller_workflow:
-            self.steps.append(SetupStep(description, SetupState.ALREADY_DONE))
+            self.steps.append(
+                SetupStep(description=description, state=SetupState.ALREADY_DONE)
+            )
             return True
-        if details.parent_default_branch is not None and self.holds_workflow(
-            client, details.parent_default_branch
+        if details.parent is not None and self.holds_workflow(
+            client=client, parent_default_branch=details.parent.default_branch
         ):
             return self.fast_forward_fork(
-                client, details.parent_default_branch, details, description
+                client=client,
+                parent_default_branch=details.parent.default_branch,
+                details=details,
+                description=description,
             )
-        outcome = self.workflow_proposal(details).propose(client)
-        self.report_proposal(description, details, outcome)
+        outcome = self.workflow_proposal(details=details).propose(client=client)
+        self.report_proposal(description=description, details=details, outcome=outcome)
         return installed is not None
 
     def holds_workflow(
-        self, client: GitHubAttemptClient, parent_default_branch: Branch[Repository]
+        self, *, client: GitHubAttemptClient, parent_default_branch: Branch[Repository]
     ) -> bool:
         """
         :param client: Reads the parent.
@@ -254,15 +262,16 @@ class MarkViewedSetup(TemplatePage):
         :return: Whether that branch holds the caller workflow.
         """
         held = (
-            self.workflow_commit(parent_default_branch)
-            .read_at(parent_default_branch.name)
-            .attempt(client)
+            self.workflow_commit(branch=parent_default_branch)
+            .read_at(revision=parent_default_branch.name)
+            .attempt(client=client)
             .resource
         )
         return held is not None and held.text == self.caller_workflow
 
     def fast_forward_fork(
         self,
+        *,
         client: GitHubAttemptClient,
         parent_default_branch: Branch[Repository],
         details: RepositoryDetails,
@@ -279,61 +288,67 @@ class MarkViewedSetup(TemplatePage):
         :return: Whether the fork's default branch holds the workflow now.
         """
         head = BranchReferenceRead(
-            parent_default_branch.repository, parent_default_branch
-        ).attempt(client)
+            repository=parent_default_branch.repository, branch=parent_default_branch
+        ).attempt(client=client)
         if head.resource is None:
             self.steps.append(
                 SetupStep(
-                    description, SetupState.UNREADABLE, str(head.response.failure)
+                    description=description,
+                    state=SetupState.UNREADABLE,
+                    reason=str(head.response.failure),
                 )
             )
-            self.user_steps.append(SyncFork(self.workflow_repository))
+            self.user_steps.append(SyncFork(fork=self.workflow_repository))
             return False
         write = ForkFastForward(
             repository=self.workflow_repository,
             object_hash=head.resource.target.object_hash,
             branch=details.default_branch,
         )
-        answer = client.attempt_send(write)
+        answer = client.attempt_send(write=write)
         if answer.failure is not None:
             self.steps.append(
-                SetupStep(description, SetupState.REFUSED, str(answer.failure))
+                SetupStep(
+                    description=description,
+                    state=SetupState.REFUSED,
+                    reason=str(answer.failure),
+                )
             )
             self.user_steps.append(write.manual_step)
             return False
         self.steps.append(
             SetupStep(
-                description,
-                SetupState.DONE,
-                f"fast-forwarded to {parent_default_branch.repository.full_name}'s "
+                description=description,
+                state=SetupState.DONE,
+                reason=f"fast-forwarded to {parent_default_branch.repository.full_name}'s "
                 f"{parent_default_branch.name}",
             )
         )
         return True
 
-    def workflow_commit(self, branch: Branch[Repository]) -> FileCommit:
+    def workflow_commit(self, *, branch: Branch[Repository]) -> FileCommit:
         """
         :param branch: The branch the caller workflow is committed on.
         :return: The caller workflow, committed there.
         """
         return FileCommit(
-            branch,
-            WorkflowLocation.MARK_VIEWED.as_posix(),
-            self.caller_workflow,
-            "Mark pull requests' mechanical files viewed from Actions",
+            branch=branch,
+            file_path_from_repository_root=WorkflowLocation.MARK_VIEWED.as_posix(),
+            text=self.caller_workflow,
+            message="Mark pull requests' mechanical files viewed from Actions",
         )
 
-    def proposal_repository(self, details: RepositoryDetails) -> Repository:
+    def proposal_repository(self, *, details: RepositoryDetails) -> Repository:
         """
         :param details: The workflow repository.
         :return: The repository the workflow is proposed to: a fork's parent, whose
             default branch the fork follows, else the workflow repository itself.
         """
-        if details.parent_default_branch is None:
+        if details.parent is None:
             return self.workflow_repository
-        return details.parent_default_branch.repository
+        return details.parent.default_branch.repository
 
-    def workflow_proposal(self, details: RepositoryDetails) -> FileProposal:
+    def workflow_proposal(self, *, details: RepositoryDetails) -> FileProposal:
         """
         :param details: The workflow repository.
         :return: The caller workflow, on a branch of the workflow repository, proposed
@@ -341,9 +356,14 @@ class MarkViewedSetup(TemplatePage):
         """
         return FileProposal(
             commit=self.workflow_commit(
-                Branch(self.workflow_repository, ProposalBranch.MARK_VIEWED)
+                branch=Branch(
+                    repository=self.workflow_repository, name=ProposalBranch.MARK_VIEWED
+                )
             ),
-            base=Branch(self.proposal_repository(details), details.default_branch.name),
+            base=Branch(
+                repository=self.proposal_repository(details=details),
+                name=details.default_branch.name,
+            ),
             description=f"Installed by `basstler review-triage set-up-mark-viewed` "
             f"({self.branch_or_tag}). Merging it lets the workflow mark files viewed "
             f"for the owner of the token stored as `{ReviewTriageSecret.VIEWER_TOKEN}`.",
@@ -351,6 +371,7 @@ class MarkViewedSetup(TemplatePage):
 
     def report_proposal(
         self,
+        *,
         description: str,
         details: RepositoryDetails,
         outcome: ProposalOutcome,
@@ -368,26 +389,31 @@ class MarkViewedSetup(TemplatePage):
         if outcome.form_url:
             self.steps.append(
                 SetupStep(
-                    description,
-                    SetupState.LEFT_TO_USER,
-                    f"its branch {ProposalBranch.MARK_VIEWED} holds it, but no pull "
+                    description=description,
+                    state=SetupState.LEFT_TO_USER,
+                    reason=f"its branch {ProposalBranch.MARK_VIEWED} holds it, but no pull "
                     f"request could be opened: {outcome.failure}",
                 )
             )
-            self.user_steps.append(OpenPullRequestFromForm(outcome.form_url, change))
+            self.user_steps.append(
+                OpenPullRequestFromForm(page_url=outcome.form_url, change=change)
+            )
         elif outcome.pull_request is None:
             self.steps.append(
                 SetupStep(
-                    description,
-                    SetupState.REFUSED,
-                    f"no pull request adding it could be opened: {outcome.failure}",
+                    description=description,
+                    state=SetupState.REFUSED,
+                    reason=f"no pull request adding it could be opened: {outcome.failure}",
                 )
             )
         else:
-            self.report_open_proposal(description, details, outcome, change)
+            self.report_open_proposal(
+                description=description, details=details, outcome=outcome, change=change
+            )
 
     def report_open_proposal(
         self,
+        *,
         description: str,
         details: RepositoryDetails,
         outcome: ProposalOutcome,
@@ -401,7 +427,7 @@ class MarkViewedSetup(TemplatePage):
         :param outcome: The proposal, with its pull request.
         :param change: What the pull request does, as a phrase.
         """
-        url = outcome.pull_request.page_url
+        url = outcome.pull_request.web_url
         found = "opened" if outcome.opened_now else "already open"
         stacked = (
             f", merging into {outcome.merges_into.name}: it reaches "
@@ -411,18 +437,18 @@ class MarkViewedSetup(TemplatePage):
         )
         self.steps.append(
             SetupStep(
-                description,
-                SetupState.LEFT_TO_USER,
-                f"pull request {url} adds it ({found}{stacked}); merging it finishes "
+                description=description,
+                state=SetupState.LEFT_TO_USER,
+                reason=f"pull request {url} adds it ({found}{stacked}); merging it finishes "
                 "this step",
             )
         )
-        self.user_steps.append(MergePullRequest(url, change))
+        self.user_steps.append(MergePullRequest(page_url=url, change=change))
 
     # %% the repository's settings
 
     def enable_actions(
-        self, client: GitHubAttemptClient, details: RepositoryDetails
+        self, *, client: GitHubAttemptClient, details: RepositoryDetails
     ) -> None:
         """
         Let a fork run Actions when it does not; for any other repository, leave that
@@ -432,32 +458,36 @@ class MarkViewedSetup(TemplatePage):
         :param details: The workflow repository.
         """
         description = f"Actions on {self.workflow_repository.full_name}"
-        permissions = ActionsPermissionsRead(self.workflow_repository).attempt(client)
+        permissions = ActionsPermissionsRead(
+            repository=self.workflow_repository
+        ).attempt(client=client)
         if permissions.resource is None:
             self.steps.append(
                 SetupStep(
-                    description,
-                    SetupState.UNREADABLE,
-                    permissions.response.failure.error_message(),
+                    description=description,
+                    state=SetupState.UNREADABLE,
+                    reason=permissions.response.failure.error_message(),
                 )
             )
             self.user_steps.append(
-                AllowActions(self.workflow_repository, known_off=False)
+                AllowActions(repository=self.workflow_repository, known_off=False)
             )
             return
         if permissions.resource.enabled:
-            self.steps.append(SetupStep(description, SetupState.ALREADY_DONE))
+            self.steps.append(
+                SetupStep(description=description, state=SetupState.ALREADY_DONE)
+            )
             return
         self.change_setting(
-            client,
-            details,
-            description,
-            ActionsEnabling(self.workflow_repository),
-            "they are off, and only a fork's settings are changed for you",
+            client=client,
+            details=details,
+            description=description,
+            write=ActionsEnabling(repository=self.workflow_repository),
+            reason_left="they are off, and only a fork's settings are changed for you",
         )
 
     def enable_workflow(
-        self, client: GitHubAttemptClient, details: RepositoryDetails
+        self, *, client: GitHubAttemptClient, details: RepositoryDetails
     ) -> None:
         """
         Enable the installed workflow of a fork when GitHub lists it as disabled, as a
@@ -468,30 +498,37 @@ class MarkViewedSetup(TemplatePage):
         """
         description = f"the {WorkflowLocation.MARK_VIEWED.name} workflow enabled"
         listed = WorkflowRead(
-            self.workflow_repository, WorkflowLocation.MARK_VIEWED
-        ).attempt(client)
+            repository=self.workflow_repository,
+            workflow_path=WorkflowLocation.MARK_VIEWED,
+        ).attempt(client=client)
         if listed.resource is None:
             self.steps.append(
                 SetupStep(
-                    description,
-                    SetupState.UNREADABLE,
-                    listed.response.failure.error_message(),
+                    description=description,
+                    state=SetupState.UNREADABLE,
+                    reason=listed.response.failure.error_message(),
                 )
             )
             return
         if listed.resource.state == WorkflowState.ACTIVE:
-            self.steps.append(SetupStep(description, SetupState.ALREADY_DONE))
+            self.steps.append(
+                SetupStep(description=description, state=SetupState.ALREADY_DONE)
+            )
             return
         self.change_setting(
-            client,
-            details,
-            description,
-            WorkflowEnabling(self.workflow_repository, WorkflowLocation.MARK_VIEWED),
-            "it is disabled",
+            client=client,
+            details=details,
+            description=description,
+            write=WorkflowEnabling(
+                repository=self.workflow_repository,
+                workflow_path=WorkflowLocation.MARK_VIEWED,
+            ),
+            reason_left="it is disabled",
         )
 
     def change_setting(
         self,
+        *,
         client: GitHubAttemptClient,
         details: RepositoryDetails,
         description: str,
@@ -511,23 +548,31 @@ class MarkViewedSetup(TemplatePage):
         """
         if not details.is_fork:
             self.steps.append(
-                SetupStep(description, SetupState.LEFT_TO_USER, reason_left)
+                SetupStep(
+                    description=description,
+                    state=SetupState.LEFT_TO_USER,
+                    reason=reason_left,
+                )
             )
             self.user_steps.append(write.manual_step)
             return
-        answer = client.attempt_send(write)
+        answer = client.attempt_send(write=write)
         if answer.failure is None:
-            self.steps.append(SetupStep(description, SetupState.DONE))
+            self.steps.append(SetupStep(description=description, state=SetupState.DONE))
             return
         self.steps.append(
-            SetupStep(description, SetupState.REFUSED, answer.failure.error_message())
+            SetupStep(
+                description=description,
+                state=SetupState.REFUSED,
+                reason=answer.failure.error_message(),
+            )
         )
         self.user_steps.append(write.manual_step)
 
     # %% the token
 
     def check_secret(
-        self, client: GitHubAttemptClient, details: RepositoryDetails
+        self, *, client: GitHubAttemptClient, details: RepositoryDetails
     ) -> None:
         """
         Read whether the workflow repository stores the token, leaving its creation
@@ -538,22 +583,30 @@ class MarkViewedSetup(TemplatePage):
         """
         description = self.secret_description
         stored = ActionsSecretRead(
-            self.workflow_repository, ReviewTriageSecret.VIEWER_TOKEN
-        ).attempt(client)
+            repository=self.workflow_repository, secret=ReviewTriageSecret.VIEWER_TOKEN
+        ).attempt(client=client)
         if stored.resource is not None:
-            self.steps.append(SetupStep(description, SetupState.ALREADY_DONE))
+            self.steps.append(
+                SetupStep(description=description, state=SetupState.ALREADY_DONE)
+            )
             return
         self.steps.append(
-            SetupStep(description, SetupState.LEFT_TO_USER, "only you can create it")
+            SetupStep(
+                description=description,
+                state=SetupState.LEFT_TO_USER,
+                reason="only you can create it",
+            )
             if stored.response.is_not_found
             else SetupStep(
-                description,
-                SetupState.UNREADABLE,
-                stored.response.failure.error_message(),
+                description=description,
+                state=SetupState.UNREADABLE,
+                reason=stored.response.failure.error_message(),
             )
         )
         self.user_steps.extend(
-            self.token_steps(details, may_be_done=not stored.response.is_not_found)
+            self.token_steps(
+                details=details, may_be_done=not stored.response.is_not_found
+            )
         )
 
     @property
@@ -577,25 +630,25 @@ class MarkViewedSetup(TemplatePage):
             for step in self.steps
         )
 
-    def token_use(self, details: RepositoryDetails) -> TokenUse:
+    def token_use(self, *, details: RepositoryDetails) -> TokenUse:
         """
         :param details: The workflow repository.
         :return: What the token marking files viewed reaches, and where it is stored.
         """
-        target = self.target_repository(details)
+        target = self.target_repository(details=details)
         return TokenUse(
-            f"marks mechanical files of {target.full_name}'s pull requests viewed",
-            (target,),
-            {
+            purpose=f"marks mechanical files of {target.full_name}'s pull requests viewed",
+            repositories=(target,),
+            permissions={
                 RepositoryPermission.PULL_REQUESTS: PermissionLevel.WRITE,
                 RepositoryPermission.CONTENTS: PermissionLevel.READ,
             },
-            ReviewTriageSecret.VIEWER_TOKEN,
-            (self.workflow_repository,),
+            secret=ReviewTriageSecret.VIEWER_TOKEN,
+            stored_on=(self.workflow_repository,),
         )
 
     def token_steps(
-        self, details: RepositoryDetails, may_be_done: bool = False
+        self, *, details: RepositoryDetails, may_be_done: bool = False
     ) -> tuple[CreateToken, StoreToken]:
         """
         :param details: The workflow repository.
@@ -605,17 +658,21 @@ class MarkViewedSetup(TemplatePage):
             and storing it as each of their secrets.
         """
         token = SharedToken.from_requested_use(
-            BasstlerProject.name, self.token_use(details), self.shared_uses
+            name=BasstlerProject.name,
+            requested_use=self.token_use(details=details),
+            candidate_uses=self.shared_uses,
         )
-        return CreateToken(token, may_be_done), StoreToken(token, may_be_done)
+        return CreateToken(token=token, may_be_done=may_be_done), StoreToken(
+            token=token, may_be_done=may_be_done
+        )
 
-    def target_repository(self, details: RepositoryDetails) -> Repository:
+    def target_repository(self, *, details: RepositoryDetails) -> Repository:
         """
         :param details: The workflow repository.
         :return: The repository the pull requests are opened on.
         """
         if self.pull_request_repository is not None:
             return self.pull_request_repository
-        if details.parent_default_branch is not None:
-            return details.parent_default_branch.repository
+        if details.parent is not None:
+            return details.parent.default_branch.repository
         return self.workflow_repository

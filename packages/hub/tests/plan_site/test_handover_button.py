@@ -10,7 +10,7 @@ from pathlib import Path
 
 from playwright.sync_api import Page, expect
 
-from basstler.plan.dependencies import DependencyReference, PlanDirectory
+from basstler.plan.dependencies import ItemReference, PlanDirectory
 from basstler.plan.handover_options import PlanHandoverCommand, PlanHandoverOption
 from basstler.plan.model import ItemStatus
 from basstler.plan.structure import Item, Plan
@@ -65,7 +65,7 @@ def a_dependent_item(depended_on: list[str]) -> Item:
         "a",
         ItemStatus.NOT_STARTED,
         depends_on=[
-            DependencyReference(item_identifier="a", plan_id=plan_id).text
+            ItemReference(item_identifier="a", plan_id=plan_id).text
             for plan_id in depended_on
         ],
     )
@@ -77,7 +77,7 @@ def test_handover_button_names_the_plan_and_every_plan_it_depends_on(tmp_path: P
     even one the directory lacks.
     """
     directory = PlanDirectory(
-        tmp_path,
+        directory=tmp_path,
         plans_by_id={
             DEPENDED_ON: a_plan_depending_on(
                 DEPENDED_ON, [DEPENDED_ON_THROUGH_IT, ABSENT, PLAN_UNDER_TEST_ID]
@@ -159,7 +159,7 @@ def test_a_login_copies_the_offer_to_their_fork_of_the_plan_repository(
     """
     A login stands for the receiver's fork, named like the plan's repository.
     """
-    site.build(tmp_path)
+    site.build(output=tmp_path)
 
     copied = copy_with_receiver(browser_page, tmp_path, RECEIVER_LOGIN)
 
@@ -172,7 +172,7 @@ def test_a_repository_copies_the_offer_to_that_repository(
     """
     An ``owner/name`` receiver is offered on that repository.
     """
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     repository = f"{RECEIVER_LOGIN}/renamed-fork"
 
     copied = copy_with_receiver(browser_page, tmp_path, repository)
@@ -186,7 +186,7 @@ def test_a_receiver_that_is_no_login_copies_nothing(
     """
     A receiver that is neither a login nor a repository is marked and nothing is copied.
     """
-    site.build(tmp_path)
+    site.build(output=tmp_path)
 
     copied = copy_with_receiver(browser_page, tmp_path, "alice; rm -rf ~")
 

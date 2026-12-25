@@ -9,15 +9,16 @@ from dataclasses import dataclass, field
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
-from basstler.github.pull_request_state import LiveState, PullRequestState
+from basstler.github.pull_request_state import LiveState
 from basstler.github.repository import GitHubAddress
+from basstler.github.states import RestPullRequestState
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.plan_site.live_state_display import LiveStateDisplay
 
 # %% the vocabulary
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LiveStateVocabulary:
     """
     The enumerations a site page's script reads a pull request's live state with, so the
@@ -58,8 +59,8 @@ class LiveStateVocabulary:
     The fields the script reads off GitHub's pull request.
     """
 
-    pull_request_state: type[PullRequestState] = field(
-        default=PullRequestState, init=False
+    pull_request_state: type[RestPullRequestState] = field(
+        default=RestPullRequestState, init=False
     )
     """
     The states GitHub gives a pull request.

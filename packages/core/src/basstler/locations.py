@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from enum import ReprEnum
+from enum import ReprEnum, StrEnum
 from pathlib import Path
 
 import basstler
@@ -70,18 +70,13 @@ class ShippedPath(PathEnumeration):
     user's overrides.
     """
 
-    UPSTREAM_REVIEWS_FETCH = Path("upstream_reviews") / "helper" / "fetch.py"
-    """
-    The program a helper session runs without ``basstler``, so it imports nothing of it.
-    """
-
     REGULAR_EXPRESSION_MODULE = Path("regular_expression.py")
     """
     The module that builds every regular expression from named parts.
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NamespacePackage:
     """
     The parts of the ``basstler`` namespace package, one for each installed distribution
@@ -93,7 +88,7 @@ class NamespacePackage:
     Each part's directory, in the order imports search them.
     """
 
-    def shipped(self, path: Path) -> Path:
+    def shipped(self, *, path: Path) -> Path:
         """
         :param path: A path relative to the package.
         :return: *path* in the first part shipping it; in the first part when none does.
@@ -107,7 +102,7 @@ class NamespacePackage:
             self.directories[0] / path,
         )
 
-    def every(self, path: Path) -> tuple[Path, ...]:
+    def every(self, *, path: Path) -> tuple[Path, ...]:
         """
         :param path: A path relative to the package.
         :return: *path* in every part shipping it, in the order imports search them.
@@ -119,7 +114,9 @@ class NamespacePackage:
         )
 
 
-INSTALLED_PACKAGE = NamespacePackage(tuple(Path(entry) for entry in basstler.__path__))
+INSTALLED_PACKAGE = NamespacePackage(
+    directories=tuple(Path(entry) for entry in basstler.__path__)
+)
 """
 The parts of the ``basstler`` package this interpreter imports.
 """
@@ -162,6 +159,38 @@ class WorkspaceLocation(PathEnumeration):
     relative to the root.
     """
 
+    TEST_SUPPORT_PACKAGE = TEST_SUPPORT / "basstler_testing"
+    """
+    The package of the helpers, fixtures and data the tests of several distributions
+    share, relative to the root.
+    """
+
+    SHARED_FIXTURES = TEST_SUPPORT_PACKAGE / "fixtures.py"
+    """
+    The fixtures the tests of every distribution share, relative to the root.
+    """
+
+    SUITE_ENVIRONMENTS = Path(".venv") / "suites"
+    """
+    The environments each suite of tests runs in, one per distribution.
+    """
+
+    GIT_DIRECTORY = Path(".git")
+    """
+    Git's own records of the repository, relative to the root, which no change holds.
+    """
+
+
+class SystemLocation(PathEnumeration):
+    """
+    The operating system's own paths.
+    """
+
+    FILE_DESCRIPTORS = Path("/dev/fd")
+    """
+    A file for each descriptor the reading process holds open, named by its number.
+    """
+
 
 class PackageFile(PathEnumeration):
     """
@@ -188,7 +217,9 @@ class PackageLocation(PackageFile):
     Meaningless for a package installed as a copy.
     """
 
-    STACK_CONFIGURATION = INSTALLED_PACKAGE.shipped(ShippedPath.STACK_CONFIGURATION)
+    STACK_CONFIGURATION = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.STACK_CONFIGURATION
+    )
     """
     :attr:`ShippedPath.STACK_CONFIGURATION`, where the github distribution ships it.
     """
@@ -196,13 +227,6 @@ class PackageLocation(PackageFile):
     LICENSE = SOURCE_TREE / "LICENSE"
     """
     The licence text of a checkout.
-    """
-
-    UPSTREAM_REVIEWS_FETCH = INSTALLED_PACKAGE.shipped(
-        ShippedPath.UPSTREAM_REVIEWS_FETCH
-    )
-    """
-    :attr:`ShippedPath.UPSTREAM_REVIEWS_FETCH`, where the reviews distribution ships it.
     """
 
     META_PACKAGE_METADATA = (
@@ -217,7 +241,7 @@ class PackageLocation(PackageFile):
     """
 
     REGULAR_EXPRESSION_MODULE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.REGULAR_EXPRESSION_MODULE
+        path=ShippedPath.REGULAR_EXPRESSION_MODULE
     )
     """
     :attr:`ShippedPath.REGULAR_EXPRESSION_MODULE`, where the core distribution ships it.
@@ -243,8 +267,16 @@ class RepositoryStateLocation(RepositoryStateFile):
 
     PLAN_STATE_SYNC_STAMP = DIRECTORY / "plan-state-sync-sha"
     """
-    The personal-notes commit this clone last read plan state at. The shell
-    configuration's ``PLAN_STATE_SYNC_STAMP`` spells the same name.
+    The personal-notes commit every plan was last read at, unless
+    :attr:`CHECKED_PLAN_STAMPS` holds a later one. The shell configuration's
+    ``PLAN_STATE_SYNC_STAMP`` spells the same name.
+    """
+
+    CHECKED_PLAN_STAMPS = DIRECTORY / "checked-plan-shas"
+    """
+    The personal-notes commit each plan checked for updates since then was read at, in
+    a file named by its plan id. The shell configuration's ``CHECKED_PLAN_STAMPS``
+    spells the same name.
     """
 
     PERSONAL_SETTINGS_SYNC_STAMP = DIRECTORY / "personal-settings-sync-hash"
@@ -258,6 +290,28 @@ class RepositoryStateLocation(RepositoryStateFile):
     """
     The notes repository origin's pointer named when session start last followed it.
     The shell configuration's ``NOTES_REPOSITORY_RECORD`` spells the same name.
+    """
+
+
+class WorktreeStateLocation(PathEnumeration):
+    """
+    Scratch state kept per worktree, relative to that worktree's own git directory.
+    session-start.sh spells the same names.
+    """
+
+    WRITTEN_LOCAL_INSTRUCTIONS_HASH = (
+        RepositoryStateLocation.DIRECTORY / "written-local-instructions-hash"
+    )
+    """
+    The hash of the ``CLAUDE.local.md`` the last session start wrote.
+    """
+
+    UNSAVED_LOCAL_INSTRUCTIONS = (
+        RepositoryStateLocation.DIRECTORY / "unsaved-local-instructions"
+    )
+    """
+    Copies of each ``CLAUDE.local.md`` that may have held unsaved edits when a session
+    start replaced it.
     """
 
 
@@ -390,6 +444,16 @@ class BasstlerRepositoryLocation(BasstlerRepositoryFile):
     The Claude Code plugin.
     """
 
+    DOCUMENTATION = Path("docs")
+    """
+    The source of the documentation site: its Sphinx configuration and its pages.
+    """
+
+    DOCUMENTATION_BUILD = DOCUMENTATION / "_build"
+    """
+    Where Sphinx writes the documentation site it builds; never committed.
+    """
+
 
 class PluginSkillLocation(PluginFile):
     """
@@ -413,7 +477,7 @@ class InstructionsTemplate(InstructionsTemplateFile):
     The template of every skill's ``SKILL.md``.
     """
 
-    SKILL = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "skill.md.jinja")
+    SKILL = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "skill.md.jinja")
     """
     The content of a skill's ``SKILL.md``: its frontmatter and title above its body.
     """
@@ -427,6 +491,42 @@ class SkillLocation(PathEnumeration):
     INSTRUCTIONS = Path("SKILL.md")
     """
     The instructions Claude Code loads the skill from.
+    """
+
+
+class FileSuffix(StrEnum):
+    """
+    The extensions that say what kind of file a file is.
+    """
+
+    JSON = ".json"
+    """
+    A JSON document.
+    """
+
+    MARKDOWN = ".md"
+    """
+    A Markdown document.
+    """
+
+    RESTRUCTURED_TEXT = ".rst"
+    """
+    A reStructuredText document.
+    """
+
+    TEXT = ".txt"
+    """
+    Plain text.
+    """
+
+    PYTHON = ".py"
+    """
+    A Python module.
+    """
+
+    PYTHON_STUB = ".pyi"
+    """
+    A Python stub, holding type hints only.
     """
 
 
@@ -447,6 +547,16 @@ class ProjectLocation(ProjectFile):
     CLAUDE_CODE_DIRECTORY = Path(".claude")
     """
     The directory Claude Code reads a project's settings from.
+    """
+
+    PROJECT_SETTINGS = CLAUDE_CODE_DIRECTORY / "settings.json"
+    """
+    The project's settings, committed for everyone working on it.
+    """
+
+    LOCAL_PROJECT_SETTINGS = CLAUDE_CODE_DIRECTORY / "settings.local.json"
+    """
+    One user's own settings for the project, never committed.
     """
 
     PERSONAL_NOTES = CLAUDE_CODE_DIRECTORY / "personal"
@@ -478,6 +588,17 @@ class ProjectLocation(ProjectFile):
     The rules every plan of the repository follows, one entry per rule.
     """
 
+    MODEL_SCALE = PLANS / "_model-scale.yaml"
+    """
+    The scale the people sharing the notes branch read until they pick their own, for the
+    models their plan items are recommended on.
+    """
+
+    PERSONAL_MODEL_SCALES = PLANS / "_model-scale"
+    """
+    The scales each person picked for themselves, one file per GitHub login.
+    """
+
     PERSONAL_STACK_CONFIGURATION = PERSONAL_NOTES / "stack.toml"
     """
     The per-user override of :attr:`PROJECT_STACK_CONFIGURATION`.
@@ -486,6 +607,12 @@ class ProjectLocation(ProjectFile):
     PLAYBOOK = Path("basstler_playbook.py")
     """
     The module declaring the project's own playbook, where it has one.
+    """
+
+    LOCAL_INSTRUCTIONS = Path("CLAUDE.local.md")
+    """
+    The clone's private instructions, which the session start writes and save-plan.sh
+    reads a plan out of.
     """
 
     PLAN_BRANCH_INDEX = PLANS / "_generated" / "branch-index.tsv"
@@ -509,6 +636,32 @@ class ProjectLocation(ProjectFile):
     repository, naming that repository in git's config format.
 
     Mirrors ``NOTES_REPOSITORY_POINTER_PATH`` in ``resolve-personal-notes-config.sh``.
+    """
+
+
+class WholeRunLocation(BasstlerRepositoryFile):
+    """
+    What every suite installs or runs with, so a change to it runs every suite.
+    """
+
+    LOCK = WorkspaceLocation.LOCK.value
+    """
+    The versions every suite installs.
+    """
+
+    TEST_SUPPORT = WorkspaceLocation.TEST_SUPPORT.value
+    """
+    The helpers every suite's tests share.
+    """
+
+    ACTIONS = Path(".github")
+    """
+    The workflows that run the suites and their settings.
+    """
+
+    SCRIPTS = Path("scripts")
+    """
+    The scripts the workflows and the development tools run.
     """
 
 
@@ -568,6 +721,12 @@ class ClaudeCodeVariable(EnvironmentVariable):
     not its GraphQL API.
     """
 
+    EFFORT = "CLAUDE_EFFORT"
+    """
+    The effort level the current turn runs at, such as ``high``, after any lowering
+    its model needs.
+    """
+
     SESSION_IDENTIFIER = "CLAUDE_CODE_SESSION_ID"
     """
     The session's own identifier, which names its transcript file.
@@ -582,3 +741,45 @@ class ClaudeCodeVariable(EnvironmentVariable):
     """
     The bash Claude Code runs its commands in on Windows, when set.
     """
+
+
+class ClaudeCodeStateLocation(PathEnumeration):
+    """
+    The files Claude Code keeps in its state directory, relative to it.
+    """
+
+    USER_SETTINGS = Path("settings.json")
+    """
+    The user's own settings, which apply in every project.
+    """
+
+    PROJECTS = Path("projects")
+    """
+    Where the transcripts of each project's sessions are kept.
+    """
+
+    PLUGIN_CACHE = Path("plugins") / "cache"
+    """
+    Where each plugin installed from a marketplace is kept, as
+    ``<marketplace>/<plugin>/<version>``.
+    """
+
+    SYNCED_PLUGINS = Path("plugins") / "synced"
+    """
+    Where the plugins of the user's claude.ai account are synced to.
+    """
+
+    KNOWN_MARKETPLACES = Path("plugins") / "known_marketplaces.json"
+    """
+    The marketplaces Claude Code installs plugins from, and whether each updates them.
+    """
+
+    @classmethod
+    def state_directory(cls) -> Path:
+        """
+        :return: Where Claude Code keeps its state, ``~/.claude`` unless configured.
+        """
+        configured = ClaudeCodeVariable.CONFIGURATION_DIRECTORY.read()
+        if configured:
+            return Path(configured)
+        return Path.home() / ProjectLocation.CLAUDE_CODE_DIRECTORY

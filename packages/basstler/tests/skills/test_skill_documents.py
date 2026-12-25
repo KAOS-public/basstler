@@ -1,13 +1,7 @@
 """
-What about a skill's own documents is worth asserting from code.
-
-A skill states its procedure in prose, and the parts worth stating once live in a
-document beside it that it links to. Nothing resolves that link until a session follows
-it, so a document renamed or moved leaves the skill pointing at nothing and every run of
-it short of the part that was extracted.
-
-Claude Code substitutes only its own variables in a skill, so a shell variable naming a
-document reaches the model as the bare variable name: a document is cited by a link.
+What about a skill's own documents is worth asserting from code: that every document a
+skill links to exists, and that it is cited by a link rather than a shell variable,
+which Claude Code does not substitute in a skill.
 """
 
 from __future__ import annotations
@@ -40,8 +34,11 @@ from basstler.regular_expression import (
     Wildcard,
 )
 
+from basstler_testing.script_runner import empty_repository
 from basstler_testing.constants.paths import RepositoryLocation, SkillDirectory
+from basstler_testing.skill_reading import SkillReading
 from basstler_testing.constants.patterns import (
+    DocumentGroup,
     MarkdownLinkPattern,
     ShellPattern,
 )
@@ -137,14 +134,16 @@ class SkillDocumentPattern:
         """
         return RegularExpression.sequence(
             Anchor.LINE_START,
-            Separator.SPACE.zero_or_more().captured_as(BashBlockGroup.INDENTATION),
+            Separator.SPACE.zero_or_more().captured_as(
+                group=BashBlockGroup.INDENTATION
+            ),
             CodeFence(
                 CodeBlockLanguage.BASH,
                 Wildcard.ANY_CHARACTER.zero_or_more(shortest=True).captured_as(
-                    BashBlockGroup.COMMANDS
+                    group=BashBlockGroup.COMMANDS
                 ),
                 Anchor.LINE_START,
-                RegularExpression.backreference(BashBlockGroup.INDENTATION),
+                RegularExpression.backreference(group=BashBlockGroup.INDENTATION),
             ),
         ).compiled()
 
@@ -157,10 +156,10 @@ class SkillDocumentPattern:
         """
         return RegularExpression.sequence(
             RegularExpression.negative_lookbehind(
-                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, '/$"{}-')
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, '/$"{}-')
             ),
             "python",
-            RegularExpression.literal("3").optional(),
+            RegularExpression.literal(text="3").optional(),
             f" -m {PackageLocation.DIRECTORY.name}",
             Anchor.WORD_BOUNDARY,
         ).compiled()
@@ -173,7 +172,7 @@ class SkillDocumentPattern:
         """
         return RegularExpression.sequence(
             RegularExpression.negative_lookbehind(
-                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, ".~-")
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, ".~-")
             ),
             "/tmp/",
         ).compiled()
@@ -191,7 +190,7 @@ class SkillDocumentPattern:
             ).zero_or_more(shortest=True),
             "description: ",
             Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.zero_or_more().captured_as(
-                FrontMatterGroup.DESCRIPTION
+                group=FrontMatterGroup.DESCRIPTION
             ),
             "\n",
         ).compiled()
@@ -224,6 +223,22 @@ def skill_documents() -> list[Path]:
     return sorted((RepositoryLocation.PLUGIN / SkillDirectory.DIRECTORY).rglob("*.md"))
 
 
+def extended_skill_documents() -> set[Path]:
+    """
+    :return: The ``SKILL.md`` of every skill another skill extends, which a session
+        reads as a linked document.
+    """
+    return {
+        (document.parent / match[DocumentGroup.LINK_TARGET]).resolve()
+        for document in skill_documents()
+        if document.name == SkillDocumentName.SKILL
+        for match in SkillReading.generated_link_pattern.finditer(
+            document.read_text(encoding="utf-8")
+        )
+        if Path(match[DocumentGroup.LINK_TARGET]).name == SkillDocumentName.SKILL
+    }
+
+
 def document_identifier(document: Path) -> str:
     """
     :return: The document's path within the skills directory, naming its test case.
@@ -236,7 +251,7 @@ def document_identifier(document: Path) -> str:
 # %% the shell configuration
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ShellConfiguration:
     """
     The variables sourcing the plugin's shell configuration defines, which is what a
@@ -264,34 +279,35 @@ class ShellConfiguration:
             RepositoryLocation.HOOKS
             / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name
         )
-        result = subprocess.run(
-            Bash.locate(os.environ).command(
-                "-c",
-                f'source "{configuration}" >/dev/null 2>&1; '
-                'for name in $(compgen -v); do printf "%s\\0%s\\0" "$name" "${!name}"; done',
-            ),
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-            cwd=RepositoryLocation.ROOT,
-        )
-        functions = subprocess.run(
-            Bash.locate(os.environ).command(
-                "-c",
-                f'source "{configuration}" >/dev/null 2>&1; compgen -A function',
-            ),
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-            cwd=RepositoryLocation.ROOT,
-        )
+        with empty_repository() as project_root:
+            result = subprocess.run(
+                Bash.locate(environment=os.environ).command(
+                    "-c",
+                    f'source "{configuration}" >/dev/null 2>&1; '
+                    'for name in $(compgen -v); do printf "%s\\0%s\\0" "$name" "${!name}"; done',
+                ),
+                capture_output=True,
+                encoding="utf-8",
+                check=True,
+                cwd=project_root,
+            )
+            functions = subprocess.run(
+                Bash.locate(environment=os.environ).command(
+                    "-c",
+                    f'source "{configuration}" >/dev/null 2>&1; compgen -A function',
+                ),
+                capture_output=True,
+                encoding="utf-8",
+                check=True,
+                cwd=project_root,
+            )
         fields = result.stdout.split("\0")
         return cls(
             variables=dict(zip(fields[0:-1:2], fields[1::2], strict=True)),
             functions=frozenset(functions.stdout.split()),
         )
 
-    def names_used_by(self, commands: str) -> set[str]:
+    def names_used_by(self, *, commands: str) -> set[str]:
         """
         :param commands: The commands of one bash block.
         :return: Every variable and function of the configuration they use, apart from
@@ -329,6 +345,9 @@ def shell_configuration() -> ShellConfiguration:
 
 @pytest.mark.parametrize("document", skill_documents(), ids=document_identifier)
 def test_every_file_a_skill_document_links_to_is_there(document: Path) -> None:
+    """
+    Every file a skill document links to is there.
+    """
     linked = linked_files(document.read_text(encoding="utf-8"))
 
     missing = {
@@ -344,6 +363,9 @@ def test_every_file_a_skill_document_links_to_is_there(document: Path) -> None:
 def test_no_skill_document_cites_a_document_through_a_shell_variable(
     document: Path, shell_configuration: ShellConfiguration
 ) -> None:
+    """
+    No skill document cites a document through a shell variable.
+    """
     cited = cited_shell_variables(document)
 
     assert cited & shell_configuration.skill_document_variables() == set()
@@ -376,7 +398,7 @@ def test_every_bash_block_sources_the_configuration_it_uses(
     runs with every configuration name empty.
     """
     unsourced = [
-        shell_configuration.names_used_by(commands)
+        shell_configuration.names_used_by(commands=commands)
         for commands in bash_blocks(document)
         if PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name not in commands
     ]
@@ -389,8 +411,9 @@ def test_a_command_names_the_plugin_root_as_its_document_receives_it(
     document: Path,
 ) -> None:
     """
-    Claude Code substitutes the plugin root only into a skill's own instructions; a
-    linked document reads it from the session's environment.
+    Claude Code substitutes the plugin root only into the invoked skill's own
+    instructions; a linked document, the skill an extension extends included, reads it
+    from the session's environment.
     """
     cited = {
         variable
@@ -400,6 +423,7 @@ def test_a_command_names_the_plugin_root_as_its_document_receives_it(
     unavailable = (
         BasstlerVariable.PLUGIN_ROOT
         if document.name == SkillDocumentName.SKILL
+        and document.resolve() not in extended_skill_documents()
         else ClaudeCodeVariable.PLUGIN_ROOT
     )
 
@@ -444,21 +468,18 @@ def test_every_skill_links_how_to_run_commands_with_its_plugin_root(
 
 def test_the_resolve_skill_links_the_pull_request_rules() -> None:
     """
-    The pull-request rules hold only while a skill linking them runs.
+    The pull-request rules hold only while a skill linking them runs; a resolve reads
+    them through the skill it extends, whose directory sits beside its own.
     """
-    document = (
-        RepositoryLocation.PLUGIN
-        / SkillDirectory.PLAN_ITEM_RESOLVE
-        / SkillDocumentName.SKILL
-    )
+    reading = SkillReading(directory=SkillDirectory.PLAN_ITEM_RESOLVE)
     pull_request_rules = Path(
         os.path.relpath(
             RepositoryLocation.PLUGIN / SkillDirectory.PULL_REQUEST_RULES_DOCUMENT,
-            document.parent,
+            reading.instructions_path.parent,
         )
     ).as_posix()
 
-    assert pull_request_rules in linked_files(document.read_text(encoding="utf-8"))
+    assert pull_request_rules in linked_files(reading.text)
 
 
 # %% the interpreter a module is run with
@@ -485,6 +506,9 @@ def test_no_skill_document_runs_the_package_with_a_bare_interpreter(document: Pa
 def test_no_skill_document_writes_under_the_system_temporary_directory(
     document: Path,
 ):
+    """
+    No skill document writes under the system temporary directory.
+    """
     assert (
         SkillDocumentPattern.system_temporary_path.findall(
             document.read_text(encoding="utf-8")

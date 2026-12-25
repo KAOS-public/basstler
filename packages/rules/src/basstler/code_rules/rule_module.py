@@ -1,8 +1,5 @@
 """
 The modules that declare sections of ``AGENTS.md``.
-
-Copied from krrood :cite:`krrood` (``krrood.development_tools.agents.rule_module``)
-until krrood's light core is released.
 """
 
 from __future__ import annotations
@@ -17,7 +14,7 @@ from basstler.code_rules.fixes import FixableChecker
 from basstler.code_rules.rule import Section
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RuleModule:
     """
     A module, or a package with all of its modules, declaring sections of ``AGENTS.md``.

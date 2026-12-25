@@ -1,9 +1,22 @@
 # Review triage
 
 `basstler review-triage` sorts a pull request's files into those a reviewer has to
-read and those whose change is proven mechanical: imports, renames, formatting or a
-move. It reads the pull request from GitHub's REST API and its files from a git
-checkout holding both ends; a checkout lacking them fetches them first.
+read and those whose change is mechanical, as far as its checks look: imports, renames,
+formatting or a move. It reads the pull request from GitHub's REST API and its files
+from a git checkout holding both ends; a checkout lacking them fetches them first.
+
+For imports it compares, before and after, which imports of a name stand above each
+place that reads the name, the order of the imports and other code binding one name, the
+block of statements each import stands in, and the imports in a `with`, or in a `try`
+with handlers, as written. Every word of a string other than a docstring counts as
+reading that name, so adding or removing an import that only such a string mentions goes
+to the reviewer.
+
+It runs nothing and opens no other file, so a mechanical import can still break
+something. Examples it does not see: an imported module that registers something, or
+needs `sys.path` or `os.environ` set first; a name read by another file, a doctest, only
+through `locals()` or `globals()`, or as an attribute of a class or package; an import
+moved past `return`, `break`, `continue` or `raise`.
 
 ## In another repository's CI
 
@@ -15,10 +28,12 @@ report in its summary. The job needs only `contents: read` and
 ## On your own machine
 
 ```bash
-pip install "basstler @ git+https://github.com/KAOS-repositories/basstler@main"
-basstler review-triage report <pull request> --repository <owner>/<name>
-basstler review-triage mark-viewed <pull request> --repository <owner>/<name>
+uvx basstler@latest review-triage mark-viewed <pull request> --repository <owner>/<name>
 ```
+
+This runs the latest release from PyPI without installing it; use `report` in place of
+`mark-viewed` to only print the triage. Without `uv`, `pip install basstler` and drop
+the `uvx` and `@latest`.
 
 `mark-viewed` marks the mechanical files viewed for the account whose GitHub
 credential is configured (`GH_TOKEN`, or `gh auth login`). It uses GitHub's GraphQL

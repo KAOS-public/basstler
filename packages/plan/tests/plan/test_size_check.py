@@ -12,7 +12,7 @@ from pathlib import Path
 import basstler.plan.size_check
 from basstler.plan.model import ItemStatus, ManifestKey, PlanManifest
 from basstler.plan.size_check import PlanSizeCheckOption, PlanSizeCheckResult, main
-from basstler.plan.size_limits import Measure
+from basstler.plan.size_limits import DocumentMeasure
 
 # %% helpers
 
@@ -38,7 +38,7 @@ def write_plan(
     ] * landed_item_count
     manifest_path = tmp_path / "plan.yaml"
     PlanManifest(
-        {
+        content={
             ManifestKey.IDENTIFIER.key: "a-plan",
             ManifestKey.ITEMS.key: [
                 {
@@ -48,7 +48,7 @@ def write_plan(
                 for number, status in enumerate(statuses)
             ],
         }
-    ).write(manifest_path)
+    ).write(path=manifest_path)
     return manifest_path
 
 
@@ -68,14 +68,17 @@ def run_check(monkeypatch, capsys, manifest_path: Path) -> PlanSizeCheckResult:
     )
     exit_code = main()
     assert exit_code == 0
-    return PlanSizeCheckResult.from_json(json.loads(capsys.readouterr().out))
+    return PlanSizeCheckResult.from_json(data=json.loads(capsys.readouterr().out))
 
 
 # %% fullness
 
 
 def test_a_plan_with_room_for_one_more_item_is_not_full(tmp_path, monkeypatch, capsys):
-    manifest_path = write_plan(tmp_path, Measure.ITEM_COUNT.maximum - 1)
+    """
+    A plan with room for one more item is not full.
+    """
+    manifest_path = write_plan(tmp_path, DocumentMeasure.ITEM_COUNT.maximum - 1)
     result = run_check(monkeypatch, capsys, manifest_path)
     assert result.is_full is False
 
@@ -83,7 +86,10 @@ def test_a_plan_with_room_for_one_more_item_is_not_full(tmp_path, monkeypatch, c
 def test_a_plan_at_the_item_limit_is_full_since_one_more_would_be_refused(
     tmp_path, monkeypatch, capsys
 ):
-    manifest_path = write_plan(tmp_path, Measure.ITEM_COUNT.maximum)
+    """
+    A plan at the item limit is full since one more would be refused.
+    """
+    manifest_path = write_plan(tmp_path, DocumentMeasure.ITEM_COUNT.maximum)
     result = run_check(monkeypatch, capsys, manifest_path)
     assert result.is_full is True
 
@@ -91,25 +97,34 @@ def test_a_plan_at_the_item_limit_is_full_since_one_more_would_be_refused(
 def test_landed_items_are_not_counted_since_a_save_prunes_them(
     tmp_path, monkeypatch, capsys
 ):
+    """
+    Landed items are not counted since a save prunes them.
+    """
     manifest_path = write_plan(
-        tmp_path, Measure.ITEM_COUNT.maximum - 1, landed_item_count=3
+        tmp_path, DocumentMeasure.ITEM_COUNT.maximum - 1, landed_item_count=3
     )
     result = run_check(monkeypatch, capsys, manifest_path)
-    assert result.item_count == Measure.ITEM_COUNT.maximum - 1
+    assert result.item_count == DocumentMeasure.ITEM_COUNT.maximum - 1
     assert result.is_full is False
 
 
 def test_reports_the_measured_count_against_the_limit(tmp_path, monkeypatch, capsys):
+    """
+    Reports the measured count against the limit.
+    """
     manifest_path = write_plan(tmp_path, 4)
     result = run_check(monkeypatch, capsys, manifest_path)
     assert result.item_count == 4
-    assert result.item_limit == Measure.ITEM_COUNT.maximum
+    assert result.item_limit == DocumentMeasure.ITEM_COUNT.maximum
 
 
 # %% room
 
 
 def test_a_measure_has_room_only_below_its_maximum():
-    maximum = Measure.ITEM_COUNT.maximum
-    assert Measure.ITEM_COUNT.has_room(maximum - 1)
-    assert not Measure.ITEM_COUNT.has_room(maximum)
+    """
+    A measure has room only below its maximum.
+    """
+    maximum = DocumentMeasure.ITEM_COUNT.maximum
+    assert DocumentMeasure.ITEM_COUNT.has_room(measured=maximum - 1)
+    assert not DocumentMeasure.ITEM_COUNT.has_room(measured=maximum)

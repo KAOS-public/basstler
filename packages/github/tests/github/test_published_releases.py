@@ -11,8 +11,13 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
-from basstler.github.release_version import PublishedReleases, ReleaseVersion
+from basstler.github.release_version import (
+    PublishedReleases,
+    ReleaseVersion,
+    SharedPublishedReleases,
+)
 from basstler.package_map import Distribution
+from basstler.shared_read import SharedRead
 
 # %% a repository with tags
 
@@ -27,7 +32,7 @@ def published(tmp_path: Path) -> PublishedReleases:
     """
     :return: The releases of a repository carrying :data:`PUBLISHED_TAGS`.
     """
-    git = GitCommandRunner(tmp_path)
+    git = GitCommandRunner(working_directory=tmp_path)
     git.run("init", "--quiet")
     git.run(
         "-c",
@@ -42,7 +47,7 @@ def published(tmp_path: Path) -> PublishedReleases:
     )
     for tag in PUBLISHED_TAGS:
         git.run("tag", tag)
-    return PublishedReleases(git, str(tmp_path))
+    return PublishedReleases(git=git, remote=str(tmp_path))
 
 
 # %% the latest release
@@ -51,16 +56,19 @@ def published(tmp_path: Path) -> PublishedReleases:
 def test_the_latest_release_is_the_highest_version_not_the_last_tag_alphabetically(
     published: PublishedReleases,
 ):
-    assert published.latest() == ReleaseVersion(1, 10, 0)
+    """The latest release is the highest version not the last tag alphabetically."""
+    assert published.latest() == ReleaseVersion(major=1, minor=10, patch=0)
 
 
 def test_a_repository_without_releases_has_no_latest_release(tmp_path: Path):
-    git = GitCommandRunner(tmp_path)
+    """A repository without releases has no latest release."""
+    git = GitCommandRunner(working_directory=tmp_path)
     git.run("init", "--quiet")
-    assert PublishedReleases(git, str(tmp_path)).latest() is None
+    assert PublishedReleases(git=git, remote=str(tmp_path)).latest() is None
 
 
 def test_the_latest_release_reachable_is_the_latest_one(published: PublishedReleases):
+    """The latest release reachable is the latest one."""
     assert published.latest_if_reachable() == published.latest()
 
 
@@ -68,9 +76,27 @@ def test_an_unreachable_repository_names_no_latest_release(tmp_path: Path):
     """
     A repository that cannot be reached, as when offline, names no release.
     """
-    unreachable = PublishedReleases(GitCommandRunner(tmp_path), str(tmp_path / "gone"))
+    unreachable = PublishedReleases(
+        git=GitCommandRunner(working_directory=tmp_path), remote=str(tmp_path / "gone")
+    )
 
     assert unreachable.latest_if_reachable() is None
+
+
+def test_shared_releases_are_listed_once_and_others_every_time(
+    published: PublishedReleases, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A process that ends soon shares the answer; one that runs on sees a new release.
+    """
+    monkeypatch.setattr(SharedRead, "answers", {})
+    shared = SharedPublishedReleases(git=published.git, remote=published.remote)
+    before = shared.latest()
+    newer = ReleaseVersion(major=2, minor=0, patch=0)
+    published.git.run("tag", newer.tag)
+
+    assert shared.latest() == shared.latest_if_reachable() == before
+    assert published.latest() == newer
 
 
 # %% an installed release behind it
@@ -79,9 +105,9 @@ def test_an_unreachable_repository_names_no_latest_release(tmp_path: Path):
 @pytest.mark.parametrize(
     ("installed", "behind"),
     [
-        (ReleaseVersion(1, 9, 9), True),
-        (ReleaseVersion(1, 10, 0), False),
-        (ReleaseVersion(1, 11, 0), False),
+        (ReleaseVersion(major=1, minor=9, patch=9), True),
+        (ReleaseVersion(major=1, minor=10, patch=0), False),
+        (ReleaseVersion(major=1, minor=11, patch=0), False),
         (None, False),
     ],
     ids=["older", "the latest", "newer", "not a release"],
@@ -89,7 +115,8 @@ def test_an_unreachable_repository_names_no_latest_release(tmp_path: Path):
 def test_an_installed_release_is_behind_only_when_an_older_release(
     published: PublishedReleases, installed: ReleaseVersion | None, behind: bool
 ):
-    assert published.is_ahead_of(installed) is behind
+    """An installed release is behind only when an older release."""
+    assert published.is_ahead_of(installed=installed) is behind
 
 
 # %% the installed release
@@ -97,7 +124,10 @@ def test_an_installed_release_is_behind_only_when_an_older_release(
 
 @pytest.mark.parametrize(
     ("installed_version", "release"),
-    [("3.29.5", ReleaseVersion(3, 29, 5)), ("3.29.6.dev2+gabc123", None)],
+    [
+        ("3.29.5", ReleaseVersion(major=3, minor=29, patch=5)),
+        ("3.29.6.dev2+gabc123", None),
+    ],
     ids=["a release", "a build past one"],
 )
 def test_the_installed_release_is_read_from_the_package_version(
@@ -105,6 +135,7 @@ def test_the_installed_release_is_read_from_the_package_version(
     installed_version: str,
     release: ReleaseVersion | None,
 ):
+    """The installed release is read from the package version."""
     monkeypatch.setattr(
         importlib.metadata, "version", lambda distribution: installed_version
     )
@@ -120,4 +151,6 @@ def test_the_installed_release_is_read_from_the_named_distribution(
     installed = {Distribution.HUB: "4.8.0"}
     monkeypatch.setattr(importlib.metadata, "version", installed.__getitem__)
 
-    assert ReleaseVersion.installed(Distribution.HUB) == ReleaseVersion(4, 8, 0)
+    assert ReleaseVersion.installed(distribution=Distribution.HUB) == ReleaseVersion(
+        major=4, minor=8, patch=0
+    )

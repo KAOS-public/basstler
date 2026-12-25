@@ -21,13 +21,15 @@ from basstler.github.review_models import PageInfo
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ProjectLocation
+from basstler.plan_site.__main__ import HubSite
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.locations import SiteTemplate
+from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which says which organizations were left out.
 """
@@ -147,7 +149,7 @@ class ViewerOrganizationsAnswer(ValidatedJSONModel):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanRepositoryDiscovery:
     """
     Finds the repositories the viewer can read whose notes hold plans: their own, those
@@ -171,22 +173,28 @@ class PlanRepositoryDiscovery:
             viewer's own first.
         """
         organizations = GraphQLListing(
-            TextFile(SiteTemplate.VIEWER_ORGANIZATIONS).read(),
-            lambda result: ViewerOrganizationsAnswer.from_json(result).page,
-            {ListingVariable.CURSOR: lambda page: page.page_info},
+            query=TextFile(path=SiteTemplate.VIEWER_ORGANIZATIONS).read(),
+            read_page=lambda result: (
+                ViewerOrganizationsAnswer.from_json(data=result).page
+            ),
+            connections={ListingVariable.CURSOR: lambda page: page.page_info},
         )
         own = self.repository_listing(
-            SiteTemplate.REPOSITORIES_WITH_PLANS,
-            lambda result: ViewerRepositoriesAnswer.from_json(result).page,
+            template=SiteTemplate.REPOSITORIES_WITH_PLANS,
+            read_page=lambda result: (
+                ViewerRepositoriesAnswer.from_json(data=result).page
+            ),
         )
         # Organizations are listed only once the viewer's own repositories are read.
         pages = chain(
-            own.pages(self.execute),
+            own.pages(execute=lambda request: self.execute(request=request)),
             (
                 page
-                for organization_page in organizations.pages(self.execute)
+                for organization_page in organizations.pages(
+                    execute=lambda request: self.execute(request=request)
+                )
                 for organization in organization_page.organizations
-                for page in self.organization_pages(organization.login)
+                for page in self.organization_pages(login=organization.login)
             ),
         )
         names = [
@@ -195,28 +203,32 @@ class PlanRepositoryDiscovery:
             for node in page.repositories
             if node is not None and node.plans is not None
         ]
-        return [Repository.parse(name) for name in dict.fromkeys(names)]
+        return [Repository.parse(text=name) for name in dict.fromkeys(names)]
 
-    def execute(self, request: GraphQLRequest) -> dict[str, Any]:
+    def execute(self, *, request: GraphQLRequest) -> dict[str, Any]:
         """
         :return: What GitHub answers *request* with.
         :raises GraphQLErrorsReturned: If GitHub reports errors instead.
         """
-        return GraphQLResponse.from_json(self.github.send(request)).result()
+        return GraphQLResponse.from_json(data=self.github.send(write=request)).result()
 
-    def organization_pages(self, login: str) -> tuple[RepositoryListingPage, ...]:
+    def organization_pages(self, *, login: str) -> tuple[RepositoryListingPage, ...]:
         """
         :param login: The organization's login.
         :return: Every page of its repositories, none past one GitHub refused, as it
             does an organization restricting the viewer's credential.
         """
         listing = self.repository_listing(
-            SiteTemplate.ORGANIZATION_REPOSITORIES_WITH_PLANS,
-            lambda result: OrganizationRepositoriesAnswer.from_json(result).page,
-            {ListingVariable.ORGANIZATION: login},
+            template=SiteTemplate.ORGANIZATION_REPOSITORIES_WITH_PLANS,
+            read_page=lambda result: (
+                OrganizationRepositoriesAnswer.from_json(data=result).page
+            ),
+            variables={ListingVariable.ORGANIZATION: login},
         )
         attempt = listing.attempt_pages(
-            lambda request: AttemptedGraphQLRequest.send(self.github, request)
+            attempt=lambda request: AttemptedGraphQLRequest.send(
+                github=self.github, request=request
+            )
         )
         if attempt.refusals:
             refusals = "; ".join(attempt.refusals)
@@ -225,6 +237,7 @@ class PlanRepositoryDiscovery:
 
     def repository_listing(
         self,
+        *,
         template: Path,
         read_page: Callable[[dict[str, Any]], RepositoryListingPage],
         variables: Mapping[str, str] | None = None,
@@ -235,17 +248,17 @@ class PlanRepositoryDiscovery:
         """
         plans = f"{self.notes_branch}:{ProjectLocation.PLANS.as_posix()}"
         return GraphQLListing(
-            TextFile(template).read(),
-            read_page,
-            {ListingVariable.CURSOR: lambda page: page.page_info},
-            {**(variables or {}), ListingVariable.PLANS: plans},
+            query=TextFile(path=template).read(),
+            read_page=read_page,
+            connections={ListingVariable.CURSOR: lambda page: page.page_info},
+            variables={**(variables or {}), ListingVariable.PLANS: plans},
         )
 
 
 # %% the selection
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositorySelection:
     """
     Which repositories the locally served site publishes.
@@ -266,14 +279,27 @@ class RepositorySelection:
     Where repositories are fetched from, as :meth:`Repository.clone_url_under` takes it.
     """
 
-    def hub(self, github: GitHubWriter, site_url: str) -> PlanHub:
+    def priority_policy(self) -> PriorityPolicy | None:
+        """
+        :raises RegistryUnreadableError: If the registry's notes branch cannot be
+            fetched.
+        :return: The policy the registry's notes hold, ``None`` without a registry or a
+            policy.
+        """
+        if self.registry is None:
+            return None
+        return HubSite.read_priority_policy(
+            registry=self.registry, remote_root=self.remote_root
+        )
+
+    def hub(self, *, github: GitHubWriter, site_url: str) -> PlanHub:
         """
         :param github: What lists the viewer's repositories.
         :param site_url: The address the site is served from.
         :return: A hub file publishing the selected repositories on that address.
         """
         registry_hub = (
-            PlanHub.from_registry(self.registry, self.remote_root)
+            PlanHub.from_registry(registry=self.registry, remote_root=self.remote_root)
             if self.registry is not None
             else None
         )
@@ -282,14 +308,21 @@ class RepositorySelection:
             if registry_hub is not None
             else PersonalNotesSetting.BRANCH.default
         )
-        listed = [str(repository) for repository in self.narrowed_to]
+        listed = list(self.narrowed_to)
         if not listed:
-            discovery = PlanRepositoryDiscovery(github, notes_branch)
-            listed = [str(repository) for repository in discovery.repositories()]
-            listed += registry_hub.repositories if registry_hub is not None else []
+            discovery = PlanRepositoryDiscovery(
+                github=github, notes_branch=notes_branch
+            )
+            listed = [
+                *discovery.repositories(),
+                *(
+                    Repository.parse(text=name)
+                    for name in (registry_hub.repositories if registry_hub else [])
+                ),
+            ]
         return PlanHub(
             registry=str(self.registry) if self.registry is not None else None,
-            repositories=list(dict.fromkeys(listed)),
+            repositories=[str(repository) for repository in dict.fromkeys(listed)],
             site_url=site_url,
             notes_branch=notes_branch,
         )

@@ -169,13 +169,13 @@ class StructuralChangeProposalPost(GitHubPost):
     edit it makes to the plan.
     """
 
-    reason: Annotated[str, PostSection("What changes and why")]
+    reason: Annotated[str, PostSection(label="What changes and why")]
     """
     What the change does to the plan and why, in prose.
     """
 
     edits: Annotated[
-        tuple[AnyPlanEdit, ...], PostSection("Plan edits"), YAMLCodeBlock()
+        tuple[AnyPlanEdit, ...], PostSection(label="Plan edits"), YAMLCodeBlock()
     ]
     """
     Each edit to the plan, in the order a session applies them.

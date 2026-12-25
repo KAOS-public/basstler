@@ -6,8 +6,9 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass
-from pathlib import Path
 
+from basstler.credential_redaction import CredentialRedaction
+from basstler.git.branch import Branch
 from basstler.github.exceptions import UpstreamReadError
 from basstler.github.repository import Repository
 from basstler.upstream_reviews.action.branch import ActionBranch, ActionFile
@@ -15,7 +16,7 @@ from basstler.upstream_reviews.action.branch import ActionBranch, ActionFile
 # %% errors
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GitHubCommandFailed(UpstreamReadError):
     """
     Raised when the ``gh`` invocation itself exits non-zero.
@@ -46,7 +47,7 @@ class GitHubCommandFailed(UpstreamReadError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UpstreamPullRequestNotFound(UpstreamReadError):
     """
     Raised when a branch has no pull request open on the upstream.
@@ -80,120 +81,6 @@ class UpstreamPullRequestNotFound(UpstreamReadError):
         )
 
 
-# %% reading through a helper session
-
-
-@dataclass
-class HelperOutputMissing(UpstreamReadError):
-    """
-    Raised when this session's transcript holds none of the helper's output.
-    """
-
-    request_identifier: str
-    """
-    The request whose output was looked for.
-    """
-
-    def error_message(self) -> str:
-        return (
-            f"no output of helper request {self.request_identifier} in this "
-            "session's transcript"
-        )
-
-    def suggest_correction(self) -> str:
-        return 'Read the helper session\'s events (list_events, kinds ["user"]) first'
-
-
-@dataclass
-class HelperOutputIncomplete(UpstreamReadError):
-    """
-    Raised when only some of the helper's output chunks reached the transcript.
-    """
-
-    request_identifier: str
-    """
-    The request whose output was looked for.
-    """
-
-    missing: list[int]
-    """
-    The chunks not found.
-    """
-
-    def error_message(self) -> str:
-        return (
-            f"helper request {self.request_identifier} is missing chunks {self.missing}"
-        )
-
-    def suggest_correction(self) -> str:
-        return "Read the helper session's earlier events"
-
-
-@dataclass
-class HelperOutputUnreadable(UpstreamReadError):
-    """
-    Raised when the helper's output does not decode into a recording.
-    """
-
-    request_identifier: str
-    """
-    The request whose output was read.
-    """
-
-    reason: str
-    """
-    What failed.
-    """
-
-    def error_message(self) -> str:
-        return (
-            f"helper request {self.request_identifier}'s output is unreadable: "
-            f"{self.reason}"
-        )
-
-    def suggest_correction(self) -> str:
-        return "Run 'prompt' again and start a new helper session with its message"
-
-
-@dataclass
-class HelperResponseMissing(UpstreamReadError):
-    """
-    Raised when the report asks for a response the helper did not record.
-    """
-
-    path: str
-    """
-    The REST path asked for.
-    """
-
-    def error_message(self) -> str:
-        return f"the helper's recording holds no response for {self.path}"
-
-    def suggest_correction(self) -> str:
-        return (
-            "Run 'prompt' again with this basstler release and start a new helper "
-            "session with its message"
-        )
-
-
-@dataclass
-class NoRecordedReadRequest(UpstreamReadError):
-    """
-    Raised when ``report`` runs before any ``prompt`` recorded a request.
-    """
-
-    location: Path
-    """
-    Where the request was looked for.
-    """
-
-    def error_message(self) -> str:
-        return f"no helper request recorded at {self.location}"
-
-    def suggest_correction(self) -> str:
-        return "Run 'prompt' first"
-
-
 # %% reading through the fork's Action
 
 
@@ -204,7 +91,7 @@ class ActionUnavailable(UpstreamReadError, ABC):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActionNotInstalled(ActionUnavailable):
     """
     Raised when a read is requested from a fork whose Action branch does not exist.
@@ -216,13 +103,15 @@ class ActionNotInstalled(ActionUnavailable):
     """
 
     def error_message(self) -> str:
-        return f"'{self.remote}' has no {ActionBranch.NAME} branch"
+        return CredentialRedaction.from_environment().redacted(
+            text=f"'{self.remote}' has no {ActionBranch.NAME} branch"
+        )
 
     def suggest_correction(self) -> str:
         return f"Install it with {ActionBranch.install_command}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActionRunNotStarted(ActionUnavailable):
     """
     Raised when GitHub started no run for the pushed request.
@@ -249,7 +138,7 @@ class ActionRunNotStarted(ActionUnavailable):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActionResultMissing(ActionUnavailable):
     """
     Raised when no run answered the request in time.
@@ -282,7 +171,7 @@ class ActionResultMissing(ActionUnavailable):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActionRunFailed(UpstreamReadError):
     """
     Raised when the run answered the request with an error rather than a recording.
@@ -300,23 +189,49 @@ class ActionRunFailed(UpstreamReadError):
         return ""
 
 
-@dataclass
-class ActionResponseMissing(UpstreamReadError):
+@dataclass(kw_only=True)
+class MirrorNotInstalled(ActionUnavailable):
     """
-    Raised when the replay asks for a response the run did not record - the run used a
-    different basstler release from this one.
+    Raised when a refresh is asked of a fork whose Action branch is missing or predates
+    the mirror.
     """
 
-    query: str
+    remote: str
     """
-    The digest of the query asked for.
+    The remote that was looked at.
     """
 
     def error_message(self) -> str:
-        return (
-            f"the Action's recording holds no response for query {self.query} - its "
-            "basstler release differs from this one"
+        return CredentialRedaction.from_environment().redacted(
+            text=f"'{self.remote}' has no {ActionBranch.NAME} branch carrying "
+            f"{ActionFile.MIRROR_WORKFLOW.file_name}"
         )
 
     def suggest_correction(self) -> str:
-        return f"Re-run {ActionBranch.install_command}"
+        return f"Install it with {ActionBranch.install_command}"
+
+
+@dataclass(kw_only=True)
+class ForkPullRequestNotFound(UpstreamReadError):
+    """
+    Raised when no fork pull request to mirror onto is named, or a branch has no open
+    one.
+    """
+
+    branch: Branch[Repository] | None
+    """
+    The fork branch that was looked up, ``None`` when neither it nor a number was named.
+    """
+
+    fork: Repository
+    """
+    The repository that was searched.
+    """
+
+    def error_message(self) -> str:
+        if self.branch is None:
+            return f"no pull request on {self.fork} was named"
+        return f"'{self.branch.name}' has no open pull request on {self.fork}"
+
+    def suggest_correction(self) -> str:
+        return "Name the fork pull request by its number, or open one for the branch"

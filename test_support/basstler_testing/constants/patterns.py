@@ -60,7 +60,7 @@ class ShellPattern:
         """
         return RegularExpression.sequence(
             "${",
-            cls.variable_name.captured_as(DocumentGroup.VARIABLE),
+            cls.variable_name.captured_as(group=DocumentGroup.VARIABLE),
         ).compiled()
 
 
@@ -85,6 +85,6 @@ class MarkdownLinkPattern:
             "](",
             CharacterSet.any_except(")", *refused)
             .one_or_more()
-            .captured_as(DocumentGroup.LINK_TARGET),
+            .captured_as(group=DocumentGroup.LINK_TARGET),
             ")",
         )

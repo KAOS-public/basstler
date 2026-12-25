@@ -20,7 +20,7 @@ from basstler.plan.exceptions import (
     PlanRemovedSinceReadError,
 )
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.model import ManifestKey, PlanDocument
+from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
 from basstler.text_file import TextFile
 
 # %% one plan's documents at one point in time
@@ -38,7 +38,7 @@ class Absence(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanVersion:
     """
     A plan's manifest and roadmap as raw text, as one writer saw or wrote them.
@@ -62,7 +62,7 @@ class PlanVersion:
         return cls(manifest_text=None, roadmap_text=None)
 
     @classmethod
-    def from_directory(cls, directory: Path) -> PlanVersion:
+    def from_directory(cls, *, directory: Path) -> PlanVersion:
         """
         :param directory: A plan's directory, holding its documents by their
             :class:`PlanDocument` filenames.
@@ -70,7 +70,7 @@ class PlanVersion:
         """
         texts = {
             document: (
-                TextFile(directory / document).read()
+                TextFile(path=directory / document).read()
                 if (directory / document).is_file()
                 else None
             )
@@ -81,7 +81,7 @@ class PlanVersion:
             roadmap_text=texts[PlanDocument.ROADMAP],
         )
 
-    def write(self, directory: Path) -> None:
+    def write(self, *, directory: Path) -> None:
         """
         Write each document this version holds into *directory*, by its
         :class:`PlanDocument` filename.
@@ -95,7 +95,7 @@ class PlanVersion:
         }
         for document, text in texts.items():
             if text is not None:
-                TextFile(directory / document).write(text)
+                TextFile(path=directory / document).write(text=text)
 
     @cached_property
     def manifest_content(self) -> dict[str, Any]:
@@ -112,15 +112,15 @@ class PlanVersion:
         The manifest's items keyed by their id, in manifest order.
         """
         return {
-            item[ManifestKey.IDENTIFIER.key]: item
-            for item in self.manifest_content.get(ManifestKey.ITEMS.key) or []
+            item.identifier: item.content
+            for item in PlanManifest(content=self.manifest_content).items
         }
 
 
 # %% the parts a plan is merged by
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanPart(ABC):
     """
     One part of a plan that two writers can change independently.
@@ -128,11 +128,35 @@ class PlanPart(ABC):
 
     @classmethod
     @abstractmethod
-    def parts_of(cls, version: PlanVersion) -> list[PlanPart]:
+    def parts_of(cls, *, version: PlanVersion) -> list[PlanPart]:
         """
         :param version: The plan to look through.
         :return: Every part of this kind the version holds, in the order it holds them.
         """
+
+    @staticmethod
+    def every_part_of(*versions: PlanVersion) -> list[PlanPart]:
+        """
+        :param versions: The plans to look through.
+        :return: Every part any of the versions holds, in the first version's order,
+            then the next one's.
+        """
+        parts: dict[PlanPart, None] = {}
+        for version in versions:
+            for kind in PlanPart.__subclasses__():
+                parts.update(dict.fromkeys(kind.parts_of(version=version)))
+        return list(parts)
+
+    def changed_fields(
+        self, *, before: PlanVersion, after: PlanVersion
+    ) -> tuple[str, ...]:
+        """
+        :param before: The plan before the change.
+        :param after: The plan after it.
+        :return: The fields of the part whose values differ between the versions, empty
+            where the part has no fields or either version lacks it.
+        """
+        return ()
 
     @property
     @abstractmethod
@@ -149,14 +173,14 @@ class PlanPart(ABC):
         """
 
     @abstractmethod
-    def value_in(self, version: PlanVersion) -> Any:
+    def value_in(self, *, version: PlanVersion) -> Any:
         """
         :param version: The plan to read.
         :return: The part's value as the version holds it, or :attr:`Absence.ABSENT`.
         """
 
     @abstractmethod
-    def copied_from(self, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
+    def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
         """
         :param session: The version whose text of this part to take.
         :param onto: The version to put it in.
@@ -165,7 +189,7 @@ class PlanPart(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ManifestFieldPart(PlanPart):
     """
     A top-level manifest key a session edits, with its whole value: every key but
@@ -178,9 +202,9 @@ class ManifestFieldPart(PlanPart):
     """
 
     @classmethod
-    def parts_of(cls, version: PlanVersion) -> list[PlanPart]:
+    def parts_of(cls, *, version: PlanVersion) -> list[PlanPart]:
         return [
-            cls(key)
+            cls(key=key)
             for key in version.manifest_content
             if key not in (ManifestKey.ITEMS.key, ManifestKey.LANDED_ITEM_COUNT.key)
         ]
@@ -193,28 +217,30 @@ class ManifestFieldPart(PlanPart):
     def document(self) -> PlanDocument:
         return PlanDocument.MANIFEST
 
-    def value_in(self, version: PlanVersion) -> Any:
+    def value_in(self, *, version: PlanVersion) -> Any:
         return version.manifest_content.get(self.key, Absence.ABSENT)
 
-    def copied_from(self, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
-        session_text = ManifestText.from_text(session.manifest_text)
-        session_section = session_text.top_level_section(self.key)
+    def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
+        session_text = ManifestText.from_text(manifest_text=session.manifest_text)
+        session_section = session_text.top_level_section(key=self.key)
         section_lines = (
             []
             if session_section is None
             else session_text.lines[session_section[0] : session_section[1]]
         )
-        onto_text = ManifestText.from_text(onto.manifest_text)
-        onto_section = onto_text.top_level_section(self.key)
+        onto_text = ManifestText.from_text(manifest_text=onto.manifest_text)
+        onto_section = onto_text.top_level_section(key=self.key)
         if onto_section is None:
             onto_section = (len(onto_text.lines), len(onto_text.lines))
         return PlanVersion(
-            manifest_text=onto_text.with_lines_replaced(onto_section, section_lines),
+            manifest_text=onto_text.replace_lines(
+                bounds=onto_section, replacement=section_lines
+            ),
             roadmap_text=onto.roadmap_text,
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemPart(PlanPart):
     """
     One item of the manifest's ``items``, with every field it carries.
@@ -226,8 +252,11 @@ class ItemPart(PlanPart):
     """
 
     @classmethod
-    def parts_of(cls, version: PlanVersion) -> list[PlanPart]:
-        return [cls(identifier) for identifier in version.items_by_identifier]
+    def parts_of(cls, *, version: PlanVersion) -> list[PlanPart]:
+        return [
+            cls(item_identifier=identifier)
+            for identifier in version.items_by_identifier
+        ]
 
     @property
     def description(self) -> str:
@@ -237,36 +266,61 @@ class ItemPart(PlanPart):
     def document(self) -> PlanDocument:
         return PlanDocument.MANIFEST
 
-    def value_in(self, version: PlanVersion) -> Any:
+    def value_in(self, *, version: PlanVersion) -> Any:
         return version.items_by_identifier.get(self.item_identifier, Absence.ABSENT)
 
-    def copied_from(self, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
-        session_text = ManifestText.from_text(session.manifest_text)
-        session_block = session_text.item_block_named(self.item_identifier)
-        onto_text = ManifestText.from_text(onto.manifest_text)
-        onto_block = onto_text.item_block_named(self.item_identifier)
+    def changed_fields(
+        self, *, before: PlanVersion, after: PlanVersion
+    ) -> tuple[str, ...]:
+        """
+        :meth:`PlanPart.changed_fields`: the item's keys whose values differ, none while
+        either version lacks the item.
+        """
+        old, new = self.value_in(version=before), self.value_in(version=after)
+        if old is Absence.ABSENT or new is Absence.ABSENT:
+            return ()
+        return tuple(
+            key
+            for key in dict.fromkeys([*old, *new])
+            if old.get(key, Absence.ABSENT) != new.get(key, Absence.ABSENT)
+        )
+
+    def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
+        session_text = ManifestText.from_text(manifest_text=session.manifest_text)
+        session_block = session_text.item_block_named(
+            item_identifier=self.item_identifier
+        )
+        onto_text = ManifestText.from_text(manifest_text=onto.manifest_text)
+        onto_block = onto_text.item_block_named(item_identifier=self.item_identifier)
         if session_block is None:
             manifest_text = ManifestText.from_text(
-                onto_text.with_lines_replaced(onto_block, [])
-            ).with_empty_items_written_out()
-        elif onto_block is None:
-            block = "\n".join(session_text.lines[session_block[0] : session_block[1]])
-            manifest_text = onto_text.with_item(block.rstrip("\n") + "\n")
+                manifest_text=onto_text.replace_lines(bounds=onto_block, replacement=[])
+            ).write_out_empty_items()
+            return PlanVersion(
+                manifest_text=manifest_text, roadmap_text=onto.roadmap_text
+            )
+        item_lines = session_text.item_lines(
+            block=session_block,
+            indentation=onto_text.item_indentation(block=onto_block),
+        )
+        if onto_block is None:
+            block = "\n".join(item_lines).rstrip("\n") + "\n"
+            manifest_text = onto_text.add_item(block=block)
         else:
-            manifest_text = onto_text.with_lines_replaced(
-                onto_block, session_text.lines[session_block[0] : session_block[1]]
+            manifest_text = onto_text.replace_lines(
+                bounds=onto_block, replacement=item_lines
             )
         return PlanVersion(manifest_text=manifest_text, roadmap_text=onto.roadmap_text)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RoadmapPart(PlanPart):
     """
     The plan's roadmap, as one document.
     """
 
     @classmethod
-    def parts_of(cls, version: PlanVersion) -> list[PlanPart]:
+    def parts_of(cls, *, version: PlanVersion) -> list[PlanPart]:
         return [cls()]
 
     @property
@@ -277,12 +331,12 @@ class RoadmapPart(PlanPart):
     def document(self) -> PlanDocument:
         return PlanDocument.ROADMAP
 
-    def value_in(self, version: PlanVersion) -> Any:
+    def value_in(self, *, version: PlanVersion) -> Any:
         if version.roadmap_text is None:
             return Absence.ABSENT
         return version.roadmap_text.strip()
 
-    def copied_from(self, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
+    def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
         return PlanVersion(
             manifest_text=onto.manifest_text, roadmap_text=session.roadmap_text
         )
@@ -312,7 +366,7 @@ class PartResolution(StrEnum):
     """
 
     @classmethod
-    def between(cls, read: Any, session: Any, latest: Any) -> PartResolution:
+    def between(cls, *, read: Any, session: Any, latest: Any) -> PartResolution:
         """
         :param read: The part's value when the session read the plan.
         :param session: The part's value in the session's edit.
@@ -326,7 +380,7 @@ class PartResolution(StrEnum):
         return cls.CONFLICT
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanMerge:
     """
     A session's edit of a plan, and the two versions it is merged between: the plan as
@@ -383,8 +437,8 @@ class PlanMerge:
         merged = self.latest
         for part, resolution in self.resolutions.items():
             if resolution is PartResolution.TAKE_SESSION:
-                merged = part.copied_from(self.session, merged)
-        self.confirm_reads_back(merged)
+                merged = part.copied_from(session=self.session, onto=merged)
+        self.confirm_reads_back(merged=merged)
         return merged
 
     @property
@@ -402,30 +456,19 @@ class PlanMerge:
     @cached_property
     def resolutions(self) -> dict[PlanPart, PartResolution]:
         """
-        Which writer's value each part of the plan takes, in :attr:`parts` order.
+        Which writer's value each part of the plan takes, in the latest version's order,
+        then the session's, then the read version's.
         """
         return {
             part: PartResolution.between(
-                part.value_in(self.read),
-                part.value_in(self.session),
-                part.value_in(self.latest),
+                read=part.value_in(version=self.read),
+                session=part.value_in(version=self.session),
+                latest=part.value_in(version=self.latest),
             )
-            for part in self.parts
+            for part in PlanPart.every_part_of(self.latest, self.session, self.read)
         }
 
-    @property
-    def parts(self) -> list[PlanPart]:
-        """
-        Every part any of the three versions holds, in the latest version's order, then
-        the session's, then the read version's.
-        """
-        parts: dict[PlanPart, None] = {}
-        for version in (self.latest, self.session, self.read):
-            for kind in PlanPart.__subclasses__():
-                parts.update(dict.fromkeys(kind.parts_of(version)))
-        return list(parts)
-
-    def confirm_reads_back(self, merged: PlanVersion) -> None:
+    def confirm_reads_back(self, *, merged: PlanVersion) -> None:
         """
         :param merged: The merged plan.
         :raises MergeDisagreesError: If any part of *merged* differs from the value its
@@ -438,7 +481,8 @@ class PlanMerge:
         disagreeing = tuple(
             part
             for part, resolution in self.resolutions.items()
-            if part.value_in(merged) != part.value_in(source[resolution])
+            if part.value_in(version=merged)
+            != part.value_in(version=source[resolution])
         )
         if disagreeing:
             raise MergeDisagreesError(

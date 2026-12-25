@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from basstler.plan.dependencies import DependencyReference, PlanDirectory
+from basstler.plan.dependencies import ItemReference, PlanDirectory
 from basstler.plan.exceptions import RemovedItemStillNamed
 from basstler.plan.model import ManifestKey, PlanDocument
 from basstler.plan.validation import PlanValidator
@@ -46,9 +46,7 @@ def removed_reference() -> str:
     """
     :return: The entry naming :data:`REMOVED_ITEM` from another plan.
     """
-    return DependencyReference(
-        item_identifier=REMOVED_ITEM, plan_id=PLAN_UNDER_TEST_ID
-    ).text
+    return ItemReference(item_identifier=REMOVED_ITEM, plan_id=PLAN_UNDER_TEST_ID).text
 
 
 def write_manifest(plans_directory: Path, manifest: dict) -> None:
@@ -88,8 +86,8 @@ def save_problems(plans_directory: Path) -> list:
         minimal_plan(items=[manifest_item(KEPT_ITEM), manifest_item(REMOVED_ITEM)]),
     )
     return PlanValidator(
-        minimal_plan(items=[manifest_item(KEPT_ITEM)]),
-        PlanDirectory(plans_directory),
+        manifest=minimal_plan(items=[manifest_item(KEPT_ITEM)]),
+        plan_directory=PlanDirectory(directory=plans_directory),
         saved_item_identifiers=frozenset({KEPT_ITEM, REMOVED_ITEM}),
     ).problems
 
@@ -98,17 +96,25 @@ def save_problems(plans_directory: Path) -> list:
 
 
 class TestRemovingANamedItem:
-    def test_a_save_refuses_removing_an_item_another_plan_depends_on(self, tmp_path):
+    """
+    Removing an item another plan names.
+    """
+
+    def test_a_save_refuses_removing_an_item_another_plan_depends_on(self, *, tmp_path):
         write_dependent_plan(tmp_path, [removed_reference()])
 
         assert save_problems(tmp_path) == [
             RemovedItemStillNamed(
-                removed_reference(),
-                [DependencyReference(DEPENDENT_ITEM, DEPENDENT_PLAN).text],
+                reference_text=removed_reference(),
+                named_by=[
+                    ItemReference(
+                        item_identifier=DEPENDENT_ITEM, plan_id=DEPENDENT_PLAN
+                    ).text
+                ],
             )
         ]
 
-    def test_a_save_removes_an_item_nothing_names(self, tmp_path):
+    def test_a_save_removes_an_item_nothing_names(self, *, tmp_path):
         write_dependent_plan(tmp_path, [])
 
         assert save_problems(tmp_path) == []

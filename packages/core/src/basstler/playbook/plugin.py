@@ -9,7 +9,6 @@ import json
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from types import ModuleType
 from typing import Annotated, Any, Literal
@@ -27,35 +26,15 @@ from basstler.locations import (
     SkillLocation,
 )
 from basstler.playbook.component import PlaybookComponent
+from basstler.playbook.hook_event import HookEvent
 from basstler.playbook.playbook import Playbook
-from basstler.playbook.skill import Skill, SkillInstructions
+from basstler.playbook.skill import Skill, SkillInstructions, SkillPart
 from basstler.plugin_root import PluginRoot
 
 # %% hooks
 
 
-class HookEvent(StrEnum):
-    """
-    The Claude Code events a plugin hook runs on, in the order the plugin lists them.
-    """
-
-    SESSION_START = "SessionStart"
-    """
-    A session starts or resumes.
-    """
-
-    STOP = "Stop"
-    """
-    A turn ends.
-    """
-
-    PRE_TOOL_USE = "PreToolUse"
-    """
-    A tool is about to run; the hook may allow, ask about or deny the call.
-    """
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HookCommand(ABC):
     """
     What a hook runs, written as the plugin's hook registration spells it.
@@ -76,7 +55,7 @@ class HookCommand(ABC):
         return f"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PluginScriptCommand(HookCommand):
     """
     One of the plugin's own scripts, run with no arguments.
@@ -92,7 +71,7 @@ class PluginScriptCommand(HookCommand):
         return f"{self.plugin_root_placeholder}/{self.script.as_posix()}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PackageModuleCommand(HookCommand):
     """
     A module of the basstler package, run through the plugin's entry point once the
@@ -124,7 +103,7 @@ class PackageModuleCommand(HookCommand):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HookDefinition(PlaybookComponent, ABC):
     """
     A hook the plugin registers with Claude Code; each event it can run on is a
@@ -151,7 +130,7 @@ class HookDefinition(PlaybookComponent, ABC):
         return HookMatcherGroup((HookHandler(self.command.command_line),))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SessionStartHook(HookDefinition):
     """
     A hook that runs when a session starts or resumes.
@@ -162,7 +141,7 @@ class SessionStartHook(HookDefinition):
         return HookEvent.SESSION_START
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StopHook(HookDefinition):
     """
     A hook that runs when a turn ends.
@@ -173,7 +152,7 @@ class StopHook(HookDefinition):
         return HookEvent.STOP
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PreToolUseHook(HookDefinition):
     """
     A hook that runs before a tool call, and may allow, ask about or deny it.
@@ -266,7 +245,7 @@ class HookRegistrations(ValidatedJSONModel):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HookRegistrationsFile(GeneratedFile):
     """
     The file a plugin's hook registrations are written in.
@@ -284,7 +263,7 @@ class HookRegistrationsFile(GeneratedFile):
 
     @property
     def path(self) -> Path:
-        return self.plugin_root.path_of(PluginLocation.HOOK_REGISTRATIONS)
+        return self.plugin_root.path_of(location=PluginLocation.HOOK_REGISTRATIONS)
 
     @property
     def text(self) -> str:
@@ -294,7 +273,7 @@ class HookRegistrationsFile(GeneratedFile):
 # %% the plugin's files
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PluginFiles:
     """
     The files of a plugin that follow from a playbook's skills and hooks.
@@ -316,16 +295,18 @@ class PluginFiles:
     """
 
     @classmethod
-    def from_playbook(cls, plugin_root: PluginRoot, playbook: Playbook) -> PluginFiles:
+    def from_playbook(
+        cls, *, plugin_root: PluginRoot, playbook: Playbook
+    ) -> PluginFiles:
         """
         :param plugin_root: The plugin.
         :param playbook: The playbook whose skills and hooks the plugin follows.
         :return: The plugin's files for that playbook.
         """
         return cls(
-            plugin_root,
-            playbook.components_of(Skill),
-            playbook.components_of(HookDefinition),
+            plugin_root=plugin_root,
+            skills=playbook.components_of(kind=Skill),
+            hooks=playbook.components_of(kind=HookDefinition),
         )
 
     @property
@@ -340,7 +321,7 @@ class PluginFiles:
             for event in HookEvent
         }
         return HookRegistrations(
-            {event: entries for event, entries in groups.items() if entries}
+            hooks={event: entries for event, entries in groups.items() if entries}
         )
 
     @property
@@ -350,9 +331,11 @@ class PluginFiles:
         """
         missing = self.missing_skills
         return (
-            HookRegistrationsFile(self.plugin_root, self.hook_registrations),
+            HookRegistrationsFile(
+                plugin_root=self.plugin_root, registrations=self.hook_registrations
+            ),
             *(
-                SkillInstructions(self.plugin_root, skill)
+                SkillInstructions(plugin_root=self.plugin_root, skill=skill)
                 for skill in self.skills
                 if skill not in missing
             ),
@@ -370,7 +353,7 @@ class PluginFiles:
         :return: The name of every directory under the plugin's skills that carries a
             skill's instructions.
         """
-        skills_directory = self.plugin_root.path_of(PluginSkillLocation.SKILLS)
+        skills_directory = self.plugin_root.path_of(location=PluginSkillLocation.SKILLS)
         for directory in sorted(skills_directory.iterdir()):
             if (directory / SkillLocation.INSTRUCTIONS).is_file():
                 yield directory.name
@@ -393,5 +376,123 @@ class PluginFiles:
         return tuple(
             skill
             for skill in self.skills
-            if not skill.instructions_path(self.plugin_root).is_file()
+            if not skill.instructions_path(plugin_root=self.plugin_root).is_file()
+        )
+
+    @property
+    def extending_skills(self) -> tuple[Skill, ...]:
+        """
+        The declared skills that extend another skill.
+        """
+        return tuple(skill for skill in self.skills if skill.base_skill is not None)
+
+    @property
+    def unknown_extended_steps(self) -> dict[Skill, frozenset[int]]:
+        """
+        For each extending skill whose sections name a step its root skill's body lacks,
+        the numbers of those steps.
+        """
+        unknown = {}
+        for skill in self.extending_skills:
+            root = skill.root_skill()
+            if skill in self.missing_skills or root in self.missing_skills:
+                continue
+            steps = (
+                SkillInstructions(
+                    plugin_root=self.plugin_root, skill=skill
+                ).extended_step_numbers
+                - SkillInstructions(
+                    plugin_root=self.plugin_root, skill=root
+                ).step_numbers
+            )
+            if steps:
+                unknown[skill] = steps
+        return unknown
+
+    @property
+    def non_additive_headings(self) -> dict[Skill, tuple[str, ...]]:
+        """
+        For each extending skill whose body has a section that does not add to a step of
+        its root skill, the headings of those sections.
+        """
+        found = {
+            skill: SkillInstructions(
+                plugin_root=self.plugin_root, skill=skill
+            ).non_additive_headings
+            for skill in self.extending_skills
+            if skill not in self.missing_skills
+        }
+        return {skill: headings for skill, headings in found.items() if headings}
+
+    @property
+    def skills_repeating_a_step(self) -> tuple[Skill, ...]:
+        """
+        The skills declaring a step more than once.
+        """
+        return tuple(
+            skill for skill in self.skills if len(set(skill.steps)) < len(skill.steps)
+        )
+
+    @property
+    def skills_misnumbering_their_steps(self) -> tuple[Skill, ...]:
+        """
+        The root skills declaring their steps whose body is not divided into exactly
+        that many numbered steps, counted from 1.
+        """
+        return tuple(
+            skill
+            for skill in self.skills
+            if skill.base_skill is None
+            and skill.steps
+            and skill not in self.missing_skills
+            and SkillInstructions(
+                plugin_root=self.plugin_root, skill=skill
+            ).step_numbers
+            != frozenset(range(1, len(skill.steps) + 1))
+        )
+
+    @property
+    def parts_at_missing_steps(self) -> dict[Skill, tuple[type[SkillPart], ...]]:
+        """
+        For each skill mixing in a part that adds to a step its root skill lacks, those
+        parts.
+        """
+        found = {
+            skill: tuple(
+                part
+                for part in skill.parts
+                if not set(part.extended_steps) <= set(skill.root_skill.steps)
+            )
+            for skill in self.skills
+        }
+        return {skill: parts for skill, parts in found.items() if parts}
+
+    @property
+    def parts(self) -> tuple[type[SkillPart], ...]:
+        """
+        Every part the declared skills mix in, once, in the order they first appear.
+        """
+        return tuple(
+            dict.fromkeys(part for skill in self.skills for part in skill.parts)
+        )
+
+    @property
+    def parts_adding_to_no_step(self) -> tuple[type[SkillPart], ...]:
+        """
+        The parts of the declared skills that add to no step, so no skill links them.
+        """
+        return tuple(part for part in self.parts if not part.extended_steps)
+
+    @property
+    def missectioned_parts(self) -> tuple[type[SkillPart], ...]:
+        """
+        The parts of the declared skills whose document is missing or not divided into
+        one section per step the part adds to, in the order the part names them.
+        """
+        return tuple(
+            part
+            for part in self.parts
+            if not part.document_path(plugin_root=self.plugin_root).is_file()
+            or part.document_sections(plugin_root=self.plugin_root)
+            != tuple(part.extended_steps)
         )

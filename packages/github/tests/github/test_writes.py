@@ -14,6 +14,7 @@ from basstler.github.issue import (
     ClosingReason,
     IssueClosing,
     IssueComment,
+    IssueCommentEdit,
     IssueState,
     NewIssue,
 )
@@ -30,10 +31,10 @@ from basstler_testing.github.posts import SummaryAndDetailsPost
 
 # %% the writes and the bodies GitHub reads from them
 
-REPOSITORY = Repository("example-owner", "example-repo")
+REPOSITORY = Repository(owner="example-owner", name="example-repo")
 LABEL = RepositoryLabel("bug", "Something is broken")
 
-FORK = Repository("a-forker", REPOSITORY.name)
+FORK = Repository(owner="a-forker", name=REPOSITORY.name)
 """
 A fork of :data:`REPOSITORY`, carrying a branch proposed to it.
 """
@@ -45,25 +46,34 @@ The post an issue and a comment are written with.
 
 WRITTEN_BODIES: list[tuple[GitHubWrite, dict[str, Any]]] = [
     (
-        NewIssue(REPOSITORY, "a title", POST, ["bug"]),
+        NewIssue(repository=REPOSITORY, title="a title", body=POST, labels=["bug"]),
         {"title": "a title", "body": POST.markdown, "labels": ["bug"]},
     ),
-    (IssueComment(REPOSITORY, 1, POST), {"body": POST.markdown}),
+    (IssueComment(repository=REPOSITORY, number=1, body=POST), {"body": POST.markdown}),
     (
-        IssueClosing(REPOSITORY, 1, ClosingReason.COMPLETED),
+        IssueCommentEdit(repository=REPOSITORY, comment=7, body=POST),
+        {"body": POST.markdown},
+    ),
+    (
+        IssueClosing(
+            repository=REPOSITORY, number=1, state_reason=ClosingReason.COMPLETED
+        ),
         {"state": IssueState.CLOSED, "state_reason": ClosingReason.COMPLETED},
     ),
     (
-        IssueClosing(REPOSITORY, 1),
+        IssueClosing(repository=REPOSITORY, number=1),
         {"state": IssueState.CLOSED, "state_reason": None},
     ),
-    (NewLabel(REPOSITORY, LABEL), LABEL.to_json()),
-    (LabelReplacement(REPOSITORY, 1, ["bug"]), {"labels": ["bug"]}),
+    (NewLabel(repository=REPOSITORY, label=LABEL), LABEL.to_json()),
+    (
+        LabelReplacement(repository=REPOSITORY, number=1, labels=["bug"]),
+        {"labels": ["bug"]},
+    ),
     (
         NewPullRequest(
-            Branch(REPOSITORY, "main"),
-            Branch(REPOSITORY, "feature"),
-            "a title",
+            base=Branch(repository=REPOSITORY, name="main"),
+            head=Branch(repository=REPOSITORY, name="feature"),
+            title="a title",
         ),
         {
             "title": "a title",
@@ -75,9 +85,9 @@ WRITTEN_BODIES: list[tuple[GitHubWrite, dict[str, Any]]] = [
     ),
     (
         NewPullRequest(
-            Branch(REPOSITORY, "main"),
-            Branch(FORK, "feature"),
-            "a title",
+            base=Branch(repository=REPOSITORY, name="main"),
+            head=Branch(repository=FORK, name="feature"),
+            title="a title",
         ),
         {
             "title": "a title",
@@ -90,20 +100,30 @@ WRITTEN_BODIES: list[tuple[GitHubWrite, dict[str, Any]]] = [
     (
         NewBranch(
             repository=REPOSITORY,
-            branch=Branch(REPOSITORY, "feature"),
+            branch=Branch(repository=REPOSITORY, name="feature"),
             start_commit="a-commit",
         ),
-        {"ref": Branch(REPOSITORY, "feature").reference, "sha": "a-commit"},
+        {
+            "ref": Branch(repository=REPOSITORY, name="feature").reference,
+            "sha": "a-commit",
+        },
     ),
     (
         ForkFastForward(
-            repository=FORK, object_hash="a-commit", branch=Branch(FORK, "main")
+            repository=FORK,
+            object_hash="a-commit",
+            branch=Branch(repository=FORK, name="main"),
         ),
         {"sha": "a-commit"},
     ),
-    (PullRequestDescription(REPOSITORY, 1, "a description"), {"body": "a description"}),
     (
-        WorkflowDispatch(REPOSITORY, WorkflowLocation.PLAN_SITE, "main"),
+        PullRequestDescription(repository=REPOSITORY, number=1, body="a description"),
+        {"body": "a description"},
+    ),
+    (
+        WorkflowDispatch(
+            repository=REPOSITORY, workflow_path=WorkflowLocation.PLAN_SITE, ref="main"
+        ),
         {"ref": "main"},
     ),
 ]
@@ -120,4 +140,7 @@ WRITTEN_BODIES: list[tuple[GitHubWrite, dict[str, Any]]] = [
 def test_a_write_sends_its_own_fields_without_its_target(
     write: GitHubWrite, body: dict[str, Any]
 ):
+    """
+    A write sends its own fields without its target.
+    """
     assert write.to_json() == body

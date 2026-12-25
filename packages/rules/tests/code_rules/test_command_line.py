@@ -4,20 +4,38 @@ Tests for the ``basstler code-rules`` commands.
 
 from __future__ import annotations
 
+import shutil
+
 import pytest
 
 from basstler.code_rules.command_line import (
+    NO_LINE_CHECKED_MESSAGE,
     CodeRulesExitCode,
     check,
+    code_rules_app,
     fix,
     generate_agents_instructions,
     report_new_crossings,
 )
+from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
+from basstler.code_rules.ruleset import ProjectCodeRules
+from basstler.code_rules.text_file_usage import TextFileChecker
+from basstler.text_file import TextFile
 
-from basstler_testing.constants.paths import DocstringSnippet, ProseSnippet
+from basstler_testing.constants.paths import (
+    CodeModificationSnippet,
+    DocstringSnippet,
+    PatternSnippet,
+    ProjectToFix,
+    ProseSnippet,
+    RuleFixExampleFile,
+)
+
 from .fix_example import FixExample
+from .new_repository_file import NewRepositoryFile
+from .test_fixes import PrintCallChecker
 
 # %% checking
 
@@ -40,6 +58,67 @@ def test_checking_passes_when_nothing_breaks_a_rule():
     )
 
 
+def test_checking_without_paths_checks_the_staged_files(tmp_path, monkeypatch):
+    """
+    A staged module holding a pattern written as text fails the check run with no paths.
+    """
+    NewRepositoryFile(source=PatternSnippet.HAND_WRITTEN).stage_into(directory=tmp_path)
+    monkeypatch.chdir(tmp_path)
+
+    assert check() == CodeRulesExitCode.CHANGES_NEEDED
+
+
+def test_checking_a_path_that_does_not_exist_fails_naming_it(
+    tmp_path, monkeypatch, capsys
+):
+    """
+    A commit given where a path is meant is refused.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(SystemExit) as refusal:
+        code_rules_app([CodeRulesCommand.CHECK, "main"])
+
+    assert refusal.value.code != CodeRulesExitCode.SUCCESS
+    assert "main" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("name", "files_given"),
+    [("module.py", True), ("module.py", False), ("notes.txt", True)],
+    ids=["file with nothing staged", "nothing staged", "file no checker reads"],
+)
+def test_checking_says_when_no_line_was_looked_at(
+    name, files_given, tmp_path, monkeypatch, capsys
+):
+    """
+    A run that looked at no line says so, and still succeeds.
+    """
+    path = NewRepositoryFile(
+        source=DocstringSnippet.DOCUMENTED_MODULE, name=name
+    ).commit_into(directory=tmp_path)
+    monkeypatch.chdir(tmp_path)
+
+    assert check([path] if files_given else None) == CodeRulesExitCode.SUCCESS
+    assert capsys.readouterr().out == f"{NO_LINE_CHECKED_MESSAGE}\n"
+
+
+@pytest.mark.parametrize("all_lines", [True, False])
+def test_checking_prints_nothing_when_clean_lines_were_looked_at(
+    all_lines, tmp_path, monkeypatch, capsys
+):
+    """
+    A staged module breaking no rule passes without a word.
+    """
+    path = NewRepositoryFile(source=DocstringSnippet.DOCUMENTED_MODULE).stage_into(
+        directory=tmp_path
+    )
+    monkeypatch.chdir(tmp_path)
+
+    assert check([path], all_lines=all_lines) == CodeRulesExitCode.SUCCESS
+    assert capsys.readouterr().out == ""
+
+
 # %% fixing
 
 
@@ -51,7 +130,7 @@ def example() -> FixExample:
     """
     return next(
         example
-        for example in FixExample.all_of(LocaleEncodingChecker())
+        for example in FixExample.all_of(checker=LocaleEncodingChecker())
         if example.directory.name == "subprocess-text-switch"
     )
 
@@ -83,6 +162,127 @@ def test_fixing_a_file_breaking_no_rule_writes_nothing(example, tmp_path):
     )
 
 
+def test_a_file_whose_fix_does_not_end_is_named_and_the_others_are_fixed(
+    example, tmp_path, monkeypatch, capsys
+):
+    """
+    The file is left as it is, and does not keep the others from being written.
+    """
+    monkeypatch.setattr(
+        ProjectCodeRules,
+        "fixable_checkers",
+        (LocaleEncodingChecker(), PrintCallChecker()),
+    )
+    endless = TextFile(path=tmp_path / CodeModificationSnippet.PRINT_CALL.name)
+    shutil.copyfile(CodeModificationSnippet.PRINT_CALL, endless.path)
+    source = TextFile(path=tmp_path / example.before.name)
+    shutil.copyfile(example.before, source.path)
+
+    assert fix([endless.path, source.path]) == CodeRulesExitCode.CHANGES_NEEDED
+    assert endless.path.as_posix() in capsys.readouterr().err
+    assert endless.read() == TextFile(path=CodeModificationSnippet.PRINT_CALL).read()
+    assert source.read() == TextFile(path=example.after).read()
+
+
+# %% fixing another project's code
+
+
+@pytest.mark.parametrize(
+    "project",
+    [
+        ProjectToFix.WITHOUT_BASSTLER,
+        ProjectToFix.DEVELOPING_WITH_BASSTLER,
+        ProjectToFix.REQUIRING_BASSTLER,
+    ],
+    ids=lambda project: project.name,
+)
+def test_fixing_imports_basstler_only_where_the_project_requires_it(project, tmp_path):
+    """
+    A fix writing one of basstler's own classes is made only in a project that requires
+    basstler; every other fix is made in each.
+    """
+    shutil.copytree(project, tmp_path, dirs_exist_ok=True)
+    source = TextFile(path=tmp_path / RuleFixExampleFile.BEFORE)
+
+    assert fix([source.path]) == CodeRulesExitCode.CHANGES_NEEDED
+    assert source.read() == TextFile(path=project / RuleFixExampleFile.AFTER).read()
+
+
+def test_fixing_goes_on_where_one_fix_leaves_a_place_for_another(tmp_path):
+    """
+    Text read without an encoding is first given one and then read as a text file, which
+    is one place breaking a rule after each step.
+    """
+    (example,) = (
+        example
+        for example in FixExample.all_of(checker=TextFileChecker())
+        if example.directory.name == "no-encoding-named"
+    )
+    shutil.copytree(ProjectToFix.REQUIRING_BASSTLER, tmp_path, dirs_exist_ok=True)
+    source = TextFile(path=tmp_path / RuleFixExampleFile.BEFORE)
+    shutil.copyfile(example.before, source.path)
+
+    assert fix([source.path]) == CodeRulesExitCode.CHANGES_NEEDED
+    assert source.read() == TextFile(path=example.after).read()
+
+
+def test_checking_promises_no_fix_that_fixing_leaves(tmp_path, monkeypatch, capsys):
+    """
+    Once a project without basstler is fixed, what is still reported is not said to be
+    fixed by the command.
+    """
+    shutil.copytree(ProjectToFix.WITHOUT_BASSTLER, tmp_path, dirs_exist_ok=True)
+    monkeypatch.chdir(tmp_path)
+
+    assert check([tmp_path / RuleFixExampleFile.AFTER], all_lines=True) == (
+        CodeRulesExitCode.CHANGES_NEEDED
+    )
+    reported = capsys.readouterr()
+    assert f"`{CodeRulesCommand.FIX.invocation}` leaves it" in (
+        reported.out + reported.err
+    )
+    assert f"`{CodeRulesCommand.FIX.invocation}` fixes it" not in (
+        reported.out + reported.err
+    )
+
+
+def test_checking_promises_the_fix_that_fixing_makes(tmp_path, monkeypatch, capsys):
+    """
+    In a project requiring basstler, every place is said to be fixed by the command.
+    """
+    shutil.copytree(ProjectToFix.REQUIRING_BASSTLER, tmp_path, dirs_exist_ok=True)
+    monkeypatch.chdir(tmp_path)
+
+    assert check([tmp_path / RuleFixExampleFile.BEFORE], all_lines=True) == (
+        CodeRulesExitCode.CHANGES_NEEDED
+    )
+    reported = capsys.readouterr()
+    assert f"`{CodeRulesCommand.FIX.invocation}` fixes it" in (
+        reported.out + reported.err
+    )
+    assert f"`{CodeRulesCommand.FIX.invocation}` leaves it" not in (
+        reported.out + reported.err
+    )
+
+
+def test_a_file_outside_every_project_gets_no_basstler_import(tmp_path):
+    """
+    Nothing tells that basstler is installed where the file runs.
+    """
+    source = TextFile(path=tmp_path / RuleFixExampleFile.BEFORE)
+    shutil.copyfile(
+        ProjectToFix.WITHOUT_BASSTLER / RuleFixExampleFile.BEFORE, source.path
+    )
+
+    assert fix([source.path]) == CodeRulesExitCode.CHANGES_NEEDED
+    assert (
+        source.read()
+        == TextFile(
+            path=ProjectToFix.WITHOUT_BASSTLER / RuleFixExampleFile.AFTER
+        ).read()
+    )
+
+
 # %% boundary crossings
 
 
@@ -102,7 +302,7 @@ def instructions(tmp_path, monkeypatch) -> AgentsInstructions:
     :return: The ``AGENTS.md`` of an empty directory, made the working directory.
     """
     monkeypatch.chdir(tmp_path)
-    return AgentsInstructions.of_repository(tmp_path)
+    return AgentsInstructions.from_repository(repository_root=tmp_path)
 
 
 def test_generating_writes_a_missing_file(instructions):

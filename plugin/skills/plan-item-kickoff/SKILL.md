@@ -13,7 +13,8 @@ Plan-agnostic: never hardcode a plan id, item or branch. Step 1 creates nothing.
 
 ## 1. Gather
 
-Follow [`plan-item-gathering.md`](../plan-item-kickoff/plan-item-gathering.md), with this setup gate:
+Follow [`pull-request-gathering.md`](../pull-request-gathering.md), then
+[`plan-item-gathering.md`](../plan-item-gathering.md), with this setup gate:
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" setup.gate --skill plan-item-kickoff; echo "setup gate exit status: $?"
@@ -83,5 +84,5 @@ request a draft and its description and progress note true to the work; record
 decisions as they are made, and stop to ask only past the bar in
 [`execution-modes.md`](../plan-item-mode/execution-modes.md). Work that needs more than
 this pull request goes to the plan's tracking issue and the user. Finish by pushing the
-work; the Stop hook then asks once for `/code-review high --fix <number>`: run it, push
-its fixes, then report what was built and decided.
+work, then at once run `"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.kickoff_review`
+and run the code review it prints; push its fixes, then report what was built and decided.

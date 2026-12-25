@@ -8,11 +8,17 @@ from __future__ import annotations
 import pytest
 import yaml
 
-from basstler.locations import PluginLocation
+from basstler.locations import ClaudeCodeVariable, PluginLocation
 from basstler.plan.locations import PlanPluginLocation
-from basstler.plan.model import PlanDocument, PlanManifest
+from basstler.plan.item_bootstrap.manifest_text import ManifestText
+import basstler.github
+from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
+from basstler.plan_site import build_start
+from basstler.plan_site.hub import PlanHub
+from basstler.plan_site.locations import SiteProjectLocation
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.site import SiteRepository, SiteSampleText
 from basstler_testing.scratch_repository import ScratchRepository
 from .bootstrap_scenario import (
     INDENTLESS_PLAN_MANIFEST,
@@ -39,19 +45,23 @@ def repository_publishing(
         PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )
     scratch_repository.install_package()
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {
-            PlanDocument.MANIFEST.path_within_notes_branch(PLAN_IDENTIFIER): manifest,
-            PlanDocument.ROADMAP.path_within_notes_branch(PLAN_IDENTIFIER): (
-                PLAN_ROADMAP
-            ),
+        files={
+            PlanDocument.MANIFEST.path_within_notes_branch(
+                plan_identifier=PLAN_IDENTIFIER
+            ): manifest,
+            PlanDocument.ROADMAP.path_within_notes_branch(
+                plan_identifier=PLAN_IDENTIFIER
+            ): (PLAN_ROADMAP),
         }
     )
     scratch_repository.resolve_notes_remote_to()
     scratch_repository.serve_origin_as(
-        PlanManifest(yaml.safe_load(manifest)).default_repository.clone_url
+        clone_url=PlanManifest(
+            content=yaml.safe_load(manifest)
+        ).default_repository.clone_url
     )
     return scratch_repository
 
@@ -62,6 +72,41 @@ def bootstrap_repository(scratch_repository: ScratchRepository) -> ScratchReposi
     :return: A scratch repository with the fixture plan published.
     """
     return repository_publishing(scratch_repository, PLAN_MANIFEST)
+
+
+@pytest.fixture
+def untracked_plan_repository(
+    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+) -> ScratchRepository:
+    """
+    :return: A scratch repository with the fixture plan published without its tracking
+        issue, on a notes branch the plan site lists, saved to outside a cloud session
+        and without starting the site's build.
+    """
+    manifest = ManifestText.from_text(manifest_text=PLAN_MANIFEST)
+    repository = repository_publishing(
+        scratch_repository,
+        manifest.replace_lines(
+            bounds=manifest.top_level_section(key=ManifestKey.TRACKING_ISSUE.key),
+            replacement=[],
+        ),
+    )
+    repository.replace_package_module(
+        module=build_start, stand_in=DatasetLocation.BUILD_START_STUB
+    )
+    repository.replace_package_module(
+        module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
+    )
+    monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
+    repository.serve_notes_remote_as(clone_url=SiteRepository.NOTES.value.clone_url)
+    repository.update_notes_branch_file(
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=PlanHub(
+            registry=str(SiteRepository.NOTES.value),
+            site_url=SiteSampleText.SITE_URL.value,
+        ).to_text(),
+    )
+    return repository
 
 
 @pytest.fixture

@@ -46,14 +46,14 @@ class PlanHandoverLocation(PathEnumeration):
     """
 
     GUIDE_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "plan_handover_guide.md.jinja"
+        path=ShippedPath.TEMPLATES / "plan_handover_guide.md.jinja"
     )
     """
     The template :attr:`GUIDE` is rendered from.
     """
 
     TAKEN_OVER_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "plan_handover_taken_over.md.jinja"
+        path=ShippedPath.TEMPLATES / "plan_handover_taken_over.md.jinja"
     )
     """
     The table of the pull requests a taken-over handover's underway items continue in.
@@ -65,10 +65,27 @@ class PlanHandoverLocation(PathEnumeration):
     """
 
     PULL_REQUEST_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "plan_handover_pull_request.md.jinja"
+        path=ShippedPath.TEMPLATES / "plan_handover_pull_request.md.jinja"
     )
     """
     The template a handover pull request's description is rendered from.
+    """
+
+
+class OtherRepositoryNotesLocation(PathEnumeration):
+    """
+    What reading one other repository's notes writes, relative to its own scratch
+    directory.
+    """
+
+    CLONE = Path("clone")
+    """
+    The empty repository its notes branch is fetched into.
+    """
+
+    PLANS = Path("plans")
+    """
+    One directory per plan its notes hold, with the plan's manifest.
     """
 
 
@@ -78,7 +95,7 @@ class PlanPackageLocation(PackageFile):
     """
 
     PLAN_ITEM_MODE_DEFAULTS = INSTALLED_PACKAGE.shipped(
-        Path("plan") / "plan-item-modes.toml"
+        path=Path("plan") / "plan-item-modes.toml"
     )
     """
     The shipped plan-item execution modes.

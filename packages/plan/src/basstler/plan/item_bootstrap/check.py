@@ -20,7 +20,7 @@ from basstler.plan.model import (
 # %% checking an item
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StalenessFinding:
     """
     One recorded field that local git contradicts.
@@ -52,7 +52,7 @@ class StalenessFinding:
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StalenessReport(OperationReport):
     """
     Which of an item's recorded fields local git contradicts, if any.
@@ -89,7 +89,7 @@ class StalenessReport(OperationReport):
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemCheckRequest:
     """
     Which item to compare against local git, and the remote its branch is published to.
@@ -113,7 +113,7 @@ class ItemCheckRequest:
     The remote the item's branch would be published to.
     """
 
-    def check(self, project_root: Path) -> StalenessReport:
+    def check(self, *, project_root: Path) -> StalenessReport:
         """
         Compare the item's recorded fields against what local git shows.
 
@@ -123,15 +123,15 @@ class ItemCheckRequest:
         :return: What is stale, if anything.
         """
         item = PlanItem(
-            PlanDocuments.load(self.plan_identifier, project_root).item(
-                self.item_identifier
-            )
+            content=PlanDocuments.load(
+                plan_identifier=self.plan_identifier, project_root=project_root
+            ).item(item_identifier=self.item_identifier)
         )
         recorded_branch = item.branch
         if not recorded_branch:
             findings: tuple[StalenessFinding, ...] = ()
-        elif not ProjectCheckout(project_root).branch_is_published(
-            recorded_branch, self.remote
+        elif not ProjectCheckout(project_root=project_root).branch_is_published(
+            branch=recorded_branch, remote=self.remote
         ):
             findings = (
                 StalenessFinding(
@@ -141,7 +141,9 @@ class ItemCheckRequest:
                 ),
             )
         else:
-            findings = self.fields_a_published_branch_requires(item, recorded_branch)
+            findings = self.fields_a_published_branch_requires(
+                item=item, branch=recorded_branch
+            )
         return StalenessReport(
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
@@ -150,7 +152,7 @@ class ItemCheckRequest:
 
     @staticmethod
     def fields_a_published_branch_requires(
-        item: PlanItem, branch: str
+        *, item: PlanItem, branch: str
     ) -> tuple[StalenessFinding, ...]:
         """
         :param item: The item's parsed manifest mapping.

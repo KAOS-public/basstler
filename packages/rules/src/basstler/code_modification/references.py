@@ -7,12 +7,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from libcst import matchers
-from libcst.metadata import QualifiedName, QualifiedNameProvider
+from libcst.metadata import (
+    QualifiedName,
+    QualifiedNameProvider,
+    QualifiedNameSource,
+)
 
 # %% the reference
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReferenceTo:
     """
     A name or attribute that refers to a module, or to something in it, through the
@@ -31,9 +35,53 @@ class ReferenceTo:
         :attr:`qualified_name` or to a member of it; a pattern using it is found with
         the metadata of its module.
         """
-        return matchers.MatchMetadataIfTrue(QualifiedNameProvider, self.is_referred_to)
+        return matchers.MatchMetadataIfTrue(
+            QualifiedNameProvider, lambda names: self.is_referred_to(names=names)
+        )
 
-    def is_referred_to(self, names: set[QualifiedName]) -> bool:
+    @property
+    def exact_matcher(self) -> matchers.MatchMetadataIfTrue:
+        """
+        :attr:`matcher`, but of :attr:`qualified_name` alone and not of its members, as
+        which a method called on what a function returns counts.
+        """
+        return matchers.MatchMetadataIfTrue(
+            QualifiedNameProvider,
+            lambda names: any(self.is_named_by(name=name) for name in names),
+        )
+
+    @property
+    def sole_matcher(self) -> matchers.MatchMetadataIfTrue:
+        """
+        :attr:`exact_matcher`, but only where the name can refer to nothing else, as one
+        imported in two ways does.
+        """
+        return matchers.MatchMetadataIfTrue(
+            QualifiedNameProvider,
+            lambda names: (
+                bool(names) and all(self.is_named_by(name=name) for name in names)
+            ),
+        )
+
+    def is_named_by(self, *, name: QualifiedName) -> bool:
+        """
+        :param name: A qualified name a node refers to.
+        :return: Whether it is :attr:`qualified_name`, and not that of an object the
+            file itself gives the name of the module.
+
+        >>> open_function = ReferenceTo(qualified_name="io.open")
+        >>> [
+        ...     open_function.is_named_by(name=QualifiedName("io.open", source))
+        ...     for source in (QualifiedNameSource.IMPORT, QualifiedNameSource.LOCAL)
+        ... ]
+        [True, False]
+        """
+        return (
+            name.name == self.qualified_name
+            and name.source is not QualifiedNameSource.LOCAL
+        )
+
+    def is_referred_to(self, *, names: set[QualifiedName]) -> bool:
         """
         :param names: The qualified names a node refers to.
         :return: Whether one of them is :attr:`qualified_name` or a member of it.

@@ -1,11 +1,62 @@
-<form method="post" class="local-build-status" title="Refresh builds the site anew from the notes branches, for plan edits made since it was built">
+{% macro plugin_update_step(source) %}
+{% if source == plugin_source.ACCOUNT_COPY or source == plugin_source.CLOUD %}
+  It is the copy your claude.ai account syncs, which changes once the account's or its organization's plugin catalog is republished with the new release.
+{% elif source == plugin_source.CHECKOUT %}
+  It runs from a basstler checkout: pull it.
+{% else %}
+{% if source == plugin_source.DIRECTORY %}
+  It runs from a directory nothing updates: install it from the basstler marketplace, or, where your claude.ai account provides it, have its catalog republished.
+{% endif %}
+  The plugin updates itself only where its marketplace's auto-update is on: in Claude Code, open /plugin, then Marketplaces, choose basstler and select Update, or Enable auto-update. Or run in a terminal where <code>claude</code> is on PATH:
+{% for command in plugin_update_command %}
+    <code>{{ command }}</code> <button type="button" data-command="{{ command }}" onclick="navigator.clipboard.writeText(this.getAttribute('data-command')).then(() => { this.textContent = 'Copied!'; })">Copy</button>
+{% endfor %}
+{% endif %}
+{% endmacro %}
+<form method="post" class="local-build-status" {{ local_build_attribute.REBUILD_FORM }}{% if rebuilding %} {{ local_build_attribute.STATE_PATH }}="{{ build_state_path }}" {{ local_build_attribute.SERVED_BUILD }}="{{ served_build or '' }}" {{ local_build_attribute.POLL_MILLISECONDS }}="{{ poll_milliseconds }}"{% endif %} title="Refresh builds the site anew from the notes branches, for plan edits made since it was built">
   <button type="submit">Refresh</button>
-  <span>{% if built_at %}Built {{ built_at }}{% else %}Not built yet{% endif %}{% if rebuilding %} · Rebuilding; reload in a few minutes{% endif %}</span>
+  <span>{% if built_at %}Built {{ built_at }}{% else %}Not built yet{% endif %}</span>
+{% if rebuilding %}
+  <span {{ local_build_attribute.REBUILDING_NOTE }}>Rebuilding; this page reloads once it is done</span>
+{% endif %}
+{% set session_plugin = release_notice.session_plugin if release_notice else None %}
+{% set plugin_behind_site = release_notice.plugin_behind(release=release_notice.served_release) if release_notice else None %}
+{% if plugin_behind_site %}
+  <span class="local-build-plugin local-build-release">This site runs basstler {{ release_notice.served_release }}, but your sessions' plugin runs {{ plugin_behind_site.release }}, so a command the site copies may be one its skills do not know yet. {{ plugin_update_step(plugin_behind_site.source) }}</span>
+{% endif %}
 {% if release_notice and release_notice.newer_release %}
-  <span class="local-build-release">basstler {{ release_notice.newer_release }} is out; this site runs {{ release_notice.served_release }}. Update the plugin, then start a session to serve it.</span>
+{% set plugin_behind_update = release_notice.plugin_behind(release=release_notice.newer_release) %}
+  <span class="local-build-release">basstler {{ release_notice.newer_release }} is out; this site runs {{ release_notice.served_release }}.</span>
+{% if not release_update %}
+  <span>Update the plugin, then start a session to move the site onto it.</span>
+{% elif release_update.state == update_state.INSTALLING %}
+  <span>Installing basstler {{ release_update.release }}; reload in a minute.</span>
+{% elif release_update.state == update_state.RESTARTING %}
+  <span>basstler {{ release_update.release }} is installed and the site restarts on it; reload in a moment.</span>
+{% else %}
+  <input type="hidden" name="{{ update_field.PAGE }}" value="{{ page_path }}">
+{% if plugin_behind_update %}
+  <span>Your sessions' plugin runs {{ plugin_behind_update.release }}: updating moves the site past it, so update the plugin too.</span>
+{% endif %}
+  <button type="submit" formaction="{{ update_path }}" name="{{ update_field.TOKEN }}" value="{{ form_token }}" title="Installs basstler {{ release_notice.newer_release }} into the site's own environment and restarts the site on it"{% if plugin_behind_update %} data-plugin-release="{{ plugin_behind_update.release }}" onclick="return confirm('Your sessions’ plugin runs basstler ' + this.getAttribute('data-plugin-release') + '; the site will run a newer release until the plugin is updated too. Update the site?')"{% endif %}>Update the site</button>
+{% endif %}
+{% if not plugin_behind_site %}
+  <span class="local-build-plugin">{{ plugin_update_step(session_plugin.source if session_plugin else None) }}</span>
+{% endif %}
+{% endif %}
+{% if release_update and release_update.state == update_state.FAILED %}
+  <pre role="alert" class="local-build-failure">The update to basstler {{ release_update.release }} failed:
+{{ release_update.failure }}</pre>
 {% endif %}
 {% if failure %}
-  <pre role="alert" class="local-build-failure">The last build failed:
+  <pre role="alert" class="local-build-failure" {{ local_build_attribute.EARLIER_FAILURE }}>The last build failed:
 {{ failure }}</pre>
+{% endif %}
+{% if rebuilding %}
+  <pre role="alert" class="local-build-failure" {{ local_build_attribute.REBUILD_FAILURE }} hidden>The rebuild failed; this page shows the build before it:
+</pre>
+<script>
+{% include reload_script_template %}
+</script>
 {% endif %}
 </form>

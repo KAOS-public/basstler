@@ -17,11 +17,11 @@ from basstler.github.client import GitHubClient, GitHubResponse, GitHubWrite
 from basstler.github.issue import IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
 from basstler.git.branch import Branch
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import ListingParameter
 from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan.exceptions import HandoverPullRequestNotChosenError
-from basstler.plan.dependencies import DependencyReference
+from basstler.plan.dependencies import DependencyReference, ItemReference
 from basstler.plan.handover import HandoverPlan, PlanHandover
 from basstler.plan.handover_continuation import (
     ContinuedHandover,
@@ -34,7 +34,13 @@ from basstler.plan.handover_pull_request import (
     HandoverPullRequestDescription,
     HandoverPullRequests,
 )
-from basstler.plan.model import ManifestKey, PlanDocument, PlanItem, PlanManifest
+from basstler.plan.model import (
+    HandoverRecord,
+    ManifestKey,
+    PlanDocument,
+    PlanItem,
+    PlanManifest,
+)
 from basstler.plan.repository_rules import RepositoryRules
 
 from basstler_testing.scratch_repository import ScratchRepository
@@ -47,7 +53,7 @@ from basstler_testing.plan.handover import (
 # %% a stand-in for GitHub
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PullRequestHostingClient(GitHubClient):
     """
     Serves the sender's pull requests and hosts the receiver's: opening one keeps its
@@ -80,10 +86,10 @@ class PullRequestHostingClient(GitHubClient):
     Every write sent, oldest first.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         return self.sender_pull_requests[path]
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)
         heads = query.get(ListingParameter.HEAD.value)
         return [
@@ -100,10 +106,10 @@ class PullRequestHostingClient(GitHubClient):
             ]
         ]
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.sent.append(write)
         if isinstance(write, NewPullRequest):
-            return GitHubResponse(self.open(write))
+            return GitHubResponse(body=self.open(write))
         numbered = {
             pull_request["number"]: pull_request for pull_request in self.pull_requests
         }
@@ -112,10 +118,10 @@ class PullRequestHostingClient(GitHubClient):
         if isinstance(write, IssueClosing) and write.repository == RECEIVERS_FORK:
             numbered[write.number]["state"] = "closed"
         if isinstance(write, IssueClosing) and write.repository != RECEIVERS_FORK:
-            self.sender_pull_requests[write.repository.pull_request_path(write.number)][
-                "state"
-            ] = "closed"
-        return GitHubResponse(None)
+            self.sender_pull_requests[
+                write.repository.pull_request_path(number=write.number)
+            ]["state"] = "closed"
+        return GitHubResponse(body=None)
 
     def bare_remote_of(self, repository: Repository) -> GitCommandRunner:
         """
@@ -123,7 +129,7 @@ class PullRequestHostingClient(GitHubClient):
         :return: The bare repository standing in for it.
         """
         clone = self.host if repository == RECEIVERS_FORK else self.sender
-        return GitCommandRunner(clone.work_remote_path)
+        return GitCommandRunner(working_directory=clone.work_remote_path)
 
     def open(self, opening: NewPullRequest) -> dict[str, Any]:
         """
@@ -132,7 +138,7 @@ class PullRequestHostingClient(GitHubClient):
         """
         number = len(self.pull_requests) + 1
         head_remote = self.bare_remote_of(opening.head.repository)
-        commit = head_remote.commit_at(f"refs/heads/{opening.head.name}")
+        commit = head_remote.commit_at(reference=f"refs/heads/{opening.head.name}")
         head_remote.run(
             "push",
             "--quiet",
@@ -142,7 +148,8 @@ class PullRequestHostingClient(GitHubClient):
         pull_request = {
             "number": number,
             "node_id": f"PR_{number}",
-            "html_url": opening.base.repository.pull_request_url(number),
+            "html_url": opening.base.repository.pull_request_url(number=number),
+            "title": opening.title,
             "state": "open",
             "body": opening.body,
             "base": {
@@ -173,7 +180,9 @@ def sender_reaching_the_receiver(
     """
     exporting_repository.run_git(
         "config",
-        exporting_repository.url_rewriting_key(str(receivers_fork.work_remote_path)),
+        exporting_repository.url_rewriting_key(
+            replacement=str(receivers_fork.work_remote_path)
+        ),
         RECEIVERS_FORK.clone_url,
     )
     return exporting_repository
@@ -200,7 +209,7 @@ def offer_to_receiver(
             project_root=sender.project_root,
             plan_identifiers=list(plan_identifiers),
         ),
-        base=Branch(RECEIVERS_FORK, "main"),
+        base=Branch(repository=RECEIVERS_FORK, name="main"),
         receiver_login=RECEIVERS_FORK.owner,
         git=sender.git,
     )
@@ -244,7 +253,7 @@ def underway_pull_request(
     (dependency, *_) = item.dependencies or [None]
     base = "main"
     if dependency is not None:
-        reference = DependencyReference.from_text(dependency)
+        reference = DependencyReference.from_text(text=dependency)
         base = next(
             other.branch
             for other_plan in sender_plans(sender)
@@ -256,11 +265,11 @@ def underway_pull_request(
     sender.run_git("commit", "--quiet", "--allow-empty", "-m", item.identifier)
     sender.run_git("push", "--quiet", "origin", f"HEAD:refs/heads/{item.branch}")
     sender.run_git("fetch", "--quiet", "origin")
-    commit = sender.git.commit_at("HEAD")
-    repository = plan.manifest.repository_of(item)
+    commit = sender.git.commit_at(reference="HEAD")
+    repository = plan.manifest.repository_of(item=item)
     return {
         "number": item.pull_request_number,
-        "html_url": repository.pull_request_url(item.pull_request_number),
+        "html_url": repository.pull_request_url(number=item.pull_request_number),
         "title": item.content[ManifestKey.TITLE.key],
         "state": "open",
         "merged_at": None,
@@ -301,7 +310,7 @@ def hosting_client(
     sender.run_git("fetch", "--quiet", "origin")
     receivers_fork.run_git(
         "config",
-        receivers_fork.url_rewriting_key(str(sender.work_remote_path)),
+        receivers_fork.url_rewriting_key(replacement=str(sender.work_remote_path)),
         sender_repository().clone_url,
     )
     sender_pull_requests = {}
@@ -313,8 +322,8 @@ def hosting_client(
         for item in plan.manifest.items:
             if item.branch and item.pull_request_number is not None:
                 sender_pull_requests[
-                    plan.manifest.repository_of(item).pull_request_path(
-                        item.pull_request_number
+                    plan.manifest.repository_of(item=item).pull_request_path(
+                        number=item.pull_request_number
                     )
                 ] = underway_pull_request(sender, plan, item)
     return PullRequestHostingClient(
@@ -353,8 +362,8 @@ def test_each_plan_in_the_description_links_to_its_section_of_the_guide(
 
     (opening,) = hosting_client.sent
     guide_url = offer.handover_branch.repository.file_url(
-        offer.handover_branch,
-        (
+        branch=offer.handover_branch,
+        file_path=(
             PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY)
             / PlanHandoverLocation.GUIDE
         ).as_posix(),
@@ -400,7 +409,37 @@ def test_the_offered_commit_stands_on_the_receivers_branch(
         "ls-remote", str(receivers_fork.work_remote_path), "refs/heads/main"
     ).split()[0]
     receivers_fork.run_git("fetch", "--quiet", "origin", "refs/pull/1/head")
-    assert receivers_fork.git.parents_of(head) == (base,)
+    assert receivers_fork.git.parents_of(commit=head) == (base,)
+
+
+@pytest.mark.parametrize(
+    ("receiver_login", "recorded_login"),
+    [
+        pytest.param("named-receiver", "named-receiver", id="a named receiver"),
+        pytest.param(None, RECEIVERS_FORK.owner, id="the repository's owner"),
+    ],
+)
+def test_an_offer_records_its_receiver_and_its_pull_request(
+    dataset_handover: PlanHandover,
+    tmp_path: Path,
+    receiver_login: str | None,
+    recorded_login: str,
+):
+    """
+    An offer naming no receiver is taken to be for the owner of the repository it is
+    opened on.
+    """
+    offered = PullRequestReference(repository=RECEIVERS_FORK, number=31)
+    offer = HandoverOffer(
+        handover=dataset_handover,
+        base=Branch(repository=RECEIVERS_FORK, name="main"),
+        receiver_login=receiver_login,
+        git=GitCommandRunner(working_directory=tmp_path),
+    )
+
+    assert offer.handover_record(offered=offered) == HandoverRecord(
+        receiver_login=recorded_login, pull_request_url=offered.url
+    )
 
 
 # %% taking it over
@@ -440,10 +479,13 @@ def saved_manifests(
     :param tmp_path: Where to check the receiver's notes branch out.
     :return: Each plan's manifest as the receiver's notes branch holds it, by id.
     """
-    checkout = receiver.clone_notes_branch(tmp_path / "receiver-notes")
+    checkout = receiver.clone_notes_branch(destination=tmp_path / "receiver-notes")
     return {
         plan.identifier: PlanManifest.from_file(
-            checkout / PlanDocument.MANIFEST.path_within_notes_branch(plan.identifier)
+            path=checkout
+            / PlanDocument.MANIFEST.path_within_notes_branch(
+                plan_identifier=plan.identifier
+            )
         ).content
         for plan in plans
     }
@@ -465,7 +507,9 @@ def test_a_handover_left_underway_is_moved_onto_the_receivers_fork(
     take_over(receivers_fork, hosting_client, continues_underway_work=False)
 
     assert saved_manifests(receivers_fork, offered.handover.plans, tmp_path) == {
-        plan.identifier: plan.moved_to_repository(RECEIVERS_FORK).manifest.content
+        plan.identifier: plan.moved_to_repository(
+            repository=RECEIVERS_FORK
+        ).manifest.content
         for plan in offered.handover.plans
     }
     assert [type(write) for write in hosting_client.sent[1:]] == [
@@ -494,7 +538,7 @@ def test_underway_items_continue_in_pull_requests_on_the_receivers_fork(
     receivers_remote = hosting_client.bare_remote_of(RECEIVERS_FORK)
     assert {
         continuation.original.summary.head.name: receivers_remote.commit_at(
-            f"refs/heads/{continuation.original.summary.head.name}"
+            reference=f"refs/heads/{continuation.original.summary.head.name}"
         )
         for continuation in continued.continuations
     } == {
@@ -542,13 +586,13 @@ def test_a_continued_item_names_its_new_pull_request_on_the_receivers_fork(
     plans = {plan.identifier: plan for plan in continued.handover.plans}
     assert [
         (
-            plans[continuation.original.item.plan_id].manifest.repository_of(item),
+            plans[continuation.original.item.plan_id].manifest.repository_of(item=item),
             item.pull_request_number,
         )
         for continuation in continued.continuations
         for item in [
             plans[continuation.original.item.plan_id].manifest.item_named(
-                continuation.original.item.item_identifier
+                identifier=continuation.original.item.item_identifier
             )
         ]
     ] == [
@@ -573,7 +617,7 @@ def test_the_taken_over_comment_lists_where_each_underway_item_continues(
     (comment,) = [
         write for write in hosting_client.sent if isinstance(write, IssueComment)
     ]
-    post = TakenOverPost.from_markdown(comment.body.markdown)
+    post = TakenOverPost.from_markdown(markdown=comment.body.markdown)
     assert continued.continuations
     assert all(
         continuation.original.url in post.continued_items
@@ -597,7 +641,10 @@ def test_a_handover_taken_over_without_continuing_lists_no_items(
     (comment,) = [
         write for write in hosting_client.sent if isinstance(write, IssueComment)
     ]
-    assert TakenOverPost.from_markdown(comment.body.markdown).continued_items is None
+    assert (
+        TakenOverPost.from_markdown(markdown=comment.body.markdown).continued_items
+        is None
+    )
 
 
 def test_an_import_with_no_handover_pull_request_open_names_none(
@@ -700,7 +747,7 @@ def test_the_receivers_repository_is_the_one_its_origin_configures(
     """
     assert (
         HandoverPullRequests(git=receivers_fork.git).repository
-        == Repository.from_configured_remote(receivers_fork.git)
+        == Repository.from_configured_remote(git=receivers_fork.git)
         == RECEIVERS_FORK
     )
 
@@ -714,7 +761,7 @@ def underway_items(handover: PlanHandover) -> set[DependencyReference]:
     :return: Every item naming a branch and a pull request.
     """
     return {
-        DependencyReference(item_identifier=item.identifier, plan_id=plan.identifier)
+        ItemReference(item_identifier=item.identifier, plan_id=plan.identifier)
         for plan in handover.plans
         for item in plan.manifest.items
         if item.branch and item.pull_request_number is not None
@@ -730,7 +777,7 @@ def sender_branches(client: PullRequestHostingClient) -> set[str]:
     return {
         pull_request["head"]["ref"]
         for pull_request in client.sender_pull_requests.values()
-        if remote.commit_or_none(f"refs/heads/{pull_request['head']['ref']}")
+        if remote.commit_or_none(reference=f"refs/heads/{pull_request['head']['ref']}")
     }
 
 

@@ -38,7 +38,7 @@ def test_a_wheel_reads_its_name_version_and_requirements(tmp_path: Path):
     """
     The wheel's own name gives distribution and version; its metadata the requirements.
     """
-    wheel = PythonWheel(write_wheel(tmp_path))
+    wheel = PythonWheel(path=write_wheel(tmp_path))
 
     assert wheel.distribution_name == "basstler-sample"
     assert wheel.version == "1.2.3"
@@ -52,7 +52,7 @@ def test_a_wheel_returns_the_licence_file_it_carries(tmp_path: Path):
     """
     The bytes under ``dist-info/licenses`` come back.
     """
-    wheel = PythonWheel(write_wheel(tmp_path))
+    wheel = PythonWheel(path=write_wheel(tmp_path))
 
     assert wheel.licence == b"licence"
 
@@ -69,11 +69,11 @@ def test_a_source_distribution_carries_a_file_only_at_its_root(tmp_path: Path):
         archive.add(carried, arcname=f"{root}/{ReleaseFile.LICENSE}")
         archive.add(carried, arcname=f"{root}/inner/{ReleaseFile.NOTICE}")
 
-    source = SourceDistribution(path)
+    source = SourceDistribution(path=path)
 
     assert source.distribution_name == "basstler-sample"
-    assert source.carries_file_at_root(ReleaseFile.LICENSE)
-    assert not source.carries_file_at_root(ReleaseFile.NOTICE)
+    assert source.carries_file_at_root(release_file=ReleaseFile.LICENSE)
+    assert not source.carries_file_at_root(release_file=ReleaseFile.NOTICE)
 
 
 def test_a_built_release_lists_both_kinds_by_distribution(tmp_path: Path):
@@ -83,7 +83,7 @@ def test_a_built_release_lists_both_kinds_by_distribution(tmp_path: Path):
     write_wheel(tmp_path)
     (tmp_path / "basstler_sample-1.2.3.tar.gz").write_bytes(b"")
 
-    release = BuiltRelease(tmp_path)
+    release = BuiltRelease(directory=tmp_path)
 
     assert set(release.wheels_by_distribution_name) == {"basstler-sample"}
     assert set(release.source_distributions_by_distribution_name) == {"basstler-sample"}

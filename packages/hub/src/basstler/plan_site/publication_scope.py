@@ -21,14 +21,14 @@ class PublicationScope(ABC):
     """
 
     @abstractmethod
-    def exclusion_of(self, repository: Repository) -> str | None:
+    def exclusion_of(self, *, repository: Repository) -> str | None:
         """
         :param repository: A repository the hub file lists.
         :return: Why the build leaves it out, ``None`` when it publishes it.
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PublicRepositoriesOnly(PublicationScope):
     """
     Publishes only repositories GitHub says are public, whatever the build's token can
@@ -42,19 +42,21 @@ class PublicRepositoriesOnly(PublicationScope):
     What answers each repository's resource, which says who can read it.
     """
 
-    def exclusion_of(self, repository: Repository) -> str | None:
-        visibility = RepositoryVisibility.read_from(self.github, repository)
+    def exclusion_of(self, *, repository: Repository) -> str | None:
+        visibility = RepositoryVisibility.read_from(
+            github=self.github, repository=repository
+        )
         if visibility is RepositoryVisibility.PUBLIC:
             return None
         return f"its visibility is {visibility}, and the site publishes only public repositories"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EveryRepository(PublicationScope):
     """
     Publishes every listed repository, private ones in full, for a site only this
     computer serves.
     """
 
-    def exclusion_of(self, repository: Repository) -> str | None:
+    def exclusion_of(self, *, repository: Repository) -> str | None:
         return None

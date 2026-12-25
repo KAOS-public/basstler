@@ -12,7 +12,7 @@ import libcst
 from libcst.metadata import CodeRange, MetadataWrapper, PositionProvider
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PositionedModule:
     """
     A module's concrete syntax tree, with the code range each of its nodes spans.

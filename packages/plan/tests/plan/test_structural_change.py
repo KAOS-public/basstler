@@ -62,16 +62,19 @@ def test_a_posted_proposal_reads_as_the_edits_it_lists():
     """
     A proposal as GitHub stores its comment reads back as each edit it names, in order.
     """
-    posted = TextFile(StructuralChangeProposalSnippet.POSTED).read()
+    posted = TextFile(path=StructuralChangeProposalSnippet.POSTED).read()
 
-    assert StructuralChangeProposalPost.from_markdown(posted) == PROPOSAL
+    assert StructuralChangeProposalPost.from_markdown(markdown=posted) == PROPOSAL
 
 
 def test_a_proposal_reads_back_from_its_markdown():
     """
     Reading a proposal's Markdown gives the proposal back.
     """
-    assert StructuralChangeProposalPost.from_markdown(PROPOSAL.markdown) == PROPOSAL
+    assert (
+        StructuralChangeProposalPost.from_markdown(markdown=PROPOSAL.markdown)
+        == PROPOSAL
+    )
 
 
 @pytest.mark.parametrize(
@@ -89,37 +92,40 @@ def test_an_edit_leaving_out_what_it_does_not_change_reads_back(edit):
     """
     proposal = StructuralChangeProposalPost(reason="One edit.", edits=(edit,))
 
-    assert StructuralChangeProposalPost.from_markdown(proposal.markdown) == proposal
+    assert (
+        StructuralChangeProposalPost.from_markdown(markdown=proposal.markdown)
+        == proposal
+    )
 
 
 def test_plan_edits_written_as_prose_are_refused():
     """
     Edits written by hand instead of in the section's code block are not read.
     """
-    prose = TextFile(StructuralChangeProposalSnippet.PROSE_EDITS).read()
+    prose = TextFile(path=StructuralChangeProposalSnippet.PROSE_EDITS).read()
 
     with pytest.raises(SectionIsNotACodeBlock):
-        StructuralChangeProposalPost.from_markdown(prose)
+        StructuralChangeProposalPost.from_markdown(markdown=prose)
 
 
 def test_plan_edits_split_over_two_code_blocks_are_refused():
     """
     Edits split over two code blocks are not read as one block.
     """
-    split = TextFile(StructuralChangeProposalSnippet.TWO_CODE_BLOCKS).read()
+    split = TextFile(path=StructuralChangeProposalSnippet.TWO_CODE_BLOCKS).read()
 
     with pytest.raises(SectionIsNotACodeBlock):
-        StructuralChangeProposalPost.from_markdown(split)
+        StructuralChangeProposalPost.from_markdown(markdown=split)
 
 
 def test_an_edit_holding_a_key_no_edit_reads_is_refused():
     """
     An edit naming a key its kind does not read is refused instead of losing the key.
     """
-    misspelled = TextFile(StructuralChangeProposalSnippet.UNKNOWN_KEY).read()
+    misspelled = TextFile(path=StructuralChangeProposalSnippet.UNKNOWN_KEY).read()
 
     with pytest.raises(ValidationError):
-        StructuralChangeProposalPost.from_markdown(misspelled)
+        StructuralChangeProposalPost.from_markdown(markdown=misspelled)
 
 
 # %% rendering
@@ -129,7 +135,10 @@ def test_a_proposal_renders_its_edits_as_a_yaml_code_block():
     """
     A proposal posts its reason, then its edits as the YAML code block a session parses.
     """
-    assert PROPOSAL.markdown == TextFile(StructuralChangeProposalSnippet.POSTED).read()
+    assert (
+        PROPOSAL.markdown
+        == TextFile(path=StructuralChangeProposalSnippet.POSTED).read()
+    )
 
 
 def test_a_proposal_dumped_as_python_keeps_its_edits_as_data():
