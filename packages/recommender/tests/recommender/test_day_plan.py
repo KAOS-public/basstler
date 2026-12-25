@@ -594,6 +594,27 @@ def test_an_area_whose_share_is_out_of_reach_is_asked_about_and_named():
     )
 
 
+def test_the_area_furthest_from_its_least_share_is_asked_about_first():
+    """
+    Nothing is judged; the thesis misses fifteen points and tooling, whose item is
+    started, three.
+    """
+    plan = plan_day(
+        *open_tasks(
+            item(
+                "started",
+                area="tooling",
+                status=ItemStatus.IN_PROGRESS.value,
+                pull_request_number=PULL_REQUEST_NUMBER,
+            ),
+            item("chapter", area="thesis"),
+        ),
+        knowledge=OwnerKnowledge(),
+    )
+
+    assert listed(plan) == ["chapter"]
+
+
 def test_nothing_is_asked_about_an_area_that_is_full():
     """
     Tooling took its nine points, so its started item gives way to teaching's.

@@ -459,8 +459,8 @@ class DayPlanner:
         :param listable: Every task that may be listed.
         :param draft: The filled list.
         :return: The one question of the day, about a task of unknown benefit in an area
-            below its most share: of the nearest deadline, else of an area whose least
-            share is out of reach, else of any; none without such a task.
+            below its most share: of the nearest deadline, else of the area whose least
+            share is furthest out of reach, else of any; none without such a task.
         """
         askable = [
             task
@@ -468,14 +468,16 @@ class DayPlanner:
             if not task.is_benefit_known
             and draft.ledger.has_room_for(area_name=task.focus_area_name, points=0)
         ]
-        out_of_reach = {
-            finding.focus_area_name
+        tasks_out_of_reach = (
+            [
+                task
+                for task in askable
+                if task.focus_area_name == finding.focus_area_name
+            ]
             for finding in self._shares_out_of_reach(draft=draft, listable=listable)
-        }
-        candidates = (
-            self.benefit_order.nearest_due(tasks=askable)
-            or [task for task in askable if task.focus_area_name in out_of_reach]
-            or askable
+        )
+        candidates = self.benefit_order.nearest_due(tasks=askable) or next(
+            filter(None, tasks_out_of_reach), askable
         )
         if not candidates:
             return ()
@@ -500,10 +502,10 @@ class DayPlanner:
         :param draft: The filled list.
         :param listable: Every task that may be listed.
         :return: A finding for each area behind its least share that nothing known to be
-            useful is ready for.
+            useful is ready for, the furthest behind first.
         """
         served = {task.focus_area_name for task in listable if task.is_known_useful}
-        return tuple(
+        findings = (
             LeastShareOutOfReach(
                 focus_area_name=target.focus_area_name,
                 missing_points=missing_points,
@@ -521,6 +523,9 @@ class DayPlanner:
                 )
             )
             > 0
+        )
+        return tuple(
+            sorted(findings, key=lambda finding: finding.missing_points, reverse=True)
         )
 
     def _passed_deadlines(
