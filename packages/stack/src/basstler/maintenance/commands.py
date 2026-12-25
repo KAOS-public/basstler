@@ -51,7 +51,6 @@ from basstler.maintenance.upstream_review_refreshes import (
     UpstreamReviewRefreshSelection,
 )
 from basstler.stack.commit_move import (
-    BranchAncestry,
     CommitMoveAction,
     CommitMoveChecks,
     ProposedCommitMove,
@@ -474,16 +473,11 @@ class PushCommand(MaintenanceCommand):
         git = maintenance.git
         stack = maintenance.fresh_stack()
         branch = git.checked_out_branch()
-        # Named in full, so a tag of the same name is neither checked nor published.
+        # Named in full, so a tag of the same name is not published.
         reference = f"{Branch.namespace}/{branch}"
         fork_remote = stack.configuration.fork_remote
-        ancestry = BranchAncestry(configuration=stack.configuration, git=git)
-        checks = CommitMoveChecks(
-            stack=stack,
-            checked_out_branch=branch,
-            is_ancestor=lambda candidate, _branch: ancestry.is_ancestor(
-                candidate=candidate, descendant=reference
-            ),
+        checks = CommitMoveChecks.asking_git(
+            stack=stack, git=git, checked_out_branch=branch
         )
         verdict = checks.print_verdict(
             move=ProposedCommitMove(

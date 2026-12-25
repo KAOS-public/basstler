@@ -91,7 +91,9 @@ next to the workflow it describes, because it is read rather than run.
     conflicting, saying on stderr which commits conflict and where, so the answer never waits on
     GitHub's lazily computed `mergeable_state`. A shallow clone is given the whole history when it
     may lack the last commit both branches share; if that commit may still be missing, the command
-    prints no verdict and exits `14` (`history-incomplete`).
+    prints no verdict and exits `14` (`history-incomplete`). Every command that derives the stack
+    likewise gives a shallow clone the whole history of the branches it names, and exits `14` where
+    whether one branch contains another still cannot be told.
   - `"$BASSTLER_PYTHON" -m basstler.stack promotion-link --branch B --title T --body ...` - the upstream
     compare-and-create URL, encoded and within the length limit, warning on stderr when the body had
     to be shortened.
