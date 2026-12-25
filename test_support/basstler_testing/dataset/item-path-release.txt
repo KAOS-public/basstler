@@ -1,11 +1,13 @@
-Steps left: 5
+Steps left: 5, this item included. Can start now: groundwork-plan/interface
 Cannot finish while deferred: delivery-plan/announcement
-1. delivery-plan/assembly (in progress; https://github.com/example/delivery/pull/11 Open · Draft)
+1. delivery-plan/assembly (in progress)
    Put the parts together
-2. groundwork-plan/interface (not started; can start now)
+   Pull request: https://github.com/example/delivery/pull/11 Open · Draft
+2. groundwork-plan/interface (not started)
    The interface both plans share
-3. groundwork-plan/storage (in progress; https://github.com/example/groundwork/pull/21 Open · Draft)
+3. groundwork-plan/storage (in progress)
    The storage behind the interface
+   Pull request: https://github.com/example/groundwork/pull/21 Open · Draft
    Waits for: groundwork-plan/interface
 4. delivery-plan/announcement (deferred)
    Tell the users, once somebody has time

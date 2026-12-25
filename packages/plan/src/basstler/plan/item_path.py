@@ -23,6 +23,7 @@ from basstler.plan.dependencies import (
 )
 from basstler.plan.exceptions import UnknownPathTargetError
 from basstler.plan.item_bootstrap.documents import ProjectCheckout
+from basstler.plan.item_bootstrap.exceptions import NotesBranchUnavailableError
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.plan.other_repository_plans import NotesBranchPlansReader
 from basstler.standard_streams import StandardStreamHandler
@@ -66,7 +67,7 @@ class PathStep:
             for external in item.external_dependencies
             if external.status is not ItemStatus.DONE
         ]
-        reasons = [f"the notes read here hold no item {name}" for name in missing]
+        reasons = [f"{name} could not be found or read" for name in missing]
         if isinstance(handover := self.dependency.set_aside, HandoverRecord):
             reasons.append(f"{handover.label}, whose copy of the plan may differ")
         if item.live_state in {
@@ -75,6 +76,8 @@ class PathStep:
             LiveState.NOT_CHECKED,
         }:
             reasons.append("its pull request could not be read, it may be finished")
+        elif item.live_state is LiveState.CLOSED_UNMERGED:
+            reasons.append("its pull request was closed without merging")
         return reasons
 
     @property
@@ -91,18 +94,14 @@ class PathStep:
         :return: The step as text, its name and state first.
         """
         item = self.dependency.item
-        states = [
-            item.status,
-            *(
-                f"{reference.url} {item.live_state.display_label}"
-                for reference in self.dependency.pull_request_references
-            ),
-            *(["can start now"] if self.can_start_now else []),
-        ]
         awaited = ", ".join(dependency.reference.text for dependency in self.waits_for)
         lines = [
-            f"{self.dependency.reference.text} ({'; '.join(states)})",
+            f"{self.dependency.reference.text} ({item.status})",
             item.title,
+            *(
+                f"Pull request: {reference.url} {item.live_state.display_label}"
+                for reference in self.dependency.pull_request_references
+            ),
             *([f"Waits for: {awaited}"] if awaited else []),
             *(f"Blocked by: {blocker}" for blocker in item.blockers),
             *(f"Unsure: {uncertainty}" for uncertainty in self.uncertainties),
@@ -151,30 +150,32 @@ class ItemPath:
             item.classify_live_state(live_pull_requests=live_pull_requests)
             if item.item.is_effectively_done():
                 continue
-            depended_on = [
-                self.plan_directory.resolve(reference=reference)
-                for reference in item.onward_references
-            ]
-            for earlier in depended_on:
+            waits_for = []
+            for reference in item.onward_references:
+                earlier = self.plan_directory.resolve(reference=reference)
                 self.add_steps_to(dependency=earlier)
+                if not earlier.is_ready_to_unblock_dependents():
+                    waits_for.append(earlier)
             self.steps[item.reference] = PathStep(
-                dependency=item,
-                waits_for=tuple(
-                    earlier
-                    for earlier in depended_on
-                    if not earlier.is_ready_to_unblock_dependents()
-                ),
+                dependency=item, waits_for=tuple(waits_for)
             )
 
     def render(self) -> str:
         """
         :return: The path as text: what holds for all of it, then each step.
         """
-        lines = [f"Steps left: {len(self.steps)}"]
-        deferred = [step for step in self.steps.values() if step.dependency.is_deferred]
+        ready = [item.text for item, step in self.steps.items() if step.can_start_now]
+        lines = [
+            f"Steps left: {len(self.steps)}, this item included. "
+            f"Can start now: {', '.join(ready) or 'none'}"
+        ]
+        deferred = [
+            "this item itself" if item == next(reversed(self.steps)) else item.text
+            for item, step in self.steps.items()
+            if step.dependency.is_deferred
+        ]
         if deferred:
-            names = ", ".join(step.dependency.reference.text for step in deferred)
-            lines.append(f"Cannot finish while deferred: {names}")
+            lines.append(f"Cannot finish while deferred: {', '.join(deferred)}")
         if any(step.uncertainties for step in self.steps.values()):
             lines.append("May lack steps, or hold finished ones: see each Unsure line")
         lines.extend(
@@ -201,7 +202,8 @@ def show_path(item: str) -> None:
     :param item: The item, as ``<plan-id>/<item-id>``.
     """
     checkout = ProjectCheckout(project_root=Path.cwd())
-    checkout.fetch_notes_branch()
+    if checkout.notes_branch.fetch_unless_absent() is None:
+        raise NotesBranchUnavailableError(detail="no personal-notes branch found")
     with TemporaryDirectory() as plans, TemporaryDirectory() as other_notes:
         path = ItemPath(
             plan_directory=NotesBranchPlansReader.plan_directory(

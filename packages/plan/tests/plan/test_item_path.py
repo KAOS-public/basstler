@@ -11,11 +11,13 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commands import GitCommandFailed
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.dependencies import DependencyReference, PlanDirectory
 from basstler.plan.exceptions import UnknownPathTargetError
+from basstler.plan.item_bootstrap.exceptions import NotesBranchUnavailableError
 from basstler.plan.item_path import ItemPath, show_path
 from basstler.text_file import TextFile
 
@@ -54,6 +56,11 @@ The pull request of ``groundwork-plan/storage``.
 DRAFT = replace(OPEN, draft=True)
 """
 A pull request GitHub reports open and in draft.
+"""
+
+CLOSED = replace(MERGED, merged_at=None)
+"""
+A pull request GitHub reports closed without merging.
 """
 
 BOTH_IN_DRAFT = RecordedPullRequestSource(records={ASSEMBLY: DRAFT, STORAGE: DRAFT})
@@ -195,7 +202,7 @@ def test_a_step_something_holds_back_cannot_start_now(
     target: str, plan_directory: PlanDirectory
 ):
     """
-    The target, a step not started yet, is not marked.
+    The target, a step not started yet, is held back.
     """
     path = path_to(target, plan_directory)
 
@@ -266,10 +273,11 @@ def test_a_path_that_may_lack_steps_says_where(
         RecordedPullRequestSource(
             read_failures={STORAGE.repository: rate_limited(STORAGE.repository)}
         ),
+        RecordedPullRequestSource(records={STORAGE: CLOSED}),
     ],
-    ids=["no such pull request", "a refused repository", "the rate limit"],
+    ids=["no such pull request", "a refused repository", "the rate limit", "closed"],
 )
-def test_a_step_whose_pull_request_was_not_read_stays_and_is_unsure(
+def test_a_step_whose_pull_request_was_not_read_or_was_closed_is_unsure(
     pull_requests: RecordedPullRequestSource, plan_directory: PlanDirectory
 ):
     """
@@ -280,6 +288,18 @@ def test_a_step_whose_pull_request_was_not_read_stays_and_is_unsure(
     assert [
         (item.text, len(step.uncertainties)) for item, step in path.steps.items()
     ] == [("groundwork-plan/interface", 0), ("groundwork-plan/storage", 1)]
+
+
+def test_a_deferred_target_is_not_named_to_itself(plan_directory: PlanDirectory):
+    """
+    The top says that the item itself is deferred.
+    """
+    target = "delivery-plan/announcement"
+    path = path_to(target, plan_directory)
+
+    summary = path.render().partition("\n1. ")[0]
+    assert "Cannot finish while deferred: this item itself" in summary
+    assert target not in summary
 
 
 # %% the command
@@ -316,7 +336,7 @@ def test_the_command_prints_the_path_read_off_the_notes_branch(
     published_plans: ScratchRepository, capsys: pytest.CaptureFixture[str]
 ):
     """
-    Deferred steps stand at the top, and a step that could start now is marked.
+    Steps that could start now, and deferred ones, are named at the top.
     """
     show_path("delivery-plan/release")
 
@@ -339,3 +359,27 @@ def test_an_item_no_plan_holds_is_refused_by_name(
         show_path(target)
 
     assert raised.value.target == DependencyReference.from_text(text=target)
+
+
+def test_a_notes_branch_that_cannot_be_reached_is_not_called_absent(
+    published_plans: ScratchRepository, tmp_path: Path
+):
+    """
+    Git's own reason is raised, as without a network.
+    """
+    published_plans.notes_remote_path.rename(tmp_path / "unreachable.git")
+
+    with pytest.raises(GitCommandFailed):
+        show_path("delivery-plan/release")
+
+
+def test_a_repository_without_a_notes_branch_says_so(
+    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The error is the one that tells how to create the branch.
+    """
+    monkeypatch.chdir(scratch_repository.project_root)
+
+    with pytest.raises(NotesBranchUnavailableError):
+        show_path("delivery-plan/release")
