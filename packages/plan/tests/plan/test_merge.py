@@ -384,6 +384,73 @@ def test_an_edit_to_either_of_two_items_with_an_empty_id_is_saved(edited_positio
     assert result.manifest_content == session.manifest_content
 
 
+# %% comments added since the plan was read
+
+
+def add_comment(version: PlanVersion, line: str, comment: str) -> PlanVersion:
+    """
+    :param version: The plan to comment.
+    :param line: What the line to comment holds, once in the manifest.
+    :param comment: The comment.
+    :return: *version* with *comment* at the end of that line.
+    """
+    assert version.manifest_text.count(line) == 1
+    return dataclasses.replace(
+        version,
+        manifest_text=version.manifest_text.replace(line, f"{line}  {comment}"),
+    )
+
+
+def comments_added(read: PlanVersion, latest: PlanVersion) -> tuple[str, ...]:
+    """
+    :return: The comments a session that read *read* and changed nothing finds added in
+        *latest*.
+    """
+    return PlanMerge(read=read, session=read, latest=latest).comments_since_read
+
+
+def test_a_comment_repeating_one_the_plan_holds_is_added():
+    """
+    The same text a second time is a second comment.
+    """
+    comment = "# ask first"
+    read = add_comment(read_version(), "tracking_issue: 7", comment)
+
+    assert comments_added(
+        read, add_comment(read, 'title: "A plan under test"', comment)
+    ) == (comment,)
+
+
+def test_a_moved_comment_is_not_added():
+    """
+    The latest version holds as many comments of that text as the session read.
+    """
+    comment = "# ask first"
+    read = add_comment(read_version(), "tracking_issue: 7", comment)
+    latest = add_comment(read_version(), 'title: "A plan under test"', comment)
+
+    assert comments_added(read, latest) == ()
+
+
+def test_a_comment_without_text_is_not_added():
+    """
+    A number sign on its own says nothing a removal could lose.
+    """
+    read = read_version()
+
+    assert comments_added(read, add_comment(read, "tracking_issue: 7", "#")) == ()
+
+
+def test_a_byte_order_mark_is_no_comment():
+    """
+    An editor that writes one before the manifest changed nothing in the plan.
+    """
+    read = read_version()
+    latest = dataclasses.replace(read, manifest_text=f"\ufeff{read.manifest_text}")
+
+    assert comments_added(read, latest) == ()
+
+
 # %% dependencies that changed since the plan was read
 
 

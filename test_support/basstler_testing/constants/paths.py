@@ -792,6 +792,12 @@ class DatasetLocation(PathEnumeration):
     A plan with a comment below each kind of value, indented deeper than its field.
     """
 
+    PLAN_COMMENT_PLACES = DIRECTORY / "plan-comment-places.yaml"
+    """
+    A comment naming its place in every place YAML allows one, beside text of values
+    that looks like one.
+    """
+
     UNINSTALLED_PACKAGE = DIRECTORY / "uninstalled-package"
     """
     A package's sources in ``src``, not installed, and a module importing from it.

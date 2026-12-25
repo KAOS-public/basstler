@@ -1,0 +1,33 @@
+%YAML 1.1  # after a directive
+# above the document
+---  # after the document's start
+schema_version: 1  # after a number
+title: "Quoted # and no comment"  # after a quoted value
+id: a#b  # after a value holding a number sign
+description: >-  # after a folding sign
+  # text that opens as a comment
+  More text.  # also text
+ # below a block value
+roadmap: |2+   # after a block sign with its indentation
+
+  # text again
+
+waves: # after a key
+  -  # after a dash
+    id: 1
+  # between two entries
+  - {id: 2,  # inside braces
+     name: "two"}  # after braces
+tracks: [  # inside brackets
+  one,  # after an entry in brackets
+  # on a line of its own in brackets
+  two]
+items:
+  - &anchor  # after an anchor
+    id: !!str  # after a tag
+      one
+    title: A value over
+      two lines  # after a value over two lines
+    'notes': |-  # after a sign with nothing below it
+...  # after the document's end
+# at the end of the file

@@ -6,6 +6,7 @@ session read it, one top-level field, item and roadmap at a time.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections import Counter
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
@@ -505,10 +506,8 @@ class PlanMerge:
         Every comment added since the session read the plan that the session's edit does
         not hold.
         """
-        known = {*self.read.comments, *self.session.comments}
-        return tuple(
-            comment for comment in self.latest.comments if comment not in known
-        )
+        known = Counter(self.read.comments) | Counter(self.session.comments)
+        return tuple((Counter(self.latest.comments) - known).elements())
 
     @cached_property
     def resolutions(self) -> dict[PlanPart, PartResolution]:

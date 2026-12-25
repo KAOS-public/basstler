@@ -63,22 +63,23 @@ class ManifestText:
     @property
     def comments(self) -> tuple[str, ...]:
         """
-        Every comment, from its ``#`` on, in order; a line of a value that opens as a
-        comment does is none.
+        Every comment that says something, from its ``#`` on, in order; a line of a
+        value that opens as a comment does is none.
         """
-        tokens = [
-            token
-            for token in yaml.scan(self.text, Loader=yaml.SafeLoader)
-            if token.start_mark.index < token.end_mark.index
-        ]
-        ends = [0, *(token.end_mark.index for token in tokens)]
-        starts = [*(token.start_mark.index for token in tokens), len(self.text)]
-        # Between two tokens stands nothing but white space and comments.
+        text, outside_values, end = self.text, "", 0
+        for token in yaml.scan(text, Loader=yaml.SafeLoader):
+            start = token.start_mark.index
+            if start == token.end_mark.index:
+                continue
+            # A block value's token takes in the comment after its opening sign.
+            opening = text[start:].partition("\n")[0] if text[start] in "|>" else ""
+            outside_values += f"{text[end:start]}{opening}\n"
+            end = token.end_mark.index
+        lines = (outside_values + text[end:]).split("\n")
         return tuple(
-            line.strip()
-            for end, start in zip(ends, starts, strict=True)
-            for line in self.text[end:start].split("\n")
-            if line.strip()
+            line[line.index("#") :].strip()
+            for line in lines
+            if line.partition("#")[2].strip()
         )
 
     @property
