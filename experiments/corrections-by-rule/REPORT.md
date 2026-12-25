@@ -29,7 +29,8 @@ The intervals redraw whole pull requests.
   number 2 stays 0 (0 to 3). The readers gave the same answer 190 times: 166 "none" and 24 a rule.
 - **A wider question**, added after seeing the result: which rule is behind the change *or behind the wider change it
   follows from*? Number 1 becomes 60 of 200, 30% (21 to 40%): **uncertain**. Number 2
-  stays 0 (0 to 4). When one reader is enough, they are 38% (28 to 48%) and 1 (0 to 5). So number 1 depends on how "behind" is read, number 2 hardly does.
+  stays 0 (0 to 4). When one reader is enough, they are 38% (28 to 48%) and 1 (0 to 5). So number 1 depends on how
+  "behind" is read. Number 2 stays below 3 in every reading, but in all except the first its interval holds 3.
 - **What the others are:** both readers say 72 (36%) only follow from another change with no rule behind the block, and
   79 (40%) change what the program does.
 - **Checkers that exist** (`code-rules check`, ruff, `krrood check`) report something on 11 of the 200 (5.5%). Of the 24
