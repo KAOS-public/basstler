@@ -19,8 +19,13 @@ from basstler.recommender.day_plan import (
     DayPlanner,
     HiddenReason,
     ListingReason,
+    ShareShortfallReason,
 )
-from basstler.recommender.exceptions import GoalNoLongerFits, IdeasFillDay
+from basstler.recommender.exceptions import (
+    GoalNoLongerFits,
+    IdeasFillDay,
+    LeastShareNotServed,
+)
 from basstler.recommender.goals import Goal, Goals, GoalState
 from basstler.recommender.new_ideas import IdeaAdmission, NewIdeaAllowance
 from basstler.recommender.observations import (
@@ -226,6 +231,23 @@ def test_a_begun_piece_comes_before_the_area_behind_its_share():
         ("begun", ListingReason.HALF_FINISHED),
         ("write", ListingReason.AREA_BEHIND_LEAST_SHARE),
     ]
+
+
+def test_an_area_short_of_its_share_hears_that_a_begun_piece_took_the_day():
+    """
+    Rather than that another area is further behind.
+    """
+    plan = plan_day(
+        item("write", area="thesis", size="L"),
+        item("begun", size="L"),
+        knowledge=knowing("write", "begun", observations=begun("begun")),
+    )
+
+    assert listed(plan) == [("begun", ListingReason.HALF_FINISHED)]
+    [not_served] = [
+        finding for finding in plan.findings if isinstance(finding, LeastShareNotServed)
+    ]
+    assert not_served.reason is ShareShortfallReason.GOAL_OR_BEGUN_WORK_FIRST
 
 
 @pytest.mark.parametrize(

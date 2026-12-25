@@ -107,6 +107,11 @@ class PrivateInputFile(PathEnumeration):
     What was seen in how the owner works, shown to them one a week.
     """
 
+    EFFORT = Path("effort.json")
+    """
+    What finished work says of the effort of open work.
+    """
+
     PHD_PROBLEM = Path("problem.json")
     """
     The problem the owner's PhD solves, in its parts.

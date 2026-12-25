@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- The first trial of the work recommender: one private page that shows a day's list and
-     keeps its reader's answers. All data comes from the page's database; none is in here. -->
+<!-- The work recommender's daily page: one private page that shows a day's list, asks what
+     only its reader knows, draws the coming weeks and keeps the reader's answers. All data comes from the page's database; none is in here. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>What next</title>
-<meta name="claude:search" content="A short daily list of what to work on next, each entry with the reasons it is there and how sure they are. The reader answers with one tap, notes what was missing during other work, compares pairs of tasks and keeps a list of preferences. One calm column with a dark blue header. Also called a task recommender or a priority list.">
+<meta name="claude:search" content="A short daily list of what to work on next, each entry with the reasons it is there and how sure they are. The reader answers with one tap, notes what was missing during other work, answers up to two questions, compares pairs of tasks, sees the coming weeks as one picture of bars and keeps preferences and settings. Three parts named Today, Weeks and You, one calm column with a dark blue header. Also called a task recommender or a priority list.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
@@ -24,6 +24,12 @@
   --accent: light-dark(#3b4fd8, #7fd9dd);
   --on-accent: light-dark(#ffffff, #0b1433);
   --warning: light-dark(#b2300f, #ff9b80);
+  --area-phd: light-dark(#257de0, #338ced);
+  --area-research: light-dark(#f47230, #e76624);
+  --area-tools: light-dark(#00b894, #00a888);
+  --area-startup: light-dark(#f2a600, #d28e05);
+  --area-side: light-dark(#ee7fac, #e24d8b);
+  --area-other: light-dark(#8f97b8, #8f97b8);
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -31,17 +37,17 @@
 /* %% page */
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: 16px; }
+html { scroll-padding-top: 72px; }
 body {
   margin: 0; background: var(--page); color: var(--ink); overflow-x: clip;
   font: 16px/1.5 "Red Hat Text", system-ui, sans-serif; overflow-wrap: anywhere;
 }
 .band { padding: clamp(28px, 5vw, 48px) max(16px, calc((100% - 760px) / 2)); }
 .tint { background: var(--tint); }
-header.band { background: var(--night); color: #f1f3ff; padding-block: 22px 24px; border-bottom: 4px solid #4fc1c6; }
+header.band { background: var(--night); color: #f1f3ff; padding-block: 14px 6px; }
 header p { margin: 6px 0 0; color: #c9d1f5; }
 header .day { color: #fff; font-weight: 700; }
-header a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; color: #7fe3e6; font-weight: 700; }
+header a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 18px; color: #7fe3e6; font-weight: 700; }
 h1, h2, h3 { font-family: "Red Hat Display", system-ui, sans-serif; line-height: 1.1; margin: 0; text-wrap: balance; }
 h1 { font-size: clamp(32px, 7vw, 46px); font-weight: 800; }
 h2 { font-size: clamp(25px, 5vw, 32px); font-weight: 800; }
@@ -51,6 +57,15 @@ main a { display: inline-flex; align-items: center; min-height: 44px; min-width:
 .soft { color: var(--soft); }
 .small { font-size: 14px; }
 .notice { margin: 0 0 20px; font-weight: 700; color: var(--warning); }
+
+/* %% parts of the page */
+nav {
+  position: sticky; top: 0; z-index: 1; display: flex; gap: 4px; background: var(--night);
+  padding: 0 max(8px, calc((100% - 776px) / 2)); border-bottom: 4px solid #4fc1c6;
+}
+nav button { border: 0; border-radius: 8px 8px 0 0; background: none; color: #c9d1f5; padding-inline: 14px; font-weight: 700; }
+nav button[aria-current="page"] { background: #4fc1c6; color: #0b1433; }
+nav :focus-visible { outline-color: #7fe3e6; outline-offset: -3px; }
 
 /* %% controls */
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -85,6 +100,8 @@ label { display: block; font-weight: 500; margin-bottom: 4px; }
 #recommendations > li:first-child h2 { font-size: clamp(28px, 6.4vw, 42px); font-weight: 800; line-height: 1.05; }
 .facts { margin: 0 0 8px; color: var(--soft); font-weight: 500; }
 .facts b { color: var(--accent); }
+.goal { margin: 6px 0 0; font-weight: 700; }
+.goal[data-fits="no"] { color: var(--warning); }
 .reason { margin: 12px 0 0; }
 .reason a { display: flex; width: fit-content; }
 .basis { display: inline-block; padding: 0 8px; border: 1.5px solid var(--edge); border-radius: 6px; font-size: 13px; line-height: 20px; color: var(--soft); }
@@ -115,6 +132,57 @@ details h3 { font-size: 17px; margin: 18px 0 8px; }
 .start { margin: 0; white-space: pre-wrap; }
 .start + .start, .command + .start { margin-top: 4px; }
 
+/* %% questions, findings and settings */
+.cards { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 26px; }
+.cards p { margin: 6px 0 0; }
+.cards .card-kind { margin: 0 0 4px; }
+.options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.options button { min-width: 44px; }
+
+/* %% this week's shares */
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 0; font-size: 14px; color: var(--soft); }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend i { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--fill, var(--accent)); }
+.legend i.planned { border: 1.5px solid var(--accent); background: none; }
+.legend i.least, .legend i.most { width: 0; border-radius: 0; background: none; border-left: 2.5px solid var(--ink); }
+.legend i.most { border-left-style: dashed; }
+.shares { list-style: none; margin: 8px 0 0; padding: 0; }
+.shares li { padding-block: 10px; }
+.shares p { margin: 0; }
+.meter { position: relative; height: 26px; margin-block: 4px; }
+.meter > * { position: absolute; }
+.meter .done, .meter .planned { top: 5px; height: 16px; left: 0; border-radius: 0 4px 4px 0; }
+.meter .done { background: var(--accent); }
+.meter .planned { border: 1.5px solid var(--accent); }
+.meter .least, .meter .most { top: 0; height: 26px; border-left: 2.5px solid var(--ink); translate: -1px 0; }
+.meter .most { border-left-style: dashed; }
+.plain-list { margin: 14px 0 0; padding-left: 20px; }
+.plain-list li { margin-top: 6px; }
+
+/* %% the coming weeks */
+#week-rows { list-style: none; margin: 14px 0 0; padding: 0; }
+.week { display: grid; grid-template-columns: 58px minmax(0, 1fr) 62px; gap: 8px; align-items: center; min-height: 38px; font-size: 14px; }
+.week .name { font-weight: 700; line-height: 1.15; }
+.week .amount { line-height: 1.15; }
+.stack { position: relative; display: flex; height: 22px; }
+.stack i {
+  position: relative; flex: none; display: grid; place-items: center; background: var(--fill); color: #000; border-right: 2px solid var(--page);
+  font: 700 13px/1 "Red Hat Text", system-ui, sans-serif;
+}
+.stack i:last-of-type { border-right: 0; border-radius: 0 4px 4px 0; }
+.stack .holds { position: absolute; top: -8px; bottom: -8px; border-left: 2px dashed var(--ink); translate: -1px 0; }
+.legend i.holds { width: 0; border-radius: 0; background: none; border-left: 2px dashed var(--ink); }
+.goal-day { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; padding-block: 4px 8px; font-size: 15px; font-weight: 500; }
+.goal-day i { justify-self: end; margin-top: 5px; width: 12px; height: 12px; border: 2px solid var(--ink); rotate: 45deg; }
+.goal-day.due i { background: var(--ink); }
+.goal-day.missed { color: var(--warning); }
+[data-area] { --fill: var(--area-other); }
+[data-area="PhD"] { --fill: var(--area-phd); }
+[data-area="Research software"] { --fill: var(--area-research); }
+[data-area="Own tools"] { --fill: var(--area-tools); }
+[data-area="Startup"] { --fill: var(--area-startup); }
+[data-area="Side"] { --fill: var(--area-side); }
+
 /* %% entries, comparisons and preferences */
 .entries { list-style: none; margin: 14px 0 0; padding: 0; }
 .entries li { padding-block: 10px; border-top: 1px solid var(--line); }
@@ -130,7 +198,7 @@ details h3 { font-size: 17px; margin: 18px 0 8px; }
 .pair-foot { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 6px; }
 .two { display: grid; gap: 14px; }
 #new-list {
-  position: fixed; top: 8px; left: 50%; translate: -50% 0; z-index: 2; box-shadow: 0 2px 12px #0006;
+  position: fixed; top: 60px; left: 50%; translate: -50% 0; z-index: 2; box-shadow: 0 2px 12px #0006;
 }
 #unsaved {
   position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
@@ -152,18 +220,49 @@ footer p { margin: 0; }
   <p class="day" id="made"></p>
   <p id="counts"></p>
   <p id="note"></p>
-  <a href="#need" id="to-need">I just needed something</a>
+  <a href="#need" id="to-need">I just needed something</a><a href="#questions" id="to-questions" hidden></a>
 </header>
+<nav aria-label="Parts of the page">
+  <button data-part="today" aria-current="page">Today</button>
+  <button data-part="weeks">Weeks</button>
+  <button data-part="you">You</button>
+</nav>
 <div role="status"><button class="main" id="new-list" hidden>A new list is ready. Show it</button></div>
 <main>
+<div id="part-today">
   <section class="band" aria-label="The list">
     <p class="notice" id="notice" role="status" hidden></p>
+    <p class="soft small" id="sources-missing" hidden></p>
     <p id="list-empty">Loading the list.</p>
     <ol id="recommendations"></ol>
     <details id="earlier" hidden>
       <summary id="earlier-title"></summary>
       <ul class="entries" id="earlier-entries"></ul>
+      <ul class="entries" id="earlier-questions"></ul>
       <ul class="entries" id="earlier-needs"></ul>
+    </details>
+  </section>
+
+  <section class="band" id="questions" aria-labelledby="questions-title" hidden>
+    <h2 id="questions-title" tabindex="-1">Questions for you</h2>
+    <p class="soft">One tap answers. You can change it or undo it.</p>
+    <p id="questions-empty" hidden></p>
+    <ul class="cards" id="question-entries"></ul>
+  </section>
+
+  <section class="band" id="shares" aria-labelledby="shares-title" hidden>
+    <h2 id="shares-title" tabindex="-1">This week</h2>
+    <div id="shares-part">
+      <p class="soft">What you did and what is planned, in points of work.</p>
+      <ul class="legend" aria-hidden="true">
+        <li><i></i>Done</li><li><i class="planned"></i>Still planned</li><li><i class="least"></i>The least</li><li><i class="most"></i>The most</li>
+      </ul>
+      <ul class="shares" id="share-entries"></ul>
+    </div>
+    <ul class="plain-list" id="noticed"></ul>
+    <details id="sources" hidden>
+      <summary id="sources-title"></summary>
+      <ul class="entries" id="source-entries"></ul>
     </details>
   </section>
 
@@ -220,6 +319,46 @@ footer p { margin: 0; }
     </div>
   </section>
 
+</div>
+<div id="part-weeks" hidden>
+  <section class="band" id="weeks" aria-labelledby="weeks-title">
+    <h2 id="weeks-title" tabindex="-1">The coming weeks</h2>
+    <p class="notice" id="weeks-old" hidden></p>
+    <p id="weeks-empty">Loading the weeks.</p>
+    <div id="weeks-part" hidden>
+      <p class="soft" id="weeks-made"></p>
+      <ul class="legend" id="week-legend"></ul>
+      <ol id="week-rows"></ol>
+      <p id="weeks-note"></p>
+      <details>
+        <summary>The same weeks in words</summary>
+        <ul class="plain-list" id="week-words"></ul>
+      </details>
+    </div>
+  </section>
+  <section class="band tint" id="goals" aria-labelledby="goals-title" hidden>
+    <h2 id="goals-title" tabindex="-1">Your goals</h2>
+    <ul class="cards" id="goal-entries"></ul>
+  </section>
+</div>
+<div id="part-you" hidden>
+  <section class="band" id="need-counts" aria-labelledby="need-counts-title">
+    <h2 id="need-counts-title" tabindex="-1">What you needed</h2>
+    <p class="soft">It is not a score: it only counts the days on which you wrote a problem down, so what you did not write is missing.</p>
+    <p id="need-counts-empty"></p>
+    <ul class="cards" id="need-count-entries"></ul>
+  </section>
+
+  <section class="band" id="finding" aria-labelledby="finding-heading" hidden>
+    <h2 id="finding-heading" tabindex="-1">How you work</h2>
+    <p id="finding-empty" hidden></p>
+    <div id="finding-holder"></div>
+    <details id="finding-earlier-part" hidden>
+      <summary id="finding-earlier-title"></summary>
+      <ul class="entries" id="finding-earlier"></ul>
+    </details>
+  </section>
+
   <section class="band tint" id="preferences" aria-labelledby="preferences-title">
     <h2 id="preferences-title" tabindex="-1">My preferences</h2>
     <form class="form" id="preference-form">
@@ -256,6 +395,14 @@ footer p { margin: 0; }
       <ul class="entries" id="preference-ended"></ul>
     </details>
   </section>
+
+  <section class="band" id="settings" aria-labelledby="settings-title" hidden>
+    <h2 id="settings-title" tabindex="-1">Settings</h2>
+    <p class="soft">The list is made with these values. Tap one to confirm or change it.</p>
+    <p id="settings-empty" hidden></p>
+    <ul class="cards" id="setting-entries"></ul>
+  </section>
+</div>
 </main>
 <footer class="band" id="footer" hidden>
   <p class="soft" id="footer-text"></p>
@@ -266,9 +413,12 @@ footer p { margin: 0; }
 {
 // %% words and fixed values
 
-const COLLECTIONS = ["today", "recommendations", "feedback", "needs", "pairs", "pair_answers", "preferences"];
+const LIST_COLLECTIONS = ["today", "recommendations", "feedback", "needs", "pairs", "pair_answers", "preferences"];
+// A page can do without these, so only the part that shows one says when it is out of reach.
+const FURTHER_COLLECTIONS = ["questions", "question_answers", "weeks", "findings", "finding_answers", "need_counts", "settings", "setting_answers"];
+const COLLECTIONS = [...LIST_COLLECTIONS, ...FURTHER_COLLECTIONS];
 // Their documents are named by what they answer, so two devices can create the same one.
-const COLLECTIONS_CREATED_ON_SEVERAL_DEVICES = ["feedback", "pair_answers"];
+const COLLECTIONS_CREATED_ON_SEVERAL_DEVICES = ["feedback", "pair_answers", "question_answers", "finding_answers", "setting_answers"];
 const LONGEST_SILENCE_MILLISECONDS = 10_000;
 const FIRST_RETRY_MILLISECONDS = 5_000;
 const NEXT_RETRY_MILLISECONDS = 30_000;
@@ -280,9 +430,17 @@ const DOUBLE_TAP_MILLISECONDS = 400;
 const TYPING_PAUSE_MILLISECONDS = 800;
 const TYPING_ELSEWHERE_MILLISECONDS = 3_000;
 const PREFERENCE_DAYS = 28;
+const QUESTIONS_A_DAY = 2;
 const UNSENT_KEY = "what-next-unsent";
 
 const AREA_WORDS = { phd: "PhD", "own tools": "Own tools", own_tools: "Own tools", tools: "Own tools", "research software": "Research software", startup: "Startup", side: "Side" };
+const AREA_ORDER = ["PhD", "Research software", "Own tools", "Startup", "Side"];
+const KINDS = { decide: "Decide", read: "Read", write: "Write", review: "Review", experiment: "Experiment", build: "Build" };
+const FITS = { yes: "fits", tight: "tight", no: "does not fit" };
+const QUESTION_KINDS = { still_wanted: "Still wanted?", finished: "Is this finished?", decision: "A decision", wrong_area: "The right area?" };
+const FINDING_ANSWERS = [["right", "That is right"], ["wrong", "That is wrong"], ["try_it", "I will try it"]];
+const FINDING_BASES = { measured: "measured", observed: "noticed, not measured" };
+const NOT_CONFIRMED = "recommended value, not confirmed";
 const COSTS = [["minutes", "Minutes"], ["hours", "Hours"], ["day_or_more", "A day or more"]];
 const WOULD_HAVE_HELPED = "would_have_helped";
 const STRENGTHS = [["blocked", "I could not go on without it"], [WOULD_HAVE_HELPED, "It would have helped"]];
@@ -326,7 +484,13 @@ const textOf = (value) => (typeof value === "string" || typeof value === "number
 const fieldsOf = (value) => (isPlainObject(value) ? value : {});
 const listOf = (value) => (Array.isArray(value) ? value.filter(isPlainObject) : []);
 const wordsOf = (options, value) => options.find(([known]) => known === value)?.[1] ?? "";
-const areaWords = (area) => (Object.hasOwn(AREA_WORDS, textOf(area).toLowerCase()) ? AREA_WORDS[area.toLowerCase()] : textOf(area));
+const wordOf = (words, value) => (Object.hasOwn(words, textOf(value)) ? words[value] : "");
+const areaWords = (area) => wordOf(AREA_WORDS, textOf(area).toLowerCase()) || textOf(area);
+/** A stored number, or nothing where none is stored. */
+const numberOf = (value) => (typeof value === "number" && Number.isFinite(value) ? value : null);
+const rounded = (number) => Number(number.toFixed(1));
+const counted = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const byOrder = ([, first], [, second]) => Number(first.order) - Number(second.order);
 const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const byTime = ([, first], [, second]) => textOf(first.at).localeCompare(textOf(second.at));
 
@@ -628,11 +792,18 @@ class SavedData {
     return body.detail ? { ...body, detail: merged(fieldsOf(stored.detail), body.detail) } : body;
   }
 
-  /** What an older change can still add to the detail of a newer document. */
+  /** What an older change can still add to a newer document: its detail, or a note to the same choice. */
   static missingDetail(body, stored) {
-    if (stored.undone || !body?.detail) return null;
+    if (stored.undone || !body) return null;
+    if (body.note && !stored.note && SavedData.isSameChoice(body, stored)) return { kind: "update", body: { note: body.note } };
+    if (!body.detail) return null;
     const detail = merged(body.detail, fieldsOf(stored.detail));
     return SavedData.hasSameContent(detail, stored.detail) ? null : { kind: "update", body: { detail } };
+  }
+
+  /** Whether a change is about the choice that is stored, or names none. */
+  static isSameChoice(body, stored) {
+    return ["option", "answer"].every((name) => body[name] === undefined || body[name] === stored[name]);
   }
 
   static reasonOf(error, kind) {
@@ -806,6 +977,9 @@ unsent.changes = () => saved.unsent();
 
 // %% shared parts
 
+/** What each list of rows shows now, as a text to compare with. */
+const shownRows = new WeakMap();
+
 let nextFieldNumber = 1;
 
 /** A row of buttons of which at most one is pressed. */
@@ -880,6 +1054,114 @@ class SavedText {
     if (this.state.textContent !== words) this.state.textContent = words;
   }
 }
+
+/** Tell how far saving a document has come, in a line of words and in the short state this returns. */
+function showSaving(line, collection, id, savedWords) {
+  const failure = saved.failureOf(collection, id);
+  const isSaving = saved.isSaving(collection, id);
+  showText(line, failure ? `Not saved: ${failure}` : isSaving ? savedWords.replace("Saved", "Saving") : savedWords);
+  line.className = failure ? "failed" : "";
+  return failure ? "Not saved" : isSaving ? "Saving" : "Saved";
+}
+
+/** What a part says that has nothing to show: that it waits, cannot be read or is empty. */
+function emptyWords(collections, loadingWords, nothingWords) {
+  if (saved.isMissing) return "Without the saved data there is nothing to show here.";
+  if (saved.isBroken(...collections)) return "This part cannot be read right now, so something may be missing here.";
+  if (!saved.isWaitingFor(...collections)) return nothingWords;
+  return saved.isLate ? "No connection. This part shows once the saved data can be read." : loadingWords;
+}
+
+/** Fill a list only when what it shows has changed. */
+function fill(holder, content, buildRows) {
+  const description = JSON.stringify(content);
+  if (shownRows.get(holder) === description) return;
+  shownRows.set(holder, description);
+  holder.replaceChildren(...buildRows());
+}
+
+// %% one choice out of several
+
+/** Options of which one tap picks one, kept in the document of what they answer, with a note and an undo. */
+class PickedOption {
+  /**
+   * fieldName names the picked value in the document; hasUndoneMark tells whether an undo
+   * marks the document or removes it.
+   */
+  constructor({ collection, id, fieldName, hasUndoneMark, describedBy }) {
+    Object.assign(this, { collection, id, fieldName, hasUndoneMark, describedBy, shownOptions: "", takenBack: {} });
+    this.options = build("div", { className: "options" });
+    this.buttons = new Map();
+    this.status = build("span", { attributes: { role: "status" } });
+    this.note = new SavedText("Note (optional)", `${collection}/${id}/note`, (note) => this.keepNote(note));
+    this.saved = build("div", { className: "saved", hidden: true },
+      build("div", { className: "saved-line" }, this.status,
+        build("button", { className: "plain", onclick: () => this.undo(), attributes: { "aria-describedby": describedBy } }, "Undo")),
+      this.note.element);
+    this.element = build("div", {}, this.options, this.saved);
+  }
+
+  /** The stored answer, or nothing while there is none or it was taken back. */
+  answer() {
+    const answer = saved.documents(this.collection).get(this.id);
+    return answer && !answer.undone ? answer : null;
+  }
+
+  pick(value) {
+    const picked = this.answer();
+    if (picked?.[this.fieldName] === value) return;
+    if (picked) saved.write(this.collection, this.id, { kind: "update", body: { [this.fieldName]: value } });
+    else this.pickFirst(value);
+    this.note.save();
+  }
+
+  /** Give the first answer, or one after an undo with the note it had. */
+  pickFirst(value) {
+    const note = textOf(saved.documents(this.collection).get(this.id)?.note ?? this.takenBack.note);
+    const body = { [this.fieldName]: value, at: new Date().toISOString() };
+    if (note) body.note = note;
+    saved.write(this.collection, this.id, { kind: "create", body });
+  }
+
+  keepNote(note) {
+    if (this.answer()) saved.write(this.collection, this.id, { kind: "update", body: { note } });
+    return Boolean(this.answer());
+  }
+
+  undo() {
+    if (!this.answer()) return;
+    tapGuard.ignoreSecondTap();
+    this.note.save();
+    this.takenBack = this.answer();
+    if (this.hasUndoneMark) saved.withdraw(this.collection, this.id);
+    else saved.write(this.collection, this.id, { kind: "delete" });
+  }
+
+  /** Show the options, each a value with its words, and what was picked; savedWords tells a pick's line. */
+  show(options, { allowsNote, savedWords, settledValue = null }) {
+    this.showOptions(options);
+    const answer = this.answer();
+    const value = answer ? answer[this.fieldName] : settledValue;
+    for (const [known, button] of this.buttons) button.setAttribute("aria-pressed", String(value !== null && known === value));
+    this.saved.hidden = !answer || value === settledValue;
+    if (this.saved.hidden) return;
+    const savingState = showSaving(this.status, this.collection, this.id, savedWords(value));
+    this.note.element.hidden = !allowsNote;
+    this.note.show(textOf(answer.note), savingState);
+  }
+
+  showOptions(options) {
+    const description = JSON.stringify(options);
+    if (description === this.shownOptions) return;
+    this.shownOptions = description;
+    this.buttons = new Map(options.map(([value, words]) => [value, build("button", {
+      onclick: () => this.pick(value), attributes: { "aria-describedby": this.describedBy },
+    }, words)]));
+    this.options.replaceChildren(...this.buttons.values());
+  }
+}
+
+const recommendedWords = ({ text, recommended }) => (recommended ? `${textOf(text)} (recommended)` : textOf(text));
 
 // %% one answer to a recommendation
 
@@ -985,11 +1267,7 @@ class Answer {
     this.element.hidden = !id;
     this.button.setAttribute("aria-pressed", String(Boolean(id)));
     if (!id) return;
-    const failure = saved.failureOf("feedback", id);
-    const isSaving = saved.isSaving("feedback", id);
-    this.savingState = failure ? "Not saved" : isSaving ? "Saving" : "Saved";
-    showText(this.status, failure ? `Not saved: ${failure}` : isSaving ? this.savedWords.replace("Saved", "Saving") : this.savedWords);
-    this.status.className = failure ? "failed" : "";
+    this.savingState = showSaving(this.status, "feedback", id, this.savedWords);
     this.showFold();
     this.showDetail(this.detail);
   }
@@ -1065,11 +1343,12 @@ class Recommendation {
     done.replaced = notNow;
     this.facts = build("p", { className: "facts" });
     this.title = build("h2", { id: `entry-${nextFieldNumber++}`, tabIndex: -1 });
+    this.goal = build("p", { className: "goal", hidden: true });
     this.firstReason = build("div");
     this.summary = build("summary");
     this.more = build("div");
     this.fold = build("details", {}, this.summary, this.more);
-    this.element = build("li", {}, this.facts, this.title, this.firstReason,
+    this.element = build("li", {}, this.facts, this.title, this.goal, this.firstReason,
       build("div", { className: "actions" }, ...this.answers.map((answer) => answer.button)),
       ...this.answers.map((answer) => answer.element), this.fold);
     for (const button of this.element.querySelectorAll("button")) button.setAttribute("aria-describedby", this.title.id);
@@ -1086,9 +1365,14 @@ class Recommendation {
 
   showContent(content, rank) {
     const [first, ...others] = listOf(content.reasons);
-    const facts = [areaWords(content.area), textOf(content.effort)].filter(Boolean).join(" · ");
+    const effort = textOf(content.effort);
+    const minutes = numberOf(content.minutes) === null || effort.includes("minute") ? "" : `about ${counted(content.minutes, "minute")}`;
+    const facts = [wordOf(KINDS, content.kind), areaWords(content.area), effort, minutes].filter(Boolean).join(" · ");
     this.facts.replaceChildren(build("b", {}, `${rank}.`), ` ${facts}`);
     this.title.textContent = textOf(content.title) || "An entry without a title";
+    const goal = fieldsOf(content.goal);
+    showText(this.goal, Recommendation.goalWords(goal));
+    this.goal.dataset.fits = textOf(goal.fits);
     this.firstReason.replaceChildren(first ? Recommendation.reason("p", first) : build("p", { className: "reason soft" }, "No reason was given."));
     this.summary.textContent = others.length ? "More reasons, what it helps, how to start" : "What it helps, how to start";
     const reasons = others.length ? [build("h3", {}, "Why it is here"),
@@ -1097,6 +1381,14 @@ class Recommendation {
     this.more.replaceChildren(...reasons,
       build("h3", {}, "What it helps"), Recommendation.helps(fieldsOf(content.helps)),
       build("h3", {}, "How to start"), ...Recommendation.start(fieldsOf(content.start)), ...details);
+  }
+
+  /** A goal in one line: its name, its day, the days left and whether it still fits. */
+  static goalWords({ title, deadline, days_left: daysLeft, fits }) {
+    if (!textOf(title)) return "";
+    const days = numberOf(daysLeft);
+    const left = days === null ? "" : days === 0 ? "today" : days < 0 ? `${counted(-days, "day")} late` : counted(days, "day");
+    return [textOf(title), textOf(deadline) && shortDay(deadline), left, wordOf(FITS, fits)].filter(Boolean).join(", ");
   }
 
   static reason(tag, { text, url, basis }) {
@@ -1156,7 +1448,7 @@ function newestList() {
   const list = today();
   if (!list) return null;
   const entries = [...saved.documents("recommendations")].filter(([, entry]) => textOf(entry.day) === textOf(list.day))
-    .sort(([, first], [, second]) => Number(first.order) - Number(second.order));
+    .sort(byOrder);
   if (entries.length < Number(textOf(list.shown))) return null;
   return entries.length || saved.hasConfirmed("recommendations") ? { list, entries } : null;
 }
@@ -1184,6 +1476,7 @@ function placeList(newest) {
 }
 
 function replaceList() {
+  showPart("today");
   placeList(newestList());
   showEverything();
   scrollTo(0, 0);
@@ -1193,19 +1486,24 @@ function ageWords(hours) {
   return hours < 72 ? `${Math.floor(hours)} hours old` : `${Math.floor(hours / 24)} days old`;
 }
 
+/** Say how old something is, once it is too old to be taken as today's. */
+function oldWords(subject, madeAt) {
+  const hours = (Date.now() - new Date(textOf(madeAt)).getTime()) / 3_600_000;
+  return hours > STALE_AFTER_HOURS ? `${subject} is ${ageWords(hours)}. Some of it may no longer be true.` : "";
+}
+
 function showHeader() {
   const list = shownList?.list;
   const made = new Date(textOf(list?.madeAt));
   const isDated = !Number.isNaN(made.getTime());
+  const old = oldWords("This list", list?.madeAt);
   const day = readableDay(list?.day, { weekday: "long", day: "numeric", month: "long" });
   showText(byId("made"), [day, isDated ? `made at ${readableTime(made)}` : ""].filter(Boolean).join(", "));
   showText(byId("counts"), list ? countWords(list) : "");
   showText(byId("note"), textOf(list?.note));
   showText(byId("footer-text"), textOf(list?.footer));
   byId("footer").hidden = !textOf(list?.footer);
-  const hours = (Date.now() - made.getTime()) / 3_600_000;
-  const stale = isDated && hours > STALE_AFTER_HOURS ? `This list is ${ageWords(hours)}. Some of it may no longer be true.` : "";
-  showText(byId("notice"), [stale, connectionProblem()].filter(Boolean).join(" "));
+  showText(byId("notice"), [old, connectionProblem()].filter(Boolean).join(" "));
 }
 
 /** Where every entry of the total is: shown, further down or hidden, and why. */
@@ -1220,8 +1518,8 @@ function countWords({ shown, total, hidden: hiddenGroups }) {
 
 function connectionProblem() {
   if (saved.isMissing) return "The saved data is not available here, so the list cannot be shown and nothing can be saved.";
-  if (saved.isBroken(...COLLECTIONS)) return "Some of the saved data cannot be read. Reload the page to try again.";
-  if (!saved.isLate || saved.hasConfirmed(...COLLECTIONS)) return "";
+  if (saved.isBroken(...LIST_COLLECTIONS)) return "Some of the saved data cannot be read. Reload the page to try again.";
+  if (!saved.isLate || saved.hasConfirmed(...LIST_COLLECTIONS)) return "";
   if (shownList && !isListConfirmed) return `No connection. This is the list from ${shortDay(listDay())}, and it may have changed since.`;
   return "The saved data has not answered yet, so this page may be incomplete. It keeps trying.";
 }
@@ -1248,8 +1546,19 @@ function showEarlier() {
   const left = answers.filter(([, answer]) => isLeft(answer)).sort(byTime);
   const needs = needsOf(dayAfter(-1));
   const entries = saved.documents("recommendations");
-  byId("earlier").hidden = !left.length && !needs.length;
-  byId("earlier-title").textContent = `What you said earlier (${left.length + needs.length})`;
+  const questionAnswers = earlierQuestionAnswers();
+  const count = left.length + questionAnswers.length + needs.length;
+  byId("earlier").hidden = !count;
+  byId("earlier-title").textContent = `What you said earlier (${count})`;
+  const questions = saved.documents("questions");
+  showEntries(byId("earlier-questions"), questionAnswers, "question_answers", (id, answer) => {
+    const question = fieldsOf(questions.get(id));
+    const option = listOf(question.options).find(({ key }) => key === answer.option);
+    return {
+      text: textOf(question.title) || "A question that is gone", facts: [shortDay(question.day), textOf(option?.text) || textOf(answer.option), textOf(answer.note)],
+      buttons: [["Undo", () => saved.withdraw("question_answers", id)]],
+    };
+  });
   showEntries(byId("earlier-entries"), left, "feedback", (id, answer) => ({
     text: textOf(entries.get(answer.item)?.title) || "An entry that is gone",
     facts: [shortDay(answer.day), ACTIONS.find(({ action }) => action === answer.action)?.button, ...detailFacts(fieldsOf(answer.detail))],
@@ -1273,7 +1582,7 @@ function newRecommendation(item, index) {
 
 function emptyListWords() {
   if (saved.isWaitingFor("today", "recommendations")) return "Loading the list.";
-  if (shownList) return "The list for this day has no entries.";
+  if (shownList) return "There is nothing on the list today. Nothing is wrong: what waits for you elsewhere stays under Weeks and You.";
   if (saved.isMissing || saved.isBroken("today", "recommendations")) return "";
   if (today()) return "The list is still being written. It shows here once all its entries have arrived.";
   return "There is no list yet. When one is made, it shows here. You can already use the parts below.";
@@ -1378,8 +1687,6 @@ function showNeeds() {
 }
 
 // %% rows of saved entries
-
-const shownRows = new Map();
 
 /** Show saved entries as rows, rebuilding them only when one of them changed. */
 function showEntries(holder, entries, collection, describe) {
@@ -1625,6 +1932,358 @@ function showPreferences() {
   removedPreferences.show();
 }
 
+// %% what is around the list
+
+/** Show this week's shares, what was noticed about the list, and from when the facts are. */
+function showWeekSoFar() {
+  const list = fieldsOf(shownList?.list ?? today());
+  const [shares, noticed, sources] = [listOf(list.shares), listOf(list.findings), listOf(list.sources)];
+  byId("shares").hidden = !shares.length && !noticed.length && !sources.length;
+  byId("shares-part").hidden = !shares.length;
+  byId("noticed").hidden = !noticed.length;
+  byId("sources").hidden = !sources.length;
+  fill(byId("share-entries"), shares, () => shares.map((share) => shareRow(share, largestAmount(shares))));
+  fill(byId("noticed"), noticed, () => noticed.map(({ text, fix }) => build("li", {}, [textOf(text), textOf(fix)].filter(Boolean).join(" "))));
+  byId("sources-title").textContent = `Where the facts come from (${sources.length})`;
+  fill(byId("source-entries"), sources, () => sources.map(({ name, read_at: readAt, problem }) => build("li", {},
+    build("b", {}, textOf(name)), build("p", { className: "small soft" }, sourceWords(textOf(readAt), textOf(problem))))));
+  const missing = sources.filter(({ problem }) => textOf(problem))
+    .map(({ name, read_at: readAt }) => `${textOf(name)} (${textOf(readAt) ? `facts from ${momentDay(readAt)}` : "never read"})`);
+  showText(byId("sources-missing"), missing.length ? `Not read this time: ${missing.join(", ")}.` : "");
+}
+
+function momentDay(moment) {
+  const date = new Date(moment);
+  return Number.isNaN(date.getTime()) ? textOf(moment) : shortDay(localDay(date));
+}
+
+function sourceWords(readAt, problem) {
+  if (!problem) return readAt ? `Read ${momentDay(readAt)}` : "Not known when it was read";
+  return `${readAt ? `Last read ${momentDay(readAt)}` : "Never read"}. This time: ${problem}`;
+}
+
+const largestAmount = (shares) => Math.max(1, ...shares.flatMap(({ done, planned, least, most }) => [
+  (numberOf(done) ?? 0) + (numberOf(planned) ?? 0), numberOf(least) ?? 0, numberOf(most) ?? 0,
+]));
+
+/** One area's bar and the same in words. */
+function shareRow({ area, done, planned, least, most }, largest) {
+  const [isDone, isPlanned] = [numberOf(done) ?? 0, numberOf(planned) ?? 0];
+  const part = (className, style) => Object.assign(build("span", { className }), { style });
+  const width = (points) => `${(points / largest) * 100}%`;
+  const marks = [["least", numberOf(least)], ["most", numberOf(most)]].filter(([, points]) => points !== null);
+  return build("li", {}, build("b", {}, areaWords(area)),
+    build("div", { className: "meter", attributes: { "aria-hidden": "true" } },
+      isDone + isPlanned ? part("planned", `width: ${width(isDone + isPlanned)}`) : "",
+      isDone ? part("done", `width: ${width(isDone)}`) : "",
+      ...marks.map(([name, points]) => part(name, `left: ${width(points)}`))),
+    build("p", { className: "small" }, shareWords(numberOf(done), isPlanned, numberOf(least), numberOf(most))));
+}
+
+function shareWords(done, planned, least, most) {
+  if (done === null) return `What is done is not known. ${rounded(planned)} points are planned.`;
+  const sum = rounded(done + planned);
+  const amount = planned ? `${pointWords(done)} done, ${rounded(planned)} more planned: ${sum} in all.` : `${pointWords(done)} done, nothing more planned.`;
+  const bounds = [
+    least !== null && (sum < least ? `${rounded(least - sum)} short of its least, ${rounded(least)}.` : `It has its least, ${rounded(least)}.`),
+    most !== null && (sum > most ? `${rounded(sum - most)} over its most, ${rounded(most)}.` : `Within its most, ${rounded(most)}.`),
+  ];
+  return [amount, ...bounds].filter(Boolean).join(" ");
+}
+
+const pointWords = (points) => counted(rounded(points), "point");
+
+// %% questions
+
+/** One question with its answers. */
+class Question {
+  constructor(id) {
+    this.kind = build("p", { className: "facts card-kind" });
+    this.title = build("h3", { id: `question-${nextFieldNumber++}` });
+    this.content = build("div");
+    this.answers = new PickedOption({ collection: "question_answers", id, fieldName: "option", hasUndoneMark: true, describedBy: this.title.id });
+    this.element = build("li", {}, this.kind, this.title, this.content, this.answers.element);
+  }
+
+  show({ kind, title, text, why, proof, options, note_allowed: allowsNote }) {
+    showText(this.kind, wordOf(QUESTION_KINDS, kind));
+    showText(this.title, textOf(title) || "A question without a title");
+    const { text: proofText, url } = fieldsOf(proof);
+    fill(this.content, [text, why, proof], () => [
+      textOf(text) && build("p", {}, textOf(text)),
+      textOf(proofText) && build("p", {}, build("b", {}, "Proof: "), textOf(proofText)),
+      linkTo(url, "See the proof"),
+      textOf(why) && build("p", { className: "soft" }, textOf(why)),
+    ].filter(Boolean));
+    const known = listOf(options);
+    this.answers.show(known.map((option) => [option.key, recommendedWords(option)]), {
+      allowsNote: allowsNote === true,
+      savedWords: (value) => `Saved: ${textOf(known.find(({ key }) => key === value)?.text) || value}`,
+    });
+  }
+}
+
+const questions = new Map();
+let shownQuestionIds = [];
+
+/** The questions of the shown list's day or, without any that day, of the last day that had some. */
+function currentQuestions() {
+  const known = [...saved.documents("questions")].filter(([, { day }]) => !shownList || textOf(day) <= listDay());
+  const day = known.map(([, question]) => textOf(question.day)).sort().at(-1);
+  return known.filter(([, question]) => textOf(question.day) === day).sort(byOrder).slice(0, QUESTIONS_A_DAY);
+}
+
+function showQuestions() {
+  const holder = byId("question-entries");
+  const newest = currentQuestions();
+  const ids = newest.map(([id]) => id);
+  // Nothing takes the place of a question that is being answered.
+  if (ids.join() !== shownQuestionIds.join() && !isInUse(holder)) {
+    SavedText.saveAll();
+    shownQuestionIds = ids;
+    for (const id of ids) if (!questions.has(id)) questions.set(id, new Question(id));
+    holder.replaceChildren(...ids.map((id) => questions.get(id).element));
+    tapGuard.ignoreSecondTap();
+  }
+  const documents = saved.documents("questions");
+  for (const id of shownQuestionIds) if (documents.has(id)) questions.get(id).show(documents.get(id));
+  const words = emptyWords(["questions", "question_answers"], "", "");
+  showText(byId("questions-empty"), saved.isBroken("questions", "question_answers") ? words : "");
+  byId("questions").hidden = !shownQuestionIds.length && byId("questions-empty").hidden;
+  const open = shownQuestionIds.filter((id) => !questions.get(id).answers.answer()).length;
+  showText(byId("to-questions"), open ? counted(open, "question") : "");
+}
+
+/** Whether the reader is typing or choosing something in a part of the page. */
+const isInUse = (element) => element.contains(document.activeElement);
+
+/** The answers to the last earlier day's questions, which no card shows any more. */
+function earlierQuestionAnswers() {
+  const all = saved.documents("questions");
+  const shown = new Set(currentQuestions().map(([id]) => id));
+  const shownDay = textOf(all.get([...shown][0])?.day);
+  const left = [...saved.documents("question_answers")].filter(([id, answer]) => !answer.undone && !shown.has(id) && all.has(id));
+  const dayOf = ([id]) => textOf(all.get(id).day);
+  const day = left.map(dayOf).filter((earlier) => earlier <= shownDay).sort().at(-1);
+  return left.filter((entry) => dayOf(entry) === day).sort(byTime);
+}
+
+// %% the coming weeks
+
+const weekDay = (day) => readableDay(day, { weekday: "long", day: "numeric", month: "long" });
+
+function showWeeks() {
+  const plan = fieldsOf(saved.documents("weeks").get("plan"));
+  const weeks = listOf(plan.weeks).filter(({ monday }) => textOf(monday)).sort((first, second) => first.monday.localeCompare(second.monday));
+  const goals = listOf(plan.goals);
+  const words = emptyWords(["weeks"], "Loading the weeks.", "There is no plan of the weeks yet. When one is made, it shows here.");
+  showText(byId("weeks-empty"), weeks.length ? "" : words);
+  showText(byId("weeks-old"), oldWords("This plan", plan.madeAt));
+  byId("weeks-part").hidden = !weeks.length;
+  showText(byId("weeks-made"), "Each bar is one week. The numbers in it are points of work.");
+  showText(byId("weeks-note"), textOf(plan.note));
+  const amounts = weeks.map(weekAmounts);
+  const areas = areasOf(amounts);
+  fill(byId("week-legend"), areas, () => [...areas.map((area) => legendRow(area, { "data-area": area })), legendRow("What a week holds", { class: "holds" })]);
+  fill(byId("week-rows"), [amounts, goals, localDay(new Date())], () => weekRows(amounts, goals));
+  fill(byId("week-words"), amounts, () => amounts.map((week) => build("li", {}, weekWords(week))));
+  byId("goals").hidden = !goals.length;
+  fill(byId("goal-entries"), goals, () => goals.map(goalRow));
+}
+
+const legendRow = (words, attributes) => build("li", {}, build("i", { attributes }), words);
+
+/** A week with its areas in their fixed order, those without points left out. */
+function weekAmounts({ monday, capacity, areas }) {
+  const points = new Map();
+  for (const entry of listOf(areas)) {
+    const area = areaWords(entry.area) || "No area";
+    if (numberOf(entry.points) > 0) points.set(area, (points.get(area) ?? 0) + entry.points);
+  }
+  const ordered = [...points].sort(([first], [second]) => placeOf(first) - placeOf(second) || first.localeCompare(second));
+  return { monday, holds: numberOf(capacity), areas: ordered, total: rounded(ordered.reduce((sum, [, each]) => sum + each, 0)) };
+}
+
+const placeOf = (area) => (AREA_ORDER.includes(area) ? AREA_ORDER.indexOf(area) : AREA_ORDER.length);
+const areasOf = (weeks) => [...new Set(weeks.flatMap(({ areas }) => areas.map(([area]) => area)))]
+  .sort((first, second) => placeOf(first) - placeOf(second) || first.localeCompare(second));
+const areaList = ({ areas }) => areas.map(([area, points]) => `${area} ${rounded(points)}`).join(", ");
+const amountWords = ({ holds, total }) => (holds === null ? `${total}` : `${total} of ${rounded(holds)}`);
+const isTooFull = ({ holds, total }) => holds !== null && total > holds;
+
+function weekWords(week) {
+  const isFull = isTooFull(week) ? ", too full" : "";
+  return `Week of ${shortDay(week.monday)}: ${amountWords(week)} points${isFull}. ${areaList(week) || "Nothing is planned"}.`;
+}
+
+/** The weeks from top to bottom, each followed by the goals' days that fall in it. */
+function weekRows(weeks, goals) {
+  const largest = Math.max(1, ...weeks.map(({ holds, total }) => Math.max(holds ?? 0, total)));
+  const days = goals.flatMap(goalDays).sort((first, second) => first.day.localeCompare(second.day));
+  const weekOf = ({ day }) => Math.max(0, weeks.findLastIndex(({ monday }) => monday <= day));
+  return weeks.flatMap((week, index) => [weekRow(week, largest), ...days.filter((day) => weekOf(day) === index).map((day) => goalDayRow(day, week))]);
+}
+
+function weekRow(week, largest) {
+  const today = localDay(new Date());
+  const isRunning = week.monday <= today && today < dayAfterWeek(week.monday);
+  const width = (points) => `width: ${(points / largest) * 100}%`;
+  const parts = week.areas.map(([area, points]) => Object.assign(
+    build("i", { title: `${area}: ${pointWords(points)}`, attributes: { "data-area": area } }, points / largest >= 0.08 ? String(rounded(points)) : ""),
+    { style: width(points) }));
+  const holds = week.holds === null ? "" : Object.assign(build("span", { className: "holds" }), { style: `left: ${(week.holds / largest) * 100}%` });
+  return build("li", { className: "week" },
+    build("span", { className: "name" }, isRunning ? "This week" : readableDay(week.monday, { day: "numeric", month: "short" })),
+    build("div", { className: "stack", attributes: { role: "img", "aria-label": areaList(week) || "Nothing is planned" } }, holds, ...parts),
+    build("span", { className: "amount" }, `${amountWords(week)}${isTooFull(week) ? ", too full" : ""}`));
+}
+
+function dayAfterWeek(monday) {
+  const [year, month, date] = monday.split("-").map(Number);
+  return localDay(new Date(year, month - 1, date + 7));
+}
+
+/** The days of one goal that belong into the picture. */
+function goalDays({ title, startBy, deadline }) {
+  const name = textOf(title);
+  const isMissed = textOf(startBy) && startBy < localDay(new Date());
+  const missedDay = () => readableDay(startBy, { day: "numeric", month: "long", year: "numeric" });
+  return [
+    textOf(startBy) && { day: startBy, className: isMissed ? "missed" : "", words: isMissed ? `${name} should have been started by ${missedDay()}` : `Last day to start ${name}: ${weekDay(startBy)}` },
+    textOf(deadline) && { day: deadline, className: "due", words: `${name} is due: ${weekDay(deadline)}` },
+  ].filter(Boolean);
+}
+
+/** A goal's day below the week it falls in or, once that is over, below the last one shown. */
+function goalDayRow({ day, className, words }, week) {
+  const isLater = day >= dayAfterWeek(week.monday);
+  return build("li", { className: `goal-day ${className}` }, build("i", { attributes: { "aria-hidden": "true" } }), build("span", {}, `${isLater ? "Later: " : ""}${words}`));
+}
+
+function goalRow({ title, area, deadline, startBy, openPoints, readyPoints, fits, note }) {
+  const facts = [areaWords(area), textOf(deadline) && `due ${shortDay(deadline)}`, wordOf(FITS, fits) || "not known whether it fits"];
+  const start = textOf(startBy) ? `Start by ${shortDay(startBy)}.` : "The last day to start is not known.";
+  const ready = numberOf(readyPoints) === null ? "" : `, ${rounded(readyPoints)} of them ${readyPoints === 1 ? "is" : "are"} ready to start`;
+  const open = numberOf(openPoints) === null ? "How much is open is not known." : `${pointWords(openPoints)} ${openPoints === 1 ? "is" : "are"} open${ready}.`;
+  return build("li", {}, build("h3", {}, textOf(title)), build("p", { className: "facts" }, facts.filter(Boolean).join(" · ")),
+    build("p", {}, `${start} ${open}`), textOf(note) ? build("p", { className: "soft" }, textOf(note)) : "");
+}
+
+// %% what the reader needed so far
+
+function showNeedCounts() {
+  const counts = [...saved.documents("need_counts")].sort(byOrder).map(([, count]) => count);
+  const words = emptyWords(["need_counts"], "Loading what you needed.", "Nothing has been counted yet. What you note under \u201cI just needed something\u201d is counted here.");
+  showText(byId("need-counts-empty"), counts.length ? "" : words);
+  fill(byId("need-count-entries"), counts, () => counts.map(needCountRow));
+}
+
+function needCountRow({ title, days, stopped, helped, namedSolution, firstAt, lastAt, wordsShown, openWork }) {
+  const span = [...new Set([firstAt, lastAt].filter(textOf).map(momentDay))].join(" to ");
+  const helpedWords = helped > 0 ? ` and would have helped ${counted(helped, "time")}` : "";
+  const stoppedWords = stopped > 0 ? `It stopped your work ${counted(stopped, "time")}` : "It never stopped your work";
+  const works = listOf(openWork).filter(({ title: name }) => textOf(name));
+  return build("li", {}, build("h3", {}, textOf(title)),
+    build("p", {}, `Met on ${counted(numberOf(days) ?? 0, "day")}${span ? `, ${span}` : ""}. ${stoppedWords}${helpedWords}.`),
+    textOf(wordsShown) ? build("p", { className: "soft" }, `You wrote: \u201c${textOf(wordsShown)}\u201d`) : "",
+    namedSolution > 0 ? build("p", { className: "soft" }, `You had a solution in mind ${counted(namedSolution, "time")}.`) : "",
+    works.length ? build("p", {}, "Open work about it: ", ...works.flatMap(({ title: name, url }, index) => [index ? ", " : "", linkTo(url, textOf(name)) || textOf(name)])) : build("p", { className: "soft" }, "No open work is about it."));
+}
+
+// %% the finding of the week
+
+/** What was noticed about how the reader works, and what the reader says to it. */
+class Finding {
+  constructor(id) {
+    this.title = build("h3", { id: "finding-title" });
+    this.facts = build("p", { className: "facts card-kind" });
+    this.content = build("div");
+    this.evidence = build("p");
+    this.fold = build("details", {}, build("summary", {}, "What this is based on"), this.evidence);
+    this.answers = new PickedOption({ collection: "finding_answers", id, fieldName: "answer", hasUndoneMark: false, describedBy: this.title.id });
+    this.element = build("div", { className: "cards" }, build("div", {}, this.facts, this.title, this.content, this.answers.element, this.fold));
+  }
+
+  show({ week, title, text, evidence, basis, confidence, tryThis }) {
+    const sure = textOf(confidence) ? `how sure: ${textOf(confidence)}` : "not known how sure";
+    showText(this.facts, [textOf(week) && `Week of ${shortDay(week)}`, wordOf(FINDING_BASES, basis), sure].filter(Boolean).join(" · "));
+    showText(this.title, textOf(title) || "A finding without a title");
+    fill(this.content, [text, tryThis], () => [
+      build("p", {}, textOf(text)), textOf(tryThis) ? build("p", {}, build("b", {}, "You could try: "), textOf(tryThis)) : "",
+    ]);
+    this.fold.hidden = !textOf(evidence);
+    showText(this.evidence, textOf(evidence));
+    this.answers.show(FINDING_ANSWERS, { allowsNote: true, savedWords: (value) => `Saved: ${wordsOf(FINDING_ANSWERS, value)}` });
+  }
+}
+
+const findings = new Map();
+let shownFindingId = "";
+
+function showFindings() {
+  const documents = saved.documents("findings");
+  const ordered = [...documents].sort((first, second) => textOf(second[1].week).localeCompare(textOf(first[1].week)) || byOrder(first, second));
+  const newestId = ordered[0]?.[0] ?? "";
+  const holder = byId("finding-holder");
+  if (newestId !== shownFindingId && !isInUse(holder)) {
+    SavedText.saveAll();
+    shownFindingId = newestId;
+    if (newestId && !findings.has(newestId)) findings.set(newestId, new Finding(newestId));
+    holder.replaceChildren(...(newestId ? [findings.get(newestId).element] : []));
+    tapGuard.ignoreSecondTap();
+  }
+  if (documents.has(shownFindingId)) findings.get(shownFindingId).show(documents.get(shownFindingId));
+  showText(byId("finding-empty"), saved.isBroken("findings", "finding_answers") ? emptyWords(["findings", "finding_answers"], "", "") : "");
+  byId("finding").hidden = !shownFindingId && byId("finding-empty").hidden;
+  const earlier = ordered.filter(([id]) => id !== shownFindingId);
+  const answers = saved.documents("finding_answers");
+  byId("finding-earlier-part").hidden = !earlier.length;
+  byId("finding-earlier-title").textContent = `Earlier (${earlier.length})`;
+  fill(byId("finding-earlier"), earlier.map(([id, finding]) => [finding, answers.get(id)]), () => earlier.map(([id, { title, text, week }]) => build("li", {},
+    build("b", {}, textOf(title)), build("p", {}, textOf(text)),
+    build("p", { className: "small soft" }, [shortDay(week), wordsOf(FINDING_ANSWERS, answers.get(id)?.answer) || "no answer"].filter(Boolean).join(" · ")))));
+}
+
+// %% settings
+
+/** One value the list is made with, and the reader's choice of it. */
+class Setting {
+  constructor(id) {
+    this.title = build("h3", { id: `setting-${nextFieldNumber++}` });
+    this.text = build("p");
+    this.state = build("p", { className: "soft" });
+    this.answers = new PickedOption({ collection: "setting_answers", id, fieldName: "value", hasUndoneMark: false, describedBy: this.title.id });
+    this.element = build("li", {}, this.title, this.text, this.state, this.answers.element);
+  }
+
+  show({ title, text, value, options, confirmed }) {
+    const known = listOf(options);
+    const wordsFor = (wanted) => textOf(known.find((option) => option.value === wanted)?.text) || textOf(wanted);
+    const isConfirmed = confirmed === true;
+    const answer = this.answers.answer();
+    showText(this.title, textOf(title));
+    showText(this.text, textOf(text));
+    const isReplaced = answer && !(isConfirmed && answer.value === value);
+    showText(this.state, isReplaced ? "" : `In use: ${wordsFor(value)}, ${isConfirmed ? "confirmed" : NOT_CONFIRMED}`);
+    this.answers.show(known.map((option) => [option.value, recommendedWords(option)]), {
+      allowsNote: false, settledValue: isConfirmed ? value : null,
+      savedWords: (picked) => `Saved: ${wordsFor(picked)}. It counts from the next list.`,
+    });
+  }
+}
+
+const settings = new Map();
+
+function showSettings() {
+  const documents = [...saved.documents("settings")].sort(byOrder);
+  for (const [id] of documents) if (!settings.has(id)) settings.set(id, new Setting(id));
+  const ids = documents.map(([id]) => id);
+  fill(byId("setting-entries"), ids, () => ids.map((id) => settings.get(id).element));
+  for (const [id, setting] of documents) settings.get(id).show(setting);
+  showText(byId("settings-empty"), saved.isBroken("settings", "setting_answers") ? emptyWords(["settings", "setting_answers"], "", "") : "");
+  byId("settings").hidden = !ids.length && byId("settings-empty").hidden;
+}
+
 // %% changes that are not saved
 
 function showUnsaved() {
@@ -1666,16 +2325,35 @@ function discardFailed() {
 
 // %% start
 
+const PARTS = ["today", "weeks", "you"];
+
+/** Show one part of the page, from its beginning. */
+function showPart(name) {
+  if (byId(`part-${name}`).hidden) tapGuard.ignoreSecondTap();
+  for (const part of PARTS) byId(`part-${part}`).hidden = part !== name;
+  for (const button of document.querySelectorAll("nav button")) {
+    if (button.dataset.part === name) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  scrollTo(0, Math.min(scrollY, document.querySelector("header").offsetHeight));
+}
+
 /** Show all there is, moving the focus to the nearest heading when its control went away. */
 function showEverything() {
   const focused = document.activeElement;
   const home = focused?.closest("#recommendations > li, section");
   showList();
   showHeader();
+  showQuestions();
+  showWeekSoFar();
   showEarlier();
   showNeeds();
   showPairs();
   showPreferences();
+  showWeeks();
+  showNeedCounts();
+  showFindings();
+  showSettings();
   showUnsaved();
   if (home && !focused.offsetParent) home.querySelector("h2")?.focus({ preventScroll: true });
 }
@@ -1683,7 +2361,8 @@ function showEverything() {
 /** What decides which control a tap reaches: how long the page is and what lies over it. */
 function layout() {
   const [bar, newList] = [byId("unsaved"), byId("new-list")];
-  return JSON.stringify([document.documentElement.scrollHeight, bar.hidden || bar.innerHTML, newList.hidden]);
+  const options = [...document.querySelectorAll(".options button")].map((button) => button.textContent);
+  return JSON.stringify([document.documentElement.scrollHeight, bar.hidden || bar.innerHTML, newList.hidden, options]);
 }
 
 /** Show what came by itself; it must not catch a tap aimed at what stood there before. */
@@ -1716,6 +2395,9 @@ byId("need-has-solution").addEventListener("change", (event) => {
   // The new field would otherwise open behind the button that stays in sight.
   if (event.target.checked) byId("need-solution").scrollIntoView({ block: "center" });
 });
+for (const button of document.querySelectorAll("nav button")) button.addEventListener("click", () => showPart(button.dataset.part));
+// The browser follows these links only after the part they lead into is shown.
+for (const link of ["to-need", "to-questions"]) byId(link).addEventListener("click", () => showPart("today"));
 byId("to-need").addEventListener("click", () => setTimeout(() => byId("need-problem").focus({ preventScroll: true })));
 byId("preference-form").addEventListener("submit", savePreference);
 byId("preference-text").addEventListener("input", () => { byId("preference-hint").hidden = true; });

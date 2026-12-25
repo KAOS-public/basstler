@@ -2434,6 +2434,12 @@ class DailyListDataset(PathEnumeration):
     The page's documents by their paths, answers of every kind among them.
     """
 
+    ASKED_PAGE = DIRECTORY / "asked-page.json"
+    """
+    A page asking how begun work ends, whether a day is real and whether to go after a
+    goal, by its documents' paths; nothing is answered yet.
+    """
+
     PAIR_KEY = DIRECTORY / "pair-key.json"
     """
     The pairs the page asked to compare, one of them asked twice.

@@ -14,7 +14,7 @@ from pydantic import AwareDatetime, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from basstler.json_model import ValidatedJSONModel
-from basstler.recommender.goals import GoalFit
+from basstler.recommender.goals import GoalFit, WorkResult
 from basstler.recommender.page_answers import FindingVerdict, QuestionKind, RightPlace
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT
 from basstler.recommender.private_inputs import (
@@ -24,6 +24,7 @@ from basstler.recommender.private_inputs import (
     PreferenceDirection,
 )
 from basstler.recommender.work_reference import WorkNamedInFile
+from basstler.recommender.work_state import WorkState
 from basstler.recommender.work_task import WorkActivity
 
 KNOWN_FIRST = Field(union_mode="left_to_right")
@@ -218,6 +219,11 @@ class NeedDocument(HasAnswerTimes):
     solution: str | None = None
     """
     The solution they have in mind.
+    """
+
+    ready_by: PageDay | None = None
+    """
+    The day they need it solved by, ``None`` when they gave none.
     """
 
 
@@ -464,6 +470,13 @@ class TodayDocument(PageDocument):
     What they have to know, at most three.
     """
 
+    states: Annotated[
+        dict[WorkState, int], Field(exclude_if=lambda given: not given)
+    ] = field(default_factory=dict)
+    """
+    How much open work has reached each state.
+    """
+
 
 # %% recommendations
 
@@ -659,7 +672,7 @@ class QuestionDocument(PageWritten):
 
     day: PageDay
     """
-    The day it was first asked.
+    The day of the list it stands beside.
     """
 
     order: int
@@ -705,6 +718,32 @@ class QuestionDocument(PageWritten):
     work: Annotated[WorkNamedInFile | None, UNSET_LEFT_OUT] = None
     """
     The work as the private files name it, which the page does not show.
+    """
+
+    goal: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The goal it is about, by its name in the goals file, ``None`` for a question about
+    none; not shown either, as what follows.
+    """
+
+    asked_on: Annotated[PageDay | None, UNSET_LEFT_OUT] = None
+    """
+    The day it was first asked, ``None`` where only :attr:`day` says.
+    """
+
+    about_day: Annotated[PageDay | None, UNSET_LEFT_OUT] = None
+    """
+    The day it is about, ``None`` for a question about none.
+    """
+
+    result: Annotated[WorkResult | None, UNSET_LEFT_OUT] = None
+    """
+    What the work leaves behind once finished, ``None`` when nothing says.
+    """
+
+    proposed_day: Annotated[PageDay | None, UNSET_LEFT_OUT] = None
+    """
+    The day to finish by when the answer names none, ``None`` when none is proposed.
     """
 
     def text_of(self, *, option_key: str) -> str | None:

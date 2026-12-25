@@ -9,14 +9,15 @@ import json
 import shutil
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from basstler.directory_tree import DirectoryTree
 from basstler.json_model import ValidatedJSONModel
-from basstler.plan_site.daily_list import DailyList
+from basstler.plan_site.daily_list import DailyList, ListedQuestion
 from basstler.plan_site.daily_page.entry_reasons import UnknownBasis
 from basstler.plan_site.daily_page_command import write_daily_page
 from basstler.plan_site.private_ranking_command import (
@@ -25,7 +26,7 @@ from basstler.plan_site.private_ranking_command import (
 )
 from basstler.recommender.commitments import Commitments
 from basstler.recommender.day_plan import HiddenReason
-from basstler.recommender.goals import Goals, GoalState
+from basstler.recommender.goals import Goals, GoalState, WorkResult
 from basstler.recommender.locations import PageEditionFile
 from basstler.recommender.observations import Observations
 from basstler.recommender.owner_settings import (
@@ -33,10 +34,17 @@ from basstler.recommender.owner_settings import (
     PhdScopeSetting,
     ToolsMostShare,
 )
+from basstler.recommender.page_answers import (
+    DecisionOption,
+    EndingOption,
+    FinishedOption,
+    QuestionKind,
+)
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     FeedbackAction,
     NeedCountDocument,
+    QuestionDocument,
     RecommendationDocument,
     SettingDocument,
     ShownReason,
@@ -330,6 +338,21 @@ def test_an_entry_gives_the_reason_somebody_judged(making: PageMaking):
     assert first.reasons[1].text == judged.explanation
 
 
+def test_a_size_is_shown_as_the_guess_it_is(making: PageMaking):
+    """
+    Plans are often wrong about it, and nothing was found to be better.
+    """
+    [figures] = [
+        entry
+        for entry in making.daily_list.entries
+        if entry.title == "Draw every figure from its data"
+    ]
+    [shown] = [entry for entry in making.entries if entry.title == figures.title]
+
+    assert figures.effort.points == 1
+    assert shown.effort == "about 1 of a day's 6 points"
+
+
 def test_an_area_only_a_plan_gives_is_said_to_be_its_label(making: PageMaking):
     """
     The judged ones stand alone.
@@ -496,6 +519,18 @@ def test_the_weeks_hold_the_open_work_of_the_goals(making: PageMaking):
     assert max(points) <= share.least
 
 
+def test_the_first_week_holds_only_the_days_left_of_it(making: PageMaking):
+    """
+    On a Friday, one of the five days the area's share is spread over.
+    """
+    making.make(day=MONDAY + timedelta(days=4))
+    first_week, *_ = making.weeks.weeks
+    [points] = [area.points for area in first_week.areas if area.area == PHD_WORD]
+    [share] = [share for share in making.today.shares if share.area == PHD_WORD]
+
+    assert points == pytest.approx(share.least / 5, abs=0.05)
+
+
 def test_a_goal_without_work_says_that_nothing_is_planned(making: PageMaking):
     """
     Rather than that it fits.
@@ -526,6 +561,276 @@ def test_nothing_aimed_at_leaves_no_weeks(making: PageMaking):
         for document in manifest.documents
         if document.change is DocumentChange.DELETE
     ]
+
+
+# %% questions
+
+
+def raised(kind: QuestionKind, name: str, **fields: Any) -> ListedQuestion:
+    """
+    :param kind: What the question settles.
+    :param name: The work or, for a decision, the goal it is about.
+    :param fields: What else the list says of it.
+    :return: A question the day's list raises.
+    """
+    is_about_goal = kind is QuestionKind.DECISION
+    blank = {"day": None, "proof_text": None, "proof_url": None}
+    return ListedQuestion(
+        kind=kind,
+        title=name,
+        work=None if is_about_goal else WorkReferenceText().read(value=name, read=None),
+        goal_identifier=name if is_about_goal else None,
+        **(blank | fields),
+    )
+
+
+GOAL_DECISION = raised(QuestionKind.DECISION, "second-course", day=date(2030, 9, 30))
+"""
+Whether the owner goes after a goal.
+"""
+
+LIKELY_END = raised(
+    QuestionKind.FINISHED,
+    "owner/repo:toolbox/old-importer",
+    proof_text="The new importer reads every file.",
+    proof_url="https://github.com/owner/repo/pull/9",
+)
+"""
+Whether work with a sign of an end is over.
+"""
+
+NAMED_DAY = raised(
+    QuestionKind.REAL_DATE,
+    "owner/repo:teaching/course-page",
+    day=date(2030, 2, 10),
+    proof_text="The term opens on 10 February.",
+)
+"""
+Whether a day a plan names is real.
+"""
+
+BEGUN_WORK = raised(
+    QuestionKind.FINISH_OR_CLOSE, "owner/repo:thesis/evaluation-chapter"
+)
+"""
+How begun work ends.
+"""
+
+OTHER_BEGUN_WORK = raised(
+    QuestionKind.FINISH_OR_CLOSE, "owner/repo:toolbox/old-importer"
+)
+"""
+How other begun work ends.
+"""
+
+
+class AskingMornings:
+    """
+    Mornings whose lists raise questions, each seeing the page the last one left and the
+    answers since.
+    """
+
+    def __init__(self, *, making: PageMaking) -> None:
+        self.making = making
+        self.answers: dict[str, dict[str, Any]] = {}
+        self.manifest: PageManifest | None = None
+
+    def ask(self, *questions: ListedQuestion, day: date) -> dict[str, QuestionDocument]:
+        """
+        :param questions: What the day's list raises.
+        :param day: The day.
+        :return: The day's questions on the page by their names, in their order.
+        """
+        raising = replace(self.making.daily_list, day=day, questions=questions)
+        TextFile(path=self.making.list_file).write(text=json.dumps(raising.to_json()))
+        exported = self.making.folder / "exported"
+        if exported.exists():
+            DirectoryTree(root=exported).remove()
+        self.making.export()
+        for identifier, content in self.answers.items():
+            path = PageDocumentPath(
+                collection=PageCollection.QUESTION_ANSWERS, identifier=identifier
+            )
+            file = exported / path.file
+            file.parent.mkdir(exist_ok=True)
+            TextFile(path=file).write(text=json.dumps(content))
+        self.manifest = self.making.make_from_list(exported=exported)
+        documents = self.making.documents(
+            collection=PageCollection.QUESTIONS, kind=QuestionDocument
+        )
+        return dict(
+            sorted(
+                (
+                    (identifier, document)
+                    for identifier, document in documents.items()
+                    if document.day == day
+                ),
+                key=lambda pair: pair[1].order,
+            )
+        )
+
+    def answer(self, *, identifier: str, option: str, day: date) -> None:
+        """
+        :param identifier: A question of the page.
+        :param option: The key of the option chosen.
+        :param day: The day it is chosen on.
+        """
+        self.answers[identifier] = {"option": option, "at": f"{day}T08:00:00Z"}
+
+
+@pytest.fixture
+def mornings(making: PageMaking) -> AskingMornings:
+    """
+    Mornings after one whose page asks nothing.
+    """
+    DirectoryTree(root=making.page / PageCollection.QUESTIONS).remove()
+    return AskingMornings(making=making)
+
+
+def kinds_of(questions: dict[str, QuestionDocument]) -> list[QuestionKind]:
+    """
+    :param questions: A day's questions.
+    :return: What each settles.
+    """
+    return [question.kind for question in questions.values()]
+
+
+def test_two_questions_a_day_the_one_about_begun_work_first(mornings: AskingMornings):
+    """
+    Then in the order of the list.
+    """
+    questions = mornings.ask(
+        GOAL_DECISION, LIKELY_END, NAMED_DAY, BEGUN_WORK, day=MONDAY
+    )
+
+    assert kinds_of(questions) == [QuestionKind.FINISH_OR_CLOSE, QuestionKind.DECISION]
+    assert [question.order for question in questions.values()] == [1, 2]
+
+
+def test_an_open_question_stands_beside_the_next_list_too(mornings: AskingMornings):
+    """
+    Under its name and before a new one, while there is still reason to ask it.
+    """
+    first = mornings.ask(LIKELY_END, NAMED_DAY, day=MONDAY)
+    second = mornings.ask(
+        GOAL_DECISION, NAMED_DAY, LIKELY_END, day=MONDAY + timedelta(days=1)
+    )
+    third = mornings.ask(GOAL_DECISION, day=MONDAY + timedelta(days=2))
+
+    assert set(second) == set(first)
+    assert {question.asked_on for question in second.values()} == {MONDAY}
+    assert kinds_of(third) == [QuestionKind.DECISION]
+    assert {
+        document.path.identifier
+        for document in mornings.manifest.documents
+        if document.change is DocumentChange.DELETE
+        and document.path.collection is PageCollection.QUESTIONS
+    } == set(first)
+
+
+def test_a_question_answered_today_leaves_room_for_one_more(mornings: AskingMornings):
+    """
+    It stays as it was, so that the answer can be changed, and counts as one of the two.
+    """
+    everything = (LIKELY_END, NAMED_DAY, GOAL_DECISION)
+    answered, still_open = mornings.ask(*everything, day=MONDAY).items()
+    mornings.answer(identifier=answered[0], option=FinishedOption.NO, day=MONDAY)
+    again = mornings.ask(*everything, day=MONDAY)
+
+    assert list(again.items()) == [answered, still_open]
+    assert {
+        document.change
+        for document in mornings.manifest.documents
+        if document.path.collection is PageCollection.QUESTIONS
+    } == {DocumentChange.UNCHANGED}
+
+
+@pytest.mark.parametrize(
+    ("days_later", "is_asked"), [(1, False), (27, False), (28, True)]
+)
+def test_what_was_answered_is_not_asked_again_for_four_weeks(
+    mornings: AskingMornings, days_later: int, is_asked: bool
+):
+    """
+    Although a goal put off stays undecided; then it is a new question, and the old one
+    stays with its answer.
+    """
+    [(identifier, _)] = mornings.ask(GOAL_DECISION, day=MONDAY).items()
+    mornings.answer(identifier=identifier, option=DecisionOption.LATER, day=MONDAY)
+
+    later = mornings.ask(GOAL_DECISION, day=MONDAY + timedelta(days=days_later))
+
+    assert bool(later) is is_asked
+    assert identifier not in later
+    assert (mornings.making.page / f"questions/{identifier}.json").exists()
+
+
+@pytest.mark.parametrize("is_answered", [True, False])
+def test_begun_work_is_asked_about_once_a_week(
+    mornings: AskingMornings, is_answered: bool
+):
+    """
+    The question of the week stays while it is open, whatever begun work helps most
+    since; once answered, no other follows until a week has passed.
+    """
+    [(identifier, asked)] = mornings.ask(BEGUN_WORK, day=MONDAY).items()
+    if is_answered:
+        mornings.answer(identifier=identifier, option=EndingOption.CLOSE, day=MONDAY)
+
+    sixth_day = mornings.ask(OTHER_BEGUN_WORK, day=MONDAY + timedelta(days=6))
+    next_week = mornings.ask(OTHER_BEGUN_WORK, day=MONDAY + timedelta(days=7))
+
+    assert [question.work for question in sixth_day.values()] == (
+        [] if is_answered else [asked.work]
+    )
+    assert [question.work for question in next_week.values()] == [OTHER_BEGUN_WORK.work]
+
+
+def test_finishing_names_a_day_and_whom_it_helps(mornings: AskingMornings):
+    """
+    The Friday a week after its points fit into the shares, and what was judged.
+    """
+    [question] = mornings.ask(BEGUN_WORK, day=MONDAY).values()
+    finish, *_ = question.options
+
+    assert question.proposed_day == date(2030, 2, 1)
+    assert finish.key == EndingOption.FINISH
+    assert finish.text == "Finish it by 1 February: it helps your PhD a lot"
+    assert question.result is WorkResult.TOOL
+
+
+def test_nobody_is_told_that_unjudged_work_helps(mornings: AskingMornings):
+    """
+    Its question says that nobody knows.
+    """
+    [question] = mornings.ask(OTHER_BEGUN_WORK, day=MONDAY).values()
+    finish, *_ = question.options
+
+    assert finish.text.endswith("nobody knows yet whom it helps")
+
+
+def test_a_question_shows_what_was_seen(mornings: AskingMornings):
+    """
+    The sentence that names a day or proves an end, with its page where it has one.
+    """
+    end, named_day = mornings.ask(LIKELY_END, NAMED_DAY, day=MONDAY).values()
+
+    assert (end.proof.text, end.proof.url) == (
+        LIKELY_END.proof_text,
+        LIKELY_END.proof_url,
+    )
+    assert named_day.text == "The plan names 10 February: is that a real date?"
+    assert (named_day.about_day, named_day.proof.text) == (
+        NAMED_DAY.day,
+        NAMED_DAY.proof_text,
+    )
+
+
+def test_the_list_says_how_much_is_begun_and_how_much_an_idea(making: PageMaking):
+    """
+    As the engine counted it.
+    """
+    assert making.today.states == making.daily_list.states
 
 
 # %% what stays and what goes

@@ -180,6 +180,8 @@ policy does not declare, and exits with a status of its own when there is one.
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 | `basstler recommender daily-list` | Experimental: writes one day's short list; see below. |
 | `basstler recommender gather-state` | Experimental: writes down what became of each piece of work; see below. |
+| `basstler recommender collect-answers` | Experimental: brings the page's answers into the private folder; see below. |
+| `basstler recommender daily-page` | Experimental: writes the day's list as the page's documents; see below. |
 | `basstler recommender draw-questions` | Experimental: draws pairs of work to compare two orders by. |
 | `basstler recommender score-orders` | Experimental: scores every order by your answers. |
 
@@ -220,14 +222,21 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `goals.json` | What you want done by a day: the works it takes, what to do first leading, the days kept free, its `result`, and whether it is `active`, `undecided` or `dropped`. Work no plan holds is named `extra:<id>`. |
 | `commitments.json` | The result and the day you want of a single piece of work. |
 | `verdicts.json` | Work you closed with what you learned, which never comes back. |
+| `extra-work.json` | Work no plan holds, such as a decision, reading or writing. It is ranked by the same rules. |
+| `snoozed.json` | Work you put off, until a day or for good. |
+| `settings.json` | The rules you chose; see below. |
+| `problem.json`, `serves.json` | The problem your PhD solves, and which work serves it; see below. |
+| `page-answers.json` | What you answered on the page that changes no other file. |
+| `findings.json` | What was noticed about how you work. The page shows a new one each week. |
+| `effort.json` | What finished work says of the effort of open work. It is not read: no estimate was better than a plan's own size, which the page shows as a guess. |
 | `observations.json` | What `gather-state` saw. |
 | `issues.json` | Open issues with their labels and body, as GitHub's API returns them. |
 | `weights.json` | What each feature counts, where it differs from the default. |
 | `questions.json`, `question-key.json` | The pairs `draw-questions` drew, and what the orders say of them. |
 | `comparisons.json` | Your answers. |
 
-An invented example of each is in
-`test_support/basstler_testing/dataset/daily-list/private/`.
+An invented example of each is in the folders `private`, `morning` and `phd-work` of
+`test_support/basstler_testing/dataset/daily-list/`.
 
 The points logged for the day already are taken off its budget. The list then takes its
 entries one by one:
@@ -289,6 +298,38 @@ give the step that is ready the deadline yourself.
 In the written list, `ready_or_waiting` counts the work the ranking holds. Work that is
 deferred, handed over or waits on your own work is not in the ranking and not counted.
 
+### Your settings
+
+`settings.json` holds each rule you chose, with `confirmed` once you did. A setting that is
+missing has its recommended value. The two shares take the place of the policy's own.
+
+| Setting | What it says | Recommended |
+|---|---|---|
+| `tools_most_share` | The most of a week for your own tools. | 0.3 |
+| `phd_least_share` | The least of a week for your PhD. | 0.5 |
+| `tools_scope` | What counts as your own tools: `all-tools`, `half` or `startup`. | `all-tools` |
+| `phd_scope` | What counts for your PhD: `needed`, `all` or `writing`. | `needed` |
+| `entries_a_day` | The most entries of a list. | 5 |
+| `snooze_days` | How long "Not now" lasts without a day. | 7 |
+| `new_work` | When a new idea may come in; see below. | `one_out_one_in` |
+
+The tools are the policy's one area with a most share, the PhD its one area with a least
+share.
+
+### What counts for the PhD
+
+With `phd_scope: needed` and a `serves.json`, work counts for the PhD when at least one of
+these holds, and its entry says which:
+
+1. `serves.json` names it: it serves a question of the problem in `problem.json`;
+2. an active or undecided goal of the PhD's area names it;
+3. other counted work that is still open cannot begin before it;
+4. it is extra work of the PhD's area;
+5. it is one of the `duties` of `serves.json`, which the PhD needs whatever its problem is.
+
+Everything else judged to be of that area counts for the research software. Without a
+`serves.json` the judged area decides, and the page's setting says so.
+
 ### Aimed, half finished, idea
 
 Every open piece of work is in one of three states, however old it is:
@@ -343,6 +384,57 @@ sentence, a title or a closed pull request says so: the work stays, and the list
 A day found in a sentence never moves work either. Your corrections win both ways:
 `still_open_on` overrides every sign first seen up to that day.
 
+### A morning
+
+```bash
+basstler recommender collect-answers --private-folder ~/private-ranking \
+  --policy ~/daily-list-policy.yaml --exported ~/page-now --pair-key ~/key.json \
+  --time-zone Europe/Berlin
+basstler recommender gather-state --private-folder ~/private-ranking
+basstler recommender daily-list --private-folder ~/private-ranking \
+  --policy ~/daily-list-policy.yaml --recommendations recommendations.json \
+  --output ~/list.json
+basstler recommender daily-page --private-folder ~/private-ranking \
+  --policy ~/daily-list-policy.yaml --recommendations recommendations.json \
+  --daily-list ~/list.json --exported ~/page-now --output ~/page-new
+```
+
+`~/page-now` holds the page's documents as they are, one file for each:
+`<collection>/<id>.json`. Neither command reaches the page itself: copy its documents
+there before, and what `~/page-new/manifest.json` names back afterwards.
+
+`collect-answers` prints a line for every answer: used and what it changed, not used and
+why, or taken back. Running it again changes nothing.
+
+| Answer | What becomes of it |
+|---|---|
+| A need | A problem of its own in `problems.json`, met on the day you wrote it. A likely match with a known problem is printed and never merged. A day it has to be ready by is the deadline of the work judged to solve it. |
+| I needed this | The same for the problem the entry solves. |
+| Not now | `snoozed.json`, until your day, for `snooze_days`, or for good. |
+| Wrong place in the list | Kept as you said it, in `page-answers.json`. |
+| I did it | `work-log.json`, and the work leaves the list. |
+| A wish | `preferences.json`. |
+| A comparison | `comparisons.json`. |
+| A finding | Kept as you said it. |
+| A setting | `settings.json`, confirmed. |
+| Is it finished? | "Yes" sets the work aside. "No" and "partly" overrule every sign seen until then. |
+| Is that a real date? | "Yes" makes the day a deadline. After "no" the day is not asked about again. |
+| Do you go after this goal? | The goal is active or dropped from then on. `goals.json` itself stays as you wrote it. |
+| How does it end? | "Finish it" is a result by a day in `commitments.json`: the day in your note, else the proposed one. "Stop" takes your note as the verdict in `verdicts.json`, and is not used without a note. "Put it back" makes it an idea until somebody changes it again. |
+
+What you settled is never deleted by a later run. A changed answer replaces only what that
+answer said, and only an answer marked as undone takes something back.
+
+`daily-page` writes only what the page does not store itself. Its manifest says of each
+document whether it is `new`, `changed`, `unchanged` or to `delete`, in the order to copy
+them, `today/list` last. Entries you answered stay for fourteen days after their list, and
+answered questions for good, so that you can still change the answer.
+
+It asks at most two questions a day. One a week is how a begun piece ends that is not on
+the list. The others are, in this order: goals nobody decided on, work that seems to be
+over, and days only a sentence names. An open question stays while there is reason to ask
+it. What you answered is not asked again for four weeks.
+
 ### Comparing two orders
 
 `draw-questions` first draws random pairs of work and then pairs the two orders disagree
@@ -390,6 +482,56 @@ the comparison says little about that order.
 
 `equal-weights` counts every feature the same, one unit in a direction set beforehand, as
 a baseline for your own weights.
+
+### The daily page
+
+`packages/recommender/src/basstler/recommender/trial_page/index.html` is one file that
+runs as a private page with a database, on a phone and on a computer. It holds no data of
+its own and only shows what the database's documents say. It has three parts:
+
+- **Today**: the list, each entry with its kind of work and the goal it serves; up to two
+  questions; the week's shares; the form for "I just needed something"; the comparisons.
+- **Weeks**: one bar for each coming week, with a line at what the week holds and each
+  goal's last day to start and deadline below the week it falls in. The same facts stand
+  in words below the picture.
+- **You**: how often each problem was met, the newest finding about how you work, your
+  preferences and the settings.
+
+A collection that is missing hides its part, or the part says that there is nothing yet.
+One that cannot be read says so where it would show, and the list stays.
+
+| Document | What the page shows of it |
+|---|---|
+| `today/list` | The day, the counts and the note, and optionally `shares`, `sources` and `findings`. `states` counts the aimed, half-finished and new work; the page does not show it yet. |
+| `recommendations/<id>` | One entry, optionally with `kind`, `goal` and `minutes`. |
+| `questions/<id>` | A question of a `day`. The first two by `order` are asked, with the list of that day. |
+| `weeks/plan` | The weeks' `capacity` and points for each area, and the `goals`. |
+| `findings/<id>` | A finding of a `week`. The newest is asked about, the others are folded away. |
+| `need_counts/<id>` | How often a problem was met, by `order`. |
+| `settings/<id>` | A value, its options and whether it is `confirmed`. |
+
+How the page reads some of the fields:
+
+- In `shares`, `planned` is the points still to come, on top of `done`. `least` and `most`
+  are points as well, not parts of a whole.
+- In `sources`, `read_at` is the last time the source *was* read, `null` when it never
+  was. A source with a `problem` is named above the list with the day its facts are from.
+- In `goal`, `days_left` is shown as given. `fits` is `yes`, `tight` or `no`; anything
+  else is left out.
+- An area, a reason for hiding work and a `confidence` are shown as they are written.
+
+The page stores an answer in a document named after what it answers:
+
+| Document | What it holds | After an undo |
+|---|---|---|
+| `question_answers/<id>` | `option`, perhaps `note`, `at`, `changedAt` | It stays, with `undone: true`. |
+| `finding_answers/<id>` | `answer`, perhaps `note`, `at`, `changedAt` | It is deleted. |
+| `setting_answers/<id>` | `value`, `at`, `changedAt` | It is deleted. |
+
+An empty document is one that a device was about to write: read it as no answer. A setting
+says "recommended value, not confirmed" until its document says `confirmed` or a value was
+tapped. Once the document is confirmed with the tapped value, there is no undo left, only
+another choice.
 
 ## Size buckets
 

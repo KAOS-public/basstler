@@ -73,15 +73,17 @@ class WeeksSection(PageSection):
     def _weeks(self) -> Iterator[PlannedWeek]:
         """
         :return: Each week until the last aim is due, its areas' open work at the points
-            a week their shares plan for it.
+            a working day their shares plan for it, the first from today on.
         """
         ledger = self.facts.ledger
         outlooks = self.facts.goal_review.outlooks
-        points_a_week = {
-            outlook.aim.focus_area_name: outlook.pace.planned
-            * ledger.rhythm.working_days_per_week
-            for outlook in outlooks
+        points_a_day = {
+            outlook.aim.focus_area_name: outlook.pace.planned for outlook in outlooks
         }
+        days_left = ledger.rhythm.count_working_days(
+            after=self.facts.day - timedelta(days=1),
+            until=self.facts.monday + timedelta(days=6),
+        )
         open_points = self._open_points_by_area
         last_day = max(outlook.aim.deadline for outlook in outlooks)
         for place in range(self.most_weeks):
@@ -89,11 +91,11 @@ class WeeksSection(PageSection):
             if place > 0 and monday > last_day:
                 return
             areas = []
+            working_days = (
+                days_left if place == 0 else ledger.rhythm.working_days_per_week
+            )
             for area_name, points in open_points.items():
-                room = points_a_week[area_name]
-                if place == 0:
-                    room = max(0, room - ledger.points_of(area_name=area_name))
-                planned = min(points, room)
+                planned = min(points, points_a_day[area_name] * working_days)
                 if planned > 0:
                     areas.append(
                         AreaPoints(

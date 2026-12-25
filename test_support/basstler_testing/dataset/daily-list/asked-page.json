@@ -1,0 +1,61 @@
+{
+  "today/list": {
+    "madeAt": "2030-01-21T05:00:00Z",
+    "day": "2030-01-21",
+    "shown": 0,
+    "total": 0,
+    "hidden": [],
+    "note": "",
+    "footer": "",
+    "shares": [],
+    "sources": [],
+    "findings": []
+  },
+  "questions/finish-build": {
+    "day": "2030-01-21",
+    "order": 1,
+    "kind": "finish_or_close",
+    "title": "A faster build",
+    "text": "You began it, and it is not finished. How does it end?",
+    "options": [
+      { "key": "finish", "text": "Finish it by 15 February: a cached build is faster" },
+      { "key": "close", "text": "Stop, and write what I learned" },
+      { "key": "later", "text": "Put it back among the ideas" }
+    ],
+    "note_allowed": true,
+    "work": "owner/repo:toolbox/build-cache",
+    "asked_on": "2030-01-21",
+    "result": "tool",
+    "proposed_day": "2030-02-15"
+  },
+  "questions/real-day": {
+    "day": "2030-01-21",
+    "order": 2,
+    "kind": "real_date",
+    "title": "The old importer",
+    "text": "The plan names 10 February: is that a real date?",
+    "options": [
+      { "key": "yes", "text": "Yes, it has to be ready by then" },
+      { "key": "no", "text": "No" }
+    ],
+    "note_allowed": true,
+    "work": "owner/repo:teaching/course-page",
+    "asked_on": "2030-01-21",
+    "about_day": "2030-02-10"
+  },
+  "questions/second-course": {
+    "day": "2030-01-20",
+    "order": 1,
+    "kind": "decision",
+    "title": "a second course",
+    "text": "Do you go after it? Its last day is 30 September.",
+    "options": [
+      { "key": "yes", "text": "Yes" },
+      { "key": "no", "text": "No, drop it" },
+      { "key": "later", "text": "Ask me again later" }
+    ],
+    "note_allowed": true,
+    "asked_on": "2030-01-20",
+    "goal": "second-course"
+  }
+}

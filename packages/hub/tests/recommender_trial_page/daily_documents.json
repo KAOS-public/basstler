@@ -1,0 +1,160 @@
+{
+  "today": {
+    "list": {
+      "shares": [
+        { "area": "phd", "done": 5, "planned": 3, "least": 9 },
+        { "area": "research software", "done": 2, "planned": 1 },
+        { "area": "own tools", "done": 4, "planned": 3, "most": 5.5 }
+      ],
+      "sources": [
+        { "name": "The shelf plans", "read_at": "2031-03-04T05:00:00Z" },
+        { "name": "The kitchen diary", "read_at": "2031-03-01T05:00:00Z", "problem": "the drawer was locked" },
+        { "name": "The shopping lists", "read_at": null, "problem": "nobody has found them yet" }
+      ],
+      "findings": [
+        { "text": "The soup book needs 1 more point this week.", "fix": "Write the recipe before the shelf." },
+        { "text": "Nothing is ready for the garden." }
+      ]
+    }
+  },
+  "recommendations": {
+    "rec-a": {
+      "kind": "build",
+      "goal": { "title": "The soup book", "deadline": "2031-05-09", "days_left": 66, "fits": "tight" }
+    },
+    "rec-b": {
+      "kind": "decide",
+      "effort": "",
+      "minutes": 10,
+      "goal": { "title": "The spring fair", "deadline": "2031-03-05", "days_left": 1, "fits": "no" }
+    },
+    "rec-c": { "kind": "write", "minutes": 90 }
+  },
+  "questions": {
+    "question-old": {
+      "day": "2031-03-03",
+      "order": 1,
+      "kind": "decision",
+      "title": "Which tea is for guests?",
+      "text": "There are two tins.",
+      "options": [{ "key": "green", "text": "The green tin" }, { "key": "red", "text": "The red tin" }],
+      "note_allowed": false
+    },
+    "question-finished": {
+      "day": "2031-03-04",
+      "order": 1,
+      "kind": "finished",
+      "title": "Fix the kitchen lamp",
+      "text": "The plan still calls it open.",
+      "why": "It would leave the list.",
+      "proof": { "text": "The lamp has not flickered since Sunday.", "url": "https://example.org/lamp" },
+      "options": [
+        { "key": "yes", "text": "Yes, it is finished", "recommended": true },
+        { "key": "partly", "text": "Only a part of it" },
+        { "key": "no", "text": "No" }
+      ],
+      "note_allowed": true
+    },
+    "question-wanted": {
+      "day": "2031-03-04",
+      "order": 2,
+      "kind": "still_wanted",
+      "title": "Paint the garden gate",
+      "text": "Nothing has changed here for 70 days. Do you still want it?",
+      "options": [
+        { "key": "keep", "text": "Yes, keep it" },
+        { "key": "drop", "text": "No, drop it" }
+      ],
+      "note_allowed": false
+    }
+  },
+  "weeks": {
+    "plan": {
+      "from": "2031-03-03",
+      "weeks": [
+        { "monday": "2031-03-03", "capacity": 16, "areas": [{ "area": "own tools", "points": 5 }, { "area": "phd", "points": 9 }, { "area": "research software", "points": 2 }] },
+        { "monday": "2031-03-10", "capacity": 16, "areas": [{ "area": "phd", "points": 10 }, { "area": "research software", "points": 3 }, { "area": "own tools", "points": 5 }] },
+        { "monday": "2031-03-17", "capacity": 8, "areas": [{ "area": "phd", "points": 6 }, { "area": "own tools", "points": 1 }] },
+        { "monday": "2031-03-24", "capacity": 16, "areas": [{ "area": "phd", "points": 8 }, { "area": "research software", "points": 4 }] },
+        { "monday": "2031-03-31", "capacity": 0, "areas": [] },
+        { "monday": "2031-04-07", "capacity": 16, "areas": [{ "area": "phd", "points": 12 }, { "area": "own tools", "points": 2 }] }
+      ],
+      "goals": [
+        { "id": "soup-book", "title": "The soup book", "area": "phd", "deadline": "2031-05-09", "startBy": "2031-03-19", "openPoints": 24, "readyPoints": 8, "fits": "tight", "note": "Two chapters wait for the photographs." },
+        { "id": "spring-fair", "title": "The spring fair", "area": "research software", "deadline": "2031-03-28", "startBy": "2031-03-12", "openPoints": 5, "readyPoints": 5, "fits": "yes" }
+      ],
+      "note": "The week of 31 March is a holiday."
+    }
+  },
+  "findings": {
+    "finding-old": {
+      "week": "2031-02-24",
+      "order": 1,
+      "title": "You bake most on Fridays",
+      "text": "Three of four loaves were baked on a Friday.",
+      "evidence": "Four loaves in February.",
+      "basis": "observed",
+      "confidence": "low",
+      "tryThis": "Buy the flour on Thursday."
+    },
+    "finding-new": {
+      "week": "2031-03-03",
+      "order": 1,
+      "title": "Half-washed pans wait longest",
+      "text": "A pan left to soak waits 3 days; a pan washed at once waits none.",
+      "evidence": "31 pans between 1 February and 1 March, 12 of them left to soak.",
+      "basis": "measured",
+      "confidence": "medium",
+      "tryThis": "Wash one soaking pan before starting to cook."
+    }
+  },
+  "need_counts": {
+    "need-salt": {
+      "order": 1,
+      "title": "Finding the salt",
+      "days": 4,
+      "stopped": 2,
+      "helped": 1,
+      "namedSolution": 1,
+      "firstAt": "2031-02-10",
+      "lastAt": "2031-03-02",
+      "wordsShown": "I could not find the salt again",
+      "openWork": [{ "title": "Label the jars on the top shelf", "url": "https://example.org/labels" }]
+    },
+    "need-timer": {
+      "order": 2,
+      "title": "Knowing when the bread is done",
+      "days": 1,
+      "stopped": 0,
+      "helped": 1,
+      "namedSolution": 0,
+      "firstAt": "2031-02-27",
+      "lastAt": "2031-02-27"
+    }
+  },
+  "settings": {
+    "tools_most_share": {
+      "order": 1,
+      "title": "The most for your own tools",
+      "text": "How much of a week may go to your own tools.",
+      "value": 0.3,
+      "options": [
+        { "value": 0.2, "text": "20%" },
+        { "value": 0.3, "text": "30%", "recommended": true },
+        { "value": 0.4, "text": "40%" }
+      ],
+      "confirmed": false
+    },
+    "entries_a_day": {
+      "order": 2,
+      "title": "Entries a day",
+      "text": "How many entries the list may have.",
+      "value": 5,
+      "options": [
+        { "value": 3, "text": "3" },
+        { "value": 5, "text": "5", "recommended": true }
+      ],
+      "confirmed": true
+    }
+  }
+}
