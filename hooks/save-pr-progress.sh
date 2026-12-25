@@ -69,7 +69,8 @@ if [ -z "${PROGRESS_PATH}" ]; then
   echo "Name the branch whose progress you want to save with --branch, then re-run this script." >&2
   exit 1
 fi
-[ -n "${BRANCH}" ] || BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+CHECKED_OUT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+BRANCH="${BRANCH:-${CHECKED_OUT_BRANCH}}"
 
 if [ -n "${SOURCE_FILE}" ] && [ ! -f "${SOURCE_FILE}" ]; then
   echo "No progress file at ${SOURCE_FILE} - nothing to save." >&2
@@ -90,12 +91,24 @@ fi
 fetch_notes_to_save || exit 1
 
 CONTENT_FILE="$(mktemp)"
+READ_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
 cleanup() {
   git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
-  rm -f "${CONTENT_FILE}"
+  rm -f "${CONTENT_FILE}" "${READ_FILE}"
 }
 trap cleanup EXIT
+
+# Prints the progress from where the session edits it; fails where another branch, whose
+# progress CLAUDE.local.md may hold by now, was checked out during the save.
+edited_progress() {
+  if [ -n "${SOURCE_FILE}" ]; then
+    notes_lines < "${SOURCE_FILE}"
+  else
+    [ "$(git rev-parse --abbrev-ref HEAD)" = "${CHECKED_OUT_BRANCH}" ] \
+      && local_instructions_section PR-PROGRESS
+  fi
+}
 
 # Puts the progress in the file $1 where the session edits it.
 show_merged_progress() {
@@ -105,13 +118,20 @@ show_merged_progress() {
     replace_local_instructions_section PR-PROGRESS "$1"
   fi
 }
+
+# Taken once: a repeated save goes on from what it merged so far, which is also what the
+# session edits by then, unless something else replaced that.
+if ! edited_progress > "${CONTENT_FILE}"; then
+  say_nothing_was_saved
+  echo "The progress of '${BRANCH}' could not be read, as where another branch was checked out during the save. Check out '${CHECKED_OUT_BRANCH}' and save again." >&2
+  exit 1
+fi
+read_notes_text "${PROGRESS_PATH}" > "${READ_FILE}"
+
 while :; do
-  if [ -n "${SOURCE_FILE}" ]; then
-    notes_lines < "${SOURCE_FILE}" > "${CONTENT_FILE}"
-  else
-    local_instructions_section PR-PROGRESS > "${CONTENT_FILE}"
-  fi
-  merge_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" show_merged_progress
+  say_what_is_put_back "${PROGRESS_PATH}"
+  merge_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" "${READ_FILE}" \
+    edited_progress show_merged_progress
 
   "${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
 
@@ -130,7 +150,7 @@ while :; do
   git -C "${SCRATCH_DIR}" add --force --all -- "${PR_PROGRESS_DIRECTORY}"
 
   if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
-    record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
+    record_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" edited_progress
     echo "No changes to save - '${PROGRESS_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
     exit 0
   fi
@@ -138,6 +158,6 @@ while :; do
   commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
   push_save "${SCRATCH_DIR}" && break
 done
-record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
+record_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" edited_progress
 
 echo "Saved '${PROGRESS_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
