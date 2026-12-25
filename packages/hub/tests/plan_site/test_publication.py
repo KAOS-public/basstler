@@ -2302,6 +2302,22 @@ def test_a_fine_grained_token_is_asked_for_without_the_classic_token_warning():
     assert PrivateRepositoryAccess.classic_token_warning not in access.pending.warning
 
 
+def test_one_owner_spelled_in_two_letter_cases_needs_only_a_fine_grained_token():
+    """
+    GitHub ignores the letter case of an owner, so one read-only token reads both.
+    """
+    site = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
+    access = PrivateRepositoryAccess(
+        site=site,
+        private_repositories=(
+            Repository(owner="an-owner", name="notes"),
+            Repository(owner="An-Owner", name="work"),
+        ),
+    )
+
+    assert access.pending.browser_steps[0] == f"Open {NewTokenPage.FINE_GRAINED.url}."
+
+
 def test_the_read_access_step_warns_that_the_public_site_shows_those_repositories():
     """
     The token lets the build put what it reads from the private repositories on a

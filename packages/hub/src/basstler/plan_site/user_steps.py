@@ -404,7 +404,14 @@ class PrivateRepositoryAccess:
         site = self.site.repository
         repositories = [*self.private_repositories, *self.unreadable_repositories]
         names = ", ".join(repository.full_name for repository in repositories)
-        owners = list(dict.fromkeys(repository.owner for repository in repositories))
+        owners = [
+            repository.owner
+            for position, repository in enumerate(repositories)
+            if not any(
+                repository.has_same_owner(other=earlier)
+                for earlier in repositories[:position]
+            )
+        ]
         token_steps = (
             (
                 f"Open {NewTokenPage.CLASSIC.url}.",
