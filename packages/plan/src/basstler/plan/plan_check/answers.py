@@ -38,6 +38,17 @@ class PlanCheckAnswers(NotesDocument):
             report for report in reports if report.fingerprint not in self.dismissed
         )
 
+    def unknown(
+        self, *, fingerprints: Sequence[str], reports: Sequence[HasFingerprint]
+    ) -> tuple[str, ...]:
+        """
+        :param fingerprints: What a person says no to.
+        :param reports: Everything a check reports.
+        :return: Those that name neither a report nor one already dismissed.
+        """
+        known = {*self.dismissed, *(report.fingerprint for report in reports)}
+        return tuple(text for text in fingerprints if text not in known)
+
 
 # %% adding to it
 

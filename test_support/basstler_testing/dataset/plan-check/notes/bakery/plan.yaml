@@ -1,6 +1,7 @@
 id: bakery
 title: A bakery
 default_repository: cook/bakery
+tracking_issue: 1
 items:
   # Another pull request does all of this one's work.
   - id: hand-kneading

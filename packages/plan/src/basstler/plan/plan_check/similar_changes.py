@@ -15,7 +15,7 @@ from functools import cache, cached_property
 from basstler.plan.plan_check.code_names import CodeName
 from basstler.plan.plan_check.default_branch import DefaultBranch, LandedChange
 from basstler.plan.plan_check.finding import Evidence, SimilarChange
-from basstler.plan.plan_check.written_items import WrittenItem
+from basstler.plan.plan_check.written_plans import WrittenItem
 from basstler.regular_expression import (
     Anchor,
     CharacterRange,
@@ -209,9 +209,12 @@ class ReadingList:
         """
         item = compared.item
         return SimilarChange(
-            item=item.reference.text,
+            part=item.reference_text,
             evidence=(
-                Evidence(quote=f"{item.title.text}. {item.item.notes}"),
+                Evidence(
+                    quote=f"{item.title.text}. {item.item.notes}",
+                    identity=item.reference_text,
+                ),
                 self.default_branch.evidence_of(change=compared.change),
             ),
         )

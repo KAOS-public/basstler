@@ -419,6 +419,11 @@ class GitOption(StrEnum):
     Prints each commit's parents after it.
     """
 
+    PATCH = "--patch"
+    """
+    ``log``: shows what each commit changed.
+    """
+
     PATTERN = "-e"
     """
     Takes the next argument as the pattern, even when it starts with ``-``.
@@ -428,6 +433,11 @@ class GitOption(StrEnum):
     """
     Answers in the exit status only whether the object exists; ``cat-file`` spells it as
     :attr:`PATTERN` does.
+    """
+
+    PERL_COMPATIBLE_REGULAR_EXPRESSION = "--perl-regexp"
+    """
+    Reads the pattern as a Perl-compatible regular expression, as Python's nearly are.
     """
 
     POINTS_AT = "--points-at"

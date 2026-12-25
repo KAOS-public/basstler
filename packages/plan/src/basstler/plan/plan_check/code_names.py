@@ -95,13 +95,18 @@ class CodeName:
     def parts(self) -> tuple[str, ...]:
         """
         What the default branch holds under a name of its own: the file, or each of the
-        dotted names prose does not use.
+        dotted names prose does not use. A file of one plain word named without its
+        directory has none, as any directory may hold one.
+
+        >>> [CodeName(text=text).parts for text in ("kitchen/oven.py", "oven.py")]
+        [('oven.py',), ()]
         """
-        last = PurePosixPath(self.text).name
-        if PurePosixPath(last).suffix in FileSuffix:
-            return (last,)
+        path = PurePosixPath(self.text)
+        if path.suffix in FileSuffix:
+            is_plain_word = path.stem.isalpha() and path.stem.islower()
+            return () if is_plain_word and len(path.parts) == 1 else (path.name,)
         return tuple(
             part
-            for part in last.split(".")
+            for part in path.name.split(".")
             if part.isidentifier() and self.code_pattern().search(part)
         )

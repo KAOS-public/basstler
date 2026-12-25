@@ -6,20 +6,24 @@ from __future__ import annotations
 
 import itertools
 import re
-from collections.abc import Collection
-from dataclasses import dataclass
+from collections.abc import Collection, Iterable
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from enum import StrEnum
+from enum import IntEnum, StrEnum
 from functools import cached_property
+from pathlib import PurePosixPath
 
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.commit import GitCommit
 from basstler.github.repository import HasRepository
-from basstler.plan.plan_check.finding import Evidence
+from basstler.plan.plan_check.finding import Evidence, FailedRead
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
+    CharacterRange,
+    CharacterSet,
+    PatternPiece,
     RegularExpression,
     Separator,
     Wildcard,
@@ -31,6 +35,11 @@ from basstler.regular_expression import (
 class MergeMessageGroup(StrEnum):
     """
     What GitHub's message of a merge says of the pull request it merges.
+    """
+
+    NUMBER = "number"
+    """
+    The pull request's number.
     """
 
     BRANCH_NAME = "branch_name"
@@ -79,7 +88,9 @@ class LandedChange:
             RegularExpression.sequence(
                 Anchor.TEXT_START,
                 "Merge pull request #",
-                CharacterClass.DIGIT.one_or_more(),
+                CharacterClass.DIGIT.one_or_more().captured_as(
+                    group=MergeMessageGroup.NUMBER
+                ),
                 " from ",
                 CharacterClass.NON_WHITESPACE.one_or_more(shortest=True),
                 "/",
@@ -92,6 +103,31 @@ class LandedChange:
                 ),
             )
         ).compiled()
+
+    @staticmethod
+    def squash_title_pattern() -> re.Pattern[str]:
+        """
+        :return: The pattern of the end of the first line GitHub gives a pull request
+            it squashes into one commit.
+        """
+        return RegularExpression.sequence(
+            "(#",
+            CharacterClass.DIGIT.one_or_more().captured_as(
+                group=MergeMessageGroup.NUMBER
+            ),
+            ")",
+            Anchor.LINE_END,
+        ).compiled()
+
+    @property
+    def pull_request_number(self) -> int | None:
+        """
+        The number of the pull request it is, ``None`` for a commit made on the branch.
+        """
+        message = self.merged_pull_request or self.squash_title_pattern().search(
+            self.title
+        )
+        return None if message is None else int(message[MergeMessageGroup.NUMBER])
 
     @cached_property
     def merged_pull_request(self) -> re.Match[str] | None:
@@ -122,6 +158,50 @@ class LandedChange:
 # %% the branch
 
 
+class RevertMessageGroup(StrEnum):
+    """
+    What git's message of a revert names.
+    """
+
+    COMMIT = "commit"
+    """
+    The hash of the commit taken back.
+    """
+
+
+class GitSearchStatus(IntEnum):
+    """
+    The exit status ``git grep`` ends with where it did search.
+    """
+
+    FOUND = 0
+    """
+    Something matches.
+    """
+
+    NOTHING_FOUND = 1
+    """
+    Nothing does.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class NameSearch:
+    """
+    Which names a commit holds.
+    """
+
+    found: frozenset[str]
+    """
+    Those found.
+    """
+
+    failure: FailedRead | None = None
+    """
+    Why the others may be there all the same, ``None`` where all were looked for.
+    """
+
+
 class DefinitionKeyword(StrEnum):
     """
     The words a class or function is defined with.
@@ -140,6 +220,17 @@ class DefinitionKeyword(StrEnum):
     SCRIPT_FUNCTION = "function"
     """
     A JavaScript or shell function.
+    """
+
+
+class DefinitionGroup(StrEnum):
+    """
+    The group of a pattern that holds what a line defines.
+    """
+
+    NAME = "name"
+    """
+    The class's or function's name.
     """
 
 
@@ -187,6 +278,74 @@ class DefaultBranch(HasRepository):
                 strict=True,
             )
         )
+
+    @staticmethod
+    def reverted_commit_pattern() -> re.Pattern[str]:
+        """
+        :return: The pattern of what git writes in the message of a revert.
+        """
+        return RegularExpression.sequence(
+            "This reverts commit ",
+            CharacterSet.any_of(CharacterRange.ASCII_DIGIT, "abcdef")
+            .repeated(minimum=7, maximum=40)
+            .captured_as(group=RevertMessageGroup.COMMIT),
+        ).compiled()
+
+    @cached_property
+    def reverted_commits(self) -> frozenset[str]:
+        """
+        The hash of each commit taken back and not brought back since.
+        """
+        log = self.git.run(
+            "log",
+            GitOption.NUL_TERMINATED,
+            GitOption.FORMAT.join_value(value="%H%x00%B"),
+            self.commit.object_hash,
+        )
+        reverted: set[str] = set()
+        for object_hash, message in itertools.batched(
+            log.removesuffix(GitOutputMarker.PATH_TERMINATOR).split(
+                GitOutputMarker.PATH_TERMINATOR
+            ),
+            2,
+            strict=True,
+        ):
+            if object_hash not in reverted:
+                reverted.update(self.reverted_commit_pattern().findall(message))
+        return frozenset(reverted)
+
+    @cached_property
+    def standing_changes(self) -> tuple[LandedChange, ...]:
+        """
+        Those of :attr:`changes` that were not reverted.
+        """
+        return tuple(
+            change
+            for change in self.changes
+            if change.commit.object_hash not in self.reverted_commits
+        )
+
+    def reverted_pull_request(self, *, number: int) -> bool:
+        """
+        :param number: A merged pull request's number.
+        :return: Whether what it brought was taken back.
+        """
+        return any(
+            change.pull_request_number == number
+            and change.commit.object_hash in self.reverted_commits
+            for change in self.changes
+        )
+
+    @cached_property
+    def merges_by_branch(self) -> dict[str, LandedChange]:
+        """
+        The latest standing merge of each branch.
+        """
+        return {
+            change.branch_name: change
+            for change in self.standing_changes
+            if change.branch_name is not None
+        }
 
     def changes_since(self, *, moment: datetime) -> tuple[LandedChange, ...]:
         """
@@ -241,66 +400,140 @@ class DefaultBranch(HasRepository):
         """
         return self.git.contains(candidate=commit, descendant=self.commit.object_hash)
 
-    def names_at(self, *, commit: GitCommit, names: Collection[str]) -> frozenset[str]:
+    def names_at(self, *, commit: GitCommit, names: Collection[str]) -> NameSearch:
         """
         :param commit: One of the branch's commits.
         :param names: Names of files, modules and code.
-        :return: Those the commit holds: as a file or directory of that name, or, where
-            the name has no suffix, as a word in a file.
+        :return: Those the commit holds: as a file or directory of that name, as a file
+            made from others, which it ignores, or, where the name has no suffix, as a
+            word in a file.
         """
-        present = self.files_at(commit=commit, names=names)
-        return present | self._words_at(commit=commit, words=set(names) - present)
+        ignored = self.git.file_at(
+            commit=commit.object_hash, path=PurePosixPath(".gitignore")
+        )
+        made = frozenset(names) & {
+            PurePosixPath(pattern).name for pattern in (ignored or "").splitlines()
+        }
+        search = self._search(commit=commit, names=set(names) - made, words_before=())
+        return replace(search, found=search.found | made)
 
     def definitions_at(
         self, *, commit: GitCommit, names: Collection[str]
-    ) -> frozenset[str]:
+    ) -> NameSearch:
         """
-        :param commit: One of the branch's commits.
+        :param commit: A commit.
         :param names: Names of files, modules and code.
         :return: Those the commit defines: as a file or directory, a class or a
             function. A name only mentioned, as a tool's in a document, is not.
         """
-        present = self.files_at(commit=commit, names=names)
-        return present | self._words_at(
+        return self._search(
             commit=commit,
-            words=set(names) - present,
-            before=f"({'|'.join(DefinitionKeyword)}) ",
+            names=names,
+            words_before=(
+                RegularExpression.either(*DefinitionKeyword),
+                Separator.SPACE,
+            ),
         )
 
-    def files_at(self, *, commit: GitCommit, names: Collection[str]) -> frozenset[str]:
+    def definitions_added_by(
+        self, *, reference: str, names: Collection[str]
+    ) -> NameSearch:
         """
-        :param commit: One of the branch's commits.
-        :param names: Names of files and modules.
-        :return: Those that a file, with or without its suffix, or a directory has.
+        :param reference: A branch of the clone.
+        :param names: Names of files, modules and code.
+        :return: Those the branch defines anew since it left this one. A name this one
+            lost since is still on it, but not by its own doing.
         """
-        return frozenset(names) & {
-            part
-            for path in self.git.paths_at(commit=commit.object_hash)
-            for part in (*path.parts, path.stem)
-        }
+        changes = self.git.attempt(
+            "diff",
+            GitOption.NO_CONTEXT,
+            GitOption.NO_COLOR,
+            GitOption.NO_EXTERNAL_DIFF,
+            f"{self.commit.object_hash}...{reference}",
+        )
+        if changes.exit_status != 0:
+            return NameSearch(
+                found=frozenset(),
+                failure=FailedRead(
+                    subject=f"the changes of {reference}",
+                    reason=f"git could not compare them: {changes.error_output}",
+                ),
+            )
+        added = [
+            line.removeprefix("+")
+            for line in changes.output.split("\n")
+            if line.startswith("+")
+        ]
+        words = CharacterClass.WORD_CHARACTER.one_or_more()
+        definition = RegularExpression.sequence(
+            Anchor.WORD_BOUNDARY,
+            RegularExpression.either(*DefinitionKeyword),
+            Separator.SPACE,
+            words.captured_as(group=DefinitionGroup.NAME),
+        ).compiled()
+        defined = {name for line in added for name in definition.findall(line)}
+        # Of a file it adds or changes, a diff's header gives the path.
+        files = self.names_of_paths(
+            paths=(
+                PurePosixPath(line.removeprefix("++ b/"))
+                for line in added
+                if line.startswith("++ b/")
+            )
+        )
+        return NameSearch(found=frozenset(names) & (defined | files))
 
-    def _words_at(
-        self, *, commit: GitCommit, words: Collection[str], before: str = ""
-    ) -> frozenset[str]:
+    @staticmethod
+    def names_of_paths(*, paths: Iterable[PurePosixPath]) -> frozenset[str]:
         """
-        :param commit: One of the branch's commits.
-        :param words: Names, of which only identifiers are looked for.
-        :param before: What has to stand before one, as an extended regular expression.
-        :return: Those found in the commit's files.
+        :param paths: Paths of files.
+        :return: The names the files, their modules and their directories go by.
         """
+        return frozenset(part for path in paths for part in (*path.parts, path.stem))
+
+    def _search(
+        self,
+        *,
+        commit: GitCommit,
+        names: Collection[str],
+        words_before: tuple[PatternPiece, ...],
+    ) -> NameSearch:
+        """
+        :param commit: A commit.
+        :param names: Names of files, modules and code.
+        :param words_before: What has to stand before a word in a file.
+        :return: Those the commit has a file or directory of, or holds as a word.
+        """
+        files = frozenset(names) & self.names_of_paths(
+            paths=self.git.paths_at(commit=commit.object_hash)
+        )
         # One pattern for all: git takes a hundred times longer over one for each.
-        alternatives = "|".join(sorted(word for word in words if word.isidentifier()))
-        if not alternatives:
-            return frozenset()
-        found = self.git.attempt(
+        words = sorted(name for name in set(names) - files if name.isidentifier())
+        if not words:
+            return NameSearch(found=files)
+        search = self.git.attempt(
             "grep",
             GitOption.NO_FILE_NAMES,
             GitOption.WITHOUT_BINARY_FILES,
             GitOption.ONLY_MATCHING,
-            GitOption.WHOLE_WORDS,
-            GitOption.EXTENDED_REGULAR_EXPRESSION,
+            GitOption.PERL_COMPATIBLE_REGULAR_EXPRESSION,
             GitOption.PATTERN,
-            f"{before}({alternatives})",
+            str(
+                RegularExpression.sequence(
+                    Anchor.WORD_BOUNDARY,
+                    *words_before,
+                    RegularExpression.either(*words),
+                    Anchor.WORD_BOUNDARY,
+                )
+            ),
             commit.object_hash,
         )
-        return frozenset(line.split(" ")[-1] for line in found.output.splitlines())
+        if search.exit_status > GitSearchStatus.NOTHING_FOUND:
+            return NameSearch(
+                found=files,
+                failure=FailedRead(
+                    subject="names of code the plans mention",
+                    reason=f"git could not search the files: {search.error_output}",
+                ),
+            )
+        found = (line.split(" ")[-1] for line in search.output.splitlines())
+        return NameSearch(found=files.union(found))

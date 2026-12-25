@@ -17,7 +17,8 @@ from basstler.text_file import UTF_8
 
 class FaultKind(StrEnum):
     """
-    What is wrong with an item.
+    What is wrong with a part of a plan. A member's name tells reports apart, so what a
+    person said no to outlives a change of its wording.
     """
 
     PULL_REQUEST_CLOSED = "its pull request was closed without merging"
@@ -55,6 +56,26 @@ class FaultKind(StrEnum):
     The item says no one is going to do it.
     """
 
+    ITEM_GONE = "it names an item no plan holds any more"
+    """
+    The text names an item that left the plans without landing.
+    """
+
+    DATE_PASSED = "its date passed"
+    """
+    A date that was ahead when the text was written has passed, and the work is open.
+    """
+
+    TRACKING_ISSUE_CLOSED = "its tracking issue is not open"
+    """
+    The plan has open items and records an issue that is closed.
+    """
+
+    TRACKING_ISSUE_WITHOUT_PLAN = "its tracking issue is open and no plan records it"
+    """
+    The issue tracks a plan that is finished, renamed or kept elsewhere.
+    """
+
 
 class Certainty(StrEnum):
     """
@@ -69,17 +90,6 @@ class Certainty(StrEnum):
     LIKELY = "likely"
     """
     What was read is true, and a reader decides whether it makes the item wrong.
-    """
-
-
-class SafeRepair(StrEnum):
-    """
-    A change that loses nothing written in a plan's open items.
-    """
-
-    RECORD_DONE = "record it done"
-    """
-    Record the item done, so the save drops it as landed.
     """
 
 
@@ -101,15 +111,28 @@ class Evidence(ValidatedJSONModel):
     The web page showing it, ``None`` for the plan's own text.
     """
 
+    identity: str | None = None
+    """
+    What makes it this evidence however it is worded, ``None`` where that is its address
+    or, without one, its quote.
+    """
+
+    @property
+    def distinguishing_text(self) -> str:
+        """
+        The text that differs only where this is other evidence.
+        """
+        return self.identity or self.address or self.quote
+
 
 class HasFingerprint(ValidatedJSONModel):
     """
-    Something reported about an item, which a person can say no to.
+    Something reported about a part of a plan, which a person can say no to.
     """
 
-    item: str
+    part: str
     """
-    The item, as ``<plan-id>/<item-id>``.
+    The item, as ``<plan-id>/<item-id>``, or the plan, with the name of its part.
     """
 
     evidence: tuple[Evidence, ...]
@@ -123,7 +146,7 @@ class HasFingerprint(ValidatedJSONModel):
         """
         What names this report until its evidence changes.
         """
-        texts = [self.item, *self.fingerprinted_texts]
+        texts = [self.part, *self.fingerprinted_texts]
         return hashlib.sha256("\0".join(texts).encode(UTF_8)).hexdigest()[:12]
 
     @property
@@ -131,7 +154,7 @@ class HasFingerprint(ValidatedJSONModel):
         """
         The line that opens the report.
         """
-        return f"{self.item} [{self.fingerprint}]"
+        return f"{self.part} [{self.fingerprint}]"
 
     @property
     def text(self) -> str:
@@ -153,12 +176,12 @@ class HasFingerprint(ValidatedJSONModel):
         """
         The texts that make this another report when one changes.
         """
-        return tuple(evidence.quote for evidence in self.evidence)
+        return tuple(evidence.distinguishing_text for evidence in self.evidence)
 
 
 class Finding(HasFingerprint):
     """
-    One fault found in an item.
+    One fault found in a part of a plan.
     """
 
     kind: FaultKind
@@ -176,11 +199,6 @@ class Finding(HasFingerprint):
     What to do about it.
     """
 
-    repair: SafeRepair | None = None
-    """
-    The repair the check may make itself, ``None`` where a person decides.
-    """
-
     @property
     def heading(self) -> str:
         """
@@ -193,15 +211,14 @@ class Finding(HasFingerprint):
         """
         :attr:`HasFingerprint.text`, with what to do about it.
         """
-        answer = "Safe repair" if self.repair else "Proposal"
-        return f"{super().text}\n  {answer}: {self.repair or self.proposal}"
+        return f"{super().text}\n  Proposal: {self.proposal}"
 
     @property
     def fingerprinted_texts(self) -> tuple[str, ...]:
         """
         :attr:`HasFingerprint.fingerprinted_texts`, and what is wrong.
         """
-        return (self.kind.value, *super().fingerprinted_texts)
+        return (self.kind.name, *super().fingerprinted_texts)
 
 
 class SimilarChange(HasFingerprint):
@@ -209,3 +226,34 @@ class SimilarChange(HasFingerprint):
     An item and the landed change most like it, for a reader to tell whether the change
     did some of the item's work: a question, not a finding.
     """
+
+
+# %% what was not looked at
+
+
+class NotChecked(ValidatedJSONModel):
+    """
+    Something a check says nothing about, so its silence is not taken for a pass.
+    """
+
+    subject: str
+    """
+    What was not looked at.
+    """
+
+    reason: str
+    """
+    Why not.
+    """
+
+
+class FailedRead(NotChecked):
+    """
+    Something that should have been read and could not be.
+    """
+
+
+type Outcome = Finding | NotChecked
+"""
+What a finder says of what it looked at.
+"""
