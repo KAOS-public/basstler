@@ -15,7 +15,8 @@ A writer saw the project before the change and the names of the touched function
 | Reader with all statements as text | 1 (forecast 4) | 0 |
 | Program alone: statements that stop holding | 0 (forecast 3) | 0 |
 
-- **How sure:** none of 20 means that statements like these add at most about 16% of the missed faults (95% interval 0 to 16). A gain of 5 was needed to show one; the sign test shows none. The one fault that
+- The reader's text had a program's help: statements whose check failed were corrected once before the reader saw them.
+- **How sure:** none of 20 means that statements like these add at most about 16% of the missed faults (95% interval 0 to 16). This holds for one writer and one reader with one run each. A gain of 5 was needed to show one, and a moderate gain would likely have gone unseen (29% chance to see 30% against 10%); the sign test shows none. The one fault that
   only the plain reader named (`agents-2097fa5`) shows nothing.
 - **Harmless changes** (6): the program raised 8 statements that stop holding, all announced by the change itself. The reader with statements made 6 remarks (3 true, 1 constructed, 2 false), the plain reader 3
   (1 true, 2 constructed). Too few to compare.
@@ -27,18 +28,22 @@ A writer saw the project before the change and the names of the touched function
 
 ### Why the statements did not help
 
-- **They could be checked, and they were true.** 444 of all 448 statements (26 changes and the 4 found ones) have a check that passes on the old code; the other 4 need a library that was not installed. 437 passed at once.
-  7 failed for another reason: 5 checks were wrong, 2 statements were. I read 30 of the 391 drawn by lot against the old code: 30 true, 5 of them only repeat what the function's expression says.
-- **They were about other situations.** By my reading one statement of the 328 says the behaviour the fault breaks (`django-537c6df`), and 4 cases have one that comes near ([`second/coverage.json`](second/coverage.json)).
-  The faults sit in situations the writer did not think of: a skill folder that is a link, a default set for the class, a request whose body goes to a file.
-- **Where one did fit, its check tried another example** and the reader who had the text did not use it.
-- **What stops holding is what the change wanted.** 33 of the 328 stop holding, in 12 of 20 cases, 8 only because a name is gone. None of the 33 is the fault.
-- After the gate I had guessed, knowing the repairs, that a statement could name about 8 of 18. It could; but nobody who does not know the fault wrote it.
+- **They could be checked, and in a sample they were true.** 444 of all 448 statements (26 changes and the 4 found ones) have a check that passes on the old code; the other 4 need a library that was not installed. 437 passed at once.
+  7 failed for another reason: 5 checks were wrong, 2 statements were. I read 30 of the 391 drawn by lot against the old code: 30 true, 5 of them only repeat what the function's expression says. The judge read 10 of the 30 again and agrees.
+- **They seldom said what breaks.** Two of the 328 statements say the behaviour the fault breaks: `django-537c6df`, and `agents-b62fc86`, which the plain reader names without any statement. In 4 cases one comes near
+  ([`second/coverage.json`](second/coverage.json)). The writer often touched the right theme (a linked skill folder, class defaults, a body in a file) but not the case that breaks. The checks of both fitting
+  statements tried other examples than the one that breaks.
+- **They were often about other functions.** In 8 of the 20 cases the repair edits none of the functions described: `pypdf-6353efe`, `pypdf-8cd1b79`, `pypdf-a3061e3`, `fastmcp-edc991e`, `fastmcp-9f5d434`,
+  `nicegui-0aaceaf`, `sqlalchemy-6793728`, `mypy-b645e06`. In the last one, and for part of `agents-2097fa5`, the limit of 5 functions cut off a function the repair edits.
+- **The reader was not asked to go through them.** The prompt gave the statements as information. In `django-537c6df` a fitting statement was there and the reader did not use it.
+- **What stops holding was not the fault.** 33 of the 328 stop holding, in 12 of 20 cases, 8 only because a name is gone. None is graded as naming the fault. Whether all were intended was not checked.
+- After the gate I had guessed, knowing the repairs, that a statement could name about 8 of 18 faults. The writer, who did not know them, wrote almost none of these. Whether such a statement would have
+  helped the reader was not tested.
 
 **What this does not test:** statements written by the people who own the code, statements collected over time from past faults, more than 5 a function, functions called by the changed ones, or a writer that sees the change.
 
 **Close calls.** `django-537c6df`: the plain reader and the reader with statements both name a neighbouring fault that the repair's message also mentions. Counted, it would be 3 against 2, and still nothing caught only
-through statements. I read every verdict on the 20 faults and would change none. Remarks on these: 26 plain, 25 with statements, 33 by the program.
+through statements. The grader calls one remark of the program there close too; the same holds for it. I read every verdict on the 20 faults and would change none. Remarks on these: 26 plain, 25 with statements, 33 by the program.
 
 **Per project** (plain, with statements, program, cases): agents 2, 1, 0 of 6; fastmcp 0 of 4; pypdf 0 of 3; nicegui 0 of 2; django, mypy, narwhals, scrapy, sqlalchemy 0 of 1 each.
 
@@ -112,8 +117,14 @@ pydantic could not be installed. marimo, agents, fastmcp, nicegui, sqlglot, symp
 
 ## Next step
 
-None is planned here. What would have to change first is where the statements come from: the writer has to reach the situation that breaks. Two cheap tests on the same 20 faults:
-statements about the functions that the touched ones serve, and a writer that sees the change and is asked which situations it does not mention.
+None is planned here. Both where the statements come from and how they are used may have to change. The judge, a fresh mid-size model that recomputed the figures and would change no grade, gives for each way
+(forecasts are guesses, of 20 such missed faults):
+
+| Way | Limit now | Best version | Next improvement | Forecast with it |
+|---|---|---|---|---|
+| Plain reader | one run, 3 remarks, cannot run code | larger model, several runs, runs old and new code | let it try examples on both | 7 (4 to 10) |
+| Reader with statements | unranked list, no duty to check it, a writer who does not see the change | statements that aim at the change, a verdict on each | ask "holds or broken" for every statement, outside the 3 remarks | 3 (1 to 6) |
+| Program alone | only the situations the writer chose; also reports what the change intends | many examples run on old and new code, aimed by the diff, then a filter for what is intended | let the writer see the diff and ask what the message does not mention | 5 (2 to 9) |
 
 Environment variables: `READER_MODEL` (mid-size), `GRADER_MODEL` (larger), `MODEL_LOG` (a private file that records which model answered).
 

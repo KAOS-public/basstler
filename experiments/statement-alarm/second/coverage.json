@@ -1,14 +1,15 @@
 {
- "read by": "the session that ran the experiment, knowing the repairs; checked by nobody",
+ "read by": "the session that ran the experiment, knowing the repairs; read again by the judge, who moved two entries",
  "question": "Does one of the statements, as text, say the behaviour that the fault breaks?",
  "yes": {
-  "django-537c6df": "Statement 10 says that an import error raised by the settings module's own code reaches the caller unwrapped. Its check only imports a module that does not exist, which the change wraps on purpose."
+  "django-537c6df": "Statement 10 says that an import error raised by the settings module's own code reaches the caller unwrapped. Its check only imports a module that does not exist, which the change wraps on purpose.",
+  "agents-b62fc86": "Statement 3 says that a payload that is no real token still counts as an envelope; the change makes non-ASCII strings fail, which is the fault. Its check only tries values of the wrong type."
  },
  "close, but another situation": {
   "agents-d33794a": "1: a failed entry leaves no listener behind; the fault is that it is removed too late.",
   "scrapy-a0e3b34": "12: the estimate of a request whose body goes to a file is released; the fault is that it counts while the transfer runs.",
   "nicegui-cb94767": "9: default props are used for the step; the fault is in default props for the bounds.",
-  "agents-b62fc86": "3: any payload counts as an envelope; the check tries wrong types, not non-ASCII text."
+  "fastmcp-b5c9b56": "7: a linked skill folder takes its name from the target; the fault is that such a folder is no longer found."
  },
  "no": [
   "narwhals-7dc193c",
@@ -17,7 +18,6 @@
   "pypdf-a3061e3",
   "fastmcp-edc991e",
   "agents-2e66aa0",
-  "fastmcp-b5c9b56",
   "fastmcp-9f5d434",
   "fastmcp-21dc2a0",
   "agents-6d1e385",
