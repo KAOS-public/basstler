@@ -5,16 +5,21 @@ Tests for setting an item's recorded fields.
 from __future__ import annotations
 
 import dataclasses
+from pathlib import PurePosixPath
 
 import pytest
 import yaml
 
-from basstler.plan.item_bootstrap.documents import PlanDocuments
+from basstler.locations import ProjectLocation
+from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
+from basstler.plan.item_bootstrap.report import LandedRemoval
 from basstler.plan.item_bootstrap.exceptions import (
     PlanNotWrittenError,
+    PlanSaveRefusedError,
     UnknownItemError,
     UnknownPlanError,
 )
+from basstler.plan.item_bootstrap.vocabulary import ReportKey
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
@@ -570,6 +575,101 @@ def test_a_title_changed_with_the_last_finished_item_is_refused(
         )
 
     assert refusal.value.documents == (PlanDocument.MANIFEST,)
+
+
+@pytest.mark.parametrize("filename", [PlanDocument.ROADMAP, "decisions.md"])
+def test_the_last_finished_item_leaves_a_plan_another_writer_has_just_edited(
+    repository_with_one_item_left: ScratchRepository, filename: str
+):
+    """
+    Removing the plan would delete what the other writer saved since this session read
+    it, so nothing is saved.
+    """
+    project_root = repository_with_one_item_left.project_root
+    documents = PlanDocuments.load(
+        plan_identifier=PLAN_IDENTIFIER, project_root=project_root
+    )
+    edited_path = (ProjectLocation.PLANS / PLAN_IDENTIFIER / filename).as_posix()
+    edited_text = f"{PLAN_ROADMAP}- A rule the other writer added."
+    repository_with_one_item_left.update_notes_branch_file(
+        relative_path=edited_path, content=f"{edited_text}\n"
+    )
+
+    with pytest.raises(PlanSaveRefusedError):
+        documents.save(
+            manifest_text=PlanManifest(content=documents.manifest)
+            .mark_items_done(identifiers={EXISTING_ITEM})
+            .text,
+            roadmap_text=documents.roadmap_text,
+            project_root=project_root,
+        )
+
+    ProjectCheckout(project_root=project_root).fetch_notes_branch()
+    assert (
+        ProjectCheckout(project_root=project_root).notes_branch.text_of(
+            path=PurePosixPath(edited_path)
+        )
+        == edited_text
+    )
+
+
+# %% what the report says of work that landed
+
+
+@pytest.mark.parametrize(
+    ("repository_fixture", "removal"),
+    [
+        ("bootstrap_repository", LandedRemoval.ITEM),
+        ("repository_with_one_item_left", LandedRemoval.PLAN),
+    ],
+    ids=["items-left", "last-item"],
+)
+def test_a_note_added_to_a_finished_item_is_reported_removed_with_it(
+    request: pytest.FixtureRequest, repository_fixture: str, removal: LandedRemoval
+):
+    """
+    The save removes a finished item with its note, so no note is reported written.
+    """
+    repository: ScratchRepository = request.getfixturevalue(repository_fixture)
+
+    report = update_request(
+        values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value},
+        notes_to_append="What the next one has to know.",
+    ).update(project_root=repository.project_root)
+
+    assert report.removal is removal
+    assert report.note_paragraphs is None
+    assert report.to_json()[ReportKey.REMOVED] == removal
+
+
+def test_an_item_recorded_done_is_reported_removed(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    Recording an item as done removes it as finishing it does.
+    """
+    report = record_request(bootstrap_repository, status=ItemStatus.DONE).record(
+        project_root=bootstrap_repository.project_root
+    )
+
+    assert report.removal is LandedRemoval.ITEM
+
+
+def test_an_updated_item_still_to_do_is_not_reported_removed(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    An item the plan still holds was not removed.
+    """
+    report = update_request(
+        values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED.value}
+    ).update(project_root=bootstrap_repository.project_root)
+
+    assert report.removal is None
+    assert ReportKey.REMOVED not in report.to_json()
+
+
+# %% a plan that is not on the notes branch
 
 
 def test_a_save_whose_plan_is_missing_from_the_notes_branch_is_refused(

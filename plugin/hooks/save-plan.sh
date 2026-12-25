@@ -10,8 +10,9 @@ set -euo pipefail
 # The save carries only what the session changed since it read the plan: each
 # top-level field, item and the roadmap the session changed is applied onto the
 # branch as it is now, and the save is refused when another writer changed the
-# same part since. A push the branch rejects because it moved meanwhile is
-# repeated from the fetch, up to --attempts times.
+# same part since, or changed the title, another field, the roadmap or another file
+# of a plan this save would remove. A push the branch rejects because it moved
+# meanwhile is repeated from the fetch, up to --attempts times.
 #
 # Usage: save-plan.sh <plan-id> --manifest <plan.yaml> --roadmap <roadmap.md>
 #                     [--read-at <commit>] [--attempts <count>]
@@ -183,11 +184,12 @@ if ! git cat-file -e "${READ_AT}^{commit}" 2>/dev/null; then
   echo "--read-at '${READ_AT}' is not a commit of '${NOTES_BRANCH}' this clone has fetched." >&2
   exit 1
 fi
-for document_path in "${MANIFEST_PATH}" "${ROADMAP_PATH}"; do
-  if git cat-file -e "${READ_AT}:${document_path}" 2>/dev/null; then
-    git show "${READ_AT}:${document_path}" > "${READ_PLAN_DIR}/$(basename "${document_path}")"
-  fi
-done
+# Every file, as a plan is removed with all of them once its last item landed.
+while IFS= read -r -d '' plan_file; do
+  read_file="${READ_PLAN_DIR}/${plan_file#"${PLAN_DIRECTORY_PATH}/"}"
+  mkdir -p "$(dirname "${read_file}")"
+  git show "${READ_AT}:${plan_file}" > "${read_file}"
+done < <(git ls-tree -r -z --full-tree --name-only "${READ_AT}" -- "${PLAN_DIRECTORY_PATH}/")
 
 # origin's configured URL, not git's insteadOf rewrite of it; empty without an origin.
 ORIGIN_URL="$(git config --get remote.origin.url || true)"
