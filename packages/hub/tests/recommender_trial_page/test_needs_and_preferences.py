@@ -190,6 +190,23 @@ def test_a_preference_is_added_ended_and_deleted_each_with_an_undo(
     assert stored(collection=Collection.PREFERENCES) == preference
 
 
+def test_a_preference_can_be_about_research_software(trial_page: TrialPage):
+    """
+    The choice names the area as the list does.
+    """
+    trial_page.load()
+    trial_page.page.locator("#preference-text").fill("fewer spoons")
+    trial_page.page.locator("#preference-area").select_option(label="Research software")
+    trial_page.page.locator("#preference-save").click()
+    trial_page.wait_for_writes(count=1)
+
+    expect(trial_page.page.locator("#preference-entries li")).to_contain_text(
+        ["Research software"]
+    )
+    preference = trial_page.database.only_document(collection=Collection.PREFERENCES)
+    assert preference["area"] == "research software"
+
+
 def test_a_double_tap_deletes_one_preference_and_every_deletion_can_be_undone(
     trial_page: TrialPage,
 ):

@@ -61,6 +61,21 @@ def test_a_help_that_is_not_known_looks_like_a_gap(trial_page: TrialPage):
     expect(helps.nth(3).locator(".gap")).to_have_count(1)
 
 
+def test_a_help_judged_as_none_is_no_gap(trial_page: TrialPage):
+    """
+    Having looked and found no help differs from never having looked.
+    """
+    trial_page.load(viewport=Viewport.DESKTOP)
+    helps = (
+        trial_page.page.locator("#recommendations > li").nth(1).locator(".helps div")
+    )
+
+    expect(helps).to_contain_text(["no help found", "little", "not known", "not known"])
+    assert helps.evaluate_all(PageScript.FILLED_STEPS.source) == [0, 1, 0, 0]
+    expect(helps.first.locator(".gap")).to_have_count(0)
+    expect(helps.nth(2).locator(".gap")).to_have_count(1)
+
+
 @pytest.mark.parametrize(
     ("age", "is_old"),
     [(timedelta(hours=35), False), (timedelta(hours=37), True)],

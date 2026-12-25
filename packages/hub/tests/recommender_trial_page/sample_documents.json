@@ -35,7 +35,7 @@
       "area": "side",
       "effort": "ten minutes",
       "reasons": [{ "text": "It tore the last loaf.", "basis": "once" }],
-      "helps": { "work": "little" },
+      "helps": { "work": "none", "phd": "little" },
       "start": {}
     },
     "rec-c": {

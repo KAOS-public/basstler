@@ -234,6 +234,7 @@ footer p { margin: 0; }
             <option value="">Any area</option>
             <option>PhD</option>
             <option value="own tools">Own tools</option>
+            <option value="research software">Research software</option>
             <option value="startup">Startup</option>
             <option value="side">Side</option>
           </select>
@@ -274,7 +275,7 @@ const TYPING_ELSEWHERE_MILLISECONDS = 3_000;
 const PREFERENCE_DAYS = 28;
 const UNSENT_KEY = "what-next-unsent";
 
-const AREA_WORDS = { phd: "PhD", "own tools": "Own tools", own_tools: "Own tools", tools: "Own tools", startup: "Startup", side: "Side" };
+const AREA_WORDS = { phd: "PhD", "own tools": "Own tools", own_tools: "Own tools", tools: "Own tools", "research software": "Research software", startup: "Startup", side: "Side" };
 const COSTS = [["minutes", "Minutes"], ["hours", "Hours"], ["day_or_more", "A day or more"]];
 const WOULD_HAVE_HELPED = "would_have_helped";
 const STRENGTHS = [["blocked", "I could not go on without it"], [WOULD_HAVE_HELPED, "It would have helped"]];
@@ -284,7 +285,7 @@ const DIRECTIONS = [["more", "More of this"], ["less", "Less of this"]];
 const POSTPONEMENTS = [["tomorrow", "Until tomorrow"], ["next_week", "Next week"], ["after", "When something is done"], ["never", "Never"]];
 const CORRECTIONS = [["higher", "Should be higher"], ["lower", "Should be lower"], ["not_here", "Should not be here"]];
 const HELPED = [["work", "Your daily work"], ["phd", "Your PhD"], ["research", "Research in general"], ["tools", "Your tools"]];
-const HELP_LEVELS = { lot: { steps: 3, words: "a lot" }, some: { steps: 2, words: "some" }, little: { steps: 1, words: "little" } };
+const HELP_LEVELS = { lot: { steps: 3, words: "a lot" }, some: { steps: 2, words: "some" }, little: { steps: 1, words: "little" }, none: { steps: 0, words: "no help found" } };
 const BASES = {
   measured: { sure: "high", words: "measured" },
   repeated: { sure: "high", words: "seen several times" },
