@@ -240,7 +240,7 @@ mirrored review to read and says so.
 
 Unless the row is `ok`, which it is only once this clone's own repository stores
 `PLAN_SITE_TOKEN` and its notes branch's latest dispatch run succeeded; while that
-run has not ended, the last one before it that ended without being cancelled. Where the
+run has not ended, the last one that ended, with the token as it is stored. Where the
 credential may not read secrets, the row says so and judges by the runs alone.
 Pass on what the row says: whether the repository stores the token, how many of its
 dispatch runs failed, and the command it gives to store the token.

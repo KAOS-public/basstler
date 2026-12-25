@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from datetime import datetime
 
 import pytest
 
@@ -37,13 +38,16 @@ def replaced_runs(recorded_listing) -> list[ListedRun]:
     return RunListing.from_json(data=recorded_listing).workflow_runs
 
 
-def deciding_run_of(*runs: ListedRun) -> ListedRun | None:
+def deciding_run_of(
+    *runs: ListedRun, not_before: datetime | None = None
+) -> ListedRun | None:
     """
     :param runs: One workflow's runs, newest first.
+    :param not_before: When a run has to have started to tell while the latest goes on.
     :return: The run that tells whether it works.
     """
     return RunListing(workflow_runs=list(runs)).deciding_run(
-        workflow=runs[0].workflow_file_path
+        workflow=runs[0].workflow_file_path, not_before=not_before
     )
 
 
@@ -53,7 +57,7 @@ def deciding_run_of(*runs: ListedRun) -> ListedRun | None:
 @pytest.mark.parametrize(
     "status", ["queued", "in_progress", "requested", "waiting", "pending"]
 )
-def test_the_last_run_that_ended_uncancelled_decides_while_the_latest_goes_on(
+def test_the_last_run_that_ended_decides_while_the_latest_goes_on(
     status, recorded_listing
 ):
     """
@@ -61,20 +65,30 @@ def test_the_last_run_that_ended_uncancelled_decides_while_the_latest_goes_on(
     """
     recorded_listing["workflow_runs"][0]["status"] = status
 
-    runs = RunListing.from_json(data=recorded_listing).workflow_runs
+    unfinished, _, succeeded = RunListing.from_json(data=recorded_listing).workflow_runs
 
-    assert deciding_run_of(*runs) == runs[2]
+    assert deciding_run_of(unfinished, succeeded) == succeeded
 
 
-def test_a_run_going_on_after_cancelled_ones_alone_leaves_nothing_to_decide_by(
+def test_a_run_going_on_after_a_cancelled_one_leaves_nothing_to_decide_by(
     replaced_runs,
 ):
     """
-    With a queued and a cancelled run, none decides.
+    A cancelled run may have run out of time, so the success before it does not decide.
     """
-    queued, cancelled, _ = replaced_runs
+    assert deciding_run_of(*replaced_runs) is None
 
-    assert deciding_run_of(queued, cancelled) is None
+
+def test_a_run_from_before_a_change_does_not_decide_while_the_latest_goes_on(
+    replaced_runs,
+):
+    """
+    With what the workflow needs changed since the succeeded run, only the queued one
+    can tell.
+    """
+    queued, cancelled, succeeded = replaced_runs
+
+    assert deciding_run_of(queued, succeeded, not_before=cancelled.created_at) is None
 
 
 # %% once the latest run has ended
@@ -102,3 +116,12 @@ def test_the_latest_run_decides_once_it_ended(outcome, replaced_runs):
     latest = replace(replaced_runs[0], outcome=outcome)
 
     assert deciding_run_of(latest, *replaced_runs[1:]) == latest
+
+
+def test_the_latest_run_decides_once_it_ended_whatever_changed_since(replaced_runs):
+    """
+    With no newer run to wait for, an ended run decides though a change followed it.
+    """
+    queued, _, succeeded = replaced_runs
+
+    assert deciding_run_of(succeeded, not_before=queued.created_at) == succeeded

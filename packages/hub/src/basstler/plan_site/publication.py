@@ -13,7 +13,7 @@ import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
@@ -26,6 +26,7 @@ from basstler.exit_codes import CommandFailure
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.github.login_lending import GitHubLoginLendingRunner
+from basstler.github.actions_settings import ActionsSecretRead
 from basstler.github.remote import GitHubRemote
 from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.client import (
@@ -457,11 +458,27 @@ class PlanSitePublication:
                     runs=notes_runs,
                     workflow=DispatchWorkflow.location,
                     repository=notes_repository,
+                    not_before=self.token_updated_at(runs=notes_runs),
                 )
             )
         if removal is not None:
             report.pending.append(removal)
         return report
+
+    def token_updated_at(self, *, runs: RunListing) -> datetime | None:
+        """
+        :param runs: The notes branch's runs.
+        :return: When the token that starts the build was last stored; ``None`` when the
+            latest run decides whatever token it used, or GitHub does not say.
+        """
+        workflow = DispatchWorkflow.location
+        if runs.deciding_run(workflow=workflow) == runs.latest(workflow=workflow):
+            return None
+        stored = ActionsSecretRead(
+            repository=self.dispatch_workflow.notes_repository,
+            secret=PlanSiteSecret.TOKEN,
+        ).attempt(client=self.github)
+        return None if stored.resource is None else stored.resource.updated_at
 
     def set_up_mark_viewed(
         self,

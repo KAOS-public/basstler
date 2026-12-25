@@ -369,10 +369,16 @@ class DatasetLocation(PathEnumeration):
     one and an earlier one that succeeded.
     """
 
-    PLAN_SITE_RUNS_REPLACED = DIRECTORY / "plan-site-runs-replaced.json"
+    PLAN_SITE_DISPATCH_RUNS_WAITING = DIRECTORY / "plan-site-dispatch-runs-waiting.json"
     """
-    A site repository's run listing whose latest plan-site run is running, after one a
-    later start cancelled and an earlier one that succeeded.
+    A notes repository's run listing whose latest dispatch run is queued, after one that
+    succeeded.
+    """
+
+    PLAN_SITE_RUNS_WAITING = DIRECTORY / "plan-site-runs-waiting.json"
+    """
+    A site repository's run listing whose latest plan-site run is running, after one
+    that succeeded.
     """
 
     PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE = (

@@ -8,6 +8,7 @@ import sys
 import textwrap
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from enum import StrEnum
 
 from basstler.markdown_code_block import CodeBlockLanguage
@@ -27,7 +28,7 @@ from basstler.github.basstler_project import BasstlerProject
 from basstler.github.repository import NewTokenPage, GitHubAddress, Repository
 from basstler.github.rest_models import RestPullRequestSummary
 from basstler.github.run_listing import ListedRun, RunListing
-from basstler.github.states import RestPullRequestState
+from basstler.github.states import CheckOutcome, RestPullRequestState
 from basstler.github.token_form import (
     CreateToken,
     SharedToken,
@@ -230,19 +231,22 @@ class UserSteps:
         runs: RunListing,
         workflow: ActionsWorkflowFile,
         repository: Repository,
+        not_before: datetime | None = None,
     ) -> list[PendingStep]:
         """
         :param steps: The steps the workflow needs before it can succeed.
         :param runs: The runs of the branch the workflow runs on.
         :param workflow: The workflow.
         :param repository: The repository it runs in.
+        :param not_before: When what the steps set up last changed, ``None`` when not
+            known.
         :return: The steps while the workflow does not succeed, waiting for its latest
             run where no run tells yet, and none once it succeeds.
         """
-        if runs.succeeded(workflow=workflow):
-            return []
         latest = runs.latest(workflow=workflow)
-        deciding = runs.deciding_run(workflow=workflow)
+        deciding = runs.deciding_run(workflow=workflow, not_before=not_before)
+        if deciding is not None and deciding.outcome is CheckOutcome.SUCCESS:
+            return []
         if latest is not None and deciding is None:
             return [
                 PendingStep(

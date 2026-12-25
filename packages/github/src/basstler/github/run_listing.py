@@ -149,24 +149,27 @@ class RunListing(ValidatedJSONModel):
             None,
         )
 
-    def deciding_run(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
+    def deciding_run(
+        self, *, workflow: ActionsWorkflowFile, not_before: datetime | None = None
+    ) -> ListedRun | None:
         """
         :param workflow: The workflow.
-        :return: The run that tells whether the workflow works: its latest, or, while
-            that has not ended, the latest before it that ended without being cancelled;
-            ``None`` when no listed run tells.
+        :param not_before: When what the workflow needs last changed, ``None`` when not
+            known.
+        :return: Its latest run that ended, which tells whether it works; ``None`` when
+            there is none, or when a newer run goes on and this one was cancelled or
+            started before *not_before*.
         """
-        latest = self.latest(workflow=workflow)
-        if latest is None or latest.outcome is not CheckOutcome.PENDING:
-            return latest
-        return next(
-            (
-                run
-                for run in self.select(workflow=workflow).workflow_runs
-                if run.outcome not in {CheckOutcome.PENDING, CheckOutcome.CANCELLED}
-            ),
-            None,
+        runs = self.select(workflow=workflow).workflow_runs
+        ended = next(
+            (run for run in runs if run.outcome is not CheckOutcome.PENDING), None
         )
+        if ended is None or ended == runs[0]:
+            return ended
+        is_outdated = not_before is not None and ended.created_at < not_before
+        if is_outdated or ended.outcome is CheckOutcome.CANCELLED:
+            return None
+        return ended
 
     def latest_success(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
         """
@@ -182,11 +185,3 @@ class RunListing(ValidatedJSONModel):
             ),
             None,
         )
-
-    def succeeded(self, *, workflow: ActionsWorkflowFile) -> bool:
-        """
-        :param workflow: The workflow.
-        :return: Whether its :meth:`deciding_run` succeeded.
-        """
-        deciding = self.deciding_run(workflow=workflow)
-        return deciding is not None and deciding.outcome is CheckOutcome.SUCCESS

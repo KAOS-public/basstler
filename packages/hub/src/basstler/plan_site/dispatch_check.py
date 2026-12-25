@@ -248,8 +248,8 @@ class DispatchState(StrEnum):
 
     TOKEN_STORED_AFTER_FAILURE = "token stored after failure"
     """
-    The deciding run did not succeed, but the token was set after the latest run started,
-    so no run has used the token yet.
+    The latest run did not succeed, but the token was set after it started, so no run
+    has used the token yet.
     """
 
     STOPPED_STARTING_BUILD = "stopped starting build"
@@ -387,10 +387,12 @@ class RepositoryDispatch(DispatchReading):
     @property
     def deciding_run(self) -> ListedRun | None:
         """
-        :return: Its dispatch run that tells whether the dispatch works, ``None`` when
-            none does.
+        :return: Its dispatch run that tells whether the dispatch works with the token
+            as it is stored, ``None`` when none does.
         """
-        return self.runs.deciding_run(workflow=DispatchWorkflow.location)
+        return self.runs.deciding_run(
+            workflow=DispatchWorkflow.location, not_before=self.token.updated_at
+        )
 
     @property
     def latest_success(self) -> ListedRun | None:
@@ -416,11 +418,7 @@ class RepositoryDispatch(DispatchReading):
             self.token.updated_at is not None
             and self.token.updated_at > self.deciding_run.created_at
         ):
-            return (
-                DispatchState.TOKEN_STORED_AFTER_FAILURE
-                if self.token.updated_at > self.latest_run.created_at
-                else DispatchState.NO_RESULT_YET
-            )
+            return DispatchState.TOKEN_STORED_AFTER_FAILURE
         if self.latest_success is not None:
             return DispatchState.STOPPED_STARTING_BUILD
         return DispatchState.RUN_FAILED

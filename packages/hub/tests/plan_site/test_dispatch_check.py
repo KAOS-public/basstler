@@ -229,14 +229,39 @@ def test_a_run_failing_after_an_earlier_success_is_told_apart():
 
 def test_a_run_that_has_not_ended_leaves_the_verdict_to_the_last_result():
     """
-    A queued run, and one a later push cancelled, say nothing of the token: the run that
-    succeeded before them decides.
+    A queued run says nothing of the token: the run that succeeded before it decides.
     """
     dispatch = dispatch_of(
-        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED, TOKEN_BEFORE_FAILURE
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING, TOKEN_BEFORE_FAILURE
     )
 
     assert dispatch.state is DispatchState.STARTS_BUILD
+
+
+@pytest.mark.parametrize(
+    ("listing", "secret"),
+    [
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+        ),
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE,
+        ),
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_RETRIED,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE,
+        ),
+    ],
+    ids=["cancelled since", "token replaced since", "token replaced since a failure"],
+)
+def test_a_result_that_no_longer_tells_leaves_the_run_to_wait_for(listing, secret):
+    """
+    A run cancelled since, which may have run out of time, or a token stored since
+    leaves only the queued run to tell whether the build starts.
+    """
+    assert dispatch_of(listing, stored(secret)).state is DispatchState.NO_RESULT_YET
 
 
 def test_a_verdict_by_an_older_run_names_the_latest_and_how_it_stands():
@@ -244,7 +269,7 @@ def test_a_verdict_by_an_older_run_names_the_latest_and_how_it_stands():
     A build that starts, as of an older run, still names the run that has not ended.
     """
     dispatch = dispatch_of(
-        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED, TOKEN_BEFORE_FAILURE
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING, TOKEN_BEFORE_FAILURE
     )
 
     assert dispatch.describe().endswith(
@@ -302,19 +327,6 @@ def test_a_failure_before_a_run_that_has_not_ended_is_not_called_the_latest():
         f"latest dispatch run with a result is {CheckOutcome.FAILURE} "
         f"({dispatch.deciding_run.web_url})"
     ) in dispatch.describe()
-
-
-def test_a_run_started_with_a_newly_set_token_is_waited_for():
-    """
-    Once a run started with the token set after the failure, its result is awaited, not
-    the next push.
-    """
-    dispatch = dispatch_of(
-        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_RETRIED,
-        stored(DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE),
-    )
-
-    assert dispatch.state is DispatchState.NO_RESULT_YET
 
 
 def test_a_run_failing_after_an_earlier_success_names_every_cause_to_look_for():
