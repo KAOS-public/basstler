@@ -20,7 +20,7 @@ from basstler.plan.exceptions import (
     PlanRemovedSinceReadError,
 )
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
+from basstler.plan.model import ManifestKey, PlanDocument, PlanItem, PlanManifest
 from basstler.text_file import TextFile
 
 # %% one plan's documents at one point in time
@@ -304,13 +304,17 @@ class ItemPart(PlanPart):
 
     def is_edited(self, *, before: PlanVersion, after: PlanVersion) -> bool:
         """
-        :meth:`PlanPart.is_edited`, where an item either version lacks and a changed
-        list of dependencies are no edit: a save drops both as work lands.
+        :meth:`PlanPart.is_edited`, where an item either version lacks and dependencies
+        that went away are no edit: a save drops both as work lands.
         """
-        return bool(
-            {*self.changed_fields(before=before, after=after)}
-            - {ManifestKey.DEPENDS_ON.key}
+        changed = self.changed_fields(before=before, after=after)
+        if changed != (ManifestKey.DEPENDS_ON.key,):
+            return bool(changed)
+        old, new = (
+            PlanItem(content=self.value_in(version=version)).dependencies
+            for version in (before, after)
         )
+        return not {*new} <= {*old}
 
     def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
         session_text = ManifestText.from_text(manifest_text=session.manifest_text)
