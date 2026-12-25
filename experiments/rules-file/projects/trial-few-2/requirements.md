@@ -2,7 +2,7 @@
 
 `python3 main.py replay` reads a record from standard input and prints to standard output. The board has columns `a` to `e` and rows `1` to `5`.
 
-The first line is `players N`, N from 2 to 4; they are called A, B, C, D. Each further line, such as `A place c2`, puts a stone on an empty cell. Single spaces separate words. Turns go A, B and so on, then A again.
+The first line is `players N`, N a single digit from 2 to 4; they are called A, B, C, D. Each further line, such as `A place c2`, puts a stone on an empty cell. Exactly one space separates words; a further space anywhere makes the line's form wrong. Turns go A, B and so on, then A again.
 
 Print the rows, row 1 first (`.` or the owner's letter), then a line per player, `A 3`, the score: its stones on the board. Last comes `next B`, whose turn it is. Exit code 0.
 
@@ -20,7 +20,7 @@ People want to write notes into a record and play on other boards.
 
 Lines that are empty or hold only spaces, and lines whose first character is `#`, are now skipped. They still count for the line numbers in errors. The header is the first line that is not skipped. If there is none, the error is `line 1: bad header`.
 
-The header may give a size: `players 3 size 7x4` means 7 columns (`a` to `g`) and 4 rows (`1` to `4`). Both numbers go from 3 to 9; anything else is a `bad header`. Without a size the board stays 5 by 5.
+The header may give a size: `players 3 size 7x4` means 7 columns (`a` to `g`) and 4 rows (`1` to `4`). Both numbers are single digits from 3 to 9; anything else is a `bad header`. Without a size the board stays 5 by 5.
 
 On that 7x4 board, `A place h2` and `A place a5` are `off board`.
 
@@ -177,7 +177,7 @@ With four players the header may have the word `teams` right after the 4: `playe
 - Moving, raising or jumping with the partner's tower is still `not yours`.
 - The three-in-a-line points still need towers of one player.
 
-After the four score lines print `AC 12` and `BD 9`: the sum of the scores of the members still in the game, or `AC out` if both resigned.
+Directly after the four score lines, before any `tower` lines, print `AC 12` and `BD 9`: the sum of the scores of the members still in the game, or `AC out` if both resigned.
 
 The game is also over at once when one team has completely resigned. The winner line names teams: `winner AC`, by the higher sum, then by more captured stones of members still in the game, else `winner AC BD`. A team that is out cannot win.
 
@@ -216,7 +216,7 @@ move c1 c3
 jump e2 c4 e4
 ```
 
-The first names the cells it could move to, the second the cells where a jump of one or more hops could end. Its own cell is never named. Cells are sorted by row, then by column. If there are none, the line is `move -` or `jump -`. Any player's tower may be asked about; whose turn it is and whether the game is over do not matter.
+The first names the cells it could move to, the second the cells where a jump of one or more hops could end. Its own cell is never named. Cells are sorted by row, then by column. If there are none, the line is `move -` or `jump -`. Any player's tower may be asked about; whose turn it is and whether the game is over do not matter. `reach` always comes with exactly one argument.
 
 A wrong line in the record is reported exactly as by `replay`. Otherwise, print only `bad cell` if the argument is not a cell of this board, or only `no tower` if no tower stands there, both with exit code 1.
 

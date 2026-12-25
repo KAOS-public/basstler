@@ -136,6 +136,18 @@ expect("players 2 size 3x3;gem c3 1;A place b1;B place a1;A place c3;B place c1;
 expect("players 2 size 3x3;gem c3 2;A place b1;B place a1;A place c3;B place c1;A pass;B pass",
        ";A 3;B 3;over;winner B;")
 
+# places a second reader found unclear, at each step where they exist
+for step in range(1, 25):
+    for header in ("players 02", "players  2", " players 2", "players 2 ") + (
+        ("players 2 size 07x4", "players 2 size 7x04", "players 2  size 7x4") if step >= 2 else ()
+    ):
+        expect(header, ";line 1: bad header;", step=step)
+    for line in ("A  place a1", " A place a1", "A place a1 ") + ((" # note",) if step >= 2 else ()):
+        expect(P2 + line, ";line 2: bad move;", step=step)
+    if step >= 18:
+        expect(T + "A place a1;B pass;C pass;D pass;A raise a1",
+               ";A 2;B 0;C 0;D 0;AC 2;BD 0;tower a1 A 2;next B;", step=step)
+
 # %% random records: undo restores, reach agrees with trying, scores as defined
 random.seed(4)
 
