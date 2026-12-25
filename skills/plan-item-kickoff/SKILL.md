@@ -68,9 +68,7 @@ Write the plan down:
 - **The pull request description**: what was decided and why, with its assumptions.
 - **`--roadmap-entry`**: only a rule binding every later item, as one sentence.
 - **The PR-progress note**: Plan, Done, Next as short lists, replaced, not accumulated,
-  saved with
-  `"${CLAUDE_PLUGIN_ROOT}/hooks/save-pr-progress.sh" --branch <branch> --source <file>`
-  once the branch exists.
+  written and saved once the branch exists, as the session rules in `CLAUDE.local.md` say.
 
 Then give the item's page, `plan_site_page_url <plan-id> <item-id>`,
 which the record's push rebuilds. Later transitions follow

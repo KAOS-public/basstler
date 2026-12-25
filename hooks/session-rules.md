@@ -43,6 +43,9 @@ When the notes live in another repository than the checkout's, a cloud session r
 
 - For every pull request you create, keep the PR-progress section of `CLAUDE.local.md` (the block between the `BEGIN-PR-PROGRESS` and `END-PR-PROGRESS` markers, which the session start fills) current as three short lists - Plan, Done, Next. Start it with a short plan as soon as real work on the pull request begins, replace finished steps rather than accumulating them, and update it whenever the plan or your task list changes and before ending a turn that changed either.
 - Run `"${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh"` whenever it changes.
+- A save stores the section under the branch checked out, whichever branch it was written for. So before you edit it and before you save it, open `CLAUDE.local.md`: the comment above the section must name the branch checked out. Where it does not, or there is no section, run `"${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh"`, which writes the section with what is saved for that branch, and save only once the comment names it.
+- Save what you changed before you change branch or remove a worktree.
+- For a branch in a git worktree of its own, do all of this from inside that worktree, changing into it in every command: it gets a `CLAUDE.local.md` of its own. Never save progress from another file with `--source`: a later save of the section would replace it.
 - Never write it into a file tracked on the pull request's branch: it lives on the personal-notes branch and is never merged.
 
 ## An approved plan that spans several pull requests becomes a persistent plan, and the session stops there
