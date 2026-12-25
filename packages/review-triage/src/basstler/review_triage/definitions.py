@@ -390,7 +390,7 @@ class DefinitionReader:
             (
                 decorator
                 for decorator in node.decorator_list
-                if self.source.import_bindings.refers_to(
+                if self.source.name_bindings_as_written.refers_to(
                     expression=decorator.func
                     if isinstance(decorator, ast.Call)
                     else decorator,

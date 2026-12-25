@@ -20,6 +20,7 @@ from pydantic import ValidationError
 
 from basstler.github.exceptions import GraphQLErrorsReturned, UpstreamReadError
 from basstler.github.graphql import GraphQLRequest
+from basstler.github.post import MAXIMUM_BODY_LENGTH
 from basstler.github.pull_request_models import (
     CheckResult,
     CheckStatus,
@@ -38,6 +39,8 @@ from basstler.github.stack_configuration import CommittedStackConfiguration
 from basstler.github.states import CheckOutcome, CombinedCheckState, ReviewState
 from basstler.json_model import JSONModel
 from basstler.locations import ProjectLocation
+from basstler.markdown_code_block import MAXIMUM_FENCE_LENGTH, CodeFenceMark
+from basstler.render_common import render_markdown_to_html
 from basstler.upstream_reviews.__main__ import (
     main,
     resolve_upstream_repository,
@@ -51,6 +54,8 @@ from basstler.upstream_reviews.exceptions import (
 )
 from basstler.upstream_reviews.failure_logs import (
     FailedJob,
+    FailedStep,
+    FailedTestMark,
     FailureLog,
     FailureLogReader,
     FailureLogSource,
@@ -453,7 +458,13 @@ def test_a_check_of_a_graphql_type_no_model_reads_is_rejected():
 
     with pytest.raises(ValidationError):
         GraphQLCheckStatus.from_json(
-            data={"state": "SUCCESS", "contexts": {"nodes": [context_of_a_new_type]}}
+            data={
+                "state": "SUCCESS",
+                "contexts": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [context_of_a_new_type],
+                },
+            }
         )
 
 
@@ -472,7 +483,10 @@ def test_a_check_run_is_read_only_from_a_check_run_s_keys():
         GraphQLCheckStatus.from_json(
             data={
                 "state": "SUCCESS",
-                "contexts": {"nodes": [check_run_with_status_keys]},
+                "contexts": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [check_run_with_status_keys],
+                },
             }
         )
 
@@ -580,6 +594,50 @@ def test_paging_goes_on_while_only_the_reviews_have_a_next_page():
         Reviewer.ON_PAGE_ONE,
         Reviewer.ON_PAGE_TWO,
     ]
+
+
+# %% check pagination
+
+
+@pytest.fixture
+def client_paging_checks() -> ReplayingClient:
+    """:return: A client answering with a pull request whose checks fill two pages."""
+    return ReplayingClient(
+        responses=[
+            RecordedResponse.PULL_REQUEST_CHECKS_PAGE_ONE.load(),
+            RecordedResponse.PULL_REQUEST_CHECKS_PAGE_TWO.load(),
+        ]
+    )
+
+
+def test_the_report_names_a_failed_check_of_a_later_page(client_paging_checks):
+    """
+    The recorded failed check is on the second page of the checks.
+    """
+    snapshot = make_reader(client_paging_checks).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+
+    report = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert f"- **{RecordedCheck.FAILING}** — {CheckOutcome.FAILURE}" in report
+
+
+def test_the_second_request_carries_the_first_pages_check_cursor(client_paging_checks):
+    """
+    The second page of the checks is asked for by the cursor the first one ends at.
+    """
+    make_reader(client_paging_checks).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+    first_page = RecordedResponse.PULL_REQUEST_CHECKS_PAGE_ONE.recorded(
+        upstream=UPSTREAM
+    ).pull_request
+
+    assert [
+        call.variables[QueryVariable.CHECK_CURSOR]
+        for call in client_paging_checks.calls
+    ] == [None, first_page.check_page_info.end_cursor]
 
 
 # %% the reviews section
@@ -1327,6 +1385,228 @@ def test_a_job_that_died_before_pytest_is_excerpted_from_its_error_annotations()
     assert all(LogMarker.ERROR_ANNOTATION in line for line in excerpt.lines)
 
 
+def test_a_command_that_failed_outside_pytest_is_excerpted_with_what_it_printed():
+    """
+    The runner's own error line gives only the exit code, so the excerpt also names the
+    files the formatting check refused.
+    """
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log=RecordedJobLog.FAILED_FORMATTING_CHECK.load(),
+    )
+
+    example_directory = (
+        "test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text"
+    )
+    assert [line for line in excerpt.lines if "-->" in line] == [
+        f"  --> {example_directory}/after.py:12:24",
+        f"  --> {example_directory}/before.py:13:11",
+    ]
+
+
+def test_an_excerpt_of_a_failed_command_leaves_out_the_steps_after_it():
+    """
+    The job's cleanup runs after the command failed and says nothing about it.
+    """
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log=RecordedJobLog.FAILED_FORMATTING_CHECK.load(),
+    )
+
+    assert excerpt.lines[-1] == f"{LogMarker.EXIT_CODE_ANNOTATION} 1."
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (RecordedJobLog.FAILED_FORMATTING_CHECK, RecordedJobLog.FAILED_JOB),
+        (RecordedJobLog.FAILED_JOB, RecordedJobLog.FAILED_FORMATTING_CHECK),
+    ],
+    ids=str,
+)
+def test_every_failed_step_of_a_job_is_excerpted(
+    first: RecordedJobLog, second: RecordedJobLog
+):
+    """
+    A job goes on after a failed step it tolerates, so the step that failed the job may
+    be a later one.
+    """
+    excerpts = [
+        FailureLog.excerpt(check_name=str(RecordedCheck.FAILING), log=log.load())
+        for log in (first, second)
+    ]
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log=f"{first.load()}{second.load()}"
+    )
+
+    share = FailureLog.line_limit // 2
+    assert excerpt.lines == [*excerpts[0].lines[-share:], *excerpts[1].lines[-share:]]
+
+
+def test_failed_steps_that_printed_much_share_the_line_limit():
+    """
+    The end of each failed step is quoted, and the lines of both past the limit counted.
+    """
+    log = RecordedJobLog.FAILED_FORMATTING_CHECK.load()
+    step = FailedStep.all_in(
+        lines=[LogFormatting.remove_from(line=line) for line in log.splitlines()]
+    )[0].lines
+    share = FailureLog.line_limit // 2
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log="\n".join([*step, *step])
+    )
+
+    assert excerpt.lines == [*step[-share:], *step[-share:]]
+    assert excerpt.omitted_line_count == 2 * (len(step) - share)
+
+
+def test_an_excerpt_says_at_how_many_lines_it_was_cut():
+    """
+    A short failed step leaves part of its share of the lines unused.
+    """
+    log = RecordedJobLog.FAILED_FORMATTING_CHECK.load()
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log=f"{log}{RecordedJobLog.FAILED_JOB.load()}",
+    )
+
+    assert len(excerpt.lines) < FailureLog.line_limit
+    assert excerpt.omission_note.startswith(f"_Cut at {len(excerpt.lines)} lines;")
+
+
+def test_an_error_flagged_after_a_failed_step_is_excerpted_too():
+    """
+    The runner stops some steps without an exit code, which fails the job as well.
+    """
+    flagged = f"{LogMarker.ERROR_ANNOTATION}The operation was canceled."
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log=f"{RecordedJobLog.FAILED_JOB.load()}{flagged}",
+    )
+
+    assert excerpt.lines[-1] == flagged
+
+
+FLAGGED = f"{LogMarker.ERROR_ANNOTATION}Retrying the download"
+"""
+An error a step reported before it went on and passed.
+"""
+
+SKIPPED_TESTS = [
+    LogMarker.PYTEST_SUMMARY,
+    *["SKIPPED [1] test_module.py:7: needs a display"] * 60,
+]
+"""
+What pytest lists at the end of a passing run that skipped tests.
+"""
+
+
+def test_a_step_that_passed_does_not_hide_the_later_one_that_failed():
+    """
+    A passing step may list its skipped tests or report an error; the end of the failed
+    step is quoted, below the error reported before it.
+    """
+    failed_step = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log=RecordedJobLog.FAILED_FORMATTING_CHECK.load(),
+    )
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log="\n".join(
+            [*SKIPPED_TESTS, FLAGGED, RecordedJobLog.FAILED_FORMATTING_CHECK.load()]
+        ),
+    )
+
+    share = FailureLog.line_limit // 2
+    assert excerpt.lines == [FLAGGED, *failed_step.lines[-share:]]
+
+
+@pytest.mark.parametrize(
+    "action_errors",
+    [[f"{LogMarker.ERROR_ANNOTATION}Docker run failed with exit code 1"], []],
+    ids=["action-failed", "action-passed"],
+)
+@pytest.mark.parametrize("mark", FailedTestMark)
+def test_tests_that_failed_inside_an_action_are_excerpted(
+    mark: FailedTestMark, action_errors: list[str]
+):
+    """
+    Such an action ends without the exit code a command ends with, or lets the job go
+    on; a later step then ends with one.
+    """
+    summary = [LogMarker.PYTEST_SUMMARY, f"{mark}test_module.py", *action_errors]
+    failed_step = [
+        f"{LogMarker.COMMAND_GROUP}report",
+        f"{LogMarker.EXIT_CODE_ANNOTATION} 1",
+    ]
+    log = [f"{LogMarker.COMMAND_GROUP}./docker", *summary, *failed_step]
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log="\n".join(log)
+    )
+
+    assert excerpt.lines == [*summary, *failed_step]
+
+
+def test_a_failed_step_is_excerpted_without_the_steps_that_passed_before_it():
+    """
+    Its excerpt starts where the runner names the command that failed.
+    """
+    passed_steps = [f"{LogMarker.COMMAND_GROUP}install", "installed"] * 2
+    failed_step = [
+        f"{LogMarker.COMMAND_GROUP}check",
+        "problem",
+        f"{LogMarker.EXIT_CODE_ANNOTATION} 1.",
+    ]
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log="\n".join([*passed_steps, *failed_step]),
+    )
+
+    assert excerpt.lines == failed_step
+
+
+def test_the_last_of_many_failed_steps_are_quoted_with_what_they_printed():
+    """
+    The step that failed the job is among the last ones, and an exit code alone says
+    nothing about it.
+    """
+    steps = [
+        [f"problem {number}", f"{LogMarker.EXIT_CODE_ANNOTATION} 1."]
+        for number in range(45)
+    ]
+    lines = [line for step in steps for line in step]
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log="\n".join(lines)
+    )
+
+    quoted_count = 2 * FailureLog.quoted_step_limit
+    assert excerpt.lines == lines[-quoted_count:]
+    assert excerpt.omitted_line_count == len(lines) - quoted_count
+
+
+@pytest.mark.parametrize("excess", [0, 1])
+def test_a_line_is_quoted_up_to_the_length_limit(excess: int):
+    """
+    A line past the limit is cut with a note of how much is missing.
+    """
+    quoted = "x" * FailureLog.line_length_limit
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log=quoted + "x" * excess
+    )
+
+    note = f"… ({excess} characters left out)" * bool(excess)
+    assert excerpt.lines == [quoted + note]
+
+
 def test_a_log_with_neither_marker_falls_back_to_its_last_lines():
     """A log with neither marker falls back to its last lines."""
     log = "\n".join(f"line {number}" for number in range(FailureLog.line_limit + 10))
@@ -1487,6 +1767,22 @@ def test_annotations_past_the_line_limit_are_said_to_be_left_out(
     assert excerpt.omission_note == note
 
 
+def test_each_line_of_an_annotation_counts_as_one():
+    """
+    A message of several lines is held to the limits line by line.
+    """
+    message_lines = ["x" * FailureLog.line_length_limit] * 3
+    annotation = CheckRunAnnotation.from_json(
+        data={**ANNOTATION, "message": "\n".join(["", *message_lines])}
+    )
+
+    excerpt = FailureLog.from_annotations(
+        check_name=str(RecordedCheck.FAILING), annotations=[annotation]
+    )
+
+    assert excerpt.lines[1:] == message_lines
+
+
 def test_a_job_whose_log_and_annotations_are_refused_says_nothing_was_readable(
     current_checks,
 ):
@@ -1563,6 +1859,237 @@ def test_the_report_says_that_a_log_was_cut(paginated_client):
     ).render()
 
     assert f"FAILED\n```\n\n{failure.omission_note}\n" in rendered
+
+
+def test_a_fence_a_failed_command_printed_does_not_end_the_quoted_block(
+    paginated_client,
+):
+    """
+    What the command printed after a fence stays quoted, so a name in it notifies
+    nobody.
+    """
+    snapshot = make_reader(paginated_client).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+    failure = FailureLog(
+        check_name=str(RecordedCheck.FAILING),
+        lines=[CodeFenceMark.BACKTICKS, "@someone"],
+    )
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=snapshot, failure_logs=[failure]
+    ).render()
+
+    assert f"<pre><code>{failure.text}\n</code></pre>" in render_markdown_to_html(
+        rendered
+    )
+
+
+def test_a_line_of_backticks_leaves_the_fence_short_enough_for_github(
+    paginated_client,
+):
+    """
+    GitHub counts a longer fence as one of the longest length it knows, which the quoted
+    line would then end.
+    """
+    snapshot = make_reader(paginated_client).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+    failure = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log="`" * MAXIMUM_FENCE_LENGTH * 2
+    )
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=snapshot, failure_logs=[failure]
+    ).render()
+
+    fences = [line for line in rendered.splitlines() if line and not line.strip("`")]
+    assert len(fences) == 2
+    assert max(map(len, fences)) <= MAXIMUM_FENCE_LENGTH
+
+
+@pytest.mark.parametrize("check_count", [80, 400])
+def test_a_report_of_many_failed_checks_fits_in_one_comment(
+    current_state: UpstreamPullRequestSnapshot, check_count: int
+):
+    """
+    The checks past the limit are counted, and the check lines, headings and notes count
+    towards the comment as the quoted logs do.
+    """
+    failed_check = CheckResult(
+        name="Tests of the recommender package (ubuntu-24.04, 3.13) / run-the-test-suite",
+        outcome=CheckOutcome.FAILURE,
+        target_url="https://github.com/octo/example/actions/runs/51724484130/job/153",
+    )
+    snapshot = dataclasses.replace(
+        current_state, checks=CheckStatus.over(results=[failed_check] * check_count)
+    )
+    failure = FailureLog.excerpt(
+        check_name=failed_check.name,
+        log="\n".join(["x" * FailureLog.line_length_limit] * FailureLog.line_limit),
+    )
+    report = UpstreamPullRequestReport(
+        snapshot=snapshot, failure_logs=[failure] * check_count
+    )
+
+    rendered = report.render()
+
+    unlisted_count = check_count - report.listed_check_limit
+    assert len(rendered) <= report.character_limit < MAXIMUM_BODY_LENGTH
+    assert rendered.count(f"- **{failed_check.name}**") == report.listed_check_limit
+    assert rendered.count(f"### {failed_check.name}") == report.listed_check_limit
+    assert rendered.count(f"_{unlisted_count} more checks are not listed._") == 2
+
+
+def test_the_note_on_unlisted_checks_counts_towards_the_report_s_length(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    A log is quoted where the report just fits with it, and not with one character less.
+    """
+    failure = FailureLog(
+        check_name=str(RecordedCheck.FAILING),
+        lines=["x" * FailureLog.line_length_limit],
+    )
+    report = UpstreamPullRequestReport(
+        snapshot=current_state, failure_logs=[failure] * 2, listed_check_limit=1
+    )
+    quoting = report.render()
+
+    fitting, too_long = (
+        dataclasses.replace(report, character_limit=character_limit).render()
+        for character_limit in (len(quoting), len(quoting) - 1)
+    )
+
+    assert fitting == quoting
+    assert ReportText.LOG_NOT_QUOTED in too_long
+
+
+def test_a_failed_check_is_listed_before_the_skipped_ones(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    Many skipped checks do not push the failed one past the limit.
+    """
+    skipped, failed = (
+        CheckResult(name=outcome.name, outcome=outcome, target_url="")
+        for outcome in (CheckOutcome.SKIPPED, CheckOutcome.FAILURE)
+    )
+    snapshot = dataclasses.replace(
+        current_state, checks=CheckStatus.over(results=[*[skipped] * 100, failed])
+    )
+
+    rendered = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert f"- **{failed.name}**" in rendered
+
+
+def test_checks_are_listed_with_the_failed_ones_first_and_pending_ones_next(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    Checks that still run do not push the failed one past the limit.
+    """
+    skipped, pending, failed = (
+        CheckResult(name=outcome.name, outcome=outcome, target_url="")
+        for outcome in (
+            CheckOutcome.SKIPPED,
+            CheckOutcome.PENDING,
+            CheckOutcome.FAILURE,
+        )
+    )
+    limit = UpstreamPullRequestReport.listed_check_limit
+    snapshot = dataclasses.replace(
+        current_state,
+        checks=CheckStatus.over(results=[skipped, *[pending] * (limit - 1), failed]),
+    )
+
+    rendered = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert [line for line in rendered.splitlines() if line.startswith("- **")][
+        :limit
+    ] == [
+        f"- **{result.name}** — {result.outcome}"
+        for result in [failed, *[pending] * (limit - 1)]
+    ]
+    assert "_1 more check is not listed._" in rendered
+
+
+def test_a_log_left_out_for_a_long_discussion_is_not_blamed_on_the_quoted_logs(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    Reviews may fill the comment, where a log that could not be read still says so.
+    """
+    review = dataclasses.replace(
+        current_state.reviews[0], body="x" * MAXIMUM_BODY_LENGTH
+    )
+    snapshot = dataclasses.replace(current_state, reviews=[review])
+    logged = FailureLog(check_name="logged", lines=["x" * FailureLog.line_length_limit])
+    unreadable = FailureLog(
+        check_name="unreadable", lines=[], source=FailureLogSource.NOTHING_READABLE
+    )
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=snapshot, failure_logs=[logged, unreadable]
+    ).render()
+
+    assert f"### logged\n\n{ReportText.LOG_NOT_QUOTED}\n" in rendered
+    assert f"### unreadable\n\n{unreadable.source.note}\n" in rendered
+
+
+def test_a_log_that_holds_nothing_is_said_to_be_empty(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    A failed check's heading is never left with nothing below it.
+    """
+    failure = FailureLog.excerpt(check_name=str(RecordedCheck.FAILING), log="")
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=current_state, failure_logs=[failure]
+    ).render()
+
+    assert f"### {failure.check_name}\n\n{ReportText.NOTHING_TO_QUOTE}\n" in rendered
+
+
+def test_the_report_says_which_lines_of_a_log_it_quotes(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    What the quoted lines leave out may be what went wrong.
+    """
+    failure = FailureLog(check_name=str(RecordedCheck.FAILING), lines=["FAILED"])
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=current_state, failure_logs=[failure]
+    ).render()
+
+    assert ReportText.QUOTED_LINES in rendered
+
+
+def test_the_logs_of_many_failed_checks_leave_the_report_within_one_comment(
+    paginated_client,
+):
+    """
+    The logs that fit are quoted, and each further check says that its log is not.
+    """
+    snapshot = make_reader(paginated_client).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+    longest_line = "x" * (FailureLog.line_length_limit * 2)
+    failure = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log="\n".join([longest_line] * FailureLog.line_limit),
+    )
+    report = UpstreamPullRequestReport(snapshot=snapshot, failure_logs=[failure] * 20)
+
+    rendered = report.render()
+
+    quoted_count = rendered.count(failure.text)
+    assert quoted_count > 0
+    assert len(rendered) <= report.character_limit < len(rendered) + len(failure.text)
+    assert rendered.count(ReportText.LOG_NOT_QUOTED) == 20 - quoted_count
 
 
 @pytest.mark.parametrize(

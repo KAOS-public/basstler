@@ -36,7 +36,10 @@ The command, whose one subcommand records every plan's merged items.
 
 @app.command(name=MergedItemsCommand.EVERY_PLAN.value)
 def record_merged_items_in_every_plan(
-    *, project_root: ExistingDirectory = Path(), push_attempts: int = 5
+    *,
+    project_root: ExistingDirectory = Path(),
+    push_attempts: int = 5,
+    has_fetched_notes: bool = False,
 ) -> None:
     """
     Record every plan's merged items done on the clone's notes branch, drop the landed
@@ -45,6 +48,7 @@ def record_merged_items_in_every_plan(
     :param project_root: The clone whose settings say where the notes are.
     :param push_attempts: How many pushes to make before giving up on a branch that
         keeps moving.
+    :param has_fetched_notes: Start from the notes the clone holds, fetched just now.
     """
     recording = MergedItemsInEveryPlan(
         pull_request_source=GitHubPullRequestSource.from_environment(
@@ -53,7 +57,9 @@ def record_merged_items_in_every_plan(
     )
     logger.info(
         recording.record_on_notes_branch(
-            project_root=project_root, push_attempts=push_attempts
+            project_root=project_root,
+            push_attempts=push_attempts,
+            has_fetched_notes=has_fetched_notes,
         )
     )
 

@@ -9,13 +9,18 @@ fork - so pushing a refresh is exercised as git commands.
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
+from datetime import timedelta
+from typing import Any
 
 import pytest
 
 import basstler.upstream_reviews.mirror.refresh
+from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.environment import GitVariable
 from basstler.github.issue import IssueComment, IssueCommentEdit
+from basstler.github.query_documents import GraphQLDocument
 from basstler.github.repository import HasRepository, PullRequestReference
 from basstler.upstream_reviews.action.branch import (
     ActionBranch,
@@ -304,6 +309,41 @@ def test_a_branch_never_contributed_has_nothing_mirrored():
     assert github.writes == []
 
 
+def test_what_a_reviewer_has_not_submitted_is_not_mirrored():
+    """
+    A reviewer's own token reads the reviewer's drafts too: a pending review, a reply in
+    it and a thread it starts.
+
+    The comment is the one written without them.
+    """
+    posts = [
+        publication(
+            fork_pull_request_commented(),
+            ReplayingClient(
+                responses=[RecordedResponse.BRANCH_PULL_REQUESTS.load(), page.load()]
+            ),
+        ).publish()
+        for page in (
+            RecordedResponse.PULL_REQUEST_WITH_DRAFTS,
+            RecordedResponse.PULL_REQUEST_WITHOUT_CHECKS,
+        )
+    ]
+
+    with_drafts, without_drafts = posts
+    assert with_drafts == without_drafts
+
+
+def test_the_read_asks_which_review_comments_are_not_submitted():
+    """
+    Without the answer to it, a draft would read as a comment everyone can see.
+    """
+    _, _, asked_of_comments = GraphQLDocument.REVIEW_THREADS_PAGE.read().partition(
+        "comments("
+    )
+
+    assert "state" in asked_of_comments.split()
+
+
 # %% the refreshes a session pushes
 
 
@@ -452,6 +492,38 @@ def test_the_run_started_for_the_refresh_is_found(fork):
     assert started.web_url == FORK.workflow_run_url(run=7)
 
 
+@dataclass(kw_only=True)
+class RunsListedFromTheSecondLook(ListedRuns):
+    """
+    Lists no run at the first look, as GitHub does before it started one.
+    """
+
+    def get(self, *, path: str) -> Any:
+        """:return: The listing."""
+        listing = super().get(path=path)
+        return listing if len(self.paths) > 1 else {"workflow_runs": []}
+
+
+def test_a_run_that_starts_during_the_wait_is_found(fork):
+    """
+    A run that is not listed at the first look is found at a later one, with the real
+    clock.
+    """
+    ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
+    commit = refreshes(fork).send(fork_pull_requests=[FORK_PULL_REQUEST])[
+        FORK_PULL_REQUEST
+    ]
+
+    started = MirrorRunStart(
+        refreshes=refreshes(fork),
+        fork_pull_request=FORK_PULL_REQUEST,
+        runs=RunsListedFromTheSecondLook(runs=[run(commit, None)]),
+        poll_interval=timedelta(0),
+    ).started_run(commit=commit)
+
+    assert started.web_url == FORK.workflow_run_url(run=7)
+
+
 def test_a_refresh_no_run_started_for_is_given_up_on_after_twenty_seconds(
     fork, monkeypatch
 ):
@@ -497,3 +569,29 @@ def test_refreshing_a_fork_without_the_mirror_says_how_to_install_it(fork, capsy
 
     assert status is MirrorExitCode.ACTION_UNAVAILABLE
     assert ActionBranch.install_command in capsys.readouterr().err
+
+
+def test_refreshing_a_fork_that_cannot_be_reached_does_not_say_to_install_the_mirror(
+    fork, capsys
+):
+    """
+    Whether an unreachable fork has the mirror is not known, so git's failure is told.
+    """
+    DirectoryTree(root=fork.remote).remove()
+
+    status = main(
+        [
+            "refresh",
+            "--fork",
+            str(FORK),
+            "--upstream",
+            str(UPSTREAM),
+            "--pull-request",
+            str(FORK_PULL_REQUEST.number),
+            "--project-root",
+            str(fork.clone),
+        ]
+    )
+
+    assert status is MirrorExitCode.GIT_COMMAND_FAILED
+    assert ActionBranch.install_command not in capsys.readouterr().err

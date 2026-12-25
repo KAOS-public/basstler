@@ -16,6 +16,7 @@ from basstler.plan_site.cards import DependencyChip, ExperimentLabel
 from basstler.plan_site.listed_repository_plans import ListedRepositoryPlans
 
 from basstler_testing.fixture_plans import (
+    PLAN_UNDER_TEST_REPOSITORY,
     FixturePlanId,
     ForeignItemId,
     experiment_plan_questions,
@@ -150,7 +151,7 @@ def test_item_is_ready_to_review_once_a_foreign_dependency_has_a_pull_request():
         ],
         {
             **FOREIGN_PULL_REQUESTS,
-            "owner/repo": {
+            PLAN_UNDER_TEST_REPOSITORY: {
                 "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
             },
         },
@@ -173,7 +174,7 @@ def test_item_is_not_ready_to_review_while_a_foreign_dependency_has_no_pull_requ
             )
         ],
         {
-            "owner/repo": {
+            PLAN_UNDER_TEST_REPOSITORY: {
                 "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
             }
         },

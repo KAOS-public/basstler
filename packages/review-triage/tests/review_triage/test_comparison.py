@@ -34,6 +34,7 @@ from .samples import FileSample, ReviewTriageDataset
     ("sample", "kinds"),
     [
         (FileSample.IMPORTS_REORDERED, {MechanicalChange.IMPORTS}),
+        (FileSample.UNUSED_IMPORT_REMOVED, {MechanicalChange.IMPORTS}),
         (
             FileSample.IDENTIFIER_RENAMED,
             {MechanicalChange.IMPORTS, MechanicalChange.RENAME},
@@ -88,6 +89,157 @@ def test_a_rename_the_pull_request_does_not_make_needs_review():
     throughout.
     """
     change = FileSample.IDENTIFIER_RENAMED.change()
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
+
+
+# %% the order of imports binding one name
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        FileSample.STAR_IMPORTS_SWAPPED,
+        FileSample.SAME_NAME_IMPORTS_SWAPPED,
+        FileSample.STAR_AND_NAMED_IMPORT_SWAPPED,
+        FileSample.STAR_IMPORT_ADDED_AFTER_NAMED,
+        FileSample.STAR_IMPORT_REPLACED_BY_NAMED,
+        FileSample.CONDITIONAL_IMPORT_MOVED,
+        FileSample.SUBMODULE_IMPORT_ALIASED,
+        FileSample.REPEATED_IMPORT_ADDED_ABOVE_CALL,
+        FileSample.REPEATED_IMPORT_ADDED_ABOVE_USE,
+        FileSample.REPEATED_IMPORT_MOVED_ABOVE_USE,
+    ],
+)
+def test_an_import_change_that_may_rebind_a_name_needs_review(sample: FileSample):
+    """
+    A change of imports needs review when another import than before may be the last to
+    bind a name.
+    """
+    change = sample.change()
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [FileSample.SUBMODULE_IMPORTS_REORDERED, FileSample.STAR_IMPORT_KEPT],
+)
+def test_reordered_imports_binding_each_name_as_before_are_mechanical(
+    sample: FileSample,
+):
+    """
+    Imports of one package's modules bind the same package in any order, and imports on
+    the same side of a star import as before keep their names.
+    """
+    change = sample.change()
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(change=change, kinds=frozenset({MechanicalChange.IMPORTS}))
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        FileSample.IMPORT_MOVED_PAST_ASSIGNMENT,
+        FileSample.IMPORT_MOVED_BETWEEN_ASSIGNMENTS,
+        FileSample.IMPORT_MOVED_BETWEEN_LOCAL_NAMES,
+        FileSample.STAR_IMPORT_MOVED_PAST_DEFINITION,
+    ],
+)
+def test_an_import_moved_past_code_binding_its_name_needs_review(sample: FileSample):
+    """
+    An import moved past an assignment or a definition of a name it may bind needs
+    review.
+    """
+    change = sample.change()
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        FileSample.IMPORT_HIDING_DEFINITION_ADDED,
+        FileSample.IMPORT_REPLACING_ASSIGNMENT_REMOVED,
+        FileSample.STAR_IMPORT_ADDED_AFTER_DEFINITION,
+    ],
+)
+def test_an_import_one_version_has_of_a_name_the_code_binds_needs_review(
+    sample: FileSample,
+):
+    """
+    An import added or removed needs review when the file's other code binds its name,
+    although nothing in the file reads it.
+    """
+    change = sample.change()
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
+
+
+def test_an_import_moved_past_code_binding_other_names_is_mechanical():
+    """
+    An import moved past code that binds none of its names changes the layout only.
+    """
+    change = FileSample.IMPORT_MOVED_PAST_UNRELATED_CODE.change()
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(change=change, kinds=frozenset({MechanicalChange.FORMATTING}))
+
+
+# %% imports and the code that reads their names
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        FileSample.USED_IMPORT_REMOVED,
+        FileSample.EXPORTED_IMPORT_REMOVED,
+        FileSample.REEXPORT_REMOVED,
+        FileSample.IMPORT_HIDING_BUILTIN_ADDED,
+        FileSample.IMPORT_MOVED_BELOW_USE,
+        FileSample.IMPORT_MOVED_BELOW_CALL,
+        FileSample.IMPORT_MOVED_INTO_CONDITION,
+    ],
+)
+def test_an_import_change_the_code_reading_its_name_sees_needs_review(
+    sample: FileSample,
+):
+    """
+    A change of imports needs review when a place in the file that reads a name finds
+    other imports of it than before.
+    """
+    change = sample.change()
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        FileSample.GUARDED_IMPORT_REMOVED,
+        FileSample.SUPPRESSED_IMPORT_MOVED_OUT,
+        FileSample.UNREAD_IMPORT_MOVED_OUT_OF_CONDITION,
+        FileSample.UNREAD_IMPORT_MOVED_OUT_OF_HANDLER,
+        FileSample.UNREAD_IMPORT_MOVED_OUT_OF_ELSE,
+        FileSample.UNREAD_IMPORT_MOVED_OUT_OF_FINALLY_TRY,
+        FileSample.IMPORT_OF_ASSIGNED_NAME_MOVED_OUT_OF_CONDITION,
+        FileSample.IMPORT_MOVED_ABOVE_DOCSTRING,
+        FileSample.IMPORT_MOVED_ABOVE_CLASS_DOCSTRING,
+        FileSample.IMPORT_MOVED_ABOVE_FUTURE,
+    ],
+)
+def test_a_changed_import_whose_place_matters_needs_review(sample: FileSample):
+    """
+    An import needs review, whatever name it binds, when it leaves the block of
+    statements it stood in or stands above what has to come first.
+    """
+    change = sample.change()
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
     ) == FileNeedingReview(change=change)

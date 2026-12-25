@@ -25,7 +25,7 @@ from basstler.directory_tree import DirectoryTree
 from basstler.environment import UserDirectoryVariable
 from basstler.bash import Bash
 from basstler.git.commands import GitCommandRunner
-from basstler.locations import PackageLocation, PluginLocation
+from basstler.locations import ProjectLocation, PackageLocation, PluginLocation
 from basstler.package_map import Distribution
 from basstler.shell_configuration import (
     FetchedBranchReference,
@@ -174,7 +174,7 @@ class SetupPrerequisiteFile(StrEnum):
     The plugin's manifest, which names a version only once the plugin is released.
     """
 
-    PLAN_SCHEMA = str(SkillDirectory.PLAN_CREATE / "plan-schema.md")
+    PLAN_SCHEMA = (SkillDirectory.PLAN_CREATE / "plan-schema.md").as_posix()
     """
     The manifest field reference.
     """
@@ -554,10 +554,9 @@ class ScratchRepository(ScratchClone):
             package with, as a hint names it.
         """
         return self.configuration_output(
-            command=f"{ShellConfigurationFunction.BASSTLER_INSTALL_COMMAND}; "
-            f'printf "%s" "${{{ConfigurationVariable.INSTALL_COMMAND}[*]}}"',
+            command=ShellConfigurationFunction.PRINT_BASSTLER_INSTALL_COMMAND,
             **overrides,
-        )
+        ).strip()
 
     def configuration_value(self, *, variable_name: str) -> str:
         """
@@ -591,6 +590,15 @@ class ScratchRepository(ScratchClone):
             check=True,
             env=self.runner_environment(**overrides),
         ).stdout
+
+    def record_complete_package(self) -> None:
+        """
+        Record the package's environment as holding everything the package declares now.
+        """
+        self.configuration_output(
+            command=f"{ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE}"
+            f' "$({ShellConfigurationFunction.PACKAGE_DECLARATIONS_DIGEST})"'
+        )
 
     def install_package_environment(self, **overrides: str) -> Path:
         """
@@ -665,7 +673,7 @@ class ScratchRepository(ScratchClone):
         """
         :return: The variables that keep a run inside the scratch layout: the package's
             home and the user's configuration in it, and the project itself as the
-            repository releases are read from.
+            repository releases are read from; and no wait between two pushes.
         """
         return {
             ConfigurationVariable.HOME: str(self.basstler_home),
@@ -673,6 +681,7 @@ class ScratchRepository(ScratchClone):
                 self.user_configuration
             ),
             ConfigurationVariable.REPOSITORY_URL: str(self.project_root),
+            ConfigurationVariable.PUSH_WAIT_SECONDS: "0",
         }
 
     def runner_environment(self, **overrides: str) -> dict[str, str]:
@@ -919,6 +928,20 @@ class ScratchRepository(ScratchClone):
         )
         DirectoryTree(root=checkout).remove()
 
+    def point_origin_at(self, *, notes_repository: str) -> None:
+        """
+        Make ``origin``'s notes branch hold nothing but a pointer.
+
+        :param notes_repository: The repository the pointer is to name.
+        """
+        self.publish_origin_notes_branch(
+            files={
+                ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                    self.notes_repository_pointer(repository=notes_repository)
+                )
+            }
+        )
+
     def notes_repository_pointer(self, *, repository: str) -> str:
         """
         :param repository: The notes repository the pointer is to name.
@@ -966,12 +989,32 @@ class ScratchRepository(ScratchClone):
 
         :param clone_url: The URL the notes remote is to name.
         """
+        self.serve_url_from_notes_remote(clone_url=clone_url)
+        self.run_git("config", PersonalNotesSetting.REMOTE.git_config_key, clone_url)
+
+    def serve_url_from_notes_remote(self, *, clone_url: str) -> None:
+        """
+        Let git serve *clone_url* from this repository's own notes remote, without
+        naming it anywhere.
+
+        :param clone_url: The URL.
+        """
         self.run_git(
             "config",
             self.url_rewriting_key(replacement=str(self.notes_remote_path)),
             clone_url,
         )
-        self.run_git("config", PersonalNotesSetting.REMOTE.git_config_key, clone_url)
+
+    def keep_notes_inside_the_project(self, *, relative_path: PurePosixPath) -> None:
+        """
+        Put a copy of the notes remote inside the project's directory.
+
+        :param relative_path: Where, from the project's root.
+        """
+        self.run_git(
+            *("clone", "--quiet", "--bare", str(self.notes_remote_path)),
+            str(self.project_root / relative_path),
+        )
 
     @staticmethod
     def url_rewriting_key(*, replacement: str) -> str:

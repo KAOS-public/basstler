@@ -20,6 +20,11 @@ dynamic = ["version", "dependencies"]
 [project.entry-points."basstler.contributions"]
 basstler-review-triage = "basstler.review_triage.contribution:ReviewTriageContribution"
 
+# The steps this distribution adds to that moment of a turn's end:
+# `basstler.playbook.contribution` loads this group.
+[project.entry-points."basstler.turn_end.act_on_pushed_work"]
+mark-viewed = "basstler.review_triage.stop_hook:MarkViewedStep"
+
 [tool.hatch.version]
 source = "vcs"
 fallback-version = "0.0.0"

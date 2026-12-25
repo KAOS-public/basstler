@@ -1,0 +1,39 @@
+2026-12-23T09:14:29.5297439Z ##[group]Run ruff format --check .
+2026-12-23T09:14:29.5297792Z [36;1mruff format --check .[0m
+2026-12-23T09:14:29.5335923Z shell: /usr/bin/bash -e {0}
+2026-12-23T09:14:29.5336197Z env:
+2026-12-23T09:14:29.5336462Z   BASE_COMMIT: 30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+2026-12-23T09:14:29.5336876Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-23T09:14:29.5337342Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-23T09:14:29.5337815Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-23T09:14:29.5338212Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-23T09:14:29.5338616Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-23T09:14:29.5339015Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-23T09:14:29.5339360Z ##[endgroup]
+2026-12-23T09:14:29.6564422Z unformatted: File would be reformatted
+2026-12-23T09:14:29.6565585Z   --> test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text/after.py:12:24
+2026-12-23T09:14:29.6566488Z    |
+2026-12-23T09:14:29.6566860Z 11 | page_added = root.as_uri() + "/page.html"
+2026-12-23T09:14:29.6567388Z    - interpolated = (root / 'pages').as_uri()
+2026-12-23T09:14:29.6567904Z 12 + interpolated = (root / "pages").as_uri()
+2026-12-23T09:14:29.6568388Z 13 | wrapped = root.as_uri()
+2026-12-23T09:14:29.6568765Z    |
+2026-12-23T09:14:29.6568989Z 
+2026-12-23T09:14:29.6569160Z unformatted: File would be reformatted
+2026-12-23T09:14:29.6570131Z   --> test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text/before.py:13:11
+2026-12-23T09:14:29.6570927Z    |
+2026-12-23T09:14:29.6571339Z 12 | interpolated = f"file://{(root / 'pages').as_posix()}"
+2026-12-23T09:14:29.6571887Z    - wrapped = (
+2026-12-23T09:14:29.6572240Z    -     "file://" + str(root)
+2026-12-23T09:14:29.6572619Z    - )
+2026-12-23T09:14:29.6572943Z 13 + wrapped = "file://" + str(root)
+2026-12-23T09:14:29.6573390Z    |
+2026-12-23T09:14:29.6573567Z 
+2026-12-23T09:14:29.6573841Z 2 files would be reformatted, 1226 files already formatted
+2026-12-23T09:14:29.6597421Z ##[error]Process completed with exit code 1.
+2026-12-23T09:14:29.6759062Z Post job cleanup.
+2026-12-23T09:14:29.7737150Z [command]/usr/bin/git version
+2026-12-23T09:14:29.7787476Z git version 2.56.1
+2026-12-23T09:14:29.7834108Z Temporarily overriding HOME='/home/runner/work/_temp/cc00f2cc-f416-4979-a107-ad9aa94981fd' before making global git config changes
+2026-12-23T09:14:29.7835580Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T09:14:29.7840626Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/basstler/basstler

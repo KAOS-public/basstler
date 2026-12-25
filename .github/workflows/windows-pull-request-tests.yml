@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       directories: ${{ steps.choose.outputs.directories }}
+      one_shard: ${{ steps.shards.outputs.one_shard }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,6 +48,17 @@ jobs:
           echo "Windows suites to run: $([ -n "${directories}" ] && echo "those the changes affect" || echo none)" >> "${GITHUB_STEP_SUMMARY}"
           echo "directories=${directories}" >> "${GITHUB_OUTPUT}"
 
+      # The options are those the shards choose their suites with, below. Without an
+      # answer every shard runs.
+      - name: Look whether one shard is enough
+        id: shards
+        if: >-
+          github.event_name == 'pull_request'
+          && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        run: |
+          one_shard="$(python -m basstler.affected_tests fits-one-shard --changed-since HEAD^1 --unread-file runs-no-suite)" || true
+          echo "one_shard=${one_shard}" >> "${GITHUB_OUTPUT}"
+
   # Prose alone skips Windows; when the choice did not finish, Windows runs.
   test:
     name: Windows
@@ -56,6 +68,8 @@ jobs:
       (needs.select.result != 'success' || needs.select.outputs.directories != '')
     uses: ./.github/workflows/windows-tests.yml
     with:
+      # Without the basstler suite, one shard stays well within its time limit.
+      one-shard: ${{ needs.select.outputs.one_shard == 'true' }}
       # The choice of the Linux tests, in tests.yml: the suites the changes since the base
       # can affect, or every suite with the full-tests label.
       selection: >-

@@ -38,9 +38,46 @@ class GitVariable(EnvironmentVariable):
     Followed by an entry's index, names the variable holding that entry's value.
     """
 
+    CONFIGURATION_PARAMETERS = "GIT_CONFIG_PARAMETERS"
+    """
+    The settings git puts in force on top of every configuration file, each written
+    ``'key=value'`` with a space between them.
+    """
+
+    DIRECTORY = "GIT_DIR"
+    """
+    The git directory to use, in place of the one found from the current directory.
+    """
+
+    COMMON_DIRECTORY = "GIT_COMMON_DIR"
+    """
+    The git directory a repository's worktrees share, in place of the one
+    :attr:`DIRECTORY` names.
+    """
+
+    HTTP_LOW_SPEED_LIMIT = "GIT_HTTP_LOW_SPEED_LIMIT"
+    """
+    The bytes per second below which git counts a web server as too slow.
+    """
+
+    HTTP_LOW_SPEED_TIME = "GIT_HTTP_LOW_SPEED_TIME"
+    """
+    How many seconds git waits for a web server that is too slow.
+    """
+
+    ASSUME_DIFFERENT_OWNER = "GIT_TEST_ASSUME_DIFFERENT_OWNER"
+    """
+    Makes git take every repository for another user's, for tests.
+    """
+
     TRACE = "GIT_TRACE"
     """
     The file git logs each of its own runs to.
+    """
+
+    TRACE_PROGRAMS = "GIT_TRACE2"
+    """
+    The file git notes the start and the end of each of its programs in.
     """
 
     COMMITTER_DATE = "GIT_COMMITTER_DATE"

@@ -1,7 +1,7 @@
 """
-Keep the clone's review comments in its personal notes: by default collect those of the
-pull requests updated since the last collection that no resolve read since, as a
-session-start hook; or save and print one pull request's, for the session reading them.
+Keep the clone's review threads, reviews and pull request comments in its personal
+notes: by default, as a session-start hook, those of pull requests updated since the
+last collection that no resolve read since; or save and print one pull request's.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.review_comments
@@ -23,7 +23,6 @@ from basstler.github.repository import PullRequestReference
 from basstler.locations import ClaudeCodeVariable
 from basstler.review_comments.collection import ReviewCommentCollection
 from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
-from basstler.review_comments.records import PullRequestReviewRecord
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.readers import ReadSource
 
@@ -40,47 +39,56 @@ The commands: collecting by default, and saving one pull request's comments.
 """
 
 
-def clone_notes(github: GitHubRestClient) -> ReviewCommentNotes:
+def clone_collection(github: GitHubRestClient) -> ReviewCommentCollection:
     """
-    :param github: Reads who can read the clone's repository and its notes repository.
-    :return: The review comments of the clone the session works in.
+    :param github: Reads the clone's repository and who can read it.
+    :return: What reads the pull requests of the clone the session works in, and saves
+        what was said on them in its notes.
     """
-    project_root = Path(
-        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+    notes = ReviewCommentNotes.from_clone(
+        project_root=Path(
+            os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+        ),
+        environment=os.environ,
+        github=github,
     )
-    return ReviewCommentNotes.from_clone(
-        project_root=project_root, environment=os.environ, github=github
+    return ReviewCommentCollection(
+        notes=notes,
+        pull_request_source=ReadSource.detect().reader(
+            upstream_repository=notes.repository, fork_owner=notes.repository.owner
+        ),
+        github=github,
     )
 
 
 @app.default
 def collect() -> StackExitCode:
     """
-    Collect the review comments the clone's repository gained since the last collection.
+    Collect the review threads, reviews and comments of the pull requests updated in the
+    clone's repository since the last collection.
 
     :return: :attr:`StackExitCode.SUCCESS`, also when nothing could be collected: the
         line printed says why.
     """
     github = GitHubRestClient()
     if github.found_credential is None:
-        logger.info("Review comments were not collected: no GitHub token is available.")
+        logger.info(
+            "Review threads, reviews and comments were not collected: no GitHub token "
+            "is available."
+        )
         return StackExitCode.SUCCESS
-    notes = clone_notes(github)
-    collected = ReviewCommentCollection(
-        notes=notes,
-        pull_request_source=ReadSource.detect().reader(
-            upstream_repository=notes.repository, fork_owner=notes.repository.owner
-        ),
-        github=github,
-    ).collect(now=datetime.now(UTC))
+    collected = clone_collection(github).collect(now=datetime.now(UTC))
     if collected is None:
-        logger.info("Review comments were not collected: there are no personal notes.")
+        logger.info(
+            "Review threads, reviews and comments were not collected: there are no "
+            "personal notes."
+        )
         return StackExitCode.SUCCESS
     if collected:
         numbers = ", ".join(f"#{pull_request.number}" for pull_request in collected)
         logger.info(
-            f"Collected the review comments of {numbers} and pushed them to the "
-            "personal-notes branch."
+            f"Collected the review threads, reviews and comments of {numbers} and "
+            "pushed them to the personal-notes branch."
         )
     return StackExitCode.SUCCESS
 
@@ -88,20 +96,18 @@ def collect() -> StackExitCode:
 @app.command
 def save(*, pull_request: int) -> StackExitCode:
     """
-    Save and print the review threads of one of the clone's own pull requests.
+    Save and print what was said on one of the clone's own pull requests: its review
+    threads, its reviews and the comments on it.
 
     :param pull_request: The pull request's number on the clone's repository.
     :return: :attr:`StackExitCode.SUCCESS`.
     """
-    notes = clone_notes(GitHubRestClient())
-    reader = ReadSource.detect().reader(
-        upstream_repository=notes.repository, fork_owner=notes.repository.owner
-    )
-    record = PullRequestReviewRecord.from_threads(
+    collection = clone_collection(GitHubRestClient())
+    notes = collection.notes
+    record = collection.read_record(
         pull_request=PullRequestReference(
             repository=notes.repository, number=pull_request
         ),
-        threads=reader.read_review_threads(pull_request_number=pull_request),
         read_at=datetime.now(UTC),
     )
     notes.save(write=ReviewCommentWrite(records=(record,)))

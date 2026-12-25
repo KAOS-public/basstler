@@ -6,11 +6,17 @@ resolving it through a plans directory.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from basstler.github.pull_request_state import LiveState
+from basstler.github.pull_request_state import (
+    LivePullRequests,
+    LiveState,
+    PullRequestRecord,
+)
 from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.states import RestPullRequestState
 from basstler.plan.dependencies import (
     DependencyReference,
     DependencyResolver,
@@ -22,7 +28,8 @@ from basstler.plan.dependencies import (
     UnresolvedDependency,
     UnverifiedDependency,
 )
-from basstler.plan.model import ManifestKey, PlanManifest
+from basstler.plan.model import ItemStatus, ManifestKey, PlanManifest
+from basstler.plan.structure import Plan
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
@@ -34,6 +41,7 @@ from basstler_testing.fixture_plans import (
     foreign_reference,
     whole_plan_reference,
 )
+from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
     DeferringPlanItem,
@@ -297,6 +305,32 @@ def test_the_resolver_names_the_pull_request_of_every_item_of_a_plan_depended_on
     ]
 
 
+def test_classifying_fills_in_the_pull_request_of_an_item_of_another_plan():
+    """
+    The item depended on holds its pull request and what GitHub answered for it, as the
+    plan's own items do.
+    """
+    plan_directory = PlanDirectory(directory=DatasetLocation.PLANS)
+    resolver = DependencyResolver(
+        plan=plan_directory.plan(plan_id=FixturePlanId.EXPERIMENT),
+        plan_directory=plan_directory,
+    )
+    dependency = resolver.resolve(
+        dependency_identifier=foreign_reference(ForeignItemId.READY)
+    )
+    [reference] = dependency.pull_request_references
+    record = PullRequestRecord(state=RestPullRequestState.OPEN)
+    resolver.classify_live_states(
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository={
+                reference.repository: {str(reference.number): record}
+            }
+        )
+    )
+    assert dependency.item.pull_request_reference == reference
+    assert dependency.item.pull_request_record is record
+
+
 # %% deferred dependencies
 
 
@@ -331,6 +365,39 @@ def test_an_unresolved_dependency_is_not_deferred():
         ).is_deferred
         is False
     )
+
+
+# %% a whole plan once an item landed
+
+DEFERRED_ITEM = manifest_item("a", status=ItemStatus.DEFERRED.value)
+"""
+An item its plan put off.
+"""
+
+
+@pytest.mark.parametrize(
+    ("items", "landed_item_count", "is_ready"),
+    [
+        pytest.param([], 0, False, id="never held an item"),
+        pytest.param([], 1, True, id="its one item landed before"),
+        pytest.param([DEFERRED_ITEM], 0, False, id="wholly deferred"),
+        pytest.param([DEFERRED_ITEM], 1, True, id="deferred after one landed"),
+    ],
+)
+def test_a_plan_without_an_item_left_to_deliver_is_ready_only_after_one_landed(
+    items: list[dict[str, Any]], landed_item_count: int, is_ready: bool
+):
+    """
+    No landing of another plan's item changes what such a plan delivered.
+    """
+    plan = Plan.from_mapping(
+        data=minimal_plan(items=items, landed_item_count=landed_item_count)
+    )
+    dependency = PlanDependency(reference=PlanReference(plan_id=plan.id), plan=plan)
+    landed = ItemReference(
+        item_identifier=ForeignItemId.NOT_STARTED, plan_id=FixturePlanId.OTHER
+    )
+    assert dependency.is_ready_once_landed(landed=landed) is is_ready
 
 
 # %% references into another repository's notes - parsing

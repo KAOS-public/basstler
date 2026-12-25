@@ -14,7 +14,7 @@ from basstler.git.commit_range import FileVersions
 from basstler.review_triage.definitions import DefinitionIndex, SourceDefinitions
 from basstler.text_file import TextFile
 
-from basstler.locations import PathEnumeration
+from basstler.locations import FileSuffix, PathEnumeration
 
 from basstler_testing.constants.paths import DatasetLocation
 
@@ -28,19 +28,59 @@ class FileSample(StrEnum):
 
     BEHAVIOUR_CHANGED = "behaviour-changed"
     CODE_REFORMATTED = "code-reformatted"
+    CONDITIONAL_IMPORT_MOVED = "conditional-import-moved"
     DOCSTRING_REFLOWED = "docstring-reflowed"
     DOCSTRING_REWORDED = "docstring-reworded"
     DOCUMENTATION_IMPORT_MOVED = "documentation-import-moved"
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
     DOCUMENTATION_RENAMED = "documentation-renamed"
+    EXPORTED_IMPORT_REMOVED = "exported-import-removed"
+    GUARDED_IMPORT_REMOVED = "guarded-import-removed"
     IDENTIFIER_RENAMED = "identifier-renamed"
+    IMPORT_HIDING_BUILTIN_ADDED = "import-hiding-builtin-added"
+    IMPORT_HIDING_DEFINITION_ADDED = "import-hiding-definition-added"
+    IMPORT_MOVED_ABOVE_CLASS_DOCSTRING = "import-moved-above-class-docstring"
+    IMPORT_MOVED_ABOVE_DOCSTRING = "import-moved-above-docstring"
+    IMPORT_MOVED_ABOVE_FUTURE = "import-moved-above-future"
+    IMPORT_MOVED_BELOW_CALL = "import-moved-below-call"
+    IMPORT_MOVED_BELOW_USE = "import-moved-below-use"
+    IMPORT_MOVED_BETWEEN_ASSIGNMENTS = "import-moved-between-assignments"
+    IMPORT_MOVED_BETWEEN_LOCAL_NAMES = "import-moved-between-local-names"
+    IMPORT_MOVED_INTO_CONDITION = "import-moved-into-condition"
+    IMPORT_MOVED_PAST_ASSIGNMENT = "import-moved-past-assignment"
+    IMPORT_MOVED_PAST_UNRELATED_CODE = "import-moved-past-unrelated-code"
+    IMPORT_OF_ASSIGNED_NAME_MOVED_OUT_OF_CONDITION = (
+        "import-of-assigned-name-moved-out-of-condition"
+    )
+    IMPORT_REPLACING_ASSIGNMENT_REMOVED = "import-replacing-assignment-removed"
     IMPORT_SOURCE_CHANGED = "import-source-changed"
     IMPORTS_REORDERED = "imports-reordered"
     MODULE_DOCUMENTATION_AND_CODE_CHANGED = "module-documentation-and-code-changed"
     MODULE_DOCUMENTATION_REWORDED = "module-documentation-reworded"
+    REEXPORT_REMOVED = "reexport-removed"
     RELATIVE_IMPORT_MOVED = "relative-import-moved"
+    REPEATED_IMPORT_ADDED_ABOVE_CALL = "repeated-import-added-above-call"
+    REPEATED_IMPORT_ADDED_ABOVE_USE = "repeated-import-added-above-use"
+    REPEATED_IMPORT_MOVED_ABOVE_USE = "repeated-import-moved-above-use"
+    SAME_NAME_IMPORTS_SWAPPED = "same-name-imports-swapped"
+    STAR_AND_NAMED_IMPORT_SWAPPED = "star-and-named-import-swapped"
+    STAR_IMPORTS_SWAPPED = "star-imports-swapped"
+    STAR_IMPORT_ADDED_AFTER_DEFINITION = "star-import-added-after-definition"
+    STAR_IMPORT_ADDED_AFTER_NAMED = "star-import-added-after-named"
+    STAR_IMPORT_KEPT = "star-import-kept"
+    STAR_IMPORT_MOVED_PAST_DEFINITION = "star-import-moved-past-definition"
+    STAR_IMPORT_REPLACED_BY_NAMED = "star-import-replaced-by-named"
     STRING_LITERAL_RENAMED = "string-literal-renamed"
+    SUBMODULE_IMPORTS_REORDERED = "submodule-imports-reordered"
+    SUBMODULE_IMPORT_ALIASED = "submodule-import-aliased"
+    SUPPRESSED_IMPORT_MOVED_OUT = "suppressed-import-moved-out"
     TEMPLATE_RENAMED = "template-renamed"
+    UNREAD_IMPORT_MOVED_OUT_OF_CONDITION = "unread-import-moved-out-of-condition"
+    UNREAD_IMPORT_MOVED_OUT_OF_ELSE = "unread-import-moved-out-of-else"
+    UNREAD_IMPORT_MOVED_OUT_OF_FINALLY_TRY = "unread-import-moved-out-of-finally-try"
+    UNREAD_IMPORT_MOVED_OUT_OF_HANDLER = "unread-import-moved-out-of-handler"
+    UNUSED_IMPORT_REMOVED = "unused-import-removed"
+    USED_IMPORT_REMOVED = "used-import-removed"
 
     @property
     def directory(self) -> Path:
@@ -52,12 +92,14 @@ class FileSample(StrEnum):
     def change(self) -> FileVersions:
         """
         :return: The change from the base to the head version, at a path with their
-            suffix.
+            suffix, ``.txt`` aside: a Python file ruff would refuse ends in ``.py.txt``.
         """
         base = next(self.directory.glob("base.*"))
         head = next(self.directory.glob("head.*"))
         return FileVersions(
-            path=PurePosixPath(f"sample{base.suffix}"),
+            path=PurePosixPath(
+                f"sample{PurePosixPath(base.name.removesuffix(FileSuffix.TEXT)).suffix}"
+            ),
             base_text=TextFile(path=base).read(),
             head_text=TextFile(path=head).read(),
         )

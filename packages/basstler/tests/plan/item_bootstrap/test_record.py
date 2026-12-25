@@ -6,12 +6,14 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.plan.dependencies import ItemReference
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.item_bootstrap.exceptions import (
     IncompleteNewItemError,
     PlanSaveRefusedError,
     UnknownPlanError,
 )
+from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 from basstler.plan.model import (
     ItemStatus,
@@ -29,8 +31,10 @@ from basstler_testing.scratch_repository import ScratchRepository
 from .bootstrap_scenario import (
     EXISTING_ITEM,
     NEW_ITEM,
+    PLAN_IDENTIFIER,
     PLAN_MANIFEST,
     PLAN_ROADMAP,
+    SECOND_ITEM,
     an_entry_over_the_length_limit,
     manifest_line,
     published_items,
@@ -245,6 +249,121 @@ def test_recording_an_existing_item_sets_its_difficulty(
         manifest_line(ManifestKey.DIFFICULTY, ItemDifficulty.MECHANICAL.value)
         in published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
     )
+
+
+def test_recording_an_existing_item_replaces_its_dependencies(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The dependencies an item is recorded with are the only ones its entry holds.
+    """
+    record_request(
+        bootstrap_repository,
+        depends_on=[ItemReference(item_identifier=SECOND_ITEM)],
+    ).record(project_root=bootstrap_repository.project_root)
+    record_request(
+        bootstrap_repository,
+        item_identifier=NEW_ITEM,
+        title="A brand new item",
+        track="a-track",
+        kind=WorkKind.FEATURE,
+    ).record(project_root=bootstrap_repository.project_root)
+    replacement = ItemReference(item_identifier=NEW_ITEM)
+
+    record_request(bootstrap_repository, depends_on=[replacement]).record(
+        project_root=bootstrap_repository.project_root
+    )
+
+    assert published_items(bootstrap_repository)[EXISTING_ITEM][
+        ManifestKey.DEPENDS_ON.key
+    ] == [replacement.text]
+
+
+def test_a_dependency_named_twice_is_written_and_reported_once(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The report names the dependencies the item has afterwards, so one that was replaced
+    is seen to be gone.
+    """
+    dependency = ItemReference(item_identifier=SECOND_ITEM)
+
+    report = record_request(
+        bootstrap_repository, depends_on=[dependency, dependency]
+    ).record(project_root=bootstrap_repository.project_root)
+
+    written = published_items(bootstrap_repository)[EXISTING_ITEM][
+        ManifestKey.DEPENDS_ON.key
+    ]
+    assert written == [dependency.text]
+    assert report.to_json()[ManifestKey.DEPENDS_ON.key] == written
+
+
+def test_the_report_leaves_out_a_dependency_the_save_dropped_as_landed(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A save drops a dependency on an item that landed, and the report names the
+    dependencies the saved entry holds.
+    """
+    bootstrap_repository.update_notes_branch_file(
+        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=PLAN_IDENTIFIER
+        ),
+        content=ManifestText.from_text(manifest_text=PLAN_MANIFEST).set_item_fields(
+            plan_identifier=PLAN_IDENTIFIER,
+            item_identifier=SECOND_ITEM,
+            values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value},
+        ),
+    )
+
+    report = record_request(
+        bootstrap_repository,
+        depends_on=[ItemReference(item_identifier=SECOND_ITEM)],
+    ).record(project_root=bootstrap_repository.project_root)
+
+    saved = published_items(bootstrap_repository)[EXISTING_ITEM][
+        ManifestKey.DEPENDS_ON.key
+    ]
+    assert saved == []
+    assert report.to_json()[ManifestKey.DEPENDS_ON.key] == saved
+
+
+def test_recording_an_item_as_done_reports_no_dependencies(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The save removes an item that landed, so no saved entry holds dependencies to
+    report.
+    """
+    report = record_request(
+        bootstrap_repository,
+        status=ItemStatus.DONE,
+        depends_on=[ItemReference(item_identifier=SECOND_ITEM)],
+    ).record(project_root=bootstrap_repository.project_root)
+
+    assert EXISTING_ITEM not in published_items(bootstrap_repository)
+    assert report.depends_on is None
+
+
+def test_recording_without_dependencies_leaves_the_items_dependencies(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    Recording an item without naming dependencies leaves the ones it has.
+    """
+    dependency = ItemReference(item_identifier=SECOND_ITEM)
+    record_request(bootstrap_repository, depends_on=[dependency]).record(
+        project_root=bootstrap_repository.project_root
+    )
+
+    record_request(bootstrap_repository).record(
+        project_root=bootstrap_repository.project_root
+    )
+
+    assert published_items(bootstrap_repository)[EXISTING_ITEM][
+        ManifestKey.DEPENDS_ON.key
+    ] == [dependency.text]
 
 
 def test_recording_a_new_item_writes_its_sources(

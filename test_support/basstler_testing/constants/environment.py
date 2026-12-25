@@ -111,6 +111,16 @@ class ConfigurationVariable(StrEnum):
     How long a caller waits for an install another process holds the lock for.
     """
 
+    PUSH_WAIT_SECONDS = "BASSTLER_PUSH_WAIT_SECONDS"
+    """
+    How long a save waits before it repeats a push refused by an unmoved notes branch.
+    """
+
+    SAVE_ATTEMPTS = "SAVE_ATTEMPTS"
+    """
+    How many pushes a save makes before it gives up.
+    """
+
     PYTHON_REQUIREMENT = "BASSTLER_PYTHON_REQUIREMENT"
     """
     The interpreters the package supports.
@@ -200,6 +210,17 @@ class TemporaryDirectoryVariable(EnvironmentVariable):
     """
 
 
+class ColourVariable(EnvironmentVariable):
+    """
+    The variables that make a program colour what it prints.
+    """
+
+    FORCE_COLOUR = "FORCE_COLOR"
+    """
+    Colours it even where no terminal reads it.
+    """
+
+
 class SearchPathVariable(EnvironmentVariable):
     """
     The search-path variables a test sets or reads for a subprocess.
@@ -226,6 +247,11 @@ class FileMode(IntEnum):
     A directory everyone can list and enter but no one can add to or delete from.
     """
 
+    READ_ONLY_FILE = 0o444
+    """
+    A file everyone can read but no one can write to.
+    """
+
 
 class InterpreterName(StrEnum):
     """
@@ -242,6 +268,11 @@ class InterpreterName(StrEnum):
 class InterpreterVariable(StrEnum):
     """
     Variables the Python interpreter reads when it starts.
+    """
+
+    STREAM_ENCODING = "PYTHONIOENCODING"
+    """
+    The encoding an interpreter reads and writes its standard streams in.
     """
 
     HASH_SEED = "PYTHONHASHSEED"
@@ -263,6 +294,66 @@ class MeanwhileHookVariable(StrEnum):
     COMMAND = "MEANWHILE_COMMAND"
     """
     The git command it runs, its words separated by spaces.
+    """
+
+
+class AnotherSessionStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git_with_another_session.sh`` reads.
+    """
+
+    NOTES_BRANCH = "NOTES_BRANCH_OF_ANOTHER_SESSION"
+    """
+    The notes branch the other session fetches from ``origin``.
+    """
+
+    FETCHED_NOTES_REFERENCE = "FETCHED_NOTES_REFERENCE"
+    """
+    The reference every session of the clone fetches it into.
+    """
+
+
+class FailingFetchStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git_failing_one_fetch.sh`` reads.
+    """
+
+    FAILING_FETCH = "FAILING_FETCH"
+    """
+    Which fetch from ``origin`` fails, counted from one.
+    """
+
+    FETCH_COUNT_FILE = "FETCH_COUNT_FILE"
+    """
+    The file the stub keeps the number of those fetches in.
+    """
+
+
+class SilentRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-silent.sh`` reads.
+    """
+
+    CALL_LOG = "SILENT_REMOTE_CALL_LOG"
+    """
+    The file the stub adds a line to each time git asks the remote: how many seconds git
+    lets a web server send nothing, or ``without a limit``.
+    """
+
+    REASON = "SILENT_REMOTE_REASON"
+    """
+    Why git gave up on the remote, in git's words.
+    """
+
+
+class LingeringRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-lingering.sh`` reads.
+    """
+
+    PROCESS_ENDED = "LINGERING_PROCESS_ENDED"
+    """
+    The file the process the stub leaves behind creates when it ends.
     """
 
 
@@ -288,6 +379,17 @@ class ShellExitStatus(IntEnum):
     """
 
 
+class SessionStartStepVariable(StrEnum):
+    """
+    The environment variables the session-start steps of the tests read.
+    """
+
+    CHECKED_FILE = "BASSTLER_TESTING_CHECKED_FILE"
+    """
+    The file a check says whether it is there.
+    """
+
+
 class CheckSetupStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/check_setup_fails.sh`` reads.
@@ -301,6 +403,17 @@ class CheckSetupStubVariable(StrEnum):
     STATUS = "STUB_CHECK_SETUP_STATUS"
     """
     The status the stub exits with.
+    """
+
+
+class GitStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/old_git.sh`` reads.
+    """
+
+    GIT = "STUB_GIT"
+    """
+    The git each run is handed to.
     """
 
 

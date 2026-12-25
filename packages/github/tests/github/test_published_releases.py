@@ -12,6 +12,7 @@ import pytest
 
 from basstler.git.commands import GitCommandRunner
 from basstler.github.release_version import (
+    InstalledBuild,
     PublishedReleases,
     ReleaseVersion,
     SharedPublishedReleases,
@@ -117,6 +118,69 @@ def test_an_installed_release_is_behind_only_when_an_older_release(
 ):
     """An installed release is behind only when an older release."""
     assert published.is_ahead_of(installed=installed) is behind
+
+
+# %% an installed build that may lack it
+
+
+@pytest.mark.parametrize(
+    ("version", "missing"),
+    [
+        ("1.10.0.dev2+gabc123", ReleaseVersion(major=1, minor=10, patch=0)),
+        ("1.10.1.dev2+gabc123", None),
+        ("0.0.1.dev1+gabc123", ReleaseVersion(major=1, minor=10, patch=0)),
+        ("0.1.dev2+gabc123", ReleaseVersion(major=1, minor=10, patch=0)),
+        ("1.11.0rc1", ReleaseVersion(major=1, minor=10, patch=0)),
+    ],
+    ids=[
+        "made before the latest release",
+        "made after the latest release",
+        "of a clone without tags",
+        "of a clone without tags, in two numbers",
+        "naming no release",
+    ],
+)
+def test_a_build_lacks_the_latest_release_unless_its_version_tells_it_does_not(
+    published: PublishedReleases, version: str, missing: ReleaseVersion | None
+):
+    """
+    A build between two releases names the one it comes before.
+    """
+    assert published.latest_not_in(build=InstalledBuild(version=version)) == missing
+
+
+def test_a_build_lacks_nothing_where_nothing_is_released(tmp_path: Path):
+    """
+    Without a release there is none a build could be older than.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    unreleased = PublishedReleases(git=git, remote=str(tmp_path))
+
+    assert (
+        unreleased.latest_not_in(build=InstalledBuild(version="1.10.0.dev2+gabc123"))
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    ("version", "upcoming"),
+    [
+        ("1.10.1.dev2+gabc123", ReleaseVersion(major=1, minor=10, patch=1)),
+        ("1.10.1", ReleaseVersion(major=1, minor=10, patch=1)),
+        ("0.1.dev2+gabc123", ReleaseVersion(major=0, minor=1, patch=0)),
+        ("1.11.0rc1", None),
+        ("1.11.0rc1.dev2+gabc123", None),
+        ("1.10.0+local", None),
+    ],
+)
+def test_the_release_a_build_was_made_on_the_way_to(
+    version: str, upcoming: ReleaseVersion | None
+):
+    """
+    A release candidate and a build with a suffix of its own name no such release.
+    """
+    assert InstalledBuild(version=version).upcoming_release == upcoming
 
 
 # %% the installed release

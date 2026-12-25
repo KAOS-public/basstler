@@ -128,13 +128,21 @@ class StackUpstreamCheck(SetupCheck):
                 detail=f"named in {personal_file.as_posix()} on "
                 f"'{notes.branch.location.branch}'",
             )
+        configure_command = (
+            f"{Path(sys.executable).as_posix()} -m {steps.__name__} "
+            f"{SetupCommand.CONFIGURE_UPSTREAM} {SetupCommandOption.REPOSITORY} "
+            "<owner>/<name>"
+        )
+        if clone.requires_upstream:
+            return CheckResult(
+                status=CheckStatus.NEEDS_SETUP,
+                detail="no upstream named, which /upstream-reviews needs - run: "
+                f"{configure_command}",
+            )
         return CheckResult(
             status=CheckStatus.INFORMATIONAL,
             detail="no upstream named - the stack pass follows the clone's own remote; "
-            "only /upstream-reviews needs one, set with: "
-            f"{Path(sys.executable).as_posix()} -m {steps.__name__} "
-            f"{SetupCommand.CONFIGURE_UPSTREAM} {SetupCommandOption.REPOSITORY} "
-            "<owner>/<name>",
+            f"only /upstream-reviews needs one, set with: {configure_command}",
         )
 
     @staticmethod
@@ -157,7 +165,7 @@ class StackUpstreamCheck(SetupCheck):
 class UpstreamReviewsActionCheck(SetupCheck):
     """
     The fork's upstream-reviews Action, where it is installed, runs the session's
-    release.
+    release or a newer one.
     """
 
     @classproperty
@@ -199,10 +207,10 @@ class UpstreamReviewsActionCheck(SetupCheck):
             f"{ActionBranch.install_module_options(branch_or_tag=branch_or_tag)}"
         )
         match state:
-            case InstallationState.CURRENT:
+            case InstallationState.CURRENT | InstallationState.NEWER:
                 return CheckResult(
                     status=CheckStatus.OK,
-                    detail=f"'{fork}' runs basstler {branch_or_tag}'s Action on "
+                    detail=f"'{fork}' runs basstler {installed}'s Action on "
                     f"{branch.name}",
                 )
             case InstallationState.STALE:

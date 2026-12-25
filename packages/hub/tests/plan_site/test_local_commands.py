@@ -135,6 +135,45 @@ def test_opening_the_site_opens_its_address_in_the_browser(
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
+def test_opening_the_site_opens_the_port_the_installed_service_serves(
+    systemctl_log: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    ``install-service`` names ``open`` without a port, whichever port it was given.
+    """
+    monkeypatch.setenv(
+        UserDirectoryVariable.CONFIGURATION_HOME.variable, str(tmp_path / "config")
+    )
+    monkeypatch.setenv(UserDirectoryVariable.DATA_HOME.variable, str(tmp_path / "data"))
+    monkeypatch.chdir(tmp_path)
+    settings = ServeSettings(port=free_port())
+    install_service(settings=settings)
+    opened = []
+    monkeypatch.setattr(webbrowser, "open", opened.append)
+
+    plan_site_app([LocalSiteCommand.OPEN], result_action="return_value")
+
+    assert opened == [LocalSiteServer.url_on_port(port=settings.port)]
+
+
+def test_opening_the_site_with_no_service_opens_the_port_serve_uses_by_default(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A site served by hand is opened where ``serve`` serves it unless told otherwise.
+    """
+    monkeypatch.setenv(
+        UserDirectoryVariable.CONFIGURATION_HOME.variable, str(tmp_path / "config")
+    )
+    opened = []
+    monkeypatch.setattr(webbrowser, "open", opened.append)
+
+    plan_site_app([LocalSiteCommand.OPEN], result_action="return_value")
+
+    assert opened == [LocalSiteServer.url_on_port(port=ServeSettings().port)]
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
 def test_installing_on_a_port_another_server_holds_is_refused(
     systemctl_log: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
@@ -235,6 +274,27 @@ def test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings(
         search_path=older.search_path,
         release=session_release,
     )
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_running_service_moves_to_this_release_while_it_holds_its_own_port(
+    systemctl_log: Path, user_configuration: Path, session_release: ReleaseVersion
+):
+    """
+    The port the running service holds is freed by its restart, so it is no reason to
+    refuse the move.
+    """
+    with socket.socket() as holder:
+        holder.bind((LocalSiteServer.loopback_address, 0))
+        holder.listen()
+        SystemdUserService.from_current_user(
+            command=ServeSettings(port=holder.getsockname()[1]).service_command(),
+            release=ReleaseVersion(major=4, minor=7, patch=0),
+        ).install()
+
+        update_service()
+
+    assert SystemdUserService.installed_for_current_user().release == session_release
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE

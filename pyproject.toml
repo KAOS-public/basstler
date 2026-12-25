@@ -124,5 +124,10 @@ pythonpath = ["test_support"]
 [tool.krrood.check]
 # The code samples the rule checkers are tested on break the rules on purpose.
 exclude = ["^test_support/basstler_testing/dataset/"]
-# basstler imports typing constructs from typing: typing_extensions is no dependency.
-disabled-rules = ["TypeHintsRules.BUILTIN_GENERICS"]
+disabled-rules = [
+    # basstler imports typing constructs from typing: typing_extensions is no dependency.
+    "TypeHintsRules.BUILTIN_GENERICS",
+    # krrood counts only pytest's test modules as tests, not the helpers in test_support;
+    # ruff's S101 keeps assert out of everything else, test_support excepted.
+    "ExceptionModellingRules.NO_ASSERT_OUTSIDE_TESTS",
+]

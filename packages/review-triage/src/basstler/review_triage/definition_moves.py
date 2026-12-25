@@ -325,11 +325,12 @@ class DefinitionMoveComparison(FileJudgment):
         """
         base_names = {
             binding.bound_name
-            for binding in base_rest.imports(renames=renames).bindings
+            for binding in base_rest.name_bindings(renames=renames).bindings
+            if binding.source is not None
         }
-        for binding in head_rest.import_bindings.bindings:
+        for binding in head_rest.name_bindings_as_written.bindings:
             name = binding.bound_name
-            if name in base_names:
+            if binding.source is None or name in base_names:
                 continue
             allowed = {
                 definition.new_path.text
@@ -338,7 +339,9 @@ class DefinitionMoveComparison(FileJudgment):
             }
             for definition in arriving:
                 source = definition.source
-                allowed |= source.imports(renames=renames).sources_of(bound_name=name)
+                allowed |= source.name_bindings(renames=renames).sources_of(
+                    bound_name=name
+                )
                 if name in source.defined_names:
                     allowed.add(
                         renames.renamed_identifier(

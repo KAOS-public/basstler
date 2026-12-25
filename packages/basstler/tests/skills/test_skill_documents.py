@@ -24,6 +24,7 @@ from basstler.locations import (
     PackageLocation,
     PluginLocation,
 )
+from basstler.plan.item_bootstrap.commands import CheckCommand
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -34,6 +35,7 @@ from basstler.regular_expression import (
     Wildcard,
 )
 
+from basstler_testing.script_runner import empty_repository
 from basstler_testing.constants.paths import RepositoryLocation, SkillDirectory
 from basstler_testing.skill_reading import SkillReading
 from basstler_testing.constants.patterns import (
@@ -278,27 +280,28 @@ class ShellConfiguration:
             RepositoryLocation.HOOKS
             / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name
         )
-        result = subprocess.run(
-            Bash.locate(environment=os.environ).command(
-                "-c",
-                f'source "{configuration}" >/dev/null 2>&1; '
-                'for name in $(compgen -v); do printf "%s\\0%s\\0" "$name" "${!name}"; done',
-            ),
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-            cwd=RepositoryLocation.ROOT,
-        )
-        functions = subprocess.run(
-            Bash.locate(environment=os.environ).command(
-                "-c",
-                f'source "{configuration}" >/dev/null 2>&1; compgen -A function',
-            ),
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-            cwd=RepositoryLocation.ROOT,
-        )
+        with empty_repository() as project_root:
+            result = subprocess.run(
+                Bash.locate(environment=os.environ).command(
+                    "-c",
+                    f'source "{configuration}" >/dev/null 2>&1; '
+                    'for name in $(compgen -v); do printf "%s\\0%s\\0" "$name" "${!name}"; done',
+                ),
+                capture_output=True,
+                encoding="utf-8",
+                check=True,
+                cwd=project_root,
+            )
+            functions = subprocess.run(
+                Bash.locate(environment=os.environ).command(
+                    "-c",
+                    f'source "{configuration}" >/dev/null 2>&1; compgen -A function',
+                ),
+                capture_output=True,
+                encoding="utf-8",
+                check=True,
+                cwd=project_root,
+            )
         fields = result.stdout.split("\0")
         return cls(
             variables=dict(zip(fields[0:-1:2], fields[1::2], strict=True)),
@@ -459,6 +462,30 @@ def test_every_skill_links_how_to_run_commands_with_its_plugin_root(
     ]
 
     assert len(mapping_paragraphs) == 1
+
+
+# %% the order of a skill's commands
+
+
+def test_the_kickoff_checks_the_item_before_it_publishes_the_branch() -> None:
+    """
+    An item no edit reaches into is refused while there is no branch to clean up.
+    """
+    kickoff = SkillReading(directory=SkillDirectory.PLAN_ITEM_KICKOFF)
+    check = f"plan.item_bootstrap {CheckCommand.invoked_as}"
+    [bootstrap] = [
+        commands
+        for commands in bash_blocks(kickoff.instructions_path)
+        if "git push" in commands
+    ]
+
+    in_order = [
+        command
+        for line in bootstrap.splitlines()
+        for command in (check, "git checkout", "git push")
+        if command in line
+    ]
+    assert in_order == [check, "git checkout", "git push"]
 
 
 # %% rules scoped to a skill run

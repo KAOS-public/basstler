@@ -206,7 +206,9 @@ class SubclassSubstitutionDetection(RenameSource):
                 or not isinstance(subclass.bases[0], ast.Name)
             ):
                 continue
-            sources = head.import_bindings.sources_of(bound_name=subclass.bases[0].id)
+            sources = head.name_bindings_as_written.sources_of(
+                bound_name=subclass.bases[0].id
+            )
             if len(sources) != 1:
                 continue
             yield SubclassCandidate(

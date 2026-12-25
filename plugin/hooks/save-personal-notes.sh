@@ -21,8 +21,9 @@ set -euo pipefail
 # same-branch-upstream fallback - see fetch_personal_notes_branch in
 # ./resolve-personal-notes-config.sh), so it always writes back to wherever
 # the notes were actually read from, even when that was the fallback remote
-# rather than the resolved one. The remote may be a configured remote's name
-# or a raw git URL - see ./README.md.
+# rather than the resolved one. Where a remote other than origin is named for the
+# notes, they are saved nowhere else (see fetch_notes_to_save there). The remote may
+# be a configured remote's name or a raw git URL - see ./README.md.
 #
 # Extracts only the content between the BEGIN-PERSONAL-NOTES/END-PERSONAL-NOTES
 # markers before pushing - never the header above them, and never the separate
@@ -48,11 +49,7 @@ if [ ! -f "${CLAUDE_LOCAL_MD}" ]; then
   exit 1
 fi
 
-if ! fetch_personal_notes_branch; then
-  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
-  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
-  exit 1
-fi
+fetch_notes_to_save || exit 1
 
 # The commit this checkout last saved notes from without a notes section, so they can
 # be saved again before a session start writes the section. One per worktree.
@@ -63,8 +60,8 @@ if local_instructions_have_section PERSONAL-NOTES; then
   HAS_NOTES_SECTION=1
 fi
 if [ "${HAS_NOTES_SECTION}" = "0" ] \
-    && [ -n "$(git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null)" ] \
-    && [ "$(git rev-parse "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}")" \
+    && [ -n "$(git show "${NOTES_COMMIT}:${NOTES_PATH}" 2>/dev/null)" ] \
+    && [ "$(git rev-parse "${NOTES_COMMIT}:${NOTES_PATH}")" \
       != "$(git rev-parse --verify --quiet "${SAVED_NOTES_REFERENCE}:${NOTES_PATH}")" ]; then
   echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') holds notes" >&2
   echo "that CLAUDE.local.md has no section of, so saving would replace notes this session never read." >&2
@@ -80,6 +77,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
+SESSION_START="$(last_session_start)"
 if [ "${HAS_NOTES_SECTION}" = "1" ]; then
   local_instructions_section PERSONAL-NOTES > "${CONTENT_FILE}"
   merge_saved_notes "${NOTES_PATH}" "${CONTENT_FILE}" replace_local_instructions_section PERSONAL-NOTES
@@ -95,9 +93,7 @@ else
   ' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
 fi
 
-# PERSONAL_NOTES_REFERENCE is shared across worktrees (unlike HEAD/index), so
-# this scratch worktree sees the fetch above.
-add_notes_worktree --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}"
+add_notes_worktree --detach "${SCRATCH_DIR}" "${NOTES_COMMIT}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
 cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
@@ -110,12 +106,10 @@ if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
 fi
 
 commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
-# Push back to ACTIVE_NOTES_REMOTE (wherever the branch was actually read
-# from above), not unconditionally to NOTES_REMOTE, so a save always lands on
-# the same remote the notes came from - see fetch_personal_notes_branch.
-push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+# To ACTIVE_NOTES_REMOTE, where the notes were read from - see fetch_notes_to_save.
+push_edited_text "${SCRATCH_DIR}"
 [ "${HAS_NOTES_SECTION}" = "1" ] \
   || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
-record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
+record_saved_notes "${NOTES_PATH}" "${SESSION_START}" < "${CONTENT_FILE}"
 
 echo "Saved '${NOTES_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
