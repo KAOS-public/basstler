@@ -16,6 +16,7 @@ from basstler.github.repository import HasRepository
 from basstler.github.repository_resources import TypeBinding
 from basstler.plan.dependencies import DependencyResolver
 from basstler.plan.structure import Item
+from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.recommender.dependent_items import DependentItems
 from basstler.recommender.work_task import (
     IssueTask,
@@ -225,10 +226,11 @@ class IssueSource(TaskSource[IssueTask]):
     def issues_to_take_in(self, *, work: RepositoryWork) -> list[AuthoredIssue]:
         """
         :param work: One repository's work.
-        :return: Its open issues, those its plans are tracked in left out.
+        :return: Its open issues, without those a plan is or was tracked in.
         """
         return [
             issue
             for issue in work.open_issues
             if issue.number not in work.tracking_issue_numbers
+            and not issue.title.startswith(NewPlanTrackingIssue.title_start)
         ]
