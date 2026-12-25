@@ -4,6 +4,16 @@
 # remote) the pointer on origin's notes branch session start followed > the
 # zero-config default. See ./README.md.
 
+# path_for_every_program <path>: prints the path. Git Bash translates /c/... for a Windows
+# program unless it holds one of these characters; such a path is printed as Windows
+# spells it, which bash reads too.
+path_for_every_program() {
+  case "${OSTYPE}:$1" in
+    msys*:*[\'\`\[\]]* | cygwin*:*[\'\`\[\]]*) cygpath --mixed -- "$1" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
 # HOOKS_DIR / PLUGIN_ROOT: where this plugin's own files are - derived from this
 # file's own location on disk (${BASH_SOURCE[0]}, which - inside a sourced file -
 # is that file's own path, not the sourcing script's), so every script and
@@ -14,7 +24,7 @@
 # rather than dirname, basename and cut, and asks git once where one answer serves twice.
 # A Windows path separates its parts with either slash; a bare file name has none.
 HOOKS_DIR="${BASH_SOURCE[0]%"${BASH_SOURCE[0]##*[/\\]}"}"
-HOOKS_DIR="$(cd "${HOOKS_DIR:-.}" && pwd)"
+HOOKS_DIR="$(cd "${HOOKS_DIR:-.}" && path_for_every_program "${PWD}")"
 PLUGIN_ROOT="${HOOKS_DIR%/*}"
 PLUGIN_ROOT="${PLUGIN_ROOT:-/}"
 # Exported so a module of the package run from here finds the plugin's scripts
@@ -31,7 +41,7 @@ export MSYS2_ARG_CONV_EXCL="refs/;+refs/"
 # runs in, for a script run by hand. Never derived from this file's location: the
 # plugin lives outside the project it serves.
 PROJECT_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
-PROJECT_ROOT="$(cd "${PROJECT_ROOT}" && pwd)"
+PROJECT_ROOT="$(cd "${PROJECT_ROOT}" && path_for_every_program "${PWD}")"
 # Every answer below is about a git repository, so anywhere else fails closed rather
 # than reporting plausible rows about nothing. The status is
 # basstler.exit_codes.ShellConfigurationExitCode.NOT_IN_REPOSITORY. A hook, which sets
@@ -896,12 +906,13 @@ PLAN_SITE_DISPATCH_WORKFLOW_PATH=".github/workflows/plan-site-dispatch.yml"
 # basstler_package_source below).
 BASSTLER_CHECKOUT=""
 if [ -f "${PLUGIN_ROOT}/../uv.lock" ] && [ -d "${PLUGIN_ROOT}/../packages" ]; then
-  BASSTLER_CHECKOUT="$(cd "${PLUGIN_ROOT}/.." && pwd)"
+  BASSTLER_CHECKOUT="$(cd "${PLUGIN_ROOT}/.." && path_for_every_program "${PWD}")"
   # Every distribution's source, exported so every module a caller runs is that
   # checkout's own, whichever interpreter runs it, and whatever an install
   # elsewhere would resolve to.
+  case "${BASSTLER_CHECKOUT}" in ?:/*) SEARCH_PATH_SEPARATOR=";" ;; *) SEARCH_PATH_SEPARATOR=":" ;; esac
   for BASSTLER_DISTRIBUTION_SOURCE in "${BASSTLER_CHECKOUT}"/packages/*/src; do
-    PYTHONPATH="${BASSTLER_DISTRIBUTION_SOURCE}${PYTHONPATH:+:${PYTHONPATH}}"
+    PYTHONPATH="${BASSTLER_DISTRIBUTION_SOURCE}${PYTHONPATH:+${SEARCH_PATH_SEPARATOR}${PYTHONPATH}}"
   done
   export PYTHONPATH
 fi
@@ -1226,7 +1237,8 @@ tracked_plan_count() {
 
 # BASSTLER_HOME: where the package's environments and anything installed for
 # them live - one per user rather than one per clone.
-BASSTLER_HOME="${BASSTLER_HOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/basstler}"
+BASSTLER_HOME="$(path_for_every_program \
+  "${BASSTLER_HOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/basstler}")"
 # BASSTLER_ENVIRONMENTS_DIRECTORY: holds one package environment per project,
 # so projects on different plugin releases never install over each other.
 BASSTLER_ENVIRONMENTS_DIRECTORY="${BASSTLER_HOME}/environments"
