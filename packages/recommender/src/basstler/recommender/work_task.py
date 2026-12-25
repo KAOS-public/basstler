@@ -214,6 +214,11 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
     pull request stacked on its own, directly or through other items.
     """
 
+    freed_item_count: int = field(default=0, kw_only=True)
+    """
+    How many of them cannot start yet, and can once the task's work lands.
+    """
+
     @classproperty
     def source_name(cls) -> str:
         """

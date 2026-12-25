@@ -150,6 +150,11 @@ class RecommendedTask(LinkedWork):
     How many committed plan items wait on the task's work.
     """
 
+    freed_item_count: int
+    """
+    How many of them cannot start yet, and can once the task's work lands.
+    """
+
     size_bucket: SizeBucket | None
     """
     The policy's size bucket holding the task's work, ``None`` while it is not sized.
@@ -202,6 +207,7 @@ class RecommendedTask(LinkedWork):
             starts_new_work=ranked.starts_new_work,
             was_reviewed=ranked.was_reviewed,
             leverage=ranked.leverage,
+            freed_item_count=ranked.freed_item_count,
             size_bucket=ranked.size_bucket,
             points=ranked.points,
             pull_request_url=ranked.pull_request_url,

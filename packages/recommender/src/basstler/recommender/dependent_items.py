@@ -11,7 +11,11 @@ from itertools import permutations
 
 import rustworkx
 
-from basstler.plan.dependencies import DependencyResolver, ItemReference
+from basstler.plan.dependencies import (
+    Dependency,
+    DependencyResolver,
+    ItemReference,
+)
 from basstler.plan.structure import Item, Plan
 
 # %% the dependents of an item
@@ -38,6 +42,14 @@ class DependentItems:
     set_aside_node_indices: set[int] = field(default_factory=set)
     """
     The indices of the nodes whose item is set aside.
+    """
+
+    dependencies_by_node_index: dict[int, list[Dependency]] = field(
+        default_factory=dict
+    )
+    """
+    What each item depends on, one dependency per entry of its ``depends_on``, by its
+    node's index in :attr:`graph`.
     """
 
     @classmethod
@@ -68,22 +80,54 @@ class DependentItems:
         waiting = rustworkx.ancestors(
             self.graph, self._node_index_of(plan=plan, item=item)
         )
+        return sum(self._is_committed(node_index=index) for index in waiting)
+
+    def count_items_freed_by(self, *, plan: Plan, item: Item) -> int:
+        """
+        :param plan: The plan holding the item.
+        :param item: An item of a plan the graph was built from.
+        :return: How many items not started yet can start only once it lands: it is not
+            ready to build on, all else they depend on is, and they have no blocker.
+        """
+        if item.is_ready_to_unblock_dependents():
+            return 0
+        landed = ItemReference(item_identifier=item.identifier, plan_id=plan.id)
+        waiting = set(
+            self.graph.predecessor_indices(self._node_index_of(plan=plan, item=item))
+        )
         return sum(
-            not self.graph[index].is_effectively_done()
-            and index not in self.set_aside_node_indices
+            self._is_committed(node_index=index)
+            and self.graph[index].is_yet_to_start
+            and not self.graph[index].blockers
+            and all(
+                dependency.is_ready_once_landed(landed=landed)
+                for dependency in self.dependencies_by_node_index[index]
+            )
             for index in waiting
+        )
+
+    def _is_committed(self, *, node_index: int) -> bool:
+        """
+        :param node_index: The index of an item's node.
+        :return: Whether the item is still to be done and not set aside.
+        """
+        return (
+            not self.graph[node_index].is_effectively_done()
+            and node_index not in self.set_aside_node_indices
         )
 
     def _add_dependencies_of(self, *, item: Item, resolver: DependencyResolver) -> None:
         """
-        Record an edge from one item to each item its ``depends_on`` names, every item
-        of a plan it depends on as a whole included.
+        Record what one item depends on, and an edge from it to each item its
+        ``depends_on`` names, every item of a plan it depends on as a whole included.
 
         :param item: An item whose node the graph holds.
         :param resolver: The item's plan with its dependencies resolved.
         """
         item_index = self._node_index_of(plan=resolver.plan, item=item)
-        for dependency in resolver.dependencies_of(item=item):
+        dependencies = resolver.dependencies_of(item=item)
+        self.dependencies_by_node_index[item_index] = dependencies
+        for dependency in dependencies:
             for item_dependency in dependency.item_dependencies:
                 depended_on_index = self._node_index_of(
                     plan=item_dependency.plan, item=item_dependency.item
