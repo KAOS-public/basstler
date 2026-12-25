@@ -34,9 +34,16 @@ from basstler.text_file import TextFile
 
 import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
-from basstler_testing.constants.environment import TemporaryDirectoryVariable
+from basstler_testing.constants.environment import (
+    LingeringRemoteStubVariable,
+    SearchPathVariable,
+    TemporaryDirectoryVariable,
+)
 from basstler_testing.constants.paths import DatasetLocation
-from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.executable_stubs import (
+    NEEDS_SCRIPT_AS_EXECUTABLE,
+    ExecutableStubDirectory,
+)
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
@@ -537,7 +544,7 @@ def test_a_network_command_that_hangs_ends_at_the_timeout(tmp_path: Path) -> Non
     A network command that hangs ends at the timeout.
     """
     git = GitCommandRunner(
-        working_directory=tmp_path, network_timeout=timedelta(seconds=0.5)
+        working_directory=tmp_path, silence_limit=timedelta(seconds=0.5)
     )
     git.run("init", "--quiet")
 
@@ -572,7 +579,7 @@ def test_a_fetch_behind_a_configuration_option_ends_at_the_timeout(
     A fetch behind a configuration option ends at the timeout.
     """
     git = GitCommandRunner(
-        working_directory=tmp_path, network_timeout=timedelta(seconds=0.5)
+        working_directory=tmp_path, silence_limit=timedelta(seconds=0.5)
     )
     git.run("init", "--quiet")
 
@@ -591,7 +598,7 @@ def test_a_local_command_is_not_given_the_network_timeout(tmp_path: Path) -> Non
     """
     A local command is not given the network timeout.
     """
-    git = GitCommandRunner(working_directory=tmp_path, network_timeout=timedelta(0))
+    git = GitCommandRunner(working_directory=tmp_path, silence_limit=timedelta(0))
 
     assert git.attempt("init", "--quiet").succeeded
 
@@ -604,7 +611,7 @@ def test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol(
     A remote that never answers ends at the timeout over each protocol.
     """
     git = GitCommandRunner(
-        working_directory=tmp_path, network_timeout=timedelta(seconds=0.5)
+        working_directory=tmp_path, silence_limit=timedelta(seconds=0.5)
     )
     git.run("init", "--quiet")
 
@@ -614,11 +621,38 @@ def test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol(
     assert result.timed_out
 
 
+def test_a_command_ends_with_git_though_a_process_git_started_goes_on(
+    tmp_path: Path,
+) -> None:
+    """
+    What git answered counts, not that the process still holds git's output open.
+    """
+    git = GitCommandRunner(
+        working_directory=tmp_path, silence_limit=timedelta(seconds=5)
+    )
+    stub_directory = ExecutableStubDirectory.create(parent=tmp_path)
+    stub_directory.install(executable_name="git-remote-lingering")
+    process_ended = tmp_path / "ended"
+
+    result = git.attempt(
+        "ls-remote",
+        "lingering::host.invalid",
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_directory.ahead_of_inherited_path(),
+            LingeringRemoteStubVariable.PROCESS_ENDED: process_ended.as_posix(),
+        },
+    )
+
+    assert not result.timed_out
+    assert not result.succeeded
+    assert not process_ended.exists()
+
+
 def test_a_runner_has_no_network_limit_unless_told_otherwise(tmp_path: Path) -> None:
     """
     A runner has no network limit unless told otherwise.
     """
-    assert GitCommandRunner(working_directory=tmp_path).network_timeout is None
+    assert GitCommandRunner(working_directory=tmp_path).silence_limit is None
 
 
 def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
@@ -628,7 +662,7 @@ def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
     assert (
         GitCommandRunner.build_with_network_timeout(
             working_directory=tmp_path
-        ).network_timeout
+        ).silence_limit
         == NETWORK_TIMEOUT
     )
 
@@ -664,9 +698,7 @@ def impatient_reader(tmp_path: Path) -> GitCommandRunner:
     """
     clone = tmp_path / "clone"
     clone.mkdir()
-    git = GitCommandRunner(
-        working_directory=clone, network_timeout=timedelta(seconds=4)
-    )
+    git = GitCommandRunner(working_directory=clone, silence_limit=timedelta(seconds=4))
     git.run("init", "--quiet")
     return git
 
@@ -692,7 +724,7 @@ def test_a_remote_that_keeps_sending_is_waited_for_beyond_the_timeout(
     assert result == GitCommandResult(
         arguments=result.arguments, exit_status=0, output="", error_output=""
     )
-    assert elapsed > impatient_reader.network_timeout
+    assert elapsed > impatient_reader.silence_limit
 
 
 @pytest.mark.parametrize("transport", SlowTransport)
@@ -770,7 +802,7 @@ def test_a_remote_that_keeps_listing_its_references_is_waited_for(
         elapsed = timedelta(seconds=time.monotonic() - started)
 
     assert result.output.splitlines() == [f"{commit}\t{name}" for name in names]
-    assert elapsed > impatient_reader.network_timeout
+    assert elapsed > impatient_reader.silence_limit
 
 
 # %% a limit on the whole command
@@ -796,6 +828,22 @@ def test_a_remote_that_keeps_sending_is_stopped_at_the_total_limit(
 
     assert result.timed_out
     assert result.error_output == "not finished within 1 s"
+
+
+def test_a_total_limit_alone_stops_a_command(tmp_path: Path) -> None:
+    """
+    Without a limit on the silence, a remote that never answers is waited for as long.
+    """
+    git = GitCommandRunner(
+        working_directory=tmp_path, network_time_limit=timedelta(seconds=0.5)
+    )
+    git.run("init", "--quiet")
+
+    with silent_server() as port:
+        result = git.attempt("ls-remote", f"git://127.0.0.1:{port}/repository")
+
+    assert result.timed_out
+    assert result.error_output == "not finished within 0.5 s"
 
 
 @pytest.mark.parametrize(
