@@ -422,7 +422,7 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
     OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")" || OLD_HASH="unknown"
     if [ "${OLD_HASH}" != "${NEW_HASH}" ] \
         && [ "${OLD_HASH}" != "$(cat "${WRITTEN_HASH_FILE}" 2>/dev/null)" ]; then
-      UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
+      UNSAVED_COPIES="$(unsaved_copies_directory)"
       UNSAVED_COPY="${UNSAVED_COPIES}/$(date -u +%Y%m%dT%H%M%SZ)-${OLD_HASH:0:12}.md"
       if mkdir -p "${UNSAVED_COPIES}" && cp "${CLAUDE_LOCAL_MD}" "${UNSAVED_COPY}"; then
         SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_copied "${UNSAVED_COPY}")"
