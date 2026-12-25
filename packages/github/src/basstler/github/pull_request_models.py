@@ -288,7 +288,24 @@ class PullRequest(ValidatedJSONModel):
 
 
 @dataclass(frozen=True, kw_only=True)
-class UpstreamPullRequestSnapshot:
+class ReviewDiscussion:
+    """
+    What the reviewers of one pull request said that everyone can read.
+    """
+
+    reviews: list[Review]
+    """
+    Every submitted review, oldest first.
+    """
+
+    threads: list[ReviewThread]
+    """
+    Every review thread, in the order GitHub returned them.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class UpstreamPullRequestSnapshot(ReviewDiscussion):
     """
     Everything read from one upstream pull request in a single run.
     """
@@ -301,16 +318,6 @@ class UpstreamPullRequestSnapshot:
     title: str
     """
     The pull request's title.
-    """
-
-    reviews: list[Review]
-    """
-    Every submitted review, oldest first.
-    """
-
-    threads: list[ReviewThread]
-    """
-    Every review thread, in the order GitHub returned them.
     """
 
     checks: CheckStatus | None

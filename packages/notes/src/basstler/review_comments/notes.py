@@ -38,13 +38,13 @@ from basstler.shell_configuration import FetchedBranchReference
 @dataclass(frozen=True, kw_only=True)
 class ReviewCommentWrite(NotesEdit):
     """
-    New records of pull requests' review threads, and the time of a collection, written
+    New records of what was said on pull requests, and the time of a collection, written
     to the notes branch in one commit.
     """
 
     records: tuple[PullRequestReviewRecord, ...] = ()
     """
-    The pull requests whose saved threads are replaced.
+    The pull requests whose saved records are replaced.
     """
 
     collected_at: datetime | None = None
