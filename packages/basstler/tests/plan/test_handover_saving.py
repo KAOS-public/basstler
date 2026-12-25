@@ -11,6 +11,7 @@ import pytest
 
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
+from basstler.personal_notes.exceptions import NotesRepositoryNotSavedToError
 from basstler.plan import handover_command
 from basstler.plan.dependencies import DependencyReference, ItemReference
 from basstler.plan.exceptions import (
@@ -24,8 +25,12 @@ from basstler.plan.model import (
     PlanDocument,
     PlanManifest,
 )
-from basstler.plan.repository_rules import RepositoryRules
+from basstler.plan.repository_rules import RepositoryRule, RepositoryRules
 
+from basstler_testing.executable_stubs import (
+    NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
+    ExecutableStubDirectory,
+)
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.plan.handover import (
     plan_named,
@@ -250,6 +255,43 @@ def test_an_import_saves_every_plan_progress_note_and_rule_onto_the_notes_branch
     assert (
         RepositoryRules.from_file(path=checkout / ProjectLocation.PLAN_RULES)
         == dataset_handover.repository_rules
+    )
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_an_import_replaces_no_rules_it_could_not_read(
+    receiving_repository: ScratchRepository,
+    dataset_handover: PlanHandover,
+    stub_bin: ExecutableStubDirectory,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Where the notes repository misses the request for the rules, they stay as they are
+    there, whatever the branch's own upstream holds.
+    """
+    receiving_repository.track_notes_on_fork()
+    held = RepositoryRules(
+        rules=[RepositoryRule(identifier="own", text="The receiver's own rule.")]
+    )
+    receiving_repository.publish_origin_notes_branch(
+        files={ProjectLocation.PLAN_RULES: held.render()}
+    )
+    receiving_repository.resolve_notes_remote_to(remote=Path("origin"))
+    # The import looks at the plans first, and the save of each fetches once.
+    stub_bin.fail_one_fetch_from_origin(
+        monkeypatch=monkeypatch, failing_fetch=len(dataset_handover.plans) + 2
+    )
+
+    with pytest.raises(NotesRepositoryNotSavedToError):
+        dataset_handover.save_to_notes_branch(
+            project_root=receiving_repository.project_root
+        )
+
+    assert (
+        RepositoryRules.from_yaml(
+            text=receiving_repository.origin_notes_file(path=ProjectLocation.PLAN_RULES)
+        )
+        == held
     )
 
 

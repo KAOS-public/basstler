@@ -5,12 +5,14 @@ notes branch.
 
 from __future__ import annotations
 
-from pathlib import PurePosixPath
+from collections.abc import Callable
+from pathlib import Path, PurePosixPath
 
 import pydantic
 import pytest
 
 from basstler.locations import ProjectLocation
+from basstler.personal_notes.exceptions import NotesRepositoryNotSavedToError
 from basstler.plan.repository_rules import RepositoryRule, RepositoryRules
 from basstler.plan.repository_rules_command import (
     RepositoryRulesExitCode,
@@ -21,6 +23,10 @@ from basstler.plan.repository_rules_command import (
 )
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.executable_stubs import (
+    NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
+    ExecutableStubDirectory,
+)
 from basstler_testing.scratch_repository import ScratchRepository
 
 # %% the notes branch
@@ -128,6 +134,51 @@ class TestEditingRulesOnTheNotesBranch:
             import_rules(DatasetLocation.REPOSITORY_RULES_DUPLICATE_IDENTIFIER)
 
         assert published_rules(rules_repository) == STARTING_RULES
+
+
+# %% a notes repository that does not answer
+
+ADDED_LATER = RepositoryRule(identifier="later", text="Another session added this.")
+"""
+The rule only the notes repository's own copy of the rules holds.
+"""
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda: set_rule("secure", "Least privilege."),
+        lambda: import_rules(DatasetLocation.REPOSITORY_RULES_IMPORT),
+        lambda: remove_rule(STARTING_RULES.rules[0].identifier),
+    ],
+    ids=["set", "import", "remove"],
+)
+def test_an_edit_replaces_no_rules_it_could_not_read(
+    rules_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    monkeypatch: pytest.MonkeyPatch,
+    edit: Callable[[], RepositoryRulesExitCode],
+):
+    """
+    Where the notes repository misses a request, the branch's own upstream may hold an
+    earlier copy, which is not what the edit changes.
+    """
+    rules_repository.track_notes_on_fork()
+    latest = STARTING_RULES.add_rule(rule=ADDED_LATER)
+    rules_repository.publish_origin_notes_branch(files={RULES_FILE: latest.render()})
+    rules_repository.resolve_notes_remote_to(remote=Path("origin"))
+    stub_bin.fail_one_fetch_from_origin(monkeypatch=monkeypatch, failing_fetch=1)
+
+    with pytest.raises(NotesRepositoryNotSavedToError):
+        edit()
+
+    assert (
+        RepositoryRules.from_yaml(
+            text=rules_repository.origin_notes_file(path=RULES_FILE)
+        )
+        == latest
+    )
 
 
 # %% showing
