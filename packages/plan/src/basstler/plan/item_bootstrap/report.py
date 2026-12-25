@@ -82,6 +82,11 @@ class BootstrapReport(OperationReport):
     What the item depends on as written, when it was set.
     """
 
+    blocker_count: int | None = None
+    """
+    How many blockers were written, when they were set.
+    """
+
     @property
     def exit_code(self) -> PlanItemBootstrapExitCode:
         return PlanItemBootstrapExitCode.SUCCESS
@@ -103,4 +108,6 @@ class BootstrapReport(OperationReport):
             document[ReportKey.NOTE_PARAGRAPHS] = self.note_paragraphs
         if self.depends_on is not None:
             document[ManifestKey.DEPENDS_ON.key] = list(self.depends_on)
+        if self.blocker_count is not None:
+            document[ReportKey.BLOCKER_COUNT] = self.blocker_count
         return document
