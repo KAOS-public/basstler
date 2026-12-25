@@ -1,0 +1,91 @@
+"""
+Values that are no plain text standing for a concept, or whose type another chose.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from typing import TypedDict
+
+from basstler.git.branch import Branch
+from basstler.git.commit import GitCommit
+from basstler.github.repository import Repository
+from basstler.json_model import ValidatedJSONModel
+
+
+def rename(branch: Branch, branch_name: str, commits: list[str], checkout: str) -> None:
+    """
+    An object, a name that says which text it is, several, and no listed concept.
+    """
+    print(branch, branch_name, commits, checkout)
+
+
+def parse(repository: str) -> Repository:
+    """
+    The text is what the object is made from.
+    """
+    return Repository.parse(text=repository)
+
+
+def resolve(commit: str) -> GitCommit:
+    """
+    The text is what the object is made from.
+    """
+    return GitCommit(object_hash=commit)
+
+
+class Payload(ValidatedJSONModel):
+    """
+    A field the payload names.
+    """
+
+    branch: str
+    """
+    The key is the field's name.
+    """
+
+
+class Row(TypedDict):
+    """
+    A dictionary's keys.
+    """
+
+    branch: str
+    """
+    The key.
+    """
+
+
+class Reader(ABC):
+    """
+    Chooses the signature its subclasses share.
+    """
+
+    @abstractmethod
+    def read(self, branch: str) -> None:  # violation
+        """
+        Read it.
+        """
+
+
+class FileReader(Reader):
+    """
+    Takes what its base chose.
+    """
+
+    def read(self, branch: str) -> None:
+        print(branch)
+
+
+@dataclass(frozen=True, kw_only=True)
+class TrackedBranch(Branch[Repository]):
+    """
+    A kind of the listed class, made from text.
+    """
+
+    @classmethod
+    def from_text(cls, *, branch: str) -> None:
+        """
+        Read it.
+        """

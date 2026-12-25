@@ -12,7 +12,9 @@ from basstler import regular_expression
 from basstler.class_property import classproperty
 from basstler.code_rules.address_building import HandBuiltAddressChecker
 from basstler.code_rules.docstring_presence import MissingDocstringChecker
+from basstler.code_rules.locations import CodeRulesProjectLocation
 from basstler.code_rules.nested_main_work import NestedMainWorkChecker
+from basstler.code_rules.primitive_for_concept import PrimitiveForConceptChecker
 from basstler.code_rules.pattern_building import HandWrittenPatternChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.rule import CodeReference, Section
@@ -856,6 +858,15 @@ class TypeHintsRules(Section):
         "a commit is a `GitCommit`, a pull request a `PullRequestReference`, a remote "
         "a `Remote`, a file in a repository a `PurePosixPath`. When no type models "
         "the concept yet, create one instead of passing its `str` or `int`"
+    )
+
+    NO_PLAIN_TEXT_FOR_LISTED_CONCEPTS = (
+        "In a project that lists the classes of its concepts in "
+        f"`{CodeRulesProjectLocation.CONCEPTS.name}` at its repository's root, no "
+        "field, parameter or property outside the tests that is named after one is a "
+        "`str`",
+        (),
+        PrimitiveForConceptChecker(),
     )
 
     BOUND_GENERIC_PARAMETERS = (

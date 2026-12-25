@@ -111,6 +111,7 @@ def test_the_checkers_are_those_of_the_checked_rules():
         code_quality.DesignPrinciplesRules.ADDRESSES_ON_THEIR_SUBJECT.checker,
         code_quality.MethodsRules.NO_MAIN_WORK_IN_A_CONDITION.checker,
         code_quality.StructuredDataRules.NO_PATTERN_TEXT.checker,
+        code_quality.TypeHintsRules.NO_PLAIN_TEXT_FOR_LISTED_CONCEPTS.checker,
         DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker,
         DocumentationRules.SHORT_DOCSTRINGS.checker,
         PackageAndPluginRules.NEVER_REQUIRE_A_DOWNSTREAM_DISTRIBUTION.checker,

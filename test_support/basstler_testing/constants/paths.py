@@ -1382,6 +1382,52 @@ class NestedMainWorkSnippet(PathEnumeration):
     """
 
 
+class PrimitiveForConceptSnippet(PathEnumeration):
+    """
+    Files the check for plain text standing for a concept reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "primitive-for-concept"
+    """
+    The directory holding them.
+    """
+
+    REPORTED = DIRECTORY / "reported.py"
+    """
+    Plain text whose name promises an object.
+    """
+
+    REPORTED_AS_WRITTEN = DIRECTORY / "quoted.txt"
+    """
+    Such text with its type written as the linter would not leave it here.
+    """
+
+    LEFT_ALONE = DIRECTORY / "left_alone.py"
+    """
+    Values that are no such text, beside the one a base class chooses.
+    """
+
+    UNIMPORTABLE = DIRECTORY / "unimportable.py"
+    """
+    Values of a module whose base classes cannot be looked up.
+    """
+
+    CONCEPTS = DIRECTORY / "concepts.json"
+    """
+    The list the reported and the left alone values are judged by.
+    """
+
+    PROJECT_LIST = DIRECTORY / "project_list.json"
+    """
+    A project's own list, of one concept.
+    """
+
+    PROJECT_VALUES = DIRECTORY / "project_values.py"
+    """
+    Values judged by that list.
+    """
+
+
 class CodeModificationSnippet(PathEnumeration):
     """
     Source files the code modification tests change.
