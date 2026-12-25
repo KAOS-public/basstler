@@ -239,11 +239,12 @@ deferred, handed over or waits on your own work is not in the ranking and not co
 
 `draw-questions` first draws random pairs of work and then pairs the two orders disagree
 on, in none of which one piece of work stands more than twice
-(`--most-pairs-per-work`). Decide on how many beforehand, answer `questions.json` in
-`comparisons.json`, and open `question-key.json`, which says what the orders say, only
-afterwards. `score-orders` then prints how many questions are unanswered, how often each
-order agrees with your answers to the random pairs, and for the two orders two chances of
-answers as one-sided as yours if you sided with neither:
+(`--most-pairs-per-work`). Sixty questions therefore need at least sixty judged pieces of
+work; with fewer, the pairs that disagree run out first. Decide on how many beforehand,
+answer `questions.json` in `comparisons.json`, and open `question-key.json`, which says
+what the orders say, only afterwards. `score-orders` then prints how many questions are
+unanswered, how often each order agrees with your answers to the random pairs, and for the
+two orders two chances of answers as one-sided as yours if you sided with neither:
 
 - against random orders of the same work, the one to read: answers about pairs that share
   a piece of work hang together, which such orders reproduce;
