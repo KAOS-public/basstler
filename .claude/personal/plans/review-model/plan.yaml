@@ -35,8 +35,7 @@ items:
   title: "One static catalogue of a commit's definitions, shared by the triage, plan-graph and the review model"
   track: entities
   difficulty: intricate
-  depends_on:
-  - review-triage/move-triage
+  depends_on: []
   status: not started
   recommended_model: opus
   kind: feature

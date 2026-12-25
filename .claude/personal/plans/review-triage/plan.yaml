@@ -20,8 +20,7 @@ items:
   title: Prove keyword-argument conversions mechanical
   track: triage
   difficulty: intricate
-  depends_on:
-  - move-triage
+  depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: feature
@@ -32,28 +31,12 @@ items:
     Tests pass per package. Next: review.
 
     '
-- id: move-triage
-  title: Prove module, definition and file moves mechanical
-  track: triage
-  branch: review-triage/02-moves
-  pull_request_number: 486
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  kind: feature
-  notes: 'Closed #226; its work is now draft #486 on main: piece 2 of #299, what #226 added.
-    Tests pass per package. Next: review.
-
-    '
 - id: generated-file-triage
   size: M
   title: Prove a generated file mechanical by regenerating it
   track: triage
   difficulty: routine
-  depends_on:
-  - move-triage
+  depends_on: []
   status: not started
   recommended_model: sonnet
   kind: feature
@@ -176,7 +159,7 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
-landed_item_count: 9
+landed_item_count: 10
 tracking_issue: 391
 focus:
 - tooling
