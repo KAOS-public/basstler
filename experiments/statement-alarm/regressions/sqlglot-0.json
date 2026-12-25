@@ -1001,5 +1001,524 @@
    "tests/dialects/test_sqlite.py::TestSQLite::test_month_end_interval_before_sqlite_3_46",
    "tests/dialects/test_sqlite.py::TestSQLite::test_sqlite"
   ]
+ },
+ "7adae875c036dae90fa8a043f23c64f76406d3c3": {
+  "date": "2026-11-23",
+  "title": "fix(sqlite): preserve timezone-aware timestamp casts in date arithmetic (#9318)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 52,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-11": "failed",
+   "2026-10-16": "failed",
+   "2026-07-20": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_sqlite"
+  ]
+ },
+ "09a454dde013bfcbe372a87875e57dbaafb598ba": {
+  "date": "2026-11-20",
+  "title": "feat(sqlite): support ON CONFLICT constraint modifier (#9292)",
+  "tests": [
+   "tests/dialects/test_duckdb.py",
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 129,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-11": "failed",
+   "2026-10-15": "failed",
+   "2026-07-20": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_ddl_on_conflict_unsupported",
+   "tests/dialects/test_sqlite.py::TestSQLite::test_ddl"
+  ]
+ },
+ "1e2ef67a93528584c3643bb87ec545311e6a3e20": {
+  "date": "2026-11-20",
+  "title": "fix(postgres): decode Unicode-escaped identifiers [CODEX] (#9289)",
+  "tests": [
+   "tests/dialects/test_postgres.py",
+   "tests/test_anonymize.py"
+  ],
+  "regressions": {},
+  "ran": 82,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-10": "failed",
+   "2026-10-14": "failed",
+   "2026-07-20": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_unicode_identifier",
+   "tests/dialects/test_postgres.py::TestPostgres::test_unicode_identifier_continued_uescape",
+   "tests/test_anonymize.py::TestAnonymize::test_tokenize_error_keeps_delimiter",
+   "tests/test_anonymize.py::TestAnonymize::test_unicode_identifier_references",
+   "tests/test_anonymize.py::TestAnonymize::test_unicode_identifier_uescape"
+  ]
+ },
+ "679c8c9949fc71f718739e2d8cc33a2426270f63": {
+  "date": "2026-11-20",
+  "title": "fix(sqlite): count calendar day boundaries in DATEDIFF (#9287)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-10": "failed",
+   "2026-10-14": "failed",
+   "2026-07-17": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_datediff",
+   "tests/dialects/test_sqlite.py::TestSQLite::test_datediff_day_boundary"
+  ]
+ },
+ "0fc1041b68f30a6aab14b3301cb6fe0467fea662": {
+  "date": "2026-11-20",
+  "title": "fix(sqlite): wrap parenthesized set operation operands (#9285)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-09": "failed",
+   "2026-10-13": "failed",
+   "2026-07-17": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_parenthesized_set_operands"
+  ]
+ },
+ "2deb754793ee39a69c2535b198b5b07d2cf04f31": {
+  "date": "2026-11-19",
+  "title": "fix(postgres): generate valid JSON object aggregates (#9254)",
+  "tests": [
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-16": "failed",
+   "2026-11-09": "failed",
+   "2026-10-12": "failed",
+   "2026-07-16": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_postgres"
+  ]
+ },
+ "9951ad252d0ef17bab744b94fcb8f90ba6bbf858": {
+  "date": "2026-11-19",
+  "title": "fix(snowflake): tokenize unquoted stage paths and file:// URIs as a single token (#9243)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 117,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-18": "failed",
+   "2026-11-16": "failed",
+   "2026-11-09": "failed",
+   "2026-10-12": "failed",
+   "2026-07-16": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_stage_path_tokenization"
+  ]
+ },
+ "d53acffcf3ab0cb8ae8da9151b740e0a59d52baf": {
+  "date": "2026-11-19",
+  "title": "fix(teradata): retain implicit INSERT value sources (#9239)",
+  "tests": [
+   "tests/dialects/test_teradata.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-18": "failed",
+   "2026-11-16": "failed",
+   "2026-11-09": "failed",
+   "2026-10-12": "failed",
+   "2026-07-14": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_teradata.py::TestTeradata::test_implicit_insert_values"
+  ]
+ },
+ "f8438321ae8632b7a40160601e7b429ea6f3f693": {
+  "date": "2026-11-19",
+  "title": "feat(duckdb): parse LIST_INTERSECT and LIST_SLICE as ArrayIntersect and ArraySlice (#9232)",
+  "tests": [
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-18": "failed",
+   "2026-11-16": "failed",
+   "2026-11-09": "failed",
+   "2026-10-12": "failed",
+   "2026-07-14": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_duckdb"
+  ]
+ },
+ "b94427dab0a9affa4b3ce6377379006e1be90a37": {
+  "date": "2026-11-19",
+  "title": "fix(bigquery): fold ARRAY_SORT and ARRAY_DISTINCT over a filtered ARRAY_AGG (#9217)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_dialect.py"
+  ],
+  "regressions": {},
+  "ran": 186,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-09": "failed",
+   "2026-10-12": "failed",
+   "2026-07-14": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_array_distinct_fold",
+   "tests/dialects/test_dialect.py::TestDialect::test_array"
+  ]
+ },
+ "9359d41541ba83ab66d3acf16dec3f899cfcd741": {
+  "date": "2026-11-19",
+  "title": "fix(duckdb): transpile SQL-standard SIMILAR TO patterns to DuckDB (#9212)",
+  "tests": [
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-09": "failed",
+   "2026-10-12": "failed",
+   "2026-07-13": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_regexp_full_match_to_postgres",
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_similar_to"
+  ]
+ },
+ "6bc660fdb74837c098892a11c8558883328bf2ad": {
+  "date": "2026-11-19",
+  "title": "fix(mysql): parse MID as Substring (#9215)",
+  "tests": [
+   "tests/dialects/test_mysql.py"
+  ],
+  "regressions": {},
+  "ran": 70,
+  "probed": {
+   "2026-11-18": "failed",
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-06": "failed",
+   "2026-10-12": "failed",
+   "2026-07-13": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_mysql.py::TestMySQL::test_identity"
+  ]
+ },
+ "4441feb979ebd62913ce481a66b50bcdc20961e5": {
+  "date": "2026-11-19",
+  "title": "fix(exasol): support HASHTYPE data types (#9209)",
+  "tests": [
+   "tests/dialects/test_exasol.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-11-18": "failed",
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-06": "failed",
+   "2026-10-09": "failed",
+   "2026-07-13": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_exasol.py::TestExasol::test_create_table_hashtype",
+   "tests/dialects/test_exasol.py::TestExasol::test_hashtype"
+  ]
+ },
+ "7398909ffaf3e84ca46e2d22fa6080daae1f1bdd": {
+  "date": "2026-11-18",
+  "title": "fix(postgres): parse CARDINALITY as ArraySize [CLAUDE] (#9200)",
+  "tests": [
+   "tests/dialects/test_materialize.py",
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "probed": {
+   "2026-11-18": "failed",
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-06": "failed",
+   "2026-10-09": "failed",
+   "2026-07-13": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_materialize.py::TestMaterialize::test_array_length",
+   "tests/dialects/test_postgres.py::TestPostgres::test_array_length"
+  ]
+ },
+ "f36da3fa8c02bdd66fd1b9a04aadae923eb96bfa": {
+  "date": "2026-11-18",
+  "title": "fix(dialect): warn when TRY_CAST falls back to a lossy CAST (#9197)",
+  "tests": [
+   "tests/dialects/test_dialect.py"
+  ],
+  "regressions": {},
+  "ran": 114,
+  "probed": {
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-06": "failed",
+   "2026-10-09": "failed",
+   "2026-07-13": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_cast",
+   "tests/dialects/test_dialect.py::TestDialect::test_try_cast_fallback"
+  ]
+ },
+ "c62f4d6c0872432466d7c78f618c16e880b17329": {
+  "date": "2026-11-18",
+  "title": "fix(snowflake): support CREATE HYBRID TABLE parsing (#9191)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 116,
+  "probed": {
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-05": "failed",
+   "2026-10-09": "failed",
+   "2026-07-10": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_ddl"
+  ]
+ },
+ "3721a79d71d7f7b4dd3c8f08e56fbe527d45eb5b": {
+  "date": "2026-11-17",
+  "title": "fix(parser): preserve comments after dots in table names (#9186)",
+  "tests": [
+   "tests/dialects/test_databricks.py",
+   "tests/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 111,
+  "probed": {
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-05": "failed",
+   "2026-10-08": "failed",
+   "2026-07-09": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_databricks.py::TestDatabricks::test_optimize_comment_order",
+   "tests/dialects/test_databricks.py::TestDatabricks::test_optimize_comments",
+   "tests/test_parser.py::TestParser::test_comments_table_parts"
+  ]
+ },
+ "2f73bdbce88711e502d9d319641bfb1d39a396e1": {
+  "date": "2026-11-17",
+  "title": "fix(sqlite): preserve fractional seconds in strftime formats (#9178)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "probed": {
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-13": "failed",
+   "2026-11-05": "failed",
+   "2026-10-08": "failed",
+   "2026-07-08": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_strftime_fractional_seconds"
+  ]
+ },
+ "0936dbe9192a3b57c6e6992acfcb93d4b429c51f": {
+  "date": "2026-11-17",
+  "title": "fix(optimizer): preserve scalar subqueries in predicates [CODEX] (#9171)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 167,
+  "probed": {
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-13": "failed",
+   "2026-11-04": "failed",
+   "2026-10-07": "failed",
+   "2026-07-08": "did not run"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_optimize_scalar_subquery_key_predicates",
+   "tests/test_optimizer.py::TestOptimizer::test_optimize_scalar_subquery_predicate_multiple_rows",
+   "tests/test_optimizer.py::TestOptimizer::test_optimize_scalar_subquery_predicates"
+  ]
+ },
+ "b8b7e827cdc8e547497718b10fceee4ea4fa5dcc": {
+  "date": "2026-11-17",
+  "title": "feat(databricks): parse OPTIMIZE with table parser (#9164)",
+  "tests": [
+   "tests/dialects/test_databricks.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "probed": {
+   "2026-11-17": "failed",
+   "2026-11-16": "failed",
+   "2026-11-13": "failed",
+   "2026-11-04": "failed",
+   "2026-10-07": "failed",
+   "2026-07-07": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_databricks.py::TestDatabricks::test_optimize",
+   "tests/dialects/test_databricks.py::TestDatabricks::test_optimize_comments",
+   "tests/dialects/test_databricks.py::TestDatabricks::test_optimize_fallback",
+   "tests/dialects/test_databricks.py::TestDatabricks::test_optimize_parser_limits"
+  ]
+ },
+ "0142578dc440257299a36706167d890fe83b9d13": {
+  "date": "2026-11-17",
+  "title": "fix(hive): map SSS to milliseconds in Hive/Spark time formats (#9173)",
+  "tests": [
+   "tests/dialects/test_spark.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-13": "failed",
+   "2026-11-04": "failed",
+   "2026-10-07": "failed",
+   "2026-07-02": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_spark.py::TestSpark::test_spark"
+  ]
+ },
+ "9ffdd7bef97bcf59af1743fc72e28571c2d2ff08": {
+  "date": "2026-11-17",
+  "title": "fix(sqlite): translate week date arithmetic to days [CODEX] (#9168)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-13": "failed",
+   "2026-11-04": "failed",
+   "2026-10-07": "failed",
+   "2026-07-02": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_week_date_arithmetic"
+  ]
+ },
+ "fe09eb5c2c7269acb908af083539d0aaeca25b93": {
+  "date": "2026-11-16",
+  "title": "fix(clickhouse)!: treat SHA1/SHA256/SHA512 as binary digests [CLAUDE] (#9156)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_clickhouse.py",
+   "tests/dialects/test_exasol.py",
+   "tests/dialects/test_tsql.py"
+  ],
+  "regressions": {},
+  "ran": 199,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-13": "failed",
+   "2026-11-04": "failed",
+   "2026-10-06": "failed",
+   "2026-07-01": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_bigquery",
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_clickhouse",
+   "tests/dialects/test_exasol.py::TestExasol::test_scalar",
+   "tests/dialects/test_tsql.py::TestTSQL::test_tsql"
+  ]
+ },
+ "798a1d77270da43041b37b4f5166252571f1243f": {
+  "date": "2026-11-16",
+  "title": "fix(redshift): preserve date unit expressions",
+  "tests": [
+   "tests/dialects/test_redshift.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-12": "failed",
+   "2026-11-03": "failed",
+   "2026-10-06": "failed",
+   "2026-06-30": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_redshift.py::TestRedshift::test_date_delta_unit_expressions"
+  ]
+ },
+ "0424c5d9fcc007239a2324ca93e6cecfc74b5b67": {
+  "date": "2026-11-16",
+  "title": "fix(duckdb): preserve SQLite NULL group_concat separators [CODEX] (#9144)",
+  "tests": [
+   "tests/dialects/test_duckdb.py",
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 102,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-12": "failed",
+   "2026-11-02": "failed",
+   "2026-10-05": "failed",
+   "2026-06-29": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_group_concat_null_separator"
+  ]
  }
 }

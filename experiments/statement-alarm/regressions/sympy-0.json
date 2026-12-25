@@ -1,0 +1,82 @@
+{
+ "eba70f3e460f263919a4d35c49927893ab5af696": {
+  "date": "2026-12-23",
+  "title": "Merge pull request #31931 from emrealtindag/fix/matrixset-is-empty",
+  "tests": [
+   "sympy/matrices/expressions/tests/test_sets.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "probed": {
+   "2026-12-20": "failed",
+   "2026-12-13": "failed",
+   "2026-12-07": "failed",
+   "2026-11-19": "failed",
+   "2026-08-26": "failed"
+  },
+  "repaired": [
+   "sympy/matrices/expressions/tests/test_sets.py::test_MatrixSet_is_empty"
+  ]
+ },
+ "2a98f1dd86dc9445ef88c0edd408b3e0f515d66b": {
+  "date": "2026-12-23",
+  "title": "fix translate and replace utilities (#31940)",
+  "tests": [
+   "sympy/utilities/tests/test_misc.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {
+   "2026-12-17": "failed",
+   "2026-12-13": "failed",
+   "2026-12-07": "failed",
+   "2026-11-19": "failed",
+   "2026-08-26": "failed"
+  },
+  "repaired": [
+   "sympy/utilities/tests/test_misc.py::test_replace",
+   "sympy/utilities/tests/test_misc.py::test_translate"
+  ]
+ },
+ "09cb5a9cbb45dea58450225177a07240c3d906e2": {
+  "date": "2026-12-22",
+  "title": "Pass iszerofunc through _inv_LU and _inv_block (#31911)",
+  "tests": [
+   "sympy/matrices/tests/test_matrixbase.py"
+  ],
+  "regressions": {},
+  "ran": 222,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-13": "failed",
+   "2026-12-07": "failed",
+   "2026-11-19": "failed",
+   "2026-08-26": "failed"
+  },
+  "repaired": [
+   "sympy/matrices/tests/test_matrixbase.py::test_inv_iszerofunc"
+  ]
+ },
+ "368bdd9fd404e22d58fbca2be537c74e5aa13bf8": {
+  "date": "2026-12-21",
+  "title": "Preserve finite terms in convergent hypergeometric expansions at one (#30535)",
+  "tests": [
+   "sympy/concrete/tests/test_sums_products.py",
+   "sympy/simplify/tests/test_hyperexpand.py"
+  ],
+  "regressions": {},
+  "ran": 131,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-12": "failed",
+   "2026-12-07": "failed",
+   "2026-11-19": "failed",
+   "2026-08-25": "failed"
+  },
+  "repaired": [
+   "sympy/concrete/tests/test_sums_products.py::test_issue_13133",
+   "sympy/simplify/tests/test_hyperexpand.py::test_hyperexpand_convergent_at_one",
+   "sympy/simplify/tests/test_hyperexpand.py::test_hyperexpand_preserves_convergent_hyper_when_limit_is_nonfinite"
+  ]
+ }
+}

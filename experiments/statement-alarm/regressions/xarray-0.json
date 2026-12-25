@@ -666,5 +666,251 @@
   "ran": 1,
   "probed": {},
   "repaired": []
+ },
+ "5d77381437531303b313d07f04bd4d7b2065add9": {
+  "date": "2026-12-13",
+  "title": "Raise an error for removed cftime frequency aliases (#12013)",
+  "tests": [
+   "xarray/tests/test_cftime_offsets.py"
+  ],
+  "regressions": {},
+  "ran": 2741,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-06": "failed",
+   "2026-11-14": "failed",
+   "2026-10-09": "failed",
+   "2026-01-02": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[A--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[A-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[A-MAY--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[A-MAY-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[A-MAY-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[A-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[AS--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[AS-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[AS-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[H--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[H-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[H-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[L--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[L-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[L-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[M--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[M-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[M-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[Q--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[Q-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[Q-MAY--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[Q-MAY-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[Q-MAY-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[Q-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[S--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[S-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[S-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[T--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[T-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[T-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[U--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[U-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[U-]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[Y--1]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[Y-2]",
+   "xarray/tests/test_cftime_offsets.py::test_to_offset_removed_alias[Y-]"
+  ]
+ },
+ "54cc83fbf06e9d5b6a64969bf9d701f1bf0538f3": {
+  "date": "2026-12-13",
+  "title": "Accept day-based offset strings when resampling a CFTimeIndex (#11948)",
+  "tests": [
+   "xarray/tests/test_cftimeindex_resample.py"
+  ],
+  "regressions": {},
+  "ran": 350,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-06": "failed",
+   "2026-11-14": "failed",
+   "2026-10-09": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_cftimeindex_resample.py::test_day_offset[1]",
+   "xarray/tests/test_cftimeindex_resample.py::test_day_offset[3]"
+  ]
+ },
+ "682d475b858917fd9c72b4f8c4e4801ccbbdd11f": {
+  "date": "2026-12-12",
+  "title": "Fall back from numbagg when the rolling window is larger than the array (#11977)",
+  "tests": [
+   "xarray/tests/test_rolling.py"
+  ],
+  "regressions": {},
+  "ran": 4063,
+  "probed": {},
+  "repaired": []
+ },
+ "1d535982a64f8a403e66d4f1f21965f7555ea14d": {
+  "date": "2026-12-12",
+  "title": "Finalize h5netcdf phony_dims deprecation cycle (#12023)",
+  "tests": [
+   "xarray/tests/backends/test_datatree.py",
+   "xarray/tests/backends/test_h5netcdf.py"
+  ],
+  "regressions": {},
+  "ran": 744,
+  "probed": {},
+  "repaired": []
+ },
+ "ea1c9612fe2db4174080bd60be997313895e0a1c": {
+  "date": "2026-12-12",
+  "title": "Fix scatter plots with timezone-aware datetime coordinates (#12025)",
+  "tests": [
+   "xarray/tests/test_plot.py"
+  ],
+  "regressions": {},
+  "ran": 627,
+  "probed": {},
+  "repaired": []
+ },
+ "9b23e41f5183b02cbf1b07caba53a6b27eb1a337": {
+  "date": "2026-12-12",
+  "title": "Warn when weights share no dimension with the weighted object (#11890)",
+  "tests": [
+   "xarray/tests/test_weighted.py"
+  ],
+  "regressions": {},
+  "ran": 663,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-03": "failed",
+   "2026-11-13": "failed",
+   "2026-10-09": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_weighted.py::test_weighted_no_shared_dims_warns[False]",
+   "xarray/tests/test_weighted.py::test_weighted_no_shared_dims_warns[True]"
+  ]
+ },
+ "03d9e8724e4c012dd20818ff1991c53d2d2c16f5": {
+  "date": "2026-12-12",
+  "title": "Don't truncate string accessor results of dask arrays (#12003)",
+  "tests": [
+   "xarray/tests/test_accessor_str.py"
+  ],
+  "regressions": {},
+  "ran": 342,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-02": "failed",
+   "2026-11-12": "failed",
+   "2026-10-09": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-add]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-cat]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-center]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-extract]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-get-default]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-get]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-pad]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-partition]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-repeat]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-replace-regex]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-replace]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-slice]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-slice_replace]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-title]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-upper]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-zfill]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-add]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-cat]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-center]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-extract]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-get-default]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-get]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-pad]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-partition]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-repeat]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-replace-regex]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-replace]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-slice]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-slice_replace]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-title]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-upper]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-zfill]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-add]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-cat]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-center]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-extract]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-get-default]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-get]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-pad]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-partition]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-repeat]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-replace-regex]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-replace]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-slice]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-slice_replace]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-title]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-upper]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-zfill]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-add]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-cat]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-center]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-extract]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-get-default]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-get]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-pad]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-partition]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-repeat]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-replace-regex]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-replace]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-slice]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-slice_replace]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-title]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-upper]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-zfill]"
+  ]
+ },
+ "f79667596677d715de4d38e6d4c3c8bdc1fc3386": {
+  "date": "2026-12-12",
+  "title": "Emit FutureWarning for netCDF4 remote URL fallback (#12008)",
+  "tests": [
+   "xarray/tests/backends/test_netCDF4.py",
+   "xarray/tests/backends/test_plugins.py"
+  ],
+  "regressions": {},
+  "ran": 502,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-01": "failed",
+   "2026-11-12": "failed",
+   "2026-10-08": "failed"
+  },
+  "repaired": [
+   "xarray/tests/backends/test_netCDF4.py::test_netcdf4_entrypoint"
+  ]
+ },
+ "9ea1fd2483fad78a6cbccdaecf1a098ddc9d4314": {
+  "date": "2026-12-10",
+  "title": "Support (dims, data) tuple indexers in DataArray.__setitem__ (#11892)",
+  "tests": [
+   "xarray/tests/test_dataarray.py",
+   "xarray/tests/test_dataset.py"
+  ],
+  "regressions": {},
+  "ran": 1363,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-11-29": "failed",
+   "2026-11-11": "failed",
+   "2026-10-08": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_dataarray.py::TestDataArray::test_setitem_tuple_indexer",
+   "xarray/tests/test_dataset.py::TestDataset::test_setitem_tuple_indexer"
+  ]
  }
 }

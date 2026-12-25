@@ -1691,5 +1691,705 @@
    "test/cli/commands_test.py::test__cli__command_lint_serialize_gitlab_parse_error",
    "test/core/parser/parse_test.py::test__parser__parse_error"
   ]
+ },
+ "60c100bf89a69ff5097311aaef3f3e7e59238ad6": {
+  "date": "2026-10-29",
+  "title": "Include source positions for templated diagnostics (#8697)",
+  "tests": [
+   "test/api/simple_test.py",
+   "test/core/errors_test.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "probed": {
+   "2026-10-28": "failed",
+   "2026-10-23": "failed",
+   "2026-09-23": "failed",
+   "2026-06-22": "failed"
+  },
+  "repaired": [
+   "test/api/simple_test.py::test__api__lint_templated_source_positions",
+   "test/core/errors_test.py::test__error_source_positions[source_slice0-templated-SQLLintError]",
+   "test/core/errors_test.py::test__error_source_positions[source_slice0-templated-SQLParseError]",
+   "test/core/errors_test.py::test__lint_error_source_positions_with_fix[SELECT {{ 'foo' }}-18]"
+  ]
+ },
+ "79d7d9e722d3d882b9f1af964cf27899ff9275ad": {
+  "date": "2026-10-28",
+  "title": "fix(LT09): do not rejoin single select target when line length exceeds limit (#8624) (#8863)",
+  "tests": [
+   "test/rules/std_LT05_LT09_combo_test.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "probed": {
+   "2026-10-28": "failed",
+   "2026-10-25": "failed",
+   "2026-10-20": "failed",
+   "2026-09-22": "failed",
+   "2026-06-17": "failed"
+  },
+  "repaired": [
+   "test/rules/std_LT05_LT09_combo_test.py::test__rules__std_LT05_LT09_distinct_modifier_exceeds_max_line_length",
+   "test/rules/std_LT05_LT09_combo_test.py::test__rules__std_LT05_LT09_long_line_fix2",
+   "test/rules/std_LT05_LT09_combo_test.py::test__rules__std_LT05_LT09_long_single_target_converges",
+   "test/rules/std_LT05_LT09_combo_test.py::test__rules__std_LT05_LT09_target_with_terminator_exceeds_max_line_length"
+  ]
+ },
+ "5ecad33baf2e4c609bae3d67ef33910824d6a0ee": {
+  "date": "2026-10-28",
+  "title": "perf: skip subtrees that cannot match and trim redundant rule work (#8910)",
+  "tests": [
+   "test/core/parser/segments/segments_base_test.py",
+   "test/core/rules/crawlers_test.py",
+   "test/rules/std_AL04_test.py",
+   "test/rules/std_CV09_test.py"
+  ],
+  "regressions": {},
+  "ran": 71,
+  "probed": {},
+  "repaired": []
+ },
+ "ace2a86979c57a19ead9d9d35e11cfab9d5369db": {
+  "date": "2026-10-28",
+  "title": "RF02: list ignore_words and ignore_words_regex in config_keywords (#8907)",
+  "tests": [
+   "test/core/rules/docstring_test.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-10-25": "failed",
+   "2026-10-24": "failed",
+   "2026-10-18": "failed",
+   "2026-09-18": "failed",
+   "2026-06-14": "failed"
+  },
+  "repaired": [
+   "test/core/rules/docstring_test.py::test_default_config_keys_are_config_keywords"
+  ]
+ },
+ "97ff778e9a349c37e83636ab76e599e45fae1c11": {
+  "date": "2026-10-28",
+  "title": "Clarify CV06 diagnostics for misplaced semicolons (#8911)",
+  "tests": [
+   "test/rules/std_CV06_test.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "probed": {
+   "2026-10-25": "failed",
+   "2026-10-24": "failed",
+   "2026-10-18": "failed",
+   "2026-09-18": "failed",
+   "2026-06-14": "failed"
+  },
+  "repaired": [
+   "test/rules/std_CV06_test.py::test__rules__CV06_description[newline-ansi]",
+   "test/rules/std_CV06_test.py::test__rules__CV06_description[newline-oracle]",
+   "test/rules/std_CV06_test.py::test__rules__CV06_description[own-line-ansi]",
+   "test/rules/std_CV06_test.py::test__rules__CV06_description[own-line-oracle]",
+   "test/rules/std_CV06_test.py::test__rules__CV06_description[space-ansi]",
+   "test/rules/std_CV06_test.py::test__rules__CV06_description[space-oracle]"
+  ]
+ },
+ "e4fe050c39023fca36734036592be6c2cb597dad": {
+  "date": "2026-10-28",
+  "title": "perf(core): cut three fixed costs that every linted file pays (#8909)",
+  "tests": [
+   "test/core/config/fluffconfig_test.py",
+   "test/core/helpers/file_test.py",
+   "test/core/helpers/identity_test.py"
+  ],
+  "regressions": {},
+  "ran": 58,
+  "probed": {},
+  "repaired": []
+ },
+ "7c4681562ad429c4ae3ce01fa4b0147a930a858e": {
+  "date": "2026-10-25",
+  "title": "perf(reflow): find alignment siblings in a single walk (#8869)",
+  "tests": [
+   "test/utils/reflow/respace_test.py"
+  ],
+  "regressions": {},
+  "ran": 94,
+  "probed": {},
+  "repaired": []
+ },
+ "05456f0f51f1c321eeabaeb9bee95e0f21811bb9": {
+  "date": "2026-10-24",
+  "title": "fix(clickhouse): preserve case-sensitive function names (#8852)",
+  "tests": [
+   "test/rules/cp03_rust_dispatch_test.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "probed": {
+   "2026-10-24": "failed",
+   "2026-10-23": "failed",
+   "2026-10-16": "failed",
+   "2026-09-09": "failed",
+   "2026-06-05": "failed"
+  },
+  "repaired": [
+   "test/rules/cp03_rust_dispatch_test.py::test__cp03_dispatch__clickhouse_function_names_preserved[False-False-consistent]",
+   "test/rules/cp03_rust_dispatch_test.py::test__cp03_dispatch__clickhouse_function_names_preserved[False-False-lower]",
+   "test/rules/cp03_rust_dispatch_test.py::test__cp03_dispatch__clickhouse_function_names_preserved[False-False-upper]"
+  ]
+ },
+ "91483afb5fd966e211335866d8edb69a07e8faba": {
+  "date": "2026-10-24",
+  "title": "Add dbt JSON conversion helpers to the Jinja templater (#8853)",
+  "tests": [
+   "test/core/templaters/builtins_test.py",
+   "test/core/templaters/jinja_test.py"
+  ],
+  "regressions": {},
+  "ran": 206,
+  "probed": {
+   "2026-10-24": "failed",
+   "2026-10-23": "failed",
+   "2026-10-16": "failed",
+   "2026-09-08": "failed",
+   "2026-06-05": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/builtins_test.py::test_dbt_fromjson[\"hello\"-hello]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromjson[1.5-1.5]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromjson[42-42]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromjson[[1, true, null, \"caf\\xe9\"]-expected1]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromjson[false-False]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromjson[null-None]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromjson[{\"columns\": [\"a\", \"b\"]}-expected0]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromjson_default[]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromjson_default[not json]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromjson_default[{\"a\":}]",
+   "test/core/templaters/builtins_test.py::test_dbt_json_invalid_type[fromjson-None]",
+   "test/core/templaters/builtins_test.py::test_dbt_json_invalid_type[tojson-value1]",
+   "test/core/templaters/builtins_test.py::test_dbt_json_uncalled[fromjson]",
+   "test/core/templaters/builtins_test.py::test_dbt_json_uncalled[tojson]",
+   "test/core/templaters/builtins_test.py::test_dbt_tojson[1.5-1.5]",
+   "test/core/templaters/builtins_test.py::test_dbt_tojson[42-42]",
+   "test/core/templaters/builtins_test.py::test_dbt_tojson[False-false]",
+   "test/core/templaters/builtins_test.py::test_dbt_tojson[None-null]",
+   "test/core/templaters/builtins_test.py::test_dbt_tojson[hello-\"hello\"]",
+   "test/core/templaters/builtins_test.py::test_dbt_tojson[value0-{\"columns\": [\"a\", \"b\"]}]",
+   "test/core/templaters/builtins_test.py::test_dbt_tojson[value1-[1, true, null]]",
+   "test/core/templaters/builtins_test.py::test_dbt_tojson_default",
+   "test/core/templaters/builtins_test.py::test_dbt_tojson_sort_keys",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_json[SELECT '{{ tojson({'b': 2, 'a': 1}, sort_keys=True) }}'-SELECT '{\"a\": 1, \"b\": 2}']",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_json[SELECT {{ fromjson('invalid', default=[1]) | join(', ') }}-SELECT 1]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_json[SELECT {{ fromjson(tojson([1, 2])) | join(', ') }}-SELECT 1, 2]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_json[{% set columns = fromjson('[\"a\", \"b\"]') %}SELECT {{ columns | join(', ') }} FROM my_table-SELECT a, b FROM my_table]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_json_enabled[True]"
+  ]
+ },
+ "759ea4b8dee7a34b1be25bb045f53bd53c477361": {
+  "date": "2026-10-24",
+  "title": "CV06: preserve line-comment boundaries when moving newline semicolons (#8819)",
+  "tests": [
+   "test/rules/std_CV06_test.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-10-24": "failed",
+   "2026-10-21": "failed",
+   "2026-10-15": "failed",
+   "2026-09-07": "failed",
+   "2026-05-30": "failed"
+  },
+  "repaired": [
+   "test/rules/std_CV06_test.py::test__rules__CV06_newline_preserves_execution[delete-ansi]",
+   "test/rules/std_CV06_test.py::test__rules__CV06_newline_preserves_execution[delete-sqlite]",
+   "test/rules/std_CV06_test.py::test__rules__CV06_newline_preserves_execution[insert-ansi]",
+   "test/rules/std_CV06_test.py::test__rules__CV06_newline_preserves_execution[insert-sqlite]",
+   "test/rules/std_CV06_test.py::test__rules__CV06_newline_preserves_execution[select-ansi]",
+   "test/rules/std_CV06_test.py::test__rules__CV06_newline_preserves_execution[select-sqlite]"
+  ]
+ },
+ "32e44c312df6a3d188ec1c9400aa96c3b23de498": {
+  "date": "2026-10-24",
+  "title": "Fix line-range noqa directive matching with disable_noqa_except (#8834) (#8837)",
+  "tests": [
+   "test/core/rules/noqa_test.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "probed": {
+   "2026-10-23": "failed",
+   "2026-10-21": "failed",
+   "2026-10-15": "failed",
+   "2026-09-07": "failed",
+   "2026-05-28": "failed"
+  },
+  "repaired": [
+   "test/core/rules/noqa_test.py::test_linter_disable_noqa_except_line_range"
+  ]
+ },
+ "eb7c71bb40ce3e4df31f6a08c0303c6dff92b503": {
+  "date": "2026-10-24",
+  "title": "fix(jinja): support dbt materialization blocks in the Jinja templater (#8704)",
+  "tests": [
+   "test/core/templaters/jinja_test.py"
+  ],
+  "regressions": {},
+  "ran": 168,
+  "probed": {
+   "2026-10-23": "failed",
+   "2026-10-21": "failed",
+   "2026-10-15": "failed",
+   "2026-09-06": "failed",
+   "2026-05-27": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/jinja_test.py::test__templater_full[jinja_c_dbt/dbt_builtins_materialization-True-False]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_materialization[{% materialization my_mat, adapter = 'bigquery', supported_languages=['sql', 'python'] %}-materialization_my_mat_bigquery-sql,python]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_materialization[{% materialization my_mat, adapter='snowflake' %}-materialization_my_mat_snowflake-sql]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_materialization[{% materialization my_mat, default %}-materialization_my_mat_default-sql]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_materialization[{% materialization my_mat, supported_languages=['python'], default %}-materialization_my_mat_default-python]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_materialization_invalid[{% materialization my_mat, adapter=foo %}{% endmaterialization %}-The adapter of a materialization must be a literal.]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_materialization_invalid[{% materialization my_mat, default %}SELECT 1-Unexpected end of template]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_materialization_invalid[{% materialization my_mat, foo='bar' %}{% endmaterialization %}-Unexpected argument 'foo' for materialization 'my_mat'.]"
+  ]
+ },
+ "50ceffd254b4f4281beb18a359b3d8355ea819b4": {
+  "date": "2026-10-24",
+  "title": "Placeholder templater: add a Databricks parameter style (#8544)",
+  "tests": [
+   "test/core/templaters/placeholder_test.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "probed": {
+   "2026-10-23": "failed",
+   "2026-10-21": "failed",
+   "2026-10-15": "failed",
+   "2026-09-05": "failed",
+   "2026-05-25": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/placeholder_test.py::test__templater_param_style[databricks_unset_and_empty]",
+   "test/core/templaters/placeholder_test.py::test__templater_param_style[databricks_widgets_and_dashboard]"
+  ]
+ },
+ "5b00da3b0589e7fc0f4a85e1ec857428dd32de10": {
+  "date": "2026-10-23",
+  "title": "Enable fixed_suffix in config (#8796)",
+  "tests": [
+   "test/cli/commands_test.py"
+  ],
+  "regressions": {},
+  "ran": 264,
+  "probed": {
+   "2026-10-23": "failed",
+   "2026-10-20": "failed",
+   "2026-10-14": "failed",
+   "2026-09-02": "failed",
+   "2026-05-23": "failed"
+  },
+  "repaired": [
+   "test/cli/commands_test.py::test_cli_fixed_suffix_check_confirmation",
+   "test/cli/commands_test.py::test_cli_fixed_suffix_configuration[config-fix]",
+   "test/cli/commands_test.py::test_cli_fixed_suffix_configuration[config-format]",
+   "test/cli/commands_test.py::test_cli_fixed_suffix_configuration[config-numeric-nonzero-fix]",
+   "test/cli/commands_test.py::test_cli_fixed_suffix_configuration[config-numeric-nonzero-format]",
+   "test/cli/commands_test.py::test_cli_fixed_suffix_configuration[config-numeric-zero-fix]",
+   "test/cli/commands_test.py::test_cli_fixed_suffix_configuration[config-numeric-zero-format]"
+  ]
+ },
+ "42104f2b999c5124af068539735a2a21687a601d": {
+  "date": "2026-10-23",
+  "title": "Databricks: preserve magic-cell newlines for LT01 (#8841)",
+  "tests": [
+   "test/dialects/databricks_test.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "probed": {
+   "2026-10-21": "failed",
+   "2026-10-18": "failed",
+   "2026-10-10": "failed",
+   "2026-08-31": "failed",
+   "2026-05-20": "failed"
+  },
+  "repaired": [
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[first-crlf-%%profile]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[first-crlf-%tensorboard --logdir logs]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[first-crlf-%uv pip install pandas]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[first-lf-%%profile]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[first-lf-%tensorboard --logdir logs]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[first-lf-%uv pip install pandas]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[later-crlf-%%profile]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[later-crlf-%tensorboard --logdir logs]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[later-crlf-%uv pip install pandas]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[later-lf-%%profile]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[later-lf-%tensorboard --logdir logs]",
+   "test/dialects/databricks_test.py::test_bare_magic_commands_parse[later-lf-%uv pip install pandas]",
+   "test/dialects/databricks_test.py::test_magic_lines_do_not_trigger_lt01[magic_start_and_line-crlf]",
+   "test/dialects/databricks_test.py::test_magic_lines_do_not_trigger_lt01[magic_start_and_line-lf]"
+  ]
+ },
+ "53b207c4b3057578fcb49f102a65f8ad62ccf575": {
+  "date": "2026-10-23",
+  "title": "perf: reuse whole-file reflow sequences and speed up type checks (#8804)",
+  "tests": [
+   "test/utils/reflow/sequence_test.py"
+  ],
+  "regressions": {},
+  "ran": 23,
+  "probed": {
+   "2026-10-20": "failed",
+   "2026-10-18": "failed",
+   "2026-10-08": "failed",
+   "2026-08-31": "failed",
+   "2026-05-17": "failed"
+  },
+  "repaired": [
+   "test/utils/reflow/sequence_test.py::test_reflow_sequence_from_root_edits_stay_local",
+   "test/utils/reflow/sequence_test.py::test_reflow_sequence_from_root_forgets_freed_tree",
+   "test/utils/reflow/sequence_test.py::test_reflow_sequence_from_root_rebuilds_after_change[config_edited]",
+   "test/utils/reflow/sequence_test.py::test_reflow_sequence_from_root_rebuilds_after_change[layout_edited]",
+   "test/utils/reflow/sequence_test.py::test_reflow_sequence_from_root_rebuilds_after_change[new_root]",
+   "test/utils/reflow/sequence_test.py::test_reflow_sequence_from_root_rebuilds_after_change[root_edited]",
+   "test/utils/reflow/sequence_test.py::test_reflow_sequence_from_root_rebuilds_after_change[subclass]",
+   "test/utils/reflow/sequence_test.py::test_reflow_sequence_from_root_shares_elements"
+  ]
+ },
+ "ad1231eab8ad9951e186f3a695e8e9abc586300d": {
+  "date": "2026-10-20",
+  "title": "BigQuery: parse WITH expressions (#8620)",
+  "tests": [
+   "test/dialects/bigquery_test.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "probed": {
+   "2026-10-18": "failed",
+   "2026-10-07": "failed",
+   "2026-08-22": "failed",
+   "2026-05-13": "did not run"
+  },
+  "repaired": [
+   "test/dialects/bigquery_test.py::test_with_expression_requires_variable_and_result[SELECT WITH (1);]",
+   "test/dialects/bigquery_test.py::test_with_expression_requires_variable_and_result[SELECT WITH(1);]"
+  ]
+ },
+ "d38400e20f47ba69e730cd2221b5f5a2ee010204": {
+  "date": "2026-10-19",
+  "title": "Fix dbt return handling in same-file nested Jinja macros (#8789)",
+  "tests": [
+   "test/core/templaters/jinja_test.py"
+  ],
+  "regressions": {},
+  "ran": 160,
+  "probed": {
+   "2026-10-18": "failed",
+   "2026-10-16": "failed",
+   "2026-10-05": "failed",
+   "2026-08-17": "failed",
+   "2026-05-13": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/jinja_test.py::test__templater_jinja_nested_macro_return[{% do return(value) %}-config]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_nested_macro_return[{% do return(value) %}-inline]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_nested_macro_return[{% do return(value) %}-path]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_nested_macro_return[{{ return(value) }}-config]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_nested_macro_return[{{ return(value) }}-inline]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_nested_macro_return[{{ return(value) }}-path]"
+  ]
+ },
+ "cc719642c81ac6f2f08c62e5ccf29ab334d75719": {
+  "date": "2026-10-18",
+  "title": "Postgres: reject col_name_keywords (e.g. BETWEEN) as bare data types (#6430) (#8588)",
+  "tests": [
+   "test/dialects/postgres_test.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "probed": {
+   "2026-10-18": "failed",
+   "2026-10-16": "failed",
+   "2026-10-05": "failed",
+   "2026-08-14": "failed",
+   "2026-05-13": "failed"
+  },
+  "repaired": [
+   "test/dialects/postgres_test.py::test_col_name_keyword_not_valid_datatype[CREATE TABLE test_table (a row)]",
+   "test/dialects/postgres_test.py::test_col_name_keyword_not_valid_datatype[CREATE TABLE test_table (a setof)]",
+   "test/dialects/postgres_test.py::test_col_name_keyword_not_valid_datatype[CREATE TABLE test_table (a values)]",
+   "test/dialects/postgres_test.py::test_col_name_keyword_not_valid_datatype[CREATE TABLE test_table (type between NOT NULL)]",
+   "test/dialects/postgres_test.py::test_greenplum_col_name_keyword_not_valid_datatype[CREATE TABLE t (a between NOT NULL)]",
+   "test/dialects/postgres_test.py::test_greenplum_col_name_keyword_not_valid_datatype[CREATE TABLE t (a cube NOT NULL)]",
+   "test/dialects/postgres_test.py::test_greenplum_col_name_keyword_not_valid_datatype[CREATE TABLE t (a median NOT NULL)]",
+   "test/dialects/postgres_test.py::test_greenplum_col_name_keyword_not_valid_datatype[CREATE TABLE t (a rollup NOT NULL)]",
+   "test/dialects/postgres_test.py::test_greenplum_col_name_keyword_not_valid_datatype[CREATE TABLE t (a sets NOT NULL)]",
+   "test/dialects/postgres_test.py::test_valid_column_types_parse[CREATE TABLE t (a nchar varying(5), b national character varying(5), c national char varying(5))]",
+   "test/dialects/postgres_test.py::test_valid_column_types_parse[CREATE TABLE t (a nchar(5), b national character(5), c national char)]"
+  ]
+ },
+ "293e6cb9c3f20a4dafc7aa755e99d97596eea157": {
+  "date": "2026-10-18",
+  "title": "fix(mysql): stop silent misparses from the catch-all typed-literal rule (#8610)",
+  "tests": [
+   "test/dialects/mysql_test.py"
+  ],
+  "regressions": {},
+  "ran": 68,
+  "probed": {
+   "2026-10-18": "failed",
+   "2026-10-15": "failed",
+   "2026-10-05": "failed",
+   "2026-08-14": "failed",
+   "2026-05-12": "failed"
+  },
+  "repaired": [
+   "test/dialects/mysql_test.py::test_mysql_group_concat_rejects_invalid_forms[mariadb-SELECT GROUP_CONCAT(v LIMIT 1 + 1) FROM t]",
+   "test/dialects/mysql_test.py::test_mysql_group_concat_rejects_invalid_forms[mariadb-SELECT GROUP_CONCAT(v LIMIT 1 SEPARATOR '|') FROM t]",
+   "test/dialects/mysql_test.py::test_mysql_group_concat_rejects_invalid_forms[mariadb-SELECT JSON_ARRAYAGG(v SEPARATOR ',') FROM t]",
+   "test/dialects/mysql_test.py::test_mysql_group_concat_rejects_invalid_forms[mysql-SELECT GROUP_CONCAT(v LIMIT 2) FROM t]",
+   "test/dialects/mysql_test.py::test_mysql_group_concat_rejects_invalid_forms[mysql-SELECT GROUP_CONCAT(v SEPARATOR 'a' 'b') FROM t]",
+   "test/dialects/mysql_test.py::test_mysql_group_concat_rejects_invalid_forms[mysql-SELECT GROUP_CONCAT(v SEPARATOR '|' ORDER BY v) FROM t]",
+   "test/dialects/mysql_test.py::test_mysql_group_concat_rejects_invalid_forms[mysql-SELECT GROUP_CONCAT(v SEPARATOR 5) FROM t]",
+   "test/dialects/mysql_test.py::test_mysql_word_then_literal_is_not_a_typed_literal[SELECT HARD 5]",
+   "test/dialects/mysql_test.py::test_mysql_word_then_literal_is_not_a_typed_literal[SELECT INT 5]",
+   "test/dialects/mysql_test.py::test_mysql_word_then_literal_is_not_a_typed_literal[SELECT foo 5 FROM t]"
+  ]
+ },
+ "b639ec8b9f4af11492e2b7c95b2f4c6105e4fce1": {
+  "date": "2026-10-18",
+  "title": "Keep the token text before a Jinja tag inside the token (#8615)",
+  "tests": [
+   "test/core/linter/fix_test.py"
+  ],
+  "regressions": {},
+  "ran": 20,
+  "probed": {
+   "2026-10-18": "failed",
+   "2026-10-15": "failed",
+   "2026-10-05": "failed",
+   "2026-08-14": "failed",
+   "2026-05-10": "failed"
+  },
+  "repaired": [
+   "test/core/linter/fix_test.py::test__fix__token_spanning_jinja_tag[LT01-select a  , b{# note #}c\\n-select a, b{# note #}c\\n]",
+   "test/core/linter/fix_test.py::test__fix__token_spanning_jinja_tag[LT01-select a  , b{% if true %}c{% endif %}\\n-select a, b{% if true %}c{% endif %}\\n]",
+   "test/core/linter/fix_test.py::test__fix__token_spanning_jinja_tag[LT02-select\\nb{% if true %}c{% endif %}\\n-select\\n    b{% if true %}c{% endif %}\\n]",
+   "test/core/linter/fix_test.py::test__fix__token_spanning_jinja_tag[LT05-sql5-expected5]",
+   "test/core/linter/fix_test.py::test__fix__token_spanning_jinja_tag[LT09-select a, b{% if true %}c{% endif %}\\n-select\\na,\\nb{% if true %}c{% endif %}\\n]"
+  ]
+ },
+ "1c8e787484b779132efb12308c8e1aaef243e67d": {
+  "date": "2026-10-18",
+  "title": "Honor inline dialect directives when loading SQL files (#8664)",
+  "tests": [
+   "test/cli/commands_test.py"
+  ],
+  "regressions": {},
+  "ran": 249,
+  "probed": {
+   "2026-10-18": "failed",
+   "2026-10-15": "failed",
+   "2026-10-04": "failed",
+   "2026-08-14": "failed",
+   "2026-05-08": "failed"
+  },
+  "repaired": [
+   "test/cli/commands_test.py::test__cli__command_file_inline_dialect[True-command0]",
+   "test/cli/commands_test.py::test__cli__command_file_inline_dialect[True-command1]",
+   "test/cli/commands_test.py::test__cli__command_file_inline_dialect[True-command2]",
+   "test/cli/commands_test.py::test__cli__command_file_inline_dialect[True-command3]",
+   "test/cli/commands_test.py::test__cli__command_file_inline_dialect[True-command4]"
+  ]
+ },
+ "2e4c9c17aa6d400af8d86e72e07e202aceed427d": {
+  "date": "2026-10-18",
+  "title": "Load the --stdin-filename config in render (#8779)",
+  "tests": [
+   "test/cli/commands_test.py"
+  ],
+  "regressions": {},
+  "ran": 239,
+  "probed": {
+   "2026-10-18": "failed",
+   "2026-10-15": "failed",
+   "2026-10-04": "failed",
+   "2026-08-14": "failed",
+   "2026-05-05": "failed"
+  },
+  "repaired": [
+   "test/cli/commands_test.py::test__cli__command_render_stdin_filename_config[sub/foo.sql-0-SELECT 123]"
+  ]
+ },
+ "cf59ad38d4d1435dbad9118bd791ef03795ace0a": {
+  "date": "2026-10-16",
+  "title": "perf(runner): send less data to and from worker processes (#8769)",
+  "tests": [
+   "test/core/linter/linter_test.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "probed": {
+   "2026-10-15": "failed",
+   "2026-10-11": "failed",
+   "2026-10-02": "failed",
+   "2026-08-12": "failed",
+   "2026-04-24": "did not run"
+  },
+  "repaired": [
+   "test/core/linter/linter_test.py::test__linter__parallel_records_without_trees",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_bad_root_config",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_deferred_task",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_leaves_out_unused_tree[test/fixtures/linter/comma_errors.sql-False-True]",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_leaves_out_unused_tree[test/fixtures/linter/passing.sql-False-False]",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_leaves_out_unused_tree[test/fixtures/linter/passing.sql-True-True]",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_skip_file",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_unpickles_root_config_once",
+   "test/core/linter/linter_test.py::test__parallel_runner__root_config_for_workers[False]",
+   "test/core/linter/linter_test.py::test__parallel_runner__root_config_for_workers[True]"
+  ]
+ },
+ "dc27832b1d46038d2aaf21369930db08746b62f3": {
+  "date": "2026-10-15",
+  "title": "perf(templater): compile each Jinja macro file once (#8763)",
+  "tests": [
+   "test/core/templaters/jinja_test.py"
+  ],
+  "regressions": {},
+  "ran": 154,
+  "probed": {
+   "2026-10-14": "failed",
+   "2026-10-09": "failed",
+   "2026-10-02": "failed",
+   "2026-08-12": "failed",
+   "2026-04-23": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/jinja_test.py::test__templater_jinja_macro_code_cache_is_capped",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_macro_compiled_once"
+  ]
+ },
+ "7dac885e536830cda43f6d5a272c06594867bd21": {
+  "date": "2026-10-15",
+  "title": "Fix Rust escaping of StringLexer templates (#8753)",
+  "tests": [
+   "test/utils/build_lexers_test.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {
+   "2026-10-14": "failed",
+   "2026-10-08": "failed",
+   "2026-09-29": "failed",
+   "2026-08-11": "failed",
+   "2026-04-22": "failed"
+  },
+  "repaired": [
+   "test/utils/build_lexers_test.py::test_string_lexer_rust_template[\"# \"## \"###-\"\\\\\"# \\\\\"## \\\\\"###\"]",
+   "test/utils/build_lexers_test.py::test_string_lexer_rust_template[\"-\"\\\\\"\"]",
+   "test/utils/build_lexers_test.py::test_string_lexer_rust_template[\\\\-\"\\\\\\\\\"]",
+   "test/utils/build_lexers_test.py::test_string_lexer_rust_template[\\\\.-\"\\\\\\\\.\"]",
+   "test/utils/build_lexers_test.py::test_string_lexer_rust_template[\\\\\\n  x-\"\\\\\\\\\\\\u{a}  x\"]",
+   "test/utils/build_lexers_test.py::test_string_lexer_rust_template[\\\\n-\"\\\\\\\\n\"]",
+   "test/utils/build_lexers_test.py::test_string_lexer_rust_template[\\n\\r\\t-\"\\\\u{a}\\\\u{d}\\\\u{9}\"]",
+   "test/utils/build_lexers_test.py::test_string_lexer_rust_template[\\r\\n-\"\\\\u{d}\\\\u{a}\"]",
+   "test/utils/build_lexers_test.py::test_string_lexer_rust_template[\\x00\\x08\\x0b\\x0c\\x1b\\x1f\\x7f-\"\\\\u{0}\\\\u{8}\\\\u{b}\\\\u{c}\\\\u{1b}\\\\u{1f}\\\\u{7f}\"]"
+  ]
+ },
+ "11c9f3f6d39b143b5e2e7a432fd35f74f38d9d96": {
+  "date": "2026-10-15",
+  "title": "perf: avoid quadratic work in layout rules (#8743)",
+  "tests": [
+   "test/core/parser/segments/segments_base_test.py",
+   "test/rules/std_LT08_LT15_test.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "probed": {
+   "2026-10-14": "failed",
+   "2026-10-08": "failed",
+   "2026-09-28": "failed",
+   "2026-08-07": "failed",
+   "2026-04-22": "failed"
+  },
+  "repaired": [
+   "test/core/parser/segments/segments_base_test.py::test__parser__base_segments_cached_property_names_autodetected",
+   "test/core/parser/segments/segments_base_test.py::test__parser__base_segments_raw_segment_index"
+  ]
+ },
+ "a776b314ebaaf90c6d959ad8777d51f808be145d": {
+  "date": "2026-10-15",
+  "title": "perf(reflow): speed up building reflow sequences (#8751)",
+  "tests": [
+   "test/utils/reflow/depthmap_test.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "probed": {},
+  "repaired": []
+ },
+ "816c5f2be93e54e8b745e51470dd56408b67d039": {
+  "date": "2026-10-09",
+  "title": "fix(mysql): Make FUNCTION/PROCEDURE parse and indent for MySQL/MariaDB declarations (#8692)",
+  "tests": [
+   "test/dialects/mariadb_test.py",
+   "test/dialects/mysql_test.py"
+  ],
+  "regressions": {
+   "a6efaa6a04feddff8eb1a698430541456d52411c": {
+    "date": "2026-10-07",
+    "title": "fix(mysql): parse BEGIN...END bodies as compound statements (#8531)",
+    "tests": [
+     "test/dialects/mariadb_test.py::test_mariadb_routine_header_order_is_fixed[CREATE DEFINER = CURRENT_USER() OR REPLACE PROCEDURE p() SELECT 1]",
+     "test/dialects/mysql_test.py::test_mysql_routine_header_does_not_match_invalid_syntax[CREATE PROCEDURE p SELECT 1]",
+     "test/dialects/mysql_test.py::test_mysql_routine_header_does_not_match_invalid_syntax[CREATE PROCEDURE p(INT) SELECT 1]"
+    ],
+    "same failure": true,
+    "message": "assert []",
+    "message at the change": "assert []"
+   }
+  },
+  "ran": 62,
+  "probed": {
+   "2026-10-07": "failed",
+   "2026-10-04": "passed"
+  },
+  "repaired": [
+   "test/dialects/mariadb_test.py::test_mariadb_routine_header_order_is_fixed[CREATE DEFINER = CURRENT_USER() OR REPLACE PROCEDURE p() SELECT 1]",
+   "test/dialects/mysql_test.py::test_mysql_routine_header_does_not_match_invalid_syntax[CREATE PROCEDURE p SELECT 1]",
+   "test/dialects/mysql_test.py::test_mysql_routine_header_does_not_match_invalid_syntax[CREATE PROCEDURE p() BEGIN DECLARE c CURSOR FOR DELETE FROM t; END]",
+   "test/dialects/mysql_test.py::test_mysql_routine_header_does_not_match_invalid_syntax[CREATE PROCEDURE p(INT) SELECT 1]",
+   "test/dialects/mysql_test.py::test_mysql_user_variable_is_not_a_name[mariadb-CREATE PROCEDURE p() @lbl: BEGIN END]",
+   "test/dialects/mysql_test.py::test_mysql_user_variable_is_not_a_name[mariadb-CREATE PROCEDURE p() BEGIN DECLARE c CURSOR FOR SELECT 1; OPEN @c; END]",
+   "test/dialects/mysql_test.py::test_mysql_user_variable_is_not_a_name[mariadb-CREATE TABLE t (a TEXT CHARACTER SET @cs)]",
+   "test/dialects/mysql_test.py::test_mysql_user_variable_is_not_a_name[mariadb-CREATE TABLE t (a TEXT COLLATE @c)]",
+   "test/dialects/mysql_test.py::test_mysql_user_variable_is_not_a_name[mysql-CREATE PROCEDURE p() @lbl: BEGIN END]",
+   "test/dialects/mysql_test.py::test_mysql_user_variable_is_not_a_name[mysql-CREATE PROCEDURE p() BEGIN DECLARE c CURSOR FOR SELECT 1; OPEN @c; END]",
+   "test/dialects/mysql_test.py::test_mysql_user_variable_is_not_a_name[mysql-CREATE TABLE t (a TEXT CHARACTER SET @cs)]",
+   "test/dialects/mysql_test.py::test_mysql_user_variable_is_not_a_name[mysql-CREATE TABLE t (a TEXT COLLATE @c)]"
+  ]
+ },
+ "4fc5c5917941e0bcd54295b57687d74cdd77425b": {
+  "date": "2026-10-09",
+  "title": "fix(mysql): parse CASE statements (#8689)",
+  "tests": [
+   "test/dialects/mysql_test.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "probed": {},
+  "repaired": []
+ },
+ "41ff115f0a4011d9200a8fb0c42b8a647beb3767": {
+  "date": "2026-10-07",
+  "title": "Databricks: restore LIVE and STREAMING LIVE view support (#8513)",
+  "tests": [
+   "test/dialects/databricks_test.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {},
+  "repaired": []
  }
 }

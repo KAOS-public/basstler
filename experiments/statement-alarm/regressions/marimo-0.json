@@ -741,5 +741,252 @@
   "repaired": [
    "tests/_data/test_get_datasets.py::test_get_datasets_from_variables_skips_builtin_scalars"
   ]
+ },
+ "2d197e04fadf51fe94fa840d8732f4618746707e": {
+  "date": "2026-12-01",
+  "title": "fix: print profile path on shutdown with --profile-dir (#12203)",
+  "tests": [
+   "tests/_session/managers/test_kernel.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-25": "failed",
+   "2026-11-17": "failed",
+   "2026-10-26": "failed",
+   "2026-07-29": "failed"
+  },
+  "repaired": [
+   "tests/_session/managers/test_kernel.py::test_close_kernel_with_missing_profile_still_cleans_up[kernel-exits]",
+   "tests/_session/managers/test_kernel.py::test_close_kernel_with_missing_profile_still_cleans_up[timeout]",
+   "tests/_session/managers/test_kernel.py::test_close_kernel_with_profile_path_reports_profile"
+  ]
+ },
+ "952c01cb8894ccee538ab870fe65b698c36ea225": {
+  "date": "2026-12-01",
+  "title": "perf: defer marimo._lint import in runtime to cut startup modules (#12204)",
+  "tests": [
+   "tests/test_api.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-24": "failed",
+   "2026-11-17": "failed",
+   "2026-10-24": "failed",
+   "2026-07-29": "failed"
+  },
+  "repaired": [
+   "tests/test_api.py::test_import_marimo_does_not_load_lint"
+  ]
+ },
+ "bf5e5c876776827eab93d3274d6e9035ea17cb23": {
+  "date": "2026-12-01",
+  "title": "Render Markdown as the kernel compiles cells (#12193)",
+  "tests": [
+   "tests/_runtime/test_runtime.py"
+  ],
+  "regressions": {},
+  "ran": 430,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-24": "failed",
+   "2026-11-17": "failed",
+   "2026-10-23": "failed",
+   "2026-07-29": "did not run"
+  },
+  "repaired": [
+   "tests/_runtime/test_runtime.py::TestMarkdownHandling::test_markdown_output_during_startup_compilation"
+  ]
+ },
+ "a9108fefab1c58cb1156805380dfb3071da49b15": {
+  "date": "2026-12-01",
+  "title": "fix: import marimo when converting a markdown notebook (#12168)",
+  "tests": [
+   "tests/_convert/ipynb/test_ipynb_to_ir.py",
+   "tests/_convert/markdown/test_markdown_conversion.py",
+   "tests/_export/test_exporter.py"
+  ],
+  "regressions": {},
+  "ran": 214,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-27": "failed",
+   "2026-11-24": "failed",
+   "2026-11-17": "failed",
+   "2026-10-23": "failed",
+   "2026-07-28": "did not run"
+  },
+  "repaired": [
+   "tests/_convert/markdown/test_markdown_conversion.py::test_markdown_frontmatter",
+   "tests/_convert/markdown/test_markdown_conversion.py::test_md_to_py_runs_with_marimo_import",
+   "tests/_convert/markdown/test_markdown_conversion.py::test_md_to_py_with_wildcard_import_adds_marimo_import",
+   "tests/_convert/markdown/test_markdown_conversion.py::test_md_to_python_code_injection",
+   "tests/_convert/markdown/test_markdown_conversion.py::test_no_frontmatter",
+   "tests/_export/test_exporter.py::test_export_from_md_imports_marimo_only_in_script"
+  ]
+ },
+ "e8f66c3b4e93309e71dcdbea0a74429651b9330e": {
+  "date": "2026-11-30",
+  "title": "Send the document before the kernel starts (#12183)",
+  "tests": [
+   "tests/_ast/test_load.py",
+   "tests/_server/api/endpoints/test_assets.py",
+   "tests/_server/api/endpoints/test_execution.py",
+   "tests/_server/api/endpoints/test_home.py",
+   "tests/_server/host/test_editor_websocket.py",
+   "tests/_server/host/test_host_bridge.py",
+   "tests/_server/host/test_host_document.py",
+   "tests/_server/test_session_manager.py"
+  ],
+  "regressions": {},
+  "ran": 317,
+  "probed": {},
+  "repaired": []
+ },
+ "28577d75c1be5f8d0dada72fac37d9be755fcdda": {
+  "date": "2026-11-30",
+  "title": "Keep notebook items that arrive before their execution (#12172)",
+  "tests": [
+   "protocols/host/conformance/test_contract.py",
+   "protocols/host/conformance/test_host.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "2f2445591b257c46c29e4738377458aad21b965f": {
+  "date": "2026-11-30",
+  "title": "perf: reuse cell analysis and reduce notebook save overhead (#12167)",
+  "tests": [
+   "tests/_ast/test_codegen.py",
+   "tests/_ast/test_dedent.py",
+   "tests/_ast/test_large_notebook_perf.py",
+   "tests/_lint/test_generated_with_comparison.py",
+   "tests/_utils/test_memoize.py",
+   "tests/_utils/test_perf_helpers.py"
+  ],
+  "regressions": {},
+  "ran": 185,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "failed",
+   "2026-10-22": "failed",
+   "2026-07-28": "failed"
+  },
+  "repaired": [
+   "tests/_ast/test_codegen.py::TestGeneration::test_safe_serialize_cell_handles_syntax_error",
+   "tests/_ast/test_dedent.py::test_fixed_dedent_reuses_tokenization",
+   "tests/_ast/test_large_notebook_perf.py::test_cached_analysis_is_isolated",
+   "tests/_ast/test_large_notebook_perf.py::test_config_change_reuses_analysis_but_revalidates_output",
+   "tests/_ast/test_large_notebook_perf.py::test_other_cell_changes_can_invalidate_serialized_output",
+   "tests/_ast/test_large_notebook_perf.py::test_save_deep_expression_matches_uncached_compilation",
+   "tests/_ast/test_large_notebook_perf.py::test_save_ignores_metadata_on_shared_ast_nodes",
+   "tests/_ast/test_large_notebook_perf.py::test_save_reuses_unchanged_cells[10]",
+   "tests/_ast/test_large_notebook_perf.py::test_save_reuses_unchanged_cells[500]",
+   "tests/_ast/test_large_notebook_perf.py::test_sql_def_lookup_is_proportional_to_cell_defs[10]",
+   "tests/_ast/test_large_notebook_perf.py::test_sql_def_lookup_is_proportional_to_cell_defs[500]",
+   "tests/_ast/test_large_notebook_perf.py::test_validation_result_is_cached[def broken(-False]",
+   "tests/_ast/test_large_notebook_perf.py::test_validation_result_is_cached[x = 1-True]",
+   "tests/_lint/test_generated_with_comparison.py::test_version_like_lines_in_cell_content_are_compared",
+   "tests/_utils/test_memoize.py::test_copying_cache_eviction_and_disposal",
+   "tests/_utils/test_memoize.py::test_copying_cache_isolates_hits_and_misses",
+   "tests/_utils/test_memoize.py::test_copying_cache_propagates_function_recursion_errors",
+   "tests/_utils/test_memoize.py::test_copying_cache_recomputes_when_copy_exceeds_recursion_limit",
+   "tests/_utils/test_memoize.py::test_copying_cache_retries_failures"
+  ]
+ },
+ "261327d41af1affa0471eebdedb79bdf08b59dde": {
+  "date": "2026-11-30",
+  "title": "perf: speed up cell formatting and reduce server traffic (#12102)",
+  "tests": [
+   "tests/_runtime/test_runtime.py",
+   "tests/_server/api/endpoints/test_assets.py",
+   "tests/_utils/test_async_map.py",
+   "tests/_utils/test_formatter.py"
+  ],
+  "regressions": {},
+  "ran": 512,
+  "probed": {},
+  "repaired": []
+ },
+ "b3f98295cd2f09ad48ef829bf94212ba76f754b4": {
+  "date": "2026-11-30",
+  "title": "fix: drop anywidget outputs from the session cache (#12162)",
+  "tests": [
+   "tests/_session/state/test_serialize_session.py"
+  ],
+  "regressions": {},
+  "ran": 71,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "did not run",
+   "2026-10-22": "did not run",
+   "2026-07-24": "did not run"
+  },
+  "repaired": [
+   "tests/_session/state/test_serialize_session.py::test_session_round_trip_drops_widget_model_outputs[callout]",
+   "tests/_session/state/test_serialize_session.py::test_session_round_trip_drops_widget_model_outputs[nested-callout]",
+   "tests/_session/state/test_serialize_session.py::test_session_round_trip_drops_widget_model_outputs[vstack]"
+  ]
+ },
+ "b541512bd545bb10c5fee185e22f5eca6db8aace": {
+  "date": "2026-11-30",
+  "title": "fix: export PEP 723 script metadata as pyproject in qmd frontmatter (#12163)",
+  "tests": [
+   "tests/_convert/markdown/test_markdown_conversion.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "probed": {
+   "2026-11-26": "failed",
+   "2026-11-25": "failed",
+   "2026-11-23": "failed",
+   "2026-11-13": "failed",
+   "2026-10-21": "failed",
+   "2026-07-24": "failed"
+  },
+  "repaired": [
+   "tests/_convert/markdown/test_markdown_conversion.py::test_qmd_export_moves_script_metadata_to_pyproject[# /// script\\n# dependencies = [\\n#     \"sympy\",\\n# ]\\n# ///-None-# /// script\\n# dependencies = [\\n#     \"sympy\",\\n# ]\\n# ///]",
+   "tests/_convert/markdown/test_markdown_conversion.py::test_qmd_export_moves_script_metadata_to_pyproject[# /// script\\n# dependencies = [\\n#     \"sympy\",\\n# ]\\n# ///\\nimport os-import os-# /// script\\n# dependencies = [\\n#     \"sympy\",\\n# ]\\n# ///\\n\\nimport os]",
+   "tests/_convert/markdown/test_markdown_conversion.py::test_qmd_export_moves_script_metadata_to_pyproject[#!/usr/bin/env -S uv run --script\\n# /// script\\n# dependencies = [\\n#     \"sympy\",\\n# ]\\n# ///-#!/usr/bin/env -S uv run --script-#!/usr/bin/env -S uv run --script\\n# /// script\\n# dependencies = [\\n#     \"sympy\",\\n# ]\\n# ///]"
+  ]
+ },
+ "71b66bf2238c277c4c6ee715ad3eb9ddcbb46327": {
+  "date": "2026-11-25",
+  "title": "Remove variable notifications from the editor stream (#12129)",
+  "tests": [
+   "tests/_pyodide/test_pyodide_notebook.py",
+   "tests/_server/api/endpoints/test_files.py",
+   "tests/_server/host/test_host_bridge.py",
+   "tests/_server/host/test_host_events.py",
+   "tests/_session/state/test_session_view.py"
+  ],
+  "regressions": {},
+  "ran": 169,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-20": "failed",
+   "2026-11-13": "did not run",
+   "2026-10-21": "did not run",
+   "2026-07-23": "did not run"
+  },
+  "repaired": [
+   "tests/_server/host/test_host_events.py::test_kernel_notifications_stay_internal[notification2]",
+   "tests/_server/host/test_host_events.py::test_kernel_notifications_stay_internal[notification3]",
+   "tests/_session/state/test_session_view.py::test_only_full_snapshots_replay_variable_notifications[editor]",
+   "tests/_session/state/test_session_view.py::test_only_full_snapshots_replay_variable_notifications[host]"
+  ]
  }
 }

@@ -65,5 +65,223 @@
   "ran": 1145,
   "probed": {},
   "repaired": []
+ },
+ "9e4d3502c85cb58c3e891a48e90ef9afae00acda": {
+  "date": "2026-11-11",
+  "title": "Merge pull request #6951 from feiiiiii5/fix/copy-study-empty-name",
+  "tests": [
+   "tests/study_tests/test_study.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "b94563da24b5b90dec5d7f25dae9217b3771dd59": {
+  "date": "2026-11-11",
+  "title": "Merge pull request #6932 from kokyouu/fix/slice-infeasible-categories",
+  "tests": [
+   "tests/visualization_tests/test_slice.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "01a009b9fb32064b50561447ec8dc56a7d0a3703": {
+  "date": "2026-11-09",
+  "title": "Merge pull request #6913 from inchang-ing/fix-6911-rank-nan-zero-division",
+  "tests": [
+   "tests/visualization_tests/test_rank.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "probed": {},
+  "repaired": []
+ },
+ "8c615f0404e4cd41dca763c6de235af7e36b75d5": {
+  "date": "2026-10-30",
+  "title": "Merge pull request #6934 from vicmcorrea/fix/contour-infeasible-matrix",
+  "tests": [
+   "tests/visualization_tests/test_contour.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "b37c43f8037fed3859e9e01253d13267726d21d7": {
+  "date": "2026-10-23",
+  "title": "Merge pull request #6918 from nabenabe0928/refactor-acqf-selection-routine",
+  "tests": [
+   "tests/samplers_tests/test_gp.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "de523767b5b5c6919c1aa0a7fee9560ab778213d": {
+  "date": "2026-10-21",
+  "title": "Merge pull request #6844 from EmanueleCornaggia/codex/fix-grid-enqueued-trial",
+  "tests": [
+   "tests/samplers_tests/test_grid.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "probed": {
+   "2026-10-14": "failed",
+   "2026-09-25": "failed",
+   "2026-07-31": "failed",
+   "2026-03-25": "did not run"
+  },
+  "repaired": [
+   "tests/samplers_tests/test_grid.py::test_enqueued_trial[grid_values0-0]",
+   "tests/samplers_tests/test_grid.py::test_enqueued_trial[grid_values2-1]"
+  ]
+ },
+ "405366959db471928d44826a2137140ac8fc4590": {
+  "date": "2026-10-21",
+  "title": "Merge pull request #6893 from Ganesh1729-ui/fix/median-pruner-nan-warning",
+  "tests": [
+   "tests/pruners_tests/test_percentile.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {
+   "2026-10-14": "failed",
+   "2026-09-25": "failed",
+   "2026-07-31": "failed",
+   "2026-03-25": "failed"
+  },
+  "repaired": [
+   "tests/pruners_tests/test_percentile.py::test_25_percentile_pruner_intermediate_values_nan",
+   "tests/pruners_tests/test_percentile.py::test_get_percentile_intermediate_result_over_trials"
+  ]
+ },
+ "0f1cc4c57d722b18c773c2a785e6d580ebedf97b": {
+  "date": "2026-10-20",
+  "title": "Merge pull request #6880 from INo-xious/fix/artifact-upload-missing-source",
+  "tests": [
+   "tests/artifacts_tests/test_upload_artifact.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {
+   "2026-10-10": "failed",
+   "2026-09-18": "failed",
+   "2026-07-29": "failed",
+   "2026-03-25": "failed"
+  },
+  "repaired": [
+   "tests/artifacts_tests/test_upload_artifact.py::test_upload_artifact_missing_source[FileSystem-frozen_trial-inmemory]",
+   "tests/artifacts_tests/test_upload_artifact.py::test_upload_artifact_missing_source[FileSystem-frozen_trial-journal]",
+   "tests/artifacts_tests/test_upload_artifact.py::test_upload_artifact_missing_source[FileSystem-frozen_trial-sqlite]",
+   "tests/artifacts_tests/test_upload_artifact.py::test_upload_artifact_missing_source[FileSystem-study-inmemory]",
+   "tests/artifacts_tests/test_upload_artifact.py::test_upload_artifact_missing_source[FileSystem-study-journal]",
+   "tests/artifacts_tests/test_upload_artifact.py::test_upload_artifact_missing_source[FileSystem-study-sqlite]",
+   "tests/artifacts_tests/test_upload_artifact.py::test_upload_artifact_missing_source[FileSystem-trial-inmemory]",
+   "tests/artifacts_tests/test_upload_artifact.py::test_upload_artifact_missing_source[FileSystem-trial-journal]",
+   "tests/artifacts_tests/test_upload_artifact.py::test_upload_artifact_missing_source[FileSystem-trial-sqlite]"
+  ]
+ },
+ "9bcd91e669d106beff13ce6912ff2a9bde98f36f": {
+  "date": "2026-10-20",
+  "title": "Merge pull request #6916 from nabenabe0928/remove-dead-codes-in-gp",
+  "tests": [
+   "tests/gp_tests/test_gp.py",
+   "tests/samplers_tests/test_gp.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
+ },
+ "7e2f1d5bfde009ff797210cb5b41c2474136057a": {
+  "date": "2026-10-14",
+  "title": "Merge pull request #6887 from aswanth-07/fix/gp-constraint-name-alignment",
+  "tests": [
+   "tests/samplers_tests/test_gp.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "988b115a8fc7e4897dc85b3e28b8cbb8be39fcd1": {
+  "date": "2026-10-13",
+  "title": "Merge pull request #6873 from 825pranav/fix-medianpruner-all-nan-warning",
+  "tests": [
+   "tests/pruners_tests/test_percentile.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {},
+  "repaired": []
+ },
+ "13a3ff1c78314b6a1117dcee9dbbe54ab66788f9": {
+  "date": "2026-10-10",
+  "title": "Compare integer parameters exactly in `enqueue_trial` (#6889)",
+  "tests": [
+   "tests/study_tests/test_study.py"
+  ],
+  "regressions": {},
+  "ran": 652,
+  "probed": {
+   "2026-09-30": "failed",
+   "2026-09-10": "failed",
+   "2026-07-22": "failed",
+   "2026-03-23": "failed"
+  },
+  "repaired": [
+   "tests/study_tests/test_study.py::test_enqueue_trial_skip_existing[params2-2-cached_sqlite]",
+   "tests/study_tests/test_study.py::test_enqueue_trial_skip_existing[params2-2-inmemory]",
+   "tests/study_tests/test_study.py::test_enqueue_trial_skip_existing[params2-2-journal]",
+   "tests/study_tests/test_study.py::test_enqueue_trial_skip_existing[params2-2-sqlite]",
+   "tests/study_tests/test_study.py::test_enqueue_trial_skip_existing[params3-2-cached_sqlite]",
+   "tests/study_tests/test_study.py::test_enqueue_trial_skip_existing[params3-2-inmemory]",
+   "tests/study_tests/test_study.py::test_enqueue_trial_skip_existing[params3-2-journal]",
+   "tests/study_tests/test_study.py::test_enqueue_trial_skip_existing[params3-2-sqlite]"
+  ]
+ },
+ "35b97d82441d171d19222aec3cc0bea52a747b8a": {
+  "date": "2026-10-09",
+  "title": "Merge pull request #6890 from gen740/drop-python-3.9",
+  "tests": [
+   "tests/visualization_tests/test_edf.py"
+  ],
+  "regressions": {},
+  "ran": 56,
+  "probed": {},
+  "repaired": []
+ },
+ "d9b352857b2e61e06d98aa8f985cfbcd325d396e": {
+  "date": "2026-10-07",
+  "title": "Merge pull request #6882 from aswanth-07/fix/edf-empty-studies",
+  "tests": [
+   "tests/visualization_tests/test_edf.py"
+  ],
+  "regressions": {},
+  "ran": 56,
+  "probed": {},
+  "repaired": []
+ },
+ "8fff32beb7d3adc23b16b40489a0054a6b18dbd5": {
+  "date": "2026-10-06",
+  "title": "Merge pull request #6843 from EmanueleCornaggia/codex/fix-backoff-remove",
+  "tests": [
+   "tests/artifacts_tests/test_backoff.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "probed": {
+   "2026-09-24": "failed",
+   "2026-08-31": "failed",
+   "2026-07-15": "failed",
+   "2026-03-23": "failed"
+  },
+  "repaired": [
+   "tests/artifacts_tests/test_backoff.py::test_remove"
+  ]
  }
 }

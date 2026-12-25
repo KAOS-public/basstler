@@ -1661,5 +1661,191 @@
    "tests/test_dtype/test_npy/test_structured.py::test_default_scalar_bytes_field_is_zero[S4]",
    "tests/test_dtype/test_npy/test_structured.py::test_default_scalar_bytes_field_is_zero[V4]"
   ]
+ },
+ "b05a91f8ccfd059b7532b46cce5da4bd9862c06c": {
+  "date": "2026-10-08",
+  "title": "Fix/from array overwrite source (#4405)",
+  "tests": [
+   "tests/test_array.py"
+  ],
+  "regressions": {},
+  "ran": 3164,
+  "probed": {
+   "2026-10-02": "failed",
+   "2026-09-27": "failed",
+   "2026-09-15": "failed",
+   "2026-07-06": "did not run"
+  },
+  "repaired": [
+   "tests/test_array.py::test_from_array_overwrite_overlapping_source_raises[a-a-local]",
+   "tests/test_array.py::test_from_array_overwrite_overlapping_source_raises[a-a-memory]",
+   "tests/test_array.py::test_from_array_overwrite_overlapping_source_raises[a-a/c-local]",
+   "tests/test_array.py::test_from_array_overwrite_overlapping_source_raises[a-a/c-memory]",
+   "tests/test_array.py::test_from_array_overwrite_overlapping_source_raises[g/a--local]",
+   "tests/test_array.py::test_from_array_overwrite_overlapping_source_raises[g/a--memory]",
+   "tests/test_array.py::test_from_array_overwrite_overlapping_source_raises[g/a-g-local]",
+   "tests/test_array.py::test_from_array_overwrite_overlapping_source_raises[g/a-g-memory]",
+   "tests/test_array.py::test_from_array_overwrite_read_only_source_raises[local]",
+   "tests/test_array.py::test_from_array_overwrite_read_only_source_raises[memory]"
+  ]
+ },
+ "069fd2099e5bb573c4574853688d8f058110f68b": {
+  "date": "2026-10-06",
+  "title": "fix(sharding): validate nested sharding codecs and reject an inner chunk size of 0 (#4480)",
+  "tests": [
+   "tests/test_codecs/test_sharding.py",
+   "tests/test_metadata/test_repair.py"
+  ],
+  "regressions": {},
+  "ran": 537,
+  "probed": {
+   "2026-10-01": "failed",
+   "2026-09-27": "failed",
+   "2026-09-15": "failed",
+   "2026-07-06": "failed"
+  },
+  "repaired": [
+   "tests/test_codecs/test_sharding.py::test_nested_sharding_rejects_indivisible_inner_chunk_shape[nested_chunk_shape0]",
+   "tests/test_codecs/test_sharding.py::test_nested_sharding_rejects_indivisible_inner_chunk_shape[nested_chunk_shape1]",
+   "tests/test_codecs/test_sharding.py::test_nested_sharding_rejects_indivisible_inner_chunk_shape[nested_chunk_shape2]",
+   "tests/test_codecs/test_sharding.py::test_open_rejects_stored_nested_sharding_with_indivisible_inner_chunk_shape",
+   "tests/test_codecs/test_sharding.py::test_sharding_codec_rejects_inner_chunk_size_zero[0]",
+   "tests/test_codecs/test_sharding.py::test_sharding_codec_rejects_inner_chunk_size_zero[chunk_shape0]",
+   "tests/test_codecs/test_sharding.py::test_sharding_codec_rejects_inner_chunk_size_zero[chunk_shape1]",
+   "tests/test_codecs/test_sharding.py::test_sharding_codec_rejects_inner_chunk_size_zero[chunk_shape2]",
+   "tests/test_codecs/test_sharding.py::test_sharding_codec_rejects_inner_chunk_size_zero[chunk_shape3]"
+  ]
+ },
+ "a53d51f23ee12062de2dc64fb0d67a2fc094ed74": {
+  "date": "2026-10-05",
+  "title": "fix: avoid copying 0-d chunk data when indexing CPU NDBuffers (#4466)",
+  "tests": [
+   "tests/test_buffer.py"
+  ],
+  "regressions": {},
+  "ran": 1887,
+  "probed": {
+   "2026-10-01": "failed",
+   "2026-09-26": "failed",
+   "2026-09-15": "failed",
+   "2026-07-06": "failed"
+  },
+  "repaired": [
+   "tests/test_buffer.py::test_cpu_ndbuffer_getitem_returns_view[shape0-key0]",
+   "tests/test_buffer.py::test_cpu_ndbuffer_getitem_returns_view[shape1-key1]"
+  ]
+ },
+ "25d390b0a28e1affbdcac357ec78013507e36eb9": {
+  "date": "2026-10-03",
+  "title": "fix(chunk-grids): judge every chunk specification by the chunk normalizer alone (#4376)",
+  "tests": [
+   "tests/test_array.py",
+   "tests/test_chunk_grids.py",
+   "tests/test_metadata/test_repair.py",
+   "tests/test_unified_chunk_grid.py"
+  ],
+  "regressions": {},
+  "ran": 3880,
+  "probed": {
+   "2026-10-01": "did not run",
+   "2026-09-26": "did not run",
+   "2026-09-15": "did not run",
+   "2026-07-06": "did not run"
+  },
+  "repaired": [
+   "tests/test_chunk_grids.py::test_normalize_chunks[chunks28-shape28-expected28]",
+   "tests/test_chunk_grids.py::test_normalize_chunks[chunks29-shape29-expected29]",
+   "tests/test_chunk_grids.py::test_normalize_chunks_nd_errors[0-d-float-array]",
+   "tests/test_chunk_grids.py::test_normalize_chunks_nd_rejects_numpy_bool[array(True)]",
+   "tests/test_chunk_grids.py::test_normalize_chunks_nd_rejects_numpy_bool[np.True_]",
+   "tests/test_unified_chunk_grid.py::test_chunk_grid_construction[uniform-edges-overhang]",
+   "tests/test_unified_chunk_grid.py::test_chunk_grid_construction[uniform-edges]",
+   "tests/test_unified_chunk_grid.py::test_from_sizes_rejects_empty_edge_list",
+   "tests/test_unified_chunk_grid.py::test_legacy_create_v2_chunks[array(7)-(7, 7)]",
+   "tests/test_unified_chunk_grid.py::test_legacy_create_v2_chunks[array([5, 3])-(5, 3)]",
+   "tests/test_unified_chunk_grid.py::test_legacy_create_v2_chunks[array([], dtype=float64)-None]",
+   "tests/test_unified_chunk_grid.py::test_legacy_create_v2_chunks_all_zero_array_raises"
+  ]
+ },
+ "f078bd3658a3499bbdf2fbe427d38c47e3ce86cf": {
+  "date": "2026-10-03",
+  "title": "fix(sharding): reject a stored shard too short to hold its index on every path (#4475)",
+  "tests": [
+   "tests/test_codecs/test_sharding.py"
+  ],
+  "regressions": {},
+  "ran": 289,
+  "probed": {
+   "2026-09-30": "failed",
+   "2026-09-26": "failed",
+   "2026-09-14": "failed",
+   "2026-07-03": "failed"
+  },
+  "repaired": [
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read--end-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read--end-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read--end-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read--end-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read--start-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read--start-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read--start-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read--start-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read-abc-end-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read-abc-end-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read-abc-end-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read-abc-end-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read-abc-start-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read-abc-start-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read-abc-start-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[full read-abc-start-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read--end-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read--end-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read--end-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read--end-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read--start-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read--start-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read--start-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read--start-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read-abc-end-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read-abc-end-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read-abc-end-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read-abc-end-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read-abc-start-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read-abc-start-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read-abc-start-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial read-abc-start-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write--end-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write--end-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write--end-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write--end-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write--start-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write--start-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write--start-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write--start-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write-abc-end-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write-abc-end-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write-abc-end-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write-abc-end-memory-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write-abc-start-local-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write-abc-start-local-zarr.core.codec_pipeline.FusedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write-abc-start-memory-zarr.core.codec_pipeline.BatchedCodecPipeline]",
+   "tests/test_codecs/test_sharding.py::test_sharding_truncated_shard_raises[partial write-abc-start-memory-zarr.core.codec_pipeline.FusedCodecPipeline]"
+  ]
+ },
+ "500673dfe1a2448379ff6d40b54d5003c49fe01e": {
+  "date": "2026-10-02",
+  "title": "fix(chunk-grids): read mixed regular/rectilinear chunk grids written by zarr 3.2.x (#4375)",
+  "tests": [
+   "tests/test_group.py",
+   "tests/test_metadata/test_io.py",
+   "tests/test_metadata/test_repair.py",
+   "tests/test_metadata/test_v3.py",
+   "tests/test_store/test_zip.py",
+   "tests/test_unified_chunk_grid.py"
+  ],
+  "regressions": {},
+  "ran": 1917,
+  "probed": {},
+  "repaired": []
  }
 }

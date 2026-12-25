@@ -866,5 +866,226 @@
   "ran": 179,
   "probed": {},
   "repaired": []
+ },
+ "d4fcb60db36d7364e2e3dc7393112fd749d104ff": {
+  "date": "2026-11-13",
+  "title": "Support multiple encodings (#13400)",
+  "tests": [
+   "tests/test_client_functional.py",
+   "tests/test_client_proto.py",
+   "tests/test_compression_utils.py",
+   "tests/test_http_parser.py"
+  ],
+  "regressions": {},
+  "ran": 1322,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-11-05": "failed",
+   "2026-10-26": "did not run",
+   "2026-09-21": "did not run",
+   "2026-06-12": "did not run"
+  },
+  "repaired": [
+   "tests/test_client_functional.py::test_multiple_content_codings",
+   "tests/test_client_functional.py::test_too_many_content_codings",
+   "tests/test_client_functional.py::test_truncated_compressed_response",
+   "tests/test_client_proto.py::test_truncated_compressed_body_fails_a_waiting_reader",
+   "tests/test_compression_utils.py::test_zlib_gzip_many_members[capped]",
+   "tests/test_compression_utils.py::test_zlib_gzip_many_members[unlimited]",
+   "tests/test_http_parser.py::TestDeflateBuffer::test_feed_data",
+   "tests/test_http_parser.py::TestDeflateBuffer::test_feed_data_err",
+   "tests/test_http_parser.py::TestDeflateBuffer::test_feed_eof",
+   "tests/test_http_parser.py::TestDeflateBuffer::test_feed_eof_truncated_stream[chain-inner]",
+   "tests/test_http_parser.py::TestDeflateBuffer::test_feed_eof_truncated_stream[chain-outer]",
+   "tests/test_http_parser.py::TestDeflateBuffer::test_feed_eof_truncated_stream[mixed-inner-deflate]",
+   "tests/test_http_parser.py::TestDeflateBuffer::test_feed_eof_truncated_stream[single-gzip]",
+   "tests/test_http_parser.py::TestDeflateBuffer::test_streaming_decompress_multiple_codings",
+   "tests/test_http_parser.py::test_compressed_multiple_codings[py-parser]",
+   "tests/test_http_parser.py::test_compression_empty_list_elements[py-parser-,gzip-gzip]",
+   "tests/test_http_parser.py::test_compression_empty_list_elements[py-parser-gzip,,gzip-gzip,gzip]",
+   "tests/test_http_parser.py::test_compression_empty_list_elements[py-parser-gzip,-gzip]",
+   "tests/test_http_parser.py::test_compression_empty_list_elements[py-parser-identity,,gzip-gzip]",
+   "tests/test_http_parser.py::test_compression_multiple_codings[py-parser]",
+   "tests/test_http_parser.py::test_compression_multiple_codings_identity[py-parser]",
+   "tests/test_http_parser.py::test_compression_repeated_headers[py-parser]",
+   "tests/test_http_parser.py::test_compression_repeated_headers_over_limit[py-parser]",
+   "tests/test_http_parser.py::test_compression_too_many_codings[py-parser]",
+   "tests/test_http_parser.py::test_truncated_compressed_body_split_final_chunk[py-parser]"
+  ]
+ },
+ "09f2de88da57306ed9640038d317636247d77abb": {
+  "date": "2026-11-11",
+  "title": "Mocked request surrogateescape (#14365)",
+  "tests": [
+   "aiohttp/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "a2c6c92ccbe2e11735abea5fa1d901a09b5a3662": {
+  "date": "2026-11-01",
+  "title": "Add set_max_msg_size to WebSocketResponse (#14176)",
+  "tests": [
+   "tests/test_web_websocket.py",
+   "tests/test_web_websocket_functional.py",
+   "tests/test_websocket_parser.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "26164297bb0edeb570cf1a81cf186cd4bb735592": {
+  "date": "2026-10-29",
+  "title": "Warn on naive datetime passed to last_modified (#5313)",
+  "tests": [
+   "tests/test_web_response.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "f6656b10e0912be40af43913a5d94fccc2851ac7": {
+  "date": "2026-10-27",
+  "title": "Type **kwargs with Unpack in server, runners and test utilities (#14177)",
+  "tests": [
+   "aiohttp/test_utils.py",
+   "tests/test_test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "708528592b1a8fdfc1cbe0d81fe4417693f0bb5d": {
+  "date": "2026-10-11",
+  "title": "Fail the websocket connection on RSV1 control frames (#14016)",
+  "tests": [
+   "tests/test_websocket_parser.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "b40c40e1608d1edcdc22b4141832eff2a098a5b0": {
+  "date": "2026-10-10",
+  "title": "Ignore RSV1 on websocket control frames (#14007)",
+  "tests": [
+   "tests/test_websocket_parser.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "18b49f33e697592f0fd4435f2cecbe72daa76eaf": {
+  "date": "2026-10-07",
+  "title": "Fix handling of absolute-form request (#13983)",
+  "tests": [
+   "tests/test_proxy_functional.py",
+   "tests/test_urldispatch.py",
+   "tests/test_web_request.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "8302791308603cea71382007c0134e021b352cad": {
+  "date": "2026-10-06",
+  "title": "Bump mypy from 2.1.0 to 2.4.0 (#13950)",
+  "tests": [
+   "tests/test_worker.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "766b882820da0651c84090e366a3b024b4a263c9": {
+  "date": "2026-10-05",
+  "title": "Improve performance of domain matching (#13943)",
+  "tests": [
+   "tests/test_benchmarks_web_urldispatcher.py",
+   "tests/test_urldispatch.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "b1f6c87b2bd3bd80f2b6c22ff46e11d00921e412": {
+  "date": "2026-10-04",
+  "title": "Add limits for client cookie handling (#13930)",
+  "tests": [
+   "tests/test_benchmarks_cookiejar.py",
+   "tests/test_client_functional.py",
+   "tests/test_client_response.py",
+   "tests/test_cookie_helpers.py",
+   "tests/test_cookiejar.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "a6306fc439f29b5295626c25475cc56b011a0742": {
+  "date": "2026-10-02",
+  "title": "Fix readuntil() missing a separator split across chunks (#13870)",
+  "tests": [
+   "tests/test_streams.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "be0278388d206682fb246fbf550f2d003f22cf93": {
+  "date": "2026-10-02",
+  "title": "Normalize Content-Encoding case after CVE-2025-69224 match (#13897)",
+  "tests": [
+   "tests/test_http_parser.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "a5e3747d3a2440e59a86914cf287cfba5ab91104": {
+  "date": "2026-10-02",
+  "title": "Close the proxy connection when sending CONNECT fails (#13841)",
+  "tests": [
+   "tests/test_proxy.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "4d0345b472f464e653a97eb2619b39286b489292": {
+  "date": "2026-10-02",
+  "title": "Pass Gunicorn backlog to aiohttp sockets (#13820)",
+  "tests": [
+   "tests/test_worker.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "48f7b3d20cd663a09d22305e55d1ce9f8833a9a1": {
+  "date": "2026-10-02",
+  "title": "Fix crash reusing connections when keepalive_timeout is None (#13757)",
+  "tests": [
+   "tests/test_connector.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
  }
 }
