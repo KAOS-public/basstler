@@ -27,8 +27,13 @@ class NextSteps:
 
     blocker_maybe_cleared: list[Item]
     """
-    Blocked items not set aside with at least one dependency ready to build on, or which
-    only their blockers keep from being started.
+    Blocked items not set aside with at least one dependency ready to build on.
+    """
+
+    held_by_blocker: list[Item]
+    """
+    Blocked items not set aside that depend on nothing, so no dependency hints that
+    their blocker may be cleared.
     """
 
     ready_to_review: list[Item]
@@ -53,12 +58,16 @@ class NextSteps:
             blocker_maybe_cleared=[
                 item
                 for item in plan.items_worked_on
-                if dependencies.is_held_only_by_blockers(item=item)
-                or item.is_blocked
+                if item.is_blocked
                 and any(
                     dependency.is_ready_to_unblock_dependents()
                     for dependency in dependencies.dependencies_of(item=item)
                 )
+            ],
+            held_by_blocker=[
+                item
+                for item in plan.items_worked_on
+                if item.is_blocked and not item.depends_on
             ],
             ready_to_review=[
                 item
@@ -103,6 +112,11 @@ class PlanOverview:
     Titles of :attr:`NextSteps.blocker_maybe_cleared`.
     """
 
+    held_by_blocker: list[str]
+    """
+    Titles of :attr:`NextSteps.held_by_blocker`.
+    """
+
     ready_to_review: list[str]
     """
     Titles of :attr:`NextSteps.ready_to_review`.
@@ -126,5 +140,6 @@ class PlanOverview:
             blocker_maybe_cleared=[
                 item.title for item in next_steps.blocker_maybe_cleared
             ],
+            held_by_blocker=[item.title for item in next_steps.held_by_blocker],
             ready_to_review=[item.title for item in next_steps.ready_to_review],
         )

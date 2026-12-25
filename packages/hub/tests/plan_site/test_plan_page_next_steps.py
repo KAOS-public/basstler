@@ -7,6 +7,8 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime
 
+import pytest
+
 from basstler.github.pull_request_state import (
     LiveState,
     PullRequestRecord,
@@ -145,48 +147,42 @@ def test_not_started_item_with_a_recorded_blocker_is_not_ready_to_start():
     assert make_renderer([waiting]).render().overview.ready_to_start == []
 
 
-def test_not_started_item_with_a_recorded_blocker_is_recheck_candidate():
+@pytest.mark.parametrize("status", [ItemStatus.NOT_STARTED, ItemStatus.BLOCKED])
+def test_item_only_its_blocker_holds_is_listed_with_that_blocker(status: ItemStatus):
     """
-    One of its dependencies being ready is a reason to look at its blocker again.
-    """
-    waiting = replace(
-        item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
-        blockers=["A release of a library that carries the fix."],
-    )
-    overview = make_renderer([item("a", ItemStatus.DONE), waiting]).render().overview
-    assert overview.blocker_maybe_cleared == ["b"]
-
-
-def test_item_held_only_by_its_blocker_is_listed_with_it():
-    """
-    Nothing else says why it does not start, so the page names the blocker beside it.
+    Nothing suggests that its blocker cleared, so it is not listed as if something did.
     """
     blocker = "A release of a library that carries the fix."
-    waiting = replace(item("a", ItemStatus.NOT_STARTED), blockers=[blocker])
+    held = replace(item("a", status), blockers=[blocker])
 
-    page = make_renderer([waiting]).render()
+    page = make_renderer([held]).render()
 
-    assert page.overview.blocker_maybe_cleared == ["a"]
-    assert blocker in page.html
+    assert page.overview.held_by_blocker == ["a"]
+    assert page.overview.blocker_maybe_cleared == []
+    assert f'<span class="next-reason">{blocker}</span>' in page.html
 
 
-def test_a_blocker_leaves_a_draft_pull_request_ready_to_review():
+def test_a_blocked_item_without_a_recorded_blocker_is_listed_as_saying_none():
     """
-    The blocker holds back the start of the work, not the review of what is there.
+    Its status alone holds it, and the list says that nothing records why.
     """
-    drafted = replace(
-        item("a", ItemStatus.NOT_STARTED, pull_request_number=1),
+    page = make_renderer([item("a", ItemStatus.BLOCKED)]).render()
+    assert page.overview.held_by_blocker == ["a"]
+    assert '<span class="next-reason">no blocker is recorded</span>' in page.html
+
+
+@pytest.mark.parametrize("status", [ItemStatus.NOT_STARTED, ItemStatus.BLOCKED])
+def test_item_whose_blocker_may_be_cleared_is_not_listed_as_held(status: ItemStatus):
+    """
+    The hint that its blocker may be cleared is the news about it.
+    """
+    hinted = replace(
+        item("b", status, depends_on=["a"]),
         blockers=["A release of a library that carries the fix."],
     )
-    renderer = make_renderer(
-        [drafted],
-        {
-            "owner/repo": {
-                "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
-            }
-        },
-    )
-    assert renderer.render().overview.ready_to_review == ["a"]
+    overview = make_renderer([item("a", ItemStatus.DONE), hinted]).render().overview
+    assert overview.blocker_maybe_cleared == ["b"]
+    assert overview.held_by_blocker == []
 
 
 def test_no_item_of_a_handed_over_plan_is_ready_to_start():
