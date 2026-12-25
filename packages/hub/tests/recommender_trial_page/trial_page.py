@@ -135,6 +135,28 @@ class ButtonName(StrEnum):
     """
 
 
+class PagePart(StrEnum):
+    """
+    What the buttons for the page's parts say, of which one part is shown at a time.
+    """
+
+    TODAY = "Today"
+    """
+    The list, the questions, this week's shares, the form for a need and the
+    comparisons.
+    """
+
+    WEEKS = "Weeks"
+    """
+    The picture of the coming weeks.
+    """
+
+    YOU = "You"
+    """
+    What was needed, the finding of the week, the preferences and the settings.
+    """
+
+
 class PageScript(Enum):
     """
     The scripts the tests run in the page, each a function in a file of its own.
@@ -354,6 +376,21 @@ class TrialPage:
         """
         self.wait_out_second_tap()
         self.button(name=name).click()
+
+    def open_part(self, *, part: PagePart) -> None:
+        """
+        Show one part of the page, past the moment in which taps are ignored.
+        """
+        self.wait_out_second_tap()
+        self.page.locator("nav").get_by_role("button", name=part, exact=True).click()
+        self.wait_out_second_tap()
+
+    def section(self, *, name: str) -> Locator:
+        """
+        :param name: The section's heading.
+        :return: The section, once it is shown.
+        """
+        return self.page.get_by_role("region", name=name, exact=True)
 
     def field(self, *, label: str) -> Locator:
         """

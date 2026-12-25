@@ -9,7 +9,7 @@ import pytest
 from playwright.sync_api import expect
 
 from .fake_database import Availability, Collection, FakeDatabase, Refusal
-from .trial_page import ButtonName, Device, TrialPage
+from .trial_page import ButtonName, Device, PagePart, TrialPage
 
 ONE_CHANGE = "1 change is not saved"
 """
@@ -169,6 +169,7 @@ def test_a_change_whose_document_is_gone_can_be_discarded(trial_page: TrialPage)
     preferences = trial_page.database.documents(collection=Collection.PREFERENCES)
     preferences["one"] = {"text": "quiet kitchens", "direction": "more"}
     trial_page.load()
+    trial_page.open_part(part=PagePart.YOU)
     del preferences["one"]
     trial_page.page.locator("#preference-entries").get_by_role(
         "button", name="End"
@@ -383,7 +384,9 @@ def test_two_tabs_keep_each_others_unsent_text_and_answers(device: Device):
     first_tab.page.locator("#need-problem").fill("no timer")
     first_tab.button(name=ButtonName.DONE).click()
     expect(first_tab.unsaved_bar()).to_contain_text(ONE_CHANGE)
+    second_tab.open_part(part=PagePart.YOU)
     second_tab.page.locator("#preference-text").fill("fewer lamps")
+    second_tab.open_part(part=PagePart.TODAY)
     second_tab.button(name=ButtonName.NOT_NOW).click()
     expect(second_tab.unsaved_bar()).to_contain_text(ONE_CHANGE)
     first_tab.page.close()

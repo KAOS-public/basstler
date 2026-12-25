@@ -384,6 +384,56 @@ the comparison says little about that order.
 `equal-weights` counts every feature the same, one unit in a direction set beforehand, as
 a baseline for your own weights.
 
+### The daily page
+
+`packages/recommender/src/basstler/recommender/trial_page/index.html` is one file that
+runs as a private page with a database, on a phone and on a computer. It holds no data of
+its own and only shows what the database's documents say. It has three parts:
+
+- **Today**: the list, each entry with its kind of work and the goal it serves; up to two
+  questions; the week's shares; the form for "I just needed something"; the comparisons.
+- **Weeks**: one bar for each coming week, with a line at what the week holds and each
+  goal's last day to start and deadline below the week it falls in. The same facts stand
+  in words below the picture.
+- **You**: how often each problem was met, the newest finding about how you work, your
+  preferences and the settings.
+
+A collection that is missing hides its part, or the part says that there is nothing yet.
+One that cannot be read says so where it would show, and the list stays.
+
+| Document | What the page shows of it |
+|---|---|
+| `today/list` | The day, the counts and the note, and optionally `shares`, `sources` and `findings`. |
+| `recommendations/<id>` | One entry, optionally with `kind`, `goal` and `minutes`. |
+| `questions/<id>` | A question of a `day`. The first two by `order` are asked, with the list of that day. |
+| `weeks/plan` | The weeks' `capacity` and points for each area, and the `goals`. |
+| `findings/<id>` | A finding of a `week`. The newest is asked about, the others are folded away. |
+| `need_counts/<id>` | How often a problem was met, by `order`. |
+| `settings/<id>` | A value, its options and whether it is `confirmed`. |
+
+How the page reads some of the fields:
+
+- In `shares`, `planned` is the points still to come, on top of `done`. `least` and `most`
+  are points as well, not parts of a whole.
+- In `sources`, `read_at` is the last time the source *was* read, `null` when it never
+  was. A source with a `problem` is named above the list with the day its facts are from.
+- In `goal`, `days_left` is shown as given. `fits` is `yes`, `tight` or `no`; anything
+  else is left out.
+- An area, a reason for hiding work and a `confidence` are shown as they are written.
+
+The page stores an answer in a document named after what it answers:
+
+| Document | What it holds | After an undo |
+|---|---|---|
+| `question_answers/<id>` | `option`, perhaps `note`, `at`, `changedAt` | It stays, with `undone: true`. |
+| `finding_answers/<id>` | `answer`, perhaps `note`, `at`, `changedAt` | It is deleted. |
+| `setting_answers/<id>` | `value`, `at`, `changedAt` | It is deleted. |
+
+An empty document is one that a device was about to write: read it as no answer. A setting
+says "recommended value, not confirmed" until its document says `confirmed` or a value was
+tapped. Once the document is confirmed with the tapped value, there is no undo left, only
+another choice.
+
 ## Size buckets
 
 Effort is counted in points, never in items. A size bucket is a size class of a change,

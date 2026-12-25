@@ -11,7 +11,7 @@ import pytest
 from playwright.sync_api import Locator, expect
 
 from .fake_database import Collection, Document, Refusal
-from .trial_page import ButtonName, TrialPage
+from .trial_page import ButtonName, PagePart, TrialPage
 
 WRITTEN_AT = "2031-03-04T03:00:0{second}Z"
 """
@@ -207,6 +207,7 @@ def test_a_preference_is_added_ended_and_deleted_each_with_an_undo(
     A preference ends four weeks from today unless told otherwise.
     """
     trial_page.load()
+    trial_page.open_part(part=PagePart.YOU)
     trial_page.page.locator("#preference-text").fill("quiet kitchens")
     trial_page.page.locator("#preference-area").select_option("side")
     trial_page.page.get_by_role("button", name="Less of this").click()
@@ -225,6 +226,7 @@ def test_a_preference_is_added_ended_and_deleted_each_with_an_undo(
     assert stored(collection=Collection.PREFERENCES) == preference
 
     trial_page.reload()
+    trial_page.open_part(part=PagePart.YOU)
     active.get_by_role("button", name="End").click()
     expect(trial_page.page.get_by_text("Ended (1)")).to_be_visible()
     trial_page.wait_for_writes(count=2)
@@ -250,6 +252,7 @@ def test_a_preference_can_be_about_research_software(trial_page: TrialPage):
     The choice names the area as the list does.
     """
     trial_page.load()
+    trial_page.open_part(part=PagePart.YOU)
     trial_page.page.locator("#preference-text").fill("fewer spoons")
     trial_page.page.locator("#preference-area").select_option(label="Research software")
     trial_page.page.locator("#preference-save").click()
@@ -274,6 +277,7 @@ def test_a_double_tap_deletes_one_preference_and_every_deletion_can_be_undone(
         written_at = WRITTEN_AT.format(second=second)
         stored[name] = {"text": name, "direction": "more", "at": written_at}
     trial_page.load()
+    trial_page.open_part(part=PagePart.YOU)
     active = trial_page.page.locator("#preference-entries li")
     expect(active).to_have_count(3)
 
