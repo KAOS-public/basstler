@@ -18,7 +18,7 @@ tracks:
 items:
 - id: stalled-dependency-drift
   size: M
-  title: Flag an item stacked on a deferred or closed dependency on the plan site
+  title: Flag an item stacked on a closed dependency, and suggest what to build on instead
   status: not started
   recommended_model: sonnet
   kind: feature
@@ -27,8 +27,9 @@ items:
   depends_on: []
   notes: 'Replaces plan-dashboards/deferred-dependency-drift-check (draft #47, closed: it
     edited the Artifact dashboard that #115 removed). Build it in plan_site: flag an item
-    whose dependency is deferred or closed unmerged, suggesting a base to reparent onto. Reference
-    design on branch claude/deferred-dependency-drift-pr-qxpfsm (StallReason, StalledDependencyDrift).
+    whose dependency is closed unmerged, and suggest a base to reparent onto, also for a deferred
+    dependency, which the page marks without one. Reference design on
+    branch claude/deferred-dependency-drift-pr-qxpfsm (StallReason, StalledDependencyDrift).
 
     '
 - id: untracked-pull-requests
