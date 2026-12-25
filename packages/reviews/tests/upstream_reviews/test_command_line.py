@@ -453,7 +453,13 @@ def test_a_check_of_a_graphql_type_no_model_reads_is_rejected():
 
     with pytest.raises(ValidationError):
         GraphQLCheckStatus.from_json(
-            data={"state": "SUCCESS", "contexts": {"nodes": [context_of_a_new_type]}}
+            data={
+                "state": "SUCCESS",
+                "contexts": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [context_of_a_new_type],
+                },
+            }
         )
 
 
@@ -472,7 +478,10 @@ def test_a_check_run_is_read_only_from_a_check_run_s_keys():
         GraphQLCheckStatus.from_json(
             data={
                 "state": "SUCCESS",
-                "contexts": {"nodes": [check_run_with_status_keys]},
+                "contexts": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [check_run_with_status_keys],
+                },
             }
         )
 
@@ -580,6 +589,50 @@ def test_paging_goes_on_while_only_the_reviews_have_a_next_page():
         Reviewer.ON_PAGE_ONE,
         Reviewer.ON_PAGE_TWO,
     ]
+
+
+# %% check pagination
+
+
+@pytest.fixture
+def client_paging_checks() -> ReplayingClient:
+    """:return: A client answering with a pull request whose checks fill two pages."""
+    return ReplayingClient(
+        responses=[
+            RecordedResponse.PULL_REQUEST_CHECKS_PAGE_ONE.load(),
+            RecordedResponse.PULL_REQUEST_CHECKS_PAGE_TWO.load(),
+        ]
+    )
+
+
+def test_the_report_names_a_failed_check_of_a_later_page(client_paging_checks):
+    """
+    The recorded failed check is on the second page of the checks.
+    """
+    snapshot = make_reader(client_paging_checks).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+
+    report = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert f"- **{RecordedCheck.FAILING}** — {CheckOutcome.FAILURE}" in report
+
+
+def test_the_second_request_carries_the_first_pages_check_cursor(client_paging_checks):
+    """
+    The second page of the checks is asked for by the cursor the first one ends at.
+    """
+    make_reader(client_paging_checks).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+    first_page = RecordedResponse.PULL_REQUEST_CHECKS_PAGE_ONE.recorded(
+        upstream=UPSTREAM
+    ).pull_request
+
+    assert [
+        call.variables[QueryVariable.CHECK_CURSOR]
+        for call in client_paging_checks.calls
+    ] == [None, first_page.check_page_info.end_cursor]
 
 
 # %% the reviews section

@@ -98,6 +98,22 @@ class ReviewState(NamedAsGitHub):
     """
 
 
+class ReviewCommentState(StrEnum):
+    """
+    Whether GitHub shows a review comment to anyone but its author.
+    """
+
+    PENDING = "PENDING"
+    """
+    Part of a review that was started but not yet submitted.
+    """
+
+    SUBMITTED = "SUBMITTED"
+    """
+    Posted for everyone who can read the pull request.
+    """
+
+
 class PullRequestState(StrEnum):
     """
     The lifecycle state GitHub reports for a pull request.

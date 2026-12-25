@@ -60,7 +60,7 @@ from basstler_testing.constants.environment import (
     ScrubbedEnvironmentPrefix,
     TemporaryDirectoryVariable,
 )
-from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.notes import RepositoryAddressSample, ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
 from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.project_declaration import ProjectDeclaration
@@ -71,7 +71,7 @@ from basstler_testing.scratch_repository import (
     initialize_bare_repository,
 )
 from basstler_testing.script_runner import BashScriptRunner
-from basstler_testing.setup_checks import HangingCheck
+from basstler_testing.setup_checks import AnnouncedHangingCheck, HangingCheck
 from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
 
 from ..bash_path import BashPath
@@ -651,7 +651,8 @@ def test_reports_a_notes_remote_resolved_from_origin_s_pointer(
         )
     )
     record.parent.mkdir(parents=True, exist_ok=True)
-    TextFile(path=record).write(text=f"{repository.notes_remote_path}\n")
+    repository.serve_url_from_notes_remote(clone_url=RepositoryAddressSample.URL)
+    TextFile(path=record).write(text=f"{RepositoryAddressSample.URL}\n")
     source = repository.configuration_value(
         variable_name=ConfigurationVariable.NOTES_REMOTE_SOURCE
     )
@@ -659,7 +660,7 @@ def test_reports_a_notes_remote_resolved_from_origin_s_pointer(
     report = run_check_setup(repository)
 
     assert report.results[SetupCheckName.NOTES_REMOTE].detail == (
-        f"{repository.notes_remote_path} (from {source})"
+        f"{RepositoryAddressSample.URL} (from {source})"
     )
     assert report.results[SetupCheckName.NOTES_BRANCH].status == CheckStatus.OK
 
@@ -1306,6 +1307,26 @@ def slow_notes_repository(
     return check_setup_repository
 
 
+def interrupted_command_environment(
+    repository: ScratchRepository, *, temporary_directory: Path
+) -> dict[str, str]:
+    """
+    :param repository: The clone the command runs in.
+    :param temporary_directory: Where the command keeps its temporary files.
+    :return: Every variable of a command to interrupt, whose playbook may name the
+        tests' own components.
+    """
+    return repository.runner_environment(
+        **{
+            BasstlerVariable.PLUGIN_ROOT: repository.plugin_root.as_posix(),
+            TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: temporary_directory.as_posix(),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
+        }
+    )
+
+
 @dataclass(frozen=True, kw_only=True)
 class InterruptedNotesFetch:
     """
@@ -1354,14 +1375,8 @@ class InterruptedNotesFetch:
             command = InterruptedCommand.run(
                 [sys.executable, "-m", *arguments],
                 directory=repository.project_root,
-                environment=repository.runner_environment(
-                    **{
-                        BasstlerVariable.PLUGIN_ROOT: repository.plugin_root.as_posix(),
-                        TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: temporary_directory.as_posix(),
-                        PythonVariable.IMPORT_PATH: Path(
-                            basstler_testing.__file__
-                        ).parent.parent.as_posix(),
-                    }
+                environment=interrupted_command_environment(
+                    repository, temporary_directory=temporary_directory
                 ),
                 is_underway=lambda: any(git_directory.glob("objects/pack/tmp_pack_*")),
             )
@@ -1414,25 +1429,44 @@ def test_an_interrupted_command_stops_its_notes_fetch(
 @pytest.mark.skipif(
     sys.platform == "win32", reason="Windows has no process group to interrupt"
 )
-def test_an_interrupted_setup_check_leaves_a_check_that_hangs(
-    slow_notes_repository: ScratchRepository, tmp_path: Path
+@pytest.mark.parametrize("interruptions", [1, 2])
+@pytest.mark.parametrize(
+    "arguments", [SETUP_CHECK_ARGUMENTS, (session_start.__name__,)]
+)
+def test_an_interrupted_command_leaves_a_check_that_hangs(
+    arguments: tuple[str, ...],
+    interruptions: int,
+    check_setup_repository: ScratchRepository,
+    tmp_path: Path,
 ):
     """
-    What such a check waits for may never come.
+    What such a check waits for may never come, however often Ctrl-C is pressed.
     """
+    project_root = check_setup_repository.project_root
     shutil.copytree(
-        PlaybookSnippet.SETUP_CHECK_HANGING,
-        slow_notes_repository.project_root,
-        dirs_exist_ok=True,
+        PlaybookSnippet.SETUP_CHECK_HANGING, project_root, dirs_exist_ok=True
+    )
+    announcement = project_root / AnnouncedHangingCheck.announcement_file
+
+    interrupted = InterruptedCommand.run(
+        [
+            sys.executable,
+            "-m",
+            *arguments,
+            "--time-limit-seconds"
+            if arguments is SETUP_CHECK_ARGUMENTS
+            else "--deadline-seconds",
+            f"{HangingCheck.seconds}",
+        ],
+        directory=project_root,
+        environment=interrupted_command_environment(
+            check_setup_repository, temporary_directory=tmp_path
+        ),
+        is_underway=announcement.exists,
+        interruptions=interruptions,
     )
 
-    interrupted = InterruptedNotesFetch.run(
-        *SETUP_CHECK_ARGUMENTS,
-        repository=slow_notes_repository,
-        temporary_directory=tmp_path / "temporary",
-    )
-
-    assert interrupted.command == InterruptedCommand(
+    assert interrupted == InterruptedCommand(
         exit_status=INTERRUPTED_EXIT_STATUS, output=""
     )
 

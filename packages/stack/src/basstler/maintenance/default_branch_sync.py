@@ -535,6 +535,7 @@ class DefaultBranchSync:
             "ls-remote",
             GitOption.EXIT_CODE,
             GitOption.HEADS,
+            GitOption.END_OF_OPTIONS,
             self.source.fork_remote,
             f"refs/heads/{branch}",
         )

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from enum import IntEnum
+from enum import IntEnum, unique
 from signal import SIGINT
 
 from basstler.class_property import classproperty
@@ -179,6 +179,7 @@ class SetupCheckExitCode(ExitCode):
         return frozenset({cls.SUCCESS, cls.SETUP_INCOMPLETE})
 
 
+@unique
 class PersonalNotesSetupExitCode(ExitCode):
     """
     What the personal-notes setup's exit status tells a caller.

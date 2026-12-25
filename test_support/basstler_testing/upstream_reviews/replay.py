@@ -36,7 +36,10 @@ class RecordedResponse(StrEnum):
 
     PULL_REQUEST_PAGE_ONE = "pull_request_page_one"
     PULL_REQUEST_PAGE_TWO = "pull_request_page_two"
+    PULL_REQUEST_CHECKS_PAGE_ONE = "pull_request_checks_page_one"
+    PULL_REQUEST_CHECKS_PAGE_TWO = "pull_request_checks_page_two"
     PULL_REQUEST_WITHOUT_CHECKS = "pull_request_without_checks"
+    PULL_REQUEST_WITH_DRAFTS = "pull_request_with_drafts"
     BRANCH_PULL_REQUESTS = "branch_pull_requests"
     BRANCH_PULL_REQUESTS_FOREIGN_OWNER = "branch_pull_requests_foreign_owner"
     BRANCH_PULL_REQUESTS_NONE = "branch_pull_requests_none"
@@ -196,8 +199,11 @@ class RecordedRestResponse(StrEnum):
 
     PULL_REQUEST = "pull_request"
     REVIEWS = "reviews"
+    REVIEWS_WITH_A_DRAFT = "reviews_with_a_draft"
     REVIEW_COMMENTS = "review_comments"
+    REVIEW_COMMENTS_WITH_DRAFTS = "review_comments_with_drafts"
     REVIEW_THREADS = "review_threads"
+    REVIEW_THREADS_WITH_DRAFTS = "review_threads_with_drafts"
     CHECK_RUNS = "check_runs"
     CHECK_RUNS_NONE = "check_runs_none"
     STATUS = "status"

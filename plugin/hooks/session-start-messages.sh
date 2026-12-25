@@ -21,6 +21,20 @@ notes_line_not_reached() {
   printf 'not loaded - this session cannot reach the notes repository yet'
 }
 
+# notes_line_no_answer: a remote sent nothing for that many seconds, and CLAUDE.local.md
+# holds no notes.
+notes_line_no_answer() {
+  local seconds="$1"
+  printf 'not checked - no answer within %s s; this session starts without them' "${seconds}"
+}
+
+# notes_line_no_answer_earlier_notes: the same, where CLAUDE.local.md holds the notes an
+# earlier session start read.
+notes_line_no_answer_earlier_notes() {
+  local seconds="$1"
+  printf 'not checked - no answer within %s s; CLAUDE.local.md holds the notes of an earlier session start, which may have changed since' "${seconds}"
+}
+
 # %% the notes repository line, printed only when origin's notes branch holds a pointer
 
 # notes_repository_line_followed: the notes are read from the repository the pointer
@@ -33,13 +47,14 @@ notes_repository_line_followed() {
 # notes_repository_line_names_origin: the pointer names origin itself, a cycle.
 notes_repository_line_names_origin() {
   local repository="$1"
-  printf "origin's pointer names origin itself ('%s') - refused, so the notes stay on origin; point it at the notes repository or remove it" "${repository}"
+  printf "origin's pointer names origin itself ('%s') - not followed, so the notes stay on origin; point it at the notes repository or remove it" "${repository}"
 }
 
-# notes_repository_line_unreadable: the pointer names no repository.
+# notes_repository_line_unreadable: the pointer names no repository, or one of origin's
+# name at another address, so where the notes are kept is not known.
 notes_repository_line_unreadable() {
   local pointer_path="$1"
-  printf "origin's pointer (%s) names no repository - refused, so the notes stay on origin; fix or remove it" "${pointer_path}"
+  printf "origin's pointer (%s) names no repository, or one of origin's name at another address - refused: the notes are read from origin, and nothing is saved until it is corrected or removed" "${pointer_path}"
 }
 
 # notes_repository_line_second_pointer: the notes repository points on again, which is
@@ -158,6 +173,13 @@ recommended_models_line_unset() {
 }
 
 # %% the git identity line
+
+# git_identity_line_not_checked: the module that tells whose identity applies did not
+# run, so none was written.
+git_identity_line_not_checked() {
+  local module="$1"
+  printf 'not checked - %s did not run, so none was written' "${module}"
+}
 
 # git_identity_line_not_recorded: the notes branch carries no identity at all,
 # so there is nothing to write into this clone.
@@ -299,25 +321,10 @@ dependencies_line_release_not_named() {
     "${plugin_root}"
 }
 
-# %% the environments line
-
-# environments_line_none_removed: every other package environment still has
-# its project.
-environments_line_none_removed() {
-  printf 'none removed'
-}
-
-# environments_line_removed: the package environments of projects that are gone
-# were removed.
-environments_line_removed() {
-  local removed="$1"
-  printf 'removed %s - their projects are gone' "${removed}"
-}
-
 # %% the session-start steps line
 
-# session_start_steps_line_not_run: the runner of the session-start steps failed, so
-# none of their rows is in the summary. $1 is its error's last line, $2 the command.
+# session_start_steps_line_not_run: a run of the session-start steps failed, so the rows
+# it would have printed are missing. $1 is its error's last line, $2 the command.
 session_start_steps_line_not_run() {
   local error="$1"
   local command="$2"

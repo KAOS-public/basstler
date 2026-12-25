@@ -59,5 +59,8 @@ class StoppedProcessTree:
         give_up = time.monotonic() + self.time_to_clean_up.total_seconds()
         while self.process.poll() is None and time.monotonic() < give_up:
             time.sleep(0.01)
-        if self.process.poll() is None:
-            os.killpg(self.process.pid, signal.SIGKILL)
+        # Once all have ended, os.killpg would raise, where this command only fails.
+        subprocess.run(
+            ["sh", "-c", 'kill -s KILL -- "-$0"', str(self.process.pid)],
+            capture_output=True,
+        )

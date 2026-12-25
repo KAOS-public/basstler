@@ -99,6 +99,10 @@ from basstler.plan_site.session_start_steps import (
     SiteWorkflowUpdate,
 )
 from basstler.plan_site.site_repository import SiteRepository
+from basstler.plan_site.site_workflow_refresh import (
+    SiteWorkflowRefresh,
+    refresh_site_workflow,
+)
 from basstler.plan_site.user_steps import (
     MergeWorkflowRemovalPullRequest,
     PendingStep,
@@ -1677,6 +1681,29 @@ def test_says_the_site_workflow_was_brought_up_to_date(
         )
         == FORMER_SITE_WORKFLOW.text
     )
+
+
+@pytest.mark.usefixtures("session_start_rows")
+def test_the_refresh_command_writes_the_site_workflow_and_prints_that_it_did(
+    former_address_site_workflow: Publishing, capsys: pytest.CaptureFixture[str]
+):
+    """
+    Run by hand, as a session start that could not check says to, the command does what
+    the session start would have.
+    """
+    publishing = former_address_site_workflow
+    refresh = SiteWorkflowRefresh(site=publishing.site)
+
+    refresh_site_workflow()
+
+    assert (
+        capsys.readouterr().out.rstrip("\n"),
+        publishing.file(
+            repository=publishing.site.repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
+        ),
+    ) == (refresh.write_and_describe(write=lambda: None), FORMER_SITE_WORKFLOW.text)
 
 
 def test_says_nothing_of_the_site_workflow_when_it_is_current(session_start_rows):

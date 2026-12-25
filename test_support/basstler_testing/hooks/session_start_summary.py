@@ -245,6 +245,16 @@ class SummaryMessage(StrEnum):
     The notes branch could not be fetched from a repository this session cannot reach.
     """
 
+    NOTES_NO_ANSWER = "notes_line_no_answer"
+    """
+    The notes' remote stayed silent, and no session start had read the notes before.
+    """
+
+    NOTES_NO_ANSWER_EARLIER_NOTES = "notes_line_no_answer_earlier_notes"
+    """
+    The notes' remote stayed silent, and the notes an earlier session start read stay.
+    """
+
     LOCAL_INSTRUCTIONS_COPIED = "unsaved_edits_line_copied"
     """
     The old CLAUDE.local.md may have held unsaved edits, and a copy of it was kept.
@@ -276,6 +286,11 @@ class SummaryMessage(StrEnum):
     The clone already has a repository-local identity, which is left alone.
     """
 
+    GIT_IDENTITY_NOT_CHECKED = "git_identity_line_not_checked"
+    """
+    Whose identity the clone takes could not be told, so none was written.
+    """
+
     GIT_IDENTITY_WRITTEN = "git_identity_line_written"
     """
     The recorded identity was written into this clone's repository-local config.
@@ -292,14 +307,9 @@ class SummaryMessage(StrEnum):
     missing.
     """
 
-    ENVIRONMENTS_NONE_REMOVED = "environments_line_none_removed"
+    DEPENDENCIES_INSTALL_RUNNING = "dependencies_line_install_running"
     """
-    Every other package environment still has its project.
-    """
-
-    ENVIRONMENTS_REMOVED = "environments_line_removed"
-    """
-    Package environments whose project directory is gone were removed.
+    Another process held the install lock for longer than a session start waits.
     """
 
     DEPENDENCIES_ALREADY_INSTALLED = "dependencies_line_already_installed"
