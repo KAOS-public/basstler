@@ -148,14 +148,13 @@ class PullRequestSource(ABC):
             if failure is not None:
                 live_pull_requests.read_failures[reference.repository] = failure
                 continue
-            repository = str(reference.repository)
             lineage = self.fork_lineage_of(repository=reference.repository)
             if (
                 lineage is not None
-                and repository not in live_pull_requests.fork_lineages
+                and reference.repository not in live_pull_requests.fork_lineages
             ):
-                live_pull_requests.fork_lineages[repository] = lineage
-                live_pull_requests.upstream_pull_requests[repository] = (
+                live_pull_requests.fork_lineages[reference.repository] = lineage
+                live_pull_requests.upstream_pull_requests[reference.repository] = (
                     self.upstream_pull_requests_of(
                         fork=reference.repository, lineage=lineage
                     )
@@ -163,7 +162,7 @@ class PullRequestSource(ABC):
             record = self.pull_request(reference=reference)
             if record is not None:
                 live_pull_requests.pull_requests_by_repository.setdefault(
-                    str(reference.repository), {}
+                    reference.repository, {}
                 )[str(reference.number)] = record
         return live_pull_requests
 

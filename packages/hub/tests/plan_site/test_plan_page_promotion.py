@@ -73,7 +73,7 @@ def a_ready_record(**changes) -> PullRequestRecord:
 def a_page(
     record: PullRequestRecord,
     items: list[Item] | None = None,
-    lineages: dict[str, ForkLineage] | None = None,
+    lineages: dict[Repository, ForkLineage] | None = None,
 ) -> PlanPage:
     """
     :param record: The live state of pull request 1, the plan's first item's.
@@ -95,8 +95,8 @@ def a_page(
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(
-            pull_requests_by_repository={str(FORK): {"1": record}},
-            fork_lineages={str(FORK): LINEAGE} if lineages is None else lineages,
+            pull_requests_by_repository={FORK: {"1": record}},
+            fork_lineages={FORK: LINEAGE} if lineages is None else lineages,
         ),
     )
 
@@ -190,10 +190,8 @@ def test_a_pull_request_stacked_on_a_merged_item_is_promotable():
     ]
     items[1].branch = PARENT_BRANCH
     page = a_page(a_ready_record(base=PARENT_BRANCH), items)
-    page.live_pull_requests.pull_requests_by_repository[str(FORK)]["2"] = (
-        a_ready_record(
-            state=RestPullRequestState.CLOSED, merged_at=datetime(2026, 1, 1)
-        )
+    page.live_pull_requests.pull_requests_by_repository[FORK]["2"] = a_ready_record(
+        state=RestPullRequestState.CLOSED, merged_at=datetime(2026, 1, 1)
     )
     assert promotion_of_first_item(page).blockers == []
 
@@ -238,7 +236,18 @@ def test_a_branch_with_an_open_upstream_pull_request_is_in_review_without_a_link
     A branch with an open upstream pull request is in review without a link.
     """
     page = a_page(a_ready_record())
-    page.live_pull_requests.upstream_pull_requests[str(FORK)] = {"a": 7}
+    page.live_pull_requests.upstream_pull_requests[FORK] = {"a": 7}
+    assert promotion_of_first_item(page).blockers == [PromotionBlocker.IN_REVIEW]
+
+
+def test_an_item_spelling_the_fork_in_another_case_is_found_in_review():
+    """
+    An item naming the fork in other letter case has its branch's upstream pull request.
+    """
+    an_item = item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)
+    an_item.repository = str(FORK).upper()
+    page = a_page(a_ready_record(), [an_item])
+    page.live_pull_requests.upstream_pull_requests[FORK] = {"a": 7}
     assert promotion_of_first_item(page).blockers == [PromotionBlocker.IN_REVIEW]
 
 
@@ -253,7 +262,7 @@ def test_a_branch_in_review_shows_no_other_blocker():
             base=PARENT_BRANCH,
         )
     )
-    page.live_pull_requests.upstream_pull_requests[str(FORK)] = {"a": 7}
+    page.live_pull_requests.upstream_pull_requests[FORK] = {"a": 7}
     assert promotion_of_first_item(page).blockers == [PromotionBlocker.IN_REVIEW]
 
 

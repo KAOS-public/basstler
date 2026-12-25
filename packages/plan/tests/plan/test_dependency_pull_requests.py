@@ -73,7 +73,7 @@ def test_github_source_records_the_upstream_of_each_fork_it_read_pull_requests_o
         references=DependencyResolver(plan=FIRST_PLAN).pull_request_references
     )
     assert live_pull_requests.fork_lineages == {
-        str(PLAN_REPOSITORY): source.fork_lineage_of(repository=PLAN_REPOSITORY)
+        PLAN_REPOSITORY: source.fork_lineage_of(repository=PLAN_REPOSITORY)
     }
 
 
@@ -134,7 +134,7 @@ def test_github_source_records_the_upstream_pull_request_of_each_fork_branch():
         references=DependencyResolver(plan=FIRST_PLAN).pull_request_references
     )
     assert live_pull_requests.upstream_pull_requests == {
-        str(PLAN_REPOSITORY): {"a-branch": 7}
+        PLAN_REPOSITORY: {"a-branch": 7}
     }
 
 
@@ -157,7 +157,7 @@ def test_github_source_records_no_pull_request_of_an_upstream_it_may_not_read(
         )
     )
     live_pull_requests = source.live_pull_requests_of(references=[MERGED_PULL_REQUEST])
-    assert live_pull_requests.upstream_pull_requests == {str(PLAN_REPOSITORY): {}}
+    assert live_pull_requests.upstream_pull_requests == {PLAN_REPOSITORY: {}}
     assert fork["parent"]["full_name"] in capsys.readouterr().err
 
 

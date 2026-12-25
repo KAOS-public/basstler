@@ -13,6 +13,8 @@ from basstler.github.pull_request_state import (
 from basstler.github.states import RestPullRequestState
 from basstler.plan.model import HandoverRecord, ItemStatus
 
+from basstler_testing.fixture_plans import PLAN_UNDER_TEST_REPOSITORY
+
 from .plan_page_builders import (
     item,
     make_renderer,
@@ -73,7 +75,7 @@ def test_item_becomes_ready_to_start_once_dependency_is_open_and_ready_for_revie
     # out of draft is this repo's normal workflow - waiting for a full merge
     # first would be stricter than how the stack is actually built.
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }
@@ -93,7 +95,7 @@ def test_item_not_ready_to_start_while_dependency_is_still_a_draft():
     Item not ready to start while dependency is still a draft.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -176,7 +178,7 @@ def test_needs_review_true_for_an_open_draft_pull_request():
     Needs review true for an open draft pull request.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -193,7 +195,7 @@ def test_needs_review_false_once_marked_ready_for_review():
     Needs review false once marked ready for review.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }
@@ -219,7 +221,7 @@ def test_needs_review_false_for_a_deferred_item_with_an_open_draft_pull_request(
     Needs review false for a deferred item with an open draft pull request.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -259,7 +261,7 @@ def test_item_with_no_dependency_and_draft_pull_request_is_ready_to_review():
     Item with no dependency and draft pull request is ready to review.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -276,7 +278,7 @@ def test_blocked_item_with_draft_pull_request_is_not_ready_to_review():
     Blocked item with draft pull request is not ready to review.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -293,7 +295,7 @@ def test_deferred_item_with_draft_pull_request_is_not_ready_to_review():
     Deferred item with draft pull request is not ready to review.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -310,7 +312,7 @@ def test_item_not_ready_to_review_while_dependency_has_no_pull_request():
     Item not ready to review while dependency has no pull request.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -332,7 +334,7 @@ def test_item_ready_to_review_once_dependency_has_an_open_pull_request():
     # The dependency need not itself be past review - it just needs a pull
     # request open, so a whole reviewable stack can surface before its base merges.
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True),
             "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True),
         }
@@ -353,7 +355,7 @@ def test_item_ready_to_review_once_its_dependency_has_merged():
     Item ready to review once its dependency has merged.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(
                 state=RestPullRequestState.CLOSED, merged_at=datetime(2026, 1, 1)
             ),
@@ -376,7 +378,7 @@ def test_item_ready_to_review_when_its_dependency_is_done_without_a_pull_request
     Item ready to review when its dependency is done without a pull request.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -396,7 +398,7 @@ def test_item_not_ready_to_review_while_its_dependency_is_closed_unmerged():
     Item not ready to review while its dependency is closed unmerged.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.CLOSED),
             "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True),
         }

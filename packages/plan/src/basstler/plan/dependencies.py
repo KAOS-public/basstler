@@ -494,7 +494,7 @@ class ItemDependency(Dependency):
     ) -> None:
         self.item.live_state = LiveState.classify(
             pull_request_number=self.item.pull_request_number,
-            repository=self.repository.full_name,
+            repository=self.repository,
             live_pull_requests=live_pull_requests,
         )
 

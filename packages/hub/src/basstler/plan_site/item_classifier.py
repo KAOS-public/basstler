@@ -146,16 +146,14 @@ class ItemClassifier(HasPublishedPlanPages):
         """
         if self.plan.handover_record is not None:
             return None
-        lineage = self.live_pull_requests.fork_lineages.get(
-            self.plan.repository_of(item=item).full_name
-        )
+        fork = self.plan.repository_of(item=item)
+        lineage = self.live_pull_requests.fork_lineages.get(fork)
         record = item.pull_request_record
         if lineage is None or record is None or not item.has_open_pull_request:
             return None
         blockers = self._readiness_of(
             item=item, record=record, lineage=lineage
         ).blockers
-        fork = self.plan.repository_of(item=item)
         link = PromotionLink.from_target(
             target=PromotionTarget(
                 upstream_base=Branch(
@@ -187,7 +185,7 @@ class ItemClassifier(HasPublishedPlanPages):
             upstream's own listing.
         """
         upstream_pull_requests = self.live_pull_requests.upstream_pull_requests.get(
-            self.plan.repository_of(item=item).full_name, {}
+            self.plan.repository_of(item=item), {}
         )
         return PromotionReadiness(
             status=BranchStatus.derive(
@@ -227,7 +225,7 @@ class ItemClassifier(HasPublishedPlanPages):
             return None
         repository_pull_requests = (
             self.live_pull_requests.pull_requests_by_repository.get(
-                self.plan.repository_of(item=item).full_name, {}
+                self.plan.repository_of(item=item), {}
             )
         )
         return repository_pull_requests.get(str(item.pull_request_number))
