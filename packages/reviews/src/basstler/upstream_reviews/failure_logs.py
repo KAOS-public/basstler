@@ -6,6 +6,7 @@ quotes.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 
@@ -91,6 +92,131 @@ class LogMarker(StrEnum):
     Flags the end of a failed command by its exit code alone; what went wrong is in the
     lines the command printed above it.
     """
+
+
+# %% what each failed step printed
+
+
+@dataclass(frozen=True, kw_only=True)
+class SharedLimit:
+    """
+    How much several parts may take up together.
+    """
+
+    maximum: int
+    """
+    The most they may take up.
+    """
+
+    def shares(self, *, sizes: Sequence[int]) -> list[int]:
+        """
+        Divide :attr:`maximum` evenly, a part smaller than its share leaving the rest of
+        it to the others.
+
+        >>> SharedLimit(maximum=40).shares(sizes=[5, 100, 30])
+        [5, 18, 17]
+
+        :param sizes: How large each part is.
+        :return: How much of each part there is room for, in the same order.
+        """
+        shares = [0] * len(sizes)
+        room = self.maximum
+        smallest_first = sorted(range(len(sizes)), key=sizes.__getitem__)
+        for shared_count, part in enumerate(smallest_first):
+            shares[part] = min(sizes[part], room // (len(sizes) - shared_count))
+            room -= shares[part]
+        return shares
+
+
+@dataclass(frozen=True, kw_only=True)
+class FailedStep:
+    """
+    What a job printed up to where one of its steps failed.
+    """
+
+    lines: list[str]
+    """
+    The lines since the failed step before it, or since the job started.
+    """
+
+    @classmethod
+    def all_in(cls, *, lines: list[str]) -> list[FailedStep]:
+        """
+        :param lines: The lines of a failed job's log.
+        :return: Its failed steps, in order: each that ended with an exit code, and what
+            follows them when the runner flagged an error there or none did.
+        """
+        steps = []
+        printed = []
+        for line in lines:
+            printed.append(line)
+            if LogMarker.EXIT_CODE_ANNOTATION in line:
+                steps.append(cls(lines=printed))
+                printed = []
+        if not steps or any(LogMarker.ERROR_ANNOTATION in line for line in printed):
+            steps.append(cls(lines=printed))
+        return steps
+
+    @property
+    def test_summary(self) -> list[str]:
+        """
+        Pytest's summary, up to where the runner flagged the failure, empty where pytest
+        wrote none.
+        """
+        summary = self._from_marker(marker=LogMarker.PYTEST_SUMMARY)
+        for index, line in enumerate(summary):
+            if LogMarker.ERROR_ANNOTATION in line:
+                return summary[: index + 1]
+        return summary
+
+    @property
+    def explained_errors(self) -> list[str]:
+        """
+        The lines the runner flagged, empty where they say no more than an exit code.
+        """
+        annotations = [
+            line for line in self.lines if LogMarker.ERROR_ANNOTATION in line
+        ]
+        if all(LogMarker.EXIT_CODE_ANNOTATION in line for line in annotations):
+            return []
+        return annotations
+
+    @property
+    def standout_lines(self) -> list[str]:
+        """
+        The lines written to say what went wrong, empty where there are none.
+        """
+        return self.test_summary or self.explained_errors
+
+    @property
+    def telling_lines(self) -> list[str]:
+        """
+        The lines worth quoting: the :attr:`standout_lines`, else everything printed.
+        """
+        return self.standout_lines or self.lines
+
+    def excerpt(self, *, line_count: int) -> list[str]:
+        """
+        :param line_count: How many lines to keep, at most as many as there are
+            :attr:`telling_lines`.
+        :return: The first of the :attr:`standout_lines`, else the last printed.
+        """
+        if self.standout_lines:
+            return self.standout_lines[:line_count]
+        return self.lines[len(self.lines) - line_count :]
+
+    def _from_marker(self, *, marker: LogMarker) -> list[str]:
+        """
+        :param marker: What opens the part worth keeping.
+        :return: That line and everything after it, empty where it never appears.
+        """
+        for index, line in enumerate(self.lines):
+            if marker in line:
+                return self.lines[index:]
+        return []
+
+
+# %% the job behind a failed check
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -204,6 +330,13 @@ class FailureLog:
     """
 
     @property
+    def text(self) -> str:
+        """
+        The excerpt as one text.
+        """
+        return "\n".join(self.lines)
+
+    @property
     def omission_note(self) -> str | None:
         """
         :return: The line a report puts below an excerpt that leaves something out,
@@ -221,47 +354,49 @@ class FailureLog:
         """
         return 40
 
+    @classproperty
+    def line_length_limit(cls) -> int:
+        """
+        How many characters of one line the report is willing to quote.
+        """
+        return 500
+
+    @classmethod
+    def shortened(cls, *, line: str) -> str:
+        """
+        :param line: A line worth quoting.
+        :return: The line, cut at :attr:`line_length_limit` with a note of how much is
+            missing.
+        """
+        omitted_count = len(line) - cls.line_length_limit
+        if omitted_count <= 0:
+            return line
+        return f"{line[: cls.line_length_limit]}… ({omitted_count} characters left out)"
+
     @classmethod
     def excerpt(cls, *, check_name: str, log: str) -> FailureLog:
         """
-        Cut one whole job log down to pytest's summary, else the error annotations that say
-        more than an exit code, else the last lines up to where a command failed, without
-        timestamps or colour.
+        Cut one whole job log down to the :attr:`FailedStep.telling_lines` of every step
+        that failed, without timestamps or colour.
 
         :param check_name: The check the job reported for.
         :param log: The job log, exactly as the runner recorded it.
         :return: The excerpt.
         """
-        lines = [LogFormatting.remove_from(line=line) for line in log.splitlines()]
-        summary = cls._from_marker(lines=lines, marker=LogMarker.PYTEST_SUMMARY)
-        if summary:
-            ended = cls._until_marker(lines=summary, marker=LogMarker.ERROR_ANNOTATION)
-            return cls(
-                check_name=check_name,
-                lines=ended[: cls.line_limit],
-                omitted_line_count=cls.omitted_line_count_of(lines=ended),
-            )
-        annotations = [line for line in lines if LogMarker.ERROR_ANNOTATION in line]
-        if any(LogMarker.EXIT_CODE_ANNOTATION not in line for line in annotations):
-            return cls(
-                check_name=check_name,
-                lines=annotations[: cls.line_limit],
-                omitted_line_count=cls.omitted_line_count_of(lines=annotations),
-            )
-        ended = cls._until_marker(lines=lines, marker=LogMarker.EXIT_CODE_ANNOTATION)
+        steps = FailedStep.all_in(
+            lines=[LogFormatting.remove_from(line=line) for line in log.splitlines()]
+        )
+        sizes = [len(step.telling_lines) for step in steps]
+        shares = SharedLimit(maximum=cls.line_limit).shares(sizes=sizes)
         return cls(
             check_name=check_name,
-            lines=ended[-cls.line_limit :],
-            omitted_line_count=cls.omitted_line_count_of(lines=ended),
+            lines=[
+                cls.shortened(line=line)
+                for step, share in zip(steps, shares, strict=True)
+                for line in step.excerpt(line_count=share)
+            ],
+            omitted_line_count=sum(sizes) - sum(shares),
         )
-
-    @classmethod
-    def omitted_line_count_of(cls, *, lines: list[str]) -> int:
-        """
-        :param lines: The lines worth quoting.
-        :return: How many of them are past :attr:`line_limit`.
-        """
-        return max(len(lines) - cls.line_limit, 0)
 
     @classmethod
     def from_annotations(
@@ -282,37 +417,11 @@ class FailureLog:
         lines = [annotation.quoted_line for annotation in annotations]
         return cls(
             check_name=check_name,
-            lines=lines[: cls.line_limit],
+            lines=[cls.shortened(line=line) for line in lines[: cls.line_limit]],
             source=FailureLogSource.CHECK_ANNOTATIONS,
-            omitted_line_count=cls.omitted_line_count_of(lines=lines),
+            omitted_line_count=max(len(lines) - cls.line_limit, 0),
             omits_unread_annotations=len(lines) >= MAXIMUM_ANNOTATIONS_PER_PAGE,
         )
-
-    @staticmethod
-    def _from_marker(*, lines: list[str], marker: LogMarker) -> list[str]:
-        """
-        :param lines: The log's lines.
-        :param marker: What opens the part worth keeping.
-        :return: That line and everything after it, empty where it never appears.
-        """
-        for index, line in enumerate(lines):
-            if marker in line:
-                return lines[index:]
-        return []
-
-    @staticmethod
-    def _until_marker(*, lines: list[str], marker: LogMarker) -> list[str]:
-        """
-        Stop where the failure has been stated, before the steps that run afterwards.
-
-        :param lines: The lines kept so far.
-        :param marker: What the runner writes once the step has failed.
-        :return: Everything through that line, or all of them where it never appears.
-        """
-        for index, line in enumerate(lines):
-            if marker in line:
-                return lines[: index + 1]
-        return lines
 
 
 @dataclass(kw_only=True)

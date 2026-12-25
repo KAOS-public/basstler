@@ -7,7 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import StrEnum
 
-from basstler.markdown_code_block import CodeBlockLanguage
+from basstler.markdown_code_block import CodeFenceMark
+from basstler.github.post import MAXIMUM_BODY_LENGTH
 from basstler.github.pull_request_models import (
     UpstreamPullRequestSnapshot,
 )
@@ -30,6 +31,10 @@ class ReportText(StrEnum):
     CHECKS_HEADING = "## Checks"
     NO_CHECKS = "No checks have reported."
     FAILURE_LOGS_HEADING = "## What each failed check left behind"
+    LOG_NOT_QUOTED = (
+        "_Left out: the logs quoted above fill this report. The check's link leads to "
+        "its log._"
+    )
     REVIEWS_HEADING = "## Reviews"
     NO_REVIEWS = "No reviews submitted."
     NO_UNRESOLVED_HEADING = "## No unresolved review threads"
@@ -56,6 +61,12 @@ class UpstreamPullRequestReport:
     failure_logs: list[FailureLog] = field(default_factory=list)
     """
     The excerpts to quote under the checks, empty where none were read.
+    """
+
+    quoted_character_limit: int = MAXIMUM_BODY_LENGTH * 2 // 3
+    """
+    How many characters all the quoted excerpts may have together, which leaves the rest
+    of a comment to the checks, reviews and threads.
     """
 
     def render(self) -> str:
@@ -116,14 +127,18 @@ class UpstreamPullRequestReport:
         if not self.failure_logs:
             return []
         lines = [ReportText.FAILURE_LOGS_HEADING, ""]
+        room = self.quoted_character_limit
         for failure in self.failure_logs:
             lines.extend([f"### {failure.check_name}", ""])
             if failure.source is not FailureLogSource.JOB_LOG:
                 lines.extend([failure.source.note, ""])
+            if len(failure.text) > room:
+                lines.extend([ReportText.LOG_NOT_QUOTED, ""])
+                continue
+            room -= len(failure.text)
             if failure.lines:
-                lines.append(CodeBlockLanguage.fence)
-                lines.extend(failure.lines)
-                lines.extend([CodeBlockLanguage.fence, ""])
+                fence = CodeFenceMark.BACKTICKS.enclosing(content=failure.text)
+                lines.extend([fence, failure.text, fence, ""])
             if failure.omission_note is not None:
                 lines.extend([failure.omission_note, ""])
         return lines
