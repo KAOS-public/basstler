@@ -20,7 +20,7 @@ import pytest
 import basstler.playbook.session_start
 import basstler_testing
 from basstler.credential_redaction import CredentialRedaction
-from basstler.environment import PythonVariable
+from basstler.environment import PythonVariable, SessionStartVariable
 from basstler.exit_codes import INTERRUPTED_EXIT_STATUS
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.playbook.exceptions import ReportLineNotPrintable
@@ -881,9 +881,9 @@ class LocalInstructionsCommand:
         """
         return TextFile(path=self.project_root / "written.md")
 
-    def run(self, *arguments: str) -> None:
+    def run(self, *, closing_instructions: Path | None = None) -> None:
         """
-        :param arguments: What the command is given beside the copy to write.
+        :param closing_instructions: The file the command ends the instructions with.
         """
         TextFile(path=self.project_root / ProjectLocation.PLAYBOOK).write(
             text=TextFile(path=self.playbook / ProjectLocation.PLAYBOOK).read()
@@ -894,9 +894,6 @@ class LocalInstructionsCommand:
                 sys.executable,
                 "-m",
                 basstler.playbook.session_start.__name__,
-                "--written-copy",
-                self.written_copy.path.as_posix(),
-                *arguments,
             ),
             capture_output=True,
             encoding="utf-8",
@@ -906,6 +903,14 @@ class LocalInstructionsCommand:
                 PythonVariable.IMPORT_PATH: Path(
                     basstler_testing.__file__
                 ).parent.parent.as_posix(),
+                SessionStartVariable.LOCAL_INSTRUCTIONS_COPY: (
+                    self.written_copy.path.as_posix()
+                ),
+                SessionStartVariable.CLOSING_INSTRUCTIONS: (
+                    ""
+                    if closing_instructions is None
+                    else closing_instructions.as_posix()
+                ),
             },
         )
         assert result.returncode == 0, result.stderr
@@ -923,7 +928,7 @@ def test_the_command_ends_the_local_instructions_with_the_file_it_is_given(
     closing = TextFile(path=tmp_path / "closing.md")
     closing.write(text="the plan\n")
 
-    command.run("--closing-instructions", closing.path.as_posix())
+    command.run(closing_instructions=closing.path)
 
     assert command.local_instructions.read() == "the rules\n\nthe plan\n"
     assert command.written_copy.read() == command.local_instructions.read()
@@ -939,7 +944,7 @@ def test_a_closing_section_that_is_no_utf_8_is_passed_on_as_it_is(tmp_path: Path
     closing = tmp_path / "closing.md"
     closing.write_bytes("un café\n".encode("latin-1"))
 
-    command.run("--closing-instructions", closing.as_posix())
+    command.run(closing_instructions=closing)
 
     assert command.local_instructions.path.read_bytes() == closing.read_bytes()
 
@@ -956,7 +961,7 @@ def test_the_command_leaves_local_instructions_without_a_section_as_they_are(
     closing = TextFile(path=tmp_path / "closing.md")
     closing.write(text="")
 
-    command.run("--closing-instructions", closing.path.as_posix())
+    command.run(closing_instructions=closing.path)
 
     assert command.local_instructions.read() == command.earlier
     assert not command.written_copy.path.exists()

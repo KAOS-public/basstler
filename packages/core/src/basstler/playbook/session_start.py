@@ -25,6 +25,7 @@ from cyclopts import App
 
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
+from basstler.environment import SessionStartVariable
 from basstler.exit_codes import StackExitCode
 from basstler.interruption import InterruptibleThreads
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
@@ -705,11 +706,7 @@ The command, which prints the summary rows of the project's session-start steps.
 
 @app.default
 def start_session(
-    deadline_seconds: float = 20.0,
-    continues_earlier_run: bool = False,
-    *,
-    closing_instructions: Path | None = None,
-    written_copy: Path | None = None,
+    deadline_seconds: float = 20.0, continues_earlier_run: bool = False
 ) -> NoReturn:
     """
     Run the project's session-start steps and print their rows; whatever a step or a
@@ -720,12 +717,13 @@ def start_session(
     :param deadline_seconds: How long the whole run is waited for.
     :param continues_earlier_run: Whether standard input holds the rows an earlier run
         printed, whose answers this one keeps, as :meth:`SessionStart.run` says.
-    :param closing_instructions: A file whose text ends the project's local instructions,
-        below the steps' own sections; without it they are left as they are, since only
-        the caller knows what else they hold.
-    :param written_copy: A file to write the same text to, left as it is where the local
-        instructions are.
+
+    .. note::
+        The project's local instructions are left as they are unless
+        :attr:`SessionStartVariable.CLOSING_INSTRUCTIONS` names a file, since only the
+        caller knows what else they hold.
     """
+    closing_file = SessionStartVariable.CLOSING_INSTRUCTIONS.file()
     earlier_rows = (
         SummaryRow.from_rendered(text=sys.stdin.buffer.read().decode("utf-8"))
         if continues_earlier_run
@@ -749,19 +747,17 @@ def start_session(
             earlier_rows=earlier_rows,
             closing_instructions=(
                 ""
-                if closing_instructions is None
-                else TextFile(
-                    path=closing_instructions, keeps_undecodable_bytes=True
-                ).read()
+                if closing_file is None
+                else TextFile(path=closing_file, keeps_undecodable_bytes=True).read()
             ),
             local_instructions_paths=(
                 ()
-                if closing_instructions is None
+                if closing_file is None
                 else tuple(
                     path
                     for path in (
                         project_root / ProjectLocation.LOCAL_INSTRUCTIONS,
-                        written_copy,
+                        SessionStartVariable.LOCAL_INSTRUCTIONS_COPY.file(),
                     )
                     if path is not None
                 )
