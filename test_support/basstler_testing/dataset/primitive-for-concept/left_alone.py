@@ -12,8 +12,9 @@ from pydantic import ConfigDict
 from pydantic.alias_generators import to_camel
 
 from basstler.git.branch import Branch
+from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
-from basstler.github.repository import Repository
+from basstler.git.remote import Remote
 from basstler.json_model import ValidatedJSONModel
 
 
@@ -24,11 +25,11 @@ def rename(branch: Branch, branch_name: str, commits: list[str], checkout: str) 
     print(branch, branch_name, commits, checkout)
 
 
-def parse(repository: str) -> Repository:
+def parse(repository: str) -> Remote:
     """
     The text is what the object is made from.
     """
-    return Repository.parse(text=repository)
+    return Remote(git=GitCommandRunner(), location=repository)
 
 
 def resolve(commit: str) -> GitCommit:
@@ -49,11 +50,11 @@ class Payload(ValidatedJSONModel):
     """
 
 
-def follow(branch: str, repository: Repository) -> None:
+def follow(branch: str, repository: Remote) -> None:
     """
     The text is what an object of the generic class is made from.
     """
-    print(Branch[Repository](repository=repository, name=branch))
+    print(Branch[Remote](repository=repository, name=branch))
 
 
 class CamelPayload(ValidatedJSONModel, config=ConfigDict(alias_generator=to_camel)):
@@ -107,7 +108,7 @@ class FileReader(Reader):
 
 
 @dataclass(frozen=True, kw_only=True)
-class TrackedBranch(Branch[Repository]):
+class TrackedBranch(Branch[Remote]):
     """
     A kind of the listed class, made from text.
     """

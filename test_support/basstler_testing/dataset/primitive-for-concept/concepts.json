@@ -3,6 +3,6 @@
     "account": "basstler.account.Account",
     "branch": "basstler.git.branch.Branch",
     "commit": "basstler.git.commit.GitCommit",
-    "repository": "basstler.github.repository.Repository"
+    "repository": "basstler.git.remote.Remote"
   }
 }
