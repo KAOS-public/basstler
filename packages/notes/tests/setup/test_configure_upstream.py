@@ -14,11 +14,20 @@ from pathlib import Path
 import pytest
 
 import basstler.setup.steps
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.stack_configuration import StackSetting
-from basstler.locations import PluginLocation, ProjectLocation
+from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
+from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.setup.locations import SetupPluginLocation
 from basstler.setup.report import CheckResult, CheckStatus, SetupCheckName, SetupReport
-from basstler.setup.steps import PersonalUpstream, SetupCommand, SetupCommandOption
+from basstler.setup.steps import (
+    PersonalNotesWriteRefusedError,
+    PersonalUpstream,
+    SetupCommand,
+    SetupCommandOption,
+    main,
+)
+from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 
@@ -191,6 +200,89 @@ def test_the_personal_stack_file_is_read_from_the_project_the_step_runs_for(
     existing = PersonalUpstream.existing(project_root=notes_repository.project_root)
 
     assert tomllib.loads(existing) == tomllib.loads(UpstreamSample.OTHER_SETTING)
+
+
+def test_naming_an_upstream_stops_when_the_earlier_settings_cannot_be_read(
+    upstream_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Settings that cannot be read are not taken for none, which would write a file
+    without them.
+    """
+    upstream_repository.resolve_notes_remote_to(
+        remote=upstream_repository.project_root / "gone.git"
+    )
+    monkeypatch.setenv(
+        ClaudeCodeVariable.PROJECT_DIRECTORY,
+        upstream_repository.project_root.as_posix(),
+    )
+
+    status = main(
+        [
+            SetupCommand.CONFIGURE_UPSTREAM,
+            SetupCommandOption.REPOSITORY,
+            UpstreamSample.UPSTREAM,
+        ]
+    )
+
+    assert status == 1
+
+
+def test_the_earlier_settings_are_read_only_where_the_new_ones_are_saved(
+    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The notes repository gives no answer once, while the current branch's own remote
+    has a notes branch without the settings.
+    """
+    notes_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
+        content=UpstreamSample.OTHER_SETTING,
+    )
+    notes_repository.publish_origin_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "notes\n"}
+    )
+    notes_repository.run_git(
+        "push", "--quiet", "--set-upstream", "origin", ScratchBranch.WORK
+    )
+    attempt = GitCommandRunner.attempt
+    unanswered = [str(notes_repository.notes_remote_path)]
+
+    def fail_once(runner: GitCommandRunner, *arguments: str, **options):
+        """
+        Fail the first command asking the notes repository, and run every other.
+        """
+        if not set(unanswered) & set(arguments):
+            return attempt(runner, *arguments, **options)
+        unanswered.clear()
+        return GitCommandResult(
+            arguments=arguments, exit_status=128, output="", error_output=""
+        )
+
+    monkeypatch.setattr(GitCommandRunner, "attempt", fail_once)
+
+    with pytest.raises(PersonalNotesWriteRefusedError):
+        PersonalUpstream.existing(project_root=notes_repository.project_root)
+
+
+def test_settings_that_cannot_be_read_say_how_a_session_reaches_them(
+    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A cloud session is told how to attach the notes repository, as a save tells it.
+    """
+    notes_repository.resolve_notes_remote_to(
+        remote=notes_repository.project_root / "gone.git"
+    )
+    advice = "attach the notes repository"
+    monkeypatch.setattr(
+        NotesRepositoryAccess, "missing_in_this_session", lambda **keywords: advice
+    )
+
+    with pytest.raises(PersonalNotesWriteRefusedError) as raised:
+        PersonalUpstream.existing(project_root=notes_repository.project_root)
+
+    assert raised.value.detail == advice
 
 
 def test_a_value_naming_no_repository_is_refused_and_nothing_is_saved(
