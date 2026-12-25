@@ -1,0 +1,1028 @@
+"""
+What the documents of the owner's page hold: those a morning's run writes for it and the
+answers it stores.
+"""
+
+from __future__ import annotations
+
+from dataclasses import field
+from datetime import date
+from enum import StrEnum
+from typing import Annotated, Any
+
+from pydantic import AwareDatetime, ConfigDict, Field
+from pydantic.alias_generators import to_camel
+
+from basstler.json_model import ValidatedJSONModel
+from basstler.recommender.page_answers import FindingVerdict, QuestionKind, RightPlace
+from basstler.recommender.priority_policy import UNSET_LEFT_OUT
+from basstler.recommender.private_inputs import (
+    CalendarDayText,
+    LostTime,
+    NeedStrength,
+    PreferenceDirection,
+)
+from basstler.recommender.work_reference import WorkNamedInFile
+from basstler.recommender.work_task import WorkActivity
+
+KNOWN_FIRST = Field(union_mode="left_to_right")
+"""
+How a word of the page is read: as one of the known ones, else as the text it is, so that
+it can be reported.
+"""
+
+type PageDay = Annotated[date, CalendarDayText()]
+"""
+A day of the page's documents.
+"""
+
+
+class PageDocument(ValidatedJSONModel, config=ConfigDict(alias_generator=to_camel)):
+    """
+    A document of the page, or a part of one, with the page's spelling of its keys.
+    """
+
+
+class PageWritten(ValidatedJSONModel):
+    """
+    A document of the page, or a part of one, that spells its keys as the files do.
+    """
+
+
+# %% answers
+
+
+class HasAnswerTimes(PageDocument):
+    """
+    A document that stores an answer of the owner.
+    """
+
+    at: AwareDatetime
+    """
+    When it was first given.
+    """
+
+    changed_at: AwareDatetime | None = field(default=None, kw_only=True)
+    """
+    When it was last changed, ``None`` when it never was.
+    """
+
+    undone: bool = field(default=False, kw_only=True)
+    """
+    Whether the owner took it back.
+    """
+
+    @property
+    def last_change(self) -> AwareDatetime:
+        """
+        When it got the words it has.
+        """
+        return self.changed_at or self.at
+
+
+class FeedbackAction(StrEnum):
+    """
+    The buttons under an entry of the list.
+    """
+
+    NEEDED = "needed"
+    NOT_NOW = "not_now"
+    WRONG_RANK = "wrong_rank"
+    DONE = "done"
+
+
+class PutOffUntil(StrEnum):
+    """
+    The choices of when work put off comes back.
+    """
+
+    TOMORROW = "tomorrow"
+    NEXT_WEEK = "next_week"
+    AFTER = "after"
+    NEVER = "never"
+
+
+class FeedbackDetail(PageDocument):
+    """
+    What the owner added to one of the buttons; each button asks for some of it.
+    """
+
+    strength: Annotated[NeedStrength | str | None, KNOWN_FIRST] = None
+    """
+    How much the entry was needed.
+    """
+
+    instead: str | None = None
+    """
+    What they did instead.
+    """
+
+    doing: str | None = None
+    """
+    What they were doing.
+    """
+
+    cost: Annotated[LostTime | str | None, KNOWN_FIRST] = None
+    """
+    What it cost.
+    """
+
+    until: Annotated[PutOffUntil | str | None, KNOWN_FIRST] = None
+    """
+    Until when the work is put off.
+    """
+
+    until_day: PageDay | None = None
+    """
+    The day it comes back, ``None`` when they gave none.
+    """
+
+    after: str | None = None
+    """
+    What has to happen before.
+    """
+
+    should: Annotated[RightPlace | str | None, KNOWN_FIRST] = None
+    """
+    Where the entry belongs.
+    """
+
+    note: str | None = None
+    """
+    What they wrote.
+    """
+
+
+class FeedbackDocument(HasAnswerTimes):
+    """
+    One button pressed under one entry of one day's list.
+    """
+
+    item: str
+    """
+    The entry's document among the recommendations.
+    """
+
+    day: PageDay
+    """
+    The day of the list.
+    """
+
+    action: Annotated[FeedbackAction | str, KNOWN_FIRST]
+    """
+    The button.
+    """
+
+    detail: FeedbackDetail = FeedbackDetail()
+    """
+    What they added.
+    """
+
+
+class NeedDocument(HasAnswerTimes):
+    """
+    Something the owner missed, written down on the page.
+    """
+
+    problem: str
+    """
+    What went wrong, in their words.
+    """
+
+    doing: str | None = None
+    """
+    What they were doing.
+    """
+
+    strength: Annotated[NeedStrength | str | None, KNOWN_FIRST] = None
+    """
+    How much it was needed solved.
+    """
+
+    cost: Annotated[LostTime | str | None, KNOWN_FIRST] = None
+    """
+    What it cost.
+    """
+
+    has_solution: bool | None = None
+    """
+    Whether they have a solution in mind.
+    """
+
+    instead: str | None = None
+    """
+    What they did instead.
+    """
+
+    solution: str | None = None
+    """
+    The solution they have in mind.
+    """
+
+
+class PreferenceDocument(HasAnswerTimes):
+    """
+    What the owner wants more or less of for a while.
+    """
+
+    text: str
+    """
+    The wish in their words.
+    """
+
+    direction: Annotated[PreferenceDirection | str, KNOWN_FIRST]
+    """
+    Whether matching work moves up or down.
+    """
+
+    until: PageDay | None = None
+    """
+    The last day it has an effect, ``None`` when they gave none.
+    """
+
+    area: str | None = None
+    """
+    The area it is about, in the page's words.
+    """
+
+    ended: Any = None
+    """
+    Set once they ended it early.
+    """
+
+
+class PairVerdict(StrEnum):
+    """
+    The answers to which of two pieces of work helps more.
+    """
+
+    LEFT = "left"
+    RIGHT = "right"
+    SAME = "same"
+    CANNOT_TELL = "cannot_tell"
+
+
+class PairAnswerDocument(PageDocument):
+    """
+    The answer to one comparison.
+    """
+
+    answer: Annotated[PairVerdict | str, KNOWN_FIRST]
+    """
+    Which one they chose.
+    """
+
+    at: AwareDatetime
+    """
+    When.
+    """
+
+
+class QuestionAnswerDocument(HasAnswerTimes):
+    """
+    The answer to one question.
+    """
+
+    option: str
+    """
+    The key of the option chosen.
+    """
+
+    note: str | None = None
+    """
+    What they wrote with it.
+    """
+
+
+class FindingAnswerDocument(HasAnswerTimes):
+    """
+    The answer to one weekly finding.
+    """
+
+    answer: Annotated[FindingVerdict | str, KNOWN_FIRST]
+    """
+    What they think of it.
+    """
+
+    note: str | None = None
+    """
+    What they wrote with it.
+    """
+
+
+class SettingAnswerDocument(HasAnswerTimes):
+    """
+    The value the owner chose for one setting.
+    """
+
+    value: Any
+    """
+    The value.
+    """
+
+
+# %% today's list
+
+
+class CountedReason(PageDocument):
+    """
+    Work left out of the list for one reason.
+    """
+
+    reason: str
+    """
+    The reason, in plain words.
+    """
+
+    count: int
+    """
+    How many pieces.
+    """
+
+
+class AreaShare(PageDocument):
+    """
+    What one area took and takes of the week.
+    """
+
+    area: str
+    """
+    The area, in the page's words.
+    """
+
+    done: float
+    """
+    The points done this week.
+    """
+
+    planned: float
+    """
+    The points today's list adds.
+    """
+
+    least: Annotated[float | None, UNSET_LEFT_OUT] = None
+    """
+    The least points of the week, ``None`` without a least share.
+    """
+
+    most: Annotated[float | None, UNSET_LEFT_OUT] = None
+    """
+    The most points of the week, ``None`` without a most share.
+    """
+
+
+class FactSource(PageWritten):
+    """
+    Where facts of the list come from.
+    """
+
+    name: str
+    """
+    The source, in plain words.
+    """
+
+    read_at: AwareDatetime | None
+    """
+    When it was last read, ``None`` when it never was.
+    """
+
+    problem: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    Why it could not be read this time.
+    """
+
+
+class PlainFinding(PageDocument):
+    """
+    Something the owner has to know about the list.
+    """
+
+    text: str
+    """
+    What it is, in plain words.
+    """
+
+    fix: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What they can do about it.
+    """
+
+
+class TodayDocument(PageDocument):
+    """
+    The day's list as a whole.
+    """
+
+    made_at: AwareDatetime
+    """
+    When it was made.
+    """
+
+    day: PageDay
+    """
+    The day it is for.
+    """
+
+    shown: int
+    """
+    How many entries it has.
+    """
+
+    total: int
+    """
+    How much open work there is.
+    """
+
+    hidden: tuple[CountedReason, ...]
+    """
+    The work that could not be listed; the rest of :attr:`total` had no place today.
+    """
+
+    note: str
+    """
+    What the list was made from.
+    """
+
+    footer: str
+    """
+    What stands at the end of the page.
+    """
+
+    shares: tuple[AreaShare, ...] = ()
+    """
+    This week's points by area.
+    """
+
+    sources: tuple[FactSource, ...] = ()
+    """
+    Where the facts come from.
+    """
+
+    findings: tuple[PlainFinding, ...] = ()
+    """
+    What they have to know, at most three.
+    """
+
+
+# %% recommendations
+
+
+class ShownReason(PageDocument):
+    """
+    One reason an entry is on the list.
+    """
+
+    text: str
+    """
+    The reason, in one or two plain sentences.
+    """
+
+    basis: str
+    """
+    What it rests on, in the page's words.
+    """
+
+    url: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    Where it can be checked.
+    """
+
+
+class ShownStart(PageDocument):
+    """
+    How an entry is taken up.
+    """
+
+    url: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The page to open.
+    """
+
+    command: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    The command to run.
+    """
+
+    text: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What to do first.
+    """
+
+
+class GoalFit(StrEnum):
+    """
+    Whether a goal's open work fits before its deadline.
+    """
+
+    YES = "yes"
+    TIGHT = "tight"
+    NO = "no"
+
+
+class ShownGoal(PageWritten):
+    """
+    The goal an entry serves.
+    """
+
+    title: str
+    """
+    The goal.
+    """
+
+    deadline: PageDay
+    """
+    Its last day.
+    """
+
+    days_left: int
+    """
+    The days until then.
+    """
+
+    fits: GoalFit | None
+    """
+    Whether its open work fits before, ``None`` when that is unknown.
+    """
+
+
+class RecommendationDocument(PageDocument):
+    """
+    One entry of the list.
+    """
+
+    area: str
+    """
+    The area, in the page's words.
+    """
+
+    title: str
+    """
+    What the work is.
+    """
+
+    order: int
+    """
+    Its place, 1 for the first.
+    """
+
+    effort: str
+    """
+    What it takes, in plain words.
+    """
+
+    reasons: tuple[ShownReason, ...]
+    """
+    Why it is on the list.
+    """
+
+    helps: dict[str, Any]
+    """
+    How much it helps with what, ``None`` where nobody knows.
+    """
+
+    day: Annotated[PageDay | None, UNSET_LEFT_OUT] = None
+    """
+    The day of the list it stands on, ``None`` once it stands on none.
+    """
+
+    start: ShownStart | None = None
+    """
+    How to begin, ``None`` when nothing says.
+    """
+
+    details: Any = None
+    """
+    More about it, unfolded on demand.
+    """
+
+    kind: Annotated[WorkActivity | None, UNSET_LEFT_OUT] = None
+    """
+    What the owner does.
+    """
+
+    minutes: Annotated[int | None, UNSET_LEFT_OUT] = None
+    """
+    How long it takes.
+    """
+
+    goal: Annotated[ShownGoal | None, UNSET_LEFT_OUT] = None
+    """
+    The goal it serves.
+    """
+
+    work: Annotated[WorkNamedInFile | None, UNSET_LEFT_OUT] = None
+    """
+    The work as the private files name it, which the page does not show.
+    """
+
+    points_by_area: Annotated[dict[str, float] | None, UNSET_LEFT_OUT] = None
+    """
+    What it counts towards each of the policy's areas once done, not shown either.
+    """
+
+
+# %% questions
+
+
+class QuestionOption(PageDocument):
+    """
+    One answer a question offers.
+    """
+
+    key: str
+    """
+    What the answer stores.
+    """
+
+    text: str
+    """
+    What the owner reads.
+    """
+
+    recommended: Annotated[bool, Field(exclude_if=lambda given: not given)] = False
+    """
+    Whether it is the one recommended.
+    """
+
+
+class QuestionProof(PageDocument):
+    """
+    Why a question is asked, to check.
+    """
+
+    text: str
+    """
+    What was seen.
+    """
+
+    url: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    Where.
+    """
+
+
+class QuestionDocument(PageWritten):
+    """
+    One question to the owner.
+    """
+
+    day: PageDay
+    """
+    The day it was first asked.
+    """
+
+    order: int
+    """
+    Its place among the day's questions.
+    """
+
+    kind: Annotated[QuestionKind | str, KNOWN_FIRST]
+    """
+    What it settles.
+    """
+
+    title: str
+    """
+    What it is about.
+    """
+
+    text: str
+    """
+    The question.
+    """
+
+    options: tuple[QuestionOption, ...]
+    """
+    The answers offered.
+    """
+
+    note_allowed: bool = False
+    """
+    Whether they may write something with the answer.
+    """
+
+    why: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What the answer changes.
+    """
+
+    proof: Annotated[QuestionProof | None, UNSET_LEFT_OUT] = None
+    """
+    Why it is asked.
+    """
+
+    work: Annotated[WorkNamedInFile | None, UNSET_LEFT_OUT] = None
+    """
+    The work as the private files name it, which the page does not show.
+    """
+
+    def text_of(self, *, option_key: str) -> str | None:
+        """
+        :param option_key: What an answer stored.
+        :return: What the owner read, ``None`` when it was not offered.
+        """
+        return next(
+            (option.text for option in self.options if option.key == option_key), None
+        )
+
+
+# %% weeks
+
+
+class AreaPoints(PageDocument):
+    """
+    The points of one area in one week.
+    """
+
+    area: str
+    """
+    The area, in the page's words.
+    """
+
+    points: float
+    """
+    The points.
+    """
+
+
+class PlannedWeek(PageDocument):
+    """
+    One week of the plan.
+    """
+
+    monday: PageDay
+    """
+    Its first day.
+    """
+
+    capacity: float
+    """
+    The points it holds.
+    """
+
+    areas: tuple[AreaPoints, ...]
+    """
+    How they are planned.
+    """
+
+
+class PlannedGoal(PageDocument):
+    """
+    One goal of the plan.
+    """
+
+    identifier: Annotated[str, Field(alias="id")]
+    """
+    Its name in the goals file.
+    """
+
+    title: str
+    """
+    The goal.
+    """
+
+    area: str
+    """
+    Its area, in the page's words.
+    """
+
+    deadline: PageDay
+    """
+    Its last day.
+    """
+
+    start_by: PageDay | None
+    """
+    The last day to begin what is open, ``None`` when that is unknown.
+    """
+
+    open_points: float | None
+    """
+    The points still open, ``None`` when unknown.
+    """
+
+    ready_points: float | None
+    """
+    Those of them that can start now, ``None`` when unknown.
+    """
+
+    fits: GoalFit | None
+    """
+    Whether it fits, ``None`` when that is unknown.
+    """
+
+    note: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What else to know.
+    """
+
+
+class WeeksDocument(PageDocument):
+    """
+    The coming weeks and the goals in them.
+    """
+
+    made_at: AwareDatetime
+    """
+    When it was made.
+    """
+
+    first_day: Annotated[PageDay, Field(alias="from")]
+    """
+    The first day it shows.
+    """
+
+    weeks: tuple[PlannedWeek, ...]
+    """
+    Each week.
+    """
+
+    goals: tuple[PlannedGoal, ...]
+    """
+    Each goal.
+    """
+
+    note: str
+    """
+    What the plan rests on.
+    """
+
+
+# %% weekly findings, needs and settings
+
+
+class WeeklyFindingDocument(PageDocument):
+    """
+    Something seen in how the owner works.
+    """
+
+    week: PageDay
+    """
+    The Monday of the week it is shown in first.
+    """
+
+    order: int
+    """
+    Its place among the week's.
+    """
+
+    title: str
+    """
+    The finding in a few words.
+    """
+
+    text: str
+    """
+    The finding.
+    """
+
+    evidence: str
+    """
+    What it was seen in.
+    """
+
+    basis: str
+    """
+    How it was seen, ``measured`` or ``observed``.
+    """
+
+    confidence: str
+    """
+    How sure it is.
+    """
+
+    try_this: str
+    """
+    What to try.
+    """
+
+
+class NamedWork(PageDocument):
+    """
+    A piece of work with its page.
+    """
+
+    title: str
+    """
+    The work.
+    """
+
+    url: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    Its page.
+    """
+
+
+class NeedCountDocument(PageDocument):
+    """
+    How often one problem was met.
+    """
+
+    order: int
+    """
+    Its place, the one that stopped work on most days first.
+    """
+
+    title: str
+    """
+    The problem.
+    """
+
+    days: int
+    """
+    On how many days it was met.
+    """
+
+    stopped: int
+    """
+    On how many of them it stopped the work.
+    """
+
+    helped: int
+    """
+    On how many a solution would have helped.
+    """
+
+    named_solution: int
+    """
+    How often a solution was named, which counts for no solution.
+    """
+
+    first_at: PageDay
+    """
+    The first of these days.
+    """
+
+    last_at: PageDay
+    """
+    The last of them.
+    """
+
+    words_shown: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What the owner last wrote of it.
+    """
+
+    open_work: Annotated[
+        tuple[NamedWork, ...], Field(exclude_if=lambda works: not works)
+    ] = ()
+    """
+    The open work judged to solve it.
+    """
+
+
+class OfferedValue(PageDocument):
+    """
+    One value of a setting.
+    """
+
+    value: Any
+    """
+    The value.
+    """
+
+    text: str
+    """
+    What it means.
+    """
+
+    recommended: Annotated[bool, Field(exclude_if=lambda given: not given)] = False
+    """
+    Whether it is the one recommended.
+    """
+
+
+class SettingDocument(PageDocument):
+    """
+    One setting and the value that holds.
+    """
+
+    order: int
+    """
+    Its place among the settings.
+    """
+
+    title: str
+    """
+    The rule, as a question.
+    """
+
+    text: str
+    """
+    What the value changes.
+    """
+
+    value: Any
+    """
+    The value that holds.
+    """
+
+    options: tuple[OfferedValue, ...]
+    """
+    What may be chosen.
+    """
+
+    confirmed: bool
+    """
+    Whether the owner chose it.
+    """

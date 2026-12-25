@@ -111,6 +111,13 @@ class OwnerSetting[Value](NamedPolicyEntry, ABC):
         return self.identifier.value
 
     @classproperty
+    def known_identifier(cls) -> SettingIdentifier:
+        """
+        The :attr:`identifier` of every setting of the class.
+        """
+        return cls.__pydantic_fields__["identifier"].default
+
+    @classproperty
     def recommended_value(cls) -> Value:
         """
         The value that holds until the owner chooses.

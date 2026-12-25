@@ -5,11 +5,14 @@ one file per kind, a missing file meaning that nothing of its kind is known.
 
 from __future__ import annotations
 
+import json
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, replace
 from datetime import date
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
+from string import punctuation
 from typing import Annotated, Any, Self
 
 import pydantic
@@ -75,6 +78,13 @@ class PrivateInputs(PolicySection, ABC):
         if not file.exists():
             return cls()
         return TypeAdapter(cls).validate_json(TextFile(path=file).read())
+
+    def write_to(self, *, folder: Path) -> None:
+        """
+        :param folder: The private folder.
+        """
+        text = json.dumps(self.to_json(), indent=2, ensure_ascii=False)
+        TextFile(path=folder / self.file_name).write(text=f"{text}\n")
 
 
 class CalendarDayText(WireForm[date]):
@@ -207,6 +217,11 @@ class ProblemOccurrence(HasPageAnswer):
     What they did instead, in their words.
     """
 
+    words: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    What went wrong, in their words.
+    """
+
     named_solution: Annotated[str | None, UNSET_LEFT_OUT] = None
     """
     The solution they had in mind.
@@ -228,6 +243,12 @@ class ProblemOccurrence(HasPageAnswer):
             self.strength is NeedStrength.BLOCKED
             and self.origin is OccurrenceOrigin.REAL
         )
+
+
+PAGE_PROBLEM_PREFIX = "need-"
+"""
+What the name of a problem an answer of the page makes begins with.
+"""
 
 
 class Problem(NamedPolicyEntry):
@@ -253,6 +274,13 @@ class Problem(NamedPolicyEntry):
     @property
     def distinguishing_name(self) -> str:
         return self.identifier
+
+    @property
+    def is_from_page(self) -> bool:
+        """
+        Whether an answer of the page made it, rather than a reader.
+        """
+        return self.identifier.startswith(PAGE_PROBLEM_PREFIX)
 
     @property
     def real_occurrences(self) -> tuple[ProblemOccurrence, ...]:
@@ -296,6 +324,60 @@ class Problem(NamedPolicyEntry):
         )
 
 
+FEWEST_SHARED_WORDS = 2
+"""
+How many words two problems share before they are called likely the same.
+"""
+
+FEWEST_LETTERS = 5
+"""
+How long a word is at least that says what a problem is about.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class ProblemMatch:
+    """
+    Two problems that may be the same.
+    """
+
+    problem: Problem
+    """
+    One an answer of the page made.
+    """
+
+    other: Problem
+    """
+    The one it may belong to.
+    """
+
+    @property
+    def shared_words(self) -> tuple[str, ...]:
+        """
+        The longer words both statements hold.
+        """
+        first, second = (
+            {
+                word.strip(punctuation).casefold()
+                for word in problem.statement.split()
+                if len(word.strip(punctuation)) >= FEWEST_LETTERS
+            }
+            for problem in (self.problem, self.other)
+        )
+        return tuple(sorted(first & second))
+
+    @property
+    def line(self) -> str:
+        """
+        The match as a proposal to a reader.
+        """
+        return (
+            f"may be the same: {self.problem.identifier!r} and "
+            f"{self.other.identifier!r}, which share {', '.join(self.shared_words)}; "
+            "if so, move the occurrence in problems.json"
+        )
+
+
 class Problems(PrivateInputs, config=ConfigDict(title=PrivateInputFile.PROBLEMS.name)):
     """
     The problems the owner has met.
@@ -307,6 +389,30 @@ class Problems(PrivateInputs, config=ConfigDict(title=PrivateInputFile.PROBLEMS.
     """
     Each problem once.
     """
+
+    @property
+    def likely_matches(self) -> tuple[ProblemMatch, ...]:
+        """
+        Each problem an answer of the page made with the earlier problem it shares the
+        most words with, for a reader to decide on.
+        """
+        matches = []
+        for position, problem in enumerate(self.problems):
+            others = [
+                ProblemMatch(problem=problem, other=other)
+                for place, other in enumerate(self.problems)
+                if place < position or not other.is_from_page
+            ]
+            closest = max(
+                others, key=lambda match: len(match.shared_words), default=None
+            )
+            if (
+                problem.is_from_page
+                and closest is not None
+                and len(closest.shared_words) >= FEWEST_SHARED_WORDS
+            ):
+                matches.append(closest)
+        return tuple(matches)
 
 
 # %% benefits
@@ -519,6 +625,33 @@ class Correction(NamedPolicyEntry, HasWorkReference, HasPageAnswer):
     def distinguishing_name(self) -> str:
         return self.work_name
 
+    @property
+    def corrects_nothing(self) -> bool:
+        """
+        Whether it says nothing of the work.
+        """
+        return replace(self, page_answer=None) == Correction(work=self.work)
+
+    @property
+    def without_answer(self) -> Correction:
+        """
+        The correction without what an answer of the page says of the work's end.
+        """
+        return replace(self, set_aside=None, still_open_on=None, page_answer=None)
+
+    def with_answer(self, *, correction: Correction) -> Correction:
+        """
+        :param correction: What a later answer says of the same work's end or area.
+        :return: This correction with it.
+        """
+        return replace(
+            self,
+            set_aside=correction.set_aside,
+            still_open_on=correction.still_open_on or self.still_open_on,
+            focus_area_name=correction.focus_area_name or self.focus_area_name,
+            page_answer=correction.page_answer,
+        )
+
 
 class Corrections(
     PrivateInputs, config=ConfigDict(title=PrivateInputFile.CORRECTIONS.name)
@@ -566,6 +699,13 @@ class StatedPreference(HasPageAnswer):
     """
     The last day the preference has an effect.
     """
+
+    def ended_by(self, *, day: date) -> Self:
+        """
+        :param day: A day.
+        :return: The preference with no effect after that day.
+        """
+        return replace(self, last_day=min(self.last_day, day))
 
 
 class Preference(StatedPreference):

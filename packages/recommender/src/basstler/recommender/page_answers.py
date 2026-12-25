@@ -78,6 +78,16 @@ class StillWantedOption(StrEnum):
     DROP = "drop"
 
 
+class FinishedOption(StrEnum):
+    """
+    The answers to whether work is finished.
+    """
+
+    YES = "yes"
+    PARTLY = "partly"
+    NO = "no"
+
+
 class QuestionAnswer(HasPageAnswer):
     """
     The owner's answer to one question.

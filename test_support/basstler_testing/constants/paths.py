@@ -2418,6 +2418,16 @@ class DailyListDataset(PathEnumeration):
     and what was put off.
     """
 
+    EXPORTED_PAGE = DIRECTORY / "exported-page.json"
+    """
+    The page's documents by their paths, answers of every kind among them.
+    """
+
+    PAIR_KEY = DIRECTORY / "pair-key.json"
+    """
+    The pairs the page asked to compare, one of them asked twice.
+    """
+
     BROKEN_PRIVATE_FOLDER = DIRECTORY / "broken"
     """
     Private inputs each breaking one rule of its kind.

@@ -1,0 +1,1136 @@
+"""
+Turning the answers stored by the owner's page into entries of the private files, with a
+word on every document: what became of it, or why nothing did.
+"""
+
+from __future__ import annotations
+
+import json
+from abc import ABC, abstractmethod
+from collections import Counter
+from dataclasses import dataclass, replace
+from datetime import date, datetime, timedelta
+from enum import StrEnum
+from functools import cached_property
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from pydantic import TypeAdapter
+
+from basstler.class_property import classproperty
+from basstler.json_model import ValidatedJSONModel
+from basstler.recommender.owner_settings import OwnerSetting, OwnerSettings, SnoozeDays
+from basstler.recommender.page_answers import (
+    FindingAnswer,
+    FindingVerdict,
+    FinishedOption,
+    PlaceAnswer,
+    QuestionAnswer,
+    QuestionKind,
+    RightPlace,
+    StillWantedOption,
+)
+from basstler.recommender.page_document import (
+    HasPageAnswer,
+    PageCollection,
+    PageDocumentPath,
+)
+from basstler.recommender.page_documents import (
+    FeedbackAction,
+    FeedbackDocument,
+    FindingAnswerDocument,
+    HasAnswerTimes,
+    NeedDocument,
+    PairAnswerDocument,
+    PairVerdict,
+    PreferenceDocument,
+    PutOffUntil,
+    QuestionAnswerDocument,
+    QuestionDocument,
+    RecommendationDocument,
+    SettingAnswerDocument,
+)
+from basstler.recommender.page_export import PageExport
+from basstler.recommender.page_words import AreaWords
+from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.private_files import AnsweredFiles, AnsweredRecords
+from basstler.recommender.private_inputs import (
+    PAGE_PROBLEM_PREFIX,
+    BenefitJudgement,
+    Correction,
+    LostTime,
+    NeedStrength,
+    OccurrenceOrigin,
+    Preference,
+    PreferenceDirection,
+    Problem,
+    ProblemOccurrence,
+    SetAsideReason,
+    SettingAside,
+    StatedPreference,
+    UndecidedComparison,
+    UndecidedVerdict,
+    WorkComparison,
+    WorkDone,
+)
+from basstler.recommender.snoozed_work import SnoozedWork
+from basstler.recommender.work_reference import (
+    WorkNamedInFile,
+    WorkReference,
+    WorkReferenceText,
+)
+from basstler.text_file import TextFile
+
+# %% what became of an answer
+
+
+class AnswerUse(StrEnum):
+    """
+    Whether a document of the page changed what the private files say.
+    """
+
+    USED = "used"
+    NOT_USED = "not used"
+    TAKEN_BACK = "taken back"
+
+
+@dataclass(frozen=True, kw_only=True)
+class AnswerReading:
+    """
+    What one answer says.
+    """
+
+    use: AnswerUse
+    """
+    Whether it is used.
+    """
+
+    explanation: str
+    """
+    What became of it, or why nothing did.
+    """
+
+    records: tuple[HasPageAnswer, ...] = ()
+    """
+    The entries it makes.
+    """
+
+    problem: Problem | None = None
+    """
+    The problem it met, with that one occurrence.
+    """
+
+    correction: Correction | None = None
+    """
+    What it corrects.
+    """
+
+    setting: OwnerSetting | None = None
+    """
+    What it sets.
+    """
+
+    @classmethod
+    def refused(cls, *, explanation: str) -> AnswerReading:
+        """
+        :param explanation: Why the answer cannot be used.
+        :return: That it is not; what the files hold of it stays.
+        """
+        return cls(use=AnswerUse.NOT_USED, explanation=explanation)
+
+
+@dataclass(frozen=True, kw_only=True)
+class AnswerOutcome:
+    """
+    What became of one document.
+    """
+
+    path: PageDocumentPath
+    """
+    The document.
+    """
+
+    reading: AnswerReading
+    """
+    What it says.
+    """
+
+    @property
+    def line(self) -> str:
+        """
+        The outcome in one line.
+        """
+        return f"{self.reading.use}: {self.path.text} - {self.reading.explanation}"
+
+
+# %% what answers are read with
+
+
+class AskedPair(ValidatedJSONModel):
+    """
+    Two pieces of work the page asked to compare.
+    """
+
+    id: str
+    """
+    The pair's document.
+    """
+
+    left: WorkNamedInFile
+    """
+    The work shown on the left.
+    """
+
+    right: WorkNamedInFile
+    """
+    The work shown on the right.
+    """
+
+    repeats: str | None = None
+    """
+    The earlier pair it asks again, to see whether answers stay the same.
+    """
+
+    @classmethod
+    def every_pair_in(cls, *, file: Path) -> tuple[AskedPair, ...]:
+        """
+        :param file: The key written when the pairs were drawn.
+        :raises pydantic.ValidationError: If the file is broken.
+        :return: The pairs.
+        """
+        return TypeAdapter(tuple[AskedPair, ...]).validate_python(
+            json.loads(TextFile(path=file).read())
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class AnswerContext:
+    """
+    What is needed to understand an answer.
+    """
+
+    export: PageExport
+    """
+    The page's documents.
+    """
+
+    policy: PriorityPolicy
+    """
+    The owner's policy.
+    """
+
+    settings: OwnerSettings
+    """
+    The settings in the private folder.
+    """
+
+    judgements_by_work_name: dict[str, tuple[BenefitJudgement, ...]]
+    """
+    The benefit judgements of each piece of work.
+    """
+
+    asked_pairs: tuple[AskedPair, ...]
+    """
+    The comparisons asked for.
+    """
+
+    time_zone: ZoneInfo
+    """
+    Where the owner's days begin and end.
+    """
+
+    def day_of(self, *, moment: datetime) -> date:
+        """
+        :param moment: A moment.
+        :return: The owner's day then.
+        """
+        return moment.astimezone(self.time_zone).date()
+
+    @property
+    def snooze_days(self) -> int:
+        """
+        For how many days work is put off without a date.
+        """
+        return self.settings.in_effect(kind=SnoozeDays).value
+
+    @cached_property
+    def pair_by_id(self) -> dict[str, AskedPair]:
+        """
+        Each of :attr:`asked_pairs` by its document.
+        """
+        return {pair.id: pair for pair in self.asked_pairs}
+
+    def recommendation(self, *, identifier: str) -> RecommendationDocument | None:
+        """
+        :param identifier: The document of an entry.
+        :return: The entry, ``None`` when the export lacks it.
+        """
+        return self.export.read(
+            path=PageDocumentPath(
+                collection=PageCollection.RECOMMENDATIONS, identifier=identifier
+            ),
+            kind=RecommendationDocument,
+        )
+
+    def solved_problem_ids_of(self, *, work: WorkReference) -> tuple[str, ...]:
+        """
+        :param work: A piece of work.
+        :return: Each problem its judgements say it solves.
+        """
+        judgements = self.judgements_by_work_name.get(
+            WorkReferenceText().caseless_name_of(reference=work), ()
+        )
+        return tuple(
+            dict.fromkeys(
+                problem_id
+                for judgement in judgements
+                for problem_id in judgement.solved_problem_ids
+            )
+        )
+
+
+# %% one reader for each collection
+
+
+@dataclass(frozen=True, kw_only=True)
+class AnswerReader[Document: ValidatedJSONModel](ABC):
+    """
+    Reads the answers of one collection.
+    """
+
+    context: AnswerContext
+    """
+    What is needed to understand them.
+    """
+
+    @classproperty
+    @abstractmethod
+    def collection(cls) -> PageCollection:
+        """
+        The collection.
+        """
+
+    @classproperty
+    @abstractmethod
+    def document_kind(cls) -> type[Document]:
+        """
+        What its documents hold.
+        """
+
+    @abstractmethod
+    def read_answer(
+        self, *, path: PageDocumentPath, document: Document
+    ) -> AnswerReading:
+        """
+        :param path: A document that was neither left empty nor taken back.
+        :param document: What it holds.
+        :return: What it says.
+        """
+
+    def outcomes(self, *, known: frozenset[PageDocumentPath]) -> list[AnswerOutcome]:
+        """
+        :param known: The answers the private files hold entries of.
+        :return: What became of each answer of the collection, the earliest first, then
+            of each one the export lacks.
+        """
+        contents = self.context.export.documents_in(collection=self.collection)
+        documents = {
+            path: self.document_kind.from_json(data=content)
+            for path, content in contents.items()
+            if content
+        }
+        in_order = sorted(
+            documents, key=lambda path: self._last_change_of(document=documents[path])
+        )
+        return [
+            *(
+                AnswerOutcome(
+                    path=path,
+                    reading=self._read_unless_undone(
+                        path=path, document=documents[path]
+                    ),
+                )
+                for path in in_order
+            ),
+            *(
+                AnswerOutcome(
+                    path=path,
+                    reading=AnswerReading.refused(
+                        explanation="the page opened it and never wrote it"
+                    ),
+                )
+                for path, content in contents.items()
+                if not content
+            ),
+            *(
+                AnswerOutcome(path=path, reading=self._reading_of_missing())
+                for path in sorted(known)
+                if path.collection is self.collection and path not in contents
+            ),
+        ]
+
+    @staticmethod
+    def _last_change_of(*, document: Document) -> datetime:
+        """
+        :param document: An answer.
+        :return: When it got the words it has.
+        """
+        if isinstance(document, HasAnswerTimes):
+            return document.last_change
+        return document.at
+
+    def _read_unless_undone(
+        self, *, path: PageDocumentPath, document: Document
+    ) -> AnswerReading:
+        """
+        :param path: An answer.
+        :param document: What it holds.
+        :return: What it says, that it was taken back when it says so.
+        """
+        if isinstance(document, HasAnswerTimes) and document.undone:
+            return AnswerReading(
+                use=AnswerUse.TAKEN_BACK, explanation="the answer was undone"
+            )
+        return self.read_answer(path=path, document=document)
+
+    def _reading_of_missing(self) -> AnswerReading:
+        """
+        :return: What an answer the files know and the export lacks says: taken back
+            when the export holds the whole collection.
+        """
+        if self.context.export.shows_deletions_in(collection=self.collection):
+            return AnswerReading(
+                use=AnswerUse.TAKEN_BACK, explanation="the answer was deleted"
+            )
+        return AnswerReading.refused(
+            explanation="this export lacks it, so what it said earlier stays"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class ProblemReader[Document: HasAnswerTimes](AnswerReader[Document], ABC):
+    """
+    Reads answers that say a problem was met.
+    """
+
+    def occurrence_reading(
+        self,
+        *,
+        problem_id: str,
+        statement: str,
+        occurrence: ProblemOccurrence,
+        unknown_words: tuple[str, ...],
+    ) -> AnswerReading:
+        """
+        :param problem_id: The problem met, while no file says another.
+        :param statement: What goes wrong, for a problem no file holds yet.
+        :param occurrence: The time it was met.
+        :param unknown_words: Words of the answer nothing is known of.
+        :return: That it was met.
+        """
+        ignored = "".join(f"; {word!r} is not understood" for word in unknown_words)
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=(
+                f"met on {occurrence.day}, counts for problem {problem_id!r}{ignored}"
+            ),
+            problem=Problem(
+                identifier=problem_id, statement=statement, occurrences=(occurrence,)
+            ),
+        )
+
+    @staticmethod
+    def strength_known(*, strength: NeedStrength | str | None) -> NeedStrength:
+        """
+        :param strength: What the page stored.
+        :return: How much it was needed, not stated when nothing understandable says.
+        """
+        if isinstance(strength, NeedStrength):
+            return strength
+        return NeedStrength.NOT_STATED
+
+    @staticmethod
+    def lost_time_known(*, cost: LostTime | str | None) -> LostTime | None:
+        """
+        :param cost: What the page stored.
+        :return: What it cost, ``None`` when nothing understandable says.
+        """
+        return cost if isinstance(cost, LostTime) else None
+
+    @staticmethod
+    def words_unknown(
+        *, strength: NeedStrength | str | None, cost: LostTime | str | None
+    ) -> tuple[str, ...]:
+        """
+        :param strength: What the page stored of how much it was needed.
+        :param cost: What it stored of the time lost.
+        :return: Those of them nothing is known of.
+        """
+        known = (NeedStrength, LostTime)
+        return tuple(
+            word
+            for word in (strength, cost)
+            if word is not None and not isinstance(word, known)
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class NeedReader(ProblemReader[NeedDocument]):
+    """
+    Reads what the owner wrote down when they missed something.
+    """
+
+    @classproperty
+    def collection(cls) -> PageCollection:
+        return PageCollection.NEEDS
+
+    @classproperty
+    def document_kind(cls) -> type[NeedDocument]:
+        return NeedDocument
+
+    def read_answer(
+        self, *, path: PageDocumentPath, document: NeedDocument
+    ) -> AnswerReading:
+        return self.occurrence_reading(
+            problem_id=f"{PAGE_PROBLEM_PREFIX}{path.identifier}",
+            statement=document.problem,
+            occurrence=ProblemOccurrence(
+                day=self.context.day_of(moment=document.at),
+                strength=self.strength_known(strength=document.strength),
+                origin=OccurrenceOrigin.REAL,
+                lost_time=self.lost_time_known(cost=document.cost),
+                doing=document.doing,
+                instead=document.instead,
+                words=document.problem,
+                named_solution=document.solution,
+                page_answer=path,
+            ),
+            unknown_words=self.words_unknown(
+                strength=document.strength, cost=document.cost
+            ),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class FeedbackReader(ProblemReader[FeedbackDocument]):
+    """
+    Reads the buttons pressed under the entries of a day's list.
+    """
+
+    @classproperty
+    def collection(cls) -> PageCollection:
+        return PageCollection.FEEDBACK
+
+    @classproperty
+    def document_kind(cls) -> type[FeedbackDocument]:
+        return FeedbackDocument
+
+    def read_answer(
+        self, *, path: PageDocumentPath, document: FeedbackDocument
+    ) -> AnswerReading:
+        entry = self.context.recommendation(identifier=document.item)
+        if entry is None:
+            return AnswerReading.refused(
+                explanation=f"the export lacks recommendations/{document.item}"
+            )
+        if entry.work is None:
+            return AnswerReading.refused(
+                explanation=f"recommendations/{document.item} names no work"
+            )
+        readings = {
+            FeedbackAction.NEEDED: self._read_needed,
+            FeedbackAction.NOT_NOW: self._read_not_now,
+            FeedbackAction.WRONG_RANK: self._read_wrong_rank,
+            FeedbackAction.DONE: self._read_done,
+        }
+        if document.action not in readings:
+            return AnswerReading.refused(
+                explanation=f"the button {document.action!r} is not known"
+            )
+        return readings[document.action](path=path, document=document, entry=entry)
+
+    def _read_needed(
+        self,
+        *,
+        path: PageDocumentPath,
+        document: FeedbackDocument,
+        entry: RecommendationDocument,
+    ) -> AnswerReading:
+        """
+        :param path: The answer.
+        :param document: What it holds.
+        :param entry: The entry it is about.
+        :return: That the one problem the work is judged to solve was met, else one of
+            the work's own; the work itself earns nothing by it.
+        """
+        detail = document.detail
+        solved = self.context.solved_problem_ids_of(work=entry.work)
+        own = PageDocumentPath.of_work(collection=path.collection, work=entry.work)
+        return self.occurrence_reading(
+            problem_id=(
+                solved[0]
+                if len(solved) == 1
+                else f"{PAGE_PROBLEM_PREFIX}{own.identifier}"
+            ),
+            statement=f"What “{entry.title}” would have solved",
+            occurrence=ProblemOccurrence(
+                day=document.day,
+                strength=self.strength_known(strength=detail.strength),
+                origin=OccurrenceOrigin.REAL,
+                lost_time=self.lost_time_known(cost=detail.cost),
+                doing=detail.doing,
+                instead=detail.instead,
+                named_solution=entry.title,
+                page_answer=path,
+            ),
+            unknown_words=self.words_unknown(
+                strength=detail.strength, cost=detail.cost
+            ),
+        )
+
+    def _read_not_now(
+        self,
+        *,
+        path: PageDocumentPath,
+        document: FeedbackDocument,
+        entry: RecommendationDocument,
+    ) -> AnswerReading:
+        """
+        :param path: The answer.
+        :param document: What it holds.
+        :param entry: The entry it is about.
+        :return: That the work stays away until a day, the settings' when it names none.
+        """
+        detail = document.detail
+        until = detail.until_day or document.day + timedelta(
+            days=self.context.snooze_days
+        )
+        reason = "; ".join(
+            filter(None, (detail.after and f"after: {detail.after}", detail.note))
+        )
+        snoozed = SnoozedWork(
+            work=entry.work,
+            until=None if detail.until is PutOffUntil.NEVER else until,
+            reason=reason,
+            put_off_on=document.day,
+            page_answer=path,
+        )
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=(
+                "stays off every list"
+                if snoozed.until is None
+                else f"stays off the list until {snoozed.until}"
+            ),
+            records=(snoozed,),
+        )
+
+    def _read_wrong_rank(
+        self,
+        *,
+        path: PageDocumentPath,
+        document: FeedbackDocument,
+        entry: RecommendationDocument,
+    ) -> AnswerReading:
+        """
+        :param path: The answer.
+        :param document: What it holds.
+        :param entry: The entry it is about.
+        :return: Where the work belongs, as it was said; no rule changes by it.
+        """
+        should = document.detail.should
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"kept as said: belongs {should or 'elsewhere'}; no rule changed",
+            records=(
+                PlaceAnswer(
+                    work=entry.work,
+                    day=document.day,
+                    right_place=should if isinstance(should, RightPlace) else None,
+                    note=document.detail.note,
+                    page_answer=path,
+                ),
+            ),
+        )
+
+    def _read_done(
+        self,
+        *,
+        path: PageDocumentPath,
+        document: FeedbackDocument,
+        entry: RecommendationDocument,
+    ) -> AnswerReading:
+        """
+        :param path: The answer.
+        :param document: What it holds.
+        :param entry: The entry it is about.
+        :return: The work done that day for each area it counts for; without one the
+            work is only kept off the list for the days of a snooze.
+        """
+        if not entry.points_by_area:
+            until = document.day + timedelta(days=self.context.snooze_days)
+            return AnswerReading(
+                use=AnswerUse.USED,
+                explanation=(
+                    f"off the list until {until}; not in the work log, because nothing "
+                    "says which area it counts for"
+                ),
+                records=(
+                    SnoozedWork(
+                        work=entry.work,
+                        until=until,
+                        reason="done, but nothing says which area it counts for",
+                        page_answer=path,
+                    ),
+                ),
+            )
+        done = tuple(
+            WorkDone(
+                focus_area_name=area_name,
+                day=document.day,
+                points=points,
+                activity=entry.kind,
+                work=entry.work,
+                page_answer=path,
+            )
+            for area_name, points in entry.points_by_area.items()
+        )
+        amounts = ", ".join(
+            f"{work.points:g} for {work.focus_area_name}" for work in done
+        )
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"done on {document.day}; points: {amounts}",
+            records=done,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class PreferenceReader(AnswerReader[PreferenceDocument]):
+    """
+    Reads what the owner wants more or less of.
+    """
+
+    @classproperty
+    def collection(cls) -> PageCollection:
+        return PageCollection.PREFERENCES
+
+    @classproperty
+    def document_kind(cls) -> type[PreferenceDocument]:
+        return PreferenceDocument
+
+    def read_answer(
+        self, *, path: PageDocumentPath, document: PreferenceDocument
+    ) -> AnswerReading:
+        if not isinstance(document.direction, PreferenceDirection):
+            return AnswerReading.refused(
+                explanation=f"{document.direction!r} is neither more nor less"
+            )
+        if document.until is None:
+            return AnswerReading.refused(explanation="it names no last day")
+        stated = StatedPreference(
+            text=document.text,
+            direction=document.direction,
+            last_day=document.until,
+            page_answer=path,
+        )
+        if document.ended:
+            changed_on = self.context.day_of(moment=document.last_change)
+            stated = stated.ended_by(day=changed_on - timedelta(days=1))
+        until = f"has an effect until {stated.last_day}"
+        area_name = AreaWords(policy=self.context.policy).area_named(word=document.area)
+        if area_name is None:
+            missing = f"no area {document.area!r}" if document.area else "no area"
+            return AnswerReading(
+                use=AnswerUse.USED,
+                explanation=(
+                    f"kept, but moves nothing: {missing}; say in preferences.json which "
+                    "plans or areas it is about"
+                ),
+                records=(stated,),
+            )
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"{stated.direction} of {area_name}, {until}",
+            records=(
+                Preference(
+                    text=stated.text,
+                    direction=stated.direction,
+                    last_day=stated.last_day,
+                    focus_area_names=(area_name,),
+                    page_answer=path,
+                ),
+            ),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class PairAnswerReader(AnswerReader[PairAnswerDocument]):
+    """
+    Reads which of two pieces of work helps more.
+    """
+
+    @classproperty
+    def collection(cls) -> PageCollection:
+        return PageCollection.PAIR_ANSWERS
+
+    @classproperty
+    def document_kind(cls) -> type[PairAnswerDocument]:
+        return PairAnswerDocument
+
+    def read_answer(
+        self, *, path: PageDocumentPath, document: PairAnswerDocument
+    ) -> AnswerReading:
+        pair = self.context.pair_by_id.get(path.identifier)
+        if pair is None:
+            return AnswerReading.refused(explanation="the key holds no such pair")
+        if not isinstance(document.answer, PairVerdict):
+            return AnswerReading.refused(
+                explanation=f"the answer {document.answer!r} is not known"
+            )
+        if pair.repeats is not None:
+            return AnswerReading.refused(
+                explanation=self._repeat_explanation(pair=pair, answer=document.answer)
+            )
+        record = self._comparison_of(pair=pair, answer=document.answer, path=path)
+        explanation = (
+            f"{document.answer}: reported, counts for no order"
+            if isinstance(record, UndecidedComparison)
+            else record.written_name
+        )
+        return AnswerReading(
+            use=AnswerUse.USED, explanation=explanation, records=(record,)
+        )
+
+    @staticmethod
+    def _comparison_of(
+        *, pair: AskedPair, answer: PairVerdict, path: PageDocumentPath
+    ) -> WorkComparison | UndecidedComparison:
+        """
+        :param pair: The pair.
+        :param answer: The answer to it.
+        :param path: The answer's document.
+        :return: The comparison as the orders are scored against it.
+        """
+        if answer is PairVerdict.LEFT:
+            return WorkComparison(
+                preferred=pair.left, other=pair.right, page_answer=path
+            )
+        if answer is PairVerdict.RIGHT:
+            return WorkComparison(
+                preferred=pair.right, other=pair.left, page_answer=path
+            )
+        return UndecidedComparison(
+            left=pair.left,
+            right=pair.right,
+            verdict=UndecidedVerdict(answer.value),
+            page_answer=path,
+        )
+
+    def _repeat_explanation(self, *, pair: AskedPair, answer: PairVerdict) -> str:
+        """
+        :param pair: A pair asked a second time.
+        :param answer: The second answer.
+        :return: That it is left out of the test, and whether it agrees with the first.
+        """
+        left_out = f"asks {pair.repeats} again, so it is left out of the test"
+        first = self.context.export.read(
+            path=PageDocumentPath(collection=self.collection, identifier=pair.repeats),
+            kind=self.document_kind,
+        )
+        first_pair = self.context.pair_by_id.get(pair.repeats)
+        if first is None or first_pair is None:
+            return f"{left_out}; the first answer is missing"
+        choices = tuple(
+            {PairVerdict.LEFT: asked.left, PairVerdict.RIGHT: asked.right}.get(
+                given, given
+            )
+            for asked, given in ((first_pair, first.answer), (pair, answer))
+        )
+        agrees = choices[0] == choices[1]
+        return f"{left_out}; {'the same' if agrees else 'another'} answer as before"
+
+
+@dataclass(frozen=True, kw_only=True)
+class QuestionReader(AnswerReader[QuestionAnswerDocument]):
+    """
+    Reads the answers to the page's questions.
+    """
+
+    @classproperty
+    def collection(cls) -> PageCollection:
+        return PageCollection.QUESTION_ANSWERS
+
+    @classproperty
+    def document_kind(cls) -> type[QuestionAnswerDocument]:
+        return QuestionAnswerDocument
+
+    def read_answer(
+        self, *, path: PageDocumentPath, document: QuestionAnswerDocument
+    ) -> AnswerReading:
+        question = self.context.export.read(
+            path=PageDocumentPath(
+                collection=PageCollection.QUESTIONS, identifier=path.identifier
+            ),
+            kind=QuestionDocument,
+        )
+        if question is None:
+            return AnswerReading.refused(
+                explanation=f"the export lacks questions/{path.identifier}"
+            )
+        option_text = question.text_of(option_key=document.option)
+        if option_text is None:
+            return AnswerReading.refused(
+                explanation=f"the question offers no {document.option!r}"
+            )
+        if not isinstance(question.kind, QuestionKind):
+            return AnswerReading.refused(
+                explanation=f"a question of the kind {question.kind!r} is not known"
+            )
+        correction = self._correction_from(
+            path=path, question=question, document=document
+        )
+        effect = "kept as said" if correction is None else "in corrections.json"
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"{question.title}: {option_text} - {effect}",
+            records=(
+                QuestionAnswer(
+                    kind=question.kind,
+                    title=question.title,
+                    option=document.option,
+                    option_text=option_text,
+                    answered_at=document.last_change,
+                    work=question.work,
+                    note=document.note,
+                    page_answer=path,
+                ),
+            ),
+            correction=correction,
+        )
+
+    def _correction_from(
+        self,
+        *,
+        path: PageDocumentPath,
+        question: QuestionDocument,
+        document: QuestionAnswerDocument,
+    ) -> Correction | None:
+        """
+        :param path: The answer.
+        :param question: The question.
+        :param document: What the answer holds.
+        :return: What it corrects of the work asked about, ``None`` when nothing.
+        """
+        if question.work is None:
+            return None
+        day = self.context.day_of(moment=document.last_change)
+        nothing = Correction(work=question.work, page_answer=path)
+        open_still = replace(nothing, still_open_on=day)
+        if question.kind is QuestionKind.WRONG_AREA:
+            if document.option not in self.context.policy.focus_area_names:
+                return None
+            return replace(nothing, focus_area_name=document.option)
+        by_option = {
+            QuestionKind.STILL_WANTED: {
+                StillWantedOption.KEEP: open_still,
+                StillWantedOption.DROP: replace(
+                    nothing,
+                    set_aside=SettingAside(
+                        reason=SetAsideReason.DEFERRED,
+                        explanation=f"You said on {day} that you do not want it.",
+                    ),
+                ),
+            },
+            QuestionKind.FINISHED: {
+                FinishedOption.YES: replace(
+                    nothing,
+                    set_aside=SettingAside(
+                        reason=SetAsideReason.DONE_ELSEWHERE,
+                        explanation=f"You said on {day} that it is finished.",
+                    ),
+                ),
+                FinishedOption.PARTLY: open_still,
+                FinishedOption.NO: open_still,
+            },
+        }
+        return by_option.get(question.kind, {}).get(document.option)
+
+
+@dataclass(frozen=True, kw_only=True)
+class FindingAnswerReader(AnswerReader[FindingAnswerDocument]):
+    """
+    Reads what the owner thinks of the weekly findings.
+    """
+
+    @classproperty
+    def collection(cls) -> PageCollection:
+        return PageCollection.FINDING_ANSWERS
+
+    @classproperty
+    def document_kind(cls) -> type[FindingAnswerDocument]:
+        return FindingAnswerDocument
+
+    def read_answer(
+        self, *, path: PageDocumentPath, document: FindingAnswerDocument
+    ) -> AnswerReading:
+        if not isinstance(document.answer, FindingVerdict):
+            return AnswerReading.refused(
+                explanation=f"the answer {document.answer!r} is not known"
+            )
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"kept as said: {document.answer}",
+            records=(
+                FindingAnswer(
+                    verdict=document.answer,
+                    answered_at=document.last_change,
+                    note=document.note,
+                    page_answer=path,
+                ),
+            ),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SettingAnswerReader(AnswerReader[SettingAnswerDocument]):
+    """
+    Reads the values the owner chose for the settings.
+    """
+
+    @classproperty
+    def collection(cls) -> PageCollection:
+        return PageCollection.SETTING_ANSWERS
+
+    @classproperty
+    def document_kind(cls) -> type[SettingAnswerDocument]:
+        return SettingAnswerDocument
+
+    def read_answer(
+        self, *, path: PageDocumentPath, document: SettingAnswerDocument
+    ) -> AnswerReading:
+        kind = next(
+            (
+                kind
+                for kind in OwnerSettings.every_kind
+                if kind.known_identifier == path.identifier
+            ),
+            None,
+        )
+        if kind is None:
+            return AnswerReading.refused(explanation="there is no such setting")
+        if not kind.offers(value=document.value):
+            return AnswerReading.refused(
+                explanation=f"{document.value!r} is none of the values offered"
+            )
+        return AnswerReading(
+            use=AnswerUse.USED,
+            explanation=f"set to {document.value}",
+            setting=kind(
+                value=document.value,
+                confirmed=True,
+                changed_at=document.last_change,
+            ),
+        )
+
+
+# %% the whole page
+
+
+ANSWER_READERS: tuple[type[AnswerReader], ...] = (
+    NeedReader,
+    FeedbackReader,
+    PreferenceReader,
+    PairAnswerReader,
+    QuestionReader,
+    FindingAnswerReader,
+    SettingAnswerReader,
+)
+"""
+The reader of each collection the page stores answers in.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class CollectedAnswers:
+    """
+    What became of every answer of an export.
+    """
+
+    outcomes: tuple[AnswerOutcome, ...]
+    """
+    What became of each.
+    """
+
+    files: AnsweredFiles
+    """
+    The private files with the answers.
+    """
+
+    @classmethod
+    def collected(
+        cls, *, context: AnswerContext, files: AnsweredFiles, day: date
+    ) -> CollectedAnswers:
+        """
+        :param context: The export and what is needed to understand it.
+        :param files: The private files as they are.
+        :param day: The day of the run.
+        :return: What the answers make of the files.
+        """
+        known = files.known_answers
+        outcomes = tuple(
+            outcome
+            for reader in ANSWER_READERS
+            for outcome in reader(context=context).outcomes(known=known)
+        )
+        used = [
+            outcome for outcome in outcomes if outcome.reading.use is AnswerUse.USED
+        ]
+        answered = AnsweredRecords(
+            records_by_answer={
+                outcome.path: outcome.reading.records
+                for outcome in used
+                if outcome.reading.problem is None
+            },
+            problem_by_answer={
+                outcome.path: outcome.reading.problem
+                for outcome in used
+                if outcome.reading.problem is not None
+            },
+            corrections=tuple(
+                outcome.reading.correction
+                for outcome in used
+                if outcome.reading.correction is not None
+            ),
+            settings=tuple(
+                outcome.reading.setting
+                for outcome in used
+                if outcome.reading.setting is not None
+            ),
+            withdrawn=frozenset(
+                outcome.path
+                for outcome in outcomes
+                if outcome.reading.use is AnswerUse.TAKEN_BACK
+            ),
+            day=day,
+        )
+        return cls(outcomes=outcomes, files=files.with_answers(answered=answered))
+
+    def report_lines(self) -> tuple[str, ...]:
+        """
+        :return: A line for each document, a count of them, the comparisons that put
+            neither first, then the problems that may be the same.
+        """
+        counts = Counter(outcome.reading.use for outcome in self.outcomes)
+        undecided = Counter(
+            comparison.verdict for comparison in self.files.comparisons.undecided
+        )
+        return (
+            *(outcome.line for outcome in self.outcomes),
+            ", ".join(f"{counts[use]} {use}" for use in AnswerUse),
+            f"comparisons: {len(self.files.comparisons.comparisons)} put one first, "
+            + ", ".join(
+                f"{undecided[verdict]} {verdict}" for verdict in UndecidedVerdict
+            ),
+            *(match.line for match in self.files.problems.likely_matches),
+        )

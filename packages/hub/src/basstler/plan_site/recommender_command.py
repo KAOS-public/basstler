@@ -24,6 +24,7 @@ from basstler.plan_site.exceptions import NoRegistryNamed, RegistryFileMissing
 from basstler.plan_site.hub import NotesBranch, PlanHub
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.locations import SiteProjectLocation
+from basstler.plan_site.daily_page_command import daily_page_app
 from basstler.plan_site.private_ranking_command import private_ranking_app
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
@@ -201,6 +202,7 @@ The ``recommender`` command group.
 """
 
 recommender_app.update(private_ranking_app)
+recommender_app.update(daily_page_app)
 
 
 @recommender_app.command(name="show-policy")

@@ -1151,6 +1151,25 @@ class TooLittleWriting(DataclassException):
 
 
 @dataclass(kw_only=True)
+class PageExportMissing(DataclassException, NotADirectoryError):
+    """
+    Raised when there is no folder of the page's documents where one is named, which
+    would otherwise read as a page nobody answered.
+    """
+
+    folder: Path
+    """
+    The folder as named.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.folder.as_posix()} is no folder"
+
+    def suggest_correction(self) -> str:
+        return "copy the page's documents there, one file per document"
+
+
+@dataclass(kw_only=True)
 class PrivateFolderMissing(DataclassException, NotADirectoryError):
     """
     Raised when there is no private folder where one is named, which would otherwise
