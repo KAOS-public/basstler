@@ -21,7 +21,6 @@ import pytest
 from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import PythonVariable, UserDirectoryVariable
-from basstler.document_references import CitedNames, ShippedModules
 from basstler.git.commands import (
     GitCommandFailed,
     GitCommandRunner,
@@ -42,6 +41,8 @@ from basstler.setup.locations import SetupPluginLocation
 from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.personal_notes import access, git_identity, session_notes
+from basstler.personal_notes.session_start_steps import CitedNamesCheck
+import basstler.document_references
 import basstler.github
 import basstler.playbook.session_start
 import basstler_testing
@@ -87,6 +88,7 @@ from basstler_testing.constants.environment import (
     SearchPathVariable,
 )
 from basstler_testing.constants.notes import (
+    AddressOfNoRepository,
     ClaudeLocalSection,
     RepositoryAddressSample,
     ScratchBranch,
@@ -434,43 +436,6 @@ def test_a_session_with_no_personal_notes_still_loads_the_session_rules(
             path=RepositoryLocation.HOOKS / PluginLocation.SESSION_RULES.name
         ).read()
     )
-
-
-# %% the names the personal notes cite
-
-
-def test_notes_naming_only_shipped_modules_and_skills_are_reported_current(
-    session_start_repository: ScratchRepository,
-):
-    """Notes naming only shipped modules and skills are reported current."""
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
-        SummaryMessage.CITED_NAMES_CURRENT
-    )
-
-
-def test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed(
-    session_start_repository: ScratchRepository,
-):
-    """
-    Notes outlive the release they were written against, so a session is told up front
-    which of their commands would fail, and what replaced each.
-    """
-    notes = TextFile(path=DatasetLocation.NOTES_CITING_RETIRED_NAMES).read()
-    stale = CitedNames.in_text(text=notes).stale(shipped=ShippedModules.installed())
-
-    result = publish_and_run(
-        session_start_repository, {ProjectLocation.PERSONAL_NOTES_DOCUMENT: notes}
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
-        SummaryMessage.CITED_NAMES_STALE, str(len(stale))
-    )
-    for reference in stale:
-        assert f"    {reference.to_line()}" in result.stdout.splitlines()
 
 
 # %% someone who uses neither plans nor personal notes
@@ -928,6 +893,28 @@ def put_a_credential_in_the_pointer(repository: ScratchRepository) -> None:
     )
 
 
+def put_a_space_before_the_address(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    point_origin_at(repository, AddressOfNoRepository.SPACE_BEFORE_AN_ADDRESS)
+
+
+def put_a_space_after_the_address(repository: ScratchRepository) -> None:
+    """
+    Name the notes repository by a URL that git takes with the space.
+
+    :param repository: The scratch repository.
+    """
+    url = f"{RepositoryAddressSample.URL} "
+    point_origin_at(repository, url)
+    repository.run_git(
+        "config",
+        repository.url_rewriting_key(replacement=str(repository.notes_remote_path)),
+        url,
+    )
+
+
 def configure_the_remote_of_the_notes(repository: ScratchRepository) -> None:
     """
     Name the notes remote, while origin's pointer names an empty repository.
@@ -999,6 +986,8 @@ class NotesOfASessionStart:
         point_origin_nowhere,
         point_back_to_origin,
         put_a_credential_in_the_pointer,
+        put_a_space_before_the_address,
+        put_a_space_after_the_address,
         configure_the_remote_of_the_notes,
         replace_the_pointer_by_notes,
     ],
@@ -1022,6 +1011,27 @@ def test_the_shell_does_with_a_pointer_what_the_package_does(
     )
 
     assert in_the_shell == NotesOfASessionStart.from_run_in(repository=pointing_origin)
+
+
+def test_the_shell_fetches_the_notes_where_the_package_fails_midway(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The rows a failing command printed are not all it had to say.
+    """
+    session_start_repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "- a rule\n"}
+    )
+    session_start_repository.resolve_notes_remote_to()
+    session_start_repository.replace_package_module(
+        module=session_notes,
+        stand_in=DatasetLocation.MODULE_FAILING_AFTER_ITS_FIRST_ROW_STUB,
+    )
+
+    result = run_session_start(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert loaded_notes(session_start_repository) == "- a rule\n"
 
 
 # %% the plan line
@@ -3288,7 +3298,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 4
+SESSION_START_PYTHON_STARTS = 3
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -3715,6 +3725,9 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
             f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
         )
     )
+    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
+        SummaryMessage.CITED_NAMES_NOT_CHECKED, basstler.document_references.__name__
+    )
     for label in (SummaryLine.RELEASE, SummaryLine.ENVIRONMENTS):
         assert summary_value(result.stdout, label) == summary_message(
             SummaryMessage.SESSION_START_STEP_NOT_CHECKED
@@ -3722,6 +3735,38 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
     assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
         SummaryMessage.SETUP_NOT_CHECKED, SetupVerdict.retry_command
     )
+
+
+def test_the_cited_names_are_not_checked_where_no_step_reports_them(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The package an install that failed left in place may be of a release before the
+    step, which must not read as every name being shipped.
+    """
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.EMPTY)
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
+        SummaryMessage.CITED_NAMES_NOT_CHECKED, basstler.document_references.__name__
+    )
+
+
+def test_the_cited_names_stand_below_the_notes_in_the_summary(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The hook prints the step's row among the ones it writes itself.
+    """
+    result = publish_and_run(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    labels = [line.strip().partition(":")[0] for line in result.stdout.splitlines()]
+    assert labels[1:4] == [
+        SummaryLine.PERSONAL_NOTES,
+        CitedNamesCheck.summary_label,
+        SummaryLine.LOCAL_SETTINGS,
+    ]
 
 
 # %% one environment per project
