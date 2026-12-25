@@ -537,6 +537,13 @@ add_notes_worktree() {
   git -c core.hooksPath=/dev/null worktree add --quiet "$@"
 }
 
+# restart_notes_worktree <directory>: makes <directory> a worktree of NOTES_COMMIT, whatever
+# it held.
+restart_notes_worktree() {
+  git worktree remove --force "$1" 2>/dev/null || rm -rf "$1"
+  add_notes_worktree --detach "$1" "${NOTES_COMMIT}"
+}
+
 # push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
 # any credential in it, and returns git's own status.
 push_notes_branch() {
@@ -544,6 +551,37 @@ push_notes_branch() {
     git -C "$1" push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
     return "${PIPESTATUS[0]}"
   } 3>&1
+}
+
+# SAVE_ATTEMPTS: how many pushes a save makes before it gives up; SAVE_ATTEMPT: which one
+# it is at. BASSTLER_PUSH_WAIT_SECONDS: how long it waits before repeating a push that was
+# refused although the notes branch did not move, as while another push to it is under way.
+SAVE_ATTEMPTS=5
+SAVE_ATTEMPT=1
+BASSTLER_PUSH_WAIT_SECONDS="${BASSTLER_PUSH_WAIT_SECONDS:-1}"
+
+# push_save <worktree>: pushes the save committed in <worktree>. Returns 1 where another
+# writer pushed first, with NOTES_COMMIT set to what it pushed, to make the save onto that.
+# Ends the script, having said why, where the save is over.
+push_save() {
+  local pushed_onto="${NOTES_COMMIT}"
+  until push_notes_branch "$1" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; do
+    if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
+      echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved. The last refusal is above." >&2
+      exit 1
+    fi
+    if ! fetch_notes_to_save; then
+      echo "Could not fetch '${NOTES_BRANCH}' again - nothing was saved." >&2
+      exit 1
+    fi
+    SAVE_ATTEMPT=$((SAVE_ATTEMPT + 1))
+    if [ "${NOTES_COMMIT}" != "${pushed_onto}" ]; then
+      echo "'${NOTES_BRANCH}' moved during the save; making it again onto that (attempt ${SAVE_ATTEMPT} of ${SAVE_ATTEMPTS})." >&2
+      return 1
+    fi
+    echo "'${NOTES_BRANCH}' did not move, so the refusal may pass; pushing again (attempt ${SAVE_ATTEMPT} of ${SAVE_ATTEMPTS})." >&2
+    sleep "${BASSTLER_PUSH_WAIT_SECONDS}"
+  done
 }
 
 # local_instructions_section <NAME>: prints what CLAUDE.local.md holds between the

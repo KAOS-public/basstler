@@ -29,6 +29,8 @@ from basstler_testing.executable_stubs import (
 )
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 
+from .test_refused_pushes import run_while_another_writer_saves
+
 # %% what a session saves
 
 
@@ -274,6 +276,34 @@ def test_changes_to_the_same_line_are_saved_only_once_joined(
     assert left_on_the_branch == "- Theirs.\n"
     assert saving.returncode == 0, saving.stderr
     assert document.saved(two_session_repository) == "- Ours and theirs.\n"
+
+
+@either_section
+def test_a_line_another_session_saves_meanwhile_is_left_to_join(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    Both versions are kept too where the other session saves between this save's fetch
+    and its push.
+    """
+    document.save_from_another_session(two_session_repository, FIRST)
+    document.start_session(two_session_repository)
+    document.edit(two_session_repository, "- Ours.\n")
+
+    stopped = run_while_another_writer_saves(
+        two_session_repository,
+        script_name=document.saving_script,
+        saved_path=document.saved_path,
+        content="- Theirs.\n",
+    )
+
+    shown = document.text(two_session_repository).splitlines()
+    assert stopped.returncode == 1
+    assert [line for line in shown if line.startswith("- ")] == [
+        "- Ours.",
+        "- Theirs.",
+    ]
+    assert document.saved(two_session_repository) == "- Theirs.\n"
 
 
 def test_both_versions_of_a_line_outlive_the_next_session_start(
