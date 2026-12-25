@@ -701,6 +701,33 @@ def test_a_save_starts_the_plan_site_build(save_plan_repository: ScratchReposito
     assert build_start.__name__ in result.stdout.splitlines()
 
 
+def test_a_save_names_the_command_that_starts_a_build_that_failed(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    Saving again starts no build, as it has no changes, so the save names what does.
+    """
+    save_plan_repository.replace_package_module(
+        module=build_start, stand_in=DatasetLocation.FAILING_BUILD_START_STUB
+    )
+    save_plan_repository.update_notes_branch_file(
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=PlanHub(
+            registry=str(SiteRepository.NOTES.value),
+            site_url=SiteSampleText.SITE_URL.value,
+        ).to_text(),
+    )
+
+    result = save_from_files(
+        save_plan_repository,
+        DatasetLocation.PLAN,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert build_start.BUILD_START_COMMAND in result.stdout
+
+
 def test_a_save_reports_a_failed_page_lookup_as_a_failure_not_as_no_site(
     save_plan_repository: ScratchRepository,
 ):

@@ -674,6 +674,7 @@ class PlanSitePublication:
         :param notes_repositories: The repositories whose notes branches hold plans.
         :return: Those, and every repository their plans' pull requests are on, each
             once. The plans of a repository that cannot be read are warned about.
+        :raises GitCommandFailed: If a repository that answered stops answering.
         """
         manifests = []
         for repository in notes_repositories:

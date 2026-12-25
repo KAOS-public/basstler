@@ -22,7 +22,9 @@ from basstler.locations import WorkflowLocation
 from basstler.maintenance.landed_closing_follow_up import LandedClosingFollowUps
 from basstler.plan_site.build_start import (
     BUILD_START_COMMAND,
+    NO_SITE_REPOSITORY,
     BuildStart,
+    BuildStartExitCode,
     PlanSiteRebuild,
     SiteAccess,
     check_access,
@@ -320,3 +322,50 @@ def test_a_maintenance_pass_is_told_how_to_start_the_build_it_could_not(
     instead of the pass failing.
     """
     assert BUILD_START_COMMAND in PlanSiteRebuild().respond_to_closing(closed=[])
+
+
+def test_a_maintenance_pass_keeps_its_report_when_the_notes_stop_answering(
+    notes_answering_once,
+):
+    """
+    The notes are read once, so none of the reads of them ends the pass.
+    """
+    assert BUILD_START_COMMAND in PlanSiteRebuild().respond_to_closing(closed=[])
+
+
+# %% a clone without a remote for its notes
+
+
+def test_a_clone_without_a_notes_remote_starts_no_build(clone_without_origin, capsys):
+    """
+    It has no notes, so no plan site lists it.
+    """
+    status = start_build()
+
+    assert (status, capsys.readouterr().out) == (
+        BuildStartExitCode.SUCCESS,
+        "No plan site lists this repository, so no build was started.\n",
+    )
+
+
+def test_a_clone_without_a_notes_remote_has_no_site_to_reach(
+    clone_without_origin, capsys
+):
+    """
+    It has no notes, so there is no site repository to give the session access to.
+    """
+    status = check_access()
+
+    assert (status, capsys.readouterr().out) == (
+        BuildStartExitCode.PLAN_SITE_UNRESOLVED,
+        f"{NO_SITE_REPOSITORY}\n",
+    )
+
+
+def test_a_maintenance_pass_says_nothing_of_a_site_without_a_notes_remote(
+    clone_without_origin,
+):
+    """
+    No plan site lists the clone, so there is no build left to start.
+    """
+    assert PlanSiteRebuild().respond_to_closing(closed=[]) is None

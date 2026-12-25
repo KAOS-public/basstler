@@ -594,6 +594,11 @@ class DatasetLocation(PathEnumeration):
     A module standing in for :mod:`basstler.plan_site.build_start`, printing its name.
     """
 
+    FAILING_BUILD_START_STUB = STUBS / "build_start_fails.py"
+    """
+    A module standing in for :mod:`basstler.plan_site.build_start`, which fails.
+    """
+
     SIGNER_STUB = STUBS / "gpg.sh"
     """
     Stands in for the ``gpg`` git signs a commit with, without a key to check a

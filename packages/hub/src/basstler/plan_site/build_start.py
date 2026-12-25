@@ -262,13 +262,15 @@ class PlanSiteRebuild(LandedClosingFollowUp):
     """
 
     def respond_to_closing(self, *, closed: Sequence[ClosedAsLanded]) -> str | None:
-        listing = recorded_notes_branch(silence_limit=None).listing_attempt()
-        if not listing.succeeded:
+        read = SiteRepository.attempt_recorded_on(
+            notes_branch=recorded_notes_branch(silence_limit=None)
+        )
+        if read.failure is not None:
             return (
                 "Could not start the plan site build: the personal notes, which record "
                 f"the site, could not be read. Run {BUILD_START_COMMAND} once they can."
             )
-        return start_recorded_build()
+        return None if read.site is None else start_build_in(site=read.site)
 
 
 # %% the command line
@@ -330,8 +332,16 @@ def start_recorded_build() -> str | None:
     :raises GitCommandFailed: If the notes branch cannot be read.
     """
     site = recorded_site(silence_limit=None)
-    if site is None:
-        return None
+    return None if site is None else start_build_in(site=site)
+
+
+def start_build_in(*, site: SiteRepository) -> str:
+    """
+    Start the build of a plan site.
+
+    :param site: The repository that builds it.
+    :return: What happened.
+    """
     attempt = BuildStart.attempt(site=site, client=GitHubRestClient())
     return attempt.describe(in_cloud_session=ClaudeCodeVariable.REMOTE.is_true())
 
