@@ -673,7 +673,7 @@ class ScratchRepository(ScratchClone):
         """
         :return: The variables that keep a run inside the scratch layout: the package's
             home and the user's configuration in it, and the project itself as the
-            repository releases are read from.
+            repository releases are read from; and no wait between two pushes.
         """
         return {
             ConfigurationVariable.HOME: str(self.basstler_home),
@@ -681,6 +681,7 @@ class ScratchRepository(ScratchClone):
                 self.user_configuration
             ),
             ConfigurationVariable.REPOSITORY_URL: str(self.project_root),
+            ConfigurationVariable.PUSH_WAIT_SECONDS: "0",
         }
 
     def runner_environment(self, **overrides: str) -> dict[str, str]:

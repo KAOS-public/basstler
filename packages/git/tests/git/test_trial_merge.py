@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.environment import GitCheckoutVariable
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.environment import GitVariable
@@ -188,7 +189,7 @@ def test_a_merge_leaves_the_worktree_git_runs_it_for_as_it_was(
     git_directory = checkout.project_root / ".git" / "worktrees" / linked.name
     before = what_is_left(git)
     monkeypatch.setenv(GitVariable.DIRECTORY, git_directory.as_posix())
-    monkeypatch.setenv(GitVariable.WORK_TREE, linked.as_posix())
+    monkeypatch.setenv(GitCheckoutVariable.WORK_TREE, linked.as_posix())
     monkeypatch.setenv(GitVariable.INDEX_FILE, (git_directory / "index").as_posix())
 
     assert replace(merge, git=git).result() == THE_CONFLICT

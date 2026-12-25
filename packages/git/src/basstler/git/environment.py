@@ -4,7 +4,7 @@ The environment variables the git commands set.
 
 from __future__ import annotations
 
-from basstler.environment import EnvironmentVariable
+from basstler.environment import EnvironmentVariable, GitCheckoutVariable
 from basstler.locations import BasstlerShellVariable
 
 
@@ -13,7 +13,7 @@ class GitVariable(EnvironmentVariable):
     The variables git reads that this package, or its tests, set for the commands run.
     """
 
-    INDEX_FILE = "GIT_INDEX_FILE"
+    INDEX_FILE = GitCheckoutVariable.INDEX_FILE
     """
     The index git stages into, in place of the clone's own.
     """
@@ -44,21 +44,15 @@ class GitVariable(EnvironmentVariable):
     ``'key=value'`` with a space between them.
     """
 
-    DIRECTORY = "GIT_DIR"
+    DIRECTORY = GitCheckoutVariable.DIRECTORY
     """
     The git directory to use, in place of the one found from the current directory.
     """
 
-    COMMON_DIRECTORY = "GIT_COMMON_DIR"
+    COMMON_DIRECTORY = GitCheckoutVariable.COMMON_DIRECTORY
     """
     The git directory a repository's worktrees share, in place of the one
     :attr:`DIRECTORY` names.
-    """
-
-    WORK_TREE = "GIT_WORK_TREE"
-    """
-    The directory whose files git works on, in place of the one found from the current
-    directory.
     """
 
     HTTP_LOW_SPEED_LIMIT = "GIT_HTTP_LOW_SPEED_LIMIT"
@@ -100,20 +94,6 @@ class GitVariable(EnvironmentVariable):
     """
     Where git copies the pack it receives from a remote to.
     """
-
-
-VARIABLES_NAMING_A_CHECKOUT = frozenset(
-    {
-        GitVariable.DIRECTORY,
-        GitVariable.COMMON_DIRECTORY,
-        GitVariable.WORK_TREE,
-        GitVariable.INDEX_FILE,
-    }
-)
-"""
-What git sets for the commands it starts, a hook or an alias, to name the checkout it
-was itself run in.
-"""
 
 
 class GitBasstlerVariable(BasstlerShellVariable):

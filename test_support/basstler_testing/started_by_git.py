@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from basstler.git.environment import VARIABLES_NAMING_A_CHECKOUT, GitVariable
+from basstler.environment import GitCheckoutVariable
 
 # %% what git gives the commands it starts
 
@@ -33,7 +33,7 @@ def read_from_git(*arguments: str, checkout: Path) -> str:
         env={
             name: value
             for name, value in os.environ.items()
-            if name not in VARIABLES_NAMING_A_CHECKOUT
+            if name not in GitCheckoutVariable
         },
     ).stdout.strip()
 
@@ -66,9 +66,9 @@ class GitStart(StrEnum):
                 read_from_git("rev-parse", "--absolute-git-dir", checkout=checkout)
             )
         )
-        named = {} if is_main_checkout else {GitVariable.DIRECTORY: directory}
+        named = {} if is_main_checkout else {GitCheckoutVariable.DIRECTORY: directory}
         if self is GitStart.HOOK:
-            named[GitVariable.INDEX_FILE] = directory / "index"
+            named[GitCheckoutVariable.INDEX_FILE] = directory / "index"
         return {variable: path.as_posix() for variable, path in named.items()}
 
     @contextmanager

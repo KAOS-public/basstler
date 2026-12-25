@@ -14,6 +14,7 @@ from enum import Enum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
 
 from basstler.bash import Bash
+from basstler.environment import GitCheckoutVariable
 from basstler.locations import (
     PluginLocation,
     ProjectLocation,
@@ -244,6 +245,7 @@ def git_value(project_root: Path, *arguments: str) -> str | None:
     completed = subprocess.run(
         ["git", *arguments],
         cwd=project_root,
+        env=GitCheckoutVariable.environment_in(working_directory=project_root),
         capture_output=True,
         encoding="utf-8",
     )
