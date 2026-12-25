@@ -19,7 +19,11 @@ import basstler.upstream_reviews.action.read
 import basstler.upstream_reviews.mirror.__main__
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.environment import GitVariable
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import (
+    GitCommandFailed,
+    GitCommandRunner,
+    RemoteSubcommand,
+)
 from basstler.github.remote import GitHubRemote
 from basstler.github.basstler_project import BasstlerWorkflowInput
 from basstler.github.workflows import TriggerEvent
@@ -463,6 +467,18 @@ def test_a_request_to_a_fork_without_the_action_is_refused(fork):
     """
     with pytest.raises(ActionNotInstalled, match="install-upstream-reviews-action"):
         ActionRead(branch=fork.branch, request=a_request()).send()
+
+
+def test_a_fork_that_cannot_be_reached_is_not_said_to_lack_the_action(fork):
+    """
+    A fork that cannot be reached is not said to lack the action.
+    """
+    git(fork.clone, "remote", "set-url", "origin", str(fork.clone / "unreachable"))
+
+    with pytest.raises(GitCommandFailed) as failure:
+        ActionRead(branch=fork.branch, request=a_request()).send()
+
+    assert failure.value.arguments[0] == RemoteSubcommand.LIST_REMOTE
 
 
 def test_the_result_answering_the_request_is_collected(fork):

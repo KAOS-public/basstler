@@ -8,13 +8,18 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
+from basstler.environment import GitHubCredentialVariable
+from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.github.issue import IssueListing, IssueState, PostedIssueComment
 from basstler.github.repository import PullRequestReference
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
+from basstler.locations import ClaudeCodeVariable
+from basstler.review_comments.__main__ import collect
 from basstler.github.review_models import Author
 from basstler.github.rest_models import RestReview
 from basstler.review_comments.collection import ReviewCommentCollection
@@ -28,6 +33,7 @@ from basstler.upstream_reviews.readers import (
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.github.recorded_client import RecordedGitHubClient
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
@@ -319,3 +325,35 @@ def test_without_a_notes_branch_nothing_is_collected(scratch_repository):
     )
 
     assert collection(notes).collect(now=NOW) is None
+
+
+# %% the command a session start runs
+
+
+def test_notes_that_cannot_be_read_end_the_command_well_and_are_said_to_be_unread(
+    scratch_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    A session start goes on without a connection, and is not told there are no notes.
+    """
+    unreachable = tmp_path / "unreachable"
+    scratch_repository.add_remote(name=RemoteName.ORIGIN, url=UPSTREAM.clone_url)
+    scratch_repository.run_git(
+        "config",
+        scratch_repository.url_rewriting_key(replacement=unreachable.as_posix()),
+        UPSTREAM.clone_url,
+    )
+    monkeypatch.setenv(
+        ClaudeCodeVariable.PROJECT_DIRECTORY,
+        scratch_repository.project_root.as_posix(),
+    )
+    monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, "a-token")
+
+    exit_code = collect()
+
+    line, *_ = capsys.readouterr().out.splitlines()
+    assert exit_code == StackExitCode.SUCCESS
+    assert unreachable.as_posix() in line
