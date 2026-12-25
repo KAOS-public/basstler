@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Annotated
 
 from cyclopts import App, Parameter
+from pydantic import PositiveInt
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
@@ -70,7 +71,7 @@ def show_settings() -> AgenticLoopExitCode:
 
 
 @agentic_loop_app.command(name="turn-on")
-def turn_on(*, rounds: int | None = None) -> AgenticLoopExitCode:
+def turn_on(*, rounds: PositiveInt | None = None) -> AgenticLoopExitCode:
     """
     Turn the loop on, and push the notes branch.
 

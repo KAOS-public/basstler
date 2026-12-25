@@ -7,6 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
+from pydantic import PositiveInt
+
 from basstler.class_property import classproperty
 from basstler.plan.locations import PlanProjectLocation
 from basstler.plan.notes_document import NotesDocument, NotesDocumentStore
@@ -24,7 +26,7 @@ class LoopSettings(NotesDocument):
     Whether a finished stage starts the next stage's session.
     """
 
-    maximum_review_rounds: int = 3
+    maximum_review_rounds: PositiveInt = 3
     """
     The most reviews one pull request gets in a loop; the resolve of the last one ends
     it.

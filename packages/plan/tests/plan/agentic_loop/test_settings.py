@@ -5,6 +5,9 @@ notes branch.
 
 from __future__ import annotations
 
+import pytest
+from pydantic import ValidationError
+
 from basstler.plan.agentic_loop.settings import LoopSettings, LoopSettingsStore
 
 from basstler_testing.scratch_repository import ScratchRepository
@@ -18,6 +21,15 @@ def test_the_rendered_file_reads_back_as_the_setting():
     """
     settings = LoopSettings(enabled=True, maximum_review_rounds=5)
     assert LoopSettings.from_yaml(text=settings.render()) == settings
+
+
+@pytest.mark.parametrize("rounds", [0, -1])
+def test_a_loop_of_less_than_one_review_is_refused(rounds: int):
+    """
+    A setting allows at least one review: turning the loop off is what allows none.
+    """
+    with pytest.raises(ValidationError):
+        LoopSettings(enabled=True, maximum_review_rounds=rounds)
 
 
 # %% the notes branch
