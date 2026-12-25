@@ -1,0 +1,43 @@
+{
+ "code_commit": "683c952869d2ef7fa9282db5c97123a75f9d744e",
+ "solution": "stored",
+ "case": "trial-many-2",
+ "seed": 1,
+ "cost": 3.055797,
+ "outcome": {
+  "finished": true,
+  "ended": "finished",
+  "requests": 24,
+  "broken_rules": []
+ },
+ "files": {
+  "prompt": {
+   "path": "prompts.jsonl",
+   "sha256": "5e3f5cc2c388e3b9c9d90a37fa32b85e22e49a295d59936f7f57b2c99fd0c318"
+  },
+  "raw_answers": {
+   "path": "talk.jsonl.xz",
+   "sha256": "99d469df2d21b5a8770b5160b0fd667c516b3fc581a85f5141859c8e71d6ac0e"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "599eadf9876d37ccb9dd87f4fc479922b71f2c2271864aafd97ddedd24d38a97"
+  },
+  "steps": {
+   "path": "steps.jsonl",
+   "sha256": "16b850784a2b2ee3555b791b0f7cb87a671d7dafbc56496e7eb5e98457eea088"
+  },
+  "verdicts": {
+   "path": "verdicts.jsonl",
+   "sha256": "57434d653ca9a9d33e77b9ce56585fe2abddc5bce2d903460926b5755e76e795"
+  },
+  "verdicts_of_every_step": {
+   "path": "verdicts-of-every-step.jsonl.xz",
+   "sha256": "c1d51344da0c9bc398f9ddbc5d7d993d3a7799c4cf16c04091de8a359a8f23d7"
+  },
+  "program_history": {
+   "path": "program.bundle",
+   "sha256": "76079ab69d73bcc60348e5045ca6d80774ac2778833ca7d3a5d02e17f4a62d97"
+  }
+ }
+}
