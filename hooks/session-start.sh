@@ -446,9 +446,6 @@ fi
 
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
-  # Named by its temporary file, whose name no other session start has.
-  git -C "${PROJECT_ROOT}" update-ref "${SESSION_START_REFERENCE}" \
-    "$(printf '%s' "${OUTPUT_FILE}" | git hash-object -w --stdin)" || true
   # What this session read, which a save compares with what another session saved since.
   SHOWN_NOTES_REMOTE="${NOTES_READ_FROM}"
   if local_instructions_have_section PERSONAL-NOTES; then
