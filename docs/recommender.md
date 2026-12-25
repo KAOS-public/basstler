@@ -228,6 +228,7 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `problem.json`, `serves.json` | The problem your PhD solves, and which work serves it; see below. |
 | `page-answers.json` | What you answered on the page that changes no other file. |
 | `findings.json` | What was noticed about how you work. The page shows a new one each week. |
+| `effort.json` | What finished work says of the effort of open work. It is not read: no estimate was better than a plan's own size, which the page shows as a guess. |
 | `observations.json` | What `gather-state` saw. |
 | `issues.json` | Open issues with their labels and body, as GitHub's API returns them. |
 | `weights.json` | What each feature counts, where it differs from the default. |

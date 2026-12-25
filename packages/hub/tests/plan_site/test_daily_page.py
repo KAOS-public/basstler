@@ -338,6 +338,21 @@ def test_an_entry_gives_the_reason_somebody_judged(making: PageMaking):
     assert first.reasons[1].text == judged.explanation
 
 
+def test_a_size_is_shown_as_the_guess_it_is(making: PageMaking):
+    """
+    Plans are often wrong about it, and nothing was found to be better.
+    """
+    [figures] = [
+        entry
+        for entry in making.daily_list.entries
+        if entry.title == "Draw every figure from its data"
+    ]
+    [shown] = [entry for entry in making.entries if entry.title == figures.title]
+
+    assert figures.effort.points == 1
+    assert shown.effort == "about 1 of a day's 12 points"
+
+
 def test_an_area_only_a_plan_gives_is_said_to_be_its_label(making: PageMaking):
     """
     The judged ones stand alone.

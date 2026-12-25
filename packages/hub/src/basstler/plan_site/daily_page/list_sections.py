@@ -161,7 +161,7 @@ class RecommendationsSection(PageSection):
         if points == 0:
             return "one click"
         budget = self.facts.settled_policy.daily_queue.maximum_point_budget_for_the_day
-        return f"{points} of a day's {budget} points"
+        return f"about {points} of a day's {budget} points"
 
     def _details_of(self, *, entry: DailyListEntry) -> str | None:
         """

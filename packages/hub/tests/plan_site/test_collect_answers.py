@@ -17,7 +17,12 @@ from basstler.plan_site.daily_page_command import collect_answers
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.exceptions import PageExportMissing
 from basstler.recommender.goals import GoalState, WorkResult
-from basstler.recommender.owner_settings import EntriesADay, ToolsMostShare
+from basstler.recommender.new_ideas import NewIdeaAllowance
+from basstler.recommender.owner_settings import (
+    EntriesADay,
+    NewWorkRule,
+    ToolsMostShare,
+)
 from basstler.recommender.page_answers import (
     FindingVerdict,
     QuestionKind,
@@ -630,6 +635,28 @@ def test_what_was_learned_closes_work(page: PageFolder):
     assert [
         verdict.text for verdict in files.verdicts.works if verdict.work == BUILD_CACHE
     ] == [note]
+
+
+def test_work_closed_with_what_was_learned_makes_room_for_one_new_idea(
+    page: PageFolder,
+):
+    """
+    As a finished piece does; otherwise stuck work would keep every idea out.
+    """
+
+    def count_ideas() -> int:
+        """
+        :return: How many new ideas the private files let in.
+        """
+        return NewIdeaAllowance(
+            rule=NewWorkRule.ONE_OUT_ONE_IN,
+            knowledge=OwnerKnowledge.read_from(folder=page.private),
+        ).count
+
+    before = count_ideas()
+    page.collect(ASKED | answered("finish-build", "close", note="Nobody waits for it."))
+
+    assert count_ideas() == before + 1
 
 
 def test_work_is_not_closed_without_what_was_learned(
