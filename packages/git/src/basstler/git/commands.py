@@ -9,7 +9,6 @@ rewritten is decided in one place rather than at each call site.
 from __future__ import annotations
 
 import os
-import signal
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
@@ -26,12 +25,15 @@ from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
+from basstler.git.exceptions import SettingKeyWithEqualsSign
 from basstler.git.locations import CommitScratchFile
+from basstler.git.process_tree import StoppedProcessTree
 from basstler.git.remote_traffic import (
     FiledRemoteTraffic,
     PipedRemoteTraffic,
     RemoteTraffic,
 )
+from basstler.interruption import InterruptibleThreads
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import UTF_8, TextFile
@@ -197,6 +199,19 @@ class GitCommandTimedOut(GitCommandFailed):
     """
     Raised when a git network command gets no answer within the time allowed.
     """
+
+    def suggest_correction(self) -> str:
+        """
+        :meth:`GitCommandFailed.suggest_correction`, for a remote that answers too
+        slowly or not at all.
+        """
+        command = CredentialRedaction.from_environment().redacted_command(
+            command=f"git {' '.join(self.arguments)}"
+        )
+        return (
+            f"check the connection to the remote, then run `{command}`, which has no "
+            "time limit of its own"
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -460,8 +475,11 @@ class GitCommandRunner:
     def _reason_to_stop(self, *, traffic: RemoteTraffic) -> str | None:
         """
         :param traffic: What a running command exchanged with its remote.
-        :return: Which limit the command reached, ``None`` while it may go on.
+        :return: Which limit the command reached, or that this process was interrupted,
+            ``None`` while it may go on.
         """
+        if InterruptibleThreads.interrupted.is_set():
+            return "interrupted"
         silence, duration = self.network_timeout, self.network_time_limit
         if silence is not None and traffic.has_been_silent_for(limit=silence):
             return f"no answer within {silence.total_seconds():g} s"
@@ -520,22 +538,21 @@ class GitCommandRunner:
                 inherited_descriptors=traffic.inherited_descriptors,
                 has_own_session=True,
             )
-            while (reason := self._reason_to_stop(traffic=traffic)) is None:
-                try:
-                    output, error_output = process.communicate(
-                        timeout=self.silence_check_interval.total_seconds()
+            with process, StoppedProcessTree(process=process):
+                while (reason := self._reason_to_stop(traffic=traffic)) is None:
+                    try:
+                        output, error_output = process.communicate(
+                            timeout=self.silence_check_interval.total_seconds()
+                        )
+                    except subprocess.TimeoutExpired:
+                        continue
+                    return GitCommandResult.of_exited_process(
+                        arguments=arguments,
+                        exit_status=process.returncode,
+                        output=output,
+                        error_output=error_output,
+                        strip_output=strip_output,
                     )
-                except subprocess.TimeoutExpired:
-                    continue
-                return GitCommandResult.of_exited_process(
-                    arguments=arguments,
-                    exit_status=process.returncode,
-                    output=output,
-                    error_output=error_output,
-                    strip_output=strip_output,
-                )
-            self._kill_process_tree(process=process)
-            process.communicate()
         return GitCommandResult(
             arguments=arguments,
             exit_status=TimedOutStatus.TIMED_OUT,
@@ -570,21 +587,6 @@ class GitCommandRunner:
             start_new_session=has_own_session,
         )
 
-    @staticmethod
-    def _kill_process_tree(*, process: subprocess.Popen[str]) -> None:
-        """
-        Stop a command and every process it started, which hold its output open.
-
-        :param process: The command, started in a session of its own where the
-            platform has sessions.
-        """
-        if os.name == "nt":
-            subprocess.run(
-                ["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True
-            )
-            return
-        os.killpg(process.pid, signal.SIGKILL)
-
     def run(self, *arguments: str, environment: Mapping[str, str] | None = None) -> str:
         """
         Run a command this module depends on the result of.
@@ -605,19 +607,35 @@ class GitCommandRunner:
         :return: Where it lives for this checkout's repository, the same from every
             worktree of it.
         """
-        common_directory = self.run(
-            "rev-parse", GitOption.ABSOLUTE_PATHS, GitOption.COMMON_GIT_DIRECTORY
-        )
-        return Path(common_directory) / location
+        return self.common_directory() / location
 
-    def fetch(self, *references: str, remote: str) -> None:
+    def common_directory(self) -> Path:
+        """
+        :return: The absolute path of the git directory every worktree of this
+            checkout's repository shares.
+        """
+        # Git before 2.31 cannot be asked for an absolute path.
+        named = self.run("rev-parse", GitOption.COMMON_GIT_DIRECTORY)
+        return Path(self.working_directory, named).resolve()
+
+    def fetch(
+        self, *references: str, remote: str, options: tuple[GitOption, ...] = ()
+    ) -> None:
         """
         Refresh what this checkout knows about a remote.
 
         :param remote: The remote to fetch from.
         :param references: The branches to fetch, all of them when none is named.
+        :param options: What else git is told about the fetch.
         """
-        self.run("fetch", GitOption.QUIET, remote, *references)
+        self.run(
+            "fetch",
+            GitOption.QUIET,
+            *options,
+            GitOption.END_OF_OPTIONS,
+            remote,
+            *references,
+        )
 
     def fetch_branch(
         self, *, location: str, branch: str, tracking_remote: str
@@ -634,6 +652,7 @@ class GitCommandRunner:
             "fetch",
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.END_OF_OPTIONS,
             location,
             self.tracking_refspec(branch=branch, remote=tracking_remote),
         )
@@ -728,7 +747,12 @@ class GitCommandRunner:
             checkout included, has the branch checked out or is rebasing or bisecting it.
         """
         return self.attempt(
-            "branch", GitOption.QUIET, GitOption.FORCE, branch, reference
+            "branch",
+            GitOption.QUIET,
+            GitOption.FORCE,
+            GitOption.NO_TRACK,
+            branch,
+            reference,
         )
 
     def file_at(self, *, commit: str, path: str | PurePath) -> str | None:
@@ -887,7 +911,8 @@ class GitCommandRunner:
 
         :param first: One side of the merge.
         :param second: The other side.
-        :return: The tree merging them produces, or ``None`` when it conflicts.
+        :return: The tree merging them produces, or ``None`` when it conflicts or this
+            git cannot try it, as one before 2.38.
         """
         merge = self.attempt("merge-tree", GitOption.WRITE_TREE, first, second)
         return merge.output.splitlines()[0] if merge.succeeded else None
@@ -974,17 +999,25 @@ class GitCommandRunner:
     def worktree_holding(self, *, branch: str) -> Path | None:
         """
         :param branch: A branch name.
-        :return: The directory of the worktree, this checkout included, that has the
-            branch checked out, ``None`` when none that is still there has.
+        :return: The first of :meth:`worktrees_holding`, ``None`` when there is none.
         """
+        return next(iter(self.worktrees_holding(branch=branch)), None)
+
+    def worktrees_holding(self, *, branch: str) -> tuple[Path, ...]:
+        """
+        :param branch: A branch name.
+        :return: The directory of every worktree, this checkout included, that has the
+            branch checked out and is still there.
+        """
+        holding = []
         for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
             location, *attributes = worktree.splitlines()
             directory = Path(location.removeprefix("worktree "))
             if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
                 directory=directory
             ):
-                return directory
-        return None
+                holding.append(directory)
+        return tuple(holding)
 
     def is_worktree(self, *, directory: Path) -> bool:
         """
@@ -996,17 +1029,25 @@ class GitCommandRunner:
         if not directory.is_dir():
             return False
         found = replace(self, working_directory=directory).attempt(
-            "rev-parse",
-            GitOption.ABSOLUTE_PATHS,
-            GitOption.TOP_LEVEL,
-            GitOption.COMMON_GIT_DIRECTORY,
-        )
-        common_directory = self.run(
-            "rev-parse", GitOption.ABSOLUTE_PATHS, GitOption.COMMON_GIT_DIRECTORY
+            "rev-parse", GitOption.TOP_LEVEL, GitOption.COMMON_GIT_DIRECTORY
         )
         return found.succeeded and [
-            Path(line).resolve() for line in found.output.splitlines()
-        ] == [directory.resolve(), Path(common_directory).resolve()]
+            Path(directory, line).resolve() for line in found.output.splitlines()
+        ] == [directory.resolve(), self.common_directory()]
+
+    def tracks(self, *, file: Path) -> bool:
+        """
+        :param file: A file.
+        :return: Whether the repository of the working directory holds it, committed or
+            added; not where another repository, or none, does.
+        """
+        return self.attempt(
+            GitOption.LITERAL_PATHS,
+            "ls-files",
+            GitOption.FAIL_IF_UNTRACKED,
+            GitOption.END_OF_OPTIONS,
+            file.absolute().as_posix(),
+        ).succeeded
 
     def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
@@ -1079,6 +1120,7 @@ class GitCommandRunner:
             "push",
             GitOption.QUIET,
             *proposed.lease_options,
+            GitOption.END_OF_OPTIONS,
             proposed.remote,
             proposed.refspec,
         )
@@ -1135,12 +1177,19 @@ class TransientGitSetting:
 
     key: str
     """
-    The setting's key, such as ``user.name``.
+    The setting's key, such as ``user.name``, which holds no equals sign.
     """
     value: str
     """
     The value it takes.
     """
+
+    def __post_init__(self) -> None:
+        """
+        :raises SettingKeyWithEqualsSign: If git would end the key before its end.
+        """
+        if "=" in self.key:
+            raise SettingKeyWithEqualsSign(key=self.key)
 
     def variables(self, *, environment: Mapping[str, str]) -> dict[str, str]:
         """
@@ -1148,12 +1197,11 @@ class TransientGitSetting:
             transient settings stay in force.
         :return: The variables that add it, to be merged over *environment*.
         """
-        index = int(environment.get(GitVariable.CONFIGURATION_COUNT) or 0)
-        return {
-            GitVariable.CONFIGURATION_COUNT: str(index + 1),
-            f"{GitVariable.CONFIGURATION_KEY_PREFIX}{index}": self.key,
-            f"{GitVariable.CONFIGURATION_VALUE_PREFIX}{index}": self.value,
-        }
+        # Git before 2.31 does not read GIT_CONFIG_COUNT; every git reads this variable,
+        # in which it hands the settings of ``git -c`` to the processes it starts.
+        quoted = f"{self.key}={self.value}".replace("'", r"'\''")
+        before = environment.get(GitVariable.CONFIGURATION_PARAMETERS, "")
+        return {GitVariable.CONFIGURATION_PARAMETERS: f"{before} '{quoted}'".lstrip()}
 
 
 # %% commit trailers

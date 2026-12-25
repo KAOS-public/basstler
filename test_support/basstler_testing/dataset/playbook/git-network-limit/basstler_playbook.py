@@ -1,6 +1,6 @@
 """
-A project's playbook declaring one session-start check, which says how long a git network
-command may take in all.
+A project's playbook declaring one session-start check, which says how long a git
+network command may take in all.
 """
 
 from __future__ import annotations

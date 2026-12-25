@@ -54,7 +54,6 @@ paths = [
     "packages",
     "plugin/hooks",
 ]
-git = true
 
 # What this distribution's tests need besides itself.
 [dependency-groups]

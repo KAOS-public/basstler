@@ -13,13 +13,14 @@ from cyclopts.types import ExistingPath
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.commands import CodeRulesCommand
+from basstler.code_rules.exceptions import FixDoesNotConvergeError
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.package_boundaries import (
     PackageAtCommit,
     PackageBoundaryChecker,
 )
-from basstler.code_rules.ruleset import ProjectCodeRules
+from basstler.code_rules.ruleset import ProjectFiles
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.code_rules.locations import CodeRulesProjectLocation
@@ -74,7 +75,8 @@ def check(
     paths: list[ExistingPath] | None = None, *, all_lines: bool = False
 ) -> CodeRulesExitCode:
     """
-    Report the code in *paths* that breaks a rule a checker enforces.
+    Report the code in *paths* that breaks a rule a checker enforces and the project
+    holding it chose.
 
     :param paths: The Python files and ``pyproject.toml`` files to check, the files the
         staged change touches when none are given.
@@ -82,47 +84,71 @@ def check(
         touches; *paths* still decides which files are checked.
     """
     staged = StagedLines(git=GitCommandRunner(working_directory=Path.cwd()))
-    checker_suite = CheckerSuite(
-        checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).checkers,
-        staged=None if all_lines else staged,
-    )
-    checked_paths = paths or staged.files
-    if not checker_suite.has_lines_to_check(paths=checked_paths):
+    suites = {
+        project: CheckerSuite(
+            checkers=project.code_rules.checkers, staged=None if all_lines else staged
+        )
+        for project in ProjectFiles.group_by_project(paths=paths or staged.files)
+    }
+    if not any(
+        suite.has_lines_to_check(paths=project.paths)
+        for project, suite in suites.items()
+    ):
         logger.info(NO_LINE_CHECKED_MESSAGE)
-    violations = checker_suite.violations(paths=checked_paths)
-    for violation in violations:
-        logger.error(violation.render())
-    if violations:
-        return CodeRulesExitCode.CHANGES_NEEDED
-    return CodeRulesExitCode.SUCCESS
+    exit_code = CodeRulesExitCode.SUCCESS
+    for project, suite in suites.items():
+        violations = suite.violations(paths=project.paths)
+        for violation in violations:
+            exit_code = CodeRulesExitCode.CHANGES_NEEDED
+            logger.error(violation.render())
+        notice = project.unchosen_rules_notice(found_violations=bool(violations))
+        if notice:
+            logger.warning(notice)
+    return exit_code
 
 
 @code_rules_app.command(name=CodeRulesCommand.FIX)
 def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
     """
-    Rewrite each file in *paths* that breaks a rule with a fix, applying the fix to
-    every place that breaks it; a file is written only once every file is fixed.
+    Rewrite each file in *paths* that breaks a rule with a fix its project chose,
+    applying the fix to every place that breaks it; a file whose fixes do not come to an
+    end is named and left as it is.
 
     :param paths: The Python files to fix.
     """
-    fixer = SourceFixer(
-        checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).fixable_checkers
-    )
-    fixed_sources = {
-        source_file: fixer.fix_module(source_file=source_file).result.code
-        for source_file in (EditablePythonSourceFile(path=path) for path in paths or [])
+    module_fixes = {
+        project: {
+            source_file: SourceFixer(
+                checkers=project.code_rules.fixable_checkers
+            ).attempt_module(source_file=source_file)
+            for source_file in (
+                EditablePythonSourceFile(path=path) for path in project.paths
+            )
+        }
+        for project in ProjectFiles.group_by_project(paths=paths or [])
     }
-    changed = {
-        source_file: source
-        for source_file, source in fixed_sources.items()
-        if source != source_file.read()
-    }
-    for source_file, source in changed.items():
-        source_file.write(text=source)
-        logger.info("Fixed %s", source_file.path)
-    if changed:
-        return CodeRulesExitCode.CHANGES_NEEDED
-    return CodeRulesExitCode.SUCCESS
+    exit_code = CodeRulesExitCode.SUCCESS
+    for project, fixes_by_file in module_fixes.items():
+        found_violations = False
+        for source_file, module_fix in fixes_by_file.items():
+            source = module_fix.applied.result.code
+            if module_fix.unsettled_lines:
+                found_violations = True
+                logger.error(
+                    "Left %s as it is: %s",
+                    source_file.path.as_posix(),
+                    FixDoesNotConvergeError(lines=module_fix.unsettled_lines),
+                )
+            elif source != source_file.read():
+                found_violations = True
+                source_file.write(text=source)
+                logger.info("Fixed %s", source_file.path)
+        notice = project.unchosen_rules_notice(found_violations=found_violations)
+        if notice:
+            logger.warning(notice)
+        if found_violations:
+            exit_code = CodeRulesExitCode.CHANGES_NEEDED
+    return exit_code
 
 
 @code_rules_app.command(name=CodeRulesCommand.NEW_CROSSINGS)

@@ -225,6 +225,7 @@ class CurrentCheckout:
             git.attempt(
                 GitArgument.LIST_REMOTE,
                 GitOption.HEADS,
+                GitOption.END_OF_OPTIONS,
                 remote,
                 *(f"{GitArgument.BRANCH_REFERENCES}/{branch}" for branch in branches),
             )

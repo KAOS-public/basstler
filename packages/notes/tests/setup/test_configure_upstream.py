@@ -18,7 +18,7 @@ from basstler.github.stack_configuration import StackSetting
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.setup.locations import SetupPluginLocation
 from basstler.setup.report import CheckResult, CheckStatus, SetupCheckName, SetupReport
-from basstler.setup.steps import SetupCommand, SetupCommandOption
+from basstler.setup.steps import PersonalUpstream, SetupCommand, SetupCommandOption
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 
@@ -173,6 +173,24 @@ def test_naming_an_upstream_again_replaces_it_and_keeps_every_other_setting(
     settings = published_stack_settings(upstream_repository, tmp_path)
     assert settings[StackSetting.UPSTREAM_REPOSITORY] == UpstreamSample.UPSTREAM
     assert settings[StackSetting.UPSTREAM_REMOTE] == "mine"
+
+
+@pytest.mark.usefixtures("session_in_another_project")
+def test_the_personal_stack_file_is_read_from_the_project_the_step_runs_for(
+    notes_repository: ScratchRepository,
+):
+    """
+    The earlier settings are the ones on the notes branch of the project given,
+    whichever project the session runs in.
+    """
+    notes_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
+        content=UpstreamSample.OTHER_SETTING,
+    )
+
+    existing = PersonalUpstream.existing(project_root=notes_repository.project_root)
+
+    assert tomllib.loads(existing) == tomllib.loads(UpstreamSample.OTHER_SETTING)
 
 
 def test_a_value_naming_no_repository_is_refused_and_nothing_is_saved(

@@ -5,25 +5,27 @@ distribution the importing module's distribution does not list.
 
 from __future__ import annotations
 
+import ast
 import shutil
 from pathlib import Path
 
-import libcst
 import pytest
 
 from basstler.code_rules.package_boundaries import (
     BoundaryCrossing,
     FileImports,
+    ImportStatement,
     LibraryCrossing,
     ModuleRenames,
     PackageAtCommit,
     PackageBoundaryChecker,
     PackageCrossings,
 )
-from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.locations import PackageLocation
 from basstler.python_module import PythonModule
+from basstler.python_source_file import PythonSourceFile
 from basstler.package_map import Workspace
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import (
     PackageBoundarySnippet,
@@ -91,6 +93,49 @@ def test_a_from_import_of_a_module_names_that_module(checker):
     )
 
 
+# %% the statements read
+
+
+def test_every_form_of_absolute_import_is_read_in_the_order_written():
+    """
+    An import may rename what it takes, span lines or stand below the top level; a
+    relative one stays within its distribution.
+    """
+    path = PackageBoundarySnippet.IMPORT_FORMS.value
+    source_lines = TextFile(path=path).read().splitlines()
+
+    def statement(first: str, last: str, module: str, *names: str) -> ImportStatement:
+        """
+        :return: The import of *module* from the line *first* to the line *last*.
+        """
+        return ImportStatement(
+            first_line=source_lines.index(first) + 1,
+            last_line=source_lines.index(last) + 1,
+            module=PythonModule.from_dotted_name(dotted_name=module),
+            names=names,
+        )
+
+    future = "from __future__ import annotations"
+    renamed = "import os.path as system_path"
+    guard = "from typing import TYPE_CHECKING"
+    nested = "    import json"
+    after_nested = "from pathlib import PurePath"
+    assert FileImports(path=path).statements == (
+        statement(future, future, "__future__", "annotations"),
+        statement(renamed, renamed, "os.path"),
+        statement(
+            "from collections.abc import (",
+            ")",
+            "collections.abc",
+            "Iterator",
+            "Mapping",
+        ),
+        statement(guard, guard, "typing", "TYPE_CHECKING"),
+        statement(nested, nested, "json"),
+        statement(after_nested, after_nested, "pathlib", "PurePath"),
+    )
+
+
 # %% modules
 
 
@@ -110,16 +155,16 @@ def parsed_paths(monkeypatch) -> list[Path]:
     :return: The path of every source file parsed from now on, in order.
     """
     paths = []
-    parse = EditablePythonSourceFile.parse
+    parse = PythonSourceFile.syntax_tree
 
-    def recording_parse(source_file: EditablePythonSourceFile) -> libcst.Module:
+    def recording_parse(source_file: PythonSourceFile) -> ast.Module:
         """
         Parse as before, noting the file.
         """
         paths.append(source_file.path)
         return parse(source_file)
 
-    monkeypatch.setattr(EditablePythonSourceFile, "parse", recording_parse)
+    monkeypatch.setattr(PythonSourceFile, "syntax_tree", recording_parse)
     return paths
 
 

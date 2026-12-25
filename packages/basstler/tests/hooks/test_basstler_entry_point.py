@@ -1000,6 +1000,34 @@ def test_a_failed_install_is_one_line_naming_what_to_run(
     )
 
 
+def test_a_failed_install_shows_no_credential_of_the_package_s_repository(
+    entry_point_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The line names where the package comes from, which may hold a credential.
+    """
+    entry_point_repository.detach_plugin_from_checkout()
+    entry_point_repository.release_plugin_as(version="0.2.0")
+
+    result = run_entry_point(
+        entry_point_repository,
+        MODULE_WITH_HELP,
+        "--help",
+        **{
+            ConfigurationVariable.REPOSITORY_URL: "https://user:secret@example.com/fork",
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: path_hiding_executables(
+                tmp_path, PackageManager.PIP, PackageManager.UV
+            ),
+        },
+    )
+
+    assert result.returncode == 1
+    assert "secret" not in result.stderr
+    assert result.stderr.startswith(
+        "could not install basstler @ git+https://***@example.com/fork@v0.2.0: "
+    )
+
+
 def test_a_failed_install_names_the_error_and_its_cause_rather_than_a_hint(
     entry_point_repository: ScratchRepository,
     stub_bin: ExecutableStubDirectory,

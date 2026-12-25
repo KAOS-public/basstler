@@ -6,17 +6,26 @@ downloads a shard needs come from caches no stale entry can answer.
 
 from __future__ import annotations
 
+import os
 import shlex
+import subprocess
+from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 
 import pytest
 import yaml
 from basstler import affected_tests
-from basstler.affected_tests import UnreadFile
-from basstler.github.workflows import Job, TriggerEvent, Workflow
+from basstler.affected_tests import Resolution, UnreadFile
+from basstler.bash import Bash
+from basstler.github.environment import GitHubActionsOutputVariable
+from basstler.github.workflows import ActivityType, Job, TriggerEvent, Workflow
+from basstler.github.workflows import WorkflowKey as GitHubWorkflowKey
+from basstler.text_file import TextFile
 
 from basstler_testing import suite_shard
 from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.workflow_definition import (
     Workflow as ParsedWorkflow,
 )
@@ -32,6 +41,11 @@ from basstler_testing.workflow_definition import (
 class JobKey(StrEnum):
     """
     The jobs of the tests workflow these tests read, by key.
+    """
+
+    USAGE = "usage"
+    """
+    Measures the Actions budget and looks for a changed requirement before any shard.
     """
 
     SHARD = "test"
@@ -90,6 +104,11 @@ class CachedDownload(StrEnum):
 PASSED_JOB_NAME = "Tests passed"
 """
 The name of the one job a branch protection can require.
+"""
+
+DRAFT_PASSED_JOB_NAME = "Draft tests passed"
+"""
+The name that job goes by on a draft, which may leave the lowest versions out.
 """
 
 TESTS = Workflow.at(path=RepositoryLocation.TESTS_WORKFLOW.value)
@@ -215,6 +234,11 @@ PULL_REQUEST_CONDITION = "github.event_name == 'pull_request'"
 The condition that holds for a run of a pull request.
 """
 
+DRAFT_CONDITION = "github.event.pull_request.draft"
+"""
+The condition that holds for a run of a draft pull request.
+"""
+
 FULL_TESTS_CONDITION = (
     f"!contains(github.event.pull_request.labels.*.name, '{FULL_TESTS_LABEL}')"
 )
@@ -271,6 +295,235 @@ def test_a_shard_passes_the_choice_to_the_suite_command_before_pytests_arguments
     command = shard_script()
 
     assert command.index(f"${{{{ inputs.{SELECTION_INPUT} }}}}") < command.index(" -- ")
+
+
+# %% as many shards as the chosen suites need
+
+
+ONE_SHARD_INPUT = "one-shard"
+"""
+The input through which a caller has one shard run every chosen suite.
+"""
+
+ONE_SHARD_OUTPUT = "one_shard"
+"""
+The output saying whether one shard is enough for the suites a pull request runs.
+"""
+
+SHARD_AXIS = "shard"
+"""
+The axis of a matrix numbering its shards.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class ShardedCall:
+    """
+    A workflow running the suites as shards for a pull request, and what calls it.
+    """
+
+    caller: RepositoryLocation
+    """
+    The workflow of the pull request.
+    """
+
+    called: RepositoryLocation
+    """
+    The workflow holding the shards' matrix.
+    """
+
+    choosing_job: str
+    """
+    The job of :attr:`caller` saying whether one shard is enough.
+    """
+
+
+SHARDED_CALLS = [
+    ShardedCall(
+        caller=RepositoryLocation.TESTS_WORKFLOW,
+        called=RepositoryLocation.LINUX_TESTS_WORKFLOW,
+        choosing_job=JobKey.USAGE,
+    ),
+    ShardedCall(
+        caller=RepositoryLocation.WINDOWS_PULL_REQUEST_TESTS_WORKFLOW,
+        called=RepositoryLocation.WINDOWS_TESTS_WORKFLOW,
+        choosing_job="select",
+    ),
+]
+"""
+The Linux shards and the Windows ones, each with the pull request's workflow.
+"""
+
+
+@pytest.mark.parametrize("call", SHARDED_CALLS, ids=lambda call: call.called.name)
+def test_one_shard_leaves_out_every_shard_but_the_first(call: ShardedCall):
+    """
+    The matrix lists every shard, and excludes each but the first only when the caller
+    asks for one; no shard is numbered ``-1``.
+    """
+    (job,) = yaml.safe_load(TextFile(path=call.called.value).read())[
+        WorkflowKey.JOBS
+    ].values()
+    matrix = job[WorkflowKey.STRATEGY][WorkflowKey.MATRIX]
+
+    assert matrix[GitHubWorkflowKey.EXCLUDE] == [
+        {SHARD_AXIS: f"${{{{ inputs.{ONE_SHARD_INPUT} && {shard} || -1 }}}}"}
+        for shard in matrix[SHARD_AXIS][1:]
+    ]
+
+
+@pytest.mark.parametrize("call", SHARDED_CALLS, ids=lambda call: call.called.name)
+def test_only_an_answer_that_one_shard_is_enough_runs_one(call: ShardedCall):
+    """
+    A step that failed or did not run writes nothing, which runs every shard.
+    """
+    jobs = ParsedWorkflow.read(path=call.caller.value).jobs
+    answer = jobs[call.choosing_job].output(output_name=ONE_SHARD_OUTPUT)
+
+    assert (
+        jobs[JobKey.SHARD].inputs[ONE_SHARD_INPUT]
+        == f"${{{{ {answer.expression} == 'true' }}}}"
+    )
+
+
+@pytest.mark.parametrize("call", SHARDED_CALLS, ids=lambda call: call.called.name)
+def test_the_shards_are_counted_for_the_suites_they_choose(call: ShardedCall):
+    """
+    The step deciding on one shard is given the options every shard chooses its suites
+    with, under the condition the shards are given them.
+    """
+    jobs = ParsedWorkflow.read(path=call.caller.value).jobs
+    choosing = jobs[call.choosing_job]
+    step = choosing.step_identified_as(
+        identifier=choosing.outputs[ONE_SHARD_OUTPUT].step_identifier
+    )
+    selection = jobs[JobKey.SHARD].inputs[SELECTION_INPUT]
+    (words,) = (part for part in selection.split("'") if part.startswith("--"))
+
+    assert (
+        f"python -m {affected_tests.__name__} fits-one-shard {words}" in step.command,
+        FULL_TESTS_CONDITION in step.condition,
+    ) == (True, True)
+
+
+# %% the versions a draft runs
+
+
+RUN_SHARDS_INPUT = "run-shards"
+"""
+The input through which the tests workflow leaves a Python's shards out.
+"""
+
+REQUIREMENTS_CHANGED_OUTPUT = "requirements_changed"
+"""
+The output saying whether a pull request changes what the suites install.
+"""
+
+
+def alternatives(expression: str) -> list[str]:
+    """
+    :return: The operands ``||`` joins in *expression*, each on one line.
+    """
+    inner = expression.removeprefix(ExpressionDelimiter.OPENING).removesuffix(
+        ExpressionDelimiter.CLOSING
+    )
+    return [" ".join(operand.split()) for operand in inner.split("||")]
+
+
+def test_only_a_draft_that_changes_no_requirement_leaves_the_lowest_versions_out():
+    """
+    Any one of these runs a Python's shards, so a push, a pull request ready for review
+    and a requirement that could not be compared all run both.
+    """
+    requirements_changed = parsed_job_of(JobKey.USAGE).output(
+        output_name=REQUIREMENTS_CHANGED_OUTPUT
+    )
+
+    assert alternatives(parsed_job_of(JobKey.SHARD).inputs[RUN_SHARDS_INPUT]) == [
+        f"matrix.resolution == '{Resolution.LOCKED.name.lower()}'",
+        f"!{DRAFT_CONDITION}",
+        FULL_TESTS_CONDITION.removeprefix("!"),
+        f"{requirements_changed.expression} != 'false'",
+    ]
+
+
+def test_the_shards_run_only_when_the_tests_workflow_asks_for_them():
+    """
+    The matrix of Pythons cannot leave one out by itself.
+    """
+    assert LINUX_TESTS.jobs[JobKey.SHARD].condition == f"inputs.{RUN_SHARDS_INPUT}"
+
+
+def test_marking_a_draft_ready_runs_the_tests():
+    """
+    Its last draft run may have left the lowest versions out.
+    """
+    assert TESTS.trigger(event=TriggerEvent.PULL_REQUEST).activity_types == {
+        *ActivityType.pull_request_defaults,
+        ActivityType.READY_FOR_REVIEW,
+    }
+
+
+@pytest.mark.parametrize(
+    ("changed_file", "output"),
+    [
+        ("README.md", "changed=false\n"),
+        ("uv.lock", ""),
+        ("pyproject.toml", ""),
+        ("packages/hub/pyproject.toml", ""),
+    ],
+)
+def test_a_changed_requirement_is_found_in_the_merge_of_the_pull_request(
+    scratch_repository: ScratchRepository,
+    tmp_path: Path,
+    changed_file: str,
+    output: str,
+):
+    """
+    GitHub checks out the merge with the base, whose first parent is the base.
+    """
+    scratch_repository.run_git("commit", "--allow-empty", "-m", "the base")
+    scratch_repository.write(relative_path=changed_file, content="changed\n")
+    scratch_repository.commit_everything(message="the pull request")
+
+    assert requirement_step_output(scratch_repository, tmp_path) == output
+
+
+def test_a_base_that_cannot_be_read_counts_as_a_changed_requirement(
+    scratch_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    Without an answer both versions run.
+    """
+    scratch_repository.run_git("commit", "--allow-empty", "-m", "no base before it")
+
+    assert requirement_step_output(scratch_repository, tmp_path) == ""
+
+
+def requirement_step_output(repository: ScratchRepository, directory: Path) -> str:
+    """
+    Run the step looking for a changed requirement as GitHub does.
+
+    :param repository: What is checked out.
+    :param directory: Where the step's output file is made.
+    :return: What the step wrote into that file.
+    """
+    usage = parsed_job_of(JobKey.USAGE)
+    step = usage.step_identified_as(
+        identifier=usage.outputs[REQUIREMENTS_CHANGED_OUTPUT].step_identifier
+    )
+    written = TextFile(path=directory / "step-output.txt")
+    written.write(text="")
+    subprocess.run(
+        Bash.locate(environment=os.environ).command("-e", "-c", step.command),
+        cwd=repository.project_root,
+        env={
+            **os.environ,
+            GitHubActionsOutputVariable.OUTPUT: written.path.as_posix(),
+        },
+        check=True,
+    )
+    return written.read()
 
 
 # %% the caches
@@ -354,9 +607,19 @@ def test_one_job_reports_whether_every_shard_passed():
     A branch protection requires this job, whatever the number of shards.
     """
     assert (
-        declared_job(JobKey.PASSED)["name"],
+        alternatives(declared_job(JobKey.PASSED)["name"])[-1],
         job_of(JobKey.PASSED).needs,
-    ) == (PASSED_JOB_NAME, (JobKey.SHARD,))
+    ) == (f"'{PASSED_JOB_NAME}'", (JobKey.SHARD,))
+
+
+def test_a_draft_reports_under_another_name():
+    """
+    A pass that may have left the lowest versions out never reads as the whole one.
+    """
+    assert alternatives(declared_job(JobKey.PASSED)["name"]) == [
+        f"{DRAFT_CONDITION} && {FULL_TESTS_CONDITION} && '{DRAFT_PASSED_JOB_NAME}'",
+        f"'{PASSED_JOB_NAME}'",
+    ]
 
 
 def test_the_job_reports_even_when_a_shard_did_not_pass():

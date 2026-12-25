@@ -216,11 +216,10 @@ def test_a_finding_quoting_a_service_does_not_break_the_verdict_s_layout(
     assert report.details == (StepReport.printable(text=finding.summary_line),)
 
 
-def test_the_verdict_takes_the_notes_as_the_session_start_fetched_them(
-    tmp_path: Path, plugin_root: Path, monkeypatch: pytest.MonkeyPatch
-):
+@pytest.fixture
+def inspected(monkeypatch: pytest.MonkeyPatch) -> list[SetupInspection]:
     """
-    No remote is asked for them a second time.
+    :return: The inspections asked for their findings, each of which finds nothing.
     """
     inspected: list[SetupInspection] = []
 
@@ -233,11 +232,31 @@ def test_the_verdict_takes_the_notes_as_the_session_start_fetched_them(
         return ()
 
     monkeypatch.setattr(SetupInspection, "findings", find_nothing)
+    return inspected
 
+
+def test_the_verdict_takes_the_notes_as_the_session_start_fetched_them(
+    tmp_path: Path, plugin_root: Path, inspected: list[SetupInspection]
+):
+    """
+    No remote is asked for them a second time.
+    """
     SetupVerdict().run(project_root=tmp_path)
 
     (inspection,) = inspected
-    assert inspection.script.clone.has_fetched_notes
+    assert inspection.clone.has_fetched_notes
+
+
+def test_the_verdict_s_checks_have_a_time_limit(
+    tmp_path: Path, plugin_root: Path, inspected: list[SetupInspection]
+):
+    """
+    The session waits for them, unlike for the ones somebody runs themselves.
+    """
+    SetupVerdict(time_limit_seconds=3.0).run(project_root=tmp_path)
+
+    (inspection,) = inspected
+    assert inspection.time_limit_seconds == 3.0
 
 
 def test_the_verdict_is_waited_for_past_the_deadline(
