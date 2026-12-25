@@ -92,8 +92,9 @@ class ModeSettingNotice(StrEnum):
     """
 
     NOT_CHECKED = (
-        "The repository's orchestration mode was not checked: no remote has its notes"
-        " branch. Production applies."
+        "The repository's orchestration mode was not checked: its notes branch could not"
+        " be fetched, because no remote has it or one could not be read. Production"
+        " applies."
     )
     """
     The notes branch could not be fetched, so the stricter mode applies.
@@ -186,8 +187,8 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
         Fetch the notes branch, then read *repository*'s mode.
 
         :return: The mode the notes branch holds for *repository*;
-            :attr:`OrchestrationMode.PRODUCTION` when it holds none, or when no remote
-            has the branch, which is reported.
+            :attr:`OrchestrationMode.PRODUCTION` when it holds none, or when the branch
+            cannot be fetched, which is reported.
         """
         if self.branch.fetch_if_present() is None:
             logger.warning(ModeSettingNotice.NOT_CHECKED)

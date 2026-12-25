@@ -560,6 +560,19 @@ def test_showing_a_mode_not_checked_says_so(
     )
 
 
+def test_showing_a_mode_says_that_an_unreachable_repository_was_not_checked(
+    project: ScratchRepository, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    A notes repository that cannot be read is reported as one without the notes branch.
+    """
+    project.resolve_notes_remote_to(remote=tmp_path / "unreachable.git")
+
+    show_mode()
+
+    assert capsys.readouterr().err.strip() == ModeSettingNotice.NOT_CHECKED
+
+
 @pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
 def test_another_repository_s_mode_never_applies(
     project: ScratchRepository,
