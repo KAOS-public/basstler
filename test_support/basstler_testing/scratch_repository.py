@@ -554,10 +554,9 @@ class ScratchRepository(ScratchClone):
             package with, as a hint names it.
         """
         return self.configuration_output(
-            command=f"{ShellConfigurationFunction.BASSTLER_INSTALL_COMMAND}; "
-            f'printf "%s" "${{{ConfigurationVariable.INSTALL_COMMAND}[*]}}"',
+            command=ShellConfigurationFunction.PRINT_BASSTLER_INSTALL_COMMAND,
             **overrides,
-        )
+        ).strip()
 
     def configuration_value(self, *, variable_name: str) -> str:
         """
