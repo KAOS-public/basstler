@@ -1,0 +1,21 @@
+{"function": 7, "mistake": "A 403 caused by a rate limit or abuse block is treated as a repository the token is not granted and cached, so the build goes green with its pull requests missing and a false token warning instead of failing."}
+{"function": 13, "mistake": "For an item with an unreadable repository the drift description is still computed from the REPOSITORY_UNREADABLE state, so an item marked done or in progress may show a false drift warning beside the access warning."}
+{"function": 17, "mistake": "The build log reuses the card's text, so it says \"this item shows no live state\" without naming any item, and repeats the refusal the source already logged for every plan that touches the repository."}
+{"function": 8, "mistake": "When the token can read a repository's details but lacks pull request permission, the details check passes and the listing still raises on the 403, failing every plan on the site."}
+{"function": 19, "mistake": "An unreadable repository returns the same None as a number that does not exist, so a caller drops the tracking link or reports the issue as missing although it may exist."}
+{"function": 12, "mistake": "Only the repository details read is checked for refusal, so a repository whose details are readable but whose pull requests are refused still raises out of the loop and loses the whole plan."}
+{"function": 6, "mistake": "The warning always advises granting the read token, which is wrong when the 403 is a rate limit or the 404 comes from a misspelled or deleted repository."}
+{"function": 14, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 1, "mistake": "The read failures are passed on only for classification, so a dependency in an unreadable repository appears in the brief as simply not ready, without the reason."}
+{"function": 18, "mistake": "A dependency whose repository is unreadable is reported as not ready even if its pull request is merged, because the read failure is not carried into the result."}
+{"function": 10, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 5, "mistake": ""}

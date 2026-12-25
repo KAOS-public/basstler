@@ -1,0 +1,31 @@
+{"function": 21, "mistake": "A progress note the receiver already has for the same branch is overwritten by the handed-over one instead of merged or refused, and when the handover has neither notes nor rules the writer is still called with an empty change set, which may fail after all plans were saved."}
+{"function": 20, "mistake": "Exporting into a directory that holds an earlier export leaves its old plans, progress notes and rules file in place, so the import also takes on plans that were not named this time."}
+{"function": 19, "mistake": "When no item had a progress note, the export never creates `pr-progress`, so listing its branches may crash on the missing directory, and any stray file under `plans/` is read as a plan directory and crashes the import."}
+{"function": 18, "mistake": "Progress notes are looked up by branch name only and rebuilt from `run_git` output plus a newline, so a plan id named twice is loaded as two plans and appears twice in the guide and counts."}
+{"function": 23, "mistake": "The rendered overview table counts only in-progress and not-started items, so items in any other state, such as blocked ones, show up in neither column and the numbers do not add up to the total."}
+{"function": 10, "mistake": "Dependencies of items that are already done also count, so an export is refused over a left-out plan that no remaining work needs."}
+{"function": 26, "mistake": "`git ls-tree --name-only` without `-z` quotes paths with non-ASCII characters, so the progress note of a branch with such a name never matches and is silently left out of the export."}
+{"function": 15, "mistake": "When the same plan id is given twice, the node mapping keeps only the last node, so the first copy stays in the graph as an unconnected duplicate and is listed out of dependency order."}
+{"function": 14, "mistake": "Duplicate plan ids are not rejected, because the identifiers are collapsed into a set before checking."}
+{"function": 29, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 3, "mistake": "The message lists every handed-over plan as depending on each other in a cycle, even those that are not part of the cycle."}
+{"function": 27, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 6, "mistake": "After an import that failed partway, the retry is refused for the plans already saved, and the advice given offers no way to import the remaining plans, notes and rules."}
+{"function": 31, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 7, "mistake": ""}

@@ -1,0 +1,135 @@
+{"function": 49, "mistake": "When the policy lists the same task source in two slot entries, the second pass appends the same top tasks again, and since the count already equals or exceeds slot_count the `==` check never stops it, so it fills until the budget runs out."}
+{"function": 109, "mistake": "When a zero-point task such as a merge is already queued, `not self.tasks` is false, so a task above the whole budget is never taken on any day where something to merge comes first."}
+{"function": 98, "mistake": "A pull request in a repository without any checks has check_state None, so it is never ready to merge and is listed as waiting for someone else's review; a review requesting changes without threads is also ignored."}
+{"function": 88, "mistake": "When the account is unknown (None), as with an Actions token, every assigned issue counts as assigned only to others, so the owner's own issues are listed as waiting on someone else."}
+{"function": 48, "mistake": "It takes the needs-resolution label from the stack configuration of the running checkout, not of the pull request's repository, so a hub repository with a different label has its conflicts missed while the mergeable state is unknown."}
+{"function": 76, "mistake": "Only the first page is attempted safely; a failure on the later get_entries call, or an issue whose `user` is null because the account was deleted, raises and aborts the whole site build."}
+{"function": 118, "mistake": "A pull request with no checks, or whose review threads could not be read, falls through to REVIEW and is falsely reported as waiting for someone else's review although no reviewer is asked."}
+{"function": 36, "mistake": "Only the first 100 review threads are fetched and never paged, so a pull request whose unresolved threads come later counts zero and can be called ready to merge."}
+{"function": 38, "mistake": "It checks only for status NOT_STARTED and no open pull request, so an item whose pull request already merged while its recorded status is stale can be offered as work to start."}
+{"function": 75, "mistake": "An invalid _priorities.yaml makes read_priority_policy raise an uncaught ValidationError, so the whole plan site fails to build instead of only leaving the ranking out."}
+{"function": 37, "mistake": "When GitHub refuses a page, its pull requests are missing from the result and cached as such, so they show no unresolved threads and end up waiting for a review instead of needing the owner."}
+{"function": 128, "mistake": "The review count includes reviews the author submitted, such as replies to threads, so a pull request nobody else reviewed ranks as already reviewed."}
+{"function": 63, "mistake": "If an item is known to have an open pull request but its record could not be read, None is passed to the stage guards, which crash on attributes such as record.draft."}
+{"function": 95, "mistake": "When the review listing lacks the pull request, the counts silently stay None, so a pull request ready to merge is never recognised as such."}
+{"function": 44, "mistake": "A policy file that breaks a rule raises a ValidationError that the site build does not catch, taking down every page."}
+{"function": 112, "mistake": "Published plans are keyed by plan id, so two directories whose plans carry the same id overwrite each other and one plan's tasks vanish from the ranking."}
+{"function": 21, "mistake": "With an Actions or app token, which has no user account, it returns None, so issues assigned to the owner can never be recognised in the published build."}
+{"function": 77, "mistake": "An estimate naming an undeclared bucket is not reported once the pull request's changed lines size the item, although the finding is documented for any undeclared size."}
+{"function": 108, "mistake": ""}
+{"function": 84, "mistake": "An item without its own focus inherits the plan's, so one undeclared plan focus is reported as a fault of every such item, telling the owner to fix items that name no focus."}
+{"function": 46, "mistake": ""}
+{"function": 101, "mistake": "Any exception while ranking one repository, such as a failed issue listing, is uncaught and aborts the build before the hub page is written."}
+{"function": 16, "mistake": ""}
+{"function": 119, "mistake": "If the policy's last bucket has an upper limit, a larger change matches no bucket and next() raises StopIteration."}
+{"function": 52, "mistake": ""}
+{"function": 131, "mistake": "An issue already being handled by a plan item or an open pull request is still offered as new work, because only plan tracking issues are excluded."}
+{"function": 54, "mistake": "Only requested user logins are read, so a pull request waiting on a requested team review has an empty reviewer list and can be called ready to merge."}
+{"function": 132, "mistake": ""}
+{"function": 68, "mistake": "The first answer is cached for good, so a mergeable state GitHub was still computing stays unknown on every later read by the same source."}
+{"function": 9, "mistake": ""}
+{"function": 82, "mistake": "Only rendered plans are passed on, so the tracking issue of a plan that was skipped as invalid appears as an ordinary bug to take."}
+{"function": 106, "mistake": "With two plans sharing an id, the lookup returns the wrong plan's page and raises KeyError for an item that page has no card for."}
+{"function": 122, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 129, "mistake": "A policy with two slot entries for one source calls fill twice over the full task list, so the same tasks are queued twice."}
+{"function": 18, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 59, "mistake": "An empty string passes as a valid size although it names no bucket."}
+{"function": 92, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 116, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 124, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 126, "mistake": ""}
+{"function": 127, "mistake": ""}
+{"function": 135, "mistake": ""}
+{"function": 120, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 117, "mistake": ""}
+{"function": 125, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 121, "mistake": ""}
+{"function": 133, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 123, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 130, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 134, "mistake": ""}

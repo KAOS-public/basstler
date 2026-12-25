@@ -1,0 +1,12 @@
+{"function": 1, "mistake": "When the branch index names a plan whose manifest is missing from the fetched notes, `PlanManifest.from_yaml` is given an empty string and probably raises, instead of the plan's or repository's page being returned."}
+{"function": 2, "mistake": "When the serving remote's own reference could not be written, for example because the upstream remote is a URL, the configured remote is silently named although it did not serve the notes, so the page can point to the wrong repository."}
+{"function": 12, "mistake": "A line with an empty field such as `branch\\t` has two fields and is accepted, so an empty plan id is returned and a broken plan address is built instead of the malformed line being reported."}
+{"function": 8, "mistake": "When the upstream remote is a URL or path rather than a configured name, the built reference name is invalid (it contains `:` or `//`), so the serving remote can never be recorded."}
+{"function": 11, "mistake": "When the path is a directory in the commit, the recursive listing is non-empty, so `git show` returns a tree listing as if it were the file's text instead of `None`."}
+{"function": 10, "mistake": "When `update-ref` fails, the failure is ignored and the remote is returned as if recorded, so a later `serving_remote` can name a different remote than the one that served the notes."}
+{"function": 4, "mistake": "With `--full-tree`, a caller that passes paths relative to a subdirectory it runs in now has them matched from the root and gets no files."}
+{"function": 7, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 9, "mistake": ""}

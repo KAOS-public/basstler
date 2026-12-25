@@ -1,0 +1,168 @@
+{"function": 35, "mistake": "When the fork's run crashed (ActionRunFailed from check_run) or a git push or fetch failed, it returns READ_FAILED (1) instead of UNAVAILABLE (3), so the skill treats it as the final answer and never falls back to another way of reading."}
+{"function": 138, "mistake": "When fetching the personal-notes branch fails for any reason, such as a network or auth error, it returns an empty string as if no file existed, so save can overwrite the user's stack.toml and lose every other setting."}
+{"function": 94, "mistake": "A failed ls-remote (network, auth, bad remote) also has empty output, so it returns None and the branch is reported as missing or not installed instead of the error being raised."}
+{"function": 52, "mistake": "A run that ended without committing a result raises ActionRunFailed, which is not an ActionUnavailable, so the command exits 1 as if the upstream read had been answered and the documented fallback on exit 3 never happens."}
+{"function": 28, "mistake": "The upstream line is appended at the end of the file, so when the personal stack.toml ends in a [table] section the key lands inside that table and the top-level upstream stays unset."}
+{"function": 147, "mistake": "A thread whose comment_ids list is empty raises IndexError at comment_identifiers[0] and fails the whole read, although deleted comments are meant to be tolerated."}
+{"function": 158, "mistake": "If one job's log cannot be read (expired, or a skipped job without a log), gh raises FetchFailed and the whole fetch aborts without printing anything already read."}
+{"function": 146, "mistake": "log_outcomes excludes only success and pending, so with failure logs on, skipped and neutral checks have their logs requested, and a skipped job's missing log fails the whole helper read."}
+{"function": 116, "mistake": "With failure_logs on, a single unreadable job log (a skipped job's or an expired one) raises GitHubCommandFailed and discards the whole report, including the checks and threads already read."}
+{"function": 17, "mistake": "When the transcript quotes a chunk twice and the later copy is truncated, the later copy overwrites the complete one in by_index and the recording is reported unreadable."}
+{"function": 27, "mistake": "The head owner's login is compared case-sensitively with fork_owner, so a remote URL with different capitalisation than the GitHub login yields a false 'no pull request' error."}
+{"function": 40, "mistake": "The login is compared case-sensitively with the configured fork owner, so a differently capitalised owner finds no pull request and nothing is read."}
+{"function": 105, "mistake": "When only a job log read fails, the except branch throws away all recorded responses and commits just an error, so the checks and review threads that were read are lost."}
+{"function": 166, "mistake": "Only the last 2000 lines are recorded, so when pytest's summary or the error annotation comes earlier, the replayed report quotes unrelated trailing lines, unlike a direct read."}
+{"function": 154, "mistake": "With failure logs on, it reads logs for skipped and neutral runs too, and a skipped job without a log makes the entire read fail."}
+{"function": 132, "mistake": "select_autoescape(['html']) matches only names ending in .html, so any existing HTML template with another suffix such as .html.j2 silently loses escaping."}
+{"function": 67, "mistake": "git commit-tree needs an author identity, so in a clone without user.name and user.email configured every install and read request fails."}
+{"function": 2, "mistake": "A single transient git fetch failure while polling raises GitCommandFailed out of the loop and ends the read, although the run is still going and time remains."}
+{"function": 39, "mistake": "Only the first statement of each body is checked, so the string docstrings after dataclass fields stay in the helper's prompt although the function promises code alone."}
+{"function": 26, "mistake": "When ls-remote fails for network or auth reasons, fetch returns None and this raises ActionNotInstalled, falsely telling the user the branch does not exist."}
+{"function": 58, "mistake": "A remote that cannot be reached is reported as MISSING, because branch.fetch returns None for a failed ls-remote as well."}
+{"function": 50, "mistake": "It writes back whatever existing() returned, so after a failed fetch of the notes branch it can push a stack.toml holding only the upstream and drop the user's other settings."}
+{"function": 37, "mistake": "The pattern matches upstream_repository in any table of the file, so a same-named key inside an unrelated [table] is deleted too."}
+{"function": 23, "mistake": "If ls-remote fails transiently, fetch returns None and an orphan commit without the existing files is built, whose push is then refused as non-fast-forward."}
+{"function": 32, "mistake": ""}
+{"function": 144, "mistake": ""}
+{"function": 18, "mistake": "When CLAUDE_CODE_SESSION_ID is unset the identifier becomes empty, no transcript is searched, and the user is wrongly told to read the helper's events first."}
+{"function": 133, "mistake": ""}
+{"function": 162, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 136, "mistake": ""}
+{"function": 150, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 149, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 120, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 148, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 161, "mistake": ""}
+{"function": 168, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 92, "mistake": "When the run itself crashed, for example while installing the package, the message still claims the Action could not read the upstream."}
+{"function": 1, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 159, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 160, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 127, "mistake": ""}
+{"function": 135, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 143, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 142, "mistake": ""}
+{"function": 163, "mistake": ""}
+{"function": 164, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 125, "mistake": ""}
+{"function": 134, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 140, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 119, "mistake": ""}
+{"function": 121, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 145, "mistake": ""}
+{"function": 126, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 151, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 131, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 137, "mistake": ""}
+{"function": 152, "mistake": ""}
+{"function": 155, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 139, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 153, "mistake": ""}
+{"function": 157, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 167, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 117, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 156, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 124, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 123, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 129, "mistake": ""}
+{"function": 165, "mistake": ""}
+{"function": 141, "mistake": ""}
+{"function": 122, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 128, "mistake": ""}
+{"function": 118, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 112, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 130, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 60, "mistake": ""}

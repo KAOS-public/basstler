@@ -1,0 +1,60 @@
+{"function": 47, "mistake": "Any event outside the six in TriggerEvent (release, pull_request_target, merge_group, issues) or an unlisted activity type raises ValueError, and a scalar `branches: main` or `types: labeled` is split into single characters."}
+{"function": 46, "mistake": "A push trigger filtered only by `tags` or `branches-ignore` has empty `branches`, so a tag-only release workflow is treated as running on every push, as is one limited to `release/*`."}
+{"function": 50, "mistake": "`exclude` entries are subtracted one for one, though a partial entry removes several combinations, and every `include` entry is added even when it only extends existing combinations, so the job count is wrong."}
+{"function": 52, "mistake": "Only `*.yml` is globbed, so a workflow named `*.yaml`, which GitHub also runs, is never checked against the budget."}
+{"function": 9, "mistake": "The guard is only a substring test, so `github.event_name != 'push' || !github.event.repository.fork || always()` passes as guarded although it still runs on fork pushes, while an equivalent condition written differently is reported."}
+{"function": 48, "mistake": "A `cancel-in-progress: ${{ ... }}` expression is stored as a non-empty string, so it always counts as true even when it evaluates to false for pull requests."}
+{"function": 8, "mistake": "When `timeout-minutes` is an expression such as `${{ matrix.timeout }}`, the value is a string and comparing it with the integer ceiling raises TypeError."}
+{"function": 4, "mistake": "A `timeout-minutes` given as an expression string is put into `max` with integers and raises TypeError, so the budget file cannot be generated."}
+{"function": 10, "mistake": "In a workflow that answers `labeled`, a first job that checks labels through `contains(github.event.pull_request.labels.*.name, ...)`, or excludes the labeled action, is falsely reported as running for any label."}
+{"function": 7, "mistake": "Only workflow-level concurrency is considered, so a workflow whose jobs each declare a `concurrency` with cancel-in-progress is falsely reported as not cancelling."}
+{"function": 49, "mistake": "`strategy.matrix` and `timeout-minutes` are taken raw, so an expression timeout is stored as a string in an `int | None` field and later breaks the numeric comparisons."}
+{"function": 57, "mistake": "A local `uses` that names a missing workflow file raises FileNotFoundError, and a workflow that calls itself recurses without end, instead of being reported as uncountable."}
+{"function": 60, "mistake": "A job with `needs` and `if: always()` still runs when the first jobs are skipped, but it is left out here, so its missing fork or label guard is never reported."}
+{"function": 51, "mistake": "`path.read_text()` uses the platform's default encoding, so a workflow with non-ASCII characters can fail to decode or be misread on a non-UTF-8 system."}
+{"function": 56, "mistake": "Jobs with mutually exclusive `if` conditions, such as one for push and one for pull_request, are all summed, so the count exceeds what any single run takes."}
+{"function": 13, "mistake": "The path is based on toolkit's own `SOURCE_TREE`, so when toolkit is installed as a package in another repository, that repository's budget is not found and the defaults are silently used."}
+{"function": 18, "mistake": "`write_text` does not create the parent directory, so writing to a repository without a `.github` directory raises FileNotFoundError."}
+{"function": 19, "mistake": "The budget is always read from and written to toolkit's `SOURCE_TREE`, so running the command from another repository writes the file into toolkit's location instead."}
+{"function": 11, "mistake": "A workflow with a run-time matrix always yields UncountableJobs, and no limit can permit it, so even a generated baseline budget still fails."}
+{"function": 14, "mistake": "Schedule, missing-timeout, cancellation, label and uncountable-job violations cannot be absorbed by the fitted limits, so the baseline can still leave existing workflows in violation."}
+{"function": 45, "mistake": "`pull_request_target` triggers are not recognised, so a workflow running on each pull-request push through that event would escape the cancellation rule."}
+{"function": 59, "mistake": "Asking for an event the workflow does not answer raises a bare StopIteration."}
+{"function": 12, "mistake": ""}
+{"function": 31, "mistake": "When the job already has an `if:`, following the advice to add another one creates a duplicate key instead of combining the conditions."}
+{"function": 17, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 43, "mistake": ""}

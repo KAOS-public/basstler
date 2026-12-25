@@ -1,0 +1,101 @@
+{"function": 63, "mistake": "When an optional earlier section is absent but a later section's text contains its heading line, that line is taken as the earlier section, the search moves past the later section's real heading, and that section is lost."}
+{"function": 3, "mistake": "The search starts at start + 1, so a field written on the item's dash line (such as `- branch: x` with `id` below it) is not found, and setting it adds a duplicate key."}
+{"function": 96, "mistake": "With is_already_made set, any existing personal-notes ref is trusted, so when the session start's fetch failed or the branch was deleted remotely, a stale commit from an earlier session is reported as just fetched."}
+{"function": 77, "mistake": "The recorded name is compared raw with the one from `git var`, which strips trailing dots and other punctuation, so a recorded name like `Sam Davis Jr.` is always reported as a mismatch."}
+{"function": 57, "mistake": "When the notes were served by the fallback upstream remote, the dispatch check still inspects the repository of the configured remote, so it reports on a repository that does not hold the workflow that was found."}
+{"function": 8, "mistake": "In a clone with no fetched notes ref, NotesFetch now asks the remotes again and raises GitCommandFailed when one is unreadable, where the step used to return None quietly."}
+{"function": 52, "mistake": "When only one of GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL is set, the message still says that both are set in this environment."}
+{"function": 13, "mistake": "latest_if_reachable also returns None when the remote is readable but has no release yet, so the note falsely says the latest release could not be read."}
+{"function": 35, "mistake": "A notes remote given as a relative path without a separator, such as `notes.git`, is taken for an unconfigured remote name, so its failed fetch is skipped and the branch is reported absent instead of unreadable."}
+{"function": 59, "mistake": "An answer cut short after GitHub processed a write is now treated as a dropped connection, so if writes are retried the comment or other write is made twice."}
+{"function": 65, "mistake": "The exemption applies whenever the saved copy already names no experiment, so a verdict whose saved copy was never valid, or is validated against its own file, is accepted without any experiment having landed."}
+{"function": 23, "mistake": "Only the base is percent-encoded while the head is appended after `...` by the caller, so a head branch with `#` or `%` in its name can still be cut short or refused."}
+{"function": 42, "mistake": "quote() accepts only str or bytes, so a caller passing a PurePosixPath as file_path, which the former f-string accepted, crashes with a TypeError."}
+{"function": 68, "mistake": "The dispatch workflow is looked for in notes from whichever remote served them, so with notes from the fallback remote the row describes the configured remote's repository, which may have no such workflow."}
+{"function": 66, "mistake": "The match has no default case, so any installation state other than CURRENT, STALE or MISSING returns None and the row is silently treated as unanswered."}
+{"function": 75, "mistake": "When some other check is unanswered and check-setup.sh runs, any plan-site repository rows it prints are added to those the Python check already found, listing repositories twice."}
+{"function": 37, "mistake": "The command now fetches through NotesFetch, which can fall back to the current branch's upstream remote, so it may read another remote's notes and drop the other repositories, or end with an uncaught GitCommandFailed when a remote is unreadable."}
+{"function": 22, "mistake": "A relative directory path without a slash, such as `notes.git`, is a valid git remote but is classified as an unknown remote name."}
+{"function": 12, "mistake": "quote() raises a TypeError when file_path is a path object rather than a string, which the former f-string accepted."}
+{"function": 15, "mistake": "A plan that is already empty, with its last items removed by an earlier save, has no landed identifiers, so whole-plan entries left in dependent plans are never released."}
+{"function": 44, "mistake": "A saved manifest that is not valid YAML or not a mapping raises while loading, so validating the corrected plan crashes instead of reporting problems."}
+{"function": 92, "mistake": "The remotes are compared as text, so when the same repository is reached as a remote name and as a URL the notes count as not from the configured remote and the site is reported missing."}
+{"function": 78, "mistake": "When the notes came from the fallback remote, lists_a_site is true but site_repository is None, so the row says no site repository was found although the hub file read names one."}
+{"function": 61, "mistake": "If printing the install command fails, check_returncode raises and the whole row becomes not checked, hiding the version mismatch that was already established."}
+{"function": 82, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 98, "mistake": ""}

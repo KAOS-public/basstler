@@ -1,0 +1,18 @@
+{"function": 17, "mistake": "The result of the fork fetch is ignored, so when it fails a stale tracking ref that equals the upstream tip yields ALREADY_CURRENT, and a fork that has diverged is pushed to anyway and then reported as merely 'still behind'."}
+{"function": 4, "mistake": "Any checked-out branch whose tip is an ancestor of the base counts as having no commits of its own, so an already merged or deliberately older branch (e.g. a release branch) is silently moved to the base tip, and a detached HEAD is reported as 'this branch' being behind."}
+{"function": 12, "mistake": "When the base is checked out in another worktree, the current branch differs, so `update-ref` moves the ref under that worktree without updating its files, which then show the upstream changes as staged reversions."}
+{"function": 1, "mistake": "When the clone has no local base branch, it is created but commits_behind stays 0, so the report says the base 'already matches'; the early returns for a diverged or refused local base also skip publishing to the fork and measuring the checked-out branch."}
+{"function": 14, "mistake": "The base comes from the configured or default UPSTREAM_BASE rather than the remote's actual default branch, so a project without an upstream whose default branch has another name (e.g. master) fetches a missing branch and is reported as unreachable."}
+{"function": 8, "mistake": "If a git command fails late in run(), for example while measuring the checked-out branch, the exception is reported as 'not synced' although the local base was already moved and the fork possibly pushed."}
+{"function": 6, "mistake": "Every fetch failure becomes a bare False, so a missing base branch or a git too old for --no-write-fetch-head is reported as an unreachable upstream, and no timeout is passed for a stalled remote that would block session start."}
+{"function": 2, "mistake": "A refused push always prints that the fork 'is still behind', which is false when the push was refused because the fork's base has commits of its own."}
+{"function": 10, "mistake": "LOCAL_UPDATE_REFUSED always blames a checkout with uncommitted changes, which is false when update-ref failed on a base that is not checked out, for example because of a ref lock."}
+{"function": 7, "mistake": "When the upstream remote has not been added, it fetches from clone_url, so a private upstream reachable only through another URL form such as SSH would be reported as unreachable."}
+{"function": 18, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 13, "mistake": ""}

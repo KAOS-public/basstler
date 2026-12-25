@@ -1,0 +1,65 @@
+{"function": 61, "mistake": "`git rebase --update-refs` leaves out merge commits and commits already upstream, so a mid-chain branch whose tip is one of these gets no update-ref line and stays at its old commit while the branches above it move."}
+{"function": 36, "mistake": "When a branch was already rebased onto the landing branch but its pull request was not yet retargeted, the old merged head is still used as work_start, so the root's own commits are replayed onto the root and can conflict."}
+{"function": 30, "mistake": "If a rebase or another git command raises midway, `_restore_local_branches_not_published` is skipped, so local branches stay moved to their published or half-restacked commits and newly created ones remain."}
+{"function": 16, "mistake": "A head branch with two open pull requests is added to the stack twice, and if one of them targets a branch stacked above it, the loop over the growing `stacked` list never ends."}
+{"function": 9, "mistake": "A local copy that is merely stale because the branch was rebased and force-pushed elsewhere is not contained in the published branch, so it is reported as unpublished local commits and blocks everything above it."}
+{"function": 5, "mistake": "A long-lived branch such as develop that was merged once and has not moved since still sits at its merged head, so it counts as landed and pull requests onto it are rebased and retargeted onto the branch it merged into."}
+{"function": 49, "mistake": "When the trunk itself has an open pull request, such as main into release, the walk continues through it and makes main the bottom of the stack, so a restack would rebase and force-push main."}
+{"function": 31, "mistake": "When switching back to the branch fails after a successful push, for example because uncommitted changes clash with the restacked files, the raise skips retargeting the landed bases and loses the whole report."}
+{"function": 64, "mistake": "The pull request is reduced to its head branch, so a closed one, one from a fork, or one sharing its head with another open pull request gives a misleading error or the stack of a different pull request."}
+{"function": 44, "mistake": "It runs while the scratch worktree still has the last rebased branch checked out, so restoring or deleting that branch can be refused by git or change it under the worktree."}
+{"function": 25, "mistake": "A branch that `--update-refs` silently did not move still equals its published commit, so it is reported as already current although it does not contain its new base."}
+{"function": 20, "mistake": "A long-lived branch that was merged into a stack branch and has not moved since is treated as landed, so all unrelated open pull requests onto it are pulled into the stack."}
+{"function": 40, "mistake": "If one retarget request fails, for example because the pull request was closed once its rebased branch became empty, the exception drops the remaining retargets and the report after the branches were already pushed."}
+{"function": 27, "mistake": "A local branch created by someone else while the rebase runs is missing from `before`, so `before[reference]` raises a KeyError, and commits made meanwhile on other branches are reset."}
+{"function": 53, "mistake": "When a branch has several open pull requests onto different bases, the first listed is taken arbitrarily, so the stack may be followed down the wrong base."}
+{"function": 59, "mistake": "Because all moved branches go in one atomic push, a single stale lease or protected branch marks every branch as refused, including independent ones that could have been published."}
+{"function": 55, "mistake": ""}
+{"function": 48, "mistake": "If checking the caller's branch out again fails after the restack, the context exit now raises where it was formerly only attempted, so all branch outcomes of the finished pass are lost."}
+{"function": 7, "mistake": "If `git worktree add` fails, the temporary directory just created is never removed, since the context manager was not yet entered."}
+{"function": 12, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 29, "mistake": "When `--repository` names a different repository than `--remote` points at, nothing checks this, so branches are fetched from and force-pushed to the remote while pull requests are read and retargeted on the other repository."}
+{"function": 14, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 43, "mistake": "A branch name with a character such as `#` or `%` is put into the REST path unescaped, so the lookup asks for a different reference and an existing branch looks deleted."}
+{"function": 34, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 50, "mistake": "`as_uri` raises a ValueError when the git runner was given a relative working directory."}
+{"function": 11, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 33, "mistake": ""}

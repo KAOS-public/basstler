@@ -1,0 +1,114 @@
+{"function": 12, "mistake": "The gap after `cd` is `\\s+`, which also matches a line break, so `cd\\nsome-program; \"${CLAUDE_PLUGIN_ROOT}/hooks/toolkit.sh\" ...` is auto-approved although the shell runs `some-program` as its own command."}
+{"function": 57, "mistake": "Arguments are separated by `\\s+`, which includes line breaks, so `toolkit.sh setup.gate\\nrm -r ~` matches as plain arguments and the second command is approved without a prompt."}
+{"function": 113, "mistake": "The pattern is now compiled with MULTILINE, so if it is applied with `match`, a multi-line condition such as `github.repository == 'o/r'\\n|| true` matches on its first line alone and the job is wrongly taken to skip forks."}
+{"function": 93, "mistake": "The new lookbehind requires `/`, `\"` or a backtick before `toolkit.sh`, so a command written bare at the start of a code-block line or after a space, such as `toolkit.sh setup.gate`, is no longer cited and a stale module there goes unreported."}
+{"function": 21, "mistake": "Whitespace between the parts may be a line break, so a multi-line command whose further lines are separate shell commands full-matches as one entry point invocation and is allowed."}
+{"function": 65, "mistake": "Only direct calls match, so a pattern function passed as a value, such as `map(re.escape, names)` or `partial(re.sub, \"a+\")`, is not reported."}
+{"function": 7, "mistake": "MULTILINE is forced on every pattern, so patterns formerly compiled without it, such as the repository pin, now let `^` and `$` match at inner line breaks and accept multi-line text they used to refuse."}
+{"function": 112, "mistake": ""}
+{"function": 91, "mistake": "It returns True for a command with a line break between `toolkit.sh` and a second command, because the full match treats the line break as ordinary argument whitespace."}
+{"function": 62, "mistake": "The opening and closing double quotes are optional independently, so a script path with only one of the two quotes is accepted although the shell then parses the rest of the line as quoted text."}
+{"function": 98, "mistake": ""}
+{"function": 63, "mistake": "An example's output line that looks like a field, such as `:param name:`, still ends the count at the field-list check, so prose after that example is not measured."}
+{"function": 76, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 74, "mistake": "The closing fence is not anchored to a line start, so a block whose content holds three backticks within a line is cut off there when the content is matched lazily."}
+{"function": 72, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 24, "mistake": ""}

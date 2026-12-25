@@ -1,0 +1,10 @@
+{"function": 4, "mistake": "When default_repository is missing, not a string or not a full owner/name (e.g. a bare name or a URL), the check returns no problem, so the plan is saved to any repository's notes and the guard is silently bypassed."}
+{"function": 6, "mistake": "When the notes remote is a local path, a proxy URL or an SSH host alias, names_a_repository either rejects a legitimate remote and blocks every save, or takes the last two path parts as an owner/name and compares against a wrong repository."}
+{"function": 2, "mistake": "When the notes remote names no repository, notes_repository raises while the arguments are still being evaluated, so the manifest is never validated and its own problems stay hidden, while the log says the manifest failed validation."}
+{"function": 10, "mistake": "When ACTIVE_NOTES_REMOTE is a mistyped or unconfigured remote name, the advice to set it to the plan repository's GitHub URL misses that the named remote does not exist."}
+{"function": 7, "mistake": "When the clone is right but default_repository is mistyped or the notes remote points at a fork, the advice to save from another checkout is wrong, as the manifest or the remote setting needs fixing."}
+{"function": 1, "mistake": "When the notes remote URL carries embedded credentials such as https://token@host/, the message prints the token in clear text to stderr."}
+{"function": 3, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 5, "mistake": ""}

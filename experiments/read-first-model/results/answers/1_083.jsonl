@@ -1,0 +1,38 @@
+{"function": 30, "mistake": "For a branch whose parent is the base branch itself, it compares with the fork's copy of the base, which `prepare` reads before any fast-forward, so when the fork lags, upstream commits already merged into the branch are listed as the branch's own."}
+{"function": 31, "mistake": "It runs `git log` and `git diff` on remote-tracking references that nothing visible in `prepare` fetches first, so in a stale or fresh checkout it summarizes old commits or fails on a missing reference."}
+{"function": 32, "mistake": "`rsplit(maxsplit=1)[0]` raises IndexError when the first 1200 characters of a long description are all whitespace, and it drops a complete last word when the cut falls exactly on a word boundary."}
+{"function": 12, "mistake": "It exports the board and immediately compares branches in git without a visible fetch, so pull requests pushed since the last fetch get outdated context or abort the whole command, reparents included."}
+{"function": 35, "mistake": "It filters only on the link-sent label, so a branch labelled `needs-resolution`, which `promote` withholds, is still handed out for summarizing and is listed again on every pass."}
+{"function": 15, "mistake": "The full report is written only after every step has finished and the board is deleted, so if a late step such as promotion or synchronization raises, the record of what was already pushed and labelled is lost."}
+{"function": 17, "mistake": "It prints \"nothing to do\" when the pass only fast-forwarded the base, cleared labels, synchronized upstream pull requests, or found landed or skipped ones, contradicting the sections below it."}
+{"function": 33, "mistake": "A `board.json` written before this change holds `check_state: null` for unreported checks, and `RollupState(None)` now raises ValueError, so commands reading that board crash."}
+{"function": 14, "mistake": "It overwrites and then deletes the shared board, so running `checks` between `board --write` and `restack` or `promote` leaves those single steps without a board."}
+{"function": 19, "mistake": "The title-only fallback link for a promotion whose body was truncated is gone, and nothing in the summary tells the developer that the prefilled body was cut."}
+{"function": 25, "mistake": "For a renamed file, `--numstat` prints `old => new` or `dir/{a => b}/file`, which is stored verbatim as `path` and so names a file that does not exist."}
+{"function": 24, "mistake": "The link-sent label is now read from the board snapshot taken at the start, so a branch whose label is cleared earlier in the same pass is skipped and gets no new link until the next pass."}
+{"function": 38, "mistake": "`NOT_REPORTED` is missing from the order, so any caller that ranks a branch's or board's verdict by its position in this list fails for a head without checks."}
+{"function": 5, "mistake": "With no open branches it prints the dangling line \"checks on 0 open branches: \" with nothing after the colon."}
+{"function": 16, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 13, "mistake": ""}

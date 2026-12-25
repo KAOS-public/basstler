@@ -1,0 +1,19 @@
+{"function": 17, "mistake": "With `--filter=blob:none` the fetch can succeed while file contents are still missing, so a network or authentication failure during the later on-demand download in `read` or `check_out_plans` crashes the build instead of returning `None` and skipping the repository."}
+{"function": 15, "mistake": "`git log` for the path covers all history, so a plan directory that was deleted and later recreated under the same name shows the old plan's creation date, and rebased commits show the rebase time because `%cI` is the committer date."}
+{"function": 10, "mistake": "`Repository.parse` now runs on every item with a pull request number, so an item whose repository value is not a plain `owner/name` string raises and aborts the page, where the old code just formatted it into a link."}
+{"function": 6, "mistake": "The pattern strips only the `<time>` element whose attributes match exactly, so any other build-dependent text on the page still changes the digest and triggers a deploy."}
+{"function": 13, "mistake": "`labeled` and `unlabeled` are left out although a merged label makes a pull request count as merged, so a pull request marked merged by label after it was closed does not start a build and the site keeps showing it as closed unmerged."}
+{"function": 3, "mistake": "The data only replaces the status class, chip label and tone, so a card the browser marks done after a merge keeps its `has-drift` class and any drift notice from the build."}
+{"function": 5, "mistake": ""}
+{"function": 11, "mistake": "The checkout now happens in the constructor, so a notes branch without a plans directory, or a failed blob download, raises while the site object is being created."}
+{"function": 12, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 2, "mistake": ""}

@@ -1,0 +1,55 @@
+{"function": 26, "mistake": "After the user turns on Pages and stores the token, nothing starts a build, so a rerun with no new notes push writes nothing, finds no successful run and keeps reporting both steps as pending."}
+{"function": 29, "mistake": "A rerun without --site-repository, which is the exact command check-setup prints, ignores the recorded site_url and falls back to <owner>/plans, so a site published elsewhere gets its dispatch workflow and hub URL repointed to the wrong repository."}
+{"function": 18, "mistake": "Only the latest run is checked, so when it is still in progress, was cancelled by the concurrency group or failed for another reason, an already completed Pages or token step is reported as left to do."}
+{"function": 28, "mistake": "The updated hub is written only to the registry and the current notes repository, so when a third repository registers or the site URL changes, the other registered repositories keep a stale copy."}
+{"function": 25, "mistake": "Any ls-remote failure, such as a network error or missing credentials for a private repository, is treated as the site repository not existing, so the user is told to create one that already exists."}
+{"function": 8, "mistake": "ls-remote --heads with a bare name also matches branches ending in /<name>, so when only feature/main exists, main is reported as existing and the following fetch of refs/heads/main fails instead of the branch being created."}
+{"function": 24, "mistake": "The current repository's notes branch name is used for every other repository, so a registry whose notes branch has a different name is read as having no hub, and a fresh hub is pushed to a new wrong branch there."}
+{"function": 21, "mistake": "The STORE_TOKEN line is prose with a gh command at its end, so pasting the promised copyable line into a shell fails."}
+{"function": 33, "mistake": "A step that uses an action has no run key, so parsing an existing workflow with a step such as actions/checkout crashes with a KeyError."}
+{"function": 43, "mistake": "An existing plan-site.yml that was edited or handwritten without a build job or the two expected inputs raises a KeyError and aborts publishing instead of being replaced."}
+{"function": 9, "mistake": "An unreachable remote or failed authentication looks the same as a missing branch and returns None, so callers go on as if the branch and its files did not exist."}
+{"function": 3, "mistake": "Every file is staged with mode 100644, so rewriting an executable file of the parent drops its executable bit, and write_text uses the locale's encoding, so non-ASCII text can crash or be stored wrongly."}
+{"function": 23, "mistake": "When the site repository does not exist yet, publishing stops before checking any file, yet the report says \"nothing to write\" although all the workflows and the hub still have to be written."}
+{"function": 36, "mistake": "A workflow with the shorthand `on: push` or `on: [push]`, or with an empty `push:` key, gives a string or list where a mapping is expected, so .get crashes with an AttributeError."}
+{"function": 5, "mistake": "The reference omits the remote, so branches of different repositories share one ref, and names such as notes and notes/alice conflict as file and directory, which makes the second fetch fail."}
+{"function": 44, "mistake": "The branch or tag reaches the template as an unquoted YAML value, so a numeric-looking tag such as 1.10 is read as the number 1.1 and the build gets the wrong toolkit version."}
+{"function": 17, "mistake": "If the Actions API call fails, for example because gh is not logged in, the exception escapes after the files were already pushed, so the user gets no report of what was written or is left to do."}
+{"function": 47, "mistake": "The notes branch name is put unquoted into a YAML flow list and used as a glob pattern, so a name with special characters such as a comma or # breaks the trigger or matches the wrong branches."}
+{"function": 11, "mistake": "Every refused push is retried as if another writer had landed first, so a permission or missing workflow-scope refusal is needlessly committed and pushed three times before the error appears."}
+{"function": 15, "mistake": "If GitHub returns the run's path with an @ref suffix, the parsed path never equals the workflow location and a successful run is not recognised."}
+{"function": 2, "mistake": "Every git show failure is returned as None, so an unreadable commit or a git error is taken for a missing file."}
+{"function": 16, "mistake": "Only the latest 20 runs of all workflows on the branch are listed, so on a branch with many other runs the plan site's successful run falls off the page and its step is reported as pending."}
+{"function": 27, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 30, "mistake": "When the notes repository is itself named plans, the default site repository is that same repository, so the site workflow is written into the project."}
+{"function": 34, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 46, "mistake": ""}

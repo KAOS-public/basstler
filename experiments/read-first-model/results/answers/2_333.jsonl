@@ -1,0 +1,2 @@
+{"function": 2, "mistake": "With git older than 2.31, `rev-parse` does not know `--path-format=absolute` and echoes it back as output, so the record path is wrong, no record is found and the notes silently resolve to origin instead of the pointed-to repository."}
+{"function": 1, "mistake": "If `claude.personalNotesRemote` is set but empty and `git_value` returns an empty string for it, the `is not None` check returns that empty remote, while the shell hooks treat it as unset and go on to the variable, the pointer and origin."}

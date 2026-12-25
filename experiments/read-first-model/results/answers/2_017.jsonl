@@ -1,0 +1,111 @@
+{"function": 2, "mistake": "It builds PlanValidator without a plan directory, so any manifest with a valid <plan-id>/<item-id> dependency is rejected with MissingPlanDirectory and the manifest tools cannot edit that plan."}
+{"function": 50, "mistake": "The other plan's manifest goes unvalidated into Plan.from_mapping, so a missing key, unknown status or empty file there raises KeyError, ValueError or TypeError and crashes the run instead of being reported as a problem."}
+{"function": 94, "mistake": "It returns any cycle in the walked graph, so a loop lying wholly inside another plan that this plan merely depends on makes this plan fail validation, although the class says that cycle is the other plan's to report."}
+{"function": 108, "mistake": "Only PlanValidationError is caught, so a referenced plan with a malformed manifest raises KeyError, ValueError or a YAML error here and aborts the whole site build instead of skipping one plan."}
+{"function": 13, "mistake": "The foreign item's depends_on entries are parsed without a string check, so a non-string entry such as a number in another plan's manifest crashes validation of this plan with AttributeError."}
+{"function": 5, "mistake": "Looking up the referenced plan can raise KeyError or ValueError when that plan's manifest is malformed, so validation crashes instead of returning a problem for the entry."}
+{"function": 63, "mistake": "Chips link to plan_url for every referenced plan, even one that failed validation and was not published, so such a chip opens a missing page."}
+{"function": 60, "mistake": "Every line matching the item-start pattern opens a block, so if wave and track entries written as '- id:' match too, they become item blocks and one sharing an item's id raises MissingStatusLineError."}
+{"function": 29, "mistake": "The id is taken as raw text, so a quoted id or one followed by a YAML comment never equals the parsed id and that merged item's status is silently left uncorrected."}
+{"function": 35, "mistake": "A merged item that has only a branch, or whose first key is not id, has no matching block, so its correction is silently dropped without any error."}
+{"function": 18, "mistake": "An entry with an empty plan half such as '/item-a' falls back to the holding plan, so a malformed reference is treated as a real edge and can yield a false cycle report."}
+{"function": 87, "mistake": "Malformed or self-plan references are still put in the graph, so an entry already reported as malformed can additionally produce a misleading cycle problem."}
+{"function": 88, "mistake": "It recurses once per step through other plans' items, so a very long cross-plan dependency chain can exceed Python's recursion limit."}
+{"function": 32, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 111, "mistake": "A manifest with an empty 'items:' key yields None, so iterating the items raises TypeError instead of reporting a validation problem."}
+{"function": 56, "mistake": "When the manifest has 'items:' with no value, get returns None rather than the empty-list default, and every caller that iterates it crashes."}
+{"function": 82, "mistake": "If both a missing identifier (None) and a string identifier occur more than once, sorted raises TypeError instead of reporting the duplicates."}
+{"function": 103, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 71, "mistake": ""}

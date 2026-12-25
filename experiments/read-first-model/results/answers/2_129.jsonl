@@ -1,0 +1,16 @@
+{"function": 11, "mistake": "When the latest dispatch run is still queued or in progress, its outcome is not SUCCESS, so right after a push a working repository is classified as RUN_FAILED or STOPPED_STARTING_BUILD and reported as needs-setup."}
+{"function": 15, "mistake": "A 404 is always read as MISSING, but GitHub also answers 404 when the credential cannot see the repository or its secrets, and when the token is an organization secret, so a repository whose dispatch works is reported as storing no token."}
+{"function": 6, "mistake": "When the registry's hub cannot be fetched or this clone has no hub file, it silently falls back to the own copy or to this repository alone, so the check can print ok for 'every repository' without having looked at the others."}
+{"function": 4, "mistake": "This clone's notes branch name is used for every repository on the hub, so a repository whose notes branch has another name is reported as never having run its dispatch; one unreadable repository also aborts the whole check and hides the others' findings."}
+{"function": 9, "mistake": "For a latest run that is still pending or was cancelled after an earlier success, it tells the user to open the 'failed run's log' and blames an expired token, lost access or a GitHub outage, although nothing failed."}
+{"function": 14, "mistake": "It reads created_at, which stays unchanged when a run is re-run, so a run re-run after the token was replaced and failing again still looks older than the token and is reported as merely waiting for the next push."}
+{"function": 16, "mistake": "The run listing is read with a raising get, so a listed repository that is deleted, renamed or inaccessible raises here and the check gives no verdict for any repository."}
+{"function": 3, "mistake": "When the only unfinished repository is another one on the hub, the advice is still to run the publication command here, which acts on this clone's repository and so does not fix the one named."}
+{"function": 5, "mistake": "It searches only the runs the listing fetched, so when the last success lies beyond that page a dispatch that used to work is reported as never having succeeded."}
+{"function": 13, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 1, "mistake": ""}

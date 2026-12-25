@@ -1,0 +1,37 @@
+{"function": 37, "mistake": "When the plugin sits in a source checkout it reports that plugin and package both run from it without checking where the package is installed from, so a failed install that left another release in place is hidden by a false message."}
+{"function": 15, "mistake": "The result of `move_branch` is ignored, so when git refuses the move after the push (branch checked out elsewhere meanwhile) the local copy silently stays on the old commits and the next restack reports it as holding unpublished commits; it also creates local branches the checkout never had."}
+{"function": 18, "mistake": "Only `GitHubUnreachableError` counts as unconfirmed, so a 502 or 504 gateway answer, after which the pull request may well exist, is reported as GitHub having refused it."}
+{"function": 3, "mistake": "The fast-forward merge does not pass `NO_OVERWRITE_IGNORED` as `move_local_base` does, so a git-ignored local file that the new base commits also contain is silently overwritten."}
+{"function": 27, "mistake": "`WHITESPACE.zero_or_more()` also matches line feeds, so the heading match runs past its own line and swallows blank lines after it, which changes the text split off around the section."}
+{"function": 4, "mistake": "Whether the branch may move is only asked before the push, so a branch another worktree checks out between this check and the publishing is pushed and reported as restacked although its local copy cannot follow."}
+{"function": 19, "mistake": "On git older than 2.38 `git branch --force` does not refuse a branch that another worktree is rebasing or bisecting, so such a branch is taken as free and is restacked and published."}
+{"function": 35, "mistake": "When the package runs from an installed wheel instead of the workspace, the root has no distributions or test support directory, so reading `namespace_package` can fail or yield directories that do not exist."}
+{"function": 6, "mistake": "A branch that merged its parent instead of being rebased has its merge commits dropped by the plain rebase, so conflict resolutions made in the merge are lost and it conflicts again or is rewritten although it was current."}
+{"function": 23, "mistake": "`find_spec(package)` is still called even when the module lies in the source directories, so a package whose `__spec__` is None raises ValueError and ends the rule instead of the source being read."}
+{"function": 30, "mistake": "An item without an id is keyed by its branch, so when one side of a merge adds an id or changes the branch, the same item is seen as one removed and another added."}
+{"function": 36, "mistake": "When the parent was force-pushed and the child still sits on its older commits, `work_start` is the parent's new published commit, so the parent's old commits are replayed as the child's own work and can conflict or be duplicated."}
+{"function": 32, "mistake": "A local copy that merely holds the pre-rebase commits of a branch restacked from another clone is not an ancestor of the published one, so it is reported as having unpublished commits and blocks everything above it."}
+{"function": 22, "mistake": ""}
+{"function": 7, "mistake": "If a token variable is set but blank, `first_set()` may still return it, so the authenticated client is chosen and sends an empty token where the old code sent none."}
+{"function": 14, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 26, "mistake": ""}

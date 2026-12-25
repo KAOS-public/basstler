@@ -1,0 +1,122 @@
+{"function": 50, "mistake": "When another plan depends on `<this-plan>/*`, that node is resolved from the saved plan in the directory rather than the items being validated, so a cycle through a newly added item is missed and one through a removed item is falsely reported."}
+{"function": 89, "mistake": "Once a verdict's experiment has landed and been dropped from depends_on, or was moved to external dependencies by a handover, the verdict names no experiment any more and every later save of the plan is refused."}
+{"function": 43, "mistake": "An item with `experiment: true` in a manifest that was not validated crashes with a TypeError in `list(True)`, and a bare string question is split into single characters."}
+{"function": 1, "mistake": "A plan with `experiment: true` crashes with a TypeError in `list(True)`, and a bare string question is split into one question per character, for instance when another plan is loaded unvalidated."}
+{"function": 12, "mistake": "A reference to another plan is resolved without checking that it is well formed, and that plan's experiment is not checked for malformedness, so a bare-string experiment there counts as valid and `experiment: true` there crashes the validation."}
+{"function": 121, "mistake": "A question of only whitespace is truthy and passes as valid, and a blank `- ` entry, which YAML reads as None, is not recognised as an empty question."}
+{"function": 119, "mistake": "An item that depends on both `<plan>/a` and `<plan>/*` of a left-out plan gets item a as an external dependency twice, and a left-out plan with no remaining items makes the dependency vanish without a trace."}
+{"function": 5, "mistake": "When two entries such as `p/a` and `p/*` cover the same item, its external dependency is added twice because the moved list is not deduplicated."}
+{"function": 53, "mistake": "The plan's own items are recorded as given, but no node is recorded for `<plan-id>/*`, so a whole-plan reference back from another plan is later filled from the outdated saved manifest."}
+{"function": 39, "mistake": "Releasing a landed experiment item removes it from the depends_on of a verdict in another plan, which leaves that verdict without an experiment and its plan invalid."}
+{"function": 116, "mistake": "When the whole plan is deferred, a dependent naming `<plan>/*` is reported once for every item of the plan, and a dependent naming both an item and the plan is reported twice for that item."}
+{"function": 118, "mistake": "An item that depends on both a deferred item and the whole deferred plan holding it is reported twice for the same deferred item."}
+{"function": 84, "mistake": "An `experiment:` key left with no value reads as None and is accepted silently, so the item is not treated as an experiment although its author marked it as one."}
+{"function": 120, "mistake": "A plan's `experiment:` key left with no value reads as None and is accepted silently, so the plan is not treated as an experiment."}
+{"function": 29, "mistake": "The check reuses UnknownManifestValue for `verdict`, which has no value enumeration, so its message may fail or list no accepted values when the verdict is not a boolean."}
+{"function": 52, "mistake": "An empty `- ` entry is read by YAML as None and is therefore reported as a question that is not text instead of as an empty question."}
+{"function": 88, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 33, "mistake": "An item depending on both `<plan>/a` and `<plan>/*` gets two parallel edges to the same item, which can distort anything that counts edges."}
+{"function": 8, "mistake": ""}
+{"function": 92, "mistake": "When several items have the same kind of problem, the same correction is repeated once per problem without saying which item it belongs to."}
+{"function": 95, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 117, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 122, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 112, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 111, "mistake": ""}

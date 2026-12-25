@@ -1,0 +1,30 @@
+{"function": 17, "mistake": "In a cloud session, pressing Enter at the printed command's prompt leaves the token empty, so `gh` falls back to the user's own login, starts the build and then stores an empty secret in every repository; a failed `gh secret set` in the loop is also hidden by a later success."}
+{"function": 21, "mistake": "When the build fails to start for a reason other than the token, such as a network error, a missing or disabled site workflow or a GitHub outage, the message still tells the user to create the token again."}
+{"function": 10, "mistake": "The printed command names no project, so when the user runs it in their own terminal outside the clone, `Path.cwd()` is taken as the project and the notes remote is not resolved or belongs to another repository."}
+{"function": 30, "mistake": "The bash fence is indented by four spaces, so Markdown shows the backticks as literal text in an indented code block, and copying the block whole takes the fence lines along with the command."}
+{"function": 16, "mistake": "The create-token step tells the user to regenerate an existing token, which at once invalidates the copy stored in every repository, without warning that dispatches fail until the store step is done."}
+{"function": 29, "mistake": "The dispatch command is now a multi-line script with an error text, and the site is taken from the first `--repo` word in it, so parsing breaks if the script gains an earlier `--repo` or an unbalanced quote."}
+{"function": 26, "mistake": "The template's new error message uses `notes_repository`, which this change does not add to the values, so unless it was already there the message names no repository or rendering fails."}
+{"function": 15, "mistake": "Repositories are deduplicated by exact name, so a hub entry that differs from the notes remote only in letter case is listed twice."}
+{"function": 8, "mistake": "`gh secret set` runs without a timeout and with its output captured, so a stalled network connection hangs the command with nothing shown."}
+{"function": 27, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 5, "mistake": ""}

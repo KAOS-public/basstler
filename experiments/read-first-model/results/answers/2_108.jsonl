@@ -1,0 +1,3 @@
+{"function": 3, "mistake": "Only landed items still present in the plan being saved are released, and one unreadable or invalid sibling manifest makes PlanManifest.from_file raise after the plan's own files were already written or deleted, so saving an unrelated plan crashes half done."}
+{"function": 2, "mistake": "When all items have landed, the plan directory is removed before release_dependents runs, so a failure while reading or writing a sibling plan leaves the plan deleted with other plans' dependencies on it still dangling and no REMOVED result returned."}
+{"function": 1, "mistake": ""}

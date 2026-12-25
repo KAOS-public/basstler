@@ -1,0 +1,20 @@
+{"function": 18, "mistake": "Before the first release it returns 0.1.0 without looking at the merged pull requests, so a release:major or release:minor label is silently ignored."}
+{"function": 6, "mistake": "When a run pushed the tag but failed to create the GitHub release, a rerun finds HEAD already tagged and reports nothing to release, so the GitHub release is never published."}
+{"function": 11, "mistake": "With no release tag yet it returns the whole first-parent history, so the workflow makes one API call per commit ever made and can hit the rate limit or the job timeout."}
+{"function": 15, "mistake": "It keeps every pull request GitHub associates with a commit without checking that it was merged into main, so the release:major label of an open or differently targeted pull request can raise the release."}
+{"function": 9, "mistake": "It only sees tags contained in HEAD, so when a higher release tag sits on a commit outside main's history, the next version can collide with an existing tag or be lower than the one installs pick."}
+{"function": 14, "mistake": "When HEAD is already contained in a release tag, it says \"Nothing changed since the latest release\", which is false if that release was made by a later merge or its publishing failed."}
+{"function": 10, "mistake": ""}
+{"function": 12, "mistake": "A label that differs in case or is mistyped, such as Release:Major, silently falls back to a patch, so a breaking change is released as a patch."}
+{"function": 3, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 17, "mistake": ""}

@@ -1,0 +1,46 @@
+{"function": 46, "mistake": "When the run is left, `program.kill()` ends only the direct uv or Python process, so programs it started, such as Playwright's node download or apt-get, keep running after the run has ended."}
+{"function": 23, "mistake": "Malformed answers that raise other `HTTPException`s, such as `LineTooLong` or too many headers, are no longer caught, so they escape as a raw traceback instead of being handled as a failed request."}
+{"function": 21, "mistake": "One malformed entry in the hub file's repositories makes `Repository.parse` raise, so the entire hub file fails to load instead of only that entry failing where it is used."}
+{"function": 17, "mistake": "If the listing attempt reports a missing branch through a non-zero exit status, `raise_if_failed` raises for a branch not yet published instead of returning False."}
+{"function": 22, "mistake": "Environments are synced while an earlier suite's tests run in the same checkout, so a sync that rewrites shared files such as the lock file can disturb those running tests."}
+{"function": 33, "mistake": ""}
+{"function": 32, "mistake": "When several suites share a distribution, the single install's whole output is printed again for each of them, as if it had been installed each time."}
+{"function": 34, "mistake": "Loading now parses every listed name, so a hub file with one malformed repository name raises even for commands that only need the site address or the notes branch."}
+{"function": 25, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 30, "mistake": "When discovery and the hub file spell a repository differently, the discovered spelling comes first and wins, so the built page addresses differ from the hub file's spelling."}
+{"function": 7, "mistake": ""}
+{"function": 8, "mistake": "Registering a name that is not a valid `owner/repo` now raises from `Repository.parse` instead of returning a result."}
+{"function": 10, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 42, "mistake": ""}

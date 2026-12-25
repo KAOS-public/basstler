@@ -1,0 +1,8 @@
+{"function": 6, "mistake": "When the upstream's pull requests cannot be listed (no token access, rate limit, 404), the GitHubRequestFailed from open_pull_requests() is not caught, so an optional lookup aborts the whole plan site build instead of returning no matches."}
+{"function": 7, "mistake": "When the fork pull request is a draft and its branch already has an open upstream pull request, BranchStatus.derive may let draft win over in_review, so the status is not IN_REVIEW and the other blockers still show."}
+{"function": 2, "mistake": "The head repository is compared case-sensitively with the given name, so a fork written in the plan with different capitalisation than GitHub returns matches none of its upstream pull requests."}
+{"function": 1, "mistake": "The upstream listing is called without handling a failure, so one fork with an unreadable upstream stops the loop and loses the live state of all remaining references instead of being recorded in read_failures."}
+{"function": 3, "mistake": "The early return depends only on status being IN_REVIEW, so a branch with an open upstream pull request whose status is derived as draft still lists the withheld and checks-failed blockers."}
+{"function": 4, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 8, "mistake": ""}

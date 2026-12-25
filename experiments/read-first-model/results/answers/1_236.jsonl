@@ -1,0 +1,1 @@
+{"function": 1, "mistake": "If top_level_section ends the items section at the next top-level key or end of file, trailing blank lines and comments that introduce the following section are still counted in the last item's block, so replacing or removing that last item would also delete them."}

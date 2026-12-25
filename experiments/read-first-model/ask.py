@@ -58,22 +58,15 @@ class Question(StoredRecord):
             for line in text.splitlines()
             if line.startswith("{")
         ]
-        known = {it.function: it for it in reversed(lines)}
-        numbers = dict.fromkeys(it.function for it in lines)
-        left_out = [it for it in self.numbers if it not in numbers]
+        listed = range(1, len(self.positions) + 1)
+        said = {it: "" for it in listed} | {
+            it.function: it.mistake for it in reversed(lines)
+        }
         return [
-            RankedFunction(
-                function=self.positions[it - 1],
-                mistake=known[it].mistake if it in known else "",
-            )
-            for it in (*numbers, *left_out)
-            if it in self.numbers
+            RankedFunction(function=self.positions[it - 1], mistake=said[it])
+            for it in dict.fromkeys((*(it.function for it in lines), *listed))
+            if it in listed
         ]
-
-    @property
-    def numbers(self) -> range:
-        """:return: The numbers the functions have in the list."""
-        return range(1, len(self.positions) + 1)
 
 
 class RankedFunction(ValidatedJSONModel):

@@ -1,0 +1,101 @@
+{"function": 53, "mistake": "When the session start's own fetch failed but an older fetched reference is still in the clone, is_already_made makes read() return those stale notes as just fetched, so a deleted branch or unreachable remote is reported as fine."}
+{"function": 56, "mistake": "The recorded name is taken raw from git config, while git strips leading and trailing characters such as '.' or ',' from an author, so a recorded 'John Doe Jr.' never equals the identity in force and is always reported as a mismatch."}
+{"function": 82, "mistake": "When only one of GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL is set, the note still says both are set, and blames them even if the differing half comes from a git config file."}
+{"function": 12, "mistake": "When an optional earlier section is absent and a later section's text holds its heading, that line is taken as the earlier section and the search moves past the later section's real heading, so that section is lost."}
+{"function": 93, "mistake": "The search starts at start + 1, so a field written on the item's dash line (such as '- branch: x' before the id) is not found and set_item_fields inserts a duplicate key."}
+{"function": 20, "mistake": "Only the base is percent-encoded, while the head that callers append after '...' stays raw, so comparing a head branch with '#', '%' or non-ASCII characters is still cut short or fails."}
+{"function": 75, "mistake": "latest_if_reachable also returns None when the remote was read but has no release yet, so the row falsely says the latest release could not be read from that address."}
+{"function": 95, "mistake": "When the plan is validated in place in the plan directory, the saved copy is the plan itself, so a verdict that never named an experiment excuses itself and is never reported."}
+{"function": 11, "mistake": "If the first request's cursors mapping has no entry for a connection that comes back empty with a null end cursor while another has more pages, cursors[variable] raises KeyError."}
+{"function": 29, "mistake": "When the notes were served by the checked out branch's upstream remote, the check still inspects the configured remote's repository, which lacks the branch, and so reports a missing token or runs for the wrong repository."}
+{"function": 21, "mistake": "quote() accepts only str or bytes, so a caller passing the file path as a Path object, which the former f-string accepted, now gets a TypeError."}
+{"function": 18, "mistake": "quote(file_path) raises TypeError when a caller passes a Path object, which the former f-string accepted."}
+{"function": 84, "mistake": "The raw recorded identity is compared with the one git has cleaned, so a recorded name ending in a period is reported as differing although commits are authored from exactly that setting."}
+{"function": 49, "mistake": ""}
+{"function": 36, "mistake": "If the dispatch workflow is on notes served by the fallback upstream remote, the check goes on to judge the configured remote's repository, which does not hold that workflow."}
+{"function": 47, "mistake": "The shared listing is keyed by a git runner in Path.cwd(), while the setup rows use the project root, so when the two differ the releases are listed twice in one session start."}
+{"function": 32, "mistake": "Repositories are compared as written, so a hub file spelling the notes repository in another letter case lists it as another repository and fetches the registry needlessly."}
+{"function": 30, "mistake": "The notes are fetched before the notes remote is resolved, so an unusable remote ends in a raw git failure instead of the intended NotesRepositoryUnresolvedError."}
+{"function": 8, "mistake": "Catching every HTTPException also catches permanent errors such as InvalidURL, which are then treated as a dropped connection and retried."}
+{"function": 60, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 86, "mistake": "has_fetched_notes=True is passed even when the session start's fetch failed, so the verdict can rest on notes left from an earlier session."}
+{"function": 92, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 81, "mistake": ""}

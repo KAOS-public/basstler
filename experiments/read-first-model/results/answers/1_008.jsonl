@@ -1,0 +1,10 @@
+{"function": 10, "mistake": "`git add --all` honours ignore rules, so a new notes file matched by a .gitignore or global exclude (likely for CLAUDE.local.md) is silently skipped, and the write returns UNCHANGED while the content is lost with the scratch worktree."}
+{"function": 7, "mistake": "Any fetch failure, such as a network or authentication error, counts as the branch being absent, so it falls through to another remote, where notes may then be pushed, or raises NotesBranchMissingError although the branch exists."}
+{"function": 8, "mistake": "If `git worktree add` fails, the exception leaves `__enter__`, so `__exit__` never runs and the temporary directory made by mkdtemp is leaked."}
+{"function": 6, "mistake": "Splitting the abbreviated upstream at the first slash gives a wrong remote when the remote's name contains a slash, or when the upstream is a local branch, where `main` is returned as if it were a remote."}
+{"function": 1, "mistake": "It says the branch \"doesn't exist yet\" even when every fetch failed because of network, credentials or a wrong remote URL, which misleads the user."}
+{"function": 9, "mistake": "When `git worktree remove` fails, the failure is ignored and the directory is deleted anyway without `git worktree prune`, leaving a stale worktree registration in the clone."}
+{"function": 2, "mistake": "It advises running the branch creation script even when the branch exists and only the fetch failed, for example when offline."}
+{"function": 5, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 4, "mistake": ""}

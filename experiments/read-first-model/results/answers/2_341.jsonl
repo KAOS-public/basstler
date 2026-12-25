@@ -1,0 +1,8 @@
+{"function": 6, "mistake": "A changed Markdown file inside a distribution, such as its README, is never treated as prose, because the suffix is only checked when there is no owner, so it triggers the Windows tests of that distribution and all its dependents although prose alone should select none."}
+{"function": 8, "mistake": "The node is looked up with `is` instead of `==`, so if the dependency graph holds an equal but separately built Distribution object, `next` without a default raises StopIteration and the selection crashes."}
+{"function": 7, "mistake": "It takes each line of plain `git diff --name-only` literally, so a file moved from one distribution to another is listed only under its new path and the old distribution and its dependents are not tested."}
+{"function": 2, "mistake": "Only a literal string as the first argument matches, so a test calling `setenv(OperatingSystemVariable.HOME, ...)` or `setitem(os.environ, \"HOME\", ...)` moves the home directory without being flagged."}
+{"function": 1, "mistake": "It reports every `setenv(\"HOME\", ...)`, including in tests that also set USERPROFILE or set HOME only for a bash subprocess, where the message that the home is ignored and Path.home should be patched is wrong."}
+{"function": 4, "mistake": "It pairs declarations with package_directories purely by position, so if the two are ordered differently each distribution is mapped to another one's directory and the wrong tests are selected."}
+{"function": 5, "mistake": "The result follows the order of the workspace's declarations and is never sorted, so the promised name order is wrong whenever the declarations are not already sorted by name."}
+{"function": 3, "mistake": ""}

@@ -1,0 +1,9 @@
+{"function": 5, "mistake": "Every failure gets the same remedy, so a network error, a missing workflow file (404) or a disabled workflow tells a cloud session to attach the repository and a local one to run gh auth login, although neither fixes it."}
+{"function": 6, "mistake": "When no GitHub credential can be found or the notes branch cannot be read, an exception raised by resolving the location, reading the recorded site or the REST client would escape as a traceback, so the user never sees the login or attach instructions and the promised exit code 0 is not returned."}
+{"function": 3, "mistake": "If the repository read succeeds but its body is empty or not the expected JSON object, for example a proxy's answer, indexing `read.body` with `default_branch` raises although the method promises never to raise."}
+{"function": 7, "mistake": "The token is now limited to the site repository with Actions write only, so if a workflow uses the same stored token to read private notes repositories, its checkout is refused and the site build fails."}
+{"function": 8, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 2, "mistake": ""}

@@ -1,0 +1,31 @@
+{"function": 27, "mistake": "When the default branch refuses the push and toolkit/plan-site-merge does not exist yet, the workflow is committed on that missing branch's empty tip rather than on the default branch's, so the new branch shares no history with the default branch and GitHub refuses the pull request; an unreachable remote also makes default_branch_of return None, which crashes attempt_write."}
+{"function": 19, "mistake": "When GitHub refuses the pull request because the head branch has no history in common with the base, the fallback gives a gh pr create line and compare page that fail for the same reason, and the line ends in the prose ', then merge it', so it cannot be pasted as a command."}
+{"function": 11, "mistake": "A connection cut off while the body is read raises http.client.IncompleteRead, which is not an OSError and so escapes as a raw error instead of GitHubUnreachableError, and opener.open has no timeout, so a silent server hangs the command."}
+{"function": 29, "mistake": "The merge template keeps the workflow-level concurrency group with cancel-in-progress, so a pull request closed without merging right after a merge cancels the merge's running dispatch and then skips its own job, and no build starts."}
+{"function": 20, "mistake": "The line always passes --merge, so it fails in a repository that disallows merge commits or requires linear history, which is likely for a protected default branch that refused the push."}
+{"function": 24, "mistake": "The merge workflow is written and its repository read before the pending steps are gathered, so a failing GitHub read or refused fallback push there aborts publishing and the user never sees the report of what was written or the Pages and token steps."}
+{"function": 14, "mistake": "Every failed push is retried and then returned as a refusal without telling a protected branch from a network or authentication failure, so a transient failure sends the caller to the pull request fallback."}
+{"function": 25, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 1, "mistake": "A pin written as `${{ github.repository == 'owner/name' }}` or with the operands swapped does not match, so a job that does skip forks is reported as unguarded."}
+{"function": 18, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 5, "mistake": ""}

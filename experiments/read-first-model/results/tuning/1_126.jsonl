@@ -1,0 +1,55 @@
+{"function": 4, "mistake": "A hunk that only deletes lines has the header `+N,0` and adds no line numbers, so a commit that just removes a docstring touches nothing and the missing docstring is not reported."}
+{"function": 21, "mistake": "A prose line that starts with a role such as ``:class:`Foo` ...`` matches FIELD_LIST_ITEM, so counting stops there and an overlong docstring passes the check."}
+{"function": 9, "mistake": "Only `override` is exempt, so `@overload` stubs, property setters and nested helper functions are all reported as having no docstring."}
+{"function": 11, "mistake": "Only `ast.AnnAssign` is examined, so undocumented enum members and other unannotated class attributes are never reported although the rule demands a docstring on every field."}
+{"function": 22, "mistake": "Comment lines are joined by line number alone, so adjacent comments at different indentation, belonging to different code blocks, are merged and falsely reported as one overlong block."}
+{"function": 6, "mistake": "With nothing staged, as in `pre-commit run --all-files` in CI, or with `--all-lines` but no paths, it checks nothing and still returns SUCCESS."}
+{"function": 5, "mistake": "Line numbers come from the staged diff but the checkers read the working-tree file, so when run outside pre-commit on a partly staged file, violations are matched to the wrong lines."}
+{"function": 19, "mistake": "Only direct children of a module or class body are inspected, so attribute docstrings below assignments inside an `if` or `try` block are never measured."}
+{"function": 24, "mistake": "`path.read_text()` uses the locale's encoding, so a UTF-8 source with non-ASCII text can crash or be misread on a system whose default is not UTF-8."}
+{"function": 32, "mistake": "For a section declared in a package's `__init__.py` it returns `package.py`, a file that does not exist."}
+{"function": 8, "mistake": "For the `GROUP` member it returns `toolkit code-rules code-rules`, which is not a valid command."}
+{"function": 28, "mistake": "`Section.__subclasses__()` lists only direct subclasses that are already imported, so a nested section in a module not yet imported is silently left out."}
+{"function": 10, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 55, "mistake": ""}

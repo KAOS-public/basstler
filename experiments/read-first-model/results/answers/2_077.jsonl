@@ -1,0 +1,54 @@
+{"function": 50, "mistake": "Unlike promotion_order it does not exclude branches where needs_resolution is true, so a conflicted branch with red checks is listed as withheld for failing checks as well as for conflict, although fixing the checks would not make it promotable."}
+{"function": 54, "mistake": "Everything between the heading and the next heading is discarded, so text or a session link footer that someone added below the generated link is deleted when the section is rewritten or dropped; an otherwise empty description also gets leading blank lines."}
+{"function": 34, "mistake": "The heading is found by plain substring, so '### Upstream pull request', '## Upstream pull requests' or a mention in prose or a code block is taken as the section, and the description is cut and rewritten at the wrong place."}
+{"function": 52, "mistake": "When one fork branch has two open upstream pull requests (for example against different bases), the later record silently overwrites the earlier one, so the link and number point at whichever happens to be listed last."}
+{"function": 14, "mistake": "Branches whose status is MERGED are skipped, so a landed branch whose fork pull request is still open keeps a stale in-review label and upstream link that are never removed."}
+{"function": 27, "mistake": "The verdict is read for the head commit at export time, so after the pass restacks and pushes a new head, promotion still acts on the old commit's checks."}
+{"function": 44, "mistake": "Synchronization runs last with no protection, so one failed GitHub write there aborts the pass after restack and promotion have already changed things, and the report of that work is lost."}
+{"function": 53, "mistake": "Checks are fetched for every pull request, including ones the pass will skip because their head is in another or a deleted repository, so a failed read for one such commit aborts the whole board export."}
+{"function": 30, "mistake": "A board.json written before this change still has the 'ci' key, so cls(**entry) crashes with a TypeError instead of asking for a new export."}
+{"function": 17, "mistake": "Only failed checks withhold a branch, so one whose checks are still pending is offered for promotion and may turn red right afterwards."}
+{"function": 25, "mistake": "Only Markdown link targets are recognised, so a section holding a bare URL reads as no link, and a stale one is never removed when no upstream pull request is open."}
+{"function": 43, "mistake": "The repository name is compared case-sensitively, so a fork remote URL whose case differs from GitHub's full_name makes every branch look not under review."}
+{"function": 32, "mistake": "When link is None and the section exists without a Markdown link, it is judged in step, so the stale upstream heading stays in the description."}
+{"function": 15, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 19, "mistake": "It uses withheld_by_failing_checks, so a branch still withheld for a conflict appears under both headings although it is documented as promotable but for its checks."}
+{"function": 5, "mistake": "A branch that needs conflict resolution and also has failed checks is printed in both withheld lines."}
+{"function": 20, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 11, "mistake": ""}

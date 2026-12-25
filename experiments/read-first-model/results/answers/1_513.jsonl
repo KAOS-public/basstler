@@ -1,0 +1,24 @@
+{"function": 17, "mistake": "strace pads short calls to a column before the `=`, so `chdir(\"/tmp\")          = 0`, `fchdir(3</x>)` or `vfork()` do not contain `\") = \"`, and their arguments become empty and their result garbage, losing the path, directory change or new process."}
+{"function": 22, "mistake": "`git check-ignore` exits fatally on a path beyond a symbolic link (such as `.venv/lib64/...`) and its status is never checked, so the remaining ignored paths are reported as repository paths; without `-z`, quoted non-ASCII names also fail to match."}
+{"function": 16, "mistake": "When a child runs and changes directory before the parent's `clone` return is written, the late result line moves the child back to the parent's directory, so its later relative paths are placed wrongly."}
+{"function": 24, "mistake": "The pipe's writing end is passed on through strace to the traced program and everything it starts, so a background process a suite leaves running keeps the trace open and the read loop hangs after pytest has finished."}
+{"function": 12, "mistake": "The descriptor's directory is returned as strace escapes it, unlike `path_text`, so relative paths under a directory with non-ASCII or special characters are joined to a wrong path."}
+{"function": 19, "mistake": "`normpath` removes `..` textually, so a path going through a symlinked directory and then `..` is recorded as a different file from the one actually read, or is wrongly kept or dropped at the root's boundary."}
+{"function": 10, "mistake": "Only the first quoted argument is read, so for calls with two paths such as `rename`, `link` or `symlink` the second path is never recorded, and for `symlink` the target text is taken as the path looked up."}
+{"function": 18, "mistake": "Paths that waited for a directory are all placed in the one now given, even when the process made a relative `chdir` in between that could not be applied, so they land in the wrong directory."}
+{"function": 23, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 1, "mistake": ""}

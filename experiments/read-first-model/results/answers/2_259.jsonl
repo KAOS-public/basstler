@@ -1,0 +1,5 @@
+{"function": 5, "mistake": "For a pull request with more than 100 files, `replace(request, cursor=...)` passes field names to a model whose fields are aliased `pullRequestId` and `after`, so unless the model also accepts field names, fetching the second page crashes or loses the cursor."}
+{"function": 3, "mistake": "The head commit is only checked while listing, so a push that lands during the marking loop still leaves files marked viewed at an untriaged commit, or stops the run halfway with \"Filepath must be part of pull request\"."}
+{"function": 4, "mistake": "When GitHub answers without errors but with null data, `answer.data or {}` reports success with an empty dict, so the listing query then crashes with a validation error on the missing `node` instead of reporting a refusal."}
+{"function": 1, "mistake": "If the triaged commit comes from a stale or unpushed local checkout, running mark-viewed again triages the same commit and fails the same way, so the advice does not help."}
+{"function": 2, "mistake": ""}

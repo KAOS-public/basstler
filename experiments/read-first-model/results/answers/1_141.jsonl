@@ -1,0 +1,19 @@
+{"function": 9, "mistake": "The fetch now leaves out file contents, so checking out plans or reading a file downloads them later; if that download fails, the error comes after the `fetched.succeeded` check and can abort the build instead of skipping the repository with a warning."}
+{"function": 10, "mistake": "The log is limited to the plan's current directory without following renames, so a renamed or moved plan shows the date of the move as its creation date, and a plan deleted and later recreated under the same name shows the old plan's date."}
+{"function": 18, "mistake": "The page counts a pull request with the merged label as merged, but `labeled` and `unlabeled` are not among the activities, so adding that label to an already closed pull request starts no build and the site keeps showing it as closed unmerged."}
+{"function": 11, "mistake": "`Repository.parse` now runs on every item with a pull request number, so an item whose repository text is not a valid owner/name can raise and abort the build, where before it only gave a bad link."}
+{"function": 14, "mistake": "If any `ChipTone` has an empty value or one with several classes, the script's `classList.remove(tone)` throws, so the live state is not shown and the page falsely says GitHub refused the check."}
+{"function": 17, "mistake": "The next steps and overview are rendered only from build-time states and carry no live markers, so after the browser marks an item done they can still list it as open work, contradicting its card and the counts."}
+{"function": 3, "mistake": "`check_out_plans` now runs in the constructor, so a failed checkout or a notes branch without a plans directory raises while the site object is being created."}
+{"function": 7, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 4, "mistake": ""}

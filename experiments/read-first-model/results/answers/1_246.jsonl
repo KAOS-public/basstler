@@ -1,0 +1,8 @@
+{"function": 4, "mistake": "When listing the upstream's open pull requests fails (no access, rate limit, API error), the GitHubRequestFailed is not caught here or in the caller, so the whole plan site build crashes instead of returning no upstream pull requests."}
+{"function": 6, "mistake": "The lookup uses the plan item's `branch` rather than the head branch of the fetched pull request record, so an item whose branch is unset or differs from the real head is not recognised as in review and still shows the wrong blockers."}
+{"function": 3, "mistake": "An error raised while listing the upstream's pull requests is not recorded in `read_failures` but aborts the loop, so one unreadable upstream loses the live state of all remaining references."}
+{"function": 7, "mistake": "The early return depends on the status being IN_REVIEW, so if `BranchStatus.derive` ranks draft first, a draft fork pull request with an open upstream pull request still lists the draft, withheld and checks blockers."}
+{"function": 1, "mistake": "One upstream pull request with a missing head field, for example from a deleted fork, raises MissingPullRequestFieldError and discards the matches for all other branches, even though that record is unrelated to the repository."}
+{"function": 5, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 2, "mistake": ""}

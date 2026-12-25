@@ -1,0 +1,5 @@
+{"function": 2, "mistake": "The marker is hardcoded as leading whitespace plus \"- \" and the field indent is taken from the first non-blank following line, so when an item's second line is a comment or a nested/continuation line at another depth, or the items use \"-   id:\", the returned marker and field indent do not match the real fields and the written block no longer parses."}
+{"function": 3, "mistake": "The indentation is read only from the manifest's first item while the new block is appended after the last one, so in a manifest whose first item is laid out unusually (e.g. a comment as its second line) the new item gets a wrong indent and the manifest stops parsing."}
+{"function": 4, "mistake": "When the patched item's first line after \"- id:\" is a comment or otherwise not at field depth, the new or replaced field is written at that wrong indent and breaks the item's mapping."}
+{"function": 1, "mistake": "A double-quoted value containing a double quote or a backslash is written unescaped between the quotes, which yields invalid or altered YAML."}
+{"function": 5, "mistake": ""}

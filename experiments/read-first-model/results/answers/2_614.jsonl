@@ -1,0 +1,31 @@
+{"function": 12, "mistake": "The value of a credential parameter may contain a single quote, so for `curl 'https://host/x?token=abc'` the closing quote is redacted with the token and the shown command is left with an unbalanced quote."}
+{"function": 7, "mistake": "When a known credential is the password of an address without a scheme (`user:SECRET@host:path`), it is replaced first and the user pattern may no longer match the placeholder, so stripping the placeholder and `@` leaves `user:host:path`, which names the wrong host."}
+{"function": 21, "mistake": "The still-conflicting check runs before the gone-parent check, so a labelled branch that is both dirty and has a gone base is withheld as merely conflicted, and neither its owner nor the caller of a subtree pass is told that the base is gone."}
+{"function": 1, "mistake": "Any positional 'utf-8' literal now counts as the encoding, so in `path.write_text('utf-8')` or `open('utf-8')` the content or file name is taken for the encoding argument and the call is treated as naming UTF-8."}
+{"function": 27, "mistake": "Any old comment naming the same gone base counts, so a branch that was fixed, lost that base again and was labelled anew, for example for a conflict, is withheld without its owner being told of the new loss."}
+{"function": 28, "mistake": "Every attribute call named `open` is taken for `Path.open`, so `io.open(path, 'r', -1)` or `gzip.open(path, 'rt', 9)`, whose third argument is the buffering or compression level, counts as naming its encoding and is missed."}
+{"function": 5, "mistake": "Only `console_scripts` is left out of the installed entry points, so a distribution declaring `[project.gui-scripts]` never equals its declaration and is reported as outdated and reinstalled at every session start."}
+{"function": 25, "mistake": "While another worktree is in the middle of rebasing the base branch, git lists it as detached, so no holder is found and `update-ref` moves the branch underneath the running rebase."}
+{"function": 23, "mistake": "The lookup compares `distribution_name` with keys made from the raw project specifier, so if a project's name is spelled differently from the requirement (case, `_` or `-`), its outdated entry points go unnoticed."}
+{"function": 6, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 24, "mistake": "A call that passes `None` as its positional encoding, such as `path.read_text(None)`, is skipped as if it named one, although it still reads with the locale's encoding."}
+{"function": 11, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 29, "mistake": ""}

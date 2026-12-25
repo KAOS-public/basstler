@@ -1,0 +1,8 @@
+{"function": 1, "mistake": "When a read fails with a dropped connection or a timeout instead of a 5xx status, it is not asked again, so a brief network fault can still crash the site build."}
+{"function": 5, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 2, "mistake": ""}

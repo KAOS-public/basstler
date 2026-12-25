@@ -1,0 +1,20 @@
+{"function": 18, "mistake": "When a run pushes the tag but `gh release create` then fails, a re-run finds HEAD already tagged and returns None, so the GitHub release for that tag is never published."}
+{"function": 17, "mistake": "Before any release exists the range is plain `HEAD`, so it lists the entire first-parent history and the workflow makes one API call per commit, although `plan` ignores the labels in that case."}
+{"function": 8, "mistake": "Every pull request in GitHub's response is kept without checking that it was merged into main, so an associated pull request that was never merged there but is labelled `release:major` would raise the released part."}
+{"function": 16, "mistake": "Any release tag containing HEAD counts, so a re-run after the tag was pushed but publishing failed reports the commit as released and the missing GitHub release is never made."}
+{"function": 20, "mistake": "Only `MalformedVersion` is caught, so a missing or invalid `--pull-requests` file ends the command with a raw traceback instead of a clean error and exit code."}
+{"function": 15, "mistake": "Only tags merged into HEAD are considered, so if a higher release tag sits on a commit outside HEAD's history, the next computed version can be a tag that already exists and `git tag` fails."}
+{"function": 4, "mistake": "A mistyped or differently cased release label such as `release:Major` silently maps to the patch, so a breaking change is released as a patch with no warning."}
+{"function": 9, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}

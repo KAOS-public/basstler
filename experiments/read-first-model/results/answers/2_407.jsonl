@@ -1,0 +1,86 @@
+{"function": 70, "mistake": "The report is posted uncapped, so when many failure logs or long threads push it past GitHub's 65,536-character comment limit, the write is refused, the run fails and the mirror keeps its old content."}
+{"function": 20, "mistake": "Only ActionUnavailable and GitCommandFailed are caught, so a branch with no open pull request (ForkPullRequestNotFound), a GitHubRequestFailed or another UpstreamReadError ends in a traceback instead of the clean error message."}
+{"function": 54, "mistake": "A failed fetch (ref lock held, dropped connection) returns None just like a missing branch, so the refresh command falsely reports that the mirror is not installed and tells the user to install it."}
+{"function": 8, "mistake": "The oldest comment opening with the marker is taken whoever wrote it, so a marker comment pasted by another user is read as the mirror, or is chosen for an edit the run's token may be refused."}
+{"function": 5, "mistake": "The first 40 annotations are kept in listed order whatever their level, so a job with many warnings or notices has the actual failure annotation cut from the excerpt."}
+{"function": 7, "mistake": "A number that does not exist on the fork is returned unchecked instead of raising ForkPullRequestNotFound, so refresh pushes a branch and reports success for a run that then fails with a 404."}
+{"function": 31, "mistake": "When installed_commit returns None because the fetch failed temporarily, it raises MirrorNotInstalled and sends the user to reinstall a mirror that is already installed."}
+{"function": 83, "mistake": "When the optional upstream token is expired or lacks access, the annotations are read with that same bad token and are refused too, although the runner's own token could have read them."}
+{"function": 65, "mistake": "Only the first page of 50 annotations is read, so on a check run with more, failure annotations on later pages are silently missed."}
+{"function": 11, "mistake": "Indexing branches_by_name raises KeyError and loses the whole summary if a refreshed pull request's branch is not among the branches the summary holds."}
+{"function": 36, "mistake": "If restack returns a lazy iterator, tuple(restacked) exhausts it before the refresh selection reads it, so no upstream review refresh is ever requested."}
+{"function": 19, "mistake": "An annotation message spanning several lines is inserted unchanged, so the promised single line becomes many and the 40-line excerpt limit is bypassed."}
+{"function": 25, "mistake": "Every non-zero gh exit, including a network error, rate limit or server failure, is treated as a refused log, so the report falsely says the log is not readable here."}
+{"function": 3, "mistake": "commit_refresh is not guarded like the push is, so a git failure while committing one refresh raises and ends the maintenance pass before its report is written."}
+{"function": 68, "mistake": "When GitHub takes longer than 20 seconds to queue the run, it raises ActionRunNotStarted and the user is told Actions are off although the run starts shortly after."}
+{"function": 37, "mistake": "An annotation or log line containing a triple backtick closes the code fence early, so the rest of the excerpt and report renders garbled in the mirrored comment."}
+{"function": 71, "mistake": "When no comment exists because the mirror is not installed or its run failed, it still exits successfully, saying the branch was never contributed or no refresh has run."}
+{"function": 10, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 45, "mistake": "Two refreshes of the same pull request within one second can produce an identical commit hash, so the second push changes nothing and starts no new run."}
+{"function": 82, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 64, "mistake": "Two runs or posts that both find no comment each create one, leaving a duplicate that is never updated again."}
+{"function": 22, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 49, "mistake": "Only GitCommandFailed is still caught, so an UpstreamReadError raised while the run command answers a request now ends in a traceback instead of a logged error."}
+{"function": 58, "mistake": "The page size is fixed at 50 although GitHub allows 100 per page, so annotations 51 to 100 are left out of the single page that is read."}
+{"function": 48, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 23, "mistake": "It says the remote has no Action branch carrying the mirror workflow even when the branch is there and only the fetch failed."}
+{"function": 16, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 30, "mistake": ""}

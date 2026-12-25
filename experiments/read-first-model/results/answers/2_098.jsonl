@@ -1,0 +1,51 @@
+{"function": 14, "mistake": "When an item's id line is quoted, commented or not first in its block, `item_block_named` returns None although YAML sees the item, so a deletion crashes unpacking `None` in `with_lines_replaced` and an edit is treated as a removal or appended as a duplicate; a block copied from a session file with different item indentation also breaks the latest YAML."}
+{"function": 49, "mistake": "When the save lands the plan's last open item, `save-plan.sh` removes the plan, so reloading it here fails and a successful save is reported as an error; another writer editing the same part right after the push also gives a false 'not written'."}
+{"function": 45, "mistake": "Two session items with the same id collapse into the last one, so the merge silently drops one before the validator can report the duplicate, and an item without an id crashes with a KeyError instead of a validation message."}
+{"function": 22, "mistake": "A section's line range runs up to the next key, so comments and blank lines ahead of the following key are copied or deleted with it, overwriting another writer's comments there, and a key the line pattern misses (e.g. quoted) is appended as a duplicate or not removed."}
+{"function": 38, "mistake": "Item order is not a part, so a session that only reorders items (or top-level fields) has its change silently discarded and is told there are no changes to save."}
+{"function": 1, "mistake": "`read_at` is resolved by a separate `rev-parse` after the documents are read, so if another process fetches in between, it names a newer commit than the texts and the save silently reverts the other writer's edits."}
+{"function": 39, "mistake": "Changes that leave the parsed values equal, such as edited YAML comments or item order, resolve to KEEP_LATEST, so the session's edit is dropped without any message."}
+{"function": 2, "mistake": "The raw text after `- id:` is compared with the parsed id, so an item written as `- id: \"foo\"` or `- id: foo # note` is never found and the merge treats it as missing."}
+{"function": 17, "mistake": "Only `CommandFailure` is caught, so a session manifest with invalid YAML or an item without an id ends the merge in a raw traceback, before the validate step that would have explained the problem."}
+{"function": 51, "mistake": "It compares parts only by parsed value and by id, so a merged manifest holding a duplicated item block or a lost item order passes the check, and merged text that is invalid YAML raises a raw YAMLError instead of MergeDisagreesError."}
+{"function": 4, "mistake": "The key is compared with the raw text before the colon, so a quoted top-level key is not found, and the section returned also swallows comments that belong to the next key."}
+{"function": 9, "mistake": "Plain `==` treats `1` and `true` as equal, and `Absence.ABSENT` equals the string \"absent\", so a session change between such values is taken as no change and dropped."}
+{"function": 34, "mistake": "A CONFLICT counts as unapplied, so when another writer changes the same part between the push and the read-back, a save that did land is reported as not written."}
+{"function": 24, "mistake": "A manifest whose top level is a list or a string is returned as is, so later `.get` calls crash with AttributeError instead of a validation message."}
+{"function": 5, "mistake": "When the session's manifest lacks the plan's id key, building a conflict or removal error raises KeyError and hides the real refusal."}
+{"function": 40, "mistake": "When the merged version has no roadmap, no roadmap file is written, yet `save-plan.sh` always passes that path to the stage step, which then gets a missing file."}
+{"function": 7, "mistake": "`read_text()` uses the locale's encoding, so under a non-UTF-8 locale a plan with non-ASCII text crashes or is misread."}
+{"function": 13, "mistake": "A field whose real value is the string \"absent\" compares equal to `Absence.ABSENT`, so adding or removing such a field is not seen as a change."}
+{"function": 8, "mistake": "The roadmap is compared stripped, so a session edit that only changes leading or trailing whitespace is dropped."}
+{"function": 33, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 48, "mistake": ""}

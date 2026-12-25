@@ -1,0 +1,10 @@
+{"function": 6, "mistake": "For `validate`, only PlanValidationError is caught, so a manifest with a YAML syntax error (yaml.YAMLError) ends in a raw traceback instead of a readable validation message."}
+{"function": 3, "mistake": "It passes the raw parsed content to validate_plan without the string_field guard, so an `id: no` or `branch: on` coerced to a boolean may pass validation, and a bad branch then crashes the index regeneration later."}
+{"function": 7, "mistake": "One already saved manifest without an `id`, or an empty one, raises KeyError or TypeError at `manifest.content[\"id\"]` and aborts the index rebuild for every plan."}
+{"function": 5, "mistake": "A manifest with a bare `items:` key parses to None, so `.get(\"items\", [])` returns None and the loop raises TypeError."}
+{"function": 2, "mistake": "An empty or comment-only manifest makes safe_load return None (or a list or string for other YAML) despite the dict return type, so callers crash with AttributeError or TypeError."}
+{"function": 8, "mistake": "Unlike glob.glob, Path.glob(\"*/...\") also matches dot-directories, so a manifest in a hidden folder under the plans directory now enters the index."}
+{"function": 10, "mistake": "With `id:` present but null, `.get(\"id\", \"\")` returns None and the identifier becomes the string \"None\" instead of the documented empty string."}
+{"function": 4, "mistake": "Only bool is guarded, so other YAML coercions silently corrupt identifiers, e.g. an unquoted `1_0` becomes \"10\" and null becomes \"None\"."}
+{"function": 9, "mistake": ""}
+{"function": 1, "mistake": ""}

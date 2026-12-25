@@ -1,0 +1,26 @@
+{"function": 24, "mistake": "When the upstream read fails (rate limit, 403, missing token in the runner's environment), the open-pull-requests branch lets the exception escape, so no answer with an error is committed and the session only sees a failed run or a timeout without the real cause."}
+{"function": 5, "mistake": "Every call pushes a new request and waits for a whole new Action run, with nothing cached, so a command that exports the board more than once triggers several runs and can block up to 480 seconds for each."}
+{"function": 20, "mistake": "A request pushed by an older toolkit release has no `kind` field, so the run crashes with a KeyError instead of treating it as a pull-request report."}
+{"function": 23, "mistake": "If the run commits an error result or an older-format result under the same request identifier, parsing it as an `OpenPullRequestsAnswer` raises a bare KeyError instead of reporting the run's error."}
+{"function": 2, "mistake": "Only `UpstreamReadError` is mapped to exit 12, so a KeyError or ValueError from a malformed Action answer, or a git failure while pushing the request, can escape as a traceback instead of upstream-unreadable."}
+{"function": 12, "mistake": "An API failure in `open_pull_requests()` is not turned into an answer, since this answer type has no error field, so the requesting session never learns why the read failed."}
+{"function": 22, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 13, "mistake": "An answer that carries only an error and no `upstream_pull_requests` key raises a KeyError instead of a readable failure."}
+{"function": 15, "mistake": ""}
+{"function": 25, "mistake": "When `answer()` raises, nothing is written, so the result file keeps the previous request's answer and the waiting session gets no answer to its own."}
+{"function": 3, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 16, "mistake": ""}

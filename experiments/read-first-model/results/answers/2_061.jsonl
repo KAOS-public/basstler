@@ -1,0 +1,17 @@
+{"function": 8, "mistake": "A record whose head is a plain branch-name string, which `_branch_reference` still accepts, or whose head has no `repo` key, now raises MissingPullRequestFieldError and aborts the whole board export."}
+{"function": 7, "mistake": "The merged check still runs on the head name of a skipped pull request, whose branch is no longer fetched, so git may be asked about a missing `<fork_remote>/<head>` or a same-named fork branch and fail or give the wrong status."}
+{"function": 6, "mistake": "The repository names are compared case-sensitively, so a configured fork whose letter case differs from GitHub's `full_name` makes every pull request be skipped as head-on-another-fork."}
+{"function": 15, "mistake": "It reads `PullRequestField.STATE.key` from the board's enum, but the diff adds no STATE member there, so if the board does not already define one this raises AttributeError on the first matching pull request."}
+{"function": 17, "mistake": "Heads of skipped pull requests are no longer fetched, yet `Stack.build` still gets those pull requests with a git-backed merged predicate, so a lookup of their missing refs can fail or use stale ones."}
+{"function": 13, "mistake": "When a skipped head has the same name as a fork branch in the stack, the skipped entry is dropped by name-based parent matching, so branches based on that name can be left out of the stacked set."}
+{"function": 5, "mistake": "A maintained branch whose base name matches a skipped pull request's head is still planned, and any lookup of its parent by name can resolve to the foreign head instead of the fork's branch."}
+{"function": 10, "mistake": "`parent_landed` looks the parent up by name, so a skipped foreign head sharing the name of a fork base can make a ready branch wrongly promotable or wrongly withheld."}
+{"function": 9, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 14, "mistake": ""}

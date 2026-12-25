@@ -1,0 +1,18 @@
+{
+ "labels swapped by line": {
+  "a diff": 29.89287174002112,
+  "b chance": 30.014312076606736,
+  "c smallest": 29.97140776002508,
+  "d largest": 29.565183085187122,
+  "e complex": 29.73843838603565,
+  "f untested": 30.120467281770033,
+  "g repaired files": 29.937050397761876,
+  "h1 complex, repaired files": 29.481640673809274,
+  "h2 h1, untested": 29.657625079675,
+  "h3 complex per line": 30.108286976578434,
+  "h4 new, then complex": 29.6760357902681,
+  "model": 29.517228685360923,
+  "model, run 1": 29.456986215245593,
+  "model, run 2": 29.577471155476257
+ }
+}

@@ -1,0 +1,54 @@
+{"function": 50, "mistake": "A ready branch that has both failed checks and the needs-resolution label is listed as withheld for failing checks, although promotion would refuse it anyway, so `stack next` and the finish summary report it twice and give a misleading reason."}
+{"function": 22, "mistake": "The section runs to the next Markdown heading, so plain text after the link (a footer, session link or author's note) counts as section content and is deleted when the section is replaced or removed; the heading is also matched mid-line or inside a `###` heading."}
+{"function": 21, "mistake": "Replacing a section drops everything `_partition` assigned to it, including unheaded author text below the link, and moves the section to the end instead of replacing it in place as the commit message says."}
+{"function": 34, "mistake": "Whether to skip a branch is decided from the board snapshot's labels and link, so a label or link changed on GitHub since the export is never compared with the current state and stays out of step for this pass."}
+{"function": 6, "mistake": "When one fork branch has two open upstream pull requests (e.g. against different bases), the later record silently overwrites the earlier, and a pull request against any upstream base counts as the review."}
+{"function": 42, "mistake": "`body` is now read as a required field, so a fetched pull request record that omits it is likely rejected with a missing-field error, although the documentation calls `body` optional."}
+{"function": 45, "mistake": "A `board.json` left over from before this change still has the `ci` key, so `cls(**entry)` crashes with a TypeError instead of asking for a new export."}
+{"function": 26, "mistake": "It makes at least two extra API requests for every open pull request, including skipped ones, and a token without checks or statuses read permission makes one refused request abort the whole board export."}
+{"function": 49, "mistake": "In a full pass the check verdict comes from the board exported before the restack, so a branch whose head was just rewritten is promoted or withheld on the checks of its old commit."}
+{"function": 5, "mistake": "The repository names are compared case-sensitively, so a fork configured with different capitalisation than GitHub's `full_name` never matches and its branches under review are treated as not in review."}
+{"function": 24, "mistake": "It lists branches that also need conflict resolution as withheld for failing checks, because the stack method it uses does not exclude them."}
+{"function": 52, "mistake": "A branch with both the needs-resolution label and failed checks is printed in both withheld lists."}
+{"function": 38, "mistake": "The label is written before the description, so if the description write fails the pass aborts with the label changed, the link stale and the change unreported."}
+{"function": 13, "mistake": "Synchronization runs last, after the restack and promotion, so an API failure in it aborts the pass before the report of the work already done is produced."}
+{"function": 40, "mistake": "Writing or removing the link also deletes any author text that follows the upstream section without a heading of its own."}
+{"function": 17, "mistake": "Rebuilding the promotion link deletes any unheaded text that follows the old link in the description."}
+{"function": 3, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 10, "mistake": ""}

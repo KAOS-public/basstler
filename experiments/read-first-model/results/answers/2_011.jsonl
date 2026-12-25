@@ -1,0 +1,77 @@
+{"function": 31, "mistake": "Notes of a branch that exists only locally, was never pushed, or lives on another remote are deleted as \"gone from the remote\" when any other branch's progress is saved, losing notes for active work."}
+{"function": 55, "mistake": "`yaml.safe_dump` writes the item list unindented (`- id:` at column 0) and drops all comments, so after a landed item is pruned, the bootstrap's next appended item, with its fixed two-space `  - id:`, makes plan.yaml invalid YAML."}
+{"function": 35, "mistake": "A manifest whose `items` is empty for any reason, such as a new plan with no items yet, is treated as fully landed, so the plan's directory is deleted and the user is told every item has landed."}
+{"function": 27, "mistake": "Branches and pull requests are read only from the current branch's remote, so when that is a fork, pull requests in the upstream repository are never seen and notes of branches on other remotes are judged gone and deleted."}
+{"function": 20, "mistake": "The new block is always appended with a two-space list marker, so on a manifest whose items start at column 0, as `PlanManifest.write` leaves them, the result is not parseable YAML."}
+{"function": 4, "mistake": "The size limits are only applied in the final `documents.save`, so for a plan over a limit or with an old narrative roadmap the branch and pull request are already created when the save is refused, and a rerun then fails with branch already published."}
+{"function": 61, "mistake": "The title is accepted only on physical line 1, so a roadmap that starts with a blank line has its valid `# ` title refused as a format violation, while a roadmap with no title at all passes."}
+{"function": 45, "mistake": "Recording an item with status `done` makes save-plan.sh prune the entry, or delete the whole plan if it was the last one, yet the report still says the item was successfully recorded or created."}
+{"function": 15, "mistake": "When no item matches the id or branch, `ItemNotTrackedError` is not caught, so the command dies with a full traceback that session-start.sh then pastes into CLAUDE.local.md."}
+{"function": 68, "mistake": "An item without an `id`, which the gathering document allows by falling back to `branch`, raises `KeyError` and crashes pruning, limit checks and item lookup."}
+{"function": 22, "mistake": "`full_name` is compared case-sensitively with the name from the remote URL, so a remote URL with different capitalisation makes every pull request be skipped and no finished branch is recognised."}
+{"function": 60, "mistake": "The key pattern matches at any indentation, so a line such as `status: ...` inside an item's folded notes that comes before the real field is overwritten instead of the field."}
+{"function": 58, "mistake": "A title containing a double quote or backslash is put into the quoted scalar unescaped, which yields invalid or altered YAML for the new item."}
+{"function": 36, "mistake": "A status missing or written in an underscore spelling such as `in_progress` raises `KeyError` or `ValueError` instead of being read, crashing any command that looks for landed items."}
+{"function": 49, "mistake": "`git ls-remote --heads <remote> <branch>` matches by path suffix, so an existing `other/foo` makes an unpublished branch `foo` count as published and `open` refuses it or skips publishing."}
+{"function": 23, "mistake": "An entry passed with its own leading `- ` is written as `- - rule`, and an empty string adds a bare `- ` line that the roadmap check then refuses."}
+{"function": 52, "mistake": "A plan that has a manifest but no roadmap.md is reported as an unknown plan, because a failed `git show` of either file raises `UnknownPlanError`."}
+{"function": 3, "mistake": "The id is compared as raw text, so an item whose id is quoted, as `safe_dump` writes numeric-looking ids, or followed by a comment is reported as unknown although it exists."}
+{"function": 62, "mistake": "When items in different repositories use the same branch name, the first one is returned, so a session can be shown another repository's item."}
+{"function": 24, "mistake": ""}
+{"function": 77, "mistake": "Only `PruningSkipped` is caught, so a GitHub API or network failure while listing pull requests ends in a traceback instead of a skip message with its reason."}
+{"function": 56, "mistake": "Changes already staged in the working tree are carried over by `checkout -b` and end up in the supposedly empty bootstrap commit, which is then pushed."}
+{"function": 50, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 29, "mistake": "A `blockers` value written as a single string instead of a list is iterated character by character, so it is refused as having dozens of blockers."}
+{"function": 63, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 76, "mistake": ""}

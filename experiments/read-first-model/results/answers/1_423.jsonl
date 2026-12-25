@@ -1,0 +1,122 @@
+{"function": 99, "mistake": "Once a verdict's experiment item lands and its entry is dropped from depends_on, or a handover moves it to external_dependencies, the verdict names no experiment any more and every later save of the plan is refused."}
+{"function": 72, "mistake": "When another plan depends on `<validated-plan>/*`, that node is resolved through the plan directory to the saved copy of the validated plan, so a cycle through an item just added is missed and one through an item just removed is falsely reported."}
+{"function": 106, "mistake": "An item with `experiment: true` in a saved manifest makes `list(True)` raise a TypeError when the plan is loaded, and a bare string question is split into single characters."}
+{"function": 114, "mistake": "A plan with `experiment: true` crashes loading with a TypeError from `list(True)`, also when it is only read as another plan's dependency, and a bare string becomes a list of single characters."}
+{"function": 91, "mistake": "A handed-over verdict item whose experiment is in a left-out plan has that entry turned into an external dependency, so the detached plan fails the new verdict check when it is saved."}
+{"function": 100, "mistake": "When a `<plan-id>/*` entry names a plan that holds no items any more, the entry is removed from depends_on and nothing is added to the external dependencies, so the dependency is silently lost."}
+{"function": 87, "mistake": "A question of only whitespace, such as `' '`, is truthy and so passes as a valid question."}
+{"function": 2, "mistake": "The chip of a whole plan has live_state None, just like an unresolved entry, and its tooltip holds only the title, so the page cannot show whether the plan is ready and may style it as unresolved."}
+{"function": 119, "mistake": "A same-plan experiment item whose questions are malformed counts as no experiment, so its verdict also gets the false message that it depends on no experiment."}
+{"function": 101, "mistake": "Removing the landed experiment's reference from a verdict item in another plan leaves that verdict without any experiment, so that plan no longer passes validation."}
+{"function": 111, "mistake": "A plan with one landed item and all remaining items deferred counts as ready, because `all()` over no scheduled items is true, so dependents are unblocked although the remaining work is put off."}
+{"function": 112, "mistake": "With some items landed and all remaining ones deferred, `all()` over an empty list reports the plan as ready for dependent review."}
+{"function": 70, "mistake": "When the manifest has no valid id, `qualified_in(plan_id)` leaves references without a plan, and an unknown bare dependency is then looked up in the plan directory with a plan id of None, which can crash validation."}
+{"function": 118, "mistake": "An `experiment:` key left empty in the manifest is None and passes silently, although an experiment that lists no question should be refused."}
+{"function": 97, "mistake": "An item with an empty `experiment:` key parses to None and is accepted without a message instead of being reported as listing no question."}
+{"function": 110, "mistake": ""}
+{"function": 90, "mistake": "Several problems of the same kind repeat the identical correction text without saying which item each one belongs to."}
+{"function": 10, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 120, "mistake": ""}
+{"function": 121, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 117, "mistake": ""}
+{"function": 116, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 122, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 105, "mistake": ""}

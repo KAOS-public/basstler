@@ -1,0 +1,38 @@
+{"function": 3, "mistake": "It runs `git log` and `git diff` on the remote-tracking references with no fetch in sight, so a branch or parent pushed elsewhere gives stale subjects and sizes, and one never fetched makes the git command fail and aborts the whole `prepare`."}
+{"function": 33, "mistake": "For a landed parent it returns `<upstream_remote>/<base>`, which does not exist when the upstream is reached by URL without a remote, and for a branch directly on the base it may use the fork's not yet fast-forwarded copy, counting upstream commits as the branch's own."}
+{"function": 6, "mistake": "It reads contexts for every branch awaiting a link without leaving out those labelled needs-resolution, which `promote` withholds, so the session is asked to summarize the same blocked branches on every pass."}
+{"function": 10, "mistake": "When the first 1200 characters are all whitespace, `rsplit(maxsplit=1)` returns an empty list and `[0]` raises IndexError; when the cut falls exactly at a word's end, that whole last word is dropped as well."}
+{"function": 7, "mistake": "A `board.json` written before this change holds `null` for a head without checks, so `RollupState(None)` raises ValueError and `toolkit.stack` commands crash until the board is exported again."}
+{"function": 34, "mistake": "It filters on the labels in the board snapshot, so a branch whose promotion-link-sent label was cleared earlier in the same pass is still treated as linked and gets no new link in that pass."}
+{"function": 29, "mistake": "Branches are now skipped by the board's old labels before their pull request is read, so one whose link label was just removed, or whose recorded link is missing from its description, is not promoted in this run."}
+{"function": 17, "mistake": "When the fast-forward is refused and no branch is touched, every count is zero and the line says \"nothing to do\" directly under a `not-fast-forward` or `move-refused` status."}
+{"function": 18, "mistake": "It overwrites and then deletes the shared board, so running `checks` between `board --write` and `restack` or `promote` leaves those steps without the board they need."}
+{"function": 24, "mistake": "The full report is written only after all steps finish and before the summary is printed, so an exception in a later step or a failed write loses the record of pushes and labels already made, and a failing step also leaves the stale board behind."}
+{"function": 19, "mistake": "With no open branches every count is zero, so it prints the unfinished line \"checks on 0 open branches: \" with nothing after the colon."}
+{"function": 11, "mistake": "For a renamed file `git diff --numstat` prints `dir/{old => new}` and it quotes non-ASCII names, so the reported path is not a real file path."}
+{"function": 30, "mistake": "For a promotion whose body was truncated, the title-only fallback link and the note of the truncation are no longer shown, so the developer does not learn that the prefilled body is incomplete."}
+{"function": 13, "mistake": "A head without checks now prints \"not reported\" where the column was empty, which contains a space and may break the alignment or whitespace-based parsing of the status line."}
+{"function": 21, "mistake": "`NOT_REPORTED` is left out of the order, so any caller that looks up a branch's verdict in this list raises ValueError for a head without checks."}
+{"function": 12, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 37, "mistake": ""}

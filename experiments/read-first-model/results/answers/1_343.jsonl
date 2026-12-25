@@ -1,0 +1,33 @@
+{"function": 14, "mistake": "A section whose text contains a line equal to another section's heading (e.g. quoted or in a code block) is cut off there, and `lines.index` takes that line as the start of the other section, so the post is read back with wrong texts."}
+{"function": 27, "mistake": "Only list and tuple literals are inspected, so a command passed as separate call arguments, such as `run(\"gh\", \"issue\", \"comment\", ...)`, posts through gh without being reported."}
+{"function": 28, "mistake": "It never requires `gh` before the subcommand, so any unrelated list or tuple holding `\"issue\", \"create\"` or `\"pr\", \"review\"` next to each other is falsely reported as posting through gh."}
+{"function": 13, "mistake": "`texts[name]` is indexed for every section, so if `to_json` leaves out fields that are None, a post without its optional section (e.g. a passed run) crashes with a KeyError."}
+{"function": 31, "mistake": "When `conflicting_paths` is empty, `conflicting_files` becomes an empty string instead of None, so the comment shows a \"Conflicting files\" heading with nothing under it."}
+{"function": 7, "mistake": "When a failing run has no failed jobs listed, `failed_jobs` is an empty string rather than None, so the issue shows an empty \"Failed jobs\" section."}
+{"function": 26, "mistake": "The matcher covers only lists and tuples, so a gh command written as call arguments or as one string is never examined."}
+{"function": 9, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 30, "mistake": "The pull request is closed before the comment is posted, so if posting fails it stays closed with no explanation, and later passes over open pull requests do not retry it."}
+{"function": 16, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 17, "mistake": ""}

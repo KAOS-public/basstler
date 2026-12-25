@@ -1,0 +1,24 @@
+{"function": 21, "mistake": "The whole file rendered from an earlier read is written, so if another session pushes a rule between that read and this write, the other session's rule is silently overwritten and lost."}
+{"function": 10, "mistake": "`RepositoryRules([...])` passes the list positionally, which raises a TypeError on every set or import if `ValidatedJSONModel` is a plain pydantic BaseModel that accepts only keyword arguments."}
+{"function": 14, "mistake": "`RepositoryRule(identifier=...)` uses the field name although the field has the alias `id`, so unless the base model allows population by name every `set` fails with a validation error; an empty id or text is also accepted and pushed."}
+{"function": 15, "mistake": "A file that is empty or has a misspelled top-level key may parse as zero rules, so the import reports success and writes with the message 'Set repository rules ' without having set anything."}
+{"function": 19, "mistake": "Any failure of `cat-file`, such as a notes branch that was never fetched or a broken ref, is taken as 'no rules file', so the brief silently shows no repository rules."}
+{"function": 22, "mistake": "One malformed or duplicate-id `_rules.yaml` raises a ValidationError or YAML error while the site object is constructed, so the site build aborts instead of just omitting that repository's rules."}
+{"function": 6, "mistake": "`or {}` turns any falsy YAML such as `[]`, `false` or `0` into an empty rule set, so a wrongly shaped file passes as valid, and YAML syntax errors escape as `yaml.YAMLError` rather than the documented ValidationError."}
+{"function": 12, "mistake": "`RepositoryRules([...])` passes the list positionally, so removing a rule raises a TypeError if the base model is a plain pydantic BaseModel."}
+{"function": 3, "mistake": "An invalid rules file on the notes branch raises an uncaught validation error here, so no item brief can be printed for any plan of the repository."}
+{"function": 7, "mistake": "`read_text()` uses the locale's encoding, so a rules file with non-ASCII text, which `render` writes unescaped, is garbled or crashes under a non-UTF-8 locale."}
+{"function": 16, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 1, "mistake": ""}

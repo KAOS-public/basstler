@@ -1,0 +1,11 @@
+{"function": 6, "mistake": "The header regex only accepts `a/… b/…`, so with `diff.mnemonicPrefix` or `diff.noprefix` set, or a quoted non-ASCII path, a file's hunks are not recorded under it (they go to the previous file or nowhere) and its staged violations are silently missed."}
+{"function": 2, "mistake": "It diffs `base_commit` against `HEAD` while the crossings are read from the working tree, so a module moved but not yet committed is not seen as renamed and its existing crossings are reported as new."}
+{"function": 8, "mistake": "If `worktree add`, `relative_to` or loading the base's package map raises inside `__enter__`, `__exit__` never runs, so the temporary directory and any registered worktree are left behind."}
+{"function": 5, "mistake": "It uses `Path.cwd()` as the checkout root, so running it from a subdirectory of the repository makes the package path fail `relative_to` with a ValueError or resolve wrongly inside the worktree, instead of comparing crossings."}
+{"function": 7, "mistake": "It looks up only files listed by a `--relative` diff of the git runner's directory, so when that is a subdirectory, a staged file outside it gets an empty set and its violations are skipped."}
+{"function": 3, "mistake": "The base's `package_map.py` is executed against the current checkout's `toolkit` modules, so if it imports a toolkit module or name that the change moved or removed, the comparison crashes with an ImportError."}
+{"function": 10, "mistake": "When `git worktree remove` fails, the failure is ignored and only the directory is deleted, leaving a stale worktree entry registered in the repository because no `worktree prune` follows."}
+{"function": 1, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 9, "mistake": ""}

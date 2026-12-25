@@ -1,0 +1,5 @@
+{"function": 4, "mistake": "When GitHub answers without errors but with `node` null or empty data (e.g. the `{}` that `attempt` substitutes), `ListedFilesAnswer.from_json` crashes with a validation error instead of returning a refusal."}
+{"function": 3, "mistake": "The head commit is only checked while listing, so a push landing during the marking loop still leaves files marked at the new, untriaged head or stops halfway with \"Filepath must be part of pull request\"."}
+{"function": 5, "mistake": "A response with neither errors nor data is turned into a successful `{}` result, so a mutation that returned nothing counts as marked and a files query fails later while parsing."}
+{"function": 2, "mistake": ""}
+{"function": 1, "mistake": ""}

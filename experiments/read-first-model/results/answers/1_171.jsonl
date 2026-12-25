@@ -1,0 +1,7 @@
+{"function": 4, "mistake": "Any failed read (timeout, rate limit, 5xx, missing token) counts as the repository not being attached, so save-plan.sh refuses a save whose git push would have worked and gives a wrong attach instruction; conversely a public or read-only notes repository answers the GET and is reported as reachable although the push will be refused."}
+{"function": 2, "mistake": "When the notes remote is configured under a name whose URL is a cloud proxy or otherwise unrecognised form, or is unset and falls back to the bare remote name, names_a_repository is false and None is returned, so the session again starts silently without notes; only the fetch URL is read, so a separate pushurl is missed."}
+{"function": 5, "mistake": "When CLAUDE_PROJECT_DIR is unset and the hook or save runs from a subdirectory or another directory, Path.cwd() is taken as the project root, so the notes settings and remotes of the wrong place are read and the missing access is not reported."}
+{"function": 1, "mistake": "For a remote with several configured URLs, `git config --get` returns the last one while git fetches from the first, so the access check can test a different repository than the one fetched."}
+{"function": 7, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 6, "mistake": ""}

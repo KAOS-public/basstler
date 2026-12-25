@@ -1,0 +1,105 @@
+{"function": 68, "mistake": "When rmtree reports a refusal from os.open or os.scandir (an unreadable directory), removal(path) raises TypeError for os.open's missing flags or merely lists the directory, so the tree is not deleted; it also chmods the parent outside the tree to 0700 when the root itself is refused."}
+{"function": 33, "mistake": "Callers that used ignore_errors=True now get an exception when an entry is still locked, vanishes during deletion, or the root is a symlink, so best-effort cleanup can crash the command."}
+{"function": 46, "mistake": "A subprocess call with universal_newlines=True is missed, while an encoding given by position, as in read_text(\"utf-8\") or open(p, \"r\", -1, \"utf-8\"), is falsely reported, and encoding=None is accepted."}
+{"function": 1, "mistake": "Any method named open with only literal arguments counts as a text file, so webbrowser.open(\"https://...\") or tarfile.open(\"x.tar\") is falsely reported, while io.open(path) or path.open(mode) with a variable argument is missed."}
+{"function": 12, "mistake": "It takes args[0] even when that is a keyword, so subprocess.run(cwd=x, args=[\"bash\", ...]) is missed, as is a bash command line first assigned to a variable."}
+{"function": 54, "mistake": "For a module-level opener such as gzip.open(\"data.gz\", \"rb\") or io.open(\"x\", \"rb\") it reads the file name at position 0 as the mode, so a binary open is falsely reported, or a text open passes when the name contains a b."}
+{"function": 81, "mistake": "On Windows the printed command is cat C:\\Users\\...\\upstream-reviews-x/chunk-1, whose unquoted backslashes Git Bash removes, so the command cannot find the chunk."}
+{"function": 105, "mistake": "Cleanup no longer ignores errors, so a locked or undeletable file in the scratch worktree raises from __exit__, failing a write that succeeded or masking the original exception."}
+{"function": 80, "mistake": "Cleanup no longer ignores errors, so an undeletable file in the temporary worktree raises from __exit__ and aborts the boundary check or hides the original exception."}
+{"function": 101, "mistake": "Removing a fully landed plan's directory now raises when an entry cannot be deleted, where it was ignored before, so release_dependents is never reached and dependents stay unreleased."}
+{"function": 36, "mistake": "A command built by concatenation such as [\"bash\", script] + arguments is not a list node, so it is not reported, and neither is \"bash.exe\" or a shell string starting with bash."}
+{"function": 82, "mistake": "A call chained on a subprocess result, such as subprocess.run(...).stdout.split(...), may resolve to a name starting with subprocess. and be treated as a subprocess call itself."}
+{"function": 21, "mistake": "On Windows write_text turns every newline into CRLF before git hash-object reads the file, so blobs are committed with CRLF unless autocrlf converts them."}
+{"function": 49, "mistake": "On Windows write_text translates newlines to CRLF, so notes files can be committed with changed line endings; removing a directory given as a symlink also raises."}
+{"function": 78, "mistake": "Only direct calls are examined, so shutil.rmtree passed as a callback, for example to atexit.register or addfinalizer, goes unreported."}
+{"function": 92, "mistake": "A Windows plugin root expanded with backslashes, such as C:\\Users\\me\\plugin, still does not match because backslashes are excluded, so the entry point is not approved."}
+{"function": 99, "mistake": "Git output that is not valid UTF-8, such as a diff or show of a Latin-1 file, raises UnicodeDecodeError instead of returning a result."}
+{"function": 22, "mistake": "On Windows reading and rewriting through text mode translates line endings, so a file with LF endings comes back with CRLF when it is reformatted."}
+{"function": 44, "mistake": "On Windows write_text writes CRLF, so reformatting an LF source file changes every line ending."}
+{"function": 32, "mistake": "A diff containing non-UTF-8 bytes raises UnicodeDecodeError rather than UnknownBranchError or a result."}
+{"function": 28, "mistake": "Any non-UTF-8 file in the handover directory, such as an image or .DS_Store, raises UnicodeDecodeError because rglob reads every file as text."}
+{"function": 86, "mistake": "The step summary is opened with write_text, so anything the same step had already written to it is overwritten."}
+{"function": 20, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 8, "mistake": ""}

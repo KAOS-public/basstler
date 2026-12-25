@@ -1,0 +1,3 @@
+{"function": 1, "mistake": "When the upstream base reference is missing locally (e.g. not fetched yet), `git for-each-ref --merged=<upstream>` fails as a whole, so if `CurrentCheckout.output` raises on failure or ignores it, loading crashes or every branch counts as unlanded, where the old per-branch check just returned false."}
+{"function": 2, "mistake": "The landed set is now frozen when the stack is loaded, so if the stack keeps the predicate and is asked again after a later fetch, push or rebase moves the fork or upstream references, it gives stale landed answers where the old predicate asked git live."}
+{"function": 3, "mistake": ""}

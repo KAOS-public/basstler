@@ -1,0 +1,40 @@
+{"function": 9, "mistake": "A 3xx answer, such as the 301 for a renamed or transferred repository, is neither followed nor rejected because only statuses >= 400 raise, so the redirect's message body is returned as if it were the requested data."}
+{"function": 36, "mistake": "Returning every response untouched also bypasses urllib's redirect handling, which is triggered by HTTPErrorProcessor, so 301/302/307 answers from GitHub are no longer followed as they were with urlopen."}
+{"function": 16, "mistake": "Only GitHubRequestFailed is caught, so a missing token (GitHubCredentialUnavailableError) or a network URLError now aborts the wait, whereas any gh failure used to be ignored and the result still awaited."}
+{"function": 24, "mistake": "With the REST source a refused request or missing token now raises GitHubRequestFailed or GitHubCredentialUnavailableError instead of GitHubCommandFailed, so a caller handling only the upstream-read errors ends in a traceback."}
+{"function": 13, "mistake": "When no token is available, the run check raises GitHubCredentialUnavailableError, which is not an UpstreamReadError, so the command's error handling misses it and it crashes after the request was already pushed."}
+{"function": 1, "mistake": "In a session where the proxy authenticates gh and no token is stored, `gh auth token` fails and the client raises GitHubCredentialUnavailableError although gh api calls worked there before."}
+{"function": 19, "mistake": "The REST reader now gets a client that needs an explicit token and raises different exception types than gh did, so a session relying on gh's proxy authentication can fail with an unhandled credential error."}
+{"function": 5, "mistake": "A missing token no longer raises here but only at the first request, so a caller that catches GitHubCredentialUnavailableError around construction to fall back now fails later, outside that handling."}
+{"function": 30, "mistake": "A missing credential is no longer detected at construction, so a command can do part of its work before the first API call raises GitHubCredentialUnavailableError outside the caller's handling."}
+{"function": 21, "mistake": "Without a token the run check inside read.wait raises GitHubCredentialUnavailableError and aborts the maintenance pass, although the Action's result could still have arrived without listing runs."}
+{"function": 18, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 27, "mistake": ""}

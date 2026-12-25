@@ -1,0 +1,20 @@
+{"function": 18, "mistake": "Only CommandFailure is caught, so a usage error such as a missing --skill (cyclopts exits 1) or an unexpected exception ends with status 1, which prerequisite-check.md reads as setup missing and answers by running /setup-personal-notes."}
+{"function": 17, "mistake": "Only the parsed rows are printed, so anything check-setup.sh wrote to standard error on a normal exit 0 or 1 is captured and silently dropped, and the user never sees its warnings."}
+{"function": 11, "mistake": "All required checks are passed as mandatory rows, so if check-setup.sh leaves out a conditional row (e.g. notes_file or plan_site_access when no notes branch or site exists), the gate raises CheckSetupFailedError instead of reporting that setup is needed."}
+{"function": 15, "mistake": "All plan skills get the same three checks, so plan-item-kickoff and plan-item-resolve, which also work on stacks and pull requests, pass the gate even when a setup row only they depend on is missing."}
+{"function": 16, "mistake": "The notes file and git identity are left out, so upstream-reviews passes the gate and fails later if one of its steps reads the notes or commits."}
+{"function": 8, "mistake": "claude_local_md and its ignore rule are required of every skill, so a missing or unverified CLAUDE.local.md row stops a skill such as upstream-reviews that may not use it and sends it into the full setup."}
+{"function": 10, "mistake": ""}
+{"function": 20, "mistake": "The script runs without a timeout and with its output captured, so a network or credential prompt inside check-setup.sh hangs the gate with nothing shown."}
+{"function": 12, "mistake": "Called on a skill class without subclasses, such as PlanCreate, it returns an empty tuple instead of the gated skills its docstring promises."}
+{"function": 13, "mistake": "A concrete skill that is later subclassed by another skill is no longer returned, so the gate would refuse its name as unknown."}
+{"function": 14, "mistake": ""}
+{"function": 1, "mistake": "A hyphen is put before every capital, so a class name with an acronym such as ReviewPRs becomes review-p-rs and does not match the skill's real name."}
+{"function": 19, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 4, "mistake": ""}

@@ -1,0 +1,111 @@
+{"function": 75, "mistake": "A referenced plan's manifest is loaded unvalidated, so a missing title, an unknown status or an empty file in that other plan raises a raw KeyError, ValueError or AttributeError here instead of a validation problem."}
+{"function": 104, "mistake": "PlanValidator is built without a plan directory, so any manifest holding a valid <plan-id>/<item-id> dependency is always rejected with MissingPlanDirectory by the plan manifest tools."}
+{"function": 42, "mistake": "An item without an id is identified by its branch, so a same-plan depends_on entry like feature/foo is taken for a cross-plan reference and rejected, although it is in item_identifiers."}
+{"function": 96, "mistake": "Only PlanValidationError is caught, so when a plan references another plan whose manifest is malformed, the KeyError or ValueError from loading it aborts the whole site build instead of skipping one plan."}
+{"function": 3, "mistake": "Any text with a slash is split into plan and item, so a dependency on an item identified by its branch, such as feature/foo, is misread as item foo of plan feature."}
+{"function": 30, "mistake": "The foreign item's depends_on is never validated, so a non-string entry there, such as a number, crashes DependencyReference.from_text with an AttributeError while this plan is being validated."}
+{"function": 26, "mistake": "A cycle lying wholly inside another plan but reachable from this one is returned as this plan's cycle, so this plan is refused for a fault the class says is the other plan's to report."}
+{"function": 50, "mistake": "A cross-plan chip gets a card URL whenever locate_plan_page is given, even if the other plan failed validation and was not published, so the link leads to a missing page."}
+{"function": 68, "mistake": "For an item of another plan only live_state is filled in, not needs_review or drift as for own items, so any readiness rule reading those fields judges the foreign item on defaults."}
+{"function": 106, "mistake": "The id is taken as raw text, so a quoted id or one followed by a comment never matches the parsed id and the merged item is silently left uncorrected."}
+{"function": 110, "mistake": "Items to correct that match no block, such as those with no id line or with a quoted id, are silently dropped, so their status stays wrong and no error is reported."}
+{"function": 108, "mistake": "If the item-start pattern also matches the - id: lines of waves and tracks, a track sharing its id with a merged item becomes a block without a status line and the correction aborts with MissingStatusLineError."}
+{"function": 40, "mistake": "When several items lack both id and branch while another id is also duplicated, sorting None together with strings raises a TypeError instead of reporting the problems."}
+{"function": 34, "mistake": "A manifest with an empty items: key yields None rather than the default list, so validation crashes with a TypeError instead of reporting a problem."}
+{"function": 82, "mistake": "A slash-containing entry that is not one of this plan's own items is looked up in the plan directory even if malformed, and loading a broken foreign manifest there crashes the rendering."}
+{"function": 97, "mistake": "Passing plan_url for every plan makes chips link to pages of plans that were skipped as not publishable, giving dead links."}
+{"function": 43, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 107, "mistake": "A status line whose value is quoted or otherwise not a bare accepted spelling makes ItemStatus(match.group(2)) raise a ValueError although the parsed manifest was valid."}
+{"function": 94, "mistake": "A malformed manifest of a referenced plan raises an exception other than PlanValidationError, so the command ends in a traceback instead of the validation message."}
+{"function": 111, "mistake": "A malformed manifest of a referenced plan raises an exception other than PlanValidationError, so the status sync ends in a traceback and nothing is corrected."}
+{"function": 101, "mistake": "A malformed manifest of a referenced plan raises an exception other than PlanValidationError, so the command ends in a traceback instead of a logged error."}
+{"function": 105, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 36, "mistake": "A track without an id raises a KeyError, so validation crashes instead of reporting the malformed track."}
+{"function": 37, "mistake": "A wave without an id raises a KeyError, so validation crashes instead of reporting the malformed wave."}
+{"function": 44, "mistake": "A track that has no id raises a KeyError instead of being reported as a validation problem."}
+{"function": 38, "mistake": "An item that is not a mapping, such as a bare string in items, raises an AttributeError instead of a validation problem."}
+{"function": 76, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 61, "mistake": ""}

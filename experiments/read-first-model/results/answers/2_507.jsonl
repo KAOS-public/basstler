@@ -1,0 +1,14 @@
+{"function": 8, "mistake": "The subprocesses get no `cwd`, so with `--root` pointing anywhere but the current directory `uv sync --package` looks for the project in the caller's directory and fails or installs the wrong workspace."}
+{"function": 2, "mistake": "The name is taken from the running interpreter, so when the command is started as `python3.13` with `--python-version 3.12` the suite environment has no such file and launching it raises FileNotFoundError."}
+{"function": 10, "mistake": "A suite whose `uv sync` or browser install failed is reported as \"Tests failed for\" although no test ran, and the summary line no longer says which Python or shard failed."}
+{"function": 9, "mistake": "`sysconfig.get_path` uses the running interpreter's default scheme, so when started from a Debian/Ubuntu system Python outside a venv it yields `<env>/local/bin` instead of `<env>/bin`, and the interpreter is not found."}
+{"function": 7, "mistake": "With `lowest-direct` the sync re-resolves and rewrites the workspace's `uv.lock`, so a later local run with the default locked resolution silently installs the lowest versions."}
+{"function": 1, "mistake": "The `test_support` suite reuses the meta-package's distribution, so its environment is synced and its browser installed a second time, and a failure of that install is reported for both suites."}
+{"function": 14, "mistake": "Environments go under `.venv/suites`, so running the command before the workspace's own `.venv` exists leaves a non-empty `.venv` that is no virtual environment, which a later plain `uv sync` can refuse to use."}
+{"function": 13, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 3, "mistake": "Status 5 always counts as a pass, so an unsharded run in which a suite collects no tests at all, for example through a wrong `-k` argument, is reported as success."}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 11, "mistake": ""}

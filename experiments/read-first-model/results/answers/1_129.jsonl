@@ -1,0 +1,16 @@
+{"function": 9, "mistake": "A latest run that is still queued or in progress has no conclusion yet and is not SUCCESS, so checking right after a push yields RUN_FAILED or STOPPED_STARTING_BUILD and a false needs-setup."}
+{"function": 12, "mistake": "When the registry's hub file cannot be read, it silently falls back to this clone's own copy, which does not list every repository, so the check can report that every repository starts its build without having checked the others."}
+{"function": 6, "mistake": "Any 404 counts as a missing token, so a token supplied as an organization secret, or a 404 GitHub returns to a credential without access, is reported as TOKEN_MISSING even when the dispatch runs succeed."}
+{"function": 13, "mistake": "The local clone's notes branch name is used for every repository on the hub, so one with a differently named notes branch is reported as never having run, and one unreadable repository aborts the check for all."}
+{"function": 10, "mistake": "For a latest run that is still in progress after an earlier success, it tells the user to open the 'failed run's log' and lists expired-token causes although nothing failed."}
+{"function": 8, "mistake": "The run listing covers all workflows on the notes branch, so if it is limited to one page and other workflows' runs fill it, the dispatch run is not found and the repository is reported as never having run."}
+{"function": 11, "mistake": "The closing advice always runs the publication command for this clone, even when the only unfinished repository is another one on the hub, which that command does not set up."}
+{"function": 7, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 1, "mistake": ""}

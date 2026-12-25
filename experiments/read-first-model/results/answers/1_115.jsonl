@@ -1,0 +1,51 @@
+{"function": 16, "mistake": "Items in the same track that depend on each other in a cycle (or on themselves) are never reachable from the `None` roots, so their cards silently vanish from the page; an item with two same-track dependencies can also be placed before the second one."}
+{"function": 36, "mistake": "Any live state other than NO_PULL_REQUEST counts as started, so a not-started or deferred item whose pull request number is NOT_FOUND or whose pull request was closed unmerged inflates the started share."}
+{"function": 37, "mistake": "An item marked done without a pull request, or whose pull request is not merged or ready, is not counted as reviewed, so a finished plan can show 100% done but 0% reviewed."}
+{"function": 30, "mistake": "It relies only on `dependencies.classify_live_states` for live states, where the old renderer first classified every plan item itself; if that method covers only items named as dependencies, all other items stay at NO_PULL_REQUEST and merged ones are not shown as done."}
+{"function": 21, "mistake": "When `--item` is given without `--plan`, the item is silently ignored and the repository's index address is printed with exit status 0 instead of an error."}
+{"function": 31, "mistake": "It overwrites `item.status` with done for a merged pull request but leaves the item's `blockers` in place, so a formerly blocked item can show as done with its blockers still listed."}
+{"function": 23, "mistake": "Rounding to whole percents makes 199 of 200 started items read \"100% started\" although one has not begun, and 1 of 300 read \"0% started\"."}
+{"function": 41, "mistake": "A not-started item that already has an open draft pull request is listed under ready to start as well as ready to review, telling the user to start work that is already underway."}
+{"function": 35, "mistake": "A not-started or deferred item whose pull request was closed unmerged, and a not-started item with an open pull request, fall through to `None`, so the page reports no drift for them."}
+{"function": 34, "mistake": "A not-started item that already has an open pull request still gets a \"Start now\" button, which copies the kickoff command for work that already has a branch and pull request."}
+{"function": 39, "mistake": "The identifier goes into the anchor unescaped, so an item whose id falls back to a branch name with characters such as `%` or `#` gets a link whose fragment does not match its card."}
+{"function": 19, "mistake": "The item identifier is put into the URL fragment without percent-encoding, so an identifier with special characters yields an address that does not reveal the card."}
+{"function": 26, "mistake": "The shares are counted independently, so done items without a reviewed pull request make the done segment longer than the reviewed one and hide it in the layered bar."}
+{"function": 11, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 51, "mistake": ""}

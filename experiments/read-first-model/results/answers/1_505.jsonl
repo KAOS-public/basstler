@@ -1,0 +1,23 @@
+{"function": 5, "mistake": "The limit covers the command's total run time, so a large fetch or push that is still transferring is killed after 10 s and reported as \"no answer\"; also, a Ctrl-C during `communicate` no longer kills git as `subprocess.run` did, and with a new session git does not get the signal either."}
+{"function": 4, "mistake": "Only `-c` is treated as taking a separate value, so for `git -C path fetch` or `git --git-dir path fetch` the path is returned as the subcommand and the fetch runs without a timeout."}
+{"function": 6, "mistake": "`os.killpg` is unguarded, so if the process group is already gone or cannot be signalled when the timeout fires, a ProcessLookupError or PermissionError escapes `attempt` instead of a timed-out result; on Windows a failed `taskkill` is ignored and the following `communicate()` can hang forever."}
+{"function": 1, "mistake": "`subprocess` reports a process killed by SIGHUP as return code -1, the same value as TIMED_OUT, so a git command ended by a hangup is falsely reported as a network timeout, even on a runner with no limit."}
+{"function": 10, "mistake": "The timeout passed to `opener.open` applies to each socket operation, not to the whole request, so an answer that trickles in keeps `response.read()` going far beyond the ten seconds."}
+{"function": 22, "mistake": "Every action command other than RUN gets the 10 s limit, even when a person or a workflow starts it rather than a hook, so a slow but healthy fetch or push there is killed and the command fails."}
+{"function": 13, "mistake": "The default is NETWORK_TIMEOUT rather than no limit, so any caller outside a hook that passes no argument silently gets the 10 s limit, although the limit is meant to be opt-in."}
+{"function": 23, "mistake": "When the default branch has a lot of new history, the fetch is killed after 10 s although it is progressing, so the checkout is reported as not synced and may fail the same way at every session start."}
+{"function": 21, "mistake": "A push killed at 10 s may already have been applied on the remote, yet it is treated as failed, so the merged items are reported as unrecorded or written again."}
+{"function": 20, "mistake": "The limit applies to every caller of `of_clone`, not only hooks, so a slow push of review comments from a command run by hand is killed after 10 s and reported as failed."}
+{"function": 2, "mistake": "GitCommandTimedOut inherits the correction of GitCommandFailed, so after a timeout the user is told to run the command to see why git refused it, although git refused nothing."}
+{"function": 9, "mistake": "A connection attempt that the operating system itself gives up on (ETIMEDOUT) is also a TimeoutError, so it is classed as exceeding the request limit and a read that was retried before is no longer retried."}
+{"function": 8, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 11, "mistake": ""}

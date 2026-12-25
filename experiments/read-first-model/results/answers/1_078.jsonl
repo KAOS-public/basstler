@@ -1,0 +1,11 @@
+{"function": 6, "mistake": "When an entry gives \"points\" as a single string, tuple() splits it into characters and the upstream description gets one bullet per letter; an explicit null raises TypeError."}
+{"function": 11, "mistake": "When the written points are long, the description passed to PromotionLink.build ends with the link back, so trimming to the URL budget from the end would cut off the \"Full detail\" link to the fork pull request."}
+{"function": 9, "mistake": "One key that is not a plain number, such as \"#12\", or an entry that is not an object raises an uncaught exception and aborts the whole pass, although a summary is never meant to gate a promotion."}
+{"function": 8, "mistake": "A missing, empty or malformed summaries file raises an uncaught FileNotFoundError or JSONDecodeError and stops the run, and read_text() without an encoding garbles or rejects non-ASCII points under a non-UTF-8 locale."}
+{"function": 7, "mistake": "A point that contains a line break or blank line is put behind a single \"- \" without indentation, so its remainder falls out of the bullet list in the upstream description."}
+{"function": 4, "mistake": "The summaries are read before any step runs, so a bad summaries file makes run-report crash before the fast-forward and restack, which do not need it."}
+{"function": 2, "mistake": "A bad summaries file raises inside the promote call, so the spent promotion labels are not cleared and no report is printed."}
+{"function": 5, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 1, "mistake": ""}

@@ -1,0 +1,86 @@
+{"function": 51, "mistake": "Only ActionUnavailable and GitCommandFailed are caught, so a branch with no open fork pull request (ForkPullRequestNotFound), a refused GitHub request or an upstream read error ends in a raw traceback instead of its message and correction."}
+{"function": 53, "mistake": "The report with up to 40 log lines per failed check plus all threads is posted with no size cap, so a large review exceeds GitHub's 65,536-character comment limit, the write is refused and the old comment stays stale."}
+{"function": 54, "mistake": "A fetch that merely fails (lock held, connection dropped) returns None just like a missing branch, so `refresh` falsely reports that the mirror is not installed and tells the user to install it."}
+{"function": 10, "mistake": "An annotation message with several lines is inserted unchanged, so the promised single line becomes many and the excerpt's line limit no longer bounds it."}
+{"function": 50, "mistake": "When the optional upstream token is set but expired or not allowed to read the upstream, it is used for annotations too, so they are also refused although the runner's own token could have read them."}
+{"function": 45, "mistake": "The limit counts annotations rather than lines, so multi-line messages overrun it, and an empty annotation list still yields an excerpt claiming to be read from annotations with nothing in it."}
+{"function": 70, "mistake": "A log line or annotation message containing a triple backtick closes the fixed fence early, so the rest of the excerpt and report renders as garbled Markdown; a check with zero annotations shows only a 'Read from' note with nothing below."}
+{"function": 2, "mistake": "Only the fetch itself is tolerated: if the remote is unreachable during the preceding `exists()` lookup, that call can raise and end the maintenance pass, although the method promises None."}
+{"function": 36, "mistake": "Only the first page of 50 annotations is requested, so for a check run with more, the failure annotations on later pages are silently missed."}
+{"function": 11, "mistake": "It takes the oldest comment opening with the marker whoever wrote it, so a marker comment pasted by another user is read as the mirrored review or chosen for an edit."}
+{"function": 35, "mistake": "Every non-zero `gh` exit, including a network error, rate limit or server error, is treated as a refused log, so a transient failure is reported as 'its log is not readable here'."}
+{"function": 80, "mistake": "`branches_by_name[pull_request.branch]` raises KeyError and loses the finish summary if a refreshed pull request's branch is not among the report's branches."}
+{"function": 59, "mistake": "If GitHub takes slightly more than 20 seconds to list the run, a refresh that was pushed and will run is reported as not started, with the advice that Actions are off."}
+{"function": 55, "mistake": "`commit_refresh` is not guarded like the push, so a git failure while creating one refresh commit raises and aborts the whole maintenance pass before its report is written."}
+{"function": 48, "mistake": "When the Action branch exists but its fetch fails, `installed_commit()` is None and the command raises MirrorNotInstalled, sending the user to reinstall something already installed."}
+{"function": 78, "mistake": "The refreshes are sent before the report is written, so an exception while contacting the fork's Action branch loses the report of a pass whose pushes and closings are already done."}
+{"function": 49, "mistake": "With a branch that has no open fork pull request, the lookup raises ForkPullRequestNotFound, which nothing handles, so the user gets a traceback instead of a clean answer."}
+{"function": 74, "mistake": ""}
+{"function": 38, "mistake": "Output is decoded as strict UTF-8, so a job log containing invalid bytes raises UnicodeDecodeError and aborts the mirror instead of falling back to annotations."}
+{"function": 47, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 12, "mistake": "If the found marker comment was written by another account whose comment the credential may not edit, the PATCH is refused and no review is ever mirrored on that pull request."}
+{"function": 24, "mistake": ""}
+{"function": 63, "mistake": "The number is returned without any lookup although the contract raises when it does not exist, so refreshing a mistyped number pushes a refresh and reports success while the run then fails."}
+{"function": 86, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 66, "mistake": "The owner login is compared case-sensitively, so a fork given with different capitalisation than GitHub's finds no upstream pull request and is reported as never contributed."}
+{"function": 60, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 34, "mistake": ""}

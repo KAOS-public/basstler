@@ -1,0 +1,181 @@
+{"function": 93, "mistake": "It passes an empty set of pending reviews, so a caller reading threads directly over REST still gets the reader's unsubmitted draft comments and threads as if they were submitted."}
+{"function": 127, "mistake": "When git itself has already exited but a helper it started still runs and holds the output open, the early return on poll() skips the kill, so the helper outlives the time limit or the interruption."}
+{"function": 157, "mistake": "Any plain name in f'file://{name}' counts as an absolute path through InterpolatedPath without proof, so a string or relative path is rewritten to name.as_uri(), which then fails at run time."}
+{"function": 96, "mistake": "When the fetch fails because of the network or credentials, fetch_if_present returns None and the user is falsely told 'no personal-notes branch found', with git's real error lost."}
+{"function": 108, "mistake": "Ctrl-C during a change sets the global interrupted event through the inner InterruptibleThreads, so a time-limited git command within that change is stopped midway although the begun change is meant to finish."}
+{"function": 94, "mistake": "The interrupted event is process-wide and never cleared, so after one interrupted wait every later git command with a network limit, cleanup included, is stopped at once as 'interrupted'."}
+{"function": 28, "mistake": "With a requested remote given, the fetch still falls back to the current branch's upstream remote, so notes found there are reported as present on a requested remote that has none."}
+{"function": 148, "mistake": "The scope is looked up by direct indexing, so a name for which ScopeProvider recorded no scope raises KeyError and ends the whole check or fix."}
+{"function": 91, "mistake": "Where the checkout had no local copy of a branch, the guard is an empty string, so update-ref creates a new local branch the user never had instead of leaving it absent."}
+{"function": 83, "mistake": "encoding=None is matched only for file functions, so subprocess.run(command, text=True, encoding=None), which decodes in the locale encoding, is matched by no pattern and never reported."}
+{"function": 36, "mistake": "The whole history is fetched only when the branches share no commit at all, so a shallow clone that holds some older shared commit but lacks the real merge base can give a false conflict verdict."}
+{"function": 6, "mistake": "A sentence with only one word after the command, such as 'gh issue comment failed', is not recognised as prose because two following words are required, so a mere message is reported as a post."}
+{"function": 47, "mistake": "A command stopped by Ctrl-C is also returned as timed out, so the user is told to check the connection to the remote although nothing was wrong with it."}
+{"function": 33, "mistake": "An interrupted command is returned with the TIMED_OUT status, so callers treat the user's Ctrl-C as a remote that did not answer."}
+{"function": 144, "mistake": "Comments of pending reviews are removed from the mapping before the threads are built, so a thread that still lists such a comment's identifier may fail with a KeyError if the lookup is strict."}
+{"function": 179, "mistake": "The class-wide interrupted event is set and never reset, so if the KeyboardInterrupt is handled further up, all later limited git commands in the process stop immediately."}
+{"function": 110, "mistake": "When the notes remote cannot be reached, fetch_if_present returns None and the user's personal mode overrides are silently ignored as if there were none."}
+{"function": 162, "mistake": "When fetching the notes fails for a network reason, it returns empty text as if no personal stack.toml existed, so an upstream already named there is treated as missing."}
+{"function": 52, "mistake": "One malformed line anywhere in the branch index now raises MalformedBranchIndexError, so looking up an unrelated, correctly listed branch fails too."}
+{"function": 130, "mistake": "The checks it runs for the requested remote may be answered from the current branch's upstream remote, so setup believes the notes branch exists and does not create it on the requested one."}
+{"function": 23, "mistake": "subprocess.getoutput and getstatusoutput always decode in the locale encoding, but are matched only when errors= or a text switch is given, so a plain getoutput(command) is missed."}
+{"function": 143, "mistake": "A variadic parameter such as *paths: Path matches as a path although the name holds a tuple, so expressions on it are wrongly taken for known paths."}
+{"function": 149, "mistake": "Every bare name and nearly every attribute counts as an absolute path, so f'file://{url_text}' holding a string gets a fix calling as_uri() on text."}
+{"function": 29, "mistake": "It accepts any PlainPath without checking what the name was assigned, so a name bound to str(path) or a relative Path in the same file is still judged fixable."}
+{"function": 159, "mistake": "Setting HOME through os.environ.update, os.environ.setdefault, os.putenv or setenv(name='HOME', ...) is not matched, so such tests pass the check."}
+{"function": 171, "mistake": "A string must begin with gh, so a shell line such as 'cd repo && gh issue comment 7' that posts is not reported."}
+{"function": 25, "mistake": "A refusal for which git printed no error text is an empty string and counts as moved, so a copy left behind is not reported."}
+{"function": 86, "mistake": ""}
+{"function": 139, "mistake": "The comment is built without a state, so a comment of a pending review gets the default SUBMITTED and passes the submitted_comments filter unless its review was excluded beforehand."}
+{"function": 125, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 126, "mistake": ""}
+{"function": 178, "mistake": ""}
+{"function": 121, "mistake": ""}
+{"function": 142, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 169, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 146, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 174, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 131, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 136, "mistake": ""}
+{"function": 137, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 156, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 177, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 135, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 124, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 164, "mistake": ""}
+{"function": 147, "mistake": ""}
+{"function": 161, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 152, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 155, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 138, "mistake": ""}
+{"function": 140, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 132, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 170, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 128, "mistake": ""}
+{"function": 117, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 168, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 165, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 172, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 129, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 134, "mistake": ""}
+{"function": 120, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 160, "mistake": ""}
+{"function": 176, "mistake": ""}
+{"function": 116, "mistake": ""}
+{"function": 167, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 118, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 112, "mistake": ""}
+{"function": 122, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 158, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 166, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 141, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 153, "mistake": ""}
+{"function": 123, "mistake": ""}
+{"function": 119, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 133, "mistake": ""}
+{"function": 175, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 150, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 154, "mistake": ""}
+{"function": 145, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 181, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 163, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 151, "mistake": ""}
+{"function": 173, "mistake": ""}
+{"function": 180, "mistake": ""}

@@ -1,0 +1,10 @@
+{"function": 6, "mistake": "When a written path matches a .gitignore rule on the notes branch or in the global excludes (likely for CLAUDE.local.md-style files), `git add --all` skips it, so the new content is dropped and UNCHANGED is returned."}
+{"function": 9, "mistake": "Any fetch failure, such as a network outage, an authentication error or a bad remote name, is treated as the branch being absent, so NotesBranchMissingError wrongly tells the user to create a branch that may already exist."}
+{"function": 10, "mistake": "Splitting the abbreviated upstream at the first slash gives a wrong remote when the remote's name contains a slash, or when the upstream is a local branch, where `main` is then taken as a remote name."}
+{"function": 2, "mistake": "If `git worktree add` fails, the exception leaves `__enter__` before `__exit__` can ever run, so the temporary directory just created is never removed."}
+{"function": 5, "mistake": "It states that the branch doesn't exist yet even when the fetches failed because the remote was unreachable or refused access."}
+{"function": 1, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 3, "mistake": ""}

@@ -1,0 +1,11 @@
+{"function": 6, "mistake": "When an entry gives \"points\" as a plain string instead of a list, tuple() splits it into characters and the upstream description gets one bullet per letter; an explicit \"points\": null crashes with a TypeError."}
+{"function": 8, "mistake": "A summary keyed by a number that matches no promoted branch (a typo, or an upstream number) is silently ignored, so the branch is promoted without its points and labelled so that no later pass rebuilds the link."}
+{"function": 4, "mistake": "A missing or malformed summaries file raises an uncaught exception before perform starts, so the whole maintenance pass (fast-forward, restack, label clearing) is aborted although a summary is never meant to gate a promotion."}
+{"function": 7, "mistake": "read_text() without an encoding uses the locale's encoding, so a UTF-8 summaries document with non-ASCII characters is garbled or raises UnicodeDecodeError under a non-UTF-8 locale."}
+{"function": 1, "mistake": "One key that is not a plain number, such as \"#12\", or an entry that is not an object raises an uncaught exception and discards all summaries along with the run."}
+{"function": 11, "mistake": "A point that contains a line break or blank line is put into the bullet unindented, so its remainder falls out of the markdown list."}
+{"function": 5, "mistake": "An unreadable or invalid --summaries file ends in a raw traceback, so no branch is promoted and spent promotion labels are not cleared."}
+{"function": 3, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 2, "mistake": ""}

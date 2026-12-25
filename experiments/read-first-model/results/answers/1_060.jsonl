@@ -1,0 +1,5 @@
+{"function": 1, "mistake": "The marker is always rebuilt as \"- \" with one space, so in a manifest whose items open with wider spacing (\"-   id:\" with fields four columns in) a new item gets its id at column 2 and its fields at column 4, which is invalid YAML; a comment at another indent right after the id line is likewise taken as the field indent."}
+{"function": 4, "mistake": "The indentation for a new item is read only from the manifest's first item, so if that item's second line is an oddly indented comment or continuation line, the appended block is misindented and the manifest stops parsing."}
+{"function": 2, "mistake": "When the item's first populated line after the id is a comment or a nested line at a different indent, the patched field is written at that indent instead of beside its sibling fields, which breaks the item."}
+{"function": 3, "mistake": ""}
+{"function": 5, "mistake": "A double-quoted value containing a quote or backslash is written unescaped between quotes, so such a title yields a manifest line that does not parse or reads back differently."}

@@ -1,0 +1,12 @@
+{"function": 3, "mistake": "When the merged-in old parent tip holds a merge with a hand-made conflict resolution or edits that the rewritten parent no longer has, the merge still counts as superseded because only non-merge commits are checked, so that content is silently dropped."}
+{"function": 7, "mistake": "`--no-merges` ignores every merge commit beyond the reference, including ones carrying conflict resolutions or bringing in extra changes, so it reports that nothing is missing although the parent lacks that content."}
+{"function": 4, "mistake": "When the replacing merge fails without starting (for example an untracked file is in the way), `abandon` runs a merge abort with no merge in progress, which may raise instead of falling back to the published tip."}
+{"function": 11, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 1, "mistake": "Any `merge-tree` failure, such as a git version too old for `--write-tree`, is returned as `None` like a conflict, so no merge is ever seen as superseded and merges silently keep piling up."}
+{"function": 6, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 5, "mistake": ""}

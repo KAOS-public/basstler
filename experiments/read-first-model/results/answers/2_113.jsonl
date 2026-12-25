@@ -1,0 +1,2 @@
+{"function": 2, "mistake": "In the STORE_TOKEN browser steps, a fine-grained token has a single resource owner set to the site's owner, so when a registered repository belongs to another owner it cannot be selected under Only select repositories and the user cannot finish the step as printed."}
+{"function": 1, "mistake": ""}

@@ -1,0 +1,10 @@
+{"function": 4, "mistake": "When the manifest is empty of data, a bare list or a scalar (e.g. only comments, so safe_load gives None), validate_plan is handed a non-dict and likely crashes with a TypeError/AttributeError traceback instead of raising PlanValidationError with a readable problem."}
+{"function": 9, "mistake": "The validate branch catches only PlanValidationError, so a manifest with a YAML syntax error (yaml.YAMLError) or a non-mapping top level ends in a raw traceback instead of the promised 'failed validation' message."}
+{"function": 3, "mistake": "A manifest with an 'items:' key left empty parses to None, so get(\"items\", []) returns None and iterating it raises a TypeError, which aborts the whole index rebuild."}
+{"function": 7, "mistake": "One already-saved manifest on the notes branch that lacks 'id' or is empty makes manifest.content[\"id\"] raise KeyError/TypeError, so the index rebuild fails for every other plan's save too."}
+{"function": 1, "mistake": "An empty or comment-only file makes yaml.safe_load return None despite the declared dict, so every later .get or [\"id\"] on the content crashes."}
+{"function": 2, "mistake": "A manifest with a blank 'id:' gives None, which string_field turns into the text \"None\" instead of the documented empty string."}
+{"function": 5, "mistake": "Only bool is guarded, so a None value becomes \"None\" and an unquoted identifier such as 1_000 or 2024-01-01 is silently turned into a different or reformatted string."}
+{"function": 6, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 8, "mistake": ""}

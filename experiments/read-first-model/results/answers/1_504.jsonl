@@ -1,0 +1,92 @@
+{"function": 26, "mistake": "When either version of the file lacks a trailing newline, git's `\\ No newline at end of file` marker is returned as if it were an edited line, and `splitlines()` also breaks lines containing form feeds or Unicode separators into fragments without `-` or `+`."}
+{"function": 13, "mistake": "For a rename/rename conflict merge-tree also lists the original path, which is not in the merged tree, so `conflicted_paths` names files that do not exist in the merge commit."}
+{"function": 28, "mistake": "`paths_at` runs `ls-tree` without `-z` or `--full-tree`, so non-ASCII file names come back quoted and escaped, and running from a subdirectory lists only that directory with relative paths instead of every path from the root."}
+{"function": 31, "mistake": "For a file whose name has non-ASCII or special characters it returns False although the commit has the file, because `file_paths` holds git's quoted spelling of the path."}
+{"function": 27, "mistake": ""}
+{"function": 9, "mistake": "Without `-z`, paths with non-ASCII characters, quotes or tabs are returned in git's quoted, escaped form and so do not match the real paths."}
+{"function": 29, "mistake": "A file with a non-ASCII name contributes a quoted, escaped stem and directory, so its real name is missing from the names."}
+{"function": 25, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 20, "mistake": "Without `-z`, conflicted files with non-ASCII names are returned in git's quoted, escaped form instead of their real paths."}
+{"function": 44, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 57, "mistake": "Without `-z`, changed files with non-ASCII names are listed in git's quoted, escaped form, so they do not match the real paths they are compared with."}
+{"function": 62, "mistake": "`ls-remote --heads` matches the branch name as a trailing path pattern, so an existing `feature/foo` makes an unpublished `foo` look published."}
+{"function": 32, "mistake": "`ls-remote --heads` with the bare name also matches branches ending in `/name`, so a missing branch `foo` is reported as existing when `feature/foo` exists."}
+{"function": 21, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 42, "mistake": "`diff --quiet` failing with an error, such as a release tag missing locally, is also reported as a change since the release."}
+{"function": 40, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 37, "mistake": ""}

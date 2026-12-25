@@ -1,0 +1,21 @@
+{"function": 16, "mistake": "A 403 from an exhausted or secondary rate limit is taken as a token not granted the repository, so the refusal is cached and the build goes green with missing live states and a false read-token warning instead of failing."}
+{"function": 12, "mistake": "The text always blames the read token's access, so a 403 for a rate limit gets a wrong fix, and the build log, which reports a whole repository, speaks of \"this item\" without naming any item."}
+{"function": 10, "mistake": "The drift description is still computed for an item whose live state is REPOSITORY_UNREADABLE, so an item marked done or in progress may also show a false drift warning although nothing is known of its pull request."}
+{"function": 17, "mistake": "Only the repository's details are probed, so a token that may read the metadata but not the pull requests passes the check and the listing's 403 still raises and fails every plan on the site."}
+{"function": 7, "mistake": "A repository named only by a dependency in another plan is logged with \"this item shows no live state\" under this plan, and each refusal is logged again although the source already reported it."}
+{"function": 18, "mistake": "For a repository the token cannot read it returns None just as for a missing number, so a caller drops the tracking link or reports the issue as nonexistent although it may exist."}
+{"function": 19, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 2, "mistake": ""}

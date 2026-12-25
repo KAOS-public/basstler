@@ -1,0 +1,105 @@
+{"function": 34, "mistake": "When the refused operation is `os.open` or `os.scandir` (an unreadable subdirectory), `removal(path)` raises TypeError for the missing flags or only lists the directory without deleting it, and when the root itself is refused, the chmod sets the parent directory outside the tree to 0700."}
+{"function": 10, "mistake": "An encoding given by position, as in `path.read_text(\"utf-8\")` or `open(p, \"r\", -1, \"utf-8\")`, is reported as a violation, while `subprocess.run(..., universal_newlines=True)` decodes in the locale encoding and is missed."}
+{"function": 12, "mistake": "Any `.open` method called with literal strings counts as opening a file, so `webbrowser.open(\"https://...\")` or `archive.open(\"member\")` is falsely reported, while `io.open(path)` with a variable path is missed."}
+{"function": 33, "mistake": "An entry that vanishes during deletion, or a root that is a symlink, now raises out of `rmtree`, and a dangling symlink is silently left because `exists()` is false, although callers used to rely on `ignore_errors=True`."}
+{"function": 15, "mistake": "Cleanup used to ignore errors, but now any failure to delete the worktree, such as a file still locked on Windows, raises from `__exit__` and hides the original exception or fails a check that had succeeded."}
+{"function": 49, "mistake": "Without `ignore_errors=True`, a leftover file that cannot be deleted makes `__exit__` raise after the notes were already written, so a successful save is reported as failed or the real error is masked."}
+{"function": 102, "mistake": "On Windows `directory` is printed with backslashes in `cat {directory}/chunk-N`, which Git Bash strips as escapes, so the printed commands do not find the chunk files."}
+{"function": 13, "mistake": "For module-level openers such as `gzip.open(\"f.gz\", \"rb\")` or `io.open(\"f\", \"rb\")` the mode is looked up at position 0, so the file name is taken as the mode and a binary open is reported as text."}
+{"function": 6, "mistake": "Only the first argument is taken whatever its keyword, so `subprocess.run(cwd=root, args=[\"bash\", ...])` is missed, as is a command list first assigned to a variable."}
+{"function": 77, "mistake": "When the landed plan's directory cannot be fully deleted, the removal now raises before `release_dependents` runs, where the error was previously ignored, so dependents stay unreleased."}
+{"function": 37, "mistake": "On Windows `write_text` without `newline=\"\\n\"` turns every line ending into CRLF, so `hash-object -w` can commit blobs with carriage returns."}
+{"function": 100, "mistake": "`json.dumps` still escapes quotes, backslashes and non-ASCII characters in the configuration with backslashes, which Git Bash halves on Windows, so such a configuration reaches the helper as broken JSON."}
+{"function": 32, "mistake": "Only direct calls are examined, so `shutil.rmtree` passed as a callback, as in `atexit.register(shutil.rmtree, path)` or `addfinalizer(partial(shutil.rmtree, path))`, goes unreported."}
+{"function": 29, "mistake": "Names brought in by a star import such as `from shutil import *` do not resolve to `shutil.rmtree`, so those calls are treated as unrelated and slip past the checkers."}
+{"function": 7, "mistake": "Only a list or tuple literal beginning with exactly `bash` matches, so a shell string such as `subprocess.run(\"bash script.sh\", shell=True)` or a `[\"bash\"] + arguments` concatenation is missed."}
+{"function": 36, "mistake": "Git output containing bytes that are not UTF-8, such as a diff or show of a Latin-1 file, raises UnicodeDecodeError instead of returning a result."}
+{"function": 82, "mistake": "A Windows plugin root expanded with backslashes, such as `C:\\Users\\me\\plugin`, still does not match because only a forward slash is accepted after the drive, so the entry point is not approved."}
+{"function": 23, "mistake": "With `unsafe_skip_copy=True`, any node object that appears twice in the parsed tree shares one metadata entry, so its position or name can be that of another occurrence."}
+{"function": 50, "mistake": "On Windows `write_text` translates line endings to CRLF, so notes files can be committed to the notes branch with every line changed."}
+{"function": 96, "mistake": "`write_text` replaces the step summary file instead of appending, so anything the same step wrote to it earlier is lost."}
+{"function": 3, "mistake": "`read_text` and `write_text` normalise line endings, so a CRLF file compares equal or is rewritten with the platform's line endings without this being noticed."}
+{"function": 4, "mistake": "On Windows writing back the formatted content turns the LF line endings of a source file into CRLF throughout."}
+{"function": 78, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 56, "mistake": "A file in the handover directory that is not UTF-8 text, such as an image or `.DS_Store`, makes the whole read crash with UnicodeDecodeError."}
+{"function": 57, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 31, "mistake": ""}

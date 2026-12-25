@@ -1,0 +1,24 @@
+{"function": 23, "mistake": "When a repository listed in the hub cannot be fetched (private or deleted for this user), or one plan.yaml is malformed, the unguarded fetch or parse raises and aborts publication instead of naming the repository in the read-access step."}
+{"function": 9, "mistake": "The site repository is not exempted, so when it is private and is itself the registry, notes or item repository, a token is demanded and publication held back although the build's own github.token can read it."}
+{"function": 4, "mistake": "Repositories whose visibility merely could not be read are counted as private, so one unreadable repository of another owner makes the step ask for a write-capable classic token and suggest making possibly public repositories public."}
+{"function": 20, "mistake": "The default repository is always resolved and included, so an empty manifest or one without a default repository can crash, and a default that no item uses can trigger a needless token request."}
+{"function": 16, "mistake": "`git ls-tree --name-only` without `-z` quotes paths with non-ASCII characters, so a plan in such a directory ends in `plan.yaml\"`, fails the name comparison and is silently skipped, leaving its private repositories unchecked."}
+{"function": 8, "mistake": "The new scan of all hub repositories and plans runs before anything is written, so a failure reading any unrelated repository or plan stops this repository's publication entirely."}
+{"function": 13, "mistake": "The `read_token` secret is always passed, so a site workflow pinned to a toolkit branch or tag whose reusable build does not declare that secret is rejected by GitHub as invalid and never runs."}
+{"function": 17, "mistake": "Every fetch failure, including a missing notes branch or a network error on a public repository, is logged with the advice to store a private-repository token, which points to the wrong cause."}
+{"function": 24, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 7, "mistake": ""}

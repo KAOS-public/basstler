@@ -1,0 +1,27 @@
+{"function": 15, "mistake": "Labels and statuses come from the stack derived before the pass, so a branch whose `promotion-link-sent` label this pass just cleared can still be listed as a pending link, and a promoted branch missing from the stack's names raises KeyError."}
+{"function": 16, "mistake": "The \"N already up to date\" line directly follows the bullet entries with no bullet or blank line, so markdown renders it as a continuation of the last pushed branch's entry."}
+{"function": 13, "mistake": "The title is read as a required field, so a board export whose records carry no title now fails with MissingPullRequestFieldError, although `PullRequest.title` is documented as None in that case."}
+{"function": 9, "mistake": "The explanation of a refused fast-forward is a second line with no blank line or bullet, so markdown runs it into the status line, and a report without a commit would print \"at `None`\"."}
+{"function": 12, "mistake": "When an unpublished outcome has no conflicts, refusals or explanation, the entry ends in a dangling \" - \" and gives no reason."}
+{"function": 14, "mistake": "An outcome that has both conflicting paths or refusals and an explanation shows only the first, so the explanation of why the branch was not published is lost."}
+{"function": 6, "mistake": "It returns whatever word follows the first occurrence of the heading without checking that it is a URL, so a description that mentions the heading in prose or has an edited section yields a broken create-link."}
+{"function": 24, "mistake": "When a reported outcome has no paths, refusals or explanation, the entry reads \": - addressed\" with nothing about what the owner has to fix."}
+{"function": 23, "mistake": "A landed name that is not among the stack's branches raises KeyError, which loses the whole summary after the pass has already pushed its changes."}
+{"function": 7, "mistake": "For an earlier pass's branch with no recorded link, the rebuilt link has an empty body, so the upstream pull request opens without the summary or the link back to the fork pull request."}
+{"function": 22, "mistake": "The title is inserted unescaped, so a title containing markdown such as brackets, backticks or underscores garbles the entry, and a missing title prints the branch name twice."}
+{"function": 1, "mistake": "Everything after the promotion heading is discarded, so text the author added below the recorded link is deleted when the link is written again."}
+{"function": 21, "mistake": "A description with CRLF line endings never splits on \"\\n\\n\", so the whole description is returned instead of its first paragraph and the prefill becomes too long."}
+{"function": 11, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 18, "mistake": ""}

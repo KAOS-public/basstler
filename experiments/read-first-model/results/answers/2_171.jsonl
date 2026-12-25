@@ -1,0 +1,7 @@
+{"function": 7, "mistake": "Any failed API read (timeout, rate limit, 5xx, missing token) counts as the repository not being attached, so save-plan.sh refuses a save that git could have pushed, while a public notes repository that is readable but not attached for push passes as reachable."}
+{"function": 4, "mistake": "Only the single resolved notes remote is examined, so when that remote is not configured under its name, or the fetch falls back to another attempted remote, it returns None or judges the wrong repository and the missing access is not reported correctly."}
+{"function": 2, "mistake": "When GitHubRestClient() or the location lookup raises, for example without a token in the cloud session, the command crashes, which blocks save-plan.sh entirely and is silently swallowed by session-start.sh, so the session again starts without notes and without a reason."}
+{"function": 3, "mistake": "It returns the raw configured URL and ignores git's insteadOf rewrites, so a remote configured with a shorthand such as 'gh:owner/repo' may not be recognised as a repository and the access check is skipped."}
+{"function": 1, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}

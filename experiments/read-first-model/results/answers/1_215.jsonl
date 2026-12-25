@@ -1,0 +1,187 @@
+{"function": 170, "mistake": "When GitHub refuses both the branch and the pull request, only a REFUSED step is recorded and no user step, so the report can end with \"Everything is in place\" although the workflow was never installed."}
+{"function": 169, "mistake": "For a fork, the base branch pairs the fork's default branch name with the parent repository, so when the two names differ (master and main) the base cannot be read or the pull request targets the wrong branch."}
+{"function": 173, "mistake": "When the workflow's state cannot be read, an UNREADABLE step is recorded but no user step, unlike in enable_actions, so the report can claim everything is in place while the fork's workflow is still disabled."}
+{"function": 129, "mistake": "MarkViewedSetup is built without the branch or tag being published, so publishing with a release tag still installs a mark-viewed workflow that runs toolkit's main."}
+{"function": 163, "mistake": "With --on-every-pull-request on a fork, the step is marked left to the user but nothing is added to user_steps, so once the rest is done the report says everything is in place although it never runs on the parent's pull requests."}
+{"function": 36, "mistake": "An existing toolkit/mark-viewed branch left from an earlier merged or closed proposal is reused at its old commit and never moved to the base's head, so a later update is proposed from a stale branch and can conflict."}
+{"function": 164, "mistake": "Any failed read of the installed file, such as a 403 or a network error, is treated as the file being absent, so the setup proposes a workflow that may already be installed and skips enabling it."}
+{"function": 33, "mistake": "Only the first 100 open pull requests are read, and with several unstacked matches the first listed (the newest) is returned rather than the lowest, so a carrying pull request can be missed and a duplicate opened."}
+{"function": 171, "mistake": "For a fork, the report says merging the parent's pull request finishes the step and adds no SyncFork step, although the fork's default branch still lacks the workflow until it is synced."}
+{"function": 179, "mistake": "Every token is named just \"toolkit\", so a user who needs separate tokens for different owners or repositories gets a prefilled name GitHub rejects as already taken."}
+{"function": 17, "mistake": "When toolkit runs from a source tree without installed distribution metadata, importlib.metadata raises PackageNotFoundError instead of ToolkitSourceUnknown, and ToolkitSource triggers this already at import."}
+{"function": 126, "mistake": "Completeness looks only at mark_viewed.user_steps, so a mark-viewed setup whose workflow proposal was refused or whose state was unreadable, which leaves no user step, still counts as complete."}
+{"function": 128, "mistake": "set_up_mark_viewed runs in the middle of publishing and can raise MarkViewedWorkflowRefused, which aborts the publication and loses the report of the steps already done."}
+{"function": 32, "mistake": "When an open pull request from the branch already exists, the file on its branch is updated but the outcome takes no account of whether the branch is stale or conflicts with the base."}
+{"function": 166, "mistake": "When the fast-forward is refused on a fork that already holds an older version of the workflow, it returns False, so the installed workflow is never checked or enabled."}
+{"function": 159, "mistake": "In a cloud session the workflow is dispatched even when the triage found no mechanical files, so it can raise FilesNotMarkedViewed when there was nothing to mark."}
+{"function": 64, "mistake": "The revision and file path go into the URL unencoded, so a branch name containing & or # or + reads the wrong revision."}
+{"function": 1, "mistake": "It parses any path inside the package directory as Python, so a template such as a .yml or .sh file passed to the checker raises a SyntaxError."}
+{"function": 2, "mistake": "It only matches a direct attribute followed by a slash, so an address extended with a query string, or one held in a local variable, is missed, while any unrelated object's .url is flagged."}
+{"function": 59, "mistake": "Branch names are put into the compare URL unencoded, so a branch containing # or ? opens the wrong comparison and loses the prefilled fields."}
+{"function": 175, "mistake": ""}
+{"function": 144, "mistake": ""}
+{"function": 146, "mistake": ""}
+{"function": 154, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 88, "mistake": "Owners are compared case-sensitively, so a repository typed with different capitalisation of the same owner does not share the token."}
+{"function": 162, "mistake": "The repository comparison is case-sensitive, so toolkit's own repository typed with other capitalisation gets the remote reference instead of the local one."}
+{"function": 161, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 172, "mistake": ""}
+{"function": 174, "mistake": ""}
+{"function": 165, "mistake": "A failed read of the parent is treated as the parent not holding the workflow, so a new proposal is attempted although only a sync may be needed."}
+{"function": 157, "mistake": ""}
+{"function": 177, "mistake": ""}
+{"function": 178, "mistake": ""}
+{"function": 180, "mistake": ""}
+{"function": 135, "mistake": ""}
+{"function": 136, "mistake": ""}
+{"function": 137, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 185, "mistake": ""}
+{"function": 141, "mistake": ""}
+{"function": 139, "mistake": ""}
+{"function": 140, "mistake": ""}
+{"function": 130, "mistake": ""}
+{"function": 131, "mistake": ""}
+{"function": 132, "mistake": ""}
+{"function": 127, "mistake": ""}
+{"function": 134, "mistake": ""}
+{"function": 133, "mistake": ""}
+{"function": 138, "mistake": ""}
+{"function": 142, "mistake": ""}
+{"function": 143, "mistake": ""}
+{"function": 145, "mistake": ""}
+{"function": 153, "mistake": ""}
+{"function": 156, "mistake": ""}
+{"function": 155, "mistake": ""}
+{"function": 158, "mistake": ""}
+{"function": 167, "mistake": ""}
+{"function": 168, "mistake": ""}
+{"function": 176, "mistake": ""}
+{"function": 160, "mistake": ""}
+{"function": 122, "mistake": ""}
+{"function": 123, "mistake": ""}
+{"function": 124, "mistake": ""}
+{"function": 125, "mistake": ""}
+{"function": 181, "mistake": ""}
+{"function": 184, "mistake": ""}
+{"function": 187, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 120, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 121, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 112, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 116, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 147, "mistake": ""}
+{"function": 148, "mistake": ""}
+{"function": 151, "mistake": ""}
+{"function": 149, "mistake": ""}
+{"function": 150, "mistake": ""}
+{"function": 152, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 119, "mistake": ""}
+{"function": 182, "mistake": ""}
+{"function": 183, "mistake": ""}
+{"function": 186, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 117, "mistake": ""}
+{"function": 118, "mistake": ""}

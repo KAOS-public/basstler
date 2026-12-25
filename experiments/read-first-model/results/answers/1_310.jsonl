@@ -1,0 +1,5 @@
+{"function": 1, "mistake": "`ls-tree` is run without `-z`, so a path with non-ASCII or special characters comes back quoted and escaped (`\"caf\\303\\251.py\"`) and becomes a `PurePosixPath` that names no file in the commit."}
+{"function": 5, "mistake": "When listing fails for a reason other than an unknown branch, such as a path outside the repository, `paths_at` raises `GitCommandFailed`, which callers that handle the `run_git` errors of this module may not catch."}
+{"function": 2, "mistake": "`path.stem` strips only the last suffix, so a file like `types.generated.py` or `.types.py` yields `types.generated` or `.types`, and the name `types` is still taken as gone from the head."}
+{"function": 3, "mistake": "A word that matches any unrelated directory or file stem anywhere in the commit, such as `docs/types.md`, now counts as mentioned, so a genuine, complete rename of an identifier `types` is no longer recognised."}
+{"function": 4, "mistake": "Sorting `PurePosixPath` objects compares part by part instead of by the whole string, so files under `a/` and `a-b/` come back in a different order than before."}

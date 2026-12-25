@@ -1,0 +1,17 @@
+{"function": 3, "mistake": "A record whose head is a plain branch-name string, which `_branch_reference` still accepts, or a head object without `repo`, now raises MissingPullRequestFieldError and aborts the whole board export."}
+{"function": 10, "mistake": "For a skipped pull request, the status still seems to come from `is_merged(pull_request.head)`, although that head is no longer fetched, so a missing `<fork_remote>/<head>` can fail in git, or a stale or same-named fork branch can give a wrong status."}
+{"function": 9, "mistake": "The `owner/name` comparison is case-sensitive while GitHub names are not, so a fork configured with different casing makes every pull request count as `head-on-another-fork` and the pass silently maintains nothing."}
+{"function": 14, "mistake": "A skipped branch is never added to `stacked`, so a maintained branch whose parent is a skipped one in the chain is silently dropped from the branches stacked on the given branch."}
+{"function": 11, "mistake": "Skipped heads are not fetched but their pull requests still go into `build` with the git-based merged predicate, so a lookup of the unfetched ref can still fail, and a skipped head sharing a fork branch's name can collide with it."}
+{"function": 16, "mistake": "A maintained branch whose base name matches a skipped pull request's head stays in the plan, though that parent was not fetched as a head, so it can be restacked onto a missing or stale `<fork_remote>/<parent>`."}
+{"function": 15, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 6, "mistake": ""}

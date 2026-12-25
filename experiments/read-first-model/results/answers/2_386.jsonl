@@ -1,0 +1,25 @@
+{"function": 24, "mistake": "When the file passed to `--sources` holds an invalid entry, pydantic's ValidationError is a ValueError, so argparse swallows it and prints only \"invalid <lambda> value\" without what is wrong, while a missing file or malformed YAML escapes as a raw traceback."}
+{"function": 4, "mistake": "It parses the item's existing sources even when `added` is empty, so any `record` or `update` that has nothing to do with sources crashes with a ValidationError if the item holds one malformed source."}
+{"function": 8, "mistake": "The item indentation is taken from the first line that looks like `- id:`, so when the first item opens with another key and has a nested `- id:` source, the nested indentation is used and all real item blocks are missed."}
+{"function": 11, "mistake": "For an entry refused because its `id` or `type` is missing or unknown, or because it has an extra key, the message asks only for a title, a url and a relevance, so an author who follows it still gets refused."}
+{"function": 13, "mistake": "An empty sources file parses to None and raises a list-type ValidationError, and a missing or syntactically broken file raises an error that is not turned into a clean command failure."}
+{"function": 3, "mistake": "Updating only the status or notes of an item whose stored sources contain an invalid entry now fails with a pydantic traceback, because the sources are always parsed."}
+{"function": 10, "mistake": "Re-recording an existing item without `--sources` still parses its stored sources and crashes with a ValidationError when one of them is malformed."}
+{"function": 23, "mistake": ""}
+{"function": 20, "mistake": "A source whose `id` or `title` is an unquoted YAML number, such as `id: 2024`, is judged unreadable because pydantic does not coerce an int to str."}
+{"function": 18, "mistake": "One malformed source in a hand-edited plan raises a ValidationError here, so loading the whole plan structure fails instead of skipping or reporting that entry."}
+{"function": 9, "mistake": "A single malformed entry in the manifest makes the property raise a ValidationError, which breaks every caller, including the brief."}
+{"function": 15, "mistake": ""}
+{"function": 12, "mistake": "Building the brief of an item with one malformed source raises a ValidationError, so the implementing session gets no brief at all."}
+{"function": 16, "mistake": ""}
+{"function": 1, "mistake": "A source with an empty-string `note` is still written with `note: ''`, because only None is filtered although empty fields are meant to be left out."}
+{"function": 19, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 2, "mistake": ""}

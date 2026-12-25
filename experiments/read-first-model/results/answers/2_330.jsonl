@@ -1,0 +1,94 @@
+{"function": 25, "mistake": "When one connection ends pages before the other, its next page is empty with a null end cursor, so the following request restarts it from its first page, which duplicates entries and can loop forever."}
+{"function": 9, "mistake": "After installing with a non-default --port, the printed `open` command leaves out --port, so following it opens port 8765, where nothing is served."}
+{"function": 70, "mistake": "The API root is always on 127.0.0.1, so a page opened at the also accepted http://localhost:<port>/ reads it cross-origin and the browser blocks every live-state read."}
+{"function": 81, "mistake": "Without a registry the notes branch is the setting's default instead of the configured one, so a user with a custom notes branch gets a site with no plans found."}
+{"function": 21, "mistake": "When GitHub returns the viewer's listing with a null node and an error for one restricted repository, any error raises, so the whole build fails although the page model allows null nodes."}
+{"function": 32, "mistake": "A build that dies with nothing on stderr, such as one killed for memory, returns an empty string, so the page shows no failure; a hanging build has no timeout and blocks every later rebuild."}
+{"function": 43, "mistake": "The build directory depends only on the port, so restarting with another --repository or --registry first serves the previous selection's build, including repositories now excluded."}
+{"function": 15, "mistake": "With --port 0 the build gets the site URL http://127.0.0.1:0/ instead of the port actually bound, so the pages' links and API reads point to a dead address."}
+{"function": 36, "mistake": "When a later page is refused, the warning says the organization was left out although its earlier pages are still published, and the remaining repositories are missing."}
+{"function": 77, "mistake": "Reading the notes branch from the remote has no failure handling, so starting `serve` offline inside a checkout can crash instead of serving the last build kept on disk."}
+{"function": 89, "mistake": "An answer holding both data and errors is treated as fully refused, so one inaccessible repository node discards the whole page and every page after it for that organization."}
+{"function": 88, "mistake": "`systemctl restart` returns success as soon as a simple service is spawned, so a server that crashes right after starting is still reported as installed and served."}
+{"function": 76, "mistake": "A unit file without a line starting with `ExecStart=`, for example after a manual edit, makes `next` raise StopIteration and crashes install-service instead of returning None."}
+{"function": 34, "mistake": "A record that is corrupt or no longer matches the model raises here, so the server fails at every start instead of ignoring the record and building anew."}
+{"function": 1, "mistake": "The recommendation is added whenever a private repository is read, even when the site stores the read token, so it claims private plans are left out although the token lets the build read them."}
+{"function": 11, "mistake": "All pages are read before the head commit is compared, so when the head moved and a later page is refused, the refusal is returned and PullRequestHeadMoved is never raised."}
+{"function": 79, "mistake": "A Refresh pressed while a rebuild is running is dropped without a follow-up, so plan edits made after that build read the notes stay missing."}
+{"function": 55, "mistake": "A last path segment such as `²` passes `isdigit()` but makes `int()` raise ValueError, so the request ends in a traceback and a dropped connection instead of a 404."}
+{"function": 84, "mistake": "When served on port 80 browsers send `Host: 127.0.0.1` without a port, which is not in this set, so every request is refused with 421."}
+{"function": 24, "mistake": "For a page, HEAD reports the length of the file on disk while GET adds the build status box, so the Content-Length differs from what GET sends."}
+{"function": 50, "mistake": "It opens port 8765 by default even when the service was installed on another port, and ignores a False result from `webbrowser.open`, so without a browser it silently does nothing."}
+{"function": 85, "mistake": "With several more pages of threads than reviews, or the reverse, the shorter connection restarts from a null cursor, so its entries appear twice in the snapshot."}
+{"function": 93, "mistake": "An exception with an empty message sets the failure to an empty string, which the status box treats as no failure, so the failed rebuild is not shown."}
+{"function": 47, "mistake": "If the site build raises instead of returning a reason, the partly written output directory is not removed and stays until a later build succeeds or the server restarts."}
+{"function": 83, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 94, "mistake": "The JSON answer carries no Access-Control-Allow-Origin header, so a page viewed through localhost cannot read it from the 127.0.0.1 API address."}
+{"function": 45, "mistake": "Only leading slashes are stripped, so a path like `/\\evil.example` is sent back as a Location that browsers treat as another host."}
+{"function": 75, "mistake": "A private repository whose site stores the read token and whose dispatch runs fail is reported only as informational, hiding the failed dispatches."}
+{"function": 63, "mistake": "A relative XDG value is used as is, although the specification says to ignore it, so the unit, launcher or builds land under the current directory."}
+{"function": 87, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 40, "mistake": "It says the published site leaves private plans out even when the site repository stores PLAN_SITE_READ_TOKEN, which exists so that the build can read them."}
+{"function": 8, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 72, "mistake": ""}

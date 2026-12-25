@@ -1,0 +1,98 @@
+{"function": 77, "mistake": "When a pull request's head fork was deleted, `repo` is null and this raises RepositoryUnknown, so one such pull request makes the parse of a whole listing fail instead of only losing its head repository."}
+{"function": 82, "mistake": "`read_field` returns None for any null value even when the field is not optional, so a null `head`, `ref` or `default_branch` passes validation and crashes later with an AttributeError, while a missing key inside the object escapes as a raw KeyError instead of a ValidationError."}
+{"function": 55, "mistake": "For a fork whose default branch is named differently from its parent's, the base combines the parent repository with the fork's default branch name, so the pull request targets a branch that may not exist on the parent."}
+{"function": 4, "mistake": "For an upstream pull request whose head fork was deleted, parsing the REST answer now raises, so its reviews, threads and checks can no longer be reported although only the head commit is needed."}
+{"function": 58, "mistake": "Reading the default branch now also resolves `cls.repository`, so where the installed distribution records no source repository it raises ToolkitSourceUnknown although the caller only needs the name `main`."}
+{"function": 54, "mistake": "`ls-remote --heads <remote> main` also matches branches ending in `/main`, such as `feature/main`, so a missing branch is reported as existing."}
+{"function": 52, "mistake": "When the branch is missing but another branch ends in `/<name>`, `exists()` is true and the fetch of the exact reference fails with an error instead of returning None."}
+{"function": 8, "mistake": "The payload's number is put into the reference without any type check, so a string or other malformed number is accepted and yields a wrong reference instead of a validation error."}
+{"function": 50, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 10, "mistake": "A payload parsed through plain `from_json` without its read, such as the answer to a write, raises RepositoryUnknown here even though the request succeeded."}
+{"function": 69, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 15, "mistake": "When the head is in a different repository of the same owner, the `owner:branch` label does not say which repository is meant, so GitHub can resolve the head to the wrong one."}
+{"function": 91, "mistake": "When the configured remote names no GitHub repository, the branch may be built with None as its repository and fail only later, when its label or URL is used."}
+{"function": 46, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 25, "mistake": "`ls-tree --name-only` without `-z` quotes paths with non-ASCII characters, so a file in such a directory no longer matches `file_name` and is silently skipped."}
+{"function": 78, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 28, "mistake": ""}

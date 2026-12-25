@@ -1,0 +1,12 @@
+{"function": 8, "mistake": "One API request is made per run in the window, so a busy repository with hundreds of runs exhausts the token's rate limit or the 5-minute job timeout, the measurement fails and the over-budget state goes unreported exactly when usage is highest; the jobs count also covers only the latest attempt, so re-run jobs are missed."}
+{"function": 12, "mistake": "When the budget has no daily ceilings it returns silently before measuring, so the on-demand command prints nothing, no job summary or over_budget output is written, and session start claims no workflow is near a ceiling."}
+{"function": 4, "mistake": "A count exactly equal to the ceiling is reported as over its ceiling although the limit is documented as the most runs allowed, so the test matrix is skipped on the last permitted run, and a ceiling of 0 flags a workflow with 0 counted jobs."}
+{"function": 10, "mistake": "It is true when any workflow at all is over its ceiling, so an unrelated workflow exceeding its limit causes the test matrix in tests.yml to be skipped."}
+{"function": 3, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 7, "mistake": ""}

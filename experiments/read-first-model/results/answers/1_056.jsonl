@@ -1,0 +1,168 @@
+{"function": 28, "mistake": "`git fetch` with a refspec still overwrites FETCH_HEAD, so check-setup.sh's `status` call repoints it from the personal-notes branch before the git-identity check runs; a failed `ls-remote` (network or auth) is also reported as a missing branch."}
+{"function": 46, "mistake": "When the workflow run crashes without a result, it raises ActionRunFailed, which is not an ActionUnavailable, so `read` exits 1 (final answer) instead of 3 and the skill never falls back to another way of reading."}
+{"function": 25, "mistake": "A refused push or failed fetch (GitCommandFailed), a crashed run or a replay mismatch all exit READ_FAILED (1), so the skill treats an Action that could not answer as the upstream's answer instead of falling back on exit 3."}
+{"function": 11, "mistake": "The upstream line is appended at the end of the file, so if the personal stack.toml ends in a TOML table the key lands inside that table and the upstream stays unconfigured."}
+{"function": 12, "mistake": "Any failure to fetch the notes branch or show the file is returned as an empty file, so after a transient error `save` can overwrite the personal stack.toml and lose every other setting."}
+{"function": 93, "mistake": "A job whose log cannot be read, such as a skipped job or one with expired logs (404), raises FetchFailed and aborts the whole helper fetch instead of omitting that one log."}
+{"function": 100, "mistake": "Only the first statement of each body is checked, so the string docstrings after dataclass fields (as in `Fetch`) stay in the supposedly code-only program sent to the helper."}
+{"function": 3, "mistake": "`select_autoescape([\"html\"])` only matches names ending in `.html`, so any existing HTML page template named like `page.html.j2` silently loses escaping and renders untrusted values raw."}
+{"function": 159, "mistake": "A thread whose `comment_ids` list is empty, for instance after its comments were deleted, raises IndexError at `comment_identifiers[0]` and fails the whole report."}
+{"function": 31, "mistake": "If `fetch` returns None because `ls-remote` failed transiently, it builds a parentless commit holding only the given files, whose push onto the existing branch is rejected as non-fast-forward."}
+{"function": 45, "mistake": "result.json holds only the latest answer, so when another session's result lands between two polls this request's result is never seen and the read times out."}
+{"function": 127, "mistake": "The owner is compared case-sensitively although GitHub logins are not, so a fork owner taken from a remote URL in different case yields a false 'no pull request' error."}
+{"function": 112, "mistake": "When a chunk is quoted more than once, the last copy wins, so a later truncated copy replaces the complete one and the output is reported unreadable."}
+{"function": 86, "mistake": "When a job log is missing from the recording, the message calls its REST path a 'query' and asserts that the toolkit releases differ, which may be false."}
+{"function": 95, "mistake": "With failure logs on, it also requests logs for skipped, neutral and cancelled checks, which may have none, and that single 404 loses the already fetched pull request data."}
+{"function": 83, "mistake": "When the remote names no GitHub repository, the suggestion becomes the nonsensical address \"the fork's Actions page/workflows/upstream-reviews.yml\"."}
+{"function": 36, "mistake": "An unreachable or unauthenticated remote makes `fetch` return None, so the Action is reported as MISSING although it may be installed."}
+{"function": 146, "mistake": "The request path is one fixed file in the shared temp directory, so two sessions on one machine overwrite each other's request and `report` looks for the wrong identifier."}
+{"function": 44, "mistake": "A single transient `git fetch` failure during polling raises GitCommandFailed out of the loop and ends the read although the run is still going."}
+{"function": 51, "mistake": "Only UpstreamReadError is caught, so an unexpected response shape such as an unknown check conclusion (KeyError) crashes the run without committing any result explaining why."}
+{"function": 43, "mistake": "A failed `ls-remote` caused by network or credentials is reported as ActionNotInstalled, telling the user to install a branch that already exists."}
+{"function": 30, "mistake": "`commit-tree` needs a configured git identity, so in a clone without user.name and user.email installing or requesting a read fails."}
+{"function": 88, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 142, "mistake": ""}
+{"function": 143, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 164, "mistake": ""}
+{"function": 165, "mistake": ""}
+{"function": 152, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 123, "mistake": ""}
+{"function": 122, "mistake": ""}
+{"function": 121, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 116, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 156, "mistake": ""}
+{"function": 160, "mistake": ""}
+{"function": 162, "mistake": ""}
+{"function": 158, "mistake": ""}
+{"function": 157, "mistake": ""}
+{"function": 155, "mistake": ""}
+{"function": 154, "mistake": ""}
+{"function": 153, "mistake": ""}
+{"function": 131, "mistake": ""}
+{"function": 139, "mistake": ""}
+{"function": 140, "mistake": ""}
+{"function": 141, "mistake": ""}
+{"function": 135, "mistake": ""}
+{"function": 129, "mistake": ""}
+{"function": 128, "mistake": ""}
+{"function": 144, "mistake": ""}
+{"function": 145, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 147, "mistake": ""}
+{"function": 148, "mistake": ""}
+{"function": 149, "mistake": ""}
+{"function": 150, "mistake": ""}
+{"function": 151, "mistake": ""}
+{"function": 124, "mistake": ""}
+{"function": 166, "mistake": ""}
+{"function": 117, "mistake": ""}
+{"function": 120, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 118, "mistake": ""}
+{"function": 119, "mistake": ""}
+{"function": 136, "mistake": ""}
+{"function": 137, "mistake": ""}
+{"function": 132, "mistake": ""}
+{"function": 133, "mistake": ""}
+{"function": 134, "mistake": ""}
+{"function": 130, "mistake": ""}
+{"function": 138, "mistake": ""}
+{"function": 161, "mistake": ""}
+{"function": 163, "mistake": ""}
+{"function": 167, "mistake": ""}
+{"function": 168, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 125, "mistake": ""}
+{"function": 126, "mistake": ""}

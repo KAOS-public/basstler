@@ -1,0 +1,20 @@
+{"function": 7, "mistake": "When `CLAUDE_PROJECT_DIR` names a different checkout than the one the session is working in (a worktree or second clone), the gate checks that other directory instead of the current one, and check-setup.sh's standard error is dropped whenever a report is parsed."}
+{"function": 20, "mistake": "A command-line parse error such as a missing `--skill` is not a `CommandFailure`, so cyclopts exits with status 1 itself, which prerequisite-check.md reads as setup missing and answers by running `/setup-personal-notes`."}
+{"function": 17, "mistake": "Requiring `PLAN_SITE_ACCESS` means that when this row is only `unverified`, or the user has no plan site, every planning skill is stopped and sent into setup, where it formerly carried on."}
+{"function": 8, "mistake": "If check-setup.sh leaves out the row of a required check because it does not apply or an earlier check failed, the gate raises `CheckSetupFailedError` instead of reporting the rows that need setup."}
+{"function": 2, "mistake": ""}
+{"function": 13, "mistake": "`TOOLKIT_VERSION` and `CLAUDE_LOCAL_MD_IGNORED` are required of every skill, so a mere version mismatch or a missing ignore entry stops skills such as upstream-reviews whose steps may not depend on it."}
+{"function": 19, "mistake": "Requiring `UPSTREAM_REVIEWS_ACTION` stops upstream-reviews and sends the user into setup when only the optional workflow action is absent, though the skill could still report on the pull request."}
+{"function": 14, "mistake": "`subprocess.run` has no timeout, so a network access check that stalls inside check-setup.sh hangs the gate with its output captured and nothing shown."}
+{"function": 3, "mistake": ""}
+{"function": 9, "mistake": "An abstract family class that has no subclasses yet is returned as a leaf, so it is offered and accepted as a gated skill."}
+{"function": 16, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 11, "mistake": "A class name with an acronym or consecutive capitals is split letter by letter, so `CIStatus` becomes `c-i-status`."}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 4, "mistake": ""}

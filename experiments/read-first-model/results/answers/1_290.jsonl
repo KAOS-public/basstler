@@ -1,0 +1,115 @@
+{"function": 60, "mistake": "The module is executed without being registered in sys.modules, so a toolkit_playbook.py that uses postponed annotations and defines a dataclass with fields crashes in dataclasses with an AttributeError on None."}
+{"function": 53, "mistake": "A SKILL.md that opens with `---` but has no closing delimiter crashes with an IndexError at `[2]`, and a frontmatter line that merely ends in `---` is taken as the closing delimiter, so the rest of the frontmatter leaks into the body."}
+{"function": 52, "mistake": "The description is rendered into the YAML frontmatter unquoted, so one containing `: `, such as \"Start one tracked plan item: gather its context\", gives frontmatter a strict YAML parser rejects."}
+{"function": 38, "mistake": "When the current directory has no plugin/skills directory, for example in a subdirectory or a project without a plugin, `iterdir()` raises FileNotFoundError and `toolkit skills build` ends in a traceback."}
+{"function": 20, "mistake": "A toolkit_playbook.py that raises on import or lacks TOOLKIT_PLAYBOOK raises here, and since the toolkit command reads the playbook at import time, every command, even `--help` or `--version`, dies with a traceback."}
+{"function": 9, "mistake": "Every entry point is loaded with no error handling, so one installed distribution whose contribution fails to import makes every toolkit command and the setup checklist crash."}
+{"function": 44, "mistake": "Digits directly after an acronym match neither alternative of the regex, so a class such as `PR2ReviewSkill` silently loses the `2` and gets the wrong skill name, directory and title."}
+{"function": 54, "mistake": "It takes the current directory as the project root without checking it, so running it from a subdirectory ignores the project's playbook and looks for a plugin that is not there."}
+{"function": 93, "mistake": "The playbook is looked up only in the current directory, so running the check from a subdirectory silently uses the default rules instead of the project's own playbook."}
+{"function": 94, "mistake": "The playbook is looked up only in the current directory, so running the fix from a subdirectory applies the default rules' fixes, including ones the project's playbook left out."}
+{"function": 6, "mistake": "If the target's parent directory does not exist, such as plugin/hooks in a new plugin, the write fails unless TextFile.write creates parents, which is not visible here."}
+{"function": 75, "mistake": "The text contains \"plan item: gather\", which is written unquoted into the YAML frontmatter and is invalid as a plain scalar for a strict parser."}
+{"function": 36, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 112, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 48, "mistake": ""}

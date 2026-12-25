@@ -1,0 +1,9 @@
+{"function": 8, "mistake": "Every failure gets the same advice, so a network error, a GitHub 5xx, or a missing or disabled workflow tells the user to run `gh auth login` or attach the repository, which cannot fix it."}
+{"function": 9, "mistake": "When the read succeeds but its body is empty or lacks `default_branch`, `read.body[...]` raises instead of returning a failed attempt, although the docstring promises it never raises for a call with no answer."}
+{"function": 2, "mistake": "Only refusals on the response are handled, so an error while resolving the notes location, reading the recorded site from the remote, or finding a credential in `GitHubRestClient` ends in a traceback instead of the promised exit 0 with login advice."}
+{"function": 7, "mistake": "The token is now limited to the site repository with Actions write only, so if the site build or dispatch workflow uses this same token to read private notes repositories, those reads fail."}
+{"function": 5, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 6, "mistake": ""}

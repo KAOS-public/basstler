@@ -1,0 +1,114 @@
+{"function": 70, "mistake": "The echoed text may contain `;`, `#` and line breaks while the arguments may contain a lone quote, so `toolkit.sh x\" ; echo \"; rm -rf ~ # $?\"` matches and is allowed without a prompt although the shell runs `rm`."}
+{"function": 69, "mistake": "The whitespace after `cd` and around the operator includes line breaks, so `cd`, a newline, then `reboot && toolkit.sh ...` counts as a directory change and the hook approves running the command on the second line."}
+{"function": 68, "mistake": "Arguments may hold unbalanced quotes and be separated by line breaks, so a quote opened here swallows the `; echo \"` of the new status report and exposes its text as commands, and a newline followed by `rm -r x` passes as arguments."}
+{"function": 59, "mistake": "The pattern is now compiled with MULTILINE, so if the caller uses `match`, a multi-line condition such as `github.repository == 'o/r'` followed by a line `|| always()` matches on its first line and the job is wrongly taken to skip forks."}
+{"function": 15, "mistake": "MULTILINE is always on, so patterns formerly compiled without it, such as the repository pin and the manifest key pattern, now let `^` and `$` match at inner lines of multi-line text."}
+{"function": 71, "mistake": "Joining arguments that allow a lone quote with a quoted status report lets a full match succeed on a line whose real shell quoting differs, so a chained command hidden in the echo text is approved."}
+{"function": 83, "mistake": "A command written with the bare script name after a space or at a line start, such as `$ toolkit.sh setup.gate` in a code block, is no longer cited, so a stale module there goes unreported, while prose like `hooks/toolkit.sh is run` still cites `is`."}
+{"function": 72, "mistake": "It returns True for any variable-rooted command that fits the pattern without checking quoting or line breaks, so a command smuggled through the directory change or status report is approved."}
+{"function": 112, "mistake": "The field-list check runs before the example check, so an example's output line that looks like `:name:` ends the count and any prose after the example is not measured."}
+{"function": 91, "mistake": "With MULTILINE now on, `\\s*` after the colon crosses the line break, so for a key with an empty value in multi-line text the match also takes in the whole next line."}
+{"function": 7, "mistake": "Content that itself contains a line of three backticks closes the block early, because the fence length is fixed."}
+{"function": 102, "mistake": "A failure log line that is itself three backticks closes the fixed-length fence early, so the rest of the log renders as Markdown."}
+{"function": 56, "mistake": "The closing fence is not anchored to a line start, so three backticks inside a line of the block's content end a shortest match too early."}
+{"function": 64, "mistake": ""}
+{"function": 67, "mistake": "The opening and closing double quotes are optional independently, so a script path with only one quote matches although the shell would read the following text as quoted."}
+{"function": 66, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 53, "mistake": ""}

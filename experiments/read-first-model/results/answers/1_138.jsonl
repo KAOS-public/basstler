@@ -1,0 +1,10 @@
+{"function": 10, "mistake": "When default_repository is missing, not a string, or not a plain owner/name (e.g. a full GitHub URL), it returns no problem, so the guard is silently skipped and the plan can be saved to another repository's notes."}
+{"function": 7, "mistake": "When the notes remote is a local path or a non-GitHub URL whose last two segments look like owner/name, names_a_repository may accept it, so the plan is compared against a bogus repository; a remote that names none raises before the manifest is checked."}
+{"function": 8, "mistake": "notes_repository is evaluated as an argument before validate runs, so with an unparseable notes remote only that problem is reported, as the manifest having 'failed validation', and every real manifest problem is hidden."}
+{"function": 9, "mistake": ""}
+{"function": 1, "mistake": "If Repository defines no __str__ returning owner/name, the message prints the dataclass repr instead of the repository's name."}
+{"function": 2, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 3, "mistake": "When the notes remote URL embeds credentials (https://token@host/...), the message prints the raw URL and leaks the token to stderr."}
+{"function": 5, "mistake": ""}
+{"function": 6, "mistake": ""}

@@ -1,0 +1,28 @@
+{"function": 20, "mistake": "A single plan.yaml that is malformed or not a mapping (which references_by_branch explicitly skips) raises here, so no plan on the notes branch gets its merged items recorded."}
+{"function": 10, "mistake": "For an item without an id, which the schema and the new PlanItem.identifier allow by falling back to the branch, `entry.content[IDENTIFIER]` raises KeyError, so resolve/block/unblock crash."}
+{"function": 26, "mistake": "Branches are compared by name only, so two items in different repositories that use the same branch name are refused as sharing a branch."}
+{"function": 8, "mistake": "Any push failure (network, authentication, missing remote) is treated as a rejection, retried immediately without a pause, and finally reported as 'rejected' with git's real error lost."}
+{"function": 9, "mistake": "Another plan's manifest with broken YAML or malformed items raises here, so validating or saving an unrelated healthy plan crashes."}
+{"function": 19, "mistake": "When nothing was dropped but some repositories were unreadable, or items were recorded done yet not landed, it still claims 'none - every plan records each merged pull request done', which is false."}
+{"function": 23, "mistake": "An item with `id: null`, or with neither id nor branch, gets the identifier string 'None', because the `get` default applies only to a missing key and `str()` hides the missing value."}
+{"function": 18, "mistake": "A CommandFailure from an unreadable pull request, or a NotesPushRejectedError, is not caught here as it is in the one-plan command, so the user may get a traceback instead of a clean message and exit code."}
+{"function": 21, "mistake": "For a plan that has no roadmap.md, an empty roadmap is written to the copy and staged, so an empty roadmap.md may be added to the notes branch."}
+{"function": 22, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 2, "mistake": "When the pushes failed because the branch kept moving or the network dropped, it tells the user to check the credential's push rights, which is not the cause."}
+{"function": 1, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}

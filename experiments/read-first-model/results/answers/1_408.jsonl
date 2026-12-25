@@ -1,0 +1,65 @@
+{"function": 57, "mistake": "When a lower branch of the chain has a merge commit as its tip (e.g. main was merged into it), the rebase drops that commit and `--update-refs` has no pick to attach the ref to, so the branch stays at its old commit while the branches above it move."}
+{"function": 51, "mistake": "If a rebase raises `GitCommandFailed` partway, `_restore_local_branches_not_published` is skipped because there is no try/finally, so the user's local branches stay reset, rebased or newly created although nothing was pushed."}
+{"function": 55, "mistake": "When a branch whose base landed was already rebased onto the root but not yet retargeted, the range from the old landed head to the branch also holds the root's own commits, so these are replayed and can cause false conflicts."}
+{"function": 46, "mistake": "A long-lived branch such as main that was merged into a release branch and has not moved since is still at the merged head, so it counts as landed and the stack's root is misplaced onto the release branch."}
+{"function": 42, "mistake": "When the trunk itself has an open pull request (e.g. main into release), the walk goes on through it and makes main the stack's bottom, so a restack would rebase and force-push main and pull in every other stack."}
+{"function": 63, "mistake": "The scratch worktree still has the last rebased branch checked out, so restoring or deleting that branch when it was not published can be refused by git or leave the worktree on a missing branch."}
+{"function": 40, "mistake": "For a pull request opened from a fork, only its head is passed on and the listing is then read from the fork's repository, so an existing open pull request is reported as having none."}
+{"function": 37, "mistake": "When GitHub has already retargeted the pull request because its squash-merged base branch was deleted, `landed_bases` is empty and this returns None, so the landed base's old commits are replayed onto the root and conflict."}
+{"function": 60, "mistake": "A branch that the rebase did not move, because its tip was a dropped merge commit or already lay behind the root, is reported as already current although it does not hold what it builds on."}
+{"function": 64, "mistake": "If one retarget request fails after the push, the exception ends the run, so the remaining pull requests are not retargeted and the report of the branches already pushed is lost."}
+{"function": 3, "mistake": "When switching back to the branch fails after a successful restack, e.g. because uncommitted changes overlap the rebased files, this raises after the push, so landed bases are not retargeted and the report is lost."}
+{"function": 59, "mistake": "If another process creates a local branch while the rebase runs, the branch is missing from `before` and `before[reference]` raises a KeyError in the middle of the restack."}
+{"function": 54, "mistake": "When a branch of the stack is checked out in another worktree of the user, its ref is reset to the published commit or the reset is refused, leaving that worktree out of step or aborting the restack."}
+{"function": 56, "mistake": "If the stopped commit is in none of the chain's published branches, `next` without a default raises a bare StopIteration instead of reporting the conflict."}
+{"function": 41, "mistake": "If the repository name was given in a different letter case than GitHub reports, the comparison with `child.head.repository` can fail and every stacked child is listed as coming from another repository and is not restacked."}
+{"function": 45, "mistake": "When two open pull requests share one head branch with different bases, only the first listed is used, so a stack named by the other pull request's number is read with the wrong base."}
+{"function": 53, "mistake": "If the root or a head branch no longer exists on the remote, e.g. a landed base merged into a branch that was since deleted, the single fetch fails and the whole restack crashes."}
+{"function": 44, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 7, "mistake": "If `git worktree add` fails, the temporary directory just created is never removed, since the context manager is not yet entered."}
+{"function": 61, "mistake": ""}
+{"function": 24, "mistake": "A failure to remove the worktree or to switch back to the branch now raises after all branches were handled, so the list of outcomes is lost where it used to be returned."}
+{"function": 16, "mistake": "A branch name with a character such as `#` or `%` is put into the path unescaped, so the wrong references are requested and an existing branch can look deleted."}
+{"function": 1, "mistake": "When the runner's working directory is a relative path, `as_uri()` raises a ValueError."}
+{"function": 25, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 48, "mistake": ""}

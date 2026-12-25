@@ -1,0 +1,5 @@
+{"function": 1, "mistake": "When the pull request of one item cannot be read (e.g. deleted, or in an inaccessible repository), the CommandFailure aborts the whole loop, so items already found merged are discarded and never recorded done on any save."}
+{"function": 3, "mistake": "`PlanManifest.from_file` and the `write` call stand outside the `try`, so a malformed manifest ends in a traceback instead of a reported failure, and session-start.sh then falsely says the pull requests could not be read from GitHub."}
+{"function": 5, "mistake": "The exit status is only returned to a bare `app()` call, so if the installed cyclopts version does not turn return values into exit codes, a failed GitHub read exits 0 and session-start.sh reports that no items merged."}
+{"function": 4, "mistake": ""}
+{"function": 2, "mistake": ""}

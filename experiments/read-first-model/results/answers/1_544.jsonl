@@ -1,0 +1,12 @@
+{"function": 6, "mistake": "When the index still names a plan whose manifest is missing from the fetched notes, `PlanManifest.from_yaml(text=\"\")` parses an empty document and probably raises, instead of falling back to the plan's or repository's page."}
+{"function": 9, "mistake": "When the configured remote's source reference is left from an earlier fetch and the upstream fallback now serves that same commit, the configured remote is named although it did not serve the latest fetch."}
+{"function": 8, "mistake": "When the branch's upstream remote is a URL or `.` rather than a remote name, the result is an invalid reference name, so the source is never recorded and the configured remote is named instead."}
+{"function": 7, "mistake": "When `update-ref` fails after a fallback fetch from the upstream, the failure is silently ignored, so the serving remote is later reported as the configured one, which did not serve the notes."}
+{"function": 1, "mistake": "When the path is a directory in the commit, the recursive listing is non-empty, so `git show` returns a tree listing as if it were the file's text instead of `None`."}
+{"function": 12, "mistake": "A line with an empty field, such as a branch followed by a tab and nothing, passes the two-field check and yields an empty plan identifier instead of raising the malformed-index error."}
+{"function": 2, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 10, "mistake": ""}

@@ -1,0 +1,92 @@
+{"function": 30, "mistake": "When the call passes a string, as in shutil.rmtree(tempfile.mkdtemp()), the fix writes DirectoryTree(<str>).remove(), which crashes with AttributeError because remove() calls self.root.exists()."}
+{"function": 29, "mistake": "Any attribute read of an enumeration class counts as a path, so f\"{Location.__name__}\" or Location(x).name is reported and fixed to call .as_posix() on a string, which crashes."}
+{"function": 80, "mistake": "With ignore_non_permission_errors set, only the first refusal is filtered: an error from the chmod or the second removal still raises, and retrying a refused os.open(path) without flags gives a TypeError."}
+{"function": 26, "mistake": "It accepts any interpolated expression, so f\"file://{path.as_posix()}\" or a string variable is reported and fixed to .as_uri() on a str, which crashes, while f\"file://{root}/{name}\" is missed."}
+{"function": 87, "mistake": "It compares only with the bare names Path and PurePath, so pathlib.Path(os.path.relpath(a, b)) is not seen as wrapped and is falsely reported and rewritten."}
+{"function": 84, "mistake": "A base class imported under an alias or used through its module, as in class A(locations.PathEnumeration), is not recognised, so paths from that enumeration are never reported."}
+{"function": 5, "mistake": "In an import cycle, a module read while the other is still in progress sees an empty set, and its incomplete names are cached for good, so later files miss those subclasses."}
+{"function": 71, "mistake": "An attribute or call chain broken over lines inside str( ... ) gets no parentheses, so once the surrounding call is removed the fixed code has a bare line break and is a syntax error."}
+{"function": 91, "mistake": "It matches only the literal spelling os.path.relpath, so relpath imported with from os.path import relpath, or path.relpath, is never reported."}
+{"function": 60, "mistake": "For an interpolated string, such as f\"file://{path.as_posix()}\" or a str variable, it writes .as_uri() on a str, which raises AttributeError at run time."}
+{"function": 86, "mistake": "For shutil.rmtree(path=clone) or shutil.rmtree(clone, True) the message falsely says the call passes more than the directory and ignore_errors."}
+{"function": 7, "mistake": "The declaration does not say that a missing directory, for which shutil.rmtree raised FileNotFoundError, is now silently accepted by DirectoryTree.remove."}
+{"function": 49, "mistake": "When the env variable passed holds None at run time, meaning inherit, the fixed code calls Bash.locate(None) instead of using os.environ and can crash."}
+{"function": 48, "mistake": "Paths made by Path.cwd() or Path.home() are not recognised, so str(Path.cwd()) and f\"{Path.home()}\" are missed."}
+{"function": 34, "mistake": "Path-returning methods absent from PATH_METHODS, such as joinpath, expanduser and with_stem, are not recognised, so str(Path(a).joinpath(b)) is missed."}
+{"function": 43, "mistake": "A call passing ignore_errors by position or the directory as path= is not matched, so it is left unfixed although DirectoryTree could take it over."}
+{"function": 21, "mistake": "A relpath call wrapped as pathlib.Path(...) or passed to Path with further arguments is not in the wrapped set, so it is reported although it is turned back into a path."}
+{"function": 81, "mistake": "A call left only because it has another positional argument, such as subprocess.run(['bash'], -1), is reported with the false reason that it does not name its environment."}
+{"function": 15, "mistake": "A command line passed as args= after another keyword, as in subprocess.run(check=True, args=['bash', s]), is missed because only the first argument is examined."}
+{"function": 54, "mistake": "A top-level package or module such as from locations import X always returns None, so enumerations exported from a package's own __init__ or a single-file module are missed."}
+{"function": 20, "mistake": "Relative imports are skipped, so enumeration classes imported with from .locations import X are not known and their paths are not reported."}
+{"function": 12, "mistake": "The override never calls super().checks(path), so any file the base FixableChecker.checks leaves out would be checked and fixed here."}
+{"function": 22, "mistake": "A pattern class whose base is written patterns.CodePattern is not matched, so its missing example is not reported."}
+{"function": 77, "mistake": "Only the left operand is examined, so str(name / Path(other)), which also gives a path, is missed."}
+{"function": 64, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 52, "mistake": ""}

@@ -1,0 +1,80 @@
+{"function": 51, "mistake": "When a branch in the middle of the chain has already merged, everything stacked above it is dropped from the subtree, and a misspelled or unknown branch name silently gives an empty list instead of an error."}
+{"function": 46, "mistake": "`cls(**pull_request)` crashes with a TypeError when a board.json entry has a key that is not a PullRequest field, or lacks a required one, where the old parser ignored extra keys."}
+{"function": 63, "mistake": "`git merge-tree --write-tree` also exits with 1 when a reference cannot be resolved, so a missing branch or parent is reported as CONFLICTS instead of UNKNOWN."}
+{"function": 28, "mistake": "All heads go into one `git fetch` whose failure is ignored, so one branch deleted on the fork makes the whole fetch fail and the stack is derived from stale references."}
+{"function": 76, "mistake": "When a configured fork_repository matches no remote, it raises ForkRemoteNotFoundError, which falsely says every remote is the upstream although other fork remotes exist."}
+{"function": 5, "mistake": "`restack --stacked-on` with a mistyped branch, or one that is not on the board, plans nothing and exits successfully, so the user believes the fix was carried."}
+{"function": 11, "mistake": "With stacked_on set, a descendant that conflicts does not stop the loop, so branches above it are still integrated with its unfixed tip and can be reported as up-to-date or pushed without the fix."}
+{"function": 57, "mistake": "The branch name is put into the URL without quoting, so a branch containing `#`, `&` or `%` gives a broken compare link that loses the title and body."}
+{"function": 54, "mistake": "If the branch named in stacked_on has itself landed upstream, its children are planned onto the upstream base rather than the named branch, so a fix just pushed there may not be what they receive."}
+{"function": 14, "mistake": "The label write replaces the whole set using labels from the board.json snapshot, so labels added to the pull request since the export are silently removed."}
+{"function": 29, "mistake": "A freshly created branch with no commits of its own is an ancestor of the upstream base, so it is classed as merged and listed as landed, ready to be closed."}
+{"function": 74, "mistake": "Two remotes pointing at the same fork repository, for example one over SSH and one over HTTPS, count as two candidates and raise AmbiguousForkRemoteError, although the fork is unambiguous."}
+{"function": 33, "mistake": "It says every remote is the upstream even when the checkout has no remotes at all or when a configured fork simply matched none of the existing remotes."}
+{"function": 62, "mistake": "When a branch or parent reference is missing, commit_count returns None and the table prints `+None/-None` and `None` as drift."}
+{"function": 41, "mistake": "The error is raised when the URL with the `...` marker is over the limit but reports the length without it, so it can claim a length at or under the limit is over it."}
+{"function": 15, "mistake": ""}
+{"function": 77, "mistake": "A defaults file passed as path that lacks a label or upstream_base key now crashes with a raw KeyError, where the old code fell back to a default."}
+{"function": 72, "mistake": "A malformed personal stack.toml raises an uncaught TOMLDecodeError, so every stack command ends in a traceback instead of a reported failure."}
+{"function": 43, "mistake": "A label passed twice in added and not already present is written twice into the resulting set."}
+{"function": 80, "mistake": "A setting value containing a tab splits into more than two parts and makes dict() raise a ValueError."}
+{"function": 75, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 30, "mistake": "A candidate branch whose fork reference is missing makes git fail, which is read as not contained, so the false-merge check passes without having been answered."}
+{"function": 21, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 7, "mistake": ""}

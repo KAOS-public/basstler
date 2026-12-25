@@ -1,0 +1,144 @@
+{"function": 66, "mistake": "The positional-mode alternatives do not require `keyword=None`, so `open(path, errors=\"backslashreplace\")` or `path.open(errors=\"backslashreplace\")` counts as a binary open because the value contains a \"b\", and the missing encoding is never reported."}
+{"function": 68, "mistake": "An encoding given by position, as in `path.read_text(\"utf-8\")` or `path.write_text(text, \"utf-8\")`, is matched as naming no encoding, so the fix appends `encoding=\"utf-8\"` and the call then raises TypeError for a duplicate argument."}
+{"function": 67, "mistake": "Any method named `open` given only constants matches, such as `webbrowser.open(\"https://...\")`, `tarfile.open(\"x.tar\")` or `Image.open(\"a.png\")`, so the automatic fix adds an `encoding` argument that these calls reject."}
+{"function": 24, "mistake": "When the call ends in a trailing comma and a comment follows the second-to-last argument (or the opening parenthesis), the reused whitespace carries that comment, so it is written twice, and a comment on the last argument moves to the new one."}
+{"function": 86, "mistake": "`path.write_text(text)` returns the number of characters but `TextFile.write` returns None, so fixing code that uses the result, such as `count = path.write_text(text)`, silently breaks it; comments inside the call are dropped too."}
+{"function": 88, "mistake": "Every object with a `read_text()` or `write_text(x)` method matches, not only paths, so a call on a class with its own `read_text` is rewritten to `TextFile(obj).read()`, which bypasses that method's signature or fails."}
+{"function": 53, "mistake": "Required imports are collected from all reported places rather than those whose fix was applied in the round, so a place superseded by another checker's overlapping fix still inserts an unused import."}
+{"function": 72, "mistake": "A mode that is not a plain literal, as in `open(path, mode)` or `open(path, \"rb\" if raw else \"r\")`, is not recognised as possibly binary, so the fix adds an encoding and the open raises ValueError in binary mode."}
+{"function": 61, "mistake": "A `**options` argument or a positional encoding, as in `open(path, \"r\", -1, \"utf-8\")`, passes as not being the encoding, so the fix adds a second `encoding` and the call raises TypeError."}
+{"function": 65, "mistake": "It accepts an argument under any keyword whose string contains \"b\", so `errors=\"backslashreplace\"` is taken for a binary mode wherever the pattern is used for a positional mode."}
+{"function": 87, "mistake": "Only the exact spelling `utf-8` matches, so `path.read_text(encoding=\"utf8\")` or `encoding=\"UTF-8\"` is reported by neither the text file rule nor the locale encoding rule."}
+{"function": 18, "mistake": "The source is always decoded as UTF-8 before parsing, so a Python file with another declared encoding, such as `# -*- coding: latin-1 -*-`, crashes the checkers with UnicodeDecodeError, where the removed code passed bytes to libcst."}
+{"function": 33, "mistake": "Reading turns CRLF into LF and the fixed text is written as is, so fixing one call in a CRLF file rewrites every line ending of the file."}
+{"function": 62, "mistake": ""}
+{"function": 64, "mistake": "Only `text=True` is matched, so `subprocess.run(..., universal_newlines=True)`, which also decodes in the locale encoding, is missed."}
+{"function": 6, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 21, "mistake": "A negative number such as `-1` is a UnaryOperation and not counted as constant, so `path.open(\"r\", -1)` is not recognised as a file open and its missing encoding goes unreported."}
+{"function": 35, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 31, "mistake": "The command line is only found as the first argument, so `subprocess.run(check=True, args=[\"bash\", \"x.sh\"])` is missed."}
+{"function": 29, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 139, "mistake": ""}
+{"function": 138, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 142, "mistake": ""}
+{"function": 140, "mistake": ""}
+{"function": 121, "mistake": ""}
+{"function": 120, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 128, "mistake": ""}
+{"function": 130, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 136, "mistake": ""}
+{"function": 116, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 131, "mistake": ""}
+{"function": 132, "mistake": ""}
+{"function": 124, "mistake": ""}
+{"function": 118, "mistake": ""}
+{"function": 119, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 112, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 117, "mistake": ""}
+{"function": 122, "mistake": ""}
+{"function": 123, "mistake": ""}
+{"function": 125, "mistake": ""}
+{"function": 126, "mistake": ""}
+{"function": 127, "mistake": ""}
+{"function": 129, "mistake": ""}
+{"function": 133, "mistake": ""}
+{"function": 134, "mistake": ""}
+{"function": 135, "mistake": ""}
+{"function": 137, "mistake": ""}
+{"function": 141, "mistake": ""}
+{"function": 143, "mistake": ""}
+{"function": 144, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 82, "mistake": ""}

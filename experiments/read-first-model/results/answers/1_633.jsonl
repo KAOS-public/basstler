@@ -1,0 +1,46 @@
+{"function": 3, "mistake": "When the run is left during an install, only the direct child is killed, so processes it started (Playwright's node downloader, uv's build processes) keep running and writing into the environment."}
+{"function": 24, "mistake": "One malformed entry in the hub file's repositories makes `Repository.parse` raise while the hub is being loaded, so every command that reads the hub fails instead of only that entry."}
+{"function": 14, "mistake": "Other broken answers such as `LineTooLong` or the plain `HTTPException` for too many headers are no longer caught, so they escape as raw exceptions instead of a GitHub request failure that is retried."}
+{"function": 42, "mistake": "A text-mode call that also unpacks arguments, such as `gzip.open(path, 'rt', **options)`, fits neither argument list in the positional form, so it is silently not reported."}
+{"function": 31, "mistake": "Discovered or typed spellings come before the registry hub's, so when the letter case differs the hub keeps a spelling other than the published one and links under `site_url` lead to no page."}
+{"function": 35, "mistake": "If the listing attempt reports a missing reference through a non-zero exit status, `raise_if_failed` raises for a branch that is simply not published yet instead of returning False."}
+{"function": 10, "mistake": "When several suites share one distribution, the same install output is logged again before each of them, as if the environment had been installed anew."}
+{"function": 9, "mistake": "An install that raises, for example because its program cannot be started, re-raises from `.result()` and aborts all remaining suites instead of counting that suite as failed."}
+{"function": 22, "mistake": "A `repository` string that is not a valid `owner/repo` now raises `MalformedRepositoryError` where an address was built before."}
+{"function": 8, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 1, "mistake": ""}

@@ -1,0 +1,25 @@
+{"function": 14, "mistake": "The ancestry check is built from the stack configuration with no fetch first, so if it resolves branches to their remote-tracking refs it judges the old published tip instead of the local commits about to be pushed, and can clear a push that makes a child an ancestor of its parent."}
+{"function": 17, "mistake": "Only a read of the site repository is tested, so with a public site repository or a read-only credential it reports no missing access although the workflow dispatch of the next plan save will be refused."}
+{"function": 7, "mistake": "A cited `src/toolkit/plan/__init__.py` becomes the module `plan.__init__`, and prose such as `toolkit.sh runs` becomes a module `runs`, so names that are valid or not citations at all are reported as no longer shipped."}
+{"function": 5, "mistake": "Any name whose parent is a module is accepted without checking that it exists, so a removed or renamed function such as `toolkit.plan.manifest_tools.gone` is never reported as stale."}
+{"function": 6, "mistake": "For a cited function of a moved module, such as `old_module.function`, only the function's name is compared with module names, so it says nothing replaces it, or names an unrelated module that happens to share that last name."}
+{"function": 18, "mistake": "At session start, before anything was saved, it still tells the session to run the build command after attaching, and outside the cloud the text reads \"then run <build command>:\" directly above a block that holds the login command instead."}
+{"function": 23, "mistake": "If creating the GitHub client raises when the session has no credential at all, the command crashes and the session-start hook hides the error, so the missing access is not announced in the case that needs it most."}
+{"function": 11, "mistake": "With `--stacked-on` given a misspelled or unknown branch, the empty result is reported as \"nothing to carry\" with a success status, so a fix that was never propagated looks finished."}
+{"function": 10, "mistake": ""}
+{"function": 9, "mistake": "One missing or undecodable document raises from `read_text` and aborts the run, so the documents after it are never checked."}
+{"function": 8, "mistake": "Only skills listed in `RetiredSkill` are compared, so a cited slash command for any other skill that is no longer shipped is silently left out of the report."}
+{"function": 25, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 13, "mistake": ""}

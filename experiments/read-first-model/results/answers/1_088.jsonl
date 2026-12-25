@@ -1,0 +1,6 @@
+{"function": 3, "mistake": "`Path(common_directory) / location` joins an enum member rather than `location.value`, which the removed defaults used, so it raises TypeError if `PathEnumeration` members are not path-like."}
+{"function": 4, "mistake": "When a board command runs outside a git repository or with a git lacking `--path-format`, the new `rev-parse` call fails, and if that git error is not a `CommandFailure` the user gets a traceback instead of the clean board-unavailable error."}
+{"function": 1, "mistake": "The board path is resolved through git before every subcommand, so a maintenance command that needs no board now fails when run outside a git repository."}
+{"function": 2, "mistake": "The board is now one file shared by all worktrees but is written in place without a temporary file or lock, so a concurrent reader or second pass in another worktree can see a truncated or overwritten board."}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}

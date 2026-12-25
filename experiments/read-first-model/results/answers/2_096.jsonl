@@ -1,0 +1,26 @@
+{"function": 1, "mistake": "When the upstream read fails on the runner (API error, missing token, rate limit), the open-pull-requests path has no error capture like `ActionResult` has, so the run crashes without committing an answer and the session waits until its timeout with no cause."}
+{"function": 21, "mistake": "An exception from `upstream.open_pull_requests()` is not caught or recorded in the answer, which has no error field, so a failed read commits nothing and the waiting session only sees a timeout."}
+{"function": 19, "mistake": "Every call pushes a new request and waits for a whole new run, so a command that exports the board more than once in a pass pays the Action wait each time and can fail midway through the pass, after branches were already changed."}
+{"function": 15, "mistake": "A request pushed by an older toolkit release has no `kind` field, so `data[ActionRequestKey.KIND]` raises `KeyError` and the run crashes instead of treating it as a pull request report."}
+{"function": 6, "mistake": "Only `UpstreamReadError` is mapped to exit 12, so a refused direct read (403) that raises another error type escapes as a traceback or a different exit code instead of `upstream-unreadable`."}
+{"function": 20, "mistake": "If the fork's Action runs another toolkit release that answers with the matching identifier but in the old report or error shape, `answer_type.from_json` raises a bare `KeyError` instead of reporting why the read failed."}
+{"function": 11, "mistake": "The mapping's values are copied as they are, so if they are anything but plain JSON values, such as pull request objects or records, `json.dumps` in the run fails."}
+{"function": 24, "mistake": "The mapping's values are taken as raw JSON without being parsed, so if the board expects typed pull request values, the Action route yields different types than the direct route."}
+{"function": 12, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 22, "mistake": "When `answer()` raises, nothing is written to the result file, so the session that sent the request never gets an answer or an error for its identifier."}
+{"function": 3, "mistake": "An answer that reports an error instead of `upstream_pull_requests` raises `KeyError`, which `_dispatch` does not turn into the upstream-unreadable exit."}
+{"function": 4, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 16, "mistake": ""}

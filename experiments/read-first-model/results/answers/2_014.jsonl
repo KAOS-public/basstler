@@ -1,0 +1,20 @@
+{"function": 4, "mistake": "When the log of one failed check cannot be read (expired, deleted or refused, so gh exits non-zero), the uncaught GitHubCommandFailed aborts the loop and the whole report is lost, including checks, reviews, threads and the other logs."}
+{"function": 5, "mistake": "When a non-pytest step such as a linter, type check or build fails, the runner still writes '##[error]Process completed with exit code 1', so the excerpt is only that line and the useful output before it is never quoted, because the last-lines fallback is not reached."}
+{"function": 2, "mistake": "It starts at the first 'short test summary info' in the log, so when a job runs pytest several times and an earlier passing run printed a summary (skips or xfails), the excerpt quotes that run and can cut off the one that failed."}
+{"function": 16, "mistake": "When a quoted log line itself contains a triple backtick, the fixed ``` fence closes early and the rest of the log is rendered as markdown, garbling the report."}
+{"function": 18, "mistake": "With text=True and strict decoding, a job log containing bytes that are invalid in the locale's encoding raises UnicodeDecodeError and crashes the whole report."}
+{"function": 19, "mistake": "The escape pattern only matches simple colour-style sequences, so OSC sequences such as terminal hyperlinks or private-mode codes like ESC[?25l stay in the quoted lines as garbage."}
+{"function": 20, "mistake": "When an '##[error]' line appears within the pytest summary before the step has ended, for example in a failure message or from an annotation plugin, the excerpt stops there and drops the remaining failures."}
+{"function": 17, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 6, "mistake": "On a runner whose preinstalled gh is too old to know '--allow-escape-sequences', every log read fails with an unknown-flag error."}
+{"function": 12, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 15, "mistake": ""}

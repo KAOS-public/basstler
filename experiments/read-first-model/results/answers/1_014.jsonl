@@ -1,0 +1,20 @@
+{"function": 8, "mistake": "When a non-pytest step fails (mypy, a build, a script), the runner still writes `##[error]Process completed with exit code 1`, so the excerpt is only that line and the last-lines fallback that would show the real error is never reached."}
+{"function": 16, "mistake": "When one job's log cannot be read (expired, deleted or refused, so `gh` exits non-zero), the uncaught GitHubCommandFailed aborts the loop and loses every other excerpt and the whole report."}
+{"function": 9, "mistake": "It stops at the first `short test summary info` in the log, so when an earlier pytest run passed but printed a summary (skips or xfails), that one is quoted instead of the later run that failed."}
+{"function": 18, "mistake": "A quoted log line that itself contains ``` closes the fixed three-backtick fence early, so the rest of the log and report renders as broken markdown."}
+{"function": 6, "mistake": "If a commit status was posted without a target URL and `result.url` is None, `search` raises a TypeError instead of returning None."}
+{"function": 20, "mistake": "The optional log reads run before anything is rendered, so a failure in them discards the checks and review threads already fetched successfully."}
+{"function": 3, "mistake": "The timestamp pattern `^\\S+Z ` matches any leading word ending in Z, so a line without a runner timestamp that starts with such a word loses real text."}
+{"function": 14, "mistake": "On a runner whose `gh` version does not know `--allow-escape-sequences`, every log read fails with an unknown-flag error."}
+{"function": 10, "mistake": "If an `##[error]` line appears inside the summary before the list of failures ends, the remaining failed tests are cut off."}
+{"function": 15, "mistake": "With `text=True` and strict decoding, a job log containing bytes invalid in the locale's encoding raises UnicodeDecodeError instead of returning the log."}
+{"function": 5, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 11, "mistake": ""}

@@ -1,0 +1,24 @@
+{"function": 12, "mistake": "strace pads short calls to a column before the `=`, as in `chdir(\"/tmp\")        = 0` or `<... vfork resumed>)     = 123`, so splitting on the exact text `) = ` fails and the call loses its arguments or gets a garbage result, dropping paths, directory changes and child processes."}
+{"function": 10, "mistake": "When a child changes directory before its parent's `vfork`/`clone` return line appears (as with `subprocess` and `cwd=`), the late line resets the child's known working directory to the parent's, so its later relative paths are misplaced."}
+{"function": 22, "mistake": "`git check-ignore --stdin` aborts on a path beyond a symbolic link (such as `.venv/lib64/...`) and quotes unusual names without `-z`, and its exit status is never checked, so ignored paths are reported as repository paths."}
+{"function": 2, "mistake": "When a process with an unknown directory reads relative paths and then calls `chdir` to an absolute path, the waiting paths are placed in the new directory instead of the one they were read in."}
+{"function": 6, "mistake": "`strace -f` waits for every traced descendant, so a suite that leaves a background daemon running keeps the pipe open and the run hangs after pytest has finished."}
+{"function": 14, "mistake": "The descriptor's directory is returned as strace escapes it, unlike the path argument, so a directory with non-ASCII or special characters yields a wrong path with literal octal escapes."}
+{"function": 20, "mistake": "`normpath` removes `..` textually, so a path that goes through a symlinked directory and then `..` is recorded as a different file from the one the system read."}
+{"function": 19, "mistake": "Only the first quoted path is returned, so for calls with two paths such as `rename`, `link` or `symlinkat` the second repository path is never recorded."}
+{"function": 3, "mistake": ""}
+{"function": 23, "mistake": "If the workspace root is itself a distribution among those installed, its directory `.` contains every relative path, so no read is ever reported as outside the suite's own areas."}
+{"function": 11, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 16, "mistake": ""}

@@ -10,7 +10,7 @@ import json
 import random
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
@@ -60,12 +60,8 @@ class Drawn(StoredRecord):
     """Its number, from 1."""
     run: int
     """The run it comes from."""
-    pull_request_number: int
-    """The pull request it is about."""
-    path: str
-    """The file of the function after the merge."""
-    qualified_name: str
-    """The function."""
+    place: str
+    """The function, with the folder of its pull request and its file."""
     mistake: str
     """What the model wrote."""
 
@@ -169,28 +165,29 @@ class Experiment:
             for order, repaired in positions.items()
         ]
 
-    def matching_items(self) -> Iterator[str]:
+    def matching_items(self) -> list[str]:
         """:return: Each repaired function with its repairs and its two sentences."""
         reading = Reading(History(self.clone), self.pull_requests, {}, [])
         cases = {it.number: it for it in Case.read_all(self.earlier / "cases.jsonl")}
         told = Verdict.read_all(self.earlier / "reader_1.jsonl")
         reasons = {it.case: it.reason for it in told}
-        origins = Origin.read_all(self.folder / "origins.jsonl")
-        for number, it in self.repaired.items():
-            text = f"\n# Item {number}\n"
-            for origin in origins:
-                if (origin.writer, origin.position) != (it.writer, it.position):
-                    continue
-                merge = self.pull_requests[origin.repair].merge
-                title, *_ = reading.history.git(
-                    "log", "-1", "--format=%b", merge
-                ).split("\n")
-                text += f"\n## Repair: {title}\n\nWrong was: {reasons[origin.case]}\n"
-                text += f"\n```diff\n{reading.shown(cases[origin.case])}\n```\n"
-            for letter, run in zip("AB", RUNS, strict=True):
-                sentence = self.sentences[run, it.writer, it.position]
-                text += f"\nSentence {letter}: {sentence or '(empty)'}\n"
-            yield text
+        repairs: dict[tuple[int | None, int | None], str] = defaultdict(str)
+        for it in Origin.read_all(self.folder / "origins.jsonl"):
+            merge = self.pull_requests[it.repair].merge
+            body = reading.history.git("log", "-1", "--format=%b", merge)
+            repairs[it.writer, it.position] += (
+                f"\n## Repair: {body.splitlines()[0]}\n\nWrong was: {reasons[it.case]}\n"
+                f"\n```diff\n{reading.shown(cases[it.case])}\n```\n"
+            )
+        return [
+            f"\n# Item {number}\n{repairs[it.writer, it.position]}"
+            + "".join(
+                f"\nSentence {letter}: "
+                f"{self.sentences[run, it.writer, it.position] or '(empty)'}\n"
+                for letter, run in zip("AB", RUNS, strict=True)
+            )
+            for number, it in self.repaired.items()
+        ]
 
     def draw(self) -> list[Drawn]:
         """:return: The sentences to check, drawn from all about functions never repaired."""
@@ -209,14 +206,12 @@ class Experiment:
             Drawn(
                 sentence=number,
                 run=run,
-                pull_request_number=self.pull_requests[order].number,
-                path=self.pull_requests[order].functions[position].path,
-                qualified_name=self.pull_requests[order]
-                .functions[position]
-                .qualified_name,
+                place=f"`{function.qualified_name}` in "
+                f"pull_request_{self.pull_requests[order].number}/{function.path}",
                 mistake=self.sentences[run, order, position],
             )
             for number, (run, order, position) in enumerate(drawn, start=1)
+            for function in [self.pull_requests[order].functions[position]]
         ]
 
     def read_answers[Kind: StoredRecord](
@@ -232,74 +227,56 @@ class Experiment:
 
     def matches(self) -> dict[str, float | int]:
         """:return: How often a sentence names the repaired mistake."""
-        readers = [
-            {
-                (it.item, run): verdict == "yes"
-                for it in self.read_answers(Match, f"match_{reader}")
-                for run, verdict in zip(RUNS, (it.first, it.second), strict=True)
-            }
-            for reader in READERS
-        ]
-        pairs = [
-            (tuple(it[number, run] for it in readers), run)
-            for number in self.repaired
-            for run in RUNS
-        ]
-        both = Counter(run for said, run in pairs if all(said))
+        said: dict[tuple[int, int], list[bool]] = defaultdict(list)
+        for reader in READERS:
+            for it in self.read_answers(Match, f"match_{reader}"):
+                for run, verdict in zip(RUNS, (it.first, it.second), strict=True):
+                    said[run, it.item].append(verdict == "yes")
+        both = Counter(run for (run, _), it in said.items() if all(it))
+        agreed = sum(len(set(it)) == 1 for it in said.values())
         return {
-            "sentences": len(pairs),
+            "sentences": len(said),
+            "with two readers": sum(len(it) == 2 for it in said.values()),
             "empty": sum(
                 not self.sentences[run, it.writer, it.position].strip()
                 for it in self.repaired.values()
                 for run in RUNS
             ),
-            "both readers say yes, percent": 100 * both.total() / len(pairs),
-            **{
-                f"run {run}, percent": 100 * both[run] / len(self.repaired)
-                for run in RUNS
-            },
-            "in at least one run, percent": 100
-            * sum(
-                any(all(it[number, run] for it in readers) for run in RUNS)
-                for number in self.repaired
-            )
-            / len(self.repaired),
-            "readers agree, percent": 100
-            * sum(len(set(said)) == 1 for said, _ in pairs)
-            / len(pairs),
+            "both readers say yes": both.total(),
+            "both readers say yes, percent": 50 * both.total() / len(self.repaired),
+            **{f"run {run}, yes": both[run] for run in RUNS},
+            "readers agree, percent": 100 * agreed / len(said),
         }
 
     def steadiness(self) -> dict[str, float]:
-        """
-        :return: How alike the orders are, as the average over the pull requests of the
-            correlation of places: 1 the same, 0 nothing in common.
-        """
+        """:return: The average :func:`place_correlation` of the orders given and shown."""
         questions = Question.read_all(self.folder / "questions.jsonl")
         shown = {(it.run, it.order): it.positions for it in questions}
-        orders = sorted({order for _, order in self.ranked})
-        many = [it for it in orders if len(self.pull_requests[it].functions) > 2]
-        given = {
-            place: [it.function for it in functions]
-            for place, functions in self.ranked.items()
-        }
-        compared = {
-            "run 1 with run 2": [(given[1, it], given[2, it]) for it in many],
-            "run 1 with its list": [(given[1, it], shown[1, it]) for it in many],
-            "run 2 with its list": [(given[2, it], shown[2, it]) for it in many],
-            "run 2 with the diff": [(given[2, it], shown[1, it]) for it in many],
-        }
-        return {
-            name: sum(place_correlation(*it) for it in pairs) / len(pairs)
-            for name, pairs in compared.items()
-        }
+        compared: dict[str, list[float]] = defaultdict(list)
+        for order in {order for _, order in self.ranked}:
+            first, second = (
+                [it.function for it in self.ranked[run, order]] for run in RUNS
+            )
+            if len(first) < 3:
+                continue
+            for name, one, other in (
+                ("run 1 with run 2", first, second),
+                ("run 1 with its list", first, shown[1, order]),
+                ("run 2 with its list", second, shown[2, order]),
+                ("run 2 with the diff", second, shown[1, order]),
+            ):
+                compared[name].append(place_correlation(one, other))
+        return {name: sum(it) / len(it) for name, it in compared.items()}
 
 
-def place_correlation(first: list[int], second: list[int]) -> float:
-    """:return: Spearman's correlation of two orders of the same things."""
+def place_correlation(first: Sequence[int], second: Sequence[int]) -> float:
+    """
+    :return: Spearman's correlation of two orders of the same things: 1 the same, 0 nothing
+        in common, -1 the reverse.
+    """
     places = {it: place for place, it in enumerate(second)}
-    count = len(first)
     apart = sum((place - places[it]) ** 2 for place, it in enumerate(first))
-    return 1 - 6 * apart / (count * (count**2 - 1))
+    return 1 - 6 * apart / (len(first) * (len(first) ** 2 - 1))
 
 
 def grouped(items: list[str]) -> Iterator[str]:
@@ -319,7 +296,7 @@ if __name__ == "__main__":
     experiment = Experiment(*map(Path, sys.argv[2:]))
     prompts: dict[str, str] = {}
     if step == "match":
-        items = list(experiment.matching_items())
+        items = experiment.matching_items()
         for reader in READERS:
             shuffled = random.Random(reader).sample(items, len(items))
             for part, text in enumerate(grouped(shuffled)):
@@ -329,28 +306,23 @@ if __name__ == "__main__":
         Drawn.write_all(drawn, path=experiment.folder / "drawn.jsonl")
         for start in range(0, CHECKED_COUNT, CHECKED_TOGETHER):
             prompts[f"check_{start // CHECKED_TOGETHER:02}"] = "\n".join(
-                f"Sentence {it.sentence}, `{it.qualified_name}` in "
-                f"pull_request_{it.pull_request_number}/{it.path}: {it.mistake}\n"
+                f"Sentence {it.sentence}, {it.place}: {it.mistake}\n"
                 for it in drawn[start : start + CHECKED_TOGETHER]
             )
     for name, text in prompts.items():
         TextFile(path=experiment.folder / "prompts" / f"{name}.md").write(text=text)
     if step in {"control", "measure"}:
         measurement = Measurement(experiment.answered())
-        report = {
-            "labels swapped by line": measurement.swapped(by_line=True),
-            "labels swapped by function": measurement.swapped(by_line=False),
-        }
+        report = {"labels swapped by line": measurement.swapped(by_line=True)}
         if step == "measure":
-            pairs = [(MODEL, COMPLEX), (MODEL, CHANCE), (COMPLEX, CHANCE)]
-            report = measurement.report(compared=pairs)
-            report["sentences about repaired functions"] = experiment.matches()
-            report["likeness of the orders"] = experiment.steadiness()
             checked = experiment.read_answers(Checked, "check")
-            report["sentences about functions never repaired"] = {
-                "real": Counter(it.real for it in checked),
-                "real and still on main": Counter(
-                    it.on_main for it in checked if it.real == "yes"
+            report = measurement.report(
+                compared=[(MODEL, COMPLEX), (MODEL, CHANCE), (COMPLEX, CHANCE)]
+            ) | {
+                "sentences about repaired functions": experiment.matches(),
+                "likeness of the orders": experiment.steadiness(),
+                "sentences about functions never repaired": Counter(
+                    f"real {it.real}, on main {it.on_main}" for it in checked
                 ),
             }
         TextFile(path=experiment.folder / f"{step}.json").write(

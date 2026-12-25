@@ -1,0 +1,11 @@
+{"function": 2, "mistake": "Git quotes paths with non-ASCII or special characters (`diff --git \"a/…\" \"b/…\"`), and `diff.noprefix` or `diff.mnemonicPrefix` change the prefixes, so the header regex misses such a file and its added lines are credited to the previous file or dropped, letting violations through."}
+{"function": 7, "mistake": "If `git worktree add` fails (unknown commit) or loading the base's package map raises, `__exit__` never runs because `__enter__` did not finish, so the temporary directory and any registered worktree are left behind."}
+{"function": 6, "mistake": "Renames are read from `base_commit` to `HEAD` while the crossings are read from the working tree, so a module moved but not yet committed is missing from the renames and its existing crossings are reported as new."}
+{"function": 11, "mistake": "The base's `package_map.py` runs in the current process, so its `from toolkit...` imports resolve to the checked-out code, and the command crashes with an ImportError once a module or name the old map imports has been moved or removed."}
+{"function": 3, "mistake": "The git runner uses `Path.cwd()`, so running from a subdirectory of the repository makes the package path relative to the wrong root, which either raises a ValueError or falsely reports that the base declares no package map and exits successfully."}
+{"function": 4, "mistake": "Only exact module names are looked up, so a crossing that imports a moved package by its directory name keeps the old name when git detects no rename of its `__init__.py`, and is then reported as new."}
+{"function": 1, "mistake": "A relative path is resolved against the process's current directory instead of `git.working_directory`, so when the two differ the lookup misses and returns an empty set, hiding the file's staged violations."}
+{"function": 5, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 9, "mistake": ""}

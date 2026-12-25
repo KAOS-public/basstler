@@ -1,0 +1,30 @@
+{"function": 25, "mistake": "In the cloud session command an empty token is not rejected, so `GH_TOKEN=\"\" gh workflow run` falls back to the user's own gh login, appears to prove the token, and the loop then stores an empty secret; a failed `gh secret set` for any repository but the last is also hidden by the loop's exit status."}
+{"function": 20, "mistake": "When the build fails to start for a reason other than the token, such as a network error or a missing site workflow, the message still blames the token and tells the user to create it again."}
+{"function": 23, "mistake": "The bash fence is indented by four spaces, so Markdown shows the ``` lines as literal text inside an indented code block and the user copies them along with the command."}
+{"function": 24, "mistake": "The browser steps for storing always open the new-secret form and say Add secret, and the create step's repository selection and Generate token instructions do not fit a user who was just told to regenerate an existing token."}
+{"function": 17, "mistake": "A missing or logged-out `gh` is only noticed here, after the build has already been started with the token, so the command reports the token as working but stores it in no repository."}
+{"function": 22, "mistake": "When the printed command is run in a terminal outside the project directory with no project variable set, it falls back to the current directory and fails to find the notes repository or resolves the wrong one."}
+{"function": 9, "mistake": "When the registry's hub file does not list a repository yet or cannot be read, the token is stored in an incomplete set of repositories, or the command aborts, without saying which ones were missed."}
+{"function": 13, "mistake": "It now runs `shlex.split` over the whole multi-line script including the error message, so an unbalanced quote or an earlier `--repo` word there would crash it or return the wrong site."}
+{"function": 21, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 16, "mistake": ""}

@@ -1,0 +1,5 @@
+{"function": 2, "mistake": "When the listing itself fails, for example for a path outside the repository, `paths_at` raises `GitCommandFailed` instead of the documented `UnknownBranchError` that `run_git` appears to have raised, so a caller handling only the latter crashes."}
+{"function": 5, "mistake": "For a file with several dots such as `types.pyi.j2` or `shapes.test.py`, `path.stem` strips only the last suffix, so the name `types` or `shapes` is missed and the replaced import still counts as a rename."}
+{"function": 1, "mistake": "Without `-z`, `git ls-tree` prints paths with non-ASCII or special characters quoted and escaped, so such a file comes back as a path like `\"caf\\303\\251.py\"` that does not exist and matches nothing."}
+{"function": 4, "mistake": "Any identifier, not just a module name, is now reported as mentioned when an unrelated directory or file stem such as `build` or `docs` has that name, so a genuine rename of a variable or function called that is no longer recognised."}
+{"function": 3, "mistake": ""}

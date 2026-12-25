@@ -1,0 +1,51 @@
+{"function": 5, "mistake": "An item marked done that has no pull request, or whose pull request is not out of draft or merged, is not counted as reviewed, so a card can show 100% done next to 0% reviewed."}
+{"function": 24, "mistake": "A deferred item with any pull request number, even one closed unmerged or not found on GitHub, counts as started because the live-state check short-circuits, although set-aside items are meant to be excluded."}
+{"function": 26, "mistake": "Only the first same-track dependency is used as parent, so an item depending on two same-track items can be listed before the second one, and items in a dependency cycle are never reached and vanish from the page."}
+{"function": 9, "mistake": "A manifest item marked done whose pull request is still an open draft gets needs_review set, because only deferred is excluded, so a done item is offered for review."}
+{"function": 36, "mistake": "When --item is given without --plan, the item is silently ignored and the repository's index address is printed with exit status 0 instead of an error."}
+{"function": 13, "mistake": "The plan's own items no longer get their live_state set here, so if the resolver's classify_live_states covers only referenced dependencies, the other items stay at no pull request and merged ones are never shown as done."}
+{"function": 25, "mistake": "Rounding to whole percent shows \"100% started\" or \"100% reviewed\" when a few items are still missing, for example 299 of 300."}
+{"function": 16, "mistake": "A not-started item that already has an open pull request is still listed as ready to start, and a done item with an open draft is listed as ready to review."}
+{"function": 28, "mistake": "A not-started item that already has an open pull request still gets a \"Start now\" button that kicks off the work again instead of resuming it."}
+{"function": 12, "mistake": "An item still marked not started while its pull request is open or closed unmerged falls through to None, so this disagreement is never flagged as drift."}
+{"function": 49, "mistake": "For a plan finished without pull requests the label reads \"100% started · 0% reviewed\" beside a complete done count, which contradicts itself."}
+{"function": 50, "mistake": "The item identifier goes into the URL fragment unescaped, so an identifier that defaults to a branch name with special characters such as # or % gives a link that does not reach the card."}
+{"function": 42, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 40, "mistake": ""}

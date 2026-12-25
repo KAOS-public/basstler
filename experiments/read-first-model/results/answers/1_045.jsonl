@@ -1,0 +1,40 @@
+{"function": 34, "mistake": "The docstring promises this never stops the run, but a GitHubRequestFailed from listing or creating labels (a token without label rights, or a 422 because the label exists in another letter case such as 'Bug') propagates and aborts the setup before the final report."}
+{"function": 30, "mistake": "It only writes git config, so when CLAUDE_PERSONAL_NOTES_REMOTE is set in the environment and takes precedence, the hook scripts still push the notes to that other remote, whose owner was never verified, while the log claims the remote was set."}
+{"function": 29, "mistake": "It compares the owner only with the token's login, so a fork owned by the user's organisation is refused as foreign, and a token that cannot read /user (such as an Actions GITHUB_TOKEN) aborts the setup instead of leaving the owner unchecked."}
+{"function": 27, "mistake": "The token is read with first_token() from the process environment instead of the environment passed in, so a run given a different mapping uses or misses the wrong credential."}
+{"function": 32, "mistake": "If an earlier run created the branch with its empty notes file and then failed or ran without --starter-notes, a re-run with --starter-notes sees the file as existing and never seeds it."}
+{"function": 28, "mistake": "An error from the optional label check, or a failing session-start script, ends the run before the final check-setup.sh report, so the user gets neither the report nor its exit status although the notes were already set up."}
+{"function": 38, "mistake": "Only CommandFailure is caught, so a failing git config (CalledProcessError, for example outside a git repository) or an unparsable check-setup.sh report (ValueError) ends in a traceback with status 1, which callers read as SETUP_INCOMPLETE."}
+{"function": 39, "mistake": "The unbounded split on tabs crashes with an unpacking ValueError when a row's detail contains a tab or a stdout line is not a three-column row, and an exit status other than 0 or 1 also raises without showing the script's stderr."}
+{"function": 35, "mistake": "stderr is captured but never shown, so when check-setup.sh itself breaks the user sees only an empty report or a parsing or KeyError traceback, without the script's own error message."}
+{"function": 33, "mistake": "Unlike the other steps it does not consult check-setup.sh's report, so a re-run with --name and --email runs the saving script again even when the identity is already recorded, contrary to the promise that finished steps are skipped."}
+{"function": 25, "mistake": "The pair check uses truthiness, so --name \"\" --email \"\" (for example from unset shell variables) is silently accepted as no identity instead of being refused."}
+{"function": 3, "mistake": "Text such as 'a b@c', ' @ ' or 'Me <me@example.com>' counts as well formed because only non-empty parts around the last @ are checked, so an unusable address gets recorded as the commit email."}
+{"function": 6, "mistake": "The suggested example 'mailbox' has no @ and no domain, so a user following the hint gets the same error again."}
+{"function": 31, "mistake": "Any status other than needs-setup, including an informational one, is logged as the branch already existing, so a branch that could not be checked would be skipped with a false message."}
+{"function": 11, "mistake": "Names are returned in their original letter case although GitHub treats label names case-insensitively, so an existing 'Bug' is taken as missing 'bug'."}
+{"function": 14, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 9, "mistake": ""}

@@ -1,0 +1,81 @@
+{"function": 44, "mistake": "A one-off swap of one called function for another, such as `min` to `max` or `append` to `extend`, passes as a pull-request-wide rename when the old name is gone from head and the new one is absent from base, so a behaviour change is reported as mechanical."}
+{"function": 53, "mistake": "Only names bound by both versions are compared, so removing an import whose name the code still uses (a NameError at run time) counts as a mechanical import change."}
+{"function": 30, "mistake": "A changed `.py` file that does not parse, such as a template or a Python 2 fixture, raises an uncaught SyntaxError here and aborts the triage of the whole pull request instead of needing review."}
+{"function": 28, "mistake": "Comparing with `split()` ignores all line breaks and indentation, so a Markdown, reStructuredText or `.txt` change that breaks a nested list, code block or table is called mere formatting."}
+{"function": 73, "mistake": "Two different old identifiers both replaced by the same new one are each accepted, so changing `a - b` to `c - c` merges two variables and is still judged a mechanical rename."}
+{"function": 57, "mistake": "Imports are dropped from every block regardless of position, so moving an import into an existing `if TYPE_CHECKING:` block or below its first use leaves the code equal and is judged mechanical though it fails at run time."}
+{"function": 62, "mistake": "Comments are collected without their positions, so moving a `# type: ignore`, `# noqa` or explanatory comment to a different statement compares equal and is reported as formatting only."}
+{"function": 10, "mistake": "In a shallow checkout that has both end commits but not their common history, the fetch is skipped and `merge_base` fails, because only the presence of the two commits is checked."}
+{"function": 31, "mistake": "A moved Python file with unchanged text is always called mechanical, although its relative imports now resolve against another package and may break."}
+{"function": 59, "mistake": "`import a.b` is recorded as binding `a` to `a.b` instead of to `a`, so adding `import os.path` beside `import os` looks like a conflicting binding, and `import a.b` changed to `import a.b as a` looks identical."}
+{"function": 32, "mistake": "A binary file moved without any content change has no texts, so it falls through to `None` and is reported as needing review instead of as a move."}
+{"function": 4, "mistake": "`git grep` without a root pathspec searches only the current directory, so running the command from a subdirectory misses remaining uses of the old name elsewhere and accepts a false rename."}
+{"function": 45, "mistake": "A changed Python file that cannot be tokenized raises an uncaught tokenize or indentation error while its tokens are read, which aborts the whole triage."}
+{"function": 3, "mistake": "A changed submodule is not marked binary by numstat, so its path is read as a file in both commits, which may fail because it is a commit and not a blob."}
+{"function": 35, "mistake": "A declaration written on one line, `<!-- review-triage renames: {old: new} -->`, does not match the required newline and is silently ignored."}
+{"function": 50, "mistake": "When GitHub refuses one file, the exception stops the loop, so the remaining mechanical files are not marked and the report that `mark-viewed` prints afterwards never appears."}
+{"function": 27, "mistake": "Treating every `.txt` as prose includes `requirements.txt` and `CMakeLists.txt`, where joining lines or replacing a renamed word changes behaviour but is reported as mechanical."}
+{"function": 67, "mistake": "Declared renames are accepted without checking that their new names are distinct, so two old identifiers mapped to one new name merge different variables as a mechanical change."}
+{"function": 56, "mistake": ""}
+{"function": 60, "mistake": "The dump omits the scope of each import, so moving an import from one function to another can leave it equal and the change is labelled formatting rather than an import change."}
+{"function": 54, "mistake": "`ast.parse` raises SyntaxError for a changed file that is not valid for the running Python version, and no caller catches it."}
+{"function": 63, "mistake": "`tokenize` raises on a malformed Python file and nothing catches it, so rename detection crashes the report."}
+{"function": 36, "mistake": "A rename given as `old=` is accepted with an empty new identifier, and one without `=` fails with an obscure dictionary-length ValueError."}
+{"function": 16, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 25, "mistake": "Only the head path's suffix is checked, so a file moved from `script.txt` to `script.py` has its old non-Python text parsed as Python, which can raise a SyntaxError."}
+{"function": 71, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 70, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 66, "mistake": ""}

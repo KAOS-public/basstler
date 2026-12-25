@@ -1,0 +1,51 @@
+{"function": 39, "mistake": "When the session deletes an item whose id line is quoted, commented or not first in the branch's text, `onto_block` is None and `with_lines_replaced(None, [])` crashes with a TypeError; an added item whose own block is not found is treated as a deletion and crashes the same way."}
+{"function": 34, "mistake": "A section runs up to the next top-level key, so replacing or removing a field also overwrites or deletes the branch's comments that stand above the following key, though the session never changed them."}
+{"function": 13, "mistake": "If another writer changes or removes the same part between this save's successful push and the read-back, the part resolves as a conflict and PlanNotWrittenError falsely reports that the save did not land."}
+{"function": 24, "mistake": "Two session items with the same id collapse into one dict entry, so the merge silently loses one before validation can report the duplicate, and an item without an id crashes with a KeyError."}
+{"function": 50, "mistake": "Item order is not a part, so a session that only reorders items has its edit silently dropped and is told there are no changes to save."}
+{"function": 15, "mistake": "The raw text after `- id:` is compared with the parsed id, so an item written as `- id: \"foo\"` or with a trailing comment is not found and None is returned for an item that exists."}
+{"function": 47, "mistake": "New session items are appended one by one at the end of the branch's items, so the position the session gave them is lost without any message."}
+{"function": 45, "mistake": "Parts are compared only by parsed value, so a session edit that changes just comments or formatting in the manifest counts as unchanged and is silently discarded."}
+{"function": 10, "mistake": "`read_at` is resolved from the moving branch reference separately from reading the documents, so a concurrent fetch in between records a newer commit than the texts came from and the save then reverts the other writer's edits."}
+{"function": 19, "mistake": "Only CommandFailure is caught around the merge, so a session manifest with invalid YAML or without an id ends in a raw traceback instead of a reported invalid manifest."}
+{"function": 51, "mistake": "If the text patching produces unparsable YAML, reading `merged` raises a YAMLError here instead of the intended MergeDisagreesError, so the save ends in a traceback."}
+{"function": 16, "mistake": "The key is compared with the raw text before the colon, so a quoted top-level key is not found and a changed field is appended as a duplicate or its removal is not applied."}
+{"function": 22, "mistake": "When the merged version has no roadmap, no roadmap file is written, yet save-plan.sh passes that path to the stage step, which then has a missing file to read."}
+{"function": 23, "mistake": "A manifest with a YAML syntax error, or whose top level is a list, raises an unhandled exception here before the validate step can report it."}
+{"function": 46, "mistake": "A session manifest without an `id` raises a KeyError while a refusal is being built, hiding the actual conflict message."}
+{"function": 44, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 27, "mistake": ""}

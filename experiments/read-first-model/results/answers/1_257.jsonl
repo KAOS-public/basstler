@@ -1,0 +1,98 @@
+{"function": 32, "mistake": "When a pull request's head fork was deleted (`repo` is null), this raises RepositoryUnknown, so a whole page of listed pull requests fails to parse because of one such entry."}
+{"function": 81, "mistake": "For a fork whose default branch is named differently from its parent's, the base pairs the parent repository with the fork's default branch name, so the proposal targets a branch that is missing or wrong on the parent."}
+{"function": 39, "mistake": "`read_field` returns None for any null value even when the field is not optional, so a null required `head`, `base` or `default_branch` passes validation and crashes later with an AttributeError."}
+{"function": 92, "mistake": "Reading an upstream pull request whose head fork was deleted now fails completely while parsing the head's null `repo`, although only the head commit is needed for the checks."}
+{"function": 70, "mistake": "When the original pull request was opened from a fork, its head branch is looked up on `original.repository` instead of `original.summary.head.repository`, so the copy fails or takes an unrelated branch of the same name."}
+{"function": 78, "mistake": "If the fast-forward's answer is parsed as an ExistingBranch without a read as context, its `ref` raises RepositoryUnknown after GitHub has already moved the branch."}
+{"function": 18, "mistake": "If the answer to creating the branch is parsed without a read as context, its `ref` raises RepositoryUnknown although the branch was created."}
+{"function": 95, "mistake": "A pull request whose head lives in another repository still gets the configured fork as its branch's repository, so the stack node names a branch the fork does not have."}
+{"function": 49, "mistake": "The raw value is put into the reference without any type check, so a number served as a string or another type is accepted and yields a reference that equals no real one."}
+{"function": 71, "mistake": "The result of `fetched.fetch()` is ignored, so when the source branch no longer exists the following push uses a missing or stale local reference."}
+{"function": 73, "mistake": "When the configured remote names no GitHub repository, `from_configured_remote` may give None, and the branch is built with no repository and crashes later when its label or URL is needed."}
+{"function": 88, "mistake": "When the remote is a local path or otherwise names no GitHub repository, `github_repository` is None and the timeout error is built with None as the fork."}
+{"function": 1, "mistake": "A model with a branch or pull request number field that is parsed without the new optional `read` argument fails with RepositoryUnknown instead of being read."}
+{"function": 47, "mistake": "A parent object lacking `default_branch` or `full_name` raises a bare KeyError instead of the documented ValidationError."}
+{"function": 74, "mistake": "The result of `base.fetch()` is ignored, so when the receiver's base branch does not exist the handover is committed onto a missing or stale local reference."}
+{"function": 72, "mistake": "For an original opened from a fork, only the head's name is used, so a same-named branch on the sender's repository could be treated as the continued one."}
+{"function": 35, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 40, "mistake": ""}

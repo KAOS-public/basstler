@@ -1,0 +1,29 @@
+{"function": 28, "mistake": "`bump` increments the manifest's version instead of the latest release's, so running it a second time on a branch already bumped to 0.2.0 writes 0.3.0, which `check` then rejects."}
+{"function": 20, "mistake": "When the manifest has no `version` entry, `versions_in(...)[0]` raises an uncaught IndexError, so the command ends in a traceback instead of the VersionReferenceMissing failure."}
+{"function": 26, "mistake": "When a pull request raised only the manifest's version by hand, the release is tagged with `bumped=False` without checking the example caller, so the tag ships a caller that still names the old release."}
+{"function": 16, "mistake": "It raises only when a file has no match at all, so if one of the example caller's two references is missing or written differently, the other is rewritten and the stale one goes unnoticed."}
+{"function": 14, "mistake": "The example caller's pattern matches any `@v<digit>`, so a third-party reference such as `actions/checkout@v4` in that file would be rewritten to toolkit's version, and a closing quote after a version would be swallowed."}
+{"function": 24, "mistake": "It checks only the manifest's version, so a pull request whose example caller names a different version than the manifest passes the check."}
+{"function": 22, "mistake": "Any failure of `git diff`, such as an unresolvable tag or a git error with status 128, counts as a change, so a release is made although nothing is known to have changed."}
+{"function": 27, "mistake": "`bump --version` accepts any well-formed version, including a patch, a skipped or an older one, so it writes and reports as releasable a version that `check` then rejects."}
+{"function": 8, "mistake": "`isdigit()` accepts characters like `²`, on which `int()` raises a plain ValueError, and leading zeros are accepted, so a tag `v01.2.3` becomes version 1.2.3, whose tag `v1.2.3` does not exist."}
+{"function": 21, "mistake": "Only tags merged into HEAD are considered, so on a branch checkout behind main the latest release is an outdated one and the check allows a next version that is already released."}
+{"function": 25, "mistake": "The files are written one after another, so a failing write on the second file leaves the manifest bumped and the example caller at the old version."}
+{"function": 13, "mistake": "The pattern matches every `\"version\"` key at any depth, so a nested version in the manifest would be overwritten too, or read as the plugin's own if it comes first."}
+{"function": 2, "mistake": "When `release` fails on main because the manifest is behind the latest release, the message still talks about what a pull request may name and suggests `bump --part minor`, which from the stale version can give a version that is still wrong."}
+{"function": 9, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 5, "mistake": ""}

@@ -1,0 +1,3 @@
+{"function": 1, "mistake": "When the upstream base reference is missing or not fetched, the single `for-each-ref --merged` call fails as a whole, so depending on how `output` treats errors it either aborts the stack load or yields an empty set that reports every branch as not landed."}
+{"function": 3, "mistake": "The landed set is frozen when the stack is loaded, so if the fork or upstream references are fetched or pushed afterwards, later landed questions on the same stack get stale answers where the old predicate asked git anew."}
+{"function": 2, "mistake": ""}

@@ -1,0 +1,69 @@
+{"function": 39, "mistake": "When the review state carries no checks (`checks is None`, not read or not reported), it returns an empty list, so the section counts as checked and the verdict can be clean though no check was seen."}
+{"function": 21, "mistake": "When the base or the item's branch no longer exists on the remote, or the fetch fails, the merge probe's error is not caught and the whole brief crashes instead of listing conflicts as not checked."}
+{"function": 50, "mistake": "When the tracking issue was deleted or its comments request fails although the repository is readable, the request error escapes and aborts the whole brief instead of marking the section not checked."}
+{"function": 28, "mistake": "When the proxy refuses or fails the checks or threads request for an open pull request, the exception escapes and the whole brief fails instead of those two sections being not checked."}
+{"function": 46, "mistake": "It merges the branch recorded in the plan rather than the pull request's actual head, so a stale or renamed `item.branch` gives conflicts for the wrong branch or a failed fetch."}
+{"function": 35, "mistake": "Any exception raised while reading one section's findings propagates, so one failed GitHub request or git fetch loses the entire brief rather than giving an unchecked section."}
+{"function": 67, "mistake": "The standing rules are measured on every save without checking whether they changed, so a plan with long rules warns again on each unrelated item save."}
+{"function": 20, "mistake": "In a checkout with no `origin` remote, or one whose URL is not a recognisable GitHub address, resolving the remote may raise and crash the brief instead of answering that the repository cannot be probed."}
+{"function": 43, "mistake": "When the first comment's body starts with a blank line, the finding's first line is only the location, so the later cut to one line drops everything the comment says."}
+{"function": 5, "mistake": "Nothing enforces the promised 3 KB: many dependencies, repository rules or long standing rules are printed in full, so the brief can exceed the limit without any notice."}
+{"function": 36, "mistake": "If the state is REPOSITORY_UNREADABLE but `read_failure_of` returns nothing, it returns None, so the section is treated as readable and then fails on the missing pull request."}
+{"function": 52, "mistake": "A comment whose body starts with a blank line is shown as only its date and author, because the finding is later cut to its first line."}
+{"function": 13, "mistake": "Only the first 80 characters of the first line are kept, so a long file path in a conflict or thread location loses its end, and with it the file name or the comment text."}
+{"function": 45, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 19, "mistake": ""}

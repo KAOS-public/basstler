@@ -1,0 +1,2 @@
+{"function": 2, "mistake": "In the STORE_TOKEN browser steps the token's resource owner is always set to the site's owner, so when a registered or notes repository belongs to a different owner it cannot be selected under \"Only select repositories\" and the user cannot finish the step as printed."}
+{"function": 1, "mistake": ""}

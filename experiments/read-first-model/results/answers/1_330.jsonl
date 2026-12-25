@@ -1,0 +1,94 @@
+{"function": 36, "mistake": "After installing with a non-default `--port`, the message tells the user to run `... open` without `--port`, so that command opens port 8765, where nothing is served."}
+{"function": 5, "mistake": "When one connection ends pages before the other, its exhausted cursor yields an empty page whose `endCursor` is null, so the next request restarts it at its first page, duplicating entries and possibly looping forever."}
+{"function": 38, "mistake": "The organization listing goes through the raising `execute`, so a login without the `read:org` scope, or a null organization node, fails the whole build instead of just leaving organizations out."}
+{"function": 74, "mistake": "When a build fails before creating its output directory, `DirectoryTree(output).remove()` runs on a missing path and may raise, replacing the real failure reason with a file-not-found error."}
+{"function": 46, "mistake": "The API root is absolute on 127.0.0.1, so a page opened through the also accepted `localhost` makes cross-origin fetches that the browser blocks, and its live states never update."}
+{"function": 70, "mistake": "When the first build failed and the last attempt is stale, a view only starts a background rebuild and returns at once, so the visitor gets an empty 503 page instead of waiting for the first usable build."}
+{"function": 29, "mistake": "The build cache is keyed by port only, so restarting `serve` with another `--repository` or `--registry` first serves the old selection's build, showing repositories the user just excluded."}
+{"function": 26, "mistake": "The build subprocess has no timeout, so a stalled git or network call leaves `rebuilding` true forever, and every later refresh is silently ignored until the server restarts."}
+{"function": 40, "mistake": "When a later page is refused, the earlier pages are still returned and published, yet the warning says the whole organization was left out."}
+{"function": 80, "mistake": "The recommendation is added for any private repository the build reads, even when the read token is stored, so it may claim plans are left out although the token lets the site show them."}
+{"function": 35, "mistake": "With `--port 0` the server listens on a free port, but the build is given `http://127.0.0.1:0/` as its site URL, so the pages' absolute links and API reads are broken."}
+{"function": 52, "mistake": "A last path segment such as `²` passes `isdigit()` but makes `int()` raise ValueError, so the request handler crashes instead of answering 404."}
+{"function": 57, "mistake": "HEAD on a page reports the Content-Length of the file on disk, while GET sends the page with the build status added, so the two lengths disagree."}
+{"function": 42, "mistake": "The registry repository is never added to the list itself, so a hub whose file does not list its own registry loses that repository's plans if discovery does not find it."}
+{"function": 77, "mistake": "An exception with an empty message sets `failure` to an empty string, which the status template treats as no failure, so the failed rebuild is not shown."}
+{"function": 87, "mistake": "A unit file without an `ExecStart=` line makes `next()` raise StopIteration, so `install-service` crashes instead of replacing the broken unit."}
+{"function": 89, "mistake": "`systemctl restart` succeeds as soon as a simple service is spawned, so a server that crashes right after starting is still reported as installed and served."}
+{"function": 64, "mistake": "A corrupt or incompatible `current-build.json` raises while being parsed, so the server crashes at every start instead of building anew."}
+{"function": 71, "mistake": "If starting the thread raises, `rebuilding` stays true and `idle` stays cleared, so no rebuild ever starts again and first views wait forever."}
+{"function": 50, "mistake": "When served on port 80, browsers send `Host: 127.0.0.1` without a port, which is not in the set, so every request is refused with 421."}
+{"function": 58, "mistake": "A path such as `/\\evil.com` keeps its backslash after the slashes are stripped, and browsers read `/\\` as `//`, so the redirect can leave for another host."}
+{"function": 83, "mistake": "Only PATH is carried into the unit, so a user whose `gh` login comes from `GH_TOKEN` or a custom `GH_CONFIG_DIR` gets a service whose builds cannot authenticate."}
+{"function": 56, "mistake": ""}
+{"function": 28, "mistake": "Reading the notes branch contacts the remote each time, so `serve` started offline in a checkout may fail before it can serve the build kept on disk."}
+{"function": 1, "mistake": "Flushing on every record raises BrokenPipeError out of `emit` once the reader of the pipe has closed it, which can abort the running command."}
+{"function": 17, "mistake": "A private repository always gets the informational local-site row, so failed dispatch runs or a missing token are hidden even when it does dispatch to a published site."}
+{"function": 91, "mistake": "An interpreter path containing a space is not quoted, so the command the user is told to copy fails in the shell."}
+{"function": 19, "mistake": "A relative path in an XDG variable is used as given, though the specification says to ignore it, so files land under the current directory."}
+{"function": 37, "mistake": "The result of `webbrowser.open` is ignored, so when no browser can be started the command ends successfully without saying anything."}
+{"function": 93, "mistake": "The head commit is compared only after all pages are read, so when a later page is refused a moved head is reported as a refusal instead of raising `PullRequestHeadMoved`."}
+{"function": 2, "mistake": "An answer holding both data and errors is treated as a full refusal, so one unreadable repository discards its whole page and all pages after it."}
+{"function": 33, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 62, "mistake": ""}

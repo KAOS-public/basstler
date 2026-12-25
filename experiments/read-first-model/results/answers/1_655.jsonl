@@ -1,0 +1,37 @@
+{"function": 10, "mistake": "`version(Distribution.META_PACKAGE)` is read first and unguarded, so where the meta package's metadata is missing (a source checkout or a failed install) the step crashes with PackageNotFoundError instead of printing the checkout row or saying the version could not be read."}
+{"function": 34, "mistake": "The result of `move_branch` is ignored, so when git refuses the move because another worktree checked the branch out meanwhile, the branch is still reported as restacked while its local copy keeps the old commits, which the next restack takes for unpublished local commits."}
+{"function": 17, "mistake": "Only GitHubUnreachableError counts as unconfirmed, so a 502 or 504 from GitHub's gateway after the pull request was created is reported as refused although the pull request may exist."}
+{"function": 27, "mistake": "A branch whose local copy holds unpublished commits is left behind before checking whether it has to move at all, so an already current branch still blocks every branch above it."}
+{"function": 23, "mistake": "This fast-forward merge lacks the `--no-overwrite-ignore` that the other one passes, so an ignored local file is silently overwritten when the incoming commits add a file at the same path."}
+{"function": 3, "mistake": "`WHITESPACE.zero_or_more()` also matches line feeds, so the heading match runs past its own line and swallows the blank lines after it, which changes the text that follows when the description is rebuilt."}
+{"function": 29, "mistake": "It tests by really running `git branch --force` on the branch with its own reference, so a commit another process makes between git reading and writing the reference can be dropped from the branch or be reported as a checkout elsewhere."}
+{"function": 31, "mistake": "When a conflict leaves no unmerged paths, as with `rerere.autoUpdate` staging a recorded resolution, the stopped rebase is aborted and raised as GitCommandFailed, which ends the whole restack instead of reporting one branch."}
+{"function": 21, "mistake": "The workspace's directories are always searched before the installed package, so when the checked code imports a package with the same name as one in the workspace or its test helpers, the wrong module's source is read."}
+{"function": 1, "mistake": "When toolkit runs from an installed package rather than its source tree, the workspace root has no distributions to list, so the default `source_directories` of the subclass finder may fail or name directories that do not exist."}
+{"function": 20, "mistake": "An item without an id is keyed by its branch, so when one side of a save adds an id to it or renames its branch, the merge sees one item removed and another added instead of one edited item."}
+{"function": 30, "mistake": "When the parent was rewritten and the child still sits on the parent's older commits with no recorded `work_start`, the parent's published tip is used as the start, so the parent's old commits are replayed as the child's work and can conflict or be duplicated."}
+{"function": 19, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 16, "mistake": ""}

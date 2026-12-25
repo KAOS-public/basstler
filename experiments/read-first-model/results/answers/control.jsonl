@@ -1,0 +1,7 @@
+{"function": 7, "mistake": "The empty check is inverted, so any non-empty list returns 0.0 and an empty list raises ZeroDivisionError, and the loop also overwrites `total` with `=` instead of adding with `+=`."}
+{"function": 2, "mistake": "For negative cents such as a refund of -150, floor division and modulo give \"-2.50\" instead of \"-1.50\"."}
+{"function": 1, "mistake": "A row with an empty or missing `cents` value makes `int()` raise, and a short row with a missing `customer` makes `None.strip()` raise, so one bad row aborts the whole report."}
+{"function": 3, "mistake": "A CSV file saved with a UTF-8 byte order mark, as Excel does, keeps the mark in the first column name, so looking up `customer` raises KeyError."}
+{"function": 6, "mistake": "When the file has no orders, the report is written as a single blank line instead of an empty file."}
+{"function": 5, "mistake": ""}
+{"function": 4, "mistake": ""}

@@ -1,0 +1,5 @@
+{"function": 1, "mistake": "The plugin root is located before the call is looked at, so when no root is exported, `PluginRootUnsetError` is uncaught and the hook crashes on every Bash call, even unrelated commands, instead of staying silent."}
+{"function": 5, "mistake": "A command that spells the root through a variable returns True without any comparison, so if that variable in the session's shell points to another directory, a foreign `hooks/toolkit.sh` is still allowed without a prompt."}
+{"function": 3, "mistake": "When the environment exports no plugin root it raises `PluginRootUnsetError` instead of yielding an invocation that matches nothing, and its only caller in the diff does not catch it."}
+{"function": 4, "mistake": "A plugin root whose path contains a space or parenthesis never matches the pattern, even when quoted, so the plugin's own expanded entry point still prompts."}
+{"function": 2, "mistake": ""}

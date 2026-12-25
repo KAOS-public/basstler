@@ -1,0 +1,10 @@
+{"function": 1, "mistake": "When another session or hook fetches at the same moment, the ref lock on the shared refs/toolkit/personal-notes makes this fetch fail, and it is treated as the remote lacking the branch, so it tries the next remote or raises a false NotesBranchMissingError."}
+{"function": 2, "mistake": "The worktree is created from the shared refs/toolkit/personal-notes, so if another process fetches from a different remote between this fetch and the worktree add, the write is based on a commit other than the one this process fetched."}
+{"function": 7, "mistake": "If the preceding notes fetch fails and its result is not checked, the persistent ref still holds the last fetched commit, so an outdated upstream is reported as the existing one."}
+{"function": 4, "mistake": "Any failure of git show, including a ref that was never fetched, is reported as UnknownPlanError, so the user is told that the plan does not exist."}
+{"function": 10, "mistake": "On git older than 2.29 the option --no-write-fetch-head is unknown, so the fetch of the Action branch fails even though the branch exists."}
+{"function": 5, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 8, "mistake": ""}

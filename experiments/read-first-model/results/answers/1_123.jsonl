@@ -1,0 +1,40 @@
+{"function": 12, "mistake": "Only statuses of 400 and above raise, so a 301/307 for a renamed or transferred repository is returned as a successful body; network failures (URLError) also escape unwrapped, and with no timeout a stalled connection hangs."}
+{"function": 6, "mistake": "Overriding the error processor to return every response also disables urllib's redirect handling, so a 301/302/307 from GitHub is no longer followed and its \"Moved Permanently\" body is handed back as the answer."}
+{"function": 37, "mistake": "Only GitHubRequestFailed is caught, so a missing credential or a network error (URLError) while polling now aborts the wait, where any gh failure used to be ignored and the result still awaited."}
+{"function": 7, "mistake": "In a cloud session where the proxy authenticates gh and no token is stored, `gh auth token` fails and this raises GitHubCredentialUnavailableError, although `gh api` calls worked there before."}
+{"function": 40, "mistake": "The REST reader now uses GitHubRestClient, so its failures are GitHubRequestFailed or a credential error instead of GitHubCommandFailed, and handlers written for the gh error no longer catch them."}
+{"function": 9, "mistake": "When a page request is answered with a redirect, the redirect's message object is appended as a page and the listing ends without error, giving wrong entries."}
+{"function": 36, "mistake": "A refused REST call or missing token now raises GitHubRequestFailed or GitHubCredentialUnavailableError, which handlers for the upstream-read errors may not catch, so the command could end in a traceback."}
+{"function": 32, "mistake": "With no token set this no longer raises, so a caller that catches GitHubCredentialUnavailableError around construction to fall back now fails later, at the first pull request read."}
+{"function": 15, "mistake": "A missing credential is no longer detected here, so a command can do part of its work before failing at its first API call, and callers catching the error at construction miss it."}
+{"function": 35, "mistake": "With the REST source, the reader's failures are now GitHubRequestFailed or a credential error rather than GitHubCommandFailed, so error handling around the report that expects the gh error can miss them."}
+{"function": 14, "mistake": "Where gh is authenticated only by the session proxy, listing runs during the wait now raises a credential error and aborts the maintenance pass instead of waiting for the Action's result."}
+{"function": 31, "mistake": "A failed run listing now raises GitHubRequestFailed instead of GitHubCommandFailed, so any handling of the old gh error in the publication check no longer applies."}
+{"function": 11, "mistake": "A literal `+` in a listing's query, such as an unescaped timezone offset, is decoded to a space and re-encoded as a space, changing the filter that is sent."}
+{"function": 20, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 3, "mistake": ""}

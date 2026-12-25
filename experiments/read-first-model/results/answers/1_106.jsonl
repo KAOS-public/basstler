@@ -1,0 +1,33 @@
+{"function": 30, "mistake": "When the CI verdict cannot be read (rate limit, missing checks permission, network error), the unguarded check_state call raises and aborts the page or build instead of just omitting the CI chip; a commit with no checks may also stay None and be queried again on every lookup."}
+{"function": 10, "mistake": "A plan whose manifest is not parseable YAML, or is malformed enough to make a validation rule raise, throws out of this function instead of becoming a SkippedPage, so one broken plan takes down the repository's pages."}
+{"function": 15, "mistake": "A None from NotesBranch.fetch is always treated as unreadable, so a registry that simply has no notes branch yet now fails the whole build, and one whose notes are on a non-default branch is reported as unfetchable."}
+{"function": 9, "mistake": "Only validation problems are collected as skipped, so an exception while publishing one valid plan (for example a failed GitHub read) loses the index and all other plans of that repository."}
+{"function": 33, "mistake": "None stands for both 'not read' and possibly 'read, but no checks reported', so an open pull request without CI keeps counting as unread and triggers a new API request each time it is looked up."}
+{"function": 12, "mistake": "The stylesheet is written with write_text without an encoding, so on a non-UTF-8 locale any non-ASCII character in it would be written wrongly or crash the build."}
+{"function": 7, "mistake": "When the manifest is a dict but its items are not a list of mappings, the rule methods may raise instead of returning a problem, so callers relying on a non-raising property crash."}
+{"function": 3, "mistake": "Filling in pull_request_record goes through the source lookup again for each item, which can repeat the CI request for open pull requests whose check state stays None."}
+{"function": 32, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 4, "mistake": "An assignees list containing a null account, or an entry without a login, raises while being read and stops the pull request from being loaded."}
+{"function": 5, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 21, "mistake": ""}

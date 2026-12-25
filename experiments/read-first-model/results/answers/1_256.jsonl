@@ -1,0 +1,4 @@
+{"function": 2, "mistake": "It never compares the installed workflow with the current one before going on, so when the default branch is already current, or the notes repository is a fork, every session start still makes the GitHub API call and relies wholly on write_merge_workflow returning None; an API failure or missing credential then reports a failed check although nothing is out of date."}
+{"function": 1, "mistake": "It always passes ToolkitSource.LATEST_RELEASE, so for a site published with another --branch-or-tag the rendered merge workflow differs from the installed one and each session start wrongly calls it out of date and proposes switching it to the latest release."}
+{"function": 3, "mistake": ""}
+{"function": 4, "mistake": ""}

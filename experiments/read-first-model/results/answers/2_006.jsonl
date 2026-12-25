@@ -1,0 +1,69 @@
+{"function": 11, "mistake": "The REST API answers labels as objects with a `name`, and they are passed on raw to a record whose other callers appear to supply plain label names, so label checks on the dashboard would never match."}
+{"function": 61, "mistake": "A `plan.yaml` with malformed YAML raises `yaml.YAMLError` here, before `is_publishable` can reject it, so one broken plan aborts the whole site build instead of being left out."}
+{"function": 68, "mistake": "If the token cannot list a repository that a plan item names (404 or 403), `GitHubRequestFailed` is not caught and the entire site build crashes."}
+{"function": 39, "mistake": "The fetch uses a plain HTTPS URL without the GitHub token, so a private repository's notes cannot be fetched, or git waits for a credential prompt, although a token is available."}
+{"function": 44, "mistake": "When the hub file already exists, `--registry` is silently ignored, so the old registry stays and `changed` can be reported as false."}
+{"function": 53, "mistake": "It always fetches the default notes branch, so a registry that keeps its notes on a differently configured branch is reported as having no hub file."}
+{"function": 23, "mistake": "GitHub answers 410 Gone for a deleted issue, which is not treated as absent, so a plan whose tracking issue was deleted aborts the whole site build."}
+{"function": 3, "mistake": "Only a failed fetch becomes an unreadable card; any API or parse error raised by `site.build` for one repository propagates and stops every other repository from being published."}
+{"function": 45, "mistake": "Only `PlanValidationError` is caught, so an empty or non-mapping `plan.yaml` can make `validate_plan` fail with a `TypeError` or `AttributeError` that crashes the build instead of skipping the plan."}
+{"function": 65, "mistake": "The done count comes from the manifest's recorded statuses without syncing merged pull requests, so items merged since the last manual refresh are shown as not done on the site."}
+{"function": 16, "mistake": "`live_state_counts` counts items rather than distinct pull requests, so two items sharing one open pull request make the cards report two open pull requests."}
+{"function": 42, "mistake": "Building into an existing output directory never removes old pages, so plans or repositories that were deleted or became invalid stay published."}
+{"function": 60, "mistake": "The result of the checkout is ignored, so a checkout that fails for a reason other than a missing plans directory publishes the repository as having no plans, without any error."}
+{"function": 31, "mistake": "It logs success and returns 0 even when every listed repository could not be fetched, so a scheduled build can replace a good site with an empty one unnoticed."}
+{"function": 47, "mistake": "The templates start at `<title>` with no doctype, charset or viewport, and are written unwrapped as standalone pages, so browsers use quirks mode, phones get a desktop-width layout, and non-ASCII text can be garbled where the server sends no charset."}
+{"function": 37, "mistake": "Results are keyed by the parsed repository's full name, so if an item writes its repository in another form that `Repository.parse` normalizes, the dashboard lookup misses its live state."}
+{"function": 30, "mistake": "The comparison is case-sensitive although GitHub names are not, so registering `Owner/Repo` after `owner/repo` lists and publishes the same repository twice."}
+{"function": 46, "mistake": "A hub file without a `registry` key raises a bare `KeyError` and crashes both the build and `register`."}
+{"function": 22, "mistake": "For a repository whose notes could not be fetched, the card still states \"0 plans · 0 / 0 items done\", which is false rather than unknown."}
+{"function": 43, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 58, "mistake": ""}

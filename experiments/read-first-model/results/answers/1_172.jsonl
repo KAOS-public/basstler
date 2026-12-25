@@ -1,0 +1,5 @@
+{"function": 1, "mistake": "When the read of any single item's pull request fails (e.g. one in an inaccessible repository), the exception discards the merged items already found, so that one item keeps every other merged item from being recorded on every save."}
+{"function": 3, "mistake": "`PlanManifest.from_file` runs outside the `try`, so a malformed or unreadable plan.yaml raises out of the method instead of being logged and returned as an exit status like a failed read."}
+{"function": 4, "mistake": "`GitHubPullRequestSource.from_environment()` is evaluated before `MergedItems.record` enters its `try`, so if it raises on a missing token or `gh`, the command ends in an uncaught traceback instead of the reported failure and its own status."}
+{"function": 5, "mistake": ""}
+{"function": 2, "mistake": ""}

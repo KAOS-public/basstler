@@ -1,0 +1,6 @@
+{"function": 3, "mistake": "`--path-format=absolute` only exists since git 2.31, so on an older git `rev-parse` does not return a clean absolute path and the board location is wrong or the command fails."}
+{"function": 2, "mistake": "The board is resolved from `Path.cwd()`, so running a board command from outside the repository, or from inside another one, now fails or reads a different repository's board."}
+{"function": 4, "mistake": "The board path is now shared by all worktrees, so when two maintenance passes run at once in different worktrees, the one that finishes first discards the board the other still needs."}
+{"function": 6, "mistake": "`write_text` truncates and rewrites in place a file that all worktrees now share, so a command reading it from another worktree at that moment can get empty or partial JSON."}
+{"function": 5, "mistake": ""}
+{"function": 1, "mistake": ""}

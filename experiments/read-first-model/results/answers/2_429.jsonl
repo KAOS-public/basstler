@@ -1,0 +1,7 @@
+{"function": 6, "mistake": "When the installed service's own server holds the port but `served_by(installed)` does not recognise it, for instance an orphan left by an earlier `schtasks /End` reinstall, the update raises `LocalSitePortTaken` at every session start and the service is never moved."}
+{"function": 5, "mistake": "If a task instance ends by itself between being listed and being killed, the script's `taskkill` returns non-zero and the script exits with that code, so the reinstall fails although the task has already ended."}
+{"function": 4, "mistake": "The running task is now killed before `/Create`, so if creating the new definition is refused, the working site has already been stopped and nothing restarts it."}
+{"function": 2, "mistake": "`pythonw.exe` is assumed to sit beside the command's program, so when that program is not a `python.exe` with such a sibling, the task's action names a missing file and the site never starts."}
+{"function": 7, "mistake": "When only the `pythonw` process is ended, for instance by Task Scheduler's own End, the child started by `subprocess.run` survives and keeps holding the port."}
+{"function": 1, "mistake": "Called with no arguments, `REMAINDER` accepts an empty list, so `ProgramCall.from_words` gets no program and crashes instead of argparse printing a usage error."}
+{"function": 3, "mistake": "`findstr :{port}` also matches longer ports and remote addresses, such as `:80001` or a client connection for `:8000`, so the user can be pointed to the wrong process id."}

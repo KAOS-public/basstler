@@ -1,0 +1,3 @@
+{"function": 3, "mistake": "Every sibling manifest is parsed with no error handling, so one malformed or outdated manifest of an unrelated plan makes the save crash after this plan's files were already written or removed."}
+{"function": 2, "mistake": "When the last items land and the plan directory is deleted, only references to items landed in this manifest are released, so other plans' entries that point to the plan as a whole or to items dropped without landing stay dangling."}
+{"function": 1, "mistake": ""}

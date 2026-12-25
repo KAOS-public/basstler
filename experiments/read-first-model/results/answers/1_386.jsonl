@@ -1,0 +1,25 @@
+{"function": 2, "mistake": "When the sources file is malformed, argparse swallows pydantic's ValidationError (a ValueError) and prints only \"invalid <lambda> value\", hiding which entry is wrong, while a missing file or a YAML syntax error escapes as a raw traceback."}
+{"function": 1, "mistake": "For an entry lacking `id` or `type`, or spelling keys as `url`/`relevance`, the message says only a title, a url and optionally its relevance are needed, so following it still yields a refused entry."}
+{"function": 23, "mistake": "When the item already lists two sources at the same URL, `pop` replaces only the first and the outdated second one stays; it also parses existing sources even when nothing is added, so one unreadable entry crashes the command."}
+{"function": 20, "mistake": "An empty YAML file loads as None and is refused with a validation error, and a CSL item with a numeric `id` such as `id: 2024` is refused because the integer is not accepted as a string."}
+{"function": 7, "mistake": "The item indent is taken from the first `- id:` line, so if the first item opens with another key and holds a nested source opening with `- id:`, the nested entries are taken for the items and the real blocks are missed."}
+{"function": 10, "mistake": "Any update, even one setting only the status, first parses the item's existing sources, so an item with one malformed hand-edited source crashes with a pydantic error."}
+{"function": 24, "mistake": "A manifest whose item has one malformed source raises an uncaught pydantic ValidationError here, so the whole plan fails to load or render instead of that entry being reported."}
+{"function": 9, "mistake": "Re-recording an existing item without `--sources` still parses its stored sources, so a malformed stored entry crashes the record with a raw validation error."}
+{"function": 22, "mistake": "A `sources` value that is not a list of valid CSL items, such as a single mapping, raises a raw pydantic error for every reader, including the item brief."}
+{"function": 19, "mistake": "A valid CSL item whose `id` is a number, as the CSL schema allows, is judged unreadable because the integer is not coerced to a string."}
+{"function": 13, "mistake": "Two entries with the same URL or the same `id` pass the check, although adding sources assumes one source per address."}
+{"function": 21, "mistake": "The URL is written back in pydantic's normalised form, so adding one source also rewrites the addresses of untouched ones, for example `https://example.com` to `https://example.com/`."}
+{"function": 15, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 17, "mistake": ""}

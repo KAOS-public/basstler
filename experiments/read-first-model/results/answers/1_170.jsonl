@@ -1,0 +1,24 @@
+{"function": 10, "mistake": "When the registry, or any repository the hub lists, cannot be fetched with the publisher's own git credential, or one plan.yaml is malformed, the notes read raises and the whole publication aborts instead of naming that repository as unreadable in the step."}
+{"function": 11, "mistake": "When the only private repository the build reads is the site repository itself, which its own github.token can already read, it is still counted as needing the token, so publication is wrongly held back."}
+{"function": 18, "mistake": "When publication was held back and nothing was written, the printed step ends at storing the token or changing visibility and never says to re-run publication, so a user who follows it still gets no site."}
+{"function": 1, "mistake": "`git ls-tree` without `-z` quotes paths with non-ASCII or special characters, so a plan in such a directory yields a name ending in `plan.yaml\"` that fails the name comparison and is silently skipped."}
+{"function": 9, "mistake": "When a private repository is found and the secret is missing, it returns before writing anything, so even an already published site gets no workflow or hub updates, and other pending steps are not reported."}
+{"function": 4, "mistake": "The default repository is always included even when every item names its own repository, so a private or missing default that no pull request is on triggers a needless token request or an error."}
+{"function": 22, "mistake": "When the site workflow is pinned to a toolkit branch or tag whose reusable build does not yet declare `read_token`, passing that undeclared secret makes GitHub reject the workflow and no build starts."}
+{"function": 21, "mistake": "For a job with `secrets: inherit` the value is the string `inherit`, which is stored in a field declared as a dict and breaks any code that uses it as a mapping."}
+{"function": 17, "mistake": ""}
+{"function": 8, "mistake": "Any fetch failure, such as a missing branch or a network error on a public repository, is logged with the advice to store a read token, which can point the user to the wrong cause."}
+{"function": 19, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 23, "mistake": ""}

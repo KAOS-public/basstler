@@ -1,0 +1,27 @@
+{"function": 14, "mistake": "For a link an earlier pass built with a shortened prefill, only the recorded (truncated) link is printed with no title-only alternative, and labels and status come from the stack derived before the pass, so a link acted on or cleared during it can still be listed as pending."}
+{"function": 1, "mistake": "`PullRequestField.TITLE.read` treats the title as required, so a board export whose entry has no title raises MissingPullRequestFieldError instead of yielding the `None` that `PullRequest.title` documents."}
+{"function": 19, "mistake": "The \"N already up to date\" line follows the last bullet without a blank line or a dash, so markdown renders it as a continuation of the last pushed branch's entry."}
+{"function": 5, "mistake": "It returns whatever word follows the first occurrence of the heading without checking that it is a URL, so an edited section or a heading mentioned in prose gives a broken create-link in the summary."}
+{"function": 15, "mistake": "Every outcome with a `reported_at` is listed as reported, so if a withheld branch carries its earlier comment's link it appears here as well as under Withheld, with an empty detail."}
+{"function": 20, "mistake": "An unpublished outcome with no conflicting paths, refusals or explanation prints a dangling \"outcome - \" with no reason."}
+{"function": 21, "mistake": "When an outcome has no paths, refusals or explanation it returns an empty string, and an INTEGRATION_FAILED outcome without an explanation prints \"not the branch: None\"."}
+{"function": 17, "mistake": "The outcome and the explanation are adjacent lines without a blank line or bullets, so markdown runs them together into one paragraph."}
+{"function": 3, "mistake": "The summary is built from the stack derived before the pass ran, so labels, statuses and recorded links changed by the pass are shown in their old state."}
+{"function": 13, "mistake": "It passes an empty body, so an upstream pull request created from this link loses the \"Full detail\" link back to the fork pull request."}
+{"function": 7, "mistake": "Everything after the promotion heading is discarded, so text a developer added below the recorded link is deleted when the link is written again."}
+{"function": 6, "mistake": "A description with CRLF line endings, as GitHub's web editor saves, never contains \"\\n\\n\", so the whole description is returned instead of its first paragraph."}
+{"function": 18, "mistake": "A landed name that is not among `stack.branches` raises KeyError and loses the whole summary after the pass has already pushed its changes."}
+{"function": 12, "mistake": "A title containing markdown characters such as backticks, asterisks or brackets is inserted unescaped and can garble the entry."}
+{"function": 10, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 8, "mistake": ""}

@@ -1,0 +1,69 @@
+{"function": 39, "mistake": "When the review state carries no checks object (`checks is None`, so they were not read or not reported), it returns an empty list, so the section counts as checked and clean and the verdict can be a false \"clean\"."}
+{"function": 4, "mistake": "When the item's branch or the base no longer exists on origin, or the fetch fails, the merge probe's error is not caught and the whole brief crashes instead of listing conflicts as not checked."}
+{"function": 2, "mistake": "When the tracking issue was deleted or its comments request fails although the repository is readable, the uncaught request error aborts the whole brief instead of marking this section not checked."}
+{"function": 67, "mistake": "When a GitHub request for checks or threads fails (rate limit, proxy refusal, 5xx), the exception escapes and the whole brief fails instead of the two sections being listed as not checked."}
+{"function": 21, "mistake": "A comment whose body starts with a blank line is later cut to its first line, so only the date and author are shown, and a long comment naming the item further down shows nothing about it."}
+{"function": 32, "mistake": "For any fork it always returns not checked, even when the item has no pull request or no upstream pull request, so an item on a fork can never get the verdict \"clean\"."}
+{"function": 15, "mistake": "In a checkout without an `origin` remote, or with one whose URL is not a GitHub repository, reading the configured remote can raise and crash the brief instead of answering that the repository cannot be probed."}
+{"function": 26, "mistake": "If the state is REPOSITORY_UNREADABLE but `read_failure_of` gives no failure, it returns None, which means \"can be read\", and the section goes on to look up a pull request record that does not exist."}
+{"function": 5, "mistake": "With a long file path the location alone uses up the 80 characters kept, and with a body starting with a newline only the location is on the first line, so what the reviewer said is lost."}
+{"function": 40, "mistake": "It checks only that the item's recorded branch is set, not that it is the pull request's real head or exists on the remote, so a stale or fork branch leads to a failed fetch or conflicts of the wrong branch."}
+{"function": 19, "mistake": "Nothing bounds the rendered size, so many dependencies, long repository rules or full live-state sections print a brief well over the promised 3 KB without any warning."}
+{"function": 57, "mistake": "The failure's error message is inserted whole, without the one-line and 80-character cut findings get, so a long API error repeated in each section can push the brief over 3 KB."}
+{"function": 63, "mistake": "Four sections with three 80-character findings each take about 1 KB, twice the 512 bytes reserved for live state, so a busy brief can exceed 3 KB even when the plan saved without a warning."}
+{"function": 23, "mistake": "The standing-rules share is checked on every save even when the roadmap is unchanged, so the same warning comes back on saves that have nothing to do with it."}
+{"function": 66, "mistake": "The match is case-sensitive and rejects an adjacent hyphen or word character, so a comment naming the item only inside its branch name, such as `feature-<id>`, is missed."}
+{"function": 56, "mistake": "With listing off, a pull request that does not exist is never stored, so each further lookup of the same reference may send the request again."}
+{"function": 31, "mistake": "The limit counts characters rather than bytes, so findings in non-ASCII text take up to several times the bytes planned for the 3 KB brief."}
+{"function": 47, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 65, "mistake": ""}

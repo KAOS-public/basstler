@@ -1,0 +1,31 @@
+{"function": 31, "mistake": "The still-conflicting check returns before the new gone-parent check, so a labelled branch that GitHub calls dirty and whose base is gone is withheld as \"still conflicted\", and its owner is never told that the base is gone."}
+{"function": 27, "mistake": "Any positional argument equal to 'utf-8' counts as the encoding, so in `path.write_text('utf-8')` or `open('utf-8')` the content or file name is taken for a UTF-8 encoding that the call does not name."}
+{"function": 2, "mistake": "For a single-quoted URL such as `curl 'https://h/?token=abc'`, the parameter redaction also swallows the closing quote, because the value pattern does not exclude `'`, so the suggested command has an unbalanced quote."}
+{"function": 1, "mistake": "The value of a credential parameter runs on through a single quote, so in text like `'https://h/?token=abc',next` the closing quote and what follows it up to a space are redacted too, while a token in a fragment (`#access_token=...`) is not redacted at all."}
+{"function": 30, "mistake": "Any old comment naming the same gone base counts, so if the base came back, the branch was later labelled for a conflict and the base then vanished again, the owner is not told of it."}
+{"function": 17, "mistake": "Every `.open` attribute is treated like `Path.open`, so `io.open(path, 'r', -1)` or `gzip.open(path, 'rt', 9)` counts as passing an encoding by its third argument, and `read_text(None)` counts too, so these locale-dependent calls are no longer reported."}
+{"function": 6, "mistake": "In a submodule or a repository with a separate git directory, git can list the git directory as the main worktree, which differs from `--show-toplevel`, so the real checkout is judged not to be a worktree."}
+{"function": 28, "mistake": "When `worktree_holding` rejects the listed path of a checkout that does have the base checked out, as in a submodule, the code falls to `update-ref` and moves the branch without its files, leaving staged changes that undo the update."}
+{"function": 15, "mistake": "A distribution with outdated entry points is returned as a plain requirement, so an installer that finds that name and version already installed may skip it, and it is reported missing at every session start."}
+{"function": 13, "mistake": "Only `console_scripts` is left out of the installed entry points, so a distribution declaring `[project.gui-scripts]` never equals its declared entry points and is reinstalled at every session start."}
+{"function": 5, "mistake": ""}
+{"function": 18, "mistake": "A call that passes `None` as its positional encoding, such as `read_text(None)`, is skipped as if it named an encoding, although it still uses the locale's."}
+{"function": 29, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 3, "mistake": ""}

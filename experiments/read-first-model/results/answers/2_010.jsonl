@@ -1,0 +1,60 @@
+{"function": 31, "mistake": "A scalar filter such as `branches: main` or `types: labeled` is iterated character by character, giving branches {'m','a','i','n'} or a ValueError, and any event or activity type outside the small enums (`release`, `pull_request_target`, `unlabeled`) also crashes with ValueError."}
+{"function": 16, "mistake": "Each exclude entry is subtracted as one combination and each include entry added as one, so a partial exclude that removes several combinations, or an include that only extends existing ones, gives a wrong job count and false ceiling violations."}
+{"function": 2, "mistake": "A push trigger filtered only by `tags`, `paths` or `branches-ignore` has no `branches`, so a tag-only release workflow is wrongly treated as running on every push, as is one limited to a narrow pattern like `release/*`."}
+{"function": 53, "mistake": "Only `*.yml` is globbed, so a workflow named `*.yaml`, which GitHub also runs, is never checked and an override naming it is falsely reported as having no workflow file."}
+{"function": 7, "mistake": "`cancel-in-progress` given as an expression such as `${{ github.event_name == 'push' }}` is kept as a non-empty string, which is always truthy, so a workflow that does not cancel on pull requests passes the check."}
+{"function": 42, "mistake": "The guard is only searched as a substring of the condition, so `<guard> || always()` passes although it runs on forks, while an equivalent guard with different spacing or operand order is reported as missing."}
+{"function": 14, "mistake": "A job whose `timeout-minutes` is an expression string makes `max` compare str with int and raise TypeError, so writing the baseline budget crashes."}
+{"function": 27, "mistake": "A `timeout-minutes` given as an expression such as `${{ inputs.timeout }}` is a string, so comparing it with the integer ceiling raises TypeError instead of reporting a violation."}
+{"function": 15, "mistake": "`timeout-minutes` is passed through unconverted, so an expression string ends up in a field typed int and later comparisons crash; a `strategy` given as an expression string also crashes on `.get`."}
+{"function": 17, "mistake": "The label check only looks for the text `github.event.label.name` anywhere in the condition, so a condition that mentions it without restricting the label, such as `github.event.label.name != ''`, passes although the job runs for any label."}
+{"function": 18, "mistake": "Only workflow-level concurrency is considered, so a workflow whose jobs each declare their own `concurrency` with `cancel-in-progress: true` is falsely reported as not cancelling."}
+{"function": 3, "mistake": "Jobs with `needs` are assumed to be skipped along with the first jobs, so a dependent job with `if: always()` still runs on a fork push or any label without being checked."}
+{"function": 49, "mistake": "A called local workflow is resolved relative to the calling file's directory and read without an existence check, so a `uses` naming a missing file crashes with FileNotFoundError instead of being reported."}
+{"function": 44, "mistake": ""}
+{"function": 60, "mistake": "Workflows with schedules, missing timeouts, missing cancellation or uncountable jobs cannot be fitted by raising a limit, so the generated baseline silently leaves them in violation."}
+{"function": 55, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 52, "mistake": "A workflow with a run-time matrix or an external reusable workflow is always reported as uncountable, and no override of `jobs_per_push_run` can ever allow it."}
+{"function": 32, "mistake": "A `pull_request_target` trigger, which also runs on every pull-request push, is not recognised as one."}
+{"function": 34, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 35, "mistake": "Asking for an event the workflow does not answer raises a bare StopIteration."}
+{"function": 9, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 29, "mistake": ""}

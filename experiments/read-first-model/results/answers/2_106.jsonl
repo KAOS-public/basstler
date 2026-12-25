@@ -1,0 +1,33 @@
+{"function": 19, "mistake": "When the check-state request for one open pull request fails, for example because the token cannot read checks, nothing catches the error, so the whole site build aborts instead of the CI chip being left out."}
+{"function": 28, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 3, "mistake": "If the check lookup returns None for a head commit without any checks, the pull request keeps counting as unread and every further lookup queries GitHub again."}
+{"function": 27, "mistake": ""}
+{"function": 5, "mistake": "If a pull request record carries null for assignees and no earlier guard handles it, the new account-logins case iterates over None and crashes."}
+{"function": 24, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 31, "mistake": ""}

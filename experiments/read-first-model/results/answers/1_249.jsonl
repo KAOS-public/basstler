@@ -1,0 +1,6 @@
+{"function": 3, "mistake": "When the fork's base branch lags behind the upstream, an open branch holding only commits synced from the upstream and no work of its own is contained in the upstream and ahead of its stale base, so it is falsely reported as landed."}
+{"function": 4, "mistake": "It sends the request through `self.client` instead of `self.client_for(repository)`, which the check-state read uses, so for a repository that needs its own client or token the comparison fails and the landed state stays unknown."}
+{"function": 2, "mistake": "`landed_upstream` is only asked while it is `None`, so if the listed record is kept and reused, a `False` stored before the work landed is never refreshed and the pull request keeps showing as not landed."}
+{"function": 6, "mistake": "The base is put into the URL path unescaped, so a branch name with a character such as `#` or `%` cuts off or alters the path and the comparison fails or compares the wrong ref."}
+{"function": 5, "mistake": "A pull request that is still open on GitHub now counts as merged once `landed_upstream` is true, so callers that expect a merged one to be closed or to have a `merged_at` can treat it wrongly."}
+{"function": 1, "mistake": ""}

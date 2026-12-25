@@ -1,0 +1,4 @@
+{"function": 3, "mistake": "The `PublicationReport` passed to `write_merge_workflow` is thrown away, so when writing the proposal is refused or leaves a step recorded only in that report, the session start says nothing or names a pull request without the real problem."}
+{"function": 4, "mistake": "It always builds the publication with `ToolkitSource.LATEST_RELEASE`, so for a site published with another `--branch-or-tag` the generated workflow can differ from the installed one, and every session start calls it out of date and proposes switching it to the latest release."}
+{"function": 2, "mistake": ""}
+{"function": 1, "mistake": ""}

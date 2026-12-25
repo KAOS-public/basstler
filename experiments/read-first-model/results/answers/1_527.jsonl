@@ -1,0 +1,18 @@
+{"function": 18, "mistake": "When a follow-up row holds a command to run against a remote configured as a URL with a credential, `redacted` leaves `https://***@host/...` in it, so the pasted command logs in as user `***` and fails; `redacted_command` was needed."}
+{"function": 1, "mistake": "For a URL whose user is not `git`, such as `ssh://alice@host/repo`, the needed user name is dropped along with the credential, so the suggested command connects as the wrong user."}
+{"function": 4, "mistake": "When a credential stands outside a URL's user part, for example in a `-c http.extraHeader=...` argument, the suggested command still contains the literal `***` and cannot be run as told."}
+{"function": 13, "mistake": "When the `git config` call fails, `check=True` raises a `CalledProcessError` whose message holds the full command with the unredacted remote URL, so the credential is still shown."}
+{"function": 12, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 6, "mistake": "A malformed repository text with a credential but no `://`, such as `user:token@github.com/owner/name`, does not match the URL pattern, so an unknown token is printed in full."}
+{"function": 8, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 14, "mistake": ""}

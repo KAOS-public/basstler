@@ -1,0 +1,40 @@
+{"function": 2, "mistake": "A failing label read or creation (e.g. a token without label permission, or a 422 because the label exists as 'Bug' and the comparison is case-sensitive) raises GitHubRequestFailed and aborts the run before the final report, although a label problem is documented never to stop it."}
+{"function": 9, "mistake": "It only writes git config, so when CLAUDE_PERSONAL_NOTES_REMOTE is set in the environment and takes precedence, the hooks push the notes to that other, unverified remote while the message claims the remote was set to the requested one."}
+{"function": 23, "mistake": "A repository owned by an organisation the user belongs to is refused as foreign, and a token that may not read /user (such as an Actions GITHUB_TOKEN) aborts the whole setup instead of leaving the owner unchecked."}
+{"function": 1, "mistake": "The token is read with first_token() from the process environment instead of the environment passed in, so a caller supplying its own mapping gets the wrong credential or none."}
+{"function": 28, "mistake": "If an earlier run created the branch with its empty notes file but failed before seeding, or ran without --starter-notes, a re-run with --starter-notes sees the file as existing and never seeds it."}
+{"function": 31, "mistake": "check_labels runs before the final check-setup.sh call, so a GitHub error there skips the final report and exits with a GitHub failure status although the notes setup itself succeeded."}
+{"function": 7, "mistake": "A row whose detail contains a tab, or any output line without exactly two tabs, makes the three-way unpacking raise ValueError, and an exit status other than 0 or 1 does too, crashing the setup with a traceback."}
+{"function": 37, "mistake": "Only a non-empty part on each side of the last '@' is required, so 'Jane <jane@example.com>', 'a b@c' or 'a@@b' is accepted and recorded as the git commit email."}
+{"function": 30, "mistake": "Passing --name \"\" --email \"\" (e.g. from unset shell variables) passes the pair check because both are falsy, so the identity is silently not recorded instead of being refused."}
+{"function": 26, "mistake": "Only CommandFailure is caught, so a CalledProcessError from git config outside a git repository or a ValueError from parsing the report ends in a traceback with exit status 1, which callers read as 'setup incomplete'."}
+{"function": 18, "mistake": "stderr is captured but never shown or checked, so when check-setup.sh itself breaks with exit status 1 the reason is lost and the caller fails later with a KeyError on the missing rows."}
+{"function": 25, "mistake": "When check-setup.sh stops early and prints no notes_branch row, the direct dictionary lookup raises KeyError, and any status other than needs-setup is announced as 'already exists' even if it is only informational."}
+{"function": 20, "mistake": "The suggested example 'mailbox' has no '@' or domain, so a user who follows the correction gets the same malformed-address error again."}
+{"function": 19, "mistake": "Names are returned in their original case although GitHub treats label names case-insensitively, so an existing 'Bug' is reported as a missing 'bug'."}
+{"function": 17, "mistake": "A label that already exists under different casing makes GitHub answer 422, which is raised as a failure instead of being treated as already present."}
+{"function": 34, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 35, "mistake": ""}

@@ -1,0 +1,144 @@
+{"function": 73, "mistake": "The positional branches do not require `keyword=None` on the mode argument, so `open(path, errors=\"backslashreplace\")` or `path.open(errors=\"backslashreplace\")` counts as binary because the value contains a \"b\", and the locale-encoded open is never reported."}
+{"function": 50, "mistake": "The replacement call is built from scratch, so comments inside the original call and its own parentheses are dropped, and code that uses the character count returned by `write_text` gets `None` from `TextFile.write`."}
+{"function": 113, "mistake": "For a file with CRLF line endings that has any fixable place, the text is read with line feeds only and written back as such, so the fix silently rewrites every line ending in the file."}
+{"function": 96, "mistake": "When a multi-line call ends in a trailing comma and a comment follows the second-to-last argument, that comma's whitespace is copied together with its comment, so the comment appears twice and the last argument's own comment moves to the new argument."}
+{"function": 79, "mistake": "An encoding passed by position, as in `path.read_text(\"utf-8\")` or `path.write_text(text, \"utf-8\")`, counts as missing, and the fix then adds `encoding=\"utf-8\"`, which makes the call raise TypeError for multiple values."}
+{"function": 65, "mistake": "Any method named `open` that is given constants matches, such as `webbrowser.open(\"https://...\")` or `Image.open(\"x.png\")`, so the fix adds an `encoding` argument the method does not accept and the call crashes."}
+{"function": 15, "mistake": "The matcher misses `write_text(data=text)` and a positional `read_text(\"utf-8\")`, while it matches `read_text()` on any object, such as an awaited async path, whose rewrite to `TextFile` then breaks."}
+{"function": 103, "mistake": "Imports are added by class name without checking the module's own names, so a module that already defines or imports a different `TextFile` ends up with fixed calls that use the wrong class."}
+{"function": 51, "mistake": "In a module that defines its own `TextFile` or imports another one, the inserted import collides with that name and one of the two shadows the other."}
+{"function": 85, "mistake": "Calls whose `errors=\"backslashreplace\"` argument makes `BinaryOpen` match are skipped as binary, so their missing encoding is neither reported nor fixed."}
+{"function": 97, "mistake": "It accepts an argument with any keyword whose string contains \"b\", so `errors=\"backslashreplace\"` is taken for a binary mode."}
+{"function": 47, "mistake": "When the call already passes the encoding by position or through `**options`, appending the keyword produces a call that raises TypeError for a duplicate argument."}
+{"function": 104, "mistake": "Only `text=True` is matched, so a subprocess call that decodes its output with `universal_newlines=True` or with `errors=` alone is missed."}
+{"function": 70, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 76, "mistake": ""}
+{"function": 54, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 2, "mistake": "The module's own docstring is now yielded after those of all classes and functions, so prose blocks are no longer reported in source order."}
+{"function": 38, "mistake": ""}
+{"function": 88, "mistake": "A positional argument that is the encoding, as in `read_text(\"utf-8\")`, passes as a non-encoding argument, so the call is reported as naming no encoding."}
+{"function": 34, "mistake": ""}
+{"function": 129, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 5, "mistake": "The command line is looked for only in the first argument, so `subprocess.run(cwd=root, args=[\"bash\", \"x.sh\"])` is missed."}
+{"function": 135, "mistake": ""}
+{"function": 121, "mistake": ""}
+{"function": 22, "mistake": "A negative number such as `-1` is a unary operation and not counted as constant, so `path.open(\"r\", -1)` is not recognised as a file open."}
+{"function": 21, "mistake": ""}
+{"function": 58, "mistake": "The source of the qualified name is ignored, so a local variable or function that is merely named `subprocess` counts as the standard module."}
+{"function": 41, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 136, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 116, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 117, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 37, "mistake": "The source is always decoded as UTF-8 before parsing, so a module with another declared encoding, such as `# -*- coding: latin-1 -*-`, crashes with UnicodeDecodeError instead of being parsed."}
+{"function": 130, "mistake": ""}
+{"function": 120, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 71, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 127, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 82, "mistake": "Only the exact spelling \"utf-8\" matches, so `read_text(encoding=\"utf8\")` or `encoding=\"UTF-8\"` is not reported although it names the same encoding."}
+{"function": 49, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 138, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 95, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 119, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 110, "mistake": ""}
+{"function": 123, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 122, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 132, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 140, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 134, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 137, "mistake": ""}
+{"function": 125, "mistake": ""}
+{"function": 126, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 142, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 112, "mistake": ""}
+{"function": 141, "mistake": ""}
+{"function": 144, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 133, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 131, "mistake": ""}
+{"function": 139, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 118, "mistake": ""}
+{"function": 124, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 128, "mistake": ""}
+{"function": 143, "mistake": ""}

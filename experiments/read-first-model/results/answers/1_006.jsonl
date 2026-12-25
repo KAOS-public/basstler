@@ -1,0 +1,69 @@
+{"function": 27, "mistake": "A plan.yaml with a YAML syntax error makes yaml.safe_load raise here, before is_publishable can reject it, so one broken manifest aborts the whole site build instead of being reported and left out."}
+{"function": 34, "mistake": "When a plan item names a repository the token cannot read or that no longer exists, all_pull_requests raises GitHubRequestFailed uncaught (only single reads tolerate a 404), so the whole site build crashes."}
+{"function": 42, "mistake": "Only PlanValidationError is caught, so an empty or non-mapping plan.yaml (manifest None or a list) can raise a TypeError or AttributeError in validate_plan and abort the site rather than skip that plan."}
+{"function": 1, "mistake": "The REST API returns labels as objects with a name, so unless PullRequestField.LABELS.read reduces them to names, from_mapping stores dicts and label checks such as blocked never match on the built site."}
+{"function": 63, "mistake": "Creating a hub with --registry naming another repository registers only --repository, so the registry is missing from the list, and --registry is silently ignored when the hub file already exists."}
+{"function": 60, "mistake": "The fetch uses a plain HTTPS URL without the GitHub token the build holds, so a private repository's notes fail to fetch (or git prompts for credentials) and its plans are missing from the site."}
+{"function": 47, "mistake": "Only a failed notes fetch becomes an error card; any exception from site.build, such as a GitHub API failure or a bad manifest in one repository, propagates and stops every other repository from being published."}
+{"function": 57, "mistake": "It always fetches the default notes branch, so a registry whose notes are on a custom branch is reported as having no hub file, as is one whose fetch merely failed on network or authentication."}
+{"function": 35, "mistake": "Only 404 counts as absent, so a deleted tracking issue, which GitHub answers with 410 Gone, re-raises and aborts the whole site build."}
+{"function": 38, "mistake": "The templates are fragments starting at <title>, written as-is without doctype, charset or viewport, so the static pages render in quirks mode, at desktop width on phones, and may garble characters such as '·' and '›'."}
+{"function": 46, "mistake": "Building into an existing output directory never removes old pages, so plans or repositories that were deleted or became invalid stay published at their old addresses."}
+{"function": 62, "mistake": "The checkout result is ignored, so a checkout that fails for any reason other than a missing plans directory publishes the repository as having zero plans with no error."}
+{"function": 43, "mistake": "The done count comes from the manifest's recorded statuses, which this build never syncs, so an item whose pull request is already merged still counts as not done on the index and hub cards."}
+{"function": 44, "mistake": "Records are keyed by the parsed repository's full name, so if an item's repository is written in another form that Repository.parse accepts, such as a URL, the renderer's lookup by the raw value misses its live state."}
+{"function": 41, "mistake": ""}
+{"function": 48, "mistake": "It returns 0 and logs 'published' even when every listed repository was unreadable, so an automated deploy would replace a good site with a hub of error cards."}
+{"function": 2, "mistake": "It counts items rather than distinct pull requests, so two items that share one open pull request make the card report two open pull requests."}
+{"function": 32, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 54, "mistake": "A hub file without a registry key raises a bare KeyError, crashing both register and the site build."}
+{"function": 59, "mistake": "The comparison is exact, so registering the same repository with different letter case adds a duplicate entry and a second hub card."}
+{"function": 5, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 3, "mistake": "It counts items rather than distinct pull requests, so one ready pull request shared by two items is counted twice."}
+{"function": 21, "mistake": "Every non-draft open pull request is shown as 'reviewed', so the card claims reviews for pull requests that nobody has reviewed yet."}
+{"function": 7, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 9, "mistake": "For an unreadable repository it shows '0 plans · 0 / 0 items done', stating a count that is in fact unknown."}
+{"function": 25, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 37, "mistake": ""}

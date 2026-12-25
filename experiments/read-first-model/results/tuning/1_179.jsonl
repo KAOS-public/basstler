@@ -1,0 +1,14 @@
+{"function": 9, "mistake": "When the push fails for a reason git's text does not match (non-fast-forward, branch protection, network) or the notes remote already uses SSH, it still tells the user to run `gh auth login` or `gh auth refresh -s workflow` and to switch to the SSH remote they may already have."}
+{"function": 14, "mistake": "A short SSH remote without a user, such as `github.com:owner/repo` or an SSH config alias `gh:owner/repo`, contains no `@`, so it is classed as HTTPS and the other repositories are pushed over the wrong transport."}
+{"function": 2, "mistake": "The entry index comes only from the process environment, so a caller that passes its own `GIT_CONFIG_COUNT` or `GIT_CONFIG_KEY_n` in `environment` overwrites the lent entry and git runs without gh's login."}
+{"function": 5, "mistake": "Other credential refusals, such as `Authentication failed`, a 403 `Permission denied`, or a GitHub App token's `without `workflows` permission`, match neither text, so the refusal is reported as unknown."}
+{"function": 11, "mistake": "Every failed push is raised as a publication refusal with credential advice, even when it failed because the branch moved on concurrently or the network dropped."}
+{"function": 13, "mistake": "The transport is taken from the remote's fetch URL, so a notes remote with an HTTPS fetch URL and an SSH `pushurl` still makes publication push the other repositories over HTTPS."}
+{"function": 6, "mistake": "When the token comes from `GH_TOKEN` or is a personal access token, `gh auth refresh -s workflow` cannot add the missing scope, so the named fix does not lift the refusal."}
+{"function": 3, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 4, "mistake": ""}

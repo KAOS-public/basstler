@@ -1,0 +1,25 @@
+{"function": 10, "mistake": "The ancestry check runs without first fetching and may compare the fork's published refs rather than the local commits about to be pushed, so a push that makes a child an ancestor of its parent can be cleared; a detached HEAD is not handled either."}
+{"function": 3, "mistake": "Only a read of the repository is tested, so with a public site repository or a read-only credential it reports no missing access although the workflow dispatch of the next plan save will be refused."}
+{"function": 4, "mistake": "Prose after the script name, such as `toolkit.sh to run` or `toolkit.sh is`, is taken as a cited module, and `src/toolkit/x/__init__.py` becomes `x.__init__`, so names that are not stale modules get reported as no longer shipped."}
+{"function": 15, "mistake": "For a function cited below a moved module, such as `old_module.load`, only the last name `load` is matched against modules, so it returns None or an unrelated module called `load` instead of the module's new place."}
+{"function": 22, "mistake": "Any name whose parent is a module counts as shipped, so a removed or renamed function of an existing module is never reported, while a function exported by a subpackage's `__init__` is wrongly reported as stale."}
+{"function": 14, "mistake": "Outside a cloud session the text ends in `then run <build command>:` but the code block beneath it holds the gh login command, so the reader is shown the wrong command for that step."}
+{"function": 1, "mistake": "When `--stacked-on` names a misspelled or unknown branch, the empty result is reported as `no open pull request is stacked on ...` with a success status, so a fix is silently not carried."}
+{"function": 17, "mistake": ""}
+{"function": 6, "mistake": "A cited slash command that is neither shipped nor listed in `RetiredSkill` is silently skipped, so a renamed or removed skill missing from that enum is never reported as stale."}
+{"function": 5, "mistake": "With several documents the printed lines do not say which document cites the stale name, and one missing or non-UTF-8 document aborts the whole report with a traceback."}
+{"function": 11, "mistake": "A transient network failure or rate limit while reading the repository is printed as missing access, telling the session to attach a repository it may already have."}
+{"function": 25, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 24, "mistake": ""}

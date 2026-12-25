@@ -1,0 +1,6 @@
+{"function": 3, "mistake": "When the fork's base branch lags behind the upstream, an open pull request whose branch was just cut from the newer upstream and has no work of its own is ahead of that base only by upstream commits, so it is reported as landed."}
+{"function": 4, "mistake": "It sends the request through `self.client` instead of `self.client_for(repository)`, which the check-state read uses, so for a repository that needs its own client or token the comparison fails and a landed pull request stays unknown."}
+{"function": 1, "mistake": "The answer is stored on the record and only asked again while it is `None`, so if `listed_or_read` returns a kept record, a `False` read before the work landed is never refreshed and the pull request keeps counting as not landed."}
+{"function": 5, "mistake": "The base is put into the URL path unescaped, so a branch name containing a character such as `#` or `%` cuts off or corrupts the path and the comparison fails or compares the wrong refs."}
+{"function": 6, "mistake": ""}
+{"function": 2, "mistake": ""}

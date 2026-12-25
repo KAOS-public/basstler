@@ -1,0 +1,23 @@
+{"function": 10, "mistake": "When communicate() is interrupted by anything other than TimeoutExpired, such as Ctrl-C, git is no longer killed as subprocess.run did, and with start_new_session it does not get the terminal's SIGINT either, so the fetch or push keeps running orphaned."}
+{"function": 5, "mistake": "If git has already exited while a child still holds the pipes, taskkill /T finds no tree to kill on Windows and killpg can raise PermissionError or ProcessLookupError on POSIX, so the timeout ends in a hang or a crash instead of a timed-out result."}
+{"function": 19, "mistake": "Only -c is treated as an option with a separate value, so for `git -C <path> fetch` or `git --git-dir <path> fetch` the path is returned as the subcommand and the network command runs with no timeout."}
+{"function": 18, "mistake": "Popen reports a process killed by SIGHUP as returncode -1, the same value as TIMED_OUT, so a git command ended by a hangup is falsely reported as a network timeout."}
+{"function": 17, "mistake": "The timeout passed to opener.open applies to each socket operation, not the whole request, so an answer that trickles in slowly can run far beyond the ten seconds without ever timing out."}
+{"function": 13, "mistake": "A timed-out command raises with status -1, which is not a real git exit status, so a caller that exits with it ends with 255 and the inherited advice says git refused the command."}
+{"function": 15, "mistake": "The limit covers the command's total run time rather than time without an answer, so a large but progressing fetch or push on a slow link is killed after ten seconds every time."}
+{"function": 9, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 8, "mistake": ""}

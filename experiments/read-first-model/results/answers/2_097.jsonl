@@ -1,0 +1,17 @@
+{"function": 13, "mistake": "It passes a resolver for the whole plan to `pull_requests_of`, so briefing one item looks up the pull requests of every item, and an API failure on an unrelated item's repository aborts the brief."}
+{"function": 14, "mistake": "`git ls-tree` resolves the plans path relative to the current directory, so when the command runs from a subdirectory of the project the listing is empty and dependencies on other plans' items stay unresolved."}
+{"function": 2, "mistake": "An unknown plan or item, an invalid manifest or a missing token is never caught, so the user gets a traceback instead of an error message, and a token is demanded even when the item has no dependencies."}
+{"function": 8, "mistake": "The dependency entries were built for `json.dumps` but now go through `yaml.safe_dump`, which raises a RepresenterError if `to_json` leaves any value, such as the live state, as a StrEnum member."}
+{"function": 16, "mistake": "It looks up every item the resolver knows rather than only the needed dependencies, so one inaccessible repository raises and loses the state of all the others."}
+{"function": 7, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 10, "mistake": ""}

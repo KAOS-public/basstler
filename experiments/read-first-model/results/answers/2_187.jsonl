@@ -1,0 +1,28 @@
+{"function": 5, "mistake": "When a merged item is recorded done but is not among the landed identifiers (for example, something still depends on it), the change is pushed but the summary omits the item and can even say \"none - every plan records each merged pull request done\"."}
+{"function": 13, "mistake": "For a branch whose item has no id, `entry.content[ManifestKey.IDENTIFIER.key]` raises KeyError instead of using `entry.identifier`, which now falls back to the branch, so resolve/block/unblock crash."}
+{"function": 1, "mistake": "Every failed push, including authentication, network or permission errors, is treated as a rejection and retried at once, and git's own error is discarded, so the final NotesPushRejectedError hides the real cause."}
+{"function": 2, "mistake": "One malformed manifest elsewhere in the directory (invalid YAML, a missing plan id, or an item that is no mapping) raises here and crashes the validation of an unrelated, valid plan."}
+{"function": 8, "mistake": "Items in different repositories that use the same branch name are reported as sharing a branch, because the item's repository is never compared, so a valid plan is refused."}
+{"function": 14, "mistake": "For a plan without a roadmap.md, an empty roadmap is made up and staged, so the save adds an empty roadmap file to the notes branch or trips over it."}
+{"function": 22, "mistake": "An item with an explicit `id: null`, or with neither id nor branch, gets the identifier \"None\", so several such items collide and can be marked done together."}
+{"function": 16, "mistake": "When a pull request cannot be read or the push is rejected, the CommandFailure or NotesPushRejectedError is not caught, so the command ends in a traceback instead of a clean error and the failure's exit code as in the one-plan command."}
+{"function": 21, "mistake": "For an item without an id, whose identifier is only its branch, the update looks the item up by an id the manifest does not contain, so the blocker cannot be written."}
+{"function": 18, "mistake": "When nothing was dropped but some repositories were unreadable, the line still claims \"every plan records each merged pull request done\", which was never checked for those repositories."}
+{"function": 24, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 20, "mistake": ""}

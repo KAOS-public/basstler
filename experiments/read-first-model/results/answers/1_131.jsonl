@@ -1,0 +1,18 @@
+{"function": 17, "mistake": "When the location is a configured remote name such as origin, git fetch with an explicit refspec still opportunistically updates refs/remotes/origin/<branch>, so the probe moves the remote-tracking branches it promises not to touch; two concurrent probes also overwrite each other's fixed refs and can report a verdict for the wrong commits."}
+{"function": 14, "mistake": "Cyclopts exits with status 1 on parsing errors by default and nothing here maps that to 2, so an unknown option or missing argument may not end with the usage status 2 the change promises."}
+{"function": 18, "mistake": "In a project naming an upstream, the full configuration is loaded before the branch is compared, so an unresolvable fork or remote makes merge-probe fail even for a base that is not the upstream base and needs only the given remote."}
+{"function": 11, "mistake": "A --body or --title value starting with a hyphen, such as a Markdown list '- Fix x', is taken by cyclopts for an option and rejected because allow_leading_hyphen is not set, whereas argparse accepted such values containing a space."}
+{"function": 12, "mistake": "When --remote names a repository other than the fork and its base branch has the same name as the upstream base, the base is silently read from the configured upstream instead of the given remote, giving a verdict on the wrong base."}
+{"function": 13, "mistake": "Cyclopts matches enum options by member name rather than value, so any CommitMoveAction whose value differs from its hyphenated name is rejected although argparse accepted it."}
+{"function": 16, "mistake": "For a conflicting path with non-ASCII characters, the JSON and the stderr message show git's C-quoted escaped form instead of the real path, because the paths are passed on undecoded."}
+{"function": 2, "mistake": "If MalformedRepositoryError is neither a CommandFailure nor a ValueError, a malformed --fork value ends in a traceback instead of a usage error."}
+{"function": 10, "mistake": "A label value that starts with a hyphen is rejected as an unknown option instead of being taken as the label."}
+{"function": 9, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 8, "mistake": ""}

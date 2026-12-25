@@ -1,0 +1,55 @@
+{"function": 54, "mistake": "When the registry's notes branch cannot be read (network or auth failure) read_latest returns None, so a fresh hub listing only this repository is built and can overwrite the registry's complete list."}
+{"function": 39, "mistake": "`ls-remote --heads <remote> <name>` matches by trailing path components, so a remote with only `feature/<name>` counts as having `<name>` and the following fetch crashes; an unreachable remote also reads as a missing branch."}
+{"function": 5, "mistake": "Only the latest run is checked, so a step already done is reported as pending again whenever the newest run is still running, was cancelled by the dispatch's cancel-in-progress, or failed for another reason."}
+{"function": 36, "mistake": "After the user stores the token and turns on Pages, a rerun writes nothing and so starts no new run, and the old failed runs keep both steps reported as pending until some unrelated notes push."}
+{"function": 6, "mistake": "When a push is refused because another writer landed first, the retry commits the same precomputed file text on the new tip, silently erasing the other writer's change to that file, such as a repository just added to the hub."}
+{"function": 29, "mistake": "Running without --branch-or-tag always passes `main`, so a rerun or a second repository's setup silently overwrites the release tag the existing site workflow was pinned to."}
+{"function": 40, "mistake": "The token is stored only as a secret on the notes repository although it is asked to have Contents: read for the build, so the site repository's build never receives it and cannot read private registered repositories."}
+{"function": 52, "mistake": "Any ls-remote failure, such as a network error or missing HTTPS credentials for an SSH user, returns None, so the user is told to create a site repository that already exists."}
+{"function": 18, "mistake": "The local reference leaves out the remote, so same-named notes branches of different repositories share one ref and concurrent fetches can return the other repository's commit; branches `a` and `a/b` also collide."}
+{"function": 9, "mistake": "An existing plan-site.yml that was hand-edited or not written by toolkit, without a `build` job or these inputs, crashes publishing with a KeyError."}
+{"function": 34, "mistake": "A step that has `uses` and no `run`, such as actions/checkout, raises a KeyError, so any workflow file containing one cannot be parsed."}
+{"function": 19, "mistake": "A remote that cannot be reached is returned as None just like a missing branch, so callers go on to build a parentless commit or treat existing files as absent."}
+{"function": 2, "mistake": "The blob is written with write_text without an encoding, so non-ASCII content is stored wrongly or crashes under a non-UTF-8 locale."}
+{"function": 28, "mistake": "A workflow with `on: push`, a list of events, or a bare `push:` key gives a string or list instead of a mapping, so `.get` raises an AttributeError."}
+{"function": 49, "mistake": "The branch or tag is rendered unquoted into the YAML inputs, so a tag such as `1.10` is read by GitHub as a number and can reach the build as `1.1`."}
+{"function": 37, "mistake": "The notes branch name is put unquoted into `branches: [...]`, so a name with YAML or glob special characters gives an invalid filter or one that does not match the branch."}
+{"function": 30, "mistake": "A failed connection returns None just like a missing file, so callers take an existing hub or workflow for absent and write a new one."}
+{"function": 27, "mistake": ""}
+{"function": 17, "mistake": "The registry's branch is looked up under this clone's notes branch name, so a registry whose notes branch is named differently is read as having no hub and gets a stray new branch."}
+{"function": 7, "mistake": "Every failure of `git show`, including a bad commit or a broken repository, is returned as None and so read as the file not existing."}
+{"function": 48, "mistake": "If GitHub returns the run's path with an `@ref` suffix, the parsed path never equals the workflow location and the step is never counted as done."}
+{"function": 42, "mistake": "Only the 20 latest runs of all workflows on the branch are read, so a busy notes branch can push the dispatch run off the listing and its step shows as pending."}
+{"function": 55, "mistake": "A conclusion GitHub sends that is not a member name of the enum raises a KeyError instead of being read as some outcome."}
+{"function": 51, "mistake": "When the notes repository is itself named `plans`, the default site repository is the notes repository itself, so the site workflow is written onto that project's default branch."}
+{"function": 16, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 14, "mistake": ""}

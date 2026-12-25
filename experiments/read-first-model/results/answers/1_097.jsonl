@@ -1,0 +1,17 @@
+{"function": 6, "mistake": "It passes a resolver for the whole plan to `pull_requests_of` and validates the whole manifest, so briefing one item looks up the pull requests of every item in the plan, and an error in an unrelated item or an unreachable repository stops the brief."}
+{"function": 2, "mistake": "`git ls-tree` without `--full-tree` lists paths relative to the current directory, so when the command runs from a subdirectory of the project it finds no manifests and every cross-plan dependency is reported as unresolved and not ready."}
+{"function": 10, "mistake": "An unknown plan or item, an invalid manifest or a missing token is not caught, so the user gets a raw traceback where the removed command logged a clean error and returned 1."}
+{"function": 7, "mistake": "The dependency entries now go through `yaml.safe_dump` instead of `json.dumps`, so if `to_json` leaves `live_state` as a `StrEnum` member, rendering any item with a resolved dependency crashes with a `RepresenterError`."}
+{"function": 16, "mistake": "It looks up every resolved item of the plan rather than one item's dependencies, so a refused request (such as a 403) for an unrelated item's repository raises and aborts the brief."}
+{"function": 17, "mistake": "It raises as soon as no token is set, so an item brief fails even when the item has no dependencies and needs nothing from GitHub."}
+{"function": 1, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 3, "mistake": ""}

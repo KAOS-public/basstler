@@ -91,3 +91,7 @@ merge and on main (`d7421c455`).
   `experiments/read-first` did; this project asks for a docstring on every field.
 - Before the first question: my first prompts carried an older file name and could not be deleted (the command was
   refused); they stayed on my machine, were never asked and are not stored here.
+- After the five tuning pull requests: the wording was not changed. The model left about 71% of the sentences empty there, and gave
+  every function a place.
+- After the answers: the scripts have about 610 lines without blank lines and docstrings, and 46 lines of tests. That is over the
+  limit of 500.

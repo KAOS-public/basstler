@@ -1,0 +1,18 @@
+{"function": 14, "mistake": "When the clone has no local copy of the base, `commits_behind` stays 0, so a newly created branch is reported as \"already matches\"; the early returns for a diverged or refused base also skip both the fork push and the checked-out branch's staleness measurement."}
+{"function": 17, "mistake": "The result of fetching the fork is ignored, so when that fetch fails, a stale tracking ref equal to the upstream tip gives a false \"already current\", and a fork that has diverged is pushed to anyway and reported merely as refused."}
+{"function": 16, "mistake": "When the base is checked out in another worktree, `branch --show-current` here does not show it, so `update-ref` moves the branch under that worktree and leaves its index and files looking like a reversal of the upstream commits."}
+{"function": 15, "mistake": "On a detached HEAD that is behind the base, the early return still sets `checked_out_branch_behind`, so the report tells the user that \"this branch\" is behind and should be merged or rebased although no branch is checked out."}
+{"function": 5, "mistake": "The base comes from the committed `UPSTREAM_BASE` setting instead of the remote's actual default branch, so a project without an upstream whose default is e.g. `master` fetches a nonexistent branch and is never caught up; personal overrides of the remote are ignored too."}
+{"function": 6, "mistake": "A git command that fails late in `run()`, after the base was already moved or pushed, is caught here and reported as \"not synced\", which is false and hides what was changed."}
+{"function": 2, "mistake": "When the push is refused because the fork's base has diverged, or because of permissions or network trouble, the row always claims the fork is \"still behind\", which misstates a diverged fork."}
+{"function": 12, "mistake": "The fetch runs at session start without any visible timeout or prompt suppression, so an unresponsive remote or a credential prompt can hang the session start, and every failure, including a missing branch, is reduced to False."}
+{"function": 1, "mistake": "Any fetch failure, such as a base branch that does not exist on the remote, is reported as the repository being \"unreachable\", and a failed `update-ref` is reported as the base being checked out with conflicting changes even when it is not checked out."}
+{"function": 4, "mistake": "When the upstream remote has not been added, the base is fetched through `clone_url`, which can fail for a private upstream if that URL's protocol has no credentials although the fork's remote works."}
+{"function": 18, "mistake": "Started by hand from a subdirectory, it passes `Path.cwd()` as the project root, so the committed stack settings may not be found there and defaults are used instead."}
+{"function": 3, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 7, "mistake": ""}

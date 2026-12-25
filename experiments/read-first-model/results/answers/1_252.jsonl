@@ -1,0 +1,5 @@
+{"function": 5, "mistake": "The plugin root is located before the call is checked, so when no root is exported the hook raises PluginRootUnsetError on every Bash command, even unrelated ones or ones using the variable spelling, instead of silently giving no answer."}
+{"function": 3, "mistake": "When the command names the root through a variable, it returns True without comparing that variable's value with this plugin's root, so a variable pointing at another directory still gets its toolkit.sh allowed without a prompt."}
+{"function": 1, "mistake": "When the hook's environment exports no plugin root, PluginRoot.locate raises PluginRootUnsetError and nothing here or in the caller turns that into \"no answer\"."}
+{"function": 2, "mistake": ""}
+{"function": 4, "mistake": ""}

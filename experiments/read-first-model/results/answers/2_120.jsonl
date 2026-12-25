@@ -1,0 +1,12 @@
+{"function": 1, "mistake": "The jobs request omits `filter=all`, so GitHub counts only each run's latest attempt and jobs from re-runs are missed; it also makes one API call per run, so a busy day can hit the rate limit or the 5-minute job timeout, leaving no output, which reads as within budget."}
+{"function": 10, "mistake": "A count exactly equal to the ceiling is reported as over it, although the ceiling is documented as the most runs allowed, so the last permitted run (which counts itself) already has its test matrix skipped."}
+{"function": 9, "mistake": "It is true when any workflow is over its ceiling, so an unrelated workflow exceeding its own limit makes tests.yml skip its test matrix even though tests.yml is within budget."}
+{"function": 4, "mistake": "The over_budget output is written only after the annotations and the job summary, so a failure while writing those loses the output and the test matrix runs despite an exceeded ceiling."}
+{"function": 3, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 12, "mistake": ""}

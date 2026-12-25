@@ -1,0 +1,31 @@
+{"function": 12, "mistake": "When the receiver's notes branch already has a progress note for a handed-over branch, the import silently overwrites it, since only plans are checked for conflicts; a handover with no notes and no rules also still calls the writer with an empty change set."}
+{"function": 31, "mistake": "Exporting into a directory that already holds an earlier export leaves its old plans, progress notes and rules file in place, so a later import also takes on plans or rules that are no longer part of the handover."}
+{"function": 29, "mistake": "Any stray file under `plans/` (such as `.DS_Store`) is treated as a plan directory and crashes the import, and a handover without progress notes has no `pr-progress` directory for `branches()` to list."}
+{"function": 23, "mistake": "Progress notes are looked up by branch name alone and a plan id named twice is loaded twice, so `export a a` yields a handover with the plan duplicated in the guide, the counts and the import."}
+{"function": 2, "mistake": "`git ls-tree` without `-z` or `--full-tree` quotes non-ASCII paths and resolves the directory against the current subdirectory, so such progress notes or already held plans are silently not found."}
+{"function": 22, "mistake": "When the same plan id occurs twice, both get a node but the id map keeps only the last, so the first copy has no dependency edges and can be ordered before the plans it depends on."}
+{"function": 24, "mistake": "The guide's overview table counts only in-progress and not-started items, so items in any other status are in the total but in neither column."}
+{"function": 16, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 17, "mistake": "The message lists every handed-over plan as being in the cycle, including plans that are not part of it."}
+{"function": 1, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 6, "mistake": ""}

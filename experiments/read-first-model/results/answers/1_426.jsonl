@@ -1,0 +1,67 @@
+{"function": 3, "mistake": "On a non-English Windows, schtasks answers in the console's OEM code page, so an accented byte in its output fails the strict UTF-8 decoding and the output is lost or the call crashes."}
+{"function": 41, "mistake": "The record with the new command and release is written before schtasks registers the task, so if /Create is refused, a later update-service believes the new release is installed and never retries."}
+{"function": 42, "mistake": "/Run follows /End at once, so if the old instance is still stopping, the IgnoreNew policy drops the new start or the old server still holds the port, and the site stays down after an update."}
+{"function": 54, "mistake": "When a later step such as /Create fails, the new definition and record are already on disk and are not rolled back, so the failed install looks like a finished one to later commands."}
+{"function": 36, "mistake": "The task runs through conhost.exe and carries no PATH, so the server gets the logon environment instead of the installer's PATH and may not find git or gh, unlike the systemd unit."}
+{"function": 40, "mistake": "Only a Last Result of 267009 counts as running, so if schtasks reports another code or a differently formatted value for a live task, reinstalling fails with a port-taken error caused by the service itself."}
+{"function": 27, "mistake": "On Windows the PATH the service had is never recorded, so the update cannot keep it as promised, and after a failed update the already rewritten record makes the next run return without retrying."}
+{"function": 61, "mistake": "A unit file with a missing or empty ExecStart gives from_words no words, so it raises ValueError where the old code returned an empty tuple, crashing install-service and update-service."}
+{"function": 1, "mistake": "An empty iterable, as read from a unit without an ExecStart line, fails the unpacking with a bare ValueError."}
+{"function": 33, "mistake": "It trusts the record file alone, so a task the user deleted from the Task Scheduler still counts as installed and update-service registers and starts it again."}
+{"function": 26, "mistake": "On Windows schtasks /Run returns before the server is up, so the message says the site is served even when the task's process fails right after starting."}
+{"function": 28, "mistake": "In a session where USERNAME or USERDOMAIN is not set, such as some service or SSH shells, it raises a bare KeyError instead of a helpful install error."}
+{"function": 37, "mistake": "A truncated or outdated record file raises a JSON or validation error, so install-service cannot repair the installation when the port is in use by the running task."}
+{"function": 58, "mistake": "A unit without exactly one Environment word makes the single-element unpacking raise ValueError, so update-service crashes."}
+{"function": 25, "mistake": "On Windows the port is read from the record, which a failed install has already overwritten, so a running task can be judged to serve a port it does not."}
+{"function": 53, "mistake": "If the controller's output cannot be decoded as UTF-8 on a localized Windows, the query crashes instead of telling whether the service runs."}
+{"function": 24, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 21, "mistake": "On macOS it picks the freedesktop pair, so install-service there can only fail for lack of systemctl."}
+{"function": 18, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 56, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 50, "mistake": ""}

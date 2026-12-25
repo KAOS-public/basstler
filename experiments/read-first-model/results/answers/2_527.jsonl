@@ -1,0 +1,18 @@
+{"function": 11, "mistake": "When an argument holds a credential outside a URL's user part, such as an authorization header passed with `-c`, the suggested command contains a literal `***` and fails when the reader runs it."}
+{"function": 17, "mistake": "Only `://***@` is stripped, so a known credential elsewhere in the command stays as `***`, and an SSH URL with a user other than `git` loses the user it needs, leaving a command that does not work as given."}
+{"function": 8, "mistake": "If a follow-up row holds a command to run against a remote given as a URL with a credential, it is printed with `://***@` instead of going through `redacted_command`, so the copied command fails to authenticate."}
+{"function": 10, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 7, "mistake": ""}

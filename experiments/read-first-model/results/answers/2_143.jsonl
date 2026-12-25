@@ -1,0 +1,24 @@
+{"function": 14, "mistake": "The whole file is rendered from rules read earlier, so if another session pushes a rule between that read and this write, and the writer refetches or retries, the other session's rule is silently overwritten."}
+{"function": 23, "mistake": "Any failure of `git cat-file -e`, such as a missing or unfetched notes ref, is taken as 'no rules file', so the brief shows no rules and a following write could replace the existing ones."}
+{"function": 11, "mistake": "A file with a bare `rules:` key loads as `{'rules': None}` and is refused instead of read as no rules, and malformed YAML raises `yaml.YAMLError` rather than the documented `ValidationError`."}
+{"function": 2, "mistake": "An empty file, or one without rules, passes validation, so the command reports success with nothing imported and builds the commit message 'Set repository rules ' with no ids."}
+{"function": 22, "mistake": "`RepositoryRules([...])` passes the list positionally, which raises a `TypeError` if `ValidatedJSONModel` is an ordinary pydantic `BaseModel`, so adding or rewording any rule would crash."}
+{"function": 4, "mistake": "An invalid `_rules.yaml` in one repository's notes raises while the site object is built, so the whole plan site build fails instead of only that repository's rules."}
+{"function": 21, "mistake": "The outcome of `store.write` is dropped, so the command exits with SUCCESS and prints nothing even when nothing was pushed, and an empty id or text is stored as a rule."}
+{"function": 9, "mistake": "Rule texts go to the template as raw strings while the roadmap is rendered from Markdown, so backticks, links and emphasis in a rule appear as literal markup on the plan page."}
+{"function": 24, "mistake": "An invalid rules file on the notes branch raises a validation error here, so no item brief of any plan in the repository can be printed."}
+{"function": 8, "mistake": "`read_text()` uses the locale's encoding, so a UTF-8 rules file with non-ASCII text is garbled or crashes under a non-UTF-8 locale."}
+{"function": 18, "mistake": "The outcome of `store.write` is ignored, so the command returns SUCCESS even when the removal was not pushed."}
+{"function": 1, "mistake": "`RepositoryRules([...])` passes the list positionally, which raises a `TypeError` if the base model accepts only keyword arguments, so removing a rule would crash."}
+{"function": 5, "mistake": "When the repository has no rules, the suggestion reads 'Use one of: none yet.', which offers 'none yet' as if it were a usable id."}
+{"function": 19, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 6, "mistake": ""}

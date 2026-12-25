@@ -1,0 +1,82 @@
+{"function": 11, "mistake": "Any blocker forces `blocked` even on a `done` or `deferred` item, and withdrawing turns every `blocked` item without blockers into `in progress`, so a `not started` or `deferred` status is lost and an item a person marked blocked without listing a reason is unblocked by an owner that never blocked it."}
+{"function": 47, "mistake": "`git ls-remote --heads <remote> <branch>` matches on trailing path components, so looking for `foo` also matches `someone/foo` and an unpublished branch is reported as published."}
+{"function": 80, "mistake": "A blocker with several paragraphs or line breaks is written as a folded `>-` block, so its line breaks read back as spaces or fewer newlines, and rewriting the list for one owner flattens other people's multi-paragraph blockers despite the promise of an exact round trip."}
+{"function": 75, "mistake": "Every hyphen before a newline is closed up, so a spaced dash at a line end (`foo -\\nbar`) becomes `foo -bar`, and an indented continuation line (`blank-\\n  line`) keeps its spaces inside the word."}
+{"function": 5, "mistake": "An item that has only a branch and no `id`, which `PlanDocuments.item` explicitly supports, raises an uncaught KeyError at `item[ManifestKey.IDENTIFIER.key]` when its branch is resolved, blocked or unblocked."}
+{"function": 10, "mistake": "A recorded blocker that YAML parsed as a mapping (an unquoted `owner: reason` entry) crashes on `blocker.startswith`, and a multi-line reason never equals its folded read-back, so each pass rewrites the manifest again."}
+{"function": 48, "mistake": "The return code of `plan_id_for_branch` is ignored, so a failing lookup (broken configuration, unreadable index) is reported as no plan tracking the branch instead of as an error."}
+{"function": 58, "mistake": "A note stored as a quoted multi-line scalar, as a YAML dumper may write it, is classified as FOLDED although its single newlines are hard wraps, so `--append-notes` turns every wrapped line into its own paragraph."}
+{"function": 55, "mistake": "The search for an existing key scans every line of the item including note bodies, so setting an absent field such as `session` when a note line starts with `session:` overwrites that note text instead of adding the field."}
+{"function": 15, "mistake": "The branch is always looked up on this checkout's remote, so an item whose `repository` is another repo is reported stale, and an unreachable remote raises an uncaught CalledProcessError instead of a report."}
+{"function": 50, "mistake": "The branch is re-fetched and compared for whole-document equality, so another session's save landing just after this one makes a successful write fail with `plan_not_written`."}
+{"function": 61, "mistake": "Only HTTPError is caught, so a connection failure or timeout (URLError) ends in a traceback after the branch was already pushed, without the advice to re-run with `--pull-request-number`."}
+{"function": 56, "mistake": "A key not declared block-styled is always measured as one line, so replacing a plain or quoted scalar that wraps onto following lines leaves its continuation lines orphaned in the manifest."}
+{"function": 30, "mistake": "There is no way to clear blockers, since omitting `--blockers` leaves the old list in place and an empty file writes a blank blocker, so a resolved item keeps its stale blockers."}
+{"function": 9, "mistake": "Each item on the branch is saved in its own push, so a failure on a later item leaves the branch half blocked and raises without reporting the items already written."}
+{"function": 64, "mistake": "When the item already exists, a passed `--title` or `--track` is silently dropped and only the status is written, while the report says success."}
+{"function": 62, "mistake": "If the branch already exists locally but not on the remote, for example after a failed push, `publish` runs `checkout -b` and the command dies with an uncaught CalledProcessError."}
+{"function": 71, "mistake": "A folded note containing more-indented lines such as a list or code keeps single newlines between them, so appending splits each such line into a separate paragraph and loses its layout."}
+{"function": 72, "mistake": "An update given no fields at all still runs a full save and reports success instead of refusing the empty request."}
+{"function": 79, "mistake": "An id that YAML must quote, such as `123`, is written as `'123'`, which `locate_item_block` compares as raw text, so the newly recorded item can never be updated afterwards."}
+{"function": 78, "mistake": "A None value for the block-styled `notes` key is written as the literal text `None` instead of null."}
+{"function": 54, "mistake": "The field indent is taken from the first non-blank line after the id, so a comment there at a different indentation makes every inserted field land at the wrong depth and breaks the YAML."}
+{"function": 16, "mistake": "A recorded status outside the enum, such as a hand-typed one, raises an uncaught ValueError instead of being reported as a finding."}
+{"function": 49, "mistake": "On refusal only stderr is passed on, so if the save script explains itself on stdout the error reads `the plan save refused the edit:` with no reason."}
+{"function": 2, "mistake": "Only BootstrapError is caught, so a failing git call or a missing `--notes` or `--reason` file ends in a traceback with exit status 1 instead of a named status."}
+{"function": 76, "mistake": ""}
+{"function": 82, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 42, "mistake": "An empty reason file is accepted and records a blocker of just `<owner>: ` with no reason."}
+{"function": 70, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 26, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 67, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 44, "mistake": ""}

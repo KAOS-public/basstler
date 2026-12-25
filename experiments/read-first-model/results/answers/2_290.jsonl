@@ -1,0 +1,115 @@
+{"function": 76, "mistake": "The module is executed without being put in sys.modules, so a toolkit_playbook.py that uses `from __future__ import annotations` and defines a dataclass with fields crashes in dataclasses with AttributeError on None."}
+{"function": 27, "mistake": "A SKILL.md that starts with `---` but has no closing `---` line followed by a newline makes `split(...)[2]` raise IndexError, and a frontmatter line merely ending in `---` is taken as the delimiter, so leftover frontmatter lands in the body."}
+{"function": 10, "mistake": "The description is rendered as an unquoted YAML scalar, so one containing `: `, such as plan-item-kickoff's \"Start one tracked plan item: gather\", gives frontmatter that a strict YAML parser rejects."}
+{"function": 26, "mistake": "When the plugin has no skills directory, for example when run in a project without a plugin, `iterdir()` raises FileNotFoundError instead of yielding no names."}
+{"function": 110, "mistake": "Run from a directory without a `plugin/skills` folder, such as a subdirectory or another project, it crashes with a FileNotFoundError traceback instead of reporting that there is no plugin."}
+{"function": 112, "mistake": "Digits after an acronym or single capital are dropped, because the first alternative matches only capitals, so a class like `V3MigrationSkill` gets the words `V`, `Migration` and the wrong skill name and directory."}
+{"function": 82, "mistake": "An error in the project's toolkit_playbook.py, or a missing TOOLKIT_PLAYBOOK, escapes while `toolkit.__main__` is being imported, so every toolkit command, even `--help` and `--version`, dies with a traceback."}
+{"function": 25, "mistake": "One registered contribution whose import fails, such as a stale or broken entry point, makes `entry.load()` raise and takes down every toolkit command and the setup checklist."}
+{"function": 37, "mistake": "Printing the setup checklist now loads the project's playbook and every installed contribution, so a broken playbook or unrelated distribution crashes it, and a project playbook without ForkSetupSteps prints only the heading."}
+{"function": 71, "mistake": "A one-letter word such as the `A` in `AddAPlanSkill` counts as an acronym because `isupper()` is true, so the title keeps it capitalised mid-sentence."}
+{"function": 36, "mistake": "If the plugin has no `hooks` directory yet, writing hooks.json may fail because nothing here creates the parent directory."}
+{"function": 54, "mistake": ""}
+{"function": 60, "mistake": ""}
+{"function": 38, "mistake": ""}
+{"function": 111, "mistake": ""}
+{"function": 83, "mistake": ""}
+{"function": 115, "mistake": ""}
+{"function": 84, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 93, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 61, "mistake": ""}
+{"function": 22, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 99, "mistake": ""}
+{"function": 105, "mistake": ""}
+{"function": 114, "mistake": ""}
+{"function": 53, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 73, "mistake": ""}
+{"function": 86, "mistake": ""}
+{"function": 48, "mistake": ""}
+{"function": 92, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 59, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 79, "mistake": ""}
+{"function": 107, "mistake": ""}
+{"function": 91, "mistake": ""}
+{"function": 102, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 77, "mistake": ""}
+{"function": 103, "mistake": ""}
+{"function": 78, "mistake": ""}
+{"function": 100, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 88, "mistake": ""}
+{"function": 89, "mistake": ""}
+{"function": 106, "mistake": ""}
+{"function": 90, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 101, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 42, "mistake": ""}
+{"function": 63, "mistake": ""}
+{"function": 81, "mistake": ""}
+{"function": 94, "mistake": ""}
+{"function": 51, "mistake": ""}
+{"function": 66, "mistake": ""}
+{"function": 72, "mistake": ""}
+{"function": 55, "mistake": ""}
+{"function": 80, "mistake": ""}
+{"function": 49, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 87, "mistake": ""}
+{"function": 62, "mistake": ""}
+{"function": 43, "mistake": ""}
+{"function": 44, "mistake": ""}
+{"function": 108, "mistake": ""}
+{"function": 34, "mistake": ""}
+{"function": 64, "mistake": ""}
+{"function": 65, "mistake": ""}
+{"function": 69, "mistake": ""}
+{"function": 67, "mistake": "The text contains `plan item: gather`, which is written unquoted into the YAML frontmatter, so a strict YAML parser rejects the skill's frontmatter."}
+{"function": 70, "mistake": "The text contains `branch's stack: reparent`, which is written unquoted into the YAML frontmatter, so a strict YAML parser rejects the skill's frontmatter."}
+{"function": 15, "mistake": "The text contains `upstream pull request: its CI checks`, which is written unquoted into the YAML frontmatter, so a strict YAML parser rejects the skill's frontmatter."}
+{"function": 56, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 50, "mistake": ""}
+{"function": 97, "mistake": ""}
+{"function": 58, "mistake": ""}
+{"function": 68, "mistake": ""}
+{"function": 57, "mistake": ""}
+{"function": 75, "mistake": ""}
+{"function": 96, "mistake": ""}
+{"function": 104, "mistake": ""}
+{"function": 85, "mistake": ""}
+{"function": 74, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 45, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 109, "mistake": ""}
+{"function": 113, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 46, "mistake": ""}
+{"function": 52, "mistake": ""}
+{"function": 98, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 32, "mistake": ""}
+{"function": 39, "mistake": ""}
+{"function": 41, "mistake": ""}
+{"function": 47, "mistake": ""}
+{"function": 95, "mistake": ""}

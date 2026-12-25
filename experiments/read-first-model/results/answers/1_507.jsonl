@@ -1,0 +1,14 @@
+{"function": 12, "mistake": "None of the three `subprocess.run` calls passes `cwd=self.workspace.root`, so with `--root` pointing to another directory `uv sync` looks for the project in the caller's directory and fails or installs the wrong workspace."}
+{"function": 5, "mistake": "It reuses the file name of the running interpreter, so when the command runs under `python3.13` with `--python-version 3.12` it looks for `bin/python3.13` in a 3.12 environment, and the browser or pytest call crashes with FileNotFoundError."}
+{"function": 13, "mistake": "The job summary line only says `Tests failed for: ...` without the Python version or shard that the old workflow named, so failures from the eight Linux shards cannot be told apart in the summary."}
+{"function": 9, "mistake": "The `uv sync` call names neither `--project` nor `--directory`, so for a `--root` other than the current directory it syncs whatever project the caller stands in."}
+{"function": 4, "mistake": "`sysconfig.get_path` uses the running interpreter's default scheme, so under a Debian or Ubuntu system Python (`posix_local`) it returns `<environment>/local/bin`, which does not exist in the environment uv makes."}
+{"function": 7, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 6, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 1, "mistake": ""}

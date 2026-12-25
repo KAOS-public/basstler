@@ -1,0 +1,33 @@
+{"function": 28, "mistake": "Headings are matched as bare lines anywhere in the body, so a section text that itself contains a line equal to one of the post's headings (even in a code block) is cut short or read from the wrong place, and the round trip loses text."}
+{"function": 10, "mistake": "Only directly adjacent words match, so a command line with a flag between them, such as `[\"gh\", \"issue\", \"--repo\", name, \"comment\"]`, posts through gh without being reported."}
+{"function": 19, "mistake": "It never checks that the sequence is a `gh` command line, so any list or tuple with neighbouring literals like `\"pr\", \"review\"` is falsely reported as posting through gh, while a command written as one string is missed."}
+{"function": 6, "mistake": "Only `None` sections are left out, so a section whose text is an empty string is posted as a heading with nothing under it."}
+{"function": 8, "mistake": "When a run is failing but `failed_jobs` is empty, `failed_jobs` becomes an empty string instead of `None`, so the post shows a \"Failed jobs\" heading with no content."}
+{"function": 32, "mistake": "When the merge fails with no conflicting paths, `conflicting_files` is an empty string rather than `None`, so the comment shows an empty \"Conflicting files\" section."}
+{"function": 26, "mistake": "If `owner_address` is empty because the description names no session, the comment opens with an \"Addressed to\" heading that has nothing under it."}
+{"function": 24, "mistake": "It raises for every value without checking its type, so if the wire form calls it for a body that already is a `GitHubPost`, a valid post is refused as not being a post."}
+{"function": 5, "mistake": "The kind is always derived from the current class name, so renaming a post class changes its marker and already posted bodies are refused by `from_markdown` unless someone overrides `kind` by hand."}
+{"function": 17, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 22, "mistake": "The pull request is closed before the comment is posted, so if posting fails it stays closed without explanation and later passes over open pull requests never add it."}
+{"function": 31, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 14, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 18, "mistake": ""}

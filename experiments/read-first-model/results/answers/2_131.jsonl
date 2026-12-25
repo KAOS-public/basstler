@@ -1,0 +1,18 @@
+{"function": 18, "mistake": "A usage error such as a missing or unknown option ends with cyclopts' own exit status 1 rather than the promised 2, and a call with no command prints help and exits 0 because `None` is returned."}
+{"function": 9, "mistake": "Every probe writes the same two fixed refs and resolves them again after merging, so two probes running at once in one checkout can merge or report each other's commits and give a wrong verdict."}
+{"function": 7, "mistake": "When an upstream is named, the full `cls.load(path)` runs even for a branch that is not the upstream base, so a checkout whose fork cannot be resolved fails the probe although `--remote` was given explicitly."}
+{"function": 2, "mistake": "A `--body` or `--title` value starting with a hyphen, such as a Markdown list `- first change`, is rejected by cyclopts as an option because `allow_leading_hyphen` is not set, whereas argparse accepted such values when they contained a space."}
+{"function": 15, "mistake": "When the probed pull request lives in the fork and targets the fork's own branch with the same name as the upstream base, `--remote` is silently overridden for the base, so the verdict can differ from that pull request's real conflicts."}
+{"function": 6, "mistake": "If the base location is a URL with embedded credentials, the token is printed in both the JSON output and the stderr conflict message."}
+{"function": 10, "mistake": "If `MalformedRepositoryError` is neither a `ValueError` nor a `CommandFailure`, a malformed `--fork` value escapes cyclopts and `main` as a traceback instead of a usage error."}
+{"function": 14, "mistake": "Cyclopts matches enum options by transformed member name rather than by value, so an `--action` whose `CommitMoveAction` value differs from its member name is no longer accepted."}
+{"function": 8, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 5, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 13, "mistake": ""}
+{"function": 17, "mistake": ""}

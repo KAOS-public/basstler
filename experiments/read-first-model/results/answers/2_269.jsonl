@@ -1,0 +1,45 @@
+{"function": 27, "mistake": "When an original's branch is already gone from the sender's repository (a second run, or deleted by hand), `git push --delete` fails and aborts the remaining deletions; for a closed pull request, commits pushed to the branch after closing are also deleted unchecked, because only the recorded head hash is compared."}
+{"function": 6, "mistake": "Underway items are continued before `save_to_notes_branch` checks for already tracked plans, so an import refused with PlanAlreadyTrackedError has already pushed branches and opened draft pull requests on the receiver's repository."}
+{"function": 38, "mistake": "The result of `fetch()` is ignored although it can be None for a missing branch, so when the sender's head or base branch was deleted (e.g. a stacked base after merging) the push uses a missing or stale local reference and the import crashes or pushes old commits."}
+{"function": 9, "mistake": "The head is always fetched by name from the repository the pull request is on, so an original opened from a fork, or a closed one whose branch was deleted, fails or copies an unrelated branch of the same name instead of the pull request's head commit."}
+{"function": 44, "mistake": "Every item on any repository other than the receiver's counts as an original, so in a plan spanning several repositories an item of an unrelated repository gets its branch pushed and its pull request reopened in the receiver's repository."}
+{"function": 5, "mistake": "Progress notes of all the removed plans' branches are deleted without checking whether an item of a staying plan uses the same branch, so that plan loses its note."}
+{"function": 1, "mistake": "With exactly two plans the title reads \"Plan handover: X and 1 more plans\"."}
+{"function": 32, "mistake": "If commenting or closing fails after the handover was saved, running the import again raises PlanAlreadyTrackedError for that pull request, so it can never be closed by the import and blocks the later ones under `--all`."}
+{"function": 39, "mistake": "`git ls-tree --name-only` without `-z` quotes paths with non-ASCII characters, so a progress note of such a branch yields a quoted path on which `relative_to` raises and the import crashes."}
+{"function": 14, "mistake": "When the pull request is already open only its body is updated, so a title that changed because the plans' saving order changed stays outdated."}
+{"function": 4, "mistake": "The included summary table links each plan to `#plan-<id>`, an anchor that exists only in the guide, so those links lead nowhere in the pull request description."}
+{"function": 17, "mistake": "The branch name contains the first plan in saving order, so when dependencies between the same plans change that order, offering them again opens a second pull request instead of updating the first."}
+{"function": 19, "mistake": "The result of `base.fetch()` is ignored, so if it returns None for a missing base branch, as its use elsewhere suggests, the handover is committed onto a stale local reference or fails with an unclear error."}
+{"function": 31, "mistake": "An item not started that explicitly names the old default repository keeps that entry because it has no branch or pull request, so it would be started on the sender's repository instead of the receiver's fork."}
+{"function": 13, "mistake": "If one item's push or pull request fails midway, the exception discards the continuations already opened, leaving pull requests on the receiver's repository that no saved plan names."}
+{"function": 26, "mistake": "Every file under the directory is read as text, so a stray binary file such as `.DS_Store` crashes the import with a UnicodeDecodeError."}
+{"function": 11, "mistake": "Any stray file directly under `plans/` is taken for a plan identifier, so looking up its manifest raises a KeyError."}
+{"function": 42, "mistake": "Reading the raw configured URL ignores `insteadOf` rewrites, so a remote configured with a shorthand such as `gh:owner/name` may not parse as a GitHub repository and the command fails."}
+{"function": 41, "mistake": "Any open pull request whose description merely contains the marker, for example by quoting it, is taken for a handover, so a plain import reads the wrong one or refuses because several are open."}
+{"function": 29, "mistake": "Plans are saved one by one before the notes and rules, so a failure midway leaves some plans tracked and a rerun is refused with PlanAlreadyTrackedError."}
+{"function": 34, "mistake": ""}
+{"function": 40, "mistake": ""}
+{"function": 37, "mistake": ""}
+{"function": 2, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 12, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 25, "mistake": ""}
+{"function": 36, "mistake": ""}
+{"function": 22, "mistake": "Exporting into a directory that already holds an older handover leaves its old plans and notes there, so a later import takes those over too."}
+{"function": 43, "mistake": "When a wrong number was requested and only one handover is open, it still advises to \"take them all over\"."}
+{"function": 28, "mistake": ""}
+{"function": 35, "mistake": ""}
+{"function": 30, "mistake": ""}
+{"function": 23, "mistake": ""}
+{"function": 33, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 45, "mistake": ""}

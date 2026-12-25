@@ -1,0 +1,31 @@
+{"function": 26, "mistake": "When the default branch refuses the push and toolkit/plan-site-merge does not exist yet, the workflow is committed with no parent instead of on top of the default branch, so GitHub refuses the pull request for having no common history; also, an unreachable notes remote makes default_branch_of return None, which crashes in attempt_write."}
+{"function": 6, "mistake": "When opening the pull request is refused, the line to copy ends in `--fill, then merge it`, so pasting it into a shell passes the invalid flag `--fill,` and stray arguments, and gh fails."}
+{"function": 22, "mistake": "A connection cut off while the body is read raises http.client.IncompleteRead, which is not an OSError, so it escapes as a raw error instead of GitHubUnreachableError; the request also has no timeout, so a silent server hangs it."}
+{"function": 25, "mistake": "The merge proposal's pull requests are looked up only after everything has been pushed, so a refused or unanswered GitHub read there raises and loses the whole report of what was written and which steps are left."}
+{"function": 12, "mistake": "In a repository that disallows merge commits (squash or rebase only, or linear history required), the printed `gh pr merge --merge` line is refused."}
+{"function": 13, "mistake": "Any failed push, such as one from a network or authentication failure, is returned just like a branch protection refusal, so the caller falls back to a pull request for the wrong reason."}
+{"function": 14, "mistake": "A condition that contains the fork guard text next to another alternative, such as `<guard> || always()`, is accepted as skipping forks although the job still runs on a fork, because `||` is only checked for the repository pin."}
+{"function": 30, "mistake": ""}
+{"function": 2, "mistake": "With attempts=0 the loop never runs and the return statement fails because commit and pushed are unbound."}
+{"function": 5, "mistake": ""}
+{"function": 28, "mistake": ""}
+{"function": 18, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 16, "mistake": ""}
+{"function": 19, "mistake": ""}
+{"function": 31, "mistake": ""}
+{"function": 21, "mistake": ""}
+{"function": 4, "mistake": ""}
+{"function": 20, "mistake": ""}
+{"function": 9, "mistake": ""}
+{"function": 15, "mistake": ""}
+{"function": 29, "mistake": ""}
+{"function": 24, "mistake": ""}
+{"function": 17, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 27, "mistake": ""}
+{"function": 10, "mistake": ""}
+{"function": 3, "mistake": ""}
+{"function": 1, "mistake": ""}
+{"function": 11, "mistake": ""}
+{"function": 23, "mistake": ""}

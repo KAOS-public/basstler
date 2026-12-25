@@ -1,0 +1,8 @@
+{"function": 5, "mistake": "Only answers with a 5xx status are retried, so if `_exchange` raises on a dropped connection or timeout during a GitHub outage, the read still crashes the build on the first attempt."}
+{"function": 2, "mistake": "If `_exchange` turns some 5xx answers into a failure other than `GitHubRequestFailed`, such as a 502 or 503 with an HTML body that is not JSON, this returns False and the read is not retried."}
+{"function": 4, "mistake": "Each page gets its own full set of retries, so during an outage that flickers a long listing can wait up to 7 seconds on every page with no overall limit."}
+{"function": 3, "mistake": "A caller that uses `attempt_get` to probe and handle failures itself now blocks for 7 seconds of sleeps on a persistent 5xx before it gets the failed response."}
+{"function": 1, "mistake": ""}
+{"function": 7, "mistake": ""}
+{"function": 8, "mistake": ""}
+{"function": 6, "mistake": ""}
