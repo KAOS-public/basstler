@@ -540,6 +540,20 @@ def test_a_file_written_anew_after_the_session_start_does_not_replace_the_notes(
 
 # %% another branch checked out during a session
 
+NEXT_BRANCH = "next-work-branch"
+"""
+The branch checked out after the one the session started on.
+"""
+
+NEXT_PROGRESS = replace(
+    PROGRESS,
+    saved_path=PersonalNotesPath.PULL_REQUEST_PROGRESS
+    / f"{NEXT_BRANCH}{FileSuffix.MARKDOWN}",
+)
+"""
+The progress of that branch.
+"""
+
 
 def test_a_session_start_after_changing_branch_loads_that_branch_s_progress(
     two_session_repository: ScratchRepository,
@@ -548,27 +562,86 @@ def test_a_session_start_after_changing_branch_loads_that_branch_s_progress(
     What was saved for the branch checked out takes the place of the section of the
     branch before, whose saved progress stays as it was.
     """
-    next_branch = "next-work-branch"
-    next_progress = replace(
-        PROGRESS,
-        saved_path=PersonalNotesPath.PULL_REQUEST_PROGRESS
-        / f"{next_branch}{FileSuffix.MARKDOWN}",
-    )
-    next_progress.save_from_another_session(two_session_repository, MIDDLE)
+    NEXT_PROGRESS.save_from_another_session(two_session_repository, MIDDLE)
     PROGRESS.start_session(two_session_repository)
     PROGRESS.edit(two_session_repository, FIRST)
     before = PROGRESS.save(two_session_repository)
-    two_session_repository.run_git("switch", "--create", next_branch)
+    two_session_repository.run_git("switch", "--create", NEXT_BRANCH)
 
-    next_progress.start_session(two_session_repository)
-    loaded = next_progress.text(two_session_repository)
-    next_progress.edit(two_session_repository, loaded + LAST)
-    after = next_progress.save(two_session_repository)
+    NEXT_PROGRESS.start_session(two_session_repository)
+    loaded = NEXT_PROGRESS.text(two_session_repository)
+    NEXT_PROGRESS.edit(two_session_repository, loaded + LAST)
+    after = NEXT_PROGRESS.save(two_session_repository)
 
     assert (before.returncode, after.returncode) == (0, 0), after.stderr
     assert loaded == MIDDLE
     assert PROGRESS.saved(two_session_repository) == FIRST
-    assert next_progress.saved(two_session_repository) == MIDDLE + LAST
+    assert NEXT_PROGRESS.saved(two_session_repository) == MIDDLE + LAST
+
+
+@pytest.mark.parametrize(
+    ("checked_out", "arguments"),
+    [
+        pytest.param(NEXT_BRANCH, (), id="checked out"),
+        pytest.param(ScratchBranch.WORK, ("--branch", NEXT_BRANCH), id="named"),
+    ],
+)
+def test_the_progress_section_of_one_branch_is_never_saved_for_another(
+    two_session_repository: ScratchRepository,
+    checked_out: str,
+    arguments: tuple[str, ...],
+):
+    """
+    The save stops, naming both branches, and the text stays in the section.
+    """
+    PROGRESS.start_session(two_session_repository)
+    PROGRESS.edit(two_session_repository, FIRST)
+    two_session_repository.run_git("branch", NEXT_BRANCH)
+    two_session_repository.run_git("switch", checked_out)
+
+    stopped = PROGRESS.save(two_session_repository, *arguments)
+
+    assert stopped.returncode == 1
+    assert f"'{NEXT_BRANCH}'" in stopped.stderr
+    assert f"'{ScratchBranch.WORK}'" in stopped.stderr
+    assert PROGRESS.text(two_session_repository) == FIRST
+    assert two_session_repository.published_file(path=NEXT_PROGRESS.saved_path) is None
+
+
+def test_a_blank_line_below_the_comment_still_leaves_the_section_its_branch_s(
+    two_session_repository: ScratchRepository,
+):
+    """
+    A formatter may put blank space between the comment and the section.
+    """
+    PROGRESS.start_session(two_session_repository)
+    local_instructions = PROGRESS.local_instructions(two_session_repository)
+    section = PROGRESS.section.around(content=PROGRESS.text(two_session_repository))
+    local_instructions.write(
+        text=local_instructions.read().replace(f"-->\n{section}", f"--> \n\n{section}")
+    )
+    two_session_repository.run_git("switch", "--create", NEXT_BRANCH)
+
+    stopped = PROGRESS.save(two_session_repository)
+
+    assert stopped.returncode == 1
+    assert two_session_repository.published_file(path=NEXT_PROGRESS.saved_path) is None
+
+
+def test_the_progress_section_is_saved_for_its_own_branch_from_another(
+    two_session_repository: ScratchRepository,
+):
+    """
+    The section's own branch may be named where another is checked out.
+    """
+    PROGRESS.start_session(two_session_repository)
+    PROGRESS.edit(two_session_repository, FIRST)
+    two_session_repository.run_git("switch", "--create", NEXT_BRANCH)
+
+    saving = PROGRESS.save(two_session_repository, "--branch", ScratchBranch.WORK)
+
+    assert saving.returncode == 0, saving.stderr
+    assert PROGRESS.saved(two_session_repository) == FIRST
 
 
 # %% progress from a file

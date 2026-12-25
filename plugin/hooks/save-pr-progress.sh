@@ -15,8 +15,9 @@ set -euo pipefail
 #
 # --branch saves the progress of <branch> rather than of the branch checked out
 # in the project root - for a session working a branch in a worktree of its
-# own. --source takes the progress from <file> rather than from CLAUDE.local.md,
-# whose section holds the checked-out branch's progress.
+# own. A section whose comment names another branch is not saved. --source takes
+# the progress from <file> rather than from CLAUDE.local.md: a later save
+# of the branch's section replaces it, so do not use both for one branch.
 #
 # Always reads the project root's CLAUDE.local.md specifically (see
 # CLAUDE_LOCAL_MD in ./resolve-personal-notes-config.sh), regardless of the
@@ -66,7 +67,7 @@ require_basstler_python
 PROGRESS_PATH="$(pr_progress_path "${BRANCH}" || true)"
 if [ -z "${PROGRESS_PATH}" ]; then
   echo "Not a PR branch (the default branch, a detached HEAD, or the personal-notes branch itself) - nothing to save." >&2
-  echo "Name the branch whose progress you want to save with --branch, then re-run this script." >&2
+  echo "Check out the branch whose progress you want to save, then re-run this script." >&2
   exit 1
 fi
 [ -n "${BRANCH}" ] || BRANCH="$(git rev-parse --abbrev-ref HEAD)"
@@ -85,6 +86,35 @@ if [ -z "${SOURCE_FILE}" ] && ! local_instructions_have_section PR-PROGRESS; the
   echo "CLAUDE.local.md has no PR-progress section to extract." >&2
   echo "Run session-start.sh first, then edit the section it writes." >&2
   exit 1
+fi
+
+# progress_section_branch: prints the branch that the comment session-start.sh writes
+# directly above the PR-progress section names, and nothing where there is none.
+progress_section_branch() {
+  notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
+    { sub(/[ \t]+$/, "") }
+    $0 == "" { next }
+    $0 == "<!-- BEGIN-PR-PROGRESS -->" && !found++ && above == "-->" { print named }
+    $0 == "<!--" { named = "" }
+    sub(/^PR progress for branch \047/, "") { sub(/\047, .*/, ""); named = $0 }
+    { above = $0 }'
+}
+
+if [ -z "${SOURCE_FILE}" ]; then
+  SECTION_BRANCH="$(progress_section_branch)"
+  # As session-start.sh writes the name into the comment.
+  if [ -n "${SECTION_BRANCH}" ] && [ "${SECTION_BRANCH}" != "${BRANCH//-->/}" ]; then
+    cat <<REFUSAL >&2
+Nothing was saved: this save is for '${BRANCH}', but the PR-progress section of
+CLAUDE.local.md is the one of '${SECTION_BRANCH}'. Your text is still in that file. To keep it:
+1. Copy the section to another file.
+2. With '${BRANCH}' checked out, run session-start.sh, which puts the progress saved for
+   '${BRANCH}' into the section. Go on only once the comment above it names '${BRANCH}'.
+3. Add what you wrote for '${BRANCH}' to it, and save again.
+4. Do the same with '${SECTION_BRANCH}' checked out for what you wrote for '${SECTION_BRANCH}'.
+REFUSAL
+    exit 1
+  fi
 fi
 
 fetch_notes_to_save || exit 1
