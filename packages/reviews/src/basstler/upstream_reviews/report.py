@@ -101,7 +101,7 @@ class UpstreamPullRequestReport:
         unsuccessful = checks.unsuccessful
         succeeded = len(checks.results) - len(unsuccessful)
         lines = [
-            f"{ReportText.CHECKS_HEADING}: {checks.state} "
+            f"{ReportText.CHECKS_HEADING}: {checks.tested_state} "
             f"({succeeded}/{len(checks.results)} passed)",
             "",
         ]
