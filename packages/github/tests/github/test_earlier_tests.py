@@ -15,6 +15,7 @@ import pytest
 
 from basstler.affected_tests import Resolution, SuiteRun
 from basstler.environment import GitHubActionsVariable
+from basstler.git.commit import GitCommit
 from basstler.github import earlier_tests
 from basstler.github.earlier_tests import EarlierTestsOutput, ShardedRun
 from basstler.github.environment import GitHubActionsOutputVariable
@@ -56,6 +57,11 @@ class ListedShards:
     How each shard it ran ended, by the versions it installed and its number.
     """
 
+    further_shards: tuple[tuple[tuple[Resolution, int], str], ...] = ()
+    """
+    How each further job of a shard already listed ended.
+    """
+
     tested: str = TESTED
     """
     The name of the step recording what it tests.
@@ -95,6 +101,17 @@ class ListedShards:
             },
         )
 
+    def list_again(
+        self, *, resolution: Resolution, shard: int, conclusion: str
+    ) -> ListedShards:
+        """
+        :return: This run with a further job of one shard's name, ended as *conclusion*.
+        """
+        return replace(
+            self,
+            further_shards=(*self.further_shards, ((resolution, shard), conclusion)),
+        )
+
     def listing_entry(self) -> dict[str, Any]:
         """
         :return: Its entry in the listing of runs.
@@ -126,7 +143,7 @@ class ListedShards:
                 "conclusion": conclusion,
             }
             for number, ((resolution, shard), conclusion) in enumerate(
-                self.conclusions.items(), start=2
+                (*self.conclusions.items(), *self.further_shards), start=2
             )
         ]
         return {"jobs": [usage, *shards]}
@@ -176,7 +193,9 @@ def answer_with(monkeypatch: pytest.MonkeyPatch, *runs: ListedShards) -> None:
     """
     Have the commands read *runs*, newest first, instead of calling GitHub.
     """
-    listing = RunListing.pull_request_runs_path(repository=REPOSITORY, commit=HEAD)
+    listing = RunListing.pull_request_runs_path(
+        repository=REPOSITORY, commit=GitCommit(object_hash=HEAD)
+    )
     client = RecordedGitHubClient(
         responses={
             listing: {"workflow_runs": [run.listing_entry() for run in runs]},
@@ -196,7 +215,7 @@ def find(*, tested: str = TESTED, one_shard: bool = False) -> None:
     earlier_tests.find(
         repository=REPOSITORY,
         run=READY_RUN,
-        commit=HEAD,
+        commit=GitCommit(object_hash=HEAD),
         tested=tested,
         one_shard=one_shard,
     )
@@ -282,6 +301,14 @@ def test_only_the_resolution_whose_every_shard_passed_is_left_out(
             (DRAFT.leave_shard_out(resolution=Resolution.LOCKED, shard=2),),
             id="a missing shard",
         ),
+        pytest.param(
+            (
+                DRAFT.list_again(
+                    resolution=Resolution.LOCKED, shard=2, conclusion="failure"
+                ),
+            ),
+            id="a failed shard under the name of one that passed",
+        ),
         *(
             pytest.param(
                 (
@@ -364,12 +391,16 @@ def test_one_shard_is_enough_only_where_one_runs_every_suite(
 # %% the check that nothing was left untested
 
 
-def confirm(*, tested: str = TESTED) -> None:
+def confirm(*, tested: str = TESTED, one_shard: bool = False) -> None:
     """
     Check the run of the draft marked ready, which relies on the draft's.
     """
     earlier_tests.confirm(
-        repository=REPOSITORY, run=READY_RUN, earlier_run=DRAFT_RUN, tested=tested
+        repository=REPOSITORY,
+        run=READY_RUN,
+        earlier_run=DRAFT_RUN,
+        tested=tested,
+        one_shard=one_shard,
     )
 
 
@@ -420,6 +451,13 @@ def test_the_summary_names_the_run_that_passed_each_resolution(
         ),
         pytest.param(
             LOWEST_NOW,
+            DRAFT.list_again(
+                resolution=Resolution.LOCKED, shard=1, conclusion="failure"
+            ),
+            id="a failed shard under the name of one that passed earlier",
+        ),
+        pytest.param(
+            LOWEST_NOW,
             replace(DRAFT, tested=TESTED.replace(BASE, "c" * 40)),
             id="the earlier run tested another base",
         ),
@@ -461,7 +499,58 @@ def test_a_run_that_could_not_say_what_it_tests_relies_on_none(
         confirm(tested="")
 
 
+ONE_SHARD_EACH = (
+    passed(Resolution.LOWEST_DIRECT, run=READY_RUN, shard_count=1),
+    passed(Resolution.LOCKED, run=DRAFT_RUN, shard_count=1),
+)
+"""
+The two runs where one shard is enough for the chosen suites.
+"""
+
+
+def test_one_shard_of_each_resolution_passes_the_check_where_one_is_enough(
+    written: TextFile, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The other shards were never started, so none is asked for.
+    """
+    answer_with(monkeypatch, *ONE_SHARD_EACH)
+
+    confirm(one_shard=True)
+
+    assert "not passed" not in TextFile(path=tmp_path / "summary.md").read()
+
+
+def test_one_shard_of_each_resolution_fails_the_check_where_every_one_is_needed(
+    written: TextFile, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The first shard's pass says nothing about the others.
+    """
+    answer_with(monkeypatch, *ONE_SHARD_EACH)
+
+    with pytest.raises(SystemExit):
+        confirm()
+
+
 # %% what a run says it tests
+
+
+@pytest.mark.parametrize(("one_shard", "shard_count"), [(True, 1), (False, 4)])
+def test_a_run_says_how_many_shards_it_runs(
+    written: TextFile, one_shard: bool, shard_count: int
+):
+    """
+    A run of one shard and a run of every shard never read as the same.
+    """
+    earlier_tests.describe(
+        head=GitCommit(object_hash=HEAD),
+        base=GitCommit(object_hash=BASE),
+        one_shard=one_shard,
+        root=RepositoryLocation.ROOT.value,
+    )
+
+    assert f" in {shard_count} shard(s): " in written.read()
 
 
 def described(written: TextFile, *, head: str, base: str, root: Path) -> str:
@@ -469,7 +558,9 @@ def described(written: TextFile, *, head: str, base: str, root: Path) -> str:
     :return: What a run of *head* merged onto *base* writes that it tests.
     """
     written.write(text="")
-    earlier_tests.describe(head=head, base=base, root=root)
+    earlier_tests.describe(
+        head=GitCommit(object_hash=head), base=GitCommit(object_hash=base), root=root
+    )
     return written.read()
 
 

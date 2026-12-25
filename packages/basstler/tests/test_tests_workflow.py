@@ -9,9 +9,11 @@ from __future__ import annotations
 import os
 import shlex
 import subprocess
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -19,16 +21,18 @@ from basstler import affected_tests
 from basstler.affected_tests import Resolution, UnreadFile
 from basstler.bash import Bash
 from basstler.environment import GitHubActionsVariable
+from basstler.git.commit import GitCommit
 from basstler.github import earlier_tests
 from basstler.github.earlier_tests import EarlierTestsOutput, ShardedRun
 from basstler.github.environment import GitHubActionsOutputVariable
 from basstler.github.locations import SuiteWorkflowLocation
+from basstler.github.repository import Repository
 from basstler.github.workflows import ActivityType, Job, TriggerEvent, Workflow
 from basstler.github.workflows import WorkflowKey as GitHubWorkflowKey
 from basstler.text_file import TextFile
 
 from basstler_testing import suite_shard
-from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.workflow_definition import (
     Workflow as ParsedWorkflow,
@@ -435,7 +439,7 @@ def alternatives(expression: str) -> list[str]:
     return [" ".join(operand.split()) for operand in inner.split("||")]
 
 
-def usage_output(output: EarlierTestsOutput) -> str:
+def usage_output(output: str) -> str:
     """
     :return: The expression a later job reads *output* of the usage job with.
     """
@@ -825,6 +829,268 @@ def test_an_earlier_run_is_read_from_the_workflows_that_run_the_tests(
     A renamed workflow would leave every earlier run unread.
     """
     assert RepositoryLocation.ROOT.value / read_by_the_command == location.value
+
+
+# %% the steps run as GitHub runs them
+
+
+HEAD_COMMIT = "head"
+"""
+The branch holding a scratch pull request's head commit.
+"""
+
+BASE_COMMIT = "base"
+"""
+The branch holding the commit a scratch pull request is merged onto.
+"""
+
+
+def evaluate(expression: str, *, values: Mapping[str, str]) -> str:
+    """
+    :param expression: An expression of ``==``, ``&&`` and ``||`` over outputs and
+        quoted texts.
+    :param values: The value of each output and context it may read.
+    :return: What GitHub evaluates it to.
+    """
+    for alternative in expression.split(" || "):
+        *conditions, result = alternative.split(" && ")
+        compared = [condition.split(" == ") for condition in conditions]
+        if all(
+            evaluate(left, values=values) == evaluate(right, values=values)
+            for left, right in compared
+        ):
+            return result[1:-1] if result.startswith("'") else values[result]
+    raise AssertionError(expression)
+
+
+def render(text: str, *, values: Mapping[str, str]) -> str:
+    """
+    :return: *text* with each expression in it replaced by its value.
+    """
+    first, *rest = text.split(ExpressionDelimiter.OPENING)
+    for part in rest:
+        expression, _, following = part.partition(ExpressionDelimiter.CLOSING)
+        first += evaluate(" ".join(expression.split()), values=values) + following
+    return first
+
+
+@dataclass(frozen=True, kw_only=True)
+class StepRun:
+    """
+    How a step ended whose ``python`` only records what it is called with.
+    """
+
+    exit_code: int
+    """
+    The step's own exit code.
+    """
+
+    function: Callable[..., None]
+    """
+    The command of :mod:`basstler.github.earlier_tests` it called.
+    """
+
+    arguments: Mapping[str, Any]
+    """
+    What it called the command with.
+    """
+
+
+def run_recording_step(
+    step: WorkflowStep,
+    *,
+    values: Mapping[str, str],
+    directory: Path,
+    python_exit_code: int = 0,
+    checkout: Path | None = None,
+) -> StepRun:
+    """
+    :param step: A step calling a command of :mod:`basstler.github.earlier_tests`.
+    :param values: The value of each output and context the step reads.
+    :param directory: Where the stand-in for ``python`` is made.
+    :param python_exit_code: What the stand-in ends with.
+    :param checkout: What the step runs in.
+    :return: How the step ended.
+    """
+    recorded = TextFile(path=directory / "recorded.txt")
+    python = TextFile(path=directory / "python")
+    python.write(
+        text=TextFile(path=DatasetLocation.RECORDING_PYTHON.value)
+        .read()
+        .replace("RECORDED", recorded.path.as_posix())
+        .replace("EXIT_CODE", str(python_exit_code))
+    )
+    python.path.chmod(0o755)
+    ended = subprocess.run(
+        Bash.locate(environment=os.environ).command(
+            "-e", "-c", render(step.command, values=values)
+        ),
+        cwd=checkout or directory,
+        env={
+            **os.environ,
+            "PATH": os.pathsep.join((str(directory), os.environ["PATH"])),
+            **{
+                name: render(value, values=values)
+                for name, value in step.environment.items()
+            },
+        },
+        check=False,
+    )
+    module_option, module, *words = recorded.read().splitlines()
+    assert (module_option, module) == ("-m", earlier_tests.__name__)
+    function, bound, _ = earlier_tests.app.parse_args(words)
+    return StepRun(
+        exit_code=ended.returncode, function=function, arguments=bound.arguments
+    )
+
+
+SHARD_ANSWERS = [("true", True), ("false", False), ("", False)]
+"""
+Each answer to whether one shard is enough, with what a command is told.
+"""
+
+
+@pytest.mark.parametrize(("answer", "one_shard"), SHARD_ANSWERS)
+def test_a_run_is_described_by_its_head_and_the_base_it_is_merged_onto(
+    scratch_repository: ScratchRepository, tmp_path: Path, answer: str, one_shard: bool
+):
+    """
+    The base is what was merged, even after the branch it is on moved, or a run after
+    main moved would read as testing the same.
+    """
+    scratch_repository.run_git("commit", "--allow-empty", "-m", "the first commit")
+    scratch_repository.run_git("checkout", "-B", "main")
+    scratch_repository.run_git("checkout", "-b", HEAD_COMMIT)
+    scratch_repository.run_git("commit", "--allow-empty", "-m", "the change")
+    scratch_repository.run_git("checkout", "main")
+    scratch_repository.run_git("commit", "--allow-empty", "-m", "the base")
+    scratch_repository.run_git("branch", BASE_COMMIT)
+    scratch_repository.run_git("checkout", "--detach")
+    scratch_repository.run_git("merge", "--no-ff", "--no-edit", HEAD_COMMIT)
+    merge = commit_of(scratch_repository, "HEAD").object_hash
+    scratch_repository.run_git("checkout", "main")
+    scratch_repository.run_git("commit", "--allow-empty", "-m", "main moved")
+    scratch_repository.run_git("checkout", "--detach", merge)
+
+    described = run_recording_step(
+        step_running(JobKey.USAGE, command="describe"),
+        values={"steps.shards.outputs.one_shard": answer},
+        directory=tmp_path,
+        checkout=scratch_repository.project_root,
+    )
+
+    assert described == StepRun(
+        exit_code=0,
+        function=earlier_tests.describe,
+        arguments={
+            "head": commit_of(scratch_repository, HEAD_COMMIT),
+            "base": commit_of(scratch_repository, BASE_COMMIT),
+            "one_shard": one_shard,
+        },
+    )
+
+
+def commit_of(repository: ScratchRepository, revision: str) -> GitCommit:
+    """
+    :return: The commit *revision* names in *repository*.
+    """
+    return GitCommit(
+        object_hash=repository.run_git("rev-parse", revision).stdout.strip()
+    )
+
+
+def test_only_a_run_choosing_its_suites_is_described():
+    """
+    A run of every suite says nothing about the suites a later run chooses.
+    """
+    step = step_running(JobKey.USAGE, command="describe")
+
+    assert " ".join(step.condition.split()) == (
+        f"{PULL_REQUEST_CONDITION} && {FULL_TESTS_CONDITION}"
+    )
+
+
+THIS_RUN = {"github.repository": "owner/name", "github.run_id": "50"}
+"""
+What a step reads of the run it is part of.
+"""
+
+
+@pytest.mark.parametrize(("answer", "one_shard"), SHARD_ANSWERS)
+def test_an_earlier_run_is_looked_for_with_what_this_run_tests(
+    tmp_path: Path, answer: str, one_shard: bool
+):
+    """
+    The head commit is the pull request's, never the merge that is checked out.
+    """
+    found = run_recording_step(
+        step_running(JobKey.USAGE, command="find"),
+        values={
+            **THIS_RUN,
+            "github.token": "token",
+            "github.event.pull_request.head.sha": "a1",
+            "steps.describe.outputs.tested": "Tests a1 on b2",
+            "steps.shards.outputs.one_shard": answer,
+        },
+        directory=tmp_path,
+    )
+
+    assert found == StepRun(
+        exit_code=0,
+        function=earlier_tests.find,
+        arguments={
+            "repository": Repository(owner="owner", name="name"),
+            "run": 50,
+            "commit": GitCommit(object_hash="a1"),
+            "tested": "Tests a1 on b2",
+            "one_shard": one_shard,
+        },
+    )
+
+
+@pytest.mark.parametrize(("answer", "one_shard"), SHARD_ANSWERS)
+@pytest.mark.parametrize("exit_code", [0, 1])
+def test_the_check_reads_the_named_run_and_ends_as_the_command_does(
+    tmp_path: Path, exit_code: int, answer: str, one_shard: bool
+):
+    """
+    A command that fails fails the step.
+    """
+    confirmed = run_recording_step(
+        step_running(JobKey.PASSED, command="confirm"),
+        values={
+            **THIS_RUN,
+            "github.token": "token",
+            usage_output(EarlierTestsOutput.RUN): "40",
+            usage_output(EarlierTestsOutput.TESTED): "Tests a1 on b2",
+            usage_output(ONE_SHARD_OUTPUT): answer,
+        },
+        directory=tmp_path,
+        python_exit_code=exit_code,
+    )
+
+    assert confirmed == StepRun(
+        exit_code=exit_code,
+        function=earlier_tests.confirm,
+        arguments={
+            "repository": Repository(owner="owner", name="name"),
+            "run": 50,
+            "earlier_run": 40,
+            "tested": "Tests a1 on b2",
+            "one_shard": one_shard,
+        },
+    )
+
+
+def test_no_failure_of_the_job_that_reports_is_ignored():
+    """
+    A step or a job that continues on an error reads as a pass.
+    """
+    job = declared_job(JobKey.PASSED)
+
+    assert [
+        part for part in (job, *job[WorkflowKey.STEPS]) if "continue-on-error" in part
+    ] == []
 
 
 # %% everything runs on main

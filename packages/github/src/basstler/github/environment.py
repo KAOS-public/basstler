@@ -27,7 +27,7 @@ class GitHubActionsOutputVariable(GitHubActionsRunnerVariable):
         :param value: Its value, on one line.
         """
         output_path = self.read()
-        if output_path is None:
+        if not output_path:
             return
         with Path(output_path).open("a", encoding="utf-8") as output:
             output.write(f"{name}={value}\n")

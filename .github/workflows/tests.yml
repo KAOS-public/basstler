@@ -242,8 +242,8 @@ jobs:
         && '--changed-since HEAD^1 --unread-file runs-no-suite' || '' }}
 
   # The one check to require: it fails unless every shard passed, here or in the earlier
-  # run it names, so a shard that did not run is never read as a pass. A draft's goes by another name, since it may have
-  # left the lowest versions out.
+  # run it names, so a shard that did not run is never read as a pass. A draft's goes by
+  # another name, since it may have left the lowest versions out.
   passed:
     name: >-
       ${{ github.event.pull_request.draft

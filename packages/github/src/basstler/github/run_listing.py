@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 
 from pydantic import Field
 
+from basstler.git.commit import GitCommit
 from basstler.github.client import (
     GitHubReader,
 )
@@ -54,7 +55,7 @@ class ListedRun(WorkflowRun, HasWebUrl):
 
 class RunListing(ValidatedJSONModel):
     """
-    The latest runs on one branch of a repository, newest first.
+    The latest runs a repository lists for one query, newest first.
     """
 
     workflow_runs: list[ListedRun]
@@ -84,7 +85,7 @@ class RunListing(ValidatedJSONModel):
         return repository.workflow_run_listing_path(query=query)
 
     @staticmethod
-    def pull_request_runs_path(*, repository: Repository, commit: str) -> str:
+    def pull_request_runs_path(*, repository: Repository, commit: GitCommit) -> str:
         """
         :param repository: The repository.
         :param commit: The head commit of a pull request.
@@ -92,7 +93,7 @@ class RunListing(ValidatedJSONModel):
         """
         query = urlencode(
             {
-                "head_sha": commit,
+                "head_sha": commit.object_hash,
                 "event": TriggerEvent.PULL_REQUEST,
                 "per_page": MAXIMUM_RUNS_PER_PAGE,
             }

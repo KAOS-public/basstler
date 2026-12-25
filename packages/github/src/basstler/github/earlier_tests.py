@@ -13,11 +13,13 @@ Usage:
 from __future__ import annotations
 
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+from typing import Annotated
 
-from cyclopts import App
+from cyclopts import App, Parameter, Token
 
 from basstler.affected_tests import (
     PULL_REQUEST_UNREAD_FILE,
@@ -26,6 +28,8 @@ from basstler.affected_tests import (
     SuiteSelection,
     append_to_summary,
 )
+from krrood.patterns.called_positionally import called_positionally
+from basstler.git.commit import GitCommit
 from basstler.github.client import GitHubReader, GitHubRestClient
 from basstler.github.environment import GitHubActionsOutputVariable
 from basstler.github.locations import SuiteWorkflowLocation
@@ -101,7 +105,12 @@ class ShardedRun(HasRepository):
 
     @classmethod
     def read_before(
-        cls, *, github: GitHubReader, repository: Repository, run: int, commit: str
+        cls,
+        *,
+        github: GitHubReader,
+        repository: Repository,
+        run: int,
+        commit: GitCommit,
     ) -> ShardedRun | None:
         """
         :param github: What reads the runs.
@@ -120,7 +129,7 @@ class ShardedRun(HasRepository):
         earlier = [
             listed.identifier
             for listed in listing.workflow_runs
-            if listed.identifier < run and listed.commit == commit
+            if listed.identifier < run and listed.commit == commit.object_hash
         ]
         if not earlier:
             return None
@@ -177,6 +186,24 @@ def read_shard_count(*, one_shard: bool) -> int:
 
 # %% the commands
 
+
+@called_positionally
+def commit_named(_: type, tokens: Sequence[Token]) -> GitCommit:
+    """
+    :param tokens: What the command line gives it.
+    :return: The commit whose object hash was given.
+    """
+    (token,) = tokens
+    return GitCommit(object_hash=token.value)
+
+
+CommitArgument = Annotated[
+    GitCommit, Parameter(converter=commit_named, n_tokens=1, accepts_keys=False)
+]
+"""
+A commit given on the command line by its object hash.
+"""
+
 app = App(help=__doc__)
 """
 The commands recording what a run tests and reading what an earlier one passed.
@@ -185,7 +212,11 @@ The commands recording what a run tests and reading what an earlier one passed.
 
 @app.command
 def describe(
-    *, head: str, base: str, one_shard: bool = False, root: Path = Path()
+    *,
+    head: CommitArgument,
+    base: CommitArgument,
+    one_shard: bool = False,
+    root: Path = Path(),
 ) -> None:
     """
     Write what a pull request's run tests as an output of the step.
@@ -205,7 +236,7 @@ def describe(
     GitHubActionsOutputVariable.OUTPUT.append(
         name=EarlierTestsOutput.TESTED,
         value=(
-            f"Tests {head} on {base} in {read_shard_count(one_shard=one_shard)} "
+            f"Tests {head.object_hash} on {base.object_hash} in {read_shard_count(one_shard=one_shard)} "
             f"shard(s): {suites or 'no suite'}"
         ),
     )
@@ -216,7 +247,7 @@ def find(
     *,
     repository: RepositoryArgument,
     run: int,
-    commit: str,
+    commit: CommitArgument,
     tested: str,
     one_shard: bool = False,
 ) -> None:
