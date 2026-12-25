@@ -5,7 +5,7 @@ Plans age: what an item waits for lands, a module it names is renamed, a date pa
 branch and GitHub, and prints what no longer fits. It changes no plan.
 
 ```bash
-basstler plan-check [--as-json] [--reading-list-length <number>]
+basstler plan-check [--all] [--as-json] [--reading-list-length <number>]
 ```
 
 ## What it prints
@@ -13,8 +13,10 @@ basstler plan-check [--as-json] [--reading-list-length <number>]
 - **Certain.** A field of the plan says so itself. It finds:
   - items whose pull request was closed without merging;
   - items whose `depends_on`, or a blocker that is only a name, points at work that merged,
-    closed, is done or deferred, or that no plan holds;
-  - plans whose tracking issue is closed.
+    closed, is done or deferred, or that no plan holds. A blocker that several items, or
+    only a merged branch, have as their name is to read;
+  - tracking issues that are closed, each with every plan that records it and has open
+    items.
 - **To read.** A text or a title seems to say so, and you decide. It finds:
   - sentences that wait for a pull request, issue or item that has ended, such as
     "Names #7, merged on 2030-06-30. Does this still hold?", and sentences that name an
@@ -23,11 +25,16 @@ basstler plan-check [--as-json] [--reading-list-length <number>]
   - dates that passed while their items are open;
   - items whose title landed as another change, items of one name in two plans, dropped
     items still listed, and open tracking issues without a plan.
+- **Counted.** Sentences that name ended work without a word that says they wait for it,
+  such as "As #7 shows". `--all` lists them, and `--as-json` always holds them.
 - **To compare.** Items beside the landed change most like them. Whether the change did
   some of the item's work is for a reader to say.
 - **Not checked.** What lands in another repository, numbers that may be another
   repository's, such as `owner/repository#5` or "#5 upstream", numbers GitHub does not
-  know, and names of code where the item's own branch could not be read.
+  know, names in a sentence that says another person's notes hold them ("in cook's
+  notes"), and names of code where the item's own branch could not be read. A plan with an
+  item without a title or with an unknown status is not checked either, and the others
+  are.
 - **Could not be read.** When git or GitHub did not answer, the report says what is
   missing, and the command ends with a status other than 0.
 
@@ -37,7 +44,8 @@ line counts the certain ones and the ones to read apart.
 It reads each plan's description, waves, tracks, items and roadmap. It does not judge
 whether a text still describes the code correctly, only the faults above. To see what an
 item's own branch holds, it fetches that branch from GitHub without moving any of your
-branches.
+branches. Such copies lie under `refs/basstler/remote-branches/`; a run removes those of
+branches the plans recorded once and do not any more.
 
 ### What it does not recognise
 
@@ -46,6 +54,8 @@ branches.
   `2030-06` or "the end of June".
 - **Items and branches.** In a sentence, a name without a hyphen or a plan's id before it,
   such as `rolls`, is taken for a plain word.
+- **Broken YAML.** A `plan.yaml` that is no YAML ends the check with an error naming the
+  file and the line.
 
 ## Saying no to a report
 
@@ -56,6 +66,7 @@ want again is dismissed by it:
 basstler plan-check dismiss <fingerprint> [<fingerprint>...]
 ```
 
-It stays away until the text it quotes, or what that was compared with, changes. The
+It stays away until the text it quotes, what that was compared with, or how that ended
+changes. The
 dismissals are saved on your personal-notes branch. A fingerprint of no current report is
 refused, and nothing is saved.

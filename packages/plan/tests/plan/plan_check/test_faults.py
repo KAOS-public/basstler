@@ -123,6 +123,15 @@ def test_a_sentence_naming_ended_work_in_a_wait_is_given_to_a_reader(
         "Waits for #9.": TO_READ,
         "Waits for #10.": TO_READ,
         "Waits for #3.": TO_READ,
+        "Needs #7 first.": TO_READ,
+        "Requires #7.": TO_READ,
+        "Pending #7.": TO_READ,
+        "On hold for #7.": TO_READ,
+        "Stacked on #7.": TO_READ,
+        "Follows #7.": TO_READ,
+        "When #7 is merged, bake.": TO_READ,
+        "As soon as #7 is in, bake.": TO_READ,
+        "Waits for PR no. #7.": TO_READ,
         "Waits for proofing-box.": TO_READ,
         "Waits for bakery/proofing-box.": TO_READ,
         "Waits for `bakery/proofing-box`.": TO_READ,
@@ -134,6 +143,7 @@ def test_a_sentence_naming_ended_work_in_a_wait_is_given_to_a_reader(
         "Waits for a well-known baker.": None,
         "As #7 shows, bake.": None,
         "Absorbs dough-mixer.": None,
+        "The oven holds #7.": None,
         "Bake. #7 is about dough. Then wait.": None,
         "Waits for CRAM #7.": None,
         "Waits for the upstream's #7.": None,
@@ -246,7 +256,7 @@ def test_a_field_naming_ended_work_is_certain(
         "blockers": {
             "#7": CERTAIN,
             "PR #7": CERTAIN,
-            "dough-mixer": CERTAIN,
+            "dough-mixer": TO_READ,
             "proofing-box": CERTAIN,
             "https://github.com/cook/bakery/pull/7": CERTAIN,
             "#7 has not landed.": TO_READ,
@@ -274,6 +284,60 @@ def test_a_field_naming_ended_work_is_certain(
         )
         == expected
     )
+
+
+def test_a_blocker_means_the_item_of_its_name_before_a_branch(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    A plan named with it says which item, and a name several items or only a merged
+    branch have is not certain.
+    """
+    bakery.write_plan(
+        identifier="stand",
+        items=[
+            {"id": "rye-oven", "status": ItemStatus.DEFERRED.value},
+            {"id": "jam-jar", "status": ItemStatus.DONE.value},
+            {"id": "bread-knife"},
+        ],
+    )
+    bakery.write_plan(
+        identifier="shelf",
+        items=[
+            {"id": "rye-oven"},
+            {"id": "jam-jar", "status": ItemStatus.DONE.value},
+            {"id": "tea-pot", "status": ItemStatus.DONE.value},
+        ],
+    )
+    expected = {
+        "stand/rye-oven": CERTAIN,
+        "shelf/rye-oven": None,
+        "rye-oven": None,
+        "stand/tea-pot": None,
+        "tea-pot": CERTAIN,
+        "stand/jam-jar": CERTAIN,
+        "jam-jar": TO_READ,
+        "dough-mixer": TO_READ,
+    }
+
+    def certainties() -> dict[str, Certainty | None]:
+        """
+        :return: How sure the check is that each blocker has ended.
+        """
+        return bakery.certainty_by_counter_item(
+            texts=tuple(expected),
+            pull_requests=pull_requests,
+            kind=FaultKind.HELD_BY_ENDED_WORK,
+        )
+
+    bakery.write_plan(
+        identifier="counter", items=[{"blockers": [text]} for text in expected]
+    )
+    before = certainties()
+    bakery.write_plan(identifier="kitchen", items=[{"id": "dough-mixer"}])
+
+    assert before == expected
+    assert certainties() == {**expected, "dough-mixer": None}
 
 
 def test_a_deferred_item_is_only_reported_as_dropped(

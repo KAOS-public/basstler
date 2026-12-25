@@ -5,6 +5,7 @@ roadmap and descriptions, and on its tracking issue.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import PurePosixPath
 
 import pytest
@@ -12,6 +13,8 @@ import pytest
 from basstler.github.repository import Repository
 from basstler.plan.model import ItemStatus, PlanDocument
 from basstler.plan.plan_check.finding import Certainty, FaultKind, NotCheckedReason
+
+from basstler.plan.plan_check.written_plans import DatedText
 
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 from basstler_testing.constants.paths import DatasetLocation
@@ -262,6 +265,33 @@ def test_a_text_is_as_old_as_its_latest_line(bakery: Bakery):
     assert plan.sections[-1].texts[0].written_at == bakery.day
 
 
+@pytest.mark.parametrize(
+    ("text", "sentences"),
+    [
+        ("Bake. Then wait.", ("Bake.", "Then wait.")),
+        ("Waits for PR no. #7. Then bake.", ("Waits for PR no. #7.", "Then bake.")),
+        ("Is there salt? no. Then buy it.", ("Is there salt? no.", "Then buy it.")),
+        ("Bake. #7 waits.", ("Bake.", "#7 waits.")),
+    ],
+)
+def test_a_text_is_read_by_its_sentences(text: str, sentences: tuple[str, ...]):
+    """
+    The full stop that abbreviates the word number ends none.
+    """
+    dated = DatedText(text=text, written_at=datetime(2030, 1, 1, tzinfo=UTC))
+
+    assert dated.sentences == sentences
+    assert (
+        tuple(
+            dated.sentence_around(
+                start=text.index(sentence), end=text.index(sentence) + 1
+            )
+            for sentence in sentences
+        )
+        == sentences
+    )
+
+
 # %% tracking issues
 
 
@@ -292,6 +322,26 @@ def test_a_plan_with_open_items_needs_its_tracking_issue_open(
         (finding.part, finding.certainty, finding.evidence[0].address)
         for finding in findings
     ] == [("counter", Certainty.CERTAIN, REPOSITORY.issue_url(number=2))]
+
+
+def test_a_closed_issue_of_several_plans_is_one_finding(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    Opening the issue again mends them all.
+    """
+    for identifier in ("counter", "terrace"):
+        bakery.write_plan(identifier=identifier, items=[{}], tracking_issue=2)
+    bakery.write_plan(identifier="stand", items=[{}], tracking_issue=3)
+
+    findings = bakery.findings(
+        pull_requests=pull_requests, kind=FaultKind.TRACKING_ISSUE_CLOSED
+    )
+
+    assert {finding.part: finding.evidence[0].address for finding in findings} == {
+        "counter, terrace": REPOSITORY.issue_url(number=2),
+        "stand": REPOSITORY.issue_url(number=3),
+    }
 
 
 def test_an_open_tracking_issue_no_plan_records_is_found(

@@ -11,7 +11,7 @@ from basstler.github.client import HttpMethod
 from basstler.github.exceptions import GitHubUnreachableError
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.plan_check.command import PlanCheckExitCode, check_plans
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import ItemStatus, PlanDocument
 from basstler.plan.plan_check.finding import FaultKind
 from basstler.plan.plan_check.plan_check import PlanCheckReport
 from basstler.plan.plan_check.pull_request_mentions import (
@@ -20,10 +20,11 @@ from basstler.plan.plan_check.pull_request_mentions import (
 )
 
 from basstler.shell_configuration import FetchedBranchReference
+from basstler.text_file import TextFile
 
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
-from .conftest import REPOSITORY, Bakery
+from .conftest import DATASET, REPOSITORY, Bakery, tracking_issue
 
 
 def unchecked_subjects(*, report: PlanCheckReport) -> list[str]:
@@ -231,6 +232,70 @@ def test_a_branch_that_cannot_be_read_makes_no_name_gone(
     assert "counter" not in {finding.part[:7] for finding in report.findings}
 
 
+@pytest.mark.parametrize("sentence", ["Waits for {}", "Builds on {}"])
+@pytest.mark.parametrize("name", ["cellar-shelves", "proofing-box", "unheard-of"])
+def test_an_item_of_another_persons_notes_is_not_looked_for_in_these(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource, sentence: str, name: str
+):
+    """
+    Whether these plans held an item of the name before says nothing of it.
+    """
+    notes = sentence.format(f"{name} in the oven plan (pastry-cook's notes).")
+    bakery.write_plan(identifier="counter", items=[{"notes": notes}])
+
+    report = bakery.report(pull_requests=pull_requests)
+
+    assert unchecked_subjects(report=report)[1:] == [f"{name} of counter/item-0"]
+    assert "counter/item-0" not in {finding.part for finding in report.findings}
+
+
+def test_the_notes_of_an_item_are_not_another_persons(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    Only what is said to be someone's is.
+    """
+    bakery.write_plan(
+        identifier="counter",
+        items=[{"notes": "Waits for proofing-box, as the item's notes say."}],
+    )
+
+    report = bakery.report(pull_requests=pull_requests)
+
+    assert "counter/item-0" in {finding.part for finding in report.findings}
+
+
+@pytest.mark.parametrize("name", ["no-title", "empty-title", "odd-status", "a-list"])
+def test_a_plan_that_cannot_be_read_stops_no_other(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource, name: str
+):
+    """
+    Nothing is said of what it holds, not even that no plan holds it.
+    """
+    before = bakery.report(pull_requests=pull_requests).findings
+    manifest = DATASET / "unreadable-notes" / f"{name}.yaml"
+    path = PlanDocument.MANIFEST.path_within_notes_branch(plan_identifier="cellar")
+    bakery.write_notes(files={path: TextFile(path=manifest).read()})
+    bakery.write_plan(
+        identifier="counter",
+        items=[{"depends_on": ["cellar/bread-knife"]}, {"blockers": ["bread-knife"]}],
+    )
+    pull_requests.issues[REPOSITORY] += [
+        tracking_issue(number=2, title="[plan-tracking] cellar")
+    ]
+
+    report = bakery.report(pull_requests=pull_requests)
+
+    assert "plan cellar" in unchecked_subjects(report=report)
+    assert "cellar/bread-knife of counter/item-0" in unchecked_subjects(report=report)
+    assert {
+        finding.part
+        for finding in report.findings
+        if finding.part.startswith("counter/")
+    } == set()
+    assert set(before) <= set(report.findings)
+
+
 def test_a_branch_not_begun_hides_no_name_that_is_gone(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
@@ -244,7 +309,11 @@ def test_a_branch_not_begun_hides_no_name_that_is_gone(
 
     findings = bakery.findings(pull_requests=pull_requests, kind=FaultKind.NAME_GONE)
 
-    assert "counter/item-0" in {finding.part for finding in findings}
+    (finding,) = (each for each in findings if each.part == "counter/item-0")
+    assert (
+        "its recorded branch no-such-branch is not on the remote"
+        in finding.evidence[1].quote
+    )
 
 
 def test_reading_a_branch_leaves_the_persons_own_references_alone(

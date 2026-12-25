@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
@@ -384,6 +385,23 @@ def test_two_branches_of_one_remote_are_kept_apart(fork_checkout):
         second.repository.git.file_at(commit=second.fetch(), path="file.txt")
         == "second"
     )
+
+
+def test_only_the_fetches_of_the_given_branches_are_removed(fork_checkout):
+    """
+    A clone keeps every other reference, and a branch it never fetched is no mistake.
+    """
+    kept, left = (branch_on_fork(fork_checkout, name=name) for name in ("one", "two"))
+    git = kept.repository.git
+    for branch in (kept, left):
+        branch.write(files={"file.txt": "text"}, message="Write")
+        branch.fetch()
+    references = ("for-each-ref", GitOption.REFERENCE_NAME_FORMAT)
+    before = set(git.run(*references).splitlines())
+
+    RemoteBranch.remove_local_references(git=git, branch_names={left.name, "three"})
+
+    assert before - set(git.run(*references).splitlines()) == {left.local_reference}
 
 
 def test_the_branch_s_url_is_its_remote_s_url(fork_checkout):

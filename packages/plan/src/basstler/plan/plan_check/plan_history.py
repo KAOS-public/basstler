@@ -23,7 +23,7 @@ from basstler.plan.model import (
     PlanManifest,
 )
 from basstler.plan.plan_check.written_plans import DatedText
-from basstler.regular_expression import CharacterClass, RegularExpression
+from basstler.regular_expression import Anchor, CharacterClass, RegularExpression
 
 # %% an item the plans hold no more
 
@@ -138,6 +138,29 @@ class PlanHistory:
             f"- {ManifestKey.IDENTIFIER.key}: ",
             CharacterClass.NON_WHITESPACE.one_or_more(),
         ).compiled()
+
+    @staticmethod
+    @cache
+    def recorded_branch_pattern() -> re.Pattern[str]:
+        """
+        :return: The pattern of the line by which an item records its branch.
+        """
+        return RegularExpression.sequence(
+            Anchor.WORD_BOUNDARY,
+            f"{ManifestKey.BRANCH.key}: ",
+            CharacterClass.NON_WHITESPACE.one_or_more(),
+        ).compiled()
+
+    @property
+    def recorded_branches(self) -> frozenset[str]:
+        """
+        Every branch an item ever recorded.
+        """
+        return frozenset(
+            line.split(" ")[-1]
+            for addition in self.additions
+            for line in self.recorded_branch_pattern().findall(addition.text)
+        )
 
     @cached_property
     def listed_identifiers(self) -> frozenset[str]:

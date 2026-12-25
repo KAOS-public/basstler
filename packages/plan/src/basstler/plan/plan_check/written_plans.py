@@ -4,13 +4,15 @@ The plans a notes branch holds, with when each of their texts was written.
 
 from __future__ import annotations
 
+import re
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from enum import StrEnum
-from functools import cached_property
+from functools import cache, cached_property
 from pathlib import PurePosixPath
+from typing import Any
 
 import yaml
 
@@ -20,6 +22,7 @@ from basstler.git.commit import GitCommit
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.dependencies import ItemReference
+from basstler.plan.exceptions import InvalidManifestRoot, UnknownStatus
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.model import (
     ItemStatus,
@@ -29,6 +32,9 @@ from basstler.plan.model import (
     PlanManifest,
 )
 from basstler.plan.size_limits import RoadmapLine, RoadmapMarker
+from basstler.plan.validation import PlanValidator
+from basstler.regular_expression import Anchor, RegularExpression
+from basstler.text_file import NamedTextStream
 
 # %% one text
 
@@ -54,12 +60,38 @@ class DatedText:
     Whether it is what an item says blocks it, so all it names holds the item.
     """
 
+    @staticmethod
+    @cache
+    def sentence_end_pattern() -> re.Pattern[str]:
+        """
+        >>> pattern = DatedText.sentence_end_pattern()
+        >>> pattern.split("It is PR no. #7. Then wait.")
+        ['It is PR no. #7', 'Then wait.']
+
+        :return: The pattern of the full stop and the space between two sentences, which
+            is not the one in *no. #7*.
+        """
+        end = ". "
+        abbreviation = RegularExpression.sequence(Anchor.WORD_BOUNDARY, "no")
+        return (
+            RegularExpression.either(
+                RegularExpression.sequence(
+                    RegularExpression.negative_lookbehind(piece=abbreviation), end
+                ),
+                RegularExpression.sequence(
+                    end, RegularExpression.negative_lookahead(piece="#")
+                ),
+            )
+            .case_insensitive()
+            .compiled()
+        )
+
     @property
     def sentences(self) -> tuple[str, ...]:
         """
         Its sentences, without what separates them.
         """
-        *others, last = self.text.split(". ")
+        *others, last = self.sentence_end_pattern().split(self.text)
         return (*(f"{sentence}." for sentence in others), last)
 
     def sentence_around(self, *, start: int, end: int) -> str:
@@ -68,11 +100,12 @@ class DatedText:
         :param end: The position it ends at.
         :return: The sentence holding that stretch.
         """
-        opening = self.text.rfind(". ", 0, start)
-        closing = self.text.find(". ", end)
-        return self.text[
-            opening + 2 if opening >= 0 else 0 : closing + 1 if closing >= 0 else None
-        ]
+        ends = tuple(self.sentence_end_pattern().finditer(self.text))
+        opening = max((each.end() for each in ends if each.end() <= start), default=0)
+        closing = min(
+            (each.start() + 1 for each in ends if each.start() >= end), default=None
+        )
+        return self.text[opening:closing]
 
 
 # %% the parts of a plan
@@ -464,6 +497,65 @@ class DatedManifest:
             )
 
 
+@dataclass(frozen=True, kw_only=True)
+class StoredManifest:
+    """
+    A plan's manifest as the notes branch holds it, whether or not it can be read.
+    """
+
+    path: PurePosixPath
+    """
+    Where it lies from the notes branch's root.
+    """
+
+    text: str
+    """
+    Its text.
+    """
+
+    @property
+    def identifier(self) -> str:
+        """
+        The id of the plan, by the directory its manifest lies in.
+        """
+        return self.path.parent.name
+
+    @cached_property
+    def content(self) -> Any:
+        """
+        What the text parses to, whatever that is.
+
+        :raises yaml.YAMLError: If it is no YAML.
+        """
+        return yaml.safe_load(NamedTextStream(text=self.text, path=self.path))
+
+    @cached_property
+    def problems(self) -> tuple[str, ...]:
+        """
+        Why a check cannot read the plan, empty where it can.
+        """
+        problems = tuple(
+            problem.error_message()
+            for problem in PlanValidator(manifest=self.content).problems
+            if isinstance(problem, (InvalidManifestRoot, UnknownStatus))
+        )
+        if not isinstance(self.content, dict):
+            return problems
+        untitled = (
+            f"item {item.identifier!r} has no title"
+            for item in self.manifest.items
+            if not item.content.get(ManifestKey.TITLE.key)
+        )
+        return (*problems, *untitled)
+
+    @property
+    def manifest(self) -> PlanManifest:
+        """
+        The plan, of :attr:`content` that is a mapping.
+        """
+        return PlanManifest(content=self.content)
+
+
 # %% the notes branch
 
 
@@ -502,14 +594,40 @@ class WrittenPlans:
     @cached_property
     def plans(self) -> tuple[WrittenPlan, ...]:
         """
-        Every plan, in the order of their names.
+        Every plan that can be read, in the order of their names.
         """
-        paths = self.git.paths_at(ProjectLocation.PLANS, commit=self.commit.object_hash)
         return tuple(
-            self._plan(manifest_path=path, has_roadmap=roadmap in paths)
-            for path in paths
+            self._plan(stored=stored)
+            for stored in self.manifests
+            if not stored.problems
+        )
+
+    @property
+    def unreadable(self) -> tuple[StoredManifest, ...]:
+        """
+        The plans that cannot be read.
+        """
+        return tuple(stored for stored in self.manifests if stored.problems)
+
+    @cached_property
+    def paths(self) -> tuple[PurePosixPath, ...]:
+        """
+        Every file of the plans, from the notes branch's root.
+        """
+        return self.git.paths_at(ProjectLocation.PLANS, commit=self.commit.object_hash)
+
+    @cached_property
+    def manifests(self) -> tuple[StoredManifest, ...]:
+        """
+        The manifest of every plan, in the order of their names.
+        """
+        return tuple(
+            StoredManifest(
+                path=path,
+                text=self.git.run("show", f"{self.commit.object_hash}:{path}"),
+            )
+            for path in self.paths
             if path.name == PlanDocument.MANIFEST
-            for roadmap in (path.with_name(PlanDocument.ROADMAP),)
         )
 
     @property
@@ -535,28 +653,24 @@ class WrittenPlans:
             if identifier is not None
         )
 
-    def _plan(self, *, manifest_path: PurePosixPath, has_roadmap: bool) -> WrittenPlan:
+    def _plan(self, *, stored: StoredManifest) -> WrittenPlan:
         """
-        :param manifest_path: A plan's manifest, from the notes branch's root.
-        :param has_roadmap: Whether a roadmap lies beside it.
+        :param stored: A manifest that can be read.
         :return: The plan.
         """
-        text = self.git.run("show", f"{self.commit.object_hash}:{manifest_path}")
-        manifest = PlanManifest.from_yaml(text=text, path=manifest_path)
         dated = DatedManifest(
-            manifest=manifest,
-            written=ManifestText.from_text(manifest_text=text),
-            line_dates=self._line_dates(path=manifest_path),
+            manifest=stored.manifest,
+            written=ManifestText.from_text(manifest_text=stored.text),
+            line_dates=self._line_dates(path=stored.path),
         )
+        roadmap_path = stored.path.with_name(PlanDocument.ROADMAP)
         roadmap = (
-            self._roadmap_sections(
-                manifest=manifest, path=manifest_path.with_name(PlanDocument.ROADMAP)
-            )
-            if has_roadmap
+            self._roadmap_sections(manifest=stored.manifest, path=roadmap_path)
+            if roadmap_path in self.paths
             else ()
         )
         return WrittenPlan(
-            manifest=manifest,
+            manifest=stored.manifest,
             items=dated.items,
             sections=(*dated.sections, *roadmap),
         )

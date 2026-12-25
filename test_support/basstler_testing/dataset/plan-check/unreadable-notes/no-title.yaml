@@ -1,0 +1,7 @@
+id: cellar
+title: A cellar
+default_repository: cook/bakery
+tracking_issue: 2
+items:
+  - id: bread-knife
+    status: not started

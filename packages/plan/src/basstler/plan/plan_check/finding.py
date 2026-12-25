@@ -219,6 +219,13 @@ class SimilarChange(HasFingerprint):
     """
 
 
+class EndedWorkMention(HasFingerprint):
+    """
+    A sentence naming ended work without a word that says it waits for it, which is
+    counted, and listed only when asked.
+    """
+
+
 # %% what was not looked at
 
 
@@ -235,6 +242,16 @@ class NotCheckedReason(StrEnum):
     OTHER_NOTES = "as another repository's notes hold it"
     """
     Only one notes branch is read.
+    """
+
+    OTHER_PERSONS_NOTES = "as another person's notes hold it"
+    """
+    The text says so itself, and only one person's notes are read.
+    """
+
+    UNREADABLE_PLAN = "as the plan that may hold it cannot be read"
+    """
+    Its manifest breaks the rules of one.
     """
 
     UNKNOWN_NUMBER = "as GitHub shows no pull request or closed issue with the number"
@@ -272,7 +289,7 @@ class FailedRead(NotChecked):
     """
 
 
-type Outcome = Finding | NotChecked
+type Outcome = Finding | EndedWorkMention | NotChecked
 """
 What a finder says of what it looked at.
 """

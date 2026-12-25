@@ -19,11 +19,11 @@ from basstler.plan.dependencies import (
     DependencyReference,
     PlanReference,
 )
-from basstler.plan.model import ItemStatus
 from basstler.plan.plan_check.default_branch import DefaultBranch
 from basstler.plan.plan_check.faults import FaultFinder, RemovalWord
 from basstler.plan.plan_check.finding import (
     Certainty,
+    EndedWorkMention,
     Evidence,
     FaultKind,
     NotChecked,
@@ -43,12 +43,61 @@ from basstler.plan.plan_check.written_plans import (
     WrittenPart,
 )
 from basstler.regular_expression import (
+    Anchor,
     CharacterClass,
     CharacterSet,
     RegularExpression,
+    Separator,
 )
 
 # %% how work ended
+
+
+class WorkEnding(StrEnum):
+    """
+    The ways work ends. A member's name tells reports apart, however the ending is
+    worded.
+    """
+
+    MERGED = "merged"
+    """
+    The pull request's changes landed.
+    """
+
+    MERGED_ELSEWHERE = "merged into another branch"
+    """
+    They did, though not on the default branch.
+    """
+
+    REVERTED = "merged and reverted since"
+    """
+    They landed and were taken out again.
+    """
+
+    GIVEN_UP = "closed without merging"
+    """
+    The pull request was closed and its changes never landed.
+    """
+
+    CLOSED = "closed"
+    """
+    The issue is not open.
+    """
+
+    DONE = "done"
+    """
+    The plans say the item is done.
+    """
+
+    DEFERRED = "deferred"
+    """
+    The plans say no one is going to do the item for now.
+    """
+
+    GONE = "gone"
+    """
+    No plan holds the item.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -62,9 +111,14 @@ class EndedWork:
     What the text calls it.
     """
 
-    ending: str
+    endings: tuple[WorkEnding, ...]
     """
-    How it ended.
+    How it ended, each way once where several items have the name.
+    """
+
+    description: str
+    """
+    How a person is told that.
     """
 
     address: str | None = None
@@ -72,10 +126,17 @@ class EndedWork:
     Where that can be read, ``None`` for the plans.
     """
 
-    is_gone: bool = False
+    is_only_meaning: bool = True
     """
-    Whether whoever looks for it finds nothing.
+    Whether the name can mean no other work.
     """
+
+    @property
+    def is_gone(self) -> bool:
+        """
+        Whether whoever looks for it finds nothing.
+        """
+        return self.endings == (WorkEnding.GONE,)
 
     @property
     def evidence(self) -> Evidence:
@@ -83,9 +144,11 @@ class EndedWork:
         What a person is shown of it.
         """
         return Evidence(
-            quote=f"Names {self.name}, {self.ending}",
+            quote=f"Names {self.name}, {self.description}",
             address=self.address,
-            identity=self.address or self.name,
+            identity=" ".join(
+                (self.address or self.name, *(ending.name for ending in self.endings))
+            ),
         )
 
 
@@ -144,14 +207,24 @@ class WorkStates:
         address = repository.pull_request_url(number=number)
         if not record.was_merged:
             return EndedWork(
-                name=name, ending="closed without merging", address=address
+                name=name,
+                endings=(WorkEnding.GIVEN_UP,),
+                description=WorkEnding.GIVEN_UP,
+                address=address,
             )
-        ending = f"merged on {record.merged_at.date().isoformat()}"
+        ending = WorkEnding.MERGED
         if not record.merges_into_default_branch:
-            ending += " into another branch"
+            ending = WorkEnding.MERGED_ELSEWHERE
         if self.default_branch.reverted_pull_request(number=number):
-            ending += " and reverted since"
-        return EndedWork(name=name, ending=ending, address=address)
+            ending = WorkEnding.REVERTED
+        _, _, circumstance = ending.partition(WorkEnding.MERGED)
+        return EndedWork(
+            name=name,
+            endings=(ending,),
+            description=f"{WorkEnding.MERGED} on "
+            f"{record.merged_at.date().isoformat()}{circumstance}",
+            address=address,
+        )
 
     def of_issue(self, *, number: int, name: str) -> WorkState:
         """
@@ -166,30 +239,41 @@ class WorkStates:
         )
         if address is None or not self.open_issues:
             return NotChecked(subject=name, reason=NotCheckedReason.UNKNOWN_NUMBER)
-        return EndedWork(name=name, ending="closed", address=address)
+        return EndedWork(
+            name=name,
+            endings=(WorkEnding.CLOSED,),
+            description=WorkEnding.CLOSED,
+            address=address,
+        )
 
     def of_name(self, *, name: str) -> WorkState:
         """
         :param name: A word that may be an item's id or a branch.
         :return: How the work of that name ended, ``None`` for any other word.
         """
-        merge = self.default_branch.merges_by_branch.get(name)
-        if merge is not None:
-            return EndedWork(
-                name=name,
-                ending=f"merged on {merge.landed_at.date().isoformat()}",
-                address=self.default_branch.repository.commit_url(commit=merge.commit),
-            )
-        identifier = name.rpartition("/")[2]
+        plan_identifier, _, identifier = name.rpartition("/")
         listed = [
             item
             for item in self.plans.written.items
             if item.item.identifier == identifier
+            and plan_identifier in {"", item.manifest.identifier}
         ]
         if listed:
             return self.of_items(items=listed, name=name)
+        merge = self.default_branch.merges_by_branch.get(name)
+        if merge is not None:
+            return EndedWork(
+                name=name,
+                endings=(WorkEnding.MERGED,),
+                description=f"{WorkEnding.MERGED} on "
+                f"{merge.landed_at.date().isoformat()}",
+                address=self.default_branch.repository.commit_url(commit=merge.commit),
+                is_only_meaning=False,
+            )
         if identifier in self.plans.written.listed_identifiers:
             return None
+        if any(identifier in plan.text for plan in self.plans.written.unreadable):
+            return NotChecked(subject=name, reason=NotCheckedReason.UNREADABLE_PLAN)
         return self.of_removed_item(identifier=identifier, name=name)
 
     @staticmethod
@@ -201,8 +285,14 @@ class WorkStates:
         """
         if any(item.open_items for item in items):
             return None
-        statuses = dict.fromkeys(item.item.status for item in items)
-        return EndedWork(name=name, ending=f"which is {' or '.join(statuses)}")
+        statuses = {item.item.status for item in items}
+        endings = tuple(ending for ending in WorkEnding if ending in statuses)
+        return EndedWork(
+            name=name,
+            endings=endings,
+            description=f"which is {' or '.join(endings)}",
+            is_only_meaning=len(items) == 1,
+        )
 
     def of_removed_item(self, *, identifier: str, name: str) -> WorkState:
         """
@@ -217,8 +307,16 @@ class WorkStates:
             removed.was_done
             or removed.item.branch in self.default_branch.merges_by_branch
         ):
-            return EndedWork(name=name, ending=f"which is {ItemStatus.DONE}")
-        gone = EndedWork(name=name, ending="which no plan holds any more", is_gone=True)
+            return EndedWork(
+                name=name,
+                endings=(WorkEnding.DONE,),
+                description=f"which is {WorkEnding.DONE}",
+            )
+        gone = EndedWork(
+            name=name,
+            endings=(WorkEnding.GONE,),
+            description="which no plan holds any more",
+        )
         pull_request = removed.pull_request
         if pull_request is None:
             return gone
@@ -243,6 +341,10 @@ class WorkStates:
         )
         if reference.names_another_repository:
             return NotChecked(subject=entry, reason=NotCheckedReason.OTHER_NOTES)
+        if reference.plan_id in {
+            plan.identifier for plan in self.plans.written.unreadable
+        }:
+            return NotChecked(subject=entry, reason=NotCheckedReason.UNREADABLE_PLAN)
         named = [
             item
             for plan in self.plans.written.plans
@@ -253,7 +355,11 @@ class WorkStates:
         ]
         if named:
             return self.of_items(items=named, name=entry)
-        return EndedWork(name=entry, ending="which no plan holds", is_gone=True)
+        return EndedWork(
+            name=entry,
+            endings=(WorkEnding.GONE,),
+            description="which no plan holds",
+        )
 
 
 # %% where the plans name it
@@ -261,12 +367,38 @@ class WorkStates:
 
 class WorkNameGroup(StrEnum):
     """
-    The group of a pattern that holds a name.
+    The groups of the patterns that hold a name.
     """
 
     NAME = "name"
     """
     An item's id, with its plan's or without, or a branch.
+    """
+
+    PERSON = "person"
+    """
+    Whose notes hold what a sentence names.
+    """
+
+
+class Article(StrEnum):
+    """
+    The words that make the next one a thing's, as in *an item's notes*.
+    """
+
+    A = "a"
+    """
+    Before a consonant.
+    """
+
+    AN = "an"
+    """
+    Before a vowel.
+    """
+
+    THE = "the"
+    """
+    Before a thing told already.
     """
 
 
@@ -320,6 +452,33 @@ class EndedWorkFinder(FaultFinder):
             ),
         ).compiled()
 
+    @staticmethod
+    @cache
+    def persons_notes_pattern() -> re.Pattern[str]:
+        """
+        >>> pattern = EndedWorkFinder.persons_notes_pattern()
+        >>> pattern.findall("In pastry-cook's notes, not in the item's notes.")
+        ['pastry-cook']
+
+        :return: The pattern by which a sentence says that someone's notes hold what it
+            names. Those who write of their own notes do not name themselves.
+        """
+        return RegularExpression.sequence(
+            *(
+                RegularExpression.negative_lookbehind(
+                    piece=RegularExpression.sequence(
+                        Anchor.WORD_BOUNDARY, article, Separator.SPACE
+                    )
+                )
+                for article in Article
+            ),
+            Anchor.WORD_BOUNDARY,
+            CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "-")
+            .one_or_more()
+            .captured_as(group=WorkNameGroup.PERSON),
+            "'s notes",
+        ).compiled()
+
     def find(self, *, plans: OpenPlans) -> Iterator[Outcome]:
         for item in plans.active_items:
             yield from self.found_in_dependencies(item=item)
@@ -355,35 +514,39 @@ class EndedWorkFinder(FaultFinder):
         :param part: A part of a plan.
         :param text: One of its texts.
         :param sentence: One of the text's sentences.
-        :return: One finding on all the ended work the sentence waits for, and what of
-            it was not checked.
+        :return: One finding on all the ended work the sentence waits for, or one
+            mention where it does not say that it waits, and what was not checked.
         """
         is_waiting = text.is_blocker or HoldingWord.is_in(text=sentence)
         states = list(self.states_named_in(part=part, sentence=sentence))
+        yield from (
+            state.named_in(part=part.reference_text)
+            for state in states
+            if isinstance(state, NotChecked)
+            and (is_waiting or state.reason == NotCheckedReason.OTHER_PERSONS_NOTES)
+        )
+        named = [state for state in states if isinstance(state, EndedWork)]
         ended = [
             state
-            for state in states
-            if isinstance(state, EndedWork)
-            and (
-                is_waiting or state.is_gone and not RemovalWord.is_in(sentence=sentence)
-            )
+            for state in named
+            if is_waiting or state.is_gone and not RemovalWord.is_in(sentence=sentence)
         ]
-        if is_waiting:
-            yield from (
-                state.named_in(part=part.reference_text)
-                for state in states
-                if isinstance(state, NotChecked)
-            )
+        evidence = (
+            Evidence(quote=sentence),
+            *dict.fromkeys(state.evidence for state in ended or named),
+        )
+        if named and not ended:
+            yield EndedWorkMention(part=part.reference_text, evidence=evidence)
         if ended:
+            is_certain = (
+                text.is_blocker
+                and self.is_reference(text=text.text)
+                and all(state.is_only_meaning for state in ended)
+            )
             yield self.finding(
                 part=part.reference_text,
-                evidence=(
-                    Evidence(quote=sentence),
-                    *dict.fromkeys(state.evidence for state in ended),
-                ),
-                certainty=Certainty.CERTAIN
-                if text.is_blocker and self.is_reference(text=text.text)
-                else Certainty.TO_READ,
+                evidence=evidence,
+                certainty=Certainty.CERTAIN if is_certain else Certainty.TO_READ,
             )
 
     @classmethod
@@ -419,7 +582,16 @@ class EndedWorkFinder(FaultFinder):
                 )
             if state is not None:
                 yield state
-        for name in dict.fromkeys(self.work_name_pattern().findall(sentence)):
+        named = dict.fromkeys(self.work_name_pattern().findall(sentence))
+        persons = self.persons_notes_pattern().findall(sentence)
+        if persons:
+            yield from (
+                NotChecked(subject=name, reason=NotCheckedReason.OTHER_PERSONS_NOTES)
+                for name in named
+                if name not in persons
+            )
+            return
+        for name in named:
             state = self.states.of_name(name=name)
             if state is not None:
                 yield state

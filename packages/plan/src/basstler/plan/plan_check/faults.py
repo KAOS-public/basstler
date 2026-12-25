@@ -385,7 +385,7 @@ class GoneNameFinder(FaultFinder):
                 self.evidence_of_loss(
                     mention=mention,
                     held_at=commit,
-                    is_on_branch=branch is not None and mention.part in branch.kept,
+                    branch=branch,
                 ),
             ]
         for part, shown in evidence.items():
@@ -465,19 +465,26 @@ class GoneNameFinder(FaultFinder):
         )
 
     def evidence_of_loss(
-        self, *, mention: MentionedPart, held_at: GitCommit, is_on_branch: bool
+        self,
+        *,
+        mention: MentionedPart,
+        held_at: GitCommit,
+        branch: BranchDefinitions | None,
     ) -> Evidence:
         """
         :param mention: A mention of a name the default branch does not hold.
         :param held_at: A commit at which it did.
-        :param is_on_branch: Whether the item's own branch still has it from there.
+        :param branch: What the item's own branch has of it, ``None`` where the item
+            records none.
         :return: What shows that it is gone.
         """
-        loss = (
-            f"left the default branch after {mention.branch_name} was cut from it"
-            if is_on_branch
-            else "is on the default branch no more"
-        )
+        loss = "is on the default branch no more"
+        if branch is not None and mention.part in branch.kept:
+            loss = (
+                f"left the default branch after {mention.branch_name} was cut from it"
+            )
+        if branch is not None and branch.is_absent:
+            loss += f" (its recorded branch {mention.branch_name} is not on the remote)"
         return Evidence(
             quote=f"{mention.name.text} {loss}, and was here",
             address=self.default_branch.repository.commit_url(commit=held_at),

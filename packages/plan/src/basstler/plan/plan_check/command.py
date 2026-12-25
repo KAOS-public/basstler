@@ -9,8 +9,9 @@ import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Annotated
 
-from cyclopts import App
+from cyclopts import App, Parameter
 
 from basstler.basstler_command import BasstlerCommand
 from basstler.class_property import classproperty
@@ -18,6 +19,7 @@ from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.git.remote_branch import RemoteBranch
 from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.repository import Repository
@@ -30,7 +32,7 @@ from basstler.plan.plan_check.exceptions import (
     PlanCheckExitCode,
     UnknownReportError,
 )
-from basstler.plan.plan_check.plan_check import PlanCheck
+from basstler.plan.plan_check.plan_check import PlanCheck, PlanCheckReport
 from basstler.plan.plan_check.written_plans import WrittenPlans
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.standard_streams import StandardStreamHandler
@@ -138,6 +140,21 @@ class PlanCheckInClone:
             ),
         )
 
+    def report(self, *, answers: PlanCheckAnswers) -> PlanCheckReport:
+        """
+        :param answers: What was said of earlier reports.
+        :return: What the check finds, once the clone keeps no branch fetched for it
+            that the plans recorded once and do not any more.
+        """
+        report = self.check.report(answers=answers)
+        plans = self.check.plans
+        RemoteBranch.remove_local_references(
+            git=plans.git,
+            branch_names=self.check.history.recorded_branches
+            - {item.branch_name for item in plans.items},
+        )
+        return report
+
     @property
     def answers(self) -> PlanCheckAnswers:
         """
@@ -157,6 +174,7 @@ class PlanCheckInClone:
 def check_plans(
     *,
     as_json: bool = False,
+    lists_all: Annotated[bool, Parameter(name="--all")] = False,
     reading_list_length: int = 25,
     notes_commit: str | None = None,
     default_branch_commit: str | None = None,
@@ -166,6 +184,8 @@ def check_plans(
     overtaken, which a reader has to compare. It changes no plan.
 
     :param as_json: Print JSON instead of text.
+    :param lists_all: List the sentences too that name ended work without saying they
+        wait for it, which are only counted otherwise.
     :param reading_list_length: How many items to give a reader to compare.
     :param notes_commit: The notes to check, the latest when not given.
     :param default_branch_commit: The commit to compare with, the default branch's
@@ -176,8 +196,11 @@ def check_plans(
         notes_commit=notes_commit,
         default_branch_commit=default_branch_commit,
     )
-    report = run.check.report(answers=run.answers)
+    report = run.report(answers=run.answers)
     logger.info(json.dumps(report.to_json(), indent=2) if as_json else report.text)
+    if lists_all and not as_json:
+        for mention in report.mentions:
+            logger.info(mention.text)
     if report.failed_reads:
         return PlanCheckExitCode.NOT_EVERYTHING_READ
     return PlanCheckExitCode.SUCCESS
@@ -200,9 +223,10 @@ def dismiss(
         notes_commit=None,
         default_branch_commit=default_branch_commit,
     )
-    report = run.check.report(answers=PlanCheckAnswers())
+    report = run.report(answers=PlanCheckAnswers())
     unknown = run.answers.unknown(
-        fingerprints=fingerprints, reports=(*report.findings, *report.similar_changes)
+        fingerprints=fingerprints,
+        reports=(*report.findings, *report.mentions, *report.similar_changes),
     )
     if unknown:
         raise UnknownReportError(fingerprints=unknown)

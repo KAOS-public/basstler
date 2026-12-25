@@ -120,6 +120,46 @@ class HoldingWord(StrEnum):
     As in *lands first*.
     """
 
+    NEED = "need"
+    """
+    As in *needs it first*.
+    """
+
+    REQUIRE = "require"
+    """
+    As in *requires*.
+    """
+
+    PENDING = "pending"
+    """
+    As in *pending its merge*.
+    """
+
+    ON_HOLD = "on hold"
+    """
+    The word *holds* alone mostly says that something contains another.
+    """
+
+    STACKED = "stacked"
+    """
+    As in *stacked on*.
+    """
+
+    FOLLOW = "follow"
+    """
+    As in *follows*.
+    """
+
+    WHEN = "when"
+    """
+    Something is done then.
+    """
+
+    AS_SOON_AS = "as soon as"
+    """
+    Something is done then.
+    """
+
     FOLDED = "folded"
     """
     The other work holds this, as in *folded into*.

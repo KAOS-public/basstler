@@ -9,8 +9,11 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.git.command_options import GitOption
+from basstler.git.remote_branch import RemoteBranch
+from basstler.github.repository import PullRequestReference
 from basstler.plan.locations import PlanProjectLocation
-from basstler.plan.model import PlanDocument
+from basstler.plan.model import ItemStatus, PlanDocument
 from basstler.plan.plan_check.answers import PlanCheckAnswers
 from basstler.plan.plan_check.command import check_plans, dismiss
 from basstler.plan.plan_check.exceptions import UnknownReportError
@@ -23,7 +26,7 @@ from basstler.plan.plan_check.finding import (
 
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
-from .conftest import Bakery
+from .conftest import LANDED, REPOSITORY, Bakery
 
 # %% items for a reader
 
@@ -142,6 +145,59 @@ def test_another_quote_of_the_plan_is_another_report(finding: Finding):
     assert changed.fingerprint != finding.fingerprint
 
 
+def counter_fingerprint(
+    *, bakery: Bakery, pull_requests: RecordedPullRequestSource
+) -> str:
+    """
+    :param bakery: The project.
+    :param pull_requests: What GitHub says.
+    :return: The fingerprint of the one finding on the plan ``counter``.
+    """
+    (finding,) = (
+        finding
+        for finding in bakery.report(pull_requests=pull_requests).findings
+        if finding.part == "counter/item-0"
+    )
+    return finding.fingerprint
+
+
+def test_an_item_that_ends_otherwise_is_another_report(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    Leaving a dependency on a deferred item says nothing of one that was done since.
+    """
+    bakery.write_plan(
+        identifier="counter", items=[{"depends_on": ["stand/bread-knife"]}]
+    )
+    fingerprints = set()
+    for status in (ItemStatus.DEFERRED, ItemStatus.DONE):
+        bakery.write_plan(
+            identifier="stand", items=[{"id": "bread-knife", "status": status.value}]
+        )
+        fingerprints.add(
+            counter_fingerprint(bakery=bakery, pull_requests=pull_requests)
+        )
+
+    assert len(fingerprints) == 2
+
+
+def test_a_pull_request_that_ends_otherwise_is_another_report(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    A closed pull request may be opened again and merged.
+    """
+    bakery.write_plan(identifier="counter", items=[{"notes": "Waits for #9."}])
+    closed = counter_fingerprint(bakery=bakery, pull_requests=pull_requests)
+
+    pull_requests.records[PullRequestReference(repository=REPOSITORY, number=9)] = (
+        LANDED
+    )
+
+    assert counter_fingerprint(bakery=bakery, pull_requests=pull_requests) != closed
+
+
 @pytest.mark.parametrize(
     ("kind", "part", "written", "changed"),
     [
@@ -232,6 +288,48 @@ def test_the_report_counts_what_is_certain_apart_from_what_is_to_read(
     )
 
 
+def test_a_sentence_that_does_not_say_it_waits_is_counted(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    It names ended work, so the report does not keep silent on it, nor lists it.
+    """
+    before = len(bakery.report(pull_requests=pull_requests).mentions)
+    bakery.write_plan(
+        identifier="counter",
+        items=[{"notes": "As #7 shows, bake. Waits for #7. Look at #8."}],
+    )
+
+    report = bakery.report(pull_requests=pull_requests)
+
+    assert [
+        [evidence.quote for evidence in mention.evidence]
+        for mention in report.mentions
+        if mention.part == "counter/item-0"
+    ] == [["As #7 shows, bake.", "Names #7, merged on 2030-06-30"]]
+    assert (
+        f"{before + 1} more sentences name ended work without saying they wait"
+        in report.text
+    )
+    assert "As #7 shows, bake." not in report.text
+
+
+def test_a_counted_sentence_can_be_said_no_to(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    It is then counted no more.
+    """
+    bakery.write_plan(identifier="counter", items=[{"notes": "As #7 shows, bake."}])
+    first, *others = bakery.report(pull_requests=pull_requests).mentions
+
+    report = bakery.check(pull_requests=pull_requests).report(
+        answers=PlanCheckAnswers(dismissed=(first.fingerprint,))
+    )
+
+    assert report.mentions == tuple(others)
+
+
 def test_a_report_dismissed_before_is_known_though_it_is_made_no_more():
     """
     Saying no twice is no mistake.
@@ -287,6 +385,53 @@ def test_a_fingerprint_no_report_has_is_refused(
 
     assert raised.value.fingerprints == ("mistyped",)
     assert command_line.check(pull_requests=pull_requests).plans.commit == notes
+
+
+@pytest.mark.parametrize("lists_all", [False, True])
+def test_the_counted_sentences_are_listed_when_asked(
+    command_line: Bakery,
+    caplog: pytest.LogCaptureFixture,
+    *,
+    lists_all: bool,
+):
+    """
+    Whoever wants every sentence naming ended work can read them.
+    """
+    command_line.write_plan(
+        identifier="counter", items=[{"notes": "As #7 shows, bake."}]
+    )
+
+    check_plans(default_branch_commit="HEAD", lists_all=lists_all)
+
+    assert ("As #7 shows, bake." in caplog.text) is lists_all
+
+
+def test_a_run_removes_the_references_of_branches_recorded_no_more(
+    command_line: Bakery,
+):
+    """
+    What other commands fetched, of a branch no plan ever recorded, is left alone.
+    """
+    git = command_line.repository.git
+    commit = git.commit_at(reference="HEAD")
+    prefix = RemoteBranch.local_reference_prefix
+    others = (
+        "refs/basstler/other/old",
+        "refs/heads/old",
+        "refs/remotes/origin/old",
+        f"{prefix}/main",
+        f"{prefix}/kept/one",
+    )
+    for reference in (*others, f"{prefix}/old"):
+        git.run("update-ref", reference, commit)
+    for branch_name in ("old", "kept/one"):
+        command_line.write_plan(identifier="counter", items=[{"branch": branch_name}])
+
+    check_plans(default_branch_commit="HEAD")
+
+    references = git.run("for-each-ref", GitOption.REFERENCE_NAME_FORMAT).splitlines()
+    assert f"{prefix}/old" not in references
+    assert set(others) <= set(references)
 
 
 def test_checking_changes_no_plan(

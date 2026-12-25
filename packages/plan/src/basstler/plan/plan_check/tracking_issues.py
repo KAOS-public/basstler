@@ -4,6 +4,7 @@ Plans and their tracking issues that do not fit each other.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
@@ -39,7 +40,7 @@ class TrackingIssueFinder(FaultFinder):
 @dataclass(frozen=True, kw_only=True)
 class ClosedTrackingIssueFinder(TrackingIssueFinder):
     """
-    Finds plans with open items whose tracking issue is not open.
+    Finds issues that are not open and track plans with open items.
     """
 
     @classproperty
@@ -51,18 +52,21 @@ class ClosedTrackingIssueFinder(TrackingIssueFinder):
         return "Open the issue again, or drop what is left of the plan."
 
     def find(self, *, plans: OpenPlans) -> Iterator[Outcome]:
-        open_numbers = {issue.number for issue in self.open_issues}
+        tracked: dict[int | None, list[str]] = defaultdict(list)
         for plan in plans.written.plans:
-            number = self.recorded_number(manifest=plan.manifest)
             if (
-                number is None
-                or number in open_numbers
-                or plan.manifest.default_repository != plans.repository
-                or not plan.has_open_items
+                plan.manifest.default_repository == plans.repository
+                and plan.has_open_items
             ):
-                continue
+                number = self.recorded_number(manifest=plan.manifest)
+                tracked[number].append(plan.manifest.identifier)
+        not_open = tracked.keys() - {
+            None,
+            *(issue.number for issue in self.open_issues),
+        }
+        for number in sorted(not_open):
             yield self.finding(
-                part=plan.manifest.identifier,
+                part=", ".join(tracked[number]),
                 evidence=(
                     Evidence(
                         quote=f"#{number} is not among the open issues",
@@ -92,6 +96,10 @@ class IssueWithoutPlanFinder(TrackingIssueFinder):
             self.recorded_number(manifest=plan.manifest)
             for plan in plans.written.plans
             if plan.manifest.default_repository == plans.repository
+        } | {
+            self.recorded_number(manifest=stored.manifest)
+            for stored in plans.written.unreadable
+            if isinstance(stored.content, dict)
         }
         opening = f"[{GitHubLabel.PLAN_TRACKING}] "
         for issue in self.open_issues:

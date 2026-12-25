@@ -13,7 +13,12 @@ from typing import Any
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
-from basstler.git.commands import CommitLease, GitCommandResult, ProposedPush
+from basstler.git.commands import (
+    CommitLease,
+    GitCommandResult,
+    GitCommandRunner,
+    ProposedPush,
+)
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.json_model import JSONSerializable
@@ -53,6 +58,25 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         :return: Where a fetch of this branch is kept.
         """
         return f"{self.local_reference_prefix}/{self.name}"
+
+    @classmethod
+    def remove_local_references(
+        cls, *, git: GitCommandRunner, branch_names: Collection[str]
+    ) -> None:
+        """
+        Remove what earlier fetches of branches are kept as.
+
+        :param git: The clone holding them.
+        :param branch_names: The branches, whether or not they were fetched.
+        """
+        kept = git.run(
+            "for-each-ref",
+            GitOption.REFERENCE_NAME_FORMAT,
+            cls.local_reference_prefix,
+        ).splitlines()
+        named = {f"{cls.local_reference_prefix}/{name}" for name in branch_names}
+        for reference in named.intersection(kept):
+            git.run("update-ref", GitOption.DELETE_REFERENCE, reference)
 
     def exists(self) -> bool:
         """

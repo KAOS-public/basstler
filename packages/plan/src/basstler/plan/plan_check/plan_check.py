@@ -27,6 +27,7 @@ from basstler.plan.plan_check.faults import (
 from basstler.plan.plan_check.ended_work import EndedWorkFinder, WorkStates
 from basstler.plan.plan_check.finding import (
     Certainty,
+    EndedWorkMention,
     FailedRead,
     Finding,
     NotChecked,
@@ -62,6 +63,11 @@ class PlanCheckReport(ValidatedJSONModel):
     findings: tuple[Finding, ...]
     """
     The faults found.
+    """
+
+    mentions: tuple[EndedWorkMention, ...]
+    """
+    The sentences that name ended work and do not say that they wait for it.
     """
 
     similar_changes: tuple[SimilarChange, ...]
@@ -110,6 +116,11 @@ class PlanCheckReport(ValidatedJSONModel):
             ),
             *(finding.text for finding in (*self.certain, *to_read)),
         ]
+        if self.mentions:
+            lines.append(
+                f"{len(self.mentions)} more sentences name ended work without saying "
+                "they wait: `--all` lists them"
+            )
         if self.similar_changes:
             lines += [
                 "To compare: did the change do some of the item's work?",
@@ -199,6 +210,11 @@ class PlanCheck:
                 reason="this clone holds only its latest part: run "
                 "`git fetch --unshallow`",
             )
+        for stored in self.plans.unreadable:
+            yield NotChecked(
+                subject=f"plan {stored.identifier}",
+                reason=f"as it cannot be read: {'; '.join(stored.problems)}",
+            )
         for finder in self.finders:
             yield from finder.find(plans=self.open_plans)
         repository = self.default_branch.repository
@@ -283,6 +299,11 @@ class PlanCheck:
             - len(self.open_plans.active_items),
             findings=answers.unanswered(
                 reports=[each for each in outcomes if isinstance(each, Finding)]
+            ),
+            mentions=answers.unanswered(
+                reports=[
+                    each for each in outcomes if isinstance(each, EndedWorkMention)
+                ]
             ),
             similar_changes=answers.unanswered(reports=similar_changes)[
                 : self.reading_list_length
