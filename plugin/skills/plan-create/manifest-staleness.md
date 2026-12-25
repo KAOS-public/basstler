@@ -19,12 +19,12 @@
 "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap check --plan <plan-id> --item <item-id>
 ```
 
-- `--append-notes` adds to the recorded note; never read a note back to rewrite it.
-- An empty `--blockers` file clears them.
-- Separate a notes file's paragraphs with blank lines; the report's `note_paragraphs`
-  is the count written.
-- `check` exits `manifest_is_stale` where local git contradicts the manifest.
-- A standing rule for every later item goes through `record --roadmap-entry`.
+- `--append-notes` adds to the note; never rewrite one.
+- An empty `--blockers` file clears them; a `blocked` status stays
+  until `--status` or `unblock` resets it.
+- Blank lines separate a notes file's paragraphs; `note_paragraphs` counts them.
+- `check` exits `manifest_is_stale` where local git contradicts it.
+- A rule for every later item goes through `record --roadmap-entry`.
 - Create the pull request yourself and pass `--pull-request-number`, so it is yours.
 
 ## Automation holding a branch

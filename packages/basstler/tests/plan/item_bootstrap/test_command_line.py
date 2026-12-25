@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import subprocess
 
+import pytest
 import yaml
 
 from basstler.plan.item_bootstrap.commands import BootstrapCommand
@@ -348,6 +349,37 @@ def test_the_update_subcommand_leaves_no_blocker_once_nothing_blocks_the_item(
     assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
     item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
     assert item.blockers == []
+
+
+@pytest.mark.parametrize("blocker_texts", [["  \n"], [CONFLICT_REASON, "  \n"]])
+def test_an_update_reports_how_many_blockers_it_wrote(
+    bootstrap_repository: ScratchRepository, blocker_texts: list[str]
+):
+    """
+    A file that holds only spaces takes blockers off, which the report shows as fewer
+    blockers than files.
+    """
+    blocker_files = [
+        bootstrap_repository.write(relative_path=f"blocker-{number}.md", content=text)
+        for number, text in enumerate(blocker_texts)
+    ]
+
+    result = run_bootstrap(
+        bootstrap_repository,
+        "update",
+        "--plan",
+        PLAN_IDENTIFIER,
+        "--item",
+        EXISTING_ITEM,
+        *(
+            argument
+            for blocker_file in blocker_files
+            for argument in ("--blockers", str(blocker_file))
+        ),
+    )
+
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
+    assert json.loads(result.stdout)[ReportKey.BLOCKER_COUNT] == len(item.blockers)
 
 
 def test_replacing_a_note_and_extending_it_cannot_be_asked_for_at_once(
