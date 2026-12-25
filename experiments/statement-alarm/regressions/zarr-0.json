@@ -1265,5 +1265,401 @@
    "tests/test_metadata/test_v3.py::test_short_hand_name_requiring_configuration_rejected[codec]",
    "tests/test_metadata/test_v3.py::test_short_hand_name_requiring_configuration_rejected[sharding_codec]"
   ]
+ },
+ "659531808ee2e98435dc6e3a33f846970b5f269d": {
+  "date": "2026-11-06",
+  "title": "fix: allow Ellipsis after an index array in orthogonal selection (#4595)",
+  "tests": [
+   "tests/test_indexing.py"
+  ],
+  "regressions": {},
+  "ran": 601,
+  "probed": {
+   "2026-11-02": "failed",
+   "2026-10-29": "failed",
+   "2026-10-03": "failed",
+   "2026-08-12": "did not run"
+  },
+  "repaired": [
+   "tests/test_indexing.py::test_orthogonal_selection_ellipsis_after_array[selection0-expanded0]",
+   "tests/test_indexing.py::test_orthogonal_selection_ellipsis_after_array[selection1-expanded1]",
+   "tests/test_indexing.py::test_orthogonal_selection_ellipsis_after_array[selection2-expanded2]",
+   "tests/test_indexing.py::test_orthogonal_selection_ellipsis_after_array[selection3-expanded3]",
+   "tests/test_indexing.py::test_orthogonal_selection_ellipsis_after_array[selection4-expanded4]",
+   "tests/test_indexing.py::test_orthogonal_selection_ellipsis_after_array[selection5-expanded5]"
+  ]
+ },
+ "9b82146da5fac3c6a5acd2f91a52fe1aaf7f319d": {
+  "date": "2026-11-06",
+  "title": "perf(zarr-indexing): skip the sort in _last_occurrences for sorted indices (#4603)",
+  "tests": [
+   "packages/zarr-indexing/tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "94dcfd125626bf1bbba9b517a7402b062401d6d4": {
+  "date": "2026-11-04",
+  "title": "feat(zarr-metadata)!: replace scope update with copy(update=...) and add definitions with union (#4598)",
+  "tests": [
+   "packages/zarr-metadata/tests/model/test_consolidating.py",
+   "packages/zarr-metadata/tests/model/test_construction.py",
+   "packages/zarr-metadata/tests/model/test_extension_points.py",
+   "packages/zarr-metadata/tests/model/test_extra_fields.py",
+   "packages/zarr-metadata/tests/model/test_group.py",
+   "packages/zarr-metadata/tests/model/test_pair.py",
+   "packages/zarr-metadata/tests/model/test_pair_v2.py",
+   "packages/zarr-metadata/tests/model/test_read_array_metadata_v2.py",
+   "packages/zarr-metadata/tests/model/test_unclaimed_declarations.py",
+   "packages/zarr-metadata/tests/test_contexts.py",
+   "packages/zarr-metadata/tests/test_problem_data.py",
+   "packages/zarr-metadata/tests/v3/test_definitions.py",
+   "packages/zarr-metadata/tests/v3/test_every_definition.py",
+   "packages/zarr-metadata/tests/v3/test_fill_values.py",
+   "packages/zarr-metadata/tests/v3/test_grid_shapes.py",
+   "packages/zarr-metadata/tests/v3/test_kinds.py",
+   "packages/zarr-metadata/tests/v3/test_pipelines.py",
+   "packages/zarr-metadata/tests/v3/test_rule_locations.py",
+   "packages/zarr-metadata/tests/v3/test_scope.py",
+   "packages/zarr-metadata/tests/v3/test_storage.py",
+   "packages/zarr-metadata/tests/v3/test_zarr_python_scope.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "630bf36f56d9ea52ab0df80fac34c254059e3feb": {
+  "date": "2026-11-04",
+  "title": "feat(zarr-metadata): draw nested fields and codec pipelines (#4597)",
+  "tests": [
+   "packages/zarr-metadata/tests/testing/test_strategies.py",
+   "packages/zarr-metadata/tests/v3/test_zarr_python_scope.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "a981abf1de12b35059d0c4b736c2479988ecae59": {
+  "date": "2026-11-02",
+  "title": "fix: handle longlong arrays on Linux and macOS correctly (#4589)",
+  "tests": [
+   "tests/test_dtype/test_npy/test_int.py"
+  ],
+  "regressions": {},
+  "ran": 273,
+  "probed": {
+   "2026-11-01": "did not run",
+   "2026-10-26": "did not run",
+   "2026-09-30": "did not run",
+   "2026-08-06": "did not run"
+  },
+  "repaired": [
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_int::TestInt64::test_check_dtype_valid[int64-2]",
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_int::TestInt64::test_from_dtype_roundtrip[int64-2]",
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_int::TestUInt64::test_check_dtype_valid[uint64-2]",
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_int::TestUInt64::test_from_dtype_roundtrip[uint64-2]"
+  ]
+ },
+ "9e44021a8ac48b05eb7273740f04806502502778": {
+  "date": "2026-11-02",
+  "title": "docs(zarr-metadata): document every public object (#4590)",
+  "tests": [
+   "packages/zarr-metadata/tests/test_api_docs.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "c5039b9c0906335e921470b2b918739fb02ab17a": {
+  "date": "2026-11-01",
+  "title": "feat(zarr-metadata): re-export each v3 extension package's submodule names (#4588)",
+  "tests": [
+   "packages/zarr-metadata/tests/test_public_api.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "7e819654d49932e38f6aefb5d449cbdc4a08dc58": {
+  "date": "2026-11-01",
+  "title": "fix(codecs): reshape flattened numcodecs filter output on encode (#4560)",
+  "tests": [
+   "tests/test_codecs/test_numcodecs.py"
+  ],
+  "regressions": {},
+  "ran": 96,
+  "probed": {
+   "2026-10-29": "failed",
+   "2026-10-26": "failed",
+   "2026-09-29": "failed",
+   "2026-08-03": "failed"
+  },
+  "repaired": [
+   "tests/test_codecs/test_numcodecs.py::test_generic_filter_flattened_output_reshaped"
+  ]
+ },
+ "be4d9d4316fb81b259efede10dcf2967433fc317": {
+  "date": "2026-11-01",
+  "title": "chore(deps): bump `cast-value.rs` (#4584)",
+  "tests": [
+   "tests/test_codecs/test_cast_value.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "probed": {},
+  "repaired": []
+ },
+ "01fa6d98b3fe16101bee1c5c1663c0a728a6722d": {
+  "date": "2026-10-31",
+  "title": "feat: URL pipeline core \u2014 URLPipeline objects, adapter ABC and registry (#4192)",
+  "tests": [
+   "tests/test_url_pipeline/test_open_path.py",
+   "tests/test_url_pipeline/test_parser.py",
+   "tests/test_url_pipeline/test_pipeline_object.py",
+   "tests/test_url_pipeline/test_resolver.py",
+   "tests/test_url_pipeline/test_spec_examples.py"
+  ],
+  "regressions": {},
+  "ran": 510,
+  "probed": {},
+  "repaired": []
+ },
+ "c1aba10f054954f873f793433e68b22df7f9e412": {
+  "date": "2026-10-29",
+  "title": "fix(zarr-metadata)!: locate every problem in the input and align the v2 readers with v3 (#4574)",
+  "tests": [
+   "packages/zarr-metadata/tests/model/test_array.py",
+   "packages/zarr-metadata/tests/model/test_construction.py",
+   "packages/zarr-metadata/tests/model/test_group.py",
+   "packages/zarr-metadata/tests/model/test_pair_v2.py",
+   "packages/zarr-metadata/tests/model/test_problem_invariants.py",
+   "packages/zarr-metadata/tests/model/test_read_array_metadata_v2.py",
+   "packages/zarr-metadata/tests/model/test_read_node_metadata_v2.py",
+   "packages/zarr-metadata/tests/model/test_repair.py",
+   "packages/zarr-metadata/tests/model/test_store_json.py",
+   "packages/zarr-metadata/tests/model/test_v2_scope_reads.py",
+   "packages/zarr-metadata/tests/test_typed_json.py",
+   "packages/zarr-metadata/tests/v2/test_data_types.py",
+   "packages/zarr-metadata/tests/v2/test_kinds.py",
+   "packages/zarr-metadata/tests/v3/test_pipelines.py",
+   "packages/zarr-metadata/tests/v3/test_rule_locations.py",
+   "packages/zarr-metadata/tests/v3/test_sharding.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "0b053b2b707b69588544cd1453ab90173f7d475e": {
+  "date": "2026-10-29",
+  "title": "fix(dtype): write the generic time unit in brackets in Zarr format 2 metadata (#4581)",
+  "tests": [
+   "tests/test_dtype/test_npy/test_time.py",
+   "tests/test_dtype/test_wrapper.py"
+  ],
+  "regressions": {},
+  "ran": 940,
+  "probed": {
+   "2026-10-27": "did not run",
+   "2026-10-20": "did not run",
+   "2026-09-26": "did not run",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_time::TestDateTime64::test_from_json_alias_v2[({'name': '<M8', 'object_codec_id': None}, {'name': '<M8[generic]', 'object_codec_id': None})]",
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_time::TestDateTime64::test_from_json_alias_v2[({'name': '>M8', 'object_codec_id': None}, {'name': '>M8[generic]', 'object_codec_id': None})]",
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_time::TestDateTime64::test_from_json_roundtrip_v2[{'name': '<M8[generic]', 'object_codec_id': None}]",
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_time::TestDateTime64::test_from_json_roundtrip_v2[{'name': '>M8[generic]', 'object_codec_id': None}]",
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_time::TestTimeDelta64::test_from_json_alias_v2[({'name': '<m8', 'object_codec_id': None}, {'name': '<m8[generic]', 'object_codec_id': None})]",
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_time::TestTimeDelta64::test_from_json_alias_v2[({'name': '>m8', 'object_codec_id': None}, {'name': '>m8[generic]', 'object_codec_id': None})]",
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_time::TestTimeDelta64::test_from_json_roundtrip_v2[{'name': '<m8[generic]', 'object_codec_id': None}]",
+   "tests/test_dtype/test_wrapper.py::tests::test_dtype::test_npy::test_time::TestTimeDelta64::test_from_json_roundtrip_v2[{'name': '>m8[generic]', 'object_codec_id': None}]"
+  ]
+ },
+ "74bb047be5970fb3f4796289ef6e78e22a28b316": {
+  "date": "2026-10-29",
+  "title": "fix(api): drop unreachable scalar branch in save_array (#4554)",
+  "tests": [
+   "tests/test_api.py"
+  ],
+  "regressions": {},
+  "ran": 589,
+  "probed": {},
+  "repaired": []
+ },
+ "9b7b93b8e6ef1b84c0da6b83d987844e57dff7b3": {
+  "date": "2026-10-26",
+  "title": "feat: require opt-in to read data encoded with the pickle codec (#4465)",
+  "tests": [
+   "tests/test_config.py",
+   "tests/test_v2.py"
+  ],
+  "regressions": {},
+  "ran": 72,
+  "probed": {},
+  "repaired": []
+ },
+ "e376acebe81f53c915eac2c4327ce8466b788edc": {
+  "date": "2026-10-26",
+  "title": "fix(api): apply config when open_array opens an existing array (#4408)",
+  "tests": [
+   "tests/test_api.py"
+  ],
+  "regressions": {},
+  "ran": 588,
+  "probed": {
+   "2026-10-21": "failed",
+   "2026-10-09": "failed",
+   "2026-09-25": "failed",
+   "2026-07-28": "failed"
+  },
+  "repaired": [
+   "tests/test_api.py::test_open_array_config[config1-expected1-open-shape-True-2]",
+   "tests/test_api.py::test_open_array_config[config1-expected1-open-shape-True-3]",
+   "tests/test_api.py::test_open_array_config[config1-expected1-open_array-async-True-2]",
+   "tests/test_api.py::test_open_array_config[config1-expected1-open_array-async-True-3]",
+   "tests/test_api.py::test_open_array_config[config1-expected1-open_array-sync-True-2]",
+   "tests/test_api.py::test_open_array_config[config1-expected1-open_array-sync-True-3]",
+   "tests/test_api.py::test_open_array_config[config2-expected2-open-shape-True-2]",
+   "tests/test_api.py::test_open_array_config[config2-expected2-open-shape-True-3]",
+   "tests/test_api.py::test_open_array_config[config2-expected2-open_array-async-True-2]",
+   "tests/test_api.py::test_open_array_config[config2-expected2-open_array-async-True-3]",
+   "tests/test_api.py::test_open_array_config[config2-expected2-open_array-sync-True-2]",
+   "tests/test_api.py::test_open_array_config[config2-expected2-open_array-sync-True-3]",
+   "tests/test_api.py::test_open_array_config[config3-expected3-open-shape-True-2]",
+   "tests/test_api.py::test_open_array_config[config3-expected3-open-shape-True-3]",
+   "tests/test_api.py::test_open_array_config[config3-expected3-open_array-async-True-2]",
+   "tests/test_api.py::test_open_array_config[config3-expected3-open_array-async-True-3]",
+   "tests/test_api.py::test_open_array_config[config3-expected3-open_array-sync-True-2]",
+   "tests/test_api.py::test_open_array_config[config3-expected3-open_array-sync-True-3]",
+   "tests/test_api.py::test_open_array_invalid_config_value[True]",
+   "tests/test_api.py::test_open_array_unknown_config_key[True]",
+   "tests/test_api.py::test_open_group_with_config[False]",
+   "tests/test_api.py::test_open_group_with_config[True]",
+   "tests/test_api.py::test_overwrite_invalid_keyword_keeps_existing_node[open-group]"
+  ]
+ },
+ "a429d16429888aa2b9f2ca3b8adfa8c4781d6036": {
+  "date": "2026-10-26",
+  "title": "fix(storage): open ZipStore archive on first use from every method and reopen it without truncating (#4450)",
+  "tests": [
+   "tests/test_store/test_zip.py"
+  ],
+  "regressions": {},
+  "ran": 146,
+  "probed": {
+   "2026-10-21": "failed",
+   "2026-10-08": "failed",
+   "2026-09-25": "failed",
+   "2026-07-27": "failed"
+  },
+  "repaired": [
+   "tests/test_store/test_zip.py::TestZipStore::test_clear_exclusive_mode_keeps_existing_file",
+   "tests/test_store/test_zip.py::TestZipStore::test_clear_read_mode_writable_store[archive]",
+   "tests/test_store/test_zip.py::TestZipStore::test_clear_read_mode_writable_store[missing]",
+   "tests/test_store/test_zip.py::TestZipStore::test_clear_replaces_damaged_file[close_failed-missing]",
+   "tests/test_store/test_zip.py::TestZipStore::test_clear_replaces_damaged_file[closed-missing]",
+   "tests/test_store/test_zip.py::TestZipStore::test_close_blocks_concurrent_reopen",
+   "tests/test_store/test_zip.py::TestZipStore::test_failed_clear_keeps_failed_close_guard",
+   "tests/test_store/test_zip.py::TestZipStore::test_failed_clear_leaves_store_closed",
+   "tests/test_store/test_zip.py::TestZipStore::test_failed_close_blocks_reopen[KeyboardInterrupt]",
+   "tests/test_store/test_zip.py::TestZipStore::test_failed_close_blocks_reopen[OSError]",
+   "tests/test_store/test_zip.py::TestZipStore::test_first_use_waits_for_lock[ensure_open]",
+   "tests/test_store/test_zip.py::TestZipStore::test_first_use_waits_for_lock[list_dir]",
+   "tests/test_store/test_zip.py::TestZipStore::test_methods_open_store_on_first_use[clear]",
+   "tests/test_store/test_zip.py::TestZipStore::test_methods_open_store_on_first_use[get]",
+   "tests/test_store/test_zip.py::TestZipStore::test_methods_open_store_on_first_use[get_partial_values]",
+   "tests/test_store/test_zip.py::TestZipStore::test_methods_open_store_on_first_use[set_if_not_exists]",
+   "tests/test_store/test_zip.py::TestZipStore::test_methods_open_store_on_first_use[set_if_not_exists_existing]",
+   "tests/test_store/test_zip.py::TestZipStore::test_move_blocks_concurrent_reopen",
+   "tests/test_store/test_zip.py::TestZipStore::test_move_exclusive_mode_keeps_existing_file",
+   "tests/test_store/test_zip.py::TestZipStore::test_reopen_keeps_entries[move-w]",
+   "tests/test_store/test_zip.py::TestZipStore::test_reopen_keeps_entries[move-x]",
+   "tests/test_store/test_zip.py::TestZipStore::test_reopen_keeps_entries[pickle-w]",
+   "tests/test_store/test_zip.py::TestZipStore::test_reopen_keeps_entries[pickle-x]",
+   "tests/test_store/test_zip.py::TestZipStore::test_reopen_keeps_entries[use_after_close-w]",
+   "tests/test_store/test_zip.py::TestZipStore::test_reopen_keeps_entries[use_after_close-x]",
+   "tests/test_store/test_zip.py::TestZipStore::test_unpickle_state_from_older_release[a]",
+   "tests/test_store/test_zip.py::TestZipStore::test_unpickle_state_from_older_release[r]",
+   "tests/test_store/test_zip.py::TestZipStore::test_unused_copy_of_open_writer_does_not_write",
+   "tests/test_store/test_zip.py::TestZipStore::test_used_copy_of_open_writer_raises",
+   "tests/test_store/test_zip.py::TestZipStoreFileObj::test_unseekable_reuse_after_close_raises",
+   "tests/test_store/test_zip.py::TestZipStoreFileObj::test_write_after_close_keeps_entries",
+   "tests/test_store/test_zip.py::TestZipStoreFileObj::test_write_only_reuse_after_close_raises"
+  ]
+ },
+ "e210f9245faa716248d8f0d698aef4e12bf68507": {
+  "date": "2026-10-26",
+  "title": "fix(storage): pickle the zarr.storage module by name (#4557)",
+  "tests": [
+   "tests/test_store/test_core.py"
+  ],
+  "regressions": {},
+  "ran": 91,
+  "probed": {
+   "2026-10-17": "failed",
+   "2026-10-06": "failed",
+   "2026-09-24": "failed",
+   "2026-07-22": "failed"
+  },
+  "repaired": [
+   "tests/test_store/test_core.py::test_storage_module_pickles_by_name"
+  ]
+ },
+ "65994778a0cd7af1c737fc527b5d1a08cd51ac53": {
+  "date": "2026-10-09",
+  "title": "fix: reset the codec-pipeline thread pool after fork (#4483)",
+  "tests": [
+   "tests/test_array.py"
+  ],
+  "regressions": {},
+  "ran": 3165,
+  "probed": {
+   "2026-10-09": "failed",
+   "2026-10-01": "failed",
+   "2026-09-23": "failed",
+   "2026-07-13": "did not run"
+  },
+  "repaired": [
+   "tests/test_array.py::test_multiprocessing_fork_codec_pipeline_pool[local]"
+  ]
+ },
+ "df4a016d0a54d6dacabfce99d6c048411930eac1": {
+  "date": "2026-10-09",
+  "title": "fix: bound memory used by resize chunk cleanup (#4344)",
+  "tests": [
+   "tests/test_array.py",
+   "tests/test_common.py",
+   "tests/test_resize.py"
+  ],
+  "regressions": {},
+  "ran": 3308,
+  "probed": {},
+  "repaired": []
+ },
+ "3d1a839757e1570ff8df546ddda807e09ddddbf4": {
+  "date": "2026-10-09",
+  "title": "fix: zero default scalar for bytes fields in structured dtypes (#4495)",
+  "tests": [
+   "tests/test_dtype/test_npy/test_structured.py"
+  ],
+  "regressions": {},
+  "ran": 59,
+  "probed": {
+   "2026-10-03": "failed",
+   "2026-09-28": "failed",
+   "2026-09-16": "failed",
+   "2026-07-08": "failed"
+  },
+  "repaired": [
+   "tests/test_dtype/test_npy/test_structured.py::test_default_scalar_bytes_field_is_zero[S4]",
+   "tests/test_dtype/test_npy/test_structured.py::test_default_scalar_bytes_field_is_zero[V4]"
+  ]
  }
 }

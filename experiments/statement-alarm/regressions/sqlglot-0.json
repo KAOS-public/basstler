@@ -463,5 +463,543 @@
   "repaired": [
    "tests/dialects/test_clickhouse.py::TestClickhouse::test_clickhouse"
   ]
+ },
+ "1ff6e96406f395fd8b9ef6b4b86b8d9f18bf05c8": {
+  "date": "2026-12-02",
+  "title": "fix(mysql): infer integer literal types by value for MySQL, Doris, SingleStore, and StarRocks (#9422)",
+  "tests": [
+   "tests/dialects/test_doris.py",
+   "tests/dialects/test_singlestore.py",
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 234,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-12-01": "failed",
+   "2026-11-26": "failed",
+   "2026-11-17": "failed",
+   "2026-10-26": "failed",
+   "2026-08-05": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_doris",
+   "tests/dialects/test_singlestore.py::TestSingleStore::test_singlestore",
+   "tests/test_optimizer.py::TestOptimizer::test_mysql_family_integer_overflow"
+  ]
+ },
+ "1f6b51a1b8ac9313a9c4ee68cdc76a93b5686165": {
+  "date": "2026-12-02",
+  "title": "fix(postgres): generate STRUCT as ROW (#9469)",
+  "tests": [
+   "tests/dialects/test_postgres.py",
+   "tests/dialects/test_redshift.py"
+  ],
+  "regressions": {},
+  "ran": 83,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-25": "failed",
+   "2026-11-17": "failed",
+   "2026-10-26": "failed",
+   "2026-08-04": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_struct",
+   "tests/dialects/test_redshift.py::TestRedshift::test_struct"
+  ]
+ },
+ "b98a2181914444bbce884c2a022a4c08c98c26ea": {
+  "date": "2026-12-01",
+  "title": "fix(clickhouse): normalize dateDiff unit aliases (#9463)",
+  "tests": [
+   "tests/dialects/test_clickhouse.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-25": "failed",
+   "2026-11-17": "failed",
+   "2026-10-26": "failed",
+   "2026-08-04": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_date_diff_units"
+  ]
+ },
+ "13dad3369591ae8ca79fc65c36cd4fd98785f0e0": {
+  "date": "2026-12-01",
+  "title": "feat(presto): parse SHOW statements (#9460)",
+  "tests": [
+   "tests/dialects/test_presto.py",
+   "tests/dialects/test_trino.py"
+  ],
+  "regressions": {},
+  "ran": 58,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-25": "failed",
+   "2026-11-16": "failed",
+   "2026-10-26": "failed",
+   "2026-08-03": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_presto.py::TestPresto::test_show",
+   "tests/dialects/test_trino.py::TestTrino::test_show"
+  ]
+ },
+ "861fff4640c39c8a6acd19a9d27c1ea8923c9ceb": {
+  "date": "2026-12-01",
+  "title": "fix(doris): support lambdas in ARRAY_FIRST and ARRAY_LAST",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 23,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "failed",
+   "2026-10-25": "failed",
+   "2026-08-03": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_array_first_last"
+  ]
+ },
+ "fa58bbfa96c8d8b8f0770c3a8753fbb78365327c": {
+  "date": "2026-12-01",
+  "title": "fix(postgres): count week boundaries in BigQuery DATE_DIFF (#9449)",
+  "tests": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "failed",
+   "2026-10-26": "failed",
+   "2026-08-03": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_week"
+  ]
+ },
+ "9aa833586b23d6b8fcae8ef47afc97933082fe01": {
+  "date": "2026-12-01",
+  "title": "fix(optimizer): annotate APPROX_QUANTILE by its input type for DuckDB (#9418)",
+  "tests": [
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 79,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-27": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "failed",
+   "2026-10-23": "failed",
+   "2026-08-01": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_approx_percentile"
+  ]
+ },
+ "3ef895e9c92cdac4f2d7ab0dce3d592707d6369b": {
+  "date": "2026-12-01",
+  "title": "fix(doris): preserve fractional seconds in timestamp literals",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-27": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "failed",
+   "2026-10-23": "failed",
+   "2026-07-31": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_time"
+  ]
+ },
+ "1dfe289b9c5d662321fc1adb45fcb2f3ec76e1df": {
+  "date": "2026-12-01",
+  "title": "fix(doris): parse and generate variadic MAP constructors",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-26": "failed",
+   "2026-11-24": "failed",
+   "2026-11-16": "failed",
+   "2026-10-23": "failed",
+   "2026-07-31": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_map_constructor"
+  ]
+ },
+ "cce8bd3bf7a884428b0df9402f57427bb3b09e71": {
+  "date": "2026-11-30",
+  "title": "fix(hive): infer integer literal types by value in Hive and Spark [CODEX] (#9398)",
+  "tests": [
+   "tests/dialects/test_spark.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-26": "failed",
+   "2026-11-23": "failed",
+   "2026-11-16": "failed",
+   "2026-10-22": "failed",
+   "2026-07-30": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_spark.py::TestSpark::test_spark"
+  ]
+ },
+ "ed5b9f9b42c7ee7005da86dc8e34cff1387f23d5": {
+  "date": "2026-11-30",
+  "title": "fix(postgres): preserve the <=> extension operator (#9417)",
+  "tests": [
+   "tests/dialects/test_dialect.py",
+   "tests/dialects/test_duckdb.py",
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 249,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-26": "failed",
+   "2026-11-23": "failed",
+   "2026-11-16": "failed",
+   "2026-10-22": "failed",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_nullsafe_eq",
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_duckdb",
+   "tests/dialects/test_postgres.py::TestPostgres::test_extension_distance_operator"
+  ]
+ },
+ "70a5027e8637e28225577260e2f532da9c9821f2": {
+  "date": "2026-11-27",
+  "title": "fix(doris): rewrite filters on ordinary aggregates (#9400)",
+  "tests": [
+   "tests/dialects/test_dialect.py",
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 133,
+  "probed": {
+   "2026-11-26": "failed",
+   "2026-11-25": "failed",
+   "2026-11-20": "failed",
+   "2026-11-16": "failed",
+   "2026-10-22": "failed",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_filter",
+   "tests/dialects/test_doris.py::TestDoris::test_aggregate_filter"
+  ]
+ },
+ "f0c46bb219badeabfd0c31dfbd457973d67ffac5": {
+  "date": "2026-11-27",
+  "title": "fix(clickhouse): parse ARRAY JOIN operands as expressions (#9397)",
+  "tests": [
+   "tests/dialects/test_clickhouse.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "probed": {
+   "2026-11-26": "failed",
+   "2026-11-25": "failed",
+   "2026-11-20": "failed",
+   "2026-11-16": "failed",
+   "2026-10-21": "failed",
+   "2026-07-29": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_array_join"
+  ]
+ },
+ "c32d7e36c6d36caf17dd85e25675affff33568eb": {
+  "date": "2026-11-26",
+  "title": "fix(databricks): distinguish CURRENT_PATH from column references (#9374)",
+  "tests": [
+   "tests/dialects/test_databricks.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "probed": {
+   "2026-11-26": "failed",
+   "2026-11-25": "failed",
+   "2026-11-20": "failed",
+   "2026-11-13": "failed",
+   "2026-10-21": "failed",
+   "2026-07-28": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_databricks.py::TestDatabricks::test_current_path"
+  ]
+ },
+ "0c79658d34b54ae7614472d4287d610d7fb052cd": {
+  "date": "2026-11-26",
+  "title": "fix(doris): support array value constructors (#9379)",
+  "tests": [
+   "tests/dialects/test_doris.py",
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 69,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-20": "failed",
+   "2026-11-13": "failed",
+   "2026-10-21": "failed",
+   "2026-07-28": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_array_constructor"
+  ]
+ },
+ "8da47dc5cad9aaae0377226de38d52e0fd364e6d": {
+  "date": "2026-11-25",
+  "title": "fix(duckdb): preserve day-of-week numbering across dialects (#9365)",
+  "tests": [
+   "tests/dialects/test_clickhouse.py",
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 122,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-19": "failed",
+   "2026-11-13": "failed",
+   "2026-10-21": "failed",
+   "2026-07-27": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_clickhouse",
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_dayofweek"
+  ]
+ },
+ "b152853448e6cf62b6d177b4bb124f08c511ee0f": {
+  "date": "2026-11-25",
+  "title": "fix(duckdb): preserve aliases and comments in UNNEST offset rewrites (#9359)",
+  "tests": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-24": "failed",
+   "2026-11-19": "failed",
+   "2026-11-13": "failed",
+   "2026-10-20": "failed",
+   "2026-07-27": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_unnest_with_offset"
+  ]
+ },
+ "438adbf2dc362e8e0ede98b781add47725ad5aad": {
+  "date": "2026-11-25",
+  "title": "fix(doris): support LARGEINT, IPV4, and IPV6 types (#9360)",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-23": "failed",
+   "2026-11-19": "failed",
+   "2026-11-13": "failed",
+   "2026-10-20": "failed",
+   "2026-07-27": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_identity"
+  ]
+ },
+ "5e405bbef15c96f2e1befff06eb6abe64a4683d3": {
+  "date": "2026-11-25",
+  "title": "fix(trino): parse and generate bare CURRENT_SCHEMA (#9356)",
+  "tests": [
+   "tests/dialects/test_trino.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-23": "failed",
+   "2026-11-19": "failed",
+   "2026-11-13": "failed",
+   "2026-10-20": "failed",
+   "2026-07-24": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_trino.py::TestTrino::test_current_schema"
+  ]
+ },
+ "324cdefc4abf291f997c8b241f40c0f5444896a5": {
+  "date": "2026-11-24",
+  "title": "fix(trino): preserve trailing comments on EXECUTE commands (#9346)",
+  "tests": [
+   "tests/dialects/test_trino.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-23": "failed",
+   "2026-11-19": "failed",
+   "2026-11-12": "failed",
+   "2026-10-19": "failed",
+   "2026-07-24": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_trino.py::TestTrino::test_execute_command_comments"
+  ]
+ },
+ "b39bf8268faf4752d0a95b5e474c596a933ea333": {
+  "date": "2026-11-24",
+  "title": "fix(snowflake): keep ALTER SESSION parameters unquoted (#9337)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 118,
+  "probed": {
+   "2026-11-23": "failed",
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-12": "failed",
+   "2026-10-19": "failed",
+   "2026-07-23": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_alter_session"
+  ]
+ },
+ "8c054a7a83fd4ca68bd9578b55eabb0ba1c0fd0b": {
+  "date": "2026-11-24",
+  "title": "fix(bigquery): add and subtract WEEK and longer units on a TIMESTAMP through DATETIME (#9334)",
+  "tests": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "probed": {
+   "2026-11-23": "failed",
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-12": "failed",
+   "2026-10-17": "failed",
+   "2026-07-22": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_date_add_timestamp"
+  ]
+ },
+ "7ca4a44abee05c1a9f679fa36313eeaf84c79e9c": {
+  "date": "2026-11-24",
+  "title": "fix(optimizer): dialect-aware integer literal typing for trino + presto + athena (#9278)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 173,
+  "probed": {
+   "2026-11-23": "failed",
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-12": "failed",
+   "2026-10-17": "failed",
+   "2026-07-22": "did not run"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_typeddiv_annotation"
+  ]
+ },
+ "d3a2eafd171021d269e06b5f7a370451d6e9f04c": {
+  "date": "2026-11-23",
+  "title": "fix(expressions): preserve grouping in Python binary operators (#9330)",
+  "tests": [
+   "tests/dialects/test_snowflake.py",
+   "tests/test_build.py"
+  ],
+  "regressions": {},
+  "ran": 119,
+  "probed": {
+   "2026-11-23": "failed",
+   "2026-11-20": "failed",
+   "2026-11-18": "failed",
+   "2026-11-12": "failed",
+   "2026-10-16": "failed",
+   "2026-07-21": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_regexp_functions",
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_snowflake",
+   "tests/test_build.py::TestBuild::test_build"
+  ]
+ },
+ "7698324083ea8087d9e27976aa43dd23da7e5066": {
+  "date": "2026-11-23",
+  "title": "fix(snowflake): preserve UNNEST offset column references (#9324)",
+  "tests": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "regressions": {},
+  "ran": 73,
+  "probed": {
+   "2026-11-23": "failed",
+   "2026-11-20": "failed",
+   "2026-11-18": "failed",
+   "2026-11-11": "failed",
+   "2026-10-16": "failed",
+   "2026-07-21": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_unnest_with_offset"
+  ]
+ },
+ "5c0943b65871f471cf78163a2614c8ad7174f582": {
+  "date": "2026-11-23",
+  "title": "fix(sqlite): clamp calendar intervals at month end [CODEX] (#9316)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 54,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-17": "failed",
+   "2026-11-11": "failed",
+   "2026-10-15": "failed",
+   "2026-07-20": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_month_end_interval_before_sqlite_3_46",
+   "tests/dialects/test_sqlite.py::TestSQLite::test_sqlite"
+  ]
  }
 }

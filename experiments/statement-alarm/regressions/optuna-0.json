@@ -1,0 +1,69 @@
+{
+ "9fa7c90e431008144a828c90b4e09c5a347df06e": {
+  "date": "2026-12-11",
+  "title": "Merge pull request #6998 from feiiiiii5/fix/qmc-stepped-float",
+  "tests": [
+   "tests/samplers_tests/test_qmc.py",
+   "tests/test_transform.py"
+  ],
+  "regressions": {},
+  "ran": 170,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-10-28": "failed",
+   "2026-09-09": "failed",
+   "2026-04-21": "failed"
+  },
+  "repaired": [
+   "tests/samplers_tests/test_qmc.py::test_sample_relative_float_with_step_balanced[16]",
+   "tests/samplers_tests/test_qmc.py::test_sample_relative_float_with_step_balanced[4]",
+   "tests/test_transform.py::test_untransform_stepped_float_uses_exact_midpoint[0.125-0.25]"
+  ]
+ },
+ "e583059181589cc5141996c9eb1ff4aca2fb9a31": {
+  "date": "2026-11-13",
+  "title": "Merge pull request #6933 from AryanRG/fix/ga-sampler-pickle-state",
+  "tests": [
+   "tests/samplers_tests/test_samplers.py"
+  ],
+  "regressions": {
+   "0d05a967362d22414d759b3e3f382f2d883d948b": {
+    "date": "2026-09-25",
+    "title": "Merge pull request #6819 from yen-0/feature/nsgaii-speadup",
+    "tests": [
+     "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIIISampler-0]",
+     "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIIISampler-169208]",
+     "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIISampler-0]",
+     "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIISampler-169208]"
+    ],
+    "same failure": true,
+    "message": "TypeError: cannot pickle '_thread.lock' object",
+    "message at the change": "TypeError: cannot pickle '_thread.lock' object"
+   }
+  },
+  "ran": 1058,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-10-21": "failed",
+   "2026-08-27": "passed"
+  },
+  "repaired": [
+   "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIIISampler-0]",
+   "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIIISampler-169208]",
+   "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIISampler-0]",
+   "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIISampler-169208]"
+  ]
+ },
+ "ada3351fa2c825b1c189568ae8abc2c052214951": {
+  "date": "2026-11-12",
+  "title": "Merge pull request #6964 from anticipate218/fix/reject-negative-trial-numbers",
+  "tests": [
+   "tests/storages_tests/test_storages.py",
+   "tests/study_tests/test_study.py"
+  ],
+  "regressions": {},
+  "ran": 1145,
+  "probed": {},
+  "repaired": []
+ }
+}

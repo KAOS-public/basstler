@@ -1307,5 +1307,389 @@
   "ran": 1,
   "probed": {},
   "repaired": []
+ },
+ "75f59d12cc6c9ad18fbfd13a5737479479632a11": {
+  "date": "2026-11-15",
+  "title": "fix(config): reject unknown encodings with a clean config error (#9163)",
+  "tests": [
+   "test/cli/commands_test.py",
+   "test/core/config/validate_test.py"
+  ],
+  "regressions": {},
+  "ran": 375,
+  "probed": {},
+  "repaired": []
+ },
+ "594de31a432a88b8a18d3377a1396d27fb6e302e": {
+  "date": "2026-11-14",
+  "title": "feat: warm worker runner for persistent parallel templating (#8873)",
+  "tests": [
+   "test/core/linter/warm_worker_test.py"
+  ],
+  "regressions": {},
+  "ran": 67,
+  "probed": {},
+  "repaired": []
+ },
+ "56a22f93ae8e54b3095baeae56d740b668c53d3a": {
+  "date": "2026-11-14",
+  "title": "Fix LT01 silently skipping files with templated whitespace (#9077)",
+  "tests": [
+   "test/utils/reflow/respace_test.py"
+  ],
+  "regressions": {},
+  "ran": 95,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-11-11": "failed",
+   "2026-11-04": "failed",
+   "2026-10-18": "did not run",
+   "2026-07-16": "did not run"
+  },
+  "repaired": [
+   "test/utils/reflow/respace_test.py::test_reflow__process_spacing_equal_whitespace_kept_by_identity"
+  ]
+ },
+ "a43f9f197494256650a38d35c01179a8523996bd": {
+  "date": "2026-11-14",
+  "title": "fix(cli): normalize GitLab report paths relative to the working directory (#9080)",
+  "tests": [
+   "test/cli/commands_test.py"
+  ],
+  "regressions": {},
+  "ran": 299,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-04": "failed",
+   "2026-10-18": "failed",
+   "2026-07-15": "failed"
+  },
+  "repaired": [
+   "test/cli/commands_test.py::test__cli__command_lint_gitlab_cross_drive_path[False]",
+   "test/cli/commands_test.py::test__cli__command_lint_gitlab_cross_drive_path[True]",
+   "test/cli/commands_test.py::test__cli__command_lint_gitlab_relative_paths[False-absolute]",
+   "test/cli/commands_test.py::test__cli__command_lint_gitlab_relative_paths[False-file]",
+   "test/cli/commands_test.py::test__cli__command_lint_gitlab_relative_paths[False-omitted]",
+   "test/cli/commands_test.py::test__cli__command_lint_gitlab_relative_paths[True-absolute]",
+   "test/cli/commands_test.py::test__cli__command_lint_gitlab_relative_paths[True-file]",
+   "test/cli/commands_test.py::test__cli__command_lint_gitlab_relative_paths[True-omitted]"
+  ]
+ },
+ "fbf351eba2184f1db8bd5f9c7653c04eae3f75db": {
+  "date": "2026-11-14",
+  "title": "fix(cli): report skipped input in render instead of crashing (#9066)",
+  "tests": [
+   "test/cli/commands_test.py"
+  ],
+  "regressions": {},
+  "ran": 284,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-04": "failed",
+   "2026-10-18": "failed",
+   "2026-07-15": "failed"
+  },
+  "repaired": [
+   "test/cli/commands_test.py::test__cli__command_render_byte_limit_skip_fail_file_config",
+   "test/cli/commands_test.py::test__cli__command_render_char_limit_skip",
+   "test/cli/commands_test.py::test__cli__command_render_char_limit_skip_fail",
+   "test/cli/commands_test.py::test__cli__command_render_char_limit_skip_fail_file_config",
+   "test/cli/commands_test.py::test__cli__command_render_char_limit_skip_fail_inline_config",
+   "test/cli/commands_test.py::test__cli__command_render_large_file_skip",
+   "test/cli/commands_test.py::test__cli__command_render_large_file_skip_fail"
+  ]
+ },
+ "a56611a39fb752a1d112c503a09c5dae5b5762fc": {
+  "date": "2026-11-14",
+  "title": "fix(ansi): add FORMATS and POLICIES unreserved keywords for access schema plural object grammar (#8900)",
+  "tests": [
+   "test/core/parser/rust_parser_test.py"
+  ],
+  "regressions": {},
+  "ran": 60,
+  "probed": {},
+  "repaired": []
+ },
+ "83b93c041b28703607de351b018ad50434b08eb5": {
+  "date": "2026-11-11",
+  "title": "Add dbt YAML conversion helpers to the Jinja templater (#9010)",
+  "tests": [
+   "test/core/templaters/builtins_test.py",
+   "test/core/templaters/jinja_test.py"
+  ],
+  "regressions": {},
+  "ran": 242,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-09": "failed",
+   "2026-11-03": "failed",
+   "2026-10-18": "failed",
+   "2026-07-14": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml[- 1\\n- true\\n- null\\n- caf\\xe9-expected1]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml[-None]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml[1.5-1.5]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml[42-42]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml[columns: [a, b]-expected0]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml[false-False]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml[hello-hello]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml[null-None]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml_default[42]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml_default[None]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml_default[a: 1\\n---\\nb: 2]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml_default[columns: []",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml_default[value4]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml_default[value5]",
+   "test/core/templaters/builtins_test.py::test_dbt_fromyaml_safe_loader",
+   "test/core/templaters/builtins_test.py::test_dbt_toyaml_default",
+   "test/core/templaters/builtins_test.py::test_dbt_toyaml_sort_keys",
+   "test/core/templaters/builtins_test.py::test_dbt_yaml_roundtrip[1.5]",
+   "test/core/templaters/builtins_test.py::test_dbt_yaml_roundtrip[42]",
+   "test/core/templaters/builtins_test.py::test_dbt_yaml_roundtrip[False]",
+   "test/core/templaters/builtins_test.py::test_dbt_yaml_roundtrip[None]",
+   "test/core/templaters/builtins_test.py::test_dbt_yaml_roundtrip[hello]",
+   "test/core/templaters/builtins_test.py::test_dbt_yaml_roundtrip[value0]",
+   "test/core/templaters/builtins_test.py::test_dbt_yaml_roundtrip[value1]",
+   "test/core/templaters/builtins_test.py::test_dbt_yaml_uncalled[fromyaml]",
+   "test/core/templaters/builtins_test.py::test_dbt_yaml_uncalled[toyaml]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_conversion_enabled[True]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_yaml[SELECT '{{ toyaml({'b': 2, 'a': 1}, sort_keys=True) | trim }}'-SELECT 'a: 1\\nb: 2']",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_yaml[SELECT {{ fromyaml('[invalid', default=[1]) | join(', ') }}-SELECT 1]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_yaml[SELECT {{ fromyaml(toyaml([1, 2])) | join(', ') }}-SELECT 1, 2]",
+   "test/core/templaters/jinja_test.py::test__templater_jinja_dbt_yaml[{% set columns = fromyaml('- a\\\\n- b') %}SELECT {{ columns | join(', ') }} FROM my_table-SELECT a, b FROM my_table]"
+  ]
+ },
+ "44c1c108e07cf3bdbf8c7083bd2d4d4cfc3564a9": {
+  "date": "2026-11-11",
+  "title": "fix(core): report invalid large-file skip limits as user errors (#9070)",
+  "tests": [
+   "test/cli/commands_test.py",
+   "test/core/linter/linter_test.py"
+  ],
+  "regressions": {},
+  "ran": 373,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-09": "failed",
+   "2026-11-03": "failed",
+   "2026-10-18": "failed",
+   "2026-07-14": "did not run"
+  },
+  "repaired": [
+   "test/cli/commands_test.py::test__cli__command_invalid_large_file_skip_limit[large_file_skip_byte_limit = 1e999\\n]",
+   "test/cli/commands_test.py::test__cli__command_invalid_large_file_skip_limit[large_file_skip_byte_limit = \\n]",
+   "test/cli/commands_test.py::test__cli__command_invalid_large_file_skip_limit[large_file_skip_byte_limit = abc\\n]",
+   "test/cli/commands_test.py::test__cli__command_invalid_large_file_skip_limit[large_file_skip_char_limit = 1e999\\n]",
+   "test/cli/commands_test.py::test__cli__command_invalid_large_file_skip_limit[large_file_skip_char_limit = \\n]",
+   "test/cli/commands_test.py::test__cli__command_invalid_large_file_skip_limit[large_file_skip_char_limit = abc\\n]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_byte_limit__invalid_raises_user_error[20,000]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_byte_limit__invalid_raises_user_error[None]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_byte_limit__invalid_raises_user_error[Not a Valid value]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_byte_limit__invalid_raises_user_error[]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_byte_limit__invalid_raises_user_error[byte_lim3]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_byte_limit__invalid_raises_user_error[inf0]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_byte_limit__invalid_raises_user_error[inf1]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_char_limit__invalid_raises_user_error[Not a Valid value]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_char_limit__invalid_raises_user_error[]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_char_limit__invalid_raises_user_error[char_lim1]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_char_limit__invalid_raises_user_error[inf0]",
+   "test/core/linter/linter_test.py::test__linter__large_file_skip_char_limit__invalid_raises_user_error[inf1]"
+  ]
+ },
+ "69d512f59a27f7f1cbfc528b679323a5226f3cad": {
+  "date": "2026-11-11",
+  "title": "perf(parser): skip the Rust arena tree when Rust rules are off (#9036)",
+  "tests": [
+   "test/core/parser/rust_cp01_arena_test.py",
+   "test/core/parser/rust_cp03_arena_test.py",
+   "test/core/parser/rust_cp04_arena_test.py",
+   "test/core/parser/rust_parser_test.py"
+  ],
+  "regressions": {},
+  "ran": 158,
+  "probed": {},
+  "repaired": []
+ },
+ "2435b290e9d0ddce38da983b5bc53bfc3aca70cb": {
+  "date": "2026-11-11",
+  "title": "fix(config): report invalid INI config as a user error (#9068)",
+  "tests": [
+   "test/cli/commands_test.py",
+   "test/core/config/ini_test.py",
+   "test/core/config/loader_test.py"
+  ],
+  "regressions": {},
+  "ran": 319,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-09": "failed",
+   "2026-11-03": "failed",
+   "2026-10-18": "failed",
+   "2026-07-14": "failed"
+  },
+  "repaired": [
+   "test/cli/commands_test.py::test__cli__command_invalid_ini_config",
+   "test/core/config/ini_test.py::test__config__ini_invalid_syntax_includes_filepath",
+   "test/core/config/ini_test.py::test__config__ini_invalid_syntax_raises_user_error[[sqlfluff\\ndialect = ansi\\n]",
+   "test/core/config/ini_test.py::test__config__ini_invalid_syntax_raises_user_error[[sqlfluff]\\ndialect = ansi\\ndialect = postgres\\n]",
+   "test/core/config/ini_test.py::test__config__ini_invalid_syntax_raises_user_error[[sqlfluff]\\ndialect = ansi\\nthis is not valid\\n]",
+   "test/core/config/loader_test.py::test__config__load_ini_invalid_syntax"
+  ]
+ },
+ "a2f0515e25d58db06ed7a5e10000d44f8a7ac1fe": {
+  "date": "2026-11-11",
+  "title": "fix(cli): keep --bench out of machine-readable lint output (#9098)",
+  "tests": [
+   "test/cli/commands_test.py"
+  ],
+  "regressions": {},
+  "ran": 270,
+  "probed": {
+   "2026-11-11": "failed",
+   "2026-11-09": "failed",
+   "2026-11-02": "failed",
+   "2026-10-16": "failed",
+   "2026-07-13": "failed"
+  },
+  "repaired": [
+   "test/cli/commands_test.py::test__cli__lint_bench_keeps_machine_output_serialized[github-annotation]",
+   "test/cli/commands_test.py::test__cli__lint_bench_keeps_machine_output_serialized[gitlab]",
+   "test/cli/commands_test.py::test__cli__lint_bench_keeps_machine_output_serialized[json]",
+   "test/cli/commands_test.py::test__cli__lint_bench_keeps_machine_output_serialized[sarif]",
+   "test/cli/commands_test.py::test__cli__lint_bench_keeps_machine_output_serialized[yaml]"
+  ]
+ },
+ "567e001d224b711a869cc6e6554c5b01100394ff": {
+  "date": "2026-11-09",
+  "title": "perf(linter): skip the fix-mode post phase when nothing is left to fix (#9038)",
+  "tests": [
+   "test/core/linter/fix_test.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-11-05": "failed",
+   "2026-10-29": "failed",
+   "2026-10-14": "failed",
+   "2026-07-09": "failed"
+  },
+  "repaired": [
+   "test/core/linter/fix_test.py::test__fix__post_phase_skipped_when_main_phase_clean",
+   "test/core/linter/fix_test.py::test__fix__post_phase_skipped_when_main_phase_settles_after_a_fix"
+  ]
+ },
+ "463a495c0828255a8b5fe0e5d03cbf393d9e4d7c": {
+  "date": "2026-11-09",
+  "title": "perf(config): share each expanded dialect across configs (#9037)",
+  "tests": [
+   "test/core/config/fluffconfig_test.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-11-05": "failed",
+   "2026-10-29": "failed",
+   "2026-10-13": "failed",
+   "2026-07-09": "failed"
+  },
+  "repaired": [
+   "test/core/config/fluffconfig_test.py::test__config__dialect_obj_shared"
+  ]
+ },
+ "302e9ed266304e8d9c37f5db1fa43b3218bf8cb1": {
+  "date": "2026-11-03",
+  "title": "fix: prevent LT02 reindent oscillation on nested Jinja block tags (#8828)",
+  "tests": [
+   "test/core/linter/fix_test.py"
+  ],
+  "regressions": {},
+  "ran": 23,
+  "probed": {
+   "2026-11-03": "failed",
+   "2026-10-30": "failed",
+   "2026-10-24": "failed",
+   "2026-10-03": "failed",
+   "2026-06-28": "failed"
+  },
+  "repaired": [
+   "test/core/linter/fix_test.py::test__fix__jinja_lt02_nested_block_tags_reach_a_fixed_point[select\\n{% if true %}{% if false %}    a,\\n{% endif %}{% endif %}    b\\n-select\\n    {% if true %}\\n        {% if false %}    a,\\n        {% endif %}{% endif %}    b\\n]"
+  ]
+ },
+ "90cc698728a2384ebcadb5ee4b3f89bc40a858bc": {
+  "date": "2026-11-03",
+  "title": "Fix multi-process hang when the Rust parser panics (#8969)",
+  "tests": [
+   "test/core/linter/linter_test.py",
+   "test/core/parser/rust_parser_test.py"
+  ],
+  "regressions": {},
+  "ran": 135,
+  "probed": {
+   "2026-11-01": "failed",
+   "2026-10-29": "failed",
+   "2026-10-24": "failed",
+   "2026-10-02": "failed",
+   "2026-06-28": "did not run"
+  },
+  "repaired": [
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_unpicklable_base_exception",
+   "test/core/linter/linter_test.py::test__parallel_runner__apply_unprintable_base_exception",
+   "test/core/linter/linter_test.py::test__parallel_runner__worker_base_exception_skips_file"
+  ]
+ },
+ "4d500c1369be381e6399ccb715c07d55ee655d4c": {
+  "date": "2026-10-30",
+  "title": "Fix LT02 blank-line growth after empty inline templates (#8944)",
+  "tests": [
+   "test/utils/reflow/reindent_test.py"
+  ],
+  "regressions": {},
+  "ran": 78,
+  "probed": {
+   "2026-10-29": "failed",
+   "2026-10-28": "failed",
+   "2026-10-23": "failed",
+   "2026-09-27": "failed",
+   "2026-06-24": "failed"
+  },
+  "repaired": [
+   "test/utils/reflow/reindent_test.py::test_reflow_empty_inline_loop_comma[1-ansi]",
+   "test/utils/reflow/reindent_test.py::test_reflow_empty_inline_loop_comma[1-redshift]",
+   "test/utils/reflow/reindent_test.py::test_reflow_empty_inline_loop_comma[1-snowflake]",
+   "test/utils/reflow/reindent_test.py::test_reflow_empty_inline_loop_comma[2-ansi]",
+   "test/utils/reflow/reindent_test.py::test_reflow_empty_inline_loop_comma[2-redshift]",
+   "test/utils/reflow/reindent_test.py::test_reflow_empty_inline_loop_comma[2-snowflake]",
+   "test/utils/reflow/reindent_test.py::test_reflow_empty_inline_loop_comma[3-ansi]",
+   "test/utils/reflow/reindent_test.py::test_reflow_empty_inline_loop_comma[3-redshift]",
+   "test/utils/reflow/reindent_test.py::test_reflow_empty_inline_loop_comma[3-snowflake]"
+  ]
+ },
+ "f117441fe7f3acc2a59f5008619ad95b216835fd": {
+  "date": "2026-10-29",
+  "title": "linter: surface the expected grammar in unparsable messages (#8558)",
+  "tests": [
+   "test/api/simple_test.py",
+   "test/cli/commands_test.py",
+   "test/core/parser/parse_test.py"
+  ],
+  "regressions": {},
+  "ran": 299,
+  "probed": {
+   "2026-10-29": "failed",
+   "2026-10-28": "failed",
+   "2026-10-23": "failed",
+   "2026-09-26": "failed",
+   "2026-06-23": "failed"
+  },
+  "repaired": [
+   "test/api/simple_test.py::test__api__lint_dialect_config_path[None-None-True]",
+   "test/api/simple_test.py::test__api__lint_dialect_config_path[ansi-None-True]",
+   "test/api/simple_test.py::test__api__parse_fail",
+   "test/cli/commands_test.py::test__cli__command_lint_serialize_gitlab_parse_error",
+   "test/core/parser/parse_test.py::test__parser__parse_error"
+  ]
  }
 }

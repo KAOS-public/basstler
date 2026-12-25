@@ -203,5 +203,145 @@
    "tests/console/commands/test_config.py::test_cannot_set_invalid_integer_value[requests.max-retries-abc]",
    "tests/console/commands/test_config.py::test_cannot_set_invalid_integer_value[solver.min-release-age-abc]"
   ]
+ },
+ "3bdedf9d9b1e2c99c7235ffb48af29eaf4552bab": {
+  "date": "2026-11-01",
+  "title": "Fix transitive dependency-group reference cleanup on removal (#11141)",
+  "tests": [
+   "tests/console/commands/test_remove.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "probed": {
+   "2026-10-21": "did not run",
+   "2026-09-19": "did not run",
+   "2026-07-26": "did not run",
+   "2026-01-18": "did not run"
+  },
+  "repaired": [
+   "tests/console/commands/test_remove.py::test_remove_cleans_up_nested_group_references[False- --group lint-mixed]",
+   "tests/console/commands/test_remove.py::test_remove_cleans_up_nested_group_references[False- --group lint-pep735]",
+   "tests/console/commands/test_remove.py::test_remove_cleans_up_nested_group_references[False- --group lint-poetry]",
+   "tests/console/commands/test_remove.py::test_remove_cleans_up_nested_group_references[True- --group lint-mixed]",
+   "tests/console/commands/test_remove.py::test_remove_cleans_up_nested_group_references[True- --group lint-pep735]",
+   "tests/console/commands/test_remove.py::test_remove_cleans_up_nested_group_references[True- --group lint-poetry]",
+   "tests/console/commands/test_remove.py::test_remove_cleans_up_nested_group_references[True--mixed]",
+   "tests/console/commands/test_remove.py::test_remove_cleans_up_nested_group_references[True--pep735]",
+   "tests/console/commands/test_remove.py::test_remove_cleans_up_nested_group_references[True--poetry]",
+   "tests/console/commands/test_remove.py::test_remove_preserves_unrelated_empty_groups[False]",
+   "tests/console/commands/test_remove.py::test_remove_preserves_unrelated_empty_groups[True]"
+  ]
+ },
+ "b1e370bf70a73545fd77066a4ee7fa83f760d161": {
+  "date": "2026-10-31",
+  "title": "fix: match index hashes against per-file lock entries (#11131)",
+  "tests": [
+   "tests/installation/test_chooser.py"
+  ],
+  "regressions": {},
+  "ran": 66,
+  "probed": {
+   "2026-10-21": "did not run",
+   "2026-09-19": "did not run",
+   "2026-07-26": "did not run",
+   "2026-01-17": "did not run"
+  },
+  "repaired": [
+   "tests/installation/test_chooser.py::test_chooser_accepts_matching_file_hash_when_lock_mixes_algorithms",
+   "tests/installation/test_chooser.py::test_chooser_rejects_a_hash_locked_for_a_different_file",
+   "tests/installation/test_chooser.py::test_chooser_rejects_when_no_advertised_hash_matches_mixed_lock"
+  ]
+ },
+ "906ba21dff6f08c0df7d381a5e7879e12f6102e0": {
+  "date": "2026-10-30",
+  "title": "fix(publish): keep the dist dir a single argument when building (#11171)",
+  "tests": [
+   "tests/console/commands/test_publish.py"
+  ],
+  "regressions": {},
+  "ran": 20,
+  "probed": {
+   "2026-10-12": "did not run",
+   "2026-09-19": "did not run",
+   "2026-07-26": "did not run",
+   "2026-01-17": "did not run"
+  },
+  "repaired": [
+   "tests/console/commands/test_publish.py::test_publish_build_no_interaction_skips_confirmation",
+   "tests/console/commands/test_publish.py::test_publish_dist_dir_with_spaces_and_build_options[absolute]",
+   "tests/console/commands/test_publish.py::test_publish_dist_dir_with_spaces_and_build_options[to build/dist]"
+  ]
+ },
+ "d59ff3b47c5d70b5e4934db874e94ea78b98feb8": {
+  "date": "2026-10-28",
+  "title": "fix(source add): report an invalid --priority instead of failing with KeyError (#11175)",
+  "tests": [
+   "tests/console/commands/source/test_add.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "probed": {
+   "2026-10-06": "did not run",
+   "2026-09-19": "did not run",
+   "2026-06-21": "did not run",
+   "2026-01-17": "did not run"
+  },
+  "repaired": [
+   "tests/console/commands/source/test_add.py::test_source_add_error_invalid_priority"
+  ]
+ },
+ "f7794d4787fdf201d25b61f33aa8e990a54d54d0": {
+  "date": "2026-10-25",
+  "title": "feat: migrate from tomlkit to tomlrt (#10877)",
+  "tests": [
+   "tests/config/test_file_config_source.py",
+   "tests/config/test_source.py",
+   "tests/console/commands/env/test_list.py",
+   "tests/console/commands/env/test_use.py",
+   "tests/console/commands/self/test_remove_plugins.py",
+   "tests/console/commands/self/test_self_command.py",
+   "tests/console/commands/self/test_show.py",
+   "tests/console/commands/test_add.py",
+   "tests/console/commands/test_init.py",
+   "tests/console/commands/test_remove.py",
+   "tests/installation/test_installer.py",
+   "tests/packages/test_locker.py",
+   "tests/test_factory.py",
+   "tests/test_helpers.py",
+   "tests/toml/test_file.py",
+   "tests/utils/env/test_env_manager.py"
+  ],
+  "regressions": {},
+  "ran": 920,
+  "probed": {},
+  "repaired": []
+ },
+ "1cef37be89eb27cbf498e4eed837a7688d3627b4": {
+  "date": "2026-10-24",
+  "title": "Drop support for python 3.10 (#11168)",
+  "tests": [
+   "tests/console/commands/test_show.py",
+   "tests/masonry/builders/test_editable_builder.py",
+   "tests/repositories/test_http_repository.py",
+   "tests/repositories/test_installed_repository.py",
+   "tests/repositories/test_legacy_repository.py",
+   "tests/repositories/test_pypi_repository.py",
+   "tests/utils/test_download.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "3ea141dc4b2761a0a0c9e2fb436ade5e53bc7e72": {
+  "date": "2026-10-04",
+  "title": "fix: serialize writes of files shared by wheels installed in parallel (#11099)",
+  "tests": [
+   "tests/installation/test_wheel_installer.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
  }
 }

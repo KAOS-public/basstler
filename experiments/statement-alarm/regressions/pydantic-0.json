@@ -1,0 +1,652 @@
+{
+ "419ba7192c2640d41c2806ffd8ae06e62067a0fb": {
+  "date": "2026-12-22",
+  "title": "Fix `minLength` and `maxLength` of `bytes` JSON schemas ignoring the bytes encoding (#14621)",
+  "tests": [
+   "tests/test_json_schema.py",
+   "tests/types/test_bytes.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "25651e5ba30ba2a2da5d62d69b477fffc464259f": {
+  "date": "2026-12-22",
+  "title": "Do not include non-finite `float` defaults in the JSON Schema (#14622)",
+  "tests": [
+   "tests/types/test_float.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "9fe63088128f3d75313d530a25f2755a6591e79f": {
+  "date": "2026-12-18",
+  "title": "Fix order of inherited fields depending on the mypy cache in the mypy plugin (#14594)",
+  "tests": [
+   "tests/mypy/test_mypy.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "a723ef5691c481d83d4c964193a26699f51e399f": {
+  "date": "2026-12-17",
+  "title": "Fix `model_construct()` return type and instance calls with the mypy plugin (#14584)",
+  "tests": [
+   "tests/mypy/test_mypy.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "4cf5bb6cd8a423b4a63a8463e231a03a67e47e13": {
+  "date": "2026-12-17",
+  "title": "Use `val_json_bytes` for the format of `bytes` in validation JSON schemas (#14005)",
+  "tests": [
+   "tests/test_json_schema.py",
+   "tests/test_type_adapter.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "5e89bf633c9cf7f140ff60ba1a9a7d5d33f75dd1": {
+  "date": "2026-12-17",
+  "title": "Reject paths whose parent is not a directory in `NewPath` (#14578)",
+  "tests": [
+   "tests/types/test_path.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "7ca24548dc4edc11b5162bd68c8cdac95261b095": {
+  "date": "2026-12-17",
+  "title": "Mark the discriminator as `required` in the JSON Schema of discriminated unions (#14576)",
+  "tests": [
+   "tests/test_dataclasses.py",
+   "tests/test_edge_cases.py",
+   "tests/test_forward_ref.py",
+   "tests/test_json_schema.py",
+   "tests/test_missing_sentinel.py",
+   "tests/types/unions/test_discriminated_union.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "64f5eac33396103afeb5422615c773496e9579af": {
+  "date": "2026-12-07",
+  "title": "Handle `RecursionError` and `OverflowError` during pattern validation (#14503)",
+  "tests": [
+   "tests/types/test_pattern.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "f135ba783528261c10ce7517d16ffb212abf192f": {
+  "date": "2026-11-19",
+  "title": "Don't mark subclasses of  classes as deprecated in JSON Schema (#14325)",
+  "tests": [
+   "tests/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "c62a22c51199aba4dd6e8a021621a3cb9ef5e71d": {
+  "date": "2026-11-19",
+  "title": "Fill missing type alias arguments from type parameter defaults (#14324)",
+  "tests": [
+   "tests/test_type_alias_type.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "328b88b52694a64ecd05f3acc92f2b6a160bc2ee": {
+  "date": "2026-11-18",
+  "title": "Compute exact `ByteSize` values for strings with units (#14307)",
+  "tests": [
+   "tests/types/test_bytesize.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "fa156283c7b3bfacf9be38c181dc5427b6c94425": {
+  "date": "2026-11-16",
+  "title": "Fix display of `Callable` parameters in type representations (#14261)",
+  "tests": [
+   "tests/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "fe5b5ce5581f10626a16dc7ff4159cf3cb6ddbec": {
+  "date": "2026-11-09",
+  "title": "Fix model signature when a field alias is the name used for extra kwargs (#14255)",
+  "tests": [
+   "tests/test_model_signature.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "6a210d0f191a5561e66df88d21837726bd853e03": {
+  "date": "2026-11-08",
+  "title": "Exclude `InitVar` fields from the serialization JSON schema (#14223)",
+  "tests": [
+   "tests/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "9fcca16fa794f136b4f1153243c5a7fbe02277e4": {
+  "date": "2026-11-08",
+  "title": "Fix validation constraints leaking into the `Decimal` JSON Schema (#14254)",
+  "tests": [
+   "tests/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "dabcc6461dafa4337c52faf3e9941431ea41ce4a": {
+  "date": "2026-11-06",
+  "title": "Fix `Decimal` JSON Schema patterns accepting bare `0` when no whole digits are allowed (#14244)",
+  "tests": [
+   "tests/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "62c615a375b1d41d60d72bb98b56a9862a029c3d": {
+  "date": "2026-11-06",
+  "title": "Change the arguments schema for `@validate_call`\u00a0 (#14246)",
+  "tests": [
+   "pydantic-core/tests/benchmarks/test_micro_benchmarks.py",
+   "pydantic-core/tests/serializers/test_model.py",
+   "pydantic-core/tests/test_errors.py",
+   "pydantic-core/tests/test_schema_functions.py",
+   "pydantic-core/tests/validators/test_arguments.py",
+   "pydantic-core/tests/validators/test_call.py",
+   "pydantic-core/tests/validators/test_with_default.py",
+   "tests/test_experimental_arguments_schema.py",
+   "tests/test_json_schema.py",
+   "tests/test_schema_gather.py",
+   "tests/test_validate_call.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "9895381aa55eb2a1e74079f0b4fb745d1ea12d12": {
+  "date": "2026-11-06",
+  "title": "Respect `repr=False` on the `root` field of `RootModel` (#14225)",
+  "tests": [
+   "tests/test_root_model.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "a813d406d144cff8ef9848e791769216666e7a0a": {
+  "date": "2026-11-05",
+  "title": "Fix JSON Schema for `arguments` schema (#13953)",
+  "tests": [
+   "tests/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "5a97398b92fa508a5db40ce70b2307be2a676946": {
+  "date": "2026-11-04",
+  "title": "Use entry points API in the plugin loader (#14213)",
+  "tests": [
+   "tests/test_plugin_loader.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "5740091dcd08e4a92940ceae841434a83331cb09": {
+  "date": "2026-11-03",
+  "title": "Skip annotation handler setup when annotations are empty (#14149)",
+  "tests": [
+   "tests/test_annotation_fast_path.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "e2be23619bccf605e97d89097477da69e9808886": {
+  "date": "2026-11-03",
+  "title": "Construct builtin scalar union schemas directly (#14138)",
+  "tests": [
+   "tests/types/unions/test_direct_schema.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "ff6550685d6e13fcc5de3a5f661aabf7063cb8e7": {
+  "date": "2026-11-02",
+  "title": "Skip general schema dispatch for builtin scalars (#14141)",
+  "tests": [
+   "tests/types/test_scalar_schema_fast_paths.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "9a1f61a43656534cd2fc3aee3fe41a03628b3a42": {
+  "date": "2026-11-02",
+  "title": "Do not evaluate `model_config`\u00a0annotations (#14195)",
+  "tests": [
+   "tests/test_forward_ref.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "a5a6daa207e4c224bb58a9ad93793e9e58d1cec6": {
+  "date": "2026-11-02",
+  "title": "Improve schema generation for fixed type handlers (#14130)",
+  "tests": [
+   "tests/types/test_fixed_schema_handlers.py",
+   "tests/types/test_scalar_schema_copy.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "b09325b0a41d9a957df9a530e5c6a7836799df1e": {
+  "date": "2026-11-02",
+  "title": "Bump Ruff to 0.17.3 (#14186)",
+  "tests": [
+   "pydantic-core/tests/benchmarks/test_complete_benchmark.py",
+   "pydantic-core/tests/benchmarks/test_micro_benchmarks.py",
+   "pydantic-core/tests/benchmarks/test_serialization_micro.py",
+   "pydantic-core/tests/serializers/test_any.py",
+   "pydantic-core/tests/serializers/test_dict.py",
+   "pydantic-core/tests/serializers/test_infer.py",
+   "pydantic-core/tests/serializers/test_list_tuple.py",
+   "pydantic-core/tests/serializers/test_model.py",
+   "pydantic-core/tests/serializers/test_model_root.py",
+   "pydantic-core/tests/serializers/test_serialize_as_any.py",
+   "pydantic-core/tests/serializers/test_simple.py",
+   "pydantic-core/tests/serializers/test_typed_dict.py",
+   "pydantic-core/tests/serializers/test_union.py",
+   "pydantic-core/tests/test_config.py",
+   "pydantic-core/tests/test_docstrings.py",
+   "pydantic-core/tests/test_errors.py",
+   "pydantic-core/tests/test_fields_set.py",
+   "pydantic-core/tests/test_garbage_collection.py",
+   "pydantic-core/tests/test_misc.py",
+   "pydantic-core/tests/test_schema_functions.py",
+   "pydantic-core/tests/test_tzinfo.py",
+   "pydantic-core/tests/validators/test_call.py",
+   "pydantic-core/tests/validators/test_dataclasses.py",
+   "pydantic-core/tests/validators/test_date.py",
+   "pydantic-core/tests/validators/test_datetime.py",
+   "pydantic-core/tests/validators/test_decimal.py",
+   "pydantic-core/tests/validators/test_definitions_recursive.py",
+   "pydantic-core/tests/validators/test_dict.py",
+   "pydantic-core/tests/validators/test_enums.py",
+   "pydantic-core/tests/validators/test_float.py",
+   "pydantic-core/tests/validators/test_function.py",
+   "pydantic-core/tests/validators/test_int.py",
+   "pydantic-core/tests/validators/test_json_or_python.py",
+   "pydantic-core/tests/validators/test_list.py",
+   "pydantic-core/tests/validators/test_model.py",
+   "pydantic-core/tests/validators/test_model_fields.py",
+   "pydantic-core/tests/validators/test_model_init.py",
+   "pydantic-core/tests/validators/test_model_root.py",
+   "pydantic-core/tests/validators/test_string.py",
+   "pydantic-core/tests/validators/test_time.py",
+   "pydantic-core/tests/validators/test_url.py",
+   "pydantic-core/tests/validators/test_uuid.py",
+   "pydantic-core/tests/validators/test_with_default.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "e22d85f0af6dbd083e5dccaaa213f6b4ee9946b8": {
+  "date": "2026-11-01",
+  "title": "Fix `ByteSize.human_readable()` showing `1024.0KiB` instead of `1.0MiB` just below a unit boundary (#14176)",
+  "tests": [
+   "tests/test_types.py",
+   "tests/types/test_bytesize.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "132df974eaf99818dd98988d21a175015857e9d9": {
+  "date": "2026-10-31",
+  "title": "Fix deeply nested data being reported as a cyclic reference (#14164)",
+  "tests": [
+   "pydantic-core/tests/serializers/test_any.py",
+   "pydantic-core/tests/test_errors.py",
+   "pydantic-core/tests/test_json.py",
+   "pydantic-core/tests/validators/test_definitions_recursive.py",
+   "tests/test_main.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "2b2baae1ab7775841ddd12d7b3d23a065f1be4c1": {
+  "date": "2026-10-31",
+  "title": "Remove the `__validators__` argument of `create_model()` and the `validate_on_init` dataclass parameter (#14163)",
+  "tests": [
+   "tests/test_create_model.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "f28f92b75e161b4774994faeb1fbc0840f4a8d05": {
+  "date": "2026-10-31",
+  "title": "Infer the type of bare `Final` fields from their default value (#14159)",
+  "tests": [
+   "tests/test_dataclasses.py",
+   "tests/test_main.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "69e9ca4658a6471cadae5216b44ebfb4fde040f3": {
+  "date": "2026-10-31",
+  "title": "Remove functionality deprecated during the 2.x timeline (#14158)",
+  "tests": [
+   "pydantic-core/tests/serializers/test_definitions.py",
+   "pydantic-core/tests/serializers/test_list_tuple.py",
+   "pydantic-core/tests/test_errors.py",
+   "pydantic-core/tests/test_misc.py",
+   "pydantic-core/tests/test_schema_functions.py",
+   "pydantic-core/tests/test_typing.py",
+   "pydantic-core/tests/validators/test_allow_partial.py",
+   "pydantic-core/tests/validators/test_definitions.py",
+   "pydantic-core/tests/validators/test_function.py",
+   "pydantic-core/tests/validators/test_json.py",
+   "pydantic-core/tests/validators/test_list.py",
+   "pydantic-core/tests/validators/test_union.py",
+   "pydantic-core/tests/validators/test_with_default.py",
+   "tests/mypy/test_mypy.py",
+   "tests/test_config.py",
+   "tests/test_json_schema.py",
+   "tests/test_main.py",
+   "tests/test_missing_sentinel.py",
+   "tests/test_model_validator.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "779361fe0c4ed5be8ea31e136b4353ae2e5fa673": {
+  "date": "2026-10-30",
+  "title": "Improve performance of `model_fields_set` (#12924)",
+  "tests": [
+   "pydantic-core/tests/test_fields_set.py",
+   "tests/test_main.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "27caa1e4dea73c6cd50e48cbbba315d817c1cf0a": {
+  "date": "2026-10-29",
+  "title": "Include `null` in serialization JSON Schema for `unless-none` field serializers (#13848)",
+  "tests": [
+   "tests/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "2a62f7a904734206cb029b94e25b9b968158aa63": {
+  "date": "2026-10-29",
+  "title": "Remove dead `default_factory` check in unsupported `Field()` attribute (#14129)",
+  "tests": [
+   "tests/test_fields.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "577e542aa361eb4fb6ea43671b0f7c5ae713fd1b": {
+  "date": "2026-10-29",
+  "title": "Fix `RecursionError` when copying or unpickling models with `defer_build` (#14115)",
+  "tests": [
+   "tests/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "43e992d405df3cdab633e2af182d2e6b6d12f6a2": {
+  "date": "2026-10-29",
+  "title": "Fix deep copy of self-referential models (#14116)",
+  "tests": [
+   "tests/test_construction.py",
+   "tests/test_root_model.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "27f3c351f9c62b22a11c6e6e7dc1a14921467dab": {
+  "date": "2026-10-23",
+  "title": "Fix `Self` resolution in parametrized generics (#14065)",
+  "tests": [
+   "tests/test_types_self.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "281aee54558e2ae7964d32b6c351951feaaa0650": {
+  "date": "2026-10-22",
+  "title": "Fix forward annotations evaluation and type variables substitution when rebuilding parametrized generic models (#14054)",
+  "tests": [
+   "tests/test_forward_ref.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "ab0ce7da96a1470c0c0d15a9fddc66056653bc72": {
+  "date": "2026-10-22",
+  "title": "Do not extract attribute docstrings from nested classes and functions (#14052)",
+  "tests": [
+   "tests/test_docs_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "471fe56b45a85c9066fd8392e31dfad1402e071a": {
+  "date": "2026-10-20",
+  "title": "Support named tuples in `Sequence`\u00a0serialization (#14033)",
+  "tests": [
+   "tests/types/test_sequence.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "44d5e1e8fc8198ecd0083a00a05e099aba0423ab": {
+  "date": "2026-10-14",
+  "title": "Support explicit `by_alias` overriding `validate_by_alias` in validation JSON schemas (#13997)",
+  "tests": [
+   "tests/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "900e8991b7bf066a0d44346636c43b371608d8cf": {
+  "date": "2026-10-14",
+  "title": "Copy private attributes when making root model shallow copies (#13989)",
+  "tests": [
+   "tests/test_root_model.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "03de65fc2f44faa4b32e05ce0a5d499cdf38f89b": {
+  "date": "2026-10-14",
+  "title": "Improve performance of `JsonValue` Python serialization (#13995)",
+  "tests": [
+   "tests/test_types.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "e1ca33220585e8f745000eff4b067e04fe7d83e9": {
+  "date": "2026-10-14",
+  "title": "Fix unpickling of generic classes defined in separate module (#13994)",
+  "tests": [
+   "tests/test_forward_ref.py",
+   "tests/test_generics.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "141c1e3df86e1b3f4bfe908fb89ac860e8ba7c0c": {
+  "date": "2026-10-11",
+  "title": "Fix JSON Schema cache key mismatch with nested `json_schema_mode_override` (#13980)",
+  "tests": [
+   "tests/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "3454d6c9442b91b3325c60f10efb3d79b9467487": {
+  "date": "2026-10-11",
+  "title": "Support named tuples in `Sequence` validation (#13978)",
+  "tests": [
+   "tests/types/test_sequence.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "0b1dcd0efefbbf4a472779f5d6e0e2006e64a3fe": {
+  "date": "2026-10-11",
+  "title": "Enforce the `max_digits` whole-digits limit in the Python `Decimal` validator (#13972)",
+  "tests": [
+   "tests/types/test_decimal.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "68a839f0712c367f17be497b6850ebcb6825d76c": {
+  "date": "2026-10-09",
+  "title": "Support `closed` and `extra_items` via inheritance in `TypedDict` (#13967)",
+  "tests": [
+   "tests/test_types_typeddict.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "c821eaccf9873357477a1e7d2d4d12dd4e161c8a": {
+  "date": "2026-10-08",
+  "title": "Revert \"Respect config in `TypeAdapter.json_schemas()` (#13890)\" (#13951)",
+  "tests": [
+   "tests/test_type_adapter.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "027b5c714791d5f6e86faea4110ef26f4776648c": {
+  "date": "2026-10-06",
+  "title": "Rebuild incomplete types during serialization inference (#13922)",
+  "tests": [
+   "tests/test_construction.py",
+   "tests/test_forward_ref.py",
+   "tests/test_serialize_as_any.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "e5b02608847e59c4cdbeb6355d49374a800a9c91": {
+  "date": "2026-10-01",
+  "title": "Handle OS errors during `ZoneInfo` validation (#13912)",
+  "tests": [
+   "tests/types/test_zoneinfo.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ }
+}

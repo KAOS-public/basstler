@@ -365,5 +365,306 @@
   "repaired": [
    "xarray/tests/test_dataset.py::test_integrate_small_int_and_bool"
   ]
+ },
+ "bcb440d3eae1fbf16132dd6b8f7e58c79fb338e4": {
+  "date": "2026-12-16",
+  "title": "Preserve entirely missing batch slices in slinear interpolation (#12038)",
+  "tests": [
+   "xarray/tests/test_interp.py"
+  ],
+  "regressions": {},
+  "ran": 255,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-10": "failed",
+   "2026-11-18": "failed",
+   "2026-10-14": "failed",
+   "2026-01-23": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_interp.py::test_interpn_slinear_nan[dask-nan_slice]",
+   "xarray/tests/test_interp.py::test_interpn_slinear_nan[dask-nan_value]",
+   "xarray/tests/test_interp.py::test_interpn_slinear_nan[numpy-nan_slice]",
+   "xarray/tests/test_interp.py::test_interpn_slinear_nan[numpy-nan_value]"
+  ]
+ },
+ "edd12b306bf997efd0ce9ab37c077a432f50ae89": {
+  "date": "2026-12-16",
+  "title": "Fix weighted quantiles with empty unreduced dimensions (#12060)",
+  "tests": [
+   "xarray/tests/test_computation.py",
+   "xarray/tests/test_weighted.py"
+  ],
+  "regressions": {},
+  "ran": 998,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-10": "failed",
+   "2026-11-18": "failed",
+   "2026-10-14": "failed",
+   "2026-01-20": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_computation.py::test_vectorize_empty_loop_new_output_dims[dask]",
+   "xarray/tests/test_computation.py::test_vectorize_empty_loop_new_output_dims[numpy]",
+   "xarray/tests/test_weighted.py::test_weighted_quantile_empty_unreduced_dimension[dask-empty_q]",
+   "xarray/tests/test_weighted.py::test_weighted_quantile_empty_unreduced_dimension[dask-list_q]",
+   "xarray/tests/test_weighted.py::test_weighted_quantile_empty_unreduced_dimension[dask-scalar_q]",
+   "xarray/tests/test_weighted.py::test_weighted_quantile_empty_unreduced_dimension[numpy-empty_q]",
+   "xarray/tests/test_weighted.py::test_weighted_quantile_empty_unreduced_dimension[numpy-list_q]",
+   "xarray/tests/test_weighted.py::test_weighted_quantile_empty_unreduced_dimension[numpy-scalar_q]"
+  ]
+ },
+ "0d0ac4f008c97ee21e7bdd985912e66942cfcd24": {
+  "date": "2026-12-16",
+  "title": "Fix find_common_ancestor when the argument is an ancestor (#12042)",
+  "tests": [
+   "xarray/tests/test_treenode.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-10": "failed",
+   "2026-11-18": "failed",
+   "2026-10-13": "failed",
+   "2026-01-20": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_treenode.py::TestAncestry::test_find_common_ancestor"
+  ]
+ },
+ "f3c7eac02325f90450821d177eb4080b04b78738": {
+  "date": "2026-12-16",
+  "title": "Fix str.split, rsplit and extractall on dask arrays (#12051)",
+  "tests": [
+   "xarray/tests/test_accessor_str.py",
+   "xarray/tests/test_computation.py"
+  ],
+  "regressions": {},
+  "ran": 733,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-09": "failed",
+   "2026-11-18": "failed",
+   "2026-10-13": "failed",
+   "2026-01-17": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extract-chunked]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extract-dask]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extract-labeled]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extract-numpy]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extract-single-chunked]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extract-single-dask]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extract-single-labeled]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extract-single-numpy]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extractall-chunked]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extractall-dask]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extractall-labeled]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[bytes-extractall-numpy]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extract-chunked]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extract-dask]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extract-labeled]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extract-numpy]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extract-single-chunked]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extract-single-dask]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extract-single-labeled]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extract-single-numpy]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extractall-chunked]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extractall-dask]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extractall-labeled]",
+   "xarray/tests/test_accessor_str.py::test_dask_extract_pattern_array[str-extractall-numpy]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-extractall]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-rsplit]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-1-split]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-extractall]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-rsplit]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[bytes-2-split]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-extractall]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-rsplit]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-1-split]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-extractall]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-rsplit]",
+   "xarray/tests/test_accessor_str.py::test_dask_string_results[str-2-split]",
+   "xarray/tests/test_accessor_str.py::test_extract_mixed_group_counts[dask-fewer_groups_first]",
+   "xarray/tests/test_accessor_str.py::test_extract_mixed_group_counts[dask-more_groups_first]",
+   "xarray/tests/test_accessor_str.py::test_extract_mixed_group_counts[numpy-fewer_groups_first]",
+   "xarray/tests/test_accessor_str.py::test_extract_mixed_group_counts[numpy-more_groups_first]",
+   "xarray/tests/test_computation.py::test_apply_dask_parallelized_numpy_object_array"
+  ]
+ },
+ "dddd77ee5a2a8e157009a168e6806aba4e743ab1": {
+  "date": "2026-12-15",
+  "title": "Use the device and inode of a file in the dask names of open_dataset (#12053)",
+  "tests": [
+   "xarray/tests/backends/test_api.py",
+   "xarray/tests/backends/test_file_manager.py"
+  ],
+  "regressions": {
+   "76ebde321cbc442344b332418efeb65a05bf44bb": {
+    "date": "2026-11-14",
+    "title": "Fix Store tokenization including file manager's random id (#11831)",
+    "tests": [
+     "xarray/tests/backends/test_file_manager.py::test_file_manager_dask_tokenize_replaced_file[False]",
+     "xarray/tests/backends/test_file_manager.py::test_file_manager_dask_tokenize_replaced_file[True]"
+    ],
+    "same failure": false,
+    "message": "AssertionError: assert 'c1345de53f0a04da66fbe6349f721b5c' != 'c1345de53f0a04da66fbe6349f721b5c'\n +  where 'c1345de53f0a04da66fbe6349f721b5c' = <function tokenize at 0x7f0342300b80>(CachingFileManager(<built-in function open>, '/tmp/pytest-of-root/pytest-4687/test_file_manager_dask_tokeniz1/test.txt', mode='r', kwargs={}, manager_id='ec17c38f-3456-426a-8779-6696ecab20f0'))\n[+2 more lines; full report in element text]",
+    "message at the change": "AssertionError: assert 'b5abc6d907deb43529ea95a09e59d6cb' != 'b5abc6d907deb43529ea95a09e59d6cb'\n +  where 'b5abc6d907deb43529ea95a09e59d6cb' = <function tokenize at 0x7f50831dff60>(CachingFileManager(<built-in function open>, '/tmp/pytest-of-root/pytest-4698/test_file_manager_dask_tokeniz0/test.txt', mode='r', kwargs={}, manager_id='b6769ba4-aa69-431e-a888-f206c50a1b77'))\n[+2 more lines; full report in element text]"
+   }
+  },
+  "ran": 471,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-09": "failed",
+   "2026-11-18": "failed",
+   "2026-10-12": "passed"
+  },
+  "repaired": [
+   "xarray/tests/backends/test_api.py::test_get_file_stamp_non_file_paths",
+   "xarray/tests/backends/test_api.py::test_open_dataset_replaced_file_names[False]",
+   "xarray/tests/backends/test_api.py::test_open_dataset_replaced_file_names[True]",
+   "xarray/tests/backends/test_file_manager.py::test_file_manager_dask_tokenize_replaced_file[False]",
+   "xarray/tests/backends/test_file_manager.py::test_file_manager_dask_tokenize_replaced_file[True]"
+  ]
+ },
+ "4f148bdcb948ac84abccb7a91f954d3f6d3986a0": {
+  "date": "2026-12-15",
+  "title": "Preserve unreduced dimensions of length one in weighted quantiles (#12058)",
+  "tests": [
+   "xarray/tests/test_weighted.py"
+  ],
+  "regressions": {},
+  "ran": 666,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-09": "failed",
+   "2026-11-18": "failed",
+   "2026-10-12": "failed",
+   "2026-01-14": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_weighted.py::test_weighted_quantile_preserves_singleton_dims[0.5]",
+   "xarray/tests/test_weighted.py::test_weighted_quantile_preserves_singleton_dims[q1]",
+   "xarray/tests/test_weighted.py::test_weighted_quantile_preserves_singleton_dims[q2]"
+  ]
+ },
+ "64b042de7a22ed506a2fccb5a7a4f7673ff6b76f": {
+  "date": "2026-12-15",
+  "title": "Fix Dataset.drop_isel with duplicate coordinate labels (#12055)",
+  "tests": [
+   "xarray/tests/test_dataset.py"
+  ],
+  "regressions": {},
+  "ran": 636,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-09": "failed",
+   "2026-11-18": "failed",
+   "2026-10-12": "failed",
+   "2026-01-12": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_dataset.py::TestDataset::test_drop_isel_duplicate_labels[-2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_drop_isel_duplicate_labels[1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_drop_isel_duplicate_labels[position2]"
+  ]
+ },
+ "4def7482a901902fceee9c234ed8fac3a15ab1a3": {
+  "date": "2026-12-15",
+  "title": "Fix open_dataset returning data from a replaced file (#12041)",
+  "tests": [
+   "xarray/tests/backends/test_file_manager.py"
+  ],
+  "regressions": {},
+  "ran": 58,
+  "probed": {},
+  "repaired": []
+ },
+ "49c2395af75783c2dbd2951b406e3b47c9380d8d": {
+  "date": "2026-12-15",
+  "title": "Do not add a quantile dimension to scalar variables in Dataset.quantile (#12046)",
+  "tests": [
+   "xarray/tests/test_dataset.py"
+  ],
+  "regressions": {},
+  "ran": 633,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-07": "failed",
+   "2026-11-18": "failed",
+   "2026-10-11": "failed",
+   "2026-01-05": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_dataset.py::TestDataset::test_quantile_scalar_variable"
+  ]
+ },
+ "49751964d895e1ee999891c4a22aac9d8924248e": {
+  "date": "2026-12-13",
+  "title": "Keep the na_object of StringDType in string accessor results (#11978)",
+  "tests": [
+   "xarray/tests/test_accessor_str.py"
+  ],
+  "regressions": {},
+  "ran": 369,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-07": "failed",
+   "2026-11-15": "failed",
+   "2026-10-11": "failed",
+   "2026-01-05": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[add-na_object=None]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[add-na_object=nan]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[cat-na_object=None]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[cat-na_object=nan]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[extract-na_object=None]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[extract-na_object=nan]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[extractall-na_object=None]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[extractall-na_object=nan]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[join-na_object=None]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[join-na_object=nan]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[partition-na_object=None]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[partition-na_object=nan]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[rpartition-na_object=None]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[rpartition-na_object=nan]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[rsplit-na_object=None]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[rsplit-na_object=nan]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[split-na_object=None]",
+   "xarray/tests/test_accessor_str.py::test_stringdtype_result_keeps_na_object[split-na_object=nan]"
+  ]
+ },
+ "60af8d059afe3c1b48c961ff5b4e97ded2a1f589": {
+  "date": "2026-12-13",
+  "title": "Fix out-of-bounds selection with RangeIndex and method=\"nearest\" (#12027)",
+  "tests": [
+   "xarray/tests/test_range_index.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-07": "failed",
+   "2026-11-14": "failed",
+   "2026-10-11": "failed",
+   "2026-01-03": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_range_index.py::test_range_index_sel_nearest_out_of_bounds"
+  ]
+ },
+ "e7430dfcc64256d18cd7ef5db07bbd8c4fdae730": {
+  "date": "2026-12-13",
+  "title": "BUG: preserve timezone in .values and .item() for timezone-aware datetimes (#12037)",
+  "tests": [
+   "xarray/tests/test_variable.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
  }
 }

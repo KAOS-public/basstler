@@ -447,5 +447,299 @@
   "ran": 0,
   "probed": {},
   "repaired": []
+ },
+ "91582fda5ddaf84f8790e6f4436351eb6949ba64": {
+  "date": "2026-12-07",
+  "title": "fix: honor the server asset URL in HTML auto-exports (#12315)",
+  "tests": [
+   "tests/_server/api/endpoints/test_export.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "probed": {
+   "2026-12-04": "did not run",
+   "2026-12-03": "did not run",
+   "2026-12-02": "did not run",
+   "2026-11-23": "did not run",
+   "2026-11-03": "did not run",
+   "2026-08-18": "did not run"
+  },
+  "repaired": [
+   "tests/_server/mocks.py::tests::_server::api::endpoints::test_export::test_auto_export_html"
+  ]
+ },
+ "dc89a66658de47223f6977a3612dbb81595fb411": {
+  "date": "2026-12-08",
+  "title": "Fix: Don't allocate the editor's own port for an LSP (#12311)",
+  "tests": [
+   "tests/_server/api/endpoints/test_lsp_endpoints.py",
+   "tests/_server/test_lsp.py",
+   "tests/_server/test_start.py"
+  ],
+  "regressions": {},
+  "ran": 67,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-20": "failed",
+   "2026-11-03": "failed",
+   "2026-08-17": "did not run"
+  },
+  "repaired": [
+   "tests/_server/api/endpoints/test_lsp_endpoints.py::TestCompositeLspServer::test_health_no_servers_enabled",
+   "tests/_server/api/endpoints/test_lsp_endpoints.py::TestCompositeLspServer::test_is_enabled[False-copilot-False]",
+   "tests/_server/api/endpoints/test_lsp_endpoints.py::TestCompositeLspServer::test_is_enabled[False-pylsp-True]",
+   "tests/_server/api/endpoints/test_lsp_endpoints.py::TestCompositeLspServer::test_is_enabled[True-copilot-True]",
+   "tests/_server/api/endpoints/test_lsp_endpoints.py::TestCompositeLspServer::test_is_enabled[github-copilot-True]",
+   "tests/_server/api/endpoints/test_lsp_endpoints.py::TestCompositeLspServer::test_restart_unknown_server",
+   "tests/_server/test_lsp.py::test_composite_server_probes_loopback_ports",
+   "tests/_server/test_start.py::test_editor_port_is_reserved_for_uvicorn"
+  ]
+ },
+ "5b8e8ee38ba47e9ae32a01a2a5e3c86e3e180063": {
+  "date": "2026-12-04",
+  "title": "Add the Python interfaces for host API extensions (#12251)",
+  "tests": [
+   "tests/_server/host/test_notebook_extensions.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-20": "failed",
+   "2026-11-02": "failed",
+   "2026-08-17": "did not run"
+  },
+  "repaired": [
+   "tests/_server/host/test_notebook_extensions.py::test_a_notebook_extension_outlives_its_session[remove]",
+   "tests/_server/host/test_notebook_extensions.py::test_a_notebook_extension_outlives_its_session[shutdown]",
+   "tests/_server/host/test_notebook_extensions.py::test_binding_failure_releases_the_session[attach]",
+   "tests/_server/host/test_notebook_extensions.py::test_binding_failure_releases_the_session[detach]",
+   "tests/_server/host/test_notebook_extensions.py::test_shutdown_closes_other_notebooks_after_a_factory_raises"
+  ]
+ },
+ "5fe3d2861d7265b355e6aa3f222b4e1632be5c2b": {
+  "date": "2026-12-03",
+  "title": "fix: avoid legacy WebSocket keepalive failures with Uvicorn 0.50+ (#12276)",
+  "tests": [
+   "tests/_server/test_start.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "probed": {},
+  "repaired": []
+ },
+ "800f8732f4f689152187ae7ad05be4750f2edfc6": {
+  "date": "2026-12-03",
+  "title": "Simplify the micropip fallback and stabilize reload and Windows tests (#12266)",
+  "tests": [
+   "tests/_runtime/reload/test_module_watcher.py",
+   "tests/_runtime/test_patches.py",
+   "tests/_server/test_serve_in_thread.py"
+  ],
+  "regressions": {},
+  "ran": 155,
+  "probed": {},
+  "repaired": []
+ },
+ "70cffb661556e8380030d94c8441f19cc9a703bb": {
+  "date": "2026-12-03",
+  "title": "fix(sql): refresh DuckDB datasources when catalogs change indirectly (#11904)",
+  "tests": [
+   "tests/_runtime/runner/test_hooks.py",
+   "tests/_runtime/test_runtime_datasets.py",
+   "tests/test_tracer.py"
+  ],
+  "regressions": {},
+  "ran": 75,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-11-30": "failed",
+   "2026-11-19": "failed",
+   "2026-10-29": "failed",
+   "2026-08-10": "failed"
+  },
+  "repaired": [
+   "tests/_runtime/runner/test_hooks.py::test_duckdb_hook_does_not_discover_packages[False]",
+   "tests/_runtime/runner/test_hooks.py::test_duckdb_hook_does_not_discover_packages[True]",
+   "tests/test_tracer.py::TestMockTracer::test_kernel_hooks_are_not_wrapped_when_tracing_is_off"
+  ]
+ },
+ "e883c184d0ef412a7e101443b1d4a82e98754c40": {
+  "date": "2026-12-02",
+  "title": "perf: avoid copying unchanged cell ASTs during notebook saves (#12237)",
+  "tests": [
+   "tests/_ast/test_codegen.py",
+   "tests/_ast/test_large_notebook_perf.py"
+  ],
+  "regressions": {},
+  "ran": 153,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-12-01": "failed",
+   "2026-11-26": "did not run",
+   "2026-11-17": "did not run",
+   "2026-10-27": "did not run",
+   "2026-08-03": "did not run"
+  },
+  "repaired": [
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[assignment]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[async_function_def]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[class_def]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[empty]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[from_import]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[function_def]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[function_trailing_comment]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[if_statement]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[import]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[import_then_assignment]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[import_trailing_comment]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[multiline_import]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[multiline_import_inline_comment]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[multiline_import_trailing_comment]",
+   "tests/_ast/test_codegen.py::test_needs_trailing_blank_line[trailing_whitespace]",
+   "tests/_ast/test_large_notebook_perf.py::test_apply_data_rebuilds_cells_in_one_transaction[10]",
+   "tests/_ast/test_large_notebook_perf.py::test_apply_data_rebuilds_cells_in_one_transaction[500]",
+   "tests/_ast/test_large_notebook_perf.py::test_cached_analysis_is_isolated",
+   "tests/_ast/test_large_notebook_perf.py::test_clone_registers_cells_in_one_transaction[10]",
+   "tests/_ast/test_large_notebook_perf.py::test_clone_registers_cells_in_one_transaction[500]",
+   "tests/_ast/test_large_notebook_perf.py::test_config_change_reuses_analysis_but_revalidates_output",
+   "tests/_ast/test_large_notebook_perf.py::test_load_registers_cells_in_one_transaction[10]",
+   "tests/_ast/test_large_notebook_perf.py::test_load_registers_cells_in_one_transaction[500]",
+   "tests/_ast/test_large_notebook_perf.py::test_other_cell_changes_can_invalidate_serialized_output",
+   "tests/_ast/test_large_notebook_perf.py::test_parse_notebook_pauses_gc",
+   "tests/_ast/test_large_notebook_perf.py::test_save_deep_expression_matches_uncached_compilation",
+   "tests/_ast/test_large_notebook_perf.py::test_save_ignores_metadata_on_shared_ast_nodes",
+   "tests/_ast/test_large_notebook_perf.py::test_save_reuses_unchanged_cells[10]",
+   "tests/_ast/test_large_notebook_perf.py::test_save_reuses_unchanged_cells[500]",
+   "tests/_ast/test_large_notebook_perf.py::test_sql_def_lookup_is_proportional_to_cell_defs[10]",
+   "tests/_ast/test_large_notebook_perf.py::test_sql_def_lookup_is_proportional_to_cell_defs[500]",
+   "tests/_ast/test_large_notebook_perf.py::test_validation_result_is_cached[def broken(-False]",
+   "tests/_ast/test_large_notebook_perf.py::test_validation_result_is_cached[x = 1-True]"
+  ]
+ },
+ "c13d51c8e478e3f0747b53d292f70de5d7176e49": {
+  "date": "2026-12-02",
+  "title": "perf(runtime): avoid repeated graph work on cell reruns (#12195)",
+  "tests": [
+   "tests/_lint/test_check_call_budget.py",
+   "tests/_runtime/test_dataflow.py",
+   "tests/_runtime/test_runtime.py",
+   "tests/_runtime/test_threads.py"
+  ],
+  "regressions": {},
+  "ran": 535,
+  "probed": {
+   "2026-12-01": "did not run",
+   "2026-11-25": "did not run",
+   "2026-11-17": "did not run",
+   "2026-10-27": "did not run",
+   "2026-07-31": "did not run"
+  },
+  "repaired": [
+   "tests/_runtime/test_dataflow.py::test_directed_graph_copy",
+   "tests/_runtime/test_dataflow.py::test_is_disabled",
+   "tests/_runtime/test_runtime.py::TestExecution::test_shared_descendant_disposed_once[k]",
+   "tests/_runtime/test_runtime.py::TestExecution::test_shared_descendant_disposed_once[lazy_kernel]",
+   "tests/_runtime/test_runtime.py::TestExecution::test_shared_descendant_disposed_once[strict_kernel]",
+   "tests/_runtime/test_runtime.py::test_dependency_chain_rerun_budget[64]",
+   "tests/_runtime/test_runtime.py::test_dependency_chain_rerun_budget[8]"
+  ]
+ },
+ "a3cab79723664f75d3e5f9052e6aaddd74012e42": {
+  "date": "2026-12-01",
+  "title": "perf: reuse the lint graph's compiled cells in MR003 (#12217)",
+  "tests": [
+   "tests/_lint/test_async_context_system.py",
+   "tests/_lint/test_check_call_budget.py",
+   "tests/_lint/test_reusable_definition_order.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-25": "did not run",
+   "2026-11-17": "did not run",
+   "2026-10-27": "did not run",
+   "2026-07-31": "did not run"
+  },
+  "repaired": [
+   "tests/_lint/test_async_context_system.py::TestLintContext::test_compiled_cells_align_with_notebook",
+   "tests/_lint/test_async_context_system.py::TestLintContext::test_compiled_cells_wait_for_a_graph_under_construction",
+   "tests/_lint/test_check_call_budget.py::test_check_compiles_each_cell_once[10]",
+   "tests/_lint/test_check_call_budget.py::test_check_compiles_each_cell_once[500]"
+  ]
+ },
+ "78191ef93dd0824cbc0a8d3c569789368c0fe0e4": {
+  "date": "2026-12-01",
+  "title": "perf: register loaded notebook cells in one document transaction (#12210)",
+  "tests": [
+   "tests/_ast/test_app.py",
+   "tests/_ast/test_cell_manager.py",
+   "tests/_ast/test_large_notebook_perf.py"
+  ],
+  "regressions": {},
+  "ran": 184,
+  "probed": {
+   "2026-12-01": "did not run",
+   "2026-11-25": "did not run",
+   "2026-11-17": "did not run",
+   "2026-10-27": "did not run",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/_ast/test_cell_manager.py::TestCellManager::test_batch_registration_applies_on_exit",
+   "tests/_ast/test_cell_manager.py::TestCellManager::test_nested_batch_preserves_outer_batch",
+   "tests/_ast/test_cell_manager.py::TestCellManager::test_rejected_batch_preserves_compiled_cell",
+   "tests/_ast/test_large_notebook_perf.py::test_apply_data_rebuilds_cells_in_one_transaction[10]",
+   "tests/_ast/test_large_notebook_perf.py::test_apply_data_rebuilds_cells_in_one_transaction[500]",
+   "tests/_ast/test_large_notebook_perf.py::test_clone_registers_cells_in_one_transaction[10]",
+   "tests/_ast/test_large_notebook_perf.py::test_clone_registers_cells_in_one_transaction[500]",
+   "tests/_ast/test_large_notebook_perf.py::test_load_registers_cells_in_one_transaction[10]",
+   "tests/_ast/test_large_notebook_perf.py::test_load_registers_cells_in_one_transaction[500]"
+  ]
+ },
+ "b8d1b1893c8f6b927dbe9aa2d13d7d256ba9682c": {
+  "date": "2026-12-01",
+  "title": "perf: look up cells by id once per host document edit (#12216)",
+  "tests": [
+   "tests/_server/host/test_host_document.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-25": "did not run",
+   "2026-11-18": "did not run",
+   "2026-10-26": "did not run",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/_server/host/test_host_document.py::test_an_edit_looks_up_no_cell_by_scanning_the_document[10]",
+   "tests/_server/host/test_host_document.py::test_an_edit_looks_up_no_cell_by_scanning_the_document[500]"
+  ]
+ },
+ "027d466f4aa601a9da9b2616c830f3d3f84d1fc4": {
+  "date": "2026-12-01",
+  "title": "perf: skip table-manager checks for builtin scalars (#12206)",
+  "tests": [
+   "tests/_data/test_get_datasets.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-25": "did not run",
+   "2026-11-17": "did not run",
+   "2026-10-26": "did not run",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/_data/test_get_datasets.py::test_get_datasets_from_variables_skips_builtin_scalars"
+  ]
  }
 }

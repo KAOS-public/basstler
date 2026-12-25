@@ -584,5 +584,287 @@
    "tests/test_web_server.py::test_raw_server_error_page_after_abandoned_response[False]",
    "tests/test_web_server.py::test_raw_server_error_page_after_abandoned_response[True]"
   ]
+ },
+ "c0e632d9c15cff196b96dc2169429b5133b4c549": {
+  "date": "2026-12-02",
+  "title": "Reset writer after failed prepare (#14552)",
+  "tests": [
+   "tests/test_web_response.py",
+   "tests/test_web_server.py"
+  ],
+  "regressions": {},
+  "ran": 257,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-25": "failed",
+   "2026-11-07": "failed",
+   "2026-10-02": "did not run",
+   "2026-07-07": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_response.py::test_prepare_cancelled_during_compression[isal.isal_zlib]",
+   "tests/test_web_response.py::test_prepare_cancelled_during_compression[zlib]",
+   "tests/test_web_response.py::test_prepare_cancelled_during_compression[zlib_ng.zlib_ng]",
+   "tests/test_web_response.py::test_prepare_failure_leaves_response_unprepared",
+   "tests/test_web_server.py::test_other_response_after_failed_prepare[chunked]",
+   "tests/test_web_server.py::test_other_response_after_failed_prepare[compressed]",
+   "tests/test_web_server.py::test_other_response_after_failed_prepare[length]",
+   "tests/test_web_server.py::test_raw_server_error_page_after_failed_prepare[False]",
+   "tests/test_web_server.py::test_raw_server_error_page_after_failed_prepare[True]",
+   "tests/test_web_server.py::test_response_returned_after_cancelled_prepare"
+  ]
+ },
+ "c42ee5b495d9dca56c2300ef89a89c97c0b4a906": {
+  "date": "2026-12-01",
+  "title": "Drop body bytes for HEAD, 1xx, 204 and 304 in StreamResponse (#14383)",
+  "tests": [
+   "tests/test_web_response.py",
+   "tests/test_web_sendfile_functional.py"
+  ],
+  "regressions": {},
+  "ran": 374,
+  "probed": {
+   "2026-11-28": "failed",
+   "2026-11-25": "failed",
+   "2026-11-05": "failed",
+   "2026-09-30": "did not run",
+   "2026-07-06": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_response.py::test_stream_response_discarded_write_after_connection_lost",
+   "tests/test_web_response.py::test_stream_response_write_discarded_for_empty_body[GET-103-True]",
+   "tests/test_web_response.py::test_stream_response_write_discarded_for_empty_body[GET-204-True]",
+   "tests/test_web_response.py::test_stream_response_write_discarded_for_empty_body[GET-304-True]",
+   "tests/test_web_response.py::test_stream_response_write_discarded_for_empty_body[HEAD-200-True]",
+   "tests/test_web_sendfile_functional.py::test_static_file_compression_no_body_for_head_or_304[no_sendfile-False]",
+   "tests/test_web_sendfile_functional.py::test_static_file_compression_no_body_for_head_or_304[no_sendfile-True]",
+   "tests/test_web_sendfile_functional.py::test_static_file_compression_no_body_for_head_or_304[sendfile-False]",
+   "tests/test_web_sendfile_functional.py::test_static_file_compression_no_body_for_head_or_304[sendfile-True]"
+  ]
+ },
+ "33df61898db30871fcbc4609a0ed6168fa9ce39c": {
+  "date": "2026-12-01",
+  "title": "Fix FileResponse sending the file again on a repeated prepare() (#14533)",
+  "tests": [
+   "tests/test_web_sendfile.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-11-28": "failed",
+   "2026-11-25": "failed",
+   "2026-11-05": "failed",
+   "2026-09-30": "did not run",
+   "2026-07-06": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_sendfile.py::test_interrupted_sendfile_aborts_transport",
+   "tests/test_web_sendfile.py::test_prepare_after_interrupted[GET-_sendfile_fallback-False]",
+   "tests/test_web_sendfile.py::test_prepare_after_interrupted[GET-_sendfile_fallback-True]",
+   "tests/test_web_sendfile.py::test_prepare_after_interrupted[HEAD-_write_headers-False]",
+   "tests/test_web_sendfile.py::test_prepare_after_interrupted[HEAD-_write_headers-True]",
+   "tests/test_web_sendfile.py::test_prepare_twice"
+  ]
+ },
+ "63ef1d2993f9e456afb13bd08fd7ed0ca1aeb412": {
+  "date": "2026-11-30",
+  "title": "Fix a payload body being restarted by a repeated write_eof() (#14525)",
+  "tests": [
+   "tests/test_web_response.py"
+  ],
+  "regressions": {},
+  "ran": 215,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-24": "failed",
+   "2026-11-04": "did not run",
+   "2026-09-30": "did not run",
+   "2026-07-03": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_response.py::test_write_eof_repeated_after_multipart_interrupted",
+   "tests/test_web_response.py::test_write_eof_repeated_after_payload_interrupted[False]",
+   "tests/test_web_response.py::test_write_eof_repeated_after_payload_interrupted[True]",
+   "tests/test_web_response.py::test_write_eof_repeated_after_payload_reached_length"
+  ]
+ },
+ "f6bd242e7d3cf8ab3097fb5be1c5b44464bb80c3": {
+  "date": "2026-11-29",
+  "title": "Fix a payload body being written again by a repeated write_eof() (#14518)",
+  "tests": [
+   "tests/test_web_response.py"
+  ],
+  "regressions": {},
+  "ran": 210,
+  "probed": {
+   "2026-11-26": "failed",
+   "2026-11-24": "failed",
+   "2026-11-04": "did not run",
+   "2026-09-29": "did not run",
+   "2026-07-01": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_response.py::test_write_eof_repeated_after_payload_written"
+  ]
+ },
+ "96cdce9a3f11fa895a81f2e16fb0044b0c085836": {
+  "date": "2026-11-29",
+  "title": "Fix repeated write_eof() raising zlib.error on a closing transport (#14519)",
+  "tests": [
+   "tests/test_http_writer.py"
+  ],
+  "regressions": {},
+  "ran": 203,
+  "probed": {
+   "2026-11-26": "failed",
+   "2026-11-23": "failed",
+   "2026-11-04": "did not run",
+   "2026-09-29": "did not run",
+   "2026-07-01": "did not run"
+  },
+  "repaired": [
+   "tests/test_http_writer.py::test_write_eof_repeated_on_closing_transport_compressed_all_zlib[isal.isal_zlib-flush]",
+   "tests/test_http_writer.py::test_write_eof_repeated_on_closing_transport_compressed_all_zlib[isal.isal_zlib-last-chunk]",
+   "tests/test_http_writer.py::test_write_eof_repeated_on_closing_transport_compressed_all_zlib[zlib-flush]",
+   "tests/test_http_writer.py::test_write_eof_repeated_on_closing_transport_compressed_all_zlib[zlib-last-chunk]",
+   "tests/test_http_writer.py::test_write_eof_repeated_on_closing_transport_compressed_all_zlib[zlib_ng.zlib_ng-flush]",
+   "tests/test_http_writer.py::test_write_eof_repeated_on_closing_transport_compressed_all_zlib[zlib_ng.zlib_ng-last-chunk]"
+  ]
+ },
+ "34cd9bed988cebc11d3b5e541d9bd616c4e69d16": {
+  "date": "2026-11-28",
+  "title": "Fix repeated write_eof (#14514)",
+  "tests": [
+   "tests/test_http_writer.py"
+  ],
+  "regressions": {},
+  "ran": 197,
+  "probed": {},
+  "repaired": []
+ },
+ "dea24897ae5d92034595e386129d1b0de903f994": {
+  "date": "2026-11-28",
+  "title": "Fix drain waiter cancellation (#14510)",
+  "tests": [
+   "tests/test_base_protocol.py",
+   "tests/test_web_server.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-20": "failed",
+   "2026-11-04": "did not run",
+   "2026-09-29": "did not run",
+   "2026-06-30": "did not run"
+  },
+  "repaired": [
+   "tests/test_base_protocol.py::test_connection_lost_waiter_done",
+   "tests/test_base_protocol.py::test_drain_after_drain_cancelled",
+   "tests/test_base_protocol.py::test_drain_not_paused",
+   "tests/test_base_protocol.py::test_lost_drain_cancelled",
+   "tests/test_base_protocol.py::test_lost_drain_waited_exception",
+   "tests/test_base_protocol.py::test_lost_drain_waited_ok",
+   "tests/test_base_protocol.py::test_parallel_drain_cancelled",
+   "tests/test_base_protocol.py::test_parallel_drain_lost_exception",
+   "tests/test_base_protocol.py::test_parallel_drain_race_condition",
+   "tests/test_base_protocol.py::test_resume_drain_cancelled",
+   "tests/test_base_protocol.py::test_resume_drain_waited",
+   "tests/test_base_protocol.py::test_resume_writing_waiter_done",
+   "tests/test_web_server.py::test_write_cancelled_in_handler[False-uncompressed]",
+   "tests/test_web_server.py::test_write_cancelled_in_handler[True-uncompressed]"
+  ]
+ },
+ "9df7b2bc19f86a76283871b2ef5b5f99861b1ea0": {
+  "date": "2026-11-27",
+  "title": "Fix compressed body corruption after a cancelled write (#14479)",
+  "tests": [
+   "tests/test_http_writer.py",
+   "tests/test_web_server.py"
+  ],
+  "regressions": {},
+  "ran": 209,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-16": "failed",
+   "2026-11-04": "did not run",
+   "2026-09-29": "did not run",
+   "2026-06-25": "did not run"
+  },
+  "repaired": [
+   "tests/test_http_writer.py::test_compressed_write_cancelled[write-write]",
+   "tests/test_http_writer.py::test_compressed_write_cancelled[write-write_eof]",
+   "tests/test_http_writer.py::test_compressed_write_cancelled[write_eof-write]",
+   "tests/test_http_writer.py::test_compressed_write_cancelled[write_eof-write_eof]",
+   "tests/test_http_writer.py::test_compressed_write_cancelled_connection_lost",
+   "tests/test_web_server.py::test_compressed_write_cancelled_in_handler[False]",
+   "tests/test_web_server.py::test_compressed_write_cancelled_in_handler[True]"
+  ]
+ },
+ "5d49a2be5082ff33c79b26a7be8055c6255dd4fc": {
+  "date": "2026-11-27",
+  "title": "Fix DoS through double compressioon (#14490)",
+  "tests": [
+   "tests/test_http_parser.py"
+  ],
+  "regressions": {},
+  "ran": 938,
+  "probed": {},
+  "repaired": []
+ },
+ "791283344186c2f3eeae6f27f7278089d4611990": {
+  "date": "2026-11-26",
+  "title": "Fix limit on compressed members (#14469)",
+  "tests": [
+   "tests/test_compression_utils.py",
+   "tests/test_http_parser.py",
+   "tests/test_websocket_parser.py"
+  ],
+  "regressions": {},
+  "ran": 1100,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-13": "failed",
+   "2026-11-04": "did not run",
+   "2026-09-29": "did not run",
+   "2026-06-23": "did not run"
+  },
+  "repaired": [
+   "tests/test_http_parser.py::TestParsePayload::test_http_payload_gzip_empty_member_flood_chunked",
+   "tests/test_http_parser.py::test_chunked_gzip_member_flood[py-parser]",
+   "tests/test_websocket_parser.py::test_compressed_member_flood_across_messages_rejected[isal.isal_zlib]",
+   "tests/test_websocket_parser.py::test_compressed_member_flood_across_messages_rejected[zlib]",
+   "tests/test_websocket_parser.py::test_compressed_member_flood_across_messages_rejected[zlib_ng.zlib_ng]"
+  ]
+ },
+ "f903060fd4a79a19364acfe44d6baa8f63bf51cc": {
+  "date": "2026-11-25",
+  "title": "Avoid copying in Python parser (#14470)",
+  "tests": [
+   "tests/test_http_parser.py"
+  ],
+  "regressions": {},
+  "ran": 917,
+  "probed": {
+   "2026-11-25": "failed",
+   "2026-11-11": "failed",
+   "2026-11-01": "did not run",
+   "2026-09-27": "did not run",
+   "2026-06-22": "did not run"
+  },
+  "repaired": [
+   "tests/test_http_parser.py::TestParsePayload::test_parse_chunked_payload_walks_input_once"
+  ]
+ },
+ "0373445ec5b36e50f754830fed36d25cb6d3a544": {
+  "date": "2026-11-24",
+  "title": "Fix .as_bytes() producing different results to write() (#14363)",
+  "tests": [
+   "tests/test_multipart.py"
+  ],
+  "regressions": {},
+  "ran": 179,
+  "probed": {},
+  "repaired": []
  }
 }
