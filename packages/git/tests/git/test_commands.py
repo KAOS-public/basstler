@@ -253,6 +253,49 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     )
 
 
+# %% a common commit a shallow clone may lack
+
+
+@pytest.mark.parametrize(
+    ("depth", "may_miss"),
+    [
+        pytest.param(1, True, id="cut off after the common commit"),
+        pytest.param(2, False, id="cut off at the common commit"),
+        pytest.param(3, False, id="nothing cut off"),
+    ],
+)
+def test_a_shallow_clone_may_miss_a_common_commit_only_where_it_is_cut_off_after_it(
+    tmp_path: Path, depth: int, may_miss: bool
+) -> None:
+    """
+    A clone holding the last commit two branches share misses none between them.
+    """
+    complete = GitCommandRunner(working_directory=tmp_path / "complete")
+    complete.working_directory.mkdir()
+    complete.run("init", "--quiet", "--initial-branch=main")
+    complete.run("config", "user.name", "Test Author")
+    complete.run("config", "user.email", "author@example.com")
+    root = complete.commit_files(parent=None, files={"a.txt": "1"}, message="root")
+    shared = complete.commit_files(parent=root, files={"a.txt": "2"}, message="shared")
+    first, second = (
+        complete.commit_files(parent=shared, files={name: name}, message=name)
+        for name in ("first", "second")
+    )
+    for branch, commit in (("main", first), ("other", second)):
+        complete.run("update-ref", f"refs/heads/{branch}", commit)
+    shallow = GitCommandRunner(working_directory=tmp_path / "shallow")
+    complete.run(
+        "clone",
+        "--quiet",
+        "--no-single-branch",
+        f"--depth={depth}",
+        complete.working_directory.as_uri(),
+        shallow.working_directory.as_posix(),
+    )
+
+    assert shallow.may_miss_a_common_commit(first=first, second=second) is may_miss
+
+
 # %% a git older than some of its options
 
 

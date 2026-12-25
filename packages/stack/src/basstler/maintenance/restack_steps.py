@@ -677,33 +677,36 @@ class LeaveUnpublishedLocalCommits(RestackStep):
 
 
 @dataclass(frozen=True, kw_only=True)
-class RefuseWithoutACommonCommit(RestackStep):
+class RefuseWithoutTheSharedHistory(RestackStep):
     """
-    Leaves a branch alone where this clone holds no commit it shares with its parent, as
-    a shallow clone may: a rebase would replay the parent's own old commits.
+    Leaves a branch alone where this clone does not hold the history telling the parent's
+    commits from the branch's own: restacked without it, a branch may bring back what the
+    parent has since deleted.
     """
 
     def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
         :return: A failure outcome saying how to get the missing history, ``None`` when
-            there is a common commit or git itself refuses the merge without one."""
+            none is missing or git itself refuses the merge without a common commit."""
         git = restacking.git
-        if git.share_history(
-            first=restacking.parent_reference,
-            second=restacking.published_commit.object_hash,
+        parent = restacking.parent_reference
+        published = restacking.published_commit.object_hash
+        rebases = restacking.strategy is IntegrationStrategy.REBASE
+        # A rebase replays each commit the clone does not see in the parent.
+        if (rebases and git.is_shallow()) or git.may_miss_a_common_commit(
+            first=parent, second=published
         ):
-            return None
-        missing = f"it and '{restacking.parent}' share no commit"
-        if git.is_shallow():
             return restacking.concluded(
                 outcome=RestackOutcome.INTEGRATION_FAILED,
-                explanation=f"{missing} in this clone, which holds only the latest part "
-                "of the history; get the rest with 'git fetch --unshallow "
-                f"{restacking.configuration.fork_remote}', then run the pass again",
+                explanation="this clone holds only the latest part of the history, too "
+                f"little to tell what '{restacking.parent}' already has; get the rest "
+                f"with 'git fetch --unshallow {restacking.configuration.fork_remote}', "
+                "then run the pass again",
             )
-        if restacking.strategy is IntegrationStrategy.REBASE:
+        if rebases and not git.share_history(first=parent, second=published):
             return restacking.concluded(
-                outcome=RestackOutcome.INTEGRATION_FAILED, explanation=missing
+                outcome=RestackOutcome.INTEGRATION_FAILED,
+                explanation=f"it and '{restacking.parent}' share no commit",
             )
         return None
 
@@ -762,6 +765,10 @@ class IntegrateParent(RestackStep):
             git=restacking.git, parent_reference=restacking.parent_reference
         )
         for start_point in superseded.replacement_start_points(tip=tip):
+            if restacking.git.may_miss_a_common_commit(
+                first=restacking.parent_reference, second=start_point
+            ):
+                continue
             replacing = cls._integrate_onto(
                 restacking=restacking, start_point=start_point
             )

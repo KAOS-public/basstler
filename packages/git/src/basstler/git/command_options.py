@@ -500,6 +500,17 @@ class GitOption(StrEnum):
     Compares the index instead of the working tree.
     """
 
+    EVERY_BEST_COMMON_COMMIT = "--all"
+    """
+    Lists every best common ancestor instead of one of them.
+    """
+
+    WITHOUT_PARENTS_ONLY = "--max-parents=0"
+    """
+    Lists only commits whose parents the clone does not know, as where a shallow clone's
+    history is cut off.
+    """
+
     IS_SHALLOW_REPOSITORY = "--is-shallow-repository"
     """
     Prints whether the clone's history is cut off at some commits.

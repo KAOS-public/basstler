@@ -1147,6 +1147,41 @@ class GitCommandRunner:
         """
         return self.run("rev-parse", GitOption.IS_SHALLOW_REPOSITORY) == "true"
 
+    def may_miss_a_common_commit(self, *, first: str, second: str) -> bool:
+        """
+        :param first: Any reference git can resolve to a commit.
+        :param second: Another one.
+        :return: Whether the clone's history is cut off after the last common ancestors
+            it finds, so that the two commits may share a later one it does not hold.
+        """
+        if not self.is_shallow():
+            return False
+        found = self.attempt(
+            "merge-base", GitOption.EVERY_BEST_COMMON_COMMIT, first, second
+        )
+        if not found.succeeded:
+            return True
+        cut_off = self.run(
+            "rev-list",
+            GitOption.WITHOUT_PARENTS_ONLY,
+            first,
+            second,
+            *(f"^{commit}" for commit in found.output.split()),
+        )
+        return bool(cut_off)
+
+    def follow_remote_branch(self, *, branch: str, remote: str) -> None:
+        """
+        Have this checkout's own copy of a branch pull from a remote's branch of the same
+        name and compare itself with it.
+
+        :param branch: The branch.
+        :param remote: The remote's name.
+        """
+        # `branch --set-upstream-to` refuses a branch a plain fetch leaves out.
+        self.run("config", f"branch.{branch}.remote", remote)
+        self.run("config", f"branch.{branch}.merge", f"refs/heads/{branch}")
+
     def merge_base(self, *, first: str, second: str) -> str:
         """
         :param first: Any reference git can resolve to a commit.
