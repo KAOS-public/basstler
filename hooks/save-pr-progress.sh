@@ -33,7 +33,8 @@ set -euo pipefail
 # session-start.sh reads it through.
 #
 # Refuses to run on a branch with no sensible "current PR" (the default
-# branch, a detached HEAD, or the personal-notes branch itself), or if
+# branch or the personal-notes branch itself), without --branch while no
+# branch is checked out, or if
 # CLAUDE.local.md has no PR-progress section to extract - run
 # session-start.sh first in that case.
 #
@@ -64,10 +65,43 @@ done
 
 require_basstler_python
 
+# progress_section_branch: prints the branch that the comment session-start.sh writes
+# directly above the PR-progress section names, and nothing where there is none.
+progress_section_branch() {
+  notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
+    { sub(/[ \t]+$/, "") }
+    $0 == "" { next }
+    $0 == "<!-- BEGIN-PR-PROGRESS -->" && !found++ && above == "-->" { print named }
+    $0 == "<!--" { named = "" }
+    sub(/^PR progress for branch \047/, "") { sub(/\047(,( .*)?)?$/, ""); named = $0 }
+    { above = $0 }'
+}
+
+SECTION_BRANCH=""
+if [ -z "${SOURCE_FILE}" ] && [ -f "${CLAUDE_LOCAL_MD}" ]; then
+  SECTION_BRANCH="$(progress_section_branch)"
+fi
+
+CHECKOUT_WARNING="Before you check out a branch, finish what 'git status' says is under way, such as a
+merge or a rebase: a checkout can undo it."
+
 PROGRESS_PATH="$(pr_progress_path "${BRANCH}" || true)"
+if [ -z "${PROGRESS_PATH}" ] && ! git symbolic-ref -q HEAD > /dev/null; then
+  echo "Nothing was saved: no branch is checked out." >&2
+  if [ -n "${SECTION_BRANCH}" ]; then
+    printf "If all of the PR-progress section is for '%s', run this script again with\n  --branch %q\nOtherwise, run" \
+      "${SECTION_BRANCH}" "${SECTION_BRANCH}" >&2
+  else
+    printf "Run" >&2
+  fi
+  echo " it again with the branch your text is for checked out." >&2
+  echo "${CHECKOUT_WARNING}" >&2
+  exit 1
+fi
 if [ -z "${PROGRESS_PATH}" ]; then
-  echo "Not a PR branch (the default branch, a detached HEAD, or the personal-notes branch itself) - nothing to save." >&2
-  echo "Check out the branch whose progress you want to save, then re-run this script." >&2
+  echo "Not a PR branch (the default branch or the personal-notes branch itself) - nothing to save." >&2
+  echo "Run this script where the branch whose progress you want to save is checked out." >&2
+  echo "${CHECKOUT_WARNING}" >&2
   exit 1
 fi
 [ -n "${BRANCH}" ] || BRANCH="$(git rev-parse --abbrev-ref HEAD)"
@@ -88,33 +122,40 @@ if [ -z "${SOURCE_FILE}" ] && ! local_instructions_have_section PR-PROGRESS; the
   exit 1
 fi
 
-# progress_section_branch: prints the branch that the comment session-start.sh writes
-# directly above the PR-progress section names, and nothing where there is none.
-progress_section_branch() {
-  notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
-    { sub(/[ \t]+$/, "") }
-    $0 == "" { next }
-    $0 == "<!-- BEGIN-PR-PROGRESS -->" && !found++ && above == "-->" { print named }
-    $0 == "<!--" { named = "" }
-    sub(/^PR progress for branch \047/, "") { sub(/\047, .*/, ""); named = $0 }
-    { above = $0 }'
+# The name as session-start.sh writes it into the comment; while a tag has the branch's
+# name, git calls the branch heads/<name>.
+name_in_comment() {
+  local name="${1//-->/}"
+  printf '%s\n' "${name#heads/}"
 }
 
-if [ -z "${SOURCE_FILE}" ]; then
-  SECTION_BRANCH="$(progress_section_branch)"
-  # As session-start.sh writes the name into the comment.
-  if [ -n "${SECTION_BRANCH}" ] && [ "${SECTION_BRANCH}" != "${BRANCH//-->/}" ]; then
-    cat <<REFUSAL >&2
+# renamed_from: whether BRANCH had the name $1, which no branch has now.
+renamed_from() {
+  ! git show-ref --verify --quiet "refs/heads/$1" \
+    && git reflog show --format=%gs "refs/heads/${BRANCH#heads/}" -- 2>/dev/null \
+      | grep -F "renamed refs/heads/$1 to " > /dev/null
+}
+
+if [ -n "${SECTION_BRANCH}" ] \
+    && [ "$(name_in_comment "${SECTION_BRANCH}")" != "$(name_in_comment "${BRANCH}")" ] \
+    && ! renamed_from "${SECTION_BRANCH#heads/}"; then
+  printf -v SECTION_OPTION -- '--branch %q' "${SECTION_BRANCH}"
+  cat <<REFUSAL >&2
 Nothing was saved: this save is for '${BRANCH}', but the PR-progress section of
 CLAUDE.local.md is the one of '${SECTION_BRANCH}'. Your text is still in that file. To keep it:
 1. Copy the section to another file.
-2. With '${BRANCH}' checked out, run session-start.sh, which puts the progress saved for
+2. Only if the section still holds the whole progress of '${SECTION_BRANCH}', with changes not
+   saved yet: take what you wrote for '${BRANCH}' out of it, and run this script with
+   ${SECTION_OPTION}
+3. With '${BRANCH}' checked out, run session-start.sh, which puts the progress saved for
    '${BRANCH}' into the section. Go on only once the comment above it names '${BRANCH}'.
-3. Add what you wrote for '${BRANCH}' to it, and save again.
-4. Do the same with '${SECTION_BRANCH}' checked out for what you wrote for '${SECTION_BRANCH}'.
+4. Add what you wrote for '${BRANCH}' to it, and save again.
+5. Text for '${SECTION_BRANCH}' that only the copy holds goes into the section when that
+   branch is checked out next.
+${CHECKOUT_WARNING}
+For a branch in a worktree of its own, run both scripts there with CLAUDE_PROJECT_DIR set to it.
 REFUSAL
-    exit 1
-  fi
+  exit 1
 fi
 
 fetch_notes_to_save || exit 1
