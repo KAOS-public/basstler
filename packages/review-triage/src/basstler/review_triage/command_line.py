@@ -6,13 +6,14 @@ review, marking the others viewed, and writing a rename declaration.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 from cyclopts import App, Group, Parameter, validators
 
 from basstler.exit_codes import ExitCode
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitSubcommand, GitCommandRunner
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_changes import (
@@ -150,7 +151,7 @@ class TriagePublication:
         :return: The triage of the pull request.
         """
         git = GitCommandRunner(working_directory=Path.cwd())
-        checkout = Path(git.run("rev-parse", GitOption.SHOW_TOP_LEVEL))
+        checkout = Path(git.run(GitSubcommand.REVISION_PARSE, GitOption.SHOW_TOP_LEVEL))
         changes = PullRequestChangesReader(git=git, github=GitHubRestClient()).read(
             repository=Repository.from_name_or_remote(
                 name=self.repository, git=git, remote=self.remote
@@ -182,8 +183,20 @@ class TriagePublication:
 
 # %% the commands
 
+
+class OptionGroupTitle(StrEnum):
+    """
+    The titles the help of the triage commands groups their options under.
+    """
+
+    COMPARISON_START = "Where to triage from"
+    """
+    The options choosing the commit a triage starts from.
+    """
+
+
 COMPARISON_START_GROUP = Group(
-    "Where to triage from", validator=validators.MutuallyExclusive()
+    OptionGroupTitle.COMPARISON_START, validator=validators.MutuallyExclusive()
 )
 """
 The options choosing the commit a triage starts from, at most one of them given.
