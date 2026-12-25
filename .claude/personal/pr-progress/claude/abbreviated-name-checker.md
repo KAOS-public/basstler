@@ -1,5 +1,5 @@
-Plan: draft PR #706 (abbreviated-name checker) with green CI.
+Plan: draft PR #706 (abbreviated-name checker) for review.
 
-Done: checker, tests, one judge round and repairs, draft PR opened, labelled release:minor.
+Done: checker, tests, one judge round and repairs, draft PR opened, labelled release:minor, CI green at 619ff191.
 
-Next: read CI; the user reviews and decides whether it applies to other projects.
+Next: the user reviews and decides whether it applies to other projects.
