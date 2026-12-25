@@ -13,6 +13,9 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.remote import Remote
+from basstler.git.remote_branch import RemoteBranch
 from basstler.github.repository import Repository
 from basstler.plan_site import local_commands
 from basstler.plan_site.desktop_launcher import DesktopLauncher, StartMenuShortcut
@@ -33,9 +36,17 @@ from basstler.github.release_version import ReleaseVersion
 from basstler.plan_site.logon_task import LogonTaskService, ScheduledTaskWord
 from basstler.plan_site.user_service import SystemctlWord, SystemdUserService
 from basstler.plan_site.local_server import LocalSiteServer
-from basstler.plan_site.locations import LocalBuildLocation, UserServiceLocation
+from basstler.plan_site.hub import PlanHub
+from basstler.plan_site.locations import (
+    LocalBuildLocation,
+    SiteProjectLocation,
+    UserServiceLocation,
+)
+from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
+from basstler_testing.constants.stack import RemoteName
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.network_timeout import forbid_runners_with_network_timeout
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 
@@ -66,6 +77,88 @@ def test_a_directory_that_is_no_checkout_names_no_registry(tmp_path: Path):
     Outside a git checkout, no registry is read from notes.
     """
     assert ServeSettings().registry_of_checkout(project_root=tmp_path) is None
+
+
+def list_registry(checkout: ForkCheckout) -> Repository:
+    """
+    Write a hub file naming a registry onto the checkout's notes branch.
+
+    :return: The registry.
+    """
+    registry = Repository(owner="an-owner", name="a-registry")
+    hub = PlanHub(registry=registry.full_name)
+    RemoteBranch(
+        repository=Remote(
+            git=GitCommandRunner(working_directory=checkout.project_root),
+            location=RemoteName.ORIGIN,
+        ),
+        name=PersonalNotesSetting.BRANCH.default,
+    ).write(
+        files={SiteProjectLocation.PLAN_HUB.as_posix(): hub.to_text()},
+        message="Name the registry",
+    )
+    return registry
+
+
+def test_notes_kept_at_an_address_name_the_registry(fork_checkout: ForkCheckout):
+    """
+    Notes may be kept in a repository the checkout names by its address alone.
+    """
+    registry = list_registry(fork_checkout)
+    git = GitCommandRunner(working_directory=fork_checkout.project_root)
+    git.run(
+        "config",
+        PersonalNotesSetting.REMOTE.git_config_key,
+        git.configured_remote_url(remote=RemoteName.ORIGIN),
+    )
+
+    assert (
+        ServeSettings.registry_of_checkout(project_root=fork_checkout.project_root)
+        == registry
+    )
+
+
+@pytest.fixture
+def checkout_with_unreachable_notes(
+    fork_checkout: ForkCheckout, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    """
+    Run in a checkout whose notes name a registry and cannot be reached.
+
+    :return: Where the notes are looked for.
+    """
+    list_registry(fork_checkout)
+    unreachable = tmp_path / "gone.git"
+    fork_checkout.run_git(
+        "config",
+        PersonalNotesSetting.REMOTE.git_config_key,
+        unreachable.as_posix(),
+    )
+    monkeypatch.chdir(fork_checkout.project_root)
+    return unreachable
+
+
+def test_a_registry_that_cannot_be_read_is_not_left_out_of_the_service(
+    checkout_with_unreachable_notes: Path,
+):
+    """
+    An installed service keeps its options, so it would miss the registry for good.
+    """
+    with pytest.raises(GitCommandFailed):
+        ServeSettings().add_checkout_registry()
+
+
+def test_serving_without_the_registry_it_could_not_read_says_so(
+    checkout_with_unreachable_notes: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The last build can be served without a connection, so serving goes on.
+    """
+    settings = ServeSettings().add_reachable_checkout_registry()
+
+    warning, *_ = capsys.readouterr().err.splitlines()
+    assert settings == ServeSettings()
+    assert checkout_with_unreachable_notes.as_posix() in warning
 
 
 # %% where builds are kept

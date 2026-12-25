@@ -341,9 +341,10 @@ class PlanHub:
             :meth:`Repository.clone_url_under` takes it.
         :return: *notes_repository*, then every other repository the registry's hub
             file lists.
+        :raises GitCommandFailed: If the notes branch cannot be read.
         """
         own_copy = cls.from_yaml(
-            text=notes_branch.read_latest(path=SiteProjectLocation.PLAN_HUB)
+            text=notes_branch.read_file(path=SiteProjectLocation.PLAN_HUB)
         )
         if own_copy is None:
             return [notes_repository]
@@ -510,8 +511,9 @@ class NotesBranch(HasRepository):
         """
         :param path: A file's path relative to the branch's root.
         :return: The file's content, or ``None`` when the branch has no such file.
+        :raises GitCommandFailed: If the file cannot be downloaded.
         """
-        return self.git.file_at(commit=self.tip, path=path)
+        return self.git.read_file_at(commit=self.tip, path=path)
 
     @classmethod
     def read_registry_file(

@@ -168,11 +168,11 @@ class ServeSettings:
     """
 
     @staticmethod
-    def registry_of_checkout(*, project_root: Path) -> Repository | None:
+    def notes_branch_of_checkout(*, project_root: Path) -> RemoteBranch | None:
         """
         :param project_root: The directory the command runs in.
-        :return: The registry the checkout's notes name, ``None`` when it is no
-            checkout or its notes hold no hub file.
+        :return: The checkout's notes branch, ``None`` when it is no checkout or has no
+            remote of the name its notes are set to.
         """
         git = GitCommandRunner(working_directory=project_root)
         if not git.attempt("rev-parse", GitOption.GIT_DIRECTORY).succeeded:
@@ -180,9 +180,9 @@ class ServeSettings:
         notes_remote = PersonalNotesSetting.REMOTE.resolve(
             project_root=project_root, environment=os.environ
         )
-        if git.configured_remote_url(remote=notes_remote) is None:
+        if git.is_unknown_remote_name(remote=notes_remote):
             return None
-        notes_branch = RemoteBranch(
+        return RemoteBranch(
             repository=GitHubRemote(
                 git=GitHubLoginLendingRunner(working_directory=project_root),
                 location=notes_remote,
@@ -191,8 +191,20 @@ class ServeSettings:
                 project_root=project_root, environment=os.environ
             ),
         )
+
+    @classmethod
+    def registry_of_checkout(cls, *, project_root: Path) -> Repository | None:
+        """
+        :param project_root: The directory the command runs in.
+        :return: The registry the checkout's notes name, ``None`` when it has no notes
+            or they hold no hub file.
+        :raises GitCommandFailed: If the notes cannot be read.
+        """
+        notes_branch = cls.notes_branch_of_checkout(project_root=project_root)
+        if notes_branch is None:
+            return None
         hub = PlanHub.from_yaml(
-            text=notes_branch.read_latest(path=SiteProjectLocation.PLAN_HUB)
+            text=notes_branch.read_file(path=SiteProjectLocation.PLAN_HUB)
         )
         if hub is None or hub.registry is None:
             return None
@@ -275,12 +287,34 @@ class ServeSettings:
         """
         :return: These settings, naming the current checkout's registry when none was
             given.
+        :raises GitCommandFailed: If the checkout's notes cannot be read.
         """
         if self.registry is not None:
             return self
         return replace(
             self, registry=self.registry_of_checkout(project_root=Path.cwd())
         )
+
+    def add_reachable_checkout_registry(self) -> ServeSettings:
+        """
+        :meth:`add_checkout_registry`, except that notes that cannot be reached are
+        warned about: the site's last build is served without them.
+        """
+        notes_branch = (
+            self.notes_branch_of_checkout(project_root=Path.cwd())
+            if self.registry is None
+            else None
+        )
+        if notes_branch is None:
+            return self
+        listing = notes_branch.listing_attempt()
+        if not listing.succeeded:
+            logger.warning(
+                "The personal notes could not be read, so the site is built without "
+                f"the repositories their hub file lists: {listing.error_output}"
+            )
+            return self
+        return self.add_checkout_registry()
 
 
 # %% following the session's release
@@ -363,7 +397,7 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
         given.
     :raises LocalSitePortTaken: If another server listens on its port.
     """
-    settings = (settings or ServeSettings()).add_checkout_registry()
+    settings = (settings or ServeSettings()).add_reachable_checkout_registry()
     if LocalSiteServer.port_is_taken(port=settings.port):
         raise LocalSitePortTaken(port=settings.port)
     build = local_build.SubprocessSiteBuild(
@@ -424,6 +458,7 @@ def install_service(
         is given.
     :raises LocalSitePortTaken: If a server other than the installed service listens on
         its port.
+    :raises GitCommandFailed: If the checkout's notes cannot be read.
     """
     settings = (settings or ServeSettings()).add_checkout_registry()
     desktop = Desktop.from_this_computer()

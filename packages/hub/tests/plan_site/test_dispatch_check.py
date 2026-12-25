@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import sys
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from http import HTTPStatus
 from pathlib import Path
 
@@ -16,7 +16,7 @@ import pytest
 
 from basstler.git.remote import Remote
 from basstler.environment import EnvironmentFlag, GitHubCredentialVariable
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.client import GitHubAttemptReader, GitHubResponse, HttpMethod
 from basstler.github.credential import CredentialProvider
@@ -743,6 +743,21 @@ def test_without_a_hub_only_the_notes_repository_is_published(
         notes_branch=notes_branch_of(fork_checkout, notes_location),
         notes_repository=NOTES_REPOSITORY,
     ) == [NOTES_REPOSITORY]
+
+
+def test_a_hub_that_cannot_be_read_does_not_publish_the_notes_repository_alone(
+    fork_checkout: ForkCheckout, notes_location: PersonalNotesLocation, tmp_path: Path
+):
+    """
+    The other repositories the hub lists are unknown, not none.
+    """
+    unreachable = replace(notes_location, remote=(tmp_path / "gone.git").as_uri())
+
+    with pytest.raises(GitCommandFailed):
+        PlanHub.published_repositories(
+            notes_branch=notes_branch_of(fork_checkout, unreachable),
+            notes_repository=NOTES_REPOSITORY,
+        )
 
 
 def test_every_repository_the_registry_s_hub_lists_is_published(
