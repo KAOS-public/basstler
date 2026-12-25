@@ -131,7 +131,8 @@ class OwnerQuestions:
 
     next_held_off_names: tuple[str, ...]
     """
-    The name of each that would be once the day's own is done, in its order.
+    The name of each that would be once the day's own is done, in its order, then of
+    each that waits for an answer already.
     """
 
     days_until_done_is_asked: int = 7

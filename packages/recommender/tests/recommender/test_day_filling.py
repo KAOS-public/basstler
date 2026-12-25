@@ -267,6 +267,36 @@ def shown_on(*days: date, works: tuple[str, ...]) -> ShownDays:
     )
 
 
+def asked_if_finished(
+    work: str, *, on: date, kind: QuestionKind = QuestionKind.FINISHED
+) -> ShownDays:
+    """
+    :param work: An item.
+    :param on: A day before :data:`MONDAY`.
+    :param kind: What the question settles.
+    :return: That the page asked it of the item from that day until the last one.
+    """
+    last_day = MONDAY - timedelta(days=1)
+    return ShownDays(
+        questions=(
+            ShownQuestion(
+                identifier="asked",
+                last_day=last_day,
+                document=QuestionDocument(
+                    day=last_day,
+                    asked_on=on,
+                    order=1,
+                    kind=kind,
+                    title=work,
+                    text="Is this finished?",
+                    options=(),
+                    work=item_reference(work),
+                ),
+            ),
+        )
+    )
+
+
 LAST_WORKING_DAYS = tuple(MONDAY - timedelta(days=before) for before in (5, 4, 3))
 """
 The last three days before :data:`MONDAY` the owner worked on.
@@ -898,7 +928,6 @@ def test_work_that_may_be_finished_is_offered_again_without_an_answer(
     """
     After three days, and the same page does not ask about it then.
     """
-    asked_on = MONDAY - timedelta(days=days_ago)
     plan = plan_day(
         item("maybe"),
         item("other"),
@@ -908,23 +937,8 @@ def test_work_that_may_be_finished_is_offered_again_without_an_answer(
             observations=Observations(
                 works=ended("maybe", certainty=ObservationCertainty.LIKELY)
             ),
-            shown=ShownDays(
-                questions=(
-                    ShownQuestion(
-                        identifier="asked",
-                        last_day=MONDAY - timedelta(days=1),
-                        document=QuestionDocument(
-                            day=MONDAY - timedelta(days=1),
-                            asked_on=asked_on,
-                            order=1,
-                            kind=kind,
-                            title="maybe",
-                            text="Is this finished?",
-                            options=(),
-                            work=item_reference("maybe"),
-                        ),
-                    ),
-                )
+            shown=asked_if_finished(
+                "maybe", on=MONDAY - timedelta(days=days_ago), kind=kind
             ),
         ),
     )
@@ -933,6 +947,30 @@ def test_work_that_may_be_finished_is_offered_again_without_an_answer(
     assert (
         QuestionKind.FINISHED in [question.kind for question in plan.questions]
     ) is not is_offered
+
+
+def test_an_end_asked_about_stays_asked_while_the_work_waits_for_the_answer():
+    """
+    Although other work would come before it by now.
+    """
+    names = [f"piece-{number}" for number in range(12)]
+    plan = plan_day(
+        *(item(name) for name in names),
+        knowledge=knowing(
+            *names,
+            observations=Observations(
+                works=ended("piece-11", certainty=ObservationCertainty.LIKELY)
+            ),
+            shown=asked_if_finished("piece-11", on=MONDAY - timedelta(days=1)),
+        ),
+    )
+
+    assert [
+        question.title
+        for question in plan.questions
+        if question.kind is QuestionKind.FINISHED
+    ] == ["piece-11"]
+    assert plan.ends_not_asked_count == 0
 
 
 def test_an_end_is_asked_about_when_it_changes_this_list_or_the_next():

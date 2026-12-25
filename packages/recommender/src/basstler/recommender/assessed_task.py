@@ -1121,13 +1121,21 @@ class OwnerKnowledge:
         end = self.aims.end_of(work_name=work_name)
         if end is None or end.certainty is not ObservationCertainty.LIKELY:
             return False
-        first_asked = self.shown.first_day_asked(
+        first_asked = self.first_day_asked_if_finished(work_name=work_name)
+        return (
+            first_asked is None or (day - first_asked).days < self.days_to_say_finished
+        )
+
+    def first_day_asked_if_finished(self, *, work_name: str) -> date | None:
+        """
+        :param work_name: A piece of work.
+        :return: The first day the page asked whether it is over since the owner last
+            said that it is not, ``None`` when it never did.
+        """
+        return self.shown.first_day_asked(
             kind=QuestionKind.FINISHED,
             work_name=work_name,
             after=self.aims.still_open_on_by_work_name.get(work_name),
-        )
-        return (
-            first_asked is None or (day - first_asked).days < self.days_to_say_finished
         )
 
     def _early_reason_of(self, *, extra: ExtraWork, day: date) -> AbsenceReason | None:

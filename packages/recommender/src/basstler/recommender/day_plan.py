@@ -1250,7 +1250,8 @@ class DayPlanner:
         :param assessed: Everything the owner can do now.
         :param review: How everything the owner aims at stands.
         :return: The name of each piece of work that may be finished and would else be on
-            the day's list, then of each that would be on the next.
+            the day's list, then of each that would be on the next or that the owner was
+            asked about already.
         """
         held_off = {
             task.work_name
@@ -1276,9 +1277,14 @@ class DayPlanner:
                 review=review,
             ).entries
         ]
+        asked_names = sorted(
+            name
+            for name in held_off.difference(names, next_names)
+            if self.knowledge.first_day_asked_if_finished(work_name=name) is not None
+        )
         return (
             tuple(name for name in names if name in held_off),
-            tuple(name for name in next_names if name in held_off),
+            (*(name for name in next_names if name in held_off), *asked_names),
         )
 
     def _filled_draft(
