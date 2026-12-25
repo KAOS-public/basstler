@@ -6,12 +6,15 @@ standing in for the notes remote.
 
 from __future__ import annotations
 
+import os
+import shlex
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.bash import Bash
 from basstler.locations import (
     FileSuffix,
     PluginLocation,
@@ -29,7 +32,7 @@ from basstler_testing.executable_stubs import (
 )
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 
-from .test_refused_pushes import run_while_another_writer_saves
+from .test_refused_pushes import run_while, run_while_another_writer_saves
 
 # %% what a session saves
 
@@ -278,6 +281,74 @@ def test_a_save_another_session_gets_ahead_of_is_left_to_save_again(
     assert (
         document.saved(two_session_repository) == "- Theirs.\n" + MIDDLE + "- Ours.\n"
     )
+
+
+# %% a session start during a save
+
+
+def save_while_a_session_starts(
+    repository: ScratchRepository, document: SavedSection, *arguments: str
+) -> subprocess.CompletedProcess[str]:
+    """
+    :param repository: The repository the session works in.
+    :param document: What it saves.
+    :param arguments: The arguments of the saving script.
+    :return: The finished save, which another session start in this clone ran during.
+    """
+    script = repository.plugin_root.joinpath(
+        PluginLocation.HOOKS.value.name, PluginLocation.SESSION_START_SCRIPT.name
+    )
+    command = Bash.locate(environment=os.environ).command(script.as_posix())
+    repository.run_git("config", "alias.start-a-session", f"!{shlex.join(command)}")
+    return run_while(
+        repository,
+        *arguments,
+        script_name=document.saving_script,
+        worktree=repository.project_root,
+        command="start-a-session",
+    )
+
+
+@either_section
+def test_a_session_start_during_a_save_does_not_undo_it(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    The session start puts back the text from before the save, which the next save does
+    not take for this session's change.
+    """
+    document.save_from_another_session(two_session_repository, FIRST)
+    document.start_session(two_session_repository)
+    document.edit(two_session_repository, FIRST + "- Ours.\n")
+
+    saving = save_while_a_session_starts(two_session_repository, document)
+    put_back = document.text(two_session_repository)
+    saving_again = document.save(two_session_repository)
+
+    assert (saving.returncode, saving_again.returncode) == (0, 0), saving_again.stderr
+    assert put_back == FIRST
+    assert document.saved(two_session_repository) == FIRST + "- Ours.\n"
+
+
+def test_a_session_start_during_a_save_from_a_file_leaves_the_file_the_sessions_own(
+    two_session_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    No session start writes that file, so a line taken out of it again is taken out of
+    the saved progress.
+    """
+    PROGRESS.save_from_another_session(two_session_repository, FIRST)
+    PROGRESS.start_session(two_session_repository)
+    source = TextFile(path=tmp_path / "progress.md")
+    source.write(text=FIRST + "- Ours.\n")
+    arguments = ("--source", source.path.as_posix())
+
+    saving = save_while_a_session_starts(two_session_repository, PROGRESS, *arguments)
+    source.write(text=FIRST)
+    saving_again = PROGRESS.save(two_session_repository, *arguments)
+
+    assert (saving.returncode, saving_again.returncode) == (0, 0), saving_again.stderr
+    assert PROGRESS.saved(two_session_repository) == FIRST
 
 
 # %% changes to the same line
