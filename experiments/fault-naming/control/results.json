@@ -87,7 +87,7 @@
   "effects-alone": 20,
   "plain": 26
  },
- "remarks_graded_twice": 0,
+ "remarks_graded_twice": 38,
  "settled_by_a_third_grading": [],
  "differing_but_not_settled": [],
  "needs_second": [
@@ -102,6 +102,6 @@
  ],
  "dollars": {
   "runs": 3.3436,
-  "grades": 2.5224
+  "grades": 3.3294
  }
 }

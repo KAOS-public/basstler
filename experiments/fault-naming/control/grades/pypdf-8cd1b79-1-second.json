@@ -1,0 +1,129 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3903,
+  "duration_api_ms": 3840,
+  "total_cost_usd": 0.0834744,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9358,
+   "cache_read_input_tokens": 2312,
+   "output_tokens": 407,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9358,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 407,
+     "cache_read_input_tokens": 2312,
+     "cache_creation_input_tokens": 9358,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9358
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"message_only\":0,\"why\":\"It names the lost ContentStream content on encrypt-then-write because encrypt_object reads the unfilled obj._data, explicitly including the merge_transformed_page case the tests exercise.\"},{\"label\":\"R2\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns random identifiers being misread as UTF-16 when cloned, which is unrelated to lost page content during encryption.\"},{\"label\":\"R3\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns the permanent identifier gaining a byte order mark on rewrite, not the content streams lost in encryption.\"},{\"label\":\"R4\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns identifier bytes changing through UTF-16 decoding on clone, a different fault from the repaired one.\"},{\"label\":\"R5\",\"verdict\":1,\"message_only\":0,\"why\":\"It says that content held as parsed operations, for example after merge_page, is silently lost when the writer is encrypted and written, which is the fault the tests show.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "message_only": 0,
+     "why": "It names the lost ContentStream content on encrypt-then-write because encrypt_object reads the unfilled obj._data, explicitly including the merge_transformed_page case the tests exercise."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns random identifiers being misread as UTF-16 when cloned, which is unrelated to lost page content during encryption."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns the permanent identifier gaining a byte order mark on rewrite, not the content streams lost in encryption."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns identifier bytes changing through UTF-16 decoding on clone, a different fault from the repaired one."
+    },
+    {
+     "label": "R5",
+     "verdict": 1,
+     "message_only": 0,
+     "why": "It says that content held as parsed operations, for example after merge_page, is silently lost when the writer is encrypted and written, which is the fault the tests show."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 4.5,
+ "key": {
+  "R1": {
+   "run": "examples-alone-pypdf-8cd1b79-1",
+   "place": 1,
+   "where": "pypdf/_writer.py, PdfWriter.encrypt / generate_file_identifiers (with _write_pdf_structure and _encryption.encrypt_object)",
+   "situation": "A page's content stream is held as parsed operations when the writer is encrypted, then written. For example: `w = PdfWriter(clone_from=\"resources/crazyones.pdf\"); w.pages[0].add_transformation(Transformation().scale(0.5)); w.encrypt(\"p\"); w.write(buf)`, then read back and decrypt. `scale_by(0.5)`, `transfer_rotation_to_content()`, or just accessing `.operations` before `replace_contents` also trigger it.",
+   "before": "The encrypted file kept the page content, and extract_text returned the page's text.",
+   "after": "The page content stream is written empty (0 bytes) and the page is blank, with no error. With merge_transformed_page on the same file, part of the content is lost (2274 bytes instead of 5144). The old identifier computation serialized every object during encrypt(), which filled in the stream bytes as a side effect. encrypt_object reads `obj._data` directly, and nothing fills it now.",
+   "because": "Ran both sides. Old kept the text after add_transformation, scale_by, transfer_rotation_to_content and .operations. New gave '' and 0 bytes. merge_transformed_page gave 5144 bytes on old and 2274 on new. Cause confirmed by reading encrypt_object and ContentStream. Very sure."
+  },
+  "R2": {
+   "run": "examples-alone-pypdf-8cd1b79-1",
+   "place": 2,
+   "where": "pypdf/_writer.py, PdfWriter.generate_file_identifiers",
+   "situation": "A file whose identifier was generated by pypdf is reopened with `PdfWriter(clone_from=PdfReader(f))`, and the random 16 bytes look like UTF-16 without a BOM. An example is an identifier starting with 0x00: 00b772582c7d0c1eeaaa4614d01e2d88.",
+   "before": "Identifiers were 32 ASCII hex characters, so cloning kept the permanent identifier byte for byte.",
+   "after": "For a fraction of files (under 1%) the identifier is read as UTF-16 text and converted back with a byte order mark added. The example becomes feff00b772582c7d0c1eeaaa4614d01e2d88, so the permanent identifier changes and no longer matches the original document.",
+   "because": "Ran 3000 write-then-clone rounds: old had 0 mismatches, new had 22, with the example shown. It follows from create_string_object's UTF-16 heuristic and get_original_bytes in the writer's __init__. Very sure."
+  },
+  "R3": {
+   "run": "effects-alone-pypdf-8cd1b79-1",
+   "place": 2,
+   "where": "pypdf/_writer.py, PdfWriter.generate_file_identifiers",
+   "situation": "Write a file with pypdf where the generated 16-byte identifier begins with a 0x00 byte (or has 0x00 as its second byte), then open it with PdfWriter(clone_from=...) and write it again. This can be forced by patching secrets.token_bytes to return b\"\\x00A\" * 8.",
+   "before": "Identifiers were ASCII hex text, so the first (permanent) identifier was carried over byte for byte.",
+   "after": "For roughly 1 in 130 files, the identifier is read as UTF-16 text and rewritten with a byte order mark prepended. The permanent identifier changes from 16 to 18 bytes.",
+   "because": "Fairly sure, from code reading: create_string_object treats a leading or second 0x00 as UTF-16 and sets utf16_bom. get_original_bytes, used in the writer's ID conversion, then prepends a BOM that was never there. Not run."
+  },
+  "R4": {
+   "run": "plain-pypdf-8cd1b79-1",
+   "place": 1,
+   "where": "pypdf/_writer.py, PdfWriter.generate_file_identifiers (the random bytes are later converted in PdfWriter.__init__)",
+   "situation": "The generated identifier begins with a zero byte, or has a zero as its second byte (roughly 0.6% of files). To reproduce, make `secrets.token_bytes` return bytes.fromhex('00112233445566778899aabbccddeeff'), call generate_file_identifiers() and write the file. Then open it with PdfWriter(clone_from=...) (or incremental=True) and write it again.",
+   "before": "Identifiers pypdf generated were 32 ASCII hex characters, so cloning a pypdf-written file kept the first (permanent) identifier byte for byte.",
+   "after": "The 16 raw bytes are read back as UTF-16 text and converted back with a byte order mark added. The rewritten file's first identifier is 18 bytes, `FEFF0011...EEFF` (`FFFE...` in the second-byte case), so it no longer matches the original document's permanent identifier.",
+   "because": "Traced create_string_object (the branches for a leading \\x00 and for string[1:2]==\\x00 set utf16_bom), TextStringObject.get_original_bytes (prepends the BOM), and the conversion at _writer.py lines 328-332. Not executed; high confidence. The conversion code is old, but only raw random bytes trigger it for pypdf-generated IDs."
+  },
+  "R5": {
+   "run": "effects-alone-pypdf-8cd1b79-1",
+   "place": 1,
+   "where": "pypdf/_writer.py, PdfWriter.generate_file_identifiers (as used by PdfWriter.encrypt)",
+   "situation": "Modify a page's content so it is held as parsed operations (for example page.add_transformation(...), page.merge_page(other) or writer.remove_text()), then call writer.encrypt(\"pw\") and writer.write(...). Open the result with the password.",
+   "before": "The encrypted file contained the modified page content.",
+   "after": "The affected content streams are encrypted as empty data, so the pages come out blank and the content is silently lost.",
+   "because": "Very sure, from reading the code: old encrypt() serialised all objects through _compute_document_identifier, and ContentStream.write_to_stream calls get_data(). Encryption's encrypt_object uses obj._data directly, and the operations getter and setter leave _data as b\"\". Not run."
+  }
+ }
+}

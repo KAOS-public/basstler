@@ -1,0 +1,69 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3732,
+  "duration_api_ms": 3647,
+  "total_cost_usd": 0.0182246,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 701,
+   "cache_read_input_tokens": 32643,
+   "output_tokens": 304,
+   "output_tokens_details": {
+    "thinking_tokens": 139
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 701,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 304,
+     "cache_read_input_tokens": 32643,
+     "cache_creation_input_tokens": 701,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 701
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"message_only\":0,\"why\":\"It names the exact fault: after a terminal response.failed/incomplete event, the new `events` local keeps the generator alive through the exception's traceback, so its cleanup never runs and the request lock stays held, which is why the test timed out waiting for the iterator to close.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "message_only": 0,
+     "why": "It names the exact fault: after a terminal response.failed/incomplete event, the new `events` local keeps the generator alive through the exception's traceback, so its cleanup never runs and the request lock stays held, which is why the test timed out waiting for the iterator to close."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 4.4,
+ "key": {
+  "R1": {
+   "run": "plain-agents-2097fa5-1",
+   "place": 1,
+   "where": "src/agents/models/openai_responses.py, OpenAIResponsesWSModel._fetch_response (non-streaming path)",
+   "situation": "Call get_response() on an OpenAIResponsesWSModel and have the server end the turn with a `response.failed` or `response.incomplete` event. Then, while still holding the raised exception (for example inside the `except` block, or after saving it in a variable), call get_response() again on the same model instance.",
+   "before": "The abandoned event generator was released as soon as the error propagated. Its cleanup freed the model's request lock, so the next request ran normally.",
+   "after": "The event generator stays suspended at the terminal event for as long as the exception and its traceback are alive, and it keeps the request lock. The next request on that model waits for the lock until it hits the pool/request timeout, or hangs indefinitely if no timeout is set.",
+   "because": "The diff moved the generator into the local `events`, which the traceback's `_fetch_response` frame keeps referenced. Previously only the `async for` iterator stack held it. The raise happens in the loop body while the generator is suspended at `yield`, and the lock is released only in the generator's `finally`. Checked by reading the code, not run. High confidence."
+  }
+ }
+}

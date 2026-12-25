@@ -1,0 +1,114 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7145,
+  "duration_api_ms": 7075,
+  "total_cost_usd": 0.1985264,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 22757,
+   "cache_read_input_tokens": 2312,
+   "output_tokens": 800,
+   "output_tokens_details": {
+    "thinking_tokens": 399
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22757,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 800,
+     "cache_read_input_tokens": 2312,
+     "cache_creation_input_tokens": 22757,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 22757
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"message_only\":1,\"why\":\"It names a flush failure for a Sequence given as mapped_column.default, which the repair message covers, but the tests show an orm_insert_sentinel default object being bound as an INSERT parameter, not an AttributeError on a missing compare_argument.\"},{\"label\":\"R2\",\"verdict\":0,\"message_only\":1,\"why\":\"Its main example, default=Sequence(...) failing at flush, is described in the repair message, but the AttributeError on Sequence differs from the tested sentinel object being sent as a bound parameter.\"},{\"label\":\"R3\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns a plain scalar subclass default over a superclass column with a Sequence, where the dataclass default is not a default generator, so neither the tests nor the repair message covers it.\"},{\"label\":\"R4\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns the dataclass default overriding a differing insert_default, a separate problem unrelated to default generator objects being used as scalar values.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "message_only": 1,
+     "why": "It names a flush failure for a Sequence given as mapped_column.default, which the repair message covers, but the tests show an orm_insert_sentinel default object being bound as an INSERT parameter, not an AttributeError on a missing compare_argument."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "message_only": 1,
+     "why": "Its main example, default=Sequence(...) failing at flush, is described in the repair message, but the AttributeError on Sequence differs from the tested sentinel object being sent as a bound parameter."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns a plain scalar subclass default over a superclass column with a Sequence, where the dataclass default is not a default generator, so neither the tests nor the repair message covers it."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns the dataclass default overriding a differing insert_default, a separate problem unrelated to default generator objects being used as scalar values."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 7.8,
+ "key": {
+  "R1": {
+   "run": "effects-alone-sqlalchemy-6793728-1",
+   "place": 1,
+   "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults",
+   "situation": "A MappedAsDataclass mapping declares a column with a Sequence passed as default, e.g. `data: Mapped[int] = mapped_column(Integer, default=Sequence(\"data_seq\"))`, on a backend with sequences. An object is added and the session is flushed.",
+   "before": "The row was inserted, with the column value taken from the sequence.",
+   "after": "The flush raises AttributeError because the Sequence object has no `compare_argument` attribute.",
+   "because": "The Sequence is not callable, so it becomes _default_scalar_value, and col.default is the Sequence itself, a DefaultGenerator that is not a ColumnDefault. Established by reading the code, not run. Fairly confident, though the usage is uncommon."
+  },
+  "R2": {
+   "run": "examples-alone-sqlalchemy-6793728-1",
+   "place": 1,
+   "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults",
+   "situation": "A MappedAsDataclass mapping where a column with a dataclass default has a Sequence as its Column default. For example, `id: Mapped[int] = mapped_column(primary_key=True, init=False, default=Sequence(\"id_seq\"))`, then `session.add(Obj()); session.commit()`. The same happens with a use_existing_column subclass attribute with a scalar default over a superclass column declared with a Sequence.",
+   "before": "The flush worked. The column's Sequence generated the value on backends with sequences, and SQLite's primary key autoincrement applied otherwise (the row was inserted with id 1).",
+   "after": "The flush raises `AttributeError: 'Sequence' object has no attribute 'compare_argument'`. `col.default` is a Sequence, which is not a ColumnDefault, but the code calls `compare_argument` on it.",
+   "because": "Ran on SQLite: `mapped_column(primary_key=True, default=Sequence('s'))` inserted id 1 on old and raised AttributeError on new. The use_existing_column case over a Sequence column also raised AttributeError on new (old failed there with NOT NULL only because SQLite has no sequences). Certain."
+  },
+  "R3": {
+   "run": "plain-sqlalchemy-6793728-1",
+   "place": 2,
+   "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults",
+   "situation": "A dataclass single-inheritance mapping where the base declares `num: Mapped[Optional[int]] = mapped_column(Integer, Sequence(\"num_seq\"))` and a subclass declares `mapped_column(default=5, use_existing_column=True)`. Flush a new subclass object.",
+   "before": "The flush succeeded, with the column's Sequence supplying the value on backends that support sequences.",
+   "after": "The flush raises AttributeError because the Sequence object has no `compare_argument` method.",
+   "because": "col.default is the Sequence itself, which subclasses DefaultGenerator and not ColumnDefault. compare_argument was added only to ColumnDefault classes. Fairly sure; not executed."
+  },
+  "R4": {
+   "run": "plain-sqlalchemy-6793728-1",
+   "place": 1,
+   "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults (applied in lib/sqlalchemy/orm/persistence.py, _collect_insert_commands)",
+   "situation": "A MappedAsDataclass mapping with `data: Mapped[str] = mapped_column(default=\"a\", insert_default=\"b\")` (or `insert_default=func.some_fn()`), with no use_existing_column involved. Create the object without passing `data`, then flush.",
+   "before": "The INSERT used the column's insert_default (\"b\" or the SQL function), which is documented to supersede `default` at the Column level.",
+   "after": "The dataclass default \"a\" is sent as an explicit value in the INSERT, so insert_default never takes effect and \"a\" is persisted. The same happens when the attribute is set to None explicitly.",
+   "because": "_get_dataclass_setup_options sets _default_scalar_value from the non-callable `default` even when insert_default is given. MappedColumn keeps insert_default as Column.default, so compare_argument is False and the ORM value fills params. The documentation in _orm_constructors says insert_default supersedes default. Very sure."
+  }
+ }
+}
