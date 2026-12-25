@@ -1,0 +1,271 @@
+{
+ "merges that make a pull request old enough": 117.0,
+ "pull requests": 31,
+ "repaired functions": 115,
+ "numbers": {
+  "a diff": 24.62410171125363,
+  "b chance": 29.882820129387685,
+  "c smallest": 25.948301059554257,
+  "d largest": 30.78153183470184,
+  "e complex": 42.20856364986387,
+  "f untested": 24.31554631153414,
+  "g repaired files": 30.626919746680358,
+  "h1 complex, repaired files": 31.505297771282425,
+  "h2 h1, untested": 29.627968578735842,
+  "h3 complex per line": 45.44185983572173,
+  "h4 new, then complex": 32.41039940003461
+ },
+ "reached by somebody who knows them all": 99.33988423744785,
+ "intervals": {
+  "a diff": [
+   17.559999161583768,
+   32.710997442455245
+  ],
+  "b chance": [
+   29.467739083939655,
+   30.114429361387003
+  ],
+  "c smallest": [
+   16.949404761904763,
+   33.93203883495146
+  ],
+  "d largest": [
+   23.813700918964077,
+   45.988620199146524
+  ],
+  "e complex": [
+   26.15830115830116,
+   53.10594149683333
+  ],
+  "e complex - a diff": [
+   1.1114123068582273,
+   28.235294117647058
+  ],
+  "e complex - b chance": [
+   -3.7164641988995655,
+   23.265501295426432
+  ],
+  "e complex - c smallest": [
+   -4.146573739852478,
+   32.2196283424299
+  ],
+  "e complex - d largest": [
+   -6.909090909090914,
+   23.06090450876
+  ],
+  "f untested": [
+   16.73108654401452,
+   31.45353706847764
+  ],
+  "f untested - a diff": [
+   -4.166666666666664,
+   2.1012133767386807
+  ],
+  "f untested - b chance": [
+   -12.98091534830014,
+   1.5932912080072938
+  ],
+  "f untested - c smallest": [
+   -10.124987516228902,
+   7.781954887218051
+  ],
+  "f untested - d largest": [
+   -24.822236586942466,
+   3.3419290771054193
+  ],
+  "g repaired files": [
+   22.80568528109225,
+   41.04625342273899
+  ],
+  "g repaired files - a diff": [
+   -1.7214912280701746,
+   15.6381252386407
+  ],
+  "g repaired files - b chance": [
+   -6.997648423201614,
+   11.250885729314962
+  ],
+  "g repaired files - c smallest": [
+   -7.555113656695948,
+   20.35990079256413
+  ],
+  "g repaired files - d largest": [
+   -17.759453781512597,
+   11.089015151515149
+  ],
+  "h1 complex, repaired files": [
+   24.157509157509157,
+   45.56985294117647
+  ],
+  "h1 complex, repaired files - a diff": [
+   -0.01769912614386726,
+   19.855625781721866
+  ],
+  "h1 complex, repaired files - b chance": [
+   -5.727510794303864,
+   15.854838204054428
+  ],
+  "h1 complex, repaired files - c smallest": [
+   -6.96411351425817,
+   25.49019607843137
+  ],
+  "h1 complex, repaired files - d largest": [
+   -9.056852657960686,
+   8.80037171580637
+  ],
+  "h2 h1, untested": [
+   22.88881461675579,
+   43.274064171122994
+  ],
+  "h2 h1, untested - a diff": [
+   -1.441979399730478,
+   17.643099684695606
+  ],
+  "h2 h1, untested - b chance": [
+   -7.008430007020063,
+   13.592266181439062
+  ],
+  "h2 h1, untested - c smallest": [
+   -8.012152777777782,
+   23.438648897058822
+  ],
+  "h2 h1, untested - d largest": [
+   -10.569911223842734,
+   6.915204678362564
+  ],
+  "h3 complex per line": [
+   33.195767195767196,
+   53.900884427845206
+  ],
+  "h3 complex per line - a diff": [
+   7.634466945548109,
+   30.282669519420672
+  ],
+  "h3 complex per line - b chance": [
+   3.5250667101202957,
+   24.000159751979016
+  ],
+  "h3 complex per line - c smallest": [
+   7.766019988242206,
+   30.280952380952375
+  ],
+  "h3 complex per line - d largest": [
+   -5.325873689306775,
+   24.714873869469244
+  ],
+  "h4 new, then complex": [
+   18.695488721804512,
+   42.537815126050425
+  ],
+  "h4 new, then complex - a diff": [
+   -5.61776061776062,
+   16.862637362637358
+  ],
+  "h4 new, then complex - b chance": [
+   -11.240372875234982,
+   12.75214788923508
+  ],
+  "h4 new, then complex - c smallest": [
+   -10.807300113027676,
+   20.273109243697473
+  ],
+  "h4 new, then complex - d largest": [
+   -18.050909684262052,
+   13.194925028835058
+  ]
+ },
+ "wholly read": {
+  "a diff": 23.47826086956522,
+  "b chance": 28.413913043478264,
+  "c smallest": 25.217391304347824,
+  "d largest": 30.434782608695652,
+  "e complex": 40.0,
+  "f untested": 23.47826086956522,
+  "g repaired files": 28.695652173913043,
+  "h1 complex, repaired files": 30.434782608695652,
+  "h2 h1, untested": 28.695652173913043,
+  "h3 complex per line": 44.34782608695652,
+  "h4 new, then complex": 30.434782608695652
+ },
+ "thirds by size": [
+  {
+   "a diff": 39.251972435833416,
+   "b chance": 29.14748287651738,
+   "c smallest": 21.50496562261268,
+   "d largest": 21.80692372642837,
+   "e complex": 41.27134724857685,
+   "f untested": 36.02616598422051,
+   "g repaired files": 57.4337906176516,
+   "h1 complex, repaired files": 47.55538579067991,
+   "h2 h1, untested": 42.360580595874715,
+   "h3 complex per line": 26.050420168067227,
+   "h4 new, then complex": 37.124763781110524
+  },
+  {
+   "a diff": 22.857142857142858,
+   "b chance": 30.063225451548135,
+   "c smallest": 32.78571428571429,
+   "d largest": 37.142857142857146,
+   "e complex": 37.142857142857146,
+   "f untested": 25.714285714285715,
+   "g repaired files": 22.46428571428571,
+   "h1 complex, repaired files": 28.571428571428573,
+   "h2 h1, untested": 28.571428571428573,
+   "h3 complex per line": 55.407407407407405,
+   "h4 new, then complex": 31.428571428571427
+  },
+  {
+   "a diff": 23.18840579710145,
+   "b chance": 29.908537861358095,
+   "c smallest": 23.18840579710145,
+   "d largest": 28.985507246376812,
+   "e complex": 44.927536231884055,
+   "f untested": 21.73913043478261,
+   "g repaired files": 30.493827160493826,
+   "h1 complex, repaired files": 30.434782608695652,
+   "h2 h1, untested": 28.134057971014496,
+   "h3 complex per line": 43.47826086956522,
+   "h4 new, then complex": 32.15686274509804
+  }
+ ],
+ "repaired functions in its largest pull request": 40,
+ "labels swapped by line": {
+  "a diff": 31.363183781911566,
+  "b chance": 30.00262221197747,
+  "c smallest": 31.03221357176498,
+  "d largest": 29.458590183448386,
+  "e complex": 28.89203259534011,
+  "f untested": 31.009239896193606,
+  "g repaired files": 29.135650922570516,
+  "h1 complex, repaired files": 29.886877827387778,
+  "h2 h1, untested": 29.34822963041485,
+  "h3 complex per line": 29.50893380748389,
+  "h4 new, then complex": 29.04870476565358
+ },
+ "labels swapped by function": {
+  "a diff": 34.674455512767004,
+  "b chance": 30.225634235884637,
+  "c smallest": 50.941425377421666,
+  "d largest": 16.8906899500099,
+  "e complex": 20.996226523254446,
+  "f untested": 35.42509137942882,
+  "g repaired files": 33.46153220681022,
+  "h1 complex, repaired files": 25.276658367328583,
+  "h2 h1, untested": 25.33370179729418,
+  "h3 complex per line": 50.89450350503864,
+  "h4 new, then complex": 18.68770759531744
+ },
+ "pull requests with one function kept": {
+  "a diff": 24.62410171125363,
+  "b chance": 29.882820129387685,
+  "c smallest": 25.948301059554257,
+  "d largest": 30.78153183470184,
+  "e complex": 42.20856364986387,
+  "f untested": 24.31554631153414,
+  "g repaired files": 30.626919746680358,
+  "h1 complex, repaired files": 31.505297771282425,
+  "h2 h1, untested": 29.627968578735842,
+  "h3 complex per line": 45.44185983572173,
+  "h4 new, then complex": 32.41039940003461
+ }
+}

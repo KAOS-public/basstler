@@ -135,3 +135,10 @@ below that of (b).
   measured on. Chance is 30.0% there, so nothing on the older half promises 60%.
 - Too young: fewer than 117 later merges (`merges that make a pull request old enough`).
 - No ranking, word list or fact is changed after this commit.
+
+## Deviations after the newer half was measured
+
+- The cut for too young pull requests left only 10 pull requests with 21 repaired functions. The decision
+  stands on them, as fixed. Because so few can mislead, the newer half was counted once more with the
+  pull requests that had been left out (`results/newer-uncut.json`), with the same frozen order. It
+  was not planned, and it decides nothing.

@@ -136,9 +136,12 @@ def test_repaired_function_last_and_most_complex(results: Path) -> None:
     """
     The most complex order finds every repaired function, the diff none.
     """
-    older, newer, cut = measured(results)
-    assert (len(older), len(newer), cut) == (WRITERS / 2, WRITERS / 2, 1)
-    numbers = Measurement(newer).numbers()
+    halves, cut = measured(results)
+    assert (len(halves["older"]), len(halves["newer"]), cut) == (
+        *(WRITERS / 2, WRITERS / 2),
+        1,
+    )
+    numbers = Measurement(halves["newer"]).numbers()
     assert numbers["e complex"] == 100
     assert numbers["a diff"] == 0
 

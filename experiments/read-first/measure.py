@@ -1,7 +1,7 @@
 """
 Count how early the repaired functions stand in every order of reading.
 
-``python measure.py {older|newer|controls} <results folder>``
+``python measure.py {older|newer|newer-uncut} <results folder>``
 """
 
 from __future__ import annotations
@@ -234,11 +234,12 @@ class Measurement:
 
 def measured(
     folder: Path, *, least_functions: int = 2
-) -> tuple[list[ReadPullRequest], list[ReadPullRequest], int]:
+) -> tuple[dict[str, list[ReadPullRequest]], int]:
     """
     :param folder: Where the pull requests and the repaired functions are stored.
     :param least_functions: How many ranked functions a pull request has at least.
-    :return: The older and the newer half, and the cut for those too young.
+    :return: The older half, the newer half and the newer half with those too young, and
+        the cut for them.
     """
     repaired = RepairedFunction.read_all(folder / "repaired.jsonl")
     every = PullRequest.read_all(folder / "pull_requests.jsonl")
@@ -248,33 +249,31 @@ def measured(
     places: dict[int, list[int]] = {}
     for it in repaired:
         places.setdefault(it.writer, []).append(it.position)
-    older, newer = [], []
+    halves = {"older": [], "newer": [], "newer-uncut": []}
     for it in ranked:
         if it.order not in places or len(it.functions) < least_functions:
             continue
         read = ReadPullRequest(it.functions, tuple(places[it.order]))
-        if it.order < middle:
-            older.append(read)
-        elif len(every) - 1 - it.order >= cut:
-            newer.append(read)
-    return older, newer, cut
+        halves["older" if it.order < middle else "newer-uncut"].append(read)
+        if it.order >= middle and len(every) - 1 - it.order >= cut:
+            halves["newer"].append(read)
+    return halves, cut
 
 
 if __name__ == "__main__":
     half, folder = sys.argv[1], Path(sys.argv[2])
-    older, newer, cut = measured(folder)
-    kept_older, kept_newer, _ = measured(folder, least_functions=1)
+    halves, cut = measured(folder)
     pairs = [
         (first, second)
         for first in RANKINGS
         if first[0] in "efgh"
         for second in (CHANCE, "a diff", "c smallest", "d largest")
     ]
-    chosen, kept = (older, kept_older) if half == "older" else (newer, kept_newer)
+    kept, _ = measured(folder, least_functions=1)
     report = {
         "merges that make a pull request old enough": cut,
-        **Measurement(chosen).report(compared=pairs),
-        "pull requests with one function kept": Measurement(kept).numbers(),
+        **Measurement(halves[half]).report(compared=pairs),
+        "pull requests with one function kept": Measurement(kept[half]).numbers(),
     }
     text = json.dumps(report, indent=1)
     TextFile(path=folder / f"{half}.json").write(text=f"{text}\n")
