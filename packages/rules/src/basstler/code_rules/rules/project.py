@@ -152,6 +152,14 @@ class PackageAndPluginRules(Section):
         PackageBoundaryChecker(),
     )
 
+    RUN_THE_SUITES_A_CHANGE_CAN_AFFECT = (
+        "Before pushing, commit and run every suite the change can affect, chosen as CI "
+        "chooses them: `.venv/bin/python -m basstler.affected_tests run --changed-since "
+        "origin/main --unread-file runs-no-suite -- -n 4`. The suites of the packages it "
+        "touches are not enough: other suites test the skills' documents and use the "
+        "shared helpers"
+    )
+
 
 class PortabilityRules(Section):
     """
