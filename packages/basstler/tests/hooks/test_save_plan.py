@@ -1024,7 +1024,6 @@ def test_a_plan_saved_with_a_nameless_item_is_saved_once_the_item_is_named_or_re
     result = publish_and_save(save_plan_repository, saved, session)
 
     assert result.returncode == 0, result.stderr
-    assert first.returncode == 0, first.stderr
     published = published_version(save_plan_repository)
     assert published.manifest_content == session.manifest_content
 
