@@ -5,7 +5,7 @@ preferences.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from playwright.sync_api import Locator, expect
@@ -34,6 +34,7 @@ def need() -> Document:
         "cost": "minutes",
         "hasSolution": True,
         "solution": "kitchen timer",
+        "readyBy": "2031-05-04",
     }
 
 
@@ -51,6 +52,9 @@ def write_need(trial_page: TrialPage, need: Document) -> Locator:
     form.get_by_role("button", name="Minutes").click()
     form.locator("#need-has-solution").check()
     form.locator("#need-solution").fill(need["solution"])
+    form.get_by_label("Does it have to be ready by a day? (optional)").fill(
+        need["readyBy"]
+    )
     form.locator("#need-save").click()
     entries = trial_page.page.locator("#need-entries li")
     expect(entries).to_contain_text([need["problem"]])
@@ -204,7 +208,7 @@ def test_a_preference_is_added_ended_and_deleted_each_with_an_undo(
     trial_page: TrialPage,
 ):
     """
-    A preference ends four weeks from today unless told otherwise.
+    Each step can be taken back, the last one first.
     """
     trial_page.load()
     trial_page.open_part(part=PagePart.YOU)
@@ -220,7 +224,6 @@ def test_a_preference_is_added_ended_and_deleted_each_with_an_undo(
         "text": "quiet kitchens",
         "area": "side",
         "direction": "less",
-        "until": (date.today() + timedelta(weeks=4)).isoformat(),
     }
     stored = trial_page.database.only_document
     assert stored(collection=Collection.PREFERENCES) == preference

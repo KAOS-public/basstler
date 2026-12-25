@@ -32,6 +32,16 @@ class Viewport(Enum):
     A narrow phone.
     """
 
+    SMALL_PHONE = ViewportSize(width=320, height=568)
+    """
+    The narrowest phone still in use.
+    """
+
+    USUAL_PHONE = ViewportSize(width=390, height=844)
+    """
+    A phone of today's usual size.
+    """
+
     DESKTOP = ViewportSize(width=1280, height=900)
     """
     A desktop's window.
@@ -205,6 +215,27 @@ class PageScript(Enum):
     TEXTS_HARD_TO_READ = TEST_FILES / "texts_hard_to_read.js"
     """
     Name the texts with too little contrast.
+    """
+
+    LETTERS_NOT_ENLARGED = TEST_FILES / "letters_not_enlarged.js"
+    """
+    Name the texts whose letters are smaller than twice the smallest the page uses,
+    without the numbers in the bars, which the words beside them repeat.
+    """
+
+    CUT_OFF_TEXTS = TEST_FILES / "texts_cut_off.js"
+    """
+    Name the texts that are wider than the box they are in.
+    """
+
+    LINE_COUNT = TEST_FILES / "line_count.js"
+    """
+    Count the lines an element's text takes.
+    """
+
+    LETTER_HEIGHT = TEST_FILES / "letter_height.js"
+    """
+    Tell how large an element's letters are, in pixels.
     """
 
     FITS_ITS_WIDTH = TEST_FILES.parent / "plan_site" / "page_fits_its_width.js"
@@ -464,6 +495,7 @@ class Device:
         expose("leaseFakeDocument", lambda *lease: self.database.lease(*lease))
         expose("startFakeWrite", lambda path: self.database.start_write(path))
         expose("areFakeWritesHeld", lambda: self.database.holds_writes)
+        expose("areFakeReadsHeld", lambda: self.database.holds_reads)
         expose("finishFakeWrite", lambda *write: self.database.finish_write(*write))
         expose("fakeDatabaseAvailability", lambda: self.database.availability)
         self.context.on("weberror", lambda raised: self.errors.append(raised.error))

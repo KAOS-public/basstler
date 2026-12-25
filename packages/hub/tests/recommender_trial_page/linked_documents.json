@@ -1,0 +1,82 @@
+{
+  "today": {
+    "list": {
+      "hidden": [
+        { "reason": "handed over to someone else", "count": 5 },
+        {
+          "reason": "put off by you",
+          "count": 2,
+          "links": [
+            { "kind": "plan_item", "title": "Paint the fence", "url": "https://example.org/plans#item-fence", "state": "waits for dry weather", "read_at": "2031-03-04T05:00:00Z" },
+            { "kind": "pull_request", "title": "Oil the hinges", "url": "https://example.org/pull/8", "state": "open, a draft", "read_at": "2031-03-04T05:00:00Z" }
+          ]
+        }
+      ],
+      "share_counts": "my_time",
+      "shares": [
+        { "area": "phd", "my_time": 5, "landed_work": 6, "planned": 3, "least": 9 },
+        { "area": "own tools", "my_time": 2, "landed_work": 14, "planned": 1, "most": 5.5 },
+        { "area": "side", "my_time": null, "landed_work": 1, "planned": 0 }
+      ],
+      "half_finished": [{ "kind": "plan_item", "title": "Sew the curtain", "url": "https://example.org/plans#item-curtain" }],
+      "preferences_held_back": [
+        { "preference": "preference-tools", "text": "your own tools have reached 30% of this week.", "setting": "tools_most_share" }
+      ]
+    }
+  },
+  "recommendations": {
+    "rec-a": {
+      "task_kind": "review",
+      "links": [
+        { "kind": "pull_request", "title": "Print labels that survive steam", "url": "https://example.org/pull/7", "state": "open, a draft", "read_at": "2031-03-04T05:00:00Z" },
+        { "kind": "plan_item", "title": "Label the jars", "url": "https://example.org/plans#item-jars", "state": "2 of 5 shelves labelled", "read_at": "2031-03-04T05:00:00Z" },
+        { "kind": "paper", "title": "How long ink lasts", "url": "https://example.org/ink" }
+      ]
+    },
+    "rec-b": { "task_kind": "answer" },
+    "rec-c": {
+      "needed_first_for": [{ "kind": "plan_item", "title": "Print the soup book", "url": "https://example.org/plans#item-book" }, "Plan the summer menu"]
+    }
+  },
+  "feedback": {
+    "2031-03-03:rec-a:needed": { "item": "rec-a", "day": "2031-03-03", "action": "needed", "detail": {}, "at": "2031-03-03T08:00:00Z" }
+  },
+  "questions": {
+    "question-old": { "links": [{ "kind": "page", "title": "The tea list", "url": "https://example.org/tea" }] },
+    "question-finished": {
+      "links": [{ "kind": "pull_request", "title": "Measure the rack", "url": "https://example.org/pull/9", "state": "checks passed", "read_at": "2031-03-04T05:00:00Z" }]
+    },
+    "question-wanted": {
+      "kind": "waits_for",
+      "title": null,
+      "text": "On 3 March you put \u201cPaint the fence\u201d off until \u201cthe hinges are done\u201d.",
+      "options": null,
+      "note_allowed": false,
+      "returns_after": { "pull_request_number": 8, "event": "merged" },
+      "links": [{ "kind": "pull_request", "title": "Oil the hinges", "url": "https://example.org/pull/8", "state": "open, a draft", "read_at": "2031-03-04T05:00:00Z" }]
+    }
+  },
+  "question_answers": {
+    "question-old": { "option": "green", "at": "2031-03-03T08:00:00Z" }
+  },
+  "weeks": {
+    "plan": {
+      "weeks": [
+        { "monday": "2031-03-03", "capacity": 16, "areas": [{ "area": "phd", "points": 9 }], "links": [{ "kind": "plan_item", "title": "Write the chapter on stock", "url": "https://example.org/plans#item-stock" }] },
+        { "monday": "2031-03-10", "capacity": 16, "areas": [{ "area": "own tools", "points": 5 }] }
+      ],
+      "goals": [
+        { "id": "soup-book", "title": "The soup book", "area": "phd", "deadline": "2031-05-09", "links": [{ "kind": "page", "title": "The book's plan", "url": "https://example.org/plans/book" }] }
+      ]
+    }
+  },
+  "need_counts": {
+    "need-salt": {
+      "openWork": [{ "kind": "plan_item", "title": "Label the jars on the top shelf", "url": "https://example.org/labels", "state": "2 of 5 shelves labelled", "read_at": "2031-03-04T05:00:00Z" }]
+    }
+  },
+  "preferences": {
+    "preference-tools": { "text": "Tools that save time", "direction": "more", "area": "own tools", "until": "", "at": "2030-01-02T08:00:00Z" },
+    "preference-soup": { "text": "Soup before cake", "direction": "more", "at": "2030-01-01T08:00:00Z" }
+  }
+}

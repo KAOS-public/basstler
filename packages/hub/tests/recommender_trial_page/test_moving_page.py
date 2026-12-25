@@ -6,9 +6,9 @@ must not make it answer something else.
 from __future__ import annotations
 
 import pytest
-from playwright.sync_api import Locator, expect
+from playwright.sync_api import Locator, Page, expect
 
-from .fake_database import Collection, Refusal
+from .fake_database import TEST_FILES, Collection, Refusal
 from .trial_page import ButtonName, PageScript, TrialPage, Viewport
 
 RETRY_MILLISECONDS = 5_000
@@ -31,6 +31,24 @@ AIMED_AT_HEIGHT = 450
 """
 How far down the screen the button is that the reader aims at, in pixels.
 """
+
+
+@pytest.fixture(params=[True, False], ids=["held in place", "moving"])
+def is_held_in_place(request: pytest.FixtureRequest, trial_page: TrialPage) -> bool:
+    """
+    :return: Whether the browser scrolls along when something above the screen changes
+        its height; Safari does not.
+    """
+    if not request.param:
+        trial_page.page.on("load", stop_scrolling_along)
+    return request.param
+
+
+def stop_scrolling_along(page: Page) -> None:
+    """
+    Make the browser leave the page where it is, whatever grows above the screen.
+    """
+    page.add_style_tag(path=TEST_FILES / "do_not_scroll_along.css")
 
 
 def fail_the_first_entry(trial_page: TrialPage) -> None:
@@ -60,9 +78,12 @@ def button_of_second_entry(trial_page: TrialPage, *, name: ButtonName) -> Locato
     return trial_page.page.get_by_role("button", name=name, exact=True).nth(1)
 
 
-def test_a_save_that_succeeds_by_itself_does_not_redirect_a_tap(trial_page: TrialPage):
+def test_a_save_that_succeeds_by_itself_does_not_redirect_a_tap(
+    trial_page: TrialPage, is_held_in_place: bool
+):
     """
-    The line about the failure goes and the entries below move up.
+    The line about the failure goes and the entries below move up, unless the browser
+    holds them in their place: then the tap reaches what it was aimed at.
     """
     fail_the_first_entry(trial_page)
     aimed_at = button_of_second_entry(trial_page, name=ButtonName.NEEDED)
@@ -74,7 +95,8 @@ def test_a_save_that_succeeds_by_itself_does_not_redirect_a_tap(trial_page: Tria
     trial_page.tap_spot(spot=spot)
     trial_page.page.wait_for_timeout(MOMENT_MILLISECONDS)
 
-    assert answers_of(trial_page) == [("rec-a", "needed")]
+    reached = [("rec-b", "needed")] if is_held_in_place else []
+    assert answers_of(trial_page) == [("rec-a", "needed"), *reached]
 
 
 @pytest.mark.parametrize("is_second_tap", [True, False])
@@ -118,9 +140,12 @@ def test_a_second_tap_on_try_again_does_not_wait_for_the_save(trial_page: TrialP
 # %% changes made elsewhere
 
 
-def test_an_entry_that_grows_does_not_redirect_a_tap(trial_page: TrialPage):
+def test_an_entry_that_grows_does_not_redirect_a_tap(
+    trial_page: TrialPage, is_held_in_place: bool
+):
     """
-    A corrected entry pushes the ones below it down.
+    A corrected entry pushes the ones below it down, unless the browser holds them in
+    their place: then the tap reaches what it was aimed at.
     """
     trial_page.load()
     aimed_at = button_of_second_entry(trial_page, name=ButtonName.NEEDED)
@@ -135,7 +160,7 @@ def test_an_entry_that_grows_does_not_redirect_a_tap(trial_page: TrialPage):
     trial_page.tap_spot(spot=spot)
     trial_page.page.wait_for_timeout(MOMENT_MILLISECONDS)
 
-    assert trial_page.database.write_count == 0
+    assert answers_of(trial_page) == ([("rec-b", "needed")] if is_held_in_place else [])
 
 
 def test_the_button_for_a_new_list_does_not_catch_a_tap_as_it_appears(

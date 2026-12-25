@@ -267,6 +267,38 @@ def test_putting_off_until_tomorrow_saves_the_day_it_ends(trial_page: TrialPage)
     }
 
 
+def test_work_is_put_off_until_a_day_chosen_in_a_date_field(trial_page: TrialPage):
+    """
+    A day that has passed is not taken.
+    """
+    trial_page.load()
+    trial_page.button(name=ButtonName.NOT_NOW).click()
+    trial_page.page.get_by_role("button", name="Until a day I choose").first.click()
+    trial_page.wait_for_writes(count=2)
+    day = trial_page.page.get_by_label("Until which day?").first
+    expect(day).to_have_attribute("type", "date")
+
+    day.fill("2020-01-01")
+    day.blur()
+    expect(
+        trial_page.page.get_by_text("Choose a day from tomorrow on.")
+    ).to_be_visible()
+    chosen = (date.today() + timedelta(days=20)).isoformat()
+    day.fill(chosen)
+    day.blur()
+    trial_page.wait_for_writes(count=3)
+
+    feedback = trial_page.database.only_document(collection=Collection.FEEDBACK)
+    assert feedback["detail"] == {"until": "day", "untilDay": chosen}
+    trial_page.reload()
+    expect(day).to_have_value(chosen)
+
+    trial_page.tap(name=ButtonName.ADD_MORE)
+    trial_page.page.get_by_role("button", name="Until tomorrow").first.click()
+    trial_page.wait_for_writes(count=4)
+    expect(day).to_be_hidden()
+
+
 # %% typed text
 
 

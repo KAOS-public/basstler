@@ -1,0 +1,82 @@
+{
+  "today": {
+    "list": {
+      "states": { "aimed": 9, "half_finished": 6, "idea": 25 }
+    }
+  },
+  "recommendations": {
+    "rec-a": {
+      "state": "half_finished",
+      "problem": "Nobody finds the salt while cooking.",
+      "days": 3,
+      "came_from": [
+        { "url": "https://example.org/review/1", "day": "2031-02-10" },
+        { "url": "https://example.org/review/2", "day": "2031-02-10" },
+        { "url": "https://example.org/review/3", "day": "2031-02-14" },
+        { "url": "https://example.org/review/4", "day": "2031-03-02" },
+        { "url": "https://example.org/review/5", "day": "2031-03-03", "certainty": "likely" }
+      ]
+    },
+    "rec-b": {
+      "state": "idea",
+      "why_new": ["It helps your daily work most of all new ideas.", "Nobody knows whether it helps your PhD."]
+    },
+    "rec-c": { "needed_first_for": "Print the soup book" }
+  },
+  "questions": {
+    "question-finished": {
+      "kind": "finish_or_close",
+      "title": "Build the spice rack",
+      "text": "You began it, and it is not finished. How does it end?",
+      "proposed_day": "2031-03-14",
+      "options": [
+        { "key": "finish", "text": "Finish it by Friday 14 March", "needs": "day" },
+        { "key": "close", "text": "Stop, and write what I learned", "needs": "sentence" },
+        { "key": "later", "text": "Put it back among the ideas" }
+      ],
+      "note_allowed": true
+    },
+    "question-wanted": {
+      "kind": "goal_passed",
+      "title": "The winter market",
+      "text": "Its last day was 28 February. What becomes of it?",
+      "options": [
+        { "key": "new_day", "text": "It gets a new day", "needs": "day" },
+        { "key": "ended", "text": "It is over: I write what came out", "needs": "sentence" },
+        { "key": "dropped", "text": "Drop it: I write why", "needs": "sentence" }
+      ],
+      "note_allowed": true
+    }
+  },
+  "weeks": {
+    "plan": {
+      "paces": [
+        { "area": "phd", "planned": 8, "finished": { "middle": 5, "lowest": 2, "highest": 9 } },
+        { "area": "research software", "planned": 3, "finished": null }
+      ],
+      "paceOfAllAreas": { "planned": 16, "finished": { "middle": 11, "lowest": 6, "highest": 15 } },
+      "goals": [
+        { "id": "soup-book", "title": "The soup book", "area": "phd", "deadline": "2031-05-09", "startBy": "2031-03-19", "openPoints": 24, "readyPoints": 8, "fits": "no", "fitsAsPlanned": "yes" },
+        { "id": "spring-fair", "title": "The spring fair", "area": "research software", "deadline": "2031-03-28", "startBy": "2031-03-12", "openPoints": 5, "readyPoints": 5, "fits": null, "fitsAsPlanned": "tight" }
+      ]
+    }
+  },
+  "need_counts": {
+    "need-salt": { "source": "reviews" },
+    "need-timer": { "source": "page" }
+  },
+  "settings": {
+    "new_work": {
+      "order": 3,
+      "title": "When a new idea may come",
+      "text": "What lets a new idea onto the list.",
+      "value": "one_out_one_in",
+      "options": [
+        { "value": "one_out_one_in", "text": "One for each piece brought to an end", "recommended": true },
+        { "value": "goals_only", "text": "Only for a goal" },
+        { "value": "free", "text": "Whenever it is good" }
+      ],
+      "confirmed": true
+    }
+  }
+}

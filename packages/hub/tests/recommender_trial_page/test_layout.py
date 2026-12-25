@@ -9,7 +9,7 @@ from collections.abc import Callable
 import pytest
 from playwright.sync_api import expect
 
-from .fake_database import Availability, Collection, FakeDatabase
+from .fake_database import TEST_FILES, Availability, Collection, FakeDatabase
 from .trial_page import (
     ButtonName,
     ColorScheme,
@@ -69,25 +69,30 @@ def changed_every_day(*, text: str) -> FakeDatabase:
     :return: The daily documents with *text* in place of every text shown.
     """
     database = FakeDatabase.with_daily_samples()
+    link = {"kind": text, "title": text, "url": text, "state": text, "read_at": text}
     listed = database.the_list()
+    listed["hidden"][0]["links"] = listed["half_finished"] = [link]
     listed["findings"] = [{"text": text, "fix": text}]
     listed["sources"] = [{"name": text, "read_at": text, "problem": text}]
     listed["shares"] = [{"area": text, "done": 2, "planned": 1, "least": 2, "most": 4}]
     for entry in database.documents(collection=Collection.RECOMMENDATIONS).values():
         entry["goal"] = {"title": text, "deadline": text, "days_left": 3, "fits": text}
+        entry |= {"task_kind": text, "links": [link], "needed_first_for": [link]}
     for question in database.documents(collection=Collection.QUESTIONS).values():
         question |= {"title": text, "text": text, "why": text, "kind": text}
+        question["links"] = [link]
         question["proof"] = {"text": text, "url": text}
         question["options"] = [{"key": "one", "text": text, "recommended": True}]
     plan = database.the_week_plan()
     plan["note"] = text
     plan["weeks"][0]["areas"] = [{"area": text, "points": 40}]
+    plan["weeks"][0]["links"] = plan["goals"][0]["links"] = [link]
     plan["goals"][0] |= {"title": text, "area": text, "note": text}
     for finding in database.documents(collection=Collection.FINDINGS).values():
         finding |= dict.fromkeys(["title", "text", "evidence", "tryThis"], text)
     for count in database.documents(collection=Collection.NEED_COUNTS).values():
         count |= {"title": text, "wordsShown": text}
-        count["openWork"] = [{"title": text, "url": text}]
+        count["openWork"] = [link]
     for setting in database.documents(collection=Collection.SETTINGS).values():
         setting |= {"title": text, "text": text}
         setting["options"] = [{"value": 1, "text": text, "recommended": True}]
@@ -110,6 +115,8 @@ def changed_every_day(*, text: str) -> FakeDatabase:
         pytest.param(lambda: changed_everywhere(text=LONG_TITLE), id="long"),
         pytest.param(lambda: changed_everywhere(text=HOSTILE_TEXT), id="hostile"),
         pytest.param(FakeDatabase.with_daily_samples, id="daily"),
+        pytest.param(FakeDatabase.with_further_samples, id="further"),
+        pytest.param(FakeDatabase.with_linked_samples, id="linked"),
         pytest.param(lambda: changed_every_day(text=LONG_TITLE), id="long daily"),
         pytest.param(lambda: changed_every_day(text=HOSTILE_TEXT), id="hostile daily"),
     ],
@@ -140,25 +147,32 @@ def test_the_page_fits_the_screen_and_every_finger_and_eye(
         assert trial_page.run(script=PageScript.TEXTS_HARD_TO_READ) == []
 
 
-@pytest.mark.parametrize("has_daily_facts", [False, True])
+@pytest.mark.parametrize(
+    "samples",
+    [
+        FakeDatabase.with_samples,
+        FakeDatabase.with_daily_samples,
+        FakeDatabase.with_further_samples,
+        FakeDatabase.with_linked_samples,
+    ],
+    ids=["first trial", "daily", "further", "linked"],
+)
+@pytest.mark.parametrize("viewport", [Viewport.PHONE, Viewport.USUAL_PHONE])
 def test_a_phone_shows_what_an_entry_asks_without_unfolding(
-    trial_page: TrialPage, has_daily_facts: bool
+    trial_page: TrialPage, samples: Callable[[], FakeDatabase], viewport: Viewport
 ):
     """
     The first screen holds the first entry's title, its first reason and all buttons,
-    also when it serves a goal and there are questions to answer.
+    also when it serves a goal, a source was not read and there are questions to answer.
     """
-    if has_daily_facts:
-        daily = FakeDatabase.with_daily_samples()
-        trial_page.database.answer_everything_from(other=daily)
-        del trial_page.database.the_list()["sources"]
-    trial_page.load(viewport=Viewport.PHONE)
+    trial_page.database.answer_everything_from(other=samples())
+    trial_page.load(viewport=viewport)
     first_entry = trial_page.page.locator("#recommendations > li").first
     content = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)[
         "rec-a"
     ]
 
-    expect(first_entry.locator("details")).not_to_have_attribute("open", "")
+    expect(first_entry.locator("details[open]")).to_have_count(0)
     expect(first_entry.get_by_role("heading")).to_be_in_viewport(ratio=1)
     expect(first_entry.get_by_text(content["reasons"][0]["text"])).to_be_in_viewport()
     for name in [
@@ -169,6 +183,41 @@ def test_a_phone_shows_what_an_entry_asks_without_unfolding(
     ]:
         button = first_entry.get_by_role("button", name=name, exact=True)
         expect(button).to_be_in_viewport(ratio=1)
+
+
+@pytest.mark.parametrize(
+    "samples",
+    [
+        FakeDatabase.with_further_samples,
+        FakeDatabase.with_linked_samples,
+        lambda: changed_every_day(text=LONG_TITLE),
+        lambda: changed_everywhere(text=LONG_TITLE),
+    ],
+    ids=["further", "linked", "long daily", "long"],
+)
+def test_the_page_holds_letters_twice_as_large(
+    trial_page: TrialPage, samples: Callable[[], FakeDatabase]
+):
+    """
+    On a narrow phone nothing is cut off or too small to tap, and no word of the buttons
+    for the page's parts is broken.
+    """
+    trial_page.database.answer_everything_from(other=samples())
+    trial_page.page.on(
+        "load", lambda page: page.add_style_tag(path=TEST_FILES / "double_letters.css")
+    )
+    trial_page.load(viewport=Viewport.PHONE)
+    trial_page.run(script=PageScript.UNFOLD_EVERYTHING)
+    assert trial_page.titles().first.evaluate(PageScript.LETTER_HEIGHT.source) >= 40
+
+    for part in PagePart:
+        trial_page.open_part(part=part)
+        assert trial_page.run(script=PageScript.FITS_ITS_WIDTH)
+        assert trial_page.run(script=PageScript.TARGETS_TOO_SMALL) == []
+        assert trial_page.run(script=PageScript.CUT_OFF_TEXTS) == []
+        assert trial_page.run(script=PageScript.LETTERS_NOT_ENLARGED) == []
+        button = trial_page.page.locator("nav").get_by_role("button", name=part)
+        assert button.evaluate(PageScript.LINE_COUNT.source) == 1
 
 
 def test_the_save_button_of_a_need_covers_no_field(trial_page: TrialPage):

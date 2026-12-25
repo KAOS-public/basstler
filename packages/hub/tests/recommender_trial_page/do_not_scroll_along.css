@@ -1,0 +1,2 @@
+/* Some browsers leave the page where it is when something above the screen grows. */
+:root, body { overflow-anchor: none; }

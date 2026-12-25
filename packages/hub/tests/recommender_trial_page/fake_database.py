@@ -135,6 +135,11 @@ class Collection(StrEnum):
     The values the reader chose.
     """
 
+    WORK_NOTES = "work_notes"
+    """
+    The reader's work that no repository shows.
+    """
+
 
 class WriteKind(StrEnum):
     """
@@ -175,6 +180,11 @@ class Refusal(StrEnum):
     QUOTA_EXCEEDED = "quota_exceeded"
     """
     The storage is full.
+    """
+
+    RESOURCE_EXHAUSTED = "resource_exhausted"
+    """
+    There were too many calls at once.
     """
 
     REVOKED = "revoked"
@@ -276,6 +286,11 @@ class FakeDatabase:
     Whether writes wait until the test lets them go.
     """
 
+    holds_reads: bool = False
+    """
+    Whether reading a single document waits until the test lets it go.
+    """
+
     read_count: int = 0
     """
     How many times a page's listener asked for its collection.
@@ -333,15 +348,39 @@ class FakeDatabase:
         :return: A database holding the sample documents and what the daily page adds.
         """
         database = cls.with_samples(age=age)
-        additions = json.loads(
-            TextFile(path=TEST_FILES / "daily_documents.json").read()
-        )
-        for collection, documents in additions.items():
-            stored = database.documents(collection=collection)
-            for identifier, body in documents.items():
-                stored[identifier] = stored.get(identifier, {}) | body
+        database.add(file_name="daily_documents.json")
         database.the_week_plan()["madeAt"] = database.the_list()["madeAt"]
         return database
+
+    @classmethod
+    def with_further_samples(cls) -> FakeDatabase:
+        """
+        :return: A database holding the daily samples, with where work comes from, how
+            fast it is finished and questions whose answers need a day or a sentence.
+        """
+        database = cls.with_daily_samples()
+        database.add(file_name="further_documents.json")
+        return database
+
+    @classmethod
+    def with_linked_samples(cls) -> FakeDatabase:
+        """
+        :return: A database holding the further samples, with links to the work they
+            name, work the reader waits for and a preference held back by a limit.
+        """
+        database = cls.with_further_samples()
+        database.add(file_name="linked_documents.json")
+        return database
+
+    def add(self, *, file_name: str) -> None:
+        """
+        Add the fields of the documents in one of the tests' files to those held.
+        """
+        additions = json.loads(TextFile(path=TEST_FILES / file_name).read())
+        for collection, documents in additions.items():
+            stored = self.documents(collection=collection)
+            for identifier, body in documents.items():
+                stored[identifier] = stored.get(identifier, {}) | body
 
     def documents(self, *, collection: str) -> Documents:
         """

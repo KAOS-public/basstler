@@ -5,6 +5,8 @@ its time is counted.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from playwright.sync_api import expect
 
@@ -146,6 +148,95 @@ def test_a_new_set_waits_until_the_shown_one_is_answered(trial_page: TrialPage):
 
     trial_page.tap(name=ButtonName.UNDO_COMPARISON)
     expect(trial_page.comparison_progress()).to_have_text("2 of 2")
+
+
+def new_set(*, name: str, count: int) -> dict[str, Document]:
+    """
+    :return: The comparisons of a set called *name*.
+    """
+    return {
+        f"{name}-{order}": {
+            "set": name,
+            "order": order,
+            "left": {"title": f"Side {order} of {name}"},
+            "right": {"title": "Another side"},
+        }
+        for order in range(1, count + 1)
+    }
+
+
+def test_the_next_set_waits_behind_the_unfinished_one(trial_page: TrialPage):
+    """
+    Two sets written ahead are asked in their order, also after a reload.
+    """
+    pairs = trial_page.database.documents(collection=Collection.PAIRS)
+    pairs.clear()
+    pairs.update(new_set(name="set-9", count=2) | new_set(name="set-10", count=3))
+    trial_page.load()
+    left = trial_page.page.locator("#left-title")
+    expect(left).to_have_text("Side 1 of set-9")
+    trial_page.tap(name=ButtonName.LEFT)
+    trial_page.wait_for_writes(count=1)
+
+    trial_page.reload()
+    expect(left).to_have_text("Side 2 of set-9")
+    trial_page.tap(name=ButtonName.LEFT)
+
+    expect(left).to_have_text("Side 1 of set-10")
+    expect(trial_page.comparison_progress()).to_have_text("1 of 3")
+
+
+def test_a_set_older_than_an_answered_one_is_not_asked(trial_page: TrialPage):
+    """
+    What was passed over stays so.
+    """
+    pairs = trial_page.database.documents(collection=Collection.PAIRS)
+    pairs.update(new_set(name="secret-set-9", count=2))
+    answered = {"answer": "left", "ms": 8_000, "at": "2031-03-04T03:00:00Z"}
+    answers_of(trial_page).update({FIRST_PAIR: answered, SECOND_PAIR: answered})
+    trial_page.load()
+
+    expect(trial_page.comparison_progress()).to_have_text("All 2 are answered.")
+
+
+def test_twelve_comparisons_are_enough_for_a_day(trial_page: TrialPage):
+    """
+    The next ones wait for tomorrow, and the last answer can still be taken back.
+    """
+    pairs = trial_page.database.documents(collection=Collection.PAIRS)
+    pairs.clear()
+    pairs.update(new_set(name="set-1", count=12) | new_set(name="set-2", count=12))
+    now = datetime.now(tz=UTC).isoformat()
+    for order in range(1, 12):
+        answers_of(trial_page)[f"set-1-{order}"] = {"answer": "left", "at": now}
+    trial_page.load()
+    progress = trial_page.comparison_progress()
+    expect(progress).to_have_text("12 of 12")
+
+    trial_page.tap(name=ButtonName.LEFT)
+    expect(progress).to_have_text("12 are enough for today. The next show tomorrow.")
+    expect(trial_page.page.locator("#pair")).to_be_hidden()
+    trial_page.wait_for_writes(count=1)
+
+    trial_page.reload()
+    trial_page.tap(name=ButtonName.UNDO_COMPARISON)
+    expect(progress).to_have_text("12 of 12")
+
+
+def test_the_next_set_shows_on_the_day_after(trial_page: TrialPage):
+    """
+    Only the answers of the day itself count.
+    """
+    pairs = trial_page.database.documents(collection=Collection.PAIRS)
+    pairs.clear()
+    pairs.update(new_set(name="set-1", count=12) | new_set(name="set-2", count=12))
+    yesterday = (datetime.now(tz=UTC) - timedelta(days=1)).isoformat()
+    for order in range(1, 13):
+        answers_of(trial_page)[f"set-1-{order}"] = {"answer": "left", "at": yesterday}
+    trial_page.load()
+
+    expect(trial_page.comparison_progress()).to_have_text("1 of 12")
+    expect(trial_page.page.locator("#left-title")).to_have_text("Side 1 of set-2")
 
 
 def test_a_comparison_whose_words_change_starts_anew(trial_page: TrialPage):

@@ -5,8 +5,8 @@
       "shown": 3,
       "total": 40,
       "hidden": [
-        { "reason": "handed over", "count": 5 },
-        { "reason": "put off", "count": 2 }
+        { "reason": "handed over to someone else", "count": 5 },
+        { "reason": "put off by you", "count": 2 }
       ],
       "note": "Two entries changed places since yesterday.",
       "footer": "This list is made anew every morning."
@@ -56,13 +56,6 @@
     }
   },
   "pairs": {
-    "pair-secret-0": {
-      "set": "secret-set-9",
-      "order": 1,
-      "question": "Which of these would help you more?",
-      "left": { "title": "An older question", "text": "It belongs to an earlier set." },
-      "right": { "title": "Its other side", "text": "It is not asked any more." }
-    },
     "pair-secret-1": {
       "set": "secret-set-10",
       "order": 1,

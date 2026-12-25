@@ -528,31 +528,82 @@ One that cannot be read says so where it would show, and the list stays.
 
 | Document | What the page shows of it |
 |---|---|
-| `today/list` | The day, the counts and the note, and optionally `shares`, `sources` and `findings`. `states` counts the aimed, half-finished and new work; the page does not show it yet. |
-| `recommendations/<id>` | One entry, optionally with `kind`, `goal` and `minutes`. |
+| `today/list` | The day, the counts and the note, and optionally `states`, `shares` with `share_counts`, `sources`, `findings`, `half_finished` and `preferences_held_back`. |
+| `recommendations/<id>` | One entry, optionally with `task_kind`, `links`, `state`, `goal`, `minutes`, `next_action`, `why_new`, `needed_first_for`, and `came_from` with its `problem` and `days`. |
 | `questions/<id>` | A question of a `day`. The first two by `order` are asked, with the list of that day. |
-| `weeks/plan` | The weeks' `capacity` and points for each area, and the `goals`. |
+| `weeks/plan` | The weeks' `capacity` and points for each area, the `goals`, `paces` and `paceOfAllAreas`. |
 | `findings/<id>` | A finding of a `week`. The newest is asked about, the others are folded away. |
-| `need_counts/<id>` | How often a problem was met, by `order`. |
+| `need_counts/<id>` | How often a problem was met, by `order`, and the `source` that counted it: `reviews`, `chats` or `page`. |
 | `settings/<id>` | A value, its options and whether it is `confirmed`. |
 
 How the page reads some of the fields:
 
+- `links` is a list of work, each with its `title`, `url` and `kind` (`plan_item`,
+  `pull_request`, `issue`, `page` or `paper`), and with a `state` in words ready to show
+  and `read_at` when that state was read. An entry shows them below its buttons, never
+  behind a fold. A question, a group in `hidden`, a week, a goal and the `openWork` of a
+  need can have them too; `half_finished` of `today/list` and `needed_first_for` are such
+  lists, where a plain title is also allowed. Leave out a state that was not read. The
+  line below the links tells the oldest `read_at`.
+- `task_kind` is `build`, `review`, `read`, `write`, `experiment`, `decide` or `answer`.
+  An entry without it shows the older field `kind`.
+- A question of the kind `waits_for` asks which work an entry put off waits for. It has
+  `links`, whose first is that work, and `returns_after` with the `event` (`merged` or
+  `done`) and perhaps the `pull_request_number`. Without `options` the page offers `yes`,
+  `another` with the work in `note`, and `day` with the `day`.
+- `preferences_held_back` lists each `preference` that a limit holds back, by its
+  identifier, with the reason as `text` and the identifier of the `setting` to change.
+- A preference without `until`, or with an empty one, counts until it is ended.
+- The comparisons are asked `set` by `set`, starting with the newest that has an answer.
+  Write the next set ahead: it shows once the last one is answered. After 12 answers in a
+  day the page asks no more until the next.
 - In `shares`, `planned` is the points still to come, on top of `done`. `least` and `most`
   are points as well, not parts of a whole.
+- `share_counts` names the number the limits use: `my_time`, what you did yourself, or
+  `landed_work`, all finished work, also by sessions. Each share then holds the points of
+  both, `null` when not known, and `done` can be left out. The page shows both and says
+  that your own time is a low estimate.
 - In `sources`, `read_at` is the last time the source *was* read, `null` when it never
-  was. A source with a `problem` is named above the list with the day its facts are from.
-- In `goal`, `days_left` is shown as given. `fits` is `yes`, `tight` or `no`; anything
-  else is left out.
+  was. A source that was not read this time is named above the list with the day its facts
+  are from, or as never read. Without `sources` the page says that it does not know.
+- In `goal`, `days_left` is shown as given. `fits` is `yes`, `tight` or `no` at the pace of
+  the last weeks; with `null` the page says "pace not known". `fitsAsPlanned`, in the
+  goals of `weeks/plan`, is the same at the planned pace.
+- A pace has the `area`, the points `planned` for a week, and `finished` with the `middle`,
+  `lowest` and `highest` week, or `null` when it is not known.
+- `states` counts all open work: `aimed`, `half_finished` and `idea`. The `state` of an
+  entry is one of these.
+- `came_from` holds the `url` and `day` of each review that named the entry's problem. One
+  whose `certainty` is `likely` is shown as "maybe" and not counted as certain.
+- `next_action` is one sentence that says what to do now. It stands on the entry and again
+  above the command. Without it the entry shows the text of its `start` as the first step.
+- `needs` of a question's option is `day` or `sentence`: the answer is stored only with
+  one. `proposed_day` of the question is taken with the first tap and can be changed.
+  Where `needs` is missing, an end (`close`, `stop`, `ended`, `dropped`, `leave_out`) asks
+  for a sentence and a date (`finish`, `new_day`, `other_day`, `not_before`) for a day.
+  In a question about what an entry waits for, `work` and `return_day` do the same.
+- An answer to a question of the kind `finished` is recommended only beside a `proof`.
 - An area, a reason for hiding work and a `confidence` are shown as they are written.
 
 The page stores an answer in a document named after what it answers:
 
-| Document | What it holds | After an undo |
-|---|---|---|
-| `question_answers/<id>` | `option`, perhaps `note`, `at`, `changedAt` | It stays, with `undone: true`. |
-| `finding_answers/<id>` | `answer`, perhaps `note`, `at`, `changedAt` | It is deleted. |
-| `setting_answers/<id>` | `value`, `at`, `changedAt` | It is deleted. |
+| Document | What it holds |
+|---|---|
+| `question_answers/<id>` | `option`, perhaps `note` or `day`, `at`, `changedAt` |
+| `finding_answers/<id>` | `answer`, perhaps `note`, `at`, `changedAt` |
+| `setting_answers/<id>` | `value`, `at`, `changedAt` |
+
+Work no plan or repository shows is noted with "I worked on something else" as
+`work_notes/<id>`: `day`, `area` (`phd`, `research_software`, `own_tools`, `other`),
+`kind` (`read`, `write`, `experiment`, `meeting`, `build`, `other`), `length` (`hour`,
+`half_day`, `day`), perhaps `text`, `at` and `changedAt`. The page shows those of the last
+seven days. `noted` in a share says how many of its `done` points come from such notes.
+
+After an undo the document stays, with `undone: true`: read it as no answer. An answer
+given again takes that mark away. When two devices answer, the later tap counts, and the
+device whose answer does not count says so. A `note` or `day` that is `null` is none.
+A need noted on the page has `readyBy` when it has to be ready by a day. An entry put off
+until a day the reader chose has `until: "day"` and that day as `untilDay`.
 
 An empty document is one that a device was about to write: read it as no answer. A setting
 says "recommended value, not confirmed" until its document says `confirmed` or a value was
