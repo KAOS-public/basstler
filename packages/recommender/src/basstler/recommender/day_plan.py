@@ -139,7 +139,7 @@ class ShareShortfallReason(StrEnum):
 
     DATED_WORK_FIRST = "work with a near deadline comes first"
     OTHER_AREA_FIRST = "an area that waits longer or is further behind comes first"
-    NO_ROOM_LEFT = "none of it fits what is left of the day"
+    NO_ROOM_LEFT = "none of the rest fits what is left of the day"
     AREA_AT_MOST_SHARE = "each of it would take the area past its most share"
     ONLY_IDEAS_LEFT = "only new ideas of it are left, which your rule keeps for now"
     LIST_FULL = "the list is full"

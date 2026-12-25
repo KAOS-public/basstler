@@ -91,7 +91,7 @@ def test_an_entry_says_how_far_its_goal_is(daily_page: TrialPage):
 
     expect(daily_page.page.locator("#recommendations .goal:visible")).to_have_text(
         [
-            "Goal: The soup book, due 9 May, 66 days left, just enough time",
+            "Goal: The soup book, due 9 May, 66 days left, enough time only if you go faster",
             "Goal: The spring fair, due 5 March, 1 day left, not enough time",
         ]
     )
@@ -103,7 +103,7 @@ def test_an_entry_says_how_far_its_goal_is(daily_page: TrialPage):
         (0, "today"),
         (-1, "1 day late"),
         (-12, "12 days late"),
-        (None, "9 May, just enough time"),
+        (None, "9 May, enough time only if you go faster"),
     ],
 )
 def test_a_goal_whose_day_has_come_says_so(
@@ -149,6 +149,23 @@ def test_a_source_that_was_not_read_is_named_below_the_list(daily_page: TrialPag
         "Not read this time: The kitchen diary (facts from 1 March),"
         " The shopping lists (never read)."
     )
+
+
+def test_many_sources_that_were_not_read_are_counted_below_the_list(
+    daily_page: TrialPage,
+):
+    """
+    Their names stand where the facts come from.
+    """
+    names = ["The cellar", "The attic", "The shed", "The garden"]
+    listed = daily_page.database.the_list()
+    listed["sources"] = [{"name": name, "read_at": None} for name in names]
+    daily_page.load()
+
+    expect(daily_page.page.locator("#sources-missing")).to_have_text(
+        "Not read this time: 4 of the 4 sources, named under \u201cThis week\u201d."
+    )
+    expect(daily_page.page.locator("#source-entries li b")).to_have_text(names)
 
 
 @pytest.mark.parametrize(

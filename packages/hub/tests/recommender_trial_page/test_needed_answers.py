@@ -364,7 +364,7 @@ def test_the_kinds_of_question_are_told_in_words(further_page: TrialPage):
     ("kind", "words"),
     [
         ("real_date", "Is this day real?"),
-        ("goal_cannot_be_met", "This goal cannot be ready in time"),
+        ("goal_cannot_be_met", "This goal is at risk"),
         ("what_learned", "What did you learn?"),
     ],
 )

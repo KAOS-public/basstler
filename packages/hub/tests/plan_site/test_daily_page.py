@@ -1158,6 +1158,20 @@ def test_two_questions_a_day_the_one_about_begun_work_first(mornings: AskingMorn
     assert [question.order for question in questions.values()] == [1, 2]
 
 
+def test_whether_an_entry_is_finished_is_asked_before_other_questions(
+    mornings: AskingMornings,
+):
+    """
+    The list should not send the owner to work that may be over.
+    """
+    listed = mornings.making.daily_list.entries[0].work
+    maybe_over = replace(LIKELY_END, title="An entry", work=listed)
+
+    questions = mornings.ask(GOAL_DECISION, NAMED_DAY, maybe_over, day=MONDAY)
+
+    assert [question.work for question in questions.values()][:1] == [listed]
+
+
 def test_an_open_question_stands_beside_the_next_list_too(mornings: AskingMornings):
     """
     Under its name and before a new one, while there is still reason to ask it.

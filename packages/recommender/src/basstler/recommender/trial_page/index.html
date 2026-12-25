@@ -541,12 +541,13 @@ const KINDS = { decide: "Decide", read: "Read", write: "Write", review: "Review"
 // The two ways a week's work is counted, by the field that holds each.
 const SHARE_COUNTS = { my_time: "your own time", landed_work: "all finished work, also by sessions" };
 const LINK_KINDS = { plan_item: "Plan item", pull_request: "Pull request", issue: "Issue", page: "Page", paper: "Paper" };
-const FITS = { yes: "enough time", tight: "just enough time", no: "not enough time" };
+const MOST_SOURCES_NAMED = 3;
+const FITS = { yes: "enough time", tight: "enough time only if you go faster", no: "not enough time" };
 const PACE_NOT_KNOWN = "pace not known";
 const POINTS_WORDS = "Points count how much work something is, not how many things there are.";
 const STATES = { half_finished: "half finished", idea: "a new idea" };
 const QUESTION_KINDS = { still_wanted: "Still wanted?", finished: "Is this finished?", decision: "A decision", wrong_area: "The right area?", finish_or_close: "Finish it or stop it?",
-  real_date: "Is this day real?", goal_passed: "The day of this goal has passed", goal_cannot_be_met: "This goal cannot be ready in time", what_learned: "What did you learn?", waits_for: "What you wait for" };
+  real_date: "Is this day real?", goal_passed: "The day of this goal has passed", goal_cannot_be_met: "This goal is at risk", what_learned: "What did you learn?", waits_for: "What you wait for" };
 // What the page offers where it asks which work the reader waits for.
 const WAIT_OPTIONS = [{ key: "yes", text: "Yes" }, { key: "another", text: "Another one" }, { key: "day", text: "A day" }];
 const WAIT_EVENTS = { merged: "once that is merged", done: "once that is done" };
@@ -2668,7 +2669,8 @@ function showWeekSoFar() {
   fill(byId("source-entries"), sources, () => sources.map(({ name, read_at: readAt, problem }) => build("li", {},
     build("b", {}, textOf(name)), build("p", { className: "small soft" }, sourceWords(readAt, textOf(problem))))));
   const missing = outdatedSources(list).map(({ name, read_at: readAt }) => `${textOf(name)} (${dateOf(readAt) ? `facts from ${momentDay(readAt)}` : textOf(readAt) ? "not known when it was read" : "never read"})`);
-  showText(byId("sources-missing"), missing.length ? `Not read this time: ${missing.join(", ")}.` : "");
+  const named = missing.length > MOST_SOURCES_NAMED ? `${missing.length} of the ${sources.length} sources, named under \u201cThis week\u201d` : missing.join(", ");
+  showText(byId("sources-missing"), missing.length ? `Not read this time: ${named}.` : "");
 }
 
 /** The week's shares, with what is done in the number that the limits use. */

@@ -364,9 +364,10 @@ class QuestionsSection(PageSection):
 
     def _other_questions(self) -> Iterator[tuple[PageDocumentPath, QuestionDocument]]:
         """
-        :return: Every other question that waits for an answer, those the page has
-            already first.
+        :return: Every other question that waits for an answer: whether an entry of the
+            list is finished first, then those the page has already.
         """
+        listed_works = {entry.work for entry in self.facts.daily_list.entries}
         open_by_subject = {
             asked.subject: asked for asked in self._asked if asked.answered_on is None
         }
@@ -375,7 +376,13 @@ class QuestionsSection(PageSection):
             for question in self._raised
             if question.kind is not QuestionKind.FINISH_OR_CLOSE
         ]
-        raised.sort(key=lambda pair: pair[0] not in open_by_subject)
+        raised.sort(
+            key=lambda pair: (
+                pair[1].kind is not QuestionKind.FINISHED
+                or pair[1].work not in listed_works,
+                pair[0] not in open_by_subject,
+            )
+        )
         for subject, question in raised:
             asked = open_by_subject.get(subject)
             asked_on = self.facts.day if asked is None else asked.asked_on

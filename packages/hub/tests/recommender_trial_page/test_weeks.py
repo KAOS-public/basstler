@@ -162,7 +162,9 @@ def test_every_goal_says_when_it_must_start_and_what_is_left(daily_page: TrialPa
     goals = daily_page.page.locator("#goal-entries li")
 
     expect(goals).to_contain_text([first["title"], second["title"]])
-    expect(goals.first).to_contain_text("PhD · due 9 May · just enough time")
+    expect(goals.first).to_contain_text(
+        "PhD · due 9 May · enough time only if you go faster"
+    )
     expect(goals.first).to_contain_text(
         "Start by 19 March. 24 points are open, 8 of them are ready to start."
     )
@@ -219,8 +221,8 @@ def test_a_goal_is_held_against_the_measured_and_the_planned_pace(
     )
     expect(goals.nth(1)).to_contain_text("due 28 March · pace not known")
     expect(goals.nth(1)).to_contain_text(
-        "The pace of your last weeks is not known; at your planned pace there is just"
-        " enough time."
+        "The pace of your last weeks is not known; at your planned pace there is"
+        " enough time only if you go faster."
     )
 
 
