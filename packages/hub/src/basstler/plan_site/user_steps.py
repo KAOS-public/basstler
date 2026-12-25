@@ -7,13 +7,14 @@ from __future__ import annotations
 import sys
 import textwrap
 from collections.abc import Collection, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import datetime
 from enum import StrEnum
 
 from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.class_property import classproperty
 from basstler.environment import GitHubCredentialVariable
-from basstler.locations import ClaudeCodeVariable
+from basstler.locations import ActionsWorkflowFile, ClaudeCodeVariable
 from basstler.personal_notes.contribution import SetupPersonalNotesSkill
 from basstler.github.client import (
     GitHubClient,
@@ -26,8 +27,8 @@ from basstler.github.repository_access import PullRequestListState
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.repository import NewTokenPage, GitHubAddress, Repository
 from basstler.github.rest_models import RestPullRequestSummary
-from basstler.github.run_listing import ListedRun
-from basstler.github.states import RestPullRequestState
+from basstler.github.run_listing import ListedRun, RunListing
+from basstler.github.states import CheckOutcome, RestPullRequestState
 from basstler.github.token_form import (
     CreateToken,
     SharedToken,
@@ -80,6 +81,11 @@ class UserStep(StrEnum):
     repository, so each repository the site publishes needs its own copy.
     """
 
+    WAIT_FOR_RUN = "wait for the workflow run to end"
+    """
+    No run of a workflow has told whether it works, and its latest has not ended yet.
+    """
+
     GIVE_BUILD_READ_ACCESS = (
         "let the build read the private repositories, or make them public"
     )
@@ -122,6 +128,12 @@ class PendingStep:
     ``None`` when it has not run.
     """
 
+    newer_run: ListedRun | None = None
+    """
+    The run started after :attr:`latest_run` that has not ended, ``None`` when there is
+    none.
+    """
+
     failure: str | None = None
     """
     Why publishing could not take the step itself, ``None`` when it does not try.
@@ -147,7 +159,12 @@ class PendingStep:
                     f"Could not be done automatically: {self.failure}", "    "
                 )
             )
-        if self.latest_run is not None:
+        if self.newer_run is not None:
+            lines.append(
+                f"  Latest run with a result, {self.latest_run.outcome}: "
+                f"{self.latest_run.web_url}; {self.newer_run.web_url} has not ended"
+            )
+        elif self.latest_run is not None:
             lines.append(
                 f"  Latest run, {self.latest_run.outcome}: {self.latest_run.web_url}"
             )
@@ -206,6 +223,49 @@ class UserSteps:
             candidate_uses=self.shared_uses,
         )
         return token if len(token.uses) > 1 else None
+
+    def pending_until_success(
+        self,
+        *,
+        steps: Sequence[UserStep],
+        runs: RunListing,
+        workflow: ActionsWorkflowFile,
+        repository: Repository,
+        not_before: datetime | None = None,
+    ) -> list[PendingStep]:
+        """
+        :param steps: The steps the workflow needs before it can succeed.
+        :param runs: The runs of the branch the workflow runs on.
+        :param workflow: The workflow.
+        :param repository: The repository it runs in.
+        :param not_before: When what the steps set up last changed, ``None`` when not
+            known.
+        :return: The steps while the workflow does not succeed, waiting for its latest
+            run where no run tells yet, and none once it succeeds.
+        """
+        latest = runs.latest(workflow=workflow)
+        deciding = runs.deciding_run(workflow=workflow, not_before=not_before)
+        if deciding is not None and deciding.outcome is CheckOutcome.SUCCESS:
+            return []
+        if latest is not None and deciding is None:
+            return [
+                PendingStep(
+                    step=UserStep.WAIT_FOR_RUN,
+                    line=f"gh run watch {latest.identifier} "
+                    f"{GitHubCommandLineOption.REPOSITORY} {repository.full_name}",
+                    browser_steps=(
+                        f"Open {latest.web_url} and wait until the run has ended.",
+                    ),
+                    latest_run=latest,
+                )
+            ]
+        return [
+            replace(
+                self.pending(step=step, latest_run=deciding),
+                newer_run=None if deciding == latest else latest,
+            )
+            for step in steps
+        ]
 
     def pending(
         self, *, step: UserStep, latest_run: ListedRun | None = None

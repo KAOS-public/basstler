@@ -343,6 +343,39 @@ class DatasetLocation(PathEnumeration):
     A notes repository's run listing in which no dispatch run succeeded.
     """
 
+    PLAN_SITE_DISPATCH_RUNS_REPLACED = (
+        DIRECTORY / "plan-site-dispatch-runs-replaced.json"
+    )
+    """
+    A notes repository's run listing whose latest dispatch run is queued, after one a
+    later push cancelled and an earlier one that succeeded.
+    """
+
+    PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING = (
+        DIRECTORY / "plan-site-dispatch-runs-first-running.json"
+    )
+    """
+    A notes repository's run listing whose only dispatch run is still running.
+    """
+
+    PLAN_SITE_DISPATCH_RUNS_RETRIED = DIRECTORY / "plan-site-dispatch-runs-retried.json"
+    """
+    A notes repository's run listing whose latest dispatch run is queued, after a failed
+    one and an earlier one that succeeded.
+    """
+
+    PLAN_SITE_DISPATCH_RUNS_WAITING = DIRECTORY / "plan-site-dispatch-runs-waiting.json"
+    """
+    A notes repository's run listing whose latest dispatch run is queued, after one that
+    succeeded.
+    """
+
+    PLAN_SITE_RUNS_WAITING = DIRECTORY / "plan-site-runs-waiting.json"
+    """
+    A site repository's run listing whose latest plan-site run is running, after one
+    that succeeded.
+    """
+
     PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE = (
         DIRECTORY / "plan-site-token-stored-before-failure.json"
     )

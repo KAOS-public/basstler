@@ -2410,6 +2410,89 @@ def test_once_both_workflows_succeeded_nothing_is_left(published):
     assert published.publication(runs=runs).publish().complete
 
 
+def runs_with_token(
+    published: Publishing, *, notes_listing: DatasetLocation, token: DatasetLocation
+) -> PullRequestOpeningClient:
+    """
+    :param published: The published repositories.
+    :param notes_listing: The recorded dispatch runs.
+    :param token: The recorded metadata of the token starting the build.
+    :return: A client answering with them, and with a site run going on after a success.
+    """
+    runs = published.runs(
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_WAITING, notes_listing=notes_listing
+    )
+    token_path = PlanSiteSecret.TOKEN.path_on(repository=published.notes_repository)
+    runs.responses[token_path] = json.loads(TextFile(path=token).read())
+    return runs
+
+
+def test_a_run_that_has_not_ended_leaves_nothing_to_the_user(published):
+    """
+    A run still running after a succeeded one asks for no token and no Pages setting.
+    """
+    runs = runs_with_token(
+        published,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING,
+        token=DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+    )
+
+    assert [
+        pending.step for pending in published.publication(runs=runs).publish().pending
+    ] == []
+
+
+@pytest.mark.parametrize(
+    ("notes_listing", "token"),
+    [
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+        ),
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE,
+        ),
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_RETRIED,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE,
+        ),
+    ],
+    ids=["cancelled since", "token replaced since", "token replaced since a failure"],
+)
+def test_a_result_that_no_longer_tells_leaves_the_run_to_wait_for(
+    published, notes_listing, token
+):
+    """
+    With a run cancelled or a token stored since the last result, publishing waits for
+    the queued run, neither complete nor asking for the token.
+    """
+    runs = runs_with_token(published, notes_listing=notes_listing, token=token)
+
+    assert [
+        pending.step for pending in published.publication(runs=runs).publish().pending
+    ] == [UserStep.WAIT_FOR_RUN]
+
+
+def test_a_first_run_that_has_not_ended_is_waited_for(published):
+    """
+    While the only dispatch run is still running, no token is asked for again.
+    """
+    runs = runs_with_token(
+        published,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING,
+        token=DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+    )
+
+    [waiting] = published.publication(runs=runs).publish().pending
+
+    assert waiting.step is UserStep.WAIT_FOR_RUN
+    assert waiting.line == (
+        f"gh run watch {waiting.latest_run.identifier} --repo "
+        f"{published.notes_repository.full_name}"
+    )
+
+
 def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
     """A failed latest dispatch leaves the token to the user."""
     runs = published.runs(
@@ -2765,6 +2848,25 @@ def test_a_rendered_step_shows_its_warning_right_under_its_heading():
     )
 
     assert pending.render().splitlines()[1] == f"    Warning: {pending.warning}"
+
+
+def test_a_rendered_step_tells_the_failed_run_from_a_newer_one(published):
+    """
+    A failed run that a run still going on followed is not called the latest.
+    """
+    runs = runs_with_token(
+        published,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_RETRIED,
+        token=DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+    )
+    pending = pending_step(
+        published.publication(runs=runs).publish(), UserStep.STORE_TOKEN
+    )
+
+    assert pending.render().splitlines()[1] == (
+        f"  Latest run with a result, {CheckOutcome.FAILURE}: "
+        f"{pending.latest_run.web_url}; {pending.newer_run.web_url} has not ended"
+    )
 
 
 def test_a_rendered_step_links_the_latest_run_that_made_it_necessary(published):
