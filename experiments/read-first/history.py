@@ -23,7 +23,9 @@ from basstler.text_file import TextFile
 
 
 STUDIED_COMMITS = "d004397e4..91e7c74b5ab4e36d32836af6f4af77aef9900661"
-"""From the merge with which basstler became a repository of its own to the last one."""
+"""
+From the merge with which basstler became a repository of its own to the last one.
+"""
 
 REPAIR_WORDS = frozenset(
     [
@@ -42,25 +44,45 @@ REPAIR_WORDS = frozenset(
         *("crash", "crashes", "crashed", "crashing"),
     ]
 )
-"""The words that make a pull request a candidate."""
+"""
+The words that make a pull request a candidate.
+"""
 
 UNRANKED_FOLDERS = frozenset(("tests", "test_support", "experiments"))
-"""The folders whose functions are not ranked."""
+"""
+The folders whose functions are not ranked.
+"""
 
 
 class Description(ValidatedJSONModel):
-    """What the author of a pull request wrote about it."""
+    """
+    What the author of a pull request wrote about it.
+    """
 
     number: int
-    """Its number."""
+    """
+    Its number.
+    """
+
     title: str
-    """Its title."""
+    """
+    Its title.
+    """
+
     body: str
-    """Its text."""
+    """
+    Its text.
+    """
+
     branch: str
-    """Its branch."""
+    """
+    Its branch.
+    """
+
     labels: tuple[str, ...]
-    """Its labels."""
+    """
+    Its labels.
+    """
 
     def says_repair(self, commit_messages: str) -> bool:
         """:return: Whether its title, branch, labels or commit messages say so."""
@@ -82,16 +104,29 @@ class Description(ValidatedJSONModel):
 
 @dataclass(kw_only=True)
 class ChangedFile:
-    """The lines a change takes away from a file and adds to it."""
+    """
+    The lines a change takes away from a file and adds to it.
+    """
 
     old_path: str = ""
-    """Its path before, empty when the change creates it."""
+    """
+    Its path before, empty when the change creates it.
+    """
+
     new_path: str = ""
-    """Its path after, empty when the change deletes it."""
+    """
+    Its path after, empty when the change deletes it.
+    """
+
     removed: dict[int, str] = field(default_factory=dict)
-    """The lines taken away, by their number before."""
+    """
+    The lines taken away, by their number before.
+    """
+
     added: dict[int, str] = field(default_factory=dict)
-    """The lines added, by their number after."""
+    """
+    The lines added, by their number after.
+    """
 
     @property
     def is_ranked(self) -> bool:
@@ -106,24 +141,41 @@ class ChangedFile:
 
 @dataclass(frozen=True)
 class Merge:
-    """A pull request as the history has it."""
+    """
+    A pull request as the history has it.
+    """
 
     commit: str
-    """The merge commit."""
+    """
+    The merge commit.
+    """
+
     number: int
-    """The number of the pull request."""
+    """
+    The number of the pull request.
+    """
 
 
 @dataclass(frozen=True)
 class History:
-    """The history of a clone."""
+    """
+    The history of a clone.
+    """
 
     root: Path
-    """Where the clone is."""
+    """
+    Where the clone is.
+    """
+
     commits: str = STUDIED_COMMITS
-    """The part of the history that is studied."""
+    """
+    The part of the history that is studied.
+    """
+
     texts: dict[str, PythonText] = field(default_factory=dict, compare=False)
-    """The files read so far, by the name git gives their content."""
+    """
+    The files read so far, by the name git gives their content.
+    """
 
     def git(self, *arguments: str) -> str:
         """:return: What a git command prints."""
@@ -198,14 +250,24 @@ class History:
 
 @dataclass(frozen=True, kw_only=True)
 class MergedChange:
-    """What one merge changes in the functions of a repository."""
+    """
+    What one merge changes in the functions of a repository.
+    """
 
     old_files: dict[str, PythonText]
-    """The files before."""
+    """
+    The files before.
+    """
+
     new_files: dict[str, PythonText]
-    """The files after."""
+    """
+    The files after.
+    """
+
     changed_files: list[ChangedFile]
-    """The files changed."""
+    """
+    The files changed.
+    """
 
     def altered(self, file: ChangedFile) -> Iterator[tuple[PythonFunction, int, bool]]:
         """

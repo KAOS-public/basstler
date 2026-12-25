@@ -25,7 +25,9 @@ from basstler.text_file import TextFile
 # %% the made-up history
 
 WRITERS = 8
-"""How many pull requests of the made-up history write a wrong function."""
+"""
+How many pull requests of the made-up history write a wrong function.
+"""
 
 
 def simple_function(name: str) -> str:
@@ -41,9 +43,12 @@ def complex_function(name: str, *, answer: str) -> str:
 
 
 class MadeUpRepository:
-    """A repository whose pull requests are written by the test."""
+    """
+    A repository whose pull requests are written by the test.
+    """
 
     def __init__(self, root: Path) -> None:
+        """:param root: Where the repository is made."""
         self.root = root
         self.titles: list[str] = []
         root.mkdir()
@@ -52,12 +57,16 @@ class MadeUpRepository:
         self.git("tag", "start")
 
     def git(self, *arguments: str) -> None:
-        """Run a git command as a made-up author."""
+        """
+        Run a git command as a made-up author.
+        """
         author = ("-c", "user.name=Nobody", "-c", "user.email=nobody@example.com")
         subprocess.run(("git", "-C", self.root, *author, *arguments), check=True)
 
     def merge(self, *, title: str, files: dict[str, str]) -> None:
-        """Merge a pull request that gives files a new text."""
+        """
+        Merge a pull request that gives files a new text.
+        """
         self.titles.append(title)
         self.git("checkout", "-q", "-b", f"branch-{len(self.titles)}")
         for path, text in files.items():
@@ -124,6 +133,9 @@ def results(repository: MadeUpRepository, tmp_path: Path) -> Path:
 
 
 def test_repaired_function_last_and_most_complex(results: Path) -> None:
+    """
+    The most complex order finds every repaired function, the diff none.
+    """
     older, newer, cut = measured(results)
     assert (len(older), len(newer), cut) == (WRITERS / 2, WRITERS / 2, 1)
     numbers = Measurement(newer).numbers()
@@ -132,6 +144,9 @@ def test_repaired_function_last_and_most_complex(results: Path) -> None:
 
 
 def test_only_what_both_readers_call_wrong_counts(results: Path) -> None:
+    """
+    A function one reader calls a changed wish is not repaired.
+    """
     path = results / "reader_2.jsonl"
     first, *others = Verdict.read_all(path)
     wish = Verdict(case=first.case, verdict="wish", reason="made up")
@@ -145,6 +160,9 @@ def test_only_what_both_readers_call_wrong_counts(results: Path) -> None:
 def test_line_moved_to_another_file_keeps_its_writer(
     repository: MadeUpRepository,
 ) -> None:
+    """
+    The pull request that only moved a line did not write it.
+    """
     simple = "".join(simple_function(f"simple_{it}") for it in range(4))
     wrong, right = (complex_function("moving", answer=it) for it in ("None", "value"))
     repository.merge(title="Add", files={"source/old.py": simple + wrong})
@@ -165,6 +183,9 @@ def test_line_moved_to_another_file_keeps_its_writer(
 def test_function_named_only_through_another_is_reached(
     repository: MadeUpRepository,
 ) -> None:
+    """
+    A test reaches what the function it names calls.
+    """
     source = "def inner():\n    pass\n\ndef outer():\n    inner()\n\ndef lonely():\n    pass\n"
     test = "from source.part import outer\n\ndef test_outer():\n    outer()\n"
     repository.merge(
@@ -179,6 +200,9 @@ def test_function_named_only_through_another_is_reached(
 
 
 def test_complexity_counts_every_way() -> None:
+    """
+    A branch, a part of a condition and a filter count one each.
+    """
     text = "def f(a):\n    if a and a[0]:\n        return [b for b in a if b]\n"
     [function] = PythonText(text).functions
     assert function.complexity == 4
@@ -202,12 +226,18 @@ def changed_function(*, lines: int, complexity: int = 1) -> ChangedFunction:
 
 
 def test_function_read_in_part_counts_in_part() -> None:
+    """
+    The reader stops inside a function when the time ends.
+    """
     functions = (changed_function(lines=20), changed_function(lines=80))
     read = ReadPullRequest(functions, (0, 1))
     assert read.shares_read([0, 1]) == [1, 0.125]
 
 
 def test_labels_swapped_by_line_give_chance() -> None:
+    """
+    No order knows a mistake that was put anywhere.
+    """
     functions = tuple(changed_function(lines=it, complexity=it) for it in range(1, 40))
     swapped = Measurement([ReadPullRequest(functions, (3,))] * 20).swapped(by_line=True)
     assert set(swapped) == {*RANKINGS, "b chance"}

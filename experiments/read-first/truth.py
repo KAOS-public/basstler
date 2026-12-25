@@ -7,9 +7,10 @@ keep what both call wrong.
 
 from __future__ import annotations
 
+import json
 import random
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -177,16 +178,11 @@ class Reading:
 
 def repaired_functions(folder: Path) -> list[RepairedFunction]:
     """:return: The functions in the cases every reader calls wrong."""
-    wrong = set.intersection(
-        *(
-            {
-                it.case
-                for it in Verdict.read_all(folder / f"reader_{reader}.jsonl")
-                if it.verdict == "wrong"
-            }
-            for reader in READERS
-        )
-    )
+    wrong = {
+        number
+        for number, verdicts in answers(folder).items()
+        if set(verdicts) == {"wrong"}
+    }
     first: dict[tuple[int, int], int] = {}
     for case in Case.read_all(folder / "cases.jsonl"):
         if case.number in wrong:
@@ -197,12 +193,35 @@ def repaired_functions(folder: Path) -> list[RepairedFunction]:
     ]
 
 
+def answers(folder: Path) -> dict[int, tuple[str, ...]]:
+    """:return: What the readers say about each case, by its number."""
+    readers = [
+        {
+            it.case: it.verdict
+            for it in Verdict.read_all(folder / f"reader_{reader}.jsonl")
+        }
+        for reader in READERS
+    ]
+    return {number: tuple(it[number] for it in readers) for number in readers[0]}
+
+
 if __name__ == "__main__":
     step = sys.argv[1]
     clone, listed, folder, prompts = map(Path, sys.argv[2:])
     pull_requests = PullRequest.read_all(folder / "pull_requests.jsonl")
     if step == "combine":
         found = repaired_functions(folder)
+        counted = {
+            "answers of both readers": Counter(
+                map(" / ".join, answers(folder).values())
+            ),
+            "repaired functions": len(found),
+            "pull requests that wrote them": len({it.writer for it in found}),
+            "pull requests that repaired them": len({it.first_repair for it in found}),
+        }
+        TextFile(path=folder / "truth.json").write(
+            text=f"{json.dumps(counted, indent=1)}\n"
+        )
         RepairedFunction.write_all(found, path=folder / "repaired.jsonl")
         sys.exit()
     collection = CaseCollection(History(clone), pull_requests)
