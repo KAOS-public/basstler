@@ -8,6 +8,8 @@ from dataclasses import replace
 
 import pytest
 
+from basstler.github.repository import Repository
+from basstler.github.states import RestPullRequestState
 from basstler.recommender.area_scope import AreaScope
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.extra_work import ExtraWorks
@@ -22,6 +24,8 @@ from basstler.recommender.phd_work import (
 )
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.commitments import Verdict, Verdicts
+from basstler.recommender.goals import Goals, GoalState
+from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
@@ -137,28 +141,106 @@ def test_extra_work_of_the_phd_counts():
 
 
 @pytest.mark.parametrize(
-    ("work_name", "title"),
-    [
-        ("owner/repo:toolbox/build-cache", "Build in under a minute"),
-        ("owner/repo:toolbox/cache-folder", "Keep what was built"),
-        ("extra:borrow-computer", "Keep what was built"),
-    ],
+    "work_name", ["owner/repo:toolbox/build-cache", "extra:borrow-computer"]
 )
-def test_what_counted_work_waits_for_is_needed_first(work_name: str, title: str):
+def test_the_step_directly_before_counted_work_is_needed_first(work_name: str):
     """
-    Directly or in turn, whether a plan or extra work says that it waits.
+    Whether a plan or extra work says that the work waits.
     """
-    assert reasons_of(work_name=work_name) == (NeededFirst(waiting_title=title),)
+    assert reasons_of(work_name=work_name) == (
+        NeededFirst(waiting_title="Build in under a minute"),
+    )
 
 
 @pytest.mark.parametrize(
-    "work_name", ["owner/repo:toolbox/chart-colours", "owner/repo:toolbox/menu"]
+    "work_name",
+    [
+        "owner/repo:toolbox/cache-folder",
+        "owner/repo:toolbox/chart-colours",
+        "owner/repo:toolbox/menu",
+    ],
 )
-def test_what_only_finished_or_other_work_waited_for_does_not_count(work_name: str):
+def test_what_no_next_step_of_the_phd_waits_for_does_not_count(work_name: str):
     """
-    The figures are drawn already, and the menu serves nothing.
+    The folder is two steps away, the figures are drawn already, and the menu serves
+    nothing.
     """
     assert reasons_of(work_name=work_name) == ()
+
+
+def knowing_pull_request(
+    *, work_name: str, state: RestPullRequestState
+) -> OwnerKnowledge:
+    """
+    :param work_name: The work it is opened for.
+    :param state: Whether it is open.
+    :return: What is known once the work's pull request was seen.
+    """
+    observations = KNOWLEDGE.observations
+    seen = SeenPullRequest(
+        repository=Repository(owner="owner", name="repo"),
+        number=7,
+        state=state,
+        read_at=observations.made_at,
+    )
+    return replace(
+        KNOWLEDGE,
+        observations=replace(
+            observations,
+            works=tuple(
+                (
+                    replace(observed, pull_request=seen)
+                    if observed.work_name == work_name
+                    else observed
+                )
+                for observed in observations.works
+            ),
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("state", "is_needed_first"),
+    [(RestPullRequestState.OPEN, False), (RestPullRequestState.CLOSED, True)],
+)
+def test_work_with_an_open_pull_request_waits_for_nothing(
+    state: RestPullRequestState, is_needed_first: bool
+):
+    """
+    It began, so what stood before it no longer keeps the PhD waiting.
+    """
+    knowledge = knowing_pull_request(
+        work_name="owner/repo:toolbox/faster-build", state=state
+    )
+
+    reasons = reasons_of(
+        work_name="owner/repo:toolbox/build-cache", knowledge=knowledge
+    )
+
+    assert bool(reasons) is is_needed_first
+
+
+@pytest.mark.parametrize(
+    ("state", "is_needed_first"),
+    [(GoalState.ACTIVE, True), (GoalState.UNDECIDED, False)],
+)
+def test_only_an_active_goal_needs_the_step_before_its_work(
+    state: GoalState, is_needed_first: bool
+):
+    """
+    A goal nobody decided on keeps nothing else waiting.
+    """
+    [goal] = [
+        goal for goal in KNOWLEDGE.goals.goals if goal.identifier == "first-paper"
+    ]
+    menu_work = KNOWLEDGE.observations.work_by_name["owner/repo:toolbox/unneeded"].work
+    knowledge = replace(
+        KNOWLEDGE, goals=Goals(goals=(replace(goal, state=state, works=(menu_work,)),))
+    )
+
+    reasons = reasons_of(work_name="owner/repo:toolbox/menu", knowledge=knowledge)
+
+    assert bool(reasons) is is_needed_first
 
 
 def test_work_closed_with_a_verdict_waits_for_nothing():
@@ -191,7 +273,7 @@ def test_work_closed_with_a_verdict_waits_for_nothing():
 @pytest.mark.parametrize(
     ("work_name", "counted"),
     [
-        ("owner/repo:toolbox/cache-folder", ("thesis",)),
+        ("owner/repo:toolbox/build-cache", ("thesis",)),
         ("extra:borrow-computer", ("thesis",)),
         ("owner/repo:toolbox/menu", ("tooling",)),
     ],
@@ -226,8 +308,8 @@ def test_work_counts_for_the_phd_by_any_reason(
             "It belongs to \u201cthe second paper\u201d, a goal of your PhD.",
         ),
         (
-            "owner/repo:toolbox/cache-folder",
-            "Your PhD needs it first for \u201cKeep what was built\u201d.",
+            "owner/repo:toolbox/build-cache",
+            "Your PhD needs it first for \u201cBuild in under a minute\u201d.",
         ),
         ("extra:choose-experiments", "It is written down as work of your PhD."),
     ],

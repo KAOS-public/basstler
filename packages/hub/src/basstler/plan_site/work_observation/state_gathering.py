@@ -14,7 +14,9 @@ from pathlib import Path
 
 from basstler.git.commit import GitCommit
 from basstler.github.pull_request_source import PullRequestSource
-from basstler.github.pull_request_state import LivePullRequests
+from basstler.github.pull_request_state import LivePullRequests, PullRequestRecord
+from basstler.github.constants import MergeableState
+from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.dependencies import (
     DependencyReference,
@@ -626,6 +628,7 @@ class StateGathering:
             last_real_change=max((planned.last_content_change, *days_worked_on)),
             waits_for=tuple(dict.fromkeys(self._items_waited_for_by(piece=piece))),
             size=piece.item.size_estimate,
+            pull_request=self._seen_pull_request_of(piece=piece),
             changed_line_count=(
                 self._changed_line_count_of(
                     reference=piece.reference, pull_request=piece.pull_request
@@ -646,6 +649,47 @@ class StateGathering:
                 )
             ),
         )
+
+    def _seen_pull_request_of(self, *, piece: PlannedPiece) -> SeenPullRequest | None:
+        """
+        :param piece: An item of a plan.
+        :return: Its pull request as it is now, ``None`` without one that could be read.
+        """
+        reference = piece.pull_request
+        record = self._record_of(reference=reference)
+        if record is None:
+            return None
+        return SeenPullRequest(
+            repository=reference.repository,
+            number=reference.number,
+            state=record.state,
+            read_at=self.look.made_at,
+            title=record.title,
+            is_draft=record.draft,
+            was_merged=record.was_merged,
+            merged_on=None if record.merged_at is None else record.merged_at.date(),
+            checks=record.check_state,
+            conflicts_with_base=record.mergeable_state is MergeableState.DIRTY,
+            changed_line_count=record.changed_line_count,
+            unsent_comment_count=(
+                self.pull_requests.unsent_comment_count(reference=reference)
+                if record.is_open
+                else 0
+            ),
+        )
+
+    def _record_of(
+        self, *, reference: PullRequestReference | None
+    ) -> PullRequestRecord | None:
+        """
+        :param reference: A pull request, ``None`` for none.
+        :return: What GitHub says of it now, ``None`` when it could not be read.
+        """
+        if reference is None:
+            return None
+        return self.live_pull_requests.pull_requests_by_repository.get(
+            reference.repository, {}
+        ).get(str(reference.number))
 
     def _items_waited_for_by(self, *, piece: PlannedPiece) -> Iterator[ItemReference]:
         """
@@ -723,11 +767,7 @@ class StateGathering:
         :return: That its pull request was merged, or closed without being merged.
         """
         reference = piece.pull_request
-        if reference is None:
-            return
-        record = self.live_pull_requests.pull_requests_by_repository.get(
-            reference.repository, {}
-        ).get(str(reference.number))
+        record = self._record_of(reference=reference)
         if record is None or record.is_open:
             return
         ended_at = self.look.made_at
@@ -817,9 +857,17 @@ class StateGathering:
         ):
             end = replace(end, seen_at=before.end.seen_at)
         last_changes = [work.last_real_change]
+        pull_request = work.pull_request
+        if pull_request is None and is_source_unread:
+            pull_request = before.pull_request
         if is_source_unread and before.last_real_change is not None:
             last_changes.append(before.last_real_change)
-        return replace(work, end=end, last_real_change=max(last_changes))
+        return replace(
+            work,
+            end=end,
+            pull_request=pull_request,
+            last_real_change=max(last_changes),
+        )
 
     def _names_of_sources_about(self, *, reference: ItemReference) -> tuple[str, ...]:
         """

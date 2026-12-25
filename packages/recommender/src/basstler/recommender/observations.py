@@ -24,6 +24,7 @@ from basstler.recommender.private_inputs import (
     PrivateInputs,
     SetAsideReason,
 )
+from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.work_reference import WorkNamedInFile
 
 # %% one observation
@@ -188,6 +189,11 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
     The size bucket its plan estimates, ``None`` without an estimate.
     """
 
+    pull_request: Annotated[SeenPullRequest | None, UNSET_LEFT_OUT] = None
+    """
+    Its pull request as last read, ``None`` when it has none or it was never read.
+    """
+
     changed_line_count: Annotated[int | None, Field(ge=0), UNSET_LEFT_OUT] = None
     """
     How many lines the pull request that finished it added and deleted, ``None`` for
@@ -207,6 +213,13 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
     @property
     def distinguishing_name(self) -> str:
         return self.work_name
+
+    @property
+    def has_open_pull_request(self) -> bool:
+        """
+        Whether a pull request with the work waits to be merged.
+        """
+        return self.pull_request is not None and self.pull_request.is_open
 
     @property
     def certain_end(self) -> ObservedEnd | None:

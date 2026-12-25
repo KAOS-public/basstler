@@ -46,7 +46,8 @@ from basstler.github.repository_access import (
     PullRequestListState,
 )
 from basstler.github.repository_details import RepositoryDetailsRead
-from basstler.github.states import RestPullRequestState
+from basstler.github.rest_models import RestReview
+from basstler.github.states import RestPullRequestState, ReviewState
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -92,6 +93,14 @@ class PullRequestSource(ABC):
         """
         record = self.pull_request(reference=reference)
         return None if record is None else record.changed_line_count
+
+    def unsent_comment_count(self, *, reference: PullRequestReference) -> int:
+        """
+        :param reference: A pull request of a repository that can be read.
+        :return: How many comments, its summary included, a review holds that the
+            reading account began and never sent; 0 unless the source finds one.
+        """
+        return 0
 
     @abstractmethod
     def issue_url(self, *, repository: Repository, number: int) -> str | None:
@@ -415,6 +424,29 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         own_read = self.read_on_its_own(reference=reference)
         return None if own_read is None else own_read.changed_line_count
+
+    def unsent_comment_count(self, *, reference: PullRequestReference) -> int:
+        """
+        :meth:`PullRequestSource.unsent_comment_count`, which GitHub tells the reviewer
+        alone.
+        """
+        repository, number = reference.repository, reference.number
+        reviews = [
+            RestReview.from_json(data=entry)
+            for entry in self.client.get_entries(
+                path=f"/{repository.pull_request_reviews_path(number=number)}"
+            )
+        ]
+        return sum(
+            bool(review.body)
+            + len(
+                self.client.get_entries(
+                    path=f"/{repository.review_comments_path(number=number, review_identifier=review.identifier)}"
+                )
+            )
+            for review in reviews
+            if review.state is ReviewState.PENDING
+        )
 
     def read_on_its_own(
         self, *, reference: PullRequestReference

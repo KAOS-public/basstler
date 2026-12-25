@@ -73,6 +73,11 @@ class RecordedPullRequestSource(PullRequestSource):
     The account GitHub is read with, ``None`` when it is unknown.
     """
 
+    unsent_comment_counts: dict[PullRequestReference, int] = field(default_factory=dict)
+    """
+    How many comments the reading account holds back on each pull request that has any.
+    """
+
     looked_up: list[PullRequestReference] = field(default_factory=list)
     """
     Every pull request asked for, in order.
@@ -106,6 +111,13 @@ class RecordedPullRequestSource(PullRequestSource):
         :meth:`PullRequestSource.open_issues`, answered from :attr:`issues`.
         """
         return self.issues.get(repository, [])
+
+    def unsent_comment_count(self, *, reference: PullRequestReference) -> int:
+        """
+        :meth:`PullRequestSource.unsent_comment_count`, answered from
+        :attr:`unsent_comment_counts`.
+        """
+        return self.unsent_comment_counts.get(reference, 0)
 
     def account(self) -> GitHubAccount | None:
         """

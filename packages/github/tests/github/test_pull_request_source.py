@@ -63,6 +63,44 @@ from basstler_testing.github.recorded_client import RecordedGitHubClient
 
 from .api_stand_in import CannedResponse, RecordingApiServer, RequestLine
 
+# %% reviews not sent
+
+
+@pytest.mark.parametrize(
+    ("state", "body", "count"),
+    [
+        (ReviewState.PENDING, "", 2),
+        (ReviewState.PENDING, "Good so far.", 3),
+        (ReviewState.COMMENTED, "Good so far.", 0),
+    ],
+)
+def test_github_source_counts_the_comments_of_a_review_not_sent(
+    state: ReviewState, body: str, count: int
+):
+    """
+    Its summary counts as one, and a review that was sent counts for nothing.
+    """
+    repository, number = OPEN_PULL_REQUEST.repository, OPEN_PULL_REQUEST.number
+    reviews_path = f"/{repository.pull_request_reviews_path(number=number)}"
+    comments_path = (
+        f"/{repository.review_comments_path(number=number, review_identifier=5)}"
+    )
+    review = {
+        "id": 5,
+        "user": {"login": "someone"},
+        "state": state.value,
+        "body": body,
+        "commit_id": None,
+    }
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            pages={reviews_path: [[review]], comments_path: [[{}], [{}]]}
+        )
+    )
+
+    assert source.unsent_comment_count(reference=OPEN_PULL_REQUEST) == count
+
+
 # %% reading pull requests
 
 

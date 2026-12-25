@@ -333,7 +333,9 @@ def gather_state(
         registry=registry or registry_of_checkout(),
         landing_repositories=landing_repository,
         pull_requests=GitHubPullRequestSource.from_environment(
-            reads_check_states=False, reads_upstream_pull_requests=False
+            reads_mergeable_states=True,
+            reads_changed_line_counts=True,
+            reads_upstream_pull_requests=False,
         ),
         skipped_plan_commits=frozenset(
             GitCommit(object_hash=name) for name in skipped_plan_version

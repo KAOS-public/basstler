@@ -14,11 +14,12 @@ import yaml
 from pydantic import ValidationError
 
 from basstler.directory_tree import DirectoryTree
+from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubUnreachableError
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import PullRequestReference, Repository
-from basstler.github.states import RestPullRequestState
+from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.recommender_command import recommender_app
 from basstler.recommender.observations import (
@@ -28,6 +29,7 @@ from basstler.recommender.observations import (
     ObservedEnd,
 )
 from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.text_file import TextFile
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.recorded_pull_requests import MERGED, OPEN
@@ -698,6 +700,45 @@ def test_finished_work_tells_how_many_lines_its_pull_request_changed(
     second = observed_world.observed(item_identifier="paint-door")
 
     assert (first.changed_line_count, second.changed_line_count) == (120, 120)
+
+
+def test_work_keeps_what_its_pull_request_said_and_when(observed_world: ObservedWorld):
+    """
+    A look that cannot read the repository keeps what was read, with its time.
+    """
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7)), day=PLANNED_DAY
+    )
+    reference = PullRequestReference(repository=FORK, number=7)
+    observed_world.pull_requests.records[reference] = replace(
+        OPEN,
+        title="Paint the door",
+        draft=True,
+        check_state=CombinedCheckState.FAILURE,
+        mergeable_state=MergeableState.DIRTY,
+        changed_line_count=120,
+    )
+    observed_world.pull_requests.unsent_comment_counts[reference] = 3
+    seen = SeenPullRequest(
+        repository=FORK,
+        number=7,
+        state=RestPullRequestState.OPEN,
+        read_at=LOOK,
+        title="Paint the door",
+        is_draft=True,
+        checks=CombinedCheckState.FAILURE,
+        conflicts_with_base=True,
+        changed_line_count=120,
+        unsent_comment_count=3,
+    )
+
+    first = observed_world.observed(item_identifier="paint-door")
+    observed_world.pull_requests.read_failures[FORK] = GitHubUnreachableError(
+        method="GET", path="pulls/7", reason="gone"
+    )
+    second = observed_world.look(made_at=NEXT_LOOK).works[0]
+
+    assert (first.pull_request, second.pull_request) == (seen, seen)
 
 
 def test_lines_are_asked_of_the_repository_the_plan_names_today(

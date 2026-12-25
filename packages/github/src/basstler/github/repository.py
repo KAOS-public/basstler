@@ -454,6 +454,17 @@ class Repository(GitRepository):
         """
         return f"{self.pull_request_path(number=number)}/reviews"
 
+    def review_comments_path(self, *, number: int, review_identifier: int) -> str:
+        """
+        :param number: The pull request's number.
+        :param review_identifier: One of its reviews.
+        :return: The REST path listing that review's comments.
+        """
+        return (
+            f"{self.pull_request_reviews_path(number=number)}/{review_identifier}"
+            "/comments"
+        )
+
     def open_pull_requests_from_branch_path(self, *, branch: str) -> str:
         """
         :param branch: A branch of this repository itself.

@@ -5,7 +5,7 @@ Which work the owner's PhD takes, each piece with every reason it counts.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections import defaultdict, deque
+from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property
@@ -44,6 +44,13 @@ class PhdReason(ABC):
         What the reason rests on.
         """
 
+    @property
+    def needs_its_first_step(self) -> bool:
+        """
+        Whether the step directly before the work counts for the PhD too.
+        """
+        return False
+
     @abstractmethod
     def plain_text(self, *, problem: PhdProblem) -> str:
         """
@@ -66,6 +73,13 @@ class ServesQuestion(PhdReason):
     @property
     def basis(self) -> EvidenceBasis:
         return self.served.basis
+
+    @property
+    def needs_its_first_step(self) -> bool:
+        """
+        :attr:`PhdReason.needs_its_first_step`: a question stays open without it.
+        """
+        return True
 
     def plain_text(self, *, problem: PhdProblem) -> str:
         part = problem.part_by_identifier.get(self.served.part)
@@ -92,6 +106,13 @@ class IsDuty(PhdReason):
     def basis(self) -> EvidenceBasis:
         return EvidenceBasis.OPINION
 
+    @property
+    def needs_its_first_step(self) -> bool:
+        """
+        :attr:`PhdReason.needs_its_first_step`: a duty has to be done.
+        """
+        return True
+
     def plain_text(self, *, problem: PhdProblem) -> str:
         return f"Your PhD needs it whatever its problem is. {self.duty.reason}"
 
@@ -110,6 +131,13 @@ class BelongsToGoal(PhdReason):
     @property
     def basis(self) -> EvidenceBasis:
         return EvidenceBasis.MEASURED
+
+    @property
+    def needs_its_first_step(self) -> bool:
+        """
+        :attr:`PhdReason.needs_its_first_step`: once the owner goes after the goal.
+        """
+        return self.goal.state is GoalState.ACTIVE
 
     def plain_text(self, *, problem: PhdProblem) -> str:
         return f"It belongs to \u201c{self.goal.title}\u201d, a goal of your PhD."
@@ -137,7 +165,7 @@ class WrittenDownForPhd(PhdReason):
 @dataclass(frozen=True, kw_only=True)
 class NeededFirst(PhdReason):
     """
-    Other work of the PhD cannot start before it.
+    The next step of the PhD cannot begin before it.
     """
 
     waiting_title: str
@@ -201,23 +229,33 @@ class PhdWork:
         reasons: defaultdict[str, tuple[PhdReason, ...]] = defaultdict(tuple)
         for work_name, reason in self._own_reasons():
             reasons[work_name] += (reason,)
-        to_follow = deque(reasons)
         needed_first: dict[str, NeededFirst] = {}
-        while to_follow:
-            waiting_name = to_follow.popleft()
-            if waiting_name in self._closed_names:
+        for waiting_name, own_reasons in reasons.items():
+            if (
+                waiting_name in self._closed_names
+                or waiting_name in self._begun_names
+                or not any(reason.needs_its_first_step for reason in own_reasons)
+            ):
                 continue
+            reason = NeededFirst(
+                waiting_title=self._title_by_name.get(waiting_name, waiting_name)
+            )
             for needed_name in self._names_waited_for.get(waiting_name, ()):
-                if needed_name in needed_first:
-                    continue
-                needed_first[needed_name] = NeededFirst(
-                    waiting_title=self._title_by_name.get(waiting_name, waiting_name)
-                )
-                if needed_name not in reasons:
-                    to_follow.append(needed_name)
+                needed_first.setdefault(needed_name, reason)
         for work_name, reason in needed_first.items():
             reasons[work_name] += (reason,)
         return dict(reasons)
+
+    @cached_property
+    def _begun_names(self) -> frozenset[str]:
+        """
+        The work with an open pull request, which waits for nothing any more.
+        """
+        return frozenset(
+            observed.work_name
+            for observed in self.aims.observations.works
+            if observed.has_open_pull_request
+        )
 
     def _own_reasons(self) -> Iterator[tuple[str, PhdReason]]:
         """

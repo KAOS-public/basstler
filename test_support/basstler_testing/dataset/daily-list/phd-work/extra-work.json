@@ -19,7 +19,7 @@
       "why": "The build takes an hour on the old one.",
       "basis": "once",
       "benefits": {},
-      "unblocks": ["owner/repo:toolbox/build-cache"]
+      "unblocks": ["owner/repo:toolbox/faster-build"]
     }
   ]
 }
