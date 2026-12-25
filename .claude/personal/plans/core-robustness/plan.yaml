@@ -51,8 +51,7 @@ items:
   recommended_model: sonnet
   kind: maintenance
   notes: 'From KAOS-public/basstler#140 review (workflows.py template_values). PlanSiteWorkflow.template_values
-    returns a dict[str, Any] whose keys repeat each Jinja placeholder by hand in SiteWorkflow,
-    DispatchWorkflow and MergeWorkflow (and UserSteps.store_token_command once #140 lands).
+    returns a dict[str, Any] whose keys repeat each Jinja placeholder by hand in SiteWorkflow and DispatchWorkflow (and UserSteps.store_token_command).
     Give each template a frozen dataclass of its values, rendered with dataclasses.asdict,
     so a placeholder is spelled once in its dataclass and the template. Not ValidatedJSONModel:
     the values are produced here, not parsed from outside. Changes main''s workflows only;
@@ -153,8 +152,7 @@ items:
     assigned after reading (live_state, pull_request_record, drift_description, ...), so it
     cannot be frozen or inherit the frozen HasDifficulty. Move that state into a class of its
     own (decide at kickoff which holds it), freeze Item, inherit HasDifficulty and drop its
-    difficulty, per the Mutability rules #418 adds. Starts after #418 merges; never alongside
-    item-holds-plan or basstler-packages/pull-request-record-model.'
+    difficulty, per the Mutability rules #418 adds. Never alongside item-holds-plan or basstler-packages/pull-request-record-model.'
 
 - id: review-author-account
   title: "A review or comment's author is a GitHubAccount"
