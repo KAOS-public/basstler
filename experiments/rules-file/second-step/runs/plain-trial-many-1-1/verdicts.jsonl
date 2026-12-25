@@ -1,0 +1,168 @@
+{"scenario": "check prints ok", "since": 1, "rule": 1, "passed": true}
+{"scenario": "print orders members and uses single spaces", "since": 1, "rule": 1, "passed": true}
+{"scenario": "spaces inside a quoted name are kept", "since": 1, "rule": 1, "passed": true}
+{"scenario": "empty file is ok and prints none", "since": 1, "rule": 1, "passed": true}
+{"scenario": "blank lines are counted", "since": 1, "rule": 1, "passed": true}
+{"scenario": "last line without a line end counts", "since": 1, "rule": 1, "passed": true}
+{"scenario": "wrong starts print usage whatever the file holds", "since": 1, "rule": 1, "passed": true}
+{"scenario": "wrongly quoted or counted words are a bad statement", "since": 1, "rule": 1, "passed": true}
+{"scenario": "names in UTF-8", "since": 1, "rule": 1, "passed": true}
+{"scenario": "empty group gives none in roster", "since": 6, "rule": 1, "passed": true}
+{"scenario": "groups without groups gives none", "since": 8, "rule": 1, "passed": true}
+{"scenario": "usage for later commands even if the file has errors", "since": 23, "rule": 1, "passed": true}
+{"scenario": "bad ids of members", "since": 2, "rule": 2, "passed": true}
+{"scenario": "ids of 20 and 21 characters", "since": 2, "rule": 2, "passed": true}
+{"scenario": "ids may have one letter, digits and hyphens", "since": 2, "rule": 2, "passed": true}
+{"scenario": "repeated id names the first line", "since": 2, "rule": 2, "passed": true}
+{"scenario": "words of the language may be ids", "since": 2, "rule": 2, "passed": true}
+{"scenario": "one id for a member and a group", "since": 4, "rule": 2, "passed": true}
+{"scenario": "bad id of a group", "since": 4, "rule": 2, "passed": true}
+{"scenario": "bad ids in later statements", "since": 21, "rule": 2, "passed": false, "first_wrong": {"command": {"args": ["check"], "stdin": "member anna \"Anna Berg\"\ngroup choir \"The Choir\"\njoin Anna choir\njoin anna Choir\nfee 1choir 2024 30\npaid Anna 2024 1\ndiscount Anna 50\nleader Anna choir\nleader anna Choir\n"}, "expected": {"code": 1, "out": "line 3: bad id Anna\nline 4: bad id Choir\nline 5: bad id 1choir\nline 6: bad id Anna\nline 7: bad id Anna\nline 8: bad id Anna\nline 9: bad id Choir"}, "found": {"code": 1, "out": "line 3: unknown member Anna\nline 4: unknown group Choir\nline 5: unknown group 1choir\nline 6: unknown member Anna\nline 7: unknown member Anna\nline 8: unknown member Anna\nline 9: unknown group Choir"}}, "sort": "old rule not applied to something new"}
+{"scenario": "all errors by line number and no results", "since": 3, "rule": 3, "passed": true}
+{"scenario": "bad statement comes before bad id", "since": 3, "rule": 3, "passed": true}
+{"scenario": "line with bad statement declares nothing", "since": 3, "rule": 3, "passed": true}
+{"scenario": "repeated id refers to the first line without an error", "since": 3, "rule": 3, "passed": true}
+{"scenario": "line numbers are ordered as numbers", "since": 3, "rule": 3, "passed": true}
+{"scenario": "words are checked from left to right", "since": 7, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["check"], "stdin": "member anna \"Anna Berg\"\ngroup choir \"The Choir\"\njoin nobody Choir\njoin Anna nothing\nfee nothing 24 x\nfee Choir 24 x\nfee choir 24 x\n"}, "expected": {"code": 1, "out": "line 3: unknown member nobody\nline 4: bad id Anna\nline 5: unknown group nothing\nline 6: bad id Choir\nline 7: bad year 24"}, "found": {"code": 1, "out": "line 3: unknown member nobody\nline 4: unknown member Anna\nline 5: unknown group nothing\nline 6: unknown group Choir\nline 7: bad year 24"}}, "sort": "old rule not applied to something new"}
+{"scenario": "faulty fee sets nothing", "since": 7, "rule": 3, "passed": true}
+{"scenario": "member of a faulty line is unknown", "since": 5, "rule": 3, "passed": true}
+{"scenario": "file errors come before a wrong argument", "since": 11, "rule": 3, "passed": true}
+{"scenario": "file errors come before a wrong argument of show and due", "since": 19, "rule": 3, "passed": true}
+{"scenario": "wrong word before the rule about the whole line", "since": 17, "rule": 3, "passed": true}
+{"scenario": "faulty discount and leader set nothing", "since": 21, "rule": 3, "passed": true}
+{"scenario": "groups follow members in print", "since": 4, "rule": 4, "passed": true}
+{"scenario": "only groups", "since": 4, "rule": 4, "passed": true}
+{"scenario": "wrong group statements", "since": 4, "rule": 4, "passed": true}
+{"scenario": "all blocks of print in order", "since": 21, "rule": 4, "passed": true}
+{"scenario": "same title and name for different ids", "since": 4, "rule": 4, "passed": true}
+{"scenario": "joins are printed after groups by member and group", "since": 5, "rule": 5, "passed": true}
+{"scenario": "unknown member and group in join", "since": 5, "rule": 5, "passed": true}
+{"scenario": "id of the wrong kind is unknown", "since": 5, "rule": 5, "passed": true}
+{"scenario": "joining twice", "since": 5, "rule": 5, "passed": true}
+{"scenario": "join with wrong number of words or quotes", "since": 5, "rule": 5, "passed": true}
+{"scenario": "roster lists the members of one group", "since": 6, "rule": 6, "passed": true}
+{"scenario": "roster of an unknown group", "since": 6, "rule": 6, "passed": true}
+{"scenario": "roster with wrong number of arguments", "since": 6, "rule": 6, "passed": true}
+{"scenario": "roster argument with a space", "since": 6, "rule": 6, "passed": true}
+{"scenario": "roster of a file with errors", "since": 6, "rule": 6, "passed": true}
+{"scenario": "amounts are printed with two decimals", "since": 7, "rule": 7, "passed": true}
+{"scenario": "bad amounts", "since": 7, "rule": 7, "passed": true}
+{"scenario": "bad years", "since": 7, "rule": 7, "passed": true}
+{"scenario": "first and last year", "since": 7, "rule": 7, "passed": true}
+{"scenario": "second fee for group and year", "since": 7, "rule": 7, "passed": true}
+{"scenario": "fees after joins by group and year", "since": 7, "rule": 7, "passed": true}
+{"scenario": "fee needs a group and four words", "since": 7, "rule": 7, "passed": true}
+{"scenario": "years and amounts of payments follow the general rules", "since": 14, "rule": 7, "passed": true}
+{"scenario": "years of joins follow the general rule", "since": 20, "rule": 7, "passed": false, "first_wrong": {"command": {"args": ["check"], "stdin": "member anna \"Anna Berg\"\ngroup choir \"The Choir\"\njoin anna choir 22\njoin anna choir 2022 2100\njoin anna choir 1899 x\n"}, "expected": {"code": 1, "out": "line 3: bad year 22\nline 4: bad year 2100\nline 5: bad year 1899"}, "found": {"code": 1, "out": "line 3: bad statement\nline 4: bad statement\nline 5: bad statement"}}, "sort": "old rule not applied to something new"}
+{"scenario": "sums grow beyond six digits", "since": 11, "rule": 7, "passed": true}
+{"scenario": "groups with number of members", "since": 8, "rule": 8, "passed": true}
+{"scenario": "groups takes no arguments", "since": 8, "rule": 8, "passed": true}
+{"scenario": "groups are ordered by id not title or count", "since": 8, "rule": 8, "passed": true}
+{"scenario": "order of ids with hyphens digits and prefixes", "since": 8, "rule": 8, "passed": true}
+{"scenario": "fees of ids that start alike", "since": 8, "rule": 8, "passed": true}
+{"scenario": "payments of one year keep the order of the file", "since": 14, "rule": 8, "passed": true}
+{"scenario": "order of the lines of show", "since": 19, "rule": 8, "passed": true}
+{"scenario": "years go from early to late", "since": 23, "rule": 8, "passed": true}
+{"scenario": "comments and hash in names", "since": 10, "rule": 10, "passed": true}
+{"scenario": "comment lines are counted", "since": 10, "rule": 10, "passed": true}
+{"scenario": "quotes in comments cause no error", "since": 10, "rule": 10, "passed": true}
+{"scenario": "comment cuts a statement short", "since": 10, "rule": 10, "passed": true}
+{"scenario": "comment directly after ids and amounts", "since": 10, "rule": 10, "passed": true}
+{"scenario": "hash after a quoted hash", "since": 10, "rule": 10, "passed": true}
+{"scenario": "comments after later statements", "since": 21, "rule": 10, "passed": true}
+{"scenario": "bill adds the fees of all groups", "since": 11, "rule": 11, "passed": true}
+{"scenario": "bill for a year before all fees is none", "since": 11, "rule": 11, "passed": true}
+{"scenario": "bill with a wrong year", "since": 11, "rule": 11, "passed": true}
+{"scenario": "bill needs one argument", "since": 11, "rule": 11, "passed": true}
+{"scenario": "fee of zero gives no bill line", "since": 11, "rule": 11, "passed": true}
+{"scenario": "cents add up exactly", "since": 11, "rule": 11, "passed": true}
+{"scenario": "statements in any order", "since": 12, "rule": 12, "passed": true}
+{"scenario": "of two contradicting lines the later is wrong", "since": 12, "rule": 12, "passed": true}
+{"scenario": "only faulty later declarations leave an id unknown", "since": 12, "rule": 12, "passed": true}
+{"scenario": "early lines with unknown ids", "since": 12, "rule": 12, "passed": true}
+{"scenario": "payments and discounts before the member", "since": 17, "rule": 12, "passed": true}
+{"scenario": "leader before join and declarations", "since": 21, "rule": 12, "passed": true}
+{"scenario": "csv for roster groups and bill", "since": 13, "rule": 13, "passed": true}
+{"scenario": "options stand anywhere", "since": 13, "rule": 13, "passed": true}
+{"scenario": "only fields with a comma are quoted", "since": 13, "rule": 13, "passed": true}
+{"scenario": "wrong use of options", "since": 13, "rule": 13, "passed": true}
+{"scenario": "none and messages stay as they are with csv", "since": 13, "rule": 13, "passed": true}
+{"scenario": "csv for due", "since": 14, "rule": 13, "passed": true}
+{"scenario": "csv for show", "since": 19, "rule": 13, "passed": true}
+{"scenario": "csv for years", "since": 23, "rule": 13, "passed": true}
+{"scenario": "csv for the leader line", "since": 21, "rule": 13, "passed": true}
+{"scenario": "due subtracts all payments of the year", "since": 14, "rule": 14, "passed": true}
+{"scenario": "bill does not look at payments", "since": 14, "rule": 14, "passed": true}
+{"scenario": "equal payments all count", "since": 14, "rule": 14, "passed": true}
+{"scenario": "overpaying does not reduce the total", "since": 14, "rule": 14, "passed": true}
+{"scenario": "due is none if all is paid", "since": 14, "rule": 14, "passed": true}
+{"scenario": "due argument errors", "since": 14, "rule": 14, "passed": true}
+{"scenario": "payments are printed last by member and year", "since": 14, "rule": 14, "passed": true}
+{"scenario": "payment errors", "since": 14, "rule": 14, "passed": true}
+{"scenario": "note is no statement", "since": 15, "rule": 15, "passed": true}
+{"scenario": "every note line is a bad statement", "since": 15, "rule": 15, "passed": true}
+{"scenario": "note is still an id", "since": 15, "rule": 15, "passed": true}
+{"scenario": "note in comments and as a group", "since": 15, "rule": 15, "passed": true}
+{"scenario": "notes are bad statements with force", "since": 22, "rule": 15, "passed": true}
+{"scenario": "members in print are ordered by name", "since": 16, "rule": 16, "passed": true}
+{"scenario": "roster bill and due are ordered by name", "since": 16, "rule": 16, "passed": true}
+{"scenario": "capital and small letters count the same", "since": 16, "rule": 16, "passed": true}
+{"scenario": "other characters go by their number", "since": 16, "rule": 16, "passed": true}
+{"scenario": "equal names are ordered by id and keep their lines together", "since": 16, "rule": 16, "passed": true}
+{"scenario": "groups are still ordered by id", "since": 16, "rule": 16, "passed": true}
+{"scenario": "a member named like the total line", "since": 16, "rule": 16, "passed": true}
+{"scenario": "discounts are ordered by name", "since": 17, "rule": 16, "passed": true}
+{"scenario": "leaders are ordered by name and then group", "since": 21, "rule": 16, "passed": true}
+{"scenario": "discount rounds half a cent upwards", "since": 17, "rule": 17, "passed": true}
+{"scenario": "discount applies once to the sum", "since": 17, "rule": 17, "passed": true}
+{"scenario": "total adds the rounded amounts", "since": 17, "rule": 17, "passed": true}
+{"scenario": "full discount leaves nothing", "since": 17, "rule": 17, "passed": true}
+{"scenario": "due uses the discount before payments", "since": 17, "rule": 17, "passed": true}
+{"scenario": "bad percentages", "since": 17, "rule": 17, "passed": true}
+{"scenario": "second discount and other discount errors", "since": 17, "rule": 17, "passed": true}
+{"scenario": "discounts stand between fees and payments", "since": 17, "rule": 17, "passed": true}
+{"scenario": "fee stays valid until a newer one", "since": 18, "rule": 18, "passed": true}
+{"scenario": "latest earlier fee counts for each group", "since": 18, "rule": 18, "passed": true}
+{"scenario": "older fees count in due with payments of the asked year", "since": 18, "rule": 18, "passed": true}
+{"scenario": "print shows only the fees of the file", "since": 18, "rule": 18, "passed": true}
+{"scenario": "discount on an older fee", "since": 18, "rule": 18, "passed": true}
+{"scenario": "years uses older fees", "since": 23, "rule": 18, "passed": true}
+{"scenario": "show with all blocks", "since": 19, "rule": 19, "passed": true}
+{"scenario": "show leaves out missing blocks", "since": 19, "rule": 19, "passed": true}
+{"scenario": "show of an unknown member", "since": 19, "rule": 19, "passed": true}
+{"scenario": "show needs one argument", "since": 19, "rule": 19, "passed": true}
+{"scenario": "show with equal payments", "since": 19, "rule": 19, "passed": true}
+{"scenario": "only years inside the period are owed", "since": 20, "rule": 20, "passed": true}
+{"scenario": "print shows the years of joins", "since": 20, "rule": 20, "passed": true}
+{"scenario": "period of one year", "since": 20, "rule": 20, "passed": true}
+{"scenario": "bad period and repeated joins", "since": 20, "rule": 20, "passed": true}
+{"scenario": "join with too many words", "since": 20, "rule": 20, "passed": true}
+{"scenario": "limited joins count in all lists", "since": 20, "rule": 20, "passed": true}
+{"scenario": "unknown ids come before years in join", "since": 20, "rule": 20, "passed": false, "first_wrong": {"command": {"args": ["check"], "stdin": "member anna \"Anna Berg\"\ngroup choir \"The Choir\"\njoin bob choir 22\njoin anna band 2024 2022\n"}, "expected": {"code": 1, "out": "line 3: unknown member bob\nline 4: unknown group band"}, "found": {"code": 1, "out": "line 3: bad statement\nline 4: unknown group band"}}, "sort": "new request missed"}
+{"scenario": "years respects periods of joins", "since": 23, "rule": 20, "passed": true}
+{"scenario": "leader comes first in roster", "since": 21, "rule": 21, "passed": true}
+{"scenario": "leader of another group is no exception", "since": 21, "rule": 21, "passed": true}
+{"scenario": "leader errors", "since": 21, "rule": 21, "passed": true}
+{"scenario": "faulty join makes no leader", "since": 21, "rule": 21, "passed": true}
+{"scenario": "one member leads several groups and joined for some years", "since": 21, "rule": 21, "passed": true}
+{"scenario": "leader does not change the other lists", "since": 21, "rule": 21, "passed": true}
+{"scenario": "force prints errors and then results", "since": 22, "rule": 22, "passed": true}
+{"scenario": "force without errors changes nothing", "since": 22, "rule": 22, "passed": true}
+{"scenario": "force with none or a message", "since": 22, "rule": 22, "passed": true}
+{"scenario": "force is not meant for check", "since": 22, "rule": 22, "passed": true}
+{"scenario": "faulty lines have no effect with force", "since": 22, "rule": 22, "passed": true}
+{"scenario": "force with years and faulty years", "since": 23, "rule": 22, "passed": true}
+{"scenario": "years with owed paid and due", "since": 23, "rule": 23, "passed": true}
+{"scenario": "years without fees and payments is none", "since": 23, "rule": 23, "passed": true}
+{"scenario": "years lists years with zero amounts", "since": 23, "rule": 23, "passed": true}
+{"scenario": "years takes no arguments or group", "since": 23, "rule": 23, "passed": true}
+{"scenario": "years uses discounts", "since": 23, "rule": 17, "passed": true}
+{"scenario": "years adds several payments", "since": 23, "rule": 23, "passed": true}
+{"scenario": "bill and due for one group", "since": 24, "rule": 24, "passed": true}
+{"scenario": "place of the group option", "since": 24, "rule": 24, "passed": true}
+{"scenario": "wrong use of the group option", "since": 24, "rule": 24, "passed": true}
+{"scenario": "group option with an unknown group", "since": 24, "rule": 24, "passed": true}
+{"scenario": "group option ignores the years of the join", "since": 24, "rule": 24, "passed": true}
+{"scenario": "group option with nobody who owes", "since": 24, "rule": 24, "passed": true}
+{"scenario": "group option keeps the order by name", "since": 24, "rule": 16, "passed": true}
+{"scenario": "older fees count with the group option", "since": 24, "rule": 18, "passed": true}
