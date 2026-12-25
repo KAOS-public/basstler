@@ -18,8 +18,8 @@ from basstler.git.worktree import (
     BranchInUse,
     DetachedCheckout,
     ScratchWorktree,
-    WorktreeRelease,
 )
+from basstler.locations import WorkspaceLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
@@ -251,40 +251,61 @@ def test_a_scratch_worktree_works_in_its_own_repository(
 # %% a branch a worktree uses
 
 
-@pytest.mark.parametrize("gone", [False, True])
-def test_a_branch_in_use_names_the_way_out_only_where_the_directory_is_gone(
-    fork_checkout: ForkCheckout, gone: bool
+def test_a_branch_in_use_names_how_to_free_it_from_a_directory_that_is_gone(
+    fork_checkout: ForkCheckout,
 ):
     """
-    Pruning frees no branch of a worktree that is still there.
+    Whether the directory comes back is the reader's to know.
     """
     worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
-    if gone:
-        DirectoryTree(root=worktree).remove()
+    DirectoryTree(root=worktree).remove()
 
-    explanation = BranchInUse(
+    path = worktree.resolve().as_posix()
+    assert BranchInUse(
         worktrees=fork_checkout.git.worktrees_using(branch="linked")
-    ).explanation
+    ).explanation == (
+        f"is checked out, rebased or bisected in '{path}'; only if '{path}' is gone for "
+        f"good, free the branch with `git worktree remove --force --force {path}`"
+    )
 
-    assert worktree.as_posix() in explanation
-    assert [release in explanation for release in WorktreeRelease] == [gone] * len(
-        WorktreeRelease
+
+@pytest.mark.parametrize("keeps_its_git_file", [False, True])
+def test_a_branch_in_use_names_no_command_where_the_directory_is_there(
+    fork_checkout: ForkCheckout, keeps_its_git_file: bool
+):
+    """
+    Git frees no branch from a directory that is still there, and its files are kept.
+    """
+    worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    if not keeps_its_git_file:
+        (worktree / WorkspaceLocation.GIT_DIRECTORY).unlink()
+
+    assert BranchInUse(
+        worktrees=fork_checkout.git.worktrees_using(branch="linked")
+    ).explanation == (
+        f"is checked out, rebased or bisected in '{worktree.resolve().as_posix()}'"
     )
 
 
 @pytest.mark.parametrize("locked", [False, True])
-def test_the_way_out_frees_the_branch_of_a_directory_that_is_gone(
-    fork_checkout: ForkCheckout, locked: bool
+def test_the_freeing_command_forgets_the_named_worktree_alone(
+    fork_checkout: ForkCheckout, tmp_path: Path, locked: bool
 ):
     """
-    Git prunes no worktree that is locked.
+    Another one that is out of reach is as it was once it is back.
     """
     worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
-    DirectoryTree(root=worktree).remove()
+    another = tmp_path / "another"
+    fork_checkout.run_git("worktree", "add", "--quiet", "--detach", another.as_posix())
+    (another / "staged-file").touch()
+    GitCommandRunner(working_directory=another).run("add", "staged-file")
+    before = CheckoutState.read(checkout=another)
     if locked:
         fork_checkout.run_git("worktree", "lock", worktree.as_posix())
-        fork_checkout.run_git(*WorktreeRelease.UNLOCK.split()[1:], worktree.as_posix())
+    DirectoryTree(root=worktree).remove()
+    out_of_reach = another.rename(tmp_path / "out-of-reach")
 
-    fork_checkout.run_git(*WorktreeRelease.PRUNE.split()[1:])
+    fork_checkout.run_git(*BranchInUse.freeing_command(worktree=worktree.resolve())[1:])
 
     assert fork_checkout.git.worktrees_using(branch="linked") == ()
+    assert CheckoutState.read(checkout=out_of_reach.rename(another)) == before

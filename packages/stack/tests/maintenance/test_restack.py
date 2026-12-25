@@ -22,7 +22,6 @@ from basstler.git.commands import (
     ProposedPush,
     PushLease,
 )
-from basstler.git.worktree import BranchInUse
 from basstler.stack.commit_move import RefusalReason
 from basstler.github.constants import MergeableState
 from basstler.maintenance.commands import RestackCommand
@@ -572,9 +571,11 @@ def test_a_copy_left_for_a_worktree_that_is_gone_is_reported_with_the_way_out(
     )
 
     child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    path = worktree.resolve().as_posix()
     assert child.unmoved_local_copy is not None
     assert child.unmoved_local_copy.reason == (
-        f"it {BranchInUse(worktrees=(worktree.resolve(),)).explanation}"
+        f"it is checked out, rebased or bisected in '{path}'; only if '{path}' is gone for "
+        f"good, free the branch with `git worktree remove --force --force {path}`"
     )
 
 

@@ -15,7 +15,6 @@ from basstler.git.branch import Branch
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
-from basstler.git.worktree import BranchInUse
 from basstler.github.pull_request import PullRequestBase
 from basstler.pull_request_stack.reader import PullRequestStackReader
 from basstler.pull_request_stack.restack import (
@@ -701,7 +700,7 @@ def test_a_branch_of_a_worktree_out_of_reach_stays_where_it_is(
     ) == (BranchRestackOutcome.CHECKED_OUT_ELSEWHERE, "")
 
 
-def test_a_branch_of_a_worktree_that_is_gone_is_restacked_once_git_prunes_it(
+def test_a_branch_of_a_worktree_that_is_gone_is_restacked_once_git_forgets_it(
     fork_checkout: ForkCheckout, tmp_path: Path
 ):
     """
@@ -719,15 +718,20 @@ def test_a_branch_of_a_worktree_that_is_gone_is_restacked_once_git_prunes_it(
     )
 
     held = restack(fork_checkout, listed, StackBranch.ENGINE)
-    fork_checkout.run_git("worktree", "prune")
+    fork_checkout.run_git(
+        *("worktree", "remove", "--force", "--force"), worktree.as_posix()
+    )
     freed = restack(fork_checkout, listed, StackBranch.ENGINE)
 
-    refusal = BranchInUse(worktrees=(worktree.resolve(),)).explanation
+    path = worktree.resolve().as_posix()
     assert [
         branch.refusal
         for branch in held.report.branches
         if branch.outcome is BranchRestackOutcome.CHECKED_OUT_ELSEWHERE
-    ] == [f"'{StackBranch.ENGINE}' {refusal}"]
+    ] == [
+        f"'{StackBranch.ENGINE}' is checked out, rebased or bisected in '{path}'; only if '{path}' is gone for "
+        f"good, free the branch with `git worktree remove --force --force {path}`"
+    ]
     assert freed.outcomes[StackBranch.ENGINE] is BranchRestackOutcome.RESTACKED
 
 

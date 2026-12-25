@@ -5,11 +5,11 @@ worktree to it, and saying which worktrees keep a branch where it is.
 
 from __future__ import annotations
 
+import shlex
 import tempfile
 from abc import ABC, abstractmethod
 from contextlib import ExitStack
 from dataclasses import dataclass, replace
-from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -18,7 +18,6 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner, HasGitCommandRunner
 from basstler.git.local_repository import LocalRepository
 from basstler.git.command_options import GitOption
-from basstler.locations import WorkspaceLocation
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -166,22 +165,6 @@ class ScratchWorktree(CheckoutChange):
 # %% a branch a worktree uses
 
 
-class WorktreeRelease(StrEnum):
-    """
-    The commands that free the branch of a worktree whose directory is gone.
-    """
-
-    PRUNE = "git worktree prune"
-    """
-    Has git forget every worktree that is gone and not locked.
-    """
-
-    UNLOCK = "git worktree unlock"
-    """
-    Lets git forget the worktree named after it.
-    """
-
-
 @dataclass(frozen=True, kw_only=True)
 class BranchInUse:
     """
@@ -202,17 +185,28 @@ class BranchInUse:
         """
         places = self._quoted(worktrees=self.worktrees)
         used = f"is checked out, rebased or bisected in {places}"
-        gone = tuple(
-            worktree
-            for worktree in self.worktrees
-            if not (worktree / WorkspaceLocation.GIT_DIRECTORY).exists()
-        )
+        gone = tuple(worktree for worktree in self.worktrees if not worktree.exists())
         if not gone:
             return used
+        commands = " and ".join(
+            f"`{shlex.join(self.freeing_command(worktree=worktree))}`"
+            for worktree in gone
+        )
         return (
-            f"{used}; if {self._quoted(worktrees=gone)} is gone for good, "
-            f"`{WorktreeRelease.PRUNE}` frees the branch, after "
-            f"`{WorktreeRelease.UNLOCK}` where it is locked"
+            f"{used}; only if {self._quoted(worktrees=gone)} is gone for good, "
+            f"free the branch with {commands}"
+        )
+
+    @staticmethod
+    def freeing_command(*, worktree: Path) -> tuple[str, ...]:
+        """
+        :param worktree: A worktree whose directory is gone.
+        :return: The command that has git forget it, locked or not, and no other.
+        """
+        return (
+            *("git", "worktree", "remove"),
+            *(GitOption.FORCE, GitOption.FORCE),
+            worktree.as_posix(),
         )
 
     @staticmethod
