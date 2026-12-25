@@ -5,13 +5,21 @@ the fork's Action at the release the session runs.
 
 from __future__ import annotations
 
+import json
 import shutil
 import sys
 from pathlib import Path
 
 import pytest
 
-from basstler.git.commands import GitCommandFailed
+from basstler.git.commands import (
+    GitCommandFailed,
+    GitCommandResult,
+    GitCommandRunner,
+    ProposedPush,
+)
+from basstler.github.basstler_project import BasstlerProject
+from basstler.github.release_version import ReleaseVersion
 from basstler.locations import BasstlerVariable
 from basstler.playbook.contribution import PackageContribution
 from basstler.shell_configuration import (
@@ -20,6 +28,7 @@ from basstler.shell_configuration import (
 )
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.session_start import SessionStart, StepReport, SummaryRow
+from basstler.text_file import TextFile
 from basstler.upstream_reviews.action.branch import (
     ActionBranch,
     ActionInstallation,
@@ -31,12 +40,24 @@ from basstler.upstream_reviews.session_start_steps import (
     UpstreamReviewsActionUpdate,
 )
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
+from basstler_testing.plugin_manifest import PluginManifest, PluginManifestKey
+from basstler_testing.scratch_repository import SetupPrerequisiteFile
 
 from .test_action import Fork, git
 
 OTHER_RELEASE = "v0.0.1"
 """
 A release the session does not run.
+"""
+
+OLDER_RELEASE = "v7.0.25"
+"""
+The release of a session that slept while the Action moved on.
+"""
+
+NEWER_RELEASE = "v7.1.3"
+"""
+The release another session brought the Action to meanwhile.
 """
 
 
@@ -55,6 +76,23 @@ def session_installation(fork: Fork) -> ActionInstallation:
     """
     named = ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG.run(fork.clone)
     return ActionInstallation(branch_or_tag=named.stdout.strip())
+
+
+@pytest.fixture
+def older_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Run the session on a plugin released as :data:`OLDER_RELEASE`.
+    """
+    manifest_path = tmp_path / "older-plugin" / SetupPrerequisiteFile.PLUGIN_MANIFEST
+    manifest_path.parent.mkdir(parents=True)
+    manifest = {
+        PluginManifestKey.NAME: PluginManifest.from_this_plugin().name,
+        PluginManifestKey.VERSION: OLDER_RELEASE.removeprefix(
+            ReleaseVersion.tag_prefix
+        ),
+    }
+    TextFile(path=manifest_path).write(text=json.dumps(manifest))
+    monkeypatch.setenv(BasstlerVariable.PLUGIN_ROOT, str(manifest_path.parent.parent))
 
 
 # %% the Action on the fork
@@ -110,6 +148,79 @@ def test_pushes_nothing_where_the_action_is_current(
     assert git(fork.remote, "rev-parse", ActionBranch.NAME) == installed
     assert report == StepReport(
         line=ActionLine.CURRENT.format(release=session_installation.branch_or_tag)
+    )
+
+
+# %% an Action newer than the session
+
+
+@pytest.mark.usefixtures("older_session")
+def test_an_older_session_leaves_the_action_at_the_newer_release(fork: Fork):
+    """
+    The oldest session to wake would otherwise decide what every session's Action runs.
+    """
+    newer = ActionInstallation(branch_or_tag=NEWER_RELEASE)
+    newer.install(branch=fork.branch)
+    installed = git(fork.remote, "rev-parse", ActionBranch.NAME)
+
+    report = UpstreamReviewsActionUpdate().run(project_root=fork.clone)
+
+    assert git(fork.remote, "rev-parse", ActionBranch.NAME) == installed
+    assert report == StepReport(
+        line=ActionLine.NEWER.format(
+            installed_release=NEWER_RELEASE, release=OLDER_RELEASE
+        )
+    )
+
+
+@pytest.mark.usefixtures("older_session")
+def test_an_older_session_leaves_a_newer_release_installed_while_it_updates(
+    fork: Fork, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Another session may bring the Action to its newer release after this one read it.
+    """
+    ActionInstallation(branch_or_tag=OTHER_RELEASE).install(branch=fork.branch)
+    newer = ActionInstallation(branch_or_tag=NEWER_RELEASE)
+    push = GitCommandRunner.push
+
+    def push_after_the_newer_session(
+        git_runner: GitCommandRunner, *, proposed: ProposedPush
+    ) -> GitCommandResult:
+        """
+        :return: The push, made once the newer session has made its own.
+        """
+        monkeypatch.setattr(GitCommandRunner, "push", push)
+        newer.install(branch=fork.branch)
+        return git_runner.push(proposed=proposed)
+
+    monkeypatch.setattr(GitCommandRunner, "push", push_after_the_newer_session)
+
+    report = UpstreamReviewsActionUpdate().run(project_root=fork.clone)
+
+    assert fork.files() == newer.files
+    assert report == StepReport(
+        line=ActionLine.NEWER.format(
+            installed_release=NEWER_RELEASE, release=OLDER_RELEASE
+        )
+    )
+
+
+@pytest.mark.usefixtures("older_session")
+def test_a_branch_the_action_runs_is_replaced_by_the_session_s_release(fork: Fork):
+    """
+    A branch names no release, so nothing says it is newer than the session's.
+    """
+    branch_name = BasstlerProject.default_branch.name
+    ActionInstallation(branch_or_tag=branch_name).install(branch=fork.branch)
+
+    report = UpstreamReviewsActionUpdate().run(project_root=fork.clone)
+
+    assert fork.files() == ActionInstallation(branch_or_tag=OLDER_RELEASE).files
+    assert report == StepReport(
+        line=ActionLine.UPDATED.format(
+            previous_release=branch_name, release=OLDER_RELEASE
+        )
     )
 
 

@@ -1372,10 +1372,12 @@ basstler_install_command() {
 }
 
 # print_basstler_install_command: prints basstler_install_command's command on
-# one line, for a reader to run.
+# one line, for a reader to run: each word is quoted where a shell needs it.
 print_basstler_install_command() {
   basstler_install_command || return 1
-  printf '%s\n' "${BASSTLER_INSTALL_COMMAND[*]}"
+  local quoted
+  quoted="$(printf ' %q' "${BASSTLER_INSTALL_COMMAND[@]}")"
+  printf '%s\n' "${quoted# }"
 }
 
 # clone_basstler_release: clones the plugin's release into BASSTLER_WORKSPACE,
@@ -1772,14 +1774,13 @@ basstler_package_failure_line() {
     install-failed)
       printf 'could not install %s: %s - run: %s\n' "${BASSTLER_PACKAGE_REQUIREMENTS}" \
         "$(basstler_install_error)" \
-        "${BASSTLER_INSTALL_COMMAND[*]}" ;;
+        "$(print_basstler_install_command)" ;;
     release-not-named)
       printf 'the plugin at %s names no release in its plugin.json, so there is no basstler package of its release to run - reinstall the plugin from the marketplace\n' \
         "${PLUGIN_ROOT}" ;;
     *)
-      basstler_install_command
       printf 'could not read what the basstler package requires for %s - run: %s\n' \
-        "${BASSTLER_PYTHON}" "${BASSTLER_INSTALL_COMMAND[*]}" ;;
+        "${BASSTLER_PYTHON}" "$(print_basstler_install_command)" ;;
   esac
 }
 
@@ -1870,8 +1871,7 @@ require_basstler_python() {
   fi
   if [ -n "${missing}" ]; then
     echo "The basstler package's requirements are not installed for ${BASSTLER_PYTHON}: ${missing}" >&2
-    basstler_install_command
-    echo "Start a new session, or run: ${BASSTLER_INSTALL_COMMAND[*]}" >&2
+    echo "Start a new session, or run: $(print_basstler_install_command)" >&2
     exit 1
   fi
 }

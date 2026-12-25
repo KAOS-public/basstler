@@ -260,6 +260,135 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     )
 
 
+# %% a common commit a shallow clone may lack
+
+
+def an_empty_repository(directory: Path) -> GitCommandRunner:
+    """
+    :param directory: Where to make it.
+    :return: The runner in a repository without commits.
+    """
+    directory.mkdir()
+    git = GitCommandRunner(working_directory=directory)
+    git.run("init", "--quiet", "--initial-branch=main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    return git
+
+
+def a_clone_of(
+    complete: GitCommandRunner, first: str, second: str, *, depth: int
+) -> GitCommandRunner:
+    """
+    :param complete: The repository to clone.
+    :param first: The commit one branch of it is put at.
+    :param second: The commit another one is put at.
+    :param depth: How many commits of each branch the clone holds.
+    :return: The runner in the clone, which stands beside the repository.
+    """
+    for branch, commit in (("main", first), ("other", second)):
+        complete.run("update-ref", f"refs/heads/{branch}", commit)
+    shallow = replace(
+        complete, working_directory=complete.working_directory.parent / "shallow"
+    )
+    complete.run(
+        "clone",
+        "--quiet",
+        "--no-single-branch",
+        f"--depth={depth}",
+        complete.working_directory.as_uri(),
+        shallow.working_directory.as_posix(),
+    )
+    return shallow
+
+
+@pytest.mark.parametrize(
+    ("depth", "may_miss"),
+    [
+        pytest.param(1, True, id="cut off after the common commit"),
+        pytest.param(2, False, id="cut off at the common commit"),
+        pytest.param(3, False, id="nothing cut off"),
+    ],
+)
+def test_a_shallow_clone_may_miss_a_common_commit_only_where_it_is_cut_off_after_it(
+    tmp_path: Path, depth: int, may_miss: bool
+) -> None:
+    """
+    A clone holding the last commit two branches share misses none between them.
+    """
+    complete = an_empty_repository(tmp_path / "complete")
+    root = complete.commit_files(parent=None, files={"a.txt": "1"}, message="root")
+    shared = complete.commit_files(parent=root, files={"a.txt": "2"}, message="shared")
+    first, second = (
+        complete.commit_files(parent=shared, files={name: name}, message=name)
+        for name in ("first", "second")
+    )
+
+    shallow = a_clone_of(complete, first, second, depth=depth)
+
+    assert shallow.may_miss_a_common_commit(first=first, second=second) is may_miss
+
+
+@pytest.mark.parametrize(
+    "date",
+    [
+        pytest.param("2001-01-01T00:00:00Z", id="cut off beneath the older"),
+        pytest.param("2003-01-01T00:00:00Z", id="cut off beneath the newer"),
+    ],
+)
+def test_a_shallow_clone_may_miss_what_two_last_common_commits_share(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, date: str
+) -> None:
+    """
+    Git merges the last commits two branches share too, from what those share, whichever
+    of the two the clone is cut off beneath and git names first.
+    """
+    complete = an_empty_repository(tmp_path / "complete")
+    monkeypatch.setenv(GitVariable.COMMITTER_DATE, "2002-01-01T00:00:00Z")
+    root = complete.commit_files(parent=None, files={"a.txt": "1"}, message="root")
+    before = root
+    for text in ("2", "3"):
+        before = complete.commit_files(
+            parent=before, files={"a.txt": text}, message=text
+        )
+    whole = complete.commit_files(parent=root, files={"b.txt": "1"}, message="whole")
+    monkeypatch.setenv(GitVariable.COMMITTER_DATE, date)
+    cut_off = complete.commit_files(
+        parent=before, files={"c.txt": "1"}, message="cut off"
+    )
+    first, second = (
+        complete.commit_files(
+            parent=whole, files={}, message=name, merged_parents=(cut_off,)
+        )
+        for name in ("first", "second")
+    )
+
+    shallow = a_clone_of(complete, first, second, depth=4)
+
+    assert shallow.may_miss_a_common_commit(first=first, second=second)
+
+
+def test_a_shallow_clone_misses_nothing_where_only_an_unrelated_branch_is_cut_off(
+    tmp_path: Path,
+) -> None:
+    """
+    Two branches without a common commit share none in the whole history either.
+    """
+    complete = an_empty_repository(tmp_path / "complete")
+    first, second, unrelated = (
+        complete.commit_files(parent=None, files={name: name}, message=name)
+        for name in ("first", "second", "unrelated")
+    )
+    cut_off = complete.commit_files(parent=unrelated, files={}, message="cut off")
+    latest = complete.commit_files(parent=cut_off, files={}, message="latest")
+    complete.run("update-ref", "refs/heads/unrelated", latest)
+
+    shallow = a_clone_of(complete, first, second, depth=2)
+
+    assert shallow.cut_off_commits(latest) == {cut_off}
+    assert not shallow.may_miss_a_common_commit(first=first, second=second)
+
+
 # %% a git older than some of its options
 
 
