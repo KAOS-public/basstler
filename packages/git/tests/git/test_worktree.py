@@ -5,6 +5,7 @@ worktree to it.
 
 from __future__ import annotations
 
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,7 @@ from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
+from basstler_testing.scratch_repository import ScratchRepository
 
 # %% helpers
 
@@ -154,3 +156,50 @@ def test_a_scratch_worktree_keeps_the_network_timeout_of_its_checkout(
         unlimited_timeout = unlimited_worktree.silence_limit
 
     assert (limited_timeout, unlimited_timeout) == (NETWORK_TIMEOUT, None)
+
+
+# %% a scratch worktree that is not added
+
+
+@pytest.fixture
+def temporary_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """
+    :return: The empty directory every temporary directory of the test is made in.
+    """
+    directory = tmp_path / "temporary"
+    directory.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", directory.as_posix())
+    return directory
+
+
+def test_a_scratch_worktree_git_refuses_leaves_no_directory_behind(
+    fork_checkout: ForkCheckout, temporary_directory: Path
+):
+    """
+    A checkout on a branch without a commit has nothing to check out in a worktree.
+    """
+    fork_checkout.run_git("checkout", "--quiet", "--orphan", "no-commit-yet")
+
+    with pytest.raises(GitCommandFailed):
+        ScratchWorktree.added_to(git=fork_checkout.git)
+
+    assert list(temporary_directory.iterdir()) == []
+
+
+def test_a_scratch_worktree_whose_checkout_hook_fails_is_removed(
+    scratch_repository: ScratchRepository, temporary_directory: Path
+):
+    """
+    Git has added the worktree by the time the project's hook fails, so its registration
+    is removed with its directory.
+    """
+    scratch_repository.write(relative_path=FIRST_FILE, content="the first line\n")
+    scratch_repository.commit_everything(message="initial commit")
+    listed_before = scratch_repository.run_git("worktree", "list", "--porcelain").stdout
+    scratch_repository.fail_after_every_checkout()
+
+    with pytest.raises(GitCommandFailed):
+        ScratchWorktree.added_to(git=scratch_repository.git)
+
+    listed = scratch_repository.run_git("worktree", "list", "--porcelain").stdout
+    assert (list(temporary_directory.iterdir()), listed) == ([], listed_before)

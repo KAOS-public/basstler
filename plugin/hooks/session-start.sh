@@ -219,12 +219,12 @@ ensure_basstler_environment() {
     environment-failed)
       SUMMARY_DEPENDENCIES="$(dependencies_line_environment_not_created \
         "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
-        "$(printf '%s' "${BASSTLER_ENVIRONMENT_OUTPUT}" | tail -1)" \
+        "$(installer_error "${BASSTLER_ENVIRONMENT_OUTPUT}")" \
         "${BASSTLER_PYTHON_REQUIREMENT}")" ;;
     install-failed)
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_failed \
         "${BASSTLER_PACKAGE_REQUIREMENTS}" "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
-        "$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)" \
+        "$(installer_error "${BASSTLER_INSTALL_OUTPUT}")" \
         "$(print_basstler_install_command)")" ;;
     locked)
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_running \

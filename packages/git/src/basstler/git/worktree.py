@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import tempfile
 from abc import ABC, abstractmethod
+from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner, HasGitCommandRunner
 from basstler.git.local_repository import LocalRepository
@@ -124,8 +126,21 @@ class ScratchWorktree(CheckoutChange):
             manager so it is removed again.
         """
         path = Path(tempfile.mkdtemp(prefix="basstler-worktree-"))
-        git.run("worktree", "add", GitOption.QUIET, GitOption.DETACH, str(path), "HEAD")
-        return cls(git=git, worktree=replace(git, working_directory=path))
+        added = cls(git=git, worktree=replace(git, working_directory=path))
+        # Git has added the worktree already when a post-checkout hook of the project fails.
+        with ExitStack() as removal_unless_added:
+            removal_unless_added.callback(DirectoryTree(root=path).remove)
+            removal_unless_added.push(added)
+            git.run(
+                "worktree",
+                "add",
+                GitOption.QUIET,
+                GitOption.DETACH,
+                path.as_posix(),
+                "HEAD",
+            )
+            removal_unless_added.pop_all()
+        return added
 
     def __enter__(self) -> GitCommandRunner:
         """

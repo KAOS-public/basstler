@@ -324,6 +324,21 @@ class PullRequestHead:
             return None
         return head.get(PullRequestHeadKey.COMMIT)
 
+    @staticmethod
+    def repository_in(*, record: PullRequestRecord) -> Repository | None:
+        """
+        :param record: The fetched pull request.
+        :return: The repository its head lives in, or ``None`` when that is deleted or
+            the record does not name it.
+        """
+        head = record.get(PullRequestField.HEAD.key)
+        if not isinstance(head, Mapping):
+            return None
+        repository = head.get(PullRequestHeadKey.HEAD_REPOSITORY)
+        if not isinstance(repository, Mapping):
+            return None
+        return Repository.parse(text=repository[PullRequestHeadKey.FULL_NAME])
+
     def is_on(self, *, repository: Repository) -> bool:
         """
         :param repository: A repository.

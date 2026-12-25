@@ -120,12 +120,12 @@ class HubPriorityPolicy:
         with tempfile.TemporaryDirectory() as scratch:
             fetched = [
                 NotesBranch.fetch(
-                    repository=Repository.parse(text=listed),
+                    repository=listed,
                     branch=self.hub.notes_branch,
                     remote_root=remote_root,
                     scratch=Path(scratch) / str(position),
                 )
-                for position, listed in enumerate(self.hub.repositories)
+                for position, listed in enumerate(self.hub.listed_repositories)
             ]
             return {
                 plan_path: found

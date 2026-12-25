@@ -200,7 +200,9 @@ class SharedToken(TemplatePage):
                 *(
                     use
                     for use in candidate_uses
-                    if use.resource_owner == requested_use.resource_owner
+                    if use.repositories[0].has_same_owner(
+                        other=requested_use.repositories[0]
+                    )
                 ),
             ),
         )

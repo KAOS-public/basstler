@@ -150,6 +150,11 @@ class RecommendedTask(LinkedWork):
     How many committed plan items wait on the task's work.
     """
 
+    freed_item_count: int
+    """
+    How many of them cannot start yet, and can once the task's work lands.
+    """
+
     size_bucket: SizeBucket | None
     """
     The policy's size bucket holding the task's work, ``None`` while it is not sized.
@@ -202,6 +207,7 @@ class RecommendedTask(LinkedWork):
             starts_new_work=ranked.starts_new_work,
             was_reviewed=ranked.was_reviewed,
             leverage=ranked.leverage,
+            freed_item_count=ranked.freed_item_count,
             size_bucket=ranked.size_bucket,
             points=ranked.points,
             pull_request_url=ranked.pull_request_url,
@@ -282,7 +288,7 @@ class Recommendations(ValidatedJSONModel):
 
     waiting: tuple[WaitingWork, ...]
     """
-    The work waiting on someone else, which is never ranked.
+    The work waiting on someone else or held by a blocker, which is never ranked.
     """
 
     awaiting_review_limit: int
@@ -377,6 +383,24 @@ class Recommendations(ValidatedJSONModel):
         Each task of :attr:`tasks` that has a finding.
         """
         return tuple(task for task in self.tasks if task.findings)
+
+    @property
+    def held_by_blocker(self) -> tuple[WaitingWork, ...]:
+        """
+        Each plan item of :attr:`waiting` that only its blockers hold.
+        """
+        return tuple(
+            work for work in self.waiting if work.reason is WaitingReason.BLOCKER
+        )
+
+    @property
+    def waiting_on_others(self) -> tuple[WaitingWork, ...]:
+        """
+        The work of :attr:`waiting` that no blocker of its own holds.
+        """
+        return tuple(
+            work for work in self.waiting if work.reason is not WaitingReason.BLOCKER
+        )
 
     @property
     def awaiting_review_count(self) -> int:
@@ -480,7 +504,8 @@ class HubTab(StrEnum):
 
     RECOMMENDED = "recommended"
     """
-    Every ranked task by kind, the tasks to fix and the work waiting on someone else.
+    Every ranked task by kind, the tasks to fix, the items held by a blocker and the
+    work waiting on someone else.
     """
 
 
