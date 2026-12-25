@@ -202,8 +202,13 @@ def test_a_week_below_its_plan_tells_the_real_shares():
 
 @pytest.mark.parametrize(
     "work_done",
-    [(), (done("thesis", points=30, days_ago=8),), (done("thesis", points=3),)],
-    ids=("nothing known", "held as planned", "this week is not over"),
+    [
+        (),
+        (done("thesis", points=30, days_ago=8),),
+        (done("thesis", points=3),),
+        (done("thesis", points=3, days_ago=WEDNESDAY.weekday()),),
+    ],
+    ids=("nothing known", "held as planned", "this week is not over", "this monday"),
 )
 def test_no_shortfall_is_told_without_a_finished_week_below_its_plan(
     work_done: tuple[WorkDone, ...],

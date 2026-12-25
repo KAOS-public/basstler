@@ -354,8 +354,8 @@ def test_the_sign_test_is_exact_and_two_sided(
 
 def test_only_answered_disagreements_of_the_two_orders_count():
     """
-    Of four questions: one answered for each side, after a change of mind, one
-    unanswered and a random one.
+    Of five questions: one answered for each side, after a change of mind, one
+    unanswered and two random ones, on one of which the orders disagree too.
     """
     first, second = OrderStrategy.SMALLEST_FIRST, OrderStrategy.TODAY
     other = item_reference("other")
@@ -364,6 +364,7 @@ def test_only_answered_disagreements_of_the_two_orders_count():
         DrawnPair(LARGE_BUG, MIDDLING, PairOrigin.DISAGREEMENT, (second,), (first,)),
         DrawnPair(other, LARGE_BUG, PairOrigin.DISAGREEMENT, (first,), (second,)),
         DrawnPair(SMALL, MIDDLING, PairOrigin.RANDOM, (first, second), ()),
+        DrawnPair(other, MIDDLING, PairOrigin.RANDOM, (first,), (second,)),
     )
     contest = OrderContest.from_answers(
         first_strategy=first,
@@ -375,6 +376,7 @@ def test_only_answered_disagreements_of_the_two_orders_count():
                 WorkComparison(preferred=SMALL, other=LARGE_BUG),
                 WorkComparison(preferred=LARGE_BUG, other=MIDDLING),
                 WorkComparison(preferred=SMALL, other=MIDDLING),
+                WorkComparison(preferred=other, other=MIDDLING),
             )
         ),
     )
