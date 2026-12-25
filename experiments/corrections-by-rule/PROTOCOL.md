@@ -70,4 +70,16 @@ report says *uncertain* and in which direction the measured value points.
 
 ## Deviations
 
-None yet.
+1. (Before the draw.) Formatting is recognised by equal tokens, not by parsed statements; brackets and commas are
+   ignored there, so a correction that only adds or removes a pair of brackets is lost. A first version that parsed gave
+   the same 2,089 self-corrections and 2 more, both blocks where only imports were taken away. With the token comparison
+   a third commit, with 22 equal blocks, counts as a mass commit.
+2. (After seeing the answers: 24 of 200 name the same rule, no rule stands in more than 3 pull requests.) The readers
+   were told to answer "none" when a block only follows from another change, even if a rule asked for that change. That
+   may be too strict for "the rule behind it". Both readers therefore answer a second, wider question
+   (`reader_instructions_wide.md`) on the same prompts, by fresh runs. It is reported beside the three numbers and
+   decides none of them.
+3. (Before any prototype.) Number 2 is missed, so number 3 is missed too; prototypes are tried as information. Of the
+   five rules in most pull requests three get a prototype: 29 (never duplicate code), 56 (shared fields in one mixin)
+   and 75 (frozen by default). I judge 52 (hard to misuse) undecidable by a script, and 92 (most specific type)
+   undecidable without knowing every use of a value.
