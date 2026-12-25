@@ -11,14 +11,12 @@ import pytest
 import yaml
 
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
-from basstler.plan.item_bootstrap.report import LandedRemoval
 from basstler.plan.item_bootstrap.exceptions import (
     PlanNotWrittenError,
     PlanSaveRefusedError,
     UnknownItemError,
     UnknownPlanError,
 )
-from basstler.plan.item_bootstrap.vocabulary import ReportKey
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
@@ -611,62 +609,6 @@ def test_the_last_finished_item_leaves_a_plan_another_writer_has_just_edited(
         )
         == edited_text
     )
-
-
-# %% what the report says of work that landed
-
-
-@pytest.mark.parametrize(
-    ("repository_fixture", "removal"),
-    [
-        ("bootstrap_repository", LandedRemoval.ITEM),
-        ("repository_with_one_item_left", LandedRemoval.PLAN),
-    ],
-    ids=["items-left", "last-item"],
-)
-def test_a_note_added_to_a_finished_item_is_reported_removed_with_it(
-    request: pytest.FixtureRequest, repository_fixture: str, removal: LandedRemoval
-):
-    """
-    The save removes a finished item with its note, so no note is reported written.
-    """
-    repository: ScratchRepository = request.getfixturevalue(repository_fixture)
-
-    report = update_request(
-        values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value},
-        notes_to_append="What the next one has to know.",
-    ).update(project_root=repository.project_root)
-
-    assert report.removal is removal
-    assert report.note_paragraphs is None
-    assert report.to_json()[ReportKey.REMOVED] == removal
-
-
-def test_an_item_recorded_done_is_reported_removed(
-    bootstrap_repository: ScratchRepository,
-):
-    """
-    Recording an item as done removes it as finishing it does.
-    """
-    report = record_request(bootstrap_repository, status=ItemStatus.DONE).record(
-        project_root=bootstrap_repository.project_root
-    )
-
-    assert report.removal is LandedRemoval.ITEM
-
-
-def test_an_updated_item_still_to_do_is_not_reported_removed(
-    bootstrap_repository: ScratchRepository,
-):
-    """
-    An item the plan still holds was not removed.
-    """
-    report = update_request(
-        values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED.value}
-    ).update(project_root=bootstrap_repository.project_root)
-
-    assert report.removal is None
-    assert ReportKey.REMOVED not in report.to_json()
 
 
 # %% a plan that is not on the notes branch

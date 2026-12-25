@@ -248,11 +248,6 @@ class ReportKey(StrEnum):
     How many paragraphs the item's note reads as once written.
     """
 
-    REMOVED = "removed"
-    """
-    What the save removed because its work landed, as one :class:`LandedRemoval`.
-    """
-
     FINDINGS = "findings"
     """
     Every recorded field local git contradicts.
