@@ -61,7 +61,13 @@ from basstler_testing.plan.concurrent_edits import (
     SECOND_ITEM,
     blocked,
     deferred,
+    finished,
     read_version,
+    retitled,
+)
+from basstler_testing.plan.concurrent_writer import (
+    ConcurrentWriterVariable,
+    prepare_concurrent_writer,
 )
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
@@ -81,17 +87,6 @@ class DatasetPlan(StrEnum):
     """
     The ``id`` :attr:`DatasetLocation.PLAN` carries, and so the plan id it is saved
     under.
-    """
-
-
-class ConcurrentWriterVariable(StrEnum):
-    """
-    The environment :attr:`DatasetLocation.CONCURRENT_WRITER_HOOK` reads.
-    """
-
-    CHECKOUT = "CONCURRENT_WRITER_CHECKOUT"
-    """
-    The other writer's clone of the notes branch.
     """
 
 
@@ -942,40 +937,6 @@ def published_version(repository: ScratchRepository) -> PlanVersion:
     )
 
 
-def prepare_concurrent_writer(
-    repository: ScratchRepository, writes: int, version: PlanVersion | None = None
-) -> str:
-    """
-    Install :attr:`DatasetLocation.CONCURRENT_WRITER_HOOK` as the repository's pre-push
-    hook, with a clone of the notes branch for it to push from.
-
-    :param repository: A fixture-built scratch repository.
-    :param writes: How many pushes the other writer gets ahead of.
-    :param version: A manifest the other writer has committed, unpushed, before its
-        first write; ``None`` for writes that change nothing.
-    :return: The clone's path, for the run's environment.
-    """
-    writer = repository.clone_notes_branch(
-        destination=repository.project_root.parent / "writer"
-    )
-    for setting, value in (
-        ("user.name", "Another Writer"),
-        ("user.email", "another-writer@example.invalid"),
-        ("commit.gpgsign", "false"),
-    ):
-        repository.run_git("config", setting, value, cwd=writer)
-    if version is not None:
-        (writer / plan_path(PlanDocument.MANIFEST)).write_text(
-            version.manifest_text, encoding="utf-8"
-        )
-        repository.run_git("commit", "--quiet", "--all", "-m", "edit", cwd=writer)
-    (writer / ".git" / "writes-remaining").write_text(f"{writes}\n", encoding="utf-8")
-    hook = repository.project_root / ".git" / "hooks" / "pre-push"
-    hook.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy(DatasetLocation.CONCURRENT_WRITER_HOOK, hook)
-    return str(writer)
-
-
 def test_a_save_keeps_another_writer_s_edit_to_another_item(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
@@ -1008,6 +969,29 @@ def test_a_save_refuses_an_item_another_writer_changed_since_the_read(
     result = save_version(
         save_plan_repository,
         blocked(read_version(), FIRST_ITEM),
+        PlanSavingOption.READ_AT,
+        plan_read_at,
+    )
+
+    assert result.returncode == ManifestToolsExitCode.CHANGED_SINCE_READ
+    assert published_version(save_plan_repository) == latest
+
+
+def test_a_save_refuses_to_remove_a_plan_changed_since_the_read(
+    save_plan_repository: ScratchRepository, plan_read_at: str
+):
+    """
+    Finishing every item exits with the status of a plan changed since it was read,
+    when removing the plan would lose what changed.
+    """
+    latest = retitled(read_version())
+    save_plan_repository.update_notes_branch_file(
+        relative_path=plan_path(PlanDocument.MANIFEST), content=latest.manifest_text
+    )
+
+    result = save_version(
+        save_plan_repository,
+        finished(read_version()),
         PlanSavingOption.READ_AT,
         plan_read_at,
     )

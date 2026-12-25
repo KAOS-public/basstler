@@ -289,6 +289,21 @@ def test_text_opening_as_a_comment_goes_with_the_note_it_is_part_of():
     assert " the first command" not in comments_of(manifest_text=patched)
 
 
+def test_the_comments_of_a_manifest_leave_out_text_opening_as_one():
+    """
+    Neither ``# and yet part of the title"`` nor ``# the first command`` in a note is
+    one.
+    """
+    manifest_text = TextFile(path=DatasetLocation.PLAN_ITEM_COMMENTS).read()
+
+    assert ManifestText.from_text(manifest_text=manifest_text).comments == (
+        "# below the title",
+        "# below the dependencies",
+        "# below the status",
+        "# below the notes",
+    )
+
+
 # %% items written in brackets
 
 

@@ -60,6 +60,27 @@ class ManifestText:
         return "\n".join(self.lines)
 
     @property
+    def comments(self) -> tuple[str, ...]:
+        """
+        Every comment, from its ``#`` on, in order; a line of a value that opens as a
+        comment does is none.
+        """
+        tokens = [
+            token
+            for token in yaml.scan(self.text, Loader=yaml.SafeLoader)
+            if token.start_mark.index < token.end_mark.index
+        ]
+        ends = [0, *(token.end_mark.index for token in tokens)]
+        starts = [*(token.start_mark.index for token in tokens), len(self.text)]
+        # Between two tokens stands nothing but white space and comments.
+        return tuple(
+            line.strip()
+            for end, start in zip(ends, starts, strict=True)
+            for line in self.text[end:start].split("\n")
+            if line.strip()
+        )
+
+    @property
     def items_node(self) -> yaml.Node | None:
         """
         What YAML reads the manifest's items from, ``None`` when it does not set them.

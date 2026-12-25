@@ -116,6 +116,15 @@ class PlanVersion:
             for item in PlanManifest(content=self.manifest_content).items
         }
 
+    @property
+    def comments(self) -> tuple[str, ...]:
+        """
+        The manifest's comments, in order, which none of its parts holds.
+        """
+        if self.manifest_text is None:
+            return ()
+        return ManifestText.from_text(manifest_text=self.manifest_text).comments
+
 
 # %% the parts a plan is merged by
 
@@ -157,6 +166,14 @@ class PlanPart(ABC):
             where the part has no fields or either version lacks it.
         """
         return ()
+
+    def is_edited(self, *, before: PlanVersion, after: PlanVersion) -> bool:
+        """
+        :param before: The plan before the change.
+        :param after: The plan after it.
+        :return: Whether somebody edited the part between the versions.
+        """
+        return self.value_in(version=before) != self.value_in(version=after)
 
     @property
     @abstractmethod
@@ -283,6 +300,16 @@ class ItemPart(PlanPart):
             key
             for key in dict.fromkeys([*old, *new])
             if old.get(key, Absence.ABSENT) != new.get(key, Absence.ABSENT)
+        )
+
+    def is_edited(self, *, before: PlanVersion, after: PlanVersion) -> bool:
+        """
+        :meth:`PlanPart.is_edited`, where an item either version lacks and a changed
+        list of dependencies are no edit: a save drops both as work lands.
+        """
+        return bool(
+            {*self.changed_fields(before=before, after=after)}
+            - {ManifestKey.DEPENDS_ON.key}
         )
 
     def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
@@ -454,20 +481,29 @@ class PlanMerge:
         )
 
     @property
-    def edits_outside_items(self) -> tuple[PlanPart, ...]:
+    def edits_since_read(self) -> tuple[PlanPart, ...]:
         """
-        Every part other than an item that another writer changed since the session read
-        the plan, to a value the session's edit does not hold.
+        Every part edited since the session read the plan, to a value the session's edit
+        does not hold.
         """
         return tuple(
             part
             for part in PlanPart.every_part_of(self.latest, self.read)
-            if not isinstance(part, ItemPart)
-            and part.value_in(version=self.latest)
-            not in (
-                part.value_in(version=self.read),
-                part.value_in(version=self.session),
+            if all(
+                part.is_edited(before=version, after=self.latest)
+                for version in (self.read, self.session)
             )
+        )
+
+    @property
+    def comments_since_read(self) -> tuple[str, ...]:
+        """
+        Every comment added since the session read the plan that the session's edit does
+        not hold.
+        """
+        known = {*self.read.comments, *self.session.comments}
+        return tuple(
+            comment for comment in self.latest.comments if comment not in known
         )
 
     @cached_property

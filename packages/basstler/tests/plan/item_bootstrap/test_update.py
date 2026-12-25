@@ -519,20 +519,6 @@ def test_finishing_an_item_whose_dependent_has_just_merged_removes_the_plan(
         )
 
 
-@pytest.fixture
-def repository_with_one_item_left(
-    bootstrap_repository: ScratchRepository,
-) -> ScratchRepository:
-    """
-    :return: A scratch repository whose plan has only :data:`EXISTING_ITEM` left.
-    """
-    update_request(
-        item_identifier=SECOND_ITEM,
-        values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value},
-    ).update(project_root=bootstrap_repository.project_root)
-    return bootstrap_repository
-
-
 def test_a_roadmap_entry_recorded_with_the_last_finished_item_is_refused(
     repository_with_one_item_left: ScratchRepository,
 ):

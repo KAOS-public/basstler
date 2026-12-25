@@ -120,8 +120,8 @@ class PlanSave:
         rewrite the branch index.
 
         :raises CommandFailure: If the edit cannot be merged, the merged plan breaks a
-            rule or a size limit, or removing it would lose another writer's edit;
-            :attr:`notes_checkout` is then left unchanged.
+            rule or a size limit, or removing it would lose what changed in it since
+            it was read; :attr:`notes_checkout` is then left unchanged.
         :return: Whether the plan was written or, every item having landed, removed.
         """
         with TemporaryDirectory() as merged_directory:
@@ -165,13 +165,14 @@ class PlanSave:
 
     def check_removal_loses_no_edit(self) -> None:
         """
-        :raises PlanEditedSinceReadError: If another writer changed a field or the
-            roadmap of the saved plan since the session read it.
+        :raises PlanEditedSinceReadError: If a part of the saved plan was edited, or a
+            comment added to it, since the session read it.
         """
-        edits = self.merge.edits_outside_items
-        if edits:
+        merge = self.merge
+        edits, comments = merge.edits_since_read, merge.comments_since_read
+        if edits or comments:
             raise PlanEditedSinceReadError(
-                plan_identifier=self.plan_identifier, parts=edits
+                plan_identifier=self.plan_identifier, parts=edits, comments=comments
             )
 
     def record_merged_items(self, *, manifest: Path) -> None:

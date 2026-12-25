@@ -7,20 +7,29 @@ from __future__ import annotations
 import json
 import subprocess
 
+import pytest
 import yaml
 
 from basstler.plan.item_bootstrap.commands import BootstrapCommand
+from basstler.plan.item_bootstrap.report import LandedRemoval
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode, ReportKey
+from basstler.plan.merge import PlanVersion
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.work_classification import WorkKind
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
+    PlanDocument,
     PlanItem,
 )
 
 from basstler_testing.manifest_builders import ITEM_SOURCE
+from basstler_testing.plan.concurrent_edits import retitled
+from basstler_testing.plan.concurrent_writer import (
+    ConcurrentWriterVariable,
+    prepare_concurrent_writer,
+)
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 from .bootstrap_scenario import (
@@ -35,6 +44,7 @@ from .bootstrap_scenario import (
     an_entry_over_the_length_limit,
     publish_the_branch_index,
     published_items,
+    published_plan,
     second_item_branch,
     the_length_violation_of,
     update_request,
@@ -417,6 +427,62 @@ def test_the_block_subcommand_exits_on_a_branch_that_belongs_to_no_plan(
 
     assert result.returncode == PlanItemBootstrapExitCode.BRANCH_TRACKS_NO_ITEM
     assert json.loads(result.stdout)[ReportKey.PLAN] is None
+
+
+@pytest.mark.parametrize("command", ["record", "update"])
+def test_finishing_the_last_item_prints_that_the_plan_was_removed(
+    repository_with_one_item_left: ScratchRepository, command: str
+):
+    """
+    A command that finishes the last item says that its plan is gone.
+    """
+    result = run_bootstrap(
+        repository_with_one_item_left,
+        command,
+        *("--plan", PLAN_IDENTIFIER),
+        *("--item", EXISTING_ITEM),
+        *("--status", ItemStatus.DONE.value),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    assert json.loads(result.stdout)[ReportKey.REMOVED] == LandedRemoval.PLAN
+
+
+def test_finishing_the_last_item_of_a_plan_changed_meanwhile_is_a_refused_save(
+    repository_with_one_item_left: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A title saved while the command runs stays, and the command says what kept it from
+    removing the plan.
+    """
+    read = published_plan(repository_with_one_item_left)
+    latest = retitled(
+        PlanVersion(
+            manifest_text=read[PlanDocument.MANIFEST],
+            roadmap_text=read[PlanDocument.ROADMAP],
+        )
+    )
+    monkeypatch.setenv(
+        ConcurrentWriterVariable.CHECKOUT,
+        prepare_concurrent_writer(
+            repository_with_one_item_left, writes=1, version=latest
+        ),
+    )
+
+    result = run_bootstrap(
+        repository_with_one_item_left,
+        "update",
+        *("--plan", PLAN_IDENTIFIER),
+        *("--item", EXISTING_ITEM),
+        *("--status", ItemStatus.DONE.value),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED
+    assert repr(ManifestKey.TITLE.key) in result.stderr
+    assert (
+        published_plan(repository_with_one_item_left)[PlanDocument.MANIFEST]
+        == latest.manifest_text
+    )
 
 
 def test_every_command_answers_to_a_word_of_its_own():

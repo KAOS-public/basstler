@@ -17,7 +17,7 @@ from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocat
 from basstler.plan.locations import PlanPluginLocation
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
 import basstler.github
-from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
+from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
 from basstler.plan_site import build_start
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.locations import SiteProjectLocation
@@ -37,6 +37,7 @@ from .bootstrap_scenario import (
     PLAN_ROADMAP,
     SECOND_ITEM,
     item_named,
+    update_request,
 )
 
 # %% fixtures
@@ -144,6 +145,23 @@ def shared_identifier_plan_repository(
         scratch_repository,
         DatasetLocation.SHARED_IDENTIFIER_PLAN.read_text(encoding="utf-8"),
     )
+
+
+# %% a plan with one item left
+
+
+@pytest.fixture
+def repository_with_one_item_left(
+    bootstrap_repository: ScratchRepository,
+) -> ScratchRepository:
+    """
+    :return: A scratch repository whose plan has only :data:`EXISTING_ITEM` left.
+    """
+    update_request(
+        item_identifier=SECOND_ITEM,
+        values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value},
+    ).update(project_root=bootstrap_repository.project_root)
+    return bootstrap_repository
 
 
 # %% plans whose second item has just merged

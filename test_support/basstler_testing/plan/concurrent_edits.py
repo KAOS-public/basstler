@@ -89,6 +89,33 @@ def deferred(version: PlanVersion, item_identifier: str) -> PlanVersion:
     )
 
 
+def finished(version: PlanVersion) -> PlanVersion:
+    """
+    :return: *version* with every item marked done.
+    """
+    for item_identifier in version.items_by_identifier:
+        version = set_item_fields(
+            version, item_identifier, {ManifestKey.STATUS: ItemStatus.DONE}
+        )
+    return version
+
+
+def retitled(version: PlanVersion) -> PlanVersion:
+    """
+    :return: *version* with another title.
+    """
+    return PlanVersion(
+        manifest_text=ManifestText.from_text(
+            manifest_text=version.manifest_text
+        ).set_top_level_field(
+            manifest_key=ManifestKey.TITLE,
+            value="A plan with a new title",
+            following=ManifestKey.IDENTIFIER,
+        ),
+        roadmap_text=version.roadmap_text,
+    )
+
+
 def add_new_item(version: PlanVersion) -> PlanVersion:
     """
     :return: *version* with :attr:`DatasetLocation.MERGE_NEW_ITEM` appended.

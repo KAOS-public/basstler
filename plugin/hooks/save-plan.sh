@@ -10,9 +10,9 @@ set -euo pipefail
 # The save carries only what the session changed since it read the plan: each
 # top-level field, item and the roadmap the session changed is applied onto the
 # branch as it is now, and the save is refused when another writer changed the
-# same part since, or a field or the roadmap of a plan this save would remove. A
-# push the branch rejects because it moved meanwhile is repeated from the fetch,
-# up to --attempts times.
+# same part since, or when a plan this save would remove changed since. A push the
+# branch rejects because it moved meanwhile is repeated from the fetch, up to
+# --attempts times.
 #
 # Usage: save-plan.sh <plan-id> --manifest <plan.yaml> --roadmap <roadmap.md>
 #                     [--read-at <commit>] [--attempts <count>]
@@ -198,8 +198,8 @@ while :; do
   remove_scratch_worktree
   add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${NOTES_COMMIT}"
 
-  # Exits CHANGED_SINCE_READ when another writer changed a part this save changes; a
-  # plan whose every item landed is removed from the checkout.
+  # Exits CHANGED_SINCE_READ when a part this save changes, or a plan it would remove,
+  # changed since it was read; a plan whose every item landed leaves the checkout.
   "${BASSTLER_PYTHON}" -m "${PLAN_SAVE_STAGING_MODULE}" "${PLAN_ID}" \
     --read "${READ_PLAN_DIR}" \
     --session "${SESSION_PLAN_DIR}" \

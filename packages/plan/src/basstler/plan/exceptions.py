@@ -92,8 +92,8 @@ class PlanRemovedSinceReadError(CommandFailure, DataclassException, RuntimeError
 @dataclass(kw_only=True)
 class PlanEditedSinceReadError(CommandFailure, DataclassException, RuntimeError):
     """
-    Raised when a save would remove a plan with its last item although another writer
-    changed more than its items since the session read it.
+    Raised when a save would remove a plan with its last item, and with it what was
+    changed in the plan since the session read it.
     """
 
     @classproperty
@@ -107,14 +107,22 @@ class PlanEditedSinceReadError(CommandFailure, DataclassException, RuntimeError)
     """
     parts: tuple[PlanPart, ...]
     """
-    Every part the other writer changed, in the order the plan holds them.
+    Every part changed since, in the order the plan holds them.
+    """
+    comments: tuple[str, ...]
+    """
+    Every comment added to the manifest since, in its order.
     """
 
     def error_message(self) -> str:
+        changes = [
+            *(part.description for part in self.parts),
+            *(f"the comment {comment!r}" for comment in self.comments),
+        ]
         return (
             f"no item of plan {self.plan_identifier!r} is left, so this save would "
-            "remove the plan, and with it what another writer changed since it was "
-            f"read: {', '.join(part.description for part in self.parts)}"
+            "remove the plan, and with it what changed in it since it was read: "
+            f"{', '.join(changes)}"
         )
 
     def suggest_correction(self) -> str:
