@@ -573,6 +573,11 @@ class DatasetLocation(PathEnumeration):
     Prints a path as the bash running it writes it.
     """
 
+    ARGUMENT_PRINTING_SCRIPT = DIRECTORY / "printing-its-arguments.sh"
+    """
+    Prints each argument on a line of its own.
+    """
+
     SELF_NAMING_SCRIPT = DIRECTORY / "naming-itself.sh"
     """
     Prints the path it was started by.
