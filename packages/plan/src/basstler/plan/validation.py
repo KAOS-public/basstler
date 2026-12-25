@@ -27,6 +27,7 @@ from basstler.plan.exceptions import (
     InvalidManifestRoot,
     InvalidSchemaVersion,
     ItemDependsOnOwnPlan,
+    ItemWithoutIdentifier,
     MalformedDependencyReference,
     MalformedExperiment,
     MalformedHandoverRecord,
@@ -153,6 +154,7 @@ class PlanValidator:
         return [
             *self.schema_version_problems(),
             *self.landed_item_count_problems(),
+            *self.missing_identifier_problems(),
             *self.duplicate_identifier_problems(),
             *self.shared_branch_problems(),
             *self.removed_item_problems(),
@@ -240,6 +242,20 @@ class PlanValidator:
             return []
         return [InvalidLandedItemCount(actual_value=landed_item_count)]
 
+    def missing_identifier_problems(self) -> list[ValidationProblem]:
+        """
+        One problem per item that has neither an id nor a branch.
+        """
+        return [
+            ItemWithoutIdentifier(
+                plan_identifier=self.plan_id,
+                position=position,
+                title=item.get(ManifestKey.TITLE.key),
+            )
+            for position, item in enumerate(self.items, start=1)
+            if not self.identifier_of(item=item)
+        ]
+
     def duplicate_identifier_problems(self) -> list[ValidationProblem]:
         """
         The problem of two items sharing an effective id, if any.
@@ -247,7 +263,7 @@ class PlanValidator:
         duplicate_identifiers = sorted(
             identifier
             for identifier, count in Counter(self.item_identifiers).items()
-            if count > 1
+            if identifier and count > 1
         )
         if not duplicate_identifiers:
             return []
