@@ -1,0 +1,16 @@
+{
+ "case": "mypy-b645e06",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "process_stale_scc_interface",
+     "situation": "No cache data can be written for the modules (cache_dir is os.devnull).",
+     "before": "The modules are left out of the returned list, so a caller driving the implementation phase from that list will not check their bodies.",
+     "after": "This no longer holds: assert False; +  where False = all(<generator object test_uncached_modules_omitted.<locals>.<genexpr> at 0x7f5428941f20>)"
+    }
+   ]
+  }
+ }
+}

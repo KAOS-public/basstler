@@ -1,0 +1,28 @@
+{
+ "case": "django-537c6df",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "ManagementUtility.fetch_command",
+     "situation": "DJANGO_SETTINGS_MODULE names a module that cannot be imported, and the subcommand is not among the commands found.",
+     "before": "The settings import error propagates to the caller instead of being reported as an unknown command with SystemExit.",
+     "after": "This no longer holds: KeyError: 'zzzz_nothing'; SystemExit: 1"
+    },
+    {
+     "where": "Settings.__init__",
+     "situation": "Importing the settings module fails, because it is missing or its own code imports something missing.",
+     "before": "The original import exception propagates and is not wrapped in ImproperlyConfigured. ManagementUtility.execute catches ImportError on this basis.",
+     "after": "This no longer holds: ModuleNotFoundError: No module named 'no_such_settings_xyz'; django.core.exceptions.ImproperlyConfigured: No module named 'no_such_settings_xyz'."
+    },
+    {
+     "where": "ManagementUtility.execute",
+     "situation": "'help' is run while DJANGO_SETTINGS_MODULE names a module that cannot be imported.",
+     "before": "It does not raise. It prints the core command help with a note about the settings error and keeps the exception in settings_exception.",
+     "after": "This no longer holds: assert False; +  where False = isinstance(ImproperlyConfigured(\"No module named 'no_such_settings_xyz'.\"), ImportError); +    where ImproperlyConfigured(\"No module named 'no_such_settings_xyz'.\") = <django.core.management.ManagementUtility object at 0x7f596aa8eba0>.settings_exception"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "case": "agents-b62fc86",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "_is_encrypted_envelope",
+     "situation": "A dict has __enc__ equal to 1 and the other three keys, but their values are of the wrong type, unknown or not a real token, and there may be extra keys.",
+     "before": "It still returns True. Only the presence of v, kid and payload is checked, so a True result promises neither a string payload nor an authentic record.",
+     "after": "This no longer holds: AssertionError: assert False is True; +  where False = _is_encrypted_envelope({'__enc__': 1, 'v': None, 'kid': None, 'payload': None})"
+    },
+    {
+     "where": "EncryptedSession._unwrap",
+     "situation": "A record has all the envelope fields but its payload is not a string, such as None or a number.",
+     "before": "It raises AttributeError instead of returning None, so one such stored record makes get_items fail.",
+     "after": "This no longer holds: Failed: DID NOT RAISE AttributeError"
+    }
+   ]
+  }
+ }
+}

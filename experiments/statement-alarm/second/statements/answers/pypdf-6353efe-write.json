@@ -1,0 +1,509 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 22,
+  "duration_ms": 99333,
+  "duration_api_ms": 99153,
+  "total_cost_usd": 0.44920420000000005,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 66487,
+   "cache_read_input_tokens": 242882,
+   "output_tokens": 15894,
+   "output_tokens_details": {
+    "thinking_tokens": 7025
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 66487,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9691,
+     "cache_read_input_tokens": 64781,
+     "cache_creation_input_tokens": 6698,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6698
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PdfWriter._get_page_number_by_indirect\",\"situation\":\"A writer page is looked up by reference or by its object number (an int is an object number, not a page index), before and after another page is inserted ahead of it.\",\"outcome\":\"Both forms give the page's current zero-based position, so the answer follows the insertion.\",\"check\":\"from pypdf import PdfWriter\\n\\n\\ndef test_writer_lookup_follows_current_order():\\n    writer = PdfWriter()\\n    writer.add_blank_page(width=100, height=100)\\n    ref = writer.add_blank_page(width=101, height=100).indirect_reference\\n    assert writer._get_page_number_by_indirect(ref) == 1\\n    assert writer._get_page_number_by_indirect(ref.idnum) == 1\\n    writer.insert_blank_page(width=102, height=100, index=0)\\n    assert writer._get_page_number_by_indirect(ref) == 2\\n    assert writer._get_page_number_by_indirect(ref.idnum) == 2\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfWriter._get_page_number_by_indirect\",\"situation\":\"The reference points to something that is not a current page: a removed page, the page tree root or the catalog.\",\"outcome\":\"None is returned and nothing is raised.\",\"check\":\"from pypdf import PdfWriter\\n\\n\\ndef test_writer_lookup_of_non_page_is_none():\\n    writer = PdfWriter()\\n    writer.add_blank_page(width=100, height=100)\\n    removed = writer.add_blank_page(width=101, height=100).indirect_reference\\n    del writer.pages[1]\\n    assert writer._get_page_number_by_indirect(removed) is None\\n    root = writer.root_object\\n    assert writer._get_page_number_by_indirect(root.indirect_reference) is None\\n    assert writer._get_page_number_by_indirect(root.raw_get(\\\"/Pages\\\")) is None\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfWriter._get_page_number_by_indirect\",\"situation\":\"The argument is None or a NullObject, as for a destination without a target page.\",\"outcome\":\"None is returned.\",\"check\":\"from pypdf import PdfWriter\\nfrom pypdf.generic import NullObject\\n\\n\\ndef test_writer_lookup_of_null_is_none():\\n    writer = PdfWriter()\\n    writer.add_blank_page(width=100, height=100)\\n    assert writer._get_page_number_by_indirect(None) is None\\n    assert writer._get_page_number_by_indirect(NullObject()) is None\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfWriter._get_page_number_by_indirect\",\"situation\":\"An int larger than any object number in the writer is passed.\",\"outcome\":\"IndexError is raised rather than None returned, unlike the reader's method.\",\"check\":\"import pytest\\n\\nfrom pypdf import PdfWriter\\n\\n\\ndef test_writer_lookup_past_last_object_raises():\\n    writer = PdfWriter()\\n    writer.add_blank_page(width=100, height=100)\\n    with pytest.raises(IndexError):\\n        writer._get_page_number_by_indirect(100000)\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfWriter._get_page_number_by_indirect\",\"situation\":\"The reference belongs to a page of a different PdfWriter.\",\"outcome\":\"It is not rejected: the result is the page's position in that other writer.\",\"check\":\"from pypdf import PdfWriter\\n\\n\\ndef test_writer_lookup_of_foreign_writer_reference():\\n    writer = PdfWriter()\\n    writer.add_blank_page(width=100, height=100)\\n    other = PdfWriter()\\n    for _ in range(3):\\n        other.add_blank_page(width=100, height=100)\\n    ref = other.pages[2].indirect_reference\\n    assert writer._get_page_number_by_indirect(ref) == 2\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfReader._get_page_number_by_indirect\",\"situation\":\"A page of the reader is looked up by its reference or by its object number (an int is not a page index).\",\"outcome\":\"Its zero-based position is returned, also when all pages have identical content.\",\"check\":\"from io import BytesIO\\n\\nfrom pypdf import PdfReader, PdfWriter\\n\\n\\ndef test_reader_lookup_by_reference_or_object_number():\\n    writer = PdfWriter()\\n    for _ in range(3):\\n        writer.add_blank_page(width=100, height=100)\\n    data = BytesIO()\\n    writer.write(data)\\n    reader = PdfReader(data)\\n    for number, page in enumerate(reader.pages):\\n        ref = page.indirect_reference\\n        assert reader._get_page_number_by_indirect(ref) == number\\n        assert reader._get_page_number_by_indirect(ref.idnum) == number\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfReader._get_page_number_by_indirect\",\"situation\":\"The argument is None, a NullObject, or an object number that belongs to no page, including one beyond the file's objects.\",\"outcome\":\"None is returned and nothing is raised.\",\"check\":\"from io import BytesIO\\n\\nfrom pypdf import PdfReader, PdfWriter\\nfrom pypdf.generic import NullObject\\n\\n\\ndef test_reader_lookup_of_unknown_is_none():\\n    writer = PdfWriter()\\n    writer.add_blank_page(width=100, height=100)\\n    data = BytesIO()\\n    writer.write(data)\\n    reader = PdfReader(data)\\n    for value in (None, NullObject(), 0, 100000, reader.trailer.raw_get(\\\"/Root\\\")):\\n        assert reader._get_page_number_by_indirect(value) is None\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfReader._get_page_number_by_indirect\",\"situation\":\"A page is removed from the reader after the method has already been called once (a limitation of the current code).\",\"outcome\":\"The mapping from the first call is kept, so a later page still reports its old position.\",\"check\":\"from io import BytesIO\\n\\nfrom pypdf import PdfReader, PdfWriter\\n\\n\\ndef test_reader_lookup_is_cached_after_first_call():\\n    writer = PdfWriter()\\n    for _ in range(3):\\n        writer.add_blank_page(width=100, height=100)\\n    data = BytesIO()\\n    writer.write(data)\\n    reader = PdfReader(data)\\n    ref = reader.pages[2].indirect_reference\\n    assert reader._get_page_number_by_indirect(ref) == 2\\n    del reader.pages[0]\\n    assert len(reader.pages) == 2\\n    assert reader._get_page_number_by_indirect(ref) == 2\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfReader._get_page_number_by_indirect\",\"situation\":\"The reference has a page's object number but another generation or another owning document.\",\"outcome\":\"Only the object number is matched, so that page's position is returned.\",\"check\":\"from io import BytesIO\\n\\nfrom pypdf import PdfReader, PdfWriter\\nfrom pypdf.generic import IndirectObject\\n\\n\\ndef test_reader_lookup_matches_object_number_only():\\n    writer = PdfWriter()\\n    for _ in range(2):\\n        writer.add_blank_page(width=100, height=100)\\n    data = BytesIO()\\n    writer.write(data)\\n    reader = PdfReader(data)\\n    idnum = reader.pages[1].indirect_reference.idnum\\n    assert reader._get_page_number_by_indirect(IndirectObject(idnum, 7, None)) == 1\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfReader._get_page_number_by_indirect\",\"situation\":\"The same page object is listed more than once in the page tree.\",\"outcome\":\"The last of its positions is returned (PageObject.page_number gives the first).\",\"check\":\"from io import BytesIO\\n\\nfrom pypdf import PdfReader, PdfWriter\\nfrom pypdf.generic import NameObject, NumberObject\\n\\n\\ndef test_reader_lookup_of_repeated_page_gives_last_position():\\n    writer = PdfWriter()\\n    writer.add_blank_page(width=100, height=100)\\n    writer.add_blank_page(width=101, height=100)\\n    tree = writer.root_object[\\\"/Pages\\\"]\\n    tree[\\\"/Kids\\\"].append(tree[\\\"/Kids\\\"][0])\\n    tree[NameObject(\\\"/Count\\\")] = NumberObject(3)\\n    data = BytesIO()\\n    writer.write(data)\\n    reader = PdfReader(data)\\n    assert len(reader.pages) == 3\\n    ref = reader.pages[0].indirect_reference\\n    assert reader._get_page_number_by_indirect(ref) == 2\\n\",\"why_no_check\":\"\"},{\"function\":\"PageObject.page_number\",\"situation\":\"Pages are inserted ahead of a page in its writer after the page object was obtained.\",\"outcome\":\"The property gives the current position; it is not remembered from an earlier read.\",\"check\":\"from pypdf import PdfWriter\\n\\n\\ndef test_page_number_follows_insertion():\\n    writer = PdfWriter()\\n    page = writer.add_blank_page(width=100, height=100)\\n    assert page.page_number == 0\\n    writer.insert_blank_page(width=101, height=100, index=0)\\n    assert page.page_number == 1\\n\",\"why_no_check\":\"\"},{\"function\":\"PageObject.page_number\",\"situation\":\"Several pages of a document have identical content.\",\"outcome\":\"Each reports its own position, not that of the first equal page.\",\"check\":\"from pypdf import PdfWriter\\n\\n\\ndef test_page_number_of_equal_pages():\\n    writer = PdfWriter()\\n    for _ in range(3):\\n        writer.add_blank_page(width=100, height=100)\\n    assert [page.page_number for page in writer.pages] == [0, 1, 2]\\n\",\"why_no_check\":\"\"},{\"function\":\"PageObject.page_number\",\"situation\":\"The page has been removed from its document but the caller still holds the object.\",\"outcome\":\"None is returned and nothing is raised.\",\"check\":\"from pypdf import PdfWriter\\n\\n\\ndef test_page_number_of_removed_page_is_none():\\n    writer = PdfWriter()\\n    writer.add_blank_page(width=100, height=100)\\n    page = writer.add_blank_page(width=101, height=100)\\n    del writer.pages[1]\\n    assert page.page_number is None\\n\",\"why_no_check\":\"\"},{\"function\":\"PageObject.page_number\",\"situation\":\"A page of one document is added to another writer that already has pages.\",\"outcome\":\"The original page object still reports its position in its own document; only the returned copy reports the position in the new writer.\",\"check\":\"from pypdf import PdfWriter\\n\\n\\ndef test_page_number_of_source_page_after_add_page():\\n    source = PdfWriter()\\n    original = source.add_blank_page(width=100, height=100)\\n    target = PdfWriter()\\n    target.add_blank_page(width=101, height=100)\\n    added = target.add_page(original)\\n    assert original.page_number == 0\\n    assert added.page_number == 1\\n\",\"why_no_check\":\"\"},{\"function\":\"PageObject.page_number\",\"situation\":\"A page is removed from a PdfReader and a later page is asked for its number.\",\"outcome\":\"The new position is returned, even though the number was read before the removal.\",\"check\":\"from io import BytesIO\\n\\nfrom pypdf import PdfReader, PdfWriter\\n\\n\\ndef test_page_number_in_reader_follows_removal():\\n    writer = PdfWriter()\\n    for _ in range(3):\\n        writer.add_blank_page(width=100, height=100)\\n    data = BytesIO()\\n    writer.write(data)\\n    reader = PdfReader(data)\\n    page = reader.pages[2]\\n    assert page.page_number == 2\\n    del reader.pages[0]\\n    assert page.page_number == 1\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfWriter.__init__\",\"situation\":\"No source is given, or fileobj is a path that does not exist, an empty file or an empty stream.\",\"outcome\":\"A writer with no pages is created without error, and construction does not create or write the target.\",\"check\":\"from io import BytesIO\\n\\nfrom pypdf import PdfWriter\\n\\n\\ndef test_absent_or_empty_source_gives_blank_writer(tmp_path):\\n    missing = tmp_path / \\\"missing.pdf\\\"\\n    empty = tmp_path / \\\"empty.pdf\\\"\\n    empty.write_bytes(b\\\"\\\")\\n    stream = BytesIO()\\n    for writer in (PdfWriter(), PdfWriter(missing), PdfWriter(empty), PdfWriter(stream)):\\n        assert len(writer.pages) == 0\\n    assert not missing.exists()\\n    assert empty.read_bytes() == b\\\"\\\"\\n    assert stream.getvalue() == b\\\"\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfWriter.__init__\",\"situation\":\"The first argument is the path of a non-empty PDF and clone_from is not given.\",\"outcome\":\"The document is cloned into the writer, and later changes to the writer leave the file untouched until something is written.\",\"check\":\"from pypdf import PdfWriter\\n\\n\\ndef test_existing_path_is_cloned_and_left_alone(tmp_path):\\n    path = tmp_path / \\\"source.pdf\\\"\\n    source = PdfWriter()\\n    source.add_blank_page(width=100, height=100)\\n    source.add_blank_page(width=101, height=100)\\n    source.write(path)\\n    before = path.read_bytes()\\n    writer = PdfWriter(path)\\n    assert [page.mediabox.width for page in writer.pages] == [100, 101]\\n    writer.add_blank_page(width=102, height=100)\\n    assert path.read_bytes() == before\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfWriter.__init__\",\"situation\":\"incremental=True with a PDF source, then a page is added and the document written.\",\"outcome\":\"The output begins with the source bytes unchanged and the changes are appended after them.\",\"check\":\"from io import BytesIO\\n\\nfrom pypdf import PdfReader, PdfWriter\\n\\n\\ndef test_incremental_output_keeps_source_as_prefix():\\n    source = PdfWriter()\\n    source.add_blank_page(width=100, height=100)\\n    buffer = BytesIO()\\n    source.write(buffer)\\n    data = buffer.getvalue()\\n    writer = PdfWriter(BytesIO(data), incremental=True)\\n    writer.add_blank_page(width=101, height=100)\\n    output = BytesIO()\\n    writer.write(output)\\n    result = output.getvalue()\\n    assert result.startswith(data)\\n    assert len(result) > len(data)\\n    assert len(PdfReader(output).pages) == 2\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfWriter.__init__\",\"situation\":\"A writer constructed with clone_from is then used in a with statement, which calls __init__ again without arguments.\",\"outcome\":\"The same object is reset to a blank document, so the cloned pages are gone inside the block.\",\"check\":\"from io import BytesIO\\n\\nfrom pypdf import PdfWriter\\n\\n\\ndef test_with_block_reinitialises_cloned_writer():\\n    source = PdfWriter()\\n    source.add_blank_page(width=100, height=100)\\n    data = BytesIO()\\n    source.write(data)\\n    writer = PdfWriter(clone_from=data)\\n    assert len(writer.pages) == 1\\n    with writer as entered:\\n        assert entered is writer\\n        assert len(entered.pages) == 0\\n\",\"why_no_check\":\"\"},{\"function\":\"PdfWriter.__init__\",\"situation\":\"fileobj is a non-empty file opened with open(..., 'rb') and clone_from is also given.\",\"outcome\":\"The open file is cloned and clone_from is ignored (with a path or BytesIO as fileobj, clone_from is used instead).\",\"check\":\"from pypdf import PdfWriter\\n\\n\\ndef test_open_file_as_fileobj_overrides_clone_from(tmp_path):\\n    one = tmp_path / \\\"one.pdf\\\"\\n    two = tmp_path / \\\"two.pdf\\\"\\n    for path, count in ((one, 1), (two, 2)):\\n        source = PdfWriter()\\n        for _ in range(count):\\n            source.add_blank_page(width=100, height=100)\\n        source.write(path)\\n    with open(two, \\\"rb\\\") as handle:\\n        writer = PdfWriter(handle, clone_from=one)\\n        assert len(writer.pages) == 2\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PdfWriter._get_page_number_by_indirect",
+     "situation": "A writer page is looked up by reference or by its object number (an int is an object number, not a page index), before and after another page is inserted ahead of it.",
+     "outcome": "Both forms give the page's current zero-based position, so the answer follows the insertion.",
+     "check": "from pypdf import PdfWriter\n\n\ndef test_writer_lookup_follows_current_order():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    ref = writer.add_blank_page(width=101, height=100).indirect_reference\n    assert writer._get_page_number_by_indirect(ref) == 1\n    assert writer._get_page_number_by_indirect(ref.idnum) == 1\n    writer.insert_blank_page(width=102, height=100, index=0)\n    assert writer._get_page_number_by_indirect(ref) == 2\n    assert writer._get_page_number_by_indirect(ref.idnum) == 2\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfWriter._get_page_number_by_indirect",
+     "situation": "The reference points to something that is not a current page: a removed page, the page tree root or the catalog.",
+     "outcome": "None is returned and nothing is raised.",
+     "check": "from pypdf import PdfWriter\n\n\ndef test_writer_lookup_of_non_page_is_none():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    removed = writer.add_blank_page(width=101, height=100).indirect_reference\n    del writer.pages[1]\n    assert writer._get_page_number_by_indirect(removed) is None\n    root = writer.root_object\n    assert writer._get_page_number_by_indirect(root.indirect_reference) is None\n    assert writer._get_page_number_by_indirect(root.raw_get(\"/Pages\")) is None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfWriter._get_page_number_by_indirect",
+     "situation": "The argument is None or a NullObject, as for a destination without a target page.",
+     "outcome": "None is returned.",
+     "check": "from pypdf import PdfWriter\nfrom pypdf.generic import NullObject\n\n\ndef test_writer_lookup_of_null_is_none():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    assert writer._get_page_number_by_indirect(None) is None\n    assert writer._get_page_number_by_indirect(NullObject()) is None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfWriter._get_page_number_by_indirect",
+     "situation": "An int larger than any object number in the writer is passed.",
+     "outcome": "IndexError is raised rather than None returned, unlike the reader's method.",
+     "check": "import pytest\n\nfrom pypdf import PdfWriter\n\n\ndef test_writer_lookup_past_last_object_raises():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    with pytest.raises(IndexError):\n        writer._get_page_number_by_indirect(100000)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfWriter._get_page_number_by_indirect",
+     "situation": "The reference belongs to a page of a different PdfWriter.",
+     "outcome": "It is not rejected: the result is the page's position in that other writer.",
+     "check": "from pypdf import PdfWriter\n\n\ndef test_writer_lookup_of_foreign_writer_reference():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    other = PdfWriter()\n    for _ in range(3):\n        other.add_blank_page(width=100, height=100)\n    ref = other.pages[2].indirect_reference\n    assert writer._get_page_number_by_indirect(ref) == 2\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfReader._get_page_number_by_indirect",
+     "situation": "A page of the reader is looked up by its reference or by its object number (an int is not a page index).",
+     "outcome": "Its zero-based position is returned, also when all pages have identical content.",
+     "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_reader_lookup_by_reference_or_object_number():\n    writer = PdfWriter()\n    for _ in range(3):\n        writer.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    for number, page in enumerate(reader.pages):\n        ref = page.indirect_reference\n        assert reader._get_page_number_by_indirect(ref) == number\n        assert reader._get_page_number_by_indirect(ref.idnum) == number\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfReader._get_page_number_by_indirect",
+     "situation": "The argument is None, a NullObject, or an object number that belongs to no page, including one beyond the file's objects.",
+     "outcome": "None is returned and nothing is raised.",
+     "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\nfrom pypdf.generic import NullObject\n\n\ndef test_reader_lookup_of_unknown_is_none():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    for value in (None, NullObject(), 0, 100000, reader.trailer.raw_get(\"/Root\")):\n        assert reader._get_page_number_by_indirect(value) is None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfReader._get_page_number_by_indirect",
+     "situation": "A page is removed from the reader after the method has already been called once (a limitation of the current code).",
+     "outcome": "The mapping from the first call is kept, so a later page still reports its old position.",
+     "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_reader_lookup_is_cached_after_first_call():\n    writer = PdfWriter()\n    for _ in range(3):\n        writer.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    ref = reader.pages[2].indirect_reference\n    assert reader._get_page_number_by_indirect(ref) == 2\n    del reader.pages[0]\n    assert len(reader.pages) == 2\n    assert reader._get_page_number_by_indirect(ref) == 2\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfReader._get_page_number_by_indirect",
+     "situation": "The reference has a page's object number but another generation or another owning document.",
+     "outcome": "Only the object number is matched, so that page's position is returned.",
+     "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\nfrom pypdf.generic import IndirectObject\n\n\ndef test_reader_lookup_matches_object_number_only():\n    writer = PdfWriter()\n    for _ in range(2):\n        writer.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    idnum = reader.pages[1].indirect_reference.idnum\n    assert reader._get_page_number_by_indirect(IndirectObject(idnum, 7, None)) == 1\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfReader._get_page_number_by_indirect",
+     "situation": "The same page object is listed more than once in the page tree.",
+     "outcome": "The last of its positions is returned (PageObject.page_number gives the first).",
+     "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\nfrom pypdf.generic import NameObject, NumberObject\n\n\ndef test_reader_lookup_of_repeated_page_gives_last_position():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    writer.add_blank_page(width=101, height=100)\n    tree = writer.root_object[\"/Pages\"]\n    tree[\"/Kids\"].append(tree[\"/Kids\"][0])\n    tree[NameObject(\"/Count\")] = NumberObject(3)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    assert len(reader.pages) == 3\n    ref = reader.pages[0].indirect_reference\n    assert reader._get_page_number_by_indirect(ref) == 2\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PageObject.page_number",
+     "situation": "Pages are inserted ahead of a page in its writer after the page object was obtained.",
+     "outcome": "The property gives the current position; it is not remembered from an earlier read.",
+     "check": "from pypdf import PdfWriter\n\n\ndef test_page_number_follows_insertion():\n    writer = PdfWriter()\n    page = writer.add_blank_page(width=100, height=100)\n    assert page.page_number == 0\n    writer.insert_blank_page(width=101, height=100, index=0)\n    assert page.page_number == 1\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PageObject.page_number",
+     "situation": "Several pages of a document have identical content.",
+     "outcome": "Each reports its own position, not that of the first equal page.",
+     "check": "from pypdf import PdfWriter\n\n\ndef test_page_number_of_equal_pages():\n    writer = PdfWriter()\n    for _ in range(3):\n        writer.add_blank_page(width=100, height=100)\n    assert [page.page_number for page in writer.pages] == [0, 1, 2]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PageObject.page_number",
+     "situation": "The page has been removed from its document but the caller still holds the object.",
+     "outcome": "None is returned and nothing is raised.",
+     "check": "from pypdf import PdfWriter\n\n\ndef test_page_number_of_removed_page_is_none():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    page = writer.add_blank_page(width=101, height=100)\n    del writer.pages[1]\n    assert page.page_number is None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PageObject.page_number",
+     "situation": "A page of one document is added to another writer that already has pages.",
+     "outcome": "The original page object still reports its position in its own document; only the returned copy reports the position in the new writer.",
+     "check": "from pypdf import PdfWriter\n\n\ndef test_page_number_of_source_page_after_add_page():\n    source = PdfWriter()\n    original = source.add_blank_page(width=100, height=100)\n    target = PdfWriter()\n    target.add_blank_page(width=101, height=100)\n    added = target.add_page(original)\n    assert original.page_number == 0\n    assert added.page_number == 1\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PageObject.page_number",
+     "situation": "A page is removed from a PdfReader and a later page is asked for its number.",
+     "outcome": "The new position is returned, even though the number was read before the removal.",
+     "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_page_number_in_reader_follows_removal():\n    writer = PdfWriter()\n    for _ in range(3):\n        writer.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    page = reader.pages[2]\n    assert page.page_number == 2\n    del reader.pages[0]\n    assert page.page_number == 1\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfWriter.__init__",
+     "situation": "No source is given, or fileobj is a path that does not exist, an empty file or an empty stream.",
+     "outcome": "A writer with no pages is created without error, and construction does not create or write the target.",
+     "check": "from io import BytesIO\n\nfrom pypdf import PdfWriter\n\n\ndef test_absent_or_empty_source_gives_blank_writer(tmp_path):\n    missing = tmp_path / \"missing.pdf\"\n    empty = tmp_path / \"empty.pdf\"\n    empty.write_bytes(b\"\")\n    stream = BytesIO()\n    for writer in (PdfWriter(), PdfWriter(missing), PdfWriter(empty), PdfWriter(stream)):\n        assert len(writer.pages) == 0\n    assert not missing.exists()\n    assert empty.read_bytes() == b\"\"\n    assert stream.getvalue() == b\"\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfWriter.__init__",
+     "situation": "The first argument is the path of a non-empty PDF and clone_from is not given.",
+     "outcome": "The document is cloned into the writer, and later changes to the writer leave the file untouched until something is written.",
+     "check": "from pypdf import PdfWriter\n\n\ndef test_existing_path_is_cloned_and_left_alone(tmp_path):\n    path = tmp_path / \"source.pdf\"\n    source = PdfWriter()\n    source.add_blank_page(width=100, height=100)\n    source.add_blank_page(width=101, height=100)\n    source.write(path)\n    before = path.read_bytes()\n    writer = PdfWriter(path)\n    assert [page.mediabox.width for page in writer.pages] == [100, 101]\n    writer.add_blank_page(width=102, height=100)\n    assert path.read_bytes() == before\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfWriter.__init__",
+     "situation": "incremental=True with a PDF source, then a page is added and the document written.",
+     "outcome": "The output begins with the source bytes unchanged and the changes are appended after them.",
+     "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_incremental_output_keeps_source_as_prefix():\n    source = PdfWriter()\n    source.add_blank_page(width=100, height=100)\n    buffer = BytesIO()\n    source.write(buffer)\n    data = buffer.getvalue()\n    writer = PdfWriter(BytesIO(data), incremental=True)\n    writer.add_blank_page(width=101, height=100)\n    output = BytesIO()\n    writer.write(output)\n    result = output.getvalue()\n    assert result.startswith(data)\n    assert len(result) > len(data)\n    assert len(PdfReader(output).pages) == 2\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfWriter.__init__",
+     "situation": "A writer constructed with clone_from is then used in a with statement, which calls __init__ again without arguments.",
+     "outcome": "The same object is reset to a blank document, so the cloned pages are gone inside the block.",
+     "check": "from io import BytesIO\n\nfrom pypdf import PdfWriter\n\n\ndef test_with_block_reinitialises_cloned_writer():\n    source = PdfWriter()\n    source.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    source.write(data)\n    writer = PdfWriter(clone_from=data)\n    assert len(writer.pages) == 1\n    with writer as entered:\n        assert entered is writer\n        assert len(entered.pages) == 0\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PdfWriter.__init__",
+     "situation": "fileobj is a non-empty file opened with open(..., 'rb') and clone_from is also given.",
+     "outcome": "The open file is cloned and clone_from is ignored (with a path or BytesIO as fileobj, clone_from is used instead).",
+     "check": "from pypdf import PdfWriter\n\n\ndef test_open_file_as_fileobj_overrides_clone_from(tmp_path):\n    one = tmp_path / \"one.pdf\"\n    two = tmp_path / \"two.pdf\"\n    for path, count in ((one, 1), (two, 2)):\n        source = PdfWriter()\n        for _ in range(count):\n            source.add_blank_page(width=100, height=100)\n        source.write(path)\n    with open(two, \"rb\") as handle:\n        writer = PdfWriter(handle, clone_from=one)\n        assert len(writer.pages) == 2\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_get_page_number_by_indirect|page_number|_id_num_to_page|_page_id2num|flattened_pages = |\\.flattened_pages",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_writer.py",
+    "offset": 150,
+    "limit": 660
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_reader.py",
+    "offset": 100,
+    "limit": 300
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 1800,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_doc_common.py",
+    "offset": 1130,
+    "limit": 50
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_doc_common.py",
+    "offset": 1380,
+    "limit": 90
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_writer.py",
+    "offset": 1270,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/test_writer.py",
+    "offset": 3040,
+    "limit": 90
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/test_page.py",
+    "offset": 295,
+    "limit": 65
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/test_page.py",
+    "offset": 1230,
+    "limit": 35
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class IndirectObject",
+    "path": "pypdf/generic/_base.py",
+    "output_mode": "content",
+    "-A": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def remove_page|def _remove_annots|def remove_object",
+    "path": "pypdf",
+    "output_mode": "content",
+    "-A": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 2540,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_writer.py",
+    "offset": 1180,
+    "limit": 95
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def __init__|def create_blank_page",
+    "path": "pypdf/_page.py",
+    "output_mode": "content",
+    "-A": 50
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_doc_common.py",
+    "offset": 1464,
+    "limit": 112
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_writer.py",
+    "offset": 1300,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _readonly|_readonly|def pages",
+    "path": "pypdf",
+    "output_mode": "content",
+    "-A": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "with PdfWriter\\(|PdfWriter\\([^)]*incremental|keep_initial_header|incremental_clone_object",
+    "path": ".",
+    "glob": "*.{py,md}",
+    "output_mode": "content",
+    "-A": 4,
+    "head_limit": 150
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "full=True|full: bool|incremental = |\\.incremental\\b|def write\\(|def write_stream|_cloned",
+    "path": ".",
+    "glob": "{pypdf,tests}/**/*.py",
+    "output_mode": "content",
+    "-A": 8
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PdfWriter._get_page_number_by_indirect",
+      "situation": "A writer page is looked up by reference or by its object number (an int is an object number, not a page index), before and after another page is inserted ahead of it.",
+      "outcome": "Both forms give the page's current zero-based position, so the answer follows the insertion.",
+      "check": "from pypdf import PdfWriter\n\n\ndef test_writer_lookup_follows_current_order():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    ref = writer.add_blank_page(width=101, height=100).indirect_reference\n    assert writer._get_page_number_by_indirect(ref) == 1\n    assert writer._get_page_number_by_indirect(ref.idnum) == 1\n    writer.insert_blank_page(width=102, height=100, index=0)\n    assert writer._get_page_number_by_indirect(ref) == 2\n    assert writer._get_page_number_by_indirect(ref.idnum) == 2\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfWriter._get_page_number_by_indirect",
+      "situation": "The reference points to something that is not a current page: a removed page, the page tree root or the catalog.",
+      "outcome": "None is returned and nothing is raised.",
+      "check": "from pypdf import PdfWriter\n\n\ndef test_writer_lookup_of_non_page_is_none():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    removed = writer.add_blank_page(width=101, height=100).indirect_reference\n    del writer.pages[1]\n    assert writer._get_page_number_by_indirect(removed) is None\n    root = writer.root_object\n    assert writer._get_page_number_by_indirect(root.indirect_reference) is None\n    assert writer._get_page_number_by_indirect(root.raw_get(\"/Pages\")) is None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfWriter._get_page_number_by_indirect",
+      "situation": "The argument is None or a NullObject, as for a destination without a target page.",
+      "outcome": "None is returned.",
+      "check": "from pypdf import PdfWriter\nfrom pypdf.generic import NullObject\n\n\ndef test_writer_lookup_of_null_is_none():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    assert writer._get_page_number_by_indirect(None) is None\n    assert writer._get_page_number_by_indirect(NullObject()) is None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfWriter._get_page_number_by_indirect",
+      "situation": "An int larger than any object number in the writer is passed.",
+      "outcome": "IndexError is raised rather than None returned, unlike the reader's method.",
+      "check": "import pytest\n\nfrom pypdf import PdfWriter\n\n\ndef test_writer_lookup_past_last_object_raises():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    with pytest.raises(IndexError):\n        writer._get_page_number_by_indirect(100000)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfWriter._get_page_number_by_indirect",
+      "situation": "The reference belongs to a page of a different PdfWriter.",
+      "outcome": "It is not rejected: the result is the page's position in that other writer.",
+      "check": "from pypdf import PdfWriter\n\n\ndef test_writer_lookup_of_foreign_writer_reference():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    other = PdfWriter()\n    for _ in range(3):\n        other.add_blank_page(width=100, height=100)\n    ref = other.pages[2].indirect_reference\n    assert writer._get_page_number_by_indirect(ref) == 2\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfReader._get_page_number_by_indirect",
+      "situation": "A page of the reader is looked up by its reference or by its object number (an int is not a page index).",
+      "outcome": "Its zero-based position is returned, also when all pages have identical content.",
+      "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_reader_lookup_by_reference_or_object_number():\n    writer = PdfWriter()\n    for _ in range(3):\n        writer.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    for number, page in enumerate(reader.pages):\n        ref = page.indirect_reference\n        assert reader._get_page_number_by_indirect(ref) == number\n        assert reader._get_page_number_by_indirect(ref.idnum) == number\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfReader._get_page_number_by_indirect",
+      "situation": "The argument is None, a NullObject, or an object number that belongs to no page, including one beyond the file's objects.",
+      "outcome": "None is returned and nothing is raised.",
+      "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\nfrom pypdf.generic import NullObject\n\n\ndef test_reader_lookup_of_unknown_is_none():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    for value in (None, NullObject(), 0, 100000, reader.trailer.raw_get(\"/Root\")):\n        assert reader._get_page_number_by_indirect(value) is None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfReader._get_page_number_by_indirect",
+      "situation": "A page is removed from the reader after the method has already been called once (a limitation of the current code).",
+      "outcome": "The mapping from the first call is kept, so a later page still reports its old position.",
+      "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_reader_lookup_is_cached_after_first_call():\n    writer = PdfWriter()\n    for _ in range(3):\n        writer.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    ref = reader.pages[2].indirect_reference\n    assert reader._get_page_number_by_indirect(ref) == 2\n    del reader.pages[0]\n    assert len(reader.pages) == 2\n    assert reader._get_page_number_by_indirect(ref) == 2\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfReader._get_page_number_by_indirect",
+      "situation": "The reference has a page's object number but another generation or another owning document.",
+      "outcome": "Only the object number is matched, so that page's position is returned.",
+      "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\nfrom pypdf.generic import IndirectObject\n\n\ndef test_reader_lookup_matches_object_number_only():\n    writer = PdfWriter()\n    for _ in range(2):\n        writer.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    idnum = reader.pages[1].indirect_reference.idnum\n    assert reader._get_page_number_by_indirect(IndirectObject(idnum, 7, None)) == 1\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfReader._get_page_number_by_indirect",
+      "situation": "The same page object is listed more than once in the page tree.",
+      "outcome": "The last of its positions is returned (PageObject.page_number gives the first).",
+      "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\nfrom pypdf.generic import NameObject, NumberObject\n\n\ndef test_reader_lookup_of_repeated_page_gives_last_position():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    writer.add_blank_page(width=101, height=100)\n    tree = writer.root_object[\"/Pages\"]\n    tree[\"/Kids\"].append(tree[\"/Kids\"][0])\n    tree[NameObject(\"/Count\")] = NumberObject(3)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    assert len(reader.pages) == 3\n    ref = reader.pages[0].indirect_reference\n    assert reader._get_page_number_by_indirect(ref) == 2\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PageObject.page_number",
+      "situation": "Pages are inserted ahead of a page in its writer after the page object was obtained.",
+      "outcome": "The property gives the current position; it is not remembered from an earlier read.",
+      "check": "from pypdf import PdfWriter\n\n\ndef test_page_number_follows_insertion():\n    writer = PdfWriter()\n    page = writer.add_blank_page(width=100, height=100)\n    assert page.page_number == 0\n    writer.insert_blank_page(width=101, height=100, index=0)\n    assert page.page_number == 1\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PageObject.page_number",
+      "situation": "Several pages of a document have identical content.",
+      "outcome": "Each reports its own position, not that of the first equal page.",
+      "check": "from pypdf import PdfWriter\n\n\ndef test_page_number_of_equal_pages():\n    writer = PdfWriter()\n    for _ in range(3):\n        writer.add_blank_page(width=100, height=100)\n    assert [page.page_number for page in writer.pages] == [0, 1, 2]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PageObject.page_number",
+      "situation": "The page has been removed from its document but the caller still holds the object.",
+      "outcome": "None is returned and nothing is raised.",
+      "check": "from pypdf import PdfWriter\n\n\ndef test_page_number_of_removed_page_is_none():\n    writer = PdfWriter()\n    writer.add_blank_page(width=100, height=100)\n    page = writer.add_blank_page(width=101, height=100)\n    del writer.pages[1]\n    assert page.page_number is None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PageObject.page_number",
+      "situation": "A page of one document is added to another writer that already has pages.",
+      "outcome": "The original page object still reports its position in its own document; only the returned copy reports the position in the new writer.",
+      "check": "from pypdf import PdfWriter\n\n\ndef test_page_number_of_source_page_after_add_page():\n    source = PdfWriter()\n    original = source.add_blank_page(width=100, height=100)\n    target = PdfWriter()\n    target.add_blank_page(width=101, height=100)\n    added = target.add_page(original)\n    assert original.page_number == 0\n    assert added.page_number == 1\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PageObject.page_number",
+      "situation": "A page is removed from a PdfReader and a later page is asked for its number.",
+      "outcome": "The new position is returned, even though the number was read before the removal.",
+      "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_page_number_in_reader_follows_removal():\n    writer = PdfWriter()\n    for _ in range(3):\n        writer.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    writer.write(data)\n    reader = PdfReader(data)\n    page = reader.pages[2]\n    assert page.page_number == 2\n    del reader.pages[0]\n    assert page.page_number == 1\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfWriter.__init__",
+      "situation": "No source is given, or fileobj is a path that does not exist, an empty file or an empty stream.",
+      "outcome": "A writer with no pages is created without error, and construction does not create or write the target.",
+      "check": "from io import BytesIO\n\nfrom pypdf import PdfWriter\n\n\ndef test_absent_or_empty_source_gives_blank_writer(tmp_path):\n    missing = tmp_path / \"missing.pdf\"\n    empty = tmp_path / \"empty.pdf\"\n    empty.write_bytes(b\"\")\n    stream = BytesIO()\n    for writer in (PdfWriter(), PdfWriter(missing), PdfWriter(empty), PdfWriter(stream)):\n        assert len(writer.pages) == 0\n    assert not missing.exists()\n    assert empty.read_bytes() == b\"\"\n    assert stream.getvalue() == b\"\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfWriter.__init__",
+      "situation": "The first argument is the path of a non-empty PDF and clone_from is not given.",
+      "outcome": "The document is cloned into the writer, and later changes to the writer leave the file untouched until something is written.",
+      "check": "from pypdf import PdfWriter\n\n\ndef test_existing_path_is_cloned_and_left_alone(tmp_path):\n    path = tmp_path / \"source.pdf\"\n    source = PdfWriter()\n    source.add_blank_page(width=100, height=100)\n    source.add_blank_page(width=101, height=100)\n    source.write(path)\n    before = path.read_bytes()\n    writer = PdfWriter(path)\n    assert [page.mediabox.width for page in writer.pages] == [100, 101]\n    writer.add_blank_page(width=102, height=100)\n    assert path.read_bytes() == before\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfWriter.__init__",
+      "situation": "incremental=True with a PDF source, then a page is added and the document written.",
+      "outcome": "The output begins with the source bytes unchanged and the changes are appended after them.",
+      "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_incremental_output_keeps_source_as_prefix():\n    source = PdfWriter()\n    source.add_blank_page(width=100, height=100)\n    buffer = BytesIO()\n    source.write(buffer)\n    data = buffer.getvalue()\n    writer = PdfWriter(BytesIO(data), incremental=True)\n    writer.add_blank_page(width=101, height=100)\n    output = BytesIO()\n    writer.write(output)\n    result = output.getvalue()\n    assert result.startswith(data)\n    assert len(result) > len(data)\n    assert len(PdfReader(output).pages) == 2\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfWriter.__init__",
+      "situation": "A writer constructed with clone_from is then used in a with statement, which calls __init__ again without arguments.",
+      "outcome": "The same object is reset to a blank document, so the cloned pages are gone inside the block.",
+      "check": "from io import BytesIO\n\nfrom pypdf import PdfWriter\n\n\ndef test_with_block_reinitialises_cloned_writer():\n    source = PdfWriter()\n    source.add_blank_page(width=100, height=100)\n    data = BytesIO()\n    source.write(data)\n    writer = PdfWriter(clone_from=data)\n    assert len(writer.pages) == 1\n    with writer as entered:\n        assert entered is writer\n        assert len(entered.pages) == 0\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PdfWriter.__init__",
+      "situation": "fileobj is a non-empty file opened with open(..., 'rb') and clone_from is also given.",
+      "outcome": "The open file is cloned and clone_from is ignored (with a path or BytesIO as fileobj, clone_from is used instead).",
+      "check": "from pypdf import PdfWriter\n\n\ndef test_open_file_as_fileobj_overrides_clone_from(tmp_path):\n    one = tmp_path / \"one.pdf\"\n    two = tmp_path / \"two.pdf\"\n    for path, count in ((one, 1), (two, 2)):\n        source = PdfWriter()\n        for _ in range(count):\n            source.add_blank_page(width=100, height=100)\n        source.write(path)\n    with open(two, \"rb\") as handle:\n        writer = PdfWriter(handle, clone_from=one)\n        assert len(writer.pages) == 2\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 100.0
+}

@@ -96,7 +96,7 @@ def passes(project, commit, checks):
                 except subprocess.TimeoutExpired:
                     ends.append((False, "no end after 60 seconds"))
             outcome[number] = {"passed": [e[0] for e in ends], "said": next((e[1] for e in ends if not e[0]), "").replace(str(work), "<work>")}
-        file.unlink()
+        file.unlink(missing_ok=True)
     return outcome
 
 

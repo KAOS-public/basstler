@@ -1,0 +1,16 @@
+- Range._clamp_value. A bound change forces the current value dict to be clamped. Then: A new dict is assigned as the value. The dict object the value held before, such as one the caller passed in, is not mutated.
+- Range._clamp_value. An endpoint of the value is None or its key is missing when a bound changes. Then: That endpoint stays None or absent, the other endpoint is still clamped, and nothing is raised.
+- Range._clamp_value. The value has been set to None and then a bound changes. Then: The value stays None, no change handler is called and nothing is raised.
+- Range._clamp_value. A bound changes but both endpoints of the value are still within the bounds. Then: The value remains the same dict object and no change handler is called.
+- Range._clamp_value. The value dict holds keys other than 'min' and 'max' and gets clamped. Then: The other keys are carried over unchanged into the new value.
+- Range.__init__. No value, None, or an empty dict is passed (with no default 'model-value' prop configured). Then: The value and the 'model-value' prop span the whole range from `min` to `max`.
+- Range.__init__. The initial value lies outside `min` and `max`. Then: It is accepted as given, without clamping or an error.
+- Range.__init__. An `on_change` handler is passed. Then: It is not called during construction. It is called on each later change of the value, with the new and previous values.
+- Range.__init__. `step` is omitted or given while a default 'step' prop is configured via `ui.range.default_props`. Then: An omitted `step` takes the configured default, and an explicit `step` overrides it. Without a configured default it is 1.0.
+- Range.max. `max` is lowered below an endpoint of the current value. Then: The 'max' prop is updated, and every endpoint above it is lowered to it in both `value` and the 'model-value' prop.
+- Range.max. Lowering `max` clamps the value of an element with a change handler and a value binding. Then: The handler is called once with the clamped and previous values, and the bound target receives the clamped value.
+- Range.max. `max` is assigned the value it already has while the value is out of bounds. Then: Nothing changes: the value is not clamped and no change handler is called.
+- Range.max. `max` is lowered so that the value is clamped, then raised again. Then: The value stays clamped; the earlier endpoint is not restored.
+- Range.min. `min` is raised above an endpoint of the current value. Then: The 'min' prop is updated, and every endpoint below it is raised to it in both `value` and the 'model-value' prop.
+- Range.min. `min` is set above the current `max`. Then: No error is raised and `max` is left alone; the value's endpoints both collapse to `max`, not to the new `min`.
+- Range.min. `min` is assigned the value it already has while the value is out of bounds. Then: Nothing changes: the value is not clamped and no change handler is called.

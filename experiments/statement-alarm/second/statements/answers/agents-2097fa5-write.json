@@ -1,0 +1,542 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 19,
+  "duration_ms": 106341,
+  "duration_api_ms": 106165,
+  "total_cost_usd": 0.4502826999999999,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 58471,
+   "cache_read_input_tokens": 203407,
+   "output_tokens": 19603,
+   "output_tokens_details": {
+    "thinking_tokens": 4223
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 58471,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 15901,
+     "cache_read_input_tokens": 63157,
+     "cache_creation_input_tokens": 306,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 306
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"OpenAIResponsesWSModel._ensure_websocket_connection\",\"situation\":\"A second call on the same event loop with the same URL and the same headers (header-name case and order may differ) while the cached connection is open.\",\"outcome\":\"The same connection object is returned; nothing is opened or closed.\",\"check\":\"import asyncio\\n\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\\n\\n\\ndef test_reuses_open_connection():\\n    class WS:\\n        closes = 0\\n\\n        async def close(self):\\n            self.closes += 1\\n\\n    async def main():\\n        model = OpenAIResponsesWSModel(\\\"gpt-4\\\", AsyncOpenAI(api_key=\\\"sk-test\\\"))\\n        opened = []\\n\\n        async def fake_open(url, headers, *, connect_timeout):\\n            opened.append(WS())\\n            return opened[-1]\\n\\n        model._open_websocket_connection = fake_open\\n        first = await model._ensure_websocket_connection(\\n            \\\"wss://a\\\", {\\\"Authorization\\\": \\\"k\\\", \\\"X-Id\\\": \\\"1\\\"}, connect_timeout=None\\n        )\\n        second = await model._ensure_websocket_connection(\\n            \\\"wss://a\\\", {\\\"x-id\\\": \\\"1\\\", \\\"authorization\\\": \\\"k\\\"}, connect_timeout=None\\n        )\\n        assert first is second\\n        assert len(opened) == 1\\n        assert first.closes == 0\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIResponsesWSModel._ensure_websocket_connection\",\"situation\":\"A header value (for example a rotated API key) differs from the one the cached connection was opened with.\",\"outcome\":\"The old connection is closed and a new one is opened with the new headers, so a socket authenticated with old values is not reused.\",\"check\":\"import asyncio\\n\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\\n\\n\\ndef test_changed_header_value_replaces_connection():\\n    class WS:\\n        def __init__(self, headers):\\n            self.headers = headers\\n            self.closes = 0\\n\\n        async def close(self):\\n            self.closes += 1\\n\\n    async def main():\\n        model = OpenAIResponsesWSModel(\\\"gpt-4\\\", AsyncOpenAI(api_key=\\\"sk-test\\\"))\\n\\n        async def fake_open(url, headers, *, connect_timeout):\\n            return WS(dict(headers))\\n\\n        model._open_websocket_connection = fake_open\\n        first = await model._ensure_websocket_connection(\\n            \\\"wss://a\\\", {\\\"Authorization\\\": \\\"old\\\"}, connect_timeout=None\\n        )\\n        second = await model._ensure_websocket_connection(\\n            \\\"wss://a\\\", {\\\"Authorization\\\": \\\"new\\\"}, connect_timeout=None\\n        )\\n        assert second is not first\\n        assert first.closes == 1\\n        assert second.headers == {\\\"Authorization\\\": \\\"new\\\"}\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIResponsesWSModel._ensure_websocket_connection\",\"situation\":\"request_close_generation was read before a close() call on the model.\",\"outcome\":\"RuntimeError is raised; nothing is opened, and a connection cached since that close() is neither closed nor dropped.\",\"check\":\"import asyncio\\n\\nimport pytest\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\\n\\n\\ndef test_stale_generation_is_rejected_without_side_effects():\\n    class WS:\\n        closes = 0\\n\\n        async def close(self):\\n            self.closes += 1\\n\\n    async def main():\\n        model = OpenAIResponsesWSModel(\\\"gpt-4\\\", AsyncOpenAI(api_key=\\\"sk-test\\\"))\\n        opened = []\\n\\n        async def fake_open(url, headers, *, connect_timeout):\\n            opened.append(WS())\\n            return opened[-1]\\n\\n        model._open_websocket_connection = fake_open\\n        stale = model._ws_client_close_generation\\n        await model.close()\\n        current = await model._ensure_websocket_connection(\\\"wss://a\\\", {}, connect_timeout=None)\\n        with pytest.raises(RuntimeError):\\n            await model._ensure_websocket_connection(\\n                \\\"wss://b\\\", {}, connect_timeout=None, request_close_generation=stale\\n            )\\n        assert len(opened) == 1\\n        assert current.closes == 0\\n        again = await model._ensure_websocket_connection(\\\"wss://a\\\", {}, connect_timeout=None)\\n        assert again is current\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIResponsesWSModel._ensure_websocket_connection\",\"situation\":\"A replacement is needed and opening the new connection fails.\",\"outcome\":\"The opener's exception passes through, the old connection has already been closed and forgotten, and a later call opens afresh.\",\"check\":\"import asyncio\\n\\nimport pytest\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\\n\\n\\ndef test_failed_replacement_leaves_nothing_cached():\\n    class WS:\\n        closes = 0\\n\\n        async def close(self):\\n            self.closes += 1\\n\\n    async def main():\\n        model = OpenAIResponsesWSModel(\\\"gpt-4\\\", AsyncOpenAI(api_key=\\\"sk-test\\\"))\\n        failure = OSError(\\\"refused\\\")\\n\\n        async def fake_open(url, headers, *, connect_timeout):\\n            if url == \\\"wss://bad\\\":\\n                raise failure\\n            return WS()\\n\\n        model._open_websocket_connection = fake_open\\n        first = await model._ensure_websocket_connection(\\\"wss://a\\\", {}, connect_timeout=None)\\n        with pytest.raises(OSError) as info:\\n            await model._ensure_websocket_connection(\\\"wss://bad\\\", {}, connect_timeout=None)\\n        assert info.value is failure\\n        assert first.closes == 1\\n        assert model._ws_connection is None\\n        later = await model._ensure_websocket_connection(\\\"wss://a\\\", {}, connect_timeout=None)\\n        assert later is not first\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIResponsesWSModel._ensure_websocket_connection\",\"situation\":\"The cached connection matches URL and headers but is no longer in the OPEN state.\",\"outcome\":\"It is not handed out again; a newly opened connection is returned.\",\"check\":\"import asyncio\\nfrom types import SimpleNamespace\\n\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\\n\\n\\ndef test_non_open_connection_is_replaced():\\n    class WS:\\n        def __init__(self):\\n            self.state = SimpleNamespace(name=\\\"OPEN\\\")\\n\\n        async def close(self):\\n            pass\\n\\n    async def main():\\n        model = OpenAIResponsesWSModel(\\\"gpt-4\\\", AsyncOpenAI(api_key=\\\"sk-test\\\"))\\n\\n        async def fake_open(url, headers, *, connect_timeout):\\n            return WS()\\n\\n        model._open_websocket_connection = fake_open\\n        first = await model._ensure_websocket_connection(\\\"wss://a\\\", {}, connect_timeout=None)\\n        first.state = SimpleNamespace(name=\\\"CLOSING\\\")\\n        second = await model._ensure_websocket_connection(\\\"wss://a\\\", {}, connect_timeout=None)\\n        assert second is not first\\n        assert second.state.name == \\\"OPEN\\\"\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIRealtimeWebSocketModel._create_websocket_connection\",\"situation\":\"transport_config is None, or sets only other keys such as ping_interval.\",\"outcome\":\"Incoming messages stay capped at 8 MiB.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\\n\\n\\ndef test_default_message_cap():\\n    seen = []\\n\\n    async def connect(url, **kwargs):\\n        seen.append(kwargs)\\n        return object()\\n\\n    async def main():\\n        model = OpenAIRealtimeWebSocketModel()\\n        with patch(\\\"websockets.connect\\\", connect):\\n            await model._create_websocket_connection(\\\"wss://x\\\", {})\\n            await model._create_websocket_connection(\\\"wss://x\\\", {}, {\\\"ping_interval\\\": 1.0})\\n        assert [k[\\\"max_size\\\"] for k in seen] == [8 * 1024 * 1024] * 2\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIRealtimeWebSocketModel._create_websocket_connection\",\"situation\":\"transport_config sets ping_interval, ping_timeout or max_size to None, or gives handshake_timeout.\",\"outcome\":\"Each explicit None reaches the websocket library (disabling that feature or limit) instead of being replaced by a default, and handshake_timeout becomes the library's open timeout.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\\n\\n\\ndef test_explicit_transport_values_are_honored():\\n    seen = {}\\n\\n    async def connect(url, **kwargs):\\n        seen.update(kwargs)\\n        return object()\\n\\n    async def main():\\n        with patch(\\\"websockets.connect\\\", connect):\\n            await OpenAIRealtimeWebSocketModel()._create_websocket_connection(\\n                \\\"wss://x\\\",\\n                {},\\n                {\\n                    \\\"ping_interval\\\": None,\\n                    \\\"ping_timeout\\\": None,\\n                    \\\"max_size\\\": None,\\n                    \\\"handshake_timeout\\\": 3.5,\\n                },\\n            )\\n        for key in (\\\"ping_interval\\\", \\\"ping_timeout\\\", \\\"max_size\\\"):\\n            assert key in seen and seen[key] is None\\n        assert seen[\\\"open_timeout\\\"] == 3.5\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIRealtimeWebSocketModel._create_websocket_connection\",\"situation\":\"The application has DEBUG logging enabled for websockets.client.\",\"outcome\":\"The connection's logger still reports DEBUG as disabled, so handshake headers and frames are not logged through it.\",\"check\":\"import asyncio\\nimport logging\\nfrom unittest.mock import patch\\n\\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\\n\\n\\ndef test_debug_logging_is_suppressed():\\n    seen = {}\\n\\n    async def connect(url, **kwargs):\\n        seen.update(kwargs)\\n        return object()\\n\\n    async def main():\\n        logging.getLogger(\\\"websockets.client\\\").setLevel(logging.DEBUG)\\n        with patch(\\\"websockets.connect\\\", connect):\\n            await OpenAIRealtimeWebSocketModel()._create_websocket_connection(\\n                \\\"wss://x\\\", {\\\"Authorization\\\": \\\"Bearer secret\\\"}\\n            )\\n        assert not seen[\\\"logger\\\"].isEnabledFor(logging.DEBUG)\\n        assert seen[\\\"logger\\\"].isEnabledFor(logging.WARNING)\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIRealtimeWebSocketModel._create_websocket_connection\",\"situation\":\"The connection succeeds.\",\"outcome\":\"The socket is only returned; the model does not record it or start a listener, which is left to the caller.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\\n\\n\\ndef test_returns_socket_without_adopting_it():\\n    socket = object()\\n\\n    async def connect(url, **kwargs):\\n        return socket\\n\\n    async def main():\\n        model = OpenAIRealtimeWebSocketModel()\\n        with patch(\\\"websockets.connect\\\", connect):\\n            result = await model._create_websocket_connection(\\\"wss://x\\\", {})\\n        assert result is socket\\n        assert model._websocket is None\\n        assert model._websocket_task is None\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIRealtimeWebSocketModel._create_websocket_connection\",\"situation\":\"The websocket library fails to connect.\",\"outcome\":\"Its exception passes through unwrapped, after a single attempt.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nimport pytest\\n\\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\\n\\n\\ndef test_connect_error_passes_through():\\n    failure = OSError(\\\"refused\\\")\\n    calls = []\\n\\n    async def connect(url, **kwargs):\\n        calls.append(url)\\n        raise failure\\n\\n    async def main():\\n        with patch(\\\"websockets.connect\\\", connect):\\n            with pytest.raises(OSError) as info:\\n                await OpenAIRealtimeWebSocketModel()._create_websocket_connection(\\\"wss://x\\\", {})\\n        assert info.value is failure\\n        assert len(calls) == 1\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIResponsesWSModel._open_websocket_connection\",\"situation\":\"connect_timeout is None.\",\"outcome\":\"None is passed to the library as the open timeout, so the handshake has no time limit, not the library's default one.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\\n\\n\\ndef test_none_timeout_disables_open_timeout():\\n    seen = {}\\n\\n    async def connect(url, **kwargs):\\n        seen.update(kwargs)\\n        return object()\\n\\n    async def main():\\n        model = OpenAIResponsesWSModel(\\\"gpt-4\\\", AsyncOpenAI(api_key=\\\"sk-test\\\"))\\n        with patch(\\\"websockets.asyncio.client.connect\\\", connect):\\n            await model._open_websocket_connection(\\\"wss://x\\\", {}, connect_timeout=None)\\n        assert \\\"open_timeout\\\" in seen and seen[\\\"open_timeout\\\"] is None\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIResponsesWSModel._open_websocket_connection\",\"situation\":\"websocket_options does not mention max_size.\",\"outcome\":\"Incoming message size is unlimited.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\\n\\n\\ndef test_no_message_cap_by_default():\\n    seen = {}\\n\\n    async def connect(url, **kwargs):\\n        seen.update(kwargs)\\n        return object()\\n\\n    async def main():\\n        model = OpenAIResponsesWSModel(\\n            \\\"gpt-4\\\",\\n            AsyncOpenAI(api_key=\\\"sk-test\\\"),\\n            websocket_options={\\\"ping_interval\\\": 5.0},\\n        )\\n        with patch(\\\"websockets.asyncio.client.connect\\\", connect):\\n            await model._open_websocket_connection(\\\"wss://x\\\", {}, connect_timeout=1.0)\\n        assert \\\"max_size\\\" in seen and seen[\\\"max_size\\\"] is None\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIResponsesWSModel._open_websocket_connection\",\"situation\":\"Any headers are given, with or without a User-Agent.\",\"outcome\":\"The library adds no User-Agent of its own; only the given headers are sent as additions.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\\n\\n\\ndef test_library_user_agent_is_disabled():\\n    seen = {}\\n\\n    async def connect(url, **kwargs):\\n        seen.update(kwargs)\\n        return object()\\n\\n    async def main():\\n        model = OpenAIResponsesWSModel(\\\"gpt-4\\\", AsyncOpenAI(api_key=\\\"sk-test\\\"))\\n        with patch(\\\"websockets.asyncio.client.connect\\\", connect):\\n            await model._open_websocket_connection(\\n                \\\"wss://x\\\", {\\\"User-Agent\\\": \\\"mine\\\"}, connect_timeout=1.0\\n            )\\n        assert \\\"user_agent_header\\\" in seen and seen[\\\"user_agent_header\\\"] is None\\n        assert seen[\\\"additional_headers\\\"] == {\\\"User-Agent\\\": \\\"mine\\\"}\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIResponsesWSModel._open_websocket_connection\",\"situation\":\"The connection succeeds.\",\"outcome\":\"The connection is returned but not cached on the model; caching belongs to the caller.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\\n\\n\\ndef test_open_does_not_cache():\\n    socket = object()\\n\\n    async def connect(url, **kwargs):\\n        return socket\\n\\n    async def main():\\n        model = OpenAIResponsesWSModel(\\\"gpt-4\\\", AsyncOpenAI(api_key=\\\"sk-test\\\"))\\n        with patch(\\\"websockets.asyncio.client.connect\\\", connect):\\n            result = await model._open_websocket_connection(\\\"wss://x\\\", {}, connect_timeout=1.0)\\n        assert result is socket\\n        assert model._ws_connection is None\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIResponsesWSModel._open_websocket_connection\",\"situation\":\"The websockets client cannot be imported.\",\"outcome\":\"UserError is raised rather than a bare ImportError.\",\"check\":\"import asyncio\\nimport sys\\nfrom unittest.mock import patch\\n\\nimport pytest\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.exceptions import UserError\\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\\n\\n\\ndef test_missing_websockets_raises_user_error():\\n    async def main():\\n        model = OpenAIResponsesWSModel(\\\"gpt-4\\\", AsyncOpenAI(api_key=\\\"sk-test\\\"))\\n        with patch.dict(sys.modules, {\\\"websockets.asyncio.client\\\": None}):\\n            with pytest.raises(UserError):\\n                await model._open_websocket_connection(\\\"wss://x\\\", {}, connect_timeout=1.0)\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAISTTTranscriptionSession._process_websocket_connection\",\"situation\":\"Connecting to the websocket fails.\",\"outcome\":\"The error is put on the output queue as well as raised, so a transcribe_turns() consumer gets that exception instead of waiting forever.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nimport pytest\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.voice import StreamedAudioInput, STTModelSettings\\nfrom agents.voice.models import openai_stt\\n\\n\\ndef test_connect_failure_reaches_consumer():\\n    failure = OSError(\\\"refused\\\")\\n\\n    def connect(url, **kwargs):\\n        raise failure\\n\\n    async def main():\\n        session = openai_stt.OpenAISTTTranscriptionSession(\\n            StreamedAudioInput(),\\n            AsyncOpenAI(api_key=\\\"sk-test\\\"),\\n            \\\"gpt-4o-mini-transcribe\\\",\\n            STTModelSettings(),\\n            False,\\n            False,\\n        )\\n\\n        async def consume():\\n            return [turn async for turn in session.transcribe_turns()]\\n\\n        with patch.object(openai_stt.websockets, \\\"connect\\\", connect):\\n            with pytest.raises(OSError) as info:\\n                await asyncio.wait_for(consume(), 5)\\n        assert info.value is failure\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAISTTTranscriptionSession._process_websocket_connection\",\"situation\":\"The socket fails during setup after a completed transcript has already arrived.\",\"outcome\":\"The buffered transcript is still delivered first, then STTWebsocketConnectionError is raised with the socket error as its cause.\",\"check\":\"import asyncio\\nimport json\\nfrom unittest.mock import patch\\n\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.voice import StreamedAudioInput, STTModelSettings\\nfrom agents.voice.exceptions import STTWebsocketConnectionError\\nfrom agents.voice.models import openai_stt\\n\\n\\ndef test_setup_failure_delivers_buffered_transcript_first():\\n    failure = OSError(\\\"dropped\\\")\\n\\n    class WS:\\n        async def __aenter__(self):\\n            return self\\n\\n        async def __aexit__(self, *args):\\n            return False\\n\\n        async def __aiter__(self):\\n            yield json.dumps({\\\"type\\\": \\\"session.created\\\"})\\n            yield json.dumps(\\n                {\\n                    \\\"type\\\": \\\"conversation.item.input_audio_transcription.completed\\\",\\n                    \\\"transcript\\\": \\\"hello\\\",\\n                }\\n            )\\n            raise failure\\n\\n        async def send(self, data):\\n            pass\\n\\n        async def close(self):\\n            pass\\n\\n    async def main():\\n        session = openai_stt.OpenAISTTTranscriptionSession(\\n            StreamedAudioInput(),\\n            AsyncOpenAI(api_key=\\\"sk-test\\\"),\\n            \\\"gpt-4o-mini-transcribe\\\",\\n            STTModelSettings(),\\n            False,\\n            False,\\n        )\\n        turns = []\\n        error = None\\n\\n        async def consume():\\n            async for turn in session.transcribe_turns():\\n                turns.append(turn)\\n\\n        with patch.object(openai_stt.websockets, \\\"connect\\\", lambda url, **kwargs: WS()):\\n            try:\\n                await asyncio.wait_for(consume(), 5)\\n            except STTWebsocketConnectionError as exc:\\n                error = exc\\n        assert turns == [\\\"hello\\\"]\\n        assert error is not None\\n        assert error.__cause__ is failure\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAISTTTranscriptionSession._process_websocket_connection\",\"situation\":\"The socket fails after setup has completed.\",\"outcome\":\"This method returns normally; the failure is raised by the event-processing task, which callers must therefore inspect.\",\"check\":\"import asyncio\\nimport json\\nfrom unittest.mock import patch\\n\\nimport pytest\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.voice import StreamedAudioInput, STTModelSettings\\nfrom agents.voice.exceptions import STTWebsocketConnectionError\\nfrom agents.voice.models import openai_stt\\n\\n\\ndef test_late_failure_is_reported_by_event_task():\\n    async def main():\\n        fail = asyncio.Event()\\n\\n        class WS:\\n            async def __aenter__(self):\\n                return self\\n\\n            async def __aexit__(self, *args):\\n                return False\\n\\n            async def __aiter__(self):\\n                yield json.dumps({\\\"type\\\": \\\"session.created\\\"})\\n                yield json.dumps({\\\"type\\\": \\\"session.updated\\\"})\\n                await fail.wait()\\n                raise OSError(\\\"dropped\\\")\\n\\n            async def send(self, data):\\n                pass\\n\\n            async def close(self):\\n                pass\\n\\n        session = openai_stt.OpenAISTTTranscriptionSession(\\n            StreamedAudioInput(),\\n            AsyncOpenAI(api_key=\\\"sk-test\\\"),\\n            \\\"gpt-4o-mini-transcribe\\\",\\n            STTModelSettings(),\\n            False,\\n            False,\\n        )\\n        with patch.object(openai_stt.websockets, \\\"connect\\\", lambda url, **kwargs: WS()):\\n            task = asyncio.create_task(session._process_websocket_connection())\\n            for _ in range(200):\\n                if session.connected:\\n                    break\\n                await asyncio.sleep(0.01)\\n            assert session.connected\\n            fail.set()\\n            assert await asyncio.wait_for(task, 5) is None\\n            with pytest.raises(STTWebsocketConnectionError):\\n                await asyncio.wait_for(session._process_events_task, 5)\\n            await session.close()\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAISTTTranscriptionSession._process_websocket_connection\",\"situation\":\"Setup succeeds and the server's message stream later ends.\",\"outcome\":\"The method stays pending until the stream ends and then returns without stopping the audio-sending task; close() is responsible for that.\",\"check\":\"import asyncio\\nimport json\\nfrom unittest.mock import patch\\n\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.voice import StreamedAudioInput, STTModelSettings\\nfrom agents.voice.models import openai_stt\\n\\n\\ndef test_returns_at_stream_end_leaving_audio_task():\\n    async def main():\\n        end = asyncio.Event()\\n\\n        class WS:\\n            async def __aenter__(self):\\n                return self\\n\\n            async def __aexit__(self, *args):\\n                return False\\n\\n            async def __aiter__(self):\\n                yield json.dumps({\\\"type\\\": \\\"session.created\\\"})\\n                yield json.dumps({\\\"type\\\": \\\"session.updated\\\"})\\n                await end.wait()\\n\\n            async def send(self, data):\\n                pass\\n\\n            async def close(self):\\n                pass\\n\\n        session = openai_stt.OpenAISTTTranscriptionSession(\\n            StreamedAudioInput(),\\n            AsyncOpenAI(api_key=\\\"sk-test\\\"),\\n            \\\"gpt-4o-mini-transcribe\\\",\\n            STTModelSettings(),\\n            False,\\n            False,\\n        )\\n        with patch.object(openai_stt.websockets, \\\"connect\\\", lambda url, **kwargs: WS()):\\n            task = asyncio.create_task(session._process_websocket_connection())\\n            await asyncio.sleep(0.05)\\n            assert session.connected\\n            assert not task.done()\\n            end.set()\\n            await asyncio.wait_for(task, 5)\\n            assert not session._stream_audio_task.done()\\n            await session.close()\\n            assert session._stream_audio_task.done()\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAISTTTranscriptionSession._process_websocket_connection\",\"situation\":\"The client's api_key is an async callable.\",\"outcome\":\"The key is fetched before the handshake headers are built, so the handshake carries the fresh key.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nimport pytest\\nfrom openai import AsyncOpenAI\\n\\nfrom agents.voice import StreamedAudioInput, STTModelSettings\\nfrom agents.voice.models import openai_stt\\n\\n\\ndef test_handshake_uses_refreshed_key():\\n    seen = {}\\n\\n    async def api_key():\\n        return \\\"sk-fresh\\\"\\n\\n    def connect(url, **kwargs):\\n        seen.update(kwargs[\\\"additional_headers\\\"])\\n        raise OSError(\\\"stop\\\")\\n\\n    async def main():\\n        session = openai_stt.OpenAISTTTranscriptionSession(\\n            StreamedAudioInput(),\\n            AsyncOpenAI(api_key=api_key),\\n            \\\"gpt-4o-mini-transcribe\\\",\\n            STTModelSettings(),\\n            False,\\n            False,\\n        )\\n        with patch.object(openai_stt.websockets, \\\"connect\\\", connect):\\n            with pytest.raises(OSError):\\n                await session._process_websocket_connection()\\n        assert seen[\\\"Authorization\\\"] == \\\"Bearer sk-fresh\\\"\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIRealtimeWebSocketModel.connect\",\"situation\":\"The socket opens but sending the initial session update fails.\",\"outcome\":\"The socket is closed, the original error is raised, and the same model can connect again.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nimport pytest\\n\\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\\n\\n\\ndef test_setup_failure_cleans_up_and_allows_retry():\\n    failure = OSError(\\\"send failed\\\")\\n\\n    class WS:\\n        def __init__(self, fail):\\n            self.fail = fail\\n            self.closed = False\\n\\n        async def __aiter__(self):\\n            await asyncio.Event().wait()\\n            yield \\\"\\\"\\n\\n        async def send(self, data):\\n            if self.fail:\\n                raise failure\\n\\n        async def close(self):\\n            self.closed = True\\n\\n    sockets = [WS(True), WS(False)]\\n    pending = list(sockets)\\n\\n    async def connect(url, **kwargs):\\n        return pending.pop(0)\\n\\n    async def main():\\n        model = OpenAIRealtimeWebSocketModel()\\n        with patch(\\\"websockets.connect\\\", connect):\\n            with pytest.raises(OSError) as info:\\n                await model.connect({\\\"api_key\\\": \\\"sk-test\\\"})\\n            assert info.value is failure\\n            assert sockets[0].closed\\n            await model.connect({\\\"api_key\\\": \\\"sk-test\\\"})\\n            assert not sockets[1].closed\\n            await model.close()\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIRealtimeWebSocketModel.connect\",\"situation\":\"Called while another connect() is still in progress, or while already connected.\",\"outcome\":\"AssertionError is raised without opening a second socket, and the first connection proceeds unaffected.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nimport pytest\\n\\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\\n\\n\\ndef test_overlapping_connect_is_rejected():\\n    class WS:\\n        closed = False\\n\\n        async def __aiter__(self):\\n            await asyncio.Event().wait()\\n            yield \\\"\\\"\\n\\n        async def send(self, data):\\n            pass\\n\\n        async def close(self):\\n            self.closed = True\\n\\n    async def main():\\n        release = asyncio.Event()\\n        socket = WS()\\n        calls = []\\n\\n        async def connect(url, **kwargs):\\n            calls.append(url)\\n            await release.wait()\\n            return socket\\n\\n        model = OpenAIRealtimeWebSocketModel()\\n        with patch(\\\"websockets.connect\\\", connect):\\n            first = asyncio.create_task(model.connect({\\\"api_key\\\": \\\"sk-test\\\"}))\\n            await asyncio.sleep(0.01)\\n            with pytest.raises(AssertionError):\\n                await model.connect({\\\"api_key\\\": \\\"sk-test\\\"})\\n            release.set()\\n            await asyncio.wait_for(first, 5)\\n            with pytest.raises(AssertionError):\\n                await model.connect({\\\"api_key\\\": \\\"sk-test\\\"})\\n            assert len(calls) == 1\\n            assert not socket.closed\\n            await model.close()\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIRealtimeWebSocketModel.connect\",\"situation\":\"A connect() that names a new model_name fails.\",\"outcome\":\"model.model keeps its previous value.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nimport pytest\\n\\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\\n\\n\\ndef test_failed_connect_restores_model_name():\\n    async def connect(url, **kwargs):\\n        raise OSError(\\\"refused\\\")\\n\\n    async def main():\\n        model = OpenAIRealtimeWebSocketModel()\\n        before = model.model\\n        with patch(\\\"websockets.connect\\\", connect):\\n            with pytest.raises(OSError):\\n                await model.connect(\\n                    {\\n                        \\\"api_key\\\": \\\"sk-test\\\",\\n                        \\\"initial_model_settings\\\": {\\\"model_name\\\": \\\"other-model\\\"},\\n                    }\\n                )\\n        assert model.model == before\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIRealtimeWebSocketModel.connect\",\"situation\":\"options include headers.\",\"outcome\":\"Those headers are the complete handshake set: no Authorization is added, even if api_key is also given.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\\n\\n\\ndef test_custom_headers_replace_authorization():\\n    class WS:\\n        async def __aiter__(self):\\n            await asyncio.Event().wait()\\n            yield \\\"\\\"\\n\\n        async def send(self, data):\\n            pass\\n\\n        async def close(self):\\n            pass\\n\\n    seen = []\\n\\n    async def connect(url, **kwargs):\\n        seen.append(kwargs[\\\"additional_headers\\\"])\\n        return WS()\\n\\n    async def main():\\n        with patch(\\\"websockets.connect\\\", connect):\\n            model = OpenAIRealtimeWebSocketModel()\\n            await model.connect({\\\"api_key\\\": \\\"sk-test\\\", \\\"headers\\\": {\\\"api-key\\\": \\\"abc\\\"}})\\n            await model.close()\\n        assert seen == [{\\\"api-key\\\": \\\"abc\\\"}]\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"OpenAIRealtimeWebSocketModel.connect\",\"situation\":\"options carry a call_id and initial_model_settings also name a model_name.\",\"outcome\":\"UserError is raised before any socket is opened.\",\"check\":\"import asyncio\\nfrom unittest.mock import patch\\n\\nimport pytest\\n\\nfrom agents.exceptions import UserError\\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\\n\\n\\ndef test_call_id_with_model_name_is_rejected():\\n    calls = []\\n\\n    async def connect(url, **kwargs):\\n        calls.append(url)\\n        raise OSError(\\\"should not connect\\\")\\n\\n    async def main():\\n        with patch(\\\"websockets.connect\\\", connect):\\n            with pytest.raises(UserError):\\n                await OpenAIRealtimeWebSocketModel().connect(\\n                    {\\n                        \\\"api_key\\\": \\\"sk-test\\\",\\n                        \\\"call_id\\\": \\\"call_1\\\",\\n                        \\\"initial_model_settings\\\": {\\\"model_name\\\": \\\"m\\\"},\\n                    }\\n                )\\n        assert calls == []\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "OpenAIResponsesWSModel._ensure_websocket_connection",
+     "situation": "A second call on the same event loop with the same URL and the same headers (header-name case and order may differ) while the cached connection is open.",
+     "outcome": "The same connection object is returned; nothing is opened or closed.",
+     "check": "import asyncio\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_reuses_open_connection():\n    class WS:\n        closes = 0\n\n        async def close(self):\n            self.closes += 1\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        opened = []\n\n        async def fake_open(url, headers, *, connect_timeout):\n            opened.append(WS())\n            return opened[-1]\n\n        model._open_websocket_connection = fake_open\n        first = await model._ensure_websocket_connection(\n            \"wss://a\", {\"Authorization\": \"k\", \"X-Id\": \"1\"}, connect_timeout=None\n        )\n        second = await model._ensure_websocket_connection(\n            \"wss://a\", {\"x-id\": \"1\", \"authorization\": \"k\"}, connect_timeout=None\n        )\n        assert first is second\n        assert len(opened) == 1\n        assert first.closes == 0\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIResponsesWSModel._ensure_websocket_connection",
+     "situation": "A header value (for example a rotated API key) differs from the one the cached connection was opened with.",
+     "outcome": "The old connection is closed and a new one is opened with the new headers, so a socket authenticated with old values is not reused.",
+     "check": "import asyncio\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_changed_header_value_replaces_connection():\n    class WS:\n        def __init__(self, headers):\n            self.headers = headers\n            self.closes = 0\n\n        async def close(self):\n            self.closes += 1\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n\n        async def fake_open(url, headers, *, connect_timeout):\n            return WS(dict(headers))\n\n        model._open_websocket_connection = fake_open\n        first = await model._ensure_websocket_connection(\n            \"wss://a\", {\"Authorization\": \"old\"}, connect_timeout=None\n        )\n        second = await model._ensure_websocket_connection(\n            \"wss://a\", {\"Authorization\": \"new\"}, connect_timeout=None\n        )\n        assert second is not first\n        assert first.closes == 1\n        assert second.headers == {\"Authorization\": \"new\"}\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIResponsesWSModel._ensure_websocket_connection",
+     "situation": "request_close_generation was read before a close() call on the model.",
+     "outcome": "RuntimeError is raised; nothing is opened, and a connection cached since that close() is neither closed nor dropped.",
+     "check": "import asyncio\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_stale_generation_is_rejected_without_side_effects():\n    class WS:\n        closes = 0\n\n        async def close(self):\n            self.closes += 1\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        opened = []\n\n        async def fake_open(url, headers, *, connect_timeout):\n            opened.append(WS())\n            return opened[-1]\n\n        model._open_websocket_connection = fake_open\n        stale = model._ws_client_close_generation\n        await model.close()\n        current = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        with pytest.raises(RuntimeError):\n            await model._ensure_websocket_connection(\n                \"wss://b\", {}, connect_timeout=None, request_close_generation=stale\n            )\n        assert len(opened) == 1\n        assert current.closes == 0\n        again = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        assert again is current\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIResponsesWSModel._ensure_websocket_connection",
+     "situation": "A replacement is needed and opening the new connection fails.",
+     "outcome": "The opener's exception passes through, the old connection has already been closed and forgotten, and a later call opens afresh.",
+     "check": "import asyncio\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_failed_replacement_leaves_nothing_cached():\n    class WS:\n        closes = 0\n\n        async def close(self):\n            self.closes += 1\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        failure = OSError(\"refused\")\n\n        async def fake_open(url, headers, *, connect_timeout):\n            if url == \"wss://bad\":\n                raise failure\n            return WS()\n\n        model._open_websocket_connection = fake_open\n        first = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        with pytest.raises(OSError) as info:\n            await model._ensure_websocket_connection(\"wss://bad\", {}, connect_timeout=None)\n        assert info.value is failure\n        assert first.closes == 1\n        assert model._ws_connection is None\n        later = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        assert later is not first\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIResponsesWSModel._ensure_websocket_connection",
+     "situation": "The cached connection matches URL and headers but is no longer in the OPEN state.",
+     "outcome": "It is not handed out again; a newly opened connection is returned.",
+     "check": "import asyncio\nfrom types import SimpleNamespace\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_non_open_connection_is_replaced():\n    class WS:\n        def __init__(self):\n            self.state = SimpleNamespace(name=\"OPEN\")\n\n        async def close(self):\n            pass\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n\n        async def fake_open(url, headers, *, connect_timeout):\n            return WS()\n\n        model._open_websocket_connection = fake_open\n        first = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        first.state = SimpleNamespace(name=\"CLOSING\")\n        second = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        assert second is not first\n        assert second.state.name == \"OPEN\"\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIRealtimeWebSocketModel._create_websocket_connection",
+     "situation": "transport_config is None, or sets only other keys such as ping_interval.",
+     "outcome": "Incoming messages stay capped at 8 MiB.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_default_message_cap():\n    seen = []\n\n    async def connect(url, **kwargs):\n        seen.append(kwargs)\n        return object()\n\n    async def main():\n        model = OpenAIRealtimeWebSocketModel()\n        with patch(\"websockets.connect\", connect):\n            await model._create_websocket_connection(\"wss://x\", {})\n            await model._create_websocket_connection(\"wss://x\", {}, {\"ping_interval\": 1.0})\n        assert [k[\"max_size\"] for k in seen] == [8 * 1024 * 1024] * 2\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIRealtimeWebSocketModel._create_websocket_connection",
+     "situation": "transport_config sets ping_interval, ping_timeout or max_size to None, or gives handshake_timeout.",
+     "outcome": "Each explicit None reaches the websocket library (disabling that feature or limit) instead of being replaced by a default, and handshake_timeout becomes the library's open timeout.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_explicit_transport_values_are_honored():\n    seen = {}\n\n    async def connect(url, **kwargs):\n        seen.update(kwargs)\n        return object()\n\n    async def main():\n        with patch(\"websockets.connect\", connect):\n            await OpenAIRealtimeWebSocketModel()._create_websocket_connection(\n                \"wss://x\",\n                {},\n                {\n                    \"ping_interval\": None,\n                    \"ping_timeout\": None,\n                    \"max_size\": None,\n                    \"handshake_timeout\": 3.5,\n                },\n            )\n        for key in (\"ping_interval\", \"ping_timeout\", \"max_size\"):\n            assert key in seen and seen[key] is None\n        assert seen[\"open_timeout\"] == 3.5\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIRealtimeWebSocketModel._create_websocket_connection",
+     "situation": "The application has DEBUG logging enabled for websockets.client.",
+     "outcome": "The connection's logger still reports DEBUG as disabled, so handshake headers and frames are not logged through it.",
+     "check": "import asyncio\nimport logging\nfrom unittest.mock import patch\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_debug_logging_is_suppressed():\n    seen = {}\n\n    async def connect(url, **kwargs):\n        seen.update(kwargs)\n        return object()\n\n    async def main():\n        logging.getLogger(\"websockets.client\").setLevel(logging.DEBUG)\n        with patch(\"websockets.connect\", connect):\n            await OpenAIRealtimeWebSocketModel()._create_websocket_connection(\n                \"wss://x\", {\"Authorization\": \"Bearer secret\"}\n            )\n        assert not seen[\"logger\"].isEnabledFor(logging.DEBUG)\n        assert seen[\"logger\"].isEnabledFor(logging.WARNING)\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIRealtimeWebSocketModel._create_websocket_connection",
+     "situation": "The connection succeeds.",
+     "outcome": "The socket is only returned; the model does not record it or start a listener, which is left to the caller.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_returns_socket_without_adopting_it():\n    socket = object()\n\n    async def connect(url, **kwargs):\n        return socket\n\n    async def main():\n        model = OpenAIRealtimeWebSocketModel()\n        with patch(\"websockets.connect\", connect):\n            result = await model._create_websocket_connection(\"wss://x\", {})\n        assert result is socket\n        assert model._websocket is None\n        assert model._websocket_task is None\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIRealtimeWebSocketModel._create_websocket_connection",
+     "situation": "The websocket library fails to connect.",
+     "outcome": "Its exception passes through unwrapped, after a single attempt.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_connect_error_passes_through():\n    failure = OSError(\"refused\")\n    calls = []\n\n    async def connect(url, **kwargs):\n        calls.append(url)\n        raise failure\n\n    async def main():\n        with patch(\"websockets.connect\", connect):\n            with pytest.raises(OSError) as info:\n                await OpenAIRealtimeWebSocketModel()._create_websocket_connection(\"wss://x\", {})\n        assert info.value is failure\n        assert len(calls) == 1\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIResponsesWSModel._open_websocket_connection",
+     "situation": "connect_timeout is None.",
+     "outcome": "None is passed to the library as the open timeout, so the handshake has no time limit, not the library's default one.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_none_timeout_disables_open_timeout():\n    seen = {}\n\n    async def connect(url, **kwargs):\n        seen.update(kwargs)\n        return object()\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        with patch(\"websockets.asyncio.client.connect\", connect):\n            await model._open_websocket_connection(\"wss://x\", {}, connect_timeout=None)\n        assert \"open_timeout\" in seen and seen[\"open_timeout\"] is None\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIResponsesWSModel._open_websocket_connection",
+     "situation": "websocket_options does not mention max_size.",
+     "outcome": "Incoming message size is unlimited.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_no_message_cap_by_default():\n    seen = {}\n\n    async def connect(url, **kwargs):\n        seen.update(kwargs)\n        return object()\n\n    async def main():\n        model = OpenAIResponsesWSModel(\n            \"gpt-4\",\n            AsyncOpenAI(api_key=\"sk-test\"),\n            websocket_options={\"ping_interval\": 5.0},\n        )\n        with patch(\"websockets.asyncio.client.connect\", connect):\n            await model._open_websocket_connection(\"wss://x\", {}, connect_timeout=1.0)\n        assert \"max_size\" in seen and seen[\"max_size\"] is None\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIResponsesWSModel._open_websocket_connection",
+     "situation": "Any headers are given, with or without a User-Agent.",
+     "outcome": "The library adds no User-Agent of its own; only the given headers are sent as additions.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_library_user_agent_is_disabled():\n    seen = {}\n\n    async def connect(url, **kwargs):\n        seen.update(kwargs)\n        return object()\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        with patch(\"websockets.asyncio.client.connect\", connect):\n            await model._open_websocket_connection(\n                \"wss://x\", {\"User-Agent\": \"mine\"}, connect_timeout=1.0\n            )\n        assert \"user_agent_header\" in seen and seen[\"user_agent_header\"] is None\n        assert seen[\"additional_headers\"] == {\"User-Agent\": \"mine\"}\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIResponsesWSModel._open_websocket_connection",
+     "situation": "The connection succeeds.",
+     "outcome": "The connection is returned but not cached on the model; caching belongs to the caller.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_open_does_not_cache():\n    socket = object()\n\n    async def connect(url, **kwargs):\n        return socket\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        with patch(\"websockets.asyncio.client.connect\", connect):\n            result = await model._open_websocket_connection(\"wss://x\", {}, connect_timeout=1.0)\n        assert result is socket\n        assert model._ws_connection is None\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIResponsesWSModel._open_websocket_connection",
+     "situation": "The websockets client cannot be imported.",
+     "outcome": "UserError is raised rather than a bare ImportError.",
+     "check": "import asyncio\nimport sys\nfrom unittest.mock import patch\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.exceptions import UserError\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_missing_websockets_raises_user_error():\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        with patch.dict(sys.modules, {\"websockets.asyncio.client\": None}):\n            with pytest.raises(UserError):\n                await model._open_websocket_connection(\"wss://x\", {}, connect_timeout=1.0)\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAISTTTranscriptionSession._process_websocket_connection",
+     "situation": "Connecting to the websocket fails.",
+     "outcome": "The error is put on the output queue as well as raised, so a transcribe_turns() consumer gets that exception instead of waiting forever.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.voice import StreamedAudioInput, STTModelSettings\nfrom agents.voice.models import openai_stt\n\n\ndef test_connect_failure_reaches_consumer():\n    failure = OSError(\"refused\")\n\n    def connect(url, **kwargs):\n        raise failure\n\n    async def main():\n        session = openai_stt.OpenAISTTTranscriptionSession(\n            StreamedAudioInput(),\n            AsyncOpenAI(api_key=\"sk-test\"),\n            \"gpt-4o-mini-transcribe\",\n            STTModelSettings(),\n            False,\n            False,\n        )\n\n        async def consume():\n            return [turn async for turn in session.transcribe_turns()]\n\n        with patch.object(openai_stt.websockets, \"connect\", connect):\n            with pytest.raises(OSError) as info:\n                await asyncio.wait_for(consume(), 5)\n        assert info.value is failure\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAISTTTranscriptionSession._process_websocket_connection",
+     "situation": "The socket fails during setup after a completed transcript has already arrived.",
+     "outcome": "The buffered transcript is still delivered first, then STTWebsocketConnectionError is raised with the socket error as its cause.",
+     "check": "import asyncio\nimport json\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.voice import StreamedAudioInput, STTModelSettings\nfrom agents.voice.exceptions import STTWebsocketConnectionError\nfrom agents.voice.models import openai_stt\n\n\ndef test_setup_failure_delivers_buffered_transcript_first():\n    failure = OSError(\"dropped\")\n\n    class WS:\n        async def __aenter__(self):\n            return self\n\n        async def __aexit__(self, *args):\n            return False\n\n        async def __aiter__(self):\n            yield json.dumps({\"type\": \"session.created\"})\n            yield json.dumps(\n                {\n                    \"type\": \"conversation.item.input_audio_transcription.completed\",\n                    \"transcript\": \"hello\",\n                }\n            )\n            raise failure\n\n        async def send(self, data):\n            pass\n\n        async def close(self):\n            pass\n\n    async def main():\n        session = openai_stt.OpenAISTTTranscriptionSession(\n            StreamedAudioInput(),\n            AsyncOpenAI(api_key=\"sk-test\"),\n            \"gpt-4o-mini-transcribe\",\n            STTModelSettings(),\n            False,\n            False,\n        )\n        turns = []\n        error = None\n\n        async def consume():\n            async for turn in session.transcribe_turns():\n                turns.append(turn)\n\n        with patch.object(openai_stt.websockets, \"connect\", lambda url, **kwargs: WS()):\n            try:\n                await asyncio.wait_for(consume(), 5)\n            except STTWebsocketConnectionError as exc:\n                error = exc\n        assert turns == [\"hello\"]\n        assert error is not None\n        assert error.__cause__ is failure\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAISTTTranscriptionSession._process_websocket_connection",
+     "situation": "The socket fails after setup has completed.",
+     "outcome": "This method returns normally; the failure is raised by the event-processing task, which callers must therefore inspect.",
+     "check": "import asyncio\nimport json\nfrom unittest.mock import patch\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.voice import StreamedAudioInput, STTModelSettings\nfrom agents.voice.exceptions import STTWebsocketConnectionError\nfrom agents.voice.models import openai_stt\n\n\ndef test_late_failure_is_reported_by_event_task():\n    async def main():\n        fail = asyncio.Event()\n\n        class WS:\n            async def __aenter__(self):\n                return self\n\n            async def __aexit__(self, *args):\n                return False\n\n            async def __aiter__(self):\n                yield json.dumps({\"type\": \"session.created\"})\n                yield json.dumps({\"type\": \"session.updated\"})\n                await fail.wait()\n                raise OSError(\"dropped\")\n\n            async def send(self, data):\n                pass\n\n            async def close(self):\n                pass\n\n        session = openai_stt.OpenAISTTTranscriptionSession(\n            StreamedAudioInput(),\n            AsyncOpenAI(api_key=\"sk-test\"),\n            \"gpt-4o-mini-transcribe\",\n            STTModelSettings(),\n            False,\n            False,\n        )\n        with patch.object(openai_stt.websockets, \"connect\", lambda url, **kwargs: WS()):\n            task = asyncio.create_task(session._process_websocket_connection())\n            for _ in range(200):\n                if session.connected:\n                    break\n                await asyncio.sleep(0.01)\n            assert session.connected\n            fail.set()\n            assert await asyncio.wait_for(task, 5) is None\n            with pytest.raises(STTWebsocketConnectionError):\n                await asyncio.wait_for(session._process_events_task, 5)\n            await session.close()\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAISTTTranscriptionSession._process_websocket_connection",
+     "situation": "Setup succeeds and the server's message stream later ends.",
+     "outcome": "The method stays pending until the stream ends and then returns without stopping the audio-sending task; close() is responsible for that.",
+     "check": "import asyncio\nimport json\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.voice import StreamedAudioInput, STTModelSettings\nfrom agents.voice.models import openai_stt\n\n\ndef test_returns_at_stream_end_leaving_audio_task():\n    async def main():\n        end = asyncio.Event()\n\n        class WS:\n            async def __aenter__(self):\n                return self\n\n            async def __aexit__(self, *args):\n                return False\n\n            async def __aiter__(self):\n                yield json.dumps({\"type\": \"session.created\"})\n                yield json.dumps({\"type\": \"session.updated\"})\n                await end.wait()\n\n            async def send(self, data):\n                pass\n\n            async def close(self):\n                pass\n\n        session = openai_stt.OpenAISTTTranscriptionSession(\n            StreamedAudioInput(),\n            AsyncOpenAI(api_key=\"sk-test\"),\n            \"gpt-4o-mini-transcribe\",\n            STTModelSettings(),\n            False,\n            False,\n        )\n        with patch.object(openai_stt.websockets, \"connect\", lambda url, **kwargs: WS()):\n            task = asyncio.create_task(session._process_websocket_connection())\n            await asyncio.sleep(0.05)\n            assert session.connected\n            assert not task.done()\n            end.set()\n            await asyncio.wait_for(task, 5)\n            assert not session._stream_audio_task.done()\n            await session.close()\n            assert session._stream_audio_task.done()\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAISTTTranscriptionSession._process_websocket_connection",
+     "situation": "The client's api_key is an async callable.",
+     "outcome": "The key is fetched before the handshake headers are built, so the handshake carries the fresh key.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.voice import StreamedAudioInput, STTModelSettings\nfrom agents.voice.models import openai_stt\n\n\ndef test_handshake_uses_refreshed_key():\n    seen = {}\n\n    async def api_key():\n        return \"sk-fresh\"\n\n    def connect(url, **kwargs):\n        seen.update(kwargs[\"additional_headers\"])\n        raise OSError(\"stop\")\n\n    async def main():\n        session = openai_stt.OpenAISTTTranscriptionSession(\n            StreamedAudioInput(),\n            AsyncOpenAI(api_key=api_key),\n            \"gpt-4o-mini-transcribe\",\n            STTModelSettings(),\n            False,\n            False,\n        )\n        with patch.object(openai_stt.websockets, \"connect\", connect):\n            with pytest.raises(OSError):\n                await session._process_websocket_connection()\n        assert seen[\"Authorization\"] == \"Bearer sk-fresh\"\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIRealtimeWebSocketModel.connect",
+     "situation": "The socket opens but sending the initial session update fails.",
+     "outcome": "The socket is closed, the original error is raised, and the same model can connect again.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_setup_failure_cleans_up_and_allows_retry():\n    failure = OSError(\"send failed\")\n\n    class WS:\n        def __init__(self, fail):\n            self.fail = fail\n            self.closed = False\n\n        async def __aiter__(self):\n            await asyncio.Event().wait()\n            yield \"\"\n\n        async def send(self, data):\n            if self.fail:\n                raise failure\n\n        async def close(self):\n            self.closed = True\n\n    sockets = [WS(True), WS(False)]\n    pending = list(sockets)\n\n    async def connect(url, **kwargs):\n        return pending.pop(0)\n\n    async def main():\n        model = OpenAIRealtimeWebSocketModel()\n        with patch(\"websockets.connect\", connect):\n            with pytest.raises(OSError) as info:\n                await model.connect({\"api_key\": \"sk-test\"})\n            assert info.value is failure\n            assert sockets[0].closed\n            await model.connect({\"api_key\": \"sk-test\"})\n            assert not sockets[1].closed\n            await model.close()\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIRealtimeWebSocketModel.connect",
+     "situation": "Called while another connect() is still in progress, or while already connected.",
+     "outcome": "AssertionError is raised without opening a second socket, and the first connection proceeds unaffected.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_overlapping_connect_is_rejected():\n    class WS:\n        closed = False\n\n        async def __aiter__(self):\n            await asyncio.Event().wait()\n            yield \"\"\n\n        async def send(self, data):\n            pass\n\n        async def close(self):\n            self.closed = True\n\n    async def main():\n        release = asyncio.Event()\n        socket = WS()\n        calls = []\n\n        async def connect(url, **kwargs):\n            calls.append(url)\n            await release.wait()\n            return socket\n\n        model = OpenAIRealtimeWebSocketModel()\n        with patch(\"websockets.connect\", connect):\n            first = asyncio.create_task(model.connect({\"api_key\": \"sk-test\"}))\n            await asyncio.sleep(0.01)\n            with pytest.raises(AssertionError):\n                await model.connect({\"api_key\": \"sk-test\"})\n            release.set()\n            await asyncio.wait_for(first, 5)\n            with pytest.raises(AssertionError):\n                await model.connect({\"api_key\": \"sk-test\"})\n            assert len(calls) == 1\n            assert not socket.closed\n            await model.close()\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIRealtimeWebSocketModel.connect",
+     "situation": "A connect() that names a new model_name fails.",
+     "outcome": "model.model keeps its previous value.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_failed_connect_restores_model_name():\n    async def connect(url, **kwargs):\n        raise OSError(\"refused\")\n\n    async def main():\n        model = OpenAIRealtimeWebSocketModel()\n        before = model.model\n        with patch(\"websockets.connect\", connect):\n            with pytest.raises(OSError):\n                await model.connect(\n                    {\n                        \"api_key\": \"sk-test\",\n                        \"initial_model_settings\": {\"model_name\": \"other-model\"},\n                    }\n                )\n        assert model.model == before\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIRealtimeWebSocketModel.connect",
+     "situation": "options include headers.",
+     "outcome": "Those headers are the complete handshake set: no Authorization is added, even if api_key is also given.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_custom_headers_replace_authorization():\n    class WS:\n        async def __aiter__(self):\n            await asyncio.Event().wait()\n            yield \"\"\n\n        async def send(self, data):\n            pass\n\n        async def close(self):\n            pass\n\n    seen = []\n\n    async def connect(url, **kwargs):\n        seen.append(kwargs[\"additional_headers\"])\n        return WS()\n\n    async def main():\n        with patch(\"websockets.connect\", connect):\n            model = OpenAIRealtimeWebSocketModel()\n            await model.connect({\"api_key\": \"sk-test\", \"headers\": {\"api-key\": \"abc\"}})\n            await model.close()\n        assert seen == [{\"api-key\": \"abc\"}]\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "OpenAIRealtimeWebSocketModel.connect",
+     "situation": "options carry a call_id and initial_model_settings also name a model_name.",
+     "outcome": "UserError is raised before any socket is opened.",
+     "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\n\nfrom agents.exceptions import UserError\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_call_id_with_model_name_is_rejected():\n    calls = []\n\n    async def connect(url, **kwargs):\n        calls.append(url)\n        raise OSError(\"should not connect\")\n\n    async def main():\n        with patch(\"websockets.connect\", connect):\n            with pytest.raises(UserError):\n                await OpenAIRealtimeWebSocketModel().connect(\n                    {\n                        \"api_key\": \"sk-test\",\n                        \"call_id\": \"call_1\",\n                        \"initial_model_settings\": {\"model_name\": \"m\"},\n                    }\n                )\n        assert calls == []\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_ensure_websocket_connection|_create_websocket_connection|_open_websocket_connection|_process_websocket_connection|def connect\\b|\\.connect\\(",
+    "path": "<folder>",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_ensure_websocket_connection|_create_websocket_connection|_open_websocket_connection|_process_websocket_connection",
+    "path": "<folder>",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_websocket_connection|_websocket_loop|_websocket_request_lock|class OpenAIResponsesWSModel|def close|def _drop_websocket|def _force|def _get_websocket|def _clear|def _merge|def _prepare_websocket|def _get_ws|def _get_current_loop",
+    "path": "<folder>/src/agents/models/openai_responses.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/models/openai_responses.py",
+    "offset": 1165,
+    "limit": 680
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/realtime/openai_realtime.py",
+    "offset": 420,
+    "limit": 380
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/voice/models/openai_stt.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/models/test_openai_responses.py",
+    "offset": 2620,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/voice/test_openai_stt_api_key_refresh.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/realtime/test_websocket_log_hygiene.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "async def close|async def _update_session_config|class OpenAIRealtimeSIPModel|def get_api_key|_USER_AGENT =|def _get_session_config|async def _send_raw_message|async def _cancel_response_create_tasks",
+    "path": "<folder>/src/agents/realtime",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/models/_openai_websocket.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class DummyWSClient|class DummyWSConnection|def _response_completed_frame",
+    "path": "<folder>/tests/models/test_openai_responses.py",
+    "output_mode": "content",
+    "-A": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/voice/test_openai_stt.py",
+    "offset": 1,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _websocket_close_invalidation_error",
+    "path": "<folder>/src/agents/models/openai_responses.py",
+    "output_mode": "content",
+    "-A": 8
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/models/openai_responses.py",
+    "offset": 1842,
+    "limit": 12
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/realtime/openai_realtime.py",
+    "offset": 1336,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def get_openai_websocket_logger|websockets = |import websockets|^websockets",
+    "path": "<folder>/src/agents",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "OpenAIResponsesWSModel._ensure_websocket_connection",
+      "situation": "A second call on the same event loop with the same URL and the same headers (header-name case and order may differ) while the cached connection is open.",
+      "outcome": "The same connection object is returned; nothing is opened or closed.",
+      "check": "import asyncio\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_reuses_open_connection():\n    class WS:\n        closes = 0\n\n        async def close(self):\n            self.closes += 1\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        opened = []\n\n        async def fake_open(url, headers, *, connect_timeout):\n            opened.append(WS())\n            return opened[-1]\n\n        model._open_websocket_connection = fake_open\n        first = await model._ensure_websocket_connection(\n            \"wss://a\", {\"Authorization\": \"k\", \"X-Id\": \"1\"}, connect_timeout=None\n        )\n        second = await model._ensure_websocket_connection(\n            \"wss://a\", {\"x-id\": \"1\", \"authorization\": \"k\"}, connect_timeout=None\n        )\n        assert first is second\n        assert len(opened) == 1\n        assert first.closes == 0\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIResponsesWSModel._ensure_websocket_connection",
+      "situation": "A header value (for example a rotated API key) differs from the one the cached connection was opened with.",
+      "outcome": "The old connection is closed and a new one is opened with the new headers, so a socket authenticated with old values is not reused.",
+      "check": "import asyncio\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_changed_header_value_replaces_connection():\n    class WS:\n        def __init__(self, headers):\n            self.headers = headers\n            self.closes = 0\n\n        async def close(self):\n            self.closes += 1\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n\n        async def fake_open(url, headers, *, connect_timeout):\n            return WS(dict(headers))\n\n        model._open_websocket_connection = fake_open\n        first = await model._ensure_websocket_connection(\n            \"wss://a\", {\"Authorization\": \"old\"}, connect_timeout=None\n        )\n        second = await model._ensure_websocket_connection(\n            \"wss://a\", {\"Authorization\": \"new\"}, connect_timeout=None\n        )\n        assert second is not first\n        assert first.closes == 1\n        assert second.headers == {\"Authorization\": \"new\"}\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIResponsesWSModel._ensure_websocket_connection",
+      "situation": "request_close_generation was read before a close() call on the model.",
+      "outcome": "RuntimeError is raised; nothing is opened, and a connection cached since that close() is neither closed nor dropped.",
+      "check": "import asyncio\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_stale_generation_is_rejected_without_side_effects():\n    class WS:\n        closes = 0\n\n        async def close(self):\n            self.closes += 1\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        opened = []\n\n        async def fake_open(url, headers, *, connect_timeout):\n            opened.append(WS())\n            return opened[-1]\n\n        model._open_websocket_connection = fake_open\n        stale = model._ws_client_close_generation\n        await model.close()\n        current = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        with pytest.raises(RuntimeError):\n            await model._ensure_websocket_connection(\n                \"wss://b\", {}, connect_timeout=None, request_close_generation=stale\n            )\n        assert len(opened) == 1\n        assert current.closes == 0\n        again = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        assert again is current\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIResponsesWSModel._ensure_websocket_connection",
+      "situation": "A replacement is needed and opening the new connection fails.",
+      "outcome": "The opener's exception passes through, the old connection has already been closed and forgotten, and a later call opens afresh.",
+      "check": "import asyncio\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_failed_replacement_leaves_nothing_cached():\n    class WS:\n        closes = 0\n\n        async def close(self):\n            self.closes += 1\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        failure = OSError(\"refused\")\n\n        async def fake_open(url, headers, *, connect_timeout):\n            if url == \"wss://bad\":\n                raise failure\n            return WS()\n\n        model._open_websocket_connection = fake_open\n        first = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        with pytest.raises(OSError) as info:\n            await model._ensure_websocket_connection(\"wss://bad\", {}, connect_timeout=None)\n        assert info.value is failure\n        assert first.closes == 1\n        assert model._ws_connection is None\n        later = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        assert later is not first\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIResponsesWSModel._ensure_websocket_connection",
+      "situation": "The cached connection matches URL and headers but is no longer in the OPEN state.",
+      "outcome": "It is not handed out again; a newly opened connection is returned.",
+      "check": "import asyncio\nfrom types import SimpleNamespace\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_non_open_connection_is_replaced():\n    class WS:\n        def __init__(self):\n            self.state = SimpleNamespace(name=\"OPEN\")\n\n        async def close(self):\n            pass\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n\n        async def fake_open(url, headers, *, connect_timeout):\n            return WS()\n\n        model._open_websocket_connection = fake_open\n        first = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        first.state = SimpleNamespace(name=\"CLOSING\")\n        second = await model._ensure_websocket_connection(\"wss://a\", {}, connect_timeout=None)\n        assert second is not first\n        assert second.state.name == \"OPEN\"\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIRealtimeWebSocketModel._create_websocket_connection",
+      "situation": "transport_config is None, or sets only other keys such as ping_interval.",
+      "outcome": "Incoming messages stay capped at 8 MiB.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_default_message_cap():\n    seen = []\n\n    async def connect(url, **kwargs):\n        seen.append(kwargs)\n        return object()\n\n    async def main():\n        model = OpenAIRealtimeWebSocketModel()\n        with patch(\"websockets.connect\", connect):\n            await model._create_websocket_connection(\"wss://x\", {})\n            await model._create_websocket_connection(\"wss://x\", {}, {\"ping_interval\": 1.0})\n        assert [k[\"max_size\"] for k in seen] == [8 * 1024 * 1024] * 2\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIRealtimeWebSocketModel._create_websocket_connection",
+      "situation": "transport_config sets ping_interval, ping_timeout or max_size to None, or gives handshake_timeout.",
+      "outcome": "Each explicit None reaches the websocket library (disabling that feature or limit) instead of being replaced by a default, and handshake_timeout becomes the library's open timeout.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_explicit_transport_values_are_honored():\n    seen = {}\n\n    async def connect(url, **kwargs):\n        seen.update(kwargs)\n        return object()\n\n    async def main():\n        with patch(\"websockets.connect\", connect):\n            await OpenAIRealtimeWebSocketModel()._create_websocket_connection(\n                \"wss://x\",\n                {},\n                {\n                    \"ping_interval\": None,\n                    \"ping_timeout\": None,\n                    \"max_size\": None,\n                    \"handshake_timeout\": 3.5,\n                },\n            )\n        for key in (\"ping_interval\", \"ping_timeout\", \"max_size\"):\n            assert key in seen and seen[key] is None\n        assert seen[\"open_timeout\"] == 3.5\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIRealtimeWebSocketModel._create_websocket_connection",
+      "situation": "The application has DEBUG logging enabled for websockets.client.",
+      "outcome": "The connection's logger still reports DEBUG as disabled, so handshake headers and frames are not logged through it.",
+      "check": "import asyncio\nimport logging\nfrom unittest.mock import patch\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_debug_logging_is_suppressed():\n    seen = {}\n\n    async def connect(url, **kwargs):\n        seen.update(kwargs)\n        return object()\n\n    async def main():\n        logging.getLogger(\"websockets.client\").setLevel(logging.DEBUG)\n        with patch(\"websockets.connect\", connect):\n            await OpenAIRealtimeWebSocketModel()._create_websocket_connection(\n                \"wss://x\", {\"Authorization\": \"Bearer secret\"}\n            )\n        assert not seen[\"logger\"].isEnabledFor(logging.DEBUG)\n        assert seen[\"logger\"].isEnabledFor(logging.WARNING)\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIRealtimeWebSocketModel._create_websocket_connection",
+      "situation": "The connection succeeds.",
+      "outcome": "The socket is only returned; the model does not record it or start a listener, which is left to the caller.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_returns_socket_without_adopting_it():\n    socket = object()\n\n    async def connect(url, **kwargs):\n        return socket\n\n    async def main():\n        model = OpenAIRealtimeWebSocketModel()\n        with patch(\"websockets.connect\", connect):\n            result = await model._create_websocket_connection(\"wss://x\", {})\n        assert result is socket\n        assert model._websocket is None\n        assert model._websocket_task is None\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIRealtimeWebSocketModel._create_websocket_connection",
+      "situation": "The websocket library fails to connect.",
+      "outcome": "Its exception passes through unwrapped, after a single attempt.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_connect_error_passes_through():\n    failure = OSError(\"refused\")\n    calls = []\n\n    async def connect(url, **kwargs):\n        calls.append(url)\n        raise failure\n\n    async def main():\n        with patch(\"websockets.connect\", connect):\n            with pytest.raises(OSError) as info:\n                await OpenAIRealtimeWebSocketModel()._create_websocket_connection(\"wss://x\", {})\n        assert info.value is failure\n        assert len(calls) == 1\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIResponsesWSModel._open_websocket_connection",
+      "situation": "connect_timeout is None.",
+      "outcome": "None is passed to the library as the open timeout, so the handshake has no time limit, not the library's default one.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_none_timeout_disables_open_timeout():\n    seen = {}\n\n    async def connect(url, **kwargs):\n        seen.update(kwargs)\n        return object()\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        with patch(\"websockets.asyncio.client.connect\", connect):\n            await model._open_websocket_connection(\"wss://x\", {}, connect_timeout=None)\n        assert \"open_timeout\" in seen and seen[\"open_timeout\"] is None\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIResponsesWSModel._open_websocket_connection",
+      "situation": "websocket_options does not mention max_size.",
+      "outcome": "Incoming message size is unlimited.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_no_message_cap_by_default():\n    seen = {}\n\n    async def connect(url, **kwargs):\n        seen.update(kwargs)\n        return object()\n\n    async def main():\n        model = OpenAIResponsesWSModel(\n            \"gpt-4\",\n            AsyncOpenAI(api_key=\"sk-test\"),\n            websocket_options={\"ping_interval\": 5.0},\n        )\n        with patch(\"websockets.asyncio.client.connect\", connect):\n            await model._open_websocket_connection(\"wss://x\", {}, connect_timeout=1.0)\n        assert \"max_size\" in seen and seen[\"max_size\"] is None\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIResponsesWSModel._open_websocket_connection",
+      "situation": "Any headers are given, with or without a User-Agent.",
+      "outcome": "The library adds no User-Agent of its own; only the given headers are sent as additions.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_library_user_agent_is_disabled():\n    seen = {}\n\n    async def connect(url, **kwargs):\n        seen.update(kwargs)\n        return object()\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        with patch(\"websockets.asyncio.client.connect\", connect):\n            await model._open_websocket_connection(\n                \"wss://x\", {\"User-Agent\": \"mine\"}, connect_timeout=1.0\n            )\n        assert \"user_agent_header\" in seen and seen[\"user_agent_header\"] is None\n        assert seen[\"additional_headers\"] == {\"User-Agent\": \"mine\"}\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIResponsesWSModel._open_websocket_connection",
+      "situation": "The connection succeeds.",
+      "outcome": "The connection is returned but not cached on the model; caching belongs to the caller.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_open_does_not_cache():\n    socket = object()\n\n    async def connect(url, **kwargs):\n        return socket\n\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        with patch(\"websockets.asyncio.client.connect\", connect):\n            result = await model._open_websocket_connection(\"wss://x\", {}, connect_timeout=1.0)\n        assert result is socket\n        assert model._ws_connection is None\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIResponsesWSModel._open_websocket_connection",
+      "situation": "The websockets client cannot be imported.",
+      "outcome": "UserError is raised rather than a bare ImportError.",
+      "check": "import asyncio\nimport sys\nfrom unittest.mock import patch\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.exceptions import UserError\nfrom agents.models.openai_responses import OpenAIResponsesWSModel\n\n\ndef test_missing_websockets_raises_user_error():\n    async def main():\n        model = OpenAIResponsesWSModel(\"gpt-4\", AsyncOpenAI(api_key=\"sk-test\"))\n        with patch.dict(sys.modules, {\"websockets.asyncio.client\": None}):\n            with pytest.raises(UserError):\n                await model._open_websocket_connection(\"wss://x\", {}, connect_timeout=1.0)\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAISTTTranscriptionSession._process_websocket_connection",
+      "situation": "Connecting to the websocket fails.",
+      "outcome": "The error is put on the output queue as well as raised, so a transcribe_turns() consumer gets that exception instead of waiting forever.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.voice import StreamedAudioInput, STTModelSettings\nfrom agents.voice.models import openai_stt\n\n\ndef test_connect_failure_reaches_consumer():\n    failure = OSError(\"refused\")\n\n    def connect(url, **kwargs):\n        raise failure\n\n    async def main():\n        session = openai_stt.OpenAISTTTranscriptionSession(\n            StreamedAudioInput(),\n            AsyncOpenAI(api_key=\"sk-test\"),\n            \"gpt-4o-mini-transcribe\",\n            STTModelSettings(),\n            False,\n            False,\n        )\n\n        async def consume():\n            return [turn async for turn in session.transcribe_turns()]\n\n        with patch.object(openai_stt.websockets, \"connect\", connect):\n            with pytest.raises(OSError) as info:\n                await asyncio.wait_for(consume(), 5)\n        assert info.value is failure\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAISTTTranscriptionSession._process_websocket_connection",
+      "situation": "The socket fails during setup after a completed transcript has already arrived.",
+      "outcome": "The buffered transcript is still delivered first, then STTWebsocketConnectionError is raised with the socket error as its cause.",
+      "check": "import asyncio\nimport json\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.voice import StreamedAudioInput, STTModelSettings\nfrom agents.voice.exceptions import STTWebsocketConnectionError\nfrom agents.voice.models import openai_stt\n\n\ndef test_setup_failure_delivers_buffered_transcript_first():\n    failure = OSError(\"dropped\")\n\n    class WS:\n        async def __aenter__(self):\n            return self\n\n        async def __aexit__(self, *args):\n            return False\n\n        async def __aiter__(self):\n            yield json.dumps({\"type\": \"session.created\"})\n            yield json.dumps(\n                {\n                    \"type\": \"conversation.item.input_audio_transcription.completed\",\n                    \"transcript\": \"hello\",\n                }\n            )\n            raise failure\n\n        async def send(self, data):\n            pass\n\n        async def close(self):\n            pass\n\n    async def main():\n        session = openai_stt.OpenAISTTTranscriptionSession(\n            StreamedAudioInput(),\n            AsyncOpenAI(api_key=\"sk-test\"),\n            \"gpt-4o-mini-transcribe\",\n            STTModelSettings(),\n            False,\n            False,\n        )\n        turns = []\n        error = None\n\n        async def consume():\n            async for turn in session.transcribe_turns():\n                turns.append(turn)\n\n        with patch.object(openai_stt.websockets, \"connect\", lambda url, **kwargs: WS()):\n            try:\n                await asyncio.wait_for(consume(), 5)\n            except STTWebsocketConnectionError as exc:\n                error = exc\n        assert turns == [\"hello\"]\n        assert error is not None\n        assert error.__cause__ is failure\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAISTTTranscriptionSession._process_websocket_connection",
+      "situation": "The socket fails after setup has completed.",
+      "outcome": "This method returns normally; the failure is raised by the event-processing task, which callers must therefore inspect.",
+      "check": "import asyncio\nimport json\nfrom unittest.mock import patch\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.voice import StreamedAudioInput, STTModelSettings\nfrom agents.voice.exceptions import STTWebsocketConnectionError\nfrom agents.voice.models import openai_stt\n\n\ndef test_late_failure_is_reported_by_event_task():\n    async def main():\n        fail = asyncio.Event()\n\n        class WS:\n            async def __aenter__(self):\n                return self\n\n            async def __aexit__(self, *args):\n                return False\n\n            async def __aiter__(self):\n                yield json.dumps({\"type\": \"session.created\"})\n                yield json.dumps({\"type\": \"session.updated\"})\n                await fail.wait()\n                raise OSError(\"dropped\")\n\n            async def send(self, data):\n                pass\n\n            async def close(self):\n                pass\n\n        session = openai_stt.OpenAISTTTranscriptionSession(\n            StreamedAudioInput(),\n            AsyncOpenAI(api_key=\"sk-test\"),\n            \"gpt-4o-mini-transcribe\",\n            STTModelSettings(),\n            False,\n            False,\n        )\n        with patch.object(openai_stt.websockets, \"connect\", lambda url, **kwargs: WS()):\n            task = asyncio.create_task(session._process_websocket_connection())\n            for _ in range(200):\n                if session.connected:\n                    break\n                await asyncio.sleep(0.01)\n            assert session.connected\n            fail.set()\n            assert await asyncio.wait_for(task, 5) is None\n            with pytest.raises(STTWebsocketConnectionError):\n                await asyncio.wait_for(session._process_events_task, 5)\n            await session.close()\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAISTTTranscriptionSession._process_websocket_connection",
+      "situation": "Setup succeeds and the server's message stream later ends.",
+      "outcome": "The method stays pending until the stream ends and then returns without stopping the audio-sending task; close() is responsible for that.",
+      "check": "import asyncio\nimport json\nfrom unittest.mock import patch\n\nfrom openai import AsyncOpenAI\n\nfrom agents.voice import StreamedAudioInput, STTModelSettings\nfrom agents.voice.models import openai_stt\n\n\ndef test_returns_at_stream_end_leaving_audio_task():\n    async def main():\n        end = asyncio.Event()\n\n        class WS:\n            async def __aenter__(self):\n                return self\n\n            async def __aexit__(self, *args):\n                return False\n\n            async def __aiter__(self):\n                yield json.dumps({\"type\": \"session.created\"})\n                yield json.dumps({\"type\": \"session.updated\"})\n                await end.wait()\n\n            async def send(self, data):\n                pass\n\n            async def close(self):\n                pass\n\n        session = openai_stt.OpenAISTTTranscriptionSession(\n            StreamedAudioInput(),\n            AsyncOpenAI(api_key=\"sk-test\"),\n            \"gpt-4o-mini-transcribe\",\n            STTModelSettings(),\n            False,\n            False,\n        )\n        with patch.object(openai_stt.websockets, \"connect\", lambda url, **kwargs: WS()):\n            task = asyncio.create_task(session._process_websocket_connection())\n            await asyncio.sleep(0.05)\n            assert session.connected\n            assert not task.done()\n            end.set()\n            await asyncio.wait_for(task, 5)\n            assert not session._stream_audio_task.done()\n            await session.close()\n            assert session._stream_audio_task.done()\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAISTTTranscriptionSession._process_websocket_connection",
+      "situation": "The client's api_key is an async callable.",
+      "outcome": "The key is fetched before the handshake headers are built, so the handshake carries the fresh key.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\nfrom openai import AsyncOpenAI\n\nfrom agents.voice import StreamedAudioInput, STTModelSettings\nfrom agents.voice.models import openai_stt\n\n\ndef test_handshake_uses_refreshed_key():\n    seen = {}\n\n    async def api_key():\n        return \"sk-fresh\"\n\n    def connect(url, **kwargs):\n        seen.update(kwargs[\"additional_headers\"])\n        raise OSError(\"stop\")\n\n    async def main():\n        session = openai_stt.OpenAISTTTranscriptionSession(\n            StreamedAudioInput(),\n            AsyncOpenAI(api_key=api_key),\n            \"gpt-4o-mini-transcribe\",\n            STTModelSettings(),\n            False,\n            False,\n        )\n        with patch.object(openai_stt.websockets, \"connect\", connect):\n            with pytest.raises(OSError):\n                await session._process_websocket_connection()\n        assert seen[\"Authorization\"] == \"Bearer sk-fresh\"\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIRealtimeWebSocketModel.connect",
+      "situation": "The socket opens but sending the initial session update fails.",
+      "outcome": "The socket is closed, the original error is raised, and the same model can connect again.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_setup_failure_cleans_up_and_allows_retry():\n    failure = OSError(\"send failed\")\n\n    class WS:\n        def __init__(self, fail):\n            self.fail = fail\n            self.closed = False\n\n        async def __aiter__(self):\n            await asyncio.Event().wait()\n            yield \"\"\n\n        async def send(self, data):\n            if self.fail:\n                raise failure\n\n        async def close(self):\n            self.closed = True\n\n    sockets = [WS(True), WS(False)]\n    pending = list(sockets)\n\n    async def connect(url, **kwargs):\n        return pending.pop(0)\n\n    async def main():\n        model = OpenAIRealtimeWebSocketModel()\n        with patch(\"websockets.connect\", connect):\n            with pytest.raises(OSError) as info:\n                await model.connect({\"api_key\": \"sk-test\"})\n            assert info.value is failure\n            assert sockets[0].closed\n            await model.connect({\"api_key\": \"sk-test\"})\n            assert not sockets[1].closed\n            await model.close()\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIRealtimeWebSocketModel.connect",
+      "situation": "Called while another connect() is still in progress, or while already connected.",
+      "outcome": "AssertionError is raised without opening a second socket, and the first connection proceeds unaffected.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_overlapping_connect_is_rejected():\n    class WS:\n        closed = False\n\n        async def __aiter__(self):\n            await asyncio.Event().wait()\n            yield \"\"\n\n        async def send(self, data):\n            pass\n\n        async def close(self):\n            self.closed = True\n\n    async def main():\n        release = asyncio.Event()\n        socket = WS()\n        calls = []\n\n        async def connect(url, **kwargs):\n            calls.append(url)\n            await release.wait()\n            return socket\n\n        model = OpenAIRealtimeWebSocketModel()\n        with patch(\"websockets.connect\", connect):\n            first = asyncio.create_task(model.connect({\"api_key\": \"sk-test\"}))\n            await asyncio.sleep(0.01)\n            with pytest.raises(AssertionError):\n                await model.connect({\"api_key\": \"sk-test\"})\n            release.set()\n            await asyncio.wait_for(first, 5)\n            with pytest.raises(AssertionError):\n                await model.connect({\"api_key\": \"sk-test\"})\n            assert len(calls) == 1\n            assert not socket.closed\n            await model.close()\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIRealtimeWebSocketModel.connect",
+      "situation": "A connect() that names a new model_name fails.",
+      "outcome": "model.model keeps its previous value.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_failed_connect_restores_model_name():\n    async def connect(url, **kwargs):\n        raise OSError(\"refused\")\n\n    async def main():\n        model = OpenAIRealtimeWebSocketModel()\n        before = model.model\n        with patch(\"websockets.connect\", connect):\n            with pytest.raises(OSError):\n                await model.connect(\n                    {\n                        \"api_key\": \"sk-test\",\n                        \"initial_model_settings\": {\"model_name\": \"other-model\"},\n                    }\n                )\n        assert model.model == before\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIRealtimeWebSocketModel.connect",
+      "situation": "options include headers.",
+      "outcome": "Those headers are the complete handshake set: no Authorization is added, even if api_key is also given.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_custom_headers_replace_authorization():\n    class WS:\n        async def __aiter__(self):\n            await asyncio.Event().wait()\n            yield \"\"\n\n        async def send(self, data):\n            pass\n\n        async def close(self):\n            pass\n\n    seen = []\n\n    async def connect(url, **kwargs):\n        seen.append(kwargs[\"additional_headers\"])\n        return WS()\n\n    async def main():\n        with patch(\"websockets.connect\", connect):\n            model = OpenAIRealtimeWebSocketModel()\n            await model.connect({\"api_key\": \"sk-test\", \"headers\": {\"api-key\": \"abc\"}})\n            await model.close()\n        assert seen == [{\"api-key\": \"abc\"}]\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "OpenAIRealtimeWebSocketModel.connect",
+      "situation": "options carry a call_id and initial_model_settings also name a model_name.",
+      "outcome": "UserError is raised before any socket is opened.",
+      "check": "import asyncio\nfrom unittest.mock import patch\n\nimport pytest\n\nfrom agents.exceptions import UserError\nfrom agents.realtime.openai_realtime import OpenAIRealtimeWebSocketModel\n\n\ndef test_call_id_with_model_name_is_rejected():\n    calls = []\n\n    async def connect(url, **kwargs):\n        calls.append(url)\n        raise OSError(\"should not connect\")\n\n    async def main():\n        with patch(\"websockets.connect\", connect):\n            with pytest.raises(UserError):\n                await OpenAIRealtimeWebSocketModel().connect(\n                    {\n                        \"api_key\": \"sk-test\",\n                        \"call_id\": \"call_1\",\n                        \"initial_model_settings\": {\"model_name\": \"m\"},\n                    }\n                )\n        assert calls == []\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 106.9
+}

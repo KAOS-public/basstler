@@ -1,0 +1,22 @@
+{
+ "case": "sqlalchemy-6793728",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "CallableColumnDefault._copy",
+     "situation": "A callable default or onupdate is copied, for either value of for_update and for a callable that had to be wrapped.",
+     "before": "A new CallableColumnDefault is returned with the same for_update and the very same stored callable, which is not wrapped a second time.",
+     "after": "This no longer holds: assert <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e3851c0> is <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e385120>; +  where <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e3851c0> = CallableColumnDefault(<function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e3851c0>).arg; +  and   <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e385120> = Call"
+    },
+    {
+     "where": "CallableColumnDefault._copy",
+     "situation": "A Table with callable default and onupdate is copied with to_metadata().",
+     "before": "The new column gets its own default objects bound to it, in the same default and onupdate slots. The originals stay bound to the original column.",
+     "after": "This no longer holds: assert <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f5100275800> is <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f51002751c0>; +  where <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f5100275800> = CallableColumnDefault(<function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f5100275800>).arg; +  and   <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f51002751c0> ="
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "case": "pypdf-8cd1b79",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "_rolling_checksum",
+     "situation": "A binary stream holding any amount of data, including more than one block, read with any non-zero block size.",
+     "before": "Returns the MD5 hex digest of all the data as a str. The block size does not affect the result.",
+     "after": "This no longer holds: ImportError: cannot import name '_rolling_checksum' from 'pypdf._writer' (<work>/trees/pypdf/pypdf/_writer.py)"
+    },
+    {
+     "where": "_rolling_checksum",
+     "situation": "The stream is not at position 0 when passed in.",
+     "before": "Only the bytes from the current position onwards are hashed (no rewind), and the stream is left at its end and still open.",
+     "after": "This no longer holds: ImportError: cannot import name '_rolling_checksum' from 'pypdf._writer' (<work>/trees/pypdf/pypdf/_writer.py)"
+    },
+    {
+     "where": "_rolling_checksum",
+     "situation": "An empty stream, or one already read to its end.",
+     "before": "Returns the MD5 hex digest of empty input and raises nothing.",
+     "after": "This no longer holds: ImportError: cannot import name '_rolling_checksum' from 'pypdf._writer' (<work>/trees/pypdf/pypdf/_writer.py)"
+    },
+    {
+     "where": "PdfWriter._compute_document_identifier",
+     "situation": "A non-incremental writer, encrypted with RC4 or not, with no pending links.",
+     "before": "The identifier is the 32-character hex MD5, as ASCII bytes rather than a raw 16-byte digest, of exactly what write() puts before the xref table: the header and objects, encrypted if encryption is on.",
+     "after": "This no longer holds: AttributeError: 'PdfWriter' object has no attribute '_compute_document_identifier'"
+    },
+    {
+     "where": "PdfWriter._compute_document_identifier",
+     "situation": "Unencrypted writers with the same content, whatever /ID they already carry, compared with one whose content differs.",
+     "before": "Same content gives the same identifier, because the existing /ID is not hashed and nothing time-based or random is. A content change such as new metadata gives a different one.",
+     "after": "This no longer holds: AttributeError: 'PdfWriter' object has no attribute '_compute_document_identifier'"
+    },
+    {
+     "where": "PdfWriter._compute_document_identifier",
+     "situation": "Called on a writer, including an encrypted one.",
+     "before": "The writer is left as it was: no /ID is set and its objects are not encrypted in place, so a later write() produces the same bytes as before the call.",
+     "after": "This no longer holds: AttributeError: 'PdfWriter' object has no attribute '_compute_document_identifier'"
+    },
+    {
+     "where": "PdfWriter.generate_file_identifiers",
+     "situation": "The writer has no /ID yet.",
+     "before": "The written trailer gets an /ID of two identical identifiers.",
+     "after": "This no longer holds: AssertionError: assert 16 == 32; +  where 16 = len(b'\\x8f\\xbfW\\xaeEm\\x9a\\xce\\x07\\x85\\x1b\\x1bNl\\xb3m'); +    where b'\\x8f\\xbfW\\xaeEm\\x9a\\xce\\x07\\x85\\x1b\\x1bNl\\xb3m' = '\u2018\u00bfW\u00aeEm\u0131\u00ce\\x07\u2013\u02d9\u02d9Nl\u00b3m'.original_bytes"
+    },
+    {
+     "where": "PdfWriter.generate_file_identifiers",
+     "situation": "Called repeatedly on an unencrypted writer whose content does not change.",
+     "before": "The /ID written after the second and later calls is the same as after the first.",
+     "after": "This no longer holds: AssertionError: assert [b'\\xac\\x95\\x...xf2\\xc6\\xd7@'] == [b'\\xac\\x95\\x...fS\\xf3\\xd2Z<']; ; At index 1 diff: b'\\x80\\x89U\\xbb\\xe0H\\xfb\\x9e\\x17\\r\\xfdZ\\xf2\\xc6\\xd7@' != b'\\xac\\x95\\x80u\\xffM.\\x03b\\xd6\\x7fS\\xf3\\xd2Z<'; Use -v to get more diff"
+    }
+   ]
+  }
+ }
+}

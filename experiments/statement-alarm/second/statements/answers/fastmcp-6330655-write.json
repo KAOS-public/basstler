@@ -1,0 +1,379 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 15,
+  "duration_ms": 74603,
+  "duration_api_ms": 74366,
+  "total_cost_usd": 0.3726807,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 55063,
+   "cache_read_input_tokens": 246707,
+   "output_tokens": 12773,
+   "output_tokens_details": {
+    "thinking_tokens": 4128
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 55063,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9104,
+     "cache_read_input_tokens": 58646,
+     "cache_creation_input_tokens": 1409,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1409
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"create_sse_app\",\"situation\":\"An auth provider is passed and requests arrive without a token, both on the transport paths and on a custom route.\",\"outcome\":\"GET on sse_path and POST on message_path are answered 401. Custom routes are not protected by this and still respond.\",\"check\":\"from starlette.responses import PlainTextResponse\\nfrom starlette.routing import Route\\nfrom starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\\nfrom fastmcp.server.http import create_sse_app\\n\\n\\ndef test_auth_guards_transport_only():\\n    async def ok(request):\\n        return PlainTextResponse(\\\"ok\\\")\\n\\n    app = create_sse_app(\\n        FastMCP(\\\"s\\\"),\\n        message_path=\\\"/messages/\\\",\\n        sse_path=\\\"/sse\\\",\\n        auth=StaticTokenVerifier(tokens={\\\"t\\\": {\\\"client_id\\\": \\\"c\\\", \\\"scopes\\\": []}}),\\n        routes=[Route(\\\"/open\\\", ok)],\\n    )\\n    client = TestClient(app)\\n    assert client.get(\\\"/sse\\\").status_code == 401\\n    assert client.post(\\\"/messages/\\\").status_code == 401\\n    assert client.get(\\\"/open\\\").status_code == 200\\n\",\"why_no_check\":\"\"},{\"function\":\"create_sse_app\",\"situation\":\"A custom route, whether passed in routes or registered with server.custom_route, uses the same path as the SSE endpoint.\",\"outcome\":\"The transport endpoint takes precedence for GET, so the custom handler cannot replace it or bypass its auth.\",\"check\":\"from starlette.responses import PlainTextResponse\\nfrom starlette.routing import Route\\nfrom starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\\nfrom fastmcp.server.http import create_sse_app\\n\\n\\ndef test_custom_route_cannot_shadow_sse():\\n    async def shadow(request):\\n        return PlainTextResponse(\\\"shadow\\\")\\n\\n    server = FastMCP(\\\"s\\\")\\n    server.custom_route(\\\"/sse\\\", methods=[\\\"GET\\\"])(shadow)\\n    app = create_sse_app(\\n        server,\\n        message_path=\\\"/messages/\\\",\\n        sse_path=\\\"/sse\\\",\\n        auth=StaticTokenVerifier(tokens={\\\"t\\\": {\\\"client_id\\\": \\\"c\\\", \\\"scopes\\\": []}}),\\n        routes=[Route(\\\"/sse\\\", shadow)],\\n    )\\n    assert TestClient(app).get(\\\"/sse\\\").status_code == 401\\n\",\"why_no_check\":\"\"},{\"function\":\"create_sse_app\",\"situation\":\"The returned app's lifespan is entered and then exited.\",\"outcome\":\"The server's lifespan is started on entry and torn down on exit. Creating the app alone does not start it.\",\"check\":\"from contextlib import asynccontextmanager\\n\\nfrom starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.http import create_sse_app\\n\\n\\ndef test_sse_app_drives_server_lifespan():\\n    events = []\\n\\n    @asynccontextmanager\\n    async def lifespan(server):\\n        events.append(\\\"start\\\")\\n        try:\\n            yield {}\\n        finally:\\n            events.append(\\\"stop\\\")\\n\\n    app = create_sse_app(\\n        FastMCP(\\\"s\\\", lifespan=lifespan), message_path=\\\"/messages/\\\", sse_path=\\\"/sse\\\"\\n    )\\n    assert events == []\\n    with TestClient(app):\\n        assert events == [\\\"start\\\"]\\n    assert events == [\\\"start\\\", \\\"stop\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"create_sse_app\",\"situation\":\"The caller passes its own routes and middleware lists, possibly reusing them for several apps.\",\"outcome\":\"Neither list is modified; transport, auth and request-context entries are not appended to them.\",\"check\":\"from starlette.middleware import Middleware\\nfrom starlette.middleware.gzip import GZipMiddleware\\nfrom starlette.responses import PlainTextResponse\\nfrom starlette.routing import Route\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\\nfrom fastmcp.server.http import create_sse_app\\n\\n\\ndef test_caller_lists_untouched():\\n    async def ok(request):\\n        return PlainTextResponse(\\\"ok\\\")\\n\\n    routes = [Route(\\\"/x\\\", ok)]\\n    middleware = [Middleware(GZipMiddleware)]\\n    routes_before, middleware_before = list(routes), list(middleware)\\n    server = FastMCP(\\\"s\\\")\\n    auth = StaticTokenVerifier(tokens={\\\"t\\\": {\\\"client_id\\\": \\\"c\\\", \\\"scopes\\\": []}})\\n    for _ in range(2):\\n        create_sse_app(\\n            server,\\n            message_path=\\\"/messages/\\\",\\n            sse_path=\\\"/sse\\\",\\n            auth=auth,\\n            routes=routes,\\n            middleware=middleware,\\n        )\\n    assert routes == routes_before\\n    assert middleware == middleware_before\\n\",\"why_no_check\":\"\"},{\"function\":\"create_sse_app\",\"situation\":\"A custom route handler on the returned app asks FastMCP for the current HTTP request.\",\"outcome\":\"get_http_request() returns the request being handled, because the request-context middleware covers every route.\",\"check\":\"from starlette.responses import PlainTextResponse\\nfrom starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.dependencies import get_http_request\\nfrom fastmcp.server.http import create_sse_app\\n\\n\\ndef test_request_context_available_in_custom_route():\\n    server = FastMCP(\\\"s\\\")\\n\\n    @server.custom_route(\\\"/who\\\", methods=[\\\"GET\\\"])\\n    async def who(request):\\n        return PlainTextResponse(get_http_request().url.path)\\n\\n    app = create_sse_app(server, message_path=\\\"/messages/\\\", sse_path=\\\"/sse\\\")\\n    assert TestClient(app).get(\\\"/who\\\").text == \\\"/who\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"TransportMixin.http_app\",\"situation\":\"Host/origin protection is set in fastmcp.settings and the caller passes either nothing or an explicit False.\",\"outcome\":\"None falls back to the setting as it is when http_app is called. An explicit False overrides a True setting.\",\"check\":\"from starlette.responses import PlainTextResponse\\nfrom starlette.testclient import TestClient\\n\\nimport fastmcp\\nfrom fastmcp import FastMCP\\n\\n\\ndef test_explicit_false_overrides_setting(monkeypatch):\\n    server = FastMCP(\\\"s\\\")\\n\\n    @server.custom_route(\\\"/x\\\", methods=[\\\"GET\\\"])\\n    async def x(request):\\n        return PlainTextResponse(\\\"ok\\\")\\n\\n    monkeypatch.setattr(fastmcp.settings, \\\"http_host_origin_protection\\\", True)\\n    monkeypatch.setattr(fastmcp.settings, \\\"http_allowed_hosts\\\", None)\\n    default_app = server.http_app()\\n    off_app = server.http_app(host_origin_protection=False)\\n    monkeypatch.setattr(fastmcp.settings, \\\"http_host_origin_protection\\\", False)\\n    headers = {\\\"host\\\": \\\"evil.example\\\"}\\n    assert TestClient(default_app).get(\\\"/x\\\", headers=headers).status_code == 421\\n    assert TestClient(off_app).get(\\\"/x\\\", headers=headers).status_code == 200\\n\",\"why_no_check\":\"\"},{\"function\":\"TransportMixin.http_app\",\"situation\":\"transport=\\\"sse\\\" is combined with streamable-HTTP options such as host_origin_protection=True or stateless_http=True.\",\"outcome\":\"The options are silently ignored: no error is raised and no Host/Origin guard is installed, so an untrusted Host is accepted.\",\"check\":\"from starlette.responses import PlainTextResponse\\nfrom starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\n\\n\\ndef test_sse_ignores_streamable_options():\\n    server = FastMCP(\\\"s\\\")\\n\\n    @server.custom_route(\\\"/x\\\", methods=[\\\"GET\\\"])\\n    async def x(request):\\n        return PlainTextResponse(\\\"ok\\\")\\n\\n    app = server.http_app(\\n        transport=\\\"sse\\\",\\n        host_origin_protection=True,\\n        stateless_http=True,\\n        json_response=True,\\n    )\\n    response = TestClient(app).get(\\n        \\\"/x\\\", headers={\\\"host\\\": \\\"evil.example\\\", \\\"origin\\\": \\\"https://evil.example\\\"}\\n    )\\n    assert response.status_code == 200\\n\",\"why_no_check\":\"\"},{\"function\":\"TransportMixin.http_app\",\"situation\":\"The server was constructed with auth, and an app is built for either transport.\",\"outcome\":\"The server's auth provider is applied: an unauthenticated request to the MCP endpoint gets 401.\",\"check\":\"from starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\\n\\n\\ndef test_server_auth_applies_to_both_transports():\\n    auth = StaticTokenVerifier(tokens={\\\"t\\\": {\\\"client_id\\\": \\\"c\\\", \\\"scopes\\\": []}})\\n    server = FastMCP(\\\"s\\\", auth=auth)\\n    http = server.http_app(path=\\\"/mcp\\\", transport=\\\"http\\\")\\n    sse = server.http_app(path=\\\"/sse\\\", transport=\\\"sse\\\")\\n    assert TestClient(http).post(\\\"/mcp\\\").status_code == 401\\n    assert TestClient(sse).get(\\\"/sse\\\").status_code == 401\\n\",\"why_no_check\":\"\"},{\"function\":\"TransportMixin.http_app\",\"situation\":\"A mounted child server has its own custom routes, and one path collides with a parent route.\",\"outcome\":\"The child's routes are served by the parent app, and on a collision the parent's handler wins.\",\"check\":\"from starlette.responses import PlainTextResponse\\nfrom starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\n\\n\\ndef test_mounted_custom_routes():\\n    parent, child = FastMCP(\\\"p\\\"), FastMCP(\\\"c\\\")\\n\\n    @child.custom_route(\\\"/child\\\", methods=[\\\"GET\\\"])\\n    async def only_child(request):\\n        return PlainTextResponse(\\\"child\\\")\\n\\n    @child.custom_route(\\\"/both\\\", methods=[\\\"GET\\\"])\\n    async def child_both(request):\\n        return PlainTextResponse(\\\"child\\\")\\n\\n    @parent.custom_route(\\\"/both\\\", methods=[\\\"GET\\\"])\\n    async def parent_both(request):\\n        return PlainTextResponse(\\\"parent\\\")\\n\\n    parent.mount(child)\\n    client = TestClient(parent.http_app())\\n    assert client.get(\\\"/child\\\").text == \\\"child\\\"\\n    assert client.get(\\\"/both\\\").text == \\\"parent\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"TransportMixin.http_app\",\"situation\":\"path is omitted or given, for each transport.\",\"outcome\":\"app.state.path holds the endpoint path actually used (the given one, else the setting for that transport). run_http_async relies on this for the URL it logs.\",\"check\":\"import fastmcp\\nfrom fastmcp import FastMCP\\n\\n\\ndef test_state_path_is_resolved_endpoint(monkeypatch):\\n    monkeypatch.setattr(fastmcp.settings, \\\"streamable_http_path\\\", \\\"/s-http\\\")\\n    monkeypatch.setattr(fastmcp.settings, \\\"sse_path\\\", \\\"/s-sse\\\")\\n    server = FastMCP(\\\"s\\\")\\n    assert server.http_app().state.path == \\\"/s-http\\\"\\n    assert server.http_app(transport=\\\"sse\\\").state.path == \\\"/s-sse\\\"\\n    assert server.http_app(path=\\\"/given\\\").state.path == \\\"/given\\\"\\n    assert server.http_app(path=\\\"/given\\\", transport=\\\"sse\\\").state.path == \\\"/given\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"create_streamable_http_app\",\"situation\":\"An auth provider is passed and requests arrive without a token.\",\"outcome\":\"GET, POST and DELETE on the MCP path get 401, while custom routes remain reachable without authentication.\",\"check\":\"from starlette.responses import PlainTextResponse\\nfrom starlette.routing import Route\\nfrom starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\\nfrom fastmcp.server.http import create_streamable_http_app\\n\\n\\ndef test_auth_guards_mcp_path_only():\\n    async def ok(request):\\n        return PlainTextResponse(\\\"ok\\\")\\n\\n    app = create_streamable_http_app(\\n        FastMCP(\\\"s\\\"),\\n        \\\"/mcp\\\",\\n        auth=StaticTokenVerifier(tokens={\\\"t\\\": {\\\"client_id\\\": \\\"c\\\", \\\"scopes\\\": []}}),\\n        routes=[Route(\\\"/open\\\", ok)],\\n    )\\n    client = TestClient(app)\\n    for method in (\\\"GET\\\", \\\"POST\\\", \\\"DELETE\\\"):\\n        assert client.request(method, \\\"/mcp\\\").status_code == 401\\n    assert client.get(\\\"/open\\\").status_code == 200\\n\",\"why_no_check\":\"\"},{\"function\":\"create_streamable_http_app\",\"situation\":\"Host/origin protection is on and a request with an untrusted Host targets any route, including a custom one.\",\"outcome\":\"It is answered 421 before the caller's middleware or the route handler runs.\",\"check\":\"from starlette.middleware import Middleware\\nfrom starlette.responses import PlainTextResponse\\nfrom starlette.routing import Route\\nfrom starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.http import create_streamable_http_app\\n\\n\\ndef test_guard_runs_before_caller_middleware():\\n    seen = []\\n\\n    class Record:\\n        def __init__(self, app):\\n            self.app = app\\n\\n        async def __call__(self, scope, receive, send):\\n            if scope[\\\"type\\\"] == \\\"http\\\":\\n                seen.append(\\\"middleware\\\")\\n            await self.app(scope, receive, send)\\n\\n    async def handler(request):\\n        seen.append(\\\"handler\\\")\\n        return PlainTextResponse(\\\"ok\\\")\\n\\n    app = create_streamable_http_app(\\n        FastMCP(\\\"s\\\"),\\n        \\\"/mcp\\\",\\n        routes=[Route(\\\"/x\\\", handler)],\\n        middleware=[Middleware(Record)],\\n        host_origin_protection=True,\\n    )\\n    response = TestClient(app).get(\\\"/x\\\", headers={\\\"host\\\": \\\"evil.example\\\"})\\n    assert response.status_code == 421\\n    assert seen == []\\n\",\"why_no_check\":\"\"},{\"function\":\"create_streamable_http_app\",\"situation\":\"A request reaches the MCP path although the app's lifespan was never run, for example when a parent app did not pass it on.\",\"outcome\":\"A RuntimeError is raised that tells the user to set lifespan=mcp_app.lifespan.\",\"check\":\"import pytest\\nfrom starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.http import create_streamable_http_app\\n\\n\\ndef test_missing_lifespan_error():\\n    app = create_streamable_http_app(FastMCP(\\\"s\\\"), \\\"/mcp\\\")\\n    with pytest.raises(RuntimeError, match=\\\"lifespan=mcp_app.lifespan\\\"):\\n        TestClient(app).post(\\\"/mcp\\\", json={})\\n\",\"why_no_check\":\"\"},{\"function\":\"create_streamable_http_app\",\"situation\":\"The same app object has its lifespan run, shut down, and run again.\",\"outcome\":\"It serves new sessions in each cycle, because every lifespan run gets a fresh session manager.\",\"check\":\"from starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.http import create_streamable_http_app\\n\\n\\ndef test_app_lifespan_can_restart():\\n    app = create_streamable_http_app(FastMCP(\\\"s\\\"), \\\"/mcp\\\")\\n    body = {\\n        \\\"jsonrpc\\\": \\\"2.0\\\",\\n        \\\"id\\\": 1,\\n        \\\"method\\\": \\\"initialize\\\",\\n        \\\"params\\\": {\\n            \\\"protocolVersion\\\": \\\"2024-11-05\\\",\\n            \\\"capabilities\\\": {},\\n            \\\"clientInfo\\\": {\\\"name\\\": \\\"c\\\", \\\"version\\\": \\\"1\\\"},\\n        },\\n    }\\n    headers = {\\\"accept\\\": \\\"application/json, text/event-stream\\\"}\\n    for _ in range(2):\\n        with TestClient(app, base_url=\\\"http://127.0.0.1\\\") as client:\\n            response = client.post(\\\"/mcp\\\", json=body, headers=headers)\\n            assert response.status_code == 200\\n            assert \\\"mcp-session-id\\\" in response.headers\\n\",\"why_no_check\":\"\"},{\"function\":\"create_streamable_http_app\",\"situation\":\"stateless_http=True.\",\"outcome\":\"GET on the MCP path is refused with 405, and initialization over POST succeeds without issuing a session id.\",\"check\":\"from starlette.testclient import TestClient\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.http import create_streamable_http_app\\n\\n\\ndef test_stateless_has_no_get_or_session():\\n    app = create_streamable_http_app(FastMCP(\\\"s\\\"), \\\"/mcp\\\", stateless_http=True)\\n    body = {\\n        \\\"jsonrpc\\\": \\\"2.0\\\",\\n        \\\"id\\\": 1,\\n        \\\"method\\\": \\\"initialize\\\",\\n        \\\"params\\\": {\\n            \\\"protocolVersion\\\": \\\"2024-11-05\\\",\\n            \\\"capabilities\\\": {},\\n            \\\"clientInfo\\\": {\\\"name\\\": \\\"c\\\", \\\"version\\\": \\\"1\\\"},\\n        },\\n    }\\n    headers = {\\\"accept\\\": \\\"application/json, text/event-stream\\\"}\\n    with TestClient(app, base_url=\\\"http://127.0.0.1\\\") as client:\\n        assert client.get(\\\"/mcp\\\").status_code == 405\\n        response = client.post(\\\"/mcp\\\", json=body, headers=headers)\\n        assert response.status_code == 200\\n        assert \\\"mcp-session-id\\\" not in response.headers\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "create_sse_app",
+     "situation": "An auth provider is passed and requests arrive without a token, both on the transport paths and on a custom route.",
+     "outcome": "GET on sse_path and POST on message_path are answered 401. Custom routes are not protected by this and still respond.",
+     "check": "from starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\nfrom fastmcp.server.http import create_sse_app\n\n\ndef test_auth_guards_transport_only():\n    async def ok(request):\n        return PlainTextResponse(\"ok\")\n\n    app = create_sse_app(\n        FastMCP(\"s\"),\n        message_path=\"/messages/\",\n        sse_path=\"/sse\",\n        auth=StaticTokenVerifier(tokens={\"t\": {\"client_id\": \"c\", \"scopes\": []}}),\n        routes=[Route(\"/open\", ok)],\n    )\n    client = TestClient(app)\n    assert client.get(\"/sse\").status_code == 401\n    assert client.post(\"/messages/\").status_code == 401\n    assert client.get(\"/open\").status_code == 200\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "create_sse_app",
+     "situation": "A custom route, whether passed in routes or registered with server.custom_route, uses the same path as the SSE endpoint.",
+     "outcome": "The transport endpoint takes precedence for GET, so the custom handler cannot replace it or bypass its auth.",
+     "check": "from starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\nfrom fastmcp.server.http import create_sse_app\n\n\ndef test_custom_route_cannot_shadow_sse():\n    async def shadow(request):\n        return PlainTextResponse(\"shadow\")\n\n    server = FastMCP(\"s\")\n    server.custom_route(\"/sse\", methods=[\"GET\"])(shadow)\n    app = create_sse_app(\n        server,\n        message_path=\"/messages/\",\n        sse_path=\"/sse\",\n        auth=StaticTokenVerifier(tokens={\"t\": {\"client_id\": \"c\", \"scopes\": []}}),\n        routes=[Route(\"/sse\", shadow)],\n    )\n    assert TestClient(app).get(\"/sse\").status_code == 401\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "create_sse_app",
+     "situation": "The returned app's lifespan is entered and then exited.",
+     "outcome": "The server's lifespan is started on entry and torn down on exit. Creating the app alone does not start it.",
+     "check": "from contextlib import asynccontextmanager\n\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.http import create_sse_app\n\n\ndef test_sse_app_drives_server_lifespan():\n    events = []\n\n    @asynccontextmanager\n    async def lifespan(server):\n        events.append(\"start\")\n        try:\n            yield {}\n        finally:\n            events.append(\"stop\")\n\n    app = create_sse_app(\n        FastMCP(\"s\", lifespan=lifespan), message_path=\"/messages/\", sse_path=\"/sse\"\n    )\n    assert events == []\n    with TestClient(app):\n        assert events == [\"start\"]\n    assert events == [\"start\", \"stop\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "create_sse_app",
+     "situation": "The caller passes its own routes and middleware lists, possibly reusing them for several apps.",
+     "outcome": "Neither list is modified; transport, auth and request-context entries are not appended to them.",
+     "check": "from starlette.middleware import Middleware\nfrom starlette.middleware.gzip import GZipMiddleware\nfrom starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\nfrom fastmcp.server.http import create_sse_app\n\n\ndef test_caller_lists_untouched():\n    async def ok(request):\n        return PlainTextResponse(\"ok\")\n\n    routes = [Route(\"/x\", ok)]\n    middleware = [Middleware(GZipMiddleware)]\n    routes_before, middleware_before = list(routes), list(middleware)\n    server = FastMCP(\"s\")\n    auth = StaticTokenVerifier(tokens={\"t\": {\"client_id\": \"c\", \"scopes\": []}})\n    for _ in range(2):\n        create_sse_app(\n            server,\n            message_path=\"/messages/\",\n            sse_path=\"/sse\",\n            auth=auth,\n            routes=routes,\n            middleware=middleware,\n        )\n    assert routes == routes_before\n    assert middleware == middleware_before\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "create_sse_app",
+     "situation": "A custom route handler on the returned app asks FastMCP for the current HTTP request.",
+     "outcome": "get_http_request() returns the request being handled, because the request-context middleware covers every route.",
+     "check": "from starlette.responses import PlainTextResponse\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.dependencies import get_http_request\nfrom fastmcp.server.http import create_sse_app\n\n\ndef test_request_context_available_in_custom_route():\n    server = FastMCP(\"s\")\n\n    @server.custom_route(\"/who\", methods=[\"GET\"])\n    async def who(request):\n        return PlainTextResponse(get_http_request().url.path)\n\n    app = create_sse_app(server, message_path=\"/messages/\", sse_path=\"/sse\")\n    assert TestClient(app).get(\"/who\").text == \"/who\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TransportMixin.http_app",
+     "situation": "Host/origin protection is set in fastmcp.settings and the caller passes either nothing or an explicit False.",
+     "outcome": "None falls back to the setting as it is when http_app is called. An explicit False overrides a True setting.",
+     "check": "from starlette.responses import PlainTextResponse\nfrom starlette.testclient import TestClient\n\nimport fastmcp\nfrom fastmcp import FastMCP\n\n\ndef test_explicit_false_overrides_setting(monkeypatch):\n    server = FastMCP(\"s\")\n\n    @server.custom_route(\"/x\", methods=[\"GET\"])\n    async def x(request):\n        return PlainTextResponse(\"ok\")\n\n    monkeypatch.setattr(fastmcp.settings, \"http_host_origin_protection\", True)\n    monkeypatch.setattr(fastmcp.settings, \"http_allowed_hosts\", None)\n    default_app = server.http_app()\n    off_app = server.http_app(host_origin_protection=False)\n    monkeypatch.setattr(fastmcp.settings, \"http_host_origin_protection\", False)\n    headers = {\"host\": \"evil.example\"}\n    assert TestClient(default_app).get(\"/x\", headers=headers).status_code == 421\n    assert TestClient(off_app).get(\"/x\", headers=headers).status_code == 200\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TransportMixin.http_app",
+     "situation": "transport=\"sse\" is combined with streamable-HTTP options such as host_origin_protection=True or stateless_http=True.",
+     "outcome": "The options are silently ignored: no error is raised and no Host/Origin guard is installed, so an untrusted Host is accepted.",
+     "check": "from starlette.responses import PlainTextResponse\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\n\n\ndef test_sse_ignores_streamable_options():\n    server = FastMCP(\"s\")\n\n    @server.custom_route(\"/x\", methods=[\"GET\"])\n    async def x(request):\n        return PlainTextResponse(\"ok\")\n\n    app = server.http_app(\n        transport=\"sse\",\n        host_origin_protection=True,\n        stateless_http=True,\n        json_response=True,\n    )\n    response = TestClient(app).get(\n        \"/x\", headers={\"host\": \"evil.example\", \"origin\": \"https://evil.example\"}\n    )\n    assert response.status_code == 200\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TransportMixin.http_app",
+     "situation": "The server was constructed with auth, and an app is built for either transport.",
+     "outcome": "The server's auth provider is applied: an unauthenticated request to the MCP endpoint gets 401.",
+     "check": "from starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\n\n\ndef test_server_auth_applies_to_both_transports():\n    auth = StaticTokenVerifier(tokens={\"t\": {\"client_id\": \"c\", \"scopes\": []}})\n    server = FastMCP(\"s\", auth=auth)\n    http = server.http_app(path=\"/mcp\", transport=\"http\")\n    sse = server.http_app(path=\"/sse\", transport=\"sse\")\n    assert TestClient(http).post(\"/mcp\").status_code == 401\n    assert TestClient(sse).get(\"/sse\").status_code == 401\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TransportMixin.http_app",
+     "situation": "A mounted child server has its own custom routes, and one path collides with a parent route.",
+     "outcome": "The child's routes are served by the parent app, and on a collision the parent's handler wins.",
+     "check": "from starlette.responses import PlainTextResponse\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\n\n\ndef test_mounted_custom_routes():\n    parent, child = FastMCP(\"p\"), FastMCP(\"c\")\n\n    @child.custom_route(\"/child\", methods=[\"GET\"])\n    async def only_child(request):\n        return PlainTextResponse(\"child\")\n\n    @child.custom_route(\"/both\", methods=[\"GET\"])\n    async def child_both(request):\n        return PlainTextResponse(\"child\")\n\n    @parent.custom_route(\"/both\", methods=[\"GET\"])\n    async def parent_both(request):\n        return PlainTextResponse(\"parent\")\n\n    parent.mount(child)\n    client = TestClient(parent.http_app())\n    assert client.get(\"/child\").text == \"child\"\n    assert client.get(\"/both\").text == \"parent\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "TransportMixin.http_app",
+     "situation": "path is omitted or given, for each transport.",
+     "outcome": "app.state.path holds the endpoint path actually used (the given one, else the setting for that transport). run_http_async relies on this for the URL it logs.",
+     "check": "import fastmcp\nfrom fastmcp import FastMCP\n\n\ndef test_state_path_is_resolved_endpoint(monkeypatch):\n    monkeypatch.setattr(fastmcp.settings, \"streamable_http_path\", \"/s-http\")\n    monkeypatch.setattr(fastmcp.settings, \"sse_path\", \"/s-sse\")\n    server = FastMCP(\"s\")\n    assert server.http_app().state.path == \"/s-http\"\n    assert server.http_app(transport=\"sse\").state.path == \"/s-sse\"\n    assert server.http_app(path=\"/given\").state.path == \"/given\"\n    assert server.http_app(path=\"/given\", transport=\"sse\").state.path == \"/given\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "create_streamable_http_app",
+     "situation": "An auth provider is passed and requests arrive without a token.",
+     "outcome": "GET, POST and DELETE on the MCP path get 401, while custom routes remain reachable without authentication.",
+     "check": "from starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\nfrom fastmcp.server.http import create_streamable_http_app\n\n\ndef test_auth_guards_mcp_path_only():\n    async def ok(request):\n        return PlainTextResponse(\"ok\")\n\n    app = create_streamable_http_app(\n        FastMCP(\"s\"),\n        \"/mcp\",\n        auth=StaticTokenVerifier(tokens={\"t\": {\"client_id\": \"c\", \"scopes\": []}}),\n        routes=[Route(\"/open\", ok)],\n    )\n    client = TestClient(app)\n    for method in (\"GET\", \"POST\", \"DELETE\"):\n        assert client.request(method, \"/mcp\").status_code == 401\n    assert client.get(\"/open\").status_code == 200\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "create_streamable_http_app",
+     "situation": "Host/origin protection is on and a request with an untrusted Host targets any route, including a custom one.",
+     "outcome": "It is answered 421 before the caller's middleware or the route handler runs.",
+     "check": "from starlette.middleware import Middleware\nfrom starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.http import create_streamable_http_app\n\n\ndef test_guard_runs_before_caller_middleware():\n    seen = []\n\n    class Record:\n        def __init__(self, app):\n            self.app = app\n\n        async def __call__(self, scope, receive, send):\n            if scope[\"type\"] == \"http\":\n                seen.append(\"middleware\")\n            await self.app(scope, receive, send)\n\n    async def handler(request):\n        seen.append(\"handler\")\n        return PlainTextResponse(\"ok\")\n\n    app = create_streamable_http_app(\n        FastMCP(\"s\"),\n        \"/mcp\",\n        routes=[Route(\"/x\", handler)],\n        middleware=[Middleware(Record)],\n        host_origin_protection=True,\n    )\n    response = TestClient(app).get(\"/x\", headers={\"host\": \"evil.example\"})\n    assert response.status_code == 421\n    assert seen == []\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "create_streamable_http_app",
+     "situation": "A request reaches the MCP path although the app's lifespan was never run, for example when a parent app did not pass it on.",
+     "outcome": "A RuntimeError is raised that tells the user to set lifespan=mcp_app.lifespan.",
+     "check": "import pytest\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.http import create_streamable_http_app\n\n\ndef test_missing_lifespan_error():\n    app = create_streamable_http_app(FastMCP(\"s\"), \"/mcp\")\n    with pytest.raises(RuntimeError, match=\"lifespan=mcp_app.lifespan\"):\n        TestClient(app).post(\"/mcp\", json={})\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "create_streamable_http_app",
+     "situation": "The same app object has its lifespan run, shut down, and run again.",
+     "outcome": "It serves new sessions in each cycle, because every lifespan run gets a fresh session manager.",
+     "check": "from starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.http import create_streamable_http_app\n\n\ndef test_app_lifespan_can_restart():\n    app = create_streamable_http_app(FastMCP(\"s\"), \"/mcp\")\n    body = {\n        \"jsonrpc\": \"2.0\",\n        \"id\": 1,\n        \"method\": \"initialize\",\n        \"params\": {\n            \"protocolVersion\": \"2024-11-05\",\n            \"capabilities\": {},\n            \"clientInfo\": {\"name\": \"c\", \"version\": \"1\"},\n        },\n    }\n    headers = {\"accept\": \"application/json, text/event-stream\"}\n    for _ in range(2):\n        with TestClient(app, base_url=\"http://127.0.0.1\") as client:\n            response = client.post(\"/mcp\", json=body, headers=headers)\n            assert response.status_code == 200\n            assert \"mcp-session-id\" in response.headers\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "create_streamable_http_app",
+     "situation": "stateless_http=True.",
+     "outcome": "GET on the MCP path is refused with 405, and initialization over POST succeeds without issuing a session id.",
+     "check": "from starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.http import create_streamable_http_app\n\n\ndef test_stateless_has_no_get_or_session():\n    app = create_streamable_http_app(FastMCP(\"s\"), \"/mcp\", stateless_http=True)\n    body = {\n        \"jsonrpc\": \"2.0\",\n        \"id\": 1,\n        \"method\": \"initialize\",\n        \"params\": {\n            \"protocolVersion\": \"2024-11-05\",\n            \"capabilities\": {},\n            \"clientInfo\": {\"name\": \"c\", \"version\": \"1\"},\n        },\n    }\n    headers = {\"accept\": \"application/json, text/event-stream\"}\n    with TestClient(app, base_url=\"http://127.0.0.1\") as client:\n        assert client.get(\"/mcp\").status_code == 405\n        response = client.post(\"/mcp\", json=body, headers=headers)\n        assert response.status_code == 200\n        assert \"mcp-session-id\" not in response.headers\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Glob",
+    "tool_use_id": "toolu_012uwhCwqFySwXXZMejGHJQr",
+    "tool_input": {
+     "pattern": "**/mcp/server/{sse,streamable_http,streamable_http_manager,transport_security}.py",
+     "path": "/"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/http.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/mixins/transport.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "create_sse_app|create_streamable_http_app|http_app\\(",
+    "output_mode": "content",
+    "glob": "*.py",
+    "head_limit": 150
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def get_middleware|def get_routes|def _get_resource_url|def challenge_scopes",
+    "path": "<folder>/fastmcp_slim/fastmcp/server/auth/auth.py",
+    "output_mode": "content",
+    "-A": 45
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "http_session_idle_timeout|http_host_origin_protection|http_allowed|streamable_http_path|sse_path|message_path|stateless_http|json_response",
+    "path": "<folder>/fastmcp_slim/fastmcp/settings.py",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/server/http/test_http_auth_middleware.py",
+    "limit": 480
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _lifespan_manager|def _lifespan_proxy",
+    "path": "<folder>/fastmcp_slim/fastmcp/server",
+    "output_mode": "content",
+    "-A": 60
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/site-packages/mcp/server/{sse,streamable_http,streamable_http_manager,transport_security}.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "path": "/",
+    "pattern": "**/mcp/server/{sse,streamable_http,streamable_http_manager,transport_security}.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "session_idle_timeout|not supported in stateless|status_code == 405|Task group|lifespan=mcp_app|/messages",
+    "path": "<folder>/tests",
+    "output_mode": "content",
+    "-C": 5,
+    "head_limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/server/http/test_http_middleware.py",
+    "offset": 110
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class StaticTokenVerifier",
+    "path": "<folder>/fastmcp_slim/fastmcp/server/auth",
+    "output_mode": "content",
+    "-A": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/server/http/test_session_idle_timeout.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "create_sse_app",
+      "situation": "An auth provider is passed and requests arrive without a token, both on the transport paths and on a custom route.",
+      "outcome": "GET on sse_path and POST on message_path are answered 401. Custom routes are not protected by this and still respond.",
+      "check": "from starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\nfrom fastmcp.server.http import create_sse_app\n\n\ndef test_auth_guards_transport_only():\n    async def ok(request):\n        return PlainTextResponse(\"ok\")\n\n    app = create_sse_app(\n        FastMCP(\"s\"),\n        message_path=\"/messages/\",\n        sse_path=\"/sse\",\n        auth=StaticTokenVerifier(tokens={\"t\": {\"client_id\": \"c\", \"scopes\": []}}),\n        routes=[Route(\"/open\", ok)],\n    )\n    client = TestClient(app)\n    assert client.get(\"/sse\").status_code == 401\n    assert client.post(\"/messages/\").status_code == 401\n    assert client.get(\"/open\").status_code == 200\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "create_sse_app",
+      "situation": "A custom route, whether passed in routes or registered with server.custom_route, uses the same path as the SSE endpoint.",
+      "outcome": "The transport endpoint takes precedence for GET, so the custom handler cannot replace it or bypass its auth.",
+      "check": "from starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\nfrom fastmcp.server.http import create_sse_app\n\n\ndef test_custom_route_cannot_shadow_sse():\n    async def shadow(request):\n        return PlainTextResponse(\"shadow\")\n\n    server = FastMCP(\"s\")\n    server.custom_route(\"/sse\", methods=[\"GET\"])(shadow)\n    app = create_sse_app(\n        server,\n        message_path=\"/messages/\",\n        sse_path=\"/sse\",\n        auth=StaticTokenVerifier(tokens={\"t\": {\"client_id\": \"c\", \"scopes\": []}}),\n        routes=[Route(\"/sse\", shadow)],\n    )\n    assert TestClient(app).get(\"/sse\").status_code == 401\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "create_sse_app",
+      "situation": "The returned app's lifespan is entered and then exited.",
+      "outcome": "The server's lifespan is started on entry and torn down on exit. Creating the app alone does not start it.",
+      "check": "from contextlib import asynccontextmanager\n\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.http import create_sse_app\n\n\ndef test_sse_app_drives_server_lifespan():\n    events = []\n\n    @asynccontextmanager\n    async def lifespan(server):\n        events.append(\"start\")\n        try:\n            yield {}\n        finally:\n            events.append(\"stop\")\n\n    app = create_sse_app(\n        FastMCP(\"s\", lifespan=lifespan), message_path=\"/messages/\", sse_path=\"/sse\"\n    )\n    assert events == []\n    with TestClient(app):\n        assert events == [\"start\"]\n    assert events == [\"start\", \"stop\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "create_sse_app",
+      "situation": "The caller passes its own routes and middleware lists, possibly reusing them for several apps.",
+      "outcome": "Neither list is modified; transport, auth and request-context entries are not appended to them.",
+      "check": "from starlette.middleware import Middleware\nfrom starlette.middleware.gzip import GZipMiddleware\nfrom starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\nfrom fastmcp.server.http import create_sse_app\n\n\ndef test_caller_lists_untouched():\n    async def ok(request):\n        return PlainTextResponse(\"ok\")\n\n    routes = [Route(\"/x\", ok)]\n    middleware = [Middleware(GZipMiddleware)]\n    routes_before, middleware_before = list(routes), list(middleware)\n    server = FastMCP(\"s\")\n    auth = StaticTokenVerifier(tokens={\"t\": {\"client_id\": \"c\", \"scopes\": []}})\n    for _ in range(2):\n        create_sse_app(\n            server,\n            message_path=\"/messages/\",\n            sse_path=\"/sse\",\n            auth=auth,\n            routes=routes,\n            middleware=middleware,\n        )\n    assert routes == routes_before\n    assert middleware == middleware_before\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "create_sse_app",
+      "situation": "A custom route handler on the returned app asks FastMCP for the current HTTP request.",
+      "outcome": "get_http_request() returns the request being handled, because the request-context middleware covers every route.",
+      "check": "from starlette.responses import PlainTextResponse\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.dependencies import get_http_request\nfrom fastmcp.server.http import create_sse_app\n\n\ndef test_request_context_available_in_custom_route():\n    server = FastMCP(\"s\")\n\n    @server.custom_route(\"/who\", methods=[\"GET\"])\n    async def who(request):\n        return PlainTextResponse(get_http_request().url.path)\n\n    app = create_sse_app(server, message_path=\"/messages/\", sse_path=\"/sse\")\n    assert TestClient(app).get(\"/who\").text == \"/who\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TransportMixin.http_app",
+      "situation": "Host/origin protection is set in fastmcp.settings and the caller passes either nothing or an explicit False.",
+      "outcome": "None falls back to the setting as it is when http_app is called. An explicit False overrides a True setting.",
+      "check": "from starlette.responses import PlainTextResponse\nfrom starlette.testclient import TestClient\n\nimport fastmcp\nfrom fastmcp import FastMCP\n\n\ndef test_explicit_false_overrides_setting(monkeypatch):\n    server = FastMCP(\"s\")\n\n    @server.custom_route(\"/x\", methods=[\"GET\"])\n    async def x(request):\n        return PlainTextResponse(\"ok\")\n\n    monkeypatch.setattr(fastmcp.settings, \"http_host_origin_protection\", True)\n    monkeypatch.setattr(fastmcp.settings, \"http_allowed_hosts\", None)\n    default_app = server.http_app()\n    off_app = server.http_app(host_origin_protection=False)\n    monkeypatch.setattr(fastmcp.settings, \"http_host_origin_protection\", False)\n    headers = {\"host\": \"evil.example\"}\n    assert TestClient(default_app).get(\"/x\", headers=headers).status_code == 421\n    assert TestClient(off_app).get(\"/x\", headers=headers).status_code == 200\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TransportMixin.http_app",
+      "situation": "transport=\"sse\" is combined with streamable-HTTP options such as host_origin_protection=True or stateless_http=True.",
+      "outcome": "The options are silently ignored: no error is raised and no Host/Origin guard is installed, so an untrusted Host is accepted.",
+      "check": "from starlette.responses import PlainTextResponse\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\n\n\ndef test_sse_ignores_streamable_options():\n    server = FastMCP(\"s\")\n\n    @server.custom_route(\"/x\", methods=[\"GET\"])\n    async def x(request):\n        return PlainTextResponse(\"ok\")\n\n    app = server.http_app(\n        transport=\"sse\",\n        host_origin_protection=True,\n        stateless_http=True,\n        json_response=True,\n    )\n    response = TestClient(app).get(\n        \"/x\", headers={\"host\": \"evil.example\", \"origin\": \"https://evil.example\"}\n    )\n    assert response.status_code == 200\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TransportMixin.http_app",
+      "situation": "The server was constructed with auth, and an app is built for either transport.",
+      "outcome": "The server's auth provider is applied: an unauthenticated request to the MCP endpoint gets 401.",
+      "check": "from starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\n\n\ndef test_server_auth_applies_to_both_transports():\n    auth = StaticTokenVerifier(tokens={\"t\": {\"client_id\": \"c\", \"scopes\": []}})\n    server = FastMCP(\"s\", auth=auth)\n    http = server.http_app(path=\"/mcp\", transport=\"http\")\n    sse = server.http_app(path=\"/sse\", transport=\"sse\")\n    assert TestClient(http).post(\"/mcp\").status_code == 401\n    assert TestClient(sse).get(\"/sse\").status_code == 401\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TransportMixin.http_app",
+      "situation": "A mounted child server has its own custom routes, and one path collides with a parent route.",
+      "outcome": "The child's routes are served by the parent app, and on a collision the parent's handler wins.",
+      "check": "from starlette.responses import PlainTextResponse\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\n\n\ndef test_mounted_custom_routes():\n    parent, child = FastMCP(\"p\"), FastMCP(\"c\")\n\n    @child.custom_route(\"/child\", methods=[\"GET\"])\n    async def only_child(request):\n        return PlainTextResponse(\"child\")\n\n    @child.custom_route(\"/both\", methods=[\"GET\"])\n    async def child_both(request):\n        return PlainTextResponse(\"child\")\n\n    @parent.custom_route(\"/both\", methods=[\"GET\"])\n    async def parent_both(request):\n        return PlainTextResponse(\"parent\")\n\n    parent.mount(child)\n    client = TestClient(parent.http_app())\n    assert client.get(\"/child\").text == \"child\"\n    assert client.get(\"/both\").text == \"parent\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "TransportMixin.http_app",
+      "situation": "path is omitted or given, for each transport.",
+      "outcome": "app.state.path holds the endpoint path actually used (the given one, else the setting for that transport). run_http_async relies on this for the URL it logs.",
+      "check": "import fastmcp\nfrom fastmcp import FastMCP\n\n\ndef test_state_path_is_resolved_endpoint(monkeypatch):\n    monkeypatch.setattr(fastmcp.settings, \"streamable_http_path\", \"/s-http\")\n    monkeypatch.setattr(fastmcp.settings, \"sse_path\", \"/s-sse\")\n    server = FastMCP(\"s\")\n    assert server.http_app().state.path == \"/s-http\"\n    assert server.http_app(transport=\"sse\").state.path == \"/s-sse\"\n    assert server.http_app(path=\"/given\").state.path == \"/given\"\n    assert server.http_app(path=\"/given\", transport=\"sse\").state.path == \"/given\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "create_streamable_http_app",
+      "situation": "An auth provider is passed and requests arrive without a token.",
+      "outcome": "GET, POST and DELETE on the MCP path get 401, while custom routes remain reachable without authentication.",
+      "check": "from starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.auth.providers.jwt import StaticTokenVerifier\nfrom fastmcp.server.http import create_streamable_http_app\n\n\ndef test_auth_guards_mcp_path_only():\n    async def ok(request):\n        return PlainTextResponse(\"ok\")\n\n    app = create_streamable_http_app(\n        FastMCP(\"s\"),\n        \"/mcp\",\n        auth=StaticTokenVerifier(tokens={\"t\": {\"client_id\": \"c\", \"scopes\": []}}),\n        routes=[Route(\"/open\", ok)],\n    )\n    client = TestClient(app)\n    for method in (\"GET\", \"POST\", \"DELETE\"):\n        assert client.request(method, \"/mcp\").status_code == 401\n    assert client.get(\"/open\").status_code == 200\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "create_streamable_http_app",
+      "situation": "Host/origin protection is on and a request with an untrusted Host targets any route, including a custom one.",
+      "outcome": "It is answered 421 before the caller's middleware or the route handler runs.",
+      "check": "from starlette.middleware import Middleware\nfrom starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.http import create_streamable_http_app\n\n\ndef test_guard_runs_before_caller_middleware():\n    seen = []\n\n    class Record:\n        def __init__(self, app):\n            self.app = app\n\n        async def __call__(self, scope, receive, send):\n            if scope[\"type\"] == \"http\":\n                seen.append(\"middleware\")\n            await self.app(scope, receive, send)\n\n    async def handler(request):\n        seen.append(\"handler\")\n        return PlainTextResponse(\"ok\")\n\n    app = create_streamable_http_app(\n        FastMCP(\"s\"),\n        \"/mcp\",\n        routes=[Route(\"/x\", handler)],\n        middleware=[Middleware(Record)],\n        host_origin_protection=True,\n    )\n    response = TestClient(app).get(\"/x\", headers={\"host\": \"evil.example\"})\n    assert response.status_code == 421\n    assert seen == []\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "create_streamable_http_app",
+      "situation": "A request reaches the MCP path although the app's lifespan was never run, for example when a parent app did not pass it on.",
+      "outcome": "A RuntimeError is raised that tells the user to set lifespan=mcp_app.lifespan.",
+      "check": "import pytest\nfrom starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.http import create_streamable_http_app\n\n\ndef test_missing_lifespan_error():\n    app = create_streamable_http_app(FastMCP(\"s\"), \"/mcp\")\n    with pytest.raises(RuntimeError, match=\"lifespan=mcp_app.lifespan\"):\n        TestClient(app).post(\"/mcp\", json={})\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "create_streamable_http_app",
+      "situation": "The same app object has its lifespan run, shut down, and run again.",
+      "outcome": "It serves new sessions in each cycle, because every lifespan run gets a fresh session manager.",
+      "check": "from starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.http import create_streamable_http_app\n\n\ndef test_app_lifespan_can_restart():\n    app = create_streamable_http_app(FastMCP(\"s\"), \"/mcp\")\n    body = {\n        \"jsonrpc\": \"2.0\",\n        \"id\": 1,\n        \"method\": \"initialize\",\n        \"params\": {\n            \"protocolVersion\": \"2024-11-05\",\n            \"capabilities\": {},\n            \"clientInfo\": {\"name\": \"c\", \"version\": \"1\"},\n        },\n    }\n    headers = {\"accept\": \"application/json, text/event-stream\"}\n    for _ in range(2):\n        with TestClient(app, base_url=\"http://127.0.0.1\") as client:\n            response = client.post(\"/mcp\", json=body, headers=headers)\n            assert response.status_code == 200\n            assert \"mcp-session-id\" in response.headers\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "create_streamable_http_app",
+      "situation": "stateless_http=True.",
+      "outcome": "GET on the MCP path is refused with 405, and initialization over POST succeeds without issuing a session id.",
+      "check": "from starlette.testclient import TestClient\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.http import create_streamable_http_app\n\n\ndef test_stateless_has_no_get_or_session():\n    app = create_streamable_http_app(FastMCP(\"s\"), \"/mcp\", stateless_http=True)\n    body = {\n        \"jsonrpc\": \"2.0\",\n        \"id\": 1,\n        \"method\": \"initialize\",\n        \"params\": {\n            \"protocolVersion\": \"2024-11-05\",\n            \"capabilities\": {},\n            \"clientInfo\": {\"name\": \"c\", \"version\": \"1\"},\n        },\n    }\n    headers = {\"accept\": \"application/json, text/event-stream\"}\n    with TestClient(app, base_url=\"http://127.0.0.1\") as client:\n        assert client.get(\"/mcp\").status_code == 405\n        response = client.post(\"/mcp\", json=body, headers=headers)\n        assert response.status_code == 200\n        assert \"mcp-session-id\" not in response.headers\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 75.3
+}

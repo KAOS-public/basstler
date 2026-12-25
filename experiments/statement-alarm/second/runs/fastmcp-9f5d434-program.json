@@ -1,0 +1,16 @@
+{
+ "case": "fastmcp-9f5d434",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "_object_schema_to_type",
+     "situation": "An object schema has properties and additionalProperties is absent, false or a value schema.",
+     "before": "A dataclass is produced that silently drops unknown keys; they are neither rejected nor checked against the additionalProperties schema.",
+     "after": "This no longer holds: pydantic_core._pydantic_core.ValidationError: 1 validation error for Root; other; Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='not an int', input_type=str]; For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"
+    }
+   ]
+  }
+ }
+}

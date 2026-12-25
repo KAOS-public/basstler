@@ -1,0 +1,34 @@
+{
+ "case": "nicegui-cb94767",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "Range._clamp_value",
+     "situation": "A bound changes but both endpoints of the value are still within the bounds.",
+     "before": "The value remains the same dict object and no change handler is called.",
+     "after": "This no longer holds: AssertionError: assert {'min': 20, 'max': 80} is {'min': 20, 'max': 80}; +  where {'min': 20, 'max': 80} = <nicegui.elements.range.Range object at 0x7f642e1a2600>.value"
+    },
+    {
+     "where": "Range.__init__",
+     "situation": "The initial value lies outside `min` and `max`.",
+     "before": "It is accepted as given, without clamping or an error.",
+     "after": "This no longer holds: AssertionError: assert {'min': 0, 'max': 100} == {'min': -10, 'max': 200}; ; Differing items:; {'min': 0} != {'min': -10}; {'max': 100} != {'max': 200}; Use -v to get more diff"
+    },
+    {
+     "where": "Range.max",
+     "situation": "`max` is assigned the value it already has while the value is out of bounds.",
+     "before": "Nothing changes: the value is not clamped and no change handler is called.",
+     "after": "This no longer holds: AssertionError: assert {'min': 10, 'max': 100} == {'min': 10, 'max': 200}; ; Omitting 1 identical items, use -vv to show; Differing items:; {'max': 100} != {'max': 200}; Use -v to get more diff"
+    },
+    {
+     "where": "Range.min",
+     "situation": "`min` is assigned the value it already has while the value is out of bounds.",
+     "before": "Nothing changes: the value is not clamped and no change handler is called.",
+     "after": "This no longer holds: AssertionError: assert {'min': 0, 'max': 90} == {'min': -10, 'max': 90}; ; Omitting 1 identical items, use -vv to show; Differing items:; {'min': 0} != {'min': -10}; Use -v to get more diff"
+    }
+   ]
+  }
+ }
+}

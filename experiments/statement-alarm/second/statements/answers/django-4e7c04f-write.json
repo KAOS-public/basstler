@@ -1,0 +1,174 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 23634,
+  "duration_api_ms": 23337,
+  "total_cost_usd": 0.0936914,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 14127,
+   "cache_read_input_tokens": 35374,
+   "output_tokens": 3363,
+   "output_tokens_details": {
+    "thinking_tokens": 1065
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14127,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1522,
+     "cache_read_input_tokens": 15634,
+     "cache_creation_input_tokens": 3485,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3485
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"_csp_policy_contains_nonce\",\"situation\":\"A dict policy in which any one directive, not necessarily the first, has a list, tuple, set or frozenset of values with CSP.NONCE at any position.\",\"outcome\":\"Returns True. The same shapes without CSP.NONCE return False.\",\"check\":\"from django.core.checks.security.base import _csp_policy_contains_nonce\\nfrom django.utils.csp import CSP\\n\\n\\ndef test_nonce_found_in_any_directive_collection():\\n    for kind in (list, tuple, set, frozenset):\\n        with_nonce = {\\n            \\\"default-src\\\": kind([CSP.SELF]),\\n            \\\"script-src\\\": kind([CSP.SELF, CSP.NONCE]),\\n        }\\n        without_nonce = {\\n            \\\"default-src\\\": kind([CSP.SELF]),\\n            \\\"script-src\\\": kind([CSP.NONE]),\\n        }\\n        assert _csp_policy_contains_nonce(with_nonce) is True\\n        assert _csp_policy_contains_nonce(without_nonce) is False\\n    assert _csp_policy_contains_nonce({}) is False\\n\",\"why_no_check\":\"\"},{\"function\":\"_csp_policy_contains_nonce\",\"situation\":\"The policy is not a mapping with values(), such as None (setting unset), a bool, a string or a list, even one that contains CSP.NONCE.\",\"outcome\":\"Returns False without raising, leaving the reporting of a wrongly typed setting to check_csp_settings.\",\"check\":\"from django.core.checks.security.base import _csp_policy_contains_nonce\\nfrom django.utils.csp import CSP\\n\\n\\ndef test_non_mapping_policy_is_false():\\n    policies = (\\n        None,\\n        False,\\n        True,\\n        0,\\n        42,\\n        \\\"\\\",\\n        str(CSP.NONCE),\\n        [CSP.NONCE],\\n        (CSP.NONCE,),\\n        {CSP.NONCE},\\n    )\\n    for policy in policies:\\n        assert _csp_policy_contains_nonce(policy) is False\\n\",\"why_no_check\":\"\"},{\"function\":\"_csp_policy_contains_nonce\",\"situation\":\"Some directive has a non-iterable value, such as True (a valueless directive like upgrade-insecure-requests), False, None or a number.\",\"outcome\":\"That value is passed over without raising, and later directives are still searched for the nonce.\",\"check\":\"from django.core.checks.security.base import _csp_policy_contains_nonce\\nfrom django.utils.csp import CSP\\n\\n\\ndef test_non_iterable_values_do_not_stop_the_search():\\n    for value in (True, False, None, 1):\\n        assert _csp_policy_contains_nonce({\\\"first\\\": value}) is False\\n        policy = {\\\"first\\\": value, \\\"script-src\\\": [CSP.NONCE]}\\n        assert _csp_policy_contains_nonce(policy) is True\\n\",\"why_no_check\":\"\"},{\"function\":\"_csp_policy_contains_nonce\",\"situation\":\"A directive's value is CSP.NONCE itself, not wrapped in a collection (build_policy accepts this form).\",\"outcome\":\"Returns True.\",\"check\":\"from django.core.checks.security.base import _csp_policy_contains_nonce\\nfrom django.utils.csp import CSP\\n\\n\\ndef test_bare_nonce_value_is_found():\\n    assert _csp_policy_contains_nonce({\\\"script-src\\\": CSP.NONCE}) is True\\n    assert _csp_policy_contains_nonce({\\\"script-src\\\": CSP.SELF}) is False\\n\",\"why_no_check\":\"\"},{\"function\":\"_csp_policy_contains_nonce\",\"situation\":\"A directive's values are a one-shot iterable, such as a generator, that yields CSP.NONCE.\",\"outcome\":\"Returns True: the values are searched even though they are not a sized collection.\",\"check\":\"from django.core.checks.security.base import _csp_policy_contains_nonce\\nfrom django.utils.csp import CSP\\n\\n\\ndef test_nonce_found_in_generator():\\n    values = (value for value in [CSP.SELF, CSP.NONCE])\\n    assert _csp_policy_contains_nonce({\\\"script-src\\\": values}) is True\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "_csp_policy_contains_nonce",
+     "situation": "A dict policy in which any one directive, not necessarily the first, has a list, tuple, set or frozenset of values with CSP.NONCE at any position.",
+     "outcome": "Returns True. The same shapes without CSP.NONCE return False.",
+     "check": "from django.core.checks.security.base import _csp_policy_contains_nonce\nfrom django.utils.csp import CSP\n\n\ndef test_nonce_found_in_any_directive_collection():\n    for kind in (list, tuple, set, frozenset):\n        with_nonce = {\n            \"default-src\": kind([CSP.SELF]),\n            \"script-src\": kind([CSP.SELF, CSP.NONCE]),\n        }\n        without_nonce = {\n            \"default-src\": kind([CSP.SELF]),\n            \"script-src\": kind([CSP.NONE]),\n        }\n        assert _csp_policy_contains_nonce(with_nonce) is True\n        assert _csp_policy_contains_nonce(without_nonce) is False\n    assert _csp_policy_contains_nonce({}) is False\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_csp_policy_contains_nonce",
+     "situation": "The policy is not a mapping with values(), such as None (setting unset), a bool, a string or a list, even one that contains CSP.NONCE.",
+     "outcome": "Returns False without raising, leaving the reporting of a wrongly typed setting to check_csp_settings.",
+     "check": "from django.core.checks.security.base import _csp_policy_contains_nonce\nfrom django.utils.csp import CSP\n\n\ndef test_non_mapping_policy_is_false():\n    policies = (\n        None,\n        False,\n        True,\n        0,\n        42,\n        \"\",\n        str(CSP.NONCE),\n        [CSP.NONCE],\n        (CSP.NONCE,),\n        {CSP.NONCE},\n    )\n    for policy in policies:\n        assert _csp_policy_contains_nonce(policy) is False\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_csp_policy_contains_nonce",
+     "situation": "Some directive has a non-iterable value, such as True (a valueless directive like upgrade-insecure-requests), False, None or a number.",
+     "outcome": "That value is passed over without raising, and later directives are still searched for the nonce.",
+     "check": "from django.core.checks.security.base import _csp_policy_contains_nonce\nfrom django.utils.csp import CSP\n\n\ndef test_non_iterable_values_do_not_stop_the_search():\n    for value in (True, False, None, 1):\n        assert _csp_policy_contains_nonce({\"first\": value}) is False\n        policy = {\"first\": value, \"script-src\": [CSP.NONCE]}\n        assert _csp_policy_contains_nonce(policy) is True\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_csp_policy_contains_nonce",
+     "situation": "A directive's value is CSP.NONCE itself, not wrapped in a collection (build_policy accepts this form).",
+     "outcome": "Returns True.",
+     "check": "from django.core.checks.security.base import _csp_policy_contains_nonce\nfrom django.utils.csp import CSP\n\n\ndef test_bare_nonce_value_is_found():\n    assert _csp_policy_contains_nonce({\"script-src\": CSP.NONCE}) is True\n    assert _csp_policy_contains_nonce({\"script-src\": CSP.SELF}) is False\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_csp_policy_contains_nonce",
+     "situation": "A directive's values are a one-shot iterable, such as a generator, that yields CSP.NONCE.",
+     "outcome": "Returns True: the values are searched even though they are not a sized collection.",
+     "check": "from django.core.checks.security.base import _csp_policy_contains_nonce\nfrom django.utils.csp import CSP\n\n\ndef test_nonce_found_in_generator():\n    values = (value for value in [CSP.SELF, CSP.NONCE])\n    assert _csp_policy_contains_nonce({\"script-src\": values}) is True\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_csp_policy_contains_nonce|CSP\\.NONCE|class LazyNonce|class CSP\\b",
+    "path": "<folder>",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/core/checks/security/base.py",
+    "offset": 140
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/utils/csp.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/check_framework/test_security.py",
+    "offset": 740
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/core/checks/security/base.py",
+    "limit": 12
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^from|^import",
+    "path": "<folder>/django/core/checks",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "_csp_policy_contains_nonce",
+      "situation": "A dict policy in which any one directive, not necessarily the first, has a list, tuple, set or frozenset of values with CSP.NONCE at any position.",
+      "outcome": "Returns True. The same shapes without CSP.NONCE return False.",
+      "check": "from django.core.checks.security.base import _csp_policy_contains_nonce\nfrom django.utils.csp import CSP\n\n\ndef test_nonce_found_in_any_directive_collection():\n    for kind in (list, tuple, set, frozenset):\n        with_nonce = {\n            \"default-src\": kind([CSP.SELF]),\n            \"script-src\": kind([CSP.SELF, CSP.NONCE]),\n        }\n        without_nonce = {\n            \"default-src\": kind([CSP.SELF]),\n            \"script-src\": kind([CSP.NONE]),\n        }\n        assert _csp_policy_contains_nonce(with_nonce) is True\n        assert _csp_policy_contains_nonce(without_nonce) is False\n    assert _csp_policy_contains_nonce({}) is False\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_csp_policy_contains_nonce",
+      "situation": "The policy is not a mapping with values(), such as None (setting unset), a bool, a string or a list, even one that contains CSP.NONCE.",
+      "outcome": "Returns False without raising, leaving the reporting of a wrongly typed setting to check_csp_settings.",
+      "check": "from django.core.checks.security.base import _csp_policy_contains_nonce\nfrom django.utils.csp import CSP\n\n\ndef test_non_mapping_policy_is_false():\n    policies = (\n        None,\n        False,\n        True,\n        0,\n        42,\n        \"\",\n        str(CSP.NONCE),\n        [CSP.NONCE],\n        (CSP.NONCE,),\n        {CSP.NONCE},\n    )\n    for policy in policies:\n        assert _csp_policy_contains_nonce(policy) is False\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_csp_policy_contains_nonce",
+      "situation": "Some directive has a non-iterable value, such as True (a valueless directive like upgrade-insecure-requests), False, None or a number.",
+      "outcome": "That value is passed over without raising, and later directives are still searched for the nonce.",
+      "check": "from django.core.checks.security.base import _csp_policy_contains_nonce\nfrom django.utils.csp import CSP\n\n\ndef test_non_iterable_values_do_not_stop_the_search():\n    for value in (True, False, None, 1):\n        assert _csp_policy_contains_nonce({\"first\": value}) is False\n        policy = {\"first\": value, \"script-src\": [CSP.NONCE]}\n        assert _csp_policy_contains_nonce(policy) is True\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_csp_policy_contains_nonce",
+      "situation": "A directive's value is CSP.NONCE itself, not wrapped in a collection (build_policy accepts this form).",
+      "outcome": "Returns True.",
+      "check": "from django.core.checks.security.base import _csp_policy_contains_nonce\nfrom django.utils.csp import CSP\n\n\ndef test_bare_nonce_value_is_found():\n    assert _csp_policy_contains_nonce({\"script-src\": CSP.NONCE}) is True\n    assert _csp_policy_contains_nonce({\"script-src\": CSP.SELF}) is False\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_csp_policy_contains_nonce",
+      "situation": "A directive's values are a one-shot iterable, such as a generator, that yields CSP.NONCE.",
+      "outcome": "Returns True: the values are searched even though they are not a sized collection.",
+      "check": "from django.core.checks.security.base import _csp_policy_contains_nonce\nfrom django.utils.csp import CSP\n\n\ndef test_nonce_found_in_generator():\n    values = (value for value in [CSP.SELF, CSP.NONCE])\n    assert _csp_policy_contains_nonce({\"script-src\": values}) is True\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 24.4
+}

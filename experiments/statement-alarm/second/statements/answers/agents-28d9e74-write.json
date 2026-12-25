@@ -1,0 +1,598 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 27,
+  "duration_ms": 136835,
+  "duration_api_ms": 136276,
+  "total_cost_usd": 0.5970095000000001,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 78568,
+   "cache_read_input_tokens": 398615,
+   "output_tokens": 24284,
+   "output_tokens_details": {
+    "thinking_tokens": 6264
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 78568,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 18966,
+     "cache_read_input_tokens": 78513,
+     "cache_creation_input_tokens": 5047,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5047
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"run_single_turn_streamed\",\"situation\":\"An input guardrail tripwire is already recorded on the streamed result when the turn is about to call the model.\",\"outcome\":\"InputGuardrailTripwireTriggered carrying that result is raised and the model is never called.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom agents import (\\n    Agent,\\n    GuardrailFunctionOutput,\\n    InputGuardrail,\\n    InputGuardrailResult,\\n    InputGuardrailTripwireTriggered,\\n    RunConfig,\\n    RunContextWrapper,\\n    RunHooks,\\n    set_tracing_disabled,\\n)\\nfrom agents.result import RunResultStreaming\\nfrom agents.run_internal.agent_bindings import bind_public_agent\\nfrom agents.run_internal.run_loop import run_single_turn_streamed\\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\\nfrom agents.testing import ScriptedModel, assistant_message\\n\\n\\ndef test_known_tripwire_skips_model():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        model = ScriptedModel([[assistant_message(\\\"hi\\\")]])\\n        agent = Agent(name=\\\"a\\\", model=model)\\n        ctx = RunContextWrapper(context=None)\\n        result = RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\\n            _current_agent_output_schema=None, trace=None,\\n        )\\n\\n        def fn(c, a, i):\\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\\n\\n        tripped = InputGuardrailResult(\\n            guardrail=InputGuardrail(guardrail_function=fn), output=fn(None, None, None)\\n        )\\n        result._triggered_input_guardrail_result = tripped\\n        with pytest.raises(InputGuardrailTripwireTriggered) as info:\\n            await run_single_turn_streamed(\\n                result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\\n                False, AgentToolUseTracker(),\\n            )\\n        assert info.value.guardrail_result is tripped\\n        assert len(model.calls) == 0\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"run_single_turn_streamed\",\"situation\":\"The input guardrail tripwire is recorded while the model is responding, and the response asks for a tool call.\",\"outcome\":\"InputGuardrailTripwireTriggered is raised and the tool is not executed.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom agents import (\\n    Agent,\\n    GuardrailFunctionOutput,\\n    InputGuardrail,\\n    InputGuardrailResult,\\n    InputGuardrailTripwireTriggered,\\n    RunConfig,\\n    RunContextWrapper,\\n    RunHooks,\\n    function_tool,\\n    set_tracing_disabled,\\n)\\nfrom agents.result import RunResultStreaming\\nfrom agents.run_internal.agent_bindings import bind_public_agent\\nfrom agents.run_internal.run_loop import run_single_turn_streamed\\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\\nfrom agents.testing import ModelStep, ScriptedModel, function_call\\n\\n\\ndef test_late_tripwire_blocks_tool():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        executed = []\\n\\n        @function_tool\\n        async def probe() -> str:\\n            executed.append(True)\\n            return \\\"ok\\\"\\n\\n        def fn(c, a, i):\\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\\n\\n        tripped = InputGuardrailResult(\\n            guardrail=InputGuardrail(guardrail_function=fn), output=fn(None, None, None)\\n        )\\n        holder = {}\\n\\n        def respond(call):\\n            holder[\\\"result\\\"]._triggered_input_guardrail_result = tripped\\n            return [function_call(\\\"probe\\\", {}, call_id=\\\"c1\\\")]\\n\\n        model = ScriptedModel([ModelStep.respond(respond)])\\n        agent = Agent(name=\\\"a\\\", model=model, tools=[probe])\\n        ctx = RunContextWrapper(context=None)\\n        result = RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\\n            _current_agent_output_schema=None, trace=None,\\n        )\\n        holder[\\\"result\\\"] = result\\n        with pytest.raises(InputGuardrailTripwireTriggered):\\n            await run_single_turn_streamed(\\n                result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\\n                False, AgentToolUseTracker(),\\n            )\\n        assert len(model.calls) == 1\\n        assert executed == []\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"run_single_turn_streamed\",\"situation\":\"The model response contains a function tool call.\",\"outcome\":\"The tool_called event is already on the event queue when the tool starts, and it appears only once after the turn, followed by tool_output.\",\"check\":\"import asyncio\\n\\nfrom agents import (\\n    Agent,\\n    RunConfig,\\n    RunContextWrapper,\\n    RunHooks,\\n    function_tool,\\n    set_tracing_disabled,\\n)\\nfrom agents.result import RunResultStreaming\\nfrom agents.run_internal.agent_bindings import bind_public_agent\\nfrom agents.run_internal.run_loop import run_single_turn_streamed\\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\\nfrom agents.testing import ScriptedModel, function_call\\n\\n\\ndef test_tool_called_queued_before_tool_runs():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        holder = {}\\n        seen = []\\n\\n        def names():\\n            out = []\\n            queue = holder[\\\"result\\\"]._event_queue\\n            items = []\\n            while not queue.empty():\\n                items.append(queue.get_nowait())\\n            for item in items:\\n                queue.put_nowait(item)\\n                if getattr(item, \\\"type\\\", None) == \\\"run_item_stream_event\\\":\\n                    out.append(item.name)\\n            return out\\n\\n        @function_tool\\n        async def probe() -> str:\\n            seen.extend(names())\\n            return \\\"ok\\\"\\n\\n        model = ScriptedModel([[function_call(\\\"probe\\\", {}, call_id=\\\"c1\\\")]])\\n        agent = Agent(name=\\\"a\\\", model=model, tools=[probe])\\n        ctx = RunContextWrapper(context=None)\\n        result = RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\\n            _current_agent_output_schema=None, trace=None,\\n        )\\n        holder[\\\"result\\\"] = result\\n        await run_single_turn_streamed(\\n            result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\\n            False, AgentToolUseTracker(),\\n        )\\n        assert seen == [\\\"tool_called\\\"]\\n        assert names() == [\\\"tool_called\\\", \\\"tool_output\\\"]\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"run_single_turn_streamed\",\"situation\":\"A turn ends successfully with a final message.\",\"outcome\":\"The step is returned to the caller; the streamed result's new_items and raw_responses are not appended to, it is not marked complete, and no completion sentinel is queued.\",\"check\":\"import asyncio\\n\\nfrom agents import Agent, RunConfig, RunContextWrapper, RunHooks, set_tracing_disabled\\nfrom agents.result import RunResultStreaming\\nfrom agents.run_internal.agent_bindings import bind_public_agent\\nfrom agents.run_internal.run_loop import run_single_turn_streamed\\nfrom agents.run_internal.run_steps import QueueCompleteSentinel\\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\\nfrom agents.testing import ScriptedModel, assistant_message\\n\\n\\ndef test_turn_leaves_history_to_caller():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        model = ScriptedModel([[assistant_message(\\\"hi\\\")]])\\n        agent = Agent(name=\\\"a\\\", model=model)\\n        ctx = RunContextWrapper(context=None)\\n        result = RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\\n            _current_agent_output_schema=None, trace=None,\\n        )\\n        step = await run_single_turn_streamed(\\n            result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\\n            False, AgentToolUseTracker(),\\n        )\\n        assert len(step.new_step_items) == 1\\n        assert result.new_items == []\\n        assert result.raw_responses == []\\n        assert result.is_complete is False\\n        while not result._event_queue.empty():\\n            assert not isinstance(result._event_queue.get_nowait(), QueueCompleteSentinel)\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"run_single_turn_streamed\",\"situation\":\"The model stream ends without a terminal response event.\",\"outcome\":\"ModelBehaviorError is raised instead of a step being returned.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom agents import (\\n    Agent,\\n    ModelBehaviorError,\\n    RunConfig,\\n    RunContextWrapper,\\n    RunHooks,\\n    set_tracing_disabled,\\n)\\nfrom agents.models.interface import Model\\nfrom agents.result import RunResultStreaming\\nfrom agents.run_internal.agent_bindings import bind_public_agent\\nfrom agents.run_internal.run_loop import run_single_turn_streamed\\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\\n\\n\\nclass EmptyModel(Model):\\n    async def get_response(self, *args, **kwargs):\\n        raise AssertionError(\\\"unused\\\")\\n\\n    async def stream_response(self, *args, **kwargs):\\n        return\\n        yield\\n\\n\\ndef test_missing_terminal_event():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        agent = Agent(name=\\\"a\\\", model=EmptyModel())\\n        ctx = RunContextWrapper(context=None)\\n        result = RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\\n            _current_agent_output_schema=None, trace=None,\\n        )\\n        with pytest.raises(ModelBehaviorError):\\n            await run_single_turn_streamed(\\n                result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\\n                False, AgentToolUseTracker(),\\n            )\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"AgentRunner.run_streamed\",\"situation\":\"A run is started from inside a running event loop.\",\"outcome\":\"The result is returned before the model is called and is not complete; the run proceeds in a background task.\",\"check\":\"import asyncio\\n\\nfrom agents import Agent, set_tracing_disabled\\nfrom agents.run import AgentRunner\\nfrom agents.testing import ScriptedModel, assistant_message\\n\\n\\ndef test_returns_before_model_call():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        model = ScriptedModel([[assistant_message(\\\"done\\\")]])\\n        result = AgentRunner().run_streamed(Agent(name=\\\"a\\\", model=model), \\\"x\\\")\\n        assert len(model.calls) == 0\\n        assert result.is_complete is False\\n        assert result.final_output is None\\n        await asyncio.wait([result.run_loop_task], timeout=5)\\n        assert len(model.calls) == 1\\n        assert result.final_output == \\\"done\\\"\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"AgentRunner.run_streamed\",\"situation\":\"The model call fails during the run.\",\"outcome\":\"run_streamed still returns a result; the exception is raised to the caller from stream_events.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom agents import Agent, set_tracing_disabled\\nfrom agents.run import AgentRunner\\nfrom agents.testing import ScriptedModel\\n\\n\\ndef test_run_errors_are_deferred():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        error = RuntimeError(\\\"boom\\\")\\n        result = AgentRunner().run_streamed(\\n            Agent(name=\\\"a\\\", model=ScriptedModel([error])), \\\"x\\\"\\n        )\\n        with pytest.raises(RuntimeError) as info:\\n            async for _ in result.stream_events():\\n                pass\\n        assert info.value is error\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"AgentRunner.run_streamed\",\"situation\":\"Invalid settings are passed, such as a session together with conversation_id.\",\"outcome\":\"UserError is raised by the call itself and the model is never called.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom agents import Agent, SQLiteSession, UserError, set_tracing_disabled\\nfrom agents.run import AgentRunner\\nfrom agents.testing import ScriptedModel, assistant_message\\n\\n\\ndef test_setup_errors_are_synchronous():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        model = ScriptedModel([[assistant_message(\\\"done\\\")]])\\n        with pytest.raises(UserError):\\n            AgentRunner().run_streamed(\\n                Agent(name=\\\"a\\\", model=model),\\n                \\\"x\\\",\\n                session=SQLiteSession(\\\"s\\\"),\\n                conversation_id=\\\"conv_1\\\",\\n            )\\n        await asyncio.sleep(0.05)\\n        assert len(model.calls) == 0\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"AgentRunner.run_streamed\",\"situation\":\"A RunState is resumed while a different max_turns is passed.\",\"outcome\":\"The state's max_turns is used and the argument is ignored.\",\"check\":\"import asyncio\\n\\nfrom agents import Agent, function_tool, set_tracing_disabled\\nfrom agents.run import AgentRunner\\nfrom agents.testing import ScriptedModel, function_call\\n\\n\\ndef test_resume_keeps_state_max_turns():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        @function_tool(needs_approval=True)\\n        def probe() -> str:\\n            return \\\"ok\\\"\\n\\n        model = ScriptedModel([[function_call(\\\"probe\\\", {}, call_id=\\\"c1\\\")]])\\n        agent = Agent(name=\\\"a\\\", model=model, tools=[probe])\\n        first = AgentRunner().run_streamed(agent, \\\"x\\\", max_turns=7)\\n        async for _ in first.stream_events():\\n            pass\\n        assert len(first.interruptions) == 1\\n        second = AgentRunner().run_streamed(agent, first.to_state(), max_turns=99)\\n        assert second.max_turns == 7\\n        async for _ in second.stream_events():\\n            pass\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"AgentRunner.run_streamed\",\"situation\":\"The caller supplies their own model provider in run_config.\",\"outcome\":\"The provider is used for the run and is not closed afterwards.\",\"check\":\"import asyncio\\n\\nfrom agents import Agent, ModelProvider, RunConfig, set_tracing_disabled\\nfrom agents.run import AgentRunner\\nfrom agents.testing import ScriptedModel, assistant_message\\n\\n\\nclass Provider(ModelProvider):\\n    def __init__(self):\\n        self.model = ScriptedModel([[assistant_message(\\\"done\\\")]])\\n        self.closed = 0\\n\\n    def get_model(self, model_name):\\n        return self.model\\n\\n    async def aclose(self):\\n        self.closed += 1\\n\\n\\ndef test_caller_provider_left_open():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        provider = Provider()\\n        result = AgentRunner().run_streamed(\\n            Agent(name=\\\"a\\\"), \\\"x\\\", run_config=RunConfig(model_provider=provider)\\n        )\\n        async for _ in result.stream_events():\\n            pass\\n        await asyncio.sleep(0.05)\\n        assert result.final_output == \\\"done\\\"\\n        assert provider.closed == 0\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"RunResultStreaming.stream_events\",\"situation\":\"The run exceeds max_turns after a turn that produced events.\",\"outcome\":\"The events of the completed turn are all yielded first, then MaxTurnsExceeded is raised with run_data attached.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom agents import Agent, MaxTurnsExceeded, Runner, function_tool, set_tracing_disabled\\nfrom agents.testing import ScriptedModel, function_call\\n\\n\\ndef test_events_before_max_turns_error():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        @function_tool\\n        def probe() -> str:\\n            return \\\"ok\\\"\\n\\n        model = ScriptedModel([[function_call(\\\"probe\\\", {}, call_id=\\\"c1\\\")]])\\n        result = Runner.run_streamed(\\n            Agent(name=\\\"a\\\", model=model, tools=[probe]), \\\"x\\\", max_turns=1\\n        )\\n        await asyncio.wait([result.run_loop_task], timeout=5)\\n        names = []\\n        with pytest.raises(MaxTurnsExceeded) as info:\\n            async for event in result.stream_events():\\n                if event.type == \\\"run_item_stream_event\\\":\\n                    names.append(event.name)\\n        assert names == [\\\"tool_called\\\", \\\"tool_output\\\"]\\n        assert info.value.run_data is not None\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"RunResultStreaming.stream_events\",\"situation\":\"The consuming task is cancelled while it is waiting for the next event.\",\"outcome\":\"CancelledError propagates to the consumer and the background run, including the in-flight model call, is cancelled.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom agents import Agent, Runner, set_tracing_disabled\\nfrom agents.testing import ModelStep, ScriptedModel\\n\\n\\ndef test_consumer_cancel_cancels_run():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        started = asyncio.Event()\\n        cancelled = asyncio.Event()\\n\\n        async def hang(call):\\n            started.set()\\n            try:\\n                await asyncio.sleep(60)\\n            except asyncio.CancelledError:\\n                cancelled.set()\\n                raise\\n\\n        model = ScriptedModel([ModelStep.respond(hang)])\\n        result = Runner.run_streamed(Agent(name=\\\"a\\\", model=model), \\\"x\\\")\\n\\n        async def consume():\\n            async for _ in result.stream_events():\\n                pass\\n\\n        consumer = asyncio.create_task(consume())\\n        await asyncio.wait_for(started.wait(), 5)\\n        await asyncio.sleep(0.05)\\n        consumer.cancel()\\n        with pytest.raises(asyncio.CancelledError):\\n            await consumer\\n        await asyncio.wait_for(cancelled.wait(), 5)\\n        assert result.is_complete is True\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"RunResultStreaming.stream_events\",\"situation\":\"The consumer closes the iterator early without calling cancel().\",\"outcome\":\"The run is not cancelled: closing waits until the background run finishes, and the final output is available.\",\"check\":\"import asyncio\\n\\nfrom agents import Agent, Runner, set_tracing_disabled\\nfrom agents.testing import ModelStep, ScriptedModel, assistant_message\\n\\n\\ndef test_early_close_lets_run_finish():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        async def slow(call):\\n            await asyncio.sleep(0.1)\\n            return [assistant_message(\\\"done\\\")]\\n\\n        model = ScriptedModel([ModelStep.respond(slow)])\\n        result = Runner.run_streamed(Agent(name=\\\"a\\\", model=model), \\\"x\\\")\\n        events = result.stream_events()\\n        await events.__anext__()\\n        await events.aclose()\\n        assert result.run_loop_task.done()\\n        assert not result.run_loop_task.cancelled()\\n        assert result.final_output == \\\"done\\\"\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"RunResultStreaming.stream_events\",\"situation\":\"stream_events is iterated again after the run already failed.\",\"outcome\":\"No events are yielded and the same exception object is raised again.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom agents import Agent, Runner, set_tracing_disabled\\nfrom agents.testing import ScriptedModel\\n\\n\\ndef test_failure_is_sticky():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        error = RuntimeError(\\\"boom\\\")\\n        result = Runner.run_streamed(Agent(name=\\\"a\\\", model=ScriptedModel([error])), \\\"x\\\")\\n        with pytest.raises(RuntimeError):\\n            async for _ in result.stream_events():\\n                pass\\n        again = []\\n        with pytest.raises(RuntimeError) as info:\\n            async for event in result.stream_events():\\n                again.append(event)\\n        assert info.value is error\\n        assert again == []\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"RunResultStreaming.stream_events\",\"situation\":\"cancel() in immediate mode is called while the stream is being consumed.\",\"outcome\":\"The iteration ends normally without raising, and the result is marked complete.\",\"check\":\"import asyncio\\n\\nfrom agents import Agent, Runner, set_tracing_disabled\\nfrom agents.testing import ModelStep, ScriptedModel\\n\\n\\ndef test_immediate_cancel_ends_stream_quietly():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        async def hang(call):\\n            await asyncio.sleep(60)\\n\\n        model = ScriptedModel([ModelStep.respond(hang)])\\n        result = Runner.run_streamed(Agent(name=\\\"a\\\", model=model), \\\"x\\\")\\n\\n        async def consume():\\n            async for _ in result.stream_events():\\n                result.cancel()\\n\\n        await asyncio.wait_for(consume(), 5)\\n        assert result.is_complete is True\\n        assert result.final_output is None\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"RunResultStreaming.__post_init__\",\"situation\":\"No _original_input is given and input is replaced after construction.\",\"outcome\":\"The construction-time input is remembered, and to_state uses it as the original input rather than the replacement.\",\"check\":\"from agents import Agent, RunContextWrapper\\nfrom agents.result import RunResultStreaming\\n\\n\\ndef test_original_input_captured():\\n    agent = Agent(name=\\\"a\\\")\\n    result = RunResultStreaming(\\n        input=\\\"first\\\", new_items=[], raw_responses=[], final_output=None,\\n        input_guardrail_results=[], output_guardrail_results=[],\\n        tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n        context_wrapper=RunContextWrapper(context=None), current_agent=agent,\\n        current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\\n    )\\n    result.input = \\\"replaced\\\"\\n    assert result.to_state()._original_input == \\\"first\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"RunResultStreaming.__post_init__\",\"situation\":\"An explicit _original_input that differs from input is given.\",\"outcome\":\"It is kept and not overwritten by input.\",\"check\":\"from agents import Agent, RunContextWrapper\\nfrom agents.result import RunResultStreaming\\n\\n\\ndef test_explicit_original_input_kept():\\n    agent = Agent(name=\\\"a\\\")\\n    result = RunResultStreaming(\\n        input=\\\"current\\\", new_items=[], raw_responses=[], final_output=None,\\n        input_guardrail_results=[], output_guardrail_results=[],\\n        tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n        context_wrapper=RunContextWrapper(context=None), current_agent=agent,\\n        current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\\n        _original_input=\\\"original\\\",\\n    )\\n    assert result.to_state()._original_input == \\\"original\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"RunResultStreaming.__post_init__\",\"situation\":\"The legacy _run_impl_task constructor keyword is used.\",\"outcome\":\"It becomes run_loop_task only when run_loop_task was not given; an explicit run_loop_task wins.\",\"check\":\"from agents import Agent, RunContextWrapper\\nfrom agents.result import RunResultStreaming\\n\\n\\ndef test_legacy_task_keyword():\\n    def build(**extra):\\n        return RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=RunContextWrapper(context=None), current_agent=Agent(name=\\\"a\\\"),\\n            current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\\n            **extra,\\n        )\\n\\n    legacy, explicit = object(), object()\\n    assert build(_run_impl_task=legacy).run_loop_task is legacy\\n    assert build(_run_impl_task=legacy, run_loop_task=explicit).run_loop_task is explicit\\n\",\"why_no_check\":\"\"},{\"function\":\"RunResultStreaming.__post_init__\",\"situation\":\"current_agent is None at construction.\",\"outcome\":\"Construction fails with TypeError, so every result starts with a real agent.\",\"check\":\"import pytest\\n\\nfrom agents import RunContextWrapper\\nfrom agents.result import RunResultStreaming\\n\\n\\ndef test_none_agent_rejected():\\n    with pytest.raises(TypeError):\\n        RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=RunContextWrapper(context=None), current_agent=None,\\n            current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\\n        )\\n\",\"why_no_check\":\"\"},{\"function\":\"run_input_guardrails_with_queue\",\"situation\":\"A guardrail trips while another is still running.\",\"outcome\":\"The call returns normally, the tripping result is recorded and queued, the unfinished sibling is cancelled and awaited, and the initial-input pending flag stays set even with completes_initial_input=True.\",\"check\":\"import asyncio\\n\\nfrom agents import (\\n    Agent,\\n    GuardrailFunctionOutput,\\n    InputGuardrail,\\n    RunContextWrapper,\\n    set_tracing_disabled,\\n)\\nfrom agents.result import RunResultStreaming\\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\\n\\n\\ndef test_tripwire_returns_and_cancels_siblings():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        started = asyncio.Event()\\n        cleaned = []\\n\\n        async def slow(c, a, i):\\n            started.set()\\n            try:\\n                await asyncio.sleep(60)\\n            except asyncio.CancelledError:\\n                await asyncio.sleep(0.01)\\n                cleaned.append(True)\\n                raise\\n\\n        async def trip(c, a, i):\\n            await started.wait()\\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\\n\\n        agent = Agent(name=\\\"a\\\")\\n        ctx = RunContextWrapper(context=None)\\n        result = RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\\n            _current_agent_output_schema=None, trace=None,\\n        )\\n        result._initial_input_guardrails_pending = True\\n        returned = await asyncio.wait_for(\\n            run_input_guardrails_with_queue(\\n                agent,\\n                [InputGuardrail(guardrail_function=slow), InputGuardrail(guardrail_function=trip)],\\n                \\\"x\\\", ctx, result, None, completes_initial_input=True,\\n            ),\\n            5,\\n        )\\n        assert returned is None\\n        assert cleaned == [True]\\n        assert len(result.input_guardrail_results) == 1\\n        assert result._input_guardrail_queue.qsize() == 1\\n        assert result._input_guardrail_queue.get_nowait() is result.input_guardrail_results[0]\\n        assert result._initial_input_guardrails_pending is True\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"run_input_guardrails_with_queue\",\"situation\":\"All guardrails pass and they finish in a different order from the list.\",\"outcome\":\"Results are added to input_guardrail_results after the existing ones and queued, both in completion order.\",\"check\":\"import asyncio\\n\\nfrom agents import (\\n    Agent,\\n    GuardrailFunctionOutput,\\n    InputGuardrail,\\n    RunContextWrapper,\\n    set_tracing_disabled,\\n)\\nfrom agents.result import RunResultStreaming\\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\\n\\n\\ndef test_completion_order():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        def make(name, delay):\\n            async def fn(c, a, i):\\n                await asyncio.sleep(delay)\\n                return GuardrailFunctionOutput(output_info=name, tripwire_triggered=False)\\n\\n            return InputGuardrail(guardrail_function=fn, name=name)\\n\\n        agent = Agent(name=\\\"a\\\")\\n        ctx = RunContextWrapper(context=None)\\n        earlier = object()\\n        result = RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[earlier], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\\n            _current_agent_output_schema=None, trace=None,\\n        )\\n        await run_input_guardrails_with_queue(\\n            agent, [make(\\\"slow\\\", 0.2), make(\\\"fast\\\", 0.0)], \\\"x\\\", ctx, result, None\\n        )\\n        assert result.input_guardrail_results[0] is earlier\\n        added = [r.output.output_info for r in result.input_guardrail_results[1:]]\\n        assert added == [\\\"fast\\\", \\\"slow\\\"]\\n        queued = []\\n        while not result._input_guardrail_queue.empty():\\n            queued.append(result._input_guardrail_queue.get_nowait().output.output_info)\\n        assert queued == [\\\"fast\\\", \\\"slow\\\"]\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"run_input_guardrails_with_queue\",\"situation\":\"It runs as the streamed result's own input guardrail task and a guardrail raises.\",\"outcome\":\"The exception stays on the task, the run loop task is cancelled, and a completion sentinel is queued to wake stream consumers.\",\"check\":\"import asyncio\\n\\nfrom agents import Agent, InputGuardrail, RunContextWrapper, set_tracing_disabled\\nfrom agents.result import RunResultStreaming\\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\\nfrom agents.run_internal.run_steps import QueueCompleteSentinel\\n\\n\\ndef test_error_in_background_task_stops_run():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        async def boom(c, a, i):\\n            raise RuntimeError(\\\"boom\\\")\\n\\n        agent = Agent(name=\\\"a\\\")\\n        ctx = RunContextWrapper(context=None)\\n        result = RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\\n            _current_agent_output_schema=None, trace=None,\\n        )\\n        result.run_loop_task = asyncio.create_task(asyncio.sleep(60))\\n        task = asyncio.create_task(\\n            run_input_guardrails_with_queue(\\n                agent, [InputGuardrail(guardrail_function=boom)], \\\"x\\\", ctx, result, None\\n            )\\n        )\\n        result._input_guardrails_task = task\\n        await asyncio.wait([task, result.run_loop_task], timeout=5)\\n        assert isinstance(task.exception(), RuntimeError)\\n        assert result.run_loop_task.cancelled()\\n        assert isinstance(result._event_queue.get_nowait(), QueueCompleteSentinel)\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"run_input_guardrails_with_queue\",\"situation\":\"It is awaited directly (not as the result's guardrail task) and a guardrail raises after another has passed.\",\"outcome\":\"The exception propagates, the finished result stays recorded, and the run loop task and event queue are left alone.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom agents import (\\n    Agent,\\n    GuardrailFunctionOutput,\\n    InputGuardrail,\\n    RunContextWrapper,\\n    set_tracing_disabled,\\n)\\nfrom agents.result import RunResultStreaming\\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\\n\\n\\ndef test_direct_error_leaves_run_alone():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        async def ok(c, a, i):\\n            return GuardrailFunctionOutput(output_info=\\\"ok\\\", tripwire_triggered=False)\\n\\n        async def boom(c, a, i):\\n            await asyncio.sleep(0.1)\\n            raise RuntimeError(\\\"boom\\\")\\n\\n        agent = Agent(name=\\\"a\\\")\\n        ctx = RunContextWrapper(context=None)\\n        result = RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\\n            _current_agent_output_schema=None, trace=None,\\n        )\\n        result.run_loop_task = asyncio.create_task(asyncio.sleep(60))\\n        with pytest.raises(RuntimeError):\\n            await run_input_guardrails_with_queue(\\n                agent,\\n                [InputGuardrail(guardrail_function=ok), InputGuardrail(guardrail_function=boom)],\\n                \\\"x\\\", ctx, result, None,\\n            )\\n        await asyncio.sleep(0.01)\\n        assert [r.output.output_info for r in result.input_guardrail_results] == [\\\"ok\\\"]\\n        assert not result.run_loop_task.done()\\n        assert result._event_queue.empty()\\n        result.run_loop_task.cancel()\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"},{\"function\":\"run_input_guardrails_with_queue\",\"situation\":\"All guardrails pass, with or without completes_initial_input.\",\"outcome\":\"The initial-input pending flag is cleared only when completes_initial_input=True.\",\"check\":\"import asyncio\\n\\nfrom agents import (\\n    Agent,\\n    GuardrailFunctionOutput,\\n    InputGuardrail,\\n    RunContextWrapper,\\n    set_tracing_disabled,\\n)\\nfrom agents.result import RunResultStreaming\\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\\n\\n\\ndef test_pending_flag():\\n    set_tracing_disabled(True)\\n\\n    async def main():\\n        async def ok(c, a, i):\\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=False)\\n\\n        agent = Agent(name=\\\"a\\\")\\n        ctx = RunContextWrapper(context=None)\\n        result = RunResultStreaming(\\n            input=\\\"x\\\", new_items=[], raw_responses=[], final_output=None,\\n            input_guardrail_results=[], output_guardrail_results=[],\\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\\n            _current_agent_output_schema=None, trace=None,\\n        )\\n        result._initial_input_guardrails_pending = True\\n        guardrails = [InputGuardrail(guardrail_function=ok)]\\n        await run_input_guardrails_with_queue(agent, guardrails, \\\"x\\\", ctx, result, None)\\n        assert result._initial_input_guardrails_pending is True\\n        await run_input_guardrails_with_queue(\\n            agent, guardrails, \\\"x\\\", ctx, result, None, completes_initial_input=True\\n        )\\n        assert result._initial_input_guardrails_pending is False\\n\\n    asyncio.run(main())\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "run_single_turn_streamed",
+     "situation": "An input guardrail tripwire is already recorded on the streamed result when the turn is about to call the model.",
+     "outcome": "InputGuardrailTripwireTriggered carrying that result is raised and the model is never called.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    InputGuardrailResult,\n    InputGuardrailTripwireTriggered,\n    RunConfig,\n    RunContextWrapper,\n    RunHooks,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.agent_bindings import bind_public_agent\nfrom agents.run_internal.run_loop import run_single_turn_streamed\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\nfrom agents.testing import ScriptedModel, assistant_message\n\n\ndef test_known_tripwire_skips_model():\n    set_tracing_disabled(True)\n\n    async def main():\n        model = ScriptedModel([[assistant_message(\"hi\")]])\n        agent = Agent(name=\"a\", model=model)\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n\n        def fn(c, a, i):\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\n\n        tripped = InputGuardrailResult(\n            guardrail=InputGuardrail(guardrail_function=fn), output=fn(None, None, None)\n        )\n        result._triggered_input_guardrail_result = tripped\n        with pytest.raises(InputGuardrailTripwireTriggered) as info:\n            await run_single_turn_streamed(\n                result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\n                False, AgentToolUseTracker(),\n            )\n        assert info.value.guardrail_result is tripped\n        assert len(model.calls) == 0\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "run_single_turn_streamed",
+     "situation": "The input guardrail tripwire is recorded while the model is responding, and the response asks for a tool call.",
+     "outcome": "InputGuardrailTripwireTriggered is raised and the tool is not executed.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    InputGuardrailResult,\n    InputGuardrailTripwireTriggered,\n    RunConfig,\n    RunContextWrapper,\n    RunHooks,\n    function_tool,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.agent_bindings import bind_public_agent\nfrom agents.run_internal.run_loop import run_single_turn_streamed\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\nfrom agents.testing import ModelStep, ScriptedModel, function_call\n\n\ndef test_late_tripwire_blocks_tool():\n    set_tracing_disabled(True)\n\n    async def main():\n        executed = []\n\n        @function_tool\n        async def probe() -> str:\n            executed.append(True)\n            return \"ok\"\n\n        def fn(c, a, i):\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\n\n        tripped = InputGuardrailResult(\n            guardrail=InputGuardrail(guardrail_function=fn), output=fn(None, None, None)\n        )\n        holder = {}\n\n        def respond(call):\n            holder[\"result\"]._triggered_input_guardrail_result = tripped\n            return [function_call(\"probe\", {}, call_id=\"c1\")]\n\n        model = ScriptedModel([ModelStep.respond(respond)])\n        agent = Agent(name=\"a\", model=model, tools=[probe])\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        holder[\"result\"] = result\n        with pytest.raises(InputGuardrailTripwireTriggered):\n            await run_single_turn_streamed(\n                result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\n                False, AgentToolUseTracker(),\n            )\n        assert len(model.calls) == 1\n        assert executed == []\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "run_single_turn_streamed",
+     "situation": "The model response contains a function tool call.",
+     "outcome": "The tool_called event is already on the event queue when the tool starts, and it appears only once after the turn, followed by tool_output.",
+     "check": "import asyncio\n\nfrom agents import (\n    Agent,\n    RunConfig,\n    RunContextWrapper,\n    RunHooks,\n    function_tool,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.agent_bindings import bind_public_agent\nfrom agents.run_internal.run_loop import run_single_turn_streamed\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\nfrom agents.testing import ScriptedModel, function_call\n\n\ndef test_tool_called_queued_before_tool_runs():\n    set_tracing_disabled(True)\n\n    async def main():\n        holder = {}\n        seen = []\n\n        def names():\n            out = []\n            queue = holder[\"result\"]._event_queue\n            items = []\n            while not queue.empty():\n                items.append(queue.get_nowait())\n            for item in items:\n                queue.put_nowait(item)\n                if getattr(item, \"type\", None) == \"run_item_stream_event\":\n                    out.append(item.name)\n            return out\n\n        @function_tool\n        async def probe() -> str:\n            seen.extend(names())\n            return \"ok\"\n\n        model = ScriptedModel([[function_call(\"probe\", {}, call_id=\"c1\")]])\n        agent = Agent(name=\"a\", model=model, tools=[probe])\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        holder[\"result\"] = result\n        await run_single_turn_streamed(\n            result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\n            False, AgentToolUseTracker(),\n        )\n        assert seen == [\"tool_called\"]\n        assert names() == [\"tool_called\", \"tool_output\"]\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "run_single_turn_streamed",
+     "situation": "A turn ends successfully with a final message.",
+     "outcome": "The step is returned to the caller; the streamed result's new_items and raw_responses are not appended to, it is not marked complete, and no completion sentinel is queued.",
+     "check": "import asyncio\n\nfrom agents import Agent, RunConfig, RunContextWrapper, RunHooks, set_tracing_disabled\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.agent_bindings import bind_public_agent\nfrom agents.run_internal.run_loop import run_single_turn_streamed\nfrom agents.run_internal.run_steps import QueueCompleteSentinel\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\nfrom agents.testing import ScriptedModel, assistant_message\n\n\ndef test_turn_leaves_history_to_caller():\n    set_tracing_disabled(True)\n\n    async def main():\n        model = ScriptedModel([[assistant_message(\"hi\")]])\n        agent = Agent(name=\"a\", model=model)\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        step = await run_single_turn_streamed(\n            result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\n            False, AgentToolUseTracker(),\n        )\n        assert len(step.new_step_items) == 1\n        assert result.new_items == []\n        assert result.raw_responses == []\n        assert result.is_complete is False\n        while not result._event_queue.empty():\n            assert not isinstance(result._event_queue.get_nowait(), QueueCompleteSentinel)\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "run_single_turn_streamed",
+     "situation": "The model stream ends without a terminal response event.",
+     "outcome": "ModelBehaviorError is raised instead of a step being returned.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom agents import (\n    Agent,\n    ModelBehaviorError,\n    RunConfig,\n    RunContextWrapper,\n    RunHooks,\n    set_tracing_disabled,\n)\nfrom agents.models.interface import Model\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.agent_bindings import bind_public_agent\nfrom agents.run_internal.run_loop import run_single_turn_streamed\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\n\n\nclass EmptyModel(Model):\n    async def get_response(self, *args, **kwargs):\n        raise AssertionError(\"unused\")\n\n    async def stream_response(self, *args, **kwargs):\n        return\n        yield\n\n\ndef test_missing_terminal_event():\n    set_tracing_disabled(True)\n\n    async def main():\n        agent = Agent(name=\"a\", model=EmptyModel())\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        with pytest.raises(ModelBehaviorError):\n            await run_single_turn_streamed(\n                result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\n                False, AgentToolUseTracker(),\n            )\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "AgentRunner.run_streamed",
+     "situation": "A run is started from inside a running event loop.",
+     "outcome": "The result is returned before the model is called and is not complete; the run proceeds in a background task.",
+     "check": "import asyncio\n\nfrom agents import Agent, set_tracing_disabled\nfrom agents.run import AgentRunner\nfrom agents.testing import ScriptedModel, assistant_message\n\n\ndef test_returns_before_model_call():\n    set_tracing_disabled(True)\n\n    async def main():\n        model = ScriptedModel([[assistant_message(\"done\")]])\n        result = AgentRunner().run_streamed(Agent(name=\"a\", model=model), \"x\")\n        assert len(model.calls) == 0\n        assert result.is_complete is False\n        assert result.final_output is None\n        await asyncio.wait([result.run_loop_task], timeout=5)\n        assert len(model.calls) == 1\n        assert result.final_output == \"done\"\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "AgentRunner.run_streamed",
+     "situation": "The model call fails during the run.",
+     "outcome": "run_streamed still returns a result; the exception is raised to the caller from stream_events.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom agents import Agent, set_tracing_disabled\nfrom agents.run import AgentRunner\nfrom agents.testing import ScriptedModel\n\n\ndef test_run_errors_are_deferred():\n    set_tracing_disabled(True)\n\n    async def main():\n        error = RuntimeError(\"boom\")\n        result = AgentRunner().run_streamed(\n            Agent(name=\"a\", model=ScriptedModel([error])), \"x\"\n        )\n        with pytest.raises(RuntimeError) as info:\n            async for _ in result.stream_events():\n                pass\n        assert info.value is error\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "AgentRunner.run_streamed",
+     "situation": "Invalid settings are passed, such as a session together with conversation_id.",
+     "outcome": "UserError is raised by the call itself and the model is never called.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom agents import Agent, SQLiteSession, UserError, set_tracing_disabled\nfrom agents.run import AgentRunner\nfrom agents.testing import ScriptedModel, assistant_message\n\n\ndef test_setup_errors_are_synchronous():\n    set_tracing_disabled(True)\n\n    async def main():\n        model = ScriptedModel([[assistant_message(\"done\")]])\n        with pytest.raises(UserError):\n            AgentRunner().run_streamed(\n                Agent(name=\"a\", model=model),\n                \"x\",\n                session=SQLiteSession(\"s\"),\n                conversation_id=\"conv_1\",\n            )\n        await asyncio.sleep(0.05)\n        assert len(model.calls) == 0\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "AgentRunner.run_streamed",
+     "situation": "A RunState is resumed while a different max_turns is passed.",
+     "outcome": "The state's max_turns is used and the argument is ignored.",
+     "check": "import asyncio\n\nfrom agents import Agent, function_tool, set_tracing_disabled\nfrom agents.run import AgentRunner\nfrom agents.testing import ScriptedModel, function_call\n\n\ndef test_resume_keeps_state_max_turns():\n    set_tracing_disabled(True)\n\n    async def main():\n        @function_tool(needs_approval=True)\n        def probe() -> str:\n            return \"ok\"\n\n        model = ScriptedModel([[function_call(\"probe\", {}, call_id=\"c1\")]])\n        agent = Agent(name=\"a\", model=model, tools=[probe])\n        first = AgentRunner().run_streamed(agent, \"x\", max_turns=7)\n        async for _ in first.stream_events():\n            pass\n        assert len(first.interruptions) == 1\n        second = AgentRunner().run_streamed(agent, first.to_state(), max_turns=99)\n        assert second.max_turns == 7\n        async for _ in second.stream_events():\n            pass\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "AgentRunner.run_streamed",
+     "situation": "The caller supplies their own model provider in run_config.",
+     "outcome": "The provider is used for the run and is not closed afterwards.",
+     "check": "import asyncio\n\nfrom agents import Agent, ModelProvider, RunConfig, set_tracing_disabled\nfrom agents.run import AgentRunner\nfrom agents.testing import ScriptedModel, assistant_message\n\n\nclass Provider(ModelProvider):\n    def __init__(self):\n        self.model = ScriptedModel([[assistant_message(\"done\")]])\n        self.closed = 0\n\n    def get_model(self, model_name):\n        return self.model\n\n    async def aclose(self):\n        self.closed += 1\n\n\ndef test_caller_provider_left_open():\n    set_tracing_disabled(True)\n\n    async def main():\n        provider = Provider()\n        result = AgentRunner().run_streamed(\n            Agent(name=\"a\"), \"x\", run_config=RunConfig(model_provider=provider)\n        )\n        async for _ in result.stream_events():\n            pass\n        await asyncio.sleep(0.05)\n        assert result.final_output == \"done\"\n        assert provider.closed == 0\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "RunResultStreaming.stream_events",
+     "situation": "The run exceeds max_turns after a turn that produced events.",
+     "outcome": "The events of the completed turn are all yielded first, then MaxTurnsExceeded is raised with run_data attached.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom agents import Agent, MaxTurnsExceeded, Runner, function_tool, set_tracing_disabled\nfrom agents.testing import ScriptedModel, function_call\n\n\ndef test_events_before_max_turns_error():\n    set_tracing_disabled(True)\n\n    async def main():\n        @function_tool\n        def probe() -> str:\n            return \"ok\"\n\n        model = ScriptedModel([[function_call(\"probe\", {}, call_id=\"c1\")]])\n        result = Runner.run_streamed(\n            Agent(name=\"a\", model=model, tools=[probe]), \"x\", max_turns=1\n        )\n        await asyncio.wait([result.run_loop_task], timeout=5)\n        names = []\n        with pytest.raises(MaxTurnsExceeded) as info:\n            async for event in result.stream_events():\n                if event.type == \"run_item_stream_event\":\n                    names.append(event.name)\n        assert names == [\"tool_called\", \"tool_output\"]\n        assert info.value.run_data is not None\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "RunResultStreaming.stream_events",
+     "situation": "The consuming task is cancelled while it is waiting for the next event.",
+     "outcome": "CancelledError propagates to the consumer and the background run, including the in-flight model call, is cancelled.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom agents import Agent, Runner, set_tracing_disabled\nfrom agents.testing import ModelStep, ScriptedModel\n\n\ndef test_consumer_cancel_cancels_run():\n    set_tracing_disabled(True)\n\n    async def main():\n        started = asyncio.Event()\n        cancelled = asyncio.Event()\n\n        async def hang(call):\n            started.set()\n            try:\n                await asyncio.sleep(60)\n            except asyncio.CancelledError:\n                cancelled.set()\n                raise\n\n        model = ScriptedModel([ModelStep.respond(hang)])\n        result = Runner.run_streamed(Agent(name=\"a\", model=model), \"x\")\n\n        async def consume():\n            async for _ in result.stream_events():\n                pass\n\n        consumer = asyncio.create_task(consume())\n        await asyncio.wait_for(started.wait(), 5)\n        await asyncio.sleep(0.05)\n        consumer.cancel()\n        with pytest.raises(asyncio.CancelledError):\n            await consumer\n        await asyncio.wait_for(cancelled.wait(), 5)\n        assert result.is_complete is True\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "RunResultStreaming.stream_events",
+     "situation": "The consumer closes the iterator early without calling cancel().",
+     "outcome": "The run is not cancelled: closing waits until the background run finishes, and the final output is available.",
+     "check": "import asyncio\n\nfrom agents import Agent, Runner, set_tracing_disabled\nfrom agents.testing import ModelStep, ScriptedModel, assistant_message\n\n\ndef test_early_close_lets_run_finish():\n    set_tracing_disabled(True)\n\n    async def main():\n        async def slow(call):\n            await asyncio.sleep(0.1)\n            return [assistant_message(\"done\")]\n\n        model = ScriptedModel([ModelStep.respond(slow)])\n        result = Runner.run_streamed(Agent(name=\"a\", model=model), \"x\")\n        events = result.stream_events()\n        await events.__anext__()\n        await events.aclose()\n        assert result.run_loop_task.done()\n        assert not result.run_loop_task.cancelled()\n        assert result.final_output == \"done\"\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "RunResultStreaming.stream_events",
+     "situation": "stream_events is iterated again after the run already failed.",
+     "outcome": "No events are yielded and the same exception object is raised again.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom agents import Agent, Runner, set_tracing_disabled\nfrom agents.testing import ScriptedModel\n\n\ndef test_failure_is_sticky():\n    set_tracing_disabled(True)\n\n    async def main():\n        error = RuntimeError(\"boom\")\n        result = Runner.run_streamed(Agent(name=\"a\", model=ScriptedModel([error])), \"x\")\n        with pytest.raises(RuntimeError):\n            async for _ in result.stream_events():\n                pass\n        again = []\n        with pytest.raises(RuntimeError) as info:\n            async for event in result.stream_events():\n                again.append(event)\n        assert info.value is error\n        assert again == []\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "RunResultStreaming.stream_events",
+     "situation": "cancel() in immediate mode is called while the stream is being consumed.",
+     "outcome": "The iteration ends normally without raising, and the result is marked complete.",
+     "check": "import asyncio\n\nfrom agents import Agent, Runner, set_tracing_disabled\nfrom agents.testing import ModelStep, ScriptedModel\n\n\ndef test_immediate_cancel_ends_stream_quietly():\n    set_tracing_disabled(True)\n\n    async def main():\n        async def hang(call):\n            await asyncio.sleep(60)\n\n        model = ScriptedModel([ModelStep.respond(hang)])\n        result = Runner.run_streamed(Agent(name=\"a\", model=model), \"x\")\n\n        async def consume():\n            async for _ in result.stream_events():\n                result.cancel()\n\n        await asyncio.wait_for(consume(), 5)\n        assert result.is_complete is True\n        assert result.final_output is None\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "RunResultStreaming.__post_init__",
+     "situation": "No _original_input is given and input is replaced after construction.",
+     "outcome": "The construction-time input is remembered, and to_state uses it as the original input rather than the replacement.",
+     "check": "from agents import Agent, RunContextWrapper\nfrom agents.result import RunResultStreaming\n\n\ndef test_original_input_captured():\n    agent = Agent(name=\"a\")\n    result = RunResultStreaming(\n        input=\"first\", new_items=[], raw_responses=[], final_output=None,\n        input_guardrail_results=[], output_guardrail_results=[],\n        tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n        context_wrapper=RunContextWrapper(context=None), current_agent=agent,\n        current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\n    )\n    result.input = \"replaced\"\n    assert result.to_state()._original_input == \"first\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "RunResultStreaming.__post_init__",
+     "situation": "An explicit _original_input that differs from input is given.",
+     "outcome": "It is kept and not overwritten by input.",
+     "check": "from agents import Agent, RunContextWrapper\nfrom agents.result import RunResultStreaming\n\n\ndef test_explicit_original_input_kept():\n    agent = Agent(name=\"a\")\n    result = RunResultStreaming(\n        input=\"current\", new_items=[], raw_responses=[], final_output=None,\n        input_guardrail_results=[], output_guardrail_results=[],\n        tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n        context_wrapper=RunContextWrapper(context=None), current_agent=agent,\n        current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\n        _original_input=\"original\",\n    )\n    assert result.to_state()._original_input == \"original\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "RunResultStreaming.__post_init__",
+     "situation": "The legacy _run_impl_task constructor keyword is used.",
+     "outcome": "It becomes run_loop_task only when run_loop_task was not given; an explicit run_loop_task wins.",
+     "check": "from agents import Agent, RunContextWrapper\nfrom agents.result import RunResultStreaming\n\n\ndef test_legacy_task_keyword():\n    def build(**extra):\n        return RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=RunContextWrapper(context=None), current_agent=Agent(name=\"a\"),\n            current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\n            **extra,\n        )\n\n    legacy, explicit = object(), object()\n    assert build(_run_impl_task=legacy).run_loop_task is legacy\n    assert build(_run_impl_task=legacy, run_loop_task=explicit).run_loop_task is explicit\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "RunResultStreaming.__post_init__",
+     "situation": "current_agent is None at construction.",
+     "outcome": "Construction fails with TypeError, so every result starts with a real agent.",
+     "check": "import pytest\n\nfrom agents import RunContextWrapper\nfrom agents.result import RunResultStreaming\n\n\ndef test_none_agent_rejected():\n    with pytest.raises(TypeError):\n        RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=RunContextWrapper(context=None), current_agent=None,\n            current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\n        )\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "run_input_guardrails_with_queue",
+     "situation": "A guardrail trips while another is still running.",
+     "outcome": "The call returns normally, the tripping result is recorded and queued, the unfinished sibling is cancelled and awaited, and the initial-input pending flag stays set even with completes_initial_input=True.",
+     "check": "import asyncio\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    RunContextWrapper,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\n\n\ndef test_tripwire_returns_and_cancels_siblings():\n    set_tracing_disabled(True)\n\n    async def main():\n        started = asyncio.Event()\n        cleaned = []\n\n        async def slow(c, a, i):\n            started.set()\n            try:\n                await asyncio.sleep(60)\n            except asyncio.CancelledError:\n                await asyncio.sleep(0.01)\n                cleaned.append(True)\n                raise\n\n        async def trip(c, a, i):\n            await started.wait()\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\n\n        agent = Agent(name=\"a\")\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        result._initial_input_guardrails_pending = True\n        returned = await asyncio.wait_for(\n            run_input_guardrails_with_queue(\n                agent,\n                [InputGuardrail(guardrail_function=slow), InputGuardrail(guardrail_function=trip)],\n                \"x\", ctx, result, None, completes_initial_input=True,\n            ),\n            5,\n        )\n        assert returned is None\n        assert cleaned == [True]\n        assert len(result.input_guardrail_results) == 1\n        assert result._input_guardrail_queue.qsize() == 1\n        assert result._input_guardrail_queue.get_nowait() is result.input_guardrail_results[0]\n        assert result._initial_input_guardrails_pending is True\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "run_input_guardrails_with_queue",
+     "situation": "All guardrails pass and they finish in a different order from the list.",
+     "outcome": "Results are added to input_guardrail_results after the existing ones and queued, both in completion order.",
+     "check": "import asyncio\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    RunContextWrapper,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\n\n\ndef test_completion_order():\n    set_tracing_disabled(True)\n\n    async def main():\n        def make(name, delay):\n            async def fn(c, a, i):\n                await asyncio.sleep(delay)\n                return GuardrailFunctionOutput(output_info=name, tripwire_triggered=False)\n\n            return InputGuardrail(guardrail_function=fn, name=name)\n\n        agent = Agent(name=\"a\")\n        ctx = RunContextWrapper(context=None)\n        earlier = object()\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[earlier], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        await run_input_guardrails_with_queue(\n            agent, [make(\"slow\", 0.2), make(\"fast\", 0.0)], \"x\", ctx, result, None\n        )\n        assert result.input_guardrail_results[0] is earlier\n        added = [r.output.output_info for r in result.input_guardrail_results[1:]]\n        assert added == [\"fast\", \"slow\"]\n        queued = []\n        while not result._input_guardrail_queue.empty():\n            queued.append(result._input_guardrail_queue.get_nowait().output.output_info)\n        assert queued == [\"fast\", \"slow\"]\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "run_input_guardrails_with_queue",
+     "situation": "It runs as the streamed result's own input guardrail task and a guardrail raises.",
+     "outcome": "The exception stays on the task, the run loop task is cancelled, and a completion sentinel is queued to wake stream consumers.",
+     "check": "import asyncio\n\nfrom agents import Agent, InputGuardrail, RunContextWrapper, set_tracing_disabled\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\nfrom agents.run_internal.run_steps import QueueCompleteSentinel\n\n\ndef test_error_in_background_task_stops_run():\n    set_tracing_disabled(True)\n\n    async def main():\n        async def boom(c, a, i):\n            raise RuntimeError(\"boom\")\n\n        agent = Agent(name=\"a\")\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        result.run_loop_task = asyncio.create_task(asyncio.sleep(60))\n        task = asyncio.create_task(\n            run_input_guardrails_with_queue(\n                agent, [InputGuardrail(guardrail_function=boom)], \"x\", ctx, result, None\n            )\n        )\n        result._input_guardrails_task = task\n        await asyncio.wait([task, result.run_loop_task], timeout=5)\n        assert isinstance(task.exception(), RuntimeError)\n        assert result.run_loop_task.cancelled()\n        assert isinstance(result._event_queue.get_nowait(), QueueCompleteSentinel)\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "run_input_guardrails_with_queue",
+     "situation": "It is awaited directly (not as the result's guardrail task) and a guardrail raises after another has passed.",
+     "outcome": "The exception propagates, the finished result stays recorded, and the run loop task and event queue are left alone.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    RunContextWrapper,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\n\n\ndef test_direct_error_leaves_run_alone():\n    set_tracing_disabled(True)\n\n    async def main():\n        async def ok(c, a, i):\n            return GuardrailFunctionOutput(output_info=\"ok\", tripwire_triggered=False)\n\n        async def boom(c, a, i):\n            await asyncio.sleep(0.1)\n            raise RuntimeError(\"boom\")\n\n        agent = Agent(name=\"a\")\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        result.run_loop_task = asyncio.create_task(asyncio.sleep(60))\n        with pytest.raises(RuntimeError):\n            await run_input_guardrails_with_queue(\n                agent,\n                [InputGuardrail(guardrail_function=ok), InputGuardrail(guardrail_function=boom)],\n                \"x\", ctx, result, None,\n            )\n        await asyncio.sleep(0.01)\n        assert [r.output.output_info for r in result.input_guardrail_results] == [\"ok\"]\n        assert not result.run_loop_task.done()\n        assert result._event_queue.empty()\n        result.run_loop_task.cancel()\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "run_input_guardrails_with_queue",
+     "situation": "All guardrails pass, with or without completes_initial_input.",
+     "outcome": "The initial-input pending flag is cleared only when completes_initial_input=True.",
+     "check": "import asyncio\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    RunContextWrapper,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\n\n\ndef test_pending_flag():\n    set_tracing_disabled(True)\n\n    async def main():\n        async def ok(c, a, i):\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=False)\n\n        agent = Agent(name=\"a\")\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        result._initial_input_guardrails_pending = True\n        guardrails = [InputGuardrail(guardrail_function=ok)]\n        await run_input_guardrails_with_queue(agent, guardrails, \"x\", ctx, result, None)\n        assert result._initial_input_guardrails_pending is True\n        await run_input_guardrails_with_queue(\n            agent, guardrails, \"x\", ctx, result, None, completes_initial_input=True\n        )\n        assert result._initial_input_guardrails_pending is False\n\n    asyncio.run(main())\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def run_single_turn_streamed|def run_streamed|def stream_events|def __post_init__|def run_input_guardrails_with_queue|class RunResultStreaming",
+    "path": "<folder>/src/agents",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/result.py",
+    "offset": 560
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run_internal/guardrails.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run.py",
+    "offset": 2682
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run_internal/run_loop.py",
+    "offset": 2545,
+    "limit": 700
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "run_single_turn_streamed|run_input_guardrails_with_queue",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def run_streamed",
+    "path": "<folder>/src/agents/run.py",
+    "output_mode": "content",
+    "-A": 80,
+    "head_limit": 100
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "tests/fake_model.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class QueueCompleteSentinel|class AgentBindings|def bind_public_agent|def bind_execution_agent",
+    "path": "<folder>/src/agents",
+    "output_mode": "content",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/test_server_conversation_tracker.py",
+    "offset": 940,
+    "limit": 170
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/test_guardrails.py",
+    "offset": 1850,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def get_response_obj|def stream_response|class FakeModel|def get_text_message|def get_function_tool",
+    "path": "<folder>/tests",
+    "output_mode": "content",
+    "head_limit": 20
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_run_impl_task|_original_input",
+    "path": "<folder>/tests",
+    "output_mode": "content",
+    "head_limit": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_normalize_run_config_for_runner|def validate_run_hooks",
+    "path": "<folder>/src/agents",
+    "output_mode": "content",
+    "-A": 25
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ScriptedModel\\b.*import|import.*ScriptedModel|class ScriptedModel",
+    "output_mode": "content",
+    "head_limit": 8
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run_internal/run_loop.py",
+    "offset": 1680,
+    "limit": 380
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^class |def __init__|def enqueue|def add_step|def stream_response|^def ",
+    "path": "<folder>/src/agents/testing",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "async def start_streaming|_stored_exception =|QueueCompleteSentinel\\(\\)|trace\\.finish|is_complete = True",
+    "path": "<folder>/src/agents/run_internal/run_loop.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/testing/model.py",
+    "offset": 170,
+    "limit": 230
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run_internal/run_loop.py",
+    "offset": 1340,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run_internal/run_loop.py",
+    "offset": 2370,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/testing/model.py",
+    "offset": 398,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/testing/model.py",
+    "offset": 585,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_StreamAttemptSkipped",
+    "path": "<folder>/src/agents",
+    "output_mode": "content",
+    "-A": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "before_side_effects",
+    "path": "<folder>/src/agents/run_internal/turn_resolution.py",
+    "output_mode": "content",
+    "-B": 6,
+    "-A": 4
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "run_single_turn_streamed",
+      "situation": "An input guardrail tripwire is already recorded on the streamed result when the turn is about to call the model.",
+      "outcome": "InputGuardrailTripwireTriggered carrying that result is raised and the model is never called.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    InputGuardrailResult,\n    InputGuardrailTripwireTriggered,\n    RunConfig,\n    RunContextWrapper,\n    RunHooks,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.agent_bindings import bind_public_agent\nfrom agents.run_internal.run_loop import run_single_turn_streamed\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\nfrom agents.testing import ScriptedModel, assistant_message\n\n\ndef test_known_tripwire_skips_model():\n    set_tracing_disabled(True)\n\n    async def main():\n        model = ScriptedModel([[assistant_message(\"hi\")]])\n        agent = Agent(name=\"a\", model=model)\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n\n        def fn(c, a, i):\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\n\n        tripped = InputGuardrailResult(\n            guardrail=InputGuardrail(guardrail_function=fn), output=fn(None, None, None)\n        )\n        result._triggered_input_guardrail_result = tripped\n        with pytest.raises(InputGuardrailTripwireTriggered) as info:\n            await run_single_turn_streamed(\n                result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\n                False, AgentToolUseTracker(),\n            )\n        assert info.value.guardrail_result is tripped\n        assert len(model.calls) == 0\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "run_single_turn_streamed",
+      "situation": "The input guardrail tripwire is recorded while the model is responding, and the response asks for a tool call.",
+      "outcome": "InputGuardrailTripwireTriggered is raised and the tool is not executed.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    InputGuardrailResult,\n    InputGuardrailTripwireTriggered,\n    RunConfig,\n    RunContextWrapper,\n    RunHooks,\n    function_tool,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.agent_bindings import bind_public_agent\nfrom agents.run_internal.run_loop import run_single_turn_streamed\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\nfrom agents.testing import ModelStep, ScriptedModel, function_call\n\n\ndef test_late_tripwire_blocks_tool():\n    set_tracing_disabled(True)\n\n    async def main():\n        executed = []\n\n        @function_tool\n        async def probe() -> str:\n            executed.append(True)\n            return \"ok\"\n\n        def fn(c, a, i):\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\n\n        tripped = InputGuardrailResult(\n            guardrail=InputGuardrail(guardrail_function=fn), output=fn(None, None, None)\n        )\n        holder = {}\n\n        def respond(call):\n            holder[\"result\"]._triggered_input_guardrail_result = tripped\n            return [function_call(\"probe\", {}, call_id=\"c1\")]\n\n        model = ScriptedModel([ModelStep.respond(respond)])\n        agent = Agent(name=\"a\", model=model, tools=[probe])\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        holder[\"result\"] = result\n        with pytest.raises(InputGuardrailTripwireTriggered):\n            await run_single_turn_streamed(\n                result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\n                False, AgentToolUseTracker(),\n            )\n        assert len(model.calls) == 1\n        assert executed == []\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "run_single_turn_streamed",
+      "situation": "The model response contains a function tool call.",
+      "outcome": "The tool_called event is already on the event queue when the tool starts, and it appears only once after the turn, followed by tool_output.",
+      "check": "import asyncio\n\nfrom agents import (\n    Agent,\n    RunConfig,\n    RunContextWrapper,\n    RunHooks,\n    function_tool,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.agent_bindings import bind_public_agent\nfrom agents.run_internal.run_loop import run_single_turn_streamed\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\nfrom agents.testing import ScriptedModel, function_call\n\n\ndef test_tool_called_queued_before_tool_runs():\n    set_tracing_disabled(True)\n\n    async def main():\n        holder = {}\n        seen = []\n\n        def names():\n            out = []\n            queue = holder[\"result\"]._event_queue\n            items = []\n            while not queue.empty():\n                items.append(queue.get_nowait())\n            for item in items:\n                queue.put_nowait(item)\n                if getattr(item, \"type\", None) == \"run_item_stream_event\":\n                    out.append(item.name)\n            return out\n\n        @function_tool\n        async def probe() -> str:\n            seen.extend(names())\n            return \"ok\"\n\n        model = ScriptedModel([[function_call(\"probe\", {}, call_id=\"c1\")]])\n        agent = Agent(name=\"a\", model=model, tools=[probe])\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        holder[\"result\"] = result\n        await run_single_turn_streamed(\n            result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\n            False, AgentToolUseTracker(),\n        )\n        assert seen == [\"tool_called\"]\n        assert names() == [\"tool_called\", \"tool_output\"]\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "run_single_turn_streamed",
+      "situation": "A turn ends successfully with a final message.",
+      "outcome": "The step is returned to the caller; the streamed result's new_items and raw_responses are not appended to, it is not marked complete, and no completion sentinel is queued.",
+      "check": "import asyncio\n\nfrom agents import Agent, RunConfig, RunContextWrapper, RunHooks, set_tracing_disabled\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.agent_bindings import bind_public_agent\nfrom agents.run_internal.run_loop import run_single_turn_streamed\nfrom agents.run_internal.run_steps import QueueCompleteSentinel\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\nfrom agents.testing import ScriptedModel, assistant_message\n\n\ndef test_turn_leaves_history_to_caller():\n    set_tracing_disabled(True)\n\n    async def main():\n        model = ScriptedModel([[assistant_message(\"hi\")]])\n        agent = Agent(name=\"a\", model=model)\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        step = await run_single_turn_streamed(\n            result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\n            False, AgentToolUseTracker(),\n        )\n        assert len(step.new_step_items) == 1\n        assert result.new_items == []\n        assert result.raw_responses == []\n        assert result.is_complete is False\n        while not result._event_queue.empty():\n            assert not isinstance(result._event_queue.get_nowait(), QueueCompleteSentinel)\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "run_single_turn_streamed",
+      "situation": "The model stream ends without a terminal response event.",
+      "outcome": "ModelBehaviorError is raised instead of a step being returned.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom agents import (\n    Agent,\n    ModelBehaviorError,\n    RunConfig,\n    RunContextWrapper,\n    RunHooks,\n    set_tracing_disabled,\n)\nfrom agents.models.interface import Model\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.agent_bindings import bind_public_agent\nfrom agents.run_internal.run_loop import run_single_turn_streamed\nfrom agents.run_internal.tool_use_tracker import AgentToolUseTracker\n\n\nclass EmptyModel(Model):\n    async def get_response(self, *args, **kwargs):\n        raise AssertionError(\"unused\")\n\n    async def stream_response(self, *args, **kwargs):\n        return\n        yield\n\n\ndef test_missing_terminal_event():\n    set_tracing_disabled(True)\n\n    async def main():\n        agent = Agent(name=\"a\", model=EmptyModel())\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        with pytest.raises(ModelBehaviorError):\n            await run_single_turn_streamed(\n                result, bind_public_agent(agent), RunHooks(), ctx, RunConfig(),\n                False, AgentToolUseTracker(),\n            )\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "AgentRunner.run_streamed",
+      "situation": "A run is started from inside a running event loop.",
+      "outcome": "The result is returned before the model is called and is not complete; the run proceeds in a background task.",
+      "check": "import asyncio\n\nfrom agents import Agent, set_tracing_disabled\nfrom agents.run import AgentRunner\nfrom agents.testing import ScriptedModel, assistant_message\n\n\ndef test_returns_before_model_call():\n    set_tracing_disabled(True)\n\n    async def main():\n        model = ScriptedModel([[assistant_message(\"done\")]])\n        result = AgentRunner().run_streamed(Agent(name=\"a\", model=model), \"x\")\n        assert len(model.calls) == 0\n        assert result.is_complete is False\n        assert result.final_output is None\n        await asyncio.wait([result.run_loop_task], timeout=5)\n        assert len(model.calls) == 1\n        assert result.final_output == \"done\"\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "AgentRunner.run_streamed",
+      "situation": "The model call fails during the run.",
+      "outcome": "run_streamed still returns a result; the exception is raised to the caller from stream_events.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom agents import Agent, set_tracing_disabled\nfrom agents.run import AgentRunner\nfrom agents.testing import ScriptedModel\n\n\ndef test_run_errors_are_deferred():\n    set_tracing_disabled(True)\n\n    async def main():\n        error = RuntimeError(\"boom\")\n        result = AgentRunner().run_streamed(\n            Agent(name=\"a\", model=ScriptedModel([error])), \"x\"\n        )\n        with pytest.raises(RuntimeError) as info:\n            async for _ in result.stream_events():\n                pass\n        assert info.value is error\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "AgentRunner.run_streamed",
+      "situation": "Invalid settings are passed, such as a session together with conversation_id.",
+      "outcome": "UserError is raised by the call itself and the model is never called.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom agents import Agent, SQLiteSession, UserError, set_tracing_disabled\nfrom agents.run import AgentRunner\nfrom agents.testing import ScriptedModel, assistant_message\n\n\ndef test_setup_errors_are_synchronous():\n    set_tracing_disabled(True)\n\n    async def main():\n        model = ScriptedModel([[assistant_message(\"done\")]])\n        with pytest.raises(UserError):\n            AgentRunner().run_streamed(\n                Agent(name=\"a\", model=model),\n                \"x\",\n                session=SQLiteSession(\"s\"),\n                conversation_id=\"conv_1\",\n            )\n        await asyncio.sleep(0.05)\n        assert len(model.calls) == 0\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "AgentRunner.run_streamed",
+      "situation": "A RunState is resumed while a different max_turns is passed.",
+      "outcome": "The state's max_turns is used and the argument is ignored.",
+      "check": "import asyncio\n\nfrom agents import Agent, function_tool, set_tracing_disabled\nfrom agents.run import AgentRunner\nfrom agents.testing import ScriptedModel, function_call\n\n\ndef test_resume_keeps_state_max_turns():\n    set_tracing_disabled(True)\n\n    async def main():\n        @function_tool(needs_approval=True)\n        def probe() -> str:\n            return \"ok\"\n\n        model = ScriptedModel([[function_call(\"probe\", {}, call_id=\"c1\")]])\n        agent = Agent(name=\"a\", model=model, tools=[probe])\n        first = AgentRunner().run_streamed(agent, \"x\", max_turns=7)\n        async for _ in first.stream_events():\n            pass\n        assert len(first.interruptions) == 1\n        second = AgentRunner().run_streamed(agent, first.to_state(), max_turns=99)\n        assert second.max_turns == 7\n        async for _ in second.stream_events():\n            pass\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "AgentRunner.run_streamed",
+      "situation": "The caller supplies their own model provider in run_config.",
+      "outcome": "The provider is used for the run and is not closed afterwards.",
+      "check": "import asyncio\n\nfrom agents import Agent, ModelProvider, RunConfig, set_tracing_disabled\nfrom agents.run import AgentRunner\nfrom agents.testing import ScriptedModel, assistant_message\n\n\nclass Provider(ModelProvider):\n    def __init__(self):\n        self.model = ScriptedModel([[assistant_message(\"done\")]])\n        self.closed = 0\n\n    def get_model(self, model_name):\n        return self.model\n\n    async def aclose(self):\n        self.closed += 1\n\n\ndef test_caller_provider_left_open():\n    set_tracing_disabled(True)\n\n    async def main():\n        provider = Provider()\n        result = AgentRunner().run_streamed(\n            Agent(name=\"a\"), \"x\", run_config=RunConfig(model_provider=provider)\n        )\n        async for _ in result.stream_events():\n            pass\n        await asyncio.sleep(0.05)\n        assert result.final_output == \"done\"\n        assert provider.closed == 0\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "RunResultStreaming.stream_events",
+      "situation": "The run exceeds max_turns after a turn that produced events.",
+      "outcome": "The events of the completed turn are all yielded first, then MaxTurnsExceeded is raised with run_data attached.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom agents import Agent, MaxTurnsExceeded, Runner, function_tool, set_tracing_disabled\nfrom agents.testing import ScriptedModel, function_call\n\n\ndef test_events_before_max_turns_error():\n    set_tracing_disabled(True)\n\n    async def main():\n        @function_tool\n        def probe() -> str:\n            return \"ok\"\n\n        model = ScriptedModel([[function_call(\"probe\", {}, call_id=\"c1\")]])\n        result = Runner.run_streamed(\n            Agent(name=\"a\", model=model, tools=[probe]), \"x\", max_turns=1\n        )\n        await asyncio.wait([result.run_loop_task], timeout=5)\n        names = []\n        with pytest.raises(MaxTurnsExceeded) as info:\n            async for event in result.stream_events():\n                if event.type == \"run_item_stream_event\":\n                    names.append(event.name)\n        assert names == [\"tool_called\", \"tool_output\"]\n        assert info.value.run_data is not None\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "RunResultStreaming.stream_events",
+      "situation": "The consuming task is cancelled while it is waiting for the next event.",
+      "outcome": "CancelledError propagates to the consumer and the background run, including the in-flight model call, is cancelled.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom agents import Agent, Runner, set_tracing_disabled\nfrom agents.testing import ModelStep, ScriptedModel\n\n\ndef test_consumer_cancel_cancels_run():\n    set_tracing_disabled(True)\n\n    async def main():\n        started = asyncio.Event()\n        cancelled = asyncio.Event()\n\n        async def hang(call):\n            started.set()\n            try:\n                await asyncio.sleep(60)\n            except asyncio.CancelledError:\n                cancelled.set()\n                raise\n\n        model = ScriptedModel([ModelStep.respond(hang)])\n        result = Runner.run_streamed(Agent(name=\"a\", model=model), \"x\")\n\n        async def consume():\n            async for _ in result.stream_events():\n                pass\n\n        consumer = asyncio.create_task(consume())\n        await asyncio.wait_for(started.wait(), 5)\n        await asyncio.sleep(0.05)\n        consumer.cancel()\n        with pytest.raises(asyncio.CancelledError):\n            await consumer\n        await asyncio.wait_for(cancelled.wait(), 5)\n        assert result.is_complete is True\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "RunResultStreaming.stream_events",
+      "situation": "The consumer closes the iterator early without calling cancel().",
+      "outcome": "The run is not cancelled: closing waits until the background run finishes, and the final output is available.",
+      "check": "import asyncio\n\nfrom agents import Agent, Runner, set_tracing_disabled\nfrom agents.testing import ModelStep, ScriptedModel, assistant_message\n\n\ndef test_early_close_lets_run_finish():\n    set_tracing_disabled(True)\n\n    async def main():\n        async def slow(call):\n            await asyncio.sleep(0.1)\n            return [assistant_message(\"done\")]\n\n        model = ScriptedModel([ModelStep.respond(slow)])\n        result = Runner.run_streamed(Agent(name=\"a\", model=model), \"x\")\n        events = result.stream_events()\n        await events.__anext__()\n        await events.aclose()\n        assert result.run_loop_task.done()\n        assert not result.run_loop_task.cancelled()\n        assert result.final_output == \"done\"\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "RunResultStreaming.stream_events",
+      "situation": "stream_events is iterated again after the run already failed.",
+      "outcome": "No events are yielded and the same exception object is raised again.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom agents import Agent, Runner, set_tracing_disabled\nfrom agents.testing import ScriptedModel\n\n\ndef test_failure_is_sticky():\n    set_tracing_disabled(True)\n\n    async def main():\n        error = RuntimeError(\"boom\")\n        result = Runner.run_streamed(Agent(name=\"a\", model=ScriptedModel([error])), \"x\")\n        with pytest.raises(RuntimeError):\n            async for _ in result.stream_events():\n                pass\n        again = []\n        with pytest.raises(RuntimeError) as info:\n            async for event in result.stream_events():\n                again.append(event)\n        assert info.value is error\n        assert again == []\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "RunResultStreaming.stream_events",
+      "situation": "cancel() in immediate mode is called while the stream is being consumed.",
+      "outcome": "The iteration ends normally without raising, and the result is marked complete.",
+      "check": "import asyncio\n\nfrom agents import Agent, Runner, set_tracing_disabled\nfrom agents.testing import ModelStep, ScriptedModel\n\n\ndef test_immediate_cancel_ends_stream_quietly():\n    set_tracing_disabled(True)\n\n    async def main():\n        async def hang(call):\n            await asyncio.sleep(60)\n\n        model = ScriptedModel([ModelStep.respond(hang)])\n        result = Runner.run_streamed(Agent(name=\"a\", model=model), \"x\")\n\n        async def consume():\n            async for _ in result.stream_events():\n                result.cancel()\n\n        await asyncio.wait_for(consume(), 5)\n        assert result.is_complete is True\n        assert result.final_output is None\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "RunResultStreaming.__post_init__",
+      "situation": "No _original_input is given and input is replaced after construction.",
+      "outcome": "The construction-time input is remembered, and to_state uses it as the original input rather than the replacement.",
+      "check": "from agents import Agent, RunContextWrapper\nfrom agents.result import RunResultStreaming\n\n\ndef test_original_input_captured():\n    agent = Agent(name=\"a\")\n    result = RunResultStreaming(\n        input=\"first\", new_items=[], raw_responses=[], final_output=None,\n        input_guardrail_results=[], output_guardrail_results=[],\n        tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n        context_wrapper=RunContextWrapper(context=None), current_agent=agent,\n        current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\n    )\n    result.input = \"replaced\"\n    assert result.to_state()._original_input == \"first\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "RunResultStreaming.__post_init__",
+      "situation": "An explicit _original_input that differs from input is given.",
+      "outcome": "It is kept and not overwritten by input.",
+      "check": "from agents import Agent, RunContextWrapper\nfrom agents.result import RunResultStreaming\n\n\ndef test_explicit_original_input_kept():\n    agent = Agent(name=\"a\")\n    result = RunResultStreaming(\n        input=\"current\", new_items=[], raw_responses=[], final_output=None,\n        input_guardrail_results=[], output_guardrail_results=[],\n        tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n        context_wrapper=RunContextWrapper(context=None), current_agent=agent,\n        current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\n        _original_input=\"original\",\n    )\n    assert result.to_state()._original_input == \"original\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "RunResultStreaming.__post_init__",
+      "situation": "The legacy _run_impl_task constructor keyword is used.",
+      "outcome": "It becomes run_loop_task only when run_loop_task was not given; an explicit run_loop_task wins.",
+      "check": "from agents import Agent, RunContextWrapper\nfrom agents.result import RunResultStreaming\n\n\ndef test_legacy_task_keyword():\n    def build(**extra):\n        return RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=RunContextWrapper(context=None), current_agent=Agent(name=\"a\"),\n            current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\n            **extra,\n        )\n\n    legacy, explicit = object(), object()\n    assert build(_run_impl_task=legacy).run_loop_task is legacy\n    assert build(_run_impl_task=legacy, run_loop_task=explicit).run_loop_task is explicit\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "RunResultStreaming.__post_init__",
+      "situation": "current_agent is None at construction.",
+      "outcome": "Construction fails with TypeError, so every result starts with a real agent.",
+      "check": "import pytest\n\nfrom agents import RunContextWrapper\nfrom agents.result import RunResultStreaming\n\n\ndef test_none_agent_rejected():\n    with pytest.raises(TypeError):\n        RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=RunContextWrapper(context=None), current_agent=None,\n            current_turn=0, max_turns=5, _current_agent_output_schema=None, trace=None,\n        )\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "run_input_guardrails_with_queue",
+      "situation": "A guardrail trips while another is still running.",
+      "outcome": "The call returns normally, the tripping result is recorded and queued, the unfinished sibling is cancelled and awaited, and the initial-input pending flag stays set even with completes_initial_input=True.",
+      "check": "import asyncio\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    RunContextWrapper,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\n\n\ndef test_tripwire_returns_and_cancels_siblings():\n    set_tracing_disabled(True)\n\n    async def main():\n        started = asyncio.Event()\n        cleaned = []\n\n        async def slow(c, a, i):\n            started.set()\n            try:\n                await asyncio.sleep(60)\n            except asyncio.CancelledError:\n                await asyncio.sleep(0.01)\n                cleaned.append(True)\n                raise\n\n        async def trip(c, a, i):\n            await started.wait()\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=True)\n\n        agent = Agent(name=\"a\")\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        result._initial_input_guardrails_pending = True\n        returned = await asyncio.wait_for(\n            run_input_guardrails_with_queue(\n                agent,\n                [InputGuardrail(guardrail_function=slow), InputGuardrail(guardrail_function=trip)],\n                \"x\", ctx, result, None, completes_initial_input=True,\n            ),\n            5,\n        )\n        assert returned is None\n        assert cleaned == [True]\n        assert len(result.input_guardrail_results) == 1\n        assert result._input_guardrail_queue.qsize() == 1\n        assert result._input_guardrail_queue.get_nowait() is result.input_guardrail_results[0]\n        assert result._initial_input_guardrails_pending is True\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "run_input_guardrails_with_queue",
+      "situation": "All guardrails pass and they finish in a different order from the list.",
+      "outcome": "Results are added to input_guardrail_results after the existing ones and queued, both in completion order.",
+      "check": "import asyncio\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    RunContextWrapper,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\n\n\ndef test_completion_order():\n    set_tracing_disabled(True)\n\n    async def main():\n        def make(name, delay):\n            async def fn(c, a, i):\n                await asyncio.sleep(delay)\n                return GuardrailFunctionOutput(output_info=name, tripwire_triggered=False)\n\n            return InputGuardrail(guardrail_function=fn, name=name)\n\n        agent = Agent(name=\"a\")\n        ctx = RunContextWrapper(context=None)\n        earlier = object()\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[earlier], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        await run_input_guardrails_with_queue(\n            agent, [make(\"slow\", 0.2), make(\"fast\", 0.0)], \"x\", ctx, result, None\n        )\n        assert result.input_guardrail_results[0] is earlier\n        added = [r.output.output_info for r in result.input_guardrail_results[1:]]\n        assert added == [\"fast\", \"slow\"]\n        queued = []\n        while not result._input_guardrail_queue.empty():\n            queued.append(result._input_guardrail_queue.get_nowait().output.output_info)\n        assert queued == [\"fast\", \"slow\"]\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "run_input_guardrails_with_queue",
+      "situation": "It runs as the streamed result's own input guardrail task and a guardrail raises.",
+      "outcome": "The exception stays on the task, the run loop task is cancelled, and a completion sentinel is queued to wake stream consumers.",
+      "check": "import asyncio\n\nfrom agents import Agent, InputGuardrail, RunContextWrapper, set_tracing_disabled\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\nfrom agents.run_internal.run_steps import QueueCompleteSentinel\n\n\ndef test_error_in_background_task_stops_run():\n    set_tracing_disabled(True)\n\n    async def main():\n        async def boom(c, a, i):\n            raise RuntimeError(\"boom\")\n\n        agent = Agent(name=\"a\")\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        result.run_loop_task = asyncio.create_task(asyncio.sleep(60))\n        task = asyncio.create_task(\n            run_input_guardrails_with_queue(\n                agent, [InputGuardrail(guardrail_function=boom)], \"x\", ctx, result, None\n            )\n        )\n        result._input_guardrails_task = task\n        await asyncio.wait([task, result.run_loop_task], timeout=5)\n        assert isinstance(task.exception(), RuntimeError)\n        assert result.run_loop_task.cancelled()\n        assert isinstance(result._event_queue.get_nowait(), QueueCompleteSentinel)\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "run_input_guardrails_with_queue",
+      "situation": "It is awaited directly (not as the result's guardrail task) and a guardrail raises after another has passed.",
+      "outcome": "The exception propagates, the finished result stays recorded, and the run loop task and event queue are left alone.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    RunContextWrapper,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\n\n\ndef test_direct_error_leaves_run_alone():\n    set_tracing_disabled(True)\n\n    async def main():\n        async def ok(c, a, i):\n            return GuardrailFunctionOutput(output_info=\"ok\", tripwire_triggered=False)\n\n        async def boom(c, a, i):\n            await asyncio.sleep(0.1)\n            raise RuntimeError(\"boom\")\n\n        agent = Agent(name=\"a\")\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        result.run_loop_task = asyncio.create_task(asyncio.sleep(60))\n        with pytest.raises(RuntimeError):\n            await run_input_guardrails_with_queue(\n                agent,\n                [InputGuardrail(guardrail_function=ok), InputGuardrail(guardrail_function=boom)],\n                \"x\", ctx, result, None,\n            )\n        await asyncio.sleep(0.01)\n        assert [r.output.output_info for r in result.input_guardrail_results] == [\"ok\"]\n        assert not result.run_loop_task.done()\n        assert result._event_queue.empty()\n        result.run_loop_task.cancel()\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "run_input_guardrails_with_queue",
+      "situation": "All guardrails pass, with or without completes_initial_input.",
+      "outcome": "The initial-input pending flag is cleared only when completes_initial_input=True.",
+      "check": "import asyncio\n\nfrom agents import (\n    Agent,\n    GuardrailFunctionOutput,\n    InputGuardrail,\n    RunContextWrapper,\n    set_tracing_disabled,\n)\nfrom agents.result import RunResultStreaming\nfrom agents.run_internal.guardrails import run_input_guardrails_with_queue\n\n\ndef test_pending_flag():\n    set_tracing_disabled(True)\n\n    async def main():\n        async def ok(c, a, i):\n            return GuardrailFunctionOutput(output_info=None, tripwire_triggered=False)\n\n        agent = Agent(name=\"a\")\n        ctx = RunContextWrapper(context=None)\n        result = RunResultStreaming(\n            input=\"x\", new_items=[], raw_responses=[], final_output=None,\n            input_guardrail_results=[], output_guardrail_results=[],\n            tool_input_guardrail_results=[], tool_output_guardrail_results=[],\n            context_wrapper=ctx, current_agent=agent, current_turn=1, max_turns=5,\n            _current_agent_output_schema=None, trace=None,\n        )\n        result._initial_input_guardrails_pending = True\n        guardrails = [InputGuardrail(guardrail_function=ok)]\n        await run_input_guardrails_with_queue(agent, guardrails, \"x\", ctx, result, None)\n        assert result._initial_input_guardrails_pending is True\n        await run_input_guardrails_with_queue(\n            agent, guardrails, \"x\", ctx, result, None, completes_initial_input=True\n        )\n        assert result._initial_input_guardrails_pending is False\n\n    asyncio.run(main())\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 137.9
+}

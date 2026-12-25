@@ -1,0 +1,552 @@
+{
+ "case": "scrapy-a0e3b34",
+ "functions touched": [
+  "`Downloader.fetch` in `scrapy/core/downloader/__init__.py`",
+  "`Downloader._process_queue` in `scrapy/core/downloader/__init__.py`",
+  "`DownloaderMiddlewareManager._count_response_size` in `scrapy/core/downloader/middleware.py`",
+  "`DownloaderMiddlewareManager.__init__` in `scrapy/core/downloader/middleware.py`",
+  "`Downloader._end_transfer` in `scrapy/core/downloader/__init__.py`",
+  "`ExecutionEngine._download` in `scrapy/core/engine.py`",
+  "`Downloader._download` in `scrapy/core/downloader/__init__.py`",
+  "`Downloader._enqueue_request` in `scrapy/core/downloader/__init__.py`",
+  "`Downloader.close` in `scrapy/core/downloader/__init__.py`",
+  "`Downloader.needs_backout` in `scrapy/core/downloader/__init__.py`",
+  "`DownloaderMiddlewareManager._discount_response_size` in `scrapy/core/downloader/middleware.py`",
+  "`ExecutionEngine.download_async` in `scrapy/core/engine.py`"
+ ],
+ "described": [
+  "`Downloader.fetch` in `scrapy/core/downloader/__init__.py`",
+  "`Downloader._process_queue` in `scrapy/core/downloader/__init__.py`",
+  "`DownloaderMiddlewareManager._count_response_size` in `scrapy/core/downloader/middleware.py`",
+  "`DownloaderMiddlewareManager.__init__` in `scrapy/core/downloader/middleware.py`",
+  "`Downloader._end_transfer` in `scrapy/core/downloader/__init__.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "Downloader.fetch",
+   "situation": "fetch(request) has been called and its Deferred has not fired yet",
+   "outcome": "The request is already in downloader.active when the call returns, before anything is awaited, and it is gone once the download succeeds. The engine's backout check depends on this.",
+   "check": "import asyncio\n\nfrom scrapy import Request\nfrom scrapy.core.downloader import Downloader\nfrom scrapy.utils.defer import maybe_deferred_to_future\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_active_while_fetching():\n    async def main():\n        crawler = get_crawler(settings_dict={\"DOWNLOADER_MIDDLEWARES_BASE\": {}})\n        crawler.spider = crawler._create_spider()\n        downloader = Downloader(crawler)\n        request = Request(\"data:,a\")\n        d = downloader.fetch(request)\n        assert request in downloader.active\n        response = await maybe_deferred_to_future(d)\n        assert response.body == b\"a\"\n        assert request not in downloader.active\n        downloader.close()\n\n    asyncio.run(main())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "Downloader.fetch",
+   "situation": "The download handler raises an exception that no middleware handles",
+   "outcome": "The Deferred fails with that same exception object, and the request is left neither in downloader.active nor counted toward the active response size.",
+   "check": "import asyncio\n\nfrom scrapy import Request\nfrom scrapy.core.downloader import Downloader\nfrom scrapy.utils.defer import maybe_deferred_to_future\nfrom scrapy.utils.test import get_crawler\n\nERROR = ValueError(\"boom\")\n\n\nclass Handler:\n    lazy = False\n\n    async def download_request(self, request):\n        raise ERROR\n\n    async def close(self):\n        pass\n\n\ndef test_failure_is_passed_on_and_cleaned_up():\n    async def main():\n        crawler = get_crawler(\n            settings_dict={\n                \"DOWNLOADER_MIDDLEWARES_BASE\": {},\n                \"DOWNLOAD_HANDLERS\": {\"x\": Handler},\n                \"RESPONSE_ROUGH_SIZE\": 100,\n            }\n        )\n        crawler.spider = crawler._create_spider()\n        downloader = Downloader(crawler)\n        caught = None\n        try:\n            await maybe_deferred_to_future(downloader.fetch(Request(\"x://h/\")))\n        except ValueError as e:\n            caught = e\n        assert caught is ERROR\n        assert not downloader.active\n        assert downloader.middleware._total_active_size == 0\n        downloader.close()\n\n    asyncio.run(main())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "Downloader.fetch",
+   "situation": "A fetch is in progress and RESPONSE_ROUGH_SIZE reaches RESPONSE_MAX_ACTIVE_SIZE",
+   "outcome": "needs_backout() is already True as soon as fetch() returns its Deferred, although no response has arrived yet.",
+   "check": "import asyncio\n\nfrom scrapy import Request\nfrom scrapy.core.downloader import Downloader\nfrom scrapy.utils.defer import maybe_deferred_to_future\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_rough_size_counts_at_once():\n    async def main():\n        crawler = get_crawler(\n            settings_dict={\n                \"DOWNLOADER_MIDDLEWARES_BASE\": {},\n                \"RESPONSE_MAX_ACTIVE_SIZE\": 100,\n                \"RESPONSE_ROUGH_SIZE\": 100,\n            }\n        )\n        crawler.spider = crawler._create_spider()\n        downloader = Downloader(crawler)\n        assert not downloader.needs_backout()\n        d = downloader.fetch(Request(\"data:,\"))\n        assert downloader.needs_backout()\n        await maybe_deferred_to_future(d)\n        downloader.close()\n\n    asyncio.run(main())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_rough_size_counts_at_once ________________________\ntest_one_statement.py:26: in test_rough_size_counts_at_once\n    asyncio.run(main())\n/usr/lib/python3.12/asyncio/runners.py:194: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/lib/python3.12/asyncio/runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/lib/python3.12/asyncio/base_events.py:687: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntest_one_statement.py:22: in main\n    assert downloader.needs_backout()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nscrapy/core/downloader/__init__.py:340: in needs_backout\n    if self._exceeds_max_active_size() and not self._size_stall_ended():\n                                               ^^^^^^^^^^^^^^^^^^^^^^^^\nscrapy/core/downloader/__init__.py:371: in _size_stall_ended\n    engine = self.crawler.engine\n             ^^^^^^^^^^^^^^^^^^^\nscrapy/crawler.py:107: in __get__\n    raise RuntimeError(\nE   RuntimeError: Crawler.engine is not set yet. It is set when the crawl starts, so it can only be used from then on, e.g. from the spider_opened signal handler onwards.\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_rough_size_counts_at_once - RuntimeError: ...\n1 failed in 1.14s\n"
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "Downloader.fetch",
+   "situation": "The same request object is fetched twice concurrently",
+   "outcome": "One call returns a response and the other fails with KeyError. Nothing is left in the downloader's or the slot's sets, or in the active size.",
+   "check": "import asyncio\n\nfrom scrapy import Request\nfrom scrapy.core.downloader import Downloader\nfrom scrapy.http import Response\nfrom scrapy.utils.defer import maybe_deferred_to_future\nfrom scrapy.utils.test import get_crawler\n\n\nclass Handler:\n    lazy = False\n\n    async def download_request(self, request):\n        await asyncio.sleep(0.05)\n        return Response(request.url)\n\n    async def close(self):\n        pass\n\n\ndef test_same_request_twice():\n    async def main():\n        crawler = get_crawler(\n            settings_dict={\n                \"DOWNLOADER_MIDDLEWARES_BASE\": {},\n                \"DOWNLOAD_HANDLERS\": {\"x\": Handler},\n                \"RESPONSE_ROUGH_SIZE\": 100,\n            }\n        )\n        crawler.spider = crawler._create_spider()\n        downloader = Downloader(crawler)\n        request = Request(\"x://h/\")\n        results = await asyncio.gather(\n            maybe_deferred_to_future(downloader.fetch(request)),\n            maybe_deferred_to_future(downloader.fetch(request)),\n            return_exceptions=True,\n        )\n        assert sorted(type(r).__name__ for r in results) == [\"KeyError\", \"Response\"]\n        assert not downloader.active\n        slot = downloader.slots[\"h\"]\n        assert not slot.active\n        assert not slot.transferring\n        assert not slot.queue\n        assert downloader.middleware._total_active_size == 0\n        downloader.close()\n\n    asyncio.run(main())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "Downloader.fetch",
+   "situation": "fetch() is called after the downloader has been closed",
+   "outcome": "It fails with DownloadCancelledError and leaves downloader.active empty.",
+   "check": "import asyncio\n\nfrom scrapy import Request\nfrom scrapy.core.downloader import Downloader\nfrom scrapy.exceptions import DownloadCancelledError\nfrom scrapy.utils.defer import maybe_deferred_to_future\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_fetch_after_close():\n    async def main():\n        crawler = get_crawler(settings_dict={\"DOWNLOADER_MIDDLEWARES_BASE\": {}})\n        crawler.spider = crawler._create_spider()\n        downloader = Downloader(crawler)\n        downloader.close()\n        cancelled = False\n        try:\n            await maybe_deferred_to_future(downloader.fetch(Request(\"data:,\")))\n        except DownloadCancelledError:\n            cancelled = True\n        assert cancelled\n        assert not downloader.active\n\n    asyncio.run(main())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 6,
+   "at first": "passed",
+   "function": "Downloader._process_queue",
+   "situation": "More requests are queued on a slot without delay than its concurrency allows",
+   "outcome": "No more than `concurrency` requests transfer at once, and the rest start in the order they were queued as transfers finish.",
+   "check": "import asyncio\n\nfrom scrapy import Request\nfrom scrapy.core.downloader import Downloader\nfrom scrapy.http import Response\nfrom scrapy.utils.defer import maybe_deferred_to_future\nfrom scrapy.utils.test import get_crawler\n\nSTARTED = []\nGATES = {}\n\n\nclass Handler:\n    lazy = False\n\n    async def download_request(self, request):\n        STARTED.append(request.url)\n        GATES[request.url] = asyncio.Event()\n        await GATES[request.url].wait()\n        return Response(request.url)\n\n    async def close(self):\n        pass\n\n\ndef test_concurrency_and_fifo():\n    async def main():\n        crawler = get_crawler(\n            settings_dict={\n                \"DOWNLOADER_MIDDLEWARES_BASE\": {},\n                \"DOWNLOAD_HANDLERS\": {\"x\": Handler},\n                \"CONCURRENT_REQUESTS_PER_DOMAIN\": 2,\n                \"DOWNLOAD_DELAY\": 0,\n            }\n        )\n        crawler.spider = crawler._create_spider()\n        downloader = Downloader(crawler)\n        urls = [f\"x://h/{i}\" for i in range(5)]\n        futures = [\n            maybe_deferred_to_future(downloader.fetch(Request(u))) for u in urls\n        ]\n        await asyncio.sleep(0.05)\n        assert STARTED == urls[:2]\n        for i in range(3):\n            GATES[urls[i]].set()\n            await asyncio.sleep(0.05)\n            assert STARTED == urls[: 3 + i]\n        for url in urls[3:]:\n            GATES[url].set()\n        await asyncio.gather(*futures)\n        downloader.close()\n\n    asyncio.run(main())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 7,
+   "at first": "passed",
+   "function": "Downloader._process_queue",
+   "situation": "The slot has a download delay and several free transfer slots, with several requests queued",
+   "outcome": "Requests are started one at a time, each at least the delay after the previous one, never in a burst.",
+   "check": "import asyncio\nfrom time import monotonic\n\nfrom scrapy import Request\nfrom scrapy.core.downloader import Downloader\nfrom scrapy.http import Response\nfrom scrapy.utils.defer import maybe_deferred_to_future\nfrom scrapy.utils.test import get_crawler\n\nTIMES = []\n\n\nclass Handler:\n    lazy = False\n\n    async def download_request(self, request):\n        TIMES.append(monotonic())\n        return Response(request.url)\n\n    async def close(self):\n        pass\n\n\ndef test_delay_spaces_starts():\n    async def main():\n        crawler = get_crawler(\n            settings_dict={\n                \"DOWNLOADER_MIDDLEWARES_BASE\": {},\n                \"DOWNLOAD_HANDLERS\": {\"x\": Handler},\n                \"DOWNLOAD_DELAY\": 0.2,\n                \"DOWNLOAD_DELAY_JITTER\": 0,\n            }\n        )\n        crawler.spider = crawler._create_spider()\n        downloader = Downloader(crawler)\n        await asyncio.gather(\n            *[\n                maybe_deferred_to_future(downloader.fetch(Request(f\"x://h/{i}\")))\n                for i in range(3)\n            ]\n        )\n        downloader.close()\n\n    asyncio.run(main())\n    assert len(TIMES) == 3\n    assert all(b - a >= 0.18 for a, b in zip(TIMES, TIMES[1:]))\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 8,
+   "at first": "passed",
+   "function": "Downloader._process_queue",
+   "situation": "It is called while slot.latercall is set (a delayed run is already pending)",
+   "outcome": "It does nothing: the queue is left as it is, no transfer starts, and the pending timer is not replaced, even with free transfer slots.",
+   "check": "from twisted.internet.defer import Deferred\n\nfrom scrapy import Request\nfrom scrapy.core.downloader import Downloader, Slot\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_pending_timer_blocks():\n    crawler = get_crawler(settings_dict={\"DOWNLOADER_MIDDLEWARES_BASE\": {}})\n    downloader = Downloader(crawler)\n    slot = Slot(8, 0, 0)\n    pending = object()\n    slot.latercall = pending\n    item = (Request(\"data:,\"), Deferred())\n    slot.queue.append(item)\n    downloader._process_queue(slot)\n    assert list(slot.queue) == [item]\n    assert not slot.transferring\n    assert slot.latercall is pending\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 9,
+   "at first": "passed",
+   "function": "Downloader._process_queue",
+   "situation": "The slot's concurrency is 0 (for example set through DOWNLOAD_SLOTS)",
+   "outcome": "Nothing is ever started and requests stay queued. Unlike CONCURRENT_REQUESTS, 0 here does not mean unlimited.",
+   "check": "from twisted.internet.defer import Deferred\n\nfrom scrapy import Request\nfrom scrapy.core.downloader import Downloader, Slot\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_zero_concurrency_starts_nothing():\n    crawler = get_crawler(settings_dict={\"DOWNLOADER_MIDDLEWARES_BASE\": {}})\n    downloader = Downloader(crawler)\n    slot = Slot(0, 0, 0)\n    item = (Request(\"data:,\"), Deferred())\n    slot.queue.append(item)\n    downloader._process_queue(slot)\n    assert list(slot.queue) == [item]\n    assert not slot.transferring\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 10,
+   "at first": "passed",
+   "function": "DownloaderMiddlewareManager._count_response_size",
+   "situation": "The same response object is counted more than once, possibly for different requests",
+   "outcome": "Its body size is added to the active size only once.",
+   "check": "from scrapy import Request\nfrom scrapy.core.downloader.middleware import DownloaderMiddlewareManager\nfrom scrapy.http import Response\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_counted_once():\n    manager = DownloaderMiddlewareManager(crawler=get_crawler())\n    response = Response(\"data:,\", body=b\"12345\")\n    manager._count_response_size(response, Request(\"data:,a\"))\n    manager._count_response_size(response, Request(\"data:,a\"))\n    manager._count_response_size(response, Request(\"data:,b\"))\n    assert manager._total_active_size == 5\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 11,
+   "at first": "passed",
+   "function": "DownloaderMiddlewareManager._count_response_size",
+   "situation": "A counted response is later no longer referenced by anyone",
+   "outcome": "Its size stays counted while the object is alive and is subtracted when it is garbage-collected, so the manager does not keep it alive.",
+   "check": "import gc\n\nfrom scrapy import Request\nfrom scrapy.core.downloader.middleware import DownloaderMiddlewareManager\nfrom scrapy.http import Response\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_size_follows_lifetime():\n    manager = DownloaderMiddlewareManager(crawler=get_crawler())\n    response = Response(\"data:,\", body=b\"12345\")\n    manager._count_response_size(response, Request(\"data:,\"))\n    gc.collect()\n    assert manager._total_active_size == 5\n    del response\n    gc.collect()\n    assert manager._total_active_size == 0\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 12,
+   "at first": "passed",
+   "function": "DownloaderMiddlewareManager._count_response_size",
+   "situation": "The response is a BodyFileResponse, whose body raises AttributeError",
+   "outcome": "No error is raised and nothing is added for it, while the request's rough size estimate is still released.",
+   "check": "from scrapy import Request\nfrom scrapy.core.downloader.middleware import DownloaderMiddlewareManager\nfrom scrapy.http import BodyFileResponse\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_body_file_response():\n    crawler = get_crawler(settings_dict={\"RESPONSE_ROUGH_SIZE\": 100})\n    manager = DownloaderMiddlewareManager(crawler=crawler)\n    request = Request(\"data:,\")\n    manager._count_rough_size(request)\n    assert manager._total_active_size == 100\n    response = BodyFileResponse(\"data:,\", body_file=\"unused\")\n    manager._count_response_size(response, request)\n    assert manager._total_active_size == 0\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 13,
+   "at first": "passed",
+   "function": "DownloaderMiddlewareManager._count_response_size",
+   "situation": "A response is counted for a request whose rough size estimate is being counted",
+   "outcome": "The actual body size replaces the estimate instead of adding to it, and the estimates of other requests remain.",
+   "check": "from scrapy import Request\nfrom scrapy.core.downloader.middleware import DownloaderMiddlewareManager\nfrom scrapy.http import Response\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_actual_size_replaces_estimate():\n    crawler = get_crawler(settings_dict={\"RESPONSE_ROUGH_SIZE\": 100})\n    manager = DownloaderMiddlewareManager(crawler=crawler)\n    first, second = Request(\"data:,a\"), Request(\"data:,b\")\n    manager._count_rough_size(first)\n    manager._count_rough_size(second)\n    response = Response(\"data:,a\", body=b\"12345\")\n    manager._count_response_size(response, first)\n    assert manager._total_active_size == 105\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 14,
+   "at first": "passed",
+   "function": "DownloaderMiddlewareManager.__init__",
+   "situation": "Several middlewares are passed to the constructor",
+   "outcome": "process_request runs in the order given, and process_response and process_exception run in the reverse order.",
+   "check": "import asyncio\n\nfrom scrapy import Request\nfrom scrapy.core.downloader.middleware import DownloaderMiddlewareManager\nfrom scrapy.http import Response\nfrom scrapy.utils.test import get_crawler\n\nCALLS = []\n\n\nclass Middleware:\n    def __init__(self, name):\n        self.name = name\n\n    def process_request(self, request):\n        CALLS.append((\"request\", self.name))\n\n    def process_response(self, request, response):\n        CALLS.append((\"response\", self.name))\n        return response\n\n    def process_exception(self, request, exception):\n        CALLS.append((\"exception\", self.name))\n\n\ndef test_method_order():\n    manager = DownloaderMiddlewareManager(\n        Middleware(\"a\"), Middleware(\"b\"), crawler=get_crawler()\n    )\n\n    async def ok(request):\n        return Response(request.url)\n\n    async def fail(request):\n        raise ValueError\n\n    async def main():\n        await manager.download_async(ok, Request(\"data:,\"))\n        assert CALLS == [\n            (\"request\", \"a\"),\n            (\"request\", \"b\"),\n            (\"response\", \"b\"),\n            (\"response\", \"a\"),\n        ]\n        CALLS.clear()\n        try:\n            await manager.download_async(fail, Request(\"data:,\"))\n        except ValueError:\n            pass\n        assert CALLS[2:] == [(\"exception\", \"b\"), (\"exception\", \"a\")]\n\n    asyncio.run(main())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 15,
+   "at first": "passed",
+   "function": "DownloaderMiddlewareManager.__init__",
+   "situation": "RESPONSE_ROUGH_SIZE is not set",
+   "outcome": "Each request in flight is estimated at RESPONSE_MAX_ACTIVE_SIZE // (4 * CONCURRENT_REQUESTS), or 0 when CONCURRENT_REQUESTS is 0.",
+   "check": "from scrapy import Request\nfrom scrapy.core.downloader.middleware import DownloaderMiddlewareManager\nfrom scrapy.utils.test import get_crawler\n\n\ndef estimate(concurrency):\n    crawler = get_crawler(\n        settings_dict={\n            \"RESPONSE_MAX_ACTIVE_SIZE\": 8000,\n            \"CONCURRENT_REQUESTS\": concurrency,\n        }\n    )\n    manager = DownloaderMiddlewareManager(crawler=crawler)\n    manager._count_rough_size(Request(\"data:,\"))\n    return manager._total_active_size\n\n\ndef test_default_estimate():\n    assert estimate(10) == 200\n    assert estimate(0) == 0\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 16,
+   "at first": "passed",
+   "function": "DownloaderMiddlewareManager.__init__",
+   "situation": "Only the deprecated SCRAPER_SLOT_MAX_ACTIVE_SIZE is set, above default priority",
+   "outcome": "Its value becomes the active size limit and a ScrapyDeprecationWarning is emitted.",
+   "check": "import pytest\n\nfrom scrapy.core.downloader.middleware import DownloaderMiddlewareManager\nfrom scrapy.exceptions import ScrapyDeprecationWarning\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_deprecated_limit_setting():\n    crawler = get_crawler(settings_dict={\"SCRAPER_SLOT_MAX_ACTIVE_SIZE\": 1234})\n    with pytest.warns(ScrapyDeprecationWarning, match=\"SCRAPER_SLOT_MAX_ACTIVE_SIZE\"):\n        manager = DownloaderMiddlewareManager(crawler=crawler)\n    assert manager._max_active_size == 1234\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 17,
+   "at first": "passed",
+   "function": "DownloaderMiddlewareManager.__init__",
+   "situation": "RESPONSE_MAX_ACTIVE_SIZE and SCRAPER_SLOT_MAX_ACTIVE_SIZE are set at the same priority",
+   "outcome": "RESPONSE_MAX_ACTIVE_SIZE wins, and a warning says the deprecated setting is being ignored.",
+   "check": "import pytest\n\nfrom scrapy.core.downloader.middleware import DownloaderMiddlewareManager\nfrom scrapy.exceptions import ScrapyDeprecationWarning\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_new_setting_wins_a_tie():\n    crawler = get_crawler(\n        settings_dict={\n            \"RESPONSE_MAX_ACTIVE_SIZE\": 1000,\n            \"SCRAPER_SLOT_MAX_ACTIVE_SIZE\": 2000,\n        }\n    )\n    with pytest.warns(ScrapyDeprecationWarning, match=\"being ignored\"):\n        manager = DownloaderMiddlewareManager(crawler=crawler)\n    assert manager._max_active_size == 1000\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 18,
+   "at first": "passed",
+   "function": "Downloader._end_transfer",
+   "situation": "A transfer ends while another request is queued on a full slot without delay",
+   "outcome": "The finished request's place is freed and the queued request is already transferring by the time request_left_downloader is sent.",
+   "check": "import asyncio\n\nfrom twisted.internet.defer import Deferred\n\nfrom scrapy import Request, signals\nfrom scrapy.core.downloader import Downloader, Slot\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_next_starts_before_signal():\n    seen = []\n\n    async def main():\n        crawler = get_crawler(settings_dict={\"DOWNLOADER_MIDDLEWARES_BASE\": {}})\n        crawler.spider = crawler._create_spider()\n        downloader = Downloader(crawler)\n        slot = Slot(1, 0, 0)\n        first, second = Request(\"data:,1\"), Request(\"data:,2\")\n        slot.transferring.add(first)\n        slot.queue.append((second, Deferred()))\n\n        def left(request, spider):\n            seen.append((request, set(slot.transferring), len(slot.queue)))\n\n        crawler.signals.connect(left, signals.request_left_downloader)\n        downloader._end_transfer(slot, first)\n        assert seen[0] == (first, {second}, 0)\n\n    asyncio.run(main())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 19,
+   "at first": "passed",
+   "function": "Downloader._end_transfer",
+   "situation": "The request is not in slot.transferring, for example because its transfer was already ended",
+   "outcome": "KeyError is raised before anything else happens: no queued request is started and request_left_downloader is not sent.",
+   "check": "import pytest\nfrom twisted.internet.defer import Deferred\n\nfrom scrapy import Request, signals\nfrom scrapy.core.downloader import Downloader, Slot\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_not_transferring():\n    crawler = get_crawler(settings_dict={\"DOWNLOADER_MIDDLEWARES_BASE\": {}})\n    crawler.spider = crawler._create_spider()\n    downloader = Downloader(crawler)\n    slot = Slot(1, 0, 0)\n    item = (Request(\"data:,2\"), Deferred())\n    slot.queue.append(item)\n    seen = []\n\n    def left(request, spider):\n        seen.append(request)\n\n    crawler.signals.connect(left, signals.request_left_downloader)\n    with pytest.raises(KeyError):\n        downloader._end_transfer(slot, Request(\"data:,1\"))\n    assert list(slot.queue) == [item]\n    assert not seen\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 20,
+   "at first": "passed",
+   "function": "Downloader._end_transfer",
+   "situation": "A request_left_downloader signal handler raises",
+   "outcome": "The exception does not reach the caller, and the transfer slot is still freed.",
+   "check": "from scrapy import Request, signals\nfrom scrapy.core.downloader import Downloader, Slot\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_signal_error_is_contained():\n    crawler = get_crawler(settings_dict={\"DOWNLOADER_MIDDLEWARES_BASE\": {}})\n    crawler.spider = crawler._create_spider()\n    downloader = Downloader(crawler)\n    slot = Slot(1, 0, 0)\n    request = Request(\"data:,\")\n    slot.transferring.add(request)\n    called = []\n\n    def left(request, spider):\n        called.append(request)\n        raise RuntimeError(\"boom\")\n\n    crawler.signals.connect(left, signals.request_left_downloader)\n    downloader._end_transfer(slot, request)\n    assert called == [request]\n    assert not slot.transferring\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 21,
+   "at first": "passed",
+   "function": "Downloader._end_transfer",
+   "situation": "A transfer ends for a request that is also in slot.active",
+   "outcome": "The request stays in slot.active, which only _enqueue_request clears, so the slot is not yet treated as idle.",
+   "check": "from scrapy import Request\nfrom scrapy.core.downloader import Downloader, Slot\nfrom scrapy.utils.test import get_crawler\n\n\ndef test_slot_active_is_left_alone():\n    crawler = get_crawler(settings_dict={\"DOWNLOADER_MIDDLEWARES_BASE\": {}})\n    crawler.spider = crawler._create_spider()\n    downloader = Downloader(crawler)\n    slot = Slot(1, 0, 0)\n    request = Request(\"data:,\")\n    slot.active.add(request)\n    slot.transferring.add(request)\n    downloader._end_transfer(slot, request)\n    assert slot.active == {request}\n    assert not slot.transferring\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  }
+ ],
+ "dollars": 0.4512695
+}

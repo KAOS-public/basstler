@@ -1,0 +1,309 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 15,
+  "duration_ms": 47793,
+  "duration_api_ms": 47654,
+  "total_cost_usd": 0.2374865,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 38551,
+   "cache_read_input_tokens": 55465,
+   "output_tokens": 7772,
+   "output_tokens_details": {
+    "thinking_tokens": 3059
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 38551,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5879,
+     "cache_read_input_tokens": 35504,
+     "cache_creation_input_tokens": 8039,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8039
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ArrowSeries.scatter\",\"situation\":\"Indices are given in unsorted order, on a series made of several chunks.\",\"outcome\":\"Each value lands at the position named by the index paired with it, and all other elements keep their value and position.\",\"check\":\"import pyarrow as pa\\n\\nimport narwhals as nw\\n\\n\\ndef test_values_follow_their_indices():\\n    native = pa.chunked_array([[1, 2], [3, 4, 5]])\\n    s = nw.from_native(native, series_only=True)\\n    result = s.scatter([4, 0, 2], [50, 10, 30])\\n    assert result.to_list() == [10, 2, 30, 4, 50]\\n\",\"why_no_check\":\"\"},{\"function\":\"ArrowSeries.scatter\",\"situation\":\"A named series is scattered with values from a series that has a different name.\",\"outcome\":\"A new series with the original series' name is returned, and the original data is left unchanged.\",\"check\":\"import pyarrow as pa\\n\\nimport narwhals as nw\\n\\n\\ndef test_input_unchanged_and_name_kept():\\n    df = nw.from_native(pa.table({\\\"a\\\": [1, 2, 3], \\\"b\\\": [7, 8, 9]}), eager_only=True)\\n    s = df[\\\"a\\\"]\\n    result = s.scatter([0, 2], df[\\\"b\\\"].head(2))\\n    assert result.name == \\\"a\\\"\\n    assert result.to_list() == [7, 2, 8]\\n    assert s.to_list() == [1, 2, 3]\\n    assert df[\\\"a\\\"].to_list() == [1, 2, 3]\\n\",\"why_no_check\":\"\"},{\"function\":\"ArrowSeries.scatter\",\"situation\":\"Fewer values than indices are given, including a single scalar value for several indices.\",\"outcome\":\"An IndexError is raised. The value is not broadcast to all the indices.\",\"check\":\"import pyarrow as pa\\nimport pytest\\n\\nimport narwhals as nw\\n\\n\\ndef test_too_few_values_raise():\\n    s = nw.from_native(pa.chunked_array([[1, 2, 3]]), series_only=True)\\n    with pytest.raises(IndexError):\\n        s.scatter([0, 1], 9)\\n    assert s.to_list() == [1, 2, 3]\\n\",\"why_no_check\":\"\"},{\"function\":\"ArrowSeries.scatter\",\"situation\":\"The values have a different Arrow type from the series, such as floats for an int64 series.\",\"outcome\":\"A pyarrow exception is raised. The values are not cast and the series is not upcast.\",\"check\":\"import pyarrow as pa\\nimport pytest\\n\\nimport narwhals as nw\\n\\n\\ndef test_type_mismatch_raises():\\n    s = nw.from_native(pa.chunked_array([[1, 2, 3]]), series_only=True)\\n    with pytest.raises(pa.ArrowException):\\n        s.scatter([0], [1.5])\\n    assert s.to_list() == [1, 2, 3]\\n\",\"why_no_check\":\"\"},{\"function\":\"ArrowSeries.scatter\",\"situation\":\"A values series of the same type contains nulls.\",\"outcome\":\"Null is written at the paired index, and the series keeps its dtype.\",\"check\":\"import pyarrow as pa\\n\\nimport narwhals as nw\\n\\n\\ndef test_null_values_are_written():\\n    s = nw.from_native(pa.chunked_array([[1, 2, 3]]), series_only=True)\\n    values = nw.from_native(\\n        pa.chunked_array([[None, 9]], type=pa.int64()), series_only=True\\n    )\\n    result = s.scatter([2, 0], values)\\n    assert result.to_list() == [9, 2, None]\\n    assert result.dtype == s.dtype\\n\",\"why_no_check\":\"\"},{\"function\":\"PandasLikeSeries.scatter\",\"situation\":\"The series has a non-default index, and the values series has an unrelated index.\",\"outcome\":\"Indices are treated as positions and values are assigned in the order given, ignoring their labels. The result keeps the original index.\",\"check\":\"import pandas as pd\\n\\nimport narwhals as nw\\n\\n\\ndef test_positional_assignment_ignores_labels():\\n    native = pd.Series([1, 2, 3], index=[2, 0, 1], name=\\\"a\\\")\\n    values = pd.Series([30, 10], index=[100, 200], name=\\\"v\\\")\\n    s = nw.from_native(native, series_only=True)\\n    result = s.scatter([2, 0], nw.from_native(values, series_only=True)).to_native()\\n    pd.testing.assert_series_equal(\\n        result, pd.Series([10, 2, 30], index=[2, 0, 1], name=\\\"a\\\")\\n    )\\n\",\"why_no_check\":\"\"},{\"function\":\"PandasLikeSeries.scatter\",\"situation\":\"It is called without `in_place`, as the public `Series.scatter` does.\",\"outcome\":\"A new series with the original name is returned, and the caller's pandas object is left unchanged.\",\"check\":\"import pandas as pd\\n\\nimport narwhals as nw\\n\\n\\ndef test_default_does_not_mutate():\\n    native = pd.Series([1, 2, 3], name=\\\"a\\\")\\n    s = nw.from_native(native, series_only=True)\\n    result = s.scatter([1], [99])\\n    assert result.name == \\\"a\\\"\\n    assert result.to_list() == [1, 99, 3]\\n    assert native.tolist() == [1, 2, 3]\\n\",\"why_no_check\":\"\"},{\"function\":\"PandasLikeSeries.scatter\",\"situation\":\"It is called with `in_place=True`.\",\"outcome\":\"It returns None and the wrapped native series object itself is modified, which `over(order_by=...)` and `with_row_index(order_by=...)` depend on.\",\"check\":\"import pandas as pd\\n\\nimport narwhals as nw\\n\\n\\ndef test_in_place_mutates_native():\\n    native = pd.Series([1, 2, 3], name=\\\"a\\\")\\n    s = nw.from_native(native, series_only=True)._compliant_series\\n    indices = nw.from_native(pd.Series([2, 0]), series_only=True)._compliant_series\\n    values = nw.from_native(pd.Series([30, 10]), series_only=True)._compliant_series\\n    assert s.scatter(indices, values, in_place=True) is None\\n    assert s.native is native\\n    assert native.tolist() == [10, 2, 30]\\n\",\"why_no_check\":\"\"},{\"function\":\"PandasLikeSeries.scatter\",\"situation\":\"The series is passed as its own values with `in_place=True` and permuting indices, to restore the original row order.\",\"outcome\":\"All values are moved as they were before the call: no element is overwritten before it has been read.\",\"check\":\"import pandas as pd\\n\\nimport narwhals as nw\\n\\n\\ndef test_self_permutation_in_place():\\n    native = pd.Series([10, 20, 30, 40], name=\\\"a\\\")\\n    s = nw.from_native(native, series_only=True)._compliant_series\\n    indices = nw.from_native(pd.Series([1, 2, 3, 0]), series_only=True)._compliant_series\\n    s.scatter(indices, s, in_place=True)\\n    assert native.tolist() == [40, 10, 20, 30]\\n\",\"why_no_check\":\"\"},{\"function\":\"PandasLikeSeries.scatter\",\"situation\":\"The number of values differs from the number of indices, whether there are too few or too many.\",\"outcome\":\"narwhals `ShapeError` is raised and the series is left unchanged. A single value is not broadcast to several indices.\",\"check\":\"import pandas as pd\\nimport pytest\\n\\nimport narwhals as nw\\nfrom narwhals.exceptions import ShapeError\\n\\n\\ndef test_length_mismatch_raises():\\n    native = pd.Series([1, 2, 3], name=\\\"a\\\")\\n    s = nw.from_native(native, series_only=True)\\n    with pytest.raises(ShapeError):\\n        s.scatter([0, 1], 9)\\n    with pytest.raises(ShapeError):\\n        s.scatter([0], [8, 9])\\n    assert native.tolist() == [1, 2, 3]\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ArrowSeries.scatter",
+     "situation": "Indices are given in unsorted order, on a series made of several chunks.",
+     "outcome": "Each value lands at the position named by the index paired with it, and all other elements keep their value and position.",
+     "check": "import pyarrow as pa\n\nimport narwhals as nw\n\n\ndef test_values_follow_their_indices():\n    native = pa.chunked_array([[1, 2], [3, 4, 5]])\n    s = nw.from_native(native, series_only=True)\n    result = s.scatter([4, 0, 2], [50, 10, 30])\n    assert result.to_list() == [10, 2, 30, 4, 50]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ArrowSeries.scatter",
+     "situation": "A named series is scattered with values from a series that has a different name.",
+     "outcome": "A new series with the original series' name is returned, and the original data is left unchanged.",
+     "check": "import pyarrow as pa\n\nimport narwhals as nw\n\n\ndef test_input_unchanged_and_name_kept():\n    df = nw.from_native(pa.table({\"a\": [1, 2, 3], \"b\": [7, 8, 9]}), eager_only=True)\n    s = df[\"a\"]\n    result = s.scatter([0, 2], df[\"b\"].head(2))\n    assert result.name == \"a\"\n    assert result.to_list() == [7, 2, 8]\n    assert s.to_list() == [1, 2, 3]\n    assert df[\"a\"].to_list() == [1, 2, 3]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ArrowSeries.scatter",
+     "situation": "Fewer values than indices are given, including a single scalar value for several indices.",
+     "outcome": "An IndexError is raised. The value is not broadcast to all the indices.",
+     "check": "import pyarrow as pa\nimport pytest\n\nimport narwhals as nw\n\n\ndef test_too_few_values_raise():\n    s = nw.from_native(pa.chunked_array([[1, 2, 3]]), series_only=True)\n    with pytest.raises(IndexError):\n        s.scatter([0, 1], 9)\n    assert s.to_list() == [1, 2, 3]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ArrowSeries.scatter",
+     "situation": "The values have a different Arrow type from the series, such as floats for an int64 series.",
+     "outcome": "A pyarrow exception is raised. The values are not cast and the series is not upcast.",
+     "check": "import pyarrow as pa\nimport pytest\n\nimport narwhals as nw\n\n\ndef test_type_mismatch_raises():\n    s = nw.from_native(pa.chunked_array([[1, 2, 3]]), series_only=True)\n    with pytest.raises(pa.ArrowException):\n        s.scatter([0], [1.5])\n    assert s.to_list() == [1, 2, 3]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ArrowSeries.scatter",
+     "situation": "A values series of the same type contains nulls.",
+     "outcome": "Null is written at the paired index, and the series keeps its dtype.",
+     "check": "import pyarrow as pa\n\nimport narwhals as nw\n\n\ndef test_null_values_are_written():\n    s = nw.from_native(pa.chunked_array([[1, 2, 3]]), series_only=True)\n    values = nw.from_native(\n        pa.chunked_array([[None, 9]], type=pa.int64()), series_only=True\n    )\n    result = s.scatter([2, 0], values)\n    assert result.to_list() == [9, 2, None]\n    assert result.dtype == s.dtype\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PandasLikeSeries.scatter",
+     "situation": "The series has a non-default index, and the values series has an unrelated index.",
+     "outcome": "Indices are treated as positions and values are assigned in the order given, ignoring their labels. The result keeps the original index.",
+     "check": "import pandas as pd\n\nimport narwhals as nw\n\n\ndef test_positional_assignment_ignores_labels():\n    native = pd.Series([1, 2, 3], index=[2, 0, 1], name=\"a\")\n    values = pd.Series([30, 10], index=[100, 200], name=\"v\")\n    s = nw.from_native(native, series_only=True)\n    result = s.scatter([2, 0], nw.from_native(values, series_only=True)).to_native()\n    pd.testing.assert_series_equal(\n        result, pd.Series([10, 2, 30], index=[2, 0, 1], name=\"a\")\n    )\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PandasLikeSeries.scatter",
+     "situation": "It is called without `in_place`, as the public `Series.scatter` does.",
+     "outcome": "A new series with the original name is returned, and the caller's pandas object is left unchanged.",
+     "check": "import pandas as pd\n\nimport narwhals as nw\n\n\ndef test_default_does_not_mutate():\n    native = pd.Series([1, 2, 3], name=\"a\")\n    s = nw.from_native(native, series_only=True)\n    result = s.scatter([1], [99])\n    assert result.name == \"a\"\n    assert result.to_list() == [1, 99, 3]\n    assert native.tolist() == [1, 2, 3]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PandasLikeSeries.scatter",
+     "situation": "It is called with `in_place=True`.",
+     "outcome": "It returns None and the wrapped native series object itself is modified, which `over(order_by=...)` and `with_row_index(order_by=...)` depend on.",
+     "check": "import pandas as pd\n\nimport narwhals as nw\n\n\ndef test_in_place_mutates_native():\n    native = pd.Series([1, 2, 3], name=\"a\")\n    s = nw.from_native(native, series_only=True)._compliant_series\n    indices = nw.from_native(pd.Series([2, 0]), series_only=True)._compliant_series\n    values = nw.from_native(pd.Series([30, 10]), series_only=True)._compliant_series\n    assert s.scatter(indices, values, in_place=True) is None\n    assert s.native is native\n    assert native.tolist() == [10, 2, 30]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PandasLikeSeries.scatter",
+     "situation": "The series is passed as its own values with `in_place=True` and permuting indices, to restore the original row order.",
+     "outcome": "All values are moved as they were before the call: no element is overwritten before it has been read.",
+     "check": "import pandas as pd\n\nimport narwhals as nw\n\n\ndef test_self_permutation_in_place():\n    native = pd.Series([10, 20, 30, 40], name=\"a\")\n    s = nw.from_native(native, series_only=True)._compliant_series\n    indices = nw.from_native(pd.Series([1, 2, 3, 0]), series_only=True)._compliant_series\n    s.scatter(indices, s, in_place=True)\n    assert native.tolist() == [40, 10, 20, 30]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "PandasLikeSeries.scatter",
+     "situation": "The number of values differs from the number of indices, whether there are too few or too many.",
+     "outcome": "narwhals `ShapeError` is raised and the series is left unchanged. A single value is not broadcast to several indices.",
+     "check": "import pandas as pd\nimport pytest\n\nimport narwhals as nw\nfrom narwhals.exceptions import ShapeError\n\n\ndef test_length_mismatch_raises():\n    native = pd.Series([1, 2, 3], name=\"a\")\n    s = nw.from_native(native, series_only=True)\n    with pytest.raises(ShapeError):\n        s.scatter([0, 1], 9)\n    with pytest.raises(ShapeError):\n        s.scatter([0], [8, 9])\n    assert native.tolist() == [1, 2, 3]\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Glob",
+    "tool_use_id": "toolu_01XRy5enCpaJzXtv1kjhHuaR",
+    "tool_input": {
+     "pattern": "/usr/**/site-packages/{pandas,numpy,pyarrow}-*"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "scatter",
+    "path": "<folder>",
+    "glob": "**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_arrow/series.py",
+    "limit": 560
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_pandas_like/series.py",
+    "limit": 360
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/series.py",
+    "offset": 370,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/series_only/scatter_test.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (set_index|align_and_extract_native|_align_full_broadcast|_with_native|_from_iterable|_gather|_is_native)\\b|def set_index",
+    "path": "<folder>/src/narwhals/_pandas_like",
+    "output_mode": "content",
+    "-A": 45
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def set_index",
+    "path": "<folder>/src/narwhals/_pandas_like/utils.py",
+    "output_mode": "content",
+    "-A": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (arange|chunked_array)\\b",
+    "path": "<folder>/src/narwhals/_arrow/utils.py",
+    "output_mode": "content",
+    "-A": 25
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_arrow/dataframe.py",
+    "offset": 530,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_pandas_like/expr.py",
+    "offset": 200,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/narwhals/_pandas_like/dataframe.py",
+    "offset": 470,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/{pandas,numpy,pyarrow}-*.dist-info",
+    "path": "<folder>"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "/usr/**/site-packages/{pandas,numpy,pyarrow}-*"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ArrowSeries.scatter",
+      "situation": "Indices are given in unsorted order, on a series made of several chunks.",
+      "outcome": "Each value lands at the position named by the index paired with it, and all other elements keep their value and position.",
+      "check": "import pyarrow as pa\n\nimport narwhals as nw\n\n\ndef test_values_follow_their_indices():\n    native = pa.chunked_array([[1, 2], [3, 4, 5]])\n    s = nw.from_native(native, series_only=True)\n    result = s.scatter([4, 0, 2], [50, 10, 30])\n    assert result.to_list() == [10, 2, 30, 4, 50]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ArrowSeries.scatter",
+      "situation": "A named series is scattered with values from a series that has a different name.",
+      "outcome": "A new series with the original series' name is returned, and the original data is left unchanged.",
+      "check": "import pyarrow as pa\n\nimport narwhals as nw\n\n\ndef test_input_unchanged_and_name_kept():\n    df = nw.from_native(pa.table({\"a\": [1, 2, 3], \"b\": [7, 8, 9]}), eager_only=True)\n    s = df[\"a\"]\n    result = s.scatter([0, 2], df[\"b\"].head(2))\n    assert result.name == \"a\"\n    assert result.to_list() == [7, 2, 8]\n    assert s.to_list() == [1, 2, 3]\n    assert df[\"a\"].to_list() == [1, 2, 3]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ArrowSeries.scatter",
+      "situation": "Fewer values than indices are given, including a single scalar value for several indices.",
+      "outcome": "An IndexError is raised. The value is not broadcast to all the indices.",
+      "check": "import pyarrow as pa\nimport pytest\n\nimport narwhals as nw\n\n\ndef test_too_few_values_raise():\n    s = nw.from_native(pa.chunked_array([[1, 2, 3]]), series_only=True)\n    with pytest.raises(IndexError):\n        s.scatter([0, 1], 9)\n    assert s.to_list() == [1, 2, 3]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ArrowSeries.scatter",
+      "situation": "The values have a different Arrow type from the series, such as floats for an int64 series.",
+      "outcome": "A pyarrow exception is raised. The values are not cast and the series is not upcast.",
+      "check": "import pyarrow as pa\nimport pytest\n\nimport narwhals as nw\n\n\ndef test_type_mismatch_raises():\n    s = nw.from_native(pa.chunked_array([[1, 2, 3]]), series_only=True)\n    with pytest.raises(pa.ArrowException):\n        s.scatter([0], [1.5])\n    assert s.to_list() == [1, 2, 3]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ArrowSeries.scatter",
+      "situation": "A values series of the same type contains nulls.",
+      "outcome": "Null is written at the paired index, and the series keeps its dtype.",
+      "check": "import pyarrow as pa\n\nimport narwhals as nw\n\n\ndef test_null_values_are_written():\n    s = nw.from_native(pa.chunked_array([[1, 2, 3]]), series_only=True)\n    values = nw.from_native(\n        pa.chunked_array([[None, 9]], type=pa.int64()), series_only=True\n    )\n    result = s.scatter([2, 0], values)\n    assert result.to_list() == [9, 2, None]\n    assert result.dtype == s.dtype\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PandasLikeSeries.scatter",
+      "situation": "The series has a non-default index, and the values series has an unrelated index.",
+      "outcome": "Indices are treated as positions and values are assigned in the order given, ignoring their labels. The result keeps the original index.",
+      "check": "import pandas as pd\n\nimport narwhals as nw\n\n\ndef test_positional_assignment_ignores_labels():\n    native = pd.Series([1, 2, 3], index=[2, 0, 1], name=\"a\")\n    values = pd.Series([30, 10], index=[100, 200], name=\"v\")\n    s = nw.from_native(native, series_only=True)\n    result = s.scatter([2, 0], nw.from_native(values, series_only=True)).to_native()\n    pd.testing.assert_series_equal(\n        result, pd.Series([10, 2, 30], index=[2, 0, 1], name=\"a\")\n    )\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PandasLikeSeries.scatter",
+      "situation": "It is called without `in_place`, as the public `Series.scatter` does.",
+      "outcome": "A new series with the original name is returned, and the caller's pandas object is left unchanged.",
+      "check": "import pandas as pd\n\nimport narwhals as nw\n\n\ndef test_default_does_not_mutate():\n    native = pd.Series([1, 2, 3], name=\"a\")\n    s = nw.from_native(native, series_only=True)\n    result = s.scatter([1], [99])\n    assert result.name == \"a\"\n    assert result.to_list() == [1, 99, 3]\n    assert native.tolist() == [1, 2, 3]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PandasLikeSeries.scatter",
+      "situation": "It is called with `in_place=True`.",
+      "outcome": "It returns None and the wrapped native series object itself is modified, which `over(order_by=...)` and `with_row_index(order_by=...)` depend on.",
+      "check": "import pandas as pd\n\nimport narwhals as nw\n\n\ndef test_in_place_mutates_native():\n    native = pd.Series([1, 2, 3], name=\"a\")\n    s = nw.from_native(native, series_only=True)._compliant_series\n    indices = nw.from_native(pd.Series([2, 0]), series_only=True)._compliant_series\n    values = nw.from_native(pd.Series([30, 10]), series_only=True)._compliant_series\n    assert s.scatter(indices, values, in_place=True) is None\n    assert s.native is native\n    assert native.tolist() == [10, 2, 30]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PandasLikeSeries.scatter",
+      "situation": "The series is passed as its own values with `in_place=True` and permuting indices, to restore the original row order.",
+      "outcome": "All values are moved as they were before the call: no element is overwritten before it has been read.",
+      "check": "import pandas as pd\n\nimport narwhals as nw\n\n\ndef test_self_permutation_in_place():\n    native = pd.Series([10, 20, 30, 40], name=\"a\")\n    s = nw.from_native(native, series_only=True)._compliant_series\n    indices = nw.from_native(pd.Series([1, 2, 3, 0]), series_only=True)._compliant_series\n    s.scatter(indices, s, in_place=True)\n    assert native.tolist() == [40, 10, 20, 30]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "PandasLikeSeries.scatter",
+      "situation": "The number of values differs from the number of indices, whether there are too few or too many.",
+      "outcome": "narwhals `ShapeError` is raised and the series is left unchanged. A single value is not broadcast to several indices.",
+      "check": "import pandas as pd\nimport pytest\n\nimport narwhals as nw\nfrom narwhals.exceptions import ShapeError\n\n\ndef test_length_mismatch_raises():\n    native = pd.Series([1, 2, 3], name=\"a\")\n    s = nw.from_native(native, series_only=True)\n    with pytest.raises(ShapeError):\n        s.scatter([0, 1], 9)\n    with pytest.raises(ShapeError):\n        s.scatter([0], [8, 9])\n    assert native.tolist() == [1, 2, 3]\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 48.4
+}

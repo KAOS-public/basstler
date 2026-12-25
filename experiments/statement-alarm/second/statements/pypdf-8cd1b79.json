@@ -1,0 +1,266 @@
+{
+ "case": "pypdf-8cd1b79",
+ "functions touched": [
+  "`_rolling_checksum` in `pypdf/_writer.py`",
+  "`PdfWriter._compute_document_identifier` in `pypdf/_writer.py`",
+  "`PdfWriter.generate_file_identifiers` in `pypdf/_writer.py`"
+ ],
+ "described": [
+  "`_rolling_checksum` in `pypdf/_writer.py`",
+  "`PdfWriter._compute_document_identifier` in `pypdf/_writer.py`",
+  "`PdfWriter.generate_file_identifiers` in `pypdf/_writer.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "_rolling_checksum",
+   "situation": "A binary stream holding any amount of data, including more than one block, read with any non-zero block size.",
+   "outcome": "Returns the MD5 hex digest of all the data as a str. The block size does not affect the result.",
+   "check": "import hashlib\nfrom io import BytesIO\n\nfrom pypdf._writer import _rolling_checksum\n\n\ndef test_digest_is_md5_of_all_data_for_any_block_size():\n    data = bytes(range(256)) * 600\n    expected = hashlib.md5(data).hexdigest()\n    assert _rolling_checksum(BytesIO(data)) == expected\n    for size in (1, 7, len(data), len(data) + 1, -1):\n        assert _rolling_checksum(BytesIO(data), size) == expected\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "\n==================================== ERRORS ====================================\n____________________ ERROR collecting test_one_statement.py ____________________\nImportError while importing test module '<work>/trees/pypdf/test_one_statement.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_one_statement.py:4: in <module>\n    from pypdf._writer import _rolling_checksum\nE   ImportError: cannot import name '_rolling_checksum' from 'pypdf._writer' (<work>/trees/pypdf/pypdf/_writer.py)\n=========================== short test summary info ============================\nERROR test_one_statement.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 1.08s\n"
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "_rolling_checksum",
+   "situation": "The stream is not at position 0 when passed in.",
+   "outcome": "Only the bytes from the current position onwards are hashed (no rewind), and the stream is left at its end and still open.",
+   "check": "import hashlib\nfrom io import BytesIO\n\nfrom pypdf._writer import _rolling_checksum\n\n\ndef test_hashes_from_current_position_and_consumes_stream():\n    stream = BytesIO(b\"abcdefgh\")\n    stream.seek(3)\n    assert _rolling_checksum(stream, 2) == hashlib.md5(b\"defgh\").hexdigest()\n    assert not stream.closed\n    assert stream.tell() == 8\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "\n==================================== ERRORS ====================================\n____________________ ERROR collecting test_one_statement.py ____________________\nImportError while importing test module '<work>/trees/pypdf/test_one_statement.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_one_statement.py:4: in <module>\n    from pypdf._writer import _rolling_checksum\nE   ImportError: cannot import name '_rolling_checksum' from 'pypdf._writer' (<work>/trees/pypdf/pypdf/_writer.py)\n=========================== short test summary info ============================\nERROR test_one_statement.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.91s\n"
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "_rolling_checksum",
+   "situation": "An empty stream, or one already read to its end.",
+   "outcome": "Returns the MD5 hex digest of empty input and raises nothing.",
+   "check": "from io import BytesIO\n\nfrom pypdf._writer import _rolling_checksum\n\n\ndef test_empty_or_exhausted_stream_gives_empty_digest():\n    empty = \"d41d8cd98f00b204e9800998ecf8427e\"\n    assert _rolling_checksum(BytesIO()) == empty\n    stream = BytesIO(b\"data\")\n    stream.read()\n    assert _rolling_checksum(stream) == empty\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "\n==================================== ERRORS ====================================\n____________________ ERROR collecting test_one_statement.py ____________________\nImportError while importing test module '<work>/trees/pypdf/test_one_statement.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_one_statement.py:3: in <module>\n    from pypdf._writer import _rolling_checksum\nE   ImportError: cannot import name '_rolling_checksum' from 'pypdf._writer' (<work>/trees/pypdf/pypdf/_writer.py)\n=========================== short test summary info ============================\nERROR test_one_statement.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 1.84s\n"
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "PdfWriter._compute_document_identifier",
+   "situation": "A non-incremental writer, encrypted with RC4 or not, with no pending links.",
+   "outcome": "The identifier is the 32-character hex MD5, as ASCII bytes rather than a raw 16-byte digest, of exactly what write() puts before the xref table: the header and objects, encrypted if encryption is on.",
+   "check": "import hashlib\nfrom io import BytesIO\n\nfrom pypdf import PdfWriter\nfrom pypdf.generic import ByteStringObject\n\n\ndef test_identifier_is_hex_md5_of_body_as_written():\n    for encrypted in (False, True):\n        writer = PdfWriter()\n        writer.add_blank_page(100, 100)\n        if encrypted:\n            writer.encrypt(\"pw\", algorithm=\"RC4-128\")\n        identifier = writer._compute_document_identifier()\n        buffer = BytesIO()\n        writer.write(buffer)\n        data = buffer.getvalue()\n        body = data[: data.index(b\"\\nxref\\n\") + 1]\n        assert isinstance(identifier, ByteStringObject)\n        assert bytes(identifier) == hashlib.md5(body).hexdigest().encode()\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________________ test_identifier_is_hex_md5_of_body_as_written _________________\ntest_one_statement.py:14: in test_identifier_is_hex_md5_of_body_as_written\n    identifier = writer._compute_document_identifier()\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'PdfWriter' object has no attribute '_compute_document_identifier'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_identifier_is_hex_md5_of_body_as_written\n1 failed in 1.53s\n"
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "PdfWriter._compute_document_identifier",
+   "situation": "Unencrypted writers with the same content, whatever /ID they already carry, compared with one whose content differs.",
+   "outcome": "Same content gives the same identifier, because the existing /ID is not hashed and nothing time-based or random is. A content change such as new metadata gives a different one.",
+   "check": "from pypdf import PdfWriter\n\n\ndef make_writer():\n    writer = PdfWriter()\n    writer.add_blank_page(100, 100)\n    return writer\n\n\ndef test_identifier_depends_on_content_only():\n    first = make_writer()\n    second = make_writer()\n    original = first._compute_document_identifier()\n    assert second._compute_document_identifier() == original\n    second.generate_file_identifiers()\n    assert second._compute_document_identifier() == original\n    second.add_metadata({\"/Title\": \"other\"})\n    assert second._compute_document_identifier() != original\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_identifier_depends_on_content_only ____________________\ntest_one_statement.py:13: in test_identifier_depends_on_content_only\n    original = first._compute_document_identifier()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'PdfWriter' object has no attribute '_compute_document_identifier'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_identifier_depends_on_content_only - Attri...\n1 failed in 1.03s\n"
+   }
+  },
+  {
+   "number": 6,
+   "at first": "passed",
+   "function": "PdfWriter._compute_document_identifier",
+   "situation": "Called on a writer, including an encrypted one.",
+   "outcome": "The writer is left as it was: no /ID is set and its objects are not encrypted in place, so a later write() produces the same bytes as before the call.",
+   "check": "from io import BytesIO\n\nfrom pypdf import PdfWriter\n\n\ndef output(writer):\n    buffer = BytesIO()\n    writer.write(buffer)\n    return buffer.getvalue()\n\n\ndef test_computing_identifier_has_no_side_effects():\n    writer = PdfWriter()\n    writer.add_blank_page(100, 100)\n    writer.add_metadata({\"/Title\": \"title\"})\n    writer.encrypt(\"pw\", algorithm=\"RC4-128\")\n    before = output(writer)\n    identifiers = [bytes(x.original_bytes) for x in writer._ID]\n    writer._compute_document_identifier()\n    assert [bytes(x.original_bytes) for x in writer._ID] == identifiers\n    assert writer.metadata.title == \"title\"\n    assert output(writer) == before\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________________ test_computing_identifier_has_no_side_effects _________________\ntest_one_statement.py:19: in test_computing_identifier_has_no_side_effects\n    writer._compute_document_identifier()\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'PdfWriter' object has no attribute '_compute_document_identifier'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_computing_identifier_has_no_side_effects\n1 failed in 0.96s\n"
+   }
+  },
+  {
+   "number": 7,
+   "at first": "passed",
+   "function": "PdfWriter.generate_file_identifiers",
+   "situation": "The writer already has an /ID, for example cloned from a file that has one, and its content has since changed.",
+   "outcome": "The first identifier is kept unchanged as the document's permanent ID, and only the second is replaced to reflect the current content.",
+   "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef save(writer):\n    buffer = BytesIO()\n    writer.write(buffer)\n    return buffer.getvalue()\n\n\ndef ids(data):\n    return [x.original_bytes for x in PdfReader(BytesIO(data)).trailer[\"/ID\"]]\n\n\ndef test_first_identifier_is_permanent():\n    writer = PdfWriter()\n    writer.add_blank_page(100, 100)\n    writer.generate_file_identifiers()\n    source = save(writer)\n    clone = PdfWriter(clone_from=BytesIO(source))\n    clone.add_blank_page(200, 200)\n    clone.generate_file_identifiers()\n    old = ids(source)\n    new = ids(save(clone))\n    assert new[0] == old[0]\n    assert new[1] != old[1]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 8,
+   "at first": "passed",
+   "function": "PdfWriter.generate_file_identifiers",
+   "situation": "The writer has no /ID yet.",
+   "outcome": "The written trailer gets an /ID of two identical identifiers.",
+   "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_new_document_gets_two_equal_identifiers():\n    writer = PdfWriter()\n    writer.add_blank_page(100, 100)\n    writer.generate_file_identifiers()\n    buffer = BytesIO()\n    writer.write(buffer)\n    identifiers = PdfReader(buffer).trailer[\"/ID\"]\n    assert len(identifiers) == 2\n    assert identifiers[0].original_bytes == identifiers[1].original_bytes\n    assert len(identifiers[0].original_bytes) == 32\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________ test_new_document_gets_two_equal_identifiers _________________\ntest_one_statement.py:15: in test_new_document_gets_two_equal_identifiers\n    assert len(identifiers[0].original_bytes) == 32\nE   AssertionError: assert 16 == 32\nE    +  where 16 = len(b'\\x8f\\xbfW\\xaeEm\\x9a\\xce\\x07\\x85\\x1b\\x1bNl\\xb3m')\nE    +    where b'\\x8f\\xbfW\\xaeEm\\x9a\\xce\\x07\\x85\\x1b\\x1bNl\\xb3m' = '\u2018\u00bfW\u00aeEm\u0131\u00ce\\x07\u2013\u02d9\u02d9Nl\u00b3m'.original_bytes\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_new_document_gets_two_equal_identifiers - ...\n1 failed in 1.97s\n"
+   }
+  },
+  {
+   "number": 9,
+   "at first": "passed",
+   "function": "PdfWriter.generate_file_identifiers",
+   "situation": "Called again after encrypt(), before writing.",
+   "outcome": "The first identifier, from which the encryption key is derived, stays the same, so the written file still opens with the password.",
+   "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_regenerating_after_encrypt_keeps_password_working():\n    writer = PdfWriter()\n    writer.add_blank_page(100, 100)\n    writer.encrypt(\"pw\", algorithm=\"RC4-128\")\n    writer.add_blank_page(200, 200)\n    writer.generate_file_identifiers()\n    buffer = BytesIO()\n    writer.write(buffer)\n    reader = PdfReader(buffer)\n    assert reader.decrypt(\"pw\")\n    assert len(reader.pages) == 2\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 10,
+   "at first": "passed",
+   "function": "PdfWriter.generate_file_identifiers",
+   "situation": "Called repeatedly on an unencrypted writer whose content does not change.",
+   "outcome": "The /ID written after the second and later calls is the same as after the first.",
+   "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef written_ids(writer):\n    buffer = BytesIO()\n    writer.write(buffer)\n    return [x.original_bytes for x in PdfReader(buffer).trailer[\"/ID\"]]\n\n\ndef test_repeated_calls_are_stable():\n    writer = PdfWriter()\n    writer.add_blank_page(100, 100)\n    writer.generate_file_identifiers()\n    first = written_ids(writer)\n    writer.generate_file_identifiers()\n    writer.generate_file_identifiers()\n    assert written_ids(writer) == first\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_repeated_calls_are_stable ________________________\ntest_one_statement.py:19: in test_repeated_calls_are_stable\n    assert written_ids(writer) == first\nE   AssertionError: assert [b'\\xac\\x95\\x...xf2\\xc6\\xd7@'] == [b'\\xac\\x95\\x...fS\\xf3\\xd2Z<']\nE     \nE     At index 1 diff: b'\\x80\\x89U\\xbb\\xe0H\\xfb\\x9e\\x17\\r\\xfdZ\\xf2\\xc6\\xd7@' != b'\\xac\\x95\\x80u\\xffM.\\x03b\\xd6\\x7fS\\xf3\\xd2Z<'\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_repeated_calls_are_stable - AssertionError...\n1 failed in 1.23s\n"
+   }
+  }
+ ],
+ "dollars": 0.1774479
+}

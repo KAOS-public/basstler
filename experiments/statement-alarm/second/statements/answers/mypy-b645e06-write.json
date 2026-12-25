@@ -1,0 +1,599 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 30,
+  "duration_ms": 154752,
+  "duration_api_ms": 154286,
+  "total_cost_usd": 0.6501927999999999,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 90132,
+   "cache_read_input_tokens": 315028,
+   "output_tokens": 25813,
+   "output_tokens_details": {
+    "thinking_tokens": 10407
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 90132,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 17618,
+     "cache_read_input_tokens": 82927,
+     "cache_creation_input_tokens": 12197,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 12197
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"process_stale_scc\",\"situation\":\"An SCC with an import cycle (a imports b and b imports a) is checked and cached.\",\"outcome\":\"Each module's cache meta records the final interface hash of the other module, including a member written after it.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_cycle_dep_hashes(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"import b\\\\nx: int = 1\\\\n\\\")\\n    (tmp_path / \\\"b.py\\\").write_text(\\\"import a\\\\ny: str = ''\\\\n\\\")\\n    paths = {m: os.path.join(os.getcwd(), m + \\\".py\\\") for m in (\\\"a\\\", \\\"b\\\")}\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    result = build.build([BuildSource(p, m, None) for m, p in paths.items()], options)\\n    metas = {}\\n    for m, p in paths.items():\\n        pair = build.find_cache_meta(m, p, result.manager)\\n        assert pair is not None\\n        metas[m] = pair[0]\\n    for mod, other in ((\\\"a\\\", \\\"b\\\"), (\\\"b\\\", \\\"a\\\")):\\n        hashes = dict(zip(metas[mod].dependencies, metas[mod].dep_hashes))\\n        assert hashes[other] == metas[other].interface_hash\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc\",\"situation\":\"A module with type errors is checked, and a later build finds it fresh in the cache.\",\"outcome\":\"The diagnostics were saved with the cache, so the later build reports the same errors without rechecking the module.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_errors_replayed(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x: int = 's'\\\\n\\\")\\n\\n    def run():\\n        options = Options()\\n        options.cache_dir = str(tmp_path / \\\"cache\\\")\\n        source = BuildSource(os.path.join(os.getcwd(), \\\"a.py\\\"), \\\"a\\\", None)\\n        return build.build([source], options)\\n\\n    first = run()\\n    second = run()\\n    assert first.errors\\n    assert second.errors == first.errors\\n    assert \\\"a\\\" not in second.manager.rechecked_modules\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc\",\"situation\":\"A module that has cache data and imports a missing module is rechecked because a dependency's interface changed.\",\"outcome\":\"The missing-import error is reported again, not lost because the module came from the cache.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_missing_import_regenerated(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"import nope_missing_mod\\\\nimport b\\\\n\\\")\\n    (tmp_path / \\\"b.py\\\").write_text(\\\"v: int = 1\\\\n\\\")\\n\\n    def run():\\n        options = Options()\\n        options.cache_dir = str(tmp_path / \\\"cache\\\")\\n        sources = [\\n            BuildSource(os.path.join(os.getcwd(), m + \\\".py\\\"), m, None) for m in (\\\"a\\\", \\\"b\\\")\\n        ]\\n        return build.build(sources, options)\\n\\n    assert any(\\\"nope_missing_mod\\\" in e for e in run().errors)\\n    (tmp_path / \\\"b.py\\\").write_text(\\\"v: str = 'changed'\\\\n\\\")\\n    second = run()\\n    assert \\\"a\\\" in second.manager.rechecked_modules\\n    assert any(\\\"nope_missing_mod\\\" in e for e in second.errors)\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc\",\"situation\":\"A module in the SCC has no errors at all.\",\"outcome\":\"flush_errors is still called exactly once for its file, with an empty list.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_clean_module_flushed(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x = 1\\\\n\\\")\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    calls = []\\n\\n    def flush(filename, messages, serious):\\n        calls.append((filename, list(messages)))\\n\\n    source = BuildSource(os.path.join(os.getcwd(), \\\"a.py\\\"), \\\"a\\\", None)\\n    build.build([source], options, flush_errors=flush)\\n    assert [msgs for name, msgs in calls if name == \\\"a.py\\\"] == [[]]\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc\",\"situation\":\"The function returns after processing an SCC.\",\"outcome\":\"The SCC's id is in manager.done_sccs, so dependents treat its modules as already loaded.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_done_sccs(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"import b\\\\n\\\")\\n    (tmp_path / \\\"b.py\\\").write_text(\\\"x = 1\\\\n\\\")\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    sources = [BuildSource(os.path.join(os.getcwd(), m + \\\".py\\\"), m, None) for m in (\\\"a\\\", \\\"b\\\")]\\n    manager = build.build(sources, options).manager\\n    for mod in (\\\"a\\\", \\\"b\\\", \\\"builtins\\\"):\\n        assert manager.scc_by_mod_id[mod].id in manager.done_sccs\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc_implementation\",\"situation\":\"A module has one error at top level and one inside a function body, and the interface phase has already run.\",\"outcome\":\"The returned result for the module carries the formatted messages for both errors, since the interface phase flushed neither.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_both_phases_errors_returned(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x: int = 'top'\\\\ndef f() -> None:\\\\n    y: str = 1\\\\n\\\")\\n    results = {}\\n\\n    def two_phase(graph, ascc, manager):\\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\\n            results.update(\\n                build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\\n            )\\n\\n    monkeypatch.setattr(build, \\\"process_stale_scc\\\", two_phase)\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    build.build([BuildSource(os.path.join(os.getcwd(), \\\"a.py\\\"), \\\"a\\\", None)], options)\\n    text = \\\"\\\\n\\\".join(results[\\\"a\\\"].error_lines)\\n    assert 'expression has type \\\"str\\\"' in text\\n    assert 'expression has type \\\"int\\\"' in text\\n    assert results[\\\"a\\\"].interface_hash is None\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc_implementation\",\"situation\":\"A module's errors are ignored (ignore_errors).\",\"outcome\":\"No entry for it is returned, but its meta_ex is still written so the cache entry is complete and loadable.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_ignored_module_cached_without_result(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"def f() -> None:\\\\n    y: str = 1\\\\n\\\")\\n    results = {}\\n\\n    def two_phase(graph, ascc, manager):\\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\\n            results.update(\\n                build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\\n            )\\n\\n    monkeypatch.setattr(build, \\\"process_stale_scc\\\", two_phase)\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    options.ignore_errors = True\\n    path = os.path.join(os.getcwd(), \\\"a.py\\\")\\n    manager = build.build([BuildSource(path, \\\"a\\\", None)], options).manager\\n    assert \\\"a\\\" not in results\\n    assert build.find_cache_meta(\\\"a\\\", path, manager) is not None\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc_implementation\",\"situation\":\"A function body introduces a dependency on a module that is not imported directly (through the type of a call result).\",\"outcome\":\"That dependency is saved in the meta_ex part of the cache, not in the main meta written by the interface phase.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_indirect_dep_in_meta_ex(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"c.py\\\").write_text(\\\"class C: pass\\\\n\\\")\\n    (tmp_path / \\\"b.py\\\").write_text(\\\"import c\\\\ndef g() -> c.C:\\\\n    return c.C()\\\\n\\\")\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"import b\\\\ndef f() -> None:\\\\n    b.g()\\\\n\\\")\\n\\n    def two_phase(graph, ascc, manager):\\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\\n            build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\\n\\n    monkeypatch.setattr(build, \\\"process_stale_scc\\\", two_phase)\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    paths = {m: os.path.join(os.getcwd(), m + \\\".py\\\") for m in (\\\"a\\\", \\\"b\\\", \\\"c\\\")}\\n    manager = build.build([BuildSource(p, m, None) for m, p in paths.items()], options).manager\\n    pair = build.find_cache_meta(\\\"a\\\", paths[\\\"a\\\"], manager)\\n    assert pair is not None\\n    assert \\\"c\\\" in pair[1].dependencies\\n    assert \\\"c\\\" not in pair[0].dependencies\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc_implementation\",\"situation\":\"A module checked without any errors, and not ignored.\",\"outcome\":\"It still gets an entry in the result, with an empty message list, so the coordinator flushes its file.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_clean_module_has_result(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"def f() -> None:\\\\n    pass\\\\n\\\")\\n    results = {}\\n\\n    def two_phase(graph, ascc, manager):\\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\\n            results.update(\\n                build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\\n            )\\n\\n    monkeypatch.setattr(build, \\\"process_stale_scc\\\", two_phase)\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    build.build([BuildSource(os.path.join(os.getcwd(), \\\"a.py\\\"), \\\"a\\\", None)], options)\\n    assert results[\\\"a\\\"].error_lines == []\\n\",\"why_no_check\":\"\"},{\"function\":\"SemanticAnalyzer.refresh_top_level\",\"situation\":\"A module defines __all__, and another module analyzed in the same build does not.\",\"outcome\":\"Only names listed in __all__ stay public in the first module, and its export list does not affect the other module.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_all_controls_visibility(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"__all__ = ['x']\\\\nx = 1\\\\ny = 2\\\\n\\\")\\n    (tmp_path / \\\"b.py\\\").write_text(\\\"import a\\\\nz = 3\\\\n\\\")\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    sources = [BuildSource(os.path.join(os.getcwd(), m + \\\".py\\\"), m, None) for m in (\\\"a\\\", \\\"b\\\")]\\n    graph = build.build(sources, options).graph\\n    a = graph[\\\"a\\\"].tree.names\\n    assert a[\\\"x\\\"].module_public\\n    assert not a[\\\"y\\\"].module_public\\n    assert graph[\\\"b\\\"].tree.names[\\\"z\\\"].module_public\\n\",\"why_no_check\":\"\"},{\"function\":\"SemanticAnalyzer.refresh_top_level\",\"situation\":\"A package and a plain module are analyzed.\",\"outcome\":\"Both get the implicit module attributes such as __name__ and __doc__, but only the package gets __path__.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_implicit_attrs(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"p\\\").mkdir()\\n    (tmp_path / \\\"p\\\" / \\\"__init__.py\\\").write_text(\\\"\\\")\\n    (tmp_path / \\\"p\\\" / \\\"m.py\\\").write_text(\\\"\\\")\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    cwd = os.getcwd()\\n    sources = [\\n        BuildSource(os.path.join(cwd, \\\"p\\\", \\\"__init__.py\\\"), \\\"p\\\", None),\\n        BuildSource(os.path.join(cwd, \\\"p\\\", \\\"m.py\\\"), \\\"p.m\\\", None),\\n    ]\\n    graph = build.build(sources, options).graph\\n    for mod in (\\\"p\\\", \\\"p.m\\\"):\\n        assert \\\"__name__\\\" in graph[mod].tree.names\\n        assert \\\"__doc__\\\" in graph[mod].tree.names\\n    assert \\\"__path__\\\" in graph[\\\"p\\\"].tree.names\\n    assert \\\"__path__\\\" not in graph[\\\"p.m\\\"].tree.names\\n\",\"why_no_check\":\"\"},{\"function\":\"SemanticAnalyzer.refresh_top_level\",\"situation\":\"allow_redefinition is set while local_partial_types is off, passed through the API so command-line validation is skipped.\",\"outcome\":\"The build completes without raising and reports a non-blocking error at line 1 of the module.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_redefinition_requires_local_partial_types(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x = 1\\\\n\\\")\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    options.allow_redefinition = True\\n    options.local_partial_types = False\\n    source = BuildSource(os.path.join(os.getcwd(), \\\"a.py\\\"), \\\"a\\\", None)\\n    errors = build.build([source], options).errors\\n    matching = [e for e in errors if \\\"--local-partial-types must be enabled\\\" in e]\\n    assert len(matching) == 1\\n    assert matching[0].startswith(\\\"a.py:1:\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"SemanticAnalyzer.refresh_top_level\",\"situation\":\"The module being analyzed is typing.\",\"outcome\":\"The built-in collection aliases that the stub does not define, such as List and Dict, are present in its symbol table.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_typing_aliases(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"from typing import Dict, List\\\\nx: List[int] = ['s']\\\\n\\\")\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    source = BuildSource(os.path.join(os.getcwd(), \\\"a.py\\\"), \\\"a\\\", None)\\n    result = build.build([source], options)\\n    names = result.graph[\\\"typing\\\"].tree.names\\n    assert \\\"List\\\" in names and \\\"Dict\\\" in names\\n    assert len(result.errors) == 1\\n    assert 'expected type \\\"int\\\"' in result.errors[0]\\n\",\"why_no_check\":\"\"},{\"function\":\"find_cache_meta\",\"situation\":\"The source file has changed or been deleted since the cache was written.\",\"outcome\":\"The cache data is still returned: this function does not check the source, so callers must run validate_meta.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_source_not_checked(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x = 1\\\\n\\\")\\n    path = os.path.join(os.getcwd(), \\\"a.py\\\")\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    manager = build.build([BuildSource(path, \\\"a\\\", None)], options).manager\\n    os.remove(path)\\n    assert build.find_cache_meta(\\\"a\\\", path, manager) is not None\\n\",\"why_no_check\":\"\"},{\"function\":\"find_cache_meta\",\"situation\":\"The cache was written under different cache-affecting options than the current manager's.\",\"outcome\":\"None is returned.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_options_differ(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x = 1\\\\n\\\")\\n    (tmp_path / \\\"b.py\\\").write_text(\\\"y = 1\\\\n\\\")\\n    a = os.path.join(os.getcwd(), \\\"a.py\\\")\\n    b = os.path.join(os.getcwd(), \\\"b.py\\\")\\n\\n    def run(path, name, strict):\\n        options = Options()\\n        options.cache_dir = str(tmp_path / \\\"cache\\\")\\n        options.disallow_untyped_defs = strict\\n        return build.build([BuildSource(path, name, None)], options).manager\\n\\n    original = run(a, \\\"a\\\", False)\\n    assert build.find_cache_meta(\\\"a\\\", a, original) is not None\\n    other = run(b, \\\"b\\\", True)\\n    assert build.find_cache_meta(\\\"a\\\", a, other) is None\\n\",\"why_no_check\":\"\"},{\"function\":\"find_cache_meta\",\"situation\":\"A caller mutates the returned meta (as State.new_state does with its dependency lists) and the module is looked up again.\",\"outcome\":\"The next call returns newly loaded objects that do not include the mutation.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_fresh_objects(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x = 1\\\\n\\\")\\n    path = os.path.join(os.getcwd(), \\\"a.py\\\")\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    manager = build.build([BuildSource(path, \\\"a\\\", None)], options).manager\\n    first = build.find_cache_meta(\\\"a\\\", path, manager)\\n    assert first is not None\\n    first[0].dependencies.append(\\\"injected\\\")\\n    first[1].dependencies.append(\\\"injected\\\")\\n    second = build.find_cache_meta(\\\"a\\\", path, manager)\\n    assert second is not None\\n    assert \\\"injected\\\" not in second[0].dependencies\\n    assert \\\"injected\\\" not in second[1].dependencies\\n\",\"why_no_check\":\"\"},{\"function\":\"find_cache_meta\",\"situation\":\"The main meta file is present but the meta_ex file is missing, for example after an interrupted two-phase check.\",\"outcome\":\"None is returned instead of a partial result or an exception.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_missing_meta_ex(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x = 1\\\\n\\\")\\n    path = os.path.join(os.getcwd(), \\\"a.py\\\")\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    options.sqlite_cache = False\\n    manager = build.build([BuildSource(path, \\\"a\\\", None)], options).manager\\n    assert build.find_cache_meta(\\\"a\\\", path, manager) is not None\\n    found = list((tmp_path / \\\"cache\\\").glob(\\\"*/a.meta_ex.*\\\"))\\n    assert len(found) == 1\\n    found[0].unlink()\\n    assert build.find_cache_meta(\\\"a\\\", path, manager) is None\\n\",\"why_no_check\":\"\"},{\"function\":\"find_cache_meta\",\"situation\":\"The cache was written by a different mypy version.\",\"outcome\":\"None is returned, unless skip_version_check is set, in which case the data is returned.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_version_check(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x = 1\\\\n\\\")\\n    path = os.path.join(os.getcwd(), \\\"a.py\\\")\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    manager = build.build([BuildSource(path, \\\"a\\\", None)], options).manager\\n    manager.version_id = \\\"some-other-version\\\"\\n    assert build.find_cache_meta(\\\"a\\\", path, manager) is None\\n    manager.options.skip_version_check = True\\n    assert build.find_cache_meta(\\\"a\\\", path, manager) is not None\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc_interface\",\"situation\":\"The function returns for a module whose cache was written from scratch.\",\"outcome\":\"The main meta file exists but the cache entry is not yet loadable; it becomes complete only when the implementation phase writes meta_ex.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_interface_cache_incomplete(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x = 1\\\\n\\\")\\n    path = os.path.join(os.getcwd(), \\\"a.py\\\")\\n    seen = []\\n\\n    def interface_only(graph, ascc, manager):\\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\\n            if mod == \\\"a\\\":\\n                assert manager.metastore.read(meta_file)\\n                seen.append(build.find_cache_meta(mod, path, manager))\\n\\n    monkeypatch.setattr(build, \\\"process_stale_scc\\\", interface_only)\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    build.build([BuildSource(path, \\\"a\\\", None)], options)\\n    assert seen == [None]\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc_interface\",\"situation\":\"A module has errors both at top level and inside an annotated function body.\",\"outcome\":\"Only the top-level error has been produced on return; function bodies are left for the implementation phase.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_bodies_not_checked(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x: int = 'top'\\\\ndef f() -> None:\\\\n    y: str = 1\\\\n\\\")\\n    seen = []\\n\\n    def interface_only(graph, ascc, manager):\\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\\n        build.process_stale_scc_interface(graph, ascc, manager, set())\\n        if \\\"a\\\" in ascc.mod_ids:\\n            seen.append(str(manager.errors.file_messages(graph[\\\"a\\\"].xpath)))\\n\\n    monkeypatch.setattr(build, \\\"process_stale_scc\\\", interface_only)\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    build.build([BuildSource(os.path.join(os.getcwd(), \\\"a.py\\\"), \\\"a\\\", None)], options)\\n    assert 'expression has type \\\"str\\\"' in seen[0]\\n    assert 'expression has type \\\"int\\\"' not in seen[0]\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc_interface\",\"situation\":\"A module with a top-level error is processed.\",\"outcome\":\"Its returned entry carries the new interface hash as hex and an empty error list, and nothing is passed to flush_errors for the file.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_interface_result(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x: int = 'top'\\\\n\\\")\\n    seen = []\\n    calls = []\\n\\n    def interface_only(graph, ascc, manager):\\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\\n        for mod, res, _ in build.process_stale_scc_interface(graph, ascc, manager, set()):\\n            if mod == \\\"a\\\":\\n                seen.append((res.interface_hash, res.error_lines, graph[mod].interface_hash))\\n\\n    def flush(filename, messages, serious):\\n        calls.append(filename)\\n\\n    monkeypatch.setattr(build, \\\"process_stale_scc\\\", interface_only)\\n    options = Options()\\n    options.cache_dir = str(tmp_path / \\\"cache\\\")\\n    source = BuildSource(os.path.join(os.getcwd(), \\\"a.py\\\"), \\\"a\\\", None)\\n    build.build([source], options, flush_errors=flush)\\n    hex_hash, error_lines, state_hash = seen[0]\\n    assert state_hash and hex_hash == state_hash.hex()\\n    assert error_lines == []\\n    assert \\\"a.py\\\" not in calls\\n\",\"why_no_check\":\"\"},{\"function\":\"process_stale_scc_interface\",\"situation\":\"No cache data can be written for the modules (cache_dir is os.devnull).\",\"outcome\":\"The modules are left out of the returned list, so a caller driving the implementation phase from that list will not check their bodies.\",\"check\":\"import os\\n\\nfrom mypy import build\\nfrom mypy.modulefinder import BuildSource\\nfrom mypy.options import Options\\n\\n\\ndef test_uncached_modules_omitted(tmp_path, monkeypatch):\\n    monkeypatch.chdir(tmp_path)\\n    (tmp_path / \\\"a.py\\\").write_text(\\\"x = 1\\\\n\\\")\\n    seen = []\\n\\n    def interface_only(graph, ascc, manager):\\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\\n        result = build.process_stale_scc_interface(graph, ascc, manager, set())\\n        seen.append((set(ascc.mod_ids), result))\\n\\n    monkeypatch.setattr(build, \\\"process_stale_scc\\\", interface_only)\\n    options = Options()\\n    options.cache_dir = os.devnull\\n    options.sqlite_cache = False\\n    build.build([BuildSource(os.path.join(os.getcwd(), \\\"a.py\\\"), \\\"a\\\", None)], options)\\n    assert any(\\\"a\\\" in mods for mods, _ in seen)\\n    assert all(result == [] for _, result in seen)\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "process_stale_scc",
+     "situation": "An SCC with an import cycle (a imports b and b imports a) is checked and cached.",
+     "outcome": "Each module's cache meta records the final interface hash of the other module, including a member written after it.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_cycle_dep_hashes(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"import b\\nx: int = 1\\n\")\n    (tmp_path / \"b.py\").write_text(\"import a\\ny: str = ''\\n\")\n    paths = {m: os.path.join(os.getcwd(), m + \".py\") for m in (\"a\", \"b\")}\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    result = build.build([BuildSource(p, m, None) for m, p in paths.items()], options)\n    metas = {}\n    for m, p in paths.items():\n        pair = build.find_cache_meta(m, p, result.manager)\n        assert pair is not None\n        metas[m] = pair[0]\n    for mod, other in ((\"a\", \"b\"), (\"b\", \"a\")):\n        hashes = dict(zip(metas[mod].dependencies, metas[mod].dep_hashes))\n        assert hashes[other] == metas[other].interface_hash\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc",
+     "situation": "A module with type errors is checked, and a later build finds it fresh in the cache.",
+     "outcome": "The diagnostics were saved with the cache, so the later build reports the same errors without rechecking the module.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_errors_replayed(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x: int = 's'\\n\")\n\n    def run():\n        options = Options()\n        options.cache_dir = str(tmp_path / \"cache\")\n        source = BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)\n        return build.build([source], options)\n\n    first = run()\n    second = run()\n    assert first.errors\n    assert second.errors == first.errors\n    assert \"a\" not in second.manager.rechecked_modules\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc",
+     "situation": "A module that has cache data and imports a missing module is rechecked because a dependency's interface changed.",
+     "outcome": "The missing-import error is reported again, not lost because the module came from the cache.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_missing_import_regenerated(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"import nope_missing_mod\\nimport b\\n\")\n    (tmp_path / \"b.py\").write_text(\"v: int = 1\\n\")\n\n    def run():\n        options = Options()\n        options.cache_dir = str(tmp_path / \"cache\")\n        sources = [\n            BuildSource(os.path.join(os.getcwd(), m + \".py\"), m, None) for m in (\"a\", \"b\")\n        ]\n        return build.build(sources, options)\n\n    assert any(\"nope_missing_mod\" in e for e in run().errors)\n    (tmp_path / \"b.py\").write_text(\"v: str = 'changed'\\n\")\n    second = run()\n    assert \"a\" in second.manager.rechecked_modules\n    assert any(\"nope_missing_mod\" in e for e in second.errors)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc",
+     "situation": "A module in the SCC has no errors at all.",
+     "outcome": "flush_errors is still called exactly once for its file, with an empty list.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_clean_module_flushed(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    calls = []\n\n    def flush(filename, messages, serious):\n        calls.append((filename, list(messages)))\n\n    source = BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)\n    build.build([source], options, flush_errors=flush)\n    assert [msgs for name, msgs in calls if name == \"a.py\"] == [[]]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc",
+     "situation": "The function returns after processing an SCC.",
+     "outcome": "The SCC's id is in manager.done_sccs, so dependents treat its modules as already loaded.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_done_sccs(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"import b\\n\")\n    (tmp_path / \"b.py\").write_text(\"x = 1\\n\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    sources = [BuildSource(os.path.join(os.getcwd(), m + \".py\"), m, None) for m in (\"a\", \"b\")]\n    manager = build.build(sources, options).manager\n    for mod in (\"a\", \"b\", \"builtins\"):\n        assert manager.scc_by_mod_id[mod].id in manager.done_sccs\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc_implementation",
+     "situation": "A module has one error at top level and one inside a function body, and the interface phase has already run.",
+     "outcome": "The returned result for the module carries the formatted messages for both errors, since the interface phase flushed neither.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_both_phases_errors_returned(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x: int = 'top'\\ndef f() -> None:\\n    y: str = 1\\n\")\n    results = {}\n\n    def two_phase(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            results.update(\n                build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\n            )\n\n    monkeypatch.setattr(build, \"process_stale_scc\", two_phase)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    build.build([BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)], options)\n    text = \"\\n\".join(results[\"a\"].error_lines)\n    assert 'expression has type \"str\"' in text\n    assert 'expression has type \"int\"' in text\n    assert results[\"a\"].interface_hash is None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc_implementation",
+     "situation": "A module's errors are ignored (ignore_errors).",
+     "outcome": "No entry for it is returned, but its meta_ex is still written so the cache entry is complete and loadable.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_ignored_module_cached_without_result(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"def f() -> None:\\n    y: str = 1\\n\")\n    results = {}\n\n    def two_phase(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            results.update(\n                build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\n            )\n\n    monkeypatch.setattr(build, \"process_stale_scc\", two_phase)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    options.ignore_errors = True\n    path = os.path.join(os.getcwd(), \"a.py\")\n    manager = build.build([BuildSource(path, \"a\", None)], options).manager\n    assert \"a\" not in results\n    assert build.find_cache_meta(\"a\", path, manager) is not None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc_implementation",
+     "situation": "A function body introduces a dependency on a module that is not imported directly (through the type of a call result).",
+     "outcome": "That dependency is saved in the meta_ex part of the cache, not in the main meta written by the interface phase.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_indirect_dep_in_meta_ex(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"c.py\").write_text(\"class C: pass\\n\")\n    (tmp_path / \"b.py\").write_text(\"import c\\ndef g() -> c.C:\\n    return c.C()\\n\")\n    (tmp_path / \"a.py\").write_text(\"import b\\ndef f() -> None:\\n    b.g()\\n\")\n\n    def two_phase(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\n\n    monkeypatch.setattr(build, \"process_stale_scc\", two_phase)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    paths = {m: os.path.join(os.getcwd(), m + \".py\") for m in (\"a\", \"b\", \"c\")}\n    manager = build.build([BuildSource(p, m, None) for m, p in paths.items()], options).manager\n    pair = build.find_cache_meta(\"a\", paths[\"a\"], manager)\n    assert pair is not None\n    assert \"c\" in pair[1].dependencies\n    assert \"c\" not in pair[0].dependencies\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc_implementation",
+     "situation": "A module checked without any errors, and not ignored.",
+     "outcome": "It still gets an entry in the result, with an empty message list, so the coordinator flushes its file.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_clean_module_has_result(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"def f() -> None:\\n    pass\\n\")\n    results = {}\n\n    def two_phase(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            results.update(\n                build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\n            )\n\n    monkeypatch.setattr(build, \"process_stale_scc\", two_phase)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    build.build([BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)], options)\n    assert results[\"a\"].error_lines == []\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "SemanticAnalyzer.refresh_top_level",
+     "situation": "A module defines __all__, and another module analyzed in the same build does not.",
+     "outcome": "Only names listed in __all__ stay public in the first module, and its export list does not affect the other module.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_all_controls_visibility(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"__all__ = ['x']\\nx = 1\\ny = 2\\n\")\n    (tmp_path / \"b.py\").write_text(\"import a\\nz = 3\\n\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    sources = [BuildSource(os.path.join(os.getcwd(), m + \".py\"), m, None) for m in (\"a\", \"b\")]\n    graph = build.build(sources, options).graph\n    a = graph[\"a\"].tree.names\n    assert a[\"x\"].module_public\n    assert not a[\"y\"].module_public\n    assert graph[\"b\"].tree.names[\"z\"].module_public\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "SemanticAnalyzer.refresh_top_level",
+     "situation": "A package and a plain module are analyzed.",
+     "outcome": "Both get the implicit module attributes such as __name__ and __doc__, but only the package gets __path__.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_implicit_attrs(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"p\").mkdir()\n    (tmp_path / \"p\" / \"__init__.py\").write_text(\"\")\n    (tmp_path / \"p\" / \"m.py\").write_text(\"\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    cwd = os.getcwd()\n    sources = [\n        BuildSource(os.path.join(cwd, \"p\", \"__init__.py\"), \"p\", None),\n        BuildSource(os.path.join(cwd, \"p\", \"m.py\"), \"p.m\", None),\n    ]\n    graph = build.build(sources, options).graph\n    for mod in (\"p\", \"p.m\"):\n        assert \"__name__\" in graph[mod].tree.names\n        assert \"__doc__\" in graph[mod].tree.names\n    assert \"__path__\" in graph[\"p\"].tree.names\n    assert \"__path__\" not in graph[\"p.m\"].tree.names\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "SemanticAnalyzer.refresh_top_level",
+     "situation": "allow_redefinition is set while local_partial_types is off, passed through the API so command-line validation is skipped.",
+     "outcome": "The build completes without raising and reports a non-blocking error at line 1 of the module.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_redefinition_requires_local_partial_types(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    options.allow_redefinition = True\n    options.local_partial_types = False\n    source = BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)\n    errors = build.build([source], options).errors\n    matching = [e for e in errors if \"--local-partial-types must be enabled\" in e]\n    assert len(matching) == 1\n    assert matching[0].startswith(\"a.py:1:\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "SemanticAnalyzer.refresh_top_level",
+     "situation": "The module being analyzed is typing.",
+     "outcome": "The built-in collection aliases that the stub does not define, such as List and Dict, are present in its symbol table.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_typing_aliases(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"from typing import Dict, List\\nx: List[int] = ['s']\\n\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    source = BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)\n    result = build.build([source], options)\n    names = result.graph[\"typing\"].tree.names\n    assert \"List\" in names and \"Dict\" in names\n    assert len(result.errors) == 1\n    assert 'expected type \"int\"' in result.errors[0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "find_cache_meta",
+     "situation": "The source file has changed or been deleted since the cache was written.",
+     "outcome": "The cache data is still returned: this function does not check the source, so callers must run validate_meta.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_source_not_checked(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    path = os.path.join(os.getcwd(), \"a.py\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    manager = build.build([BuildSource(path, \"a\", None)], options).manager\n    os.remove(path)\n    assert build.find_cache_meta(\"a\", path, manager) is not None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "find_cache_meta",
+     "situation": "The cache was written under different cache-affecting options than the current manager's.",
+     "outcome": "None is returned.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_options_differ(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    (tmp_path / \"b.py\").write_text(\"y = 1\\n\")\n    a = os.path.join(os.getcwd(), \"a.py\")\n    b = os.path.join(os.getcwd(), \"b.py\")\n\n    def run(path, name, strict):\n        options = Options()\n        options.cache_dir = str(tmp_path / \"cache\")\n        options.disallow_untyped_defs = strict\n        return build.build([BuildSource(path, name, None)], options).manager\n\n    original = run(a, \"a\", False)\n    assert build.find_cache_meta(\"a\", a, original) is not None\n    other = run(b, \"b\", True)\n    assert build.find_cache_meta(\"a\", a, other) is None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "find_cache_meta",
+     "situation": "A caller mutates the returned meta (as State.new_state does with its dependency lists) and the module is looked up again.",
+     "outcome": "The next call returns newly loaded objects that do not include the mutation.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_fresh_objects(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    path = os.path.join(os.getcwd(), \"a.py\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    manager = build.build([BuildSource(path, \"a\", None)], options).manager\n    first = build.find_cache_meta(\"a\", path, manager)\n    assert first is not None\n    first[0].dependencies.append(\"injected\")\n    first[1].dependencies.append(\"injected\")\n    second = build.find_cache_meta(\"a\", path, manager)\n    assert second is not None\n    assert \"injected\" not in second[0].dependencies\n    assert \"injected\" not in second[1].dependencies\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "find_cache_meta",
+     "situation": "The main meta file is present but the meta_ex file is missing, for example after an interrupted two-phase check.",
+     "outcome": "None is returned instead of a partial result or an exception.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_missing_meta_ex(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    path = os.path.join(os.getcwd(), \"a.py\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    options.sqlite_cache = False\n    manager = build.build([BuildSource(path, \"a\", None)], options).manager\n    assert build.find_cache_meta(\"a\", path, manager) is not None\n    found = list((tmp_path / \"cache\").glob(\"*/a.meta_ex.*\"))\n    assert len(found) == 1\n    found[0].unlink()\n    assert build.find_cache_meta(\"a\", path, manager) is None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "find_cache_meta",
+     "situation": "The cache was written by a different mypy version.",
+     "outcome": "None is returned, unless skip_version_check is set, in which case the data is returned.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_version_check(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    path = os.path.join(os.getcwd(), \"a.py\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    manager = build.build([BuildSource(path, \"a\", None)], options).manager\n    manager.version_id = \"some-other-version\"\n    assert build.find_cache_meta(\"a\", path, manager) is None\n    manager.options.skip_version_check = True\n    assert build.find_cache_meta(\"a\", path, manager) is not None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc_interface",
+     "situation": "The function returns for a module whose cache was written from scratch.",
+     "outcome": "The main meta file exists but the cache entry is not yet loadable; it becomes complete only when the implementation phase writes meta_ex.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_interface_cache_incomplete(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    path = os.path.join(os.getcwd(), \"a.py\")\n    seen = []\n\n    def interface_only(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            if mod == \"a\":\n                assert manager.metastore.read(meta_file)\n                seen.append(build.find_cache_meta(mod, path, manager))\n\n    monkeypatch.setattr(build, \"process_stale_scc\", interface_only)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    build.build([BuildSource(path, \"a\", None)], options)\n    assert seen == [None]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc_interface",
+     "situation": "A module has errors both at top level and inside an annotated function body.",
+     "outcome": "Only the top-level error has been produced on return; function bodies are left for the implementation phase.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_bodies_not_checked(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x: int = 'top'\\ndef f() -> None:\\n    y: str = 1\\n\")\n    seen = []\n\n    def interface_only(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        build.process_stale_scc_interface(graph, ascc, manager, set())\n        if \"a\" in ascc.mod_ids:\n            seen.append(str(manager.errors.file_messages(graph[\"a\"].xpath)))\n\n    monkeypatch.setattr(build, \"process_stale_scc\", interface_only)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    build.build([BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)], options)\n    assert 'expression has type \"str\"' in seen[0]\n    assert 'expression has type \"int\"' not in seen[0]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc_interface",
+     "situation": "A module with a top-level error is processed.",
+     "outcome": "Its returned entry carries the new interface hash as hex and an empty error list, and nothing is passed to flush_errors for the file.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_interface_result(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x: int = 'top'\\n\")\n    seen = []\n    calls = []\n\n    def interface_only(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, res, _ in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            if mod == \"a\":\n                seen.append((res.interface_hash, res.error_lines, graph[mod].interface_hash))\n\n    def flush(filename, messages, serious):\n        calls.append(filename)\n\n    monkeypatch.setattr(build, \"process_stale_scc\", interface_only)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    source = BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)\n    build.build([source], options, flush_errors=flush)\n    hex_hash, error_lines, state_hash = seen[0]\n    assert state_hash and hex_hash == state_hash.hex()\n    assert error_lines == []\n    assert \"a.py\" not in calls\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "process_stale_scc_interface",
+     "situation": "No cache data can be written for the modules (cache_dir is os.devnull).",
+     "outcome": "The modules are left out of the returned list, so a caller driving the implementation phase from that list will not check their bodies.",
+     "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_uncached_modules_omitted(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    seen = []\n\n    def interface_only(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        result = build.process_stale_scc_interface(graph, ascc, manager, set())\n        seen.append((set(ascc.mod_ids), result))\n\n    monkeypatch.setattr(build, \"process_stale_scc\", interface_only)\n    options = Options()\n    options.cache_dir = os.devnull\n    options.sqlite_cache = False\n    build.build([BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)], options)\n    assert any(\"a\" in mods for mods, _ in seen)\n    assert all(result == [] for _, result in seen)\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (process_stale_scc|process_stale_scc_implementation|find_cache_meta|process_stale_scc_interface|refresh_top_level)\\b|(process_stale_scc|process_stale_scc_implementation|find_cache_meta|process_stale_scc_interface|refresh_top_level)\\(",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 4550,
+    "limit": 600
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 1970,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/semanal.py",
+    "offset": 640,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build_worker/worker.py",
+    "offset": 150,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 2690,
+    "limit": 360
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (write_cache|write_cache_meta|write_cache_meta_ex|_load_json_file|_load_ff_file|build|build_inner|dispatch|flush_errors|commit_module|type_check_first_pass|type_check_second_pass|finish_passes|type_checker|verify_dependencies|get_cache_names|options_snapshot|detect_possibly_undefined_vars|generate_unused_ignore_notes)\\b|^class (BuildManager|BuildSource|BuildResult|CacheMeta|CacheMetaEx)\\b",
+    "path": "<folder>/mypy",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "process_stale|refresh_top_level|refresh_partial|find_cache_meta|num_workers",
+    "path": "<folder>/mypy",
+    "glob": "{server,test}/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 3280,
+    "limit": 480
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 2260,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 332,
+    "limit": 300
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 1795,
+    "limit": 165
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/test/testcheck.py",
+    "offset": 290,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "self\\.(sqlite_cache|fixed_format_cache|incremental|cache_dir|native_parser|num_workers|local_partial_types|allow_redefinition|preserve_asts|fine_grained_incremental)\\b.*=",
+    "path": "<folder>/mypy/options.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 1290,
+    "limit": 230
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/cache.py",
+    "offset": 80,
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (file_messages|format_messages|flush|new_messages|file_context)\\b",
+    "path": "<folder>/mypy",
+    "glob": "{errors,semanal}.py",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (adjust_public_exports|add_symbol|add_symbol_table_node|named_type_or_none)\\b|all_exports",
+    "path": "<folder>/mypy/semanal.py",
+    "output_mode": "content",
+    "-A": 14
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "refresh_partial|SemanticAnalyzer\\(|def semantic_analysis_for_targets|def process_top_level",
+    "path": "<folder>/mypy",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/semanal_main.py",
+    "offset": 90,
+    "limit": 320
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 880,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "allow_redefinition|local_partial_types|__all__",
+    "path": "<folder>/mypy/main.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (set_file|fail|add_type_promotion)\\b",
+    "path": "<folder>/mypy/semanal.py",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class WorkerClient",
+    "path": "<folder>/mypy/build.py",
+    "output_mode": "content",
+    "-A": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/main.py",
+    "offset": 105,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build_worker/worker.py",
+    "offset": 70,
+    "limit": 85
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (check_second_pass|check_first_pass)\\b",
+    "path": "<folder>/mypy/checker.py",
+    "output_mode": "content",
+    "-A": 75
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "can_skip_diagnostics",
+    "path": "<folder>/mypy/checker.py",
+    "output_mode": "content",
+    "-A": 8
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "process_stale_scc",
+      "situation": "An SCC with an import cycle (a imports b and b imports a) is checked and cached.",
+      "outcome": "Each module's cache meta records the final interface hash of the other module, including a member written after it.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_cycle_dep_hashes(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"import b\\nx: int = 1\\n\")\n    (tmp_path / \"b.py\").write_text(\"import a\\ny: str = ''\\n\")\n    paths = {m: os.path.join(os.getcwd(), m + \".py\") for m in (\"a\", \"b\")}\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    result = build.build([BuildSource(p, m, None) for m, p in paths.items()], options)\n    metas = {}\n    for m, p in paths.items():\n        pair = build.find_cache_meta(m, p, result.manager)\n        assert pair is not None\n        metas[m] = pair[0]\n    for mod, other in ((\"a\", \"b\"), (\"b\", \"a\")):\n        hashes = dict(zip(metas[mod].dependencies, metas[mod].dep_hashes))\n        assert hashes[other] == metas[other].interface_hash\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc",
+      "situation": "A module with type errors is checked, and a later build finds it fresh in the cache.",
+      "outcome": "The diagnostics were saved with the cache, so the later build reports the same errors without rechecking the module.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_errors_replayed(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x: int = 's'\\n\")\n\n    def run():\n        options = Options()\n        options.cache_dir = str(tmp_path / \"cache\")\n        source = BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)\n        return build.build([source], options)\n\n    first = run()\n    second = run()\n    assert first.errors\n    assert second.errors == first.errors\n    assert \"a\" not in second.manager.rechecked_modules\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc",
+      "situation": "A module that has cache data and imports a missing module is rechecked because a dependency's interface changed.",
+      "outcome": "The missing-import error is reported again, not lost because the module came from the cache.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_missing_import_regenerated(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"import nope_missing_mod\\nimport b\\n\")\n    (tmp_path / \"b.py\").write_text(\"v: int = 1\\n\")\n\n    def run():\n        options = Options()\n        options.cache_dir = str(tmp_path / \"cache\")\n        sources = [\n            BuildSource(os.path.join(os.getcwd(), m + \".py\"), m, None) for m in (\"a\", \"b\")\n        ]\n        return build.build(sources, options)\n\n    assert any(\"nope_missing_mod\" in e for e in run().errors)\n    (tmp_path / \"b.py\").write_text(\"v: str = 'changed'\\n\")\n    second = run()\n    assert \"a\" in second.manager.rechecked_modules\n    assert any(\"nope_missing_mod\" in e for e in second.errors)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc",
+      "situation": "A module in the SCC has no errors at all.",
+      "outcome": "flush_errors is still called exactly once for its file, with an empty list.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_clean_module_flushed(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    calls = []\n\n    def flush(filename, messages, serious):\n        calls.append((filename, list(messages)))\n\n    source = BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)\n    build.build([source], options, flush_errors=flush)\n    assert [msgs for name, msgs in calls if name == \"a.py\"] == [[]]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc",
+      "situation": "The function returns after processing an SCC.",
+      "outcome": "The SCC's id is in manager.done_sccs, so dependents treat its modules as already loaded.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_done_sccs(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"import b\\n\")\n    (tmp_path / \"b.py\").write_text(\"x = 1\\n\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    sources = [BuildSource(os.path.join(os.getcwd(), m + \".py\"), m, None) for m in (\"a\", \"b\")]\n    manager = build.build(sources, options).manager\n    for mod in (\"a\", \"b\", \"builtins\"):\n        assert manager.scc_by_mod_id[mod].id in manager.done_sccs\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc_implementation",
+      "situation": "A module has one error at top level and one inside a function body, and the interface phase has already run.",
+      "outcome": "The returned result for the module carries the formatted messages for both errors, since the interface phase flushed neither.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_both_phases_errors_returned(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x: int = 'top'\\ndef f() -> None:\\n    y: str = 1\\n\")\n    results = {}\n\n    def two_phase(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            results.update(\n                build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\n            )\n\n    monkeypatch.setattr(build, \"process_stale_scc\", two_phase)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    build.build([BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)], options)\n    text = \"\\n\".join(results[\"a\"].error_lines)\n    assert 'expression has type \"str\"' in text\n    assert 'expression has type \"int\"' in text\n    assert results[\"a\"].interface_hash is None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc_implementation",
+      "situation": "A module's errors are ignored (ignore_errors).",
+      "outcome": "No entry for it is returned, but its meta_ex is still written so the cache entry is complete and loadable.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_ignored_module_cached_without_result(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"def f() -> None:\\n    y: str = 1\\n\")\n    results = {}\n\n    def two_phase(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            results.update(\n                build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\n            )\n\n    monkeypatch.setattr(build, \"process_stale_scc\", two_phase)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    options.ignore_errors = True\n    path = os.path.join(os.getcwd(), \"a.py\")\n    manager = build.build([BuildSource(path, \"a\", None)], options).manager\n    assert \"a\" not in results\n    assert build.find_cache_meta(\"a\", path, manager) is not None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc_implementation",
+      "situation": "A function body introduces a dependency on a module that is not imported directly (through the type of a call result).",
+      "outcome": "That dependency is saved in the meta_ex part of the cache, not in the main meta written by the interface phase.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_indirect_dep_in_meta_ex(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"c.py\").write_text(\"class C: pass\\n\")\n    (tmp_path / \"b.py\").write_text(\"import c\\ndef g() -> c.C:\\n    return c.C()\\n\")\n    (tmp_path / \"a.py\").write_text(\"import b\\ndef f() -> None:\\n    b.g()\\n\")\n\n    def two_phase(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\n\n    monkeypatch.setattr(build, \"process_stale_scc\", two_phase)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    paths = {m: os.path.join(os.getcwd(), m + \".py\") for m in (\"a\", \"b\", \"c\")}\n    manager = build.build([BuildSource(p, m, None) for m, p in paths.items()], options).manager\n    pair = build.find_cache_meta(\"a\", paths[\"a\"], manager)\n    assert pair is not None\n    assert \"c\" in pair[1].dependencies\n    assert \"c\" not in pair[0].dependencies\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc_implementation",
+      "situation": "A module checked without any errors, and not ignored.",
+      "outcome": "It still gets an entry in the result, with an empty message list, so the coordinator flushes its file.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_clean_module_has_result(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"def f() -> None:\\n    pass\\n\")\n    results = {}\n\n    def two_phase(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            results.update(\n                build.process_stale_scc_implementation(graph, [mod], manager, [meta_file])\n            )\n\n    monkeypatch.setattr(build, \"process_stale_scc\", two_phase)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    build.build([BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)], options)\n    assert results[\"a\"].error_lines == []\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "SemanticAnalyzer.refresh_top_level",
+      "situation": "A module defines __all__, and another module analyzed in the same build does not.",
+      "outcome": "Only names listed in __all__ stay public in the first module, and its export list does not affect the other module.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_all_controls_visibility(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"__all__ = ['x']\\nx = 1\\ny = 2\\n\")\n    (tmp_path / \"b.py\").write_text(\"import a\\nz = 3\\n\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    sources = [BuildSource(os.path.join(os.getcwd(), m + \".py\"), m, None) for m in (\"a\", \"b\")]\n    graph = build.build(sources, options).graph\n    a = graph[\"a\"].tree.names\n    assert a[\"x\"].module_public\n    assert not a[\"y\"].module_public\n    assert graph[\"b\"].tree.names[\"z\"].module_public\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "SemanticAnalyzer.refresh_top_level",
+      "situation": "A package and a plain module are analyzed.",
+      "outcome": "Both get the implicit module attributes such as __name__ and __doc__, but only the package gets __path__.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_implicit_attrs(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"p\").mkdir()\n    (tmp_path / \"p\" / \"__init__.py\").write_text(\"\")\n    (tmp_path / \"p\" / \"m.py\").write_text(\"\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    cwd = os.getcwd()\n    sources = [\n        BuildSource(os.path.join(cwd, \"p\", \"__init__.py\"), \"p\", None),\n        BuildSource(os.path.join(cwd, \"p\", \"m.py\"), \"p.m\", None),\n    ]\n    graph = build.build(sources, options).graph\n    for mod in (\"p\", \"p.m\"):\n        assert \"__name__\" in graph[mod].tree.names\n        assert \"__doc__\" in graph[mod].tree.names\n    assert \"__path__\" in graph[\"p\"].tree.names\n    assert \"__path__\" not in graph[\"p.m\"].tree.names\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "SemanticAnalyzer.refresh_top_level",
+      "situation": "allow_redefinition is set while local_partial_types is off, passed through the API so command-line validation is skipped.",
+      "outcome": "The build completes without raising and reports a non-blocking error at line 1 of the module.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_redefinition_requires_local_partial_types(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    options.allow_redefinition = True\n    options.local_partial_types = False\n    source = BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)\n    errors = build.build([source], options).errors\n    matching = [e for e in errors if \"--local-partial-types must be enabled\" in e]\n    assert len(matching) == 1\n    assert matching[0].startswith(\"a.py:1:\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "SemanticAnalyzer.refresh_top_level",
+      "situation": "The module being analyzed is typing.",
+      "outcome": "The built-in collection aliases that the stub does not define, such as List and Dict, are present in its symbol table.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_typing_aliases(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"from typing import Dict, List\\nx: List[int] = ['s']\\n\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    source = BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)\n    result = build.build([source], options)\n    names = result.graph[\"typing\"].tree.names\n    assert \"List\" in names and \"Dict\" in names\n    assert len(result.errors) == 1\n    assert 'expected type \"int\"' in result.errors[0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "find_cache_meta",
+      "situation": "The source file has changed or been deleted since the cache was written.",
+      "outcome": "The cache data is still returned: this function does not check the source, so callers must run validate_meta.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_source_not_checked(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    path = os.path.join(os.getcwd(), \"a.py\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    manager = build.build([BuildSource(path, \"a\", None)], options).manager\n    os.remove(path)\n    assert build.find_cache_meta(\"a\", path, manager) is not None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "find_cache_meta",
+      "situation": "The cache was written under different cache-affecting options than the current manager's.",
+      "outcome": "None is returned.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_options_differ(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    (tmp_path / \"b.py\").write_text(\"y = 1\\n\")\n    a = os.path.join(os.getcwd(), \"a.py\")\n    b = os.path.join(os.getcwd(), \"b.py\")\n\n    def run(path, name, strict):\n        options = Options()\n        options.cache_dir = str(tmp_path / \"cache\")\n        options.disallow_untyped_defs = strict\n        return build.build([BuildSource(path, name, None)], options).manager\n\n    original = run(a, \"a\", False)\n    assert build.find_cache_meta(\"a\", a, original) is not None\n    other = run(b, \"b\", True)\n    assert build.find_cache_meta(\"a\", a, other) is None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "find_cache_meta",
+      "situation": "A caller mutates the returned meta (as State.new_state does with its dependency lists) and the module is looked up again.",
+      "outcome": "The next call returns newly loaded objects that do not include the mutation.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_fresh_objects(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    path = os.path.join(os.getcwd(), \"a.py\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    manager = build.build([BuildSource(path, \"a\", None)], options).manager\n    first = build.find_cache_meta(\"a\", path, manager)\n    assert first is not None\n    first[0].dependencies.append(\"injected\")\n    first[1].dependencies.append(\"injected\")\n    second = build.find_cache_meta(\"a\", path, manager)\n    assert second is not None\n    assert \"injected\" not in second[0].dependencies\n    assert \"injected\" not in second[1].dependencies\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "find_cache_meta",
+      "situation": "The main meta file is present but the meta_ex file is missing, for example after an interrupted two-phase check.",
+      "outcome": "None is returned instead of a partial result or an exception.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_missing_meta_ex(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    path = os.path.join(os.getcwd(), \"a.py\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    options.sqlite_cache = False\n    manager = build.build([BuildSource(path, \"a\", None)], options).manager\n    assert build.find_cache_meta(\"a\", path, manager) is not None\n    found = list((tmp_path / \"cache\").glob(\"*/a.meta_ex.*\"))\n    assert len(found) == 1\n    found[0].unlink()\n    assert build.find_cache_meta(\"a\", path, manager) is None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "find_cache_meta",
+      "situation": "The cache was written by a different mypy version.",
+      "outcome": "None is returned, unless skip_version_check is set, in which case the data is returned.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_version_check(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    path = os.path.join(os.getcwd(), \"a.py\")\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    manager = build.build([BuildSource(path, \"a\", None)], options).manager\n    manager.version_id = \"some-other-version\"\n    assert build.find_cache_meta(\"a\", path, manager) is None\n    manager.options.skip_version_check = True\n    assert build.find_cache_meta(\"a\", path, manager) is not None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc_interface",
+      "situation": "The function returns for a module whose cache was written from scratch.",
+      "outcome": "The main meta file exists but the cache entry is not yet loadable; it becomes complete only when the implementation phase writes meta_ex.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_interface_cache_incomplete(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    path = os.path.join(os.getcwd(), \"a.py\")\n    seen = []\n\n    def interface_only(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, _, meta_file in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            if mod == \"a\":\n                assert manager.metastore.read(meta_file)\n                seen.append(build.find_cache_meta(mod, path, manager))\n\n    monkeypatch.setattr(build, \"process_stale_scc\", interface_only)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    build.build([BuildSource(path, \"a\", None)], options)\n    assert seen == [None]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc_interface",
+      "situation": "A module has errors both at top level and inside an annotated function body.",
+      "outcome": "Only the top-level error has been produced on return; function bodies are left for the implementation phase.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_bodies_not_checked(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x: int = 'top'\\ndef f() -> None:\\n    y: str = 1\\n\")\n    seen = []\n\n    def interface_only(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        build.process_stale_scc_interface(graph, ascc, manager, set())\n        if \"a\" in ascc.mod_ids:\n            seen.append(str(manager.errors.file_messages(graph[\"a\"].xpath)))\n\n    monkeypatch.setattr(build, \"process_stale_scc\", interface_only)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    build.build([BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)], options)\n    assert 'expression has type \"str\"' in seen[0]\n    assert 'expression has type \"int\"' not in seen[0]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc_interface",
+      "situation": "A module with a top-level error is processed.",
+      "outcome": "Its returned entry carries the new interface hash as hex and an empty error list, and nothing is passed to flush_errors for the file.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_interface_result(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x: int = 'top'\\n\")\n    seen = []\n    calls = []\n\n    def interface_only(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        for mod, res, _ in build.process_stale_scc_interface(graph, ascc, manager, set()):\n            if mod == \"a\":\n                seen.append((res.interface_hash, res.error_lines, graph[mod].interface_hash))\n\n    def flush(filename, messages, serious):\n        calls.append(filename)\n\n    monkeypatch.setattr(build, \"process_stale_scc\", interface_only)\n    options = Options()\n    options.cache_dir = str(tmp_path / \"cache\")\n    source = BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)\n    build.build([source], options, flush_errors=flush)\n    hex_hash, error_lines, state_hash = seen[0]\n    assert state_hash and hex_hash == state_hash.hex()\n    assert error_lines == []\n    assert \"a.py\" not in calls\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "process_stale_scc_interface",
+      "situation": "No cache data can be written for the modules (cache_dir is os.devnull).",
+      "outcome": "The modules are left out of the returned list, so a caller driving the implementation phase from that list will not check their bodies.",
+      "check": "import os\n\nfrom mypy import build\nfrom mypy.modulefinder import BuildSource\nfrom mypy.options import Options\n\n\ndef test_uncached_modules_omitted(tmp_path, monkeypatch):\n    monkeypatch.chdir(tmp_path)\n    (tmp_path / \"a.py\").write_text(\"x = 1\\n\")\n    seen = []\n\n    def interface_only(graph, ascc, manager):\n        manager.parse_all([graph[i] for i in ascc.mod_ids], post_parse=False)\n        result = build.process_stale_scc_interface(graph, ascc, manager, set())\n        seen.append((set(ascc.mod_ids), result))\n\n    monkeypatch.setattr(build, \"process_stale_scc\", interface_only)\n    options = Options()\n    options.cache_dir = os.devnull\n    options.sqlite_cache = False\n    build.build([BuildSource(os.path.join(os.getcwd(), \"a.py\"), \"a\", None)], options)\n    assert any(\"a\" in mods for mods, _ in seen)\n    assert all(result == [] for _, result in seen)\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 155.5
+}

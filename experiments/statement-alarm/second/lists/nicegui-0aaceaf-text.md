@@ -1,0 +1,18 @@
+- BindableProperty.__set__. A value different from the stored one is assigned to a property that has a binding and an on_change handler. Then: The bound target already holds the new value when on_change is called, once, with the owner and the new value.
+- BindableProperty.__set__. The assigned value compares equal to the stored one but is a different object. Then: Nothing happens: the old object stays stored and on_change is not called.
+- BindableProperty.__set__. The first assignment on an instance, including an assignment of None. Then: The value is stored and on_change is not called.
+- BindableProperty.__set__. The on_change handler raises while a changed value is being assigned. Then: The exception reaches the caller, and the new value stays stored and propagated to bound targets.
+- BindableProperty.__set__. A subclass overrides _handle_change and a stored value is changed. Then: The override receives the owner, the new value and the value that was replaced.
+- Element.__init__. An element is created while a slot is active. Then: It gets the client's next id, is registered in client.elements under it, and is appended last to that slot, which becomes its parent_slot.
+- Element.__init__. An element is created inside a parent element. Then: Updates are queued in the client's outbox for both the new element and the parent.
+- Element.__init__. The tag is not a valid tag name, such as one containing a space or angle brackets. Then: ValueError is raised, and no element is registered in the client or added to the current slot.
+- Element.__init__. The tag is omitted or an empty string on a class without a Vue component. Then: The element is a div with an empty default slot and is not deleted.
+- Element.__init__. The element's class defines default classes, props and style, and one instance then changes its own. Then: Each instance starts from the class defaults, and changes to one instance do not reach other instances.
+- BindableProperty.__get__. The property is read on an instance that has never been assigned a value. Then: AttributeError is raised, so hasattr is False and lazy bindings treat the value as missing.
+- BindableProperty.__get__. A mutable value is read from an instance after being assigned. Then: The very object that was assigned is returned, not a copy, separately for each instance.
+- BindableProperty.__get__. The property is accessed on the class instead of an instance. Then: AttributeError is raised; the descriptor object is not returned.
+- Outbox.__init__. An outbox is created while the NiceGUI event loop is not running. Then: Construction succeeds, and the send loop is deferred to a startup handler that creates a task named 'outbox loop <client id>'.
+- Outbox.__init__. An outbox is created while the NiceGUI event loop is running. Then: The send loop task, named 'outbox loop <client id>', is created right away.
+- Outbox.__init__. A message is enqueued after construction but before the send loop has started. Then: The message is kept and sent to its target once the loop runs and the client is connected.
+- Outbox.__init__. Nothing else refers to the client any more while its outbox is still alive. Then: The outbox does not keep the client alive, and reading outbox.client raises RuntimeError.
+- Outbox.__init__. A freshly created outbox. Then: It has no pending updates, messages or history, and its next message id is 0, which the page response hands to the browser.

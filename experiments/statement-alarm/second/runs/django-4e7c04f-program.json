@@ -1,0 +1,9 @@
+{
+ "case": "django-4e7c04f",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": []
+  }
+ }
+}

@@ -1,0 +1,264 @@
+{
+ "case": "sqlalchemy-f169378",
+ "functions touched": [
+  "`_JoinCondition.secondary_covers_parent_primary_key` in `lib/sqlalchemy/orm/relationships.py`",
+  "`_SelectInLoader.__init__` in `lib/sqlalchemy/orm/strategies.py`"
+ ],
+ "described": [
+  "`_JoinCondition.secondary_covers_parent_primary_key` in `lib/sqlalchemy/orm/relationships.py`",
+  "`_SelectInLoader.__init__` in `lib/sqlalchemy/orm/strategies.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "_JoinCondition.secondary_covers_parent_primary_key",
+   "situation": "A many-to-many relationship whose parent has a composite primary key, where the secondary table is equated to only some of those columns, compared with one equated to all of them.",
+   "outcome": "The partial join gives False and the complete join gives True.",
+   "check": "from sqlalchemy import Column, ForeignKey, Integer, Table, and_\nfrom sqlalchemy.orm import configure_mappers, declarative_base, relationship\n\n\ndef test_needs_whole_composite_key():\n    Base = declarative_base()\n    part = Table(\n        \"part\",\n        Base.metadata,\n        Column(\"a1\", ForeignKey(\"a.id1\")),\n        Column(\"b_id\", ForeignKey(\"b.id\")),\n    )\n    full = Table(\n        \"full_t\",\n        Base.metadata,\n        Column(\"a1\", ForeignKey(\"a.id1\")),\n        Column(\"a2\", ForeignKey(\"a.id2\")),\n        Column(\"b_id\", ForeignKey(\"b.id\")),\n    )\n\n    class A(Base):\n        __tablename__ = \"a\"\n        id1 = Column(Integer, primary_key=True)\n        id2 = Column(Integer, primary_key=True)\n        part_bs = relationship(\n            \"B\",\n            secondary=part,\n            primaryjoin=lambda: A.id1 == part.c.a1,\n            secondaryjoin=lambda: B.id == part.c.b_id,\n        )\n        full_bs = relationship(\n            \"B\",\n            secondary=full,\n            primaryjoin=lambda: and_(A.id1 == full.c.a1, A.id2 == full.c.a2),\n            secondaryjoin=lambda: B.id == full.c.b_id,\n        )\n\n    class B(Base):\n        __tablename__ = \"b\"\n        id = Column(Integer, primary_key=True)\n\n    configure_mappers()\n    part_cond = A.part_bs.property._join_condition\n    full_cond = A.full_bs.property._join_condition\n    assert part_cond.secondary_covers_parent_primary_key is False\n    assert full_cond.secondary_covers_parent_primary_key is True\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_needs_whole_composite_key ________________________\ntest_one_statement.py:45: in test_needs_whole_composite_key\n    assert part_cond.secondary_covers_parent_primary_key is False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: '_JoinCondition' object has no attribute 'secondary_covers_parent_primary_key'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_needs_whole_composite_key - AttributeError...\n1 failed in 1.50s\n"
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "_JoinCondition.secondary_covers_parent_primary_key",
+   "situation": "The parent mapper declares a primary_key that differs from the table's primary key.",
+   "outcome": "The answer follows the mapper's primary key: a secondary joined to the mapper's key column gives True, and one joined only to the table's key column gives False.",
+   "check": "from sqlalchemy import Column, ForeignKey, Integer, String, Table\nfrom sqlalchemy.orm import configure_mappers, declarative_base, relationship\n\n\ndef test_mapper_primary_key_decides():\n    Base = declarative_base()\n    by_code = Table(\n        \"by_code\",\n        Base.metadata,\n        Column(\"a_code\", ForeignKey(\"a.code\")),\n        Column(\"b_id\", ForeignKey(\"b.id\")),\n    )\n    by_id = Table(\n        \"by_id\",\n        Base.metadata,\n        Column(\"a_id\", ForeignKey(\"a.id\")),\n        Column(\"b_id\", ForeignKey(\"b.id\")),\n    )\n\n    class A(Base):\n        __tablename__ = \"a\"\n        id = Column(Integer, primary_key=True)\n        code = Column(String(20), unique=True)\n        code_bs = relationship(\"B\", secondary=by_code)\n        id_bs = relationship(\"B\", secondary=by_id)\n        __mapper_args__ = {\"primary_key\": [code]}\n\n    class B(Base):\n        __tablename__ = \"b\"\n        id = Column(Integer, primary_key=True)\n\n    configure_mappers()\n    code_cond = A.code_bs.property._join_condition\n    id_cond = A.id_bs.property._join_condition\n    assert code_cond.secondary_covers_parent_primary_key is True\n    assert id_cond.secondary_covers_parent_primary_key is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________ test_mapper_primary_key_decides ________________________\ntest_one_statement.py:35: in test_mapper_primary_key_decides\n    assert code_cond.secondary_covers_parent_primary_key is True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: '_JoinCondition' object has no attribute 'secondary_covers_parent_primary_key'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_mapper_primary_key_decides - AttributeErro...\n1 failed in 1.96s\n"
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "_JoinCondition.secondary_covers_parent_primary_key",
+   "situation": "A relationship declared on a joined-inheritance subclass whose secondary table references the base table's id, not the subclass table's id.",
+   "outcome": "False, although the two ids are equivalent. A secondary that references the subclass table's id gives True.",
+   "check": "from sqlalchemy import Column, ForeignKey, Integer, String, Table\nfrom sqlalchemy.orm import configure_mappers, declarative_base, relationship\n\n\ndef test_subclass_needs_its_own_table_key():\n    Base = declarative_base()\n    to_base = Table(\n        \"to_base\",\n        Base.metadata,\n        Column(\"a_id\", ForeignKey(\"a.id\")),\n        Column(\"b_id\", ForeignKey(\"b.id\")),\n    )\n    to_child = Table(\n        \"to_child\",\n        Base.metadata,\n        Column(\"c_id\", ForeignKey(\"a_child.id\")),\n        Column(\"b_id\", ForeignKey(\"b.id\")),\n    )\n\n    class A(Base):\n        __tablename__ = \"a\"\n        id = Column(Integer, primary_key=True)\n        type = Column(String(20))\n        __mapper_args__ = {\n            \"polymorphic_on\": type,\n            \"polymorphic_identity\": \"a\",\n        }\n\n    class Child(A):\n        __tablename__ = \"a_child\"\n        id = Column(ForeignKey(\"a.id\"), primary_key=True)\n        base_bs = relationship(\"B\", secondary=to_base)\n        child_bs = relationship(\"B\", secondary=to_child)\n        __mapper_args__ = {\"polymorphic_identity\": \"child\"}\n\n    class B(Base):\n        __tablename__ = \"b\"\n        id = Column(Integer, primary_key=True)\n\n    configure_mappers()\n    base_cond = Child.base_bs.property._join_condition\n    child_cond = Child.child_bs.property._join_condition\n    assert base_cond.secondary_covers_parent_primary_key is False\n    assert child_cond.secondary_covers_parent_primary_key is True\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________ test_subclass_needs_its_own_table_key _____________________\ntest_one_statement.py:43: in test_subclass_needs_its_own_table_key\n    assert base_cond.secondary_covers_parent_primary_key is False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: '_JoinCondition' object has no attribute 'secondary_covers_parent_primary_key'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_subclass_needs_its_own_table_key - Attribu...\n1 failed in 1.54s\n"
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "_JoinCondition.secondary_covers_parent_primary_key",
+   "situation": "A parent primary key column appears in the primaryjoin only in a non-equality comparison against the secondary table.",
+   "outcome": "That column does not count as covered, so the result is False.",
+   "check": "from sqlalchemy import Column, ForeignKey, Integer, Table, and_\nfrom sqlalchemy.orm import configure_mappers, declarative_base, relationship\n\n\ndef test_non_equality_does_not_cover():\n    Base = declarative_base()\n    link = Table(\n        \"link\",\n        Base.metadata,\n        Column(\"a1\", ForeignKey(\"a.id1\")),\n        Column(\"a2\", ForeignKey(\"a.id2\")),\n        Column(\"b_id\", ForeignKey(\"b.id\")),\n    )\n\n    class A(Base):\n        __tablename__ = \"a\"\n        id1 = Column(Integer, primary_key=True)\n        id2 = Column(Integer, primary_key=True)\n        bs = relationship(\n            \"B\",\n            secondary=link,\n            primaryjoin=lambda: and_(A.id1 == link.c.a1, A.id2 > link.c.a2),\n            secondaryjoin=lambda: B.id == link.c.b_id,\n            viewonly=True,\n        )\n\n    class B(Base):\n        __tablename__ = \"b\"\n        id = Column(Integer, primary_key=True)\n\n    configure_mappers()\n    cond = A.bs.property._join_condition\n    assert cond.secondary_covers_parent_primary_key is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________ test_non_equality_does_not_cover _______________________\ntest_one_statement.py:33: in test_non_equality_does_not_cover\n    assert cond.secondary_covers_parent_primary_key is False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: '_JoinCondition' object has no attribute 'secondary_covers_parent_primary_key'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_non_equality_does_not_cover - AttributeErr...\n1 failed in 1.56s\n"
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "_JoinCondition.secondary_covers_parent_primary_key",
+   "situation": "A relationship with no secondary table, such as a one-to-many whose foreign key covers the whole parent primary key.",
+   "outcome": "False.",
+   "check": "from sqlalchemy import Column, ForeignKey, Integer\nfrom sqlalchemy.orm import configure_mappers, declarative_base, relationship\n\n\ndef test_false_without_secondary():\n    Base = declarative_base()\n\n    class A(Base):\n        __tablename__ = \"a\"\n        id = Column(Integer, primary_key=True)\n        bs = relationship(\"B\")\n\n    class B(Base):\n        __tablename__ = \"b\"\n        id = Column(Integer, primary_key=True)\n        a_id = Column(ForeignKey(\"a.id\"))\n\n    configure_mappers()\n    cond = A.bs.property._join_condition\n    assert cond.secondary_covers_parent_primary_key is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_false_without_secondary _________________________\ntest_one_statement.py:20: in test_false_without_secondary\n    assert cond.secondary_covers_parent_primary_key is False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: '_JoinCondition' object has no attribute 'secondary_covers_parent_primary_key'\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_false_without_secondary - AttributeError: ...\n1 failed in 2.19s\n"
+   }
+  },
+  {
+   "number": 6,
+   "at first": "passed",
+   "function": "_SelectInLoader.__init__",
+   "situation": "A one-to-many whose primaryjoin adds a criterion on the parent table to the key equality.",
+   "outcome": "The omit-join shortcut is not used: the selectin query joins from the parent, so the parent criterion still filters what is loaded.",
+   "check": "from sqlalchemy import Column, ForeignKey, Integer, and_, create_engine, event\nfrom sqlalchemy.orm import Session, declarative_base, relationship, selectinload\n\n\ndef test_parent_criterion_keeps_join():\n    Base = declarative_base()\n\n    class A(Base):\n        __tablename__ = \"parent_t\"\n        id = Column(Integer, primary_key=True)\n        flag = Column(Integer)\n        bs = relationship(\n            \"B\",\n            primaryjoin=lambda: and_(A.id == B.a_id, A.flag == 1),\n            viewonly=True,\n        )\n\n    class B(Base):\n        __tablename__ = \"child_t\"\n        id = Column(Integer, primary_key=True)\n        a_id = Column(ForeignKey(\"parent_t.id\"))\n\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    with Session(engine) as s:\n        s.add_all(\n            [A(id=1, flag=1), A(id=2, flag=0), B(id=1, a_id=1), B(id=2, a_id=2)]\n        )\n        s.commit()\n\n    statements = []\n    event.listen(\n        engine, \"before_cursor_execute\", lambda *a: statements.append(a[2])\n    )\n    with Session(engine) as s:\n        rows = s.query(A).options(selectinload(A.bs)).order_by(A.id).all()\n        assert [[b.id for b in a.bs] for a in rows] == [[1], []]\n    assert \"JOIN\" in statements[1] and \"parent_t\" in statements[1]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 7,
+   "at first": "passed",
+   "function": "_SelectInLoader.__init__",
+   "situation": "A one-to-many on a composite primary key whose primaryjoin lists the column pairs in a different order from the parent's primary key.",
+   "outcome": "The query omits the parent table, and the key columns are still matched in primary key order, so each parent receives its own children.",
+   "check": "from sqlalchemy import (\n    Column,\n    ForeignKeyConstraint,\n    Integer,\n    and_,\n    create_engine,\n    event,\n)\nfrom sqlalchemy.orm import Session, declarative_base, relationship, selectinload\n\n\ndef test_composite_key_order():\n    Base = declarative_base()\n\n    class A(Base):\n        __tablename__ = \"parent_t\"\n        x = Column(Integer, primary_key=True)\n        y = Column(Integer, primary_key=True)\n        bs = relationship(\n            \"B\", primaryjoin=lambda: and_(B.py == A.y, B.px == A.x)\n        )\n\n    class B(Base):\n        __tablename__ = \"child_t\"\n        id = Column(Integer, primary_key=True)\n        py = Column(Integer)\n        px = Column(Integer)\n        __table_args__ = (\n            ForeignKeyConstraint([\"py\", \"px\"], [\"parent_t.y\", \"parent_t.x\"]),\n        )\n\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    with Session(engine) as s:\n        s.add_all(\n            [\n                A(x=1, y=2),\n                A(x=2, y=1),\n                B(id=1, px=1, py=2),\n                B(id=2, px=2, py=1),\n            ]\n        )\n        s.commit()\n\n    statements = []\n    event.listen(\n        engine, \"before_cursor_execute\", lambda *a: statements.append(a[2])\n    )\n    with Session(engine) as s:\n        rows = s.query(A).options(selectinload(A.bs)).order_by(A.x).all()\n        assert [[b.id for b in a.bs] for a in rows] == [[1], [2]]\n    assert \"parent_t\" not in statements[1]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 8,
+   "at first": "passed",
+   "function": "_SelectInLoader.__init__",
+   "situation": "A many-to-one eligible for omit-join, loaded for parents whose foreign key attribute was not loaded (deferred).",
+   "outcome": "A join-based query prepared alongside the omit-join one is used instead, and the related objects load without a separate query per parent for the foreign key.",
+   "check": "from sqlalchemy import Column, ForeignKey, Integer, create_engine, event\nfrom sqlalchemy.orm import (\n    Session,\n    declarative_base,\n    defer,\n    relationship,\n    selectinload,\n)\n\n\ndef test_deferred_fk_falls_back_to_join():\n    Base = declarative_base()\n\n    class A(Base):\n        __tablename__ = \"parent_t\"\n        id = Column(Integer, primary_key=True)\n        b_id = Column(ForeignKey(\"child_t.id\"))\n        b = relationship(\"B\")\n\n    class B(Base):\n        __tablename__ = \"child_t\"\n        id = Column(Integer, primary_key=True)\n\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    with Session(engine) as s:\n        s.add_all([B(id=10), B(id=20), A(id=1, b_id=10), A(id=2, b_id=20)])\n        s.commit()\n\n    statements = []\n    event.listen(\n        engine, \"before_cursor_execute\", lambda *a: statements.append(a[2])\n    )\n    with Session(engine) as s:\n        rows = (\n            s.query(A)\n            .options(defer(A.b_id), selectinload(A.b))\n            .order_by(A.id)\n            .all()\n        )\n        assert [a.b.id for a in rows] == [10, 20]\n    assert len(statements) == 2\n    assert \"JOIN\" in statements[1]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 9,
+   "at first": "passed",
+   "function": "_SelectInLoader.__init__",
+   "situation": "A many-to-many between unrelated mappers whose secondary table covers the parent's primary key.",
+   "outcome": "The selectin query reads the secondary and related tables only, without the parent table.",
+   "check": "from sqlalchemy import Column, ForeignKey, Integer, Table, create_engine, event\nfrom sqlalchemy.orm import Session, declarative_base, relationship, selectinload\n\n\ndef test_m2m_omits_parent_table():\n    Base = declarative_base()\n    link = Table(\n        \"link_t\",\n        Base.metadata,\n        Column(\"parent_id\", ForeignKey(\"parent_t.id\")),\n        Column(\"child_id\", ForeignKey(\"child_t.id\")),\n    )\n\n    class A(Base):\n        __tablename__ = \"parent_t\"\n        id = Column(Integer, primary_key=True)\n        bs = relationship(\"B\", secondary=link)\n\n    class B(Base):\n        __tablename__ = \"child_t\"\n        id = Column(Integer, primary_key=True)\n\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    with Session(engine) as s:\n        s.add_all([A(id=1, bs=[B(id=10)]), A(id=2)])\n        s.commit()\n\n    statements = []\n    event.listen(\n        engine, \"before_cursor_execute\", lambda *a: statements.append(a[2])\n    )\n    with Session(engine) as s:\n        rows = s.query(A).options(selectinload(A.bs)).order_by(A.id).all()\n        assert [[b.id for b in a.bs] for a in rows] == [[10], []]\n    assert \"link_t\" in statements[1]\n    assert \"parent_t\" not in statements[1]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 10,
+   "at first": "passed",
+   "function": "_SelectInLoader.__init__",
+   "situation": "relationship(omit_join=False) on a relationship that would otherwise qualify for omit-join.",
+   "outcome": "The explicit setting wins over auto-detection, and the selectin query joins from the parent table.",
+   "check": "from sqlalchemy import Column, ForeignKey, Integer, create_engine, event\nfrom sqlalchemy.orm import Session, declarative_base, relationship, selectinload\n\n\ndef test_omit_join_false_is_honored():\n    Base = declarative_base()\n\n    class A(Base):\n        __tablename__ = \"parent_t\"\n        id = Column(Integer, primary_key=True)\n        bs = relationship(\"B\", omit_join=False)\n\n    class B(Base):\n        __tablename__ = \"child_t\"\n        id = Column(Integer, primary_key=True)\n        a_id = Column(ForeignKey(\"parent_t.id\"))\n\n    engine = create_engine(\"sqlite://\")\n    Base.metadata.create_all(engine)\n    with Session(engine) as s:\n        s.add(A(id=1, bs=[B(id=10)]))\n        s.commit()\n\n    statements = []\n    event.listen(\n        engine, \"before_cursor_execute\", lambda *a: statements.append(a[2])\n    )\n    with Session(engine) as s:\n        rows = s.query(A).options(selectinload(A.bs)).all()\n        assert [b.id for b in rows[0].bs] == [10]\n    assert \"JOIN\" in statements[1] and \"parent_t\" in statements[1]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  }
+ ],
+ "dollars": 0.2933841
+}

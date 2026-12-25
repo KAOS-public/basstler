@@ -1,0 +1,22 @@
+- Provider.get_tasks. The provider's components include some whose task mode is 'forbidden', 'optional' and 'required' Then: Only the 'optional' and 'required' ones are returned. 'forbidden' ones are left out.
+- Provider.get_tasks. The provider has several transforms added Then: Returned components carry the names produced by applying the transforms in the order added, so their keys match the transformed names.
+- Provider.get_tasks. A subclass supplies components only by overriding the private _list_* methods, or overrides a public list_* method Then: The components come from the _list_* methods. An override of a public list_* method is not consulted.
+- Provider.get_tasks. One of the _list_* methods raises Then: The call fails with an exception group containing that error. It does not return a partial list.
+- Provider.get_tasks. A task-capable component has been disabled on the provider Then: It is still returned, because visibility only marks components and does not remove them.
+- LocalProvider.get_tasks. The provider has transforms, such as a namespace Then: Transformed copies are returned. The stored components keep their original names.
+- LocalProvider.get_tasks. No transforms are configured Then: The registered component objects themselves are returned, not copies or wrappers, so their callables are what gets registered for tasks.
+- LocalProvider.get_tasks. Tools, resources and prompts are registered, and only one tool enables tasks Then: Only that tool is returned. Components registered without task support are omitted.
+- LocalProvider.get_tasks. A task-enabled tool is registered in several versions Then: Every version is returned, each with its own key, not only the highest.
+- LocalProvider.get_tasks. A task-enabled tool has been disabled on the provider Then: It is still returned, so it stays registered even though it is marked invisible.
+- FastMCPProvider.get_tasks. The mounted server has a task-enabled tool and the provider has no transforms Then: The child's actual component object is returned, not the FastMCPProviderTool wrapper that listing returns.
+- FastMCPProvider.get_tasks. Both the mounted server and the provider have namespace transforms Then: The child's transform is applied first and the provider's on top, giving the registration key under which the outer server sees the tool.
+- FastMCPProvider.get_tasks. The mounted server has middleware that hides tools from listing Then: The hidden task tool is still returned, because task collection does not run the child's middleware.
+- FastMCPProvider.get_tasks. A server transform on the mounted server injects tools that do not support tasks Then: The injected tools are filtered out. Only task-capable components are returned.
+- _WrappedProvider.get_tasks. The inner provider has its own transform and is wrapped with another Then: Returned keys carry the inner transform first and the wrapper's on top. The inner provider's own result is unchanged.
+- _WrappedProvider.get_tasks. The inner provider overrides get_tasks so that it differs from what it lists Then: The result is based on the inner get_tasks(), not on its list_* methods, so the inner provider's choice of task components is respected.
+- _WrappedProvider.get_tasks. The inner get_tasks() returns a component that does not support tasks Then: The wrapper drops it.
+- _WrappedProvider.get_tasks. The inner get_tasks() raises Then: The same exception reaches the caller unchanged.
+- FastMCP.get_tasks. A server with a mounted child and a server-level transform Then: Components from all providers are returned with the mount namespace applied first and the server transform on top.
+- FastMCP.get_tasks. A server-level transform injects tools that do not support tasks, such as ResourcesAsTools Then: Those tools are included in the result, so callers must filter by task_config themselves.
+- FastMCP.get_tasks. One of the server's providers raises from get_tasks, with the default error strategy Then: The failing provider is skipped and the other providers' task components are still returned.
+- FastMCP.get_tasks. Two providers yield components with the same key Then: Both are returned, the earlier-registered provider's first. No deduplication happens, and callers that match by key take the first.

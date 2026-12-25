@@ -1,0 +1,443 @@
+{
+ "case": "sqlalchemy-6793728",
+ "functions touched": [
+  "`_collect_insert_commands` in `lib/sqlalchemy/orm/persistence.py`",
+  "`_postfetch` in `lib/sqlalchemy/orm/persistence.py`",
+  "`CallableColumnDefault._copy` in `lib/sqlalchemy/sql/schema.py`",
+  "`CallableColumnDefault.__init__` in `lib/sqlalchemy/sql/schema.py`"
+ ],
+ "described": [
+  "`_collect_insert_commands` in `lib/sqlalchemy/orm/persistence.py`",
+  "`_postfetch` in `lib/sqlalchemy/orm/persistence.py`",
+  "`CallableColumnDefault._copy` in `lib/sqlalchemy/sql/schema.py`",
+  "`CallableColumnDefault.__init__` in `lib/sqlalchemy/sql/schema.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "_collect_insert_commands",
+   "situation": "An ORM flush inserts an object whose attribute is explicitly None, on a column that has a Python or server default and whose type does not evaluate None.",
+   "outcome": "The column is left out of the INSERT, so the default applies instead of NULL.",
+   "check": "from sqlalchemy import create_engine, String\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session\n\n\ndef test_none_lets_default_apply():\n    class Base(DeclarativeBase):\n        pass\n\n    class A(Base):\n        __tablename__ = 'a'\n        id: Mapped[int] = mapped_column(primary_key=True)\n        p = mapped_column(String, default='py')\n        s = mapped_column(String, server_default='srv')\n\n    e = create_engine('sqlite://')\n    Base.metadata.create_all(e)\n    with Session(e) as sess:\n        a = A(p=None, s=None)\n        sess.add(a)\n        sess.commit()\n        assert (a.p, a.s) == ('py', 'srv')\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "_collect_insert_commands",
+   "situation": "An ORM flush inserts an object with a column attribute set to a SQL expression or to an object that has __clause_element__().",
+   "outcome": "The expression is rendered into the INSERT and evaluated by the database. It is not passed to the driver as a bound Python value.",
+   "check": "from sqlalchemy import create_engine, String, func, literal\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session\n\n\nclass Wrapper:\n    def __clause_element__(self):\n        return func.upper(literal('xyz'))\n\n\ndef test_sql_expressions_are_rendered():\n    class Base(DeclarativeBase):\n        pass\n\n    class A(Base):\n        __tablename__ = 'a'\n        id: Mapped[int] = mapped_column(primary_key=True)\n        x = mapped_column(String)\n        y = mapped_column(String)\n\n    e = create_engine('sqlite://')\n    Base.metadata.create_all(e)\n    with Session(e) as sess:\n        a = A(x=func.lower('ABC'), y=Wrapper())\n        sess.add(a)\n        sess.commit()\n        assert (a.x, a.y) == ('abc', 'XYZ')\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "_collect_insert_commands",
+   "situation": "A bulk insert (Session.bulk_insert_mappings) is given None for a column that has a default.",
+   "outcome": "With render_nulls=False the None is dropped and the default applies. With render_nulls=True NULL is inserted.",
+   "check": "from sqlalchemy import create_engine, String, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session\n\n\ndef test_bulk_none_and_render_nulls():\n    class Base(DeclarativeBase):\n        pass\n\n    class A(Base):\n        __tablename__ = 'a'\n        id: Mapped[int] = mapped_column(primary_key=True)\n        p = mapped_column(String, default='py')\n\n    e = create_engine('sqlite://')\n    Base.metadata.create_all(e)\n    with Session(e) as sess:\n        sess.bulk_insert_mappings(A, [{'id': 1, 'p': None}])\n        sess.bulk_insert_mappings(A, [{'id': 2, 'p': None}], render_nulls=True)\n        rows = sess.execute(select(A.id, A.p).order_by(A.id)).all()\n        assert [tuple(r) for r in rows] == [(1, 'py'), (2, None)]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "_collect_insert_commands",
+   "situation": "A new object with an ORM-managed version_id_col already has a value assigned to the version attribute when it is inserted.",
+   "outcome": "The assigned value is replaced by the version generator's initial value.",
+   "check": "from sqlalchemy import create_engine, Integer, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session\n\n\ndef test_version_generator_overrides_value():\n    class Base(DeclarativeBase):\n        pass\n\n    class A(Base):\n        __tablename__ = 'a'\n        id: Mapped[int] = mapped_column(primary_key=True)\n        v = mapped_column(Integer, nullable=False)\n        __mapper_args__ = {'version_id_col': v}\n\n    e = create_engine('sqlite://')\n    Base.metadata.create_all(e)\n    with Session(e) as sess:\n        sess.add(A(v=100))\n        sess.commit()\n        assert sess.scalar(select(A.v)) == 1\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "_collect_insert_commands",
+   "situation": "A bulk insert targets a polymorphic subclass, with some mappings omitting the discriminator and others supplying it.",
+   "outcome": "A missing discriminator is filled with the mapper's polymorphic_identity. A supplied non-None value is kept as given.",
+   "check": "from sqlalchemy import create_engine, String, text\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session\n\n\ndef test_bulk_discriminator_is_only_a_default():\n    class Base(DeclarativeBase):\n        pass\n\n    class A(Base):\n        __tablename__ = 'a'\n        id: Mapped[int] = mapped_column(primary_key=True)\n        type = mapped_column(String)\n        __mapper_args__ = {'polymorphic_on': type, 'polymorphic_identity': 'a'}\n\n    class B(A):\n        __mapper_args__ = {'polymorphic_identity': 'b'}\n\n    e = create_engine('sqlite://')\n    Base.metadata.create_all(e)\n    with Session(e) as sess:\n        sess.bulk_insert_mappings(B, [{'id': 1}, {'id': 2, 'type': 'other'}])\n        rows = sess.execute(text('select id, type from a order by id')).all()\n        assert [tuple(r) for r in rows] == [(1, 'b'), (2, 'other')]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 6,
+   "at first": "passed",
+   "function": "_postfetch",
+   "situation": "A flush INSERTs a row where a Python-side default supplies a value, including when the attribute had been set to None.",
+   "outcome": "By after_insert the object already holds the value as persisted, unchanged state: it is in __dict__ and its history shows no pending addition.",
+   "check": "from sqlalchemy import create_engine, event, inspect, String\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session\n\n\ndef test_prefetched_default_is_committed_state():\n    class Base(DeclarativeBase):\n        pass\n\n    class A(Base):\n        __tablename__ = 'a'\n        id: Mapped[int] = mapped_column(primary_key=True)\n        p = mapped_column(String, default=lambda: 'py')\n\n    seen = []\n\n    @event.listens_for(A, 'after_insert')\n    def after(mapper, conn, target):\n        h = inspect(target).attrs.p.history\n        seen.append((target.__dict__.get('p'), list(h.added or ()), list(h.unchanged or ())))\n\n    e = create_engine('sqlite://')\n    Base.metadata.create_all(e)\n    with Session(e) as sess:\n        sess.add(A(p=None))\n        sess.flush()\n    assert seen == [('py', [], ['py'])]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 7,
+   "at first": "passed",
+   "function": "_postfetch",
+   "situation": "An UPDATE sets an attribute to a SQL expression and the new value is not returned by the statement.",
+   "outcome": "The attribute is expired after the flush, and the next access loads the database's value rather than leaving the expression object in place.",
+   "check": "from sqlalchemy import create_engine, inspect, Integer\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session\n\n\ndef test_sql_expression_attribute_is_expired():\n    class Base(DeclarativeBase):\n        pass\n\n    class A(Base):\n        __tablename__ = 'a'\n        id: Mapped[int] = mapped_column(primary_key=True)\n        n = mapped_column(Integer)\n\n    e = create_engine('sqlite://')\n    Base.metadata.create_all(e)\n    with Session(e) as sess:\n        a = A(n=1)\n        sess.add(a)\n        sess.commit()\n        assert a.n == 1\n        a.n = A.n + 5\n        sess.flush()\n        assert 'n' in inspect(a).unloaded\n        assert a.n == 6\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 8,
+   "at first": "passed",
+   "function": "_postfetch",
+   "situation": "A joined-inheritance object is inserted and the child table's key attribute is named differently from the parent's.",
+   "outcome": "After the parent row is inserted, its new primary key is copied to the child's key attribute, so the child row is inserted with the same key.",
+   "check": "from sqlalchemy import create_engine, ForeignKey, text\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session\n\n\ndef test_parent_key_is_synced_to_child():\n    class Base(DeclarativeBase):\n        pass\n\n    class A(Base):\n        __tablename__ = 'a'\n        id: Mapped[int] = mapped_column(primary_key=True)\n\n    class B(A):\n        __tablename__ = 'b'\n        b_id: Mapped[int] = mapped_column('id', ForeignKey('a.id'), primary_key=True)\n\n    e = create_engine('sqlite://')\n    Base.metadata.create_all(e)\n    with Session(e) as sess:\n        sess.execute(text('insert into a (id) values (41)'))\n        b = B()\n        sess.add(b)\n        sess.flush()\n        assert (b.id, b.b_id) == (42, 42)\n        assert sess.execute(text('select id from b')).scalar() == 42\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 9,
+   "at first": "passed",
+   "function": "_postfetch",
+   "situation": "A versioned object with an ORM-managed version_id_col is inserted and then updated.",
+   "outcome": "The object holds the new version number immediately after each flush, without being expired or reloaded, so the next UPDATE matches on it.",
+   "check": "from sqlalchemy import create_engine, Integer, String\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session\n\n\ndef test_new_version_is_placed_on_object():\n    class Base(DeclarativeBase):\n        pass\n\n    class A(Base):\n        __tablename__ = 'a'\n        id: Mapped[int] = mapped_column(primary_key=True)\n        x = mapped_column(String)\n        v = mapped_column(Integer, nullable=False)\n        __mapper_args__ = {'version_id_col': v}\n\n    e = create_engine('sqlite://')\n    Base.metadata.create_all(e)\n    with Session(e) as sess:\n        a = A(x='1')\n        sess.add(a)\n        sess.flush()\n        assert a.__dict__['v'] == 1\n        a.x = '2'\n        sess.flush()\n        assert a.__dict__['v'] == 2\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 10,
+   "at first": "passed",
+   "function": "_postfetch",
+   "situation": "A refresh_flush listener is registered and a flush fills an attribute from a Python-side default.",
+   "outcome": "The listener is called with a list of attribute names that includes that attribute, and the value is already on the object.",
+   "check": "from sqlalchemy import create_engine, event, String\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session\n\n\ndef test_refresh_flush_reports_prefetched_attribute():\n    class Base(DeclarativeBase):\n        pass\n\n    class A(Base):\n        __tablename__ = 'a'\n        id: Mapped[int] = mapped_column(primary_key=True)\n        p = mapped_column(String, default='py')\n\n    seen = []\n\n    @event.listens_for(A, 'refresh_flush')\n    def on_refresh(target, flush_context, attrs):\n        seen.append(('p' in attrs, target.__dict__.get('p')))\n\n    e = create_engine('sqlite://')\n    Base.metadata.create_all(e)\n    with Session(e) as sess:\n        sess.add(A())\n        sess.flush()\n    assert seen == [(True, 'py')]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 11,
+   "at first": "passed",
+   "function": "CallableColumnDefault._copy",
+   "situation": "A callable default or onupdate is copied, for either value of for_update and for a callable that had to be wrapped.",
+   "outcome": "A new CallableColumnDefault is returned with the same for_update and the very same stored callable, which is not wrapped a second time.",
+   "check": "from sqlalchemy import ColumnDefault\n\n\ndef test_copy_keeps_callable_and_for_update():\n    for for_update in (False, True):\n        d = ColumnDefault(lambda: 7, for_update=for_update)\n        c = d._copy()\n        assert c is not d\n        assert type(c) is type(d)\n        assert c.for_update is for_update\n        assert c.arg is d.arg\n        assert c.arg(None) == 7\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_copy_keeps_callable_and_for_update ____________________\ntest_one_statement.py:11: in test_copy_keeps_callable_and_for_update\n    assert c.arg is d.arg\nE   assert <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e3851c0> is <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e385120>\nE    +  where <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e3851c0> = CallableColumnDefault(<function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e3851c0>).arg\nE    +  and   <function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e385120> = CallableColumnDefault(<function test_copy_keeps_callable_and_for_update.<locals>.<lambda> at 0x7f927e385120>).arg\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_copy_keeps_callable_and_for_update - asser...\n1 failed in 1.47s\n"
+   }
+  },
+  {
+   "number": 12,
+   "at first": "passed",
+   "function": "CallableColumnDefault._copy",
+   "situation": "A Table with callable default and onupdate is copied with to_metadata().",
+   "outcome": "The new column gets its own default objects bound to it, in the same default and onupdate slots. The originals stay bound to the original column.",
+   "check": "from sqlalchemy import Column, Integer, MetaData, Table\n\n\ndef test_to_metadata_leaves_original_binding():\n    t = Table('t', MetaData(), Column('x', Integer, default=lambda: 1, onupdate=lambda: 2))\n    t2 = t.to_metadata(MetaData())\n    old, new = t.c.x, t2.c.x\n    for a, b in ((old.default, new.default), (old.onupdate, new.onupdate)):\n        assert a is not b\n        assert a.column is old\n        assert b.column is new\n        assert b.arg is a.arg\n    assert new.default.for_update is False\n    assert new.onupdate.for_update is True\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_to_metadata_leaves_original_binding ___________________\ntest_one_statement.py:12: in test_to_metadata_leaves_original_binding\n    assert b.arg is a.arg\nE   assert <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f5100275800> is <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f51002751c0>\nE    +  where <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f5100275800> = CallableColumnDefault(<function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f5100275800>).arg\nE    +  and   <function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f51002751c0> = CallableColumnDefault(<function test_to_metadata_leaves_original_binding.<locals>.<lambda> at 0x7f51002751c0>).arg\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_to_metadata_leaves_original_binding - asse...\n1 failed in 1.23s\n"
+   }
+  },
+  {
+   "number": 13,
+   "at first": "passed",
+   "function": "CallableColumnDefault.__init__",
+   "situation": "The callable has no required positional parameters, including one whose positional parameters all have defaults.",
+   "outcome": "The stored arg accepts a context but calls the function with no arguments, so the context never overrides a defaulted parameter.",
+   "check": "from sqlalchemy import ColumnDefault\n\n\ndef test_context_not_passed_to_optional_parameters():\n    def zero():\n        return 'zero'\n\n    def optional(x='kept', y='also'):\n        return (x, y)\n\n    assert ColumnDefault(zero).arg(object()) == 'zero'\n    assert ColumnDefault(optional).arg(object()) == ('kept', 'also')\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 14,
+   "at first": "passed",
+   "function": "CallableColumnDefault.__init__",
+   "situation": "The callable is a function, a bound method or a callable instance with exactly one required positional parameter, not counting self.",
+   "outcome": "It is stored unwrapped and receives the execution context.",
+   "check": "from sqlalchemy import ColumnDefault\n\n\ndef test_one_argument_callables_get_context():\n    def fn(ctx, extra=1):\n        return ctx\n\n    class Obj:\n        def method(self, ctx):\n            return ctx\n\n        def __call__(self, ctx):\n            return ctx\n\n    o = Obj()\n    token = object()\n    for f in (fn, o.method, o):\n        d = ColumnDefault(f)\n        assert d.arg == f\n        assert d.arg(token) is token\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 15,
+   "at first": "passed",
+   "function": "CallableColumnDefault.__init__",
+   "situation": "The callable is an inspectable function with two or more required positional parameters.",
+   "outcome": "ArgumentError is raised when the default is constructed, not later at execution time.",
+   "check": "import pytest\nfrom sqlalchemy import ColumnDefault\nfrom sqlalchemy.exc import ArgumentError\n\n\ndef test_two_required_positionals_rejected():\n    def two(a, b):\n        return a\n\n    with pytest.raises(ArgumentError, match='zero or one'):\n        ColumnDefault(two)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 16,
+   "at first": "passed",
+   "function": "CallableColumnDefault.__init__",
+   "situation": "The callable's signature cannot be inspected, such as a builtin or a functools.partial.",
+   "outcome": "It is accepted and later called with no arguments, so it never receives the execution context.",
+   "check": "import functools\n\nfrom sqlalchemy import ColumnDefault\n\n\ndef test_uninspectable_callables_called_without_arguments():\n    def fn(a, b='no-context'):\n        return (a, b)\n\n    assert ColumnDefault(functools.partial(fn, 'a')).arg(object()) == ('a', 'no-context')\n    assert ColumnDefault(list).arg(object()) == []\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 17,
+   "at first": "passed",
+   "function": "CallableColumnDefault.__init__",
+   "situation": "A named zero-argument function has to be wrapped.",
+   "outcome": "The stored callable keeps the original function's __name__, __doc__ and __module__.",
+   "check": "from sqlalchemy import ColumnDefault\n\n\ndef test_wrapper_keeps_metadata():\n    def make_value():\n        '''doc text'''\n        return 1\n\n    arg = ColumnDefault(make_value).arg\n    assert arg is not make_value\n    assert arg.__name__ == 'make_value'\n    assert arg.__doc__ == 'doc text'\n    assert arg.__module__ == make_value.__module__\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  }
+ ],
+ "dollars": 0.2862539
+}

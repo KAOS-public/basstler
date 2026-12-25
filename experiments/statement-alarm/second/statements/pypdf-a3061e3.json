@@ -1,0 +1,143 @@
+{
+ "case": "pypdf-a3061e3",
+ "functions touched": [
+  "`PdfReader._read_standard_xref_table` in `pypdf/_reader.py`"
+ ],
+ "described": [
+  "`PdfReader._read_standard_xref_table` in `pypdf/_reader.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "PdfReader._read_standard_xref_table",
+   "situation": "A well-formed table, read with the stream at the `ref` that follows the already consumed `x`, holds both `n` and `f` entries.",
+   "outcome": "Each `n` entry's offset is stored as `xref[generation][number]` and flagged False in `xref_free_entry[generation]`. An `f` entry gets no offset in `xref` and is flagged True there.",
+   "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_entries_recorded():\n    writer = PdfWriter()\n    writer.add_blank_page(10, 10)\n    out = BytesIO()\n    writer.write(out)\n    reader = PdfReader(BytesIO(out.getvalue()))\n    reader.xref = {}\n    reader.xref_free_entry = {}\n    stream = BytesIO(\n        b\"ref\\n0 3\\n\"\n        b\"0000000000 65535 f \\n\"\n        b\"0000000123 00000 n \\n\"\n        b\"0000000000 00001 f \\n\"\n        b\"trailer\\n<<>>\\n\"\n    )\n\n    reader._read_standard_xref_table(stream)\n\n    assert reader.xref[0] == {1: 123}\n    assert reader.xref_free_entry[0] == {1: False}\n    assert 2 not in reader.xref.get(1, {})\n    assert reader.xref_free_entry[1][2] is True\n    assert 0 not in reader.xref.get(65535, {})\n    assert reader.xref_free_entry[65535][0] is True\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "PdfReader._read_standard_xref_table",
+   "situation": "A table lists an object number that is already recorded as in use for the same generation, as when an older revision is read after a newer one.",
+   "outcome": "The recorded offset and in-use flag stay as they were, whether the later entry is `n` or `f`. The newest revision, read first, therefore wins.",
+   "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_first_seen_entry_wins():\n    writer = PdfWriter()\n    writer.add_blank_page(10, 10)\n    out = BytesIO()\n    writer.write(out)\n    reader = PdfReader(BytesIO(out.getvalue()))\n    reader.xref = {}\n    reader.xref_free_entry = {}\n\n    for entry in (\n        b\"0000000111 00000 n \\n\",\n        b\"0000000222 00000 n \\n\",\n        b\"0000000000 00000 f \\n\",\n    ):\n        reader._read_standard_xref_table(\n            BytesIO(b\"ref\\n5 1\\n\" + entry + b\"trailer\\n<<>>\\n\")\n        )\n        assert reader.xref[0][5] == 111\n        assert reader.xref_free_entry[0][5] is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "PdfReader._read_standard_xref_table",
+   "situation": "The table has several subsections and PDF comments between the last entry and the `trailer` keyword.",
+   "outcome": "All subsections are read, and the stream is left immediately after `trailer`, so the caller can read the trailer dictionary from there.",
+   "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_stops_after_trailer_keyword():\n    writer = PdfWriter()\n    writer.add_blank_page(10, 10)\n    out = BytesIO()\n    writer.write(out)\n    reader = PdfReader(BytesIO(out.getvalue()))\n    reader.xref = {}\n    reader.xref_free_entry = {}\n    data = (\n        b\"ref\\n1 1\\n0000000011 00000 n \\n\"\n        b\"7 2\\n0000000077 00000 n \\n0000000088 00000 n \\n\"\n        b\"% first comment\\n% second comment\\n\"\n        b\"trailer\\n<< /Size 9 >>\\n\"\n    )\n    stream = BytesIO(data)\n\n    reader._read_standard_xref_table(stream)\n\n    assert reader.xref[0] == {1: 11, 7: 77, 8: 88}\n    assert stream.tell() == data.index(b\"trailer\") + len(b\"trailer\")\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "PdfReader._read_standard_xref_table",
+   "situation": "Entry lines are not exactly 20 bytes: they end in a bare newline (19 bytes) or in a space followed by CRLF (21 bytes).",
+   "outcome": "Every entry is still read with its own number and offset, and the `trailer` keyword is still found.",
+   "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_nonstandard_line_lengths():\n    writer = PdfWriter()\n    writer.add_blank_page(10, 10)\n    out = BytesIO()\n    writer.write(out)\n    reader = PdfReader(BytesIO(out.getvalue()))\n\n    for eol in (b\"\\n\", b\" \\r\\n\"):\n        reader.xref = {}\n        reader.xref_free_entry = {}\n        data = b\"ref\\n1 3\\n\" + b\"\".join(\n            b\"%010d 00000 n\" % offset + eol for offset in (11, 22, 33)\n        ) + b\"trailer\\n<<>>\\n\"\n        stream = BytesIO(data)\n\n        reader._read_standard_xref_table(stream)\n\n        assert reader.xref[0] == {1: 11, 2: 22, 3: 33}\n        assert stream.tell() == data.index(b\"trailer\") + 7\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 5,
+   "at first": "failed",
+   "function": "PdfReader._read_standard_xref_table",
+   "situation": "An entry's offset or generation cannot be parsed, even with `strict` set.",
+   "outcome": "Nothing is raised. If an `N G obj` header for that object number exists in the stream, the entry is recorded as in use, but with the two values swapped: the header's byte position is used as the generation key, and its generation number is stored as the offset (`xref[position][N] == G`). Otherwise the number is marked free under generation 65535. The cause is that `_load_recovery_cache` stores `(object_start, generation_number)`, while `_read_standard_xref_table` unpacks it as `generation, offset` (pypdf/_reader.py:1042 and :1138). This looks like a bug in the code.",
+   "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_malformed_entry_recovered_swapped_or_freed():\n    writer = PdfWriter()\n    writer.add_blank_page(10, 10)\n    out = BytesIO()\n    writer.write(out)\n    reader = PdfReader(BytesIO(out.getvalue()))\n    reader.strict = True\n    reader.xref = {}\n    reader.xref_free_entry = {}\n    body = b\"%PDF-1.7\\n1 3 obj\\n<<>>\\nendobj\\n\"\n    bad = b\"xxxxxxxxxxxxxxxx 0\\r\\n\"\n    data = body + b\"xref\\n1 2\\n\" + bad + bad + b\"trailer\\n<<>>\\n\"\n    stream = BytesIO(data)\n    stream.seek(len(body) + 1)\n\n    reader._read_standard_xref_table(stream)\n\n    position = body.index(b\"1 3 obj\")\n    assert reader.xref[position] == {1: 3}\n    assert reader.xref_free_entry[position][1] is False\n    assert 3 not in reader.xref\n    assert 2 not in reader.xref[65535]\n    assert reader.xref_free_entry[65535][2] is True\n",
+   "why_no_check": "",
+   "decision": "corrected",
+   "as first written": {
+    "situation": "An entry's offset or generation cannot be parsed, even with `strict` set.",
+    "outcome": "Nothing is raised: if an `N G obj` header for that object number exists in the stream, its position and generation are recorded as in use; otherwise the number is marked free under generation 65535.",
+    "check": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\n\ndef test_malformed_entry_recovered_or_freed():\n    writer = PdfWriter()\n    writer.add_blank_page(10, 10)\n    out = BytesIO()\n    writer.write(out)\n    reader = PdfReader(BytesIO(out.getvalue()))\n    reader.strict = True\n    reader.xref = {}\n    reader.xref_free_entry = {}\n    body = b\"%PDF-1.7\\n1 3 obj\\n<<>>\\nendobj\\n\"\n    bad = b\"xxxxxxxxxxxxxxxx 0\\r\\n\"\n    data = body + b\"xref\\n1 2\\n\" + bad + bad + b\"trailer\\n<<>>\\n\"\n    stream = BytesIO(data)\n    stream.seek(len(body) + 1)\n\n    reader._read_standard_xref_table(stream)\n\n    assert reader.xref[3] == {1: body.index(b\"1 3 obj\")}\n    assert reader.xref_free_entry[3][1] is False\n    assert 2 not in reader.xref[65535]\n    assert reader.xref_free_entry[65535][2] is True\n"
+   },
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  }
+ ],
+ "dollars": 0.26777399999999996
+}

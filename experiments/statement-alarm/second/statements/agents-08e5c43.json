@@ -1,0 +1,137 @@
+{
+ "case": "agents-08e5c43",
+ "functions touched": [
+  "`UnixLocalSandboxSession.persist_workspace` in `src/agents/sandbox/sandboxes/unix_local.py`"
+ ],
+ "described": [
+  "`UnixLocalSandboxSession.persist_workspace` in `src/agents/sandbox/sandboxes/unix_local.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "UnixLocalSandboxSession.persist_workspace",
+   "situation": "The workspace root is a real directory (not a symlink) holding ordinary files and nested or empty directories.",
+   "outcome": "It returns a seekable, uncompressed tar stream positioned at 0. Members are named relative to the root (\".\", \"./name\"), file bytes are included, and later workspace changes do not alter the returned archive.",
+   "check": "import asyncio\nimport tarfile\nimport tempfile\nfrom pathlib import Path\n\nfrom agents.sandbox.manifest import Manifest\nfrom agents.sandbox.sandboxes.unix_local import (\n    UnixLocalSandboxSession,\n    UnixLocalSandboxSessionState,\n)\nfrom agents.sandbox.snapshot import NoopSnapshot\n\n\ndef test_returns_rewound_relative_tar():\n    with tempfile.TemporaryDirectory() as tmp:\n        root = Path(tmp).resolve() / \"ws\"\n        (root / \"sub\").mkdir(parents=True)\n        (root / \"empty\").mkdir()\n        (root / \"a.txt\").write_bytes(b\"alpha\")\n        (root / \"sub\" / \"b.bin\").write_bytes(b\"\\x00\\x01\")\n        session = UnixLocalSandboxSession.from_state(\n            UnixLocalSandboxSessionState(\n                manifest=Manifest(root=str(root)), snapshot=NoopSnapshot(id=\"noop\")\n            )\n        )\n\n        archive = asyncio.run(session.persist_workspace())\n        (root / \"a.txt\").write_bytes(b\"changed\")\n\n        assert archive.seekable()\n        assert archive.tell() == 0\n        with tarfile.open(fileobj=archive, mode=\"r:\") as tar:\n            assert set(tar.getnames()) == {\n                \".\",\n                \"./a.txt\",\n                \"./empty\",\n                \"./sub\",\n                \"./sub/b.bin\",\n            }\n            assert tar.getmember(\"./empty\").isdir()\n            assert tar.extractfile(\"./a.txt\").read() == b\"alpha\"\n            assert tar.extractfile(\"./sub/b.bin\").read() == b\"\\x00\\x01\"\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "UnixLocalSandboxSession.persist_workspace",
+   "situation": "Some paths are ephemeral manifest entries or were registered with register_persist_workspace_skip_path.",
+   "outcome": "Those paths and everything under them are left out of the archive but stay on disk. Siblings whose names merely share the same string prefix are kept.",
+   "check": "import asyncio\nimport tarfile\nimport tempfile\nfrom pathlib import Path\n\nfrom agents.sandbox.entries import File\nfrom agents.sandbox.manifest import Manifest\nfrom agents.sandbox.sandboxes.unix_local import (\n    UnixLocalSandboxSession,\n    UnixLocalSandboxSessionState,\n)\nfrom agents.sandbox.snapshot import NoopSnapshot\n\n\ndef test_skipped_paths_are_excluded_but_not_deleted():\n    with tempfile.TemporaryDirectory() as tmp:\n        root = Path(tmp).resolve() / \"ws\"\n        (root / \"logs\").mkdir(parents=True)\n        (root / \"logs\" / \"events.jsonl\").write_bytes(b\"e\")\n        (root / \"logs-keep\").write_bytes(b\"k\")\n        (root / \"tmp.txt\").write_bytes(b\"t\")\n        (root / \"tmp.txt.bak\").write_bytes(b\"b\")\n        manifest = Manifest(\n            root=str(root), entries={\"tmp.txt\": File(content=b\"t\", ephemeral=True)}\n        )\n        session = UnixLocalSandboxSession.from_state(\n            UnixLocalSandboxSessionState(manifest=manifest, snapshot=NoopSnapshot(id=\"noop\"))\n        )\n        session.register_persist_workspace_skip_path(\"logs\")\n\n        archive = asyncio.run(session.persist_workspace())\n\n        with tarfile.open(fileobj=archive) as tar:\n            assert set(tar.getnames()) == {\".\", \"./logs-keep\", \"./tmp.txt.bak\"}\n        assert (root / \"tmp.txt\").read_bytes() == b\"t\"\n        assert (root / \"logs\" / \"events.jsonl\").read_bytes() == b\"e\"\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "UnixLocalSandboxSession.persist_workspace",
+   "situation": "The workspace contains symlinks, including ones pointing to files or directories outside the root.",
+   "outcome": "Each is stored as a symlink with its target string unchanged. The target's contents are never read into the archive.",
+   "check": "import asyncio\nimport tarfile\nimport tempfile\nfrom pathlib import Path\n\nfrom agents.sandbox.manifest import Manifest\nfrom agents.sandbox.sandboxes.unix_local import (\n    UnixLocalSandboxSession,\n    UnixLocalSandboxSessionState,\n)\nfrom agents.sandbox.snapshot import NoopSnapshot\n\n\ndef test_symlinks_are_not_followed():\n    with tempfile.TemporaryDirectory() as tmp:\n        base = Path(tmp).resolve()\n        outside = base / \"outside\"\n        outside.mkdir()\n        (outside / \"secret.txt\").write_bytes(b\"HOST-SECRET-CONTENT\")\n        root = base / \"ws\"\n        root.mkdir()\n        (root / \"file_link\").symlink_to(outside / \"secret.txt\")\n        (root / \"dir_link\").symlink_to(outside, target_is_directory=True)\n        session = UnixLocalSandboxSession.from_state(\n            UnixLocalSandboxSessionState(\n                manifest=Manifest(root=str(root)), snapshot=NoopSnapshot(id=\"noop\")\n            )\n        )\n\n        archive = asyncio.run(session.persist_workspace())\n\n        assert b\"HOST-SECRET-CONTENT\" not in archive.getvalue()\n        with tarfile.open(fileobj=archive) as tar:\n            assert set(tar.getnames()) == {\".\", \"./file_link\", \"./dir_link\"}\n            file_link = tar.getmember(\"./file_link\")\n            dir_link = tar.getmember(\"./dir_link\")\n            assert file_link.issym() and file_link.linkname == str(outside / \"secret.txt\")\n            assert dir_link.issym() and dir_link.linkname == str(outside)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "UnixLocalSandboxSession.persist_workspace",
+   "situation": "Several workspace names are hard links to one file, whether or not one of those names is excluded.",
+   "outcome": "Every retained name is stored as a regular file with its own full contents, never as a hard-link member, which restore would reject.",
+   "check": "import asyncio\nimport os\nimport tarfile\nimport tempfile\nfrom pathlib import Path\n\nfrom agents.sandbox.manifest import Manifest\nfrom agents.sandbox.sandboxes.unix_local import (\n    UnixLocalSandboxSession,\n    UnixLocalSandboxSessionState,\n)\nfrom agents.sandbox.snapshot import NoopSnapshot\n\n\ndef test_hardlinks_become_independent_files():\n    with tempfile.TemporaryDirectory() as tmp:\n        root = Path(tmp).resolve() / \"ws\"\n        root.mkdir()\n        (root / \"a\").write_bytes(b\"shared\")\n        os.link(root / \"a\", root / \"b\")\n        os.link(root / \"a\", root / \"c\")\n        session = UnixLocalSandboxSession.from_state(\n            UnixLocalSandboxSessionState(\n                manifest=Manifest(root=str(root)), snapshot=NoopSnapshot(id=\"noop\")\n            )\n        )\n\n        def check(names):\n            archive = asyncio.run(session.persist_workspace())\n            with tarfile.open(fileobj=archive) as tar:\n                assert set(tar.getnames()) == {\".\"} | {f\"./{n}\" for n in names}\n                for name in names:\n                    member = tar.getmember(f\"./{name}\")\n                    assert member.isreg()\n                    assert tar.extractfile(member).read() == b\"shared\"\n\n        check([\"a\", \"b\", \"c\"])\n        session.register_persist_workspace_skip_path(\"a\")\n        check([\"b\", \"c\"])\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "UnixLocalSandboxSession.persist_workspace",
+   "situation": "The workspace root is missing, or an OSError occurs while the workspace is being archived.",
+   "outcome": "It raises WorkspaceArchiveReadError and returns no partial archive. A missing root is not created and has context reason \"workspace_root_not_found\"; an archiving OSError is kept as the error's cause.",
+   "check": "import asyncio\nimport tarfile\nimport tempfile\nfrom pathlib import Path\n\nimport pytest\n\nfrom agents.sandbox.errors import WorkspaceArchiveReadError\nfrom agents.sandbox.manifest import Manifest\nfrom agents.sandbox.sandboxes.unix_local import (\n    UnixLocalSandboxSession,\n    UnixLocalSandboxSessionState,\n)\nfrom agents.sandbox.snapshot import NoopSnapshot\n\n\ndef test_failures_raise_archive_read_error(monkeypatch):\n    def make(root):\n        return UnixLocalSandboxSession.from_state(\n            UnixLocalSandboxSessionState(\n                manifest=Manifest(root=str(root)), snapshot=NoopSnapshot(id=\"noop\")\n            )\n        )\n\n    with tempfile.TemporaryDirectory() as tmp:\n        base = Path(tmp).resolve()\n        missing = base / \"missing\"\n        with pytest.raises(WorkspaceArchiveReadError) as not_found:\n            asyncio.run(make(missing).persist_workspace())\n        assert not_found.value.context[\"reason\"] == \"workspace_root_not_found\"\n        assert not missing.exists()\n\n        root = base / \"ws\"\n        root.mkdir()\n        (root / \"a\").write_bytes(b\"a\")\n        failure = PermissionError(\"denied\")\n\n        def fail(*args, **kwargs):\n            raise failure\n\n        monkeypatch.setattr(tarfile.TarFile, \"addfile\", fail)\n        with pytest.raises(WorkspaceArchiveReadError) as unreadable:\n            asyncio.run(make(root).persist_workspace())\n        assert unreadable.value.cause is failure\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  }
+ ],
+ "dollars": 0.2747854
+}

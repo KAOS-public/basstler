@@ -1,0 +1,16 @@
+{
+ "case": "fastmcp-edc991e",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "FastMCP.get_tasks",
+     "situation": "A server-level transform injects tools that do not support tasks, such as ResourcesAsTools",
+     "before": "Those tools are included in the result, so callers must filter by task_config themselves.",
+     "after": "This no longer holds: AssertionError: assert [] == ['list_resour...ead_resource']; ; Right contains 2 more items, first extra item: 'list_resources'; Use -v to get more diff"
+    }
+   ]
+  }
+ }
+}

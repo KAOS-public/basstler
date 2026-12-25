@@ -1,0 +1,28 @@
+{
+ "case": "pypdf-6353efe",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "PdfWriter._get_page_number_by_indirect",
+     "situation": "An int larger than any object number in the writer is passed.",
+     "before": "IndexError is raised rather than None returned, unlike the reader's method.",
+     "after": "This no longer holds: Failed: DID NOT RAISE IndexError"
+    },
+    {
+     "where": "PdfWriter._get_page_number_by_indirect",
+     "situation": "The reference belongs to a page of a different PdfWriter.",
+     "before": "It is not rejected: the result is the page's position in that other writer.",
+     "after": "This no longer holds: assert None == 2; +  where None = _get_page_number_by_indirect(IndirectObject(6, 0, 139818549396304)); +    where _get_page_number_by_indirect = <pypdf._writer.PdfWriter object at 0x7f2a0cc35130>._get_page_number_by_indirect"
+    },
+    {
+     "where": "PdfReader._get_page_number_by_indirect",
+     "situation": "A page is removed from the reader after the method has already been called once (a limitation of the current code).",
+     "before": "The mapping from the first call is kept, so a later page still reports its old position.",
+     "after": "This no longer holds: assert 1 == 2; +  where 1 = _get_page_number_by_indirect(IndirectObject(6, 0, 139754424407040)); +    where _get_page_number_by_indirect = <pypdf._reader.PdfReader object at 0x7f1b1cd29400>._get_page_number_by_indirect"
+    }
+   ]
+  }
+ }
+}

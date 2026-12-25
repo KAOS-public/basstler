@@ -1,0 +1,20 @@
+- RealtimeSession.__aenter__. model.connect raises, including asyncio.CancelledError Then: The session is removed from the model's listeners and the same exception object reaches the caller.
+- RealtimeSession.__aenter__. The agent's settings are invalid, e.g. a tool and a handoff share a name Then: UserError is raised before the model is touched: no listener is added and connect is not called.
+- RealtimeSession.__aenter__. Entering with a caller-supplied model_config Then: connect receives a copy carrying the other keys plus initial_model_settings built from the agent; the caller's model_config and its settings dict are left unchanged, and the session itself is returned.
+- RealtimeSession.__aenter__. The model emits an event while connect is still running Then: The session is already listening, so the event is delivered, ahead of the initial history_updated event.
+- RealtimeSession.__aenter__. Instructions are set by run_config model_settings, by the agent, and by model_config initial_model_settings Then: The agent's instructions replace the run_config value, and initial_model_settings replaces the agent's.
+- RealtimeSession._cleanup. A tool call is still running in the background at cleanup Then: The session stops listening first, then cancels the tool and lets it finish unwinding, and only then closes the model.
+- RealtimeSession._cleanup. model.close raises Then: The error propagates and the session is not marked closed: pending approvals are kept, and a later close runs cleanup again, calling model.close again and then dropping them.
+- RealtimeSession._cleanup. A background tool ignores cancellation for longer than the grace period Then: Cleanup stops waiting and closes the model anyway, and the tool's late result is never sent to the model.
+- RealtimeSession._cleanup. Called, or reached through close, after a cleanup has already succeeded Then: The model is left alone: neither remove_listener nor close is called again.
+- RealtimeSession._cleanup. Events are still queued and unread when cleanup runs Then: They are not discarded: a later iteration yields them and then ends.
+- RealtimeSession.close. Several callers close while cleanup is in progress and it fails Then: They share one cleanup: model.close runs once and every caller receives the same exception.
+- RealtimeSession.close. Iterators are waiting for events while model.close is slow Then: Their iteration ends as soon as close starts, without waiting for the transport to finish closing.
+- RealtimeSession.close. close failed, and the model then emits another event Then: The session stays shut to events: nothing is queued and iteration ends immediately.
+- RealtimeSession.close. A task awaiting close is cancelled Then: Only that waiter is cancelled; the cleanup keeps running and completes for the others.
+- RealtimeSession.close. A tracked tool call calls close while cleanup is already cancelling it Then: That inner call raises CancelledError at once instead of waiting, so cleanup does not deadlock on its own task.
+- RealtimeSession.__init__. Constructed outside any event loop, even with an agent whose tool and handoff names clash Then: It succeeds and calls nothing on the model; connecting and validation happen only on entering.
+- RealtimeSession.__init__. run_config model_settings and model_config initial_model_settings are both given Then: They are merged key by key, initial_model_settings winning on shared keys.
+- RealtimeSession.__init__. The caller edits the run_config model_settings dict after construction Then: The session is unaffected, because those settings were copied at construction.
+- RealtimeSession.__init__. A context object is passed Then: That very object, not a copy, is exposed to consumers through each event's info.context.context.
+- RealtimeSession.__init__. A non-empty model_config dict is changed by the caller between construction and entering Then: The change reaches model.connect, because the session holds the caller's dict rather than a copy.

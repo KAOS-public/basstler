@@ -1,0 +1,16 @@
+{
+ "case": "narwhals-4589b4d",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "ArrowNamespace.mean_horizontal",
+     "situation": "Every input is null in a row.",
+     "before": "That row is a floating NaN, not an Arrow null and not 0; no error is raised.",
+     "after": "This no longer holds: assert (None is not None)"
+    }
+   ]
+  }
+ }
+}

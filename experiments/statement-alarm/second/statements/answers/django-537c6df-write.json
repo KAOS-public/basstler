@@ -1,0 +1,386 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 73457,
+  "duration_api_ms": 73144,
+  "total_cost_usd": 0.3091291,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 44681,
+   "cache_read_input_tokens": 34931,
+   "output_tokens": 12690,
+   "output_tokens_details": {
+    "thinking_tokens": 4212
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 44681,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 11708,
+     "cache_read_input_tokens": 23179,
+     "cache_creation_input_tokens": 26494,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 26494
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ManagementUtility.fetch_command\",\"situation\":\"The subcommand is not a known command and no settings are specified or configured.\",\"outcome\":\"It raises SystemExit with code 1. The unknown name and a '<prog> help' hint go to stderr, and nothing goes to stdout.\",\"check\":\"import pytest\\n\\nfrom django.core.management import ManagementUtility\\n\\n\\ndef test_unknown_command_exits(monkeypatch, capsys):\\n    monkeypatch.delenv(\\\"DJANGO_SETTINGS_MODULE\\\", raising=False)\\n    utility = ManagementUtility([\\\"/some/dir/manage.py\\\"])\\n    with pytest.raises(SystemExit) as excinfo:\\n        utility.fetch_command(\\\"zzzz_nothing\\\")\\n    assert excinfo.value.code == 1\\n    out, err = capsys.readouterr()\\n    assert out == \\\"\\\"\\n    assert \\\"Unknown command: 'zzzz_nothing'\\\" in err\\n    assert \\\"Type 'manage.py help' for usage.\\\" in err\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.fetch_command\",\"situation\":\"DJANGO_SETTINGS_MODULE names a module that cannot be imported, and the subcommand is not among the commands found.\",\"outcome\":\"The settings import error propagates to the caller instead of being reported as an unknown command with SystemExit.\",\"check\":\"import pytest\\n\\nfrom django.core.management import ManagementUtility\\n\\n\\ndef test_broken_settings_error_surfaces(monkeypatch):\\n    monkeypatch.setenv(\\\"DJANGO_SETTINGS_MODULE\\\", \\\"no_such_settings_xyz\\\")\\n    with pytest.raises(ModuleNotFoundError, match=\\\"no_such_settings_xyz\\\"):\\n        ManagementUtility([\\\"manage.py\\\"]).fetch_command(\\\"zzzz_nothing\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.fetch_command\",\"situation\":\"DJANGO_SETTINGS_MODULE is broken but the subcommand is a Django core command.\",\"outcome\":\"The command object is returned without raising, so core commands stay reachable with broken settings.\",\"check\":\"from django.core.management import BaseCommand, ManagementUtility\\n\\n\\ndef test_core_command_with_broken_settings(monkeypatch):\\n    monkeypatch.setenv(\\\"DJANGO_SETTINGS_MODULE\\\", \\\"no_such_settings_xyz\\\")\\n    command = ManagementUtility([\\\"manage.py\\\"]).fetch_command(\\\"startproject\\\")\\n    assert isinstance(command, BaseCommand)\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.fetch_command\",\"situation\":\"The command is listed but importing its module fails.\",\"outcome\":\"The import exception propagates unchanged. It is not turned into the unknown-command message or SystemExit.\",\"check\":\"import pytest\\n\\nfrom django.core.management import ManagementUtility, get_commands\\n\\n\\ndef test_import_error_propagates(monkeypatch, capsys):\\n    monkeypatch.delenv(\\\"DJANGO_SETTINGS_MODULE\\\", raising=False)\\n    monkeypatch.setitem(get_commands(), \\\"boom\\\", \\\"no_such_app_xyz\\\")\\n    with pytest.raises(ModuleNotFoundError, match=\\\"no_such_app_xyz\\\"):\\n        ManagementUtility([\\\"manage.py\\\"]).fetch_command(\\\"boom\\\")\\n    assert \\\"Unknown command\\\" not in capsys.readouterr().err\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.fetch_command\",\"situation\":\"The get_commands() entry for the name is already a BaseCommand instance rather than an app name.\",\"outcome\":\"That same instance is returned, with no module loading.\",\"check\":\"from django.core.management import BaseCommand, ManagementUtility, get_commands\\n\\n\\ndef test_preloaded_instance_returned(monkeypatch):\\n    monkeypatch.delenv(\\\"DJANGO_SETTINGS_MODULE\\\", raising=False)\\n    instance = BaseCommand()\\n    monkeypatch.setitem(get_commands(), \\\"preloaded\\\", instance)\\n    utility = ManagementUtility([\\\"manage.py\\\"])\\n    assert utility.fetch_command(\\\"preloaded\\\") is instance\\n\",\"why_no_check\":\"\"},{\"function\":\"Settings.__init__\",\"situation\":\"A settings module defines some uppercase names, possibly equal to the defaults, and some names that are not uppercase.\",\"outcome\":\"Uppercase names override the global defaults and are the only ones reported by is_overridden(). Other settings keep their defaults, and non-uppercase names are not copied.\",\"check\":\"import sys\\nimport types\\n\\nfrom django.conf import Settings, global_settings\\n\\n\\ndef test_overlay_on_defaults(monkeypatch):\\n    monkeypatch.setenv(\\\"TZ\\\", \\\"UTC\\\")\\n    mod = types.ModuleType(\\\"fake_settings_overlay\\\")\\n    mod.DEBUG = global_settings.DEBUG\\n    mod.CUSTOM = 5\\n    mod.lower = 1\\n    mod.Mixed = 2\\n    monkeypatch.setitem(sys.modules, mod.__name__, mod)\\n    s = Settings(mod.__name__)\\n    assert s.SETTINGS_MODULE == mod.__name__\\n    assert s.CUSTOM == 5\\n    assert s.APPEND_SLASH == global_settings.APPEND_SLASH\\n    assert s.is_overridden(\\\"DEBUG\\\")\\n    assert s.is_overridden(\\\"CUSTOM\\\")\\n    assert not s.is_overridden(\\\"APPEND_SLASH\\\")\\n    assert not hasattr(s, \\\"lower\\\")\\n    assert not hasattr(s, \\\"Mixed\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"Settings.__init__\",\"situation\":\"ALLOWED_HOSTS, INSTALLED_APPS, TEMPLATE_DIRS, LOCALE_PATHS or SECRET_KEY_FALLBACKS is something other than a list or tuple, such as a string, set or None.\",\"outcome\":\"ImproperlyConfigured is raised, naming the setting, so a constructed Settings never holds these module values as other types.\",\"check\":\"import sys\\nimport types\\n\\nimport pytest\\n\\nfrom django.conf import Settings\\nfrom django.core.exceptions import ImproperlyConfigured\\n\\n\\ndef test_sequence_settings_enforced(monkeypatch):\\n    names = (\\n        \\\"ALLOWED_HOSTS\\\",\\n        \\\"INSTALLED_APPS\\\",\\n        \\\"TEMPLATE_DIRS\\\",\\n        \\\"LOCALE_PATHS\\\",\\n        \\\"SECRET_KEY_FALLBACKS\\\",\\n    )\\n    for name in names:\\n        for value in (\\\"abc\\\", {\\\"abc\\\"}, None):\\n            mod = types.ModuleType(\\\"fake_settings_seq\\\")\\n            setattr(mod, name, value)\\n            monkeypatch.setitem(sys.modules, mod.__name__, mod)\\n            with pytest.raises(ImproperlyConfigured, match=name):\\n                Settings(mod.__name__)\\n\",\"why_no_check\":\"\"},{\"function\":\"Settings.__init__\",\"situation\":\"The platform has time.tzset and the effective TIME_ZONE is a valid, non-empty zone.\",\"outcome\":\"The process is changed: os.environ['TZ'] is set to that zone and local time follows it.\",\"check\":\"import os\\nimport sys\\nimport time\\nimport types\\n\\nimport pytest\\n\\nfrom django.conf import Settings\\n\\n\\ndef test_time_zone_applied_to_process(monkeypatch):\\n    if not hasattr(time, \\\"tzset\\\"):\\n        pytest.skip(\\\"no tzset\\\")\\n    monkeypatch.setenv(\\\"TZ\\\", \\\"UTC\\\")\\n    time.tzset()\\n    mod = types.ModuleType(\\\"fake_settings_tz\\\")\\n    mod.TIME_ZONE = \\\"Asia/Tokyo\\\"\\n    monkeypatch.setitem(sys.modules, mod.__name__, mod)\\n    Settings(mod.__name__)\\n    assert os.environ[\\\"TZ\\\"] == \\\"Asia/Tokyo\\\"\\n    assert time.localtime(0).tm_hour == 9\\n\",\"why_no_check\":\"\"},{\"function\":\"Settings.__init__\",\"situation\":\"The platform has time.tzset and TIME_ZONE names a zone that does not exist.\",\"outcome\":\"ValueError is raised and os.environ['TZ'] is left as it was.\",\"check\":\"import os\\nimport sys\\nimport time\\nimport types\\n\\nimport pytest\\n\\nfrom django.conf import Settings\\n\\n\\ndef test_bad_time_zone(monkeypatch):\\n    if not hasattr(time, \\\"tzset\\\"):\\n        pytest.skip(\\\"no tzset\\\")\\n    monkeypatch.setenv(\\\"TZ\\\", \\\"UTC\\\")\\n    mod = types.ModuleType(\\\"fake_settings_badtz\\\")\\n    mod.TIME_ZONE = \\\"Nowhere/Nothing\\\"\\n    monkeypatch.setitem(sys.modules, mod.__name__, mod)\\n    with pytest.raises(ValueError, match=\\\"Incorrect timezone setting\\\"):\\n        Settings(mod.__name__)\\n    assert os.environ[\\\"TZ\\\"] == \\\"UTC\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"Settings.__init__\",\"situation\":\"Importing the settings module fails, because it is missing or its own code imports something missing.\",\"outcome\":\"The original import exception propagates and is not wrapped in ImproperlyConfigured. ManagementUtility.execute catches ImportError on this basis.\",\"check\":\"import pytest\\n\\nfrom django.conf import Settings\\n\\n\\ndef test_import_error_not_wrapped(tmp_path, monkeypatch):\\n    (tmp_path / \\\"settings_bad_import_xyz.py\\\").write_text(\\\"import no_such_dep_xyz\\\\n\\\")\\n    monkeypatch.syspath_prepend(str(tmp_path))\\n    for module, missing in (\\n        (\\\"settings_bad_import_xyz\\\", \\\"no_such_dep_xyz\\\"),\\n        (\\\"no_such_settings_xyz\\\", \\\"no_such_settings_xyz\\\"),\\n    ):\\n        with pytest.raises(ModuleNotFoundError) as excinfo:\\n            Settings(module)\\n        assert excinfo.value.name == missing\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.main_help_text\",\"situation\":\"commands_only=True.\",\"outcome\":\"It returns only the command names, sorted, one per line, with no headers, settings note or trailing newline, even if settings_exception is set.\",\"check\":\"from django.core.management import ManagementUtility, get_commands\\n\\n\\ndef test_commands_only(monkeypatch):\\n    monkeypatch.delenv(\\\"DJANGO_SETTINGS_MODULE\\\", raising=False)\\n    utility = ManagementUtility([\\\"manage.py\\\"])\\n    utility.settings_exception = ValueError(\\\"broken\\\")\\n    text = utility.main_help_text(commands_only=True)\\n    assert text.split(\\\"\\\\n\\\") == sorted(get_commands())\\n    assert not text.endswith(\\\"\\\\n\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.main_help_text\",\"situation\":\"Full help with an installed app, given by a dotted path, that provides commands.\",\"outcome\":\"Commands are grouped under '[<last part of app name>]', with core commands under '[django]'. Groups and the names inside each group are sorted.\",\"check\":\"import importlib\\n\\nimport django\\nfrom django.conf import settings\\nfrom django.core.management import ManagementUtility\\n\\n\\ndef test_grouped_and_sorted(tmp_path, monkeypatch):\\n    monkeypatch.delenv(\\\"DJANGO_SETTINGS_MODULE\\\", raising=False)\\n    monkeypatch.setenv(\\\"DJANGO_COLORS\\\", \\\"nocolor\\\")\\n    app = tmp_path / \\\"outer_help_pkg\\\" / \\\"aaa_app\\\"\\n    commands = app / \\\"management\\\" / \\\"commands\\\"\\n    commands.mkdir(parents=True)\\n    for folder in (app.parent, app, app / \\\"management\\\", commands):\\n        (folder / \\\"__init__.py\\\").write_text(\\\"\\\")\\n    for name in (\\\"zeta\\\", \\\"alpha\\\"):\\n        (commands / (name + \\\".py\\\")).write_text(\\\"\\\")\\n    monkeypatch.syspath_prepend(str(tmp_path))\\n    importlib.invalidate_caches()\\n    settings.configure(INSTALLED_APPS=[\\\"outer_help_pkg.aaa_app\\\"])\\n    django.setup()\\n    lines = ManagementUtility([\\\"manage.py\\\"]).main_help_text().split(\\\"\\\\n\\\")\\n    headers = [line for line in lines if \\\"[\\\" in line and line.endswith(\\\"]\\\")]\\n    assert headers == [\\\"[aaa_app]\\\", \\\"[django]\\\"]\\n    start = lines.index(\\\"[aaa_app]\\\")\\n    assert lines[start + 1 : start + 3] == [\\\"    alpha\\\", \\\"    zeta\\\"]\\n    core = [line.strip() for line in lines[lines.index(\\\"[django]\\\") + 1 :]]\\n    assert core == sorted(core)\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.main_help_text\",\"situation\":\"Full help when self.settings_exception is set.\",\"outcome\":\"The text ends with a note that only core commands are listed, including the error's message.\",\"check\":\"from django.core.management import ManagementUtility\\n\\n\\ndef test_settings_note(monkeypatch):\\n    monkeypatch.delenv(\\\"DJANGO_SETTINGS_MODULE\\\", raising=False)\\n    monkeypatch.setenv(\\\"DJANGO_COLORS\\\", \\\"nocolor\\\")\\n    utility = ManagementUtility([\\\"manage.py\\\"])\\n    assert \\\"only Django core commands\\\" not in utility.main_help_text()\\n    utility.settings_exception = ValueError(\\\"my-broken-reason\\\")\\n    last = utility.main_help_text().split(\\\"\\\\n\\\")[-1]\\n    assert \\\"only Django core commands are listed\\\" in last\\n    assert \\\"my-broken-reason\\\" in last\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.main_help_text\",\"situation\":\"Settings are not configured, even if DJANGO_SETTINGS_MODULE points at a module that cannot be imported.\",\"outcome\":\"It returns the core command listing without raising, without writing output and without configuring settings.\",\"check\":\"from django.conf import settings\\nfrom django.core.management import ManagementUtility\\n\\n\\ndef test_help_text_leaves_settings_alone(monkeypatch, capsys):\\n    monkeypatch.setenv(\\\"DJANGO_SETTINGS_MODULE\\\", \\\"no_such_settings_xyz\\\")\\n    text = ManagementUtility([\\\"manage.py\\\"]).main_help_text()\\n    assert \\\"startproject\\\" in text\\n    assert not settings.configured\\n    assert capsys.readouterr() == (\\\"\\\", \\\"\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.execute\",\"situation\":\"--settings and --pythonpath are given with a command that belongs to an app of that project.\",\"outcome\":\"Both are applied before commands are looked up, so the project's command is found and run.\",\"check\":\"import importlib\\nimport os\\nimport sys\\n\\nfrom django.core.management import ManagementUtility\\n\\n\\ndef test_early_options(tmp_path, monkeypatch, capsys):\\n    monkeypatch.delenv(\\\"DJANGO_SETTINGS_MODULE\\\", raising=False)\\n    monkeypatch.setattr(sys, \\\"path\\\", sys.path[:])\\n    commands = tmp_path / \\\"early_app\\\" / \\\"management\\\" / \\\"commands\\\"\\n    commands.mkdir(parents=True)\\n    for folder in (commands.parent.parent, commands.parent, commands):\\n        (folder / \\\"__init__.py\\\").write_text(\\\"\\\")\\n    (commands / \\\"hello_early.py\\\").write_text(\\n        \\\"from django.core.management.base import BaseCommand\\\\n\\\"\\n        \\\"class Command(BaseCommand):\\\\n\\\"\\n        \\\"    requires_system_checks = []\\\\n\\\"\\n        \\\"    def handle(self, *args, **options):\\\\n\\\"\\n        \\\"        self.stdout.write('hello-ran')\\\\n\\\"\\n    )\\n    (tmp_path / \\\"early_settings.py\\\").write_text(\\\"INSTALLED_APPS = ['early_app']\\\\n\\\")\\n    importlib.invalidate_caches()\\n    ManagementUtility(\\n        [\\n            \\\"manage.py\\\",\\n            \\\"hello_early\\\",\\n            \\\"--settings=early_settings\\\",\\n            \\\"--pythonpath\\\",\\n            str(tmp_path),\\n        ]\\n    ).execute()\\n    assert \\\"hello-ran\\\" in capsys.readouterr().out\\n    assert os.environ[\\\"DJANGO_SETTINGS_MODULE\\\"] == \\\"early_settings\\\"\\n    assert str(tmp_path) in sys.path\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.execute\",\"situation\":\"'help' is run while DJANGO_SETTINGS_MODULE names a module that cannot be imported.\",\"outcome\":\"It does not raise. It prints the core command help with a note about the settings error and keeps the exception in settings_exception.\",\"check\":\"from django.core.management import ManagementUtility\\n\\n\\ndef test_help_with_broken_settings(monkeypatch, capsys):\\n    monkeypatch.setenv(\\\"DJANGO_SETTINGS_MODULE\\\", \\\"no_such_settings_xyz\\\")\\n    monkeypatch.setenv(\\\"DJANGO_COLORS\\\", \\\"nocolor\\\")\\n    utility = ManagementUtility([\\\"manage.py\\\", \\\"help\\\"])\\n    utility.execute()\\n    out = capsys.readouterr().out\\n    assert \\\"startproject\\\" in out\\n    assert \\\"only Django core commands are listed\\\" in out\\n    assert isinstance(utility.settings_exception, ImportError)\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.execute\",\"situation\":\"Settings load but django.setup() fails, and the subcommand is not runserver with autoreload.\",\"outcome\":\"The setup exception propagates, even for 'help', and no help is printed.\",\"check\":\"import pytest\\n\\nfrom django.conf import settings\\nfrom django.core.management import ManagementUtility\\n\\n\\ndef test_setup_failure_propagates(monkeypatch, capsys):\\n    monkeypatch.delenv(\\\"DJANGO_SETTINGS_MODULE\\\", raising=False)\\n    settings.configure(INSTALLED_APPS=[\\\"no_such_app_xyz\\\"])\\n    with pytest.raises(ModuleNotFoundError, match=\\\"no_such_app_xyz\\\"):\\n        ManagementUtility([\\\"manage.py\\\", \\\"help\\\"]).execute()\\n    assert capsys.readouterr().out == \\\"\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.execute\",\"situation\":\"'runserver' without --noreload, where django.setup() fails and there are options the built-in runserver does not know.\",\"outcome\":\"The setup error is not raised here. The unknown options are removed from the argv list, including the caller's own list, and runserver is still run.\",\"check\":\"from django.conf import settings\\nfrom django.core.management import BaseCommand, ManagementUtility, get_commands\\n\\n\\ndef test_runserver_survives_setup_failure(monkeypatch):\\n    monkeypatch.delenv(\\\"DJANGO_SETTINGS_MODULE\\\", raising=False)\\n    seen = []\\n\\n    class FakeRunserver(BaseCommand):\\n        def run_from_argv(self, argv):\\n            seen.append(list(argv))\\n\\n    monkeypatch.setitem(get_commands(), \\\"runserver\\\", FakeRunserver())\\n    settings.configure(INSTALLED_APPS=[\\\"no_such_app_xyz\\\"])\\n    argv = [\\\"manage.py\\\", \\\"runserver\\\", \\\"--nostatic\\\"]\\n    ManagementUtility(argv).execute()\\n    assert seen == [[\\\"manage.py\\\", \\\"runserver\\\"]]\\n    assert argv == [\\\"manage.py\\\", \\\"runserver\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"ManagementUtility.execute\",\"situation\":\"argv holds only the program name.\",\"outcome\":\"It behaves as 'help': the main help goes to stdout and the call returns normally, without SystemExit.\",\"check\":\"from django.core.management import ManagementUtility\\n\\n\\ndef test_no_arguments_shows_help(monkeypatch, capsys):\\n    monkeypatch.delenv(\\\"DJANGO_SETTINGS_MODULE\\\", raising=False)\\n    monkeypatch.delenv(\\\"DJANGO_AUTO_COMPLETE\\\", raising=False)\\n    utility = ManagementUtility([\\\"manage.py\\\"])\\n    assert utility.execute() is None\\n    out = capsys.readouterr().out\\n    assert out == utility.main_help_text() + \\\"\\\\n\\\"\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ManagementUtility.fetch_command",
+     "situation": "The subcommand is not a known command and no settings are specified or configured.",
+     "outcome": "It raises SystemExit with code 1. The unknown name and a '<prog> help' hint go to stderr, and nothing goes to stdout.",
+     "check": "import pytest\n\nfrom django.core.management import ManagementUtility\n\n\ndef test_unknown_command_exits(monkeypatch, capsys):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    utility = ManagementUtility([\"/some/dir/manage.py\"])\n    with pytest.raises(SystemExit) as excinfo:\n        utility.fetch_command(\"zzzz_nothing\")\n    assert excinfo.value.code == 1\n    out, err = capsys.readouterr()\n    assert out == \"\"\n    assert \"Unknown command: 'zzzz_nothing'\" in err\n    assert \"Type 'manage.py help' for usage.\" in err\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.fetch_command",
+     "situation": "DJANGO_SETTINGS_MODULE names a module that cannot be imported, and the subcommand is not among the commands found.",
+     "outcome": "The settings import error propagates to the caller instead of being reported as an unknown command with SystemExit.",
+     "check": "import pytest\n\nfrom django.core.management import ManagementUtility\n\n\ndef test_broken_settings_error_surfaces(monkeypatch):\n    monkeypatch.setenv(\"DJANGO_SETTINGS_MODULE\", \"no_such_settings_xyz\")\n    with pytest.raises(ModuleNotFoundError, match=\"no_such_settings_xyz\"):\n        ManagementUtility([\"manage.py\"]).fetch_command(\"zzzz_nothing\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.fetch_command",
+     "situation": "DJANGO_SETTINGS_MODULE is broken but the subcommand is a Django core command.",
+     "outcome": "The command object is returned without raising, so core commands stay reachable with broken settings.",
+     "check": "from django.core.management import BaseCommand, ManagementUtility\n\n\ndef test_core_command_with_broken_settings(monkeypatch):\n    monkeypatch.setenv(\"DJANGO_SETTINGS_MODULE\", \"no_such_settings_xyz\")\n    command = ManagementUtility([\"manage.py\"]).fetch_command(\"startproject\")\n    assert isinstance(command, BaseCommand)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.fetch_command",
+     "situation": "The command is listed but importing its module fails.",
+     "outcome": "The import exception propagates unchanged. It is not turned into the unknown-command message or SystemExit.",
+     "check": "import pytest\n\nfrom django.core.management import ManagementUtility, get_commands\n\n\ndef test_import_error_propagates(monkeypatch, capsys):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    monkeypatch.setitem(get_commands(), \"boom\", \"no_such_app_xyz\")\n    with pytest.raises(ModuleNotFoundError, match=\"no_such_app_xyz\"):\n        ManagementUtility([\"manage.py\"]).fetch_command(\"boom\")\n    assert \"Unknown command\" not in capsys.readouterr().err\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.fetch_command",
+     "situation": "The get_commands() entry for the name is already a BaseCommand instance rather than an app name.",
+     "outcome": "That same instance is returned, with no module loading.",
+     "check": "from django.core.management import BaseCommand, ManagementUtility, get_commands\n\n\ndef test_preloaded_instance_returned(monkeypatch):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    instance = BaseCommand()\n    monkeypatch.setitem(get_commands(), \"preloaded\", instance)\n    utility = ManagementUtility([\"manage.py\"])\n    assert utility.fetch_command(\"preloaded\") is instance\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Settings.__init__",
+     "situation": "A settings module defines some uppercase names, possibly equal to the defaults, and some names that are not uppercase.",
+     "outcome": "Uppercase names override the global defaults and are the only ones reported by is_overridden(). Other settings keep their defaults, and non-uppercase names are not copied.",
+     "check": "import sys\nimport types\n\nfrom django.conf import Settings, global_settings\n\n\ndef test_overlay_on_defaults(monkeypatch):\n    monkeypatch.setenv(\"TZ\", \"UTC\")\n    mod = types.ModuleType(\"fake_settings_overlay\")\n    mod.DEBUG = global_settings.DEBUG\n    mod.CUSTOM = 5\n    mod.lower = 1\n    mod.Mixed = 2\n    monkeypatch.setitem(sys.modules, mod.__name__, mod)\n    s = Settings(mod.__name__)\n    assert s.SETTINGS_MODULE == mod.__name__\n    assert s.CUSTOM == 5\n    assert s.APPEND_SLASH == global_settings.APPEND_SLASH\n    assert s.is_overridden(\"DEBUG\")\n    assert s.is_overridden(\"CUSTOM\")\n    assert not s.is_overridden(\"APPEND_SLASH\")\n    assert not hasattr(s, \"lower\")\n    assert not hasattr(s, \"Mixed\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Settings.__init__",
+     "situation": "ALLOWED_HOSTS, INSTALLED_APPS, TEMPLATE_DIRS, LOCALE_PATHS or SECRET_KEY_FALLBACKS is something other than a list or tuple, such as a string, set or None.",
+     "outcome": "ImproperlyConfigured is raised, naming the setting, so a constructed Settings never holds these module values as other types.",
+     "check": "import sys\nimport types\n\nimport pytest\n\nfrom django.conf import Settings\nfrom django.core.exceptions import ImproperlyConfigured\n\n\ndef test_sequence_settings_enforced(monkeypatch):\n    names = (\n        \"ALLOWED_HOSTS\",\n        \"INSTALLED_APPS\",\n        \"TEMPLATE_DIRS\",\n        \"LOCALE_PATHS\",\n        \"SECRET_KEY_FALLBACKS\",\n    )\n    for name in names:\n        for value in (\"abc\", {\"abc\"}, None):\n            mod = types.ModuleType(\"fake_settings_seq\")\n            setattr(mod, name, value)\n            monkeypatch.setitem(sys.modules, mod.__name__, mod)\n            with pytest.raises(ImproperlyConfigured, match=name):\n                Settings(mod.__name__)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Settings.__init__",
+     "situation": "The platform has time.tzset and the effective TIME_ZONE is a valid, non-empty zone.",
+     "outcome": "The process is changed: os.environ['TZ'] is set to that zone and local time follows it.",
+     "check": "import os\nimport sys\nimport time\nimport types\n\nimport pytest\n\nfrom django.conf import Settings\n\n\ndef test_time_zone_applied_to_process(monkeypatch):\n    if not hasattr(time, \"tzset\"):\n        pytest.skip(\"no tzset\")\n    monkeypatch.setenv(\"TZ\", \"UTC\")\n    time.tzset()\n    mod = types.ModuleType(\"fake_settings_tz\")\n    mod.TIME_ZONE = \"Asia/Tokyo\"\n    monkeypatch.setitem(sys.modules, mod.__name__, mod)\n    Settings(mod.__name__)\n    assert os.environ[\"TZ\"] == \"Asia/Tokyo\"\n    assert time.localtime(0).tm_hour == 9\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Settings.__init__",
+     "situation": "The platform has time.tzset and TIME_ZONE names a zone that does not exist.",
+     "outcome": "ValueError is raised and os.environ['TZ'] is left as it was.",
+     "check": "import os\nimport sys\nimport time\nimport types\n\nimport pytest\n\nfrom django.conf import Settings\n\n\ndef test_bad_time_zone(monkeypatch):\n    if not hasattr(time, \"tzset\"):\n        pytest.skip(\"no tzset\")\n    monkeypatch.setenv(\"TZ\", \"UTC\")\n    mod = types.ModuleType(\"fake_settings_badtz\")\n    mod.TIME_ZONE = \"Nowhere/Nothing\"\n    monkeypatch.setitem(sys.modules, mod.__name__, mod)\n    with pytest.raises(ValueError, match=\"Incorrect timezone setting\"):\n        Settings(mod.__name__)\n    assert os.environ[\"TZ\"] == \"UTC\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Settings.__init__",
+     "situation": "Importing the settings module fails, because it is missing or its own code imports something missing.",
+     "outcome": "The original import exception propagates and is not wrapped in ImproperlyConfigured. ManagementUtility.execute catches ImportError on this basis.",
+     "check": "import pytest\n\nfrom django.conf import Settings\n\n\ndef test_import_error_not_wrapped(tmp_path, monkeypatch):\n    (tmp_path / \"settings_bad_import_xyz.py\").write_text(\"import no_such_dep_xyz\\n\")\n    monkeypatch.syspath_prepend(str(tmp_path))\n    for module, missing in (\n        (\"settings_bad_import_xyz\", \"no_such_dep_xyz\"),\n        (\"no_such_settings_xyz\", \"no_such_settings_xyz\"),\n    ):\n        with pytest.raises(ModuleNotFoundError) as excinfo:\n            Settings(module)\n        assert excinfo.value.name == missing\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.main_help_text",
+     "situation": "commands_only=True.",
+     "outcome": "It returns only the command names, sorted, one per line, with no headers, settings note or trailing newline, even if settings_exception is set.",
+     "check": "from django.core.management import ManagementUtility, get_commands\n\n\ndef test_commands_only(monkeypatch):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    utility = ManagementUtility([\"manage.py\"])\n    utility.settings_exception = ValueError(\"broken\")\n    text = utility.main_help_text(commands_only=True)\n    assert text.split(\"\\n\") == sorted(get_commands())\n    assert not text.endswith(\"\\n\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.main_help_text",
+     "situation": "Full help with an installed app, given by a dotted path, that provides commands.",
+     "outcome": "Commands are grouped under '[<last part of app name>]', with core commands under '[django]'. Groups and the names inside each group are sorted.",
+     "check": "import importlib\n\nimport django\nfrom django.conf import settings\nfrom django.core.management import ManagementUtility\n\n\ndef test_grouped_and_sorted(tmp_path, monkeypatch):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    monkeypatch.setenv(\"DJANGO_COLORS\", \"nocolor\")\n    app = tmp_path / \"outer_help_pkg\" / \"aaa_app\"\n    commands = app / \"management\" / \"commands\"\n    commands.mkdir(parents=True)\n    for folder in (app.parent, app, app / \"management\", commands):\n        (folder / \"__init__.py\").write_text(\"\")\n    for name in (\"zeta\", \"alpha\"):\n        (commands / (name + \".py\")).write_text(\"\")\n    monkeypatch.syspath_prepend(str(tmp_path))\n    importlib.invalidate_caches()\n    settings.configure(INSTALLED_APPS=[\"outer_help_pkg.aaa_app\"])\n    django.setup()\n    lines = ManagementUtility([\"manage.py\"]).main_help_text().split(\"\\n\")\n    headers = [line for line in lines if \"[\" in line and line.endswith(\"]\")]\n    assert headers == [\"[aaa_app]\", \"[django]\"]\n    start = lines.index(\"[aaa_app]\")\n    assert lines[start + 1 : start + 3] == [\"    alpha\", \"    zeta\"]\n    core = [line.strip() for line in lines[lines.index(\"[django]\") + 1 :]]\n    assert core == sorted(core)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.main_help_text",
+     "situation": "Full help when self.settings_exception is set.",
+     "outcome": "The text ends with a note that only core commands are listed, including the error's message.",
+     "check": "from django.core.management import ManagementUtility\n\n\ndef test_settings_note(monkeypatch):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    monkeypatch.setenv(\"DJANGO_COLORS\", \"nocolor\")\n    utility = ManagementUtility([\"manage.py\"])\n    assert \"only Django core commands\" not in utility.main_help_text()\n    utility.settings_exception = ValueError(\"my-broken-reason\")\n    last = utility.main_help_text().split(\"\\n\")[-1]\n    assert \"only Django core commands are listed\" in last\n    assert \"my-broken-reason\" in last\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.main_help_text",
+     "situation": "Settings are not configured, even if DJANGO_SETTINGS_MODULE points at a module that cannot be imported.",
+     "outcome": "It returns the core command listing without raising, without writing output and without configuring settings.",
+     "check": "from django.conf import settings\nfrom django.core.management import ManagementUtility\n\n\ndef test_help_text_leaves_settings_alone(monkeypatch, capsys):\n    monkeypatch.setenv(\"DJANGO_SETTINGS_MODULE\", \"no_such_settings_xyz\")\n    text = ManagementUtility([\"manage.py\"]).main_help_text()\n    assert \"startproject\" in text\n    assert not settings.configured\n    assert capsys.readouterr() == (\"\", \"\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.execute",
+     "situation": "--settings and --pythonpath are given with a command that belongs to an app of that project.",
+     "outcome": "Both are applied before commands are looked up, so the project's command is found and run.",
+     "check": "import importlib\nimport os\nimport sys\n\nfrom django.core.management import ManagementUtility\n\n\ndef test_early_options(tmp_path, monkeypatch, capsys):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    monkeypatch.setattr(sys, \"path\", sys.path[:])\n    commands = tmp_path / \"early_app\" / \"management\" / \"commands\"\n    commands.mkdir(parents=True)\n    for folder in (commands.parent.parent, commands.parent, commands):\n        (folder / \"__init__.py\").write_text(\"\")\n    (commands / \"hello_early.py\").write_text(\n        \"from django.core.management.base import BaseCommand\\n\"\n        \"class Command(BaseCommand):\\n\"\n        \"    requires_system_checks = []\\n\"\n        \"    def handle(self, *args, **options):\\n\"\n        \"        self.stdout.write('hello-ran')\\n\"\n    )\n    (tmp_path / \"early_settings.py\").write_text(\"INSTALLED_APPS = ['early_app']\\n\")\n    importlib.invalidate_caches()\n    ManagementUtility(\n        [\n            \"manage.py\",\n            \"hello_early\",\n            \"--settings=early_settings\",\n            \"--pythonpath\",\n            str(tmp_path),\n        ]\n    ).execute()\n    assert \"hello-ran\" in capsys.readouterr().out\n    assert os.environ[\"DJANGO_SETTINGS_MODULE\"] == \"early_settings\"\n    assert str(tmp_path) in sys.path\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.execute",
+     "situation": "'help' is run while DJANGO_SETTINGS_MODULE names a module that cannot be imported.",
+     "outcome": "It does not raise. It prints the core command help with a note about the settings error and keeps the exception in settings_exception.",
+     "check": "from django.core.management import ManagementUtility\n\n\ndef test_help_with_broken_settings(monkeypatch, capsys):\n    monkeypatch.setenv(\"DJANGO_SETTINGS_MODULE\", \"no_such_settings_xyz\")\n    monkeypatch.setenv(\"DJANGO_COLORS\", \"nocolor\")\n    utility = ManagementUtility([\"manage.py\", \"help\"])\n    utility.execute()\n    out = capsys.readouterr().out\n    assert \"startproject\" in out\n    assert \"only Django core commands are listed\" in out\n    assert isinstance(utility.settings_exception, ImportError)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.execute",
+     "situation": "Settings load but django.setup() fails, and the subcommand is not runserver with autoreload.",
+     "outcome": "The setup exception propagates, even for 'help', and no help is printed.",
+     "check": "import pytest\n\nfrom django.conf import settings\nfrom django.core.management import ManagementUtility\n\n\ndef test_setup_failure_propagates(monkeypatch, capsys):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    settings.configure(INSTALLED_APPS=[\"no_such_app_xyz\"])\n    with pytest.raises(ModuleNotFoundError, match=\"no_such_app_xyz\"):\n        ManagementUtility([\"manage.py\", \"help\"]).execute()\n    assert capsys.readouterr().out == \"\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.execute",
+     "situation": "'runserver' without --noreload, where django.setup() fails and there are options the built-in runserver does not know.",
+     "outcome": "The setup error is not raised here. The unknown options are removed from the argv list, including the caller's own list, and runserver is still run.",
+     "check": "from django.conf import settings\nfrom django.core.management import BaseCommand, ManagementUtility, get_commands\n\n\ndef test_runserver_survives_setup_failure(monkeypatch):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    seen = []\n\n    class FakeRunserver(BaseCommand):\n        def run_from_argv(self, argv):\n            seen.append(list(argv))\n\n    monkeypatch.setitem(get_commands(), \"runserver\", FakeRunserver())\n    settings.configure(INSTALLED_APPS=[\"no_such_app_xyz\"])\n    argv = [\"manage.py\", \"runserver\", \"--nostatic\"]\n    ManagementUtility(argv).execute()\n    assert seen == [[\"manage.py\", \"runserver\"]]\n    assert argv == [\"manage.py\", \"runserver\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ManagementUtility.execute",
+     "situation": "argv holds only the program name.",
+     "outcome": "It behaves as 'help': the main help goes to stdout and the call returns normally, without SystemExit.",
+     "check": "from django.core.management import ManagementUtility\n\n\ndef test_no_arguments_shows_help(monkeypatch, capsys):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    monkeypatch.delenv(\"DJANGO_AUTO_COMPLETE\", raising=False)\n    utility = ManagementUtility([\"manage.py\"])\n    assert utility.execute() is None\n    out = capsys.readouterr().out\n    assert out == utility.main_help_text() + \"\\n\"\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/core/management/__init__.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/conf/__init__.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "fetch_command|main_help_text|ManagementUtility|Settings\\(",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/core/management/base.py",
+    "limit": 450
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/user_commands/tests.py",
+    "limit": 140
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Unknown command|Did you mean|No Django settings|only Django core|--commands|execute_from_command_line\\(\\[",
+    "path": "tests",
+    "output_mode": "content",
+    "-C": 4,
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/settings_tests/tests.py",
+    "offset": 320
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def handle_default_options|def color_style|def supports_color|DJANGO_COLORS|def make_style",
+    "path": "django",
+    "output_mode": "content",
+    "-A": 20
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ManagementUtility.fetch_command",
+      "situation": "The subcommand is not a known command and no settings are specified or configured.",
+      "outcome": "It raises SystemExit with code 1. The unknown name and a '<prog> help' hint go to stderr, and nothing goes to stdout.",
+      "check": "import pytest\n\nfrom django.core.management import ManagementUtility\n\n\ndef test_unknown_command_exits(monkeypatch, capsys):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    utility = ManagementUtility([\"/some/dir/manage.py\"])\n    with pytest.raises(SystemExit) as excinfo:\n        utility.fetch_command(\"zzzz_nothing\")\n    assert excinfo.value.code == 1\n    out, err = capsys.readouterr()\n    assert out == \"\"\n    assert \"Unknown command: 'zzzz_nothing'\" in err\n    assert \"Type 'manage.py help' for usage.\" in err\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.fetch_command",
+      "situation": "DJANGO_SETTINGS_MODULE names a module that cannot be imported, and the subcommand is not among the commands found.",
+      "outcome": "The settings import error propagates to the caller instead of being reported as an unknown command with SystemExit.",
+      "check": "import pytest\n\nfrom django.core.management import ManagementUtility\n\n\ndef test_broken_settings_error_surfaces(monkeypatch):\n    monkeypatch.setenv(\"DJANGO_SETTINGS_MODULE\", \"no_such_settings_xyz\")\n    with pytest.raises(ModuleNotFoundError, match=\"no_such_settings_xyz\"):\n        ManagementUtility([\"manage.py\"]).fetch_command(\"zzzz_nothing\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.fetch_command",
+      "situation": "DJANGO_SETTINGS_MODULE is broken but the subcommand is a Django core command.",
+      "outcome": "The command object is returned without raising, so core commands stay reachable with broken settings.",
+      "check": "from django.core.management import BaseCommand, ManagementUtility\n\n\ndef test_core_command_with_broken_settings(monkeypatch):\n    monkeypatch.setenv(\"DJANGO_SETTINGS_MODULE\", \"no_such_settings_xyz\")\n    command = ManagementUtility([\"manage.py\"]).fetch_command(\"startproject\")\n    assert isinstance(command, BaseCommand)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.fetch_command",
+      "situation": "The command is listed but importing its module fails.",
+      "outcome": "The import exception propagates unchanged. It is not turned into the unknown-command message or SystemExit.",
+      "check": "import pytest\n\nfrom django.core.management import ManagementUtility, get_commands\n\n\ndef test_import_error_propagates(monkeypatch, capsys):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    monkeypatch.setitem(get_commands(), \"boom\", \"no_such_app_xyz\")\n    with pytest.raises(ModuleNotFoundError, match=\"no_such_app_xyz\"):\n        ManagementUtility([\"manage.py\"]).fetch_command(\"boom\")\n    assert \"Unknown command\" not in capsys.readouterr().err\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.fetch_command",
+      "situation": "The get_commands() entry for the name is already a BaseCommand instance rather than an app name.",
+      "outcome": "That same instance is returned, with no module loading.",
+      "check": "from django.core.management import BaseCommand, ManagementUtility, get_commands\n\n\ndef test_preloaded_instance_returned(monkeypatch):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    instance = BaseCommand()\n    monkeypatch.setitem(get_commands(), \"preloaded\", instance)\n    utility = ManagementUtility([\"manage.py\"])\n    assert utility.fetch_command(\"preloaded\") is instance\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Settings.__init__",
+      "situation": "A settings module defines some uppercase names, possibly equal to the defaults, and some names that are not uppercase.",
+      "outcome": "Uppercase names override the global defaults and are the only ones reported by is_overridden(). Other settings keep their defaults, and non-uppercase names are not copied.",
+      "check": "import sys\nimport types\n\nfrom django.conf import Settings, global_settings\n\n\ndef test_overlay_on_defaults(monkeypatch):\n    monkeypatch.setenv(\"TZ\", \"UTC\")\n    mod = types.ModuleType(\"fake_settings_overlay\")\n    mod.DEBUG = global_settings.DEBUG\n    mod.CUSTOM = 5\n    mod.lower = 1\n    mod.Mixed = 2\n    monkeypatch.setitem(sys.modules, mod.__name__, mod)\n    s = Settings(mod.__name__)\n    assert s.SETTINGS_MODULE == mod.__name__\n    assert s.CUSTOM == 5\n    assert s.APPEND_SLASH == global_settings.APPEND_SLASH\n    assert s.is_overridden(\"DEBUG\")\n    assert s.is_overridden(\"CUSTOM\")\n    assert not s.is_overridden(\"APPEND_SLASH\")\n    assert not hasattr(s, \"lower\")\n    assert not hasattr(s, \"Mixed\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Settings.__init__",
+      "situation": "ALLOWED_HOSTS, INSTALLED_APPS, TEMPLATE_DIRS, LOCALE_PATHS or SECRET_KEY_FALLBACKS is something other than a list or tuple, such as a string, set or None.",
+      "outcome": "ImproperlyConfigured is raised, naming the setting, so a constructed Settings never holds these module values as other types.",
+      "check": "import sys\nimport types\n\nimport pytest\n\nfrom django.conf import Settings\nfrom django.core.exceptions import ImproperlyConfigured\n\n\ndef test_sequence_settings_enforced(monkeypatch):\n    names = (\n        \"ALLOWED_HOSTS\",\n        \"INSTALLED_APPS\",\n        \"TEMPLATE_DIRS\",\n        \"LOCALE_PATHS\",\n        \"SECRET_KEY_FALLBACKS\",\n    )\n    for name in names:\n        for value in (\"abc\", {\"abc\"}, None):\n            mod = types.ModuleType(\"fake_settings_seq\")\n            setattr(mod, name, value)\n            monkeypatch.setitem(sys.modules, mod.__name__, mod)\n            with pytest.raises(ImproperlyConfigured, match=name):\n                Settings(mod.__name__)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Settings.__init__",
+      "situation": "The platform has time.tzset and the effective TIME_ZONE is a valid, non-empty zone.",
+      "outcome": "The process is changed: os.environ['TZ'] is set to that zone and local time follows it.",
+      "check": "import os\nimport sys\nimport time\nimport types\n\nimport pytest\n\nfrom django.conf import Settings\n\n\ndef test_time_zone_applied_to_process(monkeypatch):\n    if not hasattr(time, \"tzset\"):\n        pytest.skip(\"no tzset\")\n    monkeypatch.setenv(\"TZ\", \"UTC\")\n    time.tzset()\n    mod = types.ModuleType(\"fake_settings_tz\")\n    mod.TIME_ZONE = \"Asia/Tokyo\"\n    monkeypatch.setitem(sys.modules, mod.__name__, mod)\n    Settings(mod.__name__)\n    assert os.environ[\"TZ\"] == \"Asia/Tokyo\"\n    assert time.localtime(0).tm_hour == 9\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Settings.__init__",
+      "situation": "The platform has time.tzset and TIME_ZONE names a zone that does not exist.",
+      "outcome": "ValueError is raised and os.environ['TZ'] is left as it was.",
+      "check": "import os\nimport sys\nimport time\nimport types\n\nimport pytest\n\nfrom django.conf import Settings\n\n\ndef test_bad_time_zone(monkeypatch):\n    if not hasattr(time, \"tzset\"):\n        pytest.skip(\"no tzset\")\n    monkeypatch.setenv(\"TZ\", \"UTC\")\n    mod = types.ModuleType(\"fake_settings_badtz\")\n    mod.TIME_ZONE = \"Nowhere/Nothing\"\n    monkeypatch.setitem(sys.modules, mod.__name__, mod)\n    with pytest.raises(ValueError, match=\"Incorrect timezone setting\"):\n        Settings(mod.__name__)\n    assert os.environ[\"TZ\"] == \"UTC\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Settings.__init__",
+      "situation": "Importing the settings module fails, because it is missing or its own code imports something missing.",
+      "outcome": "The original import exception propagates and is not wrapped in ImproperlyConfigured. ManagementUtility.execute catches ImportError on this basis.",
+      "check": "import pytest\n\nfrom django.conf import Settings\n\n\ndef test_import_error_not_wrapped(tmp_path, monkeypatch):\n    (tmp_path / \"settings_bad_import_xyz.py\").write_text(\"import no_such_dep_xyz\\n\")\n    monkeypatch.syspath_prepend(str(tmp_path))\n    for module, missing in (\n        (\"settings_bad_import_xyz\", \"no_such_dep_xyz\"),\n        (\"no_such_settings_xyz\", \"no_such_settings_xyz\"),\n    ):\n        with pytest.raises(ModuleNotFoundError) as excinfo:\n            Settings(module)\n        assert excinfo.value.name == missing\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.main_help_text",
+      "situation": "commands_only=True.",
+      "outcome": "It returns only the command names, sorted, one per line, with no headers, settings note or trailing newline, even if settings_exception is set.",
+      "check": "from django.core.management import ManagementUtility, get_commands\n\n\ndef test_commands_only(monkeypatch):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    utility = ManagementUtility([\"manage.py\"])\n    utility.settings_exception = ValueError(\"broken\")\n    text = utility.main_help_text(commands_only=True)\n    assert text.split(\"\\n\") == sorted(get_commands())\n    assert not text.endswith(\"\\n\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.main_help_text",
+      "situation": "Full help with an installed app, given by a dotted path, that provides commands.",
+      "outcome": "Commands are grouped under '[<last part of app name>]', with core commands under '[django]'. Groups and the names inside each group are sorted.",
+      "check": "import importlib\n\nimport django\nfrom django.conf import settings\nfrom django.core.management import ManagementUtility\n\n\ndef test_grouped_and_sorted(tmp_path, monkeypatch):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    monkeypatch.setenv(\"DJANGO_COLORS\", \"nocolor\")\n    app = tmp_path / \"outer_help_pkg\" / \"aaa_app\"\n    commands = app / \"management\" / \"commands\"\n    commands.mkdir(parents=True)\n    for folder in (app.parent, app, app / \"management\", commands):\n        (folder / \"__init__.py\").write_text(\"\")\n    for name in (\"zeta\", \"alpha\"):\n        (commands / (name + \".py\")).write_text(\"\")\n    monkeypatch.syspath_prepend(str(tmp_path))\n    importlib.invalidate_caches()\n    settings.configure(INSTALLED_APPS=[\"outer_help_pkg.aaa_app\"])\n    django.setup()\n    lines = ManagementUtility([\"manage.py\"]).main_help_text().split(\"\\n\")\n    headers = [line for line in lines if \"[\" in line and line.endswith(\"]\")]\n    assert headers == [\"[aaa_app]\", \"[django]\"]\n    start = lines.index(\"[aaa_app]\")\n    assert lines[start + 1 : start + 3] == [\"    alpha\", \"    zeta\"]\n    core = [line.strip() for line in lines[lines.index(\"[django]\") + 1 :]]\n    assert core == sorted(core)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.main_help_text",
+      "situation": "Full help when self.settings_exception is set.",
+      "outcome": "The text ends with a note that only core commands are listed, including the error's message.",
+      "check": "from django.core.management import ManagementUtility\n\n\ndef test_settings_note(monkeypatch):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    monkeypatch.setenv(\"DJANGO_COLORS\", \"nocolor\")\n    utility = ManagementUtility([\"manage.py\"])\n    assert \"only Django core commands\" not in utility.main_help_text()\n    utility.settings_exception = ValueError(\"my-broken-reason\")\n    last = utility.main_help_text().split(\"\\n\")[-1]\n    assert \"only Django core commands are listed\" in last\n    assert \"my-broken-reason\" in last\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.main_help_text",
+      "situation": "Settings are not configured, even if DJANGO_SETTINGS_MODULE points at a module that cannot be imported.",
+      "outcome": "It returns the core command listing without raising, without writing output and without configuring settings.",
+      "check": "from django.conf import settings\nfrom django.core.management import ManagementUtility\n\n\ndef test_help_text_leaves_settings_alone(monkeypatch, capsys):\n    monkeypatch.setenv(\"DJANGO_SETTINGS_MODULE\", \"no_such_settings_xyz\")\n    text = ManagementUtility([\"manage.py\"]).main_help_text()\n    assert \"startproject\" in text\n    assert not settings.configured\n    assert capsys.readouterr() == (\"\", \"\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.execute",
+      "situation": "--settings and --pythonpath are given with a command that belongs to an app of that project.",
+      "outcome": "Both are applied before commands are looked up, so the project's command is found and run.",
+      "check": "import importlib\nimport os\nimport sys\n\nfrom django.core.management import ManagementUtility\n\n\ndef test_early_options(tmp_path, monkeypatch, capsys):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    monkeypatch.setattr(sys, \"path\", sys.path[:])\n    commands = tmp_path / \"early_app\" / \"management\" / \"commands\"\n    commands.mkdir(parents=True)\n    for folder in (commands.parent.parent, commands.parent, commands):\n        (folder / \"__init__.py\").write_text(\"\")\n    (commands / \"hello_early.py\").write_text(\n        \"from django.core.management.base import BaseCommand\\n\"\n        \"class Command(BaseCommand):\\n\"\n        \"    requires_system_checks = []\\n\"\n        \"    def handle(self, *args, **options):\\n\"\n        \"        self.stdout.write('hello-ran')\\n\"\n    )\n    (tmp_path / \"early_settings.py\").write_text(\"INSTALLED_APPS = ['early_app']\\n\")\n    importlib.invalidate_caches()\n    ManagementUtility(\n        [\n            \"manage.py\",\n            \"hello_early\",\n            \"--settings=early_settings\",\n            \"--pythonpath\",\n            str(tmp_path),\n        ]\n    ).execute()\n    assert \"hello-ran\" in capsys.readouterr().out\n    assert os.environ[\"DJANGO_SETTINGS_MODULE\"] == \"early_settings\"\n    assert str(tmp_path) in sys.path\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.execute",
+      "situation": "'help' is run while DJANGO_SETTINGS_MODULE names a module that cannot be imported.",
+      "outcome": "It does not raise. It prints the core command help with a note about the settings error and keeps the exception in settings_exception.",
+      "check": "from django.core.management import ManagementUtility\n\n\ndef test_help_with_broken_settings(monkeypatch, capsys):\n    monkeypatch.setenv(\"DJANGO_SETTINGS_MODULE\", \"no_such_settings_xyz\")\n    monkeypatch.setenv(\"DJANGO_COLORS\", \"nocolor\")\n    utility = ManagementUtility([\"manage.py\", \"help\"])\n    utility.execute()\n    out = capsys.readouterr().out\n    assert \"startproject\" in out\n    assert \"only Django core commands are listed\" in out\n    assert isinstance(utility.settings_exception, ImportError)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.execute",
+      "situation": "Settings load but django.setup() fails, and the subcommand is not runserver with autoreload.",
+      "outcome": "The setup exception propagates, even for 'help', and no help is printed.",
+      "check": "import pytest\n\nfrom django.conf import settings\nfrom django.core.management import ManagementUtility\n\n\ndef test_setup_failure_propagates(monkeypatch, capsys):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    settings.configure(INSTALLED_APPS=[\"no_such_app_xyz\"])\n    with pytest.raises(ModuleNotFoundError, match=\"no_such_app_xyz\"):\n        ManagementUtility([\"manage.py\", \"help\"]).execute()\n    assert capsys.readouterr().out == \"\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.execute",
+      "situation": "'runserver' without --noreload, where django.setup() fails and there are options the built-in runserver does not know.",
+      "outcome": "The setup error is not raised here. The unknown options are removed from the argv list, including the caller's own list, and runserver is still run.",
+      "check": "from django.conf import settings\nfrom django.core.management import BaseCommand, ManagementUtility, get_commands\n\n\ndef test_runserver_survives_setup_failure(monkeypatch):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    seen = []\n\n    class FakeRunserver(BaseCommand):\n        def run_from_argv(self, argv):\n            seen.append(list(argv))\n\n    monkeypatch.setitem(get_commands(), \"runserver\", FakeRunserver())\n    settings.configure(INSTALLED_APPS=[\"no_such_app_xyz\"])\n    argv = [\"manage.py\", \"runserver\", \"--nostatic\"]\n    ManagementUtility(argv).execute()\n    assert seen == [[\"manage.py\", \"runserver\"]]\n    assert argv == [\"manage.py\", \"runserver\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ManagementUtility.execute",
+      "situation": "argv holds only the program name.",
+      "outcome": "It behaves as 'help': the main help goes to stdout and the call returns normally, without SystemExit.",
+      "check": "from django.core.management import ManagementUtility\n\n\ndef test_no_arguments_shows_help(monkeypatch, capsys):\n    monkeypatch.delenv(\"DJANGO_SETTINGS_MODULE\", raising=False)\n    monkeypatch.delenv(\"DJANGO_AUTO_COMPLETE\", raising=False)\n    utility = ManagementUtility([\"manage.py\"])\n    assert utility.execute() is None\n    out = capsys.readouterr().out\n    assert out == utility.main_help_text() + \"\\n\"\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 74.3
+}

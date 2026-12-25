@@ -1,0 +1,5 @@
+- _csp_policy_contains_nonce. A dict policy in which any one directive, not necessarily the first, has a list, tuple, set or frozenset of values with CSP.NONCE at any position. Then: Returns True. The same shapes without CSP.NONCE return False.
+- _csp_policy_contains_nonce. The policy is not a mapping with values(), such as None (setting unset), a bool, a string or a list, even one that contains CSP.NONCE. Then: Returns False without raising, leaving the reporting of a wrongly typed setting to check_csp_settings.
+- _csp_policy_contains_nonce. Some directive has a non-iterable value, such as True (a valueless directive like upgrade-insecure-requests), False, None or a number. Then: That value is passed over without raising, and later directives are still searched for the nonce.
+- _csp_policy_contains_nonce. A directive's value is CSP.NONCE itself, not wrapped in a collection (build_policy accepts this form). Then: Returns True.
+- _csp_policy_contains_nonce. A directive's values are a one-shot iterable, such as a generator, that yields CSP.NONCE. Then: Returns True: the values are searched even though they are not a sized collection.

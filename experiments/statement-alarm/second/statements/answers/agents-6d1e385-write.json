@@ -1,0 +1,180 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 34360,
+  "duration_api_ms": 34207,
+  "total_cost_usd": 0.2615261,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 49388,
+   "cache_read_input_tokens": 87181,
+   "output_tokens": 5524,
+   "output_tokens_details": {
+    "thinking_tokens": 1938
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 49388,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4520,
+     "cache_read_input_tokens": 52080,
+     "cache_creation_input_tokens": 2300,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2300
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Skills._skill_metadata\",\"situation\":\"A second call on the same instance, with unchanged path grants, after the skill source has changed, and then a call after `bind` is called again.\",\"outcome\":\"Before the rebind the first result is returned again without consulting the source. After `bind`, the metadata is rebuilt from the source's current state.\",\"check\":\"import asyncio\\nfrom pathlib import Path\\n\\nfrom agents.sandbox import Manifest\\nfrom agents.sandbox.capabilities import LazySkillSource, SkillMetadata, Skills\\nfrom agents.testing import scripted_sandbox_session\\n\\n\\nclass Source(LazySkillSource):\\n    description: str = \\\"old\\\"\\n\\n    def list_skill_metadata(self, *, skills_path, source_grants=()):\\n        return [SkillMetadata(\\\"s\\\", self.description, Path(skills_path) / \\\"s\\\")]\\n\\n    async def load_skill(self, *, skill_name, session, skills_path, user=None):\\n        return {}\\n\\n\\ndef test_cache_lasts_until_bind():\\n    source = Source()\\n    skills = Skills(lazy_from=source)\\n    manifest = Manifest(root=\\\"/workspace\\\")\\n\\n    def descriptions():\\n        return [m.description for m in asyncio.run(skills._skill_metadata(manifest))]\\n\\n    assert descriptions() == [\\\"old\\\"]\\n    source.description = \\\"new\\\"\\n    assert descriptions() == [\\\"old\\\"]\\n    skills.bind(scripted_sandbox_session(manifest=manifest))\\n    assert descriptions() == [\\\"new\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"Skills._skill_metadata\",\"situation\":\"`lazy_from` is configured and a later call passes a manifest whose extra path grants differ from the previous call's in `path`, `read_only` or `host_path`, with no rebind.\",\"outcome\":\"The lazy source is asked again and receives the new manifest's grants, so a listing made under other grants is not reused.\",\"check\":\"import asyncio\\nimport tempfile\\nfrom pathlib import Path\\n\\nfrom agents.sandbox import Manifest, SandboxPathGrant\\nfrom agents.sandbox.capabilities import LazySkillSource, SkillMetadata, Skills\\n\\n\\nclass Source(LazySkillSource):\\n    def list_skill_metadata(self, *, skills_path, source_grants=()):\\n        text = repr([(g.path, g.read_only, g.host_path) for g in source_grants])\\n        return [SkillMetadata(\\\"s\\\", text, Path(skills_path) / \\\"s\\\")]\\n\\n    async def load_skill(self, *, skill_name, session, skills_path, user=None):\\n        return {}\\n\\n\\ndef test_changed_grants_relist():\\n    skills = Skills(lazy_from=Source())\\n    with tempfile.TemporaryDirectory() as host:\\n        grants = [\\n            SandboxPathGrant(path=\\\"/mnt/a\\\"),\\n            SandboxPathGrant(path=\\\"/mnt/b\\\"),\\n            SandboxPathGrant(path=\\\"/mnt/b\\\", read_only=True),\\n            SandboxPathGrant(path=\\\"/mnt/b\\\", read_only=True, host_path=host),\\n        ]\\n        for grant in grants:\\n            manifest = Manifest(root=\\\"/workspace\\\", extra_path_grants=(grant,))\\n            result = asyncio.run(skills._skill_metadata(manifest))\\n            expected = repr([(grant.path, grant.read_only, grant.host_path)])\\n            assert [m.description for m in result] == [expected]\\n\",\"why_no_check\":\"\"},{\"function\":\"Skills._skill_metadata\",\"situation\":\"`from_` is a `Dir` and no skill can be discovered at runtime, for example because no session is bound.\",\"outcome\":\"The index is built from the declared child directories: each is named by its key, placed under `skills_path`, and described by the entry's description or \\\"No description provided.\\\". Children that are not directories are left out.\",\"check\":\"import asyncio\\nfrom pathlib import Path\\n\\nfrom agents.sandbox import Manifest\\nfrom agents.sandbox.capabilities import SkillMetadata, Skills\\nfrom agents.sandbox.entries import Dir, File\\n\\n\\ndef test_dir_children_are_the_fallback_index():\\n    skills = Skills(\\n        from_=Dir(\\n            children={\\n                \\\"beta\\\": Dir(description=\\\"B skill\\\"),\\n                \\\"alpha\\\": Dir(),\\n                \\\"notes.txt\\\": File(content=b\\\"x\\\"),\\n            }\\n        ),\\n        skills_path=\\\"my/skills\\\",\\n    )\\n    result = asyncio.run(skills._skill_metadata(Manifest(root=\\\"/workspace\\\")))\\n    assert result == [\\n        SkillMetadata(\\\"alpha\\\", \\\"No description provided.\\\", Path(\\\"my/skills/alpha\\\")),\\n        SkillMetadata(\\\"beta\\\", \\\"B skill\\\", Path(\\\"my/skills/beta\\\")),\\n    ]\\n\",\"why_no_check\":\"\"},{\"function\":\"Skills._skill_metadata\",\"situation\":\"Skills are supplied in an order other than by name.\",\"outcome\":\"The result is ordered by skill name using case-sensitive string comparison, not by the order supplied.\",\"check\":\"import asyncio\\n\\nfrom agents.sandbox import Manifest\\nfrom agents.sandbox.capabilities import Skill, Skills\\n\\n\\ndef test_sorted_by_name():\\n    skills = Skills(\\n        skills=[Skill(name=n, description=\\\"d\\\", content=\\\"c\\\") for n in (\\\"beta\\\", \\\"alpha\\\", \\\"Gamma\\\")]\\n    )\\n    result = asyncio.run(skills._skill_metadata(Manifest(root=\\\"/workspace\\\")))\\n    assert [m.name for m in result] == [\\\"Gamma\\\", \\\"alpha\\\", \\\"beta\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"Skills._skill_metadata\",\"situation\":\"A source reports several entries with the same name, some at the same path and some at a different path.\",\"outcome\":\"Entries sharing both name and path collapse into the one reported last. Entries sharing only the name are all kept.\",\"check\":\"import asyncio\\nfrom pathlib import Path\\n\\nfrom agents.sandbox import Manifest\\nfrom agents.sandbox.capabilities import LazySkillSource, SkillMetadata, Skills\\n\\n\\nclass Source(LazySkillSource):\\n    def list_skill_metadata(self, *, skills_path, source_grants=()):\\n        return [\\n            SkillMetadata(\\\"x\\\", \\\"first\\\", Path(\\\".agents/one\\\")),\\n            SkillMetadata(\\\"x\\\", \\\"other\\\", Path(\\\".agents/two\\\")),\\n            SkillMetadata(\\\"x\\\", \\\"last\\\", Path(\\\".agents/one\\\")),\\n        ]\\n\\n    async def load_skill(self, *, skill_name, session, skills_path, user=None):\\n        return {}\\n\\n\\ndef test_dedup_by_name_and_path():\\n    skills = Skills(lazy_from=Source())\\n    result = asyncio.run(skills._skill_metadata(Manifest(root=\\\"/workspace\\\")))\\n    assert sorted((str(m.path), m.description) for m in result) == [\\n        (str(Path(\\\".agents/one\\\")), \\\"last\\\"),\\n        (str(Path(\\\".agents/two\\\")), \\\"other\\\"),\\n    ]\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Skills._skill_metadata",
+     "situation": "A second call on the same instance, with unchanged path grants, after the skill source has changed, and then a call after `bind` is called again.",
+     "outcome": "Before the rebind the first result is returned again without consulting the source. After `bind`, the metadata is rebuilt from the source's current state.",
+     "check": "import asyncio\nfrom pathlib import Path\n\nfrom agents.sandbox import Manifest\nfrom agents.sandbox.capabilities import LazySkillSource, SkillMetadata, Skills\nfrom agents.testing import scripted_sandbox_session\n\n\nclass Source(LazySkillSource):\n    description: str = \"old\"\n\n    def list_skill_metadata(self, *, skills_path, source_grants=()):\n        return [SkillMetadata(\"s\", self.description, Path(skills_path) / \"s\")]\n\n    async def load_skill(self, *, skill_name, session, skills_path, user=None):\n        return {}\n\n\ndef test_cache_lasts_until_bind():\n    source = Source()\n    skills = Skills(lazy_from=source)\n    manifest = Manifest(root=\"/workspace\")\n\n    def descriptions():\n        return [m.description for m in asyncio.run(skills._skill_metadata(manifest))]\n\n    assert descriptions() == [\"old\"]\n    source.description = \"new\"\n    assert descriptions() == [\"old\"]\n    skills.bind(scripted_sandbox_session(manifest=manifest))\n    assert descriptions() == [\"new\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Skills._skill_metadata",
+     "situation": "`lazy_from` is configured and a later call passes a manifest whose extra path grants differ from the previous call's in `path`, `read_only` or `host_path`, with no rebind.",
+     "outcome": "The lazy source is asked again and receives the new manifest's grants, so a listing made under other grants is not reused.",
+     "check": "import asyncio\nimport tempfile\nfrom pathlib import Path\n\nfrom agents.sandbox import Manifest, SandboxPathGrant\nfrom agents.sandbox.capabilities import LazySkillSource, SkillMetadata, Skills\n\n\nclass Source(LazySkillSource):\n    def list_skill_metadata(self, *, skills_path, source_grants=()):\n        text = repr([(g.path, g.read_only, g.host_path) for g in source_grants])\n        return [SkillMetadata(\"s\", text, Path(skills_path) / \"s\")]\n\n    async def load_skill(self, *, skill_name, session, skills_path, user=None):\n        return {}\n\n\ndef test_changed_grants_relist():\n    skills = Skills(lazy_from=Source())\n    with tempfile.TemporaryDirectory() as host:\n        grants = [\n            SandboxPathGrant(path=\"/mnt/a\"),\n            SandboxPathGrant(path=\"/mnt/b\"),\n            SandboxPathGrant(path=\"/mnt/b\", read_only=True),\n            SandboxPathGrant(path=\"/mnt/b\", read_only=True, host_path=host),\n        ]\n        for grant in grants:\n            manifest = Manifest(root=\"/workspace\", extra_path_grants=(grant,))\n            result = asyncio.run(skills._skill_metadata(manifest))\n            expected = repr([(grant.path, grant.read_only, grant.host_path)])\n            assert [m.description for m in result] == [expected]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Skills._skill_metadata",
+     "situation": "`from_` is a `Dir` and no skill can be discovered at runtime, for example because no session is bound.",
+     "outcome": "The index is built from the declared child directories: each is named by its key, placed under `skills_path`, and described by the entry's description or \"No description provided.\". Children that are not directories are left out.",
+     "check": "import asyncio\nfrom pathlib import Path\n\nfrom agents.sandbox import Manifest\nfrom agents.sandbox.capabilities import SkillMetadata, Skills\nfrom agents.sandbox.entries import Dir, File\n\n\ndef test_dir_children_are_the_fallback_index():\n    skills = Skills(\n        from_=Dir(\n            children={\n                \"beta\": Dir(description=\"B skill\"),\n                \"alpha\": Dir(),\n                \"notes.txt\": File(content=b\"x\"),\n            }\n        ),\n        skills_path=\"my/skills\",\n    )\n    result = asyncio.run(skills._skill_metadata(Manifest(root=\"/workspace\")))\n    assert result == [\n        SkillMetadata(\"alpha\", \"No description provided.\", Path(\"my/skills/alpha\")),\n        SkillMetadata(\"beta\", \"B skill\", Path(\"my/skills/beta\")),\n    ]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Skills._skill_metadata",
+     "situation": "Skills are supplied in an order other than by name.",
+     "outcome": "The result is ordered by skill name using case-sensitive string comparison, not by the order supplied.",
+     "check": "import asyncio\n\nfrom agents.sandbox import Manifest\nfrom agents.sandbox.capabilities import Skill, Skills\n\n\ndef test_sorted_by_name():\n    skills = Skills(\n        skills=[Skill(name=n, description=\"d\", content=\"c\") for n in (\"beta\", \"alpha\", \"Gamma\")]\n    )\n    result = asyncio.run(skills._skill_metadata(Manifest(root=\"/workspace\")))\n    assert [m.name for m in result] == [\"Gamma\", \"alpha\", \"beta\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Skills._skill_metadata",
+     "situation": "A source reports several entries with the same name, some at the same path and some at a different path.",
+     "outcome": "Entries sharing both name and path collapse into the one reported last. Entries sharing only the name are all kept.",
+     "check": "import asyncio\nfrom pathlib import Path\n\nfrom agents.sandbox import Manifest\nfrom agents.sandbox.capabilities import LazySkillSource, SkillMetadata, Skills\n\n\nclass Source(LazySkillSource):\n    def list_skill_metadata(self, *, skills_path, source_grants=()):\n        return [\n            SkillMetadata(\"x\", \"first\", Path(\".agents/one\")),\n            SkillMetadata(\"x\", \"other\", Path(\".agents/two\")),\n            SkillMetadata(\"x\", \"last\", Path(\".agents/one\")),\n        ]\n\n    async def load_skill(self, *, skill_name, session, skills_path, user=None):\n        return {}\n\n\ndef test_dedup_by_name_and_path():\n    skills = Skills(lazy_from=Source())\n    result = asyncio.run(skills._skill_metadata(Manifest(root=\"/workspace\")))\n    assert sorted((str(m.path), m.description) for m in result) == [\n        (str(Path(\".agents/one\")), \"last\"),\n        (str(Path(\".agents/two\")), \"other\"),\n    ]\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/sandbox/capabilities/skills.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_skill_metadata|SkillMetadata|_parse_frontmatter",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/sandbox/capabilities/test_skills_capability.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (ls|read|_ls|bind|clone)\\b|class BaseSandboxSession|class FileEntry|def is_dir",
+    "path": "<folder>/src/agents/sandbox",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "instructions\\(|clone\\(|_skills_metadata",
+    "path": "<folder>/src/agents/sandbox",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/sandbox/capabilities/capability.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class BaseEntry|class Dir\\b|class Dir\\(|description|def model_post_init",
+    "path": "<folder>/src/agents/sandbox/entries",
+    "glob": "{base,artifacts}.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Skills._skill_metadata",
+      "situation": "A second call on the same instance, with unchanged path grants, after the skill source has changed, and then a call after `bind` is called again.",
+      "outcome": "Before the rebind the first result is returned again without consulting the source. After `bind`, the metadata is rebuilt from the source's current state.",
+      "check": "import asyncio\nfrom pathlib import Path\n\nfrom agents.sandbox import Manifest\nfrom agents.sandbox.capabilities import LazySkillSource, SkillMetadata, Skills\nfrom agents.testing import scripted_sandbox_session\n\n\nclass Source(LazySkillSource):\n    description: str = \"old\"\n\n    def list_skill_metadata(self, *, skills_path, source_grants=()):\n        return [SkillMetadata(\"s\", self.description, Path(skills_path) / \"s\")]\n\n    async def load_skill(self, *, skill_name, session, skills_path, user=None):\n        return {}\n\n\ndef test_cache_lasts_until_bind():\n    source = Source()\n    skills = Skills(lazy_from=source)\n    manifest = Manifest(root=\"/workspace\")\n\n    def descriptions():\n        return [m.description for m in asyncio.run(skills._skill_metadata(manifest))]\n\n    assert descriptions() == [\"old\"]\n    source.description = \"new\"\n    assert descriptions() == [\"old\"]\n    skills.bind(scripted_sandbox_session(manifest=manifest))\n    assert descriptions() == [\"new\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Skills._skill_metadata",
+      "situation": "`lazy_from` is configured and a later call passes a manifest whose extra path grants differ from the previous call's in `path`, `read_only` or `host_path`, with no rebind.",
+      "outcome": "The lazy source is asked again and receives the new manifest's grants, so a listing made under other grants is not reused.",
+      "check": "import asyncio\nimport tempfile\nfrom pathlib import Path\n\nfrom agents.sandbox import Manifest, SandboxPathGrant\nfrom agents.sandbox.capabilities import LazySkillSource, SkillMetadata, Skills\n\n\nclass Source(LazySkillSource):\n    def list_skill_metadata(self, *, skills_path, source_grants=()):\n        text = repr([(g.path, g.read_only, g.host_path) for g in source_grants])\n        return [SkillMetadata(\"s\", text, Path(skills_path) / \"s\")]\n\n    async def load_skill(self, *, skill_name, session, skills_path, user=None):\n        return {}\n\n\ndef test_changed_grants_relist():\n    skills = Skills(lazy_from=Source())\n    with tempfile.TemporaryDirectory() as host:\n        grants = [\n            SandboxPathGrant(path=\"/mnt/a\"),\n            SandboxPathGrant(path=\"/mnt/b\"),\n            SandboxPathGrant(path=\"/mnt/b\", read_only=True),\n            SandboxPathGrant(path=\"/mnt/b\", read_only=True, host_path=host),\n        ]\n        for grant in grants:\n            manifest = Manifest(root=\"/workspace\", extra_path_grants=(grant,))\n            result = asyncio.run(skills._skill_metadata(manifest))\n            expected = repr([(grant.path, grant.read_only, grant.host_path)])\n            assert [m.description for m in result] == [expected]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Skills._skill_metadata",
+      "situation": "`from_` is a `Dir` and no skill can be discovered at runtime, for example because no session is bound.",
+      "outcome": "The index is built from the declared child directories: each is named by its key, placed under `skills_path`, and described by the entry's description or \"No description provided.\". Children that are not directories are left out.",
+      "check": "import asyncio\nfrom pathlib import Path\n\nfrom agents.sandbox import Manifest\nfrom agents.sandbox.capabilities import SkillMetadata, Skills\nfrom agents.sandbox.entries import Dir, File\n\n\ndef test_dir_children_are_the_fallback_index():\n    skills = Skills(\n        from_=Dir(\n            children={\n                \"beta\": Dir(description=\"B skill\"),\n                \"alpha\": Dir(),\n                \"notes.txt\": File(content=b\"x\"),\n            }\n        ),\n        skills_path=\"my/skills\",\n    )\n    result = asyncio.run(skills._skill_metadata(Manifest(root=\"/workspace\")))\n    assert result == [\n        SkillMetadata(\"alpha\", \"No description provided.\", Path(\"my/skills/alpha\")),\n        SkillMetadata(\"beta\", \"B skill\", Path(\"my/skills/beta\")),\n    ]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Skills._skill_metadata",
+      "situation": "Skills are supplied in an order other than by name.",
+      "outcome": "The result is ordered by skill name using case-sensitive string comparison, not by the order supplied.",
+      "check": "import asyncio\n\nfrom agents.sandbox import Manifest\nfrom agents.sandbox.capabilities import Skill, Skills\n\n\ndef test_sorted_by_name():\n    skills = Skills(\n        skills=[Skill(name=n, description=\"d\", content=\"c\") for n in (\"beta\", \"alpha\", \"Gamma\")]\n    )\n    result = asyncio.run(skills._skill_metadata(Manifest(root=\"/workspace\")))\n    assert [m.name for m in result] == [\"Gamma\", \"alpha\", \"beta\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Skills._skill_metadata",
+      "situation": "A source reports several entries with the same name, some at the same path and some at a different path.",
+      "outcome": "Entries sharing both name and path collapse into the one reported last. Entries sharing only the name are all kept.",
+      "check": "import asyncio\nfrom pathlib import Path\n\nfrom agents.sandbox import Manifest\nfrom agents.sandbox.capabilities import LazySkillSource, SkillMetadata, Skills\n\n\nclass Source(LazySkillSource):\n    def list_skill_metadata(self, *, skills_path, source_grants=()):\n        return [\n            SkillMetadata(\"x\", \"first\", Path(\".agents/one\")),\n            SkillMetadata(\"x\", \"other\", Path(\".agents/two\")),\n            SkillMetadata(\"x\", \"last\", Path(\".agents/one\")),\n        ]\n\n    async def load_skill(self, *, skill_name, session, skills_path, user=None):\n        return {}\n\n\ndef test_dedup_by_name_and_path():\n    skills = Skills(lazy_from=Source())\n    result = asyncio.run(skills._skill_metadata(Manifest(root=\"/workspace\")))\n    assert sorted((str(m.path), m.description) for m in result) == [\n        (str(Path(\".agents/one\")), \"last\"),\n        (str(Path(\".agents/two\")), \"other\"),\n    ]\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 34.9
+}

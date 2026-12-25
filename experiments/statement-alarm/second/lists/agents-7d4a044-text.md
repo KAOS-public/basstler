@@ -1,0 +1,5 @@
+- _install_tool. tool is "gcsfuse". Then: It raises MountConfigError telling the user to preinstall gcsfuse, and runs no command in the sandbox, so gcsfuse is never installed automatically.
+- _install_tool. Every install command for a tool such as "s3fs" exits nonzero. Then: The install command is run exactly three times, then MountConfigError is raised with the tool name and the last attempt's exit code in its context.
+- _install_tool. An install attempt exits 0 after an earlier attempt failed. Then: It returns None without running any further install attempt.
+- _install_tool. tool is "s3fs", on a sandbox whose package manager probe prints apk or apt. Then: The package requested matches the manager: `s3fs-fuse` through `apk add`, but `s3fs` through a noninteractive `apt-get install`.
+- _install_tool. A credential-bearing GCSMount is activated through BlaxelCloudBucketMountStrategy in a sandbox without gcsfuse, so the refusal passes through mount error redaction. Then: The caller still receives MountConfigError with the preinstall-gcsfuse message, not the generic redacted configuration message.

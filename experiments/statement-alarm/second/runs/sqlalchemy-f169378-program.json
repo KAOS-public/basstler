@@ -1,0 +1,40 @@
+{
+ "case": "sqlalchemy-f169378",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "_JoinCondition.secondary_covers_parent_primary_key",
+     "situation": "A many-to-many relationship whose parent has a composite primary key, where the secondary table is equated to only some of those columns, compared with one equated to all of them.",
+     "before": "The partial join gives False and the complete join gives True.",
+     "after": "This no longer holds: AttributeError: '_JoinCondition' object has no attribute 'secondary_covers_parent_primary_key'"
+    },
+    {
+     "where": "_JoinCondition.secondary_covers_parent_primary_key",
+     "situation": "The parent mapper declares a primary_key that differs from the table's primary key.",
+     "before": "The answer follows the mapper's primary key: a secondary joined to the mapper's key column gives True, and one joined only to the table's key column gives False.",
+     "after": "This no longer holds: AttributeError: '_JoinCondition' object has no attribute 'secondary_covers_parent_primary_key'"
+    },
+    {
+     "where": "_JoinCondition.secondary_covers_parent_primary_key",
+     "situation": "A relationship declared on a joined-inheritance subclass whose secondary table references the base table's id, not the subclass table's id.",
+     "before": "False, although the two ids are equivalent. A secondary that references the subclass table's id gives True.",
+     "after": "This no longer holds: AttributeError: '_JoinCondition' object has no attribute 'secondary_covers_parent_primary_key'"
+    },
+    {
+     "where": "_JoinCondition.secondary_covers_parent_primary_key",
+     "situation": "A parent primary key column appears in the primaryjoin only in a non-equality comparison against the secondary table.",
+     "before": "That column does not count as covered, so the result is False.",
+     "after": "This no longer holds: AttributeError: '_JoinCondition' object has no attribute 'secondary_covers_parent_primary_key'"
+    },
+    {
+     "where": "_JoinCondition.secondary_covers_parent_primary_key",
+     "situation": "A relationship with no secondary table, such as a one-to-many whose foreign key covers the whole parent primary key.",
+     "before": "False.",
+     "after": "This no longer holds: AttributeError: '_JoinCondition' object has no attribute 'secondary_covers_parent_primary_key'"
+    }
+   ]
+  }
+ }
+}

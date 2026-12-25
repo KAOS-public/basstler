@@ -1,0 +1,23 @@
+- ArrowNamespace.mean_horizontal. A row has some null inputs and at least one non-null input, with integer columns. Then: The result is the mean of the non-null values only (nulls do not count in the divisor), and it is not truncated to an integer.
+- ArrowNamespace.mean_horizontal. Every input is null in a row. Then: That row is a floating NaN, not an Arrow null and not 0; no error is raised.
+- ArrowNamespace.mean_horizontal. Literals or aggregations are mixed with full columns, including as the first input. Then: Each scalar is broadcast to every row and takes part in that row's mean, so the result has the frame's length.
+- ArrowNamespace.mean_horizontal. The inputs are renamed or multi-output expressions. Then: Exactly one column is returned, named by the first output name of the first expression (after its alias), while every expanded column takes part in the mean.
+- ArrowNamespace.mean_horizontal. A float input holds NaN (a value, not a null). Then: NaN is not skipped like a null: that row's result is NaN.
+- PolarsNamespace.mean_horizontal. Rows with some or all inputs null, on a current Polars (0.20.8 or newer). Then: Nulls are left out of the mean, and a row where every input is null gives null (not NaN or 0).
+- PolarsNamespace.mean_horizontal. The backend reports a Polars version older than 0.20.8. Then: A fallback is used that still averages only the non-null values of each row that has at least one, under the first input's name.
+- PolarsNamespace.mean_horizontal. It is applied to a LazyFrame. Then: The result stays lazy and collects to the row-wise means in the input's row order.
+- PolarsNamespace.mean_horizontal. The inputs are renamed or multi-output expressions. Then: One column is returned, named after the first output of the first expression (after its alias), and all expanded columns take part.
+- PolarsNamespace.mean_horizontal. Literals or aggregations are mixed with full columns. Then: The scalar is broadcast to every row and takes part in each row's mean.
+- PandasLikeNamespace.mean_horizontal. NumPy-backed columns where rows have some or all values missing. Then: Missing values are left out of the mean, and a row with every value missing is NaN rather than 0.
+- PandasLikeNamespace.mean_horizontal. The frame has a non-default index and the first input is a literal or an aggregation. Then: The result is aligned to the frame's own index, in the same order, with the scalar broadcast to every row.
+- PandasLikeNamespace.mean_horizontal. The input columns contain missing values that the computation fills internally. Then: The caller's DataFrame is left unchanged: its missing values and dtypes stay as they were.
+- PandasLikeNamespace.mean_horizontal. Columns use nullable or PyArrow-backed integer dtypes with missing values. Then: Missing values are still skipped and the means are fractional, not truncated.
+- PandasLikeNamespace.mean_horizontal. The inputs are renamed or multi-output expressions. Then: One column is returned, named after the first output of the first expression (after its alias), and all expanded columns take part.
+- DuckDBNamespace.mean_horizontal. A row has some null inputs and at least one non-null input, with integer columns. Then: The result is the mean of the non-null values only, without integer truncation.
+- DuckDBNamespace.mean_horizontal. Every input is null in a row. Then: That row comes back as missing (NULL or NaN), never 0, and the query does not fail.
+- DuckDBNamespace.mean_horizontal. An aggregation is mixed with a column and the whole expression is used with `over` a partition. Then: The aggregation is evaluated per partition and broadcast to that partition's rows before the row-wise mean.
+- DuckDBNamespace.mean_horizontal. The inputs are renamed or multi-output expressions. Then: One column is returned, named after the first output of the first expression (after its alias), and all expanded columns take part.
+- IbisNamespace.mean_horizontal. A row has some null inputs and at least one non-null input, with integer columns. Then: The result is the mean of the non-null values only, without integer truncation.
+- IbisNamespace.mean_horizontal. Every input is null in a row. Then: That row comes back as missing (null or NaN), never 0, and execution does not fail.
+- IbisNamespace.mean_horizontal. A literal or an aggregation is mixed with full columns, including as the first input. Then: The scalar is broadcast to every row and takes part in each row's mean.
+- IbisNamespace.mean_horizontal. The inputs are renamed or multi-output expressions. Then: One column is returned, named after the first output of the first expression (after its alias), and all expanded columns take part.

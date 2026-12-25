@@ -1,0 +1,24 @@
+- run_single_turn_streamed. An input guardrail tripwire is already recorded on the streamed result when the turn is about to call the model. Then: InputGuardrailTripwireTriggered carrying that result is raised and the model is never called.
+- run_single_turn_streamed. The input guardrail tripwire is recorded while the model is responding, and the response asks for a tool call. Then: InputGuardrailTripwireTriggered is raised and the tool is not executed.
+- run_single_turn_streamed. The model response contains a function tool call. Then: The tool_called event is already on the event queue when the tool starts, and it appears only once after the turn, followed by tool_output.
+- run_single_turn_streamed. A turn ends successfully with a final message. Then: The step is returned to the caller; the streamed result's new_items and raw_responses are not appended to, it is not marked complete, and no completion sentinel is queued.
+- run_single_turn_streamed. The model stream ends without a terminal response event. Then: ModelBehaviorError is raised instead of a step being returned.
+- AgentRunner.run_streamed. A run is started from inside a running event loop. Then: The result is returned before the model is called and is not complete; the run proceeds in a background task.
+- AgentRunner.run_streamed. The model call fails during the run. Then: run_streamed still returns a result; the exception is raised to the caller from stream_events.
+- AgentRunner.run_streamed. Invalid settings are passed, such as a session together with conversation_id. Then: UserError is raised by the call itself and the model is never called.
+- AgentRunner.run_streamed. A RunState is resumed while a different max_turns is passed. Then: The state's max_turns is used and the argument is ignored.
+- AgentRunner.run_streamed. The caller supplies their own model provider in run_config. Then: The provider is used for the run and is not closed afterwards.
+- RunResultStreaming.stream_events. The run exceeds max_turns after a turn that produced events. Then: The events of the completed turn are all yielded first, then MaxTurnsExceeded is raised with run_data attached.
+- RunResultStreaming.stream_events. The consuming task is cancelled while it is waiting for the next event. Then: CancelledError propagates to the consumer and the background run, including the in-flight model call, is cancelled.
+- RunResultStreaming.stream_events. The consumer closes the iterator early without calling cancel(). Then: The run is not cancelled: closing waits until the background run finishes, and the final output is available.
+- RunResultStreaming.stream_events. stream_events is iterated again after the run already failed. Then: No events are yielded and the same exception object is raised again.
+- RunResultStreaming.stream_events. cancel() in immediate mode is called while the stream is being consumed. Then: The iteration ends normally without raising, and the result is marked complete.
+- RunResultStreaming.__post_init__. No _original_input is given and input is replaced after construction. Then: The construction-time input is remembered, and to_state uses it as the original input rather than the replacement.
+- RunResultStreaming.__post_init__. An explicit _original_input that differs from input is given. Then: It is kept and not overwritten by input.
+- RunResultStreaming.__post_init__. The legacy _run_impl_task constructor keyword is used. Then: It becomes run_loop_task only when run_loop_task was not given; an explicit run_loop_task wins.
+- RunResultStreaming.__post_init__. current_agent is None at construction. Then: Construction fails with TypeError, so every result starts with a real agent.
+- run_input_guardrails_with_queue. A guardrail trips while another is still running. Then: The call returns normally, the tripping result is recorded and queued, the unfinished sibling is cancelled and awaited, and the initial-input pending flag stays set even with completes_initial_input=True.
+- run_input_guardrails_with_queue. All guardrails pass and they finish in a different order from the list. Then: Results are added to input_guardrail_results after the existing ones and queued, both in completion order.
+- run_input_guardrails_with_queue. It runs as the streamed result's own input guardrail task and a guardrail raises. Then: The exception stays on the task, the run loop task is cancelled, and a completion sentinel is queued to wake stream consumers.
+- run_input_guardrails_with_queue. It is awaited directly (not as the result's guardrail task) and a guardrail raises after another has passed. Then: The exception propagates, the finished result stays recorded, and the run loop task and event queue are left alone.
+- run_input_guardrails_with_queue. All guardrails pass, with or without completes_initial_input. Then: The initial-input pending flag is cleared only when completes_initial_input=True.

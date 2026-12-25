@@ -1,0 +1,22 @@
+{
+ "case": "narwhals-7dc193c",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "ArrowSeries.scatter",
+     "situation": "Fewer values than indices are given, including a single scalar value for several indices.",
+     "before": "An IndexError is raised. The value is not broadcast to all the indices.",
+     "after": "This no longer holds: Failed: DID NOT RAISE IndexError"
+    },
+    {
+     "where": "PandasLikeSeries.scatter",
+     "situation": "The number of values differs from the number of indices, whether there are too few or too many.",
+     "before": "narwhals `ShapeError` is raised and the series is left unchanged. A single value is not broadcast to several indices.",
+     "after": "This no longer holds: Failed: DID NOT RAISE ShapeError"
+    }
+   ]
+  }
+ }
+}

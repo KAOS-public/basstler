@@ -1,0 +1,179 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 35184,
+  "duration_api_ms": 34899,
+  "total_cost_usd": 0.1675004,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 27004,
+   "cache_read_input_tokens": 60584,
+   "output_tokens": 5341,
+   "output_tokens_details": {
+    "thinking_tokens": 2250
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 27004,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2584,
+     "cache_read_input_tokens": 29959,
+     "cache_creation_input_tokens": 2037,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2037
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"_build_function_schema\",\"situation\":\"The first parameter is annotated as RunContextWrapper or ToolContext, whether bare, subscripted or wrapped in Annotated.\",\"outcome\":\"takes_context is True and the parameter is left out of both the Pydantic model and the JSON schema. It stays in the returned signature, and to_call_args yields only the other arguments.\",\"check\":\"from typing import Annotated, Any\\n\\nfrom agents import RunContextWrapper\\nfrom agents.function_schema import function_schema\\nfrom agents.tool_context import ToolContext\\n\\n\\ndef test_leading_context_is_hidden_from_schema():\\n    def bare(ctx: RunContextWrapper, a: int):\\n        pass\\n\\n    def subscripted(ctx: ToolContext[Any], a: int):\\n        pass\\n\\n    def annotated(ctx: Annotated[RunContextWrapper[dict], \\\"context\\\"], a: int):\\n        pass\\n\\n    for func in (bare, subscripted, annotated):\\n        fs = function_schema(func)\\n        assert fs.takes_context is True\\n        assert list(fs.params_pydantic_model.model_fields) == [\\\"a\\\"]\\n        assert list(fs.params_json_schema[\\\"properties\\\"]) == [\\\"a\\\"]\\n        assert list(fs.signature.parameters) == [\\\"ctx\\\", \\\"a\\\"]\\n        parsed = fs.params_pydantic_model(a=1)\\n        assert fs.to_call_args(parsed) == ([1], {})\\n\",\"why_no_check\":\"\"},{\"function\":\"_build_function_schema\",\"situation\":\"A function mixes positional-only, defaulted, *args and keyword-only parameters, and its input is validated with the returned model, with or without the defaulted values.\",\"outcome\":\"The model has one field per parameter, under its own name and in signature order. to_call_args turns the validated data into the matching positional and keyword arguments, using the function's defaults and an empty *args for omitted values, even under a strict schema.\",\"check\":\"from agents.function_schema import function_schema\\n\\n\\ndef test_model_round_trips_to_call_arguments():\\n    def func(a: int, /, b: str = \\\"x\\\", *rest: int, c: int = 3):\\n        pass\\n\\n    fs = function_schema(func)\\n    model = fs.params_pydantic_model\\n    assert list(model.model_fields) == [\\\"a\\\", \\\"b\\\", \\\"rest\\\", \\\"c\\\"]\\n    assert list(fs.params_json_schema[\\\"properties\\\"]) == [\\\"a\\\", \\\"b\\\", \\\"rest\\\", \\\"c\\\"]\\n    full = model.model_validate({\\\"a\\\": 1, \\\"b\\\": \\\"y\\\", \\\"rest\\\": [2, 4], \\\"c\\\": 5})\\n    assert fs.to_call_args(full) == ([1, \\\"y\\\", 2, 4], {\\\"c\\\": 5})\\n    short = model.model_validate({\\\"a\\\": 1})\\n    assert fs.to_call_args(short) == ([1, \\\"x\\\"], {\\\"c\\\": 3})\\n\",\"why_no_check\":\"\"},{\"function\":\"_build_function_schema\",\"situation\":\"A function has a parameter with a default, and the schema is built with strict_json_schema True or False.\",\"outcome\":\"In strict mode the JSON schema lists every parameter as required and forbids additional properties. In non-strict mode the defaulted parameter stays optional. The returned strict_json_schema records which mode was used.\",\"check\":\"from agents.function_schema import function_schema\\n\\n\\ndef test_strict_flag_controls_json_schema():\\n    def func(a: int, b: int = 2):\\n        pass\\n\\n    strict = function_schema(func, strict_json_schema=True)\\n    assert strict.strict_json_schema is True\\n    assert strict.params_json_schema[\\\"required\\\"] == [\\\"a\\\", \\\"b\\\"]\\n    assert strict.params_json_schema[\\\"additionalProperties\\\"] is False\\n\\n    loose = function_schema(func, strict_json_schema=False)\\n    assert loose.strict_json_schema is False\\n    assert loose.params_json_schema[\\\"required\\\"] == [\\\"a\\\"]\\n    assert loose.params_json_schema.get(\\\"additionalProperties\\\") is not False\\n\",\"why_no_check\":\"\"},{\"function\":\"_build_function_schema\",\"situation\":\"A parameter other than the first is annotated as RunContextWrapper or ToolContext.\",\"outcome\":\"UserError is raised and no schema is returned, so a context object is never requested from the model as an argument.\",\"check\":\"from typing import Annotated, Any\\n\\nimport pytest\\n\\nfrom agents import RunContextWrapper, UserError\\nfrom agents.function_schema import function_schema\\nfrom agents.tool_context import ToolContext\\n\\n\\ndef test_non_leading_context_is_rejected():\\n    def second(a: int, ctx: RunContextWrapper):\\n        pass\\n\\n    def tool_ctx(a: int, ctx: ToolContext[Any]):\\n        pass\\n\\n    def twice(ctx: RunContextWrapper, other: Annotated[RunContextWrapper[Any], \\\"again\\\"]):\\n        pass\\n\\n    for func in (second, tool_ctx, twice):\\n        with pytest.raises(UserError):\\n            function_schema(func)\\n\",\"why_no_check\":\"\"},{\"function\":\"_build_function_schema\",\"situation\":\"The caller passes Pydantic validators through the validators keyword, as function_tool does.\",\"outcome\":\"They are attached to the returned params_pydantic_model and run when it validates input, so a before-mode model validator can rewrite the raw data before the field types are checked.\",\"check\":\"from pydantic import model_validator\\n\\nfrom agents.function_schema import _build_function_schema\\n\\n\\ndef test_validators_run_on_the_params_model():\\n    def rewrite(cls, data):\\n        return {\\\"a\\\": len(data[\\\"a\\\"])}\\n\\n    def func(a: int):\\n        pass\\n\\n    fs = _build_function_schema(\\n        func,\\n        None,\\n        None,\\n        None,\\n        True,\\n        True,\\n        validators={\\\"rewrite\\\": model_validator(mode=\\\"before\\\")(classmethod(rewrite))},\\n    )\\n    assert fs.params_pydantic_model.model_validate({\\\"a\\\": \\\"four\\\"}).a == 4\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "_build_function_schema",
+     "situation": "The first parameter is annotated as RunContextWrapper or ToolContext, whether bare, subscripted or wrapped in Annotated.",
+     "outcome": "takes_context is True and the parameter is left out of both the Pydantic model and the JSON schema. It stays in the returned signature, and to_call_args yields only the other arguments.",
+     "check": "from typing import Annotated, Any\n\nfrom agents import RunContextWrapper\nfrom agents.function_schema import function_schema\nfrom agents.tool_context import ToolContext\n\n\ndef test_leading_context_is_hidden_from_schema():\n    def bare(ctx: RunContextWrapper, a: int):\n        pass\n\n    def subscripted(ctx: ToolContext[Any], a: int):\n        pass\n\n    def annotated(ctx: Annotated[RunContextWrapper[dict], \"context\"], a: int):\n        pass\n\n    for func in (bare, subscripted, annotated):\n        fs = function_schema(func)\n        assert fs.takes_context is True\n        assert list(fs.params_pydantic_model.model_fields) == [\"a\"]\n        assert list(fs.params_json_schema[\"properties\"]) == [\"a\"]\n        assert list(fs.signature.parameters) == [\"ctx\", \"a\"]\n        parsed = fs.params_pydantic_model(a=1)\n        assert fs.to_call_args(parsed) == ([1], {})\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_build_function_schema",
+     "situation": "A function mixes positional-only, defaulted, *args and keyword-only parameters, and its input is validated with the returned model, with or without the defaulted values.",
+     "outcome": "The model has one field per parameter, under its own name and in signature order. to_call_args turns the validated data into the matching positional and keyword arguments, using the function's defaults and an empty *args for omitted values, even under a strict schema.",
+     "check": "from agents.function_schema import function_schema\n\n\ndef test_model_round_trips_to_call_arguments():\n    def func(a: int, /, b: str = \"x\", *rest: int, c: int = 3):\n        pass\n\n    fs = function_schema(func)\n    model = fs.params_pydantic_model\n    assert list(model.model_fields) == [\"a\", \"b\", \"rest\", \"c\"]\n    assert list(fs.params_json_schema[\"properties\"]) == [\"a\", \"b\", \"rest\", \"c\"]\n    full = model.model_validate({\"a\": 1, \"b\": \"y\", \"rest\": [2, 4], \"c\": 5})\n    assert fs.to_call_args(full) == ([1, \"y\", 2, 4], {\"c\": 5})\n    short = model.model_validate({\"a\": 1})\n    assert fs.to_call_args(short) == ([1, \"x\"], {\"c\": 3})\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_build_function_schema",
+     "situation": "A function has a parameter with a default, and the schema is built with strict_json_schema True or False.",
+     "outcome": "In strict mode the JSON schema lists every parameter as required and forbids additional properties. In non-strict mode the defaulted parameter stays optional. The returned strict_json_schema records which mode was used.",
+     "check": "from agents.function_schema import function_schema\n\n\ndef test_strict_flag_controls_json_schema():\n    def func(a: int, b: int = 2):\n        pass\n\n    strict = function_schema(func, strict_json_schema=True)\n    assert strict.strict_json_schema is True\n    assert strict.params_json_schema[\"required\"] == [\"a\", \"b\"]\n    assert strict.params_json_schema[\"additionalProperties\"] is False\n\n    loose = function_schema(func, strict_json_schema=False)\n    assert loose.strict_json_schema is False\n    assert loose.params_json_schema[\"required\"] == [\"a\"]\n    assert loose.params_json_schema.get(\"additionalProperties\") is not False\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_build_function_schema",
+     "situation": "A parameter other than the first is annotated as RunContextWrapper or ToolContext.",
+     "outcome": "UserError is raised and no schema is returned, so a context object is never requested from the model as an argument.",
+     "check": "from typing import Annotated, Any\n\nimport pytest\n\nfrom agents import RunContextWrapper, UserError\nfrom agents.function_schema import function_schema\nfrom agents.tool_context import ToolContext\n\n\ndef test_non_leading_context_is_rejected():\n    def second(a: int, ctx: RunContextWrapper):\n        pass\n\n    def tool_ctx(a: int, ctx: ToolContext[Any]):\n        pass\n\n    def twice(ctx: RunContextWrapper, other: Annotated[RunContextWrapper[Any], \"again\"]):\n        pass\n\n    for func in (second, tool_ctx, twice):\n        with pytest.raises(UserError):\n            function_schema(func)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_build_function_schema",
+     "situation": "The caller passes Pydantic validators through the validators keyword, as function_tool does.",
+     "outcome": "They are attached to the returned params_pydantic_model and run when it validates input, so a before-mode model validator can rewrite the raw data before the field types are checked.",
+     "check": "from pydantic import model_validator\n\nfrom agents.function_schema import _build_function_schema\n\n\ndef test_validators_run_on_the_params_model():\n    def rewrite(cls, data):\n        return {\"a\": len(data[\"a\"])}\n\n    def func(a: int):\n        pass\n\n    fs = _build_function_schema(\n        func,\n        None,\n        None,\n        None,\n        True,\n        True,\n        validators={\"rewrite\": model_validator(mode=\"before\")(classmethod(rewrite))},\n    )\n    assert fs.params_pydantic_model.model_validate({\"a\": \"four\"}).a == 4\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/function_schema.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_build_function_schema|function_schema\\(",
+    "path": "<folder>",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/tool.py",
+    "offset": 2720,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/test_function_schema.py",
+    "offset": 420,
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def ensure_strict_json_schema",
+    "path": "<folder>/src/agents/strict_schema.py",
+    "output_mode": "content",
+    "-A": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _prepare_strict_json_values",
+    "path": "<folder>/src/agents",
+    "output_mode": "content",
+    "-A": 20
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "_build_function_schema",
+      "situation": "The first parameter is annotated as RunContextWrapper or ToolContext, whether bare, subscripted or wrapped in Annotated.",
+      "outcome": "takes_context is True and the parameter is left out of both the Pydantic model and the JSON schema. It stays in the returned signature, and to_call_args yields only the other arguments.",
+      "check": "from typing import Annotated, Any\n\nfrom agents import RunContextWrapper\nfrom agents.function_schema import function_schema\nfrom agents.tool_context import ToolContext\n\n\ndef test_leading_context_is_hidden_from_schema():\n    def bare(ctx: RunContextWrapper, a: int):\n        pass\n\n    def subscripted(ctx: ToolContext[Any], a: int):\n        pass\n\n    def annotated(ctx: Annotated[RunContextWrapper[dict], \"context\"], a: int):\n        pass\n\n    for func in (bare, subscripted, annotated):\n        fs = function_schema(func)\n        assert fs.takes_context is True\n        assert list(fs.params_pydantic_model.model_fields) == [\"a\"]\n        assert list(fs.params_json_schema[\"properties\"]) == [\"a\"]\n        assert list(fs.signature.parameters) == [\"ctx\", \"a\"]\n        parsed = fs.params_pydantic_model(a=1)\n        assert fs.to_call_args(parsed) == ([1], {})\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_build_function_schema",
+      "situation": "A function mixes positional-only, defaulted, *args and keyword-only parameters, and its input is validated with the returned model, with or without the defaulted values.",
+      "outcome": "The model has one field per parameter, under its own name and in signature order. to_call_args turns the validated data into the matching positional and keyword arguments, using the function's defaults and an empty *args for omitted values, even under a strict schema.",
+      "check": "from agents.function_schema import function_schema\n\n\ndef test_model_round_trips_to_call_arguments():\n    def func(a: int, /, b: str = \"x\", *rest: int, c: int = 3):\n        pass\n\n    fs = function_schema(func)\n    model = fs.params_pydantic_model\n    assert list(model.model_fields) == [\"a\", \"b\", \"rest\", \"c\"]\n    assert list(fs.params_json_schema[\"properties\"]) == [\"a\", \"b\", \"rest\", \"c\"]\n    full = model.model_validate({\"a\": 1, \"b\": \"y\", \"rest\": [2, 4], \"c\": 5})\n    assert fs.to_call_args(full) == ([1, \"y\", 2, 4], {\"c\": 5})\n    short = model.model_validate({\"a\": 1})\n    assert fs.to_call_args(short) == ([1, \"x\"], {\"c\": 3})\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_build_function_schema",
+      "situation": "A function has a parameter with a default, and the schema is built with strict_json_schema True or False.",
+      "outcome": "In strict mode the JSON schema lists every parameter as required and forbids additional properties. In non-strict mode the defaulted parameter stays optional. The returned strict_json_schema records which mode was used.",
+      "check": "from agents.function_schema import function_schema\n\n\ndef test_strict_flag_controls_json_schema():\n    def func(a: int, b: int = 2):\n        pass\n\n    strict = function_schema(func, strict_json_schema=True)\n    assert strict.strict_json_schema is True\n    assert strict.params_json_schema[\"required\"] == [\"a\", \"b\"]\n    assert strict.params_json_schema[\"additionalProperties\"] is False\n\n    loose = function_schema(func, strict_json_schema=False)\n    assert loose.strict_json_schema is False\n    assert loose.params_json_schema[\"required\"] == [\"a\"]\n    assert loose.params_json_schema.get(\"additionalProperties\") is not False\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_build_function_schema",
+      "situation": "A parameter other than the first is annotated as RunContextWrapper or ToolContext.",
+      "outcome": "UserError is raised and no schema is returned, so a context object is never requested from the model as an argument.",
+      "check": "from typing import Annotated, Any\n\nimport pytest\n\nfrom agents import RunContextWrapper, UserError\nfrom agents.function_schema import function_schema\nfrom agents.tool_context import ToolContext\n\n\ndef test_non_leading_context_is_rejected():\n    def second(a: int, ctx: RunContextWrapper):\n        pass\n\n    def tool_ctx(a: int, ctx: ToolContext[Any]):\n        pass\n\n    def twice(ctx: RunContextWrapper, other: Annotated[RunContextWrapper[Any], \"again\"]):\n        pass\n\n    for func in (second, tool_ctx, twice):\n        with pytest.raises(UserError):\n            function_schema(func)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_build_function_schema",
+      "situation": "The caller passes Pydantic validators through the validators keyword, as function_tool does.",
+      "outcome": "They are attached to the returned params_pydantic_model and run when it validates input, so a before-mode model validator can rewrite the raw data before the field types are checked.",
+      "check": "from pydantic import model_validator\n\nfrom agents.function_schema import _build_function_schema\n\n\ndef test_validators_run_on_the_params_model():\n    def rewrite(cls, data):\n        return {\"a\": len(data[\"a\"])}\n\n    def func(a: int):\n        pass\n\n    fs = _build_function_schema(\n        func,\n        None,\n        None,\n        None,\n        True,\n        True,\n        validators={\"rewrite\": model_validator(mode=\"before\")(classmethod(rewrite))},\n    )\n    assert fs.params_pydantic_model.model_validate({\"a\": \"four\"}).a == 4\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 36.0
+}

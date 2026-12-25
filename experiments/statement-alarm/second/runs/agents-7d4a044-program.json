@@ -1,0 +1,16 @@
+{
+ "case": "agents-7d4a044",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "_install_tool",
+     "situation": "tool is \"gcsfuse\".",
+     "before": "It raises MountConfigError telling the user to preinstall gcsfuse, and runs no command in the sandbox, so gcsfuse is never installed automatically.",
+     "after": "This no longer holds: AssertionError: assert [('sh', '-c',..., 'uname -m')] == []; ; Left contains 2 more items, first extra item: ('sh', '-c', 'which apk >/dev/null 2>&1 && echo apk || echo apt'); Use -v to get more diff"
+    }
+   ]
+  }
+ }
+}

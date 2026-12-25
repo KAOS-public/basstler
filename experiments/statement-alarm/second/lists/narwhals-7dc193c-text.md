@@ -1,0 +1,10 @@
+- ArrowSeries.scatter. Indices are given in unsorted order, on a series made of several chunks. Then: Each value lands at the position named by the index paired with it, and all other elements keep their value and position.
+- ArrowSeries.scatter. A named series is scattered with values from a series that has a different name. Then: A new series with the original series' name is returned, and the original data is left unchanged.
+- ArrowSeries.scatter. Fewer values than indices are given, including a single scalar value for several indices. Then: An IndexError is raised. The value is not broadcast to all the indices.
+- ArrowSeries.scatter. The values have a different Arrow type from the series, such as floats for an int64 series. Then: A pyarrow exception is raised. The values are not cast and the series is not upcast.
+- ArrowSeries.scatter. A values series of the same type contains nulls. Then: Null is written at the paired index, and the series keeps its dtype.
+- PandasLikeSeries.scatter. The series has a non-default index, and the values series has an unrelated index. Then: Indices are treated as positions and values are assigned in the order given, ignoring their labels. The result keeps the original index.
+- PandasLikeSeries.scatter. It is called without `in_place`, as the public `Series.scatter` does. Then: A new series with the original name is returned, and the caller's pandas object is left unchanged.
+- PandasLikeSeries.scatter. It is called with `in_place=True`. Then: It returns None and the wrapped native series object itself is modified, which `over(order_by=...)` and `with_row_index(order_by=...)` depend on.
+- PandasLikeSeries.scatter. The series is passed as its own values with `in_place=True` and permuting indices, to restore the original row order. Then: All values are moved as they were before the call: no element is overwritten before it has been read.
+- PandasLikeSeries.scatter. The number of values differs from the number of indices, whether there are too few or too many. Then: narwhals `ShapeError` is raised and the series is left unchanged. A single value is not broadcast to several indices.

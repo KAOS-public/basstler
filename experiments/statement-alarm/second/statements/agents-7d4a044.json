@@ -1,0 +1,137 @@
+{
+ "case": "agents-7d4a044",
+ "functions touched": [
+  "`_install_tool` in `src/agents/extensions/sandbox/blaxel/mounts.py`"
+ ],
+ "described": [
+  "`_install_tool` in `src/agents/extensions/sandbox/blaxel/mounts.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "_install_tool",
+   "situation": "tool is \"gcsfuse\".",
+   "outcome": "It raises MountConfigError telling the user to preinstall gcsfuse, and runs no command in the sandbox, so gcsfuse is never installed automatically.",
+   "check": "import asyncio\nfrom types import SimpleNamespace\n\nimport pytest\n\nfrom agents.extensions.sandbox.blaxel.mounts import _install_tool\nfrom agents.sandbox.errors import MountConfigError\n\n\nclass Session:\n    def __init__(self):\n        self.calls = []\n\n    async def exec(self, *cmd, timeout=None):\n        self.calls.append(cmd)\n        return SimpleNamespace(exit_code=0, stdout=b\"apk\", stderr=b\"\")\n\n\ndef test_gcsfuse_is_never_installed():\n    session = Session()\n    with pytest.raises(MountConfigError, match=\"preinstall gcsfuse\"):\n        asyncio.run(_install_tool(session, \"gcsfuse\"))\n    assert session.calls == []\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________ test_gcsfuse_is_never_installed ________________________\ntest_one_statement.py:23: in test_gcsfuse_is_never_installed\n    assert session.calls == []\nE   AssertionError: assert [('sh', '-c',..., 'uname -m')] == []\nE     \nE     Left contains 2 more items, first extra item: ('sh', '-c', 'which apk >/dev/null 2>&1 && echo apk || echo apt')\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_gcsfuse_is_never_installed - AssertionErro...\n1 failed in 3.11s\n"
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "_install_tool",
+   "situation": "Every install command for a tool such as \"s3fs\" exits nonzero.",
+   "outcome": "The install command is run exactly three times, then MountConfigError is raised with the tool name and the last attempt's exit code in its context.",
+   "check": "import asyncio\nfrom types import SimpleNamespace\n\nimport pytest\n\nfrom agents.extensions.sandbox.blaxel.mounts import _install_tool\nfrom agents.sandbox.errors import MountConfigError\n\n\nclass Session:\n    def __init__(self):\n        self.installs = 0\n\n    async def exec(self, *cmd, timeout=None):\n        if \"apk add\" in cmd[-1] or \"apt-get\" in cmd[-1]:\n            self.installs += 1\n            return SimpleNamespace(exit_code=10 + self.installs, stdout=b\"\", stderr=b\"\")\n        return SimpleNamespace(exit_code=0, stdout=b\"apt\\n\", stderr=b\"\")\n\n\ndef test_three_attempts_then_error():\n    session = Session()\n    with pytest.raises(MountConfigError) as info:\n        asyncio.run(_install_tool(session, \"s3fs\"))\n    assert session.installs == 3\n    assert info.value.context[\"tool\"] == \"s3fs\"\n    assert info.value.context[\"exit_code\"] == 13\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "_install_tool",
+   "situation": "An install attempt exits 0 after an earlier attempt failed.",
+   "outcome": "It returns None without running any further install attempt.",
+   "check": "import asyncio\nfrom types import SimpleNamespace\n\nfrom agents.extensions.sandbox.blaxel.mounts import _install_tool\n\n\nclass Session:\n    def __init__(self):\n        self.installs = 0\n\n    async def exec(self, *cmd, timeout=None):\n        if \"apk add\" in cmd[-1] or \"apt-get\" in cmd[-1]:\n            self.installs += 1\n            code = 1 if self.installs == 1 else 0\n            return SimpleNamespace(exit_code=code, stdout=b\"\", stderr=b\"\")\n        return SimpleNamespace(exit_code=0, stdout=b\"apt\\n\", stderr=b\"\")\n\n\ndef test_stops_at_first_success():\n    session = Session()\n    assert asyncio.run(_install_tool(session, \"s3fs\")) is None\n    assert session.installs == 2\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "_install_tool",
+   "situation": "tool is \"s3fs\", on a sandbox whose package manager probe prints apk or apt.",
+   "outcome": "The package requested matches the manager: `s3fs-fuse` through `apk add`, but `s3fs` through a noninteractive `apt-get install`.",
+   "check": "import asyncio\nimport shlex\nfrom types import SimpleNamespace\n\nfrom agents.extensions.sandbox.blaxel.mounts import _install_tool\n\n\nclass Session:\n    def __init__(self, manager):\n        self.manager = manager\n        self.scripts = []\n\n    async def exec(self, *cmd, timeout=None):\n        self.scripts.append(cmd[-1])\n        return SimpleNamespace(exit_code=0, stdout=self.manager + b\"\\n\", stderr=b\"\")\n\n\ndef test_package_name_per_manager():\n    apk = Session(b\"apk\")\n    asyncio.run(_install_tool(apk, \"s3fs\"))\n    words = shlex.split(apk.scripts[-1])\n    assert words[:2] == [\"apk\", \"add\"]\n    assert words[-1] == \"s3fs-fuse\"\n\n    apt = Session(b\"apt\")\n    asyncio.run(_install_tool(apt, \"s3fs\"))\n    words = shlex.split(apt.scripts[-1])\n    assert \"DEBIAN_FRONTEND=noninteractive\" in words\n    assert \"apt-get\" in words and \"install\" in words\n    assert words[-1] == \"s3fs\"\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "_install_tool",
+   "situation": "A credential-bearing GCSMount is activated through BlaxelCloudBucketMountStrategy in a sandbox without gcsfuse, so the refusal passes through mount error redaction.",
+   "outcome": "The caller still receives MountConfigError with the preinstall-gcsfuse message, not the generic redacted configuration message.",
+   "check": "import asyncio\nfrom pathlib import Path\nfrom types import SimpleNamespace\n\nimport pytest\n\nfrom agents.extensions.sandbox.blaxel.mounts import BlaxelCloudBucketMountStrategy\nfrom agents.sandbox.entries import GCSMount\nfrom agents.sandbox.errors import MountConfigError\nfrom agents.sandbox.manifest import Manifest\n\n\nclass BlaxelSandboxSession:\n    def __init__(self, manifest):\n        self.state = SimpleNamespace(manifest=manifest)\n\n    async def exec(self, *cmd, timeout=None):\n        return SimpleNamespace(exit_code=1, stdout=b\"\", stderr=b\"\")\n\n\ndef test_preinstall_message_survives_redaction():\n    strategy = BlaxelCloudBucketMountStrategy()\n    mount = GCSMount(\n        bucket=\"example-bucket\",\n        mount_strategy=strategy,\n        service_account_credentials='{\"type\":\"service_account\"}',\n    )\n    manifest = Manifest(\n        entries={\"data\": mount}\n    ).with_in_container_mount_credential_exposure_acknowledged(\"data\")\n    session = BlaxelSandboxSession(manifest)\n\n    with pytest.raises(MountConfigError) as info:\n        asyncio.run(\n            strategy.activate(mount, session, Path(\"/workspace/data\"), Path(\"/workspace\"))\n        )\n    assert \"preinstall gcsfuse\" in info.value.message\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  }
+ ],
+ "dollars": 0.3391978
+}

@@ -1,0 +1,264 @@
+{
+ "narwhals-7dc193c": {
+  "before": 18,
+  "after": 18,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "agents-b62fc86": {
+  "before": 0,
+  "after": 0,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "pypdf-6353efe": {
+  "before": 1,
+  "after": 1,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "pypdf-8cd1b79": {
+  "before": 0,
+  "after": 0,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "pypdf-a3061e3": {
+  "before": 1,
+  "after": 1,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "fastmcp-edc991e": {
+  "before": 37,
+  "after": 21,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "agents-2e66aa0": {
+  "before": 1,
+  "after": 1,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "fastmcp-b5c9b56": {
+  "before": 0,
+  "after": 0,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "agents-d33794a": {
+  "before": 0,
+  "after": 0,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "fastmcp-9f5d434": {
+  "before": 9,
+  "after": 9,
+  "new": [
+   "fastmcp_slim/fastmcp/utilities/json_schema_type.py: error: Name \"types\" already defined on line 1191  [no-redef]"
+  ],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "fastmcp-21dc2a0": {
+  "before": 27,
+  "after": 27,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "agents-6d1e385": {
+  "before": 0,
+  "after": 0,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "scrapy-a0e3b34": {
+  "before": 0,
+  "after": 0,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "mypy-b645e06": {
+  "before": 5,
+  "after": 5,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "nicegui-0aaceaf": {
+  "before": 0,
+  "after": 0,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "agents-2097fa5": {
+  "before": 0,
+  "after": 0,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "sqlalchemy-6793728": {
+  "before": 3,
+  "after": 3,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "agents-28d9e74": {
+  "before": 0,
+  "after": 0,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "django-537c6df": {
+  "before": 8,
+  "after": 8,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ },
+ "nicegui-cb94767": {
+  "before": 0,
+  "after": 0,
+  "new": [],
+  "codes": [
+   1,
+   1
+  ],
+  "said": [
+   "",
+   ""
+  ]
+ }
+}

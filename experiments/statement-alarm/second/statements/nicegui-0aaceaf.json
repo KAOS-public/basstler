@@ -1,0 +1,492 @@
+{
+ "case": "nicegui-0aaceaf",
+ "functions touched": [
+  "`BindableProperty.__set__` in `nicegui/binding.py`",
+  "`Element.__init__` in `nicegui/element.py`",
+  "`BindableProperty.__get__` in `nicegui/binding.py`",
+  "`Outbox.__init__` in `nicegui/outbox.py`"
+ ],
+ "described": [
+  "`BindableProperty.__set__` in `nicegui/binding.py`",
+  "`Element.__init__` in `nicegui/element.py`",
+  "`BindableProperty.__get__` in `nicegui/binding.py`",
+  "`Outbox.__init__` in `nicegui/outbox.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "BindableProperty.__set__",
+   "situation": "A value different from the stored one is assigned to a property that has a binding and an on_change handler.",
+   "outcome": "The bound target already holds the new value when on_change is called, once, with the owner and the new value.",
+   "check": "from nicegui import binding\n\n\ndef test_targets_updated_before_on_change():\n    target = type('Target', (), {'text': None})()\n    calls = []\n\n    class Model:\n        value = binding.BindableProperty(on_change=lambda owner, value: calls.append((owner, value, target.text)))\n\n    model = Model()\n    model.value = 1\n    binding.bind_to(model, 'value', target, 'text')\n    model.value = 2\n    assert calls == [(model, 2, 2)]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "BindableProperty.__set__",
+   "situation": "The assigned value compares equal to the stored one but is a different object.",
+   "outcome": "Nothing happens: the old object stays stored and on_change is not called.",
+   "check": "from nicegui import binding\n\n\ndef test_equal_value_is_ignored():\n    calls = []\n\n    class Model:\n        value = binding.BindableProperty(on_change=lambda *args: calls.append(args))\n\n    model = Model()\n    first = [1]\n    model.value = first\n    model.value = [1]\n    assert model.value is first\n    assert calls == []\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "BindableProperty.__set__",
+   "situation": "The first assignment on an instance, including an assignment of None.",
+   "outcome": "The value is stored and on_change is not called.",
+   "check": "from nicegui import binding\n\n\ndef test_first_assignment_does_not_notify():\n    calls = []\n\n    class Model:\n        value = binding.BindableProperty(on_change=lambda *args: calls.append(args))\n\n    for initial in (None, 5):\n        model = Model()\n        model.value = initial\n        assert model.value == initial\n    assert calls == []\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "BindableProperty.__set__",
+   "situation": "The on_change handler raises while a changed value is being assigned.",
+   "outcome": "The exception reaches the caller, and the new value stays stored and propagated to bound targets.",
+   "check": "import pytest\n\nfrom nicegui import binding\n\n\ndef test_failing_handler_keeps_new_value():\n    def fail(owner, value):\n        raise ValueError('boom')\n\n    class Model:\n        value = binding.BindableProperty(on_change=fail)\n\n    class Target:\n        text = None\n\n    model = Model()\n    target = Target()\n    model.value = 1\n    binding.bind_to(model, 'value', target, 'text')\n    with pytest.raises(ValueError, match='boom'):\n        model.value = 2\n    assert model.value == 2\n    assert target.text == 2\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "BindableProperty.__set__",
+   "situation": "A subclass overrides _handle_change and a stored value is changed.",
+   "outcome": "The override receives the owner, the new value and the value that was replaced.",
+   "check": "from nicegui import binding\n\n\ndef test_override_receives_previous_value():\n    calls = []\n\n    class Recording(binding.BindableProperty):\n        def _handle_change(self, owner, value, previous_value):\n            calls.append((owner, value, previous_value))\n\n    class Model:\n        value = Recording()\n\n    model = Model()\n    model.value = 'a'\n    model.value = 'b'\n    assert calls == [(model, 'b', 'a')]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 6,
+   "at first": "passed",
+   "function": "Element.__init__",
+   "situation": "An element is created while a slot is active.",
+   "outcome": "It gets the client's next id, is registered in client.elements under it, and is appended last to that slot, which becomes its parent_slot.",
+   "check": "from nicegui.client import Client\nfrom nicegui.element import Element\nfrom nicegui.page import page\n\n\ndef test_new_element_is_registered_and_attached():\n    client = Client(page('/'))\n    with client:\n        parent = Element()\n        with parent:\n            first = Element()\n            expected_id = client.next_element_id\n            second = Element()\n    assert second.id == expected_id\n    assert client.next_element_id == expected_id + 1\n    assert client.elements[second.id] is second\n    assert parent.default_slot.children == [first, second]\n    assert second.parent_slot is parent.default_slot\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 7,
+   "at first": "passed",
+   "function": "Element.__init__",
+   "situation": "An element is created inside a parent element.",
+   "outcome": "Updates are queued in the client's outbox for both the new element and the parent.",
+   "check": "from nicegui.client import Client\nfrom nicegui.element import Element\nfrom nicegui.page import page\n\n\ndef test_new_element_and_parent_are_queued():\n    client = Client(page('/'))\n    with client:\n        parent = Element()\n        client.outbox.updates.clear()\n        with parent:\n            child = Element()\n    assert client.outbox.updates.get(child.id) is child\n    assert client.outbox.updates.get(parent.id) is parent\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 8,
+   "at first": "passed",
+   "function": "Element.__init__",
+   "situation": "The tag is not a valid tag name, such as one containing a space or angle brackets.",
+   "outcome": "ValueError is raised, and no element is registered in the client or added to the current slot.",
+   "check": "import pytest\n\nfrom nicegui.client import Client\nfrom nicegui.element import Element\nfrom nicegui.page import page\n\n\ndef test_invalid_tag_leaves_nothing_behind():\n    client = Client(page('/'))\n    with client:\n        parent = Element()\n        before = dict(client.elements)\n        with parent:\n            for tag in ('a b', '<div>', '1div'):\n                with pytest.raises(ValueError):\n                    Element(tag)\n    assert client.elements == before\n    assert parent.default_slot.children == []\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 9,
+   "at first": "passed",
+   "function": "Element.__init__",
+   "situation": "The tag is omitted or an empty string on a class without a Vue component.",
+   "outcome": "The element is a div with an empty default slot and is not deleted.",
+   "check": "from nicegui.client import Client\nfrom nicegui.element import Element\nfrom nicegui.page import page\n\n\ndef test_missing_tag_means_div():\n    client = Client(page('/'))\n    with client:\n        for element in (Element(), Element('')):\n            assert element.tag == 'div'\n            assert element.slots['default'] is element.default_slot\n            assert element.default_slot.children == []\n            assert element.is_deleted is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 10,
+   "at first": "passed",
+   "function": "Element.__init__",
+   "situation": "The element's class defines default classes, props and style, and one instance then changes its own.",
+   "outcome": "Each instance starts from the class defaults, and changes to one instance do not reach other instances.",
+   "check": "from nicegui.client import Client\nfrom nicegui.element import Element\nfrom nicegui.page import page\n\n\nclass Card(Element, default_classes='base', default_props='flat', default_style='color: red'):\n    pass\n\n\ndef test_defaults_are_copied_per_instance():\n    client = Client(page('/'))\n    with client:\n        first = Card()\n        first.classes('extra').props('dense').style('width: 1px')\n        second = Card()\n    assert list(second.classes) == ['base']\n    assert dict(second.props) == {'flat': True}\n    assert dict(second.style) == {'color': 'red'}\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 11,
+   "at first": "passed",
+   "function": "BindableProperty.__get__",
+   "situation": "The property is read on an instance that has never been assigned a value.",
+   "outcome": "AttributeError is raised, so hasattr is False and lazy bindings treat the value as missing.",
+   "check": "import pytest\n\nfrom nicegui import binding\n\n\ndef test_unset_property_raises_attribute_error():\n    class Model:\n        value = binding.BindableProperty()\n\n    model = Model()\n    with pytest.raises(AttributeError):\n        _ = model.value\n    assert not hasattr(model, 'value')\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 12,
+   "at first": "passed",
+   "function": "BindableProperty.__get__",
+   "situation": "A mutable value is read from an instance after being assigned.",
+   "outcome": "The very object that was assigned is returned, not a copy, separately for each instance.",
+   "check": "from nicegui import binding\n\n\ndef test_returns_the_stored_object_per_instance():\n    class Model:\n        value = binding.BindableProperty()\n\n    first, second = Model(), Model()\n    a, b = [1], [2]\n    first.value = a\n    second.value = b\n    assert first.value is a\n    assert second.value is b\n    a.append(3)\n    assert first.value == [1, 3]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 13,
+   "at first": "passed",
+   "function": "BindableProperty.__get__",
+   "situation": "The property is accessed on the class instead of an instance.",
+   "outcome": "AttributeError is raised; the descriptor object is not returned.",
+   "check": "import pytest\n\nfrom nicegui import binding\n\n\ndef test_class_access_raises():\n    class Model:\n        value = binding.BindableProperty()\n\n    with pytest.raises(AttributeError):\n        _ = Model.value\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 14,
+   "at first": "failed",
+   "function": "Outbox.__init__",
+   "situation": "An outbox is created while the NiceGUI event loop is not running.",
+   "outcome": "Construction succeeds, and the send loop is deferred to a startup handler that creates a task named 'outbox loop <client id>'.",
+   "check": "import asyncio\n\nfrom nicegui import core\nfrom nicegui.outbox import Outbox\n\n\nclass FakeClient:\n    id = 'abc'\n    has_socket_connection = False\n\n\ndef test_loop_is_deferred_until_startup():\n    client = FakeClient()\n    core.loop = None\n    before = len(core.app._startup_handlers)\n    outbox = Outbox(client)\n    handlers = core.app._startup_handlers[before:]\n\n    async def main():\n        core.loop = asyncio.get_running_loop()\n        for handler in handlers:\n            handler()\n        names = [task.get_name() for task in asyncio.all_tasks()]\n        outbox.stop()\n        for task in asyncio.all_tasks():\n            if task is not asyncio.current_task():\n                task.cancel()\n        return names\n\n    try:\n        assert 'outbox loop abc' in asyncio.run(main())\n    finally:\n        core.loop = None\n",
+   "why_no_check": "",
+   "decision": "check mended",
+   "as first written": {
+    "situation": "An outbox is created while the NiceGUI event loop is not running.",
+    "outcome": "Construction succeeds, and the send loop is deferred to a startup handler that creates a task named 'outbox loop <client id>'.",
+    "check": "import asyncio\nfrom types import SimpleNamespace\n\nfrom nicegui import core\nfrom nicegui.outbox import Outbox\n\n\ndef test_loop_is_deferred_until_startup():\n    client = SimpleNamespace(id='abc', has_socket_connection=False)\n    core.loop = None\n    before = len(core.app._startup_handlers)\n    outbox = Outbox(client)\n    handlers = core.app._startup_handlers[before:]\n\n    async def main():\n        core.loop = asyncio.get_running_loop()\n        for handler in handlers:\n            handler()\n        names = [task.get_name() for task in asyncio.all_tasks()]\n        outbox.stop()\n        for task in asyncio.all_tasks():\n            if task is not asyncio.current_task():\n                task.cancel()\n        return names\n\n    try:\n        assert 'outbox loop abc' in asyncio.run(main())\n    finally:\n        core.loop = None\n"
+   },
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 15,
+   "at first": "failed",
+   "function": "Outbox.__init__",
+   "situation": "An outbox is created while the NiceGUI event loop is running.",
+   "outcome": "The send loop task, named 'outbox loop <client id>', is created right away.",
+   "check": "import asyncio\n\nfrom nicegui import core\nfrom nicegui.outbox import Outbox\n\n\nclass FakeClient:\n    id = 'xyz'\n    has_socket_connection = False\n\n\ndef test_loop_task_is_created_immediately():\n    client = FakeClient()\n\n    async def main():\n        core.loop = asyncio.get_running_loop()\n        outbox = Outbox(client)\n        tasks = [task for task in asyncio.all_tasks() if task.get_name() == 'outbox loop xyz']\n        outbox.stop()\n        for task in tasks:\n            task.cancel()\n        return len(tasks)\n\n    try:\n        assert asyncio.run(main()) == 1\n    finally:\n        core.loop = None\n",
+   "why_no_check": "",
+   "decision": "check mended",
+   "as first written": {
+    "situation": "An outbox is created while the NiceGUI event loop is running.",
+    "outcome": "The send loop task, named 'outbox loop <client id>', is created right away.",
+    "check": "import asyncio\nfrom types import SimpleNamespace\n\nfrom nicegui import core\nfrom nicegui.outbox import Outbox\n\n\ndef test_loop_task_is_created_immediately():\n    client = SimpleNamespace(id='xyz', has_socket_connection=False)\n\n    async def main():\n        core.loop = asyncio.get_running_loop()\n        outbox = Outbox(client)\n        tasks = [task for task in asyncio.all_tasks() if task.get_name() == 'outbox loop xyz']\n        outbox.stop()\n        for task in tasks:\n            task.cancel()\n        return len(tasks)\n\n    try:\n        assert asyncio.run(main()) == 1\n    finally:\n        core.loop = None\n"
+   },
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 16,
+   "at first": "failed",
+   "function": "Outbox.__init__",
+   "situation": "A message is enqueued after construction but before the send loop has started.",
+   "outcome": "The message is kept and sent to its target once the loop runs and the client is connected.",
+   "check": "import asyncio\nfrom types import SimpleNamespace\n\nfrom nicegui import core\nfrom nicegui.outbox import Outbox\n\n\nclass FakeClient:\n    id = 'abc'\n    has_socket_connection = True\n    page = SimpleNamespace(resolve_reconnect_timeout=lambda: 3.0)\n\n    def check_existence(self):\n        pass\n\n\ndef test_early_message_is_sent_later():\n    client = FakeClient()\n    sent = []\n\n    async def emit(message_type, data, room=None):\n        sent.append((message_type, data['text'], room))\n\n    core.loop = None\n    core.air = None\n    core.sio.emit = emit\n    core.app.config.message_history_length = 10\n    before = len(core.app._startup_handlers)\n    outbox = Outbox(client)\n    handlers = core.app._startup_handlers[before:]\n    outbox.enqueue_message('notify', {'text': 'hi'}, 'target')\n\n    async def main():\n        core.loop = asyncio.get_running_loop()\n        for handler in handlers:\n            handler()\n        for _ in range(100):\n            if sent:\n                break\n            await asyncio.sleep(0.01)\n        outbox.stop()\n        await asyncio.sleep(0.01)\n\n    try:\n        asyncio.run(main())\n    finally:\n        core.loop = None\n    assert sent == [('notify', 'hi', 'target')]\n",
+   "why_no_check": "",
+   "decision": "check mended",
+   "as first written": {
+    "situation": "A message is enqueued after construction but before the send loop has started.",
+    "outcome": "The message is kept and sent to its target once the loop runs and the client is connected.",
+    "check": "import asyncio\nfrom types import SimpleNamespace\n\nfrom nicegui import core\nfrom nicegui.outbox import Outbox\n\n\ndef test_early_message_is_sent_later():\n    client = SimpleNamespace(\n        id='abc',\n        has_socket_connection=True,\n        check_existence=lambda: None,\n        page=SimpleNamespace(resolve_reconnect_timeout=lambda: 3.0),\n    )\n    sent = []\n\n    async def emit(message_type, data, room=None):\n        sent.append((message_type, data['text'], room))\n\n    core.loop = None\n    core.air = None\n    core.sio.emit = emit\n    core.app.config.message_history_length = 10\n    before = len(core.app._startup_handlers)\n    outbox = Outbox(client)\n    handlers = core.app._startup_handlers[before:]\n    outbox.enqueue_message('notify', {'text': 'hi'}, 'target')\n\n    async def main():\n        core.loop = asyncio.get_running_loop()\n        for handler in handlers:\n            handler()\n        for _ in range(100):\n            if sent:\n                break\n            await asyncio.sleep(0.01)\n        outbox.stop()\n        await asyncio.sleep(0.01)\n\n    try:\n        asyncio.run(main())\n    finally:\n        core.loop = None\n    assert sent == [('notify', 'hi', 'target')]\n"
+   },
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 17,
+   "at first": "passed",
+   "function": "Outbox.__init__",
+   "situation": "Nothing else refers to the client any more while its outbox is still alive.",
+   "outcome": "The outbox does not keep the client alive, and reading outbox.client raises RuntimeError.",
+   "check": "import gc\nimport weakref\n\nimport pytest\n\nfrom nicegui import core\nfrom nicegui.outbox import Outbox\n\n\nclass FakeClient:\n    id = 'abc'\n\n\ndef test_client_is_only_weakly_referenced():\n    core.loop = None\n    client = FakeClient()\n    outbox = Outbox(client)\n    assert outbox.client is client\n    ref = weakref.ref(client)\n    del client\n    gc.collect()\n    assert ref() is None\n    with pytest.raises(RuntimeError):\n        _ = outbox.client\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 18,
+   "at first": "failed",
+   "function": "Outbox.__init__",
+   "situation": "A freshly created outbox.",
+   "outcome": "It has no pending updates, messages or history, and its next message id is 0, which the page response hands to the browser.",
+   "check": "from nicegui import core\nfrom nicegui.outbox import Outbox\n\n\nclass FakeClient:\n    id = 'abc'\n\n\ndef test_new_outbox_is_empty():\n    core.loop = None\n    client = FakeClient()\n    outbox = Outbox(client)\n    assert len(outbox.updates) == 0\n    assert len(outbox.messages) == 0\n    assert len(outbox.message_history) == 0\n    assert outbox.next_message_id == 0\n",
+   "why_no_check": "",
+   "decision": "check mended",
+   "as first written": {
+    "situation": "A freshly created outbox.",
+    "outcome": "It has no pending updates, messages or history, and its next message id is 0, which the page response hands to the browser.",
+    "check": "from types import SimpleNamespace\n\nfrom nicegui import core\nfrom nicegui.outbox import Outbox\n\n\ndef test_new_outbox_is_empty():\n    core.loop = None\n    client = SimpleNamespace(id='abc')\n    outbox = Outbox(client)\n    assert len(outbox.updates) == 0\n    assert len(outbox.messages) == 0\n    assert len(outbox.message_history) == 0\n    assert outbox.next_message_id == 0\n"
+   },
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  }
+ ],
+ "dollars": 0.47924089999999997
+}

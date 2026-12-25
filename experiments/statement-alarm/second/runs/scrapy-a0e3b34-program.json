@@ -1,0 +1,16 @@
+{
+ "case": "scrapy-a0e3b34",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "Downloader.fetch",
+     "situation": "A fetch is in progress and RESPONSE_ROUGH_SIZE reaches RESPONSE_MAX_ACTIVE_SIZE",
+     "before": "needs_backout() is already True as soon as fetch() returns its Deferred, although no response has arrived yet.",
+     "after": "This no longer holds: RuntimeError: Crawler.engine is not set yet. It is set when the crawl starts, so it can only be used from then on, e.g. from the spider_opened signal handler onwards."
+    }
+   ]
+  }
+ }
+}

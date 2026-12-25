@@ -1,0 +1,511 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 23,
+  "duration_ms": 86144,
+  "duration_api_ms": 85995,
+  "total_cost_usd": 0.47941199999999995,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 73953,
+   "cache_read_input_tokens": 295220,
+   "output_tokens": 15405,
+   "output_tokens_details": {
+    "thinking_tokens": 3715
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 73953,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8312,
+     "cache_read_input_tokens": 78225,
+     "cache_creation_input_tokens": 720,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 720
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Provider.get_tool_by_hash\",\"situation\":\"A tool registered under tool_name has meta.fastmcp.tool_hash equal to tool_hash.\",\"outcome\":\"It is returned only if meta.ui.visibility contains \\\"app\\\". A model-only tool, or a hash that does not match, gives None.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.tools.base import Tool\\n\\n\\ndef test_app_visibility_and_hash_required():\\n    def fn() -> str:\\n        return \\\"x\\\"\\n\\n    provider = LocalProvider()\\n    for name, visibility in ((\\\"app_tool\\\", [\\\"app\\\"]), (\\\"model_tool\\\", [\\\"model\\\"])):\\n        meta = {\\\"fastmcp\\\": {\\\"tool_hash\\\": \\\"abc\\\"}, \\\"ui\\\": {\\\"visibility\\\": visibility}}\\n        provider.add_tool(Tool.from_function(fn, name=name, meta=meta))\\n\\n    async def run():\\n        found = await provider.get_tool_by_hash(\\\"abc\\\", \\\"app_tool\\\")\\n        assert found is not None and found.name == \\\"app_tool\\\"\\n        assert await provider.get_tool_by_hash(\\\"abc\\\", \\\"model_tool\\\") is None\\n        assert await provider.get_tool_by_hash(\\\"other\\\", \\\"app_tool\\\") is None\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tool_by_hash\",\"situation\":\"The provider has a transform that renames its tools, such as a Namespace.\",\"outcome\":\"The lookup still uses the registered name and returns the untransformed tool. The transformed name finds nothing.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.server.transforms import Namespace\\nfrom fastmcp.tools.base import Tool\\n\\n\\ndef test_hash_lookup_ignores_renaming():\\n    def fn() -> str:\\n        return \\\"x\\\"\\n\\n    provider = LocalProvider()\\n    meta = {\\\"fastmcp\\\": {\\\"tool_hash\\\": \\\"abc\\\"}, \\\"ui\\\": {\\\"visibility\\\": [\\\"app\\\"]}}\\n    provider.add_tool(Tool.from_function(fn, name=\\\"save\\\", meta=meta))\\n    provider.add_transform(Namespace(\\\"crm\\\"))\\n\\n    async def run():\\n        found = await provider.get_tool_by_hash(\\\"abc\\\", \\\"save\\\")\\n        assert found is not None and found.name == \\\"save\\\"\\n        assert await provider.get_tool_by_hash(\\\"abc\\\", \\\"crm_save\\\") is None\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tool_by_hash\",\"situation\":\"The matching app-visible tool has been disabled on the provider.\",\"outcome\":\"It is still returned, without a disabled mark, because visibility transforms are skipped.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.server.transforms.visibility import is_enabled\\nfrom fastmcp.tools.base import Tool\\n\\n\\ndef test_hash_lookup_returns_disabled_tool():\\n    def fn() -> str:\\n        return \\\"x\\\"\\n\\n    provider = LocalProvider()\\n    meta = {\\\"fastmcp\\\": {\\\"tool_hash\\\": \\\"abc\\\"}, \\\"ui\\\": {\\\"visibility\\\": [\\\"app\\\"]}}\\n    provider.add_tool(Tool.from_function(fn, name=\\\"save\\\", meta=meta))\\n    provider.disable(names={\\\"save\\\"})\\n\\n    async def run():\\n        found = await provider.get_tool_by_hash(\\\"abc\\\", \\\"save\\\")\\n        assert found is not None\\n        assert is_enabled(found)\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tool_by_hash\",\"situation\":\"Several versions share tool_name, and only an older one is app-visible with the matching hash.\",\"outcome\":\"None is returned, because only the highest version is examined.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.tools.base import Tool\\n\\n\\ndef test_only_highest_version_is_examined():\\n    def fn() -> str:\\n        return \\\"x\\\"\\n\\n    provider = LocalProvider()\\n    for version, visibility in ((\\\"1.0\\\", [\\\"app\\\"]), (\\\"2.0\\\", [\\\"model\\\"])):\\n        meta = {\\\"fastmcp\\\": {\\\"tool_hash\\\": \\\"abc\\\"}, \\\"ui\\\": {\\\"visibility\\\": visibility}}\\n        provider.add_tool(\\n            Tool.from_function(fn, name=\\\"save\\\", version=version, meta=meta)\\n        )\\n\\n    async def run():\\n        assert await provider.get_tool_by_hash(\\\"abc\\\", \\\"save\\\") is None\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCP.call_tool\",\"situation\":\"An app-visible tool is disabled on the server and then called by its hashed name, <hash>_<name>.\",\"outcome\":\"Calling the display name raises NotFoundError, but calling the hashed name still runs the tool. Disabling does not block the hashed path.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom fastmcp import FastMCP, FastMCPApp\\nfrom fastmcp.exceptions import NotFoundError\\nfrom fastmcp.server.providers.addressing import hashed_backend_name\\n\\n\\ndef test_disabled_app_tool_runs_by_hashed_name():\\n    app = FastMCPApp(\\\"contacts\\\")\\n\\n    @app.tool()\\n    def save() -> str:\\n        return \\\"saved\\\"\\n\\n    server = FastMCP(\\\"s\\\")\\n    server.add_provider(app)\\n    server.disable(names={\\\"save\\\"})\\n\\n    async def run():\\n        with pytest.raises(NotFoundError):\\n            await server.call_tool(\\\"save\\\")\\n        result = await server.call_tool(hashed_backend_name(\\\"contacts\\\", \\\"save\\\"))\\n        assert result.content[0].text == \\\"saved\\\"\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCP.call_tool\",\"situation\":\"The tool's auth check denies the caller on a non-stdio transport, whether it is called by display name or hashed name.\",\"outcome\":\"NotFoundError is raised and the tool body does not run.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom fastmcp import FastMCP, FastMCPApp\\nfrom fastmcp.exceptions import NotFoundError\\nfrom fastmcp.server.providers.addressing import hashed_backend_name\\n\\n\\ndef test_denied_tool_is_unknown_on_both_paths():\\n    ran = []\\n    app = FastMCPApp(\\\"contacts\\\")\\n\\n    @app.tool(auth=lambda ctx: False)\\n    def save() -> str:\\n        ran.append(1)\\n        return \\\"saved\\\"\\n\\n    server = FastMCP(\\\"s\\\")\\n    server.add_provider(app)\\n\\n    async def run():\\n        for name in (\\\"save\\\", hashed_backend_name(\\\"contacts\\\", \\\"save\\\")):\\n            with pytest.raises(NotFoundError):\\n                await server.call_tool(name)\\n\\n    asyncio.run(run())\\n    assert ran == []\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCP.call_tool\",\"situation\":\"The tool body raises an ordinary exception (not a FastMCPError, validation error, MCPError, timeout or rate limit).\",\"outcome\":\"ToolError is raised with the original as __cause__. Its message includes the original text unless mask_error_details is on.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.exceptions import ToolError\\n\\n\\ndef test_errors_are_wrapped_and_optionally_masked():\\n    async def run(mask):\\n        server = FastMCP(\\\"s\\\", mask_error_details=mask)\\n\\n        @server.tool\\n        def boom() -> str:\\n            raise ValueError(\\\"secret-detail\\\")\\n\\n        with pytest.raises(ToolError) as info:\\n            await server.call_tool(\\\"boom\\\")\\n        assert isinstance(info.value.__cause__, ValueError)\\n        assert (\\\"secret-detail\\\" in str(info.value)) is (not mask)\\n\\n    asyncio.run(run(False))\\n    asyncio.run(run(True))\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCP.call_tool\",\"situation\":\"Middleware passes call_next a context whose message names a different tool or carries different arguments.\",\"outcome\":\"The tool and arguments in that message are the ones executed, not those originally passed in.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.middleware import Middleware\\n\\n\\ndef test_middleware_can_redirect_a_call():\\n    class Redirect(Middleware):\\n        async def on_call_tool(self, context, call_next):\\n            message = context.message.model_copy(\\n                update={\\\"name\\\": \\\"second\\\", \\\"arguments\\\": {\\\"value\\\": \\\"new\\\"}}\\n            )\\n            return await call_next(context.copy(message=message))\\n\\n    server = FastMCP(\\\"s\\\")\\n\\n    @server.tool\\n    def first(value: str) -> str:\\n        return f\\\"first {value}\\\"\\n\\n    @server.tool\\n    def second(value: str) -> str:\\n        return f\\\"second {value}\\\"\\n\\n    server.add_middleware(Redirect())\\n\\n    async def run():\\n        result = await server.call_tool(\\\"first\\\", {\\\"value\\\": \\\"old\\\"})\\n        assert result.content[0].text == \\\"second new\\\"\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCP.call_tool\",\"situation\":\"A tool is registered under a literal name that is also the hashed name of an app tool.\",\"outcome\":\"The literal display name wins. The hashed lookup is used only when normal resolution finds nothing.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP, FastMCPApp\\nfrom fastmcp.server.providers.addressing import hashed_backend_name\\nfrom fastmcp.tools.base import Tool\\n\\n\\ndef test_display_name_takes_precedence():\\n    app = FastMCPApp(\\\"contacts\\\")\\n\\n    @app.tool()\\n    def save() -> str:\\n        return \\\"app\\\"\\n\\n    def literal() -> str:\\n        return \\\"literal\\\"\\n\\n    name = hashed_backend_name(\\\"contacts\\\", \\\"save\\\")\\n    server = FastMCP(\\\"s\\\")\\n    server.add_provider(app)\\n    server.add_tool(Tool.from_function(literal, name=name))\\n\\n    async def run():\\n        result = await server.call_tool(name)\\n        assert result.content[0].text == \\\"literal\\\"\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"ProxyProvider.get_tool_by_hash\",\"situation\":\"The backend advertises an app tool under a namespaced name such as crm_save.\",\"outcome\":\"It is found by its identity hash and returned under the advertised name. tool_name plays no part in matching.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP, FastMCPApp\\nfrom fastmcp.server.providers.addressing import hash_tool\\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\\n\\n\\ndef test_proxy_matches_identity_not_name():\\n    app = FastMCPApp(\\\"contacts\\\")\\n\\n    @app.tool()\\n    def save() -> str:\\n        return \\\"saved\\\"\\n\\n    backend = FastMCP(\\\"b\\\")\\n    backend.add_provider(app, namespace=\\\"crm\\\")\\n    provider = ProxyProvider(lambda: ProxyClient(backend))\\n\\n    async def run():\\n        digest = hash_tool(\\\"contacts\\\", \\\"save\\\")\\n        for requested in (\\\"save\\\", \\\"unrelated\\\"):\\n            tool = await provider.get_tool_by_hash(digest, requested)\\n            assert tool is not None and tool.name == \\\"crm_save\\\"\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"ProxyProvider.get_tool_by_hash\",\"situation\":\"The backend lists two differently named app tools with the same identity, as when one app is mounted twice.\",\"outcome\":\"ToolError saying the app is composed more than once is raised. Neither tool is picked.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom fastmcp import FastMCP, FastMCPApp\\nfrom fastmcp.exceptions import ToolError\\nfrom fastmcp.server.providers.addressing import hash_tool\\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\\n\\n\\ndef test_proxy_refuses_duplicated_identity():\\n    backend = FastMCP(\\\"b\\\")\\n    for namespace in (\\\"a\\\", \\\"c\\\"):\\n        app = FastMCPApp(\\\"contacts\\\")\\n\\n        @app.tool()\\n        def save() -> str:\\n            return \\\"saved\\\"\\n\\n        backend.add_provider(app, namespace=namespace)\\n    provider = ProxyProvider(lambda: ProxyClient(backend))\\n\\n    async def run():\\n        with pytest.raises(ToolError, match=\\\"composed more than once\\\"):\\n            await provider.get_tool_by_hash(hash_tool(\\\"contacts\\\", \\\"save\\\"), \\\"save\\\")\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"ProxyProvider.get_tool_by_hash\",\"situation\":\"The backend's matching tool is visible to the model only, such as an app's UI entry point.\",\"outcome\":\"None is returned even though the hash matches.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP, FastMCPApp\\nfrom fastmcp.server.providers.addressing import hash_tool\\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\\n\\n\\ndef test_proxy_requires_app_visibility():\\n    app = FastMCPApp(\\\"contacts\\\")\\n\\n    @app.ui()\\n    def form() -> str:\\n        return \\\"form\\\"\\n\\n    backend = FastMCP(\\\"b\\\")\\n    backend.add_provider(app)\\n    provider = ProxyProvider(lambda: ProxyClient(backend))\\n\\n    async def run():\\n        assert await provider.get_tool(\\\"form\\\") is not None\\n        digest = hash_tool(\\\"contacts\\\", \\\"form\\\")\\n        assert await provider.get_tool_by_hash(digest, \\\"form\\\") is None\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"ProxyProvider.get_tool_by_hash\",\"situation\":\"A tool is added to the backend after the listing was cached and the cache_ttl has not expired.\",\"outcome\":\"The lookup answers from the cache and returns None for the new tool. With cache_ttl=0 it lists again and finds it.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP, FastMCPApp\\nfrom fastmcp.server.providers.addressing import hash_tool\\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\\n\\n\\ndef test_proxy_hash_lookup_uses_cache():\\n    app = FastMCPApp(\\\"contacts\\\")\\n    backend = FastMCP(\\\"b\\\")\\n    backend.add_provider(app)\\n    cached = ProxyProvider(lambda: ProxyClient(backend))\\n    uncached = ProxyProvider(lambda: ProxyClient(backend), cache_ttl=0)\\n    digest = hash_tool(\\\"contacts\\\", \\\"save\\\")\\n\\n    async def run():\\n        assert await cached.get_tool_by_hash(digest, \\\"save\\\") is None\\n\\n        @app.tool()\\n        def save() -> str:\\n            return \\\"saved\\\"\\n\\n        assert await cached.get_tool_by_hash(digest, \\\"save\\\") is None\\n        assert await uncached.get_tool_by_hash(digest, \\\"save\\\") is not None\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"ProxyProvider.get_tool_by_hash\",\"situation\":\"The cache is empty or stale and connecting to the backend fails with a transport error.\",\"outcome\":\"MCPError is raised, not None and not the raw transport exception.\",\"check\":\"import asyncio\\n\\nimport pytest\\nfrom mcp.shared.exceptions import MCPError\\n\\nfrom fastmcp.server.providers.proxy import ProxyProvider\\n\\n\\ndef test_unreachable_backend_raises_mcp_error():\\n    def factory():\\n        raise TimeoutError(\\\"unreachable\\\")\\n\\n    provider = ProxyProvider(factory)\\n\\n    async def run():\\n        with pytest.raises(MCPError):\\n            await provider.get_tool_by_hash(\\\"abc\\\", \\\"save\\\")\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"_tool_identity\",\"situation\":\"meta.fastmcp.tool_hash is a string, whatever the tool's ui visibility.\",\"outcome\":\"That string is returned, so model-only tools have an identity too.\",\"check\":\"from fastmcp.server.server import _tool_identity\\nfrom fastmcp.tools.base import Tool\\n\\n\\ndef test_identity_does_not_depend_on_visibility():\\n    def fn() -> str:\\n        return \\\"x\\\"\\n\\n    for visibility in ([\\\"app\\\"], [\\\"model\\\"], []):\\n        meta = {\\\"fastmcp\\\": {\\\"tool_hash\\\": \\\"abc\\\"}, \\\"ui\\\": {\\\"visibility\\\": visibility}}\\n        assert _tool_identity(Tool.from_function(fn, meta=meta)) == \\\"abc\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"_tool_identity\",\"situation\":\"meta is absent or empty, meta.fastmcp is missing or not a dict, or tool_hash is missing or not a string.\",\"outcome\":\"None is returned and nothing is raised, so foreign or malformed meta from a remote tool is tolerated.\",\"check\":\"from fastmcp.server.server import _tool_identity\\nfrom fastmcp.tools.base import Tool\\n\\n\\ndef test_malformed_meta_has_no_identity():\\n    def fn() -> str:\\n        return \\\"x\\\"\\n\\n    base = Tool.from_function(fn)\\n    cases = [\\n        None,\\n        {},\\n        {\\\"other\\\": 1},\\n        {\\\"fastmcp\\\": None},\\n        {\\\"fastmcp\\\": \\\"abc\\\"},\\n        {\\\"fastmcp\\\": {}},\\n        {\\\"fastmcp\\\": {\\\"tool_hash\\\": 123}},\\n    ]\\n    for meta in cases:\\n        assert _tool_identity(base.model_copy(update={\\\"meta\\\": meta})) is None\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tool\",\"situation\":\"The provider has several transforms that rename tools.\",\"outcome\":\"The tool is found only by its fully transformed name, with the first-added transform innermost, and is returned under that name.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.server.transforms import Namespace\\nfrom fastmcp.tools.base import Tool\\n\\n\\ndef test_transforms_apply_in_order():\\n    def fn() -> str:\\n        return \\\"x\\\"\\n\\n    provider = LocalProvider()\\n    provider.add_tool(Tool.from_function(fn, name=\\\"x\\\"))\\n    provider.add_transform(Namespace(\\\"a\\\"))\\n    provider.add_transform(Namespace(\\\"b\\\"))\\n\\n    async def run():\\n        tool = await provider.get_tool(\\\"b_a_x\\\")\\n        assert tool is not None and tool.name == \\\"b_a_x\\\"\\n        for name in (\\\"x\\\", \\\"a_x\\\", \\\"a_b_x\\\"):\\n            assert await provider.get_tool(name) is None\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tool\",\"situation\":\"The named tool is disabled on the provider.\",\"outcome\":\"The tool is still returned, marked disabled. Filtering it out is left to the server.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.server.transforms.visibility import is_enabled\\nfrom fastmcp.tools.base import Tool\\n\\n\\ndef test_disabled_tool_is_returned_marked():\\n    def fn() -> str:\\n        return \\\"x\\\"\\n\\n    provider = LocalProvider()\\n    provider.add_tool(Tool.from_function(fn, name=\\\"x\\\"))\\n    provider.disable(names={\\\"x\\\"})\\n\\n    async def run():\\n        tool = await provider.get_tool(\\\"x\\\")\\n        assert tool is not None\\n        assert not is_enabled(tool)\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tool\",\"situation\":\"Several versions of a tool exist and a version filter is or is not given.\",\"outcome\":\"Without a filter the highest version is returned. With one, the highest matching version is returned, or None if none matches.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.tools.base import Tool\\nfrom fastmcp.utilities.versions import VersionSpec\\n\\n\\ndef test_version_selection():\\n    def fn() -> str:\\n        return \\\"x\\\"\\n\\n    provider = LocalProvider()\\n    for version in (\\\"2.0\\\", \\\"3.0\\\", \\\"1.0\\\"):\\n        provider.add_tool(Tool.from_function(fn, name=\\\"x\\\", version=version))\\n\\n    async def run():\\n        assert (await provider.get_tool(\\\"x\\\")).version == \\\"3.0\\\"\\n        older = await provider.get_tool(\\\"x\\\", VersionSpec(lt=\\\"3.0\\\"))\\n        assert older.version == \\\"2.0\\\"\\n        assert await provider.get_tool(\\\"x\\\", VersionSpec(eq=\\\"9.0\\\")) is None\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tool\",\"situation\":\"The provider's _get_tool raises an exception.\",\"outcome\":\"The exception reaches the caller unchanged and is not turned into None.\",\"check\":\"import asyncio\\n\\nimport pytest\\n\\nfrom fastmcp.server.providers import Provider\\n\\n\\ndef test_lookup_errors_propagate():\\n    error = ValueError(\\\"db down\\\")\\n\\n    class Broken(Provider):\\n        async def _get_tool(self, name, version=None):\\n            raise error\\n\\n    async def run():\\n        with pytest.raises(ValueError) as info:\\n            await Broken().get_tool(\\\"x\\\")\\n        assert info.value is error\\n\\n    asyncio.run(run())\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Provider.get_tool_by_hash",
+     "situation": "A tool registered under tool_name has meta.fastmcp.tool_hash equal to tool_hash.",
+     "outcome": "It is returned only if meta.ui.visibility contains \"app\". A model-only tool, or a hash that does not match, gives None.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\ndef test_app_visibility_and_hash_required():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    for name, visibility in ((\"app_tool\", [\"app\"]), (\"model_tool\", [\"model\"])):\n        meta = {\"fastmcp\": {\"tool_hash\": \"abc\"}, \"ui\": {\"visibility\": visibility}}\n        provider.add_tool(Tool.from_function(fn, name=name, meta=meta))\n\n    async def run():\n        found = await provider.get_tool_by_hash(\"abc\", \"app_tool\")\n        assert found is not None and found.name == \"app_tool\"\n        assert await provider.get_tool_by_hash(\"abc\", \"model_tool\") is None\n        assert await provider.get_tool_by_hash(\"other\", \"app_tool\") is None\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tool_by_hash",
+     "situation": "The provider has a transform that renames its tools, such as a Namespace.",
+     "outcome": "The lookup still uses the registered name and returns the untransformed tool. The transformed name finds nothing.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\ndef test_hash_lookup_ignores_renaming():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    meta = {\"fastmcp\": {\"tool_hash\": \"abc\"}, \"ui\": {\"visibility\": [\"app\"]}}\n    provider.add_tool(Tool.from_function(fn, name=\"save\", meta=meta))\n    provider.add_transform(Namespace(\"crm\"))\n\n    async def run():\n        found = await provider.get_tool_by_hash(\"abc\", \"save\")\n        assert found is not None and found.name == \"save\"\n        assert await provider.get_tool_by_hash(\"abc\", \"crm_save\") is None\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tool_by_hash",
+     "situation": "The matching app-visible tool has been disabled on the provider.",
+     "outcome": "It is still returned, without a disabled mark, because visibility transforms are skipped.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms.visibility import is_enabled\nfrom fastmcp.tools.base import Tool\n\n\ndef test_hash_lookup_returns_disabled_tool():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    meta = {\"fastmcp\": {\"tool_hash\": \"abc\"}, \"ui\": {\"visibility\": [\"app\"]}}\n    provider.add_tool(Tool.from_function(fn, name=\"save\", meta=meta))\n    provider.disable(names={\"save\"})\n\n    async def run():\n        found = await provider.get_tool_by_hash(\"abc\", \"save\")\n        assert found is not None\n        assert is_enabled(found)\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tool_by_hash",
+     "situation": "Several versions share tool_name, and only an older one is app-visible with the matching hash.",
+     "outcome": "None is returned, because only the highest version is examined.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\ndef test_only_highest_version_is_examined():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    for version, visibility in ((\"1.0\", [\"app\"]), (\"2.0\", [\"model\"])):\n        meta = {\"fastmcp\": {\"tool_hash\": \"abc\"}, \"ui\": {\"visibility\": visibility}}\n        provider.add_tool(\n            Tool.from_function(fn, name=\"save\", version=version, meta=meta)\n        )\n\n    async def run():\n        assert await provider.get_tool_by_hash(\"abc\", \"save\") is None\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCP.call_tool",
+     "situation": "An app-visible tool is disabled on the server and then called by its hashed name, <hash>_<name>.",
+     "outcome": "Calling the display name raises NotFoundError, but calling the hashed name still runs the tool. Disabling does not block the hashed path.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.exceptions import NotFoundError\nfrom fastmcp.server.providers.addressing import hashed_backend_name\n\n\ndef test_disabled_app_tool_runs_by_hashed_name():\n    app = FastMCPApp(\"contacts\")\n\n    @app.tool()\n    def save() -> str:\n        return \"saved\"\n\n    server = FastMCP(\"s\")\n    server.add_provider(app)\n    server.disable(names={\"save\"})\n\n    async def run():\n        with pytest.raises(NotFoundError):\n            await server.call_tool(\"save\")\n        result = await server.call_tool(hashed_backend_name(\"contacts\", \"save\"))\n        assert result.content[0].text == \"saved\"\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCP.call_tool",
+     "situation": "The tool's auth check denies the caller on a non-stdio transport, whether it is called by display name or hashed name.",
+     "outcome": "NotFoundError is raised and the tool body does not run.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.exceptions import NotFoundError\nfrom fastmcp.server.providers.addressing import hashed_backend_name\n\n\ndef test_denied_tool_is_unknown_on_both_paths():\n    ran = []\n    app = FastMCPApp(\"contacts\")\n\n    @app.tool(auth=lambda ctx: False)\n    def save() -> str:\n        ran.append(1)\n        return \"saved\"\n\n    server = FastMCP(\"s\")\n    server.add_provider(app)\n\n    async def run():\n        for name in (\"save\", hashed_backend_name(\"contacts\", \"save\")):\n            with pytest.raises(NotFoundError):\n                await server.call_tool(name)\n\n    asyncio.run(run())\n    assert ran == []\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCP.call_tool",
+     "situation": "The tool body raises an ordinary exception (not a FastMCPError, validation error, MCPError, timeout or rate limit).",
+     "outcome": "ToolError is raised with the original as __cause__. Its message includes the original text unless mask_error_details is on.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp import FastMCP\nfrom fastmcp.exceptions import ToolError\n\n\ndef test_errors_are_wrapped_and_optionally_masked():\n    async def run(mask):\n        server = FastMCP(\"s\", mask_error_details=mask)\n\n        @server.tool\n        def boom() -> str:\n            raise ValueError(\"secret-detail\")\n\n        with pytest.raises(ToolError) as info:\n            await server.call_tool(\"boom\")\n        assert isinstance(info.value.__cause__, ValueError)\n        assert (\"secret-detail\" in str(info.value)) is (not mask)\n\n    asyncio.run(run(False))\n    asyncio.run(run(True))\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCP.call_tool",
+     "situation": "Middleware passes call_next a context whose message names a different tool or carries different arguments.",
+     "outcome": "The tool and arguments in that message are the ones executed, not those originally passed in.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.middleware import Middleware\n\n\ndef test_middleware_can_redirect_a_call():\n    class Redirect(Middleware):\n        async def on_call_tool(self, context, call_next):\n            message = context.message.model_copy(\n                update={\"name\": \"second\", \"arguments\": {\"value\": \"new\"}}\n            )\n            return await call_next(context.copy(message=message))\n\n    server = FastMCP(\"s\")\n\n    @server.tool\n    def first(value: str) -> str:\n        return f\"first {value}\"\n\n    @server.tool\n    def second(value: str) -> str:\n        return f\"second {value}\"\n\n    server.add_middleware(Redirect())\n\n    async def run():\n        result = await server.call_tool(\"first\", {\"value\": \"old\"})\n        assert result.content[0].text == \"second new\"\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCP.call_tool",
+     "situation": "A tool is registered under a literal name that is also the hashed name of an app tool.",
+     "outcome": "The literal display name wins. The hashed lookup is used only when normal resolution finds nothing.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.server.providers.addressing import hashed_backend_name\nfrom fastmcp.tools.base import Tool\n\n\ndef test_display_name_takes_precedence():\n    app = FastMCPApp(\"contacts\")\n\n    @app.tool()\n    def save() -> str:\n        return \"app\"\n\n    def literal() -> str:\n        return \"literal\"\n\n    name = hashed_backend_name(\"contacts\", \"save\")\n    server = FastMCP(\"s\")\n    server.add_provider(app)\n    server.add_tool(Tool.from_function(literal, name=name))\n\n    async def run():\n        result = await server.call_tool(name)\n        assert result.content[0].text == \"literal\"\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ProxyProvider.get_tool_by_hash",
+     "situation": "The backend advertises an app tool under a namespaced name such as crm_save.",
+     "outcome": "It is found by its identity hash and returned under the advertised name. tool_name plays no part in matching.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.server.providers.addressing import hash_tool\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\n\n\ndef test_proxy_matches_identity_not_name():\n    app = FastMCPApp(\"contacts\")\n\n    @app.tool()\n    def save() -> str:\n        return \"saved\"\n\n    backend = FastMCP(\"b\")\n    backend.add_provider(app, namespace=\"crm\")\n    provider = ProxyProvider(lambda: ProxyClient(backend))\n\n    async def run():\n        digest = hash_tool(\"contacts\", \"save\")\n        for requested in (\"save\", \"unrelated\"):\n            tool = await provider.get_tool_by_hash(digest, requested)\n            assert tool is not None and tool.name == \"crm_save\"\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ProxyProvider.get_tool_by_hash",
+     "situation": "The backend lists two differently named app tools with the same identity, as when one app is mounted twice.",
+     "outcome": "ToolError saying the app is composed more than once is raised. Neither tool is picked.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.exceptions import ToolError\nfrom fastmcp.server.providers.addressing import hash_tool\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\n\n\ndef test_proxy_refuses_duplicated_identity():\n    backend = FastMCP(\"b\")\n    for namespace in (\"a\", \"c\"):\n        app = FastMCPApp(\"contacts\")\n\n        @app.tool()\n        def save() -> str:\n            return \"saved\"\n\n        backend.add_provider(app, namespace=namespace)\n    provider = ProxyProvider(lambda: ProxyClient(backend))\n\n    async def run():\n        with pytest.raises(ToolError, match=\"composed more than once\"):\n            await provider.get_tool_by_hash(hash_tool(\"contacts\", \"save\"), \"save\")\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ProxyProvider.get_tool_by_hash",
+     "situation": "The backend's matching tool is visible to the model only, such as an app's UI entry point.",
+     "outcome": "None is returned even though the hash matches.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.server.providers.addressing import hash_tool\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\n\n\ndef test_proxy_requires_app_visibility():\n    app = FastMCPApp(\"contacts\")\n\n    @app.ui()\n    def form() -> str:\n        return \"form\"\n\n    backend = FastMCP(\"b\")\n    backend.add_provider(app)\n    provider = ProxyProvider(lambda: ProxyClient(backend))\n\n    async def run():\n        assert await provider.get_tool(\"form\") is not None\n        digest = hash_tool(\"contacts\", \"form\")\n        assert await provider.get_tool_by_hash(digest, \"form\") is None\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ProxyProvider.get_tool_by_hash",
+     "situation": "A tool is added to the backend after the listing was cached and the cache_ttl has not expired.",
+     "outcome": "The lookup answers from the cache and returns None for the new tool. With cache_ttl=0 it lists again and finds it.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.server.providers.addressing import hash_tool\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\n\n\ndef test_proxy_hash_lookup_uses_cache():\n    app = FastMCPApp(\"contacts\")\n    backend = FastMCP(\"b\")\n    backend.add_provider(app)\n    cached = ProxyProvider(lambda: ProxyClient(backend))\n    uncached = ProxyProvider(lambda: ProxyClient(backend), cache_ttl=0)\n    digest = hash_tool(\"contacts\", \"save\")\n\n    async def run():\n        assert await cached.get_tool_by_hash(digest, \"save\") is None\n\n        @app.tool()\n        def save() -> str:\n            return \"saved\"\n\n        assert await cached.get_tool_by_hash(digest, \"save\") is None\n        assert await uncached.get_tool_by_hash(digest, \"save\") is not None\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "ProxyProvider.get_tool_by_hash",
+     "situation": "The cache is empty or stale and connecting to the backend fails with a transport error.",
+     "outcome": "MCPError is raised, not None and not the raw transport exception.",
+     "check": "import asyncio\n\nimport pytest\nfrom mcp.shared.exceptions import MCPError\n\nfrom fastmcp.server.providers.proxy import ProxyProvider\n\n\ndef test_unreachable_backend_raises_mcp_error():\n    def factory():\n        raise TimeoutError(\"unreachable\")\n\n    provider = ProxyProvider(factory)\n\n    async def run():\n        with pytest.raises(MCPError):\n            await provider.get_tool_by_hash(\"abc\", \"save\")\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_tool_identity",
+     "situation": "meta.fastmcp.tool_hash is a string, whatever the tool's ui visibility.",
+     "outcome": "That string is returned, so model-only tools have an identity too.",
+     "check": "from fastmcp.server.server import _tool_identity\nfrom fastmcp.tools.base import Tool\n\n\ndef test_identity_does_not_depend_on_visibility():\n    def fn() -> str:\n        return \"x\"\n\n    for visibility in ([\"app\"], [\"model\"], []):\n        meta = {\"fastmcp\": {\"tool_hash\": \"abc\"}, \"ui\": {\"visibility\": visibility}}\n        assert _tool_identity(Tool.from_function(fn, meta=meta)) == \"abc\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_tool_identity",
+     "situation": "meta is absent or empty, meta.fastmcp is missing or not a dict, or tool_hash is missing or not a string.",
+     "outcome": "None is returned and nothing is raised, so foreign or malformed meta from a remote tool is tolerated.",
+     "check": "from fastmcp.server.server import _tool_identity\nfrom fastmcp.tools.base import Tool\n\n\ndef test_malformed_meta_has_no_identity():\n    def fn() -> str:\n        return \"x\"\n\n    base = Tool.from_function(fn)\n    cases = [\n        None,\n        {},\n        {\"other\": 1},\n        {\"fastmcp\": None},\n        {\"fastmcp\": \"abc\"},\n        {\"fastmcp\": {}},\n        {\"fastmcp\": {\"tool_hash\": 123}},\n    ]\n    for meta in cases:\n        assert _tool_identity(base.model_copy(update={\"meta\": meta})) is None\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tool",
+     "situation": "The provider has several transforms that rename tools.",
+     "outcome": "The tool is found only by its fully transformed name, with the first-added transform innermost, and is returned under that name.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\ndef test_transforms_apply_in_order():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    provider.add_tool(Tool.from_function(fn, name=\"x\"))\n    provider.add_transform(Namespace(\"a\"))\n    provider.add_transform(Namespace(\"b\"))\n\n    async def run():\n        tool = await provider.get_tool(\"b_a_x\")\n        assert tool is not None and tool.name == \"b_a_x\"\n        for name in (\"x\", \"a_x\", \"a_b_x\"):\n            assert await provider.get_tool(name) is None\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tool",
+     "situation": "The named tool is disabled on the provider.",
+     "outcome": "The tool is still returned, marked disabled. Filtering it out is left to the server.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms.visibility import is_enabled\nfrom fastmcp.tools.base import Tool\n\n\ndef test_disabled_tool_is_returned_marked():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    provider.add_tool(Tool.from_function(fn, name=\"x\"))\n    provider.disable(names={\"x\"})\n\n    async def run():\n        tool = await provider.get_tool(\"x\")\n        assert tool is not None\n        assert not is_enabled(tool)\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tool",
+     "situation": "Several versions of a tool exist and a version filter is or is not given.",
+     "outcome": "Without a filter the highest version is returned. With one, the highest matching version is returned, or None if none matches.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\nfrom fastmcp.utilities.versions import VersionSpec\n\n\ndef test_version_selection():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    for version in (\"2.0\", \"3.0\", \"1.0\"):\n        provider.add_tool(Tool.from_function(fn, name=\"x\", version=version))\n\n    async def run():\n        assert (await provider.get_tool(\"x\")).version == \"3.0\"\n        older = await provider.get_tool(\"x\", VersionSpec(lt=\"3.0\"))\n        assert older.version == \"2.0\"\n        assert await provider.get_tool(\"x\", VersionSpec(eq=\"9.0\")) is None\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tool",
+     "situation": "The provider's _get_tool raises an exception.",
+     "outcome": "The exception reaches the caller unchanged and is not turned into None.",
+     "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp.server.providers import Provider\n\n\ndef test_lookup_errors_propagate():\n    error = ValueError(\"db down\")\n\n    class Broken(Provider):\n        async def _get_tool(self, name, version=None):\n            raise error\n\n    async def run():\n        with pytest.raises(ValueError) as info:\n            await Broken().get_tool(\"x\")\n        assert info.value is error\n\n    asyncio.run(run())\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "get_tool_by_hash|_tool_identity|def get_tool\\b|def call_tool\\b|hashed_backend|parse_hashed|hash_tool",
+    "path": "<folder>",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/base.py",
+    "offset": 80,
+    "limit": 230
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/server.py",
+    "offset": 240,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/server.py",
+    "offset": 640,
+    "limit": 300
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/server.py",
+    "offset": 1250,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/proxy.py",
+    "offset": 80,
+    "limit": 220
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/proxy.py",
+    "offset": 780,
+    "limit": 230
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/addressing.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/aggregate.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+    "offset": 60,
+    "limit": 440
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/test_fastmcp_app.py",
+    "offset": 455,
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/server/providers/test_prefab_roundtrip.py",
+    "offset": 370,
+    "limit": 380
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/apps/app.py",
+    "offset": 200,
+    "limit": 230
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def get_meta\\b",
+    "path": "<folder>/fastmcp_slim/fastmcp/utilities/components.py",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (payload_has_identities|rewrite_payload_tool_names)",
+    "path": "<folder>/fastmcp_slim/fastmcp/server/providers/prefab_payload.py",
+    "output_mode": "content",
+    "-A": 50
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "async def _get_tool\\b",
+    "path": "<folder>/fastmcp_slim/fastmcp/server/providers",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/__init__.py",
+    "offset": 60,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _version_request_meta|def _dispatch_component_middleware|def _compose_tool_call_interceptors",
+    "path": "<folder>/fastmcp_slim/fastmcp/server",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ProxyProvider|get_tool_by_hash|cache_ttl",
+    "path": "<folder>/tests/server/providers/proxy",
+    "output_mode": "content",
+    "head_limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^(from|import) .*(MCPError|mcp_types)|def (disable|copy)\\b",
+    "path": "<folder>/fastmcp_slim/fastmcp/server",
+    "glob": "{proxy,base,server,middleware}.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/base.py",
+    "offset": 675,
+    "limit": 45
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Provider.get_tool_by_hash",
+      "situation": "A tool registered under tool_name has meta.fastmcp.tool_hash equal to tool_hash.",
+      "outcome": "It is returned only if meta.ui.visibility contains \"app\". A model-only tool, or a hash that does not match, gives None.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\ndef test_app_visibility_and_hash_required():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    for name, visibility in ((\"app_tool\", [\"app\"]), (\"model_tool\", [\"model\"])):\n        meta = {\"fastmcp\": {\"tool_hash\": \"abc\"}, \"ui\": {\"visibility\": visibility}}\n        provider.add_tool(Tool.from_function(fn, name=name, meta=meta))\n\n    async def run():\n        found = await provider.get_tool_by_hash(\"abc\", \"app_tool\")\n        assert found is not None and found.name == \"app_tool\"\n        assert await provider.get_tool_by_hash(\"abc\", \"model_tool\") is None\n        assert await provider.get_tool_by_hash(\"other\", \"app_tool\") is None\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tool_by_hash",
+      "situation": "The provider has a transform that renames its tools, such as a Namespace.",
+      "outcome": "The lookup still uses the registered name and returns the untransformed tool. The transformed name finds nothing.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\ndef test_hash_lookup_ignores_renaming():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    meta = {\"fastmcp\": {\"tool_hash\": \"abc\"}, \"ui\": {\"visibility\": [\"app\"]}}\n    provider.add_tool(Tool.from_function(fn, name=\"save\", meta=meta))\n    provider.add_transform(Namespace(\"crm\"))\n\n    async def run():\n        found = await provider.get_tool_by_hash(\"abc\", \"save\")\n        assert found is not None and found.name == \"save\"\n        assert await provider.get_tool_by_hash(\"abc\", \"crm_save\") is None\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tool_by_hash",
+      "situation": "The matching app-visible tool has been disabled on the provider.",
+      "outcome": "It is still returned, without a disabled mark, because visibility transforms are skipped.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms.visibility import is_enabled\nfrom fastmcp.tools.base import Tool\n\n\ndef test_hash_lookup_returns_disabled_tool():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    meta = {\"fastmcp\": {\"tool_hash\": \"abc\"}, \"ui\": {\"visibility\": [\"app\"]}}\n    provider.add_tool(Tool.from_function(fn, name=\"save\", meta=meta))\n    provider.disable(names={\"save\"})\n\n    async def run():\n        found = await provider.get_tool_by_hash(\"abc\", \"save\")\n        assert found is not None\n        assert is_enabled(found)\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tool_by_hash",
+      "situation": "Several versions share tool_name, and only an older one is app-visible with the matching hash.",
+      "outcome": "None is returned, because only the highest version is examined.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\ndef test_only_highest_version_is_examined():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    for version, visibility in ((\"1.0\", [\"app\"]), (\"2.0\", [\"model\"])):\n        meta = {\"fastmcp\": {\"tool_hash\": \"abc\"}, \"ui\": {\"visibility\": visibility}}\n        provider.add_tool(\n            Tool.from_function(fn, name=\"save\", version=version, meta=meta)\n        )\n\n    async def run():\n        assert await provider.get_tool_by_hash(\"abc\", \"save\") is None\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCP.call_tool",
+      "situation": "An app-visible tool is disabled on the server and then called by its hashed name, <hash>_<name>.",
+      "outcome": "Calling the display name raises NotFoundError, but calling the hashed name still runs the tool. Disabling does not block the hashed path.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.exceptions import NotFoundError\nfrom fastmcp.server.providers.addressing import hashed_backend_name\n\n\ndef test_disabled_app_tool_runs_by_hashed_name():\n    app = FastMCPApp(\"contacts\")\n\n    @app.tool()\n    def save() -> str:\n        return \"saved\"\n\n    server = FastMCP(\"s\")\n    server.add_provider(app)\n    server.disable(names={\"save\"})\n\n    async def run():\n        with pytest.raises(NotFoundError):\n            await server.call_tool(\"save\")\n        result = await server.call_tool(hashed_backend_name(\"contacts\", \"save\"))\n        assert result.content[0].text == \"saved\"\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCP.call_tool",
+      "situation": "The tool's auth check denies the caller on a non-stdio transport, whether it is called by display name or hashed name.",
+      "outcome": "NotFoundError is raised and the tool body does not run.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.exceptions import NotFoundError\nfrom fastmcp.server.providers.addressing import hashed_backend_name\n\n\ndef test_denied_tool_is_unknown_on_both_paths():\n    ran = []\n    app = FastMCPApp(\"contacts\")\n\n    @app.tool(auth=lambda ctx: False)\n    def save() -> str:\n        ran.append(1)\n        return \"saved\"\n\n    server = FastMCP(\"s\")\n    server.add_provider(app)\n\n    async def run():\n        for name in (\"save\", hashed_backend_name(\"contacts\", \"save\")):\n            with pytest.raises(NotFoundError):\n                await server.call_tool(name)\n\n    asyncio.run(run())\n    assert ran == []\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCP.call_tool",
+      "situation": "The tool body raises an ordinary exception (not a FastMCPError, validation error, MCPError, timeout or rate limit).",
+      "outcome": "ToolError is raised with the original as __cause__. Its message includes the original text unless mask_error_details is on.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp import FastMCP\nfrom fastmcp.exceptions import ToolError\n\n\ndef test_errors_are_wrapped_and_optionally_masked():\n    async def run(mask):\n        server = FastMCP(\"s\", mask_error_details=mask)\n\n        @server.tool\n        def boom() -> str:\n            raise ValueError(\"secret-detail\")\n\n        with pytest.raises(ToolError) as info:\n            await server.call_tool(\"boom\")\n        assert isinstance(info.value.__cause__, ValueError)\n        assert (\"secret-detail\" in str(info.value)) is (not mask)\n\n    asyncio.run(run(False))\n    asyncio.run(run(True))\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCP.call_tool",
+      "situation": "Middleware passes call_next a context whose message names a different tool or carries different arguments.",
+      "outcome": "The tool and arguments in that message are the ones executed, not those originally passed in.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.middleware import Middleware\n\n\ndef test_middleware_can_redirect_a_call():\n    class Redirect(Middleware):\n        async def on_call_tool(self, context, call_next):\n            message = context.message.model_copy(\n                update={\"name\": \"second\", \"arguments\": {\"value\": \"new\"}}\n            )\n            return await call_next(context.copy(message=message))\n\n    server = FastMCP(\"s\")\n\n    @server.tool\n    def first(value: str) -> str:\n        return f\"first {value}\"\n\n    @server.tool\n    def second(value: str) -> str:\n        return f\"second {value}\"\n\n    server.add_middleware(Redirect())\n\n    async def run():\n        result = await server.call_tool(\"first\", {\"value\": \"old\"})\n        assert result.content[0].text == \"second new\"\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCP.call_tool",
+      "situation": "A tool is registered under a literal name that is also the hashed name of an app tool.",
+      "outcome": "The literal display name wins. The hashed lookup is used only when normal resolution finds nothing.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.server.providers.addressing import hashed_backend_name\nfrom fastmcp.tools.base import Tool\n\n\ndef test_display_name_takes_precedence():\n    app = FastMCPApp(\"contacts\")\n\n    @app.tool()\n    def save() -> str:\n        return \"app\"\n\n    def literal() -> str:\n        return \"literal\"\n\n    name = hashed_backend_name(\"contacts\", \"save\")\n    server = FastMCP(\"s\")\n    server.add_provider(app)\n    server.add_tool(Tool.from_function(literal, name=name))\n\n    async def run():\n        result = await server.call_tool(name)\n        assert result.content[0].text == \"literal\"\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ProxyProvider.get_tool_by_hash",
+      "situation": "The backend advertises an app tool under a namespaced name such as crm_save.",
+      "outcome": "It is found by its identity hash and returned under the advertised name. tool_name plays no part in matching.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.server.providers.addressing import hash_tool\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\n\n\ndef test_proxy_matches_identity_not_name():\n    app = FastMCPApp(\"contacts\")\n\n    @app.tool()\n    def save() -> str:\n        return \"saved\"\n\n    backend = FastMCP(\"b\")\n    backend.add_provider(app, namespace=\"crm\")\n    provider = ProxyProvider(lambda: ProxyClient(backend))\n\n    async def run():\n        digest = hash_tool(\"contacts\", \"save\")\n        for requested in (\"save\", \"unrelated\"):\n            tool = await provider.get_tool_by_hash(digest, requested)\n            assert tool is not None and tool.name == \"crm_save\"\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ProxyProvider.get_tool_by_hash",
+      "situation": "The backend lists two differently named app tools with the same identity, as when one app is mounted twice.",
+      "outcome": "ToolError saying the app is composed more than once is raised. Neither tool is picked.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.exceptions import ToolError\nfrom fastmcp.server.providers.addressing import hash_tool\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\n\n\ndef test_proxy_refuses_duplicated_identity():\n    backend = FastMCP(\"b\")\n    for namespace in (\"a\", \"c\"):\n        app = FastMCPApp(\"contacts\")\n\n        @app.tool()\n        def save() -> str:\n            return \"saved\"\n\n        backend.add_provider(app, namespace=namespace)\n    provider = ProxyProvider(lambda: ProxyClient(backend))\n\n    async def run():\n        with pytest.raises(ToolError, match=\"composed more than once\"):\n            await provider.get_tool_by_hash(hash_tool(\"contacts\", \"save\"), \"save\")\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ProxyProvider.get_tool_by_hash",
+      "situation": "The backend's matching tool is visible to the model only, such as an app's UI entry point.",
+      "outcome": "None is returned even though the hash matches.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.server.providers.addressing import hash_tool\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\n\n\ndef test_proxy_requires_app_visibility():\n    app = FastMCPApp(\"contacts\")\n\n    @app.ui()\n    def form() -> str:\n        return \"form\"\n\n    backend = FastMCP(\"b\")\n    backend.add_provider(app)\n    provider = ProxyProvider(lambda: ProxyClient(backend))\n\n    async def run():\n        assert await provider.get_tool(\"form\") is not None\n        digest = hash_tool(\"contacts\", \"form\")\n        assert await provider.get_tool_by_hash(digest, \"form\") is None\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ProxyProvider.get_tool_by_hash",
+      "situation": "A tool is added to the backend after the listing was cached and the cache_ttl has not expired.",
+      "outcome": "The lookup answers from the cache and returns None for the new tool. With cache_ttl=0 it lists again and finds it.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP, FastMCPApp\nfrom fastmcp.server.providers.addressing import hash_tool\nfrom fastmcp.server.providers.proxy import ProxyClient, ProxyProvider\n\n\ndef test_proxy_hash_lookup_uses_cache():\n    app = FastMCPApp(\"contacts\")\n    backend = FastMCP(\"b\")\n    backend.add_provider(app)\n    cached = ProxyProvider(lambda: ProxyClient(backend))\n    uncached = ProxyProvider(lambda: ProxyClient(backend), cache_ttl=0)\n    digest = hash_tool(\"contacts\", \"save\")\n\n    async def run():\n        assert await cached.get_tool_by_hash(digest, \"save\") is None\n\n        @app.tool()\n        def save() -> str:\n            return \"saved\"\n\n        assert await cached.get_tool_by_hash(digest, \"save\") is None\n        assert await uncached.get_tool_by_hash(digest, \"save\") is not None\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "ProxyProvider.get_tool_by_hash",
+      "situation": "The cache is empty or stale and connecting to the backend fails with a transport error.",
+      "outcome": "MCPError is raised, not None and not the raw transport exception.",
+      "check": "import asyncio\n\nimport pytest\nfrom mcp.shared.exceptions import MCPError\n\nfrom fastmcp.server.providers.proxy import ProxyProvider\n\n\ndef test_unreachable_backend_raises_mcp_error():\n    def factory():\n        raise TimeoutError(\"unreachable\")\n\n    provider = ProxyProvider(factory)\n\n    async def run():\n        with pytest.raises(MCPError):\n            await provider.get_tool_by_hash(\"abc\", \"save\")\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_tool_identity",
+      "situation": "meta.fastmcp.tool_hash is a string, whatever the tool's ui visibility.",
+      "outcome": "That string is returned, so model-only tools have an identity too.",
+      "check": "from fastmcp.server.server import _tool_identity\nfrom fastmcp.tools.base import Tool\n\n\ndef test_identity_does_not_depend_on_visibility():\n    def fn() -> str:\n        return \"x\"\n\n    for visibility in ([\"app\"], [\"model\"], []):\n        meta = {\"fastmcp\": {\"tool_hash\": \"abc\"}, \"ui\": {\"visibility\": visibility}}\n        assert _tool_identity(Tool.from_function(fn, meta=meta)) == \"abc\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_tool_identity",
+      "situation": "meta is absent or empty, meta.fastmcp is missing or not a dict, or tool_hash is missing or not a string.",
+      "outcome": "None is returned and nothing is raised, so foreign or malformed meta from a remote tool is tolerated.",
+      "check": "from fastmcp.server.server import _tool_identity\nfrom fastmcp.tools.base import Tool\n\n\ndef test_malformed_meta_has_no_identity():\n    def fn() -> str:\n        return \"x\"\n\n    base = Tool.from_function(fn)\n    cases = [\n        None,\n        {},\n        {\"other\": 1},\n        {\"fastmcp\": None},\n        {\"fastmcp\": \"abc\"},\n        {\"fastmcp\": {}},\n        {\"fastmcp\": {\"tool_hash\": 123}},\n    ]\n    for meta in cases:\n        assert _tool_identity(base.model_copy(update={\"meta\": meta})) is None\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tool",
+      "situation": "The provider has several transforms that rename tools.",
+      "outcome": "The tool is found only by its fully transformed name, with the first-added transform innermost, and is returned under that name.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\ndef test_transforms_apply_in_order():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    provider.add_tool(Tool.from_function(fn, name=\"x\"))\n    provider.add_transform(Namespace(\"a\"))\n    provider.add_transform(Namespace(\"b\"))\n\n    async def run():\n        tool = await provider.get_tool(\"b_a_x\")\n        assert tool is not None and tool.name == \"b_a_x\"\n        for name in (\"x\", \"a_x\", \"a_b_x\"):\n            assert await provider.get_tool(name) is None\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tool",
+      "situation": "The named tool is disabled on the provider.",
+      "outcome": "The tool is still returned, marked disabled. Filtering it out is left to the server.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms.visibility import is_enabled\nfrom fastmcp.tools.base import Tool\n\n\ndef test_disabled_tool_is_returned_marked():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    provider.add_tool(Tool.from_function(fn, name=\"x\"))\n    provider.disable(names={\"x\"})\n\n    async def run():\n        tool = await provider.get_tool(\"x\")\n        assert tool is not None\n        assert not is_enabled(tool)\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tool",
+      "situation": "Several versions of a tool exist and a version filter is or is not given.",
+      "outcome": "Without a filter the highest version is returned. With one, the highest matching version is returned, or None if none matches.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\nfrom fastmcp.utilities.versions import VersionSpec\n\n\ndef test_version_selection():\n    def fn() -> str:\n        return \"x\"\n\n    provider = LocalProvider()\n    for version in (\"2.0\", \"3.0\", \"1.0\"):\n        provider.add_tool(Tool.from_function(fn, name=\"x\", version=version))\n\n    async def run():\n        assert (await provider.get_tool(\"x\")).version == \"3.0\"\n        older = await provider.get_tool(\"x\", VersionSpec(lt=\"3.0\"))\n        assert older.version == \"2.0\"\n        assert await provider.get_tool(\"x\", VersionSpec(eq=\"9.0\")) is None\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tool",
+      "situation": "The provider's _get_tool raises an exception.",
+      "outcome": "The exception reaches the caller unchanged and is not turned into None.",
+      "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp.server.providers import Provider\n\n\ndef test_lookup_errors_propagate():\n    error = ValueError(\"db down\")\n\n    class Broken(Provider):\n        async def _get_tool(self, name, version=None):\n            raise error\n\n    async def run():\n        with pytest.raises(ValueError) as info:\n            await Broken().get_tool(\"x\")\n        assert info.value is error\n\n    asyncio.run(run())\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 86.7
+}

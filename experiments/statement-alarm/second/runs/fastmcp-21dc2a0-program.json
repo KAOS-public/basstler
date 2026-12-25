@@ -1,0 +1,40 @@
+{
+ "case": "fastmcp-21dc2a0",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "Provider.get_tool_by_hash",
+     "situation": "The provider has a transform that renames its tools, such as a Namespace.",
+     "before": "The lookup still uses the registered name and returns the untransformed tool. The transformed name finds nothing.",
+     "after": "This no longer holds: AssertionError: assert (FunctionTool(name='crm_save', title=None, description=None, tags=set()) is not None and 'crm_save' == 'save'; ; - save; + crm_save)"
+    },
+    {
+     "where": "Provider.get_tool_by_hash",
+     "situation": "The matching app-visible tool has been disabled on the provider.",
+     "before": "It is still returned, without a disabled mark, because visibility transforms are skipped.",
+     "after": "This no longer holds: AssertionError: assert False; +  where False = is_enabled(FunctionTool(name='save', title=None, description=None, tags=set()))"
+    },
+    {
+     "where": "FastMCP.call_tool",
+     "situation": "An app-visible tool is disabled on the server and then called by its hashed name, <hash>_<name>.",
+     "before": "Calling the display name raises NotFoundError, but calling the hashed name still runs the tool. Disabling does not block the hashed path.",
+     "after": "This no longer holds: fastmcp.exceptions.NotFoundError: Unknown tool: '10c0803009ff_save'"
+    },
+    {
+     "where": "_tool_identity",
+     "situation": "meta.fastmcp.tool_hash is a string, whatever the tool's ui visibility.",
+     "before": "That string is returned, so model-only tools have an identity too.",
+     "after": "This no longer holds: ImportError: cannot import name '_tool_identity' from 'fastmcp.server.server' (<work>/trees/fastmcp/fastmcp_slim/fastmcp/server/server.py)"
+    },
+    {
+     "where": "_tool_identity",
+     "situation": "meta is absent or empty, meta.fastmcp is missing or not a dict, or tool_hash is missing or not a string.",
+     "before": "None is returned and nothing is raised, so foreign or malformed meta from a remote tool is tolerated.",
+     "after": "This no longer holds: ImportError: cannot import name '_tool_identity' from 'fastmcp.server.server' (<work>/trees/fastmcp/fastmcp_slim/fastmcp/server/server.py)"
+    }
+   ]
+  }
+ }
+}

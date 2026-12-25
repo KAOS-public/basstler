@@ -1,0 +1,598 @@
+{
+ "case": "narwhals-4589b4d",
+ "functions touched": [
+  "`ArrowNamespace.mean_horizontal` in `src/narwhals/_arrow/namespace.py`",
+  "`PolarsNamespace.mean_horizontal` in `src/narwhals/_polars/namespace.py`",
+  "`PandasLikeNamespace.mean_horizontal` in `src/narwhals/_pandas_like/namespace.py`",
+  "`DuckDBNamespace.mean_horizontal` in `src/narwhals/_duckdb/namespace.py`",
+  "`IbisNamespace.mean_horizontal` in `src/narwhals/_ibis/namespace.py`",
+  "`SparkLikeNamespace.mean_horizontal` in `src/narwhals/_spark_like/namespace.py`",
+  "`mean_horizontal` in `src/narwhals/functions.py`",
+  "`mean_horizontal` in `src/narwhals/stable/v2/__init__.py`"
+ ],
+ "described": [
+  "`ArrowNamespace.mean_horizontal` in `src/narwhals/_arrow/namespace.py`",
+  "`PolarsNamespace.mean_horizontal` in `src/narwhals/_polars/namespace.py`",
+  "`PandasLikeNamespace.mean_horizontal` in `src/narwhals/_pandas_like/namespace.py`",
+  "`DuckDBNamespace.mean_horizontal` in `src/narwhals/_duckdb/namespace.py`",
+  "`IbisNamespace.mean_horizontal` in `src/narwhals/_ibis/namespace.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "ArrowNamespace.mean_horizontal",
+   "situation": "A row has some null inputs and at least one non-null input, with integer columns.",
+   "outcome": "The result is the mean of the non-null values only (nulls do not count in the divisor), and it is not truncated to an integer.",
+   "check": "import pyarrow as pa\nimport narwhals as nw\n\n\ndef test_skips_nulls():\n    t = pa.table({'a': [1, 3, None], 'b': [4, None, 6], 'c': [None, None, 7]})\n    out = nw.from_native(t, eager_only=True).select(m=nw.mean_horizontal('a', 'b', 'c'))\n    assert out.to_native()['m'].to_pylist() == [2.5, 3.0, 6.5]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "ArrowNamespace.mean_horizontal",
+   "situation": "Every input is null in a row.",
+   "outcome": "That row is a floating NaN, not an Arrow null and not 0; no error is raised.",
+   "check": "import math\n\nimport pyarrow as pa\nimport narwhals as nw\n\n\ndef test_all_null_row_is_nan():\n    t = pa.table({'a': [1, None], 'b': [3, None]})\n    out = nw.from_native(t, eager_only=True).select(m=nw.mean_horizontal('a', 'b'))\n    values = out.to_native()['m'].to_pylist()\n    assert values[0] == 2.0\n    assert values[1] is not None and math.isnan(values[1])\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_all_null_row_is_nan ___________________________\ntest_one_statement.py:12: in test_all_null_row_is_nan\n    assert values[1] is not None and math.isnan(values[1])\nE   assert (None is not None)\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_all_null_row_is_nan - assert (None is not ...\n1 failed in 0.96s\n"
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "ArrowNamespace.mean_horizontal",
+   "situation": "Literals or aggregations are mixed with full columns, including as the first input.",
+   "outcome": "Each scalar is broadcast to every row and takes part in that row's mean, so the result has the frame's length.",
+   "check": "import pyarrow as pa\nimport narwhals as nw\n\n\ndef test_broadcasts_scalars():\n    t = pa.table({'a': [1, None, 3], 'b': [4, 5, None]})\n    df = nw.from_native(t, eager_only=True)\n    lit_first = df.select(m=nw.mean_horizontal(nw.lit(10), 'a', 'b'))\n    assert lit_first.to_native()['m'].to_pylist() == [5.0, 7.5, 6.5]\n    agg_first = df.select(m=nw.mean_horizontal(nw.col('a').sum(), 'b'))\n    assert agg_first.to_native()['m'].to_pylist() == [4.0, 4.5, 4.0]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "ArrowNamespace.mean_horizontal",
+   "situation": "The inputs are renamed or multi-output expressions.",
+   "outcome": "Exactly one column is returned, named by the first output name of the first expression (after its alias), while every expanded column takes part in the mean.",
+   "check": "import pyarrow as pa\nimport narwhals as nw\n\n\ndef test_left_hand_naming():\n    t = pa.table({'a': [1], 'b': [2], 'c': [6]})\n    df = nw.from_native(t, eager_only=True)\n    out = df.select(nw.mean_horizontal(nw.col('a', 'b'), 'c'))\n    assert out.to_native().to_pydict() == {'a': [3.0]}\n    out = df.select(\n        nw.mean_horizontal(nw.col('b').alias('x'), nw.col('c').alias('y'))\n    )\n    assert out.to_native().to_pydict() == {'x': [4.0]}\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "ArrowNamespace.mean_horizontal",
+   "situation": "A float input holds NaN (a value, not a null).",
+   "outcome": "NaN is not skipped like a null: that row's result is NaN.",
+   "check": "import math\n\nimport pyarrow as pa\nimport narwhals as nw\n\n\ndef test_nan_propagates():\n    t = pa.table({'a': [float('nan')], 'b': [1.0]})\n    out = nw.from_native(t, eager_only=True).select(m=nw.mean_horizontal('a', 'b'))\n    assert math.isnan(out.to_native()['m'].to_pylist()[0])\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 6,
+   "at first": "passed",
+   "function": "PolarsNamespace.mean_horizontal",
+   "situation": "Rows with some or all inputs null, on a current Polars (0.20.8 or newer).",
+   "outcome": "Nulls are left out of the mean, and a row where every input is null gives null (not NaN or 0).",
+   "check": "import polars as pl\nimport narwhals as nw\n\n\ndef test_null_handling():\n    frame = pl.DataFrame({'a': [1, 3, None, None], 'b': [4, None, 6, None]})\n    out = nw.from_native(frame, eager_only=True).select(m=nw.mean_horizontal('a', 'b'))\n    assert out.to_native()['m'].to_list() == [2.5, 3.0, 6.0, None]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 7,
+   "at first": "passed",
+   "function": "PolarsNamespace.mean_horizontal",
+   "situation": "The backend reports a Polars version older than 0.20.8.",
+   "outcome": "A fallback is used that still averages only the non-null values of each row that has at least one, under the first input's name.",
+   "check": "import polars as pl\nimport narwhals as nw\nfrom narwhals._polars.namespace import PolarsNamespace\n\n\ndef test_old_version_fallback(monkeypatch):\n    monkeypatch.setattr(\n        PolarsNamespace, '_backend_version', property(lambda self: (0, 20, 7))\n    )\n    frame = pl.DataFrame({'a': [1, 3, None], 'b': [4, None, 6]})\n    out = nw.from_native(frame, eager_only=True).select(nw.mean_horizontal('a', 'b'))\n    assert out.to_native().to_dict(as_series=False) == {'a': [2.5, 3.0, 6.0]}\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 8,
+   "at first": "passed",
+   "function": "PolarsNamespace.mean_horizontal",
+   "situation": "It is applied to a LazyFrame.",
+   "outcome": "The result stays lazy and collects to the row-wise means in the input's row order.",
+   "check": "import polars as pl\nimport narwhals as nw\n\n\ndef test_lazy_stays_lazy():\n    frame = pl.LazyFrame({'a': [5, 1, 3], 'b': [7, 3, None]})\n    out = nw.from_native(frame).select(m=nw.mean_horizontal('a', 'b')).to_native()\n    assert isinstance(out, pl.LazyFrame)\n    assert out.collect()['m'].to_list() == [6.0, 2.0, 3.0]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 9,
+   "at first": "passed",
+   "function": "PolarsNamespace.mean_horizontal",
+   "situation": "The inputs are renamed or multi-output expressions.",
+   "outcome": "One column is returned, named after the first output of the first expression (after its alias), and all expanded columns take part.",
+   "check": "import polars as pl\nimport narwhals as nw\n\n\ndef test_left_hand_naming():\n    df = nw.from_native(pl.DataFrame({'a': [1], 'b': [2], 'c': [6]}), eager_only=True)\n    out = df.select(nw.mean_horizontal(nw.col('a', 'b'), 'c'))\n    assert out.to_native().to_dict(as_series=False) == {'a': [3.0]}\n    out = df.select(\n        nw.mean_horizontal(nw.col('b').alias('x'), nw.col('c').alias('y'))\n    )\n    assert out.to_native().to_dict(as_series=False) == {'x': [4.0]}\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 10,
+   "at first": "passed",
+   "function": "PolarsNamespace.mean_horizontal",
+   "situation": "Literals or aggregations are mixed with full columns.",
+   "outcome": "The scalar is broadcast to every row and takes part in each row's mean.",
+   "check": "import polars as pl\nimport narwhals as nw\n\n\ndef test_broadcasts_scalars():\n    frame = pl.DataFrame({'a': [1, None, 3], 'b': [4, 5, None]})\n    df = nw.from_native(frame, eager_only=True)\n    out = df.select(m=nw.mean_horizontal(nw.lit(10), 'a', 'b'))\n    assert out.to_native()['m'].to_list() == [5.0, 7.5, 6.5]\n    out = df.select(m=nw.mean_horizontal(nw.col('a').sum(), 'b'))\n    assert out.to_native()['m'].to_list() == [4.0, 4.5, 4.0]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 11,
+   "at first": "passed",
+   "function": "PandasLikeNamespace.mean_horizontal",
+   "situation": "NumPy-backed columns where rows have some or all values missing.",
+   "outcome": "Missing values are left out of the mean, and a row with every value missing is NaN rather than 0.",
+   "check": "import pandas as pd\nimport narwhals as nw\n\n\ndef test_missing_values():\n    frame = pd.DataFrame({'a': [1, 3, None, None], 'b': [4, None, 6, None]})\n    out = nw.from_native(frame, eager_only=True).select(m=nw.mean_horizontal('a', 'b'))\n    result = out.to_native()['m']\n    assert result.iloc[:3].tolist() == [2.5, 3.0, 6.0]\n    assert pd.isna(result.iloc[3])\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 12,
+   "at first": "passed",
+   "function": "PandasLikeNamespace.mean_horizontal",
+   "situation": "The frame has a non-default index and the first input is a literal or an aggregation.",
+   "outcome": "The result is aligned to the frame's own index, in the same order, with the scalar broadcast to every row.",
+   "check": "import pandas as pd\nimport narwhals as nw\n\n\ndef test_keeps_index():\n    frame = pd.DataFrame({'a': [1, 2, 3]}, index=[30, 10, 20])\n    df = nw.from_native(frame, eager_only=True)\n    for first, expected in [(nw.lit(5), [3.0, 3.5, 4.0]), (nw.col('a').sum(), [3.5, 4.0, 4.5])]:\n        out = df.select(m=nw.mean_horizontal(first, 'a')).to_native()\n        assert out.index.tolist() == [30, 10, 20]\n        assert out['m'].tolist() == expected\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 13,
+   "at first": "passed",
+   "function": "PandasLikeNamespace.mean_horizontal",
+   "situation": "The input columns contain missing values that the computation fills internally.",
+   "outcome": "The caller's DataFrame is left unchanged: its missing values and dtypes stay as they were.",
+   "check": "import pandas as pd\nimport narwhals as nw\n\n\ndef test_input_untouched():\n    frame = pd.DataFrame({'a': [1.0, None], 'b': [None, 2.0]})\n    before = frame.copy(deep=True)\n    nw.from_native(frame, eager_only=True).select(m=nw.mean_horizontal('a', 'b'))\n    pd.testing.assert_frame_equal(frame, before)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 14,
+   "at first": "passed",
+   "function": "PandasLikeNamespace.mean_horizontal",
+   "situation": "Columns use nullable or PyArrow-backed integer dtypes with missing values.",
+   "outcome": "Missing values are still skipped and the means are fractional, not truncated.",
+   "check": "import pandas as pd\nimport narwhals as nw\n\n\ndef test_extension_dtypes():\n    for dtype in ('Int64', 'int64[pyarrow]'):\n        frame = pd.DataFrame({'a': [1, 3], 'b': [4, None]}, dtype=dtype)\n        df = nw.from_native(frame, eager_only=True)\n        out = df.select(m=nw.mean_horizontal('a', 'b')).to_native()\n        assert [float(v) for v in out['m']] == [2.5, 3.0]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 15,
+   "at first": "passed",
+   "function": "PandasLikeNamespace.mean_horizontal",
+   "situation": "The inputs are renamed or multi-output expressions.",
+   "outcome": "One column is returned, named after the first output of the first expression (after its alias), and all expanded columns take part.",
+   "check": "import pandas as pd\nimport narwhals as nw\n\n\ndef test_left_hand_naming():\n    df = nw.from_native(pd.DataFrame({'a': [1], 'b': [2], 'c': [6]}), eager_only=True)\n    out = df.select(nw.mean_horizontal(nw.col('a', 'b'), 'c')).to_native()\n    assert out.to_dict('list') == {'a': [3.0]}\n    out = df.select(\n        nw.mean_horizontal(nw.col('b').alias('x'), nw.col('c').alias('y'))\n    ).to_native()\n    assert out.to_dict('list') == {'x': [4.0]}\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 16,
+   "at first": "passed",
+   "function": "DuckDBNamespace.mean_horizontal",
+   "situation": "A row has some null inputs and at least one non-null input, with integer columns.",
+   "outcome": "The result is the mean of the non-null values only, without integer truncation.",
+   "check": "import duckdb\nimport narwhals as nw\n\n\ndef test_skips_nulls():\n    rel = duckdb.sql(\n        'select * from (values (0, 1, 4), (1, 3, null), (2, null, 6)) t(i, a, b)'\n    )\n    out = nw.from_native(rel).with_columns(m=nw.mean_horizontal('a', 'b'))\n    rows = out.sort('i').select('m').to_native().fetchall()\n    assert [r[0] for r in rows] == [2.5, 3.0, 6.0]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 17,
+   "at first": "passed",
+   "function": "DuckDBNamespace.mean_horizontal",
+   "situation": "Every input is null in a row.",
+   "outcome": "That row comes back as missing (NULL or NaN), never 0, and the query does not fail.",
+   "check": "import math\n\nimport duckdb\nimport narwhals as nw\n\n\ndef test_all_null_row():\n    rel = duckdb.sql('select cast(null as integer) as a, cast(null as integer) as b')\n    out = nw.from_native(rel).select(m=nw.mean_horizontal('a', 'b'))\n    value = out.to_native().fetchall()[0][0]\n    assert value is None or math.isnan(value)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 18,
+   "at first": "passed",
+   "function": "DuckDBNamespace.mean_horizontal",
+   "situation": "An aggregation is mixed with a column and the whole expression is used with `over` a partition.",
+   "outcome": "The aggregation is evaluated per partition and broadcast to that partition's rows before the row-wise mean.",
+   "check": "import duckdb\nimport narwhals as nw\n\n\ndef test_over_partition():\n    rel = duckdb.sql(\n        'select * from (values (0, 1, 1), (1, 1, 3), (2, 2, 10)) t(i, g, a)'\n    )\n    expr = nw.mean_horizontal(nw.col('a').sum(), nw.col('a')).over('g')\n    out = nw.from_native(rel).with_columns(m=expr).sort('i').select('m')\n    assert [r[0] for r in out.to_native().fetchall()] == [2.5, 3.5, 10.0]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 19,
+   "at first": "passed",
+   "function": "DuckDBNamespace.mean_horizontal",
+   "situation": "The inputs are renamed or multi-output expressions.",
+   "outcome": "One column is returned, named after the first output of the first expression (after its alias), and all expanded columns take part.",
+   "check": "import duckdb\nimport narwhals as nw\n\n\ndef test_left_hand_naming():\n    df = nw.from_native(duckdb.sql('select 1 as a, 2 as b, 6 as c'))\n    out = df.select(nw.mean_horizontal(nw.col('a', 'b'), 'c')).to_native()\n    assert out.columns == ['a']\n    assert out.fetchall() == [(3.0,)]\n    out = df.select(\n        nw.mean_horizontal(nw.col('b').alias('x'), nw.col('c').alias('y'))\n    ).to_native()\n    assert out.columns == ['x']\n    assert out.fetchall() == [(4.0,)]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 20,
+   "at first": "failed",
+   "function": "IbisNamespace.mean_horizontal",
+   "situation": "A row has some null inputs and at least one non-null input, with integer columns.",
+   "outcome": "The result is the mean of the non-null values only, without integer truncation.",
+   "check": "",
+   "why_no_check": "",
+   "decision": "no check",
+   "as first written": {
+    "situation": "A row has some null inputs and at least one non-null input, with integer columns.",
+    "outcome": "The result is the mean of the non-null values only, without integer truncation.",
+    "check": "import ibis\nimport pyarrow as pa\nimport narwhals as nw\n\n\ndef test_skips_nulls():\n    table = ibis.memtable(\n        pa.table({'i': [0, 1, 2], 'a': [1, 3, None], 'b': [4, None, 6]})\n    )\n    out = nw.from_native(table).with_columns(m=nw.mean_horizontal('a', 'b'))\n    result = out.sort('i').select('m').to_native().to_pyarrow()\n    assert result['m'].to_pylist() == [2.5, 3.0, 6.0]\n"
+   },
+   "checked": false,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "\n==================================== ERRORS ====================================\n____________________ ERROR collecting test_one_statement.py ____________________\nImportError while importing test module '<work>/trees/narwhals/test_one_statement.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_one_statement.py:1: in <module>\n    import ibis\nE   ModuleNotFoundError: No module named 'ibis'\n=========================== short test summary info ============================\nERROR test_one_statement.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.65s\n"
+   },
+   "after": null
+  },
+  {
+   "number": 21,
+   "at first": "failed",
+   "function": "IbisNamespace.mean_horizontal",
+   "situation": "Every input is null in a row.",
+   "outcome": "That row comes back as missing (null or NaN), never 0, and execution does not fail.",
+   "check": "",
+   "why_no_check": "",
+   "decision": "no check",
+   "as first written": {
+    "situation": "Every input is null in a row.",
+    "outcome": "That row comes back as missing (null or NaN), never 0, and execution does not fail.",
+    "check": "import math\n\nimport ibis\nimport pyarrow as pa\nimport narwhals as nw\n\n\ndef test_all_null_row():\n    table = ibis.memtable(\n        pa.table({'a': pa.array([None], pa.int64()), 'b': pa.array([None], pa.int64())})\n    )\n    out = nw.from_native(table).select(m=nw.mean_horizontal('a', 'b'))\n    value = out.to_native().to_pyarrow()['m'].to_pylist()[0]\n    assert value is None or math.isnan(value)\n"
+   },
+   "checked": false,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "\n==================================== ERRORS ====================================\n____________________ ERROR collecting test_one_statement.py ____________________\nImportError while importing test module '<work>/trees/narwhals/test_one_statement.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_one_statement.py:3: in <module>\n    import ibis\nE   ModuleNotFoundError: No module named 'ibis'\n=========================== short test summary info ============================\nERROR test_one_statement.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.69s\n"
+   },
+   "after": null
+  },
+  {
+   "number": 22,
+   "at first": "failed",
+   "function": "IbisNamespace.mean_horizontal",
+   "situation": "A literal or an aggregation is mixed with full columns, including as the first input.",
+   "outcome": "The scalar is broadcast to every row and takes part in each row's mean.",
+   "check": "",
+   "why_no_check": "",
+   "decision": "no check",
+   "as first written": {
+    "situation": "A literal or an aggregation is mixed with full columns, including as the first input.",
+    "outcome": "The scalar is broadcast to every row and takes part in each row's mean.",
+    "check": "import ibis\nimport pyarrow as pa\nimport narwhals as nw\n\n\ndef test_broadcasts_scalars():\n    table = ibis.memtable(\n        pa.table({'i': [0, 1, 2], 'a': [1, None, 3], 'b': [4, 5, None]})\n    )\n    df = nw.from_native(table)\n    for first, expected in [(nw.lit(10), [5.0, 7.5, 6.5]), (nw.col('a').sum(), [3.0, 4.5, 3.5])]:\n        out = df.with_columns(m=nw.mean_horizontal(first, 'a', 'b'))\n        result = out.sort('i').select('m').to_native().to_pyarrow()\n        assert result['m'].to_pylist() == expected\n"
+   },
+   "checked": false,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "\n==================================== ERRORS ====================================\n____________________ ERROR collecting test_one_statement.py ____________________\nImportError while importing test module '<work>/trees/narwhals/test_one_statement.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_one_statement.py:1: in <module>\n    import ibis\nE   ModuleNotFoundError: No module named 'ibis'\n=========================== short test summary info ============================\nERROR test_one_statement.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.99s\n"
+   },
+   "after": null
+  },
+  {
+   "number": 23,
+   "at first": "failed",
+   "function": "IbisNamespace.mean_horizontal",
+   "situation": "The inputs are renamed or multi-output expressions.",
+   "outcome": "One column is returned, named after the first output of the first expression (after its alias), and all expanded columns take part.",
+   "check": "",
+   "why_no_check": "",
+   "decision": "no check",
+   "as first written": {
+    "situation": "The inputs are renamed or multi-output expressions.",
+    "outcome": "One column is returned, named after the first output of the first expression (after its alias), and all expanded columns take part.",
+    "check": "import ibis\nimport pyarrow as pa\nimport narwhals as nw\n\n\ndef test_left_hand_naming():\n    df = nw.from_native(ibis.memtable(pa.table({'a': [1], 'b': [2], 'c': [6]})))\n    out = df.select(nw.mean_horizontal(nw.col('a', 'b'), 'c'))\n    assert out.to_native().to_pyarrow().to_pydict() == {'a': [3.0]}\n    out = df.select(\n        nw.mean_horizontal(nw.col('b').alias('x'), nw.col('c').alias('y'))\n    )\n    assert out.to_native().to_pyarrow().to_pydict() == {'x': [4.0]}\n"
+   },
+   "checked": false,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "\n==================================== ERRORS ====================================\n____________________ ERROR collecting test_one_statement.py ____________________\nImportError while importing test module '<work>/trees/narwhals/test_one_statement.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_one_statement.py:1: in <module>\n    import ibis\nE   ModuleNotFoundError: No module named 'ibis'\n=========================== short test summary info ============================\nERROR test_one_statement.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.88s\n"
+   },
+   "after": null
+  }
+ ],
+ "dollars": 0.6931744
+}

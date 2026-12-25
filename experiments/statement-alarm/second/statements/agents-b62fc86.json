@@ -1,0 +1,264 @@
+{
+ "case": "agents-b62fc86",
+ "functions touched": [
+  "`_is_encrypted_envelope` in `src/agents/extensions/memory/encrypt_session.py`",
+  "`EncryptedSession._unwrap` in `src/agents/extensions/memory/encrypt_session.py`"
+ ],
+ "described": [
+  "`_is_encrypted_envelope` in `src/agents/extensions/memory/encrypt_session.py`",
+  "`EncryptedSession._unwrap` in `src/agents/extensions/memory/encrypt_session.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "_is_encrypted_envelope",
+   "situation": "A record written to the underlying store by EncryptedSession.add_items is read back from that store and passed in.",
+   "outcome": "It is recognised as an envelope (True). Reading, popping and compaction rely on this to treat stored records as decryptable.",
+   "check": "import asyncio\n\nfrom agents import SQLiteSession\nfrom agents.extensions.memory.encrypt_session import EncryptedSession, _is_encrypted_envelope\n\n\ndef test_stored_records_are_recognised():\n    async def run():\n        backend = SQLiteSession(\"s\")\n        try:\n            session = EncryptedSession(\"s\", backend, \"key\")\n            await session.add_items([{\"role\": \"user\", \"content\": \"hi\"}, {}])\n            stored = await backend.get_items()\n            assert len(stored) == 2\n            assert all(_is_encrypted_envelope(item) is True for item in stored)\n        finally:\n            backend.close()\n\n    asyncio.run(run())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "_is_encrypted_envelope",
+   "situation": "A dict lacks any one of the keys __enc__, v, kid or payload, for example a partial envelope or an ordinary plaintext message.",
+   "outcome": "It returns False, so the record is never treated as encrypted history.",
+   "check": "from agents.extensions.memory.encrypt_session import _is_encrypted_envelope\n\n\ndef test_incomplete_envelopes_are_rejected():\n    full = {\"__enc__\": 1, \"v\": 1, \"kid\": \"hkdf-v1\", \"payload\": \"token\"}\n    for missing in full:\n        partial = {k: v for k, v in full.items() if k != missing}\n        assert _is_encrypted_envelope(partial) is False\n    assert _is_encrypted_envelope({\"role\": \"user\", \"content\": \"hi\"}) is False\n    assert _is_encrypted_envelope({}) is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "_is_encrypted_envelope",
+   "situation": "A dict has __enc__ equal to 1 and the other three keys, but their values are of the wrong type, unknown or not a real token, and there may be extra keys.",
+   "outcome": "It still returns True. Only the presence of v, kid and payload is checked, so a True result promises neither a string payload nor an authentic record.",
+   "check": "from agents.extensions.memory.encrypt_session import _is_encrypted_envelope\n\n\ndef test_values_are_not_validated():\n    assert _is_encrypted_envelope({\"__enc__\": 1, \"v\": None, \"kid\": None, \"payload\": None}) is True\n    assert _is_encrypted_envelope(\n        {\"__enc__\": 1, \"v\": 99, \"kid\": \"other\", \"payload\": 123, \"extra\": \"x\"}\n    ) is True\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_values_are_not_validated _________________________\ntest_one_statement.py:5: in test_values_are_not_validated\n    assert _is_encrypted_envelope({\"__enc__\": 1, \"v\": None, \"kid\": None, \"payload\": None}) is True\nE   AssertionError: assert False is True\nE    +  where False = _is_encrypted_envelope({'__enc__': 1, 'v': None, 'kid': None, 'payload': None})\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_values_are_not_validated - AssertionError:...\n1 failed in 3.77s\n"
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "_is_encrypted_envelope",
+   "situation": "The input is not a dict: None, a string, a number, a list, or a read-only mapping that holds a complete envelope.",
+   "outcome": "It returns False without raising.",
+   "check": "from types import MappingProxyType\n\nfrom agents.extensions.memory.encrypt_session import _is_encrypted_envelope\n\n\ndef test_non_dicts_are_rejected():\n    full = {\"__enc__\": 1, \"v\": 1, \"kid\": \"hkdf-v1\", \"payload\": \"token\"}\n    for value in (None, \"payload\", 1, [full], list(full), object(), MappingProxyType(full)):\n        assert _is_encrypted_envelope(value) is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "_is_encrypted_envelope",
+   "situation": "The __enc__ marker is compared with inputs of other values or types.",
+   "outcome": "Values equal to 1 (1, 1.0, True) are accepted. Others such as \"1\", 0, 2 or None are rejected.",
+   "check": "from agents.extensions.memory.encrypt_session import _is_encrypted_envelope\n\n\ndef test_marker_is_matched_by_equality():\n    def envelope(marker):\n        return {\"__enc__\": marker, \"v\": 1, \"kid\": \"k\", \"payload\": \"p\"}\n\n    for marker in (1, 1.0, True):\n        assert _is_encrypted_envelope(envelope(marker)) is True\n    for marker in (\"1\", 0, 2, None, False):\n        assert _is_encrypted_envelope(envelope(marker)) is False\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 6,
+   "at first": "passed",
+   "function": "EncryptedSession._unwrap",
+   "situation": "A complete envelope has a string payload that does not authenticate for this session: written with another key or another session_id, altered, or not a token at all.",
+   "outcome": "It yields None without raising, so get_items leaves the record out and still returns the readable ones.",
+   "check": "import asyncio\n\nfrom agents import SQLiteSession\nfrom agents.extensions.memory.encrypt_session import EncryptedSession\n\n\ndef test_unauthenticated_envelopes_are_skipped():\n    async def run():\n        backend = SQLiteSession(\"s\")\n        try:\n            session = EncryptedSession(\"s\", backend, \"key\")\n            good = {\"role\": \"user\", \"content\": \"good\"}\n            await session.add_items([good])\n            envelope = (await backend.get_items())[0]\n            token = envelope[\"payload\"]\n            middle = len(token) // 2\n            swapped = \"A\" if token[middle] != \"A\" else \"B\"\n            altered = token[:middle] + swapped + token[middle + 1 :]\n            await backend.add_items(\n                [\n                    {**envelope, \"payload\": altered},\n                    {**envelope, \"payload\": \"not-a-token\"},\n                    {**envelope, \"payload\": \"\"},\n                ]\n            )\n            await EncryptedSession(\"s\", backend, \"other-key\").add_items([good])\n            await EncryptedSession(\"other\", backend, \"key\").add_items([good])\n            assert await session.get_items() == [good]\n        finally:\n            backend.close()\n\n    asyncio.run(run())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 7,
+   "at first": "passed",
+   "function": "EncryptedSession._unwrap",
+   "situation": "The stored record is not a complete envelope, such as a plaintext message or an envelope missing a field.",
+   "outcome": "It yields None, so unencrypted content is never returned as history.",
+   "check": "import asyncio\n\nfrom agents import SQLiteSession\nfrom agents.extensions.memory.encrypt_session import EncryptedSession\n\n\ndef test_plaintext_and_partial_records_are_skipped():\n    async def run():\n        backend = SQLiteSession(\"s\")\n        try:\n            session = EncryptedSession(\"s\", backend, \"key\")\n            await session.add_items([{\"role\": \"user\", \"content\": \"good\"}])\n            envelope = (await backend.get_items())[0]\n            partial = [{k: v for k, v in envelope.items() if k != name} for name in envelope]\n            await backend.add_items([{\"role\": \"system\", \"content\": \"plain\"}, *partial])\n            assert await session.get_items() == [{\"role\": \"user\", \"content\": \"good\"}]\n            assert await session.pop_item() == {\"role\": \"user\", \"content\": \"good\"}\n            assert await session.pop_item() is None\n        finally:\n            backend.close()\n\n    asyncio.run(run())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 8,
+   "at first": "passed",
+   "function": "EncryptedSession._unwrap",
+   "situation": "An authentic envelope is read at various ages relative to the reading session's current ttl.",
+   "outcome": "The item is returned while its age in whole seconds is at most ttl, and None once it is greater. Expiry is judged at read time, so a larger ttl makes the same record readable again.",
+   "check": "import asyncio\n\nfrom agents import SQLiteSession\nfrom agents.extensions.memory.encrypt_session import EncryptedSession\n\n\ndef test_ttl_is_applied_at_read_time(monkeypatch):\n    now = [1000]\n    monkeypatch.setattr(\"time.time\", lambda: now[0])\n\n    async def run():\n        backend = SQLiteSession(\"s\")\n        try:\n            session = EncryptedSession(\"s\", backend, \"key\", ttl=10)\n            item = {\"role\": \"user\", \"content\": \"hi\"}\n            await session.add_items([item])\n            now[0] = 1010\n            assert await session.get_items() == [item]\n            now[0] = 1011\n            assert await session.get_items() == []\n            session.ttl = 11\n            assert await session.get_items() == [item]\n        finally:\n            backend.close()\n\n    asyncio.run(run())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 9,
+   "at first": "passed",
+   "function": "EncryptedSession._unwrap",
+   "situation": "An authentic, unexpired envelope holds any JSON item, including an empty dict or non-ASCII and nested content.",
+   "outcome": "The decoded item is returned equal to what was stored. An empty item comes back as {} and not None, so callers must test for None rather than truthiness.",
+   "check": "import asyncio\n\nfrom agents import SQLiteSession\nfrom agents.extensions.memory.encrypt_session import EncryptedSession\n\n\ndef test_items_round_trip_including_empty():\n    async def run():\n        backend = SQLiteSession(\"s\")\n        try:\n            session = EncryptedSession(\"s\", backend, \"key\")\n            items = [{\"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"\u00e9 \u6f22\"}]}, {}]\n            await session.add_items(items)\n            assert await session.get_items() == items\n            assert await session.pop_item() == {}\n        finally:\n            backend.close()\n\n    asyncio.run(run())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 10,
+   "at first": "passed",
+   "function": "EncryptedSession._unwrap",
+   "situation": "A record has all the envelope fields but its payload is not a string, such as None or a number.",
+   "outcome": "It raises AttributeError instead of returning None, so one such stored record makes get_items fail.",
+   "check": "import asyncio\n\nimport pytest\n\nfrom agents import SQLiteSession\nfrom agents.extensions.memory.encrypt_session import EncryptedSession\n\n\n@pytest.mark.filterwarnings(\"ignore\")\ndef test_non_string_payload_raises():\n    async def run():\n        for payload in (None, 123):\n            backend = SQLiteSession(\"s\")\n            try:\n                session = EncryptedSession(\"s\", backend, \"key\")\n                await backend.add_items(\n                    [{\"__enc__\": 1, \"v\": 1, \"kid\": \"hkdf-v1\", \"payload\": payload}]\n                )\n                with pytest.raises(AttributeError):\n                    await session.get_items()\n            finally:\n                backend.close()\n\n    asyncio.run(run())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": true,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     false,
+     false
+    ],
+    "said": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_non_string_payload_raises ________________________\ntest_one_statement.py:24: in test_non_string_payload_raises\n    asyncio.run(run())\n/usr/lib/python3.12/asyncio/runners.py:194: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/lib/python3.12/asyncio/runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/lib/python3.12/asyncio/base_events.py:687: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntest_one_statement.py:19: in run\n    with pytest.raises(AttributeError):\nE   Failed: DID NOT RAISE AttributeError\n=========================== short test summary info ============================\nFAILED test_one_statement.py::test_non_string_payload_raises - Failed: DID NO...\n1 failed in 2.52s\n"
+   }
+  }
+ ],
+ "dollars": 0.2570544
+}

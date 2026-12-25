@@ -1,0 +1,16 @@
+{
+ "case": "fastmcp-6330655",
+ "arm": "program",
+ "result": {
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "TransportMixin.http_app",
+     "situation": "transport=\"sse\" is combined with streamable-HTTP options such as host_origin_protection=True or stateless_http=True.",
+     "before": "The options are silently ignored: no error is raised and no Host/Origin guard is installed, so an untrusted Host is accepted.",
+     "after": "This no longer holds: assert 421 == 200; +  where 421 = <Response [421 Misdirected Request]>.status_code"
+    }
+   ]
+  }
+ }
+}

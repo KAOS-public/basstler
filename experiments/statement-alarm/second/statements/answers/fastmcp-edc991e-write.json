@@ -1,0 +1,530 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 24,
+  "duration_ms": 81992,
+  "duration_api_ms": 81817,
+  "total_cost_usd": 0.4408017,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 68596,
+   "cache_read_input_tokens": 211637,
+   "output_tokens": 14523,
+   "output_tokens_details": {
+    "thinking_tokens": 3989
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 68596,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9303,
+     "cache_read_input_tokens": 65738,
+     "cache_creation_input_tokens": 7850,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7850
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Provider.get_tasks\",\"situation\":\"The provider's components include some whose task mode is 'forbidden', 'optional' and 'required'\",\"outcome\":\"Only the 'optional' and 'required' ones are returned. 'forbidden' ones are left out.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import Provider\\nfrom fastmcp.tools.base import Tool\\nfrom fastmcp.utilities.tasks import TaskConfig\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_filters_by_task_mode():\\n    class P(Provider):\\n        async def _list_tools(self):\\n            return [\\n                Tool.from_function(work, name=m, task=TaskConfig(mode=m))\\n                for m in (\\\"forbidden\\\", \\\"optional\\\", \\\"required\\\")\\n            ]\\n\\n    result = asyncio.run(P().get_tasks())\\n    assert sorted(t.name for t in result) == [\\\"optional\\\", \\\"required\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tasks\",\"situation\":\"The provider has several transforms added\",\"outcome\":\"Returned components carry the names produced by applying the transforms in the order added, so their keys match the transformed names.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import Provider\\nfrom fastmcp.server.transforms import Namespace\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_transforms_applied_in_order():\\n    class P(Provider):\\n        async def _list_tools(self):\\n            return [Tool.from_function(work, task=True)]\\n\\n    p = P()\\n    p.add_transform(Namespace(\\\"a\\\"))\\n    p.add_transform(Namespace(\\\"b\\\"))\\n    result = asyncio.run(p.get_tasks())\\n    assert [t.key for t in result] == [\\\"tool:b_a_work@\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tasks\",\"situation\":\"A subclass supplies components only by overriding the private _list_* methods, or overrides a public list_* method\",\"outcome\":\"The components come from the _list_* methods. An override of a public list_* method is not consulted.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import Provider\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_reads_private_list_methods():\\n    class P(Provider):\\n        async def _list_tools(self):\\n            return [Tool.from_function(work, name=\\\"private\\\", task=True)]\\n\\n        async def list_tools(self):\\n            return [Tool.from_function(work, name=\\\"public\\\", task=True)]\\n\\n    result = asyncio.run(P().get_tasks())\\n    assert [t.name for t in result] == [\\\"private\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tasks\",\"situation\":\"One of the _list_* methods raises\",\"outcome\":\"The call fails with an exception group containing that error. It does not return a partial list.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import Provider\\n\\n\\ndef test_list_error_raises_group():\\n    class P(Provider):\\n        async def _list_prompts(self):\\n            raise RuntimeError(\\\"boom\\\")\\n\\n    try:\\n        asyncio.run(P().get_tasks())\\n    except BaseException as e:\\n        errors = getattr(e, \\\"exceptions\\\", ())\\n        assert any(isinstance(x, RuntimeError) for x in errors)\\n    else:\\n        raise AssertionError(\\\"no error raised\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"Provider.get_tasks\",\"situation\":\"A task-capable component has been disabled on the provider\",\"outcome\":\"It is still returned, because visibility only marks components and does not remove them.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import Provider\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_disabled_still_returned():\\n    class P(Provider):\\n        async def _list_tools(self):\\n            return [Tool.from_function(work, task=True)]\\n\\n    p = P()\\n    p.disable(names={\\\"work\\\"})\\n    assert [t.name for t in asyncio.run(p.get_tasks())] == [\\\"work\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"LocalProvider.get_tasks\",\"situation\":\"The provider has transforms, such as a namespace\",\"outcome\":\"Transformed copies are returned. The stored components keep their original names.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.server.transforms import Namespace\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_transforms_do_not_mutate_storage():\\n    p = LocalProvider()\\n    tool = p.add_tool(Tool.from_function(work, task=True))\\n    p.add_transform(Namespace(\\\"api\\\"))\\n    result = asyncio.run(p.get_tasks())\\n    assert [t.key for t in result] == [\\\"tool:api_work@\\\"]\\n    assert tool.name == \\\"work\\\"\\n    assert asyncio.run(p._list_tools())[0].name == \\\"work\\\"\\n\",\"why_no_check\":\"\"},{\"function\":\"LocalProvider.get_tasks\",\"situation\":\"No transforms are configured\",\"outcome\":\"The registered component objects themselves are returned, not copies or wrappers, so their callables are what gets registered for tasks.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_returns_registered_objects():\\n    p = LocalProvider()\\n    tool = p.add_tool(Tool.from_function(work, task=True))\\n    result = asyncio.run(p.get_tasks())\\n    assert len(result) == 1\\n    assert result[0] is tool\\n\",\"why_no_check\":\"\"},{\"function\":\"LocalProvider.get_tasks\",\"situation\":\"Tools, resources and prompts are registered, and only one tool enables tasks\",\"outcome\":\"Only that tool is returned. Components registered without task support are omitted.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\n\\n\\ndef test_only_task_enabled_returned():\\n    p = LocalProvider()\\n\\n    @p.tool(task=True)\\n    async def background() -> int:\\n        return 1\\n\\n    @p.tool\\n    async def plain() -> int:\\n        return 1\\n\\n    @p.resource(\\\"data://x\\\")\\n    async def res() -> str:\\n        return \\\"x\\\"\\n\\n    @p.resource(\\\"data://{n}\\\")\\n    async def templ(n: str) -> str:\\n        return n\\n\\n    @p.prompt\\n    async def ask() -> str:\\n        return \\\"q\\\"\\n\\n    result = asyncio.run(p.get_tasks())\\n    assert [c.key for c in result] == [\\\"tool:background@\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"LocalProvider.get_tasks\",\"situation\":\"A task-enabled tool is registered in several versions\",\"outcome\":\"Every version is returned, each with its own key, not only the highest.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_all_versions_returned():\\n    p = LocalProvider()\\n    for v in (\\\"1\\\", \\\"2\\\"):\\n        p.add_tool(Tool.from_function(work, version=v, task=True))\\n    result = asyncio.run(p.get_tasks())\\n    assert sorted(t.key for t in result) == [\\\"tool:work@1\\\", \\\"tool:work@2\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"LocalProvider.get_tasks\",\"situation\":\"A task-enabled tool has been disabled on the provider\",\"outcome\":\"It is still returned, so it stays registered even though it is marked invisible.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_disabled_still_returned():\\n    p = LocalProvider()\\n    p.add_tool(Tool.from_function(work, task=True))\\n    p.disable(names={\\\"work\\\"})\\n    assert [t.name for t in asyncio.run(p.get_tasks())] == [\\\"work\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCPProvider.get_tasks\",\"situation\":\"The mounted server has a task-enabled tool and the provider has no transforms\",\"outcome\":\"The child's actual component object is returned, not the FastMCPProviderTool wrapper that listing returns.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_returns_actual_child_component():\\n    child = FastMCP(\\\"child\\\")\\n    tool = child.add_tool(Tool.from_function(work, task=True))\\n    result = asyncio.run(FastMCPProvider(child).get_tasks())\\n    assert len(result) == 1\\n    assert result[0] is tool\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCPProvider.get_tasks\",\"situation\":\"Both the mounted server and the provider have namespace transforms\",\"outcome\":\"The child's transform is applied first and the provider's on top, giving the registration key under which the outer server sees the tool.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\\nfrom fastmcp.server.transforms import Namespace\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_child_then_provider_transforms():\\n    child = FastMCP(\\\"child\\\")\\n    child.add_tool(Tool.from_function(work, task=True))\\n    child.add_transform(Namespace(\\\"inner\\\"))\\n    provider = FastMCPProvider(child)\\n    provider.add_transform(Namespace(\\\"outer\\\"))\\n    result = asyncio.run(provider.get_tasks())\\n    assert [t.key for t in result] == [\\\"tool:outer_inner_work@\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCPProvider.get_tasks\",\"situation\":\"The mounted server has middleware that hides tools from listing\",\"outcome\":\"The hidden task tool is still returned, because task collection does not run the child's middleware.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.middleware import Middleware\\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\nclass Hide(Middleware):\\n    async def on_list_tools(self, context, call_next):\\n        return []\\n\\n\\ndef test_middleware_not_applied():\\n    child = FastMCP(\\\"child\\\")\\n    child.add_tool(Tool.from_function(work, task=True))\\n    child.add_middleware(Hide())\\n    provider = FastMCPProvider(child)\\n\\n    async def run():\\n        return await provider.list_tools(), await provider.get_tasks()\\n\\n    listed, tasks = asyncio.run(run())\\n    assert list(listed) == []\\n    assert [t.name for t in tasks] == [\\\"work\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCPProvider.get_tasks\",\"situation\":\"A server transform on the mounted server injects tools that do not support tasks\",\"outcome\":\"The injected tools are filtered out. Only task-capable components are returned.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\\nfrom fastmcp.server.transforms import ResourcesAsTools\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_injected_tools_filtered():\\n    child = FastMCP(\\\"child\\\")\\n    child.add_tool(Tool.from_function(work, task=True))\\n    child.add_transform(ResourcesAsTools(child))\\n    result = asyncio.run(FastMCPProvider(child).get_tasks())\\n    assert [t.name for t in result] == [\\\"work\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"_WrappedProvider.get_tasks\",\"situation\":\"The inner provider has its own transform and is wrapped with another\",\"outcome\":\"Returned keys carry the inner transform first and the wrapper's on top. The inner provider's own result is unchanged.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.server.transforms import Namespace\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_wrapper_layers_on_inner():\\n    inner = LocalProvider()\\n    inner.add_tool(Tool.from_function(work, task=True))\\n    inner.add_transform(Namespace(\\\"in\\\"))\\n    wrapped = inner.wrap_transform(Namespace(\\\"out\\\"))\\n\\n    async def run():\\n        return await wrapped.get_tasks(), await inner.get_tasks()\\n\\n    outer_tasks, inner_tasks = asyncio.run(run())\\n    assert [t.key for t in outer_tasks] == [\\\"tool:out_in_work@\\\"]\\n    assert [t.key for t in inner_tasks] == [\\\"tool:in_work@\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"_WrappedProvider.get_tasks\",\"situation\":\"The inner provider overrides get_tasks so that it differs from what it lists\",\"outcome\":\"The result is based on the inner get_tasks(), not on its list_* methods, so the inner provider's choice of task components is respected.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import Provider\\nfrom fastmcp.server.transforms import Namespace\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_uses_inner_get_tasks():\\n    class Inner(Provider):\\n        async def _list_tools(self):\\n            return [Tool.from_function(work, name=\\\"listed\\\", task=True)]\\n\\n        async def get_tasks(self):\\n            return [Tool.from_function(work, name=\\\"chosen\\\", task=True)]\\n\\n    result = asyncio.run(Inner().wrap_transform(Namespace(\\\"w\\\")).get_tasks())\\n    assert [t.name for t in result] == [\\\"w_chosen\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"_WrappedProvider.get_tasks\",\"situation\":\"The inner get_tasks() returns a component that does not support tasks\",\"outcome\":\"The wrapper drops it.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import Provider\\nfrom fastmcp.server.transforms import Namespace\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_refilters_inner_result():\\n    class Inner(Provider):\\n        async def get_tasks(self):\\n            return [Tool.from_function(work)]\\n\\n    result = asyncio.run(Inner().wrap_transform(Namespace(\\\"w\\\")).get_tasks())\\n    assert list(result) == []\\n\",\"why_no_check\":\"\"},{\"function\":\"_WrappedProvider.get_tasks\",\"situation\":\"The inner get_tasks() raises\",\"outcome\":\"The same exception reaches the caller unchanged.\",\"check\":\"import asyncio\\n\\nfrom fastmcp.server.providers import Provider\\nfrom fastmcp.server.transforms import Namespace\\n\\n\\ndef test_inner_error_propagates():\\n    error = RuntimeError(\\\"boom\\\")\\n\\n    class Inner(Provider):\\n        async def get_tasks(self):\\n            raise error\\n\\n    try:\\n        asyncio.run(Inner().wrap_transform(Namespace(\\\"w\\\")).get_tasks())\\n    except RuntimeError as e:\\n        assert e is error\\n    else:\\n        raise AssertionError(\\\"no error raised\\\")\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCP.get_tasks\",\"situation\":\"A server with a mounted child and a server-level transform\",\"outcome\":\"Components from all providers are returned with the mount namespace applied first and the server transform on top.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.transforms import Namespace\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_mount_then_server_transform():\\n    child = FastMCP(\\\"child\\\")\\n    child.add_tool(Tool.from_function(work, task=True))\\n    root = FastMCP(\\\"root\\\")\\n    root.add_tool(Tool.from_function(work, task=True))\\n    root.mount(child, namespace=\\\"kid\\\")\\n    root.add_transform(Namespace(\\\"top\\\"))\\n    result = asyncio.run(root.get_tasks())\\n    assert sorted(t.key for t in result) == [\\\"tool:top_kid_work@\\\", \\\"tool:top_work@\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCP.get_tasks\",\"situation\":\"A server-level transform injects tools that do not support tasks, such as ResourcesAsTools\",\"outcome\":\"Those tools are included in the result, so callers must filter by task_config themselves.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.transforms import ResourcesAsTools\\n\\n\\ndef test_injected_tools_not_filtered():\\n    mcp = FastMCP(\\\"s\\\")\\n    mcp.add_transform(ResourcesAsTools(mcp))\\n    result = asyncio.run(mcp.get_tasks())\\n    assert sorted(t.name for t in result) == [\\\"list_resources\\\", \\\"read_resource\\\"]\\n    assert not any(t.task_config.supports_tasks() for t in result)\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCP.get_tasks\",\"situation\":\"One of the server's providers raises from get_tasks, with the default error strategy\",\"outcome\":\"The failing provider is skipped and the other providers' task components are still returned.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.providers import Provider\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_failing_provider_skipped():\\n    class Broken(Provider):\\n        async def get_tasks(self):\\n            raise RuntimeError(\\\"boom\\\")\\n\\n    mcp = FastMCP(\\\"s\\\")\\n    mcp.add_tool(Tool.from_function(work, task=True))\\n    mcp.add_provider(Broken())\\n    assert [t.name for t in asyncio.run(mcp.get_tasks())] == [\\\"work\\\"]\\n\",\"why_no_check\":\"\"},{\"function\":\"FastMCP.get_tasks\",\"situation\":\"Two providers yield components with the same key\",\"outcome\":\"Both are returned, the earlier-registered provider's first. No deduplication happens, and callers that match by key take the first.\",\"check\":\"import asyncio\\n\\nfrom fastmcp import FastMCP\\nfrom fastmcp.server.providers import LocalProvider\\nfrom fastmcp.tools.base import Tool\\n\\n\\nasync def work() -> int:\\n    return 1\\n\\n\\ndef test_duplicates_kept_in_provider_order():\\n    mcp = FastMCP(\\\"s\\\")\\n    first = mcp.add_tool(Tool.from_function(work, task=True))\\n    other = LocalProvider()\\n    second = other.add_tool(Tool.from_function(work, task=True))\\n    mcp.add_provider(other)\\n    result = asyncio.run(mcp.get_tasks())\\n    assert len(result) == 2\\n    assert result[0] is first\\n    assert result[1] is second\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Provider.get_tasks",
+     "situation": "The provider's components include some whose task mode is 'forbidden', 'optional' and 'required'",
+     "outcome": "Only the 'optional' and 'required' ones are returned. 'forbidden' ones are left out.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.tools.base import Tool\nfrom fastmcp.utilities.tasks import TaskConfig\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_filters_by_task_mode():\n    class P(Provider):\n        async def _list_tools(self):\n            return [\n                Tool.from_function(work, name=m, task=TaskConfig(mode=m))\n                for m in (\"forbidden\", \"optional\", \"required\")\n            ]\n\n    result = asyncio.run(P().get_tasks())\n    assert sorted(t.name for t in result) == [\"optional\", \"required\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tasks",
+     "situation": "The provider has several transforms added",
+     "outcome": "Returned components carry the names produced by applying the transforms in the order added, so their keys match the transformed names.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_transforms_applied_in_order():\n    class P(Provider):\n        async def _list_tools(self):\n            return [Tool.from_function(work, task=True)]\n\n    p = P()\n    p.add_transform(Namespace(\"a\"))\n    p.add_transform(Namespace(\"b\"))\n    result = asyncio.run(p.get_tasks())\n    assert [t.key for t in result] == [\"tool:b_a_work@\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tasks",
+     "situation": "A subclass supplies components only by overriding the private _list_* methods, or overrides a public list_* method",
+     "outcome": "The components come from the _list_* methods. An override of a public list_* method is not consulted.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_reads_private_list_methods():\n    class P(Provider):\n        async def _list_tools(self):\n            return [Tool.from_function(work, name=\"private\", task=True)]\n\n        async def list_tools(self):\n            return [Tool.from_function(work, name=\"public\", task=True)]\n\n    result = asyncio.run(P().get_tasks())\n    assert [t.name for t in result] == [\"private\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tasks",
+     "situation": "One of the _list_* methods raises",
+     "outcome": "The call fails with an exception group containing that error. It does not return a partial list.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\n\n\ndef test_list_error_raises_group():\n    class P(Provider):\n        async def _list_prompts(self):\n            raise RuntimeError(\"boom\")\n\n    try:\n        asyncio.run(P().get_tasks())\n    except BaseException as e:\n        errors = getattr(e, \"exceptions\", ())\n        assert any(isinstance(x, RuntimeError) for x in errors)\n    else:\n        raise AssertionError(\"no error raised\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Provider.get_tasks",
+     "situation": "A task-capable component has been disabled on the provider",
+     "outcome": "It is still returned, because visibility only marks components and does not remove them.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_disabled_still_returned():\n    class P(Provider):\n        async def _list_tools(self):\n            return [Tool.from_function(work, task=True)]\n\n    p = P()\n    p.disable(names={\"work\"})\n    assert [t.name for t in asyncio.run(p.get_tasks())] == [\"work\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LocalProvider.get_tasks",
+     "situation": "The provider has transforms, such as a namespace",
+     "outcome": "Transformed copies are returned. The stored components keep their original names.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_transforms_do_not_mutate_storage():\n    p = LocalProvider()\n    tool = p.add_tool(Tool.from_function(work, task=True))\n    p.add_transform(Namespace(\"api\"))\n    result = asyncio.run(p.get_tasks())\n    assert [t.key for t in result] == [\"tool:api_work@\"]\n    assert tool.name == \"work\"\n    assert asyncio.run(p._list_tools())[0].name == \"work\"\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LocalProvider.get_tasks",
+     "situation": "No transforms are configured",
+     "outcome": "The registered component objects themselves are returned, not copies or wrappers, so their callables are what gets registered for tasks.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_returns_registered_objects():\n    p = LocalProvider()\n    tool = p.add_tool(Tool.from_function(work, task=True))\n    result = asyncio.run(p.get_tasks())\n    assert len(result) == 1\n    assert result[0] is tool\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LocalProvider.get_tasks",
+     "situation": "Tools, resources and prompts are registered, and only one tool enables tasks",
+     "outcome": "Only that tool is returned. Components registered without task support are omitted.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\n\n\ndef test_only_task_enabled_returned():\n    p = LocalProvider()\n\n    @p.tool(task=True)\n    async def background() -> int:\n        return 1\n\n    @p.tool\n    async def plain() -> int:\n        return 1\n\n    @p.resource(\"data://x\")\n    async def res() -> str:\n        return \"x\"\n\n    @p.resource(\"data://{n}\")\n    async def templ(n: str) -> str:\n        return n\n\n    @p.prompt\n    async def ask() -> str:\n        return \"q\"\n\n    result = asyncio.run(p.get_tasks())\n    assert [c.key for c in result] == [\"tool:background@\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LocalProvider.get_tasks",
+     "situation": "A task-enabled tool is registered in several versions",
+     "outcome": "Every version is returned, each with its own key, not only the highest.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_all_versions_returned():\n    p = LocalProvider()\n    for v in (\"1\", \"2\"):\n        p.add_tool(Tool.from_function(work, version=v, task=True))\n    result = asyncio.run(p.get_tasks())\n    assert sorted(t.key for t in result) == [\"tool:work@1\", \"tool:work@2\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "LocalProvider.get_tasks",
+     "situation": "A task-enabled tool has been disabled on the provider",
+     "outcome": "It is still returned, so it stays registered even though it is marked invisible.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_disabled_still_returned():\n    p = LocalProvider()\n    p.add_tool(Tool.from_function(work, task=True))\n    p.disable(names={\"work\"})\n    assert [t.name for t in asyncio.run(p.get_tasks())] == [\"work\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCPProvider.get_tasks",
+     "situation": "The mounted server has a task-enabled tool and the provider has no transforms",
+     "outcome": "The child's actual component object is returned, not the FastMCPProviderTool wrapper that listing returns.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_returns_actual_child_component():\n    child = FastMCP(\"child\")\n    tool = child.add_tool(Tool.from_function(work, task=True))\n    result = asyncio.run(FastMCPProvider(child).get_tasks())\n    assert len(result) == 1\n    assert result[0] is tool\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCPProvider.get_tasks",
+     "situation": "Both the mounted server and the provider have namespace transforms",
+     "outcome": "The child's transform is applied first and the provider's on top, giving the registration key under which the outer server sees the tool.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_child_then_provider_transforms():\n    child = FastMCP(\"child\")\n    child.add_tool(Tool.from_function(work, task=True))\n    child.add_transform(Namespace(\"inner\"))\n    provider = FastMCPProvider(child)\n    provider.add_transform(Namespace(\"outer\"))\n    result = asyncio.run(provider.get_tasks())\n    assert [t.key for t in result] == [\"tool:outer_inner_work@\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCPProvider.get_tasks",
+     "situation": "The mounted server has middleware that hides tools from listing",
+     "outcome": "The hidden task tool is still returned, because task collection does not run the child's middleware.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.middleware import Middleware\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\nclass Hide(Middleware):\n    async def on_list_tools(self, context, call_next):\n        return []\n\n\ndef test_middleware_not_applied():\n    child = FastMCP(\"child\")\n    child.add_tool(Tool.from_function(work, task=True))\n    child.add_middleware(Hide())\n    provider = FastMCPProvider(child)\n\n    async def run():\n        return await provider.list_tools(), await provider.get_tasks()\n\n    listed, tasks = asyncio.run(run())\n    assert list(listed) == []\n    assert [t.name for t in tasks] == [\"work\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCPProvider.get_tasks",
+     "situation": "A server transform on the mounted server injects tools that do not support tasks",
+     "outcome": "The injected tools are filtered out. Only task-capable components are returned.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\nfrom fastmcp.server.transforms import ResourcesAsTools\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_injected_tools_filtered():\n    child = FastMCP(\"child\")\n    child.add_tool(Tool.from_function(work, task=True))\n    child.add_transform(ResourcesAsTools(child))\n    result = asyncio.run(FastMCPProvider(child).get_tasks())\n    assert [t.name for t in result] == [\"work\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_WrappedProvider.get_tasks",
+     "situation": "The inner provider has its own transform and is wrapped with another",
+     "outcome": "Returned keys carry the inner transform first and the wrapper's on top. The inner provider's own result is unchanged.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_wrapper_layers_on_inner():\n    inner = LocalProvider()\n    inner.add_tool(Tool.from_function(work, task=True))\n    inner.add_transform(Namespace(\"in\"))\n    wrapped = inner.wrap_transform(Namespace(\"out\"))\n\n    async def run():\n        return await wrapped.get_tasks(), await inner.get_tasks()\n\n    outer_tasks, inner_tasks = asyncio.run(run())\n    assert [t.key for t in outer_tasks] == [\"tool:out_in_work@\"]\n    assert [t.key for t in inner_tasks] == [\"tool:in_work@\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_WrappedProvider.get_tasks",
+     "situation": "The inner provider overrides get_tasks so that it differs from what it lists",
+     "outcome": "The result is based on the inner get_tasks(), not on its list_* methods, so the inner provider's choice of task components is respected.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_uses_inner_get_tasks():\n    class Inner(Provider):\n        async def _list_tools(self):\n            return [Tool.from_function(work, name=\"listed\", task=True)]\n\n        async def get_tasks(self):\n            return [Tool.from_function(work, name=\"chosen\", task=True)]\n\n    result = asyncio.run(Inner().wrap_transform(Namespace(\"w\")).get_tasks())\n    assert [t.name for t in result] == [\"w_chosen\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_WrappedProvider.get_tasks",
+     "situation": "The inner get_tasks() returns a component that does not support tasks",
+     "outcome": "The wrapper drops it.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_refilters_inner_result():\n    class Inner(Provider):\n        async def get_tasks(self):\n            return [Tool.from_function(work)]\n\n    result = asyncio.run(Inner().wrap_transform(Namespace(\"w\")).get_tasks())\n    assert list(result) == []\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "_WrappedProvider.get_tasks",
+     "situation": "The inner get_tasks() raises",
+     "outcome": "The same exception reaches the caller unchanged.",
+     "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.server.transforms import Namespace\n\n\ndef test_inner_error_propagates():\n    error = RuntimeError(\"boom\")\n\n    class Inner(Provider):\n        async def get_tasks(self):\n            raise error\n\n    try:\n        asyncio.run(Inner().wrap_transform(Namespace(\"w\")).get_tasks())\n    except RuntimeError as e:\n        assert e is error\n    else:\n        raise AssertionError(\"no error raised\")\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCP.get_tasks",
+     "situation": "A server with a mounted child and a server-level transform",
+     "outcome": "Components from all providers are returned with the mount namespace applied first and the server transform on top.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_mount_then_server_transform():\n    child = FastMCP(\"child\")\n    child.add_tool(Tool.from_function(work, task=True))\n    root = FastMCP(\"root\")\n    root.add_tool(Tool.from_function(work, task=True))\n    root.mount(child, namespace=\"kid\")\n    root.add_transform(Namespace(\"top\"))\n    result = asyncio.run(root.get_tasks())\n    assert sorted(t.key for t in result) == [\"tool:top_kid_work@\", \"tool:top_work@\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCP.get_tasks",
+     "situation": "A server-level transform injects tools that do not support tasks, such as ResourcesAsTools",
+     "outcome": "Those tools are included in the result, so callers must filter by task_config themselves.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.transforms import ResourcesAsTools\n\n\ndef test_injected_tools_not_filtered():\n    mcp = FastMCP(\"s\")\n    mcp.add_transform(ResourcesAsTools(mcp))\n    result = asyncio.run(mcp.get_tasks())\n    assert sorted(t.name for t in result) == [\"list_resources\", \"read_resource\"]\n    assert not any(t.task_config.supports_tasks() for t in result)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCP.get_tasks",
+     "situation": "One of the server's providers raises from get_tasks, with the default error strategy",
+     "outcome": "The failing provider is skipped and the other providers' task components are still returned.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_failing_provider_skipped():\n    class Broken(Provider):\n        async def get_tasks(self):\n            raise RuntimeError(\"boom\")\n\n    mcp = FastMCP(\"s\")\n    mcp.add_tool(Tool.from_function(work, task=True))\n    mcp.add_provider(Broken())\n    assert [t.name for t in asyncio.run(mcp.get_tasks())] == [\"work\"]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "FastMCP.get_tasks",
+     "situation": "Two providers yield components with the same key",
+     "outcome": "Both are returned, the earlier-registered provider's first. No deduplication happens, and callers that match by key take the first.",
+     "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_duplicates_kept_in_provider_order():\n    mcp = FastMCP(\"s\")\n    first = mcp.add_tool(Tool.from_function(work, task=True))\n    other = LocalProvider()\n    second = other.add_tool(Tool.from_function(work, task=True))\n    mcp.add_provider(other)\n    result = asyncio.run(mcp.get_tasks())\n    assert len(result) == 2\n    assert result[0] is first\n    assert result[1] is second\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/wrapped_provider.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+    "offset": 500
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/base.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "get_tasks",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/local_provider/local_provider.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/server.py",
+    "offset": 780,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/aggregate.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/mixins/lifespan.py",
+    "offset": 100,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_tasks/fastmcp_tasks/creation.py",
+    "offset": 60,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_tasks/fastmcp_tasks/lifespan.py",
+    "offset": 30,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (list_tools|list_resources|list_resource_templates|list_prompts)\\b|class \\w+\\(.*Transform\\)",
+    "path": "<folder>/fastmcp_slim/fastmcp/server/transforms",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/namespace.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/visibility.py",
+    "offset": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/async_utils.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def supports_tasks|class TaskConfig|task_config: |def key|def make_key|def from_bool",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content",
+    "-A": 4
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/components.py",
+    "offset": 80,
+    "limit": 90
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "task_config|task: bool|task=",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "glob": "{tools,resources,prompts}/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/server/providers/test_local_provider.py",
+    "offset": 690,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/tasks.py",
+    "offset": 40,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "provider_error_strategy|mounted_components_raise_on_load_error|_local_provider: |self\\._local_provider =|def mount\\b",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/resources_as_tools.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/tools/function_tool.py",
+    "offset": 310,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Provider.get_tasks",
+      "situation": "The provider's components include some whose task mode is 'forbidden', 'optional' and 'required'",
+      "outcome": "Only the 'optional' and 'required' ones are returned. 'forbidden' ones are left out.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.tools.base import Tool\nfrom fastmcp.utilities.tasks import TaskConfig\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_filters_by_task_mode():\n    class P(Provider):\n        async def _list_tools(self):\n            return [\n                Tool.from_function(work, name=m, task=TaskConfig(mode=m))\n                for m in (\"forbidden\", \"optional\", \"required\")\n            ]\n\n    result = asyncio.run(P().get_tasks())\n    assert sorted(t.name for t in result) == [\"optional\", \"required\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tasks",
+      "situation": "The provider has several transforms added",
+      "outcome": "Returned components carry the names produced by applying the transforms in the order added, so their keys match the transformed names.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_transforms_applied_in_order():\n    class P(Provider):\n        async def _list_tools(self):\n            return [Tool.from_function(work, task=True)]\n\n    p = P()\n    p.add_transform(Namespace(\"a\"))\n    p.add_transform(Namespace(\"b\"))\n    result = asyncio.run(p.get_tasks())\n    assert [t.key for t in result] == [\"tool:b_a_work@\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tasks",
+      "situation": "A subclass supplies components only by overriding the private _list_* methods, or overrides a public list_* method",
+      "outcome": "The components come from the _list_* methods. An override of a public list_* method is not consulted.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_reads_private_list_methods():\n    class P(Provider):\n        async def _list_tools(self):\n            return [Tool.from_function(work, name=\"private\", task=True)]\n\n        async def list_tools(self):\n            return [Tool.from_function(work, name=\"public\", task=True)]\n\n    result = asyncio.run(P().get_tasks())\n    assert [t.name for t in result] == [\"private\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tasks",
+      "situation": "One of the _list_* methods raises",
+      "outcome": "The call fails with an exception group containing that error. It does not return a partial list.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\n\n\ndef test_list_error_raises_group():\n    class P(Provider):\n        async def _list_prompts(self):\n            raise RuntimeError(\"boom\")\n\n    try:\n        asyncio.run(P().get_tasks())\n    except BaseException as e:\n        errors = getattr(e, \"exceptions\", ())\n        assert any(isinstance(x, RuntimeError) for x in errors)\n    else:\n        raise AssertionError(\"no error raised\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Provider.get_tasks",
+      "situation": "A task-capable component has been disabled on the provider",
+      "outcome": "It is still returned, because visibility only marks components and does not remove them.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_disabled_still_returned():\n    class P(Provider):\n        async def _list_tools(self):\n            return [Tool.from_function(work, task=True)]\n\n    p = P()\n    p.disable(names={\"work\"})\n    assert [t.name for t in asyncio.run(p.get_tasks())] == [\"work\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LocalProvider.get_tasks",
+      "situation": "The provider has transforms, such as a namespace",
+      "outcome": "Transformed copies are returned. The stored components keep their original names.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_transforms_do_not_mutate_storage():\n    p = LocalProvider()\n    tool = p.add_tool(Tool.from_function(work, task=True))\n    p.add_transform(Namespace(\"api\"))\n    result = asyncio.run(p.get_tasks())\n    assert [t.key for t in result] == [\"tool:api_work@\"]\n    assert tool.name == \"work\"\n    assert asyncio.run(p._list_tools())[0].name == \"work\"\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LocalProvider.get_tasks",
+      "situation": "No transforms are configured",
+      "outcome": "The registered component objects themselves are returned, not copies or wrappers, so their callables are what gets registered for tasks.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_returns_registered_objects():\n    p = LocalProvider()\n    tool = p.add_tool(Tool.from_function(work, task=True))\n    result = asyncio.run(p.get_tasks())\n    assert len(result) == 1\n    assert result[0] is tool\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LocalProvider.get_tasks",
+      "situation": "Tools, resources and prompts are registered, and only one tool enables tasks",
+      "outcome": "Only that tool is returned. Components registered without task support are omitted.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\n\n\ndef test_only_task_enabled_returned():\n    p = LocalProvider()\n\n    @p.tool(task=True)\n    async def background() -> int:\n        return 1\n\n    @p.tool\n    async def plain() -> int:\n        return 1\n\n    @p.resource(\"data://x\")\n    async def res() -> str:\n        return \"x\"\n\n    @p.resource(\"data://{n}\")\n    async def templ(n: str) -> str:\n        return n\n\n    @p.prompt\n    async def ask() -> str:\n        return \"q\"\n\n    result = asyncio.run(p.get_tasks())\n    assert [c.key for c in result] == [\"tool:background@\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LocalProvider.get_tasks",
+      "situation": "A task-enabled tool is registered in several versions",
+      "outcome": "Every version is returned, each with its own key, not only the highest.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_all_versions_returned():\n    p = LocalProvider()\n    for v in (\"1\", \"2\"):\n        p.add_tool(Tool.from_function(work, version=v, task=True))\n    result = asyncio.run(p.get_tasks())\n    assert sorted(t.key for t in result) == [\"tool:work@1\", \"tool:work@2\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "LocalProvider.get_tasks",
+      "situation": "A task-enabled tool has been disabled on the provider",
+      "outcome": "It is still returned, so it stays registered even though it is marked invisible.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_disabled_still_returned():\n    p = LocalProvider()\n    p.add_tool(Tool.from_function(work, task=True))\n    p.disable(names={\"work\"})\n    assert [t.name for t in asyncio.run(p.get_tasks())] == [\"work\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCPProvider.get_tasks",
+      "situation": "The mounted server has a task-enabled tool and the provider has no transforms",
+      "outcome": "The child's actual component object is returned, not the FastMCPProviderTool wrapper that listing returns.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_returns_actual_child_component():\n    child = FastMCP(\"child\")\n    tool = child.add_tool(Tool.from_function(work, task=True))\n    result = asyncio.run(FastMCPProvider(child).get_tasks())\n    assert len(result) == 1\n    assert result[0] is tool\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCPProvider.get_tasks",
+      "situation": "Both the mounted server and the provider have namespace transforms",
+      "outcome": "The child's transform is applied first and the provider's on top, giving the registration key under which the outer server sees the tool.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_child_then_provider_transforms():\n    child = FastMCP(\"child\")\n    child.add_tool(Tool.from_function(work, task=True))\n    child.add_transform(Namespace(\"inner\"))\n    provider = FastMCPProvider(child)\n    provider.add_transform(Namespace(\"outer\"))\n    result = asyncio.run(provider.get_tasks())\n    assert [t.key for t in result] == [\"tool:outer_inner_work@\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCPProvider.get_tasks",
+      "situation": "The mounted server has middleware that hides tools from listing",
+      "outcome": "The hidden task tool is still returned, because task collection does not run the child's middleware.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.middleware import Middleware\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\nclass Hide(Middleware):\n    async def on_list_tools(self, context, call_next):\n        return []\n\n\ndef test_middleware_not_applied():\n    child = FastMCP(\"child\")\n    child.add_tool(Tool.from_function(work, task=True))\n    child.add_middleware(Hide())\n    provider = FastMCPProvider(child)\n\n    async def run():\n        return await provider.list_tools(), await provider.get_tasks()\n\n    listed, tasks = asyncio.run(run())\n    assert list(listed) == []\n    assert [t.name for t in tasks] == [\"work\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCPProvider.get_tasks",
+      "situation": "A server transform on the mounted server injects tools that do not support tasks",
+      "outcome": "The injected tools are filtered out. Only task-capable components are returned.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.providers.fastmcp_provider import FastMCPProvider\nfrom fastmcp.server.transforms import ResourcesAsTools\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_injected_tools_filtered():\n    child = FastMCP(\"child\")\n    child.add_tool(Tool.from_function(work, task=True))\n    child.add_transform(ResourcesAsTools(child))\n    result = asyncio.run(FastMCPProvider(child).get_tasks())\n    assert [t.name for t in result] == [\"work\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_WrappedProvider.get_tasks",
+      "situation": "The inner provider has its own transform and is wrapped with another",
+      "outcome": "Returned keys carry the inner transform first and the wrapper's on top. The inner provider's own result is unchanged.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_wrapper_layers_on_inner():\n    inner = LocalProvider()\n    inner.add_tool(Tool.from_function(work, task=True))\n    inner.add_transform(Namespace(\"in\"))\n    wrapped = inner.wrap_transform(Namespace(\"out\"))\n\n    async def run():\n        return await wrapped.get_tasks(), await inner.get_tasks()\n\n    outer_tasks, inner_tasks = asyncio.run(run())\n    assert [t.key for t in outer_tasks] == [\"tool:out_in_work@\"]\n    assert [t.key for t in inner_tasks] == [\"tool:in_work@\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_WrappedProvider.get_tasks",
+      "situation": "The inner provider overrides get_tasks so that it differs from what it lists",
+      "outcome": "The result is based on the inner get_tasks(), not on its list_* methods, so the inner provider's choice of task components is respected.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_uses_inner_get_tasks():\n    class Inner(Provider):\n        async def _list_tools(self):\n            return [Tool.from_function(work, name=\"listed\", task=True)]\n\n        async def get_tasks(self):\n            return [Tool.from_function(work, name=\"chosen\", task=True)]\n\n    result = asyncio.run(Inner().wrap_transform(Namespace(\"w\")).get_tasks())\n    assert [t.name for t in result] == [\"w_chosen\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_WrappedProvider.get_tasks",
+      "situation": "The inner get_tasks() returns a component that does not support tasks",
+      "outcome": "The wrapper drops it.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_refilters_inner_result():\n    class Inner(Provider):\n        async def get_tasks(self):\n            return [Tool.from_function(work)]\n\n    result = asyncio.run(Inner().wrap_transform(Namespace(\"w\")).get_tasks())\n    assert list(result) == []\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "_WrappedProvider.get_tasks",
+      "situation": "The inner get_tasks() raises",
+      "outcome": "The same exception reaches the caller unchanged.",
+      "check": "import asyncio\n\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.server.transforms import Namespace\n\n\ndef test_inner_error_propagates():\n    error = RuntimeError(\"boom\")\n\n    class Inner(Provider):\n        async def get_tasks(self):\n            raise error\n\n    try:\n        asyncio.run(Inner().wrap_transform(Namespace(\"w\")).get_tasks())\n    except RuntimeError as e:\n        assert e is error\n    else:\n        raise AssertionError(\"no error raised\")\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCP.get_tasks",
+      "situation": "A server with a mounted child and a server-level transform",
+      "outcome": "Components from all providers are returned with the mount namespace applied first and the server transform on top.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.transforms import Namespace\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_mount_then_server_transform():\n    child = FastMCP(\"child\")\n    child.add_tool(Tool.from_function(work, task=True))\n    root = FastMCP(\"root\")\n    root.add_tool(Tool.from_function(work, task=True))\n    root.mount(child, namespace=\"kid\")\n    root.add_transform(Namespace(\"top\"))\n    result = asyncio.run(root.get_tasks())\n    assert sorted(t.key for t in result) == [\"tool:top_kid_work@\", \"tool:top_work@\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCP.get_tasks",
+      "situation": "A server-level transform injects tools that do not support tasks, such as ResourcesAsTools",
+      "outcome": "Those tools are included in the result, so callers must filter by task_config themselves.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.transforms import ResourcesAsTools\n\n\ndef test_injected_tools_not_filtered():\n    mcp = FastMCP(\"s\")\n    mcp.add_transform(ResourcesAsTools(mcp))\n    result = asyncio.run(mcp.get_tasks())\n    assert sorted(t.name for t in result) == [\"list_resources\", \"read_resource\"]\n    assert not any(t.task_config.supports_tasks() for t in result)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCP.get_tasks",
+      "situation": "One of the server's providers raises from get_tasks, with the default error strategy",
+      "outcome": "The failing provider is skipped and the other providers' task components are still returned.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.providers import Provider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_failing_provider_skipped():\n    class Broken(Provider):\n        async def get_tasks(self):\n            raise RuntimeError(\"boom\")\n\n    mcp = FastMCP(\"s\")\n    mcp.add_tool(Tool.from_function(work, task=True))\n    mcp.add_provider(Broken())\n    assert [t.name for t in asyncio.run(mcp.get_tasks())] == [\"work\"]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "FastMCP.get_tasks",
+      "situation": "Two providers yield components with the same key",
+      "outcome": "Both are returned, the earlier-registered provider's first. No deduplication happens, and callers that match by key take the first.",
+      "check": "import asyncio\n\nfrom fastmcp import FastMCP\nfrom fastmcp.server.providers import LocalProvider\nfrom fastmcp.tools.base import Tool\n\n\nasync def work() -> int:\n    return 1\n\n\ndef test_duplicates_kept_in_provider_order():\n    mcp = FastMCP(\"s\")\n    first = mcp.add_tool(Tool.from_function(work, task=True))\n    other = LocalProvider()\n    second = other.add_tool(Tool.from_function(work, task=True))\n    mcp.add_provider(other)\n    result = asyncio.run(mcp.get_tasks())\n    assert len(result) == 2\n    assert result[0] is first\n    assert result[1] is second\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 82.9
+}

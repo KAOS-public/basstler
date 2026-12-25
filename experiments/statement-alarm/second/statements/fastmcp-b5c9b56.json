@@ -1,0 +1,366 @@
+{
+ "case": "fastmcp-b5c9b56",
+ "functions touched": [
+  "`SkillsDirectoryProvider._discover_skills` in `fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py`",
+  "`SkillProvider._load_skill` in `fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py`",
+  "`SkillResource.read` in `fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py`"
+ ],
+ "described": [
+  "`SkillsDirectoryProvider._discover_skills` in `fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py`",
+  "`SkillProvider._load_skill` in `fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py`",
+  "`SkillResource.read` in `fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py`"
+ ],
+ "statements": [
+  {
+   "number": 1,
+   "at first": "passed",
+   "function": "SkillsDirectoryProvider._discover_skills",
+   "situation": "Two roots each hold a skill folder with the same name.",
+   "outcome": "Only one skill of that name is exposed, taken from the root listed first.",
+   "check": "import asyncio\n\nfrom fastmcp.server.providers.skills import SkillsDirectoryProvider\n\n\ndef test_first_root_wins(tmp_path):\n    for root, desc in ((\"z_first\", \"one\"), (\"a_second\", \"two\")):\n        d = tmp_path / root / \"dup\"\n        d.mkdir(parents=True)\n        (d / \"SKILL.md\").write_text(f\"---\\ndescription: {desc}\\n---\\n\")\n    provider = SkillsDirectoryProvider([tmp_path / \"z_first\", tmp_path / \"a_second\"])\n    resources = asyncio.run(provider.list_resources())\n    mains = [r for r in resources if r.name == \"dup/SKILL.md\"]\n    assert [r.description for r in mains] == [\"one\"]\n    assert len(resources) == 2\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 2,
+   "at first": "passed",
+   "function": "SkillsDirectoryProvider._discover_skills",
+   "situation": "A skill folder in an earlier root fails to load with an OSError (for example, its SKILL.md is a directory).",
+   "outcome": "Nothing is raised, the other skills still load, and the failed folder does not claim its name, so a same-named skill in a later root is used.",
+   "check": "import asyncio\n\nfrom fastmcp.server.providers.skills import SkillsDirectoryProvider\n\n\ndef test_broken_skill_is_skipped(tmp_path):\n    (tmp_path / \"r1\" / \"a\" / \"SKILL.md\").mkdir(parents=True)\n    for rel, desc in ((\"r1/b\", \"bee\"), (\"r2/a\", \"fallback\")):\n        d = tmp_path / rel\n        d.mkdir(parents=True)\n        (d / \"SKILL.md\").write_text(f\"---\\ndescription: {desc}\\n---\\n\")\n    provider = SkillsDirectoryProvider([tmp_path / \"r1\", tmp_path / \"r2\"])\n    found = {r.name: r.description for r in asyncio.run(provider.list_resources())}\n    assert found[\"a/SKILL.md\"] == \"fallback\"\n    assert found[\"b/SKILL.md\"] == \"bee\"\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 3,
+   "at first": "passed",
+   "function": "SkillsDirectoryProvider._discover_skills",
+   "situation": "Discovery runs again (reload=True) after one skill folder was removed and another added.",
+   "outcome": "The exposed set is rebuilt to match the disk: the removed skill is gone, the new one appears, and unchanged skills are not duplicated.",
+   "check": "import asyncio\nimport shutil\n\nfrom fastmcp.server.providers.skills import SkillsDirectoryProvider\n\n\ndef test_reload_replaces_skills(tmp_path):\n    def make(name):\n        (tmp_path / name).mkdir()\n        (tmp_path / name / \"SKILL.md\").write_text(\"# x\\n\")\n\n    make(\"keep\")\n    make(\"gone\")\n    provider = SkillsDirectoryProvider(tmp_path, reload=True)\n    asyncio.run(provider.list_resources())\n    shutil.rmtree(tmp_path / \"gone\")\n    make(\"new\")\n    names = sorted(r.name for r in asyncio.run(provider.list_resources()))\n    assert names == [\"keep/SKILL.md\", \"keep/_manifest\", \"new/SKILL.md\", \"new/_manifest\"]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 4,
+   "at first": "passed",
+   "function": "SkillsDirectoryProvider._discover_skills",
+   "situation": "A skill's main file is not valid UTF-8.",
+   "outcome": "The skill is not skipped: UnicodeDecodeError propagates out of discovery, so constructing the provider fails.",
+   "check": "import pytest\n\nfrom fastmcp.server.providers.skills import SkillsDirectoryProvider\n\n\ndef test_bad_encoding_propagates(tmp_path):\n    (tmp_path / \"bad\").mkdir()\n    (tmp_path / \"bad\" / \"SKILL.md\").write_bytes(b\"\\xff\\xfe\\xff\")\n    with pytest.raises(UnicodeDecodeError):\n        SkillsDirectoryProvider(tmp_path)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 5,
+   "at first": "passed",
+   "function": "SkillsDirectoryProvider._discover_skills",
+   "situation": "A root path exists but is a regular file (a root that does not exist at all is merely skipped).",
+   "outcome": "NotADirectoryError propagates and the provider is not constructed.",
+   "check": "import pytest\n\nfrom fastmcp.server.providers.skills import SkillsDirectoryProvider\n\n\ndef test_file_as_root_raises(tmp_path):\n    SkillsDirectoryProvider(tmp_path / \"missing\")\n    root = tmp_path / \"file\"\n    root.write_text(\"x\")\n    with pytest.raises(NotADirectoryError):\n        SkillsDirectoryProvider(root)\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 6,
+   "at first": "passed",
+   "function": "SkillProvider._load_skill",
+   "situation": "The skill directory or its main file is missing.",
+   "outcome": "FileNotFoundError is raised at construction, an OSError that directory discovery can catch and skip.",
+   "check": "import pytest\n\nfrom fastmcp.server.providers.skills import SkillProvider\n\n\ndef test_missing_raises(tmp_path):\n    with pytest.raises(FileNotFoundError):\n        SkillProvider(tmp_path / \"nope\")\n    (tmp_path / \"empty\").mkdir()\n    with pytest.raises(FileNotFoundError):\n        SkillProvider(tmp_path / \"empty\")\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 7,
+   "at first": "passed",
+   "function": "SkillProvider._load_skill",
+   "situation": "The given path is a symlink to a differently named directory, and the frontmatter declares yet another name.",
+   "outcome": "The skill's name, and so its URIs, come from the resolved target directory's name, not from the link or the frontmatter.",
+   "check": "from fastmcp.server.providers.skills import SkillProvider\n\n\ndef test_name_is_resolved_directory(tmp_path):\n    real = tmp_path / \"real-name\"\n    real.mkdir()\n    (real / \"SKILL.md\").write_text(\"---\\nname: declared\\n---\\nBody\\n\")\n    link = tmp_path / \"link-name\"\n    link.symlink_to(real, target_is_directory=True)\n    assert SkillProvider(link).skill_info.name == \"real-name\"\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 8,
+   "at first": "passed",
+   "function": "SkillProvider._load_skill",
+   "situation": "Files in the skill directory are added or changed after the provider was constructed.",
+   "outcome": "The recorded file list (paths, sizes, hashes) stays as it was at load time.",
+   "check": "from fastmcp.server.providers.skills import SkillProvider\n\n\ndef test_file_list_is_snapshot(tmp_path):\n    skill = tmp_path / \"s\"\n    skill.mkdir()\n    (skill / \"SKILL.md\").write_text(\"a\")\n    provider = SkillProvider(skill)\n    before = [(f.path, f.size, f.hash) for f in provider.skill_info.files]\n    (skill / \"SKILL.md\").write_text(\"changed\")\n    (skill / \"later.md\").write_text(\"new\")\n    after = [(f.path, f.size, f.hash) for f in provider.skill_info.files]\n    assert after == before\n    assert [p for p, _, _ in after] == [\"SKILL.md\"]\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 9,
+   "at first": "passed",
+   "function": "SkillProvider._load_skill",
+   "situation": "The frontmatter has no description and the body's first non-blank line is a long Markdown heading.",
+   "outcome": "The description is that line without its leading # marks, cut to 200 characters.",
+   "check": "from fastmcp.server.providers.skills import SkillProvider\n\n\ndef test_description_from_heading(tmp_path):\n    (tmp_path / \"SKILL.md\").write_text(\"\\n\\n## \" + \"a\" * 300 + \"\\n\\nlater\\n\")\n    assert SkillProvider(tmp_path).skill_info.description == \"a\" * 200\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 10,
+   "at first": "passed",
+   "function": "SkillProvider._load_skill",
+   "situation": "Neither the frontmatter nor the body yields a description (empty main file).",
+   "outcome": "The description is \"Skill: <directory name>\", never an empty string.",
+   "check": "from fastmcp.server.providers.skills import SkillProvider\n\n\ndef test_description_fallback(tmp_path):\n    skill = tmp_path / \"blank\"\n    skill.mkdir()\n    (skill / \"SKILL.md\").write_text(\"\")\n    assert SkillProvider(skill).skill_info.description == \"Skill: blank\"\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 11,
+   "at first": "passed",
+   "function": "SkillResource.read",
+   "situation": "The main-file resource is read after the file was edited on disk since the provider loaded.",
+   "outcome": "The current content is returned whole, frontmatter included, not a cached or stripped copy.",
+   "check": "import asyncio\n\nfrom fastmcp.server.providers.skills import SkillProvider\n\n\ndef test_main_file_read_is_live(tmp_path):\n    skill = tmp_path / \"s\"\n    skill.mkdir()\n    (skill / \"SKILL.md\").write_text(\"old\")\n    provider = SkillProvider(skill)\n\n    async def run():\n        resource = await provider.get_resource(\"skill://s/SKILL.md\")\n        (skill / \"SKILL.md\").write_text(\"---\\ndescription: d\\n---\\nnew\\n\")\n        return await resource.read()\n\n    assert asyncio.run(run()) == \"---\\ndescription: d\\n---\\nnew\\n\"\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 12,
+   "at first": "passed",
+   "function": "SkillResource.read",
+   "situation": "The manifest resource is read, including after files on disk have changed since load.",
+   "outcome": "It returns a JSON string {\"skill\": name, \"files\": [{path, size, hash}]} that lists the load-time files, main file included, with sorted relative POSIX paths and sha256-prefixed hashes.",
+   "check": "import asyncio\nimport hashlib\nimport json\n\nfrom fastmcp.server.providers.skills import SkillProvider\n\n\ndef test_manifest_shape_and_snapshot(tmp_path):\n    skill = tmp_path / \"s\"\n    (skill / \"sub\").mkdir(parents=True)\n    (skill / \"SKILL.md\").write_bytes(b\"main\")\n    (skill / \"sub\" / \"a.txt\").write_bytes(b\"abc\")\n    provider = SkillProvider(skill)\n    (skill / \"later.txt\").write_text(\"x\")\n    (skill / \"sub\" / \"a.txt\").write_text(\"changed\")\n\n    async def run():\n        return await (await provider.get_resource(\"skill://s/_manifest\")).read()\n\n    def entry(path, data):\n        digest = hashlib.sha256(data).hexdigest()\n        return {\"path\": path, \"size\": len(data), \"hash\": f\"sha256:{digest}\"}\n\n    assert json.loads(asyncio.run(run())) == {\n        \"skill\": \"s\",\n        \"files\": [entry(\"SKILL.md\", b\"main\"), entry(\"sub/a.txt\", b\"abc\")],\n    }\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 13,
+   "at first": "passed",
+   "function": "SkillResource.read",
+   "situation": "The main file is deleted after the resource was obtained.",
+   "outcome": "Reading it raises FileNotFoundError rather than returning empty or stale text.",
+   "check": "import asyncio\n\nimport pytest\n\nfrom fastmcp.server.providers.skills import SkillProvider\n\n\ndef test_deleted_main_file_raises(tmp_path):\n    skill = tmp_path / \"s\"\n    skill.mkdir()\n    (skill / \"SKILL.md\").write_text(\"x\")\n    provider = SkillProvider(skill)\n\n    async def run():\n        resource = await provider.get_resource(\"skill://s/SKILL.md\")\n        (skill / \"SKILL.md\").unlink()\n        await resource.read()\n\n    with pytest.raises(FileNotFoundError):\n        asyncio.run(run())\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  },
+  {
+   "number": 14,
+   "at first": "passed",
+   "function": "SkillResource.read",
+   "situation": "The main file on disk uses CRLF line endings.",
+   "outcome": "The returned text has LF line endings, so its bytes can differ from the size and hash the manifest gives for that file.",
+   "check": "import asyncio\n\nfrom fastmcp.server.providers.skills import SkillProvider\n\n\ndef test_crlf_is_normalised(tmp_path):\n    skill = tmp_path / \"s\"\n    skill.mkdir()\n    (skill / \"SKILL.md\").write_bytes(b\"one\\r\\ntwo\\r\\n\")\n    provider = SkillProvider(skill)\n\n    async def run():\n        return await (await provider.get_resource(\"skill://s/SKILL.md\")).read()\n\n    assert asyncio.run(run()) == \"one\\ntwo\\n\"\n    assert provider.skill_info.files[0].size == 10\n",
+   "why_no_check": "",
+   "checked": true,
+   "stops holding": false,
+   "before": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   },
+   "after": {
+    "passed": [
+     true,
+     true
+    ],
+    "said": ""
+   }
+  }
+ ],
+ "dollars": 0.2488729
+}

@@ -1,0 +1,393 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 17,
+  "duration_ms": 53403,
+  "duration_api_ms": 52985,
+  "total_cost_usd": 0.2263633,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 32936,
+   "cache_read_input_tokens": 70093,
+   "output_tokens": 8759,
+   "output_tokens_details": {
+    "thinking_tokens": 2605
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 32936,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6658,
+     "cache_read_input_tokens": 31281,
+     "cache_creation_input_tokens": 6647,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6647
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Range._clamp_value\",\"situation\":\"A bound change forces the current value dict to be clamped.\",\"outcome\":\"A new dict is assigned as the value. The dict object the value held before, such as one the caller passed in, is not mutated.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_clamp_does_not_mutate_old_dict():\\n    with Client(ui.page('/')):\\n        original = {'min': 10, 'max': 90}\\n        r = ui.range(min=0, max=100, value=original)\\n        r.max = 50\\n        assert r.value == {'min': 10, 'max': 50}\\n        assert original == {'min': 10, 'max': 90}\\n        assert r.value is not original\\n\",\"why_no_check\":\"\"},{\"function\":\"Range._clamp_value\",\"situation\":\"An endpoint of the value is None or its key is missing when a bound changes.\",\"outcome\":\"That endpoint stays None or absent, the other endpoint is still clamped, and nothing is raised.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_clamp_keeps_none_and_missing_endpoints():\\n    with Client(ui.page('/')):\\n        a = ui.range(min=0, max=100, value={'min': None, 'max': 90})\\n        a.max = 50\\n        assert a.value == {'min': None, 'max': 50}\\n        b = ui.range(min=0, max=100, value={'min': 10})\\n        b.min = 30\\n        assert b.value == {'min': 30}\\n        c = ui.range(min=0, max=100, value={'max': 90})\\n        c.max = 40\\n        assert c.value == {'max': 40}\\n\",\"why_no_check\":\"\"},{\"function\":\"Range._clamp_value\",\"situation\":\"The value has been set to None and then a bound changes.\",\"outcome\":\"The value stays None, no change handler is called and nothing is raised.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_clamp_ignores_none_value():\\n    with Client(ui.page('/')):\\n        r = ui.range(min=0, max=100)\\n        r.value = None\\n        calls = []\\n        r.on_value_change(lambda e: calls.append(e.value))\\n        r.min = 10\\n        r.max = 50\\n        assert r.value is None\\n        assert calls == []\\n        assert (r.min, r.max) == (10, 50)\\n\",\"why_no_check\":\"\"},{\"function\":\"Range._clamp_value\",\"situation\":\"A bound changes but both endpoints of the value are still within the bounds.\",\"outcome\":\"The value remains the same dict object and no change handler is called.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_clamp_is_silent_within_bounds():\\n    with Client(ui.page('/')):\\n        value = {'min': 20, 'max': 80}\\n        calls = []\\n        r = ui.range(min=0, max=100, value=value, on_change=lambda e: calls.append(e.value))\\n        r.min = 10\\n        r.max = 90\\n        assert r.value is value\\n        assert calls == []\\n\",\"why_no_check\":\"\"},{\"function\":\"Range._clamp_value\",\"situation\":\"The value dict holds keys other than 'min' and 'max' and gets clamped.\",\"outcome\":\"The other keys are carried over unchanged into the new value.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_clamp_keeps_extra_keys():\\n    with Client(ui.page('/')):\\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90, 'tag': 'x'})\\n        r.max = 50\\n        assert r.value == {'min': 10, 'max': 50, 'tag': 'x'}\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.__init__\",\"situation\":\"No value, None, or an empty dict is passed (with no default 'model-value' prop configured).\",\"outcome\":\"The value and the 'model-value' prop span the whole range from `min` to `max`.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_missing_value_spans_full_range():\\n    with Client(ui.page('/')):\\n        for r in [ui.range(min=5, max=50), ui.range(min=5, max=50, value=None), ui.range(min=5, max=50, value={})]:\\n            assert r.value == {'min': 5, 'max': 50}\\n            assert r.props['model-value'] == {'min': 5, 'max': 50}\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.__init__\",\"situation\":\"The initial value lies outside `min` and `max`.\",\"outcome\":\"It is accepted as given, without clamping or an error.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_initial_value_is_not_clamped():\\n    with Client(ui.page('/')):\\n        r = ui.range(min=0, max=100, value={'min': -10, 'max': 200})\\n        assert r.value == {'min': -10, 'max': 200}\\n        assert r.props['model-value'] == {'min': -10, 'max': 200}\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.__init__\",\"situation\":\"An `on_change` handler is passed.\",\"outcome\":\"It is not called during construction. It is called on each later change of the value, with the new and previous values.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_on_change_only_after_construction():\\n    with Client(ui.page('/')):\\n        calls = []\\n        r = ui.range(min=0, max=100, value={'min': 20, 'max': 80},\\n                     on_change=lambda e: calls.append((e.value, e.previous_value)))\\n        assert calls == []\\n        r.value = {'min': 30, 'max': 70}\\n        assert calls == [({'min': 30, 'max': 70}, {'min': 20, 'max': 80})]\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.__init__\",\"situation\":\"`step` is omitted or given while a default 'step' prop is configured via `ui.range.default_props`.\",\"outcome\":\"An omitted `step` takes the configured default, and an explicit `step` overrides it. Without a configured default it is 1.0.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_step_defaults():\\n    with Client(ui.page('/')):\\n        assert ui.range(min=0, max=100).props['step'] == 1.0\\n        ui.range.default_props('step=5')\\n        try:\\n            assert str(ui.range(min=0, max=100).props['step']) == '5'\\n            assert ui.range(min=0, max=100, step=2).props['step'] == 2\\n        finally:\\n            ui.range.default_props(remove='step')\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.max\",\"situation\":\"`max` is lowered below an endpoint of the current value.\",\"outcome\":\"The 'max' prop is updated, and every endpoint above it is lowered to it in both `value` and the 'model-value' prop.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_lowering_max_clamps_value():\\n    with Client(ui.page('/')):\\n        r = ui.range(min=0, max=100, value={'min': 60, 'max': 90})\\n        r.max = 50\\n        assert r.max == 50\\n        assert r.props['max'] == 50\\n        assert r.value == {'min': 50, 'max': 50}\\n        assert r.props['model-value'] == {'min': 50, 'max': 50}\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.max\",\"situation\":\"Lowering `max` clamps the value of an element with a change handler and a value binding.\",\"outcome\":\"The handler is called once with the clamped and previous values, and the bound target receives the clamped value.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_max_clamp_notifies():\\n    with Client(ui.page('/')):\\n        calls = []\\n        target = {}\\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90},\\n                     on_change=lambda e: calls.append((e.value, e.previous_value)))\\n        r.bind_value_to(target, 'v')\\n        r.max = 50\\n        assert calls == [({'min': 10, 'max': 50}, {'min': 10, 'max': 90})]\\n        assert target['v'] == {'min': 10, 'max': 50}\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.max\",\"situation\":\"`max` is assigned the value it already has while the value is out of bounds.\",\"outcome\":\"Nothing changes: the value is not clamped and no change handler is called.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_same_max_does_not_clamp():\\n    with Client(ui.page('/')):\\n        calls = []\\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 200}, on_change=lambda e: calls.append(e.value))\\n        r.max = 100\\n        assert r.value == {'min': 10, 'max': 200}\\n        assert calls == []\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.max\",\"situation\":\"`max` is lowered so that the value is clamped, then raised again.\",\"outcome\":\"The value stays clamped; the earlier endpoint is not restored.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_raising_max_does_not_restore():\\n    with Client(ui.page('/')):\\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90})\\n        r.max = 50\\n        r.max = 100\\n        assert r.value == {'min': 10, 'max': 50}\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.min\",\"situation\":\"`min` is raised above an endpoint of the current value.\",\"outcome\":\"The 'min' prop is updated, and every endpoint below it is raised to it in both `value` and the 'model-value' prop.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_raising_min_clamps_value():\\n    with Client(ui.page('/')):\\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 20})\\n        r.min = 30\\n        assert r.min == 30\\n        assert r.props['min'] == 30\\n        assert r.value == {'min': 30, 'max': 30}\\n        assert r.props['model-value'] == {'min': 30, 'max': 30}\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.min\",\"situation\":\"`min` is set above the current `max`.\",\"outcome\":\"No error is raised and `max` is left alone; the value's endpoints both collapse to `max`, not to the new `min`.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_min_above_max_collapses_to_max():\\n    with Client(ui.page('/')):\\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90})\\n        r.min = 150\\n        assert r.min == 150\\n        assert r.max == 100\\n        assert r.value == {'min': 100, 'max': 100}\\n\",\"why_no_check\":\"\"},{\"function\":\"Range.min\",\"situation\":\"`min` is assigned the value it already has while the value is out of bounds.\",\"outcome\":\"Nothing changes: the value is not clamped and no change handler is called.\",\"check\":\"from nicegui import ui\\nfrom nicegui.client import Client\\n\\n\\ndef test_same_min_does_not_clamp():\\n    with Client(ui.page('/')):\\n        calls = []\\n        r = ui.range(min=0, max=100, value={'min': -10, 'max': 90}, on_change=lambda e: calls.append(e.value))\\n        r.min = 0\\n        assert r.value == {'min': -10, 'max': 90}\\n        assert calls == []\\n\",\"why_no_check\":\"\"}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Range._clamp_value",
+     "situation": "A bound change forces the current value dict to be clamped.",
+     "outcome": "A new dict is assigned as the value. The dict object the value held before, such as one the caller passed in, is not mutated.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_clamp_does_not_mutate_old_dict():\n    with Client(ui.page('/')):\n        original = {'min': 10, 'max': 90}\n        r = ui.range(min=0, max=100, value=original)\n        r.max = 50\n        assert r.value == {'min': 10, 'max': 50}\n        assert original == {'min': 10, 'max': 90}\n        assert r.value is not original\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range._clamp_value",
+     "situation": "An endpoint of the value is None or its key is missing when a bound changes.",
+     "outcome": "That endpoint stays None or absent, the other endpoint is still clamped, and nothing is raised.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_clamp_keeps_none_and_missing_endpoints():\n    with Client(ui.page('/')):\n        a = ui.range(min=0, max=100, value={'min': None, 'max': 90})\n        a.max = 50\n        assert a.value == {'min': None, 'max': 50}\n        b = ui.range(min=0, max=100, value={'min': 10})\n        b.min = 30\n        assert b.value == {'min': 30}\n        c = ui.range(min=0, max=100, value={'max': 90})\n        c.max = 40\n        assert c.value == {'max': 40}\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range._clamp_value",
+     "situation": "The value has been set to None and then a bound changes.",
+     "outcome": "The value stays None, no change handler is called and nothing is raised.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_clamp_ignores_none_value():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100)\n        r.value = None\n        calls = []\n        r.on_value_change(lambda e: calls.append(e.value))\n        r.min = 10\n        r.max = 50\n        assert r.value is None\n        assert calls == []\n        assert (r.min, r.max) == (10, 50)\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range._clamp_value",
+     "situation": "A bound changes but both endpoints of the value are still within the bounds.",
+     "outcome": "The value remains the same dict object and no change handler is called.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_clamp_is_silent_within_bounds():\n    with Client(ui.page('/')):\n        value = {'min': 20, 'max': 80}\n        calls = []\n        r = ui.range(min=0, max=100, value=value, on_change=lambda e: calls.append(e.value))\n        r.min = 10\n        r.max = 90\n        assert r.value is value\n        assert calls == []\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range._clamp_value",
+     "situation": "The value dict holds keys other than 'min' and 'max' and gets clamped.",
+     "outcome": "The other keys are carried over unchanged into the new value.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_clamp_keeps_extra_keys():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90, 'tag': 'x'})\n        r.max = 50\n        assert r.value == {'min': 10, 'max': 50, 'tag': 'x'}\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.__init__",
+     "situation": "No value, None, or an empty dict is passed (with no default 'model-value' prop configured).",
+     "outcome": "The value and the 'model-value' prop span the whole range from `min` to `max`.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_missing_value_spans_full_range():\n    with Client(ui.page('/')):\n        for r in [ui.range(min=5, max=50), ui.range(min=5, max=50, value=None), ui.range(min=5, max=50, value={})]:\n            assert r.value == {'min': 5, 'max': 50}\n            assert r.props['model-value'] == {'min': 5, 'max': 50}\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.__init__",
+     "situation": "The initial value lies outside `min` and `max`.",
+     "outcome": "It is accepted as given, without clamping or an error.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_initial_value_is_not_clamped():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': -10, 'max': 200})\n        assert r.value == {'min': -10, 'max': 200}\n        assert r.props['model-value'] == {'min': -10, 'max': 200}\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.__init__",
+     "situation": "An `on_change` handler is passed.",
+     "outcome": "It is not called during construction. It is called on each later change of the value, with the new and previous values.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_on_change_only_after_construction():\n    with Client(ui.page('/')):\n        calls = []\n        r = ui.range(min=0, max=100, value={'min': 20, 'max': 80},\n                     on_change=lambda e: calls.append((e.value, e.previous_value)))\n        assert calls == []\n        r.value = {'min': 30, 'max': 70}\n        assert calls == [({'min': 30, 'max': 70}, {'min': 20, 'max': 80})]\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.__init__",
+     "situation": "`step` is omitted or given while a default 'step' prop is configured via `ui.range.default_props`.",
+     "outcome": "An omitted `step` takes the configured default, and an explicit `step` overrides it. Without a configured default it is 1.0.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_step_defaults():\n    with Client(ui.page('/')):\n        assert ui.range(min=0, max=100).props['step'] == 1.0\n        ui.range.default_props('step=5')\n        try:\n            assert str(ui.range(min=0, max=100).props['step']) == '5'\n            assert ui.range(min=0, max=100, step=2).props['step'] == 2\n        finally:\n            ui.range.default_props(remove='step')\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.max",
+     "situation": "`max` is lowered below an endpoint of the current value.",
+     "outcome": "The 'max' prop is updated, and every endpoint above it is lowered to it in both `value` and the 'model-value' prop.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_lowering_max_clamps_value():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': 60, 'max': 90})\n        r.max = 50\n        assert r.max == 50\n        assert r.props['max'] == 50\n        assert r.value == {'min': 50, 'max': 50}\n        assert r.props['model-value'] == {'min': 50, 'max': 50}\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.max",
+     "situation": "Lowering `max` clamps the value of an element with a change handler and a value binding.",
+     "outcome": "The handler is called once with the clamped and previous values, and the bound target receives the clamped value.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_max_clamp_notifies():\n    with Client(ui.page('/')):\n        calls = []\n        target = {}\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90},\n                     on_change=lambda e: calls.append((e.value, e.previous_value)))\n        r.bind_value_to(target, 'v')\n        r.max = 50\n        assert calls == [({'min': 10, 'max': 50}, {'min': 10, 'max': 90})]\n        assert target['v'] == {'min': 10, 'max': 50}\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.max",
+     "situation": "`max` is assigned the value it already has while the value is out of bounds.",
+     "outcome": "Nothing changes: the value is not clamped and no change handler is called.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_same_max_does_not_clamp():\n    with Client(ui.page('/')):\n        calls = []\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 200}, on_change=lambda e: calls.append(e.value))\n        r.max = 100\n        assert r.value == {'min': 10, 'max': 200}\n        assert calls == []\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.max",
+     "situation": "`max` is lowered so that the value is clamped, then raised again.",
+     "outcome": "The value stays clamped; the earlier endpoint is not restored.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_raising_max_does_not_restore():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90})\n        r.max = 50\n        r.max = 100\n        assert r.value == {'min': 10, 'max': 50}\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.min",
+     "situation": "`min` is raised above an endpoint of the current value.",
+     "outcome": "The 'min' prop is updated, and every endpoint below it is raised to it in both `value` and the 'model-value' prop.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_raising_min_clamps_value():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 20})\n        r.min = 30\n        assert r.min == 30\n        assert r.props['min'] == 30\n        assert r.value == {'min': 30, 'max': 30}\n        assert r.props['model-value'] == {'min': 30, 'max': 30}\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.min",
+     "situation": "`min` is set above the current `max`.",
+     "outcome": "No error is raised and `max` is left alone; the value's endpoints both collapse to `max`, not to the new `min`.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_min_above_max_collapses_to_max():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90})\n        r.min = 150\n        assert r.min == 150\n        assert r.max == 100\n        assert r.value == {'min': 100, 'max': 100}\n",
+     "why_no_check": ""
+    },
+    {
+     "function": "Range.min",
+     "situation": "`min` is assigned the value it already has while the value is out of bounds.",
+     "outcome": "Nothing changes: the value is not clamped and no change handler is called.",
+     "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_same_min_does_not_clamp():\n    with Client(ui.page('/')):\n        calls = []\n        r = ui.range(min=0, max=100, value={'min': -10, 'max': 90}, on_change=lambda e: calls.append(e.value))\n        r.min = 0\n        assert r.value == {'min': -10, 'max': 90}\n        assert calls == []\n",
+     "why_no_check": ""
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/nicegui/elements/range.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ui\\.range\\b|Range\\b|_clamp_value|elements\\.range|\\.range\\(",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/tests/test_range.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/nicegui/elements/mixins/value_element.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/nicegui/defaults.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "script_mode|def get_slot_stack|def get_slot\\b|def slot\\(|def is_script_mode_preflight|def client\\(self\\)|def run_script|class Context",
+    "path": "<folder>/nicegui",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/nicegui/context.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/nicegui/binding.py",
+    "offset": 180
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Client\\(page\\(|Client\\(ui\\.page|with Client|def nicegui_reset_globals|Client\\.auto_index|def user_simulation",
+    "path": "<folder>",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/nicegui/element.py",
+    "offset": 60,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (_handle_event|on)\\b|def _handle_event|def default_props|_default_props",
+    "path": "<folder>/nicegui/element.py",
+    "output_mode": "content",
+    "-A": 20
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/nicegui/props.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/nicegui/observables.py",
+    "limit": 140
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/nicegui/binding.py",
+    "offset": 20,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def handle_event",
+    "path": "<folder>/nicegui/events.py",
+    "output_mode": "content",
+    "-A": 45
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Range._clamp_value",
+      "situation": "A bound change forces the current value dict to be clamped.",
+      "outcome": "A new dict is assigned as the value. The dict object the value held before, such as one the caller passed in, is not mutated.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_clamp_does_not_mutate_old_dict():\n    with Client(ui.page('/')):\n        original = {'min': 10, 'max': 90}\n        r = ui.range(min=0, max=100, value=original)\n        r.max = 50\n        assert r.value == {'min': 10, 'max': 50}\n        assert original == {'min': 10, 'max': 90}\n        assert r.value is not original\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range._clamp_value",
+      "situation": "An endpoint of the value is None or its key is missing when a bound changes.",
+      "outcome": "That endpoint stays None or absent, the other endpoint is still clamped, and nothing is raised.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_clamp_keeps_none_and_missing_endpoints():\n    with Client(ui.page('/')):\n        a = ui.range(min=0, max=100, value={'min': None, 'max': 90})\n        a.max = 50\n        assert a.value == {'min': None, 'max': 50}\n        b = ui.range(min=0, max=100, value={'min': 10})\n        b.min = 30\n        assert b.value == {'min': 30}\n        c = ui.range(min=0, max=100, value={'max': 90})\n        c.max = 40\n        assert c.value == {'max': 40}\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range._clamp_value",
+      "situation": "The value has been set to None and then a bound changes.",
+      "outcome": "The value stays None, no change handler is called and nothing is raised.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_clamp_ignores_none_value():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100)\n        r.value = None\n        calls = []\n        r.on_value_change(lambda e: calls.append(e.value))\n        r.min = 10\n        r.max = 50\n        assert r.value is None\n        assert calls == []\n        assert (r.min, r.max) == (10, 50)\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range._clamp_value",
+      "situation": "A bound changes but both endpoints of the value are still within the bounds.",
+      "outcome": "The value remains the same dict object and no change handler is called.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_clamp_is_silent_within_bounds():\n    with Client(ui.page('/')):\n        value = {'min': 20, 'max': 80}\n        calls = []\n        r = ui.range(min=0, max=100, value=value, on_change=lambda e: calls.append(e.value))\n        r.min = 10\n        r.max = 90\n        assert r.value is value\n        assert calls == []\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range._clamp_value",
+      "situation": "The value dict holds keys other than 'min' and 'max' and gets clamped.",
+      "outcome": "The other keys are carried over unchanged into the new value.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_clamp_keeps_extra_keys():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90, 'tag': 'x'})\n        r.max = 50\n        assert r.value == {'min': 10, 'max': 50, 'tag': 'x'}\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.__init__",
+      "situation": "No value, None, or an empty dict is passed (with no default 'model-value' prop configured).",
+      "outcome": "The value and the 'model-value' prop span the whole range from `min` to `max`.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_missing_value_spans_full_range():\n    with Client(ui.page('/')):\n        for r in [ui.range(min=5, max=50), ui.range(min=5, max=50, value=None), ui.range(min=5, max=50, value={})]:\n            assert r.value == {'min': 5, 'max': 50}\n            assert r.props['model-value'] == {'min': 5, 'max': 50}\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.__init__",
+      "situation": "The initial value lies outside `min` and `max`.",
+      "outcome": "It is accepted as given, without clamping or an error.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_initial_value_is_not_clamped():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': -10, 'max': 200})\n        assert r.value == {'min': -10, 'max': 200}\n        assert r.props['model-value'] == {'min': -10, 'max': 200}\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.__init__",
+      "situation": "An `on_change` handler is passed.",
+      "outcome": "It is not called during construction. It is called on each later change of the value, with the new and previous values.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_on_change_only_after_construction():\n    with Client(ui.page('/')):\n        calls = []\n        r = ui.range(min=0, max=100, value={'min': 20, 'max': 80},\n                     on_change=lambda e: calls.append((e.value, e.previous_value)))\n        assert calls == []\n        r.value = {'min': 30, 'max': 70}\n        assert calls == [({'min': 30, 'max': 70}, {'min': 20, 'max': 80})]\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.__init__",
+      "situation": "`step` is omitted or given while a default 'step' prop is configured via `ui.range.default_props`.",
+      "outcome": "An omitted `step` takes the configured default, and an explicit `step` overrides it. Without a configured default it is 1.0.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_step_defaults():\n    with Client(ui.page('/')):\n        assert ui.range(min=0, max=100).props['step'] == 1.0\n        ui.range.default_props('step=5')\n        try:\n            assert str(ui.range(min=0, max=100).props['step']) == '5'\n            assert ui.range(min=0, max=100, step=2).props['step'] == 2\n        finally:\n            ui.range.default_props(remove='step')\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.max",
+      "situation": "`max` is lowered below an endpoint of the current value.",
+      "outcome": "The 'max' prop is updated, and every endpoint above it is lowered to it in both `value` and the 'model-value' prop.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_lowering_max_clamps_value():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': 60, 'max': 90})\n        r.max = 50\n        assert r.max == 50\n        assert r.props['max'] == 50\n        assert r.value == {'min': 50, 'max': 50}\n        assert r.props['model-value'] == {'min': 50, 'max': 50}\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.max",
+      "situation": "Lowering `max` clamps the value of an element with a change handler and a value binding.",
+      "outcome": "The handler is called once with the clamped and previous values, and the bound target receives the clamped value.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_max_clamp_notifies():\n    with Client(ui.page('/')):\n        calls = []\n        target = {}\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90},\n                     on_change=lambda e: calls.append((e.value, e.previous_value)))\n        r.bind_value_to(target, 'v')\n        r.max = 50\n        assert calls == [({'min': 10, 'max': 50}, {'min': 10, 'max': 90})]\n        assert target['v'] == {'min': 10, 'max': 50}\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.max",
+      "situation": "`max` is assigned the value it already has while the value is out of bounds.",
+      "outcome": "Nothing changes: the value is not clamped and no change handler is called.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_same_max_does_not_clamp():\n    with Client(ui.page('/')):\n        calls = []\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 200}, on_change=lambda e: calls.append(e.value))\n        r.max = 100\n        assert r.value == {'min': 10, 'max': 200}\n        assert calls == []\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.max",
+      "situation": "`max` is lowered so that the value is clamped, then raised again.",
+      "outcome": "The value stays clamped; the earlier endpoint is not restored.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_raising_max_does_not_restore():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90})\n        r.max = 50\n        r.max = 100\n        assert r.value == {'min': 10, 'max': 50}\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.min",
+      "situation": "`min` is raised above an endpoint of the current value.",
+      "outcome": "The 'min' prop is updated, and every endpoint below it is raised to it in both `value` and the 'model-value' prop.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_raising_min_clamps_value():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 20})\n        r.min = 30\n        assert r.min == 30\n        assert r.props['min'] == 30\n        assert r.value == {'min': 30, 'max': 30}\n        assert r.props['model-value'] == {'min': 30, 'max': 30}\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.min",
+      "situation": "`min` is set above the current `max`.",
+      "outcome": "No error is raised and `max` is left alone; the value's endpoints both collapse to `max`, not to the new `min`.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_min_above_max_collapses_to_max():\n    with Client(ui.page('/')):\n        r = ui.range(min=0, max=100, value={'min': 10, 'max': 90})\n        r.min = 150\n        assert r.min == 150\n        assert r.max == 100\n        assert r.value == {'min': 100, 'max': 100}\n",
+      "why_no_check": ""
+     },
+     {
+      "function": "Range.min",
+      "situation": "`min` is assigned the value it already has while the value is out of bounds.",
+      "outcome": "Nothing changes: the value is not clamped and no change handler is called.",
+      "check": "from nicegui import ui\nfrom nicegui.client import Client\n\n\ndef test_same_min_does_not_clamp():\n    with Client(ui.page('/')):\n        calls = []\n        r = ui.range(min=0, max=100, value={'min': -10, 'max': 90}, on_change=lambda e: calls.append(e.value))\n        r.min = 0\n        assert r.value == {'min': -10, 'max': 90}\n        assert calls == []\n",
+      "why_no_check": ""
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 54.3
+}
