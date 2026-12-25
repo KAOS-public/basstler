@@ -1,0 +1,241 @@
+"""
+The points each focus area took of a week and of the policy's shares of it, which decide
+the area a day's next work comes from.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+from datetime import date, timedelta
+
+from basstler.recommender.exceptions import WeekBelowPlan
+from basstler.recommender.priority_policy import PriorityPolicy, WeeklyTarget
+from basstler.recommender.private_inputs import WorkDone
+
+# %% the owner's weeks
+
+
+@dataclass(frozen=True, kw_only=True)
+class WeeklyRhythm:
+    """
+    How the owner's weeks run.
+    """
+
+    working_days_per_week: int = 5
+    """
+    How many days of a week the owner works, each worth the policy's budget of a day.
+    """
+
+    longest_wait_days: int = 14
+    """
+    The most days an area with work known to be useful goes without any.
+    """
+
+    most_days_between_lists: int = 3
+    """
+    The longest time from one list to the next, a weekend by default: an area whose wait
+    would run out in between is served early.
+    """
+
+
+# %% the ledger
+
+
+@dataclass(frozen=True, kw_only=True)
+class WeeklyLedger:
+    """
+    The work done and planned up to one day, held against the policy's weekly targets.
+    A week starts on Monday.
+    """
+
+    policy: PriorityPolicy
+    """
+    The policy whose targets the areas are held to.
+    """
+
+    day: date
+    """
+    The day being planned.
+    """
+
+    work_done: tuple[WorkDone, ...]
+    """
+    The work done so far and what is already planned for :attr:`day`.
+    """
+
+    rhythm: WeeklyRhythm
+    """
+    How the owner's weeks run.
+    """
+
+    @property
+    def planned_points_of_the_week(self) -> int:
+        """
+        The points a whole week is planned to hold, which every share is a share of,
+        however much of them is done.
+        """
+        return (
+            self.policy.daily_queue.maximum_point_budget_for_the_day
+            * self.rhythm.working_days_per_week
+        )
+
+    def target_of(self, *, area_name: str | None) -> WeeklyTarget | None:
+        """
+        :param area_name: A focus area, ``None`` for work serving none.
+        :return: The policy's target for it, ``None`` when it sets none.
+        """
+        return next(
+            (
+                target
+                for target in self.policy.weekly_targets
+                if target.focus_area_name == area_name
+            ),
+            None,
+        )
+
+    def points_of(self, *, area_name: str) -> int:
+        """
+        :param area_name: A focus area.
+        :return: The points it took so far of the week holding :attr:`day`.
+        """
+        return self.points_by_area(first_day=self.monday, last_day=self.day)[area_name]
+
+    @property
+    def monday(self) -> date:
+        """
+        The first day of the week holding :attr:`day`.
+        """
+        return self.day - timedelta(days=self.day.weekday())
+
+    def points_by_area(self, *, first_day: date, last_day: date) -> Counter[str]:
+        """
+        :param first_day: The first day counted.
+        :param last_day: The last day counted.
+        :return: The points each area took on those days.
+        """
+        points = Counter()
+        for work in self.work_done:
+            if first_day <= work.day <= last_day:
+                points[work.focus_area_name] += work.points
+        return points
+
+    @property
+    def last_week_shortfall(self) -> WeekBelowPlan | None:
+        """
+        What the week before really held when less than planned was done in it, ``None``
+        when it held as much or no work of it is known.
+        """
+        last_monday = self.monday - timedelta(weeks=1)
+        points = self.points_by_area(
+            first_day=last_monday, last_day=self.monday - timedelta(days=1)
+        )
+        if not 0 < points.total() < self.planned_points_of_the_week:
+            return None
+        return WeekBelowPlan(
+            monday=last_monday,
+            points_by_area=dict(points),
+            planned_points=self.planned_points_of_the_week,
+        )
+
+    # %% the most share
+
+    def most_points_of(self, *, area_name: str | None) -> float | None:
+        """
+        :param area_name: A focus area, ``None`` for work serving none.
+        :return: The most points of a week it takes, ``None`` when it is not capped.
+        """
+        target = self.target_of(area_name=area_name)
+        if target is None or target.most_point_share_of_the_week is None:
+            return None
+        return round(
+            target.most_point_share_of_the_week * self.planned_points_of_the_week, 6
+        )
+
+    def has_room_for(self, *, area_name: str | None, points: int) -> bool:
+        """
+        :param area_name: A focus area, ``None`` for work serving none.
+        :param points: What a task of the area counts.
+        :return: Whether the area is below its most share and stays within it with the
+            task.
+        """
+        most_points = self.most_points_of(area_name=area_name)
+        if most_points is None:
+            return True
+        taken_points = self.points_of(area_name=area_name)
+        return taken_points < most_points and taken_points + points <= most_points
+
+    # %% the area to serve
+
+    def area_waiting_too_long(self, *, area_names: Iterable[str]) -> str | None:
+        """
+        :param area_names: The areas with useful work.
+        :return: The one that waited longest of those whose wait would run out before
+            the next list, ``None`` when none would.
+        """
+        waits = {
+            name: wait
+            for name in area_names
+            if (wait := self.days_waited_by(area_name=name)) is not None
+            and wait + self.rhythm.most_days_between_lists
+            > self.rhythm.longest_wait_days
+        }
+        return max(waits, key=lambda name: waits[name], default=None)
+
+    def days_waited_by(self, *, area_name: str) -> int | None:
+        """
+        :param area_name: A focus area.
+        :return: The days since any work was done for it, or since the first work known
+            when none was; ``None`` when no work is known at all.
+        """
+        known_days = [work.day for work in self.work_done if work.day <= self.day]
+        if not known_days:
+            return None
+        days_of_area = [
+            work.day
+            for work in self.work_done
+            if work.focus_area_name == area_name and work.day <= self.day
+        ]
+        return (self.day - max(days_of_area, default=min(known_days))).days
+
+    def area_furthest_behind(self, *, area_names: Iterable[str]) -> str | None:
+        """
+        :param area_names: The areas with useful work.
+        :return: The one missing the most points of its least share of the week,
+            ``None`` when none misses any.
+        """
+        missing_points = {
+            name: missing
+            for name in area_names
+            if (missing := self.points_missing_for(area_name=name)) > 0
+        }
+        return max(missing_points, key=lambda name: missing_points[name], default=None)
+
+    def points_missing_for(self, *, area_name: str) -> float:
+        """
+        :param area_name: A focus area.
+        :return: The points it still has to take this week to reach its least share, 0
+            or below once it did or when it has none.
+        """
+        target = self.target_of(area_name=area_name)
+        if target is None:
+            return 0
+        least_points = (
+            target.least_point_share_of_the_week * self.planned_points_of_the_week
+        )
+        return round(least_points - self.points_of(area_name=area_name), 6)
+
+    # %% planning
+
+    def with_planned(self, *, area_name: str | None, points: int) -> WeeklyLedger:
+        """
+        :param area_name: The area of a task planned for :attr:`day`, ``None`` when it
+            serves none.
+        :param points: What the task counts.
+        :return: The ledger holding it too; work serving no area takes no share.
+        """
+        if area_name is None:
+            return self
+        planned = WorkDone(focus_area_name=area_name, day=self.day, points=points)
+        return replace(self, work_done=(*self.work_done, planned))
