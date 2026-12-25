@@ -84,6 +84,17 @@ def test_the_notes_repository_is_allowed_while_it_cannot_be_reached_yet(
     ) == PlanRepositories(site=None, notes=NOTES)
 
 
+def test_the_site_is_left_out_when_the_notes_stop_answering(notes_answering_once):
+    """
+    The notes are read once, so none of the reads of them ends the hook.
+    """
+    repositories = PlanRepositories.from_clone(
+        project_root=notes_answering_once.project_root
+    )
+
+    assert repositories.site is None
+
+
 def test_the_answer_is_written_under_the_keys_claude_code_reads():
     """
     The decision is written under ``hookSpecificOutput``, with the event and decision

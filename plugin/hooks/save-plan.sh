@@ -252,7 +252,7 @@ if ! SITE_URL="$(recorded_site_url)" || [ -z "${SITE_URL}" ]; then
   echo "No plan site lists this repository yet - /setup-personal-notes publishes one."
 else
   "${BASSTLER_PYTHON}" -m "${PLAN_SITE_BUILD_START_MODULE}" \
-    || echo "Starting the plan site build failed; the error is above."
+    || echo "Starting the plan site build failed; the error is above. Once it is fixed, run \"\${BASSTLER_PYTHON}\" -m ${PLAN_SITE_BUILD_START_MODULE}"
   if PAGE_URL="$(plan_site_page_url "${PLAN_ID}")"; then
     echo "The plan's page on the plan site: ${PAGE_URL}"
   else

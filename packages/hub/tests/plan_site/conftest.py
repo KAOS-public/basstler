@@ -8,17 +8,21 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import PullRequestReference
 from basstler.github.states import RestPullRequestState
 from basstler.github.tooling_labels import GitHubLabel
+from basstler.locations import ClaudeCodeVariable
 from basstler.plan_site.__main__ import RepositorySite
 from basstler.plan_site.hub import NotesBranch, SiteAddress
 from basstler.shared_read import SharedRead
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.site import SiteSampleText
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import ExecutableStubDirectory
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
@@ -154,3 +158,58 @@ def site(
         pull_request_source=pull_request_source,
         notes=dataset_notes,
     )
+
+
+# %% clones whose notes hold no answer
+
+
+@pytest.fixture
+def clone_without_origin(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+) -> ForkCheckout:
+    """
+    Run in a clone that has no remote of the name its notes are read from by default.
+    """
+    monkeypatch.setenv(
+        ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
+    )
+    fork_checkout.run_git("remote", "remove", RemoteName.ORIGIN)
+    return fork_checkout
+
+
+@pytest.fixture
+def notes_answering_once(
+    fork_checkout: ForkCheckout, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> ForkCheckout:
+    """
+    Run in a clone whose notes remote lists its notes branch and then gives no more
+    answers.
+    """
+    monkeypatch.setenv(
+        ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
+    )
+    fork_checkout.run_git(
+        "push",
+        RemoteName.ORIGIN,
+        f"HEAD:refs/heads/{PersonalNotesSetting.BRANCH.default}",
+    )
+    attempt = GitCommandRunner.attempt
+
+    def attempt_until_listed(
+        runner: GitCommandRunner, *arguments: str, **options: object
+    ) -> GitCommandResult:
+        """
+        Run the command, and move the remote away once it was listed.
+        """
+        result = attempt(runner, *arguments, **options)
+        if "ls-remote" in arguments:
+            fork_checkout.run_git(
+                "remote",
+                "set-url",
+                RemoteName.ORIGIN,
+                (tmp_path / "unreachable").as_uri(),
+            )
+        return result
+
+    monkeypatch.setattr(GitCommandRunner, "attempt", attempt_until_listed)
+    return fork_checkout
