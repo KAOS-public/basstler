@@ -23,7 +23,7 @@ class ClaudeCodeMissingError(DataclassException, FileNotFoundError):
     """
 
     def error_message(self) -> str:
-        return f"the agentic loop found no {self.executable!r} command to start the next session with"
+        return f"the agentic loop found no '{self.executable}' command to start the next session with"
 
     def suggest_correction(self) -> str:
         return (

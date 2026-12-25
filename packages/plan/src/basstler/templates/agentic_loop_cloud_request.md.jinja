@@ -2,7 +2,8 @@ The agentic loop starts the next session on {{ session.repository.full_name }}#{
 
 - `source_url`: `{{ session.repository.url }}`
 - `source_revision`: `{{ session.branch }}`
+- `outcome_branch`: `{{ session.branch }}`
 - `title`: `{{ session.title }}`
 - `prompt`: `{{ session.prompt }}`
 
-Then report the new session's id in one line and end your turn.
+Then report the new session's id in one line and end your turn. If the call fails or is refused, do not try another way: report that the loop stopped here, why, and that a session started with `{{ session.prompt }}` on that branch goes on from here.

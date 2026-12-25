@@ -5,6 +5,7 @@ itself, on a computer as a Claude Code process of its own.
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from abc import ABC, abstractmethod
@@ -13,6 +14,7 @@ from enum import StrEnum
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
+from basstler.git.environment import GitBasstlerVariable
 from basstler.locations import ClaudeCodeVariable
 from basstler.plan.agentic_loop.exceptions import ClaudeCodeMissingError
 from basstler.plan.agentic_loop.stage import NextSession
@@ -109,8 +111,8 @@ class ClaudeCodeCommand(StrEnum):
 class LocalSessionStarter(SessionStarter):
     """
     Starts the next session as a Claude Code process in the finished session's checkout,
-    which outlives the hook and appends what it prints to
-    :attr:`PlanStateLocation.AGENTIC_LOOP_LOG`.
+    which outlives the hook, is not waited for as the hook is, and appends what it prints
+    to :attr:`PlanStateLocation.AGENTIC_LOOP_LOG`.
     """
 
     git: GitCommandRunner
@@ -129,10 +131,16 @@ class LocalSessionStarter(SessionStarter):
             location=PlanStateLocation.AGENTIC_LOOP_LOG
         )
         log.parent.mkdir(parents=True, exist_ok=True)
+        environment = {
+            name: value
+            for name, value in os.environ.items()
+            if name != GitBasstlerVariable.SESSION_WAITS
+        }
         with log.open("a", encoding="utf-8") as output:
             subprocess.Popen(
                 [executable, ClaudeCodeCommand.PRINT, session.prompt],
                 cwd=self.git.working_directory,
+                env=environment,
                 stdin=subprocess.DEVNULL,
                 stdout=output,
                 stderr=subprocess.STDOUT,
