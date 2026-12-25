@@ -230,6 +230,8 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `problem.json`, `serves.json` | The problem your PhD solves, and which work serves it; see below. |
 | `page-answers.json` | What you answered on the page that changes no other file. |
 | `findings.json` | What was noticed about how you work. The page shows a new one each week. |
+| `owner.json` | Whose work is counted: `commit_emails` and `commit_names`, every address and name you write commits with, and `paper_repositories` and `other_repositories`. |
+| `landed-elsewhere.json` | What you merged in repositories the recommender cannot read: `repositories`, each with its `focus_area_name` and its `pull_requests` (`pull_request_number`, `landed_at`, `hand_written_line_count`). |
 | `effort.json` | What finished work says of the effort of open work. Only what a finished piece usually took is read, for work whose size nothing says; no estimate was better than a plan's own size, which the page shows as a guess. |
 | `observations.json` | What `gather-state` saw. |
 | `issues.json` | Open issues with their labels and body, as GitHub's API returns them. |
@@ -557,18 +559,24 @@ work that was thrown away are not seen.
 | File | What it holds |
 |---|---|
 | `effort.json` | How close each rule came when it guessed finished work from work that had landed before: the plan's own size, the middle of similar work, and always the same size. Also what a finished piece of a plan usually took, and each size a plan named beside what the piece took. |
-| `findings.json` | The patterns found, bringing work to an end first. Each says what it rests on, what else could explain it and one thing to try. |
+| `findings.json` | The patterns found, bringing work to an end first. Each says what it rests on, what else could explain it and one thing to try, with links to the work it is about. |
 
 Open work gets an estimate (`works`) only when similar work guessed closer than every one
-answer for all. Otherwise the list stays empty: an estimate would then only repeat what is
-usual.
+answer for all, by at least a tenth of a size on average. Otherwise the list stays empty:
+an estimate would then only repeat what is usual.
 
-A pattern the past does not show is left out, and one resting on fewer than twenty cases
-is `observed`, never `measured`. A piece counts as started once its plan or a commit of its
-branch says so, and as ended once it landed, left every plan, or its pull request was closed
-without merging. New things count wherever they appear: a plan, a piece, an issue or a pull
-request, in every plan and repository that can be read. A source that cannot be read is
-named when the command runs.
+A merged pull request counts as yours when `owner.json` names the writer of at least one
+of its commits. Without that file none does, and the command says so. Shares are counted
+by points in every repository alike.
+
+Most patterns the past does not show are left out. Whether new things begin elsewhere when
+a piece goes quiet is told either way: it is "not shown" unless there were half as many
+more again as on ordinary days and chance alone would seldom give that. A finding resting
+on fewer than twenty cases is `observed`, never `measured`. A piece counts as started once
+its plan or a commit of its branch says so, and as ended once it landed, left every plan,
+or its pull request was closed without merging. New things count wherever they appear: a
+plan, a piece, an issue or a pull request, in every plan and repository that can be read.
+A source that cannot be read is named when the command runs.
 
 ## Size buckets
 

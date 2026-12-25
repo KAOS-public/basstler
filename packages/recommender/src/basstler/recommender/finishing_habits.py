@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from functools import cached_property
 
+from basstler.github.issue import DatedIssue
+from basstler.recommender.page_documents import LinkKind, PageLink
 from basstler.recommender.work_findings import FindingConfidence, WorkFinding
 from basstler.recommender.work_habit import WorkHabit
 from basstler.recommender.wording import CountedNoun
@@ -91,36 +93,136 @@ class HalfFinishedWork(WorkHabit):
             looked_on: len(self.past.half_finished_at(moment=self.past.looked_at))
         }
 
+    @cached_property
+    def judged_pieces(self) -> tuple[PlannedPiece, ...]:
+        """
+        The followed pieces old enough to know what became of them by the last limit,
+        which are the same ones for every limit.
+        """
+        return tuple(
+            piece
+            for piece in self.past.followed_pieces
+            if piece.started_at <= self._latest_judged_start
+        )
+
+    @property
+    def _latest_judged_start(self) -> datetime:
+        """
+        The latest moment a piece old enough began at.
+        """
+        return self.past.looked_at - self.limits[-1]
+
     @property
     def outcomes(self) -> dict[timedelta, Outcome]:
         """
-        What became of the started pieces within each limit.
+        What became of the same pieces within each limit.
         """
-        return {limit: self.past.outcome_within(limit=limit) for limit in self.limits}
+        return {
+            limit: self.past.outcome_within(limit=limit, pieces=self.judged_pieces)
+            for limit in self.limits
+        }
 
     @property
     def outcome_of_the_rest(self) -> Outcome:
         """
-        What became by the second limit of the pieces still open at the first.
+        What became by the second limit of those of them still open at the first.
         """
         first, second = self.limits[:2]
         rest = tuple(
             piece
-            for piece in self.past.followed_pieces
+            for piece in self.judged_pieces
             if piece.ended_at is None or piece.ended_at - piece.started_at > first
         )
         return self.past.outcome_within(limit=second, pieces=rest)
+
+    @cached_property
+    def _untouched_pieces(self) -> tuple[PlannedPiece, ...]:
+        """
+        The half finished pieces nobody touched for :attr:`untouched_for`.
+        """
+        return tuple(
+            piece
+            for piece in self.open_pieces
+            if piece.change_days[-1] <= self._latest_untouched_day
+        )
+
+    @property
+    def _latest_untouched_day(self) -> date:
+        """
+        The latest day such a piece was last touched on.
+        """
+        return (self.past.looked_at - self.untouched_for).date()
 
     @property
     def untouched_count(self) -> int:
         """
         How many half finished pieces nobody touched for :attr:`untouched_for`.
         """
-        latest_day = (self.past.looked_at - self.untouched_for).date()
-        return sum(
-            piece.change_days[-1] <= latest_day
-            for piece in self.past.half_finished_at(moment=self.past.looked_at)
+        return len(self._untouched_pieces)
+
+    @property
+    def _untouched_text(self) -> str:
+        """
+        A sentence on :attr:`untouched_count`, and how many of them anything happened to
+        on GitHub since.
+        """
+        active_count = sum(
+            piece.open_pull_request is not None
+            and piece.open_pull_request.updated_at.date() > self._latest_untouched_day
+            for piece in self._untouched_pieces
         )
+        return (
+            f"{self.untouched_count} of the {len(self.open_pieces)} were not touched "
+            f"for {self.untouched_for.days} days; on GitHub something happened to "
+            f"{active_count} of them since."
+        )
+
+    @property
+    def _finished_text(self) -> str:
+        """
+        Sentences on how many of the same pieces were finished by each limit, and on the
+        pieces that say nothing of it.
+        """
+        if not self.judged_pieces:
+            return (
+                "No piece is old enough to say how many are finished within "
+                f"{self.limits[-1].days} days."
+            )
+        first, second = self.limits[:2]
+        first_count, *later_counts = (
+            outcome.finished_count for outcome in self.outcomes.values()
+        )
+        later = " and ".join(
+            f"{count} within {limit.days}"
+            for limit, count in zip(self.limits[1:], later_counts, strict=True)
+        )
+        rest = self.outcome_of_the_rest
+        judged = CountedNoun(count=len(self.judged_pieces), singular="piece").text
+        old_starts = [
+            piece
+            for piece in self.past.pieces
+            if piece.started_at is not None
+            and piece.started_at <= self._latest_judged_start
+        ]
+        set_aside_count = sum(piece.is_set_aside for piece in old_starts)
+        unseen_count = len(old_starts) - set_aside_count - len(self.judged_pieces)
+        return (
+            f"Of {judged} begun at least {self.limits[-1].days} days ago, "
+            f"{self._were(count=first_count)} finished within {first.days} days, "
+            f"{later}. Of {rest.case_count} still open after {first.days} days, "
+            f"{self._were(count=rest.finished_count)} finished in the "
+            f"{(second - first).days} days after. Left out: {unseen_count} whose start "
+            f"nobody saw, {set_aside_count} put off or handed over, and all younger "
+            "ones."
+        )
+
+    @staticmethod
+    def _were(*, count: int) -> str:
+        """
+        :param count: How many pieces.
+        :return: Such as ``1 was`` or ``3 were``.
+        """
+        return f"{count} {'was' if count == 1 else 'were'}"
 
     @cached_property
     def open_pieces(self) -> tuple[PlannedPiece, ...]:
@@ -171,19 +273,69 @@ class HalfFinishedWork(WorkHabit):
                 f"; {self.largest_topic.piece_count} of them are parts of "
                 f"{self.largest_topic.text}"
             )
-        if self.open_pull_request_count:
-            text += (
-                f". {self.open_pull_request_count} have an open pull request, so often "
-                "only the last step is missing"
+        return f"{text}.{self._pull_request_text}"
+
+    @cached_property
+    def _open_pull_requests(self) -> tuple[DatedIssue, ...]:
+        """
+        Their open pull requests, once each, the one of the piece begun first leading.
+        """
+        return tuple(
+            dict.fromkeys(
+                piece.open_pull_request
+                for piece in self.open_pieces
+                if piece.open_pull_request is not None
             )
-        return f"{text}."
+        )
+
+    @cached_property
+    def ready_pull_requests(self) -> tuple[DatedIssue, ...]:
+        """
+        Those of them their author marked ready.
+        """
+        return tuple(
+            pull_request
+            for pull_request in self._open_pull_requests
+            if not pull_request.is_draft
+        )
 
     @property
-    def open_pull_request_count(self) -> int:
+    def _pull_request_text(self) -> str:
         """
-        How many of them are known to have an open pull request.
+        A sentence on their open pull requests, empty without any.
         """
-        return sum(piece.has_open_pull_request for piece in self.open_pieces)
+        count = len(self._open_pull_requests)
+        if not count:
+            return ""
+        ready_count = len(self.ready_pull_requests)
+        draft_count = count - ready_count
+        ready = f"{ready_count} {'is' if ready_count == 1 else 'are'} marked ready"
+        drafts = (
+            "1 is still a draft"
+            if draft_count == 1
+            else f"{draft_count} are still drafts"
+        )
+        standing = ", ".join(
+            text
+            for text, known in ((ready, ready_count), (drafts, draft_count))
+            if known
+        )
+        verb = "has" if count == 1 else "have"
+        return f" {count} {verb} an open pull request: {standing}."
+
+    @property
+    def _advice(self) -> str:
+        """
+        Which work to bring to an end, and how.
+        """
+        ready_count = len(self.ready_pull_requests)
+        ending = "or close it with a sentence on what you learned."
+        if not ready_count:
+            return f"This week, end one open piece: finish it, {ending}"
+        which = "the one that is ready"
+        if ready_count > 1:
+            which = f"one of the {ready_count} ready ones"
+        return f"End {which}: merge it, {ending}"
 
     def finding(self) -> WorkFinding | None:
         open_count = len(self.open_pieces)
@@ -194,12 +346,6 @@ class HalfFinishedWork(WorkHabit):
             f"{day.day} {day:%B} {count}"
             for day, count in self.open_count_by_day.items()
         )
-        shares = ", ".join(
-            f"{limit.days} days {outcome.finished_count} of {outcome.case_count}"
-            for limit, outcome in self.outcomes.items()
-        )
-        rest = self.outcome_of_the_rest
-        first, second = self.limits[:2]
         open_pieces = CountedNoun(count=open_count, singular="piece").text
         return WorkFinding(
             id="half-finished-work",
@@ -207,12 +353,9 @@ class HalfFinishedWork(WorkHabit):
             title=f"{open_pieces} of work started and not finished",
             text=self._text,
             evidence=(
-                f"{self.untouched_count} of the {open_count} were not touched for "
-                f"{self.untouched_for.days} days. Finished within {shares} pieces that "
-                f"are old enough to know. Of {rest.case_count} still open after "
-                f"{first.days} days, {rest.finished_count} were finished in the "
-                f"{(second - first).days} days after. Open at the start of each month "
-                f"and now: {counts}. The record begins on {start.day} {start:%B}, so "
+                f"{self._untouched_text} {self._finished_text} Open at the start of "
+                f"each month and now: {counts}. The record begins on {start.day} "
+                f"{start:%B}, so "
                 "the first numbers are too low. Another explanation: some pieces wait "
                 "for a reviewer or for other work, and some may be over without a plan "
                 "saying so. Pull requests of repositories that cannot be read, papers "
@@ -220,12 +363,16 @@ class HalfFinishedWork(WorkHabit):
             ),
             basis=self.basis_of(case_count=open_count),
             confidence=FindingConfidence.MEDIUM,
-            try_this=(
-                "This week, end one open pull request: merge it, or close it with one "
-                "sentence on what you learned."
-                if self.open_pull_request_count
-                else "This week, end one open piece: finish it, or close it with one "
-                "sentence on what you learned."
+            try_this=self._advice,
+            links=tuple(
+                PageLink(
+                    kind=LinkKind.PULL_REQUEST,
+                    title=pull_request.title,
+                    url=pull_request.url,
+                    state="open, marked ready",
+                    read_at=self.past.looked_at,
+                )
+                for pull_request in self.ready_pull_requests
             ),
         )
 
@@ -428,29 +575,46 @@ class IdeasThatWait(WorkHabit):
         """
         How many of them were started in the time after.
         """
+        return self._late_start_count_among(pieces=self.waiting_pieces)
+
+    def _late_start_count_among(self, *, pieces: tuple[PlannedPiece, ...]) -> int:
+        """
+        :param pieces: Some of :attr:`waiting_pieces`.
+        :return: How many of them were started in the time after.
+        """
         return sum(
             piece.started_at is not None
             and piece.started_at <= piece.written_at + self.soon + self.later
-            for piece in self.waiting_pieces
+            for piece in pieces
         )
 
     @property
-    def dependent_count(self) -> int:
+    def dependent_pieces(self) -> tuple[PlannedPiece, ...]:
         """
-        How many of them name another piece that comes before them.
+        Those of them that name another piece that comes before them.
         """
-        return sum(piece.depends_on_another for piece in self.waiting_pieces)
+        return tuple(piece for piece in self.waiting_pieces if piece.depends_on_another)
 
     @property
     def _dependence_text(self) -> str:
         """
-        A sentence on :attr:`dependent_count`, empty when there is none.
+        How the share started differs between the pieces that wait for nothing and those
+        that wait for another, empty unless there are both.
         """
-        if not self.dependent_count:
+        dependent = self.dependent_pieces
+        free = tuple(
+            piece for piece in self.waiting_pieces if not piece.depends_on_another
+        )
+        if not dependent or not free:
             return ""
-        is_most = 2 * self.dependent_count > len(self.waiting_pieces)
-        how_many = "More than half" if is_most else self.dependent_count
-        return f" {how_many} of them name another piece they depend on."
+        free_share, dependent_share = (
+            self._late_start_count_among(pieces=pieces) / len(pieces)
+            for pieces in (free, dependent)
+        )
+        return (
+            f": {free_share:.0%} of those that wait for nothing, {dependent_share:.0%} "
+            "of those that wait for another piece"
+        )
 
     def finding(self) -> WorkFinding | None:
         case_count = len(self.waiting_pieces)
@@ -463,11 +627,12 @@ class IdeasThatWait(WorkHabit):
             title=f"What is not started within {weeks} seldom starts soon after",
             text=(
                 f"Of {case_count} pieces not started within {weeks}, "
-                f"{self.late_start_count} began in the next {self.later.days} days."
-                f"{self._dependence_text}"
+                f"{self.late_start_count} began in the next {self.later.days} days"
+                f"{self._dependence_text}."
             ),
             evidence=(
-                f"{self.dependent_count} of the {case_count} name a piece that comes "
+                f"{len(self.dependent_pieces)} of the {case_count} name a piece that "
+                "comes "
                 "first, so waiting is often the plan itself. Nothing here says that an "
                 "old idea is a bad one, or what would have begun without the others."
             ),

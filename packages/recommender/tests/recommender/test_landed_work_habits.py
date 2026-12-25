@@ -5,6 +5,8 @@ long others take to merge.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from basstler.recommender.landed_work_habits import (
@@ -13,11 +15,11 @@ from basstler.recommender.landed_work_habits import (
 )
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.work_findings import FindingBasis
-from basstler.recommender.work_past import WorkGroup
+from basstler.recommender.work_past import MergedPullRequest, WorkGroup
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import PriorityPolicyFile
 
-from .work_past_builders import ROBOT, landed_change, past, piece
+from .work_past_builders import ROBOT, TOOLBOX, landed_change, moment, past, piece
 
 
 @pytest.fixture
@@ -50,12 +52,58 @@ def test_only_the_last_eight_full_weeks_say_the_share(policy: PriorityPolicy):
     )
     most_share = policy.capped_target.most_point_share_of_the_week
 
-    assert habit.change_count == 3
-    assert habit.tool_share == pytest.approx(2 / 3)
+    assert len(habit.all_work.merges) == 3
+    assert habit.all_work.tool_share == pytest.approx(2 / 3)
     assert habit.finding().text == (
         "In the last 8 full weeks your own tools were about 67% of the merged code, by "
-        f"size. You have now chosen {most_share:.0%} as the limit."
+        f"points. You have now chosen {most_share:.0%} as the limit."
     )
+    assert "By points: own tools 67%, research code 33%." in habit.finding().evidence
+
+
+def test_work_merged_elsewhere_counts_in_the_same_points(policy: PriorityPolicy):
+    """
+    Two changes of tools and one of research can be read, and as many of other work are
+    elsewhere, besides one of the running week.
+    """
+    changes = tuple(
+        landed_change(landed=8, number=number, group=group)
+        for number, group in enumerate(
+            (WorkGroup.TOOLS, WorkGroup.TOOLS, WorkGroup.RESEARCH)
+        )
+    )
+    readable = past(piece(written=0), changes=changes, looked=22)
+    elsewhere = tuple(
+        MergedPullRequest(
+            repository=TOOLBOX,
+            pull_request_number=number,
+            landed_at=moment(day),
+            hand_written_line_count=change.hand_written_line_count,
+            group=WorkGroup.OTHER,
+        )
+        for number, (change, day) in enumerate(
+            zip((*changes, changes[0]), (9, 10, 11, 21), strict=True)
+        )
+    )
+    habit = ShareOfOwnTools(
+        past=replace(readable, merged_elsewhere=elsewhere), policy=policy
+    )
+
+    assert habit.all_work.tool_share == pytest.approx(1 / 3)
+    evidence = habit.finding().evidence
+    assert "6 merged pull requests, 3 of them in private repositories" in evidence
+    assert "own tools 33%, research code 17%, other work 50%" in evidence
+    assert "Without the private ones your own tools would be 67%" in evidence
+
+
+def test_without_work_merged_elsewhere_none_is_mentioned(policy: PriorityPolicy):
+    """
+    And what private repositories hold is said to be missing.
+    """
+    work = past(piece(written=0), changes=(landed_change(landed=8),), looked=22)
+    evidence = ShareOfOwnTools(past=work, policy=policy).finding().evidence
+    assert "Without the private" not in evidence
+    assert "Private repositories are not seen" in evidence
 
 
 @pytest.mark.parametrize(("tool_count", "is_told"), [(3, False), (4, True)])
@@ -111,6 +159,37 @@ def test_only_what_somebody_else_merged_lately_tells_how_long_others_take():
     assert repository == ROBOT
     assert habit.waits_by_repository[ROBOT].values == (2,)
     assert habit.finding() is None
+
+
+@pytest.mark.parametrize(("landed", "is_counted"), [(10, True), (9, False)])
+def test_merges_of_the_last_five_months_tell_the_wait(landed: float, is_counted: bool):
+    """
+    The look is on day 160, which is 150 days after day 10.
+    """
+    change = landed_change(
+        landed=landed, group=WorkGroup.RESEARCH, is_merged_by_author=False
+    )
+    habit = WaitForOthers(past=past(piece(written=0), changes=(change,), looked=160))
+    assert (ROBOT in habit.waits_by_repository) is is_counted
+
+
+def test_a_part_of_a_day_is_a_day_begun():
+    """
+    All twenty waited two days and a half.
+    """
+    changes = tuple(
+        landed_change(
+            landed=20,
+            began=17.5,
+            number=number,
+            group=WorkGroup.RESEARCH,
+            is_merged_by_author=False,
+        )
+        for number in range(20)
+    )
+    finding = WaitForOthers(past=past(piece(written=0), changes=changes)).finding()
+    assert finding.title == "After 3 days without a merge, ask"
+    assert finding.try_this == "Write one friendly line to the reviewer after 3 days."
 
 
 def test_enough_merges_say_when_a_wait_is_long():

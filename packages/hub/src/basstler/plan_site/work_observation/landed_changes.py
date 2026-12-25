@@ -1,6 +1,6 @@
 """
-The owner's pull requests merged into one repository, and what each one took as far as
-its commits show it.
+The pull requests merged into one repository, whether the owner wrote any of each, and
+what it took as far as its commits show it.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from basstler.plan_site.work_observation.commit_history import (
     CommitHistory,
     ListedCommit,
 )
+from basstler.recommender.owner_identity import OwnerIdentity
 from basstler.recommender.work_past import LandedChange, WorkGroup, WorkGrouping
 from basstler.regular_expression import (
     Anchor,
@@ -174,14 +175,19 @@ class LandedChangeReading(HasRepository):
     branch_owner_names: frozenset[str] | None
     """
     The owners of the repositories the owner's branches come from, in lower case;
-    ``None`` when everything merged is theirs.
+    ``None`` when any branch may be theirs.
+    """
+
+    owner: OwnerIdentity
+    """
+    Which commits are the owner's.
     """
 
     def changes(self) -> tuple[LandedChange, ...]:
         """
         :raises GitCommandFailed: If a merge cannot be read.
-        :return: Each pull request of the owner that was merged, once, without those that
-            only gather others.
+        :return: Each pull request merged from a branch that may be the owner's, once,
+            without those that only gather others.
         """
         by_branch_name = sorted(
             self._every_landing(), key=lambda change: change.branch_name or ""
@@ -192,10 +198,10 @@ class LandedChangeReading(HasRepository):
 
     def _every_landing(self) -> Iterator[LandedChange]:
         """
-        :return: What each merge of a pull request of the owner brought.
+        :return: What each merge of a branch that may be the owner's brought.
         """
         for object_hash, merge in self._merge_by_hash.items():
-            if not self._is_own(merge=merge):
+            if not self._may_be_own(merge=merge):
                 continue
             commit = self.history.commit_by_hash[object_hash]
             brought = self._commits_brought_by(commit=commit)
@@ -219,10 +225,10 @@ class LandedChangeReading(HasRepository):
             and (merge := PullRequestMerge.named_in(subject=commit.change.subject))
         }
 
-    def _is_own(self, *, merge: PullRequestMerge) -> bool:
+    def _may_be_own(self, *, merge: PullRequestMerge) -> bool:
         """
         :param merge: A merged pull request.
-        :return: Whether its branch is the owner's.
+        :return: Whether its branch may be the owner's.
         """
         if self.branch_owner_names is None:
             return True
@@ -267,6 +273,10 @@ class LandedChangeReading(HasRepository):
             commit_day_count=len({moment.date() for moment in moments}),
             is_merged_by_author=commit.change.author_name
             in {change.change.author_name for change in written},
+            has_owner_commit=self.owner.wrote_any(
+                author_emails=(change.author_email for change in written),
+                author_names=(change.change.author_name for change in written),
+            ),
             group=self._group_of(commit=commit, line_count=line_count),
         )
 

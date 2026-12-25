@@ -5,7 +5,7 @@ it took, and how it was brought to an end.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -19,6 +19,8 @@ from basstler.plan_site.work_observation.work_past_reading import WorkPastReadin
 from basstler.recommender.effort_estimate import EffortStudy
 from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.habit_review import HabitReview
+from basstler.recommender.landed_elsewhere import LandedElsewhere
+from basstler.recommender.owner_identity import OwnerIdentity
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.wording import CountedNoun
 from basstler.recommender.work_past import WorkGrouping, WorkPast
@@ -79,11 +81,12 @@ class WorkPastSettings:
 
     def work_past(self) -> WorkPast:
         """
-        Read the past, and name each source that cannot be read.
+        Read the past, and name each source that cannot be read and an unknown owner.
 
         :raises PrivateFolderMissing: If there is no private folder.
         :raises RegistryUnreadableError: If the registry was never read.
         :raises RegistryFileMissing: If the registry's notes lack the hub file.
+        :raises pydantic.ValidationError: If a private file is broken.
         :return: What became of the work so far.
         """
         if not self.private_folder.is_dir():
@@ -98,14 +101,24 @@ class WorkPastSettings:
                 reads_check_states=False, reads_upstream_pull_requests=False
             ),
         )
+        owner = OwnerIdentity.read_from(folder=self.private_folder)
+        if not owner.is_known:
+            logger.warning(
+                f"No merged pull request counts as yours: write the names or addresses "
+                f"you commit with into {owner.file_name}."
+            )
+        grouping = WorkGrouping.from_policy(policy=self.owner_policy())
         work_past = WorkPastReading(
-            gathering=gathering,
-            grouping=WorkGrouping.from_policy(policy=self.owner_policy()),
+            gathering=gathering, grouping=grouping, owner=owner
         ).work_past()
         for source in gathering.look.source_by_name.values():
             if source.problem is not None:
                 logger.warning(f"{source.name} could not be read: {source.problem}")
-        return work_past
+        elsewhere = LandedElsewhere.read_from(folder=self.private_folder)
+        return replace(
+            work_past,
+            merged_elsewhere=elsewhere.merged_pull_requests(grouping=grouping),
+        )
 
 
 # %% the commands

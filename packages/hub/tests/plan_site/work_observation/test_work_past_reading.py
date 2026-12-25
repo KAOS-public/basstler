@@ -15,6 +15,7 @@ from basstler.github.issue import DatedIssue, ListedPullRequest
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.work_observation.state_gathering import StateGathering
 from basstler.plan_site.work_observation.work_past_reading import WorkPastReading
+from basstler.recommender.owner_identity import OwnerIdentity
 from basstler.recommender.work_past import (
     OpenedWork,
     PlannedPiece,
@@ -30,6 +31,11 @@ from .conftest import FIRST_DAY, FORK, LOOK, ObservedWorld
 BRANCH = "paint-door"
 """
 The branch of the item the tests follow.
+"""
+
+OWNER = OwnerIdentity(commit_names=("Someone",))
+"""
+Who writes every commit a test does not say more of.
 """
 
 
@@ -104,13 +110,19 @@ def opened(
         assignees=(),
         listed_pull_request=ListedPullRequest() if is_pull_request else None,
         opened_at=opened_at,
+        updated_at=opened_at if closed_at is None else closed_at,
         closed_at=closed_at,
     )
 
 
-def past_of(world: ObservedWorld) -> WorkPast:
+def past_of(
+    world: ObservedWorld,
+    *,
+    owner: OwnerIdentity = OWNER,
+) -> WorkPast:
     """
     :param world: The world.
+    :param owner: Whose work it is.
     :return: What is known of its past, after a look at its present.
     """
     world.look()
@@ -124,6 +136,7 @@ def past_of(world: ObservedWorld) -> WorkPast:
             pull_requests=world.pull_requests,
         ),
         grouping=WorkGrouping(tools_area_name="tooling", tool_matchers=()),
+        owner=owner,
     ).work_past()
 
 
@@ -191,6 +204,25 @@ def test_the_merge_of_its_branch_upstream_finishes_a_piece(
     assert door.is_start_known is False
 
 
+def test_a_merge_nobody_but_others_wrote_is_no_work_of_the_owner(
+    observed_world: ObservedWorld,
+):
+    """
+    It finishes the piece all the same, since its result is there.
+    """
+    upstream = observed_world.upstream
+    save_door(observed_world, day=1, status=ItemStatus.IN_PROGRESS)
+    upstream.start_branch(branch_name=BRANCH)
+    upstream.commit(subject="Coat", day=day_after(count=3), author_name="Colleague")
+    upstream.merge_pull_request(number=7, branch_name=BRANCH, day=day_after(count=4))
+
+    past = past_of(observed_world)
+
+    (door,) = past.pieces
+    assert (door.end, door.change.has_owner_commit) == (WorkEnd.FINISHED, False)
+    assert past.changes == ()
+
+
 @pytest.mark.parametrize(
     ("closed_on", "expected_end", "is_open"),
     [(9, WorkEnd.LEFT, False), (None, None, True)],
@@ -207,13 +239,13 @@ def test_a_pull_request_closed_without_merging_ends_a_piece(
     save_door(
         observed_world, day=1, status=ItemStatus.IN_PROGRESS, pull_request_number=5
     )
-    observed_world.pull_requests.dated_issues[FORK] = [
-        opened(number=5, closed_on=closed_on)
-    ]
+    pull_request = opened(number=5, closed_on=closed_on)
+    observed_world.pull_requests.dated_issues[FORK] = [pull_request]
 
     door = only_piece(observed_world)
 
-    assert (door.end, door.has_open_pull_request) == (expected_end, is_open)
+    assert (door.end, door.pull_request) == (expected_end, pull_request)
+    assert door.open_pull_request == (pull_request if is_open else None)
     assert door.ended_at == (
         None
         if closed_on is None

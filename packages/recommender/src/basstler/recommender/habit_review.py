@@ -41,15 +41,16 @@ class HabitReview:
     @property
     def habits(self) -> tuple[WorkHabit, ...]:
         """
-        What is looked for: bringing work to an end first.
+        What is looked for: bringing work to an end first, and last what may turn out
+        not to be shown.
         """
         return (
             HalfFinishedWork(past=self.past),
-            NewIdeasAroundQuiet(past=self.past),
             StopsInTheFirstDays(past=self.past),
             ShareOfOwnTools(past=self.past, policy=self.policy),
             IdeasThatWait(past=self.past),
             WaitForOthers(past=self.past),
+            NewIdeasAroundQuiet(past=self.past),
         )
 
     def findings(self) -> WorkFindings:

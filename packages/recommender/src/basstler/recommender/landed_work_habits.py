@@ -20,9 +20,51 @@ from basstler.recommender.work_findings import (
     WorkFinding,
 )
 from basstler.recommender.work_habit import CalendarWeek, WorkHabit
-from basstler.recommender.work_past import LandedChange, WorkGroup
+from basstler.recommender.work_past import MergedPullRequest, WorkGroup
 
 # %% where the effort goes
+
+
+@dataclass(frozen=True, kw_only=True)
+class MergedPoints:
+    """
+    Some merged pull requests in points.
+    """
+
+    merges: tuple[MergedPullRequest, ...]
+    """
+    The pull requests.
+    """
+
+    policy: PriorityPolicy
+    """
+    The policy with the size buckets.
+    """
+
+    @cached_property
+    def share_by_group(self) -> dict[WorkGroup, float]:
+        """
+        The part each kind of work has in the points, without the kinds that have none.
+        """
+        points = {
+            group: sum(
+                self.policy.size_bucket_holding(
+                    changed_line_count=merged.hand_written_line_count
+                ).points
+                for merged in self.merges
+                if merged.group is group
+            )
+            for group in WorkGroup
+        }
+        total = sum(points.values())
+        return {group: count / total for group, count in points.items() if count}
+
+    @property
+    def tool_share(self) -> float:
+        """
+        The part of the own tools, 0 without any.
+        """
+        return self.share_by_group.get(WorkGroup.TOOLS, 0)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -41,63 +83,89 @@ class ShareOfOwnTools(WorkHabit):
     How many full weeks are looked at, the last ones.
     """
 
-    @cached_property
-    def _recent_changes(self) -> tuple[LandedChange, ...]:
+    def _recent_points(self, *, merges: tuple[MergedPullRequest, ...]) -> MergedPoints:
         """
-        What was merged in them with lines written by hand.
+        :param merges: Merged pull requests.
+        :return: Those of the weeks looked at that hold lines written by hand.
         """
         recent_weeks = self.full_weeks[-self.recent_week_count :]
-        return tuple(
-            change
-            for change in self.past.changes
-            if CalendarWeek.holding(moment=change.landed_at) in recent_weeks
-            and change.hand_written_line_count > 0
+        return MergedPoints(
+            merges=tuple(
+                merged
+                for merged in merges
+                if CalendarWeek.holding(moment=merged.landed_at) in recent_weeks
+                and merged.hand_written_line_count > 0
+            ),
+            policy=self.policy,
+        )
+
+    @cached_property
+    def readable_work(self) -> MergedPoints:
+        """
+        What was merged in them where it can be read.
+        """
+        return self._recent_points(merges=self.past.changes)
+
+    @cached_property
+    def all_work(self) -> MergedPoints:
+        """
+        What was merged in them anywhere.
+        """
+        return self._recent_points(
+            merges=(*self.past.changes, *self.past.merged_elsewhere)
         )
 
     @property
-    def change_count(self) -> int:
+    def _counted_text(self) -> str:
         """
-        How many pull requests were merged in them.
+        Which pull requests are counted, and what those that cannot be read here change.
         """
-        return len(self._recent_changes)
-
-    @property
-    def tool_share(self) -> float:
-        """
-        The part of the own tools in their points, 0 without any.
-        """
-        points = {group: 0 for group in WorkGroup}
-        for change in self._recent_changes:
-            bucket = self.policy.size_bucket_holding(
-                changed_line_count=change.hand_written_line_count
+        count = len(self.all_work.merges)
+        elsewhere_count = count - len(self.readable_work.merges)
+        merged = CountedNoun(count=count, singular="merged pull request").text
+        if not elsewhere_count:
+            return (
+                f"{merged}, each with a commit of yours. Private repositories are not "
+                "seen."
             )
-            points[change.group] += bucket.points
-        total = sum(points.values())
-        return points[WorkGroup.TOOLS] / total if total else 0
+        return (
+            f"{merged}, {elsewhere_count} of them in private repositories. Yours is "
+            "one with a commit of yours, in private repositories one you opened. "
+            "Without the private ones your own tools would be "
+            f"{self.readable_work.tool_share:.0%}."
+        )
 
     def finding(self) -> WorkFinding | None:
         target = self.policy.capped_target
-        if target is None or self.tool_share <= target.most_point_share_of_the_week:
+        if (
+            target is None
+            or self.all_work.tool_share <= target.most_point_share_of_the_week
+        ):
             return None
+        tool_share = f"{self.all_work.tool_share:.0%}"
         week_count = min(self.recent_week_count, len(self.full_weeks))
         weeks = CountedNoun(count=week_count, singular="full week").text
+        shares = ", ".join(
+            f"{group} {share:.0%}"
+            for group, share in self.all_work.share_by_group.items()
+        )
         return WorkFinding(
             id="share-of-own-tools",
             week=self.monday,
-            title=f"Your own tools are about {self.tool_share:.0%} of the merged code",
+            title=f"Your own tools are about {tool_share} of the merged code",
             text=(
-                f"In the last {weeks} your own tools were about {self.tool_share:.0%} "
-                "of the merged code, by size. You have now chosen "
+                f"In the last {weeks} your own tools were about {tool_share} of the "
+                "merged code, by points. You have now chosen "
                 f"{target.most_point_share_of_the_week:.0%} as the limit."
             ),
             evidence=(
-                f"The points of {self.change_count} merged pull requests. The limit is "
-                "new, so these weeks did not break it. Another explanation: only "
-                "merged code is counted. Reading, writing papers, experiments and "
-                "private repositories are not seen, and tool work is merged faster "
-                "because it needs no other person."
+                f"By points: {shares}. {self._counted_text} The limit is new, so these "
+                "weeks did not break it. Points say what was merged, not your hours: "
+                "an assistant may have written much of it. Reading, writing papers and "
+                "experiments are not seen, and tool work is merged faster because it "
+                "needs no other person."
             ),
-            basis=self.basis_of(case_count=self.change_count),
+            basis=self.basis_of(case_count=len(self.all_work.merges)),
             confidence=FindingConfidence.MEDIUM,
             try_this=(
                 "Begin the day with one piece that is not about your tools. Open the "
@@ -175,8 +243,5 @@ class WaitForOthers(WorkHabit):
             ),
             basis=FindingBasis.MEASURED,
             confidence=FindingConfidence.MEDIUM,
-            try_this=(
-                f"Write one friendly line to the reviewer after {long_wait}, "
-                "not earlier and not much later."
-            ),
+            try_this=f"Write one friendly line to the reviewer after {long_wait}.",
         )

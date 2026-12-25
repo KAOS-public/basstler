@@ -207,6 +207,37 @@ def test_no_piece_is_estimated_when_similar_work_says_nothing_new(policy):
     assert estimates.works == ()
 
 
+@pytest.mark.parametrize(
+    ("medium_count", "is_better"),
+    [pytest.param(8, True, id="one-in-nine"), pytest.param(12, False, id="one-in-13")],
+)
+def test_similar_work_has_to_be_closer_by_more_than_a_hair(
+    policy, medium_count: int, is_better: bool
+):
+    """
+    Four small pieces come after the medium ones, and similar work guesses only the last
+    of them right, which always saying medium never does.
+    """
+    study = study_of(
+        work=past(
+            *(
+                piece(
+                    name=f"piece-{day}",
+                    plan="docs" if line_count == SMALL else "arm",
+                    started=day,
+                    ended=day,
+                    change=landed_change(landed=day, lines=line_count, number=day),
+                )
+                for day, line_count in enumerate(
+                    (*[MEDIUM] * medium_count, *[SMALL] * 4)
+                )
+            )
+        ),
+        policy=policy,
+    )
+    assert study.similar_work_is_better is is_better
+
+
 def test_what_work_usually_takes_is_said_by_planned_pieces_alone(policy):
     """
     Work no plan held was all small, and is left out; of the planned pieces, more took a

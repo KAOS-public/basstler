@@ -142,6 +142,16 @@ class PrivateInputFile(PathEnumeration):
     The work the owner stopped, with what they learned.
     """
 
+    LANDED_ELSEWHERE = Path("landed-elsewhere.json")
+    """
+    What the owner merged in repositories the recommender cannot read itself.
+    """
+
+    OWNER = Path("owner.json")
+    """
+    Which commits are the owner's, and where they write their papers.
+    """
+
 
 class PageEditionFile(PathEnumeration):
     """

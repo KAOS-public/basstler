@@ -51,6 +51,58 @@ class PageWritten(ValidatedJSONModel):
     """
 
 
+# %% links
+
+
+class LinkKind(StrEnum):
+    """
+    What a link opens.
+    """
+
+    PLAN_ITEM = "plan_item"
+    PULL_REQUEST = "pull_request"
+    ISSUE = "issue"
+    PAGE = "page"
+    PAPER = "paper"
+
+
+class PageLink(PageWritten):
+    """
+    The way to a piece of work the page names, with how it stands.
+    """
+
+    kind: LinkKind
+    """
+    What it opens.
+    """
+
+    title: str
+    """
+    What is there.
+    """
+
+    url: str
+    """
+    Its address.
+    """
+
+    state: Annotated[str | None, UNSET_LEFT_OUT] = None
+    """
+    How it stands, in words ready to show, ``None`` when that was not read.
+    """
+
+    read_at: Annotated[AwareDatetime | None, UNSET_LEFT_OUT] = None
+    """
+    When :attr:`state` was read, ``None`` when nothing says.
+    """
+
+
+HIDDEN_WHEN_EMPTY = Field(exclude_if=lambda given: not given)
+"""
+Marks a field written only when it holds something.
+"""
+
+
 # %% answers
 
 

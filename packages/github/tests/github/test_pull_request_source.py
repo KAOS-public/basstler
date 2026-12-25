@@ -608,6 +608,7 @@ def test_github_source_lists_every_issue_and_pull_request_with_its_dates():
         issue.number for issue in issues if issue.is_pull_request_closed_unmerged
     ] == [44]
     assert [issue.number for issue in issues if issue.is_open_pull_request] == [43]
+    assert [issue.number for issue in issues if issue.is_draft] == [43]
 
 
 def test_github_source_reads_the_account_it_reads_github_with():

@@ -17,6 +17,7 @@ from basstler.plan_site.work_observation.landed_changes import LandedChangeReadi
 from basstler.plan_site.work_observation.landed_work import Landing
 from basstler.plan_site.work_observation.state_gathering import StateGathering
 from basstler.recommender.observations import ObservedEnd
+from basstler.recommender.owner_identity import OwnerIdentity
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_past import (
@@ -72,6 +73,11 @@ class WorkPastReading:
     What tells the owner's tools from the rest.
     """
 
+    owner: OwnerIdentity
+    """
+    Which commits are the owner's.
+    """
+
     def work_past(self) -> WorkPast:
         """
         :raises RegistryUnreadableError: If the registry was never read.
@@ -81,7 +87,7 @@ class WorkPastReading:
         return WorkPast(
             looked_at=self.gathering.look.made_at,
             pieces=tuple(self._piece(life=life) for life in self.lives),
-            changes=self.changes,
+            changes=tuple(change for change in self.changes if change.has_owner_commit),
             opened_works=self.opened_works,
         )
 
@@ -176,8 +182,9 @@ class WorkPastReading:
     @cached_property
     def changes(self) -> tuple[LandedChange, ...]:
         """
-        Every pull request of the owner merged where the plans' work ends up, once: a
-        repository a plan still names by a former owner holds the same ones.
+        Every pull request merged from a branch that may be the owner's where the plans'
+        work ends up, once: a repository a plan still names by a former owner holds the
+        same ones.
         """
         listed = self.gathering.hub.listed_repositories
         owner_names = frozenset(repository.owner.casefold() for repository in listed)
@@ -195,6 +202,7 @@ class WorkPastReading:
                 branch_owner_names=(
                     None if landing.repository in listed else owner_names
                 ),
+                owner=self.owner,
             ).changes()
         )
         return tuple({change.identity: change for change in changes}.values())
@@ -307,7 +315,6 @@ class WorkPastReading:
         moments = set(self._moments_worked_on(life=life))
         observed_end = self._observed_end_of(life=life)
         piece_end = self._end_of(life=life, observed_end=observed_end)
-        pull_request = self._pull_request_of(life=life)
         started_at = min(filter(None, (life.started_at, *moments)), default=None)
         days = life.change_days | {moment.date() for moment in moments}
         return PlannedPiece(
@@ -325,9 +332,7 @@ class WorkPastReading:
             latest_size=life.latest_size,
             is_waited_for=life.is_waited_for,
             change=self._change_of(life=life),
-            has_open_pull_request=(
-                pull_request is not None and pull_request.is_open_pull_request
-            ),
+            pull_request=self._pull_request_of(life=life),
             depends_on_another=life.depends_on_another,
             change_days=tuple(
                 sorted(

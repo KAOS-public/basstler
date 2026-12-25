@@ -11,6 +11,7 @@ from typing import Annotated
 from pydantic import AfterValidator, ConfigDict, Field
 
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.page_documents import HIDDEN_WHEN_EMPTY, PageLink
 from basstler.recommender.priority_policy import NamedPolicyEntry
 from basstler.recommender.private_inputs import CalendarDayText, PrivateInputs
 
@@ -77,6 +78,11 @@ class WorkFinding(NamedPolicyEntry):
     try_this: str
     """
     What the owner could try.
+    """
+
+    links: Annotated[tuple[PageLink, ...], HIDDEN_WHEN_EMPTY] = ()
+    """
+    The work :attr:`try_this` is about, where it can be opened.
     """
 
     @property

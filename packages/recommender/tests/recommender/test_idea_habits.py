@@ -39,6 +39,24 @@ def idea(*, plan: str, written: float) -> PlannedPiece:
 # %% the days compared
 
 
+def test_a_weekday_counts_up_to_four_weeks_away():
+    """
+    Somebody worked four and five weeks before day 40, and two new things came on the
+    earlier of those days.
+    """
+    habit = NewIdeasAroundQuiet(
+        past=past(
+            quiet_piece(days=(40,)),
+            piece(name="busy", plan="busy", started=5, days=(5, 12, 24), ended=30),
+            idea(plan="five weeks before", written=5),
+            idea(plan="four weeks before", written=12),
+        )
+    )
+    assert habit.against_same_weekday.comparisons == (
+        DayComparison(day=moment(40).date(), quiet_count=0, ordinary_count=1),
+    )
+
+
 def test_new_things_elsewhere_are_counted_the_day_before_to_the_day_after():
     """
     The piece went quiet on day 40, after ordinary days 30 and 34.
@@ -135,10 +153,16 @@ def test_the_chance_is_how_many_sign_flips_give_as_many(
 # %% what is told
 
 
-def past_with_ideas(*, idea_days: tuple[float, ...], case_count: int) -> WorkPast:
+def past_with_ideas(
+    *,
+    idea_days: tuple[float, ...],
+    case_count: int = 20,
+    idea_case_count: int | None = None,
+) -> WorkPast:
     """
     :param idea_days: The days after the start of each piece something new is written.
     :param case_count: How many pieces go quiet, each on its fourth day.
+    :param idea_case_count: Around how many of them ideas come, every one when ``None``.
     :return: Pieces begun five days apart, with one ordinary day each.
     """
     starts = [20 + 5 * number for number in range(case_count)]
@@ -149,25 +173,78 @@ def past_with_ideas(*, idea_days: tuple[float, ...], case_count: int) -> WorkPas
         ),
         *(
             idea(plan=f"new-{start}-{day}", written=start + day)
-            for start in starts
+            for start in starts[:idea_case_count]
             for day in idea_days
         ),
         looked=400,
     )
 
 
-def test_more_new_things_around_the_quiet_are_told_without_a_proof():
+@pytest.mark.parametrize(
+    ("idea_days", "counts"),
+    [
+        pytest.param((3,), "1.0 against 0.0", id="none on ordinary days"),
+        pytest.param((0, 0.1, 3, 3.1, 3.2), "3.0 against 2.0", id="just the mark"),
+    ],
+)
+def test_more_new_things_are_shown_by_both_marks(
+    idea_days: tuple[float, ...], counts: str
+):
     """
-    Ideas came on the last day alone, twelve times out of twelve.
+    Every one of the twenty quiet days had more, and enough more.
     """
-    work = past_with_ideas(idea_days=(3,), case_count=12)
+    finding = NewIdeasAroundQuiet(past=past_with_ideas(idea_days=idea_days)).finding()
+    assert finding.title == "When a piece goes quiet, more new things begin elsewhere"
+    assert "Not shown" not in finding.text
+    assert counts in finding.evidence
+    assert "it was reached" in finding.evidence
+
+
+@pytest.mark.parametrize(
+    ("idea_days", "idea_case_count", "missed"),
+    [
+        pytest.param(
+            (0, 0.1, 0.2, 3, 3.1, 3.2, 3.3),
+            20,
+            "Not shown: the ratio was not reached. It had to be 1.5 times as many, and "
+            "it was 1.3.",
+            id="too little more",
+        ),
+        pytest.param(
+            (3,), 6, "Not shown: chance alone can give this.", id="too few days"
+        ),
+        pytest.param(
+            (0, 3),
+            20,
+            "Not shown: the ratio was not reached, and chance alone can give this. It "
+            "had to be 1.5 times as many, and it was 1.0.",
+            id="as many as usual",
+        ),
+        pytest.param(
+            (), 20, "Not shown: chance alone can give this.", id="nothing new at all"
+        ),
+    ],
+)
+def test_one_missed_mark_is_enough_not_to_show_it(
+    idea_days: tuple[float, ...], idea_case_count: int, missed: str
+):
+    """
+    Six days that all point the same way still come by chance once in 64 times.
+    """
+    work = past_with_ideas(idea_days=idea_days, idea_case_count=idea_case_count)
     finding = NewIdeasAroundQuiet(past=work).finding()
+    assert finding.title == "Not shown: more new ideas when a piece goes quiet"
     assert finding.confidence is FindingConfidence.LOW
-    assert finding.text == (
-        "On the days around a piece going quiet, new things appeared in about 1 other "
-        "plans or repositories, against 0 on that piece's ordinary days. This fits "
-        "what you describe, but it is no proof."
-    )
+    assert finding.text.endswith(missed)
+    assert "reached" not in finding.evidence
+
+
+def test_too_few_quiet_pieces_say_nothing_either_way():
+    """
+    Nineteen are one less than it takes to count as measured.
+    """
+    work = past_with_ideas(idea_days=(3,), case_count=19)
+    assert NewIdeasAroundQuiet(past=work).finding() is None
 
 
 @pytest.mark.parametrize(("idea_days", "is_said"), [((3,), False), ((-4, 3, 10), True)])
@@ -178,7 +255,7 @@ def test_a_weekday_that_shows_nothing_is_said(
     Somebody worked a week before and after each last day, and in one case as many new
     things came then.
     """
-    starts = [20 + 70 * number for number in range(12)]
+    starts = [20 + 70 * number for number in range(20)]
     weeks_around = tuple(start + days for start in starts for days in (-4, 10))
     work = past(
         *(
@@ -191,26 +268,10 @@ def test_a_weekday_that_shows_nothing_is_said(
             for day in idea_days
         ),
         piece(name="busy", plan="old", started=weeks_around[0], days=weeks_around),
-        looked=900,
+        looked=1500,
     )
     finding = NewIdeasAroundQuiet(past=work).finding()
     assert ("chance alone can give" in finding.evidence) is is_said
-
-
-@pytest.mark.parametrize(
-    ("idea_days", "case_count"),
-    [
-        pytest.param((0, 3), 12, id="as many as usual"),
-        pytest.param((3,), 5, id="too few days"),
-        pytest.param((), 12, id="nothing new at all"),
-    ],
-)
-def test_what_may_be_chance_is_not_told(idea_days: tuple[float, ...], case_count: int):
-    """
-    Five days that all point the same way still come by chance once in 32 times.
-    """
-    work = past_with_ideas(idea_days=idea_days, case_count=case_count)
-    assert NewIdeasAroundQuiet(past=work).finding() is None
 
 
 def test_without_quiet_work_there_is_nothing_to_compare():

@@ -392,6 +392,12 @@ class EffortStudy:
     How many finished pieces of plans it takes to say what is usual.
     """
 
+    least_gain: float = 0.1
+    """
+    How many sizes closer similar work has to guess on average to be worth telling, one
+    size for one piece in ten.
+    """
+
     @cached_property
     def finished_work(self) -> tuple[FinishedWork, ...]:
         """
@@ -496,11 +502,12 @@ class EffortStudy:
     @property
     def similar_work_is_better(self) -> bool:
         """
-        Whether similar work guesses closer than every one answer for all.
+        Whether similar work guesses closer than every one answer for all, by at least
+        :attr:`least_gain`.
         """
         similar = self.comparison_of(rule=SimilarWork())
         return similar.case_count > 0 and all(
-            similar.mean_sizes_off < constant.mean_sizes_off
+            similar.mean_sizes_off <= constant.mean_sizes_off - self.least_gain
             for constant in self._constant_comparisons
         )
 

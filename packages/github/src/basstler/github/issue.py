@@ -6,7 +6,7 @@ list issues.
 from __future__ import annotations
 
 from abc import ABC
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal
@@ -124,7 +124,7 @@ class AuthoredIssue(Issue):
 
 class DatedIssue(AuthoredIssue):
     """
-    One issue of a repository, with when it was opened and closed.
+    One issue of a repository, with when it was opened, last updated and closed.
     """
 
     opened_at: datetime = Field(alias="created_at", kw_only=True)
@@ -132,9 +132,19 @@ class DatedIssue(AuthoredIssue):
     When it was opened.
     """
 
+    updated_at: datetime = field(kw_only=True)
+    """
+    When anything happened on it last, whoever did it.
+    """
+
     closed_at: datetime | None = None
     """
     When it was closed, ``None`` while it is open.
+    """
+
+    is_draft: Annotated[bool, Field(alias="draft")] = False
+    """
+    Whether it is a draft pull request, which an issue never is.
     """
 
     @property

@@ -36,6 +36,7 @@ class CommitField(StrEnum):
     OBJECT_HASH = "%H"
     PARENTS = "%P"
     AUTHOR_NAME = "%an"
+    AUTHOR_EMAIL = "%ae"
     AUTHOR_DATE = "%aI"
     COMMITTER_DATE = "%cI"
     SUBJECT = "%s"
@@ -99,6 +100,11 @@ class ListedCommit(GitCommit):
     change: ChangeIdentity
     """
     What it is, wherever it was carried.
+    """
+
+    author_email: str
+    """
+    The address of whoever wrote it.
     """
 
     committed_at: datetime
@@ -176,6 +182,7 @@ class CommitHistory:
                 CommitField.OBJECT_HASH,
                 CommitField.PARENTS,
                 CommitField.AUTHOR_NAME,
+                CommitField.AUTHOR_EMAIL,
                 CommitField.AUTHOR_DATE,
                 CommitField.COMMITTER_DATE,
                 CommitField.SUBJECT,
@@ -192,6 +199,7 @@ class CommitHistory:
                     authored_at=datetime.fromisoformat(authored_at),
                     subject=subject,
                 ),
+                author_email=author_email,
                 committed_at=datetime.fromisoformat(committed_at),
                 body=body,
             )
@@ -199,6 +207,7 @@ class CommitHistory:
                 object_hash,
                 parents,
                 author_name,
+                author_email,
                 authored_at,
                 committed_at,
                 subject,

@@ -11,6 +11,7 @@ from enum import StrEnum
 from functools import cached_property
 from itertools import pairwise
 
+from basstler.github.issue import DatedIssue
 from basstler.github.repository import HasRepository, Repository
 from basstler.plan.dependencies import ItemReference
 from basstler.recommender.priority_policy import PriorityPolicy, WorkMatcher
@@ -30,7 +31,12 @@ class WorkGroup(StrEnum):
 
     RESEARCH = "research code"
     """
-    Everything else.
+    Everything else the plans' repositories hold.
+    """
+
+    OTHER = "other work"
+    """
+    The work of a repository no plan covers that serves another area than the tools.
     """
 
 
@@ -86,6 +92,14 @@ class WorkGrouping:
         """
         return any(repository in matcher.repositories for matcher in self.tool_matchers)
 
+    def group_of_area(self, *, focus_area_name: str) -> WorkGroup:
+        """
+        :param focus_area_name: The area a repository no plan covers serves.
+        :return: What the work in it is for.
+        """
+        is_for_tools = focus_area_name == self.tools_area_name
+        return WorkGroup.TOOLS if is_for_tools else WorkGroup.OTHER
+
     def group_of_item(
         self, *, repository: Repository | None, plan_id: str, focus: tuple[str, ...]
     ) -> WorkGroup:
@@ -108,14 +122,36 @@ class WorkGrouping:
 
 
 @dataclass(frozen=True, kw_only=True)
-class LandedChange(HasRepository):
+class MergedPullRequest(HasRepository):
     """
-    A pull request of the owner that was merged into the default branch.
+    A merged pull request with its size and what it is for.
     """
 
     pull_request_number: int
     """
     Its number in the repository it was merged in.
+    """
+
+    landed_at: datetime
+    """
+    When it was merged.
+    """
+
+    hand_written_line_count: int
+    """
+    The lines it adds and removes, without generated files, data and moved lines.
+    """
+
+    group: WorkGroup
+    """
+    What it is for.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class LandedChange(MergedPullRequest):
+    """
+    A pull request merged into the default branch, with what its commits say of it.
     """
 
     branch_name: str | None
@@ -133,16 +169,6 @@ class LandedChange(HasRepository):
     When its last commit was written.
     """
 
-    landed_at: datetime
-    """
-    When it was merged.
-    """
-
-    hand_written_line_count: int
-    """
-    The lines it adds and removes, without generated files, data and moved lines.
-    """
-
     commit_day_count: int
     """
     The number of days its commits were written on.
@@ -153,9 +179,10 @@ class LandedChange(HasRepository):
     Whether somebody who wrote it merged it, so that it needed nobody else.
     """
 
-    group: WorkGroup
+    has_owner_commit: bool
     """
-    What it is for.
+    Whether the owner wrote at least one of its commits, without which it is work of
+    others.
     """
 
     @property
@@ -274,9 +301,10 @@ class PlannedPiece:
     The days it was worked on or its text was changed by hand, the earliest first.
     """
 
-    has_open_pull_request: bool = False
+    pull_request: DatedIssue | None = None
     """
-    Whether its pull request is known to be open: neither merged nor closed.
+    The pull request its plan names, as GitHub lists it, ``None`` without one that can
+    be read.
     """
 
     depends_on_another: bool = False
@@ -299,6 +327,15 @@ class PlannedPiece:
     Whether its start was seen; not when it had begun as it was written down and no
     commit says since when.
     """
+
+    @property
+    def open_pull_request(self) -> DatedIssue | None:
+        """
+        Its pull request while it is neither merged nor closed, ``None`` otherwise.
+        """
+        if self.pull_request is None or not self.pull_request.is_open_pull_request:
+            return None
+        return self.pull_request
 
     @property
     def was_over_when_written(self) -> bool:
@@ -400,7 +437,13 @@ class WorkPast:
 
     changes: tuple[LandedChange, ...]
     """
-    Every merged pull request of the owner, planned or not, the gathering ones left out.
+    Every merged pull request the owner wrote a commit of, planned or not, the gathering
+    ones left out.
+    """
+
+    merged_elsewhere: tuple[MergedPullRequest, ...] = ()
+    """
+    What the owner merged in repositories that cannot be read, as they list it.
     """
 
     opened_works: tuple[OpenedWork, ...] = ()

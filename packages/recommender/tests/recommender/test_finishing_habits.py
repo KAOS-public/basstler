@@ -5,19 +5,22 @@ and of bringing it to an end.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 import pytest
 
+from basstler.github.issue import DatedIssue
 from basstler.recommender.finishing_habits import (
     HalfFinishedWork,
     IdeasThatWait,
     StopsInTheFirstDays,
 )
+from basstler.recommender.page_documents import LinkKind, PageLink
 from basstler.recommender.work_findings import FindingBasis
 from basstler.recommender.work_past import Outcome, PlannedPiece, WorkEnd
 
-from .work_past_builders import past, piece
+from .work_past_builders import moment, open_pull_request, past, piece
 
 # %% started and not finished
 
@@ -41,34 +44,76 @@ def test_half_finished_work_is_counted_on_the_first_of_each_month():
     }
 
 
-def test_what_is_open_at_the_first_limit_is_followed_to_the_second():
+def test_the_same_pieces_are_followed_through_every_limit():
     """
-    The quick piece had ended by the first limit, the young one is not old enough.
+    The look is on day 100, so a piece begun on day 40 is old enough for the first two
+    limits alone, and is left out of all three.
     """
     habit = HalfFinishedWork(
         past=past(
-            piece(name="quick", written=0, started=1, ended=5),
-            piece(name="slow", written=0, started=1, ended=41),
-            piece(name="open", written=0, started=1),
-            piece(name="young", written=0, started=80),
+            piece(name="quick", started=1, ended=5),
+            piece(name="given up", started=1, ended=6, end=WorkEnd.LEFT),
+            piece(name="slow", started=1, ended=41),
+            piece(name="slower", started=1, ended=81),
+            piece(name="open", started=1),
+            piece(name="young", started=40, ended=41),
+            piece(name="unseen", started=1, ended=5, is_start_known=False),
+            piece(name="unseen lately", started=80, is_start_known=False),
+            piece(name="handed over", started=1, is_set_aside=True),
+            piece(name="also handed over", started=2, is_set_aside=True),
+            piece(name="handed over lately", started=80, is_set_aside=True),
         )
     )
+    assert [outcome.finished_count for outcome in habit.outcomes.values()] == [1, 2, 3]
+    assert {outcome.case_count for outcome in habit.outcomes.values()} == {5}
     assert habit.outcome_of_the_rest == Outcome(
-        case_count=2, finished_count=1, left_count=0
+        case_count=3, finished_count=1, left_count=0
     )
+    evidence = habit.finding().evidence
+    assert (
+        "Of 5 pieces begun at least 90 days ago, 1 was finished within 30 days, 2 "
+        "within 60 and 3 within 90." in evidence
+    )
+    assert "Of 3 still open after 30 days, 1 was finished in the 30 days" in evidence
+    assert "Left out: 1 whose start nobody saw, 2 put off or handed over" in evidence
+
+
+def test_too_young_a_past_says_no_share():
+    """
+    The one piece began ten days before the look.
+    """
+    habit = HalfFinishedWork(past=past(piece(started=90)))
+    assert "No piece is old enough" in habit.finding().evidence
 
 
 def test_open_work_nobody_touched_lately_is_told_apart():
     """
-    The other piece was worked on five days before the look.
+    The look is on day 100, and 21 days have to pass; on GitHub something happened to
+    one of the pieces since.
     """
     habit = HalfFinishedWork(
         past=past(
-            piece(name="still", written=0, started=1),
-            piece(name="moving", written=0, started=1, last_changed=95),
+            piece(name="still", started=1),
+            piece(
+                name="talked about",
+                started=1,
+                last_changed=79,
+                pull_request=open_pull_request(updated=80),
+            ),
+            piece(
+                name="quiet",
+                started=1,
+                pull_request=open_pull_request(number=2, updated=79),
+            ),
+            piece(name="three weeks not over", started=1, last_changed=80),
+            piece(name="moving", started=1, last_changed=95),
         )
     )
-    assert habit.untouched_count == 1
+    assert habit.untouched_count == 3
+    assert (
+        "3 of the 5 were not touched for 21 days; on GitHub something happened to 1 of "
+        "them since." in habit.finding().evidence
+    )
 
 
 @pytest.mark.parametrize(
@@ -98,27 +143,102 @@ def test_the_topic_most_open_work_belongs_to_is_named():
                     name=plan_id,
                     plan=plan_id,
                     started=1,
-                    has_open_pull_request=plan_id != "garden",
+                    pull_request=(
+                        None
+                        if plan_id == "garden"
+                        else open_pull_request(number=number, is_draft=number > 1)
+                    ),
                 )
-                for plan_id in plan_ids
+                for number, plan_id in enumerate(plan_ids)
             )
         )
     )
     assert (habit.largest_topic.plan_id, habit.largest_topic.piece_count) == ("shed", 3)
     assert habit.finding().text == (
         "About 5 pieces are started and not finished, in 5 plans; 3 of them are parts "
-        "of one tool, shed. 4 have an open pull request, so often only the last step "
-        "is missing."
+        "of one tool, shed. 4 have an open pull request: 2 are marked ready, 2 are "
+        "still drafts."
     )
 
 
-def test_without_an_open_pull_request_no_last_step_is_promised():
+READY = open_pull_request(number=1)
+"""
+A pull request ready to merge.
+"""
+
+DRAFT = open_pull_request(number=2, is_draft=True)
+"""
+One that is not.
+"""
+
+
+@pytest.mark.parametrize(
+    ("pull_requests", "sentence", "advice"),
+    [
+        pytest.param(
+            (None,), "", "This week, end one open piece: finish it,", id="none"
+        ),
+        pytest.param(
+            (DRAFT,),
+            " 1 has an open pull request: 1 is still a draft.",
+            "This week, end one open piece: finish it,",
+            id="drafts-only",
+        ),
+        pytest.param(
+            (DRAFT, READY),
+            " 2 have an open pull request: 1 is marked ready, 1 is still a draft.",
+            "End the one that is ready: merge it,",
+            id="one-ready",
+        ),
+        pytest.param(
+            (READY, open_pull_request(number=3)),
+            " 2 have an open pull request: 2 are marked ready.",
+            "End one of the 2 ready ones: merge it,",
+            id="two-ready",
+        ),
+    ],
+)
+def test_only_what_is_marked_ready_is_advised_to_be_merged(
+    pull_requests: tuple[DatedIssue | None, ...], sentence: str, advice: str
+):
     """
-    Neither the text nor the advice names one.
+    A draft waits for more than its last step.
     """
-    finding = HalfFinishedWork(past=past(piece(started=1))).finding()
-    assert finding.text == "About 1 piece is started and not finished, in 1 plan."
-    assert "pull request" not in finding.try_this
+    finding = HalfFinishedWork(
+        past=past(
+            *(
+                piece(name=f"open-{number}", started=1, pull_request=pull_request)
+                for number, pull_request in enumerate(pull_requests)
+            )
+        )
+    ).finding()
+    assert finding.text.endswith(f"finished, in 1 plan.{sentence}")
+    assert finding.try_this == (
+        f"{advice} or close it with a sentence on what you learned."
+    )
+
+
+def test_the_ready_pull_requests_are_linked_with_how_they_stand():
+    """
+    Two pieces share the ready one, which is linked once; the draft and the closed one
+    are not.
+    """
+    closed = replace(open_pull_request(number=4), closed_at=moment(3))
+    work = past(
+        *(
+            piece(name=f"open-{number}", started=1, pull_request=pull_request)
+            for number, pull_request in enumerate((READY, READY, DRAFT, closed))
+        )
+    )
+    assert HalfFinishedWork(past=work).finding().links == (
+        PageLink(
+            kind=LinkKind.PULL_REQUEST,
+            title=READY.title,
+            url=READY.url,
+            state="open, marked ready",
+            read_at=work.looked_at,
+        ),
+    )
 
 
 def test_without_half_finished_work_there_is_nothing_to_tell():
@@ -232,6 +352,8 @@ def test_only_what_waited_long_enough_to_know_is_an_idea():
             piece(name="never", written=0),
             piece(name="set aside", written=0, is_set_aside=True),
             piece(name="young", written=90),
+            piece(name="done soon", written=0, ended=10),
+            piece(name="old", written=0, is_from_before_record=True),
         )
     )
     names = [waiting.reference.item_identifier for waiting in habit.waiting_pieces]
@@ -251,9 +373,13 @@ def test_ideas_that_are_seldom_started_are_told():
 @pytest.mark.parametrize(
     ("dependent_count", "sentence"),
     [
-        (0, ""),
-        (4, " 4 of them name another piece they depend on."),
-        (11, " More than half of them name another piece they depend on."),
+        (0, "."),
+        (
+            4,
+            ": 0% of those that wait for nothing, 50% of those that wait for another "
+            "piece.",
+        ),
+        (20, "."),
     ],
 )
 def test_ideas_that_depend_on_other_work_are_told(dependent_count: int, sentence: str):
@@ -273,6 +399,6 @@ def test_ideas_that_depend_on_other_work_are_told(dependent_count: int, sentence
         )
     )
     assert habit.finding().text == (
-        "Of 20 pieces not started within 2 weeks, 2 began in the next 30 days."
+        "Of 20 pieces not started within 2 weeks, 2 began in the next 30 days"
         f"{sentence}"
     )

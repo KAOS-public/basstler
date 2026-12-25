@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
+from basstler.github.account import GitHubAccount
+from basstler.github.issue import DatedIssue, ListedPullRequest
 from basstler.github.repository import Repository
 from basstler.plan.dependencies import ItemReference
 from basstler.recommender.work_past import (
@@ -72,7 +74,30 @@ def landed_change(
         hand_written_line_count=lines,
         commit_day_count=1,
         is_merged_by_author=is_merged_by_author,
+        has_owner_commit=True,
         group=group,
+    )
+
+
+def open_pull_request(
+    *, number: int = 1, is_draft: bool = False, updated: float = 1
+) -> DatedIssue:
+    """
+    :param number: Its number in the toolbox.
+    :param is_draft: Whether it is a draft.
+    :param updated: The day anything happened on it last.
+    :return: A pull request neither merged nor closed.
+    """
+    return DatedIssue(
+        number=number,
+        url=TOOLBOX.pull_request_url(number=number),
+        title=f"Change {number}",
+        author=GitHubAccount(login=TOOLBOX.owner),
+        assignees=(),
+        listed_pull_request=ListedPullRequest(),
+        opened_at=moment(1),
+        updated_at=moment(updated),
+        is_draft=is_draft,
     )
 
 
@@ -93,7 +118,7 @@ def piece(
     is_set_aside: bool = False,
     is_from_before_record: bool = False,
     is_start_known: bool = True,
-    has_open_pull_request: bool = False,
+    pull_request: DatedIssue | None = None,
     depends_on_another: bool = False,
 ) -> PlannedPiece:
     """
@@ -112,7 +137,7 @@ def piece(
     :param is_set_aside: Whether it is deferred or handed over.
     :param is_from_before_record: Whether nobody knows when it was written down.
     :param is_start_known: Whether its start was seen.
-    :param has_open_pull_request: Whether its pull request is open.
+    :param pull_request: Its pull request, as GitHub lists it.
     :param depends_on_another: Whether its plan names a piece that comes before it.
     :return: The piece.
     """
@@ -138,7 +163,7 @@ def piece(
         is_set_aside=is_set_aside,
         is_from_before_record=is_from_before_record,
         is_start_known=is_start_known,
-        has_open_pull_request=has_open_pull_request,
+        pull_request=pull_request,
         depends_on_another=depends_on_another,
     )
 
