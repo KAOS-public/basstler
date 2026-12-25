@@ -537,6 +537,39 @@ add_notes_worktree() {
   git -c core.hooksPath=/dev/null worktree add --quiet "$@"
 }
 
+# restart_notes_worktree <directory>: makes <directory> a worktree of NOTES_COMMIT, whatever
+# it held.
+restart_notes_worktree() {
+  git worktree remove --force "$1" 2>/dev/null || rm -rf "$1"
+  add_notes_worktree --detach "$1" "${NOTES_COMMIT}"
+}
+
+# SAVE_ATTEMPTS: how many pushes a save makes before it gives up; SAVE_ATTEMPT: which one
+# it is at.
+SAVE_ATTEMPTS=5
+SAVE_ATTEMPT=1
+
+# fetch_notes_after_refused_push: fetches the notes branch again, to make a save whose push
+# was refused onto what another writer pushed meanwhile. Returns 1, having said why, where
+# the save is over: the branch did not move, cannot be fetched, or moved SAVE_ATTEMPTS times.
+fetch_notes_after_refused_push() {
+  local pushed_onto="${NOTES_COMMIT}"
+  if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
+    echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved." >&2
+    return 1
+  fi
+  if ! fetch_notes_to_save; then
+    echo "Could not fetch '${NOTES_BRANCH}' again - nothing was saved." >&2
+    return 1
+  fi
+  if [ "${NOTES_COMMIT}" = "${pushed_onto}" ]; then
+    echo "The push to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' was refused, for the reason above - nothing was saved." >&2
+    return 1
+  fi
+  SAVE_ATTEMPT=$((SAVE_ATTEMPT + 1))
+  echo "'${NOTES_BRANCH}' moved during the save; merging onto it again (attempt ${SAVE_ATTEMPT} of ${SAVE_ATTEMPTS})." >&2
+}
+
 # push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
 # any credential in it, and returns git's own status.
 push_notes_branch() {

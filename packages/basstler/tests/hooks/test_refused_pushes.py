@@ -24,7 +24,11 @@ from basstler_testing.constants.paths import (
 from basstler_testing.fixture_plans import dataset_plan_repository
 from basstler_testing.scratch_repository import ScratchRepository
 
-from .test_save_plan import DatasetPlan
+from .test_save_plan import (
+    ConcurrentWriterVariable,
+    DatasetPlan,
+    prepare_concurrent_writer,
+)
 from basstler.text_file import TextFile
 
 TOKEN = "a-token-of-no-known-shape"
@@ -160,6 +164,38 @@ def test_a_refused_push_fails_the_script_and_is_shown_without_a_credential(
     assert result.returncode == 1
     assert f"refused by 'https://***@{ADDRESS}'" in result.stderr
     assert TOKEN not in result.stdout + result.stderr
+
+
+# %% pushes another writer got ahead of
+
+
+@pytest.mark.parametrize(
+    "script",
+    [script for script in PUSHING_SCRIPTS if not script.creates_the_branch],
+    ids=lambda script: script.script_name,
+)
+def test_a_save_goes_onto_what_another_writer_pushed_meanwhile(
+    pushing_repository: ScratchRepository, script: PushingScript
+):
+    """
+    A push the notes branch refuses, because another session saved to it since this save
+    fetched it, is made again onto that session's save.
+    """
+    pushing_repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+    )
+    pushing_repository.resolve_notes_remote_to()
+    before = published_paths(pushing_repository)
+    writer = prepare_concurrent_writer(pushing_repository, writes=1)
+
+    result = pushing_repository.run_hook_script(
+        *script.arguments,
+        script_name=script.script_name,
+        **{ConcurrentWriterVariable.CHECKOUT: writer},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert before < published_paths(pushing_repository)
 
 
 # %% files the clone ignores

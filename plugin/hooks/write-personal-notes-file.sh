@@ -72,28 +72,26 @@ esac
 fetch_notes_to_save || exit 1
 
 SCRATCH_DIR="$(mktemp -d)"
-# Suffixed with $$ (this process's PID) so two concurrent invocations never
-# race over the same worktree branch name.
-SCRATCH_BRANCH="__write-personal-notes-file-tmp-$$"
 cleanup() {
   git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
-  git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
-git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
-add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${NOTES_COMMIT}"
+while :; do
+  restart_notes_worktree "${SCRATCH_DIR}"
 
-mkdir -p "${SCRATCH_DIR}/$(dirname "${DESTINATION_PATH}")"
-cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
-git -C "${SCRATCH_DIR}" add --force "${DESTINATION_PATH}"
+  mkdir -p "${SCRATCH_DIR}/$(dirname "${DESTINATION_PATH}")"
+  cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
+  git -C "${SCRATCH_DIR}" add --force "${DESTINATION_PATH}"
 
-if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
-  echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}')."
-  exit 0
-fi
+  if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
+    echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}')."
+    exit 0
+  fi
 
-commit_personal_notes "${SCRATCH_DIR}" "${COMMIT_MESSAGE}"
-push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+  commit_personal_notes "${SCRATCH_DIR}" "${COMMIT_MESSAGE}"
+  push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}" && break
+  fetch_notes_after_refused_push || exit 1
+done
 
 echo "Wrote '${DESTINATION_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
