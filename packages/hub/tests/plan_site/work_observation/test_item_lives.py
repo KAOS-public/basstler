@@ -157,11 +157,36 @@ def test_a_finished_item_that_is_dropped_keeps_the_day_it_was_finished(
     Taking it out of the plan later is only tidying.
     """
     followed.save(day=1, first=[filler(), door(status=ItemStatus.DONE.value)])
+    followed.save(
+        day=5, first=[filler(), door(status=ItemStatus.DONE.value, notes="Dry.")]
+    )
     followed.save(day=9, first=[filler()])
 
     life = followed.only_life()
 
     assert (life.end, life.ended_at.date()) == (WorkEnd.FINISHED, day_after(count=1))
+
+
+@pytest.mark.parametrize(
+    ("status", "finished_after"),
+    [(ItemStatus.IN_PROGRESS, 9), (ItemStatus.DONE, 1)],
+)
+def test_an_item_dropped_as_landed_is_finished(
+    followed: FollowedNotes, status: ItemStatus, finished_after: int
+):
+    """
+    On the day it was dropped, unless the plan said so before.
+    """
+    followed.save(day=1, first=[filler(), door(status=status.value)])
+    followed.notes.save_plans(
+        minimal_plan(id="first", items=[filler()], landed_item_count=1),
+        day=day_after(count=9),
+    )
+
+    life = followed.only_life()
+
+    assert life.end is WorkEnd.FINISHED
+    assert life.ended_at.date() == day_after(count=finished_after)
 
 
 def test_an_item_begun_again_is_not_finished(followed: FollowedNotes):
@@ -235,6 +260,63 @@ def test_an_item_copied_before_it_is_removed_is_one_life(followed: FollowedNotes
     assert life.written_at.date() == day_after(count=1)
 
 
+def test_an_item_goes_on_in_its_namesake_before_one_with_its_title(
+    followed: FollowedNotes,
+):
+    """
+    The second plan holds the door too, below another item with the same title.
+    """
+    followed.save(day=1, first=[filler(), door()])
+    followed.save(day=4, second=[door(id="other-door"), door()])
+    followed.save(day=6, first=[filler()])
+
+    written_by_identifier = {
+        life.identifier: life.written_at.date() for life in followed.lives()
+    }
+
+    assert written_by_identifier == {
+        "filler": day_after(count=0),
+        "door": day_after(count=1),
+        "other-door": day_after(count=4),
+    }
+
+
+def test_an_item_that_comes_back_is_its_namesake_before_one_with_its_title(
+    followed: FollowedNotes,
+):
+    """
+    An item with the same title, written two days later, left the plan with it.
+    """
+    followed.save(day=1, first=[filler(), door()])
+    followed.save(day=3, first=[filler(), door(), door(id="other-door")])
+    followed.save(day=30, first=[filler()])
+    followed.save(day=32, second=[door()])
+
+    (life,) = (
+        life
+        for life in followed.lives()
+        if life.end is None and life.identifier != "filler"
+    )
+
+    assert life.written_at.date() == day_after(count=1)
+
+
+def test_items_leave_a_plan_in_the_order_it_held_them(followed: FollowedNotes):
+    """
+    So that the same notes always tell the same past.
+    """
+    names = ("roof", "wall", "floor", "window", "stairs", "garden")
+    items = [door(id=name, title=f"Paint the {name}") for name in names]
+    followed.save(day=1, first=[filler(), *items])
+    followed.save(day=2, first=[filler()])
+
+    left = tuple(
+        life.identifier for life in followed.lives() if life.end is WorkEnd.LEFT
+    )
+
+    assert left == names
+
+
 def test_new_work_named_like_finished_work_is_its_own(followed: FollowedNotes):
     """
     The first plan had recorded its door done before the second one named a door.
@@ -272,6 +354,22 @@ def test_an_item_is_waited_for_when_another_depended_on_it_before_it_began(
     waited_for = {life.identifier for life in followed.lives() if life.is_waited_for}
 
     assert waited_for == {"door"}
+
+
+def test_what_an_item_needs_and_its_pull_request_are_what_its_plan_says_last(
+    followed: FollowedNotes,
+):
+    """
+    The door no longer needs the filler, and was given another pull request.
+    """
+    followed.save(
+        day=1, first=[filler(), door(depends_on=["filler"], pull_request_number=3)]
+    )
+    assert followed.only_life().depends_on_another
+
+    followed.save(day=2, first=[filler(), door(pull_request_number=4)])
+    life = followed.only_life()
+    assert (life.depends_on_another, life.pull_request_number) == (False, 4)
 
 
 # %% the days it was worked on

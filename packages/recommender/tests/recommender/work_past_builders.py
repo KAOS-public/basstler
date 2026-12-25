@@ -10,6 +10,7 @@ from basstler.github.repository import Repository
 from basstler.plan.dependencies import ItemReference
 from basstler.recommender.work_past import (
     LandedChange,
+    OpenedWork,
     PlannedPiece,
     WorkEnd,
     WorkGroup,
@@ -88,7 +89,12 @@ def piece(
     is_waited_for: bool = False,
     change: LandedChange | None = None,
     last_changed: float | None = None,
+    days: tuple[float, ...] | None = None,
     is_set_aside: bool = False,
+    is_from_before_record: bool = False,
+    is_start_known: bool = True,
+    has_open_pull_request: bool = False,
+    depends_on_another: bool = False,
 ) -> PlannedPiece:
     """
     :param name: Its id in its plan.
@@ -102,11 +108,17 @@ def piece(
     :param is_waited_for: Whether another piece depends on it.
     :param change: Its merged pull request.
     :param last_changed: The last day it was worked on, by default the day it started.
+    :param days: Every day it was worked on, by default the last one alone.
     :param is_set_aside: Whether it is deferred or handed over.
+    :param is_from_before_record: Whether nobody knows when it was written down.
+    :param is_start_known: Whether its start was seen.
+    :param has_open_pull_request: Whether its pull request is open.
+    :param depends_on_another: Whether its plan names a piece that comes before it.
     :return: The piece.
     """
     default_end = None if ended is None else WorkEnd.FINISHED
     last_day = started if last_changed is None else last_changed
+    last_day_alone = () if last_day is None else (last_day,)
     return PlannedPiece(
         reference=ItemReference(
             notes_repository=TOOLBOX, plan_id=plan, item_identifier=name
@@ -120,19 +132,27 @@ def piece(
         latest_size=planned_size,
         is_waited_for=is_waited_for,
         change=change,
-        change_days=() if last_day is None else (moment(last_day).date(),),
+        change_days=tuple(
+            moment(day).date() for day in (last_day_alone if days is None else days)
+        ),
         is_set_aside=is_set_aside,
+        is_from_before_record=is_from_before_record,
+        is_start_known=is_start_known,
+        has_open_pull_request=has_open_pull_request,
+        depends_on_another=depends_on_another,
     )
 
 
 def past(
     *pieces: PlannedPiece,
     changes: tuple[LandedChange, ...] = (),
+    opened_works: tuple[OpenedWork, ...] = (),
     looked: float = 100,
 ) -> WorkPast:
     """
     :param pieces: The planned pieces.
     :param changes: Merged changes no plan holds.
+    :param opened_works: Issues and pull requests no plan holds.
     :param looked: The day it is looked at.
     :return: The past.
     """
@@ -143,4 +163,5 @@ def past(
             *changes,
             *(known.change for known in pieces if known.change is not None),
         ),
+        opened_works=opened_works,
     )

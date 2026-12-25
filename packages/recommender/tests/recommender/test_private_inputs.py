@@ -5,7 +5,6 @@ refusing a file that is broken.
 
 from __future__ import annotations
 
-import json
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
@@ -18,6 +17,11 @@ from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.commitments import Commitments, Verdicts
+from basstler.recommender.effort_estimate import (
+    EffortBasis,
+    EffortEstimates,
+    WorkEffort,
+)
 from basstler.recommender.exceptions import (
     MalformedWorkReference,
     PolicyViolation,
@@ -27,11 +31,11 @@ from basstler.recommender.exceptions import (
     WorkComparedWithItself,
 )
 from basstler.recommender.goals import Goals
-from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.observations import Observations
 from basstler.recommender.phd_problem import PhdProblem
 from basstler.recommender.private_inputs import (
     BenefitJudgements,
+    Correction,
     Corrections,
     DescribedIssues,
     EvidenceBasis,
@@ -43,7 +47,6 @@ from basstler.recommender.private_inputs import (
     WorkLog,
 )
 from basstler.recommender.work_task import IssueTask
-from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset
 
@@ -253,15 +256,32 @@ def test_a_file_of_no_known_name_is_kept_to_be_named(tmp_path: Path):
     assert knowledge.unknown_file_names == ("benefit.json",)
 
 
-def test_a_study_of_effort_changes_nothing_known(tmp_path: Path):
+def test_an_estimate_of_effort_changes_no_known_size(tmp_path: Path):
     """
-    Whatever it holds: no estimate was better than the size a plan gives.
+    No estimate was better than the size a plan gives.
     """
-    TextFile(path=tmp_path / PrivateInputFile.EFFORT).write(
-        text=json.dumps({"works": [], "usual_effort": [{"group": "own tools"}]})
+    task = IssueTask(repository=REPOSITORY, issue=RecordedIssues.read().unassigned)
+    estimate = WorkEffort(
+        work=task.work_reference,
+        points_low=8,
+        points=8,
+        points_high=8,
+        basis=EffortBasis.SIMILAR_WORK,
+        similar_count=30,
+    )
+    EffortEstimates(works=(estimate,)).write_to(folder=tmp_path)
+    knowledge = replace(
+        OwnerKnowledge.read_from(folder=tmp_path),
+        corrections=Corrections(
+            corrections=(Correction(work=task.work_reference, size_bucket_name="S"),)
+        ),
     )
 
-    assert OwnerKnowledge.read_from(folder=tmp_path) == OwnerKnowledge()
+    [assessed] = knowledge.assess(
+        tasks=[task], policy=daily_list_policy(), day=date(2030, 1, 21)
+    )
+
+    assert assessed.ledger_points == daily_list_policy().size_buckets[0].points
 
 
 # %% what an input says

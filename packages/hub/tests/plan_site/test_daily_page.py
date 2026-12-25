@@ -26,6 +26,7 @@ from basstler.plan_site.private_ranking_command import (
 )
 from basstler.recommender.commitments import Commitments
 from basstler.recommender.day_plan import HiddenReason
+from basstler.recommender.effort_estimate import EffortEstimates, UsualEffort
 from basstler.recommender.goals import Goals, GoalState, WorkResult
 from basstler.recommender.locations import PageEditionFile
 from basstler.recommender.observations import (
@@ -117,6 +118,9 @@ class PageMaking:
         shutil.copytree(
             DailyListDataset.MORNING_INPUTS.value, self.private, dirs_exist_ok=True
         )
+        self.recommendations = Path(
+            shutil.copy(DailyListDataset.RECOMMENDATIONS.value, folder)
+        )
 
     @property
     def list_file(self) -> Path:
@@ -153,7 +157,7 @@ class PageMaking:
                 policy=PriorityPolicyFile.MORNING.value,
                 day=day,
             ),
-            recommendations=DailyListDataset.RECOMMENDATIONS.value,
+            recommendations=self.recommendations,
             output=self.list_file,
         )
         return self.make_from_list(exported=exported)
@@ -357,6 +361,26 @@ def test_a_size_is_shown_as_the_guess_it_is(making: PageMaking):
 
     assert figures.effort.points == 1
     assert shown.effort == "about 1 of a day's 6 points"
+
+
+def test_a_size_nobody_wrote_down_is_said_with_what_is_usual(making: PageMaking):
+    """
+    The figures lose the size their plan gave them.
+    """
+    title = "Draw every figure from its data"
+    recommendations = json.loads(TextFile(path=making.recommendations).read())
+    [figures] = [task for task in recommendations["tasks"] if task["title"] == title]
+    figures["size_bucket"] = None
+    TextFile(path=making.recommendations).write(text=json.dumps(recommendations))
+    usual_effort = UsualEffort(
+        finished_count=20, points_low=1, points=2, points_high=4, mean_points=2
+    )
+    EffortEstimates(usual_effort=usual_effort).write_to(folder=making.private)
+
+    making.make()
+
+    [shown] = [entry for entry in making.entries if entry.title == title]
+    assert shown.effort == f"size not known, {usual_effort.text}"
 
 
 def test_an_area_only_a_plan_gives_is_said_to_be_its_label(making: PageMaking):

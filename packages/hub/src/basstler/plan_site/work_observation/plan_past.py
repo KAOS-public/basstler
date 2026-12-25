@@ -133,12 +133,14 @@ class PlanChange:
     """
 
     @property
-    def dropped_identifiers(self) -> frozenset[str]:
+    def dropped_identifiers(self) -> tuple[str, ...]:
         """
-        The items it took out of the plan.
+        The items it took out of the plan, in the order the plan held them.
         """
-        return frozenset(self.before.item_by_identifier) - frozenset(
-            self.after.item_by_identifier
+        return tuple(
+            identifier
+            for identifier in self.before.item_by_identifier
+            if identifier not in self.after.item_by_identifier
         )
 
     @property

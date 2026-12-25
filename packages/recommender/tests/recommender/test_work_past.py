@@ -67,6 +67,27 @@ def test_only_pieces_old_enough_say_how_many_end_in_time():
     )
 
 
+def test_a_piece_set_aside_is_not_half_finished():
+    """
+    Its work began long ago and never ended.
+    """
+    deferred = piece(started=2, is_set_aside=True)
+    assert deferred.is_half_finished_at(moment=moment(50)) is False
+
+
+def test_only_pieces_seen_from_their_start_say_how_long_work_takes():
+    """
+    One had begun before anybody noted it, one was over when it was written down.
+    """
+    seen = piece(name="seen", written=1, started=2, ended=5)
+    work = past(
+        seen,
+        piece(name="begun-before", written=1, started=1, is_start_known=False),
+        piece(name="over-before", written=9, started=2, ended=5),
+    )
+    assert work.followed_pieces == (seen,)
+
+
 # %% going quiet
 
 
@@ -78,6 +99,16 @@ def test_a_piece_goes_quiet_on_its_last_day_of_work_before_a_long_pause():
     assert quiet.went_quiet_on(pause=timedelta(days=21), looked_at=moment(100)) == (
         moment(10).date()
     )
+
+
+@pytest.mark.parametrize(("days_until_the_end", "is_quiet"), [(20, False), (21, True)])
+def test_three_weeks_without_a_touch_are_quiet(days_until_the_end: int, is_quiet: bool):
+    """
+    The piece was last worked on on its third day, and ended that many days later.
+    """
+    ended = piece(started=3, last_changed=3, ended=3 + days_until_the_end)
+    last_day = ended.went_quiet_on(pause=timedelta(days=21), looked_at=moment(100))
+    assert (last_day is not None) is is_quiet
 
 
 @pytest.mark.parametrize(

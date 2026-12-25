@@ -8,10 +8,8 @@ from __future__ import annotations
 import pytest
 
 from basstler.recommender.landed_work_habits import (
-    PlannedPiecesPerDay,
     ShareOfOwnTools,
     WaitForOthers,
-    WeekOfPoints,
 )
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.work_findings import FindingBasis
@@ -35,27 +33,48 @@ def policy() -> PriorityPolicy:
 # %% where the effort goes
 
 
-def test_a_week_with_little_merged_says_nothing_of_the_share(policy: PriorityPolicy):
+def test_only_the_last_eight_full_weeks_say_the_share(policy: PriorityPolicy):
     """
-    The second week holds two large tool changes and a large research one, the third
-    only one small change.
+    Two of the three equal changes in them are tools; the research one from before them
+    and the tool one of the running week do not count.
     """
-    large = policy.size_buckets[-1]
     changes = (
-        landed_change(landed=8, lines=5000, number=1),
-        landed_change(landed=9, lines=5000, number=2),
-        landed_change(landed=9, lines=5000, number=3, group=WorkGroup.RESEARCH),
-        landed_change(landed=15, lines=1, number=4),
+        landed_change(landed=8, number=1, group=WorkGroup.RESEARCH),
+        landed_change(landed=16, number=2),
+        landed_change(landed=30, number=3),
+        landed_change(landed=69, number=4, group=WorkGroup.RESEARCH),
+        landed_change(landed=70, number=5),
     )
     habit = ShareOfOwnTools(
-        past=past(piece(written=0), changes=changes, looked=22),
-        policy=policy,
-        least_points=3 * large.points,
+        past=past(piece(written=0), changes=changes, looked=72), policy=policy
     )
-    assert habit.weeks == (
-        WeekOfPoints(points=3 * large.points, tool_points=2 * large.points),
+    most_share = policy.capped_target.most_point_share_of_the_week
+
+    assert habit.change_count == 3
+    assert habit.tool_share == pytest.approx(2 / 3)
+    assert habit.finding().text == (
+        "In the last 8 full weeks your own tools were about 67% of the merged code, by "
+        f"size. You have now chosen {most_share:.0%} as the limit."
     )
-    assert habit.finding().basis is FindingBasis.OBSERVED
+
+
+@pytest.mark.parametrize(("tool_count", "is_told"), [(3, False), (4, True)])
+def test_a_share_is_told_from_the_limit_on(
+    policy: PriorityPolicy, tool_count: int, is_told: bool
+):
+    """
+    Of ten equal changes, three tools are just the limit of thirty percent.
+    """
+    changes = tuple(
+        landed_change(
+            landed=8,
+            number=number,
+            group=WorkGroup.TOOLS if number < tool_count else WorkGroup.RESEARCH,
+        )
+        for number in range(10)
+    )
+    work = past(piece(written=0), changes=changes, looked=22)
+    assert (ShareOfOwnTools(past=work, policy=policy).finding() is not None) is is_told
 
 
 def test_a_share_under_the_planned_most_is_no_finding(policy: PriorityPolicy):
@@ -110,28 +129,26 @@ def test_enough_merges_say_when_a_wait_is_long():
     )
     habit = WaitForOthers(past=past(piece(written=0), changes=changes))
     assert habit.finding().basis is FindingBasis.MEASURED
-    assert "9 days" in habit.finding().title
+    assert habit.finding().title == "After 9 days without a merge, ask"
 
 
-# %% how big a planned piece is
-
-
-def test_open_pieces_smaller_than_finished_ones_are_told(policy: PriorityPolicy):
+@pytest.mark.parametrize(
+    ("longest_wait", "duration"),
+    [(5, "5 days"), (7, "about a week"), (8, "about a week"), (9, "9 days")],
+)
+def test_a_wait_near_a_week_is_called_a_week(longest_wait: int, duration: str):
     """
-    The finished piece took the largest size.
+    All twenty pull requests waited as long.
     """
-    smallest, largest = policy.size_buckets[0], policy.size_buckets[-1]
-    finished = piece(
-        name="done", started=1, ended=2, change=landed_change(landed=2, lines=5000)
+    changes = tuple(
+        landed_change(
+            landed=20,
+            began=20 - longest_wait,
+            number=number,
+            group=WorkGroup.RESEARCH,
+            is_merged_by_author=False,
+        )
+        for number in range(20)
     )
-    small = piece(name="small", planned_size=smallest.name)
-    large = piece(name="large", planned_size=largest.name)
-
-    habit = PlannedPiecesPerDay(past=past(finished, small), policy=policy)
-
-    assert habit.finished_points == (largest.points,)
-    assert habit.named_points == (smallest.points,)
-    assert habit.finding().basis is FindingBasis.OBSERVED
-    assert (
-        PlannedPiecesPerDay(past=past(finished, large), policy=policy).finding() is None
-    )
+    habit = WaitForOthers(past=past(piece(written=0), changes=changes))
+    assert habit.finding().title == f"After {duration} without a merge, ask"

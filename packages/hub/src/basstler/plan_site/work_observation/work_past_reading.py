@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, time
 from functools import cached_property
 
+from basstler.github.issue import DatedIssue
+from basstler.github.repository import PullRequestReference
 from basstler.plan_site.work_observation.item_lives import ItemLife, ItemLives
 from basstler.plan_site.work_observation.landed_changes import LandedChangeReading
 from basstler.plan_site.work_observation.landed_work import Landing
@@ -19,6 +21,7 @@ from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_past import (
     LandedChange,
+    OpenedWork,
     PlannedPiece,
     WorkEnd,
     WorkGrouping,
@@ -34,6 +37,23 @@ END_BY_REASON = {
 How work is over that is set aside for good, by the reason; for any other reason it only
 waits.
 """
+
+
+@dataclass(frozen=True, kw_only=True)
+class PieceEnd:
+    """
+    How and when a piece was over.
+    """
+
+    end: WorkEnd
+    """
+    How.
+    """
+
+    ended_at: datetime
+    """
+    When.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -58,12 +78,100 @@ class WorkPastReading:
         :raises RegistryFileMissing: If its notes hold no hub file.
         :return: What became of the work so far.
         """
-        lives = ItemLives.from_histories(histories=self.gathering.notes_histories)
         return WorkPast(
             looked_at=self.gathering.look.made_at,
-            pieces=tuple(self._piece(life=life) for life in lives.every_life),
+            pieces=tuple(self._piece(life=life) for life in self.lives),
             changes=self.changes,
+            opened_works=self.opened_works,
         )
+
+    @cached_property
+    def lives(self) -> tuple[ItemLife, ...]:
+        """
+        Every item any plan ever held.
+        """
+        return ItemLives.from_histories(
+            histories=self.gathering.notes_histories
+        ).every_life
+
+    # %% issues and pull requests
+
+    @cached_property
+    def _issue_by_reference(self) -> dict[PullRequestReference, DatedIssue]:
+        """
+        Every issue and pull request of the repositories the plans name that can be
+        listed; one that cannot be read is recorded as a source with a problem.
+        """
+        repositories = dict.fromkeys(
+            (
+                *self.gathering.hub.listed_repositories,
+                *(life.repository for life in self.lives if life.repository),
+            )
+        )
+        pull_requests = self.gathering.pull_requests
+        issues = {
+            PullRequestReference(repository=repository, number=issue.number): issue
+            for repository in repositories
+            for issue in pull_requests.every_issue(repository=repository)
+        }
+        for repository in repositories:
+            failure = pull_requests.read_failure_of(repository=repository)
+            self.gathering.look.record(
+                name=f"issues of {repository}",
+                problem=None if failure is None else failure.error_message(),
+            )
+        return issues
+
+    def _pull_request_of(self, *, life: ItemLife) -> DatedIssue | None:
+        """
+        :param life: An item.
+        :return: The pull request its plan names, ``None`` without one that can be read.
+        """
+        if life.repository is None or life.pull_request_number is None:
+            return None
+        return self._issue_by_reference.get(
+            PullRequestReference(
+                repository=life.repository, number=life.pull_request_number
+            )
+        )
+
+    @property
+    def opened_works(self) -> tuple[OpenedWork, ...]:
+        """
+        Every issue and pull request the owner opened that belongs to no item, once even
+        where a repository goes by two names.
+        """
+        owner_names = {
+            repository.owner.casefold()
+            for repository in self.gathering.hub.listed_repositories
+        }
+        changes = (self._change_of(life=life) for life in self.lives)
+        planned = (
+            *(self._pull_request_of(life=life) for life in self.lives),
+            *(
+                self._issue_by_reference.get(
+                    PullRequestReference(
+                        repository=change.repository, number=change.pull_request_number
+                    )
+                )
+                for change in changes
+                if change is not None
+            ),
+        )
+        planned_urls = {issue.url for issue in planned if issue is not None}
+        work_by_url = {
+            issue.url: OpenedWork(
+                repository=reference.repository,
+                number=issue.number,
+                opened_at=issue.opened_at,
+            )
+            for reference, issue in self._issue_by_reference.items()
+            if issue.url not in planned_urls
+            and issue.author.login.casefold() in owner_names
+        }
+        return tuple(work_by_url.values())
+
+    # %% merged pull requests
 
     @cached_property
     def changes(self) -> tuple[LandedChange, ...]:
@@ -134,6 +242,8 @@ class WorkPastReading:
         )
         return next((change for change in merged if change is not None), None)
 
+    # %% one piece of work
+
     def _moments_worked_on(self, *, life: ItemLife) -> Iterator[datetime]:
         """
         :param life: An item.
@@ -164,32 +274,48 @@ class WorkPastReading:
         )
         return None if observed is None else observed.certain_end
 
+    def _end_of(
+        self, *, life: ItemLife, observed_end: ObservedEnd | None
+    ) -> PieceEnd | None:
+        """
+        :param life: An item.
+        :param observed_end: What the last look saw for certain of its end.
+        :return: Its end by the surest sign: its merge, its plan, the last look, and
+            last its pull request closed without merging; ``None`` while it is not over.
+        """
+        change = self._change_of(life=life)
+        if change is not None:
+            earliest = min(filter(None, (life.finished_at, change.landed_at)))
+            return PieceEnd(end=WorkEnd.FINISHED, ended_at=earliest)
+        if life.end is not None:
+            return PieceEnd(end=life.end, ended_at=life.ended_at)
+        if observed_end is not None:
+            end = END_BY_REASON.get(observed_end.state)
+            seen_at = datetime.combine(observed_end.seen_at, time(), tzinfo=UTC)
+            return None if end is None else PieceEnd(end=end, ended_at=seen_at)
+        pull_request = self._pull_request_of(life=life)
+        if pull_request is not None and pull_request.is_pull_request_closed_unmerged:
+            return PieceEnd(end=WorkEnd.LEFT, ended_at=pull_request.closed_at)
+        return None
+
     def _piece(self, *, life: ItemLife) -> PlannedPiece:
         """
         :param life: An item as its plans tell it.
         :return: The item with what its branches, its pull request and the last look
             say.
         """
-        change = self._change_of(life=life)
         moments = set(self._moments_worked_on(life=life))
         observed_end = self._observed_end_of(life=life)
-        end, ended_at = life.end, life.ended_at
-        if change is not None and end is not WorkEnd.FINISHED:
-            end, ended_at = WorkEnd.FINISHED, change.landed_at
-        elif observed_end is not None and end is None:
-            end = END_BY_REASON.get(observed_end.state)
-            seen_at = datetime.combine(observed_end.seen_at, time(), tzinfo=UTC)
-            ended_at = None if end is None else seen_at
-        if change is not None:
-            ended_at = min(ended_at, change.landed_at)
+        piece_end = self._end_of(life=life, observed_end=observed_end)
+        pull_request = self._pull_request_of(life=life)
         started_at = min(filter(None, (life.started_at, *moments)), default=None)
         days = life.change_days | {moment.date() for moment in moments}
         return PlannedPiece(
             reference=life.reference,
             written_at=life.written_at,
             started_at=started_at,
-            ended_at=ended_at,
-            end=end,
+            ended_at=None if piece_end is None else piece_end.ended_at,
+            end=None if piece_end is None else piece_end.end,
             group=self.grouping.group_of_item(
                 repository=life.repository,
                 plan_id=life.reference.plan_id,
@@ -198,7 +324,11 @@ class WorkPastReading:
             planned_size=life.size_before_start,
             latest_size=life.latest_size,
             is_waited_for=life.is_waited_for,
-            change=change,
+            change=self._change_of(life=life),
+            has_open_pull_request=(
+                pull_request is not None and pull_request.is_open_pull_request
+            ),
+            depends_on_another=life.depends_on_another,
             change_days=tuple(
                 sorted(
                     {day for day in days if day >= started_at.date()}
@@ -207,7 +337,7 @@ class WorkPastReading:
                 if started_at is not None
                 else ()
             ),
-            is_set_aside=end is None and observed_end is not None,
+            is_set_aside=piece_end is None and observed_end is not None,
             is_from_before_record=life.is_from_before_record,
             is_start_known=started_at is not None and started_at > life.written_at,
         )

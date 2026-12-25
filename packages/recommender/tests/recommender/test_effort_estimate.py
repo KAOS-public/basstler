@@ -205,16 +205,42 @@ def test_no_piece_is_estimated_when_similar_work_says_nothing_new(policy):
 
     assert study.similar_work_is_better is False
     assert estimates.works == ()
-    assert estimates.usual_effort == (
-        UsualEffort(
-            group=WorkGroup.TOOLS,
-            finished_count=9,
-            points_low=2,
-            points=2,
-            points_high=2,
-            mean_points=2,
+
+
+def test_what_work_usually_takes_is_said_by_planned_pieces_alone(policy):
+    """
+    Work no plan held was all small, and is left out; of the planned pieces, more took a
+    medium or a large size than any other two sizes next to each other.
+    """
+    study = study_of(
+        work=past(
+            *finished_in_plan(
+                plan="arm", line_counts=(*(SMALL,) * 6, *(MEDIUM,) * 7, *(LARGE,) * 7)
+            ).pieces,
+            changes=tuple(
+                landed_change(landed=day, lines=SMALL, number=100 + day)
+                for day in range(30)
+            ),
         ),
+        policy=policy,
     )
+
+    usual = study.estimates().usual_effort
+
+    assert usual == UsualEffort(
+        finished_count=20, points_low=2, points=2, points_high=4, mean_points=2.4
+    )
+    assert usual.text == "usually 2 to 4 points"
+
+
+def test_a_few_finished_pieces_do_not_say_what_is_usual(policy):
+    """
+    There are nineteen, one fewer than needed.
+    """
+    study = study_of(
+        work=finished_in_plan(plan="arm", line_counts=(MEDIUM,) * 19), policy=policy
+    )
+    assert study.estimates().usual_effort is None
 
 
 @pytest.mark.parametrize(

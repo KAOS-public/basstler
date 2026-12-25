@@ -21,6 +21,7 @@ from basstler.recommender.benefit_order import (
     EqualWeightsOrder,
     WorkFeature,
 )
+from basstler.recommender.effort_estimate import EffortEstimates, UsualEffort
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgements,
@@ -35,6 +36,7 @@ from basstler.recommender.private_inputs import (
     Preferences,
     Problems,
 )
+from basstler.recommender.wording import CountedNoun
 
 from basstler_testing.constants.paths import DailyListDataset
 from basstler_testing.manifest_builders import PLAN_UNDER_TEST_ID, manifest_item
@@ -213,11 +215,36 @@ def test_work_nothing_sizes_counts_as_the_middle_of_the_sized_work(
     middle = policy.size_bucket_named(bucket_name=middle_size)
 
     assert unsized.ledger_points == middle.points
-    assert not unsized.is_effort_known
+    assert unsized.unknown_size_text == (
+        f"size not known, counted as {CountedNoun(count=middle.points, singular='point').text}"
+    )
     assert amount_of(WorkFeature.EFFORT, task=unsized) == pytest.approx(
         WEIGHTS.feature_weights[WorkFeature.EFFORT]
         * middle.points
         / policy.size_buckets[-1].points
+    )
+
+
+def test_work_nothing_sizes_counts_what_finished_work_usually_took():
+    """
+    Its points come from finished work, its place in the order from the sized work.
+    """
+    usual_effort = UsualEffort(
+        finished_count=20, points_low=4, points=4, points_high=8, mean_points=5
+    )
+    unsized, *_ = assessed(
+        manifest_item("unsized"),
+        manifest_item("small", size="S"),
+        effort=EffortEstimates(usual_effort=usual_effort),
+    )
+    without_estimate, *_ = assessed(
+        manifest_item("unsized"), manifest_item("small", size="S")
+    )
+
+    assert unsized.ledger_points == 4
+    assert unsized.unknown_size_text == "size not known, usually 4 to 8 points"
+    assert amount_of(WorkFeature.EFFORT, task=unsized) == amount_of(
+        WorkFeature.EFFORT, task=without_estimate
     )
 
 
@@ -231,6 +258,7 @@ def test_a_corrected_size_counts_as_a_known_one():
     [task] = assessed(manifest_item("a", size="L"), corrections=corrections)
 
     assert task.is_effort_known
+    assert task.unknown_size_text is None
     assert task.ledger_points == daily_list_policy().size_buckets[0].points
 
 

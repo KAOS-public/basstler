@@ -1143,6 +1143,12 @@ class RecordedRankedWorkAnswer(PathEnumeration):
     GraphQL refusing the listing of a repository's open pull requests.
     """
 
+    EVERY_ISSUE = DIRECTORY / "every-issue.json"
+    """
+    A repository's issues and pull requests, open and closed: the issues #41 and #42 and
+    the pull requests #43, open, #44, closed without merging, and #45, merged.
+    """
+
     OPEN_ISSUES = DIRECTORY / "open-issues.json"
     """
     A repository's open issues: #31 and #32 someone else opened, #32 assigned; #33 the

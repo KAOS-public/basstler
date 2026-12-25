@@ -12,12 +12,10 @@ import pytest
 from basstler.recommender.finishing_habits import (
     HalfFinishedWork,
     IdeasThatWait,
-    LimitOnNewWork,
-    StartsAroundQuiet,
     StopsInTheFirstDays,
 )
 from basstler.recommender.work_findings import FindingBasis
-from basstler.recommender.work_past import Outcome, PlannedPiece, WorkPast
+from basstler.recommender.work_past import Outcome, PlannedPiece, WorkEnd
 
 from .work_past_builders import past, piece
 
@@ -41,7 +39,6 @@ def test_half_finished_work_is_counted_on_the_first_of_each_month():
         date(2030, 3, 1): 2,
         date(2030, 3, 18): 2,
     }
-    assert not habit.grew_most_months
 
 
 def test_what_is_open_at_the_first_limit_is_followed_to_the_second():
@@ -88,6 +85,42 @@ def test_few_cases_are_only_observed(open_count: int, basis: FindingBasis):
     assert HalfFinishedWork(past=past(*pieces)).finding().basis is basis
 
 
+def test_the_topic_most_open_work_belongs_to_is_named():
+    """
+    A plan named like another one with more words after it is of the same topic, which
+    the longer word ``sheds`` is not.
+    """
+    plan_ids = ("shed", "shed-roof", "shed-roof-tiles", "sheds", "garden")
+    habit = HalfFinishedWork(
+        past=past(
+            *(
+                piece(
+                    name=plan_id,
+                    plan=plan_id,
+                    started=1,
+                    has_open_pull_request=plan_id != "garden",
+                )
+                for plan_id in plan_ids
+            )
+        )
+    )
+    assert (habit.largest_topic.plan_id, habit.largest_topic.piece_count) == ("shed", 3)
+    assert habit.finding().text == (
+        "About 5 pieces are started and not finished, in 5 plans; 3 of them are parts "
+        "of one tool, shed. 4 have an open pull request, so often only the last step "
+        "is missing."
+    )
+
+
+def test_without_an_open_pull_request_no_last_step_is_promised():
+    """
+    Neither the text nor the advice names one.
+    """
+    finding = HalfFinishedWork(past=past(piece(started=1))).finding()
+    assert finding.text == "About 1 piece is started and not finished, in 1 plan."
+    assert "pull request" not in finding.try_this
+
+
 def test_without_half_finished_work_there_is_nothing_to_tell():
     """
     The only piece was finished.
@@ -115,29 +148,66 @@ def quiet_piece(*, number: int, days_worked: int) -> PlannedPiece:
     )
 
 
+def finished_piece(*, number: int, days_worked: int) -> PlannedPiece:
+    """
+    :param number: Its place among the pieces, which start a day apart.
+    :param days_worked: How many days after its start it was last touched.
+    :return: A piece that was finished on its last day.
+    """
+    start = 20 + number
+    return piece(
+        name=f"finished-{number}",
+        started=start,
+        last_changed=start + days_worked,
+        ended=start + days_worked,
+    )
+
+
 @pytest.mark.parametrize(
-    ("days_worked", "is_found"),
+    ("finished_days_worked", "is_found"),
     [
-        pytest.param((0, 3, 1, 9, 0, 2), True, id="early in both halves"),
-        pytest.param((0, 1, 2, 9, 9, 9), False, id="early in one half only"),
+        pytest.param((0, 9, 9, 9), True, id="finished work goes on longer"),
+        pytest.param((0, 1, 9, 9), True, id="fewer finished ones stop early"),
+        pytest.param((0, 1, 2, 9), False, id="finished work is as short"),
+        pytest.param((), False, id="nothing to compare with"),
     ],
 )
-def test_work_has_to_stop_early_in_both_halves(
-    days_worked: tuple[int, ...], is_found: bool
+def test_work_that_stops_is_compared_with_work_that_was_finished(
+    finished_days_worked: tuple[int, ...], is_found: bool
 ):
     """
-    Four of the six cases are early where it holds, three where it does not.
+    Three of the four quiet pieces were last touched in their first three days.
     """
     habit = StopsInTheFirstDays(
         past=past(
             *(
                 quiet_piece(number=number, days_worked=days)
-                for number, days in enumerate(days_worked)
-            )
+                for number, days in enumerate((0, 3, 1, 9))
+            ),
+            *(
+                finished_piece(number=number, days_worked=days)
+                for number, days in enumerate(finished_days_worked)
+            ),
         )
     )
-    assert len(habit.quiet_pieces) == len(days_worked)
+    assert len(habit.quiet_pieces) == 4
+    assert len(habit.finished_pieces) == len(finished_days_worked)
     assert (habit.finding() is not None) is is_found
+
+
+def test_a_piece_that_was_given_up_is_no_finished_one():
+    """
+    Neither one went quiet.
+    """
+    habit = StopsInTheFirstDays(
+        past=past(
+            piece(name="finished", started=1, ended=2),
+            piece(name="given up", started=1, ended=2, end=WorkEnd.LEFT),
+        )
+    )
+    assert [
+        finished.reference.item_identifier for finished in habit.finished_pieces
+    ] == ["finished"]
 
 
 def test_a_piece_started_too_lately_to_be_quiet_is_no_case():
@@ -146,83 +216,6 @@ def test_a_piece_started_too_lately_to_be_quiet_is_no_case():
     """
     habit = StopsInTheFirstDays(past=past(piece(written=0, started=90)))
     assert (habit.known_pieces, habit.quiet_pieces) == ((), ())
-
-
-def test_starts_before_the_quiet_are_compared_with_the_same_days_around():
-    """
-    Work went quiet on day 40: one other piece began on day 39 and one on day 26, and a
-    piece of the same plan does not count.
-    """
-    habit = StopsInTheFirstDays(
-        past=past(
-            piece(name="quiet", plan="old", written=0, started=40),
-            piece(name="same", plan="old", written=0, started=39, ended=39.5),
-            piece(name="near", plan="new", written=0, started=39, ended=39.5),
-            piece(name="usual", plan="other", written=0, started=26, ended=26.5),
-        )
-    )
-    assert habit.starts_around_quiet == StartsAroundQuiet(near_count=1, usual_count=0.5)
-    assert habit.is_pushed_aside
-
-
-# %% a limit on new work
-
-
-@pytest.fixture
-def stuck_past() -> WorkPast:
-    """
-    :return: Two pieces that never end, and later ones each done in a day.
-    """
-    return past(
-        piece(name="stuck", written=0, started=0),
-        piece(name="stuck too", written=0, started=0),
-        *(
-            piece(name=f"quick-{number}", written=1, started=number, ended=number + 1)
-            for number in range(2, 12)
-        ),
-    )
-
-
-def test_a_limit_is_told_when_only_ending_stuck_work_makes_room(stuck_past: WorkPast):
-    """
-    The two stuck pieces take both places the rules allow.
-    """
-    habit = LimitOnNewWork(past=stuck_past, most_open=2)
-    assert [replayed.finished_count for replayed in habit.without_verdicts] == [
-        0,
-        0,
-        10,
-    ]
-    assert [replayed.finished_count for replayed in habit.with_verdicts] == [10, 10, 10]
-    assert habit.finding() is not None
-
-
-def test_a_limit_that_costs_nothing_is_no_finding():
-    """
-    The second piece began after the first had ended.
-    """
-    work = past(
-        piece(name="first", written=0, started=0, ended=1),
-        piece(name="second", written=0, started=2, ended=3),
-    )
-    assert LimitOnNewWork(past=work).finding() is None
-
-
-def test_the_weeks_that_gather_more_than_they_end_are_counted():
-    """
-    The first week holds the start of the record and is no full one.
-    """
-    habit = LimitOnNewWork(
-        past=past(
-            piece(name="old", written=0, started=1, ended=8),
-            piece(name="one", written=8),
-            piece(name="two", written=9),
-            piece(name="done", written=1, started=2, ended=15),
-            looked=22,
-        )
-    )
-    assert len(habit.full_weeks) == 2
-    assert habit.growing_week_count == 1
 
 
 # %% ideas nobody started
@@ -253,3 +246,33 @@ def test_ideas_that_are_seldom_started_are_told():
     ideas = (piece(name=f"idea-{number}", written=0) for number in range(20))
     habit = IdeasThatWait(past=past(*ideas), later=timedelta(days=30))
     assert habit.finding().basis is FindingBasis.MEASURED
+
+
+@pytest.mark.parametrize(
+    ("dependent_count", "sentence"),
+    [
+        (0, ""),
+        (4, " 4 of them name another piece they depend on."),
+        (11, " More than half of them name another piece they depend on."),
+    ],
+)
+def test_ideas_that_depend_on_other_work_are_told(dependent_count: int, sentence: str):
+    """
+    Two of twenty began in the thirty days after the first two weeks.
+    """
+    habit = IdeasThatWait(
+        past=past(
+            *(
+                piece(
+                    name=f"idea-{number}",
+                    started=20 if number < 2 else None,
+                    depends_on_another=number < dependent_count,
+                )
+                for number in range(20)
+            )
+        )
+    )
+    assert habit.finding().text == (
+        "Of 20 pieces not started within 2 weeks, 2 began in the next 30 days."
+        f"{sentence}"
+    )

@@ -9,11 +9,10 @@ from dataclasses import dataclass
 from basstler.recommender.finishing_habits import (
     HalfFinishedWork,
     IdeasThatWait,
-    LimitOnNewWork,
     StopsInTheFirstDays,
 )
+from basstler.recommender.idea_habits import NewIdeasAroundQuiet
 from basstler.recommender.landed_work_habits import (
-    PlannedPiecesPerDay,
     ShareOfOwnTools,
     WaitForOthers,
 )
@@ -46,12 +45,11 @@ class HabitReview:
         """
         return (
             HalfFinishedWork(past=self.past),
+            NewIdeasAroundQuiet(past=self.past),
             StopsInTheFirstDays(past=self.past),
-            LimitOnNewWork(past=self.past),
             ShareOfOwnTools(past=self.past, policy=self.policy),
             IdeasThatWait(past=self.past),
             WaitForOthers(past=self.past),
-            PlannedPiecesPerDay(past=self.past, policy=self.policy),
         )
 
     def findings(self) -> WorkFindings:

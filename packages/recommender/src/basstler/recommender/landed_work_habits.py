@@ -11,10 +11,9 @@ from datetime import timedelta
 from functools import cached_property
 
 from basstler.github.repository import Repository
-from basstler.recommender.effort_estimate import EffortStudy
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.spread import Spread
-from basstler.recommender.wording import CountedNoun
+from basstler.recommender.wording import CountedNoun, RoughWait
 from basstler.recommender.work_findings import (
     FindingBasis,
     FindingConfidence,
@@ -27,33 +26,9 @@ from basstler.recommender.work_past import LandedChange, WorkGroup
 
 
 @dataclass(frozen=True, kw_only=True)
-class WeekOfPoints:
-    """
-    What landed in one week.
-    """
-
-    points: int
-    """
-    The points of everything.
-    """
-
-    tool_points: int
-    """
-    The points of the owner's own tools.
-    """
-
-    @property
-    def tool_share(self) -> float:
-        """
-        The part of the own tools.
-        """
-        return self.tool_points / self.points
-
-
-@dataclass(frozen=True, kw_only=True)
 class ShareOfOwnTools(WorkHabit):
     """
-    Whether own tools take more of the weeks than the policy plans.
+    Whether own tools took more of the last weeks than the policy allows now.
     """
 
     policy: PriorityPolicy
@@ -63,81 +38,66 @@ class ShareOfOwnTools(WorkHabit):
 
     recent_week_count: int = 8
     """
-    How many of the last weeks are told apart.
-    """
-
-    least_points: int = 12
-    """
-    How many points have to land in a week for its share to mean anything.
+    How many full weeks are looked at, the last ones.
     """
 
     @cached_property
-    def weeks(self) -> tuple[WeekOfPoints, ...]:
+    def _recent_changes(self) -> tuple[LandedChange, ...]:
         """
-        Every full week with enough landed work, the first one leading.
+        What was merged in them with lines written by hand.
         """
-        changes_by_week: dict[CalendarWeek, list[LandedChange]] = defaultdict(list)
-        for change in self.past.changes:
-            changes_by_week[CalendarWeek.holding(moment=change.landed_at)].append(
-                change
-            )
-        weeks = (
-            WeekOfPoints(
-                points=self._points_of(changes=changes_by_week[week]),
-                tool_points=self._points_of(
-                    changes=[
-                        change
-                        for change in changes_by_week[week]
-                        if change.group is WorkGroup.TOOLS
-                    ]
-                ),
-            )
-            for week in self.full_weeks
+        recent_weeks = self.full_weeks[-self.recent_week_count :]
+        return tuple(
+            change
+            for change in self.past.changes
+            if CalendarWeek.holding(moment=change.landed_at) in recent_weeks
+            and change.hand_written_line_count > 0
         )
-        return tuple(week for week in weeks if week.points >= self.least_points)
 
-    def _points_of(self, *, changes: list[LandedChange]) -> int:
+    @property
+    def change_count(self) -> int:
         """
-        :param changes: Merged pull requests.
-        :return: The points of the lines written by hand.
+        How many pull requests were merged in them.
         """
-        return sum(
-            self.policy.size_bucket_holding(
+        return len(self._recent_changes)
+
+    @property
+    def tool_share(self) -> float:
+        """
+        The part of the own tools in their points, 0 without any.
+        """
+        points = {group: 0 for group in WorkGroup}
+        for change in self._recent_changes:
+            bucket = self.policy.size_bucket_holding(
                 changed_line_count=change.hand_written_line_count
-            ).points
-            for change in changes
-            if change.hand_written_line_count > 0
-        )
+            )
+            points[change.group] += bucket.points
+        total = sum(points.values())
+        return points[WorkGroup.TOOLS] / total if total else 0
 
     def finding(self) -> WorkFinding | None:
         target = self.policy.capped_target
-        if target is None or not self.weeks:
+        if target is None or self.tool_share <= target.most_point_share_of_the_week:
             return None
-        most_share = target.most_point_share_of_the_week
-        over_count = sum(week.tool_share > most_share for week in self.weeks)
-        if 2 * over_count <= len(self.weeks):
-            return None
-        recent = self.weeks[-self.recent_week_count :]
-        recent_share = sum(week.tool_points for week in recent) / sum(
-            week.points for week in recent
-        )
+        week_count = min(self.recent_week_count, len(self.full_weeks))
+        weeks = CountedNoun(count=week_count, singular="full week").text
         return WorkFinding(
             id="share-of-own-tools",
             week=self.monday,
-            title=f"Your own tools take {recent_share:.0%} of the merged work",
+            title=f"Your own tools are about {self.tool_share:.0%} of the merged code",
             text=(
-                f"Your plan gives your own tools at most {most_share:.0%} of a week. "
-                f"In the last {len(recent)} weeks they took {recent_share:.0%} of the "
-                f"points that were merged. Tools can be worth it, but it leaves "
-                f"{1 - recent_share:.0%} for everything else."
+                f"In the last {weeks} your own tools were about {self.tool_share:.0%} "
+                "of the merged code, by size. You have now chosen "
+                f"{target.most_point_share_of_the_week:.0%} as the limit."
             ),
             evidence=(
-                f"Over {most_share:.0%} in {over_count} of {len(self.weeks)} weeks with "
-                "enough merged work. Another explanation: only merged code is counted. "
-                "Reading, writing papers, experiments and private repositories are not "
-                "seen, and tool work is merged faster because it needs no other person."
+                f"The points of {self.change_count} merged pull requests. The limit is "
+                "new, so these weeks did not break it. Another explanation: only "
+                "merged code is counted. Reading, writing papers, experiments and "
+                "private repositories are not seen, and tool work is merged faster "
+                "because it needs no other person."
             ),
-            basis=self.basis_of(case_count=len(self.weeks)),
+            basis=self.basis_of(case_count=self.change_count),
             confidence=FindingConfidence.MEDIUM,
             try_this=(
                 "Begin the day with one piece that is not about your tools. Open the "
@@ -192,103 +152,31 @@ class WaitForOthers(WorkHabit):
         repository, waits = max(
             measured.items(), key=lambda entry: entry[1].value_at(share=0.9)
         )
-        unusual_after = max(1, math.ceil(waits.value_at(share=0.9)))
-        usual_wait = CountedNoun(
-            count=max(1, math.ceil(waits.middle)), singular="day"
-        ).text
+        usual_wait, longer_wait, long_wait = (
+            RoughWait(days=max(1, math.ceil(waits.value_at(share=share)))).text
+            for share in (0.5, 0.75, 0.9)
+        )
         return WorkFinding(
             id="wait-for-others",
             week=self.monday,
-            title=f"After {unusual_after} days without a merge, ask",
+            title=f"After {long_wait} without a merge, ask",
             text=(
                 f"In {repository.name}, half of your pull requests are merged within "
                 f"{usual_wait} after your last commit, and "
-                f"nine of ten within {unusual_after} days. A longer wait is not usual "
+                f"nine of ten within {long_wait}. A longer wait is not usual "
                 "there, so a question is fair."
             ),
             evidence=(
                 f"{len(waits.values)} pull requests that somebody else merged in the "
                 f"last {self.looked_back.days} days; three of four within "
-                f"{max(1, math.ceil(waits.value_at(share=0.75)))} days. Only merged ones are seen, so "
+                f"{longer_wait}. Only merged ones are seen, so "
                 "the ones still waiting are missing here. Another explanation for a "
                 "long wait: the reviewer asked for something and it is your turn."
             ),
             basis=FindingBasis.MEASURED,
             confidence=FindingConfidence.MEDIUM,
             try_this=(
-                f"Write one friendly line to the reviewer after {unusual_after} days, "
+                f"Write one friendly line to the reviewer after {long_wait}, "
                 "not earlier and not much later."
-            ),
-        )
-
-
-# %% how big a planned piece is
-
-
-@dataclass(frozen=True, kw_only=True)
-class PlannedPiecesPerDay(WorkHabit):
-    """
-    How many planned pieces fit in a day, by what finished ones took.
-    """
-
-    policy: PriorityPolicy
-    """
-    The policy with the points of a day and the size buckets.
-    """
-
-    @cached_property
-    def finished_points(self) -> tuple[int, ...]:
-        """
-        What each finished planned piece took.
-        """
-        study = EffortStudy(past=self.past, policy=self.policy)
-        return tuple(
-            self.policy.size_buckets[work.size_position].points
-            for work in study.finished_work
-            if work.piece is not None
-        )
-
-    @cached_property
-    def named_points(self) -> tuple[int, ...]:
-        """
-        The points the plans name for each open piece they size.
-        """
-        buckets = (
-            self.policy.size_bucket_named(bucket_name=piece.latest_size)
-            for piece in self.past.pieces
-            if piece.end is None and not piece.is_set_aside
-        )
-        return tuple(bucket.points for bucket in buckets if bucket is not None)
-
-    def finding(self) -> WorkFinding | None:
-        if not self.finished_points or not self.named_points:
-            return None
-        taken = Spread(values=self.finished_points).mean
-        named = Spread(values=self.named_points).mean
-        if taken <= named:
-            return None
-        budget = self.policy.daily_queue.maximum_point_budget_for_the_day
-        fitting_count = max(1, round(budget / taken))
-        return WorkFinding(
-            id="planned-pieces-per-day",
-            week=self.monday,
-            title=f"About {fitting_count} planned pieces fill a day",
-            text=(
-                f"A finished planned piece took {taken:.1f} points on average. The "
-                f"plans give the open ones {named:.1f}. With {budget} points a day, "
-                f"that makes about {fitting_count} pieces, fewer than the plans say."
-            ),
-            evidence=(
-                f"{len(self.finished_points)} finished and {len(self.named_points)} "
-                "open pieces, but not the same ones: almost no finished piece had a "
-                "size before it began. Points come from lines of code, so thinking, "
-                "reading and meetings are missing. Another explanation: the open pieces "
-                "may really be smaller."
-            ),
-            basis=FindingBasis.OBSERVED,
-            confidence=FindingConfidence.LOW,
-            try_this=(
-                f"Plan {fitting_count} pieces for a day. Take one more only when they "
-                "are done."
             ),
         )

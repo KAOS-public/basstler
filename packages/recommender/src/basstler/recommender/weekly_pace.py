@@ -34,7 +34,7 @@ class WeeklyPace:
 
     unsized_count: int
     """
-    How many of the finished pieces count as the middle size because nothing sizes them.
+    How many of the finished pieces nothing sizes, so that their points are guessed.
     """
 
     @property

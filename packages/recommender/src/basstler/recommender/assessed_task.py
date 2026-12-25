@@ -28,6 +28,7 @@ from basstler.recommender.exceptions import (
     UndeclaredFocusArea,
 )
 from basstler.recommender.commitments import Commitment, Commitments, Verdicts
+from basstler.recommender.effort_estimate import EffortEstimates, UsualEffort
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks, ExtraWorkTask
 from basstler.recommender.goals import Goal, Goals
 from basstler.recommender.locations import PrivateInputFile
@@ -61,6 +62,7 @@ from basstler.recommender.private_inputs import (
     WorkLog,
 )
 from basstler.recommender.snoozed_work import SnoozedWorks
+from basstler.recommender.wording import CountedNoun
 from basstler.recommender.work_ranker import JudgedTask
 from basstler.recommender.work_reference import (
     PlanReferenceText,
@@ -111,7 +113,17 @@ class AssessedTask(Role[JudgedTask]):
 
     assumed_size_bucket: SizeBucket
     """
-    The bucket the task counts as when nothing sizes it.
+    The bucket whose points the task counts when nothing sizes it.
+    """
+
+    middle_size_bucket: SizeBucket
+    """
+    The middle bucket of the sized tasks.
+    """
+
+    usual_effort: UsualEffort | None
+    """
+    What finished work usually took, ``None`` while too little is finished.
     """
 
     correction: Correction
@@ -287,9 +299,27 @@ class AssessedTask(Role[JudgedTask]):
     @property
     def effort(self) -> float:
         """
-        What the task takes, from 0 for none to 1 for the largest size bucket.
+        What the task takes when it is compared with others, from 0 for none to 1 for
+        the largest size bucket; the middle of the sized ones while nobody knows.
         """
-        return self.ledger_points / self.size_buckets[-1].points
+        points = (
+            self.ledger_points
+            if self.is_effort_known
+            else self.middle_size_bucket.points
+        )
+        return points / self.size_buckets[-1].points
+
+    @property
+    def unknown_size_text(self) -> str | None:
+        """
+        What is said of the size nobody wrote down, ``None`` when it is known.
+        """
+        if self.is_effort_known:
+            return None
+        if self.usual_effort is not None:
+            return f"size not known, {self.usual_effort.text}"
+        points = CountedNoun(count=self.ledger_points, singular="point").text
+        return f"size not known, counted as {points}"
 
     @property
     def matching_preferences(self) -> tuple[Preference, ...]:
@@ -533,6 +563,11 @@ class OwnerKnowledge:
     The work they closed with what they learned.
     """
 
+    effort: EffortEstimates = EffortEstimates()
+    """
+    What finished work took.
+    """
+
     unknown_file_names: tuple[str, ...] = ()
     """
     The files of the folder that hold no kind of input, such as one misspelt.
@@ -566,6 +601,7 @@ class OwnerKnowledge:
             verdicts=Verdicts.read_from(folder=folder),
             phd_problem=PhdProblem.read_from(folder=folder),
             served_parts=ServedParts.read_from(folder=folder),
+            effort=EffortEstimates.read_from(folder=folder),
             unknown_file_names=tuple(
                 sorted(
                     file.name
@@ -902,7 +938,7 @@ class OwnerKnowledge:
                 task=task,
                 policy=policy,
                 area_scope=area_scope,
-                assumed_size_bucket=middle_bucket,
+                middle_size_bucket=middle_bucket,
                 day=day,
                 titles=titles,
             )
@@ -967,6 +1003,21 @@ class OwnerKnowledge:
         ] or policy.size_buckets
         return sorted(buckets, key=lambda bucket: bucket.points)[len(buckets) // 2]
 
+    def _usual_size_bucket_under(self, *, policy: PriorityPolicy) -> SizeBucket | None:
+        """
+        :param policy: The policy naming the sizes, which may have changed since the
+            finished work was looked at.
+        :return: The bucket nearest to what finished work usually took, ``None`` while
+            too little is finished.
+        """
+        usual_effort = self.effort.usual_effort
+        if usual_effort is None:
+            return None
+        return min(
+            policy.size_buckets,
+            key=lambda bucket: abs(bucket.points - usual_effort.points),
+        )
+
     def _known_size_bucket_of(
         self, *, task: JudgedTask, policy: PriorityPolicy
     ) -> SizeBucket | None:
@@ -1014,7 +1065,7 @@ class OwnerKnowledge:
         task: JudgedTask,
         policy: PriorityPolicy,
         area_scope: AreaScope,
-        assumed_size_bucket: SizeBucket,
+        middle_size_bucket: SizeBucket,
         day: date,
         titles: dict[str, str],
     ) -> AssessedTask:
@@ -1022,7 +1073,7 @@ class OwnerKnowledge:
         :param task: A judged task.
         :param policy: The policy judging it.
         :param area_scope: The rule giving it its areas.
-        :param assumed_size_bucket: The bucket it counts as when nothing sizes it.
+        :param middle_size_bucket: The middle bucket of the sized tasks.
         :param day: The day it is assessed on.
         :param titles: The title of each task by the name of its work.
         :return: The task with what is known of it.
@@ -1039,7 +1090,11 @@ class OwnerKnowledge:
             associated_object=task,
             size_buckets=policy.size_buckets,
             known_size_bucket=self._known_size_bucket_of(task=task, policy=policy),
-            assumed_size_bucket=assumed_size_bucket,
+            assumed_size_bucket=(
+                self._usual_size_bucket_under(policy=policy) or middle_size_bucket
+            ),
+            middle_size_bucket=middle_size_bucket,
+            usual_effort=self.effort.usual_effort,
             correction=correction,
             counted_area_names=area_scope.areas_counted(
                 judged_area_name=correction.focus_area_name,

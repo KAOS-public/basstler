@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.recommender_command import recommender_app
 from basstler.recommender.effort_estimate import EffortEstimates
@@ -19,6 +20,20 @@ from basstler_testing.constants.paths import PriorityPolicyFile
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 
 from .conftest import FIRST_DAY, FORK, LOOK, UPSTREAM, ObservedWorld
+
+
+@pytest.fixture(autouse=True)
+def recorded_pull_requests(
+    observed_world: ObservedWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Answer the commands from what the world records, never from GitHub.
+    """
+    monkeypatch.setattr(
+        GitHubPullRequestSource,
+        "from_environment",
+        lambda **_: observed_world.pull_requests,
+    )
 
 
 @pytest.fixture
@@ -73,14 +88,13 @@ def test_what_merged_work_took_is_written(
     world_with_open_work: ObservedWorld, capsys: pytest.CaptureFixture[str]
 ):
     """
-    One finished piece is not enough to guess from, so the open one gets no estimate.
+    One finished piece is not enough to say what is usual, or to guess from.
     """
     folder = world_with_open_work.private_folder
     run(command="estimate-effort", world=world_with_open_work, folder=folder)
     estimates = EffortEstimates.read_from(folder=folder)
     assert estimates.works == ()
-    (usual,) = estimates.usual_effort
-    assert usual.finished_count == 1
+    assert (estimates.made_at, estimates.usual_effort) == (LOOK, None)
     assert (folder / EffortEstimates.file_name).as_posix() in capsys.readouterr().out
 
 

@@ -277,7 +277,7 @@ class GoalOutlook:
     @property
     def unsized_count(self) -> int:
         """
-        How many open pieces count as the middle size because nothing sizes them.
+        How many open pieces nothing sizes, so that their points are guessed.
         """
         return sum(not piece.is_size_known for piece in self.pieces)
 
@@ -468,7 +468,7 @@ class GoalReview:
         """
         tasks = tuple(tasks)
         buckets = ledger.policy.size_buckets
-        # The same as an unsized task counts as, the policy's middle bucket without any.
+        # The same as an unsized task counts, the policy's middle bucket without any.
         assumed_size_bucket = next(
             (task.assumed_size_bucket for task in tasks), buckets[len(buckets) // 2]
         )

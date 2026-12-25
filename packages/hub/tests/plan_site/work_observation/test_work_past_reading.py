@@ -5,15 +5,18 @@ branches and the merges say together of each piece of work.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
 import pytest
 
+from basstler.github.account import GitHubAccount
+from basstler.github.issue import DatedIssue, ListedPullRequest
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.work_observation.state_gathering import StateGathering
 from basstler.plan_site.work_observation.work_past_reading import WorkPastReading
 from basstler.recommender.work_past import (
+    OpenedWork,
     PlannedPiece,
     WorkEnd,
     WorkGroup,
@@ -38,23 +41,70 @@ def day_after(*, count: int) -> date:
     return FIRST_DAY + timedelta(days=count)
 
 
-def save_door(world: ObservedWorld, *, day: int, status: ItemStatus) -> None:
+def save_door(
+    world: ObservedWorld,
+    *,
+    day: int,
+    status: ItemStatus,
+    pull_request_number: int | None = None,
+) -> None:
     """
     Save the one plan with its one item.
 
     :param world: The world.
     :param day: How many days after the first one.
     :param status: What the plan says of the item.
+    :param pull_request_number: Its pull request, ``None`` before it has one.
     """
     world.notes.save_plans(
         minimal_plan(
             default_repository=str(FORK),
             focus=["tooling"],
             items=[
-                manifest_item("door", title="Paint", branch=BRANCH, status=status.value)
+                manifest_item(
+                    "door",
+                    title="Paint",
+                    branch=BRANCH,
+                    status=status.value,
+                    pull_request_number=pull_request_number,
+                )
             ],
         ),
         day=day_after(count=day),
+    )
+
+
+def opened(
+    *,
+    number: int,
+    opened_on: int = 2,
+    closed_on: int | None = None,
+    author_name: str = FORK.owner,
+    is_pull_request: bool = True,
+) -> DatedIssue:
+    """
+    :param number: Its number in the fork.
+    :param opened_on: How many days after the first one it was opened.
+    :param closed_on: How many days after it was closed, ``None`` while it is open.
+    :param author_name: Who opened it.
+    :param is_pull_request: Whether it is a pull request, which is never merged.
+    :return: An issue or pull request of the fork.
+    """
+    opened_at, closed_at = (
+        None
+        if count is None
+        else datetime.combine(day_after(count=count), time(9), tzinfo=UTC)
+        for count in (opened_on, closed_on)
+    )
+    return DatedIssue(
+        number=number,
+        url=FORK.issue_url(number=number),
+        title="Paint",
+        author=GitHubAccount(login=author_name),
+        assignees=(),
+        listed_pull_request=ListedPullRequest() if is_pull_request else None,
+        opened_at=opened_at,
+        closed_at=closed_at,
     )
 
 
@@ -138,6 +188,84 @@ def test_the_merge_of_its_branch_upstream_finishes_a_piece(
     )
     assert (door.end, door.ended_at.date()) == (WorkEnd.FINISHED, day_after(count=4))
     assert door.change in past.changes
+    assert door.is_start_known is False
+
+
+@pytest.mark.parametrize(
+    ("closed_on", "expected_end", "is_open"),
+    [(9, WorkEnd.LEFT, False), (None, None, True)],
+)
+def test_a_pull_request_closed_without_merging_ends_a_piece(
+    observed_world: ObservedWorld,
+    closed_on: int | None,
+    expected_end: WorkEnd | None,
+    is_open: bool,
+):
+    """
+    The plan still says that the work goes on.
+    """
+    save_door(
+        observed_world, day=1, status=ItemStatus.IN_PROGRESS, pull_request_number=5
+    )
+    observed_world.pull_requests.dated_issues[FORK] = [
+        opened(number=5, closed_on=closed_on)
+    ]
+
+    door = only_piece(observed_world)
+
+    assert (door.end, door.has_open_pull_request) == (expected_end, is_open)
+    assert door.ended_at == (
+        None
+        if closed_on is None
+        else datetime.combine(day_after(count=closed_on), time(9), tzinfo=UTC)
+    )
+
+
+def test_what_the_owner_opened_outside_the_plans_is_kept(observed_world: ObservedWorld):
+    """
+    The pull request of the piece and what somebody else opened are not among it.
+    """
+    save_door(
+        observed_world, day=1, status=ItemStatus.IN_PROGRESS, pull_request_number=5
+    )
+    note = opened(number=7, is_pull_request=False)
+    observed_world.pull_requests.dated_issues[FORK] = [
+        opened(number=5),
+        opened(number=6, author_name="Reviewer"),
+        note,
+    ]
+
+    assert past_of(observed_world).opened_works == (
+        OpenedWork(repository=FORK, number=7, opened_at=note.opened_at),
+    )
+
+
+def test_a_commit_a_program_wrote_is_no_work_on_a_piece(observed_world: ObservedWorld):
+    """
+    Only the bot committed to the branch.
+    """
+    save_door(observed_world, day=1, status=ItemStatus.NOT_STARTED)
+    observed_world.fork.start_branch(branch_name=BRANCH)
+    observed_world.fork.commit(
+        subject="Update the locks",
+        day=day_after(count=4),
+        files={Path("lock.txt"): "2"},
+        author_name="helper[bot]",
+    )
+    observed_world.fork.return_to_default_branch()
+
+    assert only_piece(observed_world).started_at is None
+
+
+def test_a_piece_written_down_as_begun_has_no_known_start(
+    observed_world: ObservedWorld,
+):
+    """
+    No commit says since when.
+    """
+    save_door(observed_world, day=1, status=ItemStatus.IN_PROGRESS)
+    door = only_piece(observed_world)
+    assert door.started_at == door.written_at
     assert door.is_start_known is False
 
 

@@ -174,6 +174,26 @@ class LandedChange(HasRepository):
         return self.landed_at - self.last_written_at
 
 
+# %% an issue or a pull request
+
+
+@dataclass(frozen=True, kw_only=True)
+class OpenedWork(HasRepository):
+    """
+    An issue or a pull request the owner opened that no plan names.
+    """
+
+    number: int
+    """
+    Its number in the repository, which counts both alike.
+    """
+
+    opened_at: datetime
+    """
+    When it was opened.
+    """
+
+
 # %% a planned piece
 
 
@@ -189,7 +209,7 @@ class WorkEnd(StrEnum):
 
     LEFT = "left"
     """
-    It left every plan without a result of its own: given up, or put into another piece.
+    It is over without a result of its own: given up, or put into another piece.
     """
 
 
@@ -252,6 +272,16 @@ class PlannedPiece:
     change_days: tuple[date, ...]
     """
     The days it was worked on or its text was changed by hand, the earliest first.
+    """
+
+    has_open_pull_request: bool = False
+    """
+    Whether its pull request is known to be open: neither merged nor closed.
+    """
+
+    depends_on_another: bool = False
+    """
+    Whether its plan names a piece that comes before it.
     """
 
     is_set_aside: bool = False
@@ -371,6 +401,11 @@ class WorkPast:
     changes: tuple[LandedChange, ...]
     """
     Every merged pull request of the owner, planned or not, the gathering ones left out.
+    """
+
+    opened_works: tuple[OpenedWork, ...] = ()
+    """
+    What the owner opened outside the plans, in the repositories that can be listed.
     """
 
     @cached_property

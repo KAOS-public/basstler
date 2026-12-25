@@ -23,6 +23,7 @@ from basstler.recommender.priority_policy import (
 )
 from basstler.recommender.private_inputs import HasWorkReference, PrivateInputs
 from basstler.recommender.spread import Spread
+from basstler.recommender.wording import CountedNoun
 from basstler.recommender.work_past import (
     LandedChange,
     PlannedPiece,
@@ -44,12 +45,13 @@ class EffortBasis(StrEnum):
 
 class PointRange(PolicySection):
     """
-    How many points some finished pieces took.
+    How many points some finished pieces usually took: the fewest sizes next to each
+    other that hold more than half of them, and of those the ones that hold the most.
     """
 
     points_low: int
     """
-    What at least a quarter of them did not exceed.
+    The points of the smallest of those sizes.
     """
 
     points: int
@@ -59,8 +61,18 @@ class PointRange(PolicySection):
 
     points_high: int
     """
-    What at least three quarters of them did not exceed.
+    The points of the largest of those sizes.
     """
+
+    @property
+    def text(self) -> str:
+        """
+        Such as ``usually 4 to 8 points``.
+        """
+        highest = CountedNoun(count=self.points_high, singular="point").text
+        if self.points_low == self.points_high:
+            return f"usually {highest}"
+        return f"usually {self.points_low} to {highest}"
 
 
 class WorkEffort(NamedPolicyEntry, HasWorkReference, PointRange):
@@ -85,12 +97,7 @@ class WorkEffort(NamedPolicyEntry, HasWorkReference, PointRange):
 
 class UsualEffort(PointRange):
     """
-    What a finished piece of one group usually took, whatever it was.
-    """
-
-    group: WorkGroup
-    """
-    What the pieces were for.
+    What a finished piece of a plan usually took, whatever it was.
     """
 
     finished_count: int
@@ -175,9 +182,9 @@ class EffortEstimates(
     The estimates; none when similar work guessed no better than one answer for all.
     """
 
-    usual_effort: tuple[UsualEffort, ...] = ()
+    usual_effort: UsualEffort | None = None
     """
-    What a finished piece of each group usually took.
+    What a finished piece of a plan usually took, ``None`` while too few are finished.
     """
 
     rule_comparisons: tuple[SizeRuleComparison, ...] = ()
@@ -380,6 +387,11 @@ class EffortStudy:
     How much work of its group has to have landed before a piece for it to be a case.
     """
 
+    least_usual_count: int = 20
+    """
+    How many finished pieces of plans it takes to say what is usual.
+    """
+
     @cached_property
     def finished_work(self) -> tuple[FinishedWork, ...]:
         """
@@ -532,16 +544,28 @@ class EffortStudy:
     def _points_of(self, *, works: tuple[FinishedWork, ...]) -> tuple[int, int, int]:
         """
         :param works: Finished work, at least one piece.
-        :return: The points a quarter, half and three quarters of it did not exceed.
+        :return: The numbers of a :class:`PointRange`, the lowest first.
         """
-        spread = Spread(
-            values=tuple(self._bucket_of(work=work).points for work in works)
+        positions = [work.size_position for work in works]
+        buckets = self.policy.size_buckets
+        runs = (
+            range(first, first + length)
+            for length in range(1, len(buckets) + 1)
+            for first in range(len(buckets) - length + 1)
         )
-        return (
-            int(spread.value_at(share=0.25)),
-            int(spread.middle),
-            int(spread.value_at(share=0.75)),
+        run = max(
+            (
+                run
+                for run in runs
+                if 2 * sum(position in run for position in positions) > len(positions)
+            ),
+            key=lambda run: (
+                -len(run),
+                sum(position in run for position in positions),
+            ),
         )
+        middle = int(Spread(values=tuple(positions)).middle)
+        return tuple(buckets[place].points for place in (run[0], middle, run[-1]))
 
     def _bucket_of(self, *, work: FinishedWork) -> SizeBucket:
         """
@@ -550,25 +574,23 @@ class EffortStudy:
         """
         return self.policy.size_buckets[work.size_position]
 
-    def _usual_effort(self) -> Iterator[UsualEffort]:
+    def _usual_effort(self) -> UsualEffort | None:
         """
-        :return: What the finished work of each group with any usually took.
+        :return: What the finished pieces of plans usually took, ``None`` while there
+            are fewer than :attr:`least_usual_count`.
         """
-        for group in WorkGroup:
-            works = tuple(
-                work for work in self.finished_work if work.change.group is group
-            )
-            if works:
-                low, middle, high = self._points_of(works=works)
-                points = tuple(self._bucket_of(work=work).points for work in works)
-                yield UsualEffort(
-                    group=group,
-                    finished_count=len(works),
-                    points_low=low,
-                    points=middle,
-                    points_high=high,
-                    mean_points=round(Spread(values=points).mean, 1),
-                )
+        works = tuple(work for work in self.finished_work if work.piece is not None)
+        if len(works) < self.least_usual_count:
+            return None
+        low, middle, high = self._points_of(works=works)
+        points = tuple(self._bucket_of(work=work).points for work in works)
+        return UsualEffort(
+            finished_count=len(works),
+            points_low=low,
+            points=middle,
+            points_high=high,
+            mean_points=round(Spread(values=points).mean, 1),
+        )
 
     def _plan_size_records(self) -> Iterator[PlanSizeRecord]:
         """
@@ -595,7 +617,7 @@ class EffortStudy:
             works=(
                 tuple(self._estimated_works()) if self.similar_work_is_better else ()
             ),
-            usual_effort=tuple(self._usual_effort()),
+            usual_effort=self._usual_effort(),
             rule_comparisons=self.comparisons,
             plan_sizes=tuple(self._plan_size_records()),
         )

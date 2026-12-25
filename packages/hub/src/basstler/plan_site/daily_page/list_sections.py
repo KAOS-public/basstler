@@ -156,8 +156,8 @@ class RecommendationsSection(PageSection):
         points = entry.effort.points
         if entry.effort.minutes is not None:
             return ""
-        if points is None:
-            return "size not known"
+        if entry.effort.unknown_size_text is not None:
+            return entry.effort.unknown_size_text
         if points == 0:
             return "one click"
         budget = self.facts.settled_policy.daily_queue.maximum_point_budget_for_the_day
@@ -174,10 +174,6 @@ class RecommendationsSection(PageSection):
             for reason in entry.reasons
             if reason.counter_argument
         ]
-        if entry.effort.points is None:
-            details.append(
-                "Nobody wrote down how big it is, so it counts as a piece of middle size."
-            )
         task = self.facts.task_of(work=entry.work)
         if task is not None and task.observed_end is not None:
             details.append(f"It may be over already: {task.observed_end.proof_text}")

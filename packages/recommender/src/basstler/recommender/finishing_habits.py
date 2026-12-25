@@ -4,19 +4,48 @@ What the past shows of starting work and of bringing it to an end.
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from functools import cached_property
-from itertools import pairwise
 
-from basstler.recommender.start_limit import ReplayedPast, StartLimit
 from basstler.recommender.work_findings import FindingConfidence, WorkFinding
-from basstler.recommender.work_habit import CalendarWeek, WorkHabit
+from basstler.recommender.work_habit import WorkHabit
 from basstler.recommender.wording import CountedNoun
-from basstler.recommender.work_past import Outcome, PlannedPiece
+from basstler.recommender.work_past import Outcome, PlannedPiece, WorkEnd, WorkGroup
 
 # %% started and not finished
+
+
+@dataclass(frozen=True, kw_only=True)
+class TopicOfPlans:
+    """
+    A plan and those that go on with it, which are named after it.
+    """
+
+    plan_id: str
+    """
+    The plan whose name all the others begin with.
+    """
+
+    piece_count: int
+    """
+    How many of the pieces looked at are in any of them.
+    """
+
+    group: WorkGroup | None
+    """
+    What those pieces are for, ``None`` when they are not all for the same.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        Such as ``one tool, garden shed``.
+        """
+        kind = "tool" if self.group is WorkGroup.TOOLS else "topic"
+        return f"one {kind}, {self.plan_id.replace('-', ' ')}"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -93,21 +122,74 @@ class HalfFinishedWork(WorkHabit):
             for piece in self.past.half_finished_at(moment=self.past.looked_at)
         )
 
+    @cached_property
+    def open_pieces(self) -> tuple[PlannedPiece, ...]:
+        """
+        The pieces half finished now.
+        """
+        return self.past.half_finished_at(moment=self.past.looked_at)
+
+    @cached_property
+    def largest_topic(self) -> TopicOfPlans:
+        """
+        The topic most of them belong to, when there is any.
+        """
+        plan_ids = {piece.reference.plan_id for piece in self.open_pieces}
+        pieces_by_topic: dict[str, list[PlannedPiece]] = defaultdict(list)
+        for piece in self.open_pieces:
+            own_plan_id = piece.reference.plan_id
+            topic = min(
+                (
+                    plan_id
+                    for plan_id in plan_ids
+                    if f"{own_plan_id}-".startswith(f"{plan_id}-")
+                ),
+                key=len,
+            )
+            pieces_by_topic[topic].append(piece)
+        topic, pieces = max(pieces_by_topic.items(), key=lambda entry: len(entry[1]))
+        groups = {piece.group for piece in pieces}
+        return TopicOfPlans(
+            plan_id=topic,
+            piece_count=len(pieces),
+            group=groups.pop() if len(groups) == 1 else None,
+        )
+
     @property
-    def grew_most_months(self) -> bool:
+    def _text(self) -> str:
         """
-        Whether the number rose in at least three of four steps.
+        How many pieces are open, where most of them are and what they lack.
         """
-        steps = list(pairwise(self.open_count_by_day.values()))
-        rises = sum(later > earlier for earlier, later in steps)
-        return bool(steps) and rises >= 0.75 * len(steps)
+        open_count = len(self.open_pieces)
+        plan_count = len({piece.reference.plan_id for piece in self.open_pieces})
+        pieces = CountedNoun(count=open_count, singular="piece").text
+        plans = CountedNoun(count=plan_count, singular="plan").text
+        verb = "is" if open_count == 1 else "are"
+        text = f"About {pieces} {verb} started and not finished, in {plans}"
+        if plan_count > 1 and self.largest_topic.piece_count > 1:
+            text += (
+                f"; {self.largest_topic.piece_count} of them are parts of "
+                f"{self.largest_topic.text}"
+            )
+        if self.open_pull_request_count:
+            text += (
+                f". {self.open_pull_request_count} have an open pull request, so often "
+                "only the last step is missing"
+            )
+        return f"{text}."
+
+    @property
+    def open_pull_request_count(self) -> int:
+        """
+        How many of them are known to have an open pull request.
+        """
+        return sum(piece.has_open_pull_request for piece in self.open_pieces)
 
     def finding(self) -> WorkFinding | None:
-        open_count = self.open_count_by_day[self.past.looked_at.date()]
+        open_count = len(self.open_pieces)
         if not open_count:
             return None
         start = self.past.record_start
-        open_pieces = CountedNoun(count=open_count, singular="piece").text
         counts = ", ".join(
             f"{day.day} {day:%B} {count}"
             for day, count in self.open_count_by_day.items()
@@ -116,60 +198,39 @@ class HalfFinishedWork(WorkHabit):
             f"{limit.days} days {outcome.finished_count} of {outcome.case_count}"
             for limit, outcome in self.outcomes.items()
         )
-        first = self.outcomes[self.limits[0]]
         rest = self.outcome_of_the_rest
+        first, second = self.limits[:2]
+        open_pieces = CountedNoun(count=open_count, singular="piece").text
         return WorkFinding(
             id="half-finished-work",
             week=self.monday,
             title=f"{open_pieces} of work started and not finished",
-            text=(
-                f"{first.finished_share:.0%} of what you start is finished within "
-                f"{self.limits[0].days} days. Of {rest.case_count} pieces still open "
-                f"then, {rest.finished_count} were finished in the "
-                f"{(self.limits[1] - self.limits[0]).days} days after. Today "
-                f"{self.untouched_count} of the {open_count} open pieces were not "
-                f"touched for {self.untouched_for.days} days. This says nothing about "
-                "whether the work is good."
-            ),
+            text=self._text,
             evidence=(
-                f"Started and not finished: {counts}. Finished within {shares} pieces "
-                "that are old enough to know. The record begins on "
-                f"{start.day} {start:%B}, so the first numbers are too low. Another "
-                "explanation: some pieces wait for a reviewer or for other work, and "
-                "some may be over without a plan saying so. Papers and private "
-                "repositories are not seen."
+                f"{self.untouched_count} of the {open_count} were not touched for "
+                f"{self.untouched_for.days} days. Finished within {shares} pieces that "
+                f"are old enough to know. Of {rest.case_count} still open after "
+                f"{first.days} days, {rest.finished_count} were finished in the "
+                f"{(second - first).days} days after. Open at the start of each month "
+                f"and now: {counts}. The record begins on {start.day} {start:%B}, so "
+                "the first numbers are too low. Another explanation: some pieces wait "
+                "for a reviewer or for other work, and some may be over without a plan "
+                "saying so. Pull requests of repositories that cannot be read, papers "
+                "and private work are not seen."
             ),
             basis=self.basis_of(case_count=open_count),
-            confidence=(
-                FindingConfidence.HIGH
-                if self.grew_most_months
-                else FindingConfidence.MEDIUM
-            ),
+            confidence=FindingConfidence.MEDIUM,
             try_this=(
-                "Once a week, pick one open piece and end it: finish it by a day you "
-                "choose, or close it with one sentence that says what you learned."
+                "This week, end one open pull request: merge it, or close it with one "
+                "sentence on what you learned."
+                if self.open_pull_request_count
+                else "This week, end one open piece: finish it, or close it with one "
+                "sentence on what you learned."
             ),
         )
 
 
 # %% where work stops
-
-
-@dataclass(frozen=True, kw_only=True)
-class StartsAroundQuiet:
-    """
-    How much new work began just before work went quiet.
-    """
-
-    near_count: int
-    """
-    The pieces of other plans started in the days before.
-    """
-
-    usual_count: float
-    """
-    As many as started in the same days some weeks earlier and later, on average.
-    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -199,7 +260,8 @@ class QuietPiece:
 @dataclass(frozen=True, kw_only=True)
 class StopsInTheFirstDays(WorkHabit):
     """
-    Whether work that stops does so soon after its start.
+    Whether work that stops does so sooner after its start than work that is finished is
+    over.
     """
 
     pause: timedelta = timedelta(days=21)
@@ -212,9 +274,10 @@ class StopsInTheFirstDays(WorkHabit):
     How many days after the start are its first days.
     """
 
-    comparison_shift: timedelta = timedelta(days=14)
+    least_extra_share: float = 0.15
     """
-    How far away the days are that say how much is usually started.
+    How much larger the part last touched in its first days has to be among the quiet
+    pieces than among the finished ones, to say anything.
     """
 
     @cached_property
@@ -245,230 +308,75 @@ class StopsInTheFirstDays(WorkHabit):
             is not None
         )
 
-    def early_count_among(self, *, quiet_pieces: tuple[QuietPiece, ...]) -> int:
+    @cached_property
+    def finished_pieces(self) -> tuple[PlannedPiece, ...]:
         """
-        :param quiet_pieces: Some quiet pieces.
-        :return: How many were last touched in their first days.
+        Those of :attr:`known_pieces` that were finished without going quiet.
         """
-        return sum(quiet.days_after_start <= self.first_days for quiet in quiet_pieces)
-
-    @property
-    def holds_in_both_halves(self) -> bool:
-        """
-        Whether most quiet pieces stopped early, in the earlier half and in the later.
-        """
-        middle = len(self.quiet_pieces) // 2
-        halves = (self.quiet_pieces[:middle], self.quiet_pieces[middle:])
-        return all(
-            2 * self.early_count_among(quiet_pieces=half) > len(half) for half in halves
-        )
-
-    def _starts_elsewhere(self, *, until: date, plan_ids: frozenset[str]) -> int:
-        """
-        :param until: The last of some days, as many as :attr:`first_days`.
-        :param plan_ids: The plans to leave out.
-        :return: How many pieces of other plans were started on them.
-        """
-        first = until - timedelta(days=self.first_days - 1)
-        return sum(
-            first <= piece.started_at.date() <= until
-            for piece in self.past.started_pieces
-            if piece.is_start_known and piece.reference.plan_id not in plan_ids
+        quiet = {quiet.piece.reference for quiet in self.quiet_pieces}
+        return tuple(
+            piece
+            for piece in self.known_pieces
+            if piece.end is WorkEnd.FINISHED and piece.reference not in quiet
         )
 
     @property
-    def starts_around_quiet(self) -> StartsAroundQuiet:
+    def early_quiet_count(self) -> int:
         """
-        Whether more is started just before work goes quiet, each such day counted once.
+        How many quiet pieces were last touched in their first days.
         """
-        near_count = 0
-        usual_count = 0.0
-        for day in {quiet.last_day for quiet in self.quiet_pieces}:
-            plan_ids = frozenset(
-                quiet.piece.reference.plan_id
-                for quiet in self.quiet_pieces
-                if quiet.last_day == day
-            )
-            earlier, later = day - self.comparison_shift, day + self.comparison_shift
-            first_seen = earlier - timedelta(days=self.first_days - 1)
-            is_seen_around = (
-                first_seen >= self.past.record_start.date()
-                and later <= self.past.looked_at.date()
-            )
-            if is_seen_around:
-                near_count += self._starts_elsewhere(until=day, plan_ids=plan_ids)
-                usual_count += (
-                    self._starts_elsewhere(until=earlier, plan_ids=plan_ids)
-                    + self._starts_elsewhere(until=later, plan_ids=plan_ids)
-                ) / 2
-        return StartsAroundQuiet(near_count=near_count, usual_count=usual_count)
+        return self._early_count_among(
+            days_after_start=(quiet.days_after_start for quiet in self.quiet_pieces)
+        )
 
     @property
-    def is_pushed_aside(self) -> bool:
+    def early_finished_count(self) -> int:
         """
-        Whether at least half as much again is started just before work goes quiet.
+        How many finished pieces were last touched in their first days.
         """
-        starts = self.starts_around_quiet
-        return starts.near_count >= 1.5 * starts.usual_count
+        return self._early_count_among(
+            days_after_start=(
+                (piece.change_days[-1] - piece.started_at.date()).days
+                for piece in self.finished_pieces
+            )
+        )
+
+    def _early_count_among(self, *, days_after_start: Iterable[int]) -> int:
+        """
+        :param days_after_start: How long after its start each piece was last touched.
+        :return: How many of them were so in their first days.
+        """
+        return sum(days <= self.first_days for days in days_after_start)
 
     def finding(self) -> WorkFinding | None:
         quiet_count = len(self.quiet_pieces)
-        if quiet_count < 2 or not self.holds_in_both_halves:
+        finished_count = len(self.finished_pieces)
+        if not quiet_count or not finished_count:
             return None
-        early_count = self.early_count_among(quiet_pieces=self.quiet_pieces)
-        first_day_count = sum(
-            quiet.days_after_start == 0 for quiet in self.quiet_pieces
-        )
-        push_aside = (
-            ""
-            if self.is_pushed_aside
-            else ", so new ideas are not seen to push old work aside"
-        )
-        starts = self.starts_around_quiet
+        quiet_share = self.early_quiet_count / quiet_count
+        finished_share = self.early_finished_count / finished_count
+        if quiet_share < finished_share + self.least_extra_share:
+            return None
         return WorkFinding(
             id="stops-in-the-first-days",
             week=self.monday,
             title="Work that stops, stops in its first days",
             text=(
-                f"{early_count} of the {quiet_count} pieces that lay still for "
-                f"{self.pause.days} days or more were last touched within "
-                f"{self.first_days} days after they began. So the moment to protect a "
-                "piece is right after its start."
+                f"{self.early_quiet_count} of the {quiet_count} pieces that lay still "
+                f"for {self.pause.days} days were last touched within "
+                f"{self.first_days} days after they began. Of the finished ones it "
+                f"were {self.early_finished_count} of {finished_count}."
             ),
             evidence=(
-                f"{len(self.known_pieces)} pieces followed from their start, "
-                f"{quiet_count} lay still, {first_day_count} of them since the day they "
-                "began. In the days just before, "
-                f"{starts.near_count} other pieces were started, against "
-                f"{starts.usual_count:.0f} on usual days{push_aside}. This was noticed while "
-                "looking, not predicted. Another explanation: most pieces are small and "
-                "are worked on in their first days only, and some then wait for review."
+                f"{len(self.known_pieces)} pieces followed from their start. Another "
+                "explanation: a small piece is worked on in its first days only, and "
+                "some then wait for review."
             ),
-            basis=self.basis_of(case_count=quiet_count),
+            basis=self.basis_of(case_count=min(quiet_count, finished_count)),
             confidence=FindingConfidence.MEDIUM,
             try_this=(
                 "On the day you start a piece, choose the day of its next step before "
                 "you open anything new."
-            ),
-        )
-
-
-# %% a limit on new work
-
-
-@dataclass(frozen=True, kw_only=True)
-class LimitOnNewWork(WorkHabit):
-    """
-    How much more is written down than ends, and what a limit would have done.
-    """
-
-    most_open: int = 40
-    """
-    How many open pieces the second rule allows.
-    """
-
-    closed_after: timedelta = timedelta(days=30)
-    """
-    When the replay closes a piece with a verdict, where it closes any.
-    """
-
-    least_kept_share: float = 0.8
-    """
-    The part of the finished work a rule has to keep not to stand in its way.
-    """
-
-    @cached_property
-    def growing_week_count(self) -> int:
-        """
-        In how many full weeks more pieces were written down than ended.
-        """
-        written = Counter(
-            CalendarWeek.holding(moment=piece.written_at) for piece in self.past.pieces
-        )
-        ended = Counter(
-            CalendarWeek.holding(moment=piece.ended_at)
-            for piece in self.past.pieces
-            if piece.ended_at is not None
-        )
-        return sum(written[week] > ended[week] for week in self.full_weeks)
-
-    def _replayed(self, *, closed_after: timedelta | None) -> tuple[ReplayedPast, ...]:
-        """
-        :param closed_after: When a piece is closed with a verdict, ``None`` for never.
-        :return: The past under "one new for each one ended", under the most open pieces
-            and without a limit.
-        """
-        limits = (
-            StartLimit.one_for_each_ended(past=self.past, closed_after=closed_after),
-            StartLimit(most_open=self.most_open, closed_after=closed_after),
-            StartLimit(
-                most_open=len(self.past.started_pieces), closed_after=closed_after
-            ),
-        )
-        return tuple(limit.replay(past=self.past) for limit in limits)
-
-    @cached_property
-    def without_verdicts(self) -> tuple[ReplayedPast, ...]:
-        """
-        What the rules would have done alone, the last one being the real past.
-        """
-        return self._replayed(closed_after=None)
-
-    @cached_property
-    def with_verdicts(self) -> tuple[ReplayedPast, ...]:
-        """
-        What they would have done where stuck pieces are closed with a verdict.
-        """
-        return self._replayed(closed_after=self.closed_after)
-
-    @property
-    def needs_verdicts(self) -> bool:
-        """
-        Whether both rules alone lose too much finished work, and closing stuck pieces
-        without any limit does not.
-        """
-        enough = self.least_kept_share * self.without_verdicts[-1].finished_count
-        *limited, _ = self.without_verdicts
-        return (
-            all(replayed.finished_count < enough for replayed in limited)
-            and self.with_verdicts[-1].finished_count >= enough
-        )
-
-    def finding(self) -> WorkFinding | None:
-        if not self.needs_verdicts:
-            return None
-        one_for_one, at_most, real = self.without_verdicts
-        one_for_one_closing, at_most_closing, only_closing = self.with_verdicts
-        week_count = len(self.full_weeks)
-        return WorkFinding(
-            id="limit-on-new-work",
-            week=self.monday,
-            title="Ending open pieces helps more than forbidding new ones",
-            text=(
-                f"In {self.growing_week_count} of {week_count} weeks you wrote down "
-                "more pieces than you ended. I played two limits on your past. Alone, "
-                "both would have blocked you, because stuck pieces keep all the places. "
-                "What made room was closing stuck pieces with a short verdict."
-            ),
-            evidence=(
-                f"Really {real.half_finished_count} open and {real.finished_count} "
-                f"finished. One new for each one ended: {one_for_one.finished_count} "
-                f"finished, {one_for_one.never_begun_count} never begun. At most "
-                f"{self.most_open} open: {at_most.finished_count} finished, "
-                f"{at_most.never_begun_count} never begun. With a verdict on each piece open for "
-                f"{self.closed_after.days} days: {one_for_one_closing.finished_count} "
-                f"and {at_most_closing.finished_count} finished, and without any limit "
-                f"{only_closing.finished_count} finished, "
-                f"{only_closing.half_finished_count} open, "
-                f"{only_closing.closed_count} closed. The history cannot show whether "
-                "you would have used the free time to finish, or which ideas you would "
-                f"have missed. The {self.closed_after.days} days are only for this test."
-            ),
-            basis=self.basis_of(case_count=len(self.past.started_pieces)),
-            confidence=FindingConfidence.MEDIUM,
-            try_this=(
-                "When a new idea pulls you, write it in the ideas list first. Start it "
-                "after you ended one open piece, by a result or by one sentence."
             ),
         )
 
@@ -482,7 +390,7 @@ class IdeasThatWait(WorkHabit):
     Whether what is not started soon after it was written down is started later.
     """
 
-    soon: timedelta = timedelta(days=14)
+    soon: timedelta = timedelta(weeks=2)
     """
     How long after it was written a piece counts as started soon.
     """
@@ -526,24 +434,42 @@ class IdeasThatWait(WorkHabit):
             for piece in self.waiting_pieces
         )
 
+    @property
+    def dependent_count(self) -> int:
+        """
+        How many of them name another piece that comes before them.
+        """
+        return sum(piece.depends_on_another for piece in self.waiting_pieces)
+
+    @property
+    def _dependence_text(self) -> str:
+        """
+        A sentence on :attr:`dependent_count`, empty when there is none.
+        """
+        if not self.dependent_count:
+            return ""
+        is_most = 2 * self.dependent_count > len(self.waiting_pieces)
+        how_many = "More than half" if is_most else self.dependent_count
+        return f" {how_many} of them name another piece they depend on."
+
     def finding(self) -> WorkFinding | None:
         case_count = len(self.waiting_pieces)
         if self.late_start_count >= self.most_late_share * case_count:
             return None
+        weeks = CountedNoun(count=self.soon // timedelta(weeks=1), singular="week").text
         return WorkFinding(
             id="ideas-that-wait",
             week=self.monday,
-            title="What you do not start soon is an idea, not a debt",
+            title=f"What is not started within {weeks} seldom starts soon after",
             text=(
-                f"{case_count} pieces were written down and not started within "
-                f"{self.soon.days} days. Only {self.late_start_count} of them began in "
-                f"the {self.later.days} days after. So a plan full of them does not say "
-                "what you will do next."
+                f"Of {case_count} pieces not started within {weeks}, "
+                f"{self.late_start_count} began in the next {self.later.days} days."
+                f"{self._dependence_text}"
             ),
             evidence=(
-                f"{self.late_start_count} of {case_count} pieces old enough to know. "
-                "Another explanation: many wait for other pieces of the same plan that "
-                "come first. Nothing here says that an old idea is a bad one."
+                f"{self.dependent_count} of the {case_count} name a piece that comes "
+                "first, so waiting is often the plan itself. Nothing here says that an "
+                "old idea is a bad one, or what would have begun without the others."
             ),
             basis=self.basis_of(case_count=case_count),
             confidence=FindingConfidence.MEDIUM,

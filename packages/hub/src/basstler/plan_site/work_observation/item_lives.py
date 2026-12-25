@@ -80,6 +80,16 @@ class ItemLife:
     Whether another item of its plan depended on it before its work began.
     """
 
+    pull_request_number: int | None = None
+    """
+    The pull request its plan named last, ``None`` when it names none.
+    """
+
+    depends_on_another: bool = False
+    """
+    Whether its plan said last that another item comes before it.
+    """
+
     started_at: datetime | None = None
     """
     When a plan first said that its work had begun, ``None`` while none does.
@@ -135,6 +145,17 @@ class ItemLife:
             self.title.casefold() == other.title.casefold()
         )
 
+    def namesake_or_first_of(self, *, lives: Iterable[ItemLife]) -> ItemLife | None:
+        """
+        :param lives: Items that are the same work as this one.
+        :return: The first with the same id, else the first, ``None`` without any.
+        """
+        return min(
+            lives,
+            key=lambda other: other.identifier != self.identifier,
+            default=None,
+        )
+
     def read_version(self, *, item: dict[str, Any], change: PlanChange) -> None:
         """
         Take in what a plan says about it from now on.
@@ -153,8 +174,10 @@ class ItemLife:
         self.focus = tuple(manifest.get(ManifestKey.FOCUS.key) or ())
         if branch_name := item.get(ManifestKey.BRANCH.key):
             self.branch_names.add(branch_name)
+        self.depends_on_another = bool(item.get(ManifestKey.DEPENDS_ON.key))
+        self.pull_request_number = item.get(ManifestKey.PULL_REQUEST_NUMBER.key)
         is_underway = status in (ItemStatus.IN_PROGRESS, ItemStatus.DONE)
-        if is_underway or item.get(ManifestKey.PULL_REQUEST_NUMBER.key):
+        if is_underway or self.pull_request_number is not None:
             self.started_at = self.started_at or change.committed_at
         self.latest_size = item.get(ManifestKey.SIZE.key)
         if self.started_at is None:
@@ -306,14 +329,13 @@ class ItemLives:
         life.read_version(item=item, change=change)
         if not is_new:
             return
-        earlier = next(
-            (
+        earlier = life.namesake_or_first_of(
+            lives=(
                 dropped
                 for dropped in reversed(self.dropped_lives)
                 if change.committed_at - dropped.dropped_at <= self.move_window
                 and dropped.is_same_work_as(other=life)
-            ),
-            None,
+            )
         )
         if earlier is not None:
             self.dropped_lives.remove(earlier)
@@ -342,14 +364,13 @@ class ItemLives:
         life = self.life_by_reference.pop(reference)
         if change.records_landing:
             life.finished_at = life.finished_at or change.committed_at
-        copy = next(
-            (
+        copy = life.namesake_or_first_of(
+            lives=(
                 other
                 for other in self.life_by_reference.values()
                 if change.committed_at - other.written_at <= self.move_window
                 and life.is_same_work_as(other=other)
-            ),
-            None,
+            )
         )
         if copy is None:
             life.dropped_at = change.committed_at
