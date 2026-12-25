@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import tempfile
 from abc import ABC, abstractmethod
+from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -129,13 +130,21 @@ class ScratchWorktree(CheckoutChange):
         :raises GitCommandFailed: If git cannot add it, which leaves nothing behind.
         """
         path = Path(tempfile.mkdtemp(prefix="basstler-worktree-"))
-        added = git.attempt(
-            "worktree", "add", GitOption.QUIET, GitOption.DETACH, str(path), commit
-        )
-        if not added.succeeded:
-            DirectoryTree(root=path).remove()
-            added.raise_if_failed()
-        return cls(git=git, worktree=replace(git, working_directory=path))
+        added = cls(git=git, worktree=replace(git, working_directory=path))
+        # Git has added the worktree already when a post-checkout hook of the project fails.
+        with ExitStack() as removal_unless_added:
+            removal_unless_added.callback(DirectoryTree(root=path).remove)
+            removal_unless_added.push(added)
+            git.run(
+                "worktree",
+                "add",
+                GitOption.QUIET,
+                GitOption.DETACH,
+                path.as_posix(),
+                commit,
+            )
+            removal_unless_added.pop_all()
+        return added
 
     def __enter__(self) -> GitCommandRunner:
         """

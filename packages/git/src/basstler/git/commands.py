@@ -24,6 +24,7 @@ from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitCommandSetting, GitOption
+from basstler.git.command_output import CommandOutputFile
 from basstler.git.commit import GitCommit
 from basstler.git.exceptions import SettingKeyWithEqualsSign
 from basstler.git.locations import (
@@ -547,14 +548,14 @@ class GitCommandRunner:
         # In files: a pipe ends only with the last process git started, long after git.
         with (
             channel.watched() as traffic,
-            self._open_output_file() as output,
-            self._open_output_file() as error_output,
+            CommandOutputFile.opened() as output,
+            CommandOutputFile.opened() as error_output,
         ):
             process = self._start(
                 *arguments,
                 environment={**variables, **traffic.environment},
-                output=output,
-                error_output=error_output,
+                output=output.file,
+                error_output=error_output.file,
                 inherited_descriptors=traffic.inherited_descriptors,
                 has_own_session=True,
             )
@@ -566,13 +567,11 @@ class GitCommandRunner:
                         )
                     except subprocess.TimeoutExpired:
                         continue
-                    output.seek(0)
-                    error_output.seek(0)
                     return GitCommandResult.of_exited_process(
                         arguments=arguments,
                         exit_status=exit_status,
-                        output=output.read(),
-                        error_output=error_output.read(),
+                        output=output.text(),
+                        error_output=error_output.text(),
                         strip_output=strip_output,
                     )
         return GitCommandResult(
@@ -582,21 +581,12 @@ class GitCommandRunner:
             error_output=reason,
         )
 
-    @staticmethod
-    def _open_output_file() -> IO[str]:
-        """
-        :return: An empty file for what a command writes, gone once it is closed.
-        """
-        return tempfile.TemporaryFile(
-            mode="w+", encoding=UTF_8, errors="surrogateescape"
-        )
-
     def _start(
         self,
         *arguments: str,
         environment: Mapping[str, str],
-        output: IO[str] | int = subprocess.PIPE,
-        error_output: IO[str] | int = subprocess.PIPE,
+        output: IO[bytes] | int = subprocess.PIPE,
+        error_output: IO[bytes] | int = subprocess.PIPE,
         inherited_descriptors: tuple[int, ...] = (),
         has_own_session: bool = False,
     ) -> subprocess.Popen[str]:

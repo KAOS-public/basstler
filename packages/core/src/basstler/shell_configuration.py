@@ -72,6 +72,12 @@ class NotesSourceReference(StrEnum):
     shell configuration's ``UPSTREAM_NOTES_SOURCES``.
     """
 
+    ADDRESSES = "refs/basstler/personal-notes-source/address"
+    """
+    The directory of one reference per address the package fetched the notes from, which
+    names that address by a digest. The shell configuration writes none.
+    """
+
 
 class ShellConfigurationFunction(StrEnum):
     """
@@ -85,6 +91,12 @@ class ShellConfigurationFunction(StrEnum):
 
     Falls back to the current branch's upstream remote when the configured one does not
     carry the branch.
+    """
+
+    PLAN_ID_FOR_BRANCH = "plan_id_for_branch"
+    """
+    Prints the id of the plan that tracks the branch it is given, read from the fetched
+    personal-notes branch, and nothing when no plan tracks it.
     """
 
     RECORDED_GIT_IDENTITY = "recorded_git_identity"
@@ -175,6 +187,16 @@ class ShellConfigurationFunction(StrEnum):
     """
     Returns once the package is installed and current for the plugin running it,
     installing it first where it is not, and exits the caller when it still cannot run.
+    """
+
+    INSTALLER_ERROR = "installer_error"
+    """
+    Prints on one line the error in what git or uv printed, given as its argument.
+    """
+
+    TEXT_WITHOUT_CREDENTIALS = "text_without_credentials"
+    """
+    Prints its standard input with no URL's user name or password.
     """
 
     def run(
@@ -356,7 +378,7 @@ class PersonalNotesSettingSpecification:
         record = self.pointer_record_file(project_root=project_root)
         if record is None or not record.is_file():
             return None
-        recorded = TextFile(path=record).read().strip()
+        recorded = TextFile(path=record).read().rstrip("\n")
         configured_url = git_value(
             project_root, "config", "--get", f"remote.{recorded}.url"
         )

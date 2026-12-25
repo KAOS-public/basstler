@@ -739,7 +739,7 @@ def test_a_repository_met_by_the_rate_limit_is_not_checked_rather_than_unreadabl
     assert (
         LiveState.classify(
             pull_request_number=ELSEWHERE_PULL_REQUEST.number,
-            repository=str(ELSEWHERE_PULL_REQUEST.repository),
+            repository=ELSEWHERE_PULL_REQUEST.repository,
             live_pull_requests=live_pull_requests,
         )
         is LiveState.NOT_CHECKED

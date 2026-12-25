@@ -24,6 +24,7 @@ from basstler.locations import (
     PackageLocation,
     PluginLocation,
 )
+from basstler.plan.item_bootstrap.commands import CheckCommand
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -461,6 +462,30 @@ def test_every_skill_links_how_to_run_commands_with_its_plugin_root(
     ]
 
     assert len(mapping_paragraphs) == 1
+
+
+# %% the order of a skill's commands
+
+
+def test_the_kickoff_checks_the_item_before_it_publishes_the_branch() -> None:
+    """
+    An item no edit reaches into is refused while there is no branch to clean up.
+    """
+    kickoff = SkillReading(directory=SkillDirectory.PLAN_ITEM_KICKOFF)
+    check = f"plan.item_bootstrap {CheckCommand.invoked_as}"
+    [bootstrap] = [
+        commands
+        for commands in bash_blocks(kickoff.instructions_path)
+        if "git push" in commands
+    ]
+
+    in_order = [
+        command
+        for line in bootstrap.splitlines()
+        for command in (check, "git checkout", "git push")
+        if command in line
+    ]
+    assert in_order == [check, "git checkout", "git push"]
 
 
 # %% rules scoped to a skill run
