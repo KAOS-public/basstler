@@ -19,6 +19,7 @@ from basstler.github.pull_request import NewPullRequest, PullRequestDescription
 from basstler.git.branch import Branch
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import ListingParameter
+from basstler.plan import handover_command
 from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan.exceptions import HandoverPullRequestNotChosenError
 from basstler.plan.dependencies import DependencyReference, ItemReference
@@ -47,6 +48,7 @@ from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.plan.handover import (
     RECEIVERS_FORK,
     HandedOverPlan,
+    plan_named,
     plans_repository as sender_repository,
 )
 
@@ -879,6 +881,34 @@ def test_branches_are_deleted_once_the_receivers_fork_holds_them(
         pull_request["state"]
         for pull_request in hosting_client.sender_pull_requests.values()
     } == {"closed"}
+
+
+def test_only_the_branches_of_a_plan_named_without_the_plan_it_depends_on_are_deleted(
+    sender_reaching_the_receiver: ScratchRepository,
+    receivers_fork: ScratchRepository,
+    hosting_client: PullRequestHostingClient,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The command accepts the plan alone, as ``--without-dependencies`` offered it.
+    """
+    offered = offer_to_receiver(sender_reaching_the_receiver, hosting_client)
+    take_over(receivers_fork, hosting_client)
+    branches = sender_branches(hosting_client)
+    monkeypatch.chdir(sender_reaching_the_receiver.project_root)
+    monkeypatch.setattr(handover_command, "GitHubRestClient", lambda: hosting_client)
+
+    handover_command.delete_branches(
+        [HandedOverPlan.DOWNSTREAM], receiver_repository=RECEIVERS_FORK
+    )
+
+    assert branches - sender_branches(hosting_client) == {
+        item.branch
+        for item in plan_named(
+            offered.handover, HandedOverPlan.DOWNSTREAM
+        ).manifest.items
+        if item.branch
+    }
 
 
 def test_branches_the_receivers_fork_lacks_are_kept(

@@ -222,10 +222,22 @@ def remove_plans(plans: list[str]) -> PlanHandoverExitCode:
         plan_identifiers=plans,
         leaves_out_dependencies=True,
     )
-    handover.remove_from_notes_branch(project_root=project_root)
+    removed = handover.remove_from_notes_branch(project_root=project_root)
     logger.info(
         f"Removed plans {', '.join(plan.identifier for plan in handover.plans)} and "
         f"{len(handover.progress_notes)} progress notes from the notes branch."
+    )
+    if removed.without_handover_record:
+        logger.warning(
+            f"No handover of {', '.join(removed.without_handover_record)} is recorded. "
+            f"Not every handover is: {PlanHandoverCommand.EXPORT} without "
+            f"{PlanHandoverOption.RECEIVER_LOGIN} records none. If you meant another "
+            "plan, undo this with the command below."
+        )
+    logger.info(
+        f"Commit {removed.last_commit} of the notes branch still holds them. To bring "
+        "them back, run this in a checkout of that branch, then commit and push:\n"
+        f"{removed.restoring_command}"
     )
     return PlanHandoverExitCode.SUCCESS
 
