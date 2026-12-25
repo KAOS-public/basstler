@@ -258,6 +258,20 @@ class PlanDocuments:
         """
         checkout = ProjectCheckout(project_root=project_root)
         checkout.fetch_notes_branch()
+        return cls.read_fetched(plan_identifier=plan_identifier, checkout=checkout)
+
+    @classmethod
+    def read_fetched(
+        cls, *, plan_identifier: str, checkout: ProjectCheckout
+    ) -> PlanDocuments:
+        """
+        Read a plan's manifest and roadmap off the notes branch as last fetched.
+
+        :param plan_identifier: The plan's id.
+        :param checkout: The repository the notes branch was fetched into.
+        :raises UnknownPlanError: If the plan has no manifest on the branch.
+        :return: The documents read.
+        """
         contents = {}
         for document in PlanDocument:
             path = document.path_within_notes_branch(plan_identifier=plan_identifier)
@@ -360,31 +374,55 @@ class PlanDocuments:
         )
         self.confirm_written(written=written, project_root=project_root)
 
+    def stored_version(self, *, project_root: Path) -> PlanVersion:
+        """
+        :param project_root: The repository to read within.
+        :return: The plan on the freshly fetched notes branch, absent once a save removed
+            it with its last item.
+        """
+        checkout = ProjectCheckout(project_root=project_root)
+        checkout.fetch_notes_branch()
+        if not checkout.notes_branch_paths(
+            directory=ProjectLocation.PLANS / self.plan_identifier
+        ):
+            return PlanVersion.absent()
+        return self.read_fetched(
+            plan_identifier=self.plan_identifier, checkout=checkout
+        ).version
+
     def confirm_written(
         self, *, written: dict[PlanDocument, str], project_root: Path
     ) -> None:
         """
         Check that the notes branch carries every change the save made to the documents
-        as they were read, as the save stores them: the manifest without its landed
-        items.
+        as they were read, as the save stores them: without the items that landed,
+        whether the session or the save itself found that they had.
 
         :param written: The content each document was saved with.
         :param project_root: The repository to read within.
-        :raises PlanNotWrittenError: If the branch lacks a change the save made.
+        :raises PlanNotWrittenError: If the branch lacks a change the save made, also
+            when it lacks the plan, removed with its last item.
         """
-        landed = PlanDocuments.load(
-            plan_identifier=self.plan_identifier, project_root=project_root
-        )
-        session = PlanVersion(
-            manifest_text=yaml.safe_dump(
-                PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
-                .without_landed_items()
-                .content
-            ),
-            roadmap_text=written[PlanDocument.ROADMAP],
+        stored = self.stored_version(project_root=project_root)
+        saved = PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
+        # An edited item missing from the branch is not taken for landed: its edit is lost.
+        landed_unedited = {
+            item.identifier
+            for item in saved.items
+            if item.identifier not in stored.items_by_identifier
+            and item.content == self.version.items_by_identifier.get(item.identifier)
+        }
+        finished = saved.mark_items_done(identifiers=landed_unedited)
+        read = PlanManifest(content=self.manifest).without_dependencies(
+            identifiers=finished.landed_identifiers
         )
         unapplied = PlanMerge(
-            read=self.version, session=session, latest=landed.version
+            read=PlanVersion(manifest_text=read.text, roadmap_text=self.roadmap_text),
+            session=PlanVersion(
+                manifest_text=finished.without_landed_items().text,
+                roadmap_text=written[PlanDocument.ROADMAP],
+            ),
+            latest=stored,
         ).unapplied_parts
         if unapplied:
             raise PlanNotWrittenError(

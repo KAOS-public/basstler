@@ -5,20 +5,24 @@ Tests for setting an item's recorded fields.
 from __future__ import annotations
 
 import dataclasses
+from pathlib import PurePosixPath
 
 import pytest
 import yaml
 
-from basstler.plan.item_bootstrap.documents import PlanDocuments
+from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
 from basstler.plan.item_bootstrap.exceptions import (
     PlanNotWrittenError,
+    PlanSaveRefusedError,
     UnknownItemError,
+    UnknownPlanError,
 )
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
     PlanDocument,
     PlanItem,
+    PlanManifest,
 )
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -29,6 +33,8 @@ from basstler_testing.plan.concurrent_edits import (
     blocked,
     deferred,
     read_version,
+    set_item_fields,
+    without_item,
 )
 from .bootstrap_scenario import (
     EXISTING_ITEM,
@@ -41,8 +47,10 @@ from .bootstrap_scenario import (
     SECOND_ITEM,
     SESSION_URL,
     entry_wrapping_across,
+    item_named,
     published_items,
     published_plan,
+    record_request,
     update_request,
 )
 
@@ -431,6 +439,230 @@ def test_finishing_an_item_saves_the_plan_without_it(
     )
 
     assert EXISTING_ITEM not in published_items(bootstrap_repository)
+
+
+def test_finishing_an_item_keeps_an_edit_another_writer_made_to_its_dependent(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The save drops the finished item from its dependent's dependencies, which is not
+    taken for an edit of the session's that the other writer's edit replaced.
+    """
+    manifest_path = PlanDocument.MANIFEST.path_within_notes_branch(
+        plan_identifier=PLAN_IDENTIFIER
+    )
+    read = set_item_fields(
+        read_version(), SECOND_ITEM, {ManifestKey.DEPENDS_ON: [EXISTING_ITEM]}
+    )
+    bootstrap_repository.update_notes_branch_file(
+        relative_path=manifest_path, content=read.manifest_text
+    )
+    documents = PlanDocuments.load(
+        plan_identifier=PLAN_IDENTIFIER, project_root=bootstrap_repository.project_root
+    )
+    bootstrap_repository.update_notes_branch_file(
+        relative_path=manifest_path, content=deferred(read, SECOND_ITEM).manifest_text
+    )
+
+    documents.save(
+        manifest_text=set_item_fields(
+            read, EXISTING_ITEM, {ManifestKey.STATUS: ItemStatus.DONE}
+        ).manifest_text,
+        roadmap_text=documents.roadmap_text,
+        project_root=bootstrap_repository.project_root,
+    )
+
+    assert published_items(bootstrap_repository) == {
+        SECOND_ITEM: {
+            **item_named(PLAN_MANIFEST, SECOND_ITEM),
+            ManifestKey.STATUS.key: ItemStatus.DEFERRED,
+        }
+    }
+
+
+def test_finishing_the_last_item_removes_the_plan(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    Finishing a plan's last item succeeds, and the plan is gone from the notes branch.
+    """
+    for item_identifier in (SECOND_ITEM, EXISTING_ITEM):
+        update_request(
+            item_identifier=item_identifier,
+            values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value},
+        ).update(project_root=bootstrap_repository.project_root)
+
+    with pytest.raises(UnknownPlanError):
+        PlanDocuments.load(
+            plan_identifier=PLAN_IDENTIFIER,
+            project_root=bootstrap_repository.project_root,
+        )
+
+
+def test_finishing_an_item_whose_dependent_has_just_merged_removes_the_plan(
+    repository_with_a_merged_dependent: ScratchRepository,
+):
+    """
+    Finishing the item another, just merged, item depends on succeeds, and the plan is
+    gone with both of them.
+    """
+    update_request(values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value}).update(
+        project_root=repository_with_a_merged_dependent.project_root
+    )
+
+    with pytest.raises(UnknownPlanError):
+        PlanDocuments.load(
+            plan_identifier=PLAN_IDENTIFIER,
+            project_root=repository_with_a_merged_dependent.project_root,
+        )
+
+
+@pytest.fixture
+def repository_with_one_item_left(
+    bootstrap_repository: ScratchRepository,
+) -> ScratchRepository:
+    """
+    :return: A scratch repository whose plan has only :data:`EXISTING_ITEM` left.
+    """
+    update_request(
+        item_identifier=SECOND_ITEM,
+        values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value},
+    ).update(project_root=bootstrap_repository.project_root)
+    return bootstrap_repository
+
+
+def test_a_roadmap_entry_recorded_with_the_last_finished_item_is_refused(
+    repository_with_one_item_left: ScratchRepository,
+):
+    """
+    The save removes the plan and the roadmap entry with it, which is reported.
+    """
+    with pytest.raises(PlanNotWrittenError) as refusal:
+        record_request(
+            repository_with_one_item_left,
+            status=ItemStatus.DONE,
+            roadmap_entry="A rule for whoever works on this next.",
+        ).record(project_root=repository_with_one_item_left.project_root)
+
+    assert refusal.value.documents == (PlanDocument.ROADMAP,)
+
+
+def test_a_title_changed_with_the_last_finished_item_is_refused(
+    repository_with_one_item_left: ScratchRepository,
+):
+    """
+    The save removes the plan and its new title with it, which is reported.
+    """
+    documents = PlanDocuments.load(
+        plan_identifier=PLAN_IDENTIFIER,
+        project_root=repository_with_one_item_left.project_root,
+    )
+    finished = PlanManifest(content=documents.manifest).mark_items_done(
+        identifiers={EXISTING_ITEM}
+    )
+    retitled = PlanManifest(
+        content={**finished.content, ManifestKey.TITLE.key: "A plan with a new title"}
+    )
+
+    with pytest.raises(PlanNotWrittenError) as refusal:
+        documents.save(
+            manifest_text=retitled.text,
+            roadmap_text=documents.roadmap_text,
+            project_root=repository_with_one_item_left.project_root,
+        )
+
+    assert refusal.value.documents == (PlanDocument.MANIFEST,)
+
+
+def test_the_last_finished_item_leaves_a_plan_another_writer_has_just_edited(
+    repository_with_one_item_left: ScratchRepository,
+):
+    """
+    Removing the plan would delete what the other writer saved since this session read
+    it, so nothing is saved.
+    """
+    project_root = repository_with_one_item_left.project_root
+    documents = PlanDocuments.load(
+        plan_identifier=PLAN_IDENTIFIER, project_root=project_root
+    )
+    edited_path = PlanDocument.ROADMAP.path_within_notes_branch(
+        plan_identifier=PLAN_IDENTIFIER
+    )
+    edited_text = f"{PLAN_ROADMAP}- A rule the other writer added."
+    repository_with_one_item_left.update_notes_branch_file(
+        relative_path=edited_path, content=f"{edited_text}\n"
+    )
+
+    with pytest.raises(PlanSaveRefusedError):
+        documents.save(
+            manifest_text=PlanManifest(content=documents.manifest)
+            .mark_items_done(identifiers={EXISTING_ITEM})
+            .text,
+            roadmap_text=documents.roadmap_text,
+            project_root=project_root,
+        )
+
+    ProjectCheckout(project_root=project_root).fetch_notes_branch()
+    assert (
+        ProjectCheckout(project_root=project_root).notes_branch.text_of(
+            path=PurePosixPath(edited_path)
+        )
+        == edited_text
+    )
+
+
+# %% a plan that is not on the notes branch
+
+
+def test_a_save_whose_plan_is_missing_from_the_notes_branch_is_refused(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A plan that still has an item to do and is not on the notes branch was not saved.
+    """
+    documents = PlanDocuments(
+        plan_identifier="a-plan-never-saved",
+        manifest_text=without_item(read_version(), SECOND_ITEM).manifest_text,
+        roadmap_text=PLAN_ROADMAP,
+        read_at=bootstrap_repository.git.commit_at(reference="HEAD"),
+    )
+
+    with pytest.raises(PlanNotWrittenError) as refusal:
+        documents.confirm_written(
+            written={
+                PlanDocument.MANIFEST: PLAN_MANIFEST,
+                PlanDocument.ROADMAP: PLAN_ROADMAP,
+            },
+            project_root=bootstrap_repository.project_root,
+        )
+
+    assert refusal.value.documents == (PlanDocument.MANIFEST,)
+
+
+def test_an_edit_of_a_plan_missing_from_the_notes_branch_is_refused(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A plan that vanished with an item the session edited and did not finish was not
+    saved.
+    """
+    documents = PlanDocuments(
+        plan_identifier="a-plan-never-saved",
+        manifest_text=PLAN_MANIFEST,
+        roadmap_text=PLAN_ROADMAP,
+        read_at=bootstrap_repository.git.commit_at(reference="HEAD"),
+    )
+
+    with pytest.raises(PlanNotWrittenError):
+        documents.confirm_written(
+            written={
+                PlanDocument.MANIFEST: deferred(
+                    read_version(), EXISTING_ITEM
+                ).manifest_text,
+                PlanDocument.ROADMAP: PLAN_ROADMAP,
+            },
+            project_root=bootstrap_repository.project_root,
+        )
 
 
 # %% an item sharing its id with a wave and a track
