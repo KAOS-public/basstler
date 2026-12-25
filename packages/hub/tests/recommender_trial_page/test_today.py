@@ -200,6 +200,76 @@ def test_a_share_is_held_against_its_bounds(
     expect(daily_page.page.locator("#share-entries li")).to_contain_text(words)
 
 
+def test_a_share_tells_the_readers_time_apart_from_all_finished_work(
+    linked_page: TrialPage,
+):
+    """
+    Each number has a line of its own, and one that is not known is never a zero.
+    """
+    linked_page.load()
+    rows = linked_page.page.locator("#share-entries > li")
+
+    tools = rows.filter(has_text="Your own tools").locator("p")
+    expect(tools.nth(0)).to_have_text("Your own time: 2 points (the limits use this)")
+    expect(tools.nth(1)).to_have_text("All finished work, also by sessions: 14 points")
+    side = rows.filter(has_text="Side").locator("p")
+    expect(side.nth(0)).to_have_text("Your own time: not known (the limits use this)")
+
+
+@pytest.mark.parametrize(
+    ("share_counts", "limits", "result"),
+    [
+        (
+            "my_time",
+            "The limits, minimum and maximum, use your own time.",
+            "It stays within the maximum of 5.5.",
+        ),
+        (
+            "landed_work",
+            "The limits, minimum and maximum, use all finished work, also by sessions.",
+            "That is 8.5 over the maximum of 5.5.",
+        ),
+    ],
+)
+def test_the_limits_use_the_number_the_list_names(
+    linked_page: TrialPage, share_counts: str, limits: str, result: str
+):
+    """
+    The page names it, and says that the reader's own time is a low estimate.
+    """
+    linked_page.database.the_list()["share_counts"] = share_counts
+    linked_page.load()
+
+    words = linked_page.page.locator("#share-counts")
+    expect(words).to_contain_text(limits)
+    expect(words).to_contain_text("Your own time is a low estimate")
+    tools = linked_page.page.locator("#share-entries > li").nth(1)
+    expect(tools).to_contain_text(result)
+
+
+def test_two_numbers_without_a_choice_say_that_it_is_missing(linked_page: TrialPage):
+    """
+    The page does not guess which of them counts.
+    """
+    del linked_page.database.the_list()["share_counts"]
+    linked_page.load()
+
+    expect(linked_page.page.locator("#share-counts")).to_contain_text(
+        "Nothing says which of the two numbers the limits use."
+    )
+
+
+def test_shares_of_an_older_list_have_one_number(daily_page: TrialPage):
+    """
+    Nothing is said of a second one.
+    """
+    daily_page.load()
+
+    expect(daily_page.page.locator("#share-entries > li")).to_have_count(3)
+    expect(daily_page.page.locator("#share-counts")).to_be_hidden()
+    expect(daily_page.page.locator("#shares")).not_to_contain_text("Your own time:")
+
+
 def test_what_was_noticed_about_the_list_stands_with_the_shares(daily_page: TrialPage):
     """
     Each comes with what can be done about it, where there is something.

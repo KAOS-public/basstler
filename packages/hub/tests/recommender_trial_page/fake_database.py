@@ -362,6 +362,16 @@ class FakeDatabase:
         database.add(file_name="further_documents.json")
         return database
 
+    @classmethod
+    def with_linked_samples(cls) -> FakeDatabase:
+        """
+        :return: A database holding the further samples, with links to the work they
+            name, work the reader waits for and a preference held back by a limit.
+        """
+        database = cls.with_further_samples()
+        database.add(file_name="linked_documents.json")
+        return database
+
     def add(self, *, file_name: str) -> None:
         """
         Add the fields of the documents in one of the tests' files to those held.

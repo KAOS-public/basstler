@@ -337,8 +337,8 @@ One that cannot be read says so where it would show, and the list stays.
 
 | Document | What the page shows of it |
 |---|---|
-| `today/list` | The day, the counts and the note, and optionally `states`, `shares`, `sources` and `findings`. |
-| `recommendations/<id>` | One entry, optionally with `kind`, `state`, `goal`, `minutes`, `next_action`, `why_new`, `needed_first_for`, and `came_from` with its `problem` and `days`. |
+| `today/list` | The day, the counts and the note, and optionally `states`, `shares`, `sources`, `findings`, `half_finished` and `preferences_held_back`. |
+| `recommendations/<id>` | One entry, optionally with `task_kind`, `links`, `state`, `goal`, `minutes`, `next_action`, `why_new`, `needed_first_for`, and `came_from` with its `problem` and `days`. |
 | `questions/<id>` | A question of a `day`. The first two by `order` are asked, with the list of that day. |
 | `weeks/plan` | The weeks' `capacity` and points for each area, the `goals`, `paces` and `paceOfAllAreas`. |
 | `findings/<id>` | A finding of a `week`. The newest is asked about, the others are folded away. |
@@ -347,8 +347,31 @@ One that cannot be read says so where it would show, and the list stays.
 
 How the page reads some of the fields:
 
+- `links` is a list of work, each with its `title`, `url` and `kind` (`plan_item`,
+  `pull_request`, `issue`, `page` or `paper`), and with a `state` in words ready to show
+  and `read_at` when that state was read. An entry shows them below its buttons, never
+  behind a fold. A question, a group in `hidden`, a week, a goal and the `openWork` of a
+  need can have them too; `half_finished` of `today/list` and `needed_first_for` are such
+  lists, where a plain title is also allowed. Leave out a state that was not read. The
+  line below the links tells the oldest `read_at`.
+- `task_kind` is `build`, `review`, `read`, `write`, `experiment`, `decide` or `answer`.
+  An entry without it shows the older field `kind`.
+- A question of the kind `waits_for` asks which work an entry put off waits for. It has
+  `links`, whose first is that work, and `returns_after` with the `event` (`merged` or
+  `done`) and perhaps the `pull_request_number`. Without `options` the page offers `yes`,
+  `another` with the work in `note`, and `day` with the `day`.
+- `preferences_held_back` lists each `preference` that a limit holds back, by its
+  identifier, with the reason as `text` and the identifier of the `setting` to change.
+- A preference without `until`, or with an empty one, counts until it is ended.
+- The comparisons are asked `set` by `set`, starting with the newest that has an answer.
+  Write the next set ahead: it shows once the last one is answered. After 12 answers in a
+  day the page asks no more until the next.
 - In `shares`, `planned` is the points still to come, on top of `done`. `least` and `most`
   are points as well, not parts of a whole.
+- `share_counts` names the number the limits use: `my_time`, what you did yourself, or
+  `landed_work`, all finished work, also by sessions. Each share then holds the points of
+  both, `null` when not known, and `done` can be left out. The page shows both and says
+  that your own time is a low estimate.
 - In `sources`, `read_at` is the last time the source *was* read, `null` when it never
   was. A source that was not read this time is named above the list with the day its facts
   are from, or as never read. Without `sources` the page says that it does not know.
@@ -367,6 +390,7 @@ How the page reads some of the fields:
   one. `proposed_day` of the question is taken with the first tap and can be changed.
   Where `needs` is missing, an end (`close`, `stop`, `ended`, `dropped`, `leave_out`) asks
   for a sentence and a date (`finish`, `new_day`, `other_day`, `not_before`) for a day.
+  In a question about what an entry waits for, `work` and `return_day` do the same.
 - An answer to a question of the kind `finished` is recommended only beside a `proof`.
 - An area, a reason for hiding work and a `confidence` are shown as they are written.
 

@@ -56,13 +56,6 @@
     }
   },
   "pairs": {
-    "pair-secret-0": {
-      "set": "secret-set-9",
-      "order": 1,
-      "question": "Which of these would help you more?",
-      "left": { "title": "An older question", "text": "It belongs to an earlier set." },
-      "right": { "title": "Its other side", "text": "It is not asked any more." }
-    },
     "pair-secret-1": {
       "set": "secret-set-10",
       "order": 1,

@@ -69,25 +69,30 @@ def changed_every_day(*, text: str) -> FakeDatabase:
     :return: The daily documents with *text* in place of every text shown.
     """
     database = FakeDatabase.with_daily_samples()
+    link = {"kind": text, "title": text, "url": text, "state": text, "read_at": text}
     listed = database.the_list()
+    listed["hidden"][0]["links"] = listed["half_finished"] = [link]
     listed["findings"] = [{"text": text, "fix": text}]
     listed["sources"] = [{"name": text, "read_at": text, "problem": text}]
     listed["shares"] = [{"area": text, "done": 2, "planned": 1, "least": 2, "most": 4}]
     for entry in database.documents(collection=Collection.RECOMMENDATIONS).values():
         entry["goal"] = {"title": text, "deadline": text, "days_left": 3, "fits": text}
+        entry |= {"task_kind": text, "links": [link], "needed_first_for": [link]}
     for question in database.documents(collection=Collection.QUESTIONS).values():
         question |= {"title": text, "text": text, "why": text, "kind": text}
+        question["links"] = [link]
         question["proof"] = {"text": text, "url": text}
         question["options"] = [{"key": "one", "text": text, "recommended": True}]
     plan = database.the_week_plan()
     plan["note"] = text
     plan["weeks"][0]["areas"] = [{"area": text, "points": 40}]
+    plan["weeks"][0]["links"] = plan["goals"][0]["links"] = [link]
     plan["goals"][0] |= {"title": text, "area": text, "note": text}
     for finding in database.documents(collection=Collection.FINDINGS).values():
         finding |= dict.fromkeys(["title", "text", "evidence", "tryThis"], text)
     for count in database.documents(collection=Collection.NEED_COUNTS).values():
         count |= {"title": text, "wordsShown": text}
-        count["openWork"] = [{"title": text, "url": text}]
+        count["openWork"] = [link]
     for setting in database.documents(collection=Collection.SETTINGS).values():
         setting |= {"title": text, "text": text}
         setting["options"] = [{"value": 1, "text": text, "recommended": True}]
@@ -111,6 +116,7 @@ def changed_every_day(*, text: str) -> FakeDatabase:
         pytest.param(lambda: changed_everywhere(text=HOSTILE_TEXT), id="hostile"),
         pytest.param(FakeDatabase.with_daily_samples, id="daily"),
         pytest.param(FakeDatabase.with_further_samples, id="further"),
+        pytest.param(FakeDatabase.with_linked_samples, id="linked"),
         pytest.param(lambda: changed_every_day(text=LONG_TITLE), id="long daily"),
         pytest.param(lambda: changed_every_day(text=HOSTILE_TEXT), id="hostile daily"),
     ],
@@ -147,18 +153,20 @@ def test_the_page_fits_the_screen_and_every_finger_and_eye(
         FakeDatabase.with_samples,
         FakeDatabase.with_daily_samples,
         FakeDatabase.with_further_samples,
+        FakeDatabase.with_linked_samples,
     ],
-    ids=["first trial", "daily", "further"],
+    ids=["first trial", "daily", "further", "linked"],
 )
+@pytest.mark.parametrize("viewport", [Viewport.PHONE, Viewport.USUAL_PHONE])
 def test_a_phone_shows_what_an_entry_asks_without_unfolding(
-    trial_page: TrialPage, samples: Callable[[], FakeDatabase]
+    trial_page: TrialPage, samples: Callable[[], FakeDatabase], viewport: Viewport
 ):
     """
     The first screen holds the first entry's title, its first reason and all buttons,
     also when it serves a goal, a source was not read and there are questions to answer.
     """
     trial_page.database.answer_everything_from(other=samples())
-    trial_page.load(viewport=Viewport.PHONE)
+    trial_page.load(viewport=viewport)
     first_entry = trial_page.page.locator("#recommendations > li").first
     content = trial_page.database.documents(collection=Collection.RECOMMENDATIONS)[
         "rec-a"
@@ -181,10 +189,11 @@ def test_a_phone_shows_what_an_entry_asks_without_unfolding(
     "samples",
     [
         FakeDatabase.with_further_samples,
+        FakeDatabase.with_linked_samples,
         lambda: changed_every_day(text=LONG_TITLE),
         lambda: changed_everywhere(text=LONG_TITLE),
     ],
-    ids=["further", "long daily", "long"],
+    ids=["further", "linked", "long daily", "long"],
 )
 def test_the_page_holds_letters_twice_as_large(
     trial_page: TrialPage, samples: Callable[[], FakeDatabase]

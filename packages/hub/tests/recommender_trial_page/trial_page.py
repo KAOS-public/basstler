@@ -32,6 +32,16 @@ class Viewport(Enum):
     A narrow phone.
     """
 
+    SMALL_PHONE = ViewportSize(width=320, height=568)
+    """
+    The narrowest phone still in use.
+    """
+
+    USUAL_PHONE = ViewportSize(width=390, height=844)
+    """
+    A phone of today's usual size.
+    """
+
     DESKTOP = ViewportSize(width=1280, height=900)
     """
     A desktop's window.

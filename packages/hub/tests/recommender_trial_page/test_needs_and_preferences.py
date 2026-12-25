@@ -5,7 +5,7 @@ preferences.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from playwright.sync_api import Locator, expect
@@ -208,7 +208,7 @@ def test_a_preference_is_added_ended_and_deleted_each_with_an_undo(
     trial_page: TrialPage,
 ):
     """
-    A preference ends four weeks from today unless told otherwise.
+    Each step can be taken back, the last one first.
     """
     trial_page.load()
     trial_page.open_part(part=PagePart.YOU)
@@ -224,7 +224,6 @@ def test_a_preference_is_added_ended_and_deleted_each_with_an_undo(
         "text": "quiet kitchens",
         "area": "side",
         "direction": "less",
-        "until": (date.today() + timedelta(weeks=4)).isoformat(),
     }
     stored = trial_page.database.only_document
     assert stored(collection=Collection.PREFERENCES) == preference

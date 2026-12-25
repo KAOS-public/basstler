@@ -137,6 +137,12 @@ details h3 { font-size: 1.0625rem; margin: 1.125rem 0 0.5rem; }
 .start { margin: 0; white-space: pre-wrap; }
 .start + .start, .command + .start { margin-top: 4px; }
 
+/* %% links to the work that is named */
+.links { list-style: none; margin: 0.375rem 0 0; padding: 0; }
+.links li { margin: 0; padding: 0 0 0.375rem; border: 0; }
+.links a { display: flex; font-weight: 500; line-height: 1.25; }
+.links p, .read-at { margin: 0; }
+
 /* %% questions, findings and settings */
 .cards { list-style: none; margin: 1.125rem 0 0; padding: 0; display: grid; gap: 1.625rem; }
 .cards p { margin: 0.375rem 0 0; }
@@ -202,7 +208,6 @@ details h3 { font-size: 1.0625rem; margin: 1.125rem 0 0.5rem; }
 .side p { margin: 0; flex: 1; }
 .neither { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
 .pair-foot { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 0.375rem; }
-.two { display: grid; gap: 0.875rem; }
 #new-list {
   position: fixed; top: 3.75rem; left: 50%; translate: -50% 0; z-index: 2; box-shadow: 0 2px 12px #0006;
 }
@@ -216,7 +221,7 @@ footer.band { padding-block: 1.5rem 2.5rem; }
 footer p { margin: 0; }
 @media (min-width: 600px) {
   .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .sides, .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* A narrow screen on which the reader made the letters large. */
 @container (max-width: 17rem) {
@@ -282,6 +287,7 @@ footer p { margin: 0; }
       <ul class="legend" aria-hidden="true">
         <li><i></i>Done</li><li><i class="planned"></i>Still planned</li><li><i class="least"></i>Minimum</li><li><i class="most"></i>Maximum</li>
       </ul>
+      <p class="soft" id="share-counts" hidden></p>
       <ul class="shares" id="share-entries"></ul>
     </div>
     <ul class="plain-list" id="noticed"></ul>
@@ -411,24 +417,23 @@ footer p { margin: 0; }
         <input id="preference-text" autocomplete="off">
       </div>
       <div id="preference-direction"></div>
-      <div class="two">
-        <div>
-          <label for="preference-area">Area (optional)</label>
-          <select id="preference-area">
-            <option value="">Any area</option>
-            <option>PhD</option>
-            <option value="own tools">Your own tools</option>
-            <option value="research software">Research software</option>
-            <option value="startup">Startup</option>
-            <option value="side">Side</option>
-          </select>
-        </div>
-        <div>
-          <label for="preference-until">Stop using this after</label>
-          <input type="date" id="preference-until">
-        </div>
+      <div>
+        <label for="preference-area">Area (optional)</label>
+        <select id="preference-area">
+          <option value="">Any area</option>
+          <option>PhD</option>
+          <option value="own tools">Your own tools</option>
+          <option value="research software">Research software</option>
+          <option value="startup">Startup</option>
+          <option value="side">Side</option>
+        </select>
       </div>
-      <p class="failed" id="preference-hint" role="status" hidden>Write the preference first.</p>
+      <div id="preference-end"></div>
+      <div id="preference-until-part" hidden>
+        <label for="preference-until">Until which day?</label>
+        <input type="date" id="preference-until">
+      </div>
+      <p class="failed" id="preference-hint" role="status" hidden></p>
       <button class="main" id="preference-save">Add</button>
     </form>
     <p id="preference-empty">No preferences yet.</p>
@@ -475,7 +480,7 @@ const DOUBLE_TAP_MILLISECONDS = 400;
 const SAME_PLACE_PIXELS = 8;
 const TYPING_PAUSE_MILLISECONDS = 800;
 const TYPING_ELSEWHERE_MILLISECONDS = 3_000;
-const PREFERENCE_DAYS = 28;
+const COMPARISONS_A_DAY = 12;
 const QUESTIONS_A_DAY = 2;
 const UNSENT_KEY = "what-next-unsent";
 const CONTROLS = "a, button, input, label, select, summary, textarea";
@@ -489,17 +494,24 @@ const FINAL_REFUSALS = ["revoked", "invalid_argument"];
 
 const AREA_WORDS = { phd: "PhD", "own tools": "Your own tools", own_tools: "Your own tools", research_software: "Research software", other: "Another area", tools: "Your own tools", "research software": "Research software", startup: "Startup", side: "Side" };
 const AREA_ORDER = ["PhD", "Research software", "Your own tools", "Startup", "Side"];
-const KINDS = { decide: "Decide", read: "Read", write: "Write", review: "Review", experiment: "Experiment", build: "Build" };
+const KINDS = { decide: "Decide", read: "Read", write: "Write", review: "Review", experiment: "Experiment", build: "Build", answer: "Answer" };
+// The two ways a week's work is counted, by the field that holds each.
+const SHARE_COUNTS = { my_time: "Your own time", landed_work: "All finished work, also by sessions" };
+const LINK_KINDS = { plan_item: "Plan item", pull_request: "Pull request", issue: "Issue", page: "Page", paper: "Paper" };
 const FITS = { yes: "enough time", tight: "just enough time", no: "not enough time" };
 const PACE_NOT_KNOWN = "pace not known";
 const POINTS_WORDS = "Points count how much work something is, not how many things there are.";
 const STATES = { half_finished: "half finished", idea: "a new idea" };
 const QUESTION_KINDS = { still_wanted: "Still wanted?", finished: "Is this finished?", decision: "A decision", wrong_area: "The right area?", finish_or_close: "Finish it or stop it?",
-  real_date: "Is this day real?", goal_passed: "The day of this goal has passed", goal_cannot_be_met: "This goal cannot be ready in time" };
+  real_date: "Is this day real?", goal_passed: "The day of this goal has passed", goal_cannot_be_met: "This goal cannot be ready in time", waits_for: "What you wait for" };
+// What the page offers where it asks which work the reader waits for.
+const WAIT_OPTIONS = [{ key: "yes", text: "Yes" }, { key: "another", text: "Another one" }, { key: "day", text: "A day" }];
+const WAIT_EVENTS = { merged: "once that is merged", done: "once that is done" };
 // What an option lacks an effect without in any question, where the question itself does not say it.
 const NEEDS = {
   finish: "day", new_day: "day", other_day: "day", not_before: "day",
   close: "sentence", stop: "sentence", ended: "sentence", dropped: "sentence", leave_out: "sentence",
+  another: "work", day: "return_day",
 };
 const FINDING_ANSWERS = [["right", "That is right"], ["wrong", "That is wrong"], ["try_it", "I will try it"]];
 const FINDING_BASES = { measured: "counted, not guessed", observed: "noticed, not counted" };
@@ -518,6 +530,8 @@ const WOULD_HAVE_HELPED = "would_have_helped";
 const STRENGTHS = [["blocked", "I could not go on without it"], [WOULD_HAVE_HELPED, "It would have helped"]];
 const STRENGTHS_OF_USE = [...STRENGTHS, ["was_there", "I used it because it was there"]];
 const COST_QUESTION = "How much time did you lose without it? (optional)";
+const UNTIL_CHANGED = "changed";
+const PREFERENCE_ENDS = [[UNTIL_CHANGED, "Until I change it"], ["day", "Until a day I choose"]];
 const DIRECTIONS = [["more", "More of this"], ["less", "Less of this"]];
 const POSTPONEMENTS = [["tomorrow", "Until tomorrow"], ["next_week", "Next week"], ["day", "Until a day I choose"], ["after", "When something is done"], ["never", "Never"]];
 const CORRECTIONS = [["higher", "Should be higher"], ["lower", "Should be lower"], ["not_here", "Should not be here"]];
@@ -578,6 +592,35 @@ function showText(element, text) {
 function linkTo(address, words) {
   if (!textOf(address).startsWith("https://")) return "";
   return build("a", { href: address, target: "_blank", rel: "noopener noreferrer" }, words);
+}
+
+/** The work a value names; one given only by its name has no more than that. */
+function worksOf(value) {
+  return (Array.isArray(value) ? value : [value]).map((work) => (isPlainObject(work) ? work : { title: work }))
+    .map((work) => ({ ...work, title: textOf(work.title) || wordOf(LINK_KINDS, work.kind) })).filter(({ title }) => title);
+}
+
+const workName = ({ title, url }) => linkTo(url, title) || title;
+
+/** The links to named work, each with its kind and state, and once when the states were read. */
+function linkList(links) {
+  const works = worksOf(links);
+  if (!works.length) return [];
+  const read = readWords(works.filter(({ state }) => textOf(state)));
+  const rows = works.map((work) => {
+    const facts = [wordOf(LINK_KINDS, work.kind), textOf(work.state)].filter(Boolean).join(" \u00b7 ");
+    return build("li", {}, workName(work), facts ? build("p", { className: "small soft" }, facts) : "");
+  });
+  return [build("ul", { className: "links" }, ...rows), read ? build("p", { className: "small soft read-at" }, read) : ""];
+}
+
+/** When states were read; those of different age are only as new as the oldest. */
+function readWords(works) {
+  const moments = works.map(({ read_at: readAt }) => dateOf(readAt)).filter(Boolean).sort((first, second) => first - second);
+  if (moments.length < works.length) return `Nothing says when ${moments.length ? "some of it" : "this"} was read.`;
+  if (!moments.length) return "";
+  const [oldest, newest] = [moments[0], moments.at(-1)].map((moment) => `${shortDay(localDay(moment))} at ${readableTime(moment)}`);
+  return oldest === newest ? `Read ${oldest}.` : `Read ${oldest} or later.`;
 }
 
 function localDay(date) {
@@ -1458,6 +1501,12 @@ const FREE_NOTE = { name: "note", label: "Note (optional)" };
 const NEEDED_SENTENCE = { name: "note", label: "Write it in one sentence", isNeeded: true, problemOf: (text) => (text ? "" : "One sentence is needed.") };
 const neededDay = (proposal) => ({ name: "day", label: "By which day?", isNeeded: true, proposal, problemOf: (day) => (day >= localDay(new Date()) ? "" : "Choose a day from today on.") });
 
+const NEEDED_WORK = { ...NEEDED_SENTENCE, label: "Which work do you mean?", problemOf: (text) => (text ? "" : "Name the work first.") };
+const NOTES_OF_NEEDS = {
+  day: neededDay, return_day: (proposal) => ({ ...neededDay(proposal), label: "Until which day?" }),
+  sentence: () => NEEDED_SENTENCE, work: () => NEEDED_WORK,
+};
+
 // %% one answer to a recommendation
 
 /** What the reader answered with one of an entry's buttons, and its undo. */
@@ -1654,13 +1703,14 @@ class Recommendation {
     this.goal = build("p", { className: "goal", hidden: true });
     this.firstReason = build("div");
     this.firstStep = build("p", { className: "first-step", hidden: true });
+    this.links = build("div");
     this.origin = build("div");
     this.summary = build("summary");
     this.more = build("div");
     this.fold = build("details", {}, this.summary, this.more);
     this.element = build("li", {}, this.facts, this.title, this.goal, this.firstReason, this.firstStep,
       build("div", { className: "actions" }, ...this.answers.map((answer) => answer.button)),
-      ...this.answers.flatMap((answer) => [answer.overruled, answer.element]), this.origin, this.fold);
+      ...this.answers.flatMap((answer) => [answer.overruled, answer.element]), this.links, this.origin, this.fold);
     for (const button of this.element.querySelectorAll("button")) button.setAttribute("aria-describedby", this.title.id);
   }
 
@@ -1677,17 +1727,20 @@ class Recommendation {
     const [first, ...others] = listOf(content.reasons);
     const effort = textOf(content.effort);
     const minutes = numberOf(content.minutes) === null || effort.includes("minute") ? "" : `about ${counted(content.minutes, "minute")}`;
-    const facts = [wordOf(KINDS, content.kind), wordOf(STATES, content.state), areaWords(content.area), effort, minutes].filter(Boolean).join(" · ");
+    const facts = [wordOf(KINDS, content.task_kind) || wordOf(KINDS, content.kind), wordOf(STATES, content.state), areaWords(content.area), effort, minutes].filter(Boolean).join(" · ");
     this.facts.replaceChildren(build("b", {}, `${rank}.`), ` ${facts}`);
     this.title.textContent = textOf(content.title) || "An entry without a title";
     const goal = fieldsOf(content.goal);
-    const before = textsOf(content.needed_first_for).map((title) => `\u201c${title}\u201d`).join(" and ");
-    showText(this.goal, [Recommendation.goalWords(goal), before && `Needed first for ${before}`].filter(Boolean).join(". "));
+    const goalWords = Recommendation.goalWords(goal);
+    const later = worksOf(content.needed_first_for).flatMap((work, index) => [index ? " and " : "Needed first for ", workName({ ...work, title: `\u201c${work.title}\u201d` })]);
+    this.goal.replaceChildren(goalWords, goalWords && later.length ? ". " : "", ...later);
+    this.goal.hidden = !goalWords && !later.length;
     this.goal.dataset.fits = textOf(goal.fits);
     this.firstReason.replaceChildren(first ? Recommendation.reason("p", first) : build("p", { className: "reason soft" }, "No reason was given."));
     const start = fieldsOf(content.start);
     const action = textOf(content.next_action);
     showText(this.firstStep, action ? `Do now: ${action}` : textOf(start.text) && `First step: ${textOf(start.text)}`);
+    this.links.replaceChildren(...linkList(content.links));
     this.origin.replaceChildren(...Recommendation.origin(content));
     this.summary.textContent = others.length ? "More reasons, what it helps, how to start" : "What it helps, how to start";
     const novelty = textsOf(content.why_new);
@@ -1868,15 +1921,16 @@ const notShown = (list) => Math.max(0, Number(textOf(list.total)) - Number(textO
 function showLeftOut() {
   const list = fieldsOf(shownList?.list);
   const [others, hidden, states] = [notShown(list), hiddenOf(list), fieldsOf(list.states)];
-  const reasons = [others && `${others} had no room today.`, ...hidden.map(({ reason, count }) => `${count} ${textOf(reason)}.`)].filter(Boolean);
+  const reasons = [others && { words: `${others} had no room today.` }, ...hidden.map(({ reason, count, links }) => ({ words: `${count} ${textOf(reason)}.`, links }))].filter(Boolean);
+  const begun = worksOf(list.half_finished);
   const meanings = [
-    numberOf(states.half_finished) !== null && "Half finished: you began it, and it has no end yet. That is a fact, not a fault.",
-    numberOf(states.idea) !== null && "Ideas: nobody has begun them. They are kept and never lost.",
+    (numberOf(states.half_finished) !== null || begun.length > 0) && { words: "Half finished: you began it, and it has no end yet. That is a fact, not a fault.", links: begun },
+    numberOf(states.idea) !== null && { words: "Ideas: nobody has begun them. They are kept and never lost." },
   ].filter(Boolean);
   const total = others + hidden.reduce((sum, { count }) => sum + Number(count), 0);
   byId("left-out").hidden = !reasons.length && !meanings.length;
   byId("left-out-title").textContent = total ? `Why ${total} more are not on it` : "What the numbers above mean";
-  fill(byId("left-out-reasons"), [...reasons, ...meanings], () => [...reasons, ...meanings].map((words) => build("li", {}, words)));
+  fill(byId("left-out-reasons"), [...reasons, ...meanings], () => [...reasons, ...meanings].map(({ words, links }) => build("li", {}, words, ...linkList(links))));
 }
 
 function connectionProblem() {
@@ -1916,15 +1970,17 @@ function showEarlier() {
   const questions = saved.documents("questions");
   showEntries(byId("earlier-questions"), questionAnswers, "question_answers", (id, answer) => {
     const question = fieldsOf(questions.get(id));
-    const option = listOf(question.options).find(({ key }) => key === answer.option);
+    const option = optionsOf(question).find(({ key }) => key === answer.option);
     return {
-      text: textOf(question.title) || "A question that is gone", facts: [shortDay(question.day), textOf(option?.text) || textOf(answer.option), textOf(answer.note), textOf(answer.day) && `by ${shortDay(answer.day)}`],
+      text: titleOf(question) || "A question that is gone", facts: [shortDay(question.day), textOf(option?.text) || textOf(answer.option), textOf(answer.note), textOf(answer.day) && `${question.kind === "waits_for" ? "until" : "by"} ${shortDay(answer.day)}`],
+      links: question.links,
       buttons: [["Undo", () => saved.withdraw("question_answers", id)]],
     };
   });
   showEntries(byId("earlier-entries"), left, "feedback", (id, answer) => ({
     text: textOf(entries.get(answer.item)?.title) || "An entry that is gone",
     facts: [shortDay(answer.day), ACTIONS.find(({ action }) => action === answer.action)?.button, ...detailFacts(fieldsOf(answer.detail))],
+    links: entries.get(answer.item)?.links,
     buttons: [["Undo", () => saved.withdraw("feedback", id)]],
   }));
   showEntries(byId("earlier-needs"), needs, "needs", (id, need) => describeNeed(id, need, shortDay(localDay(new Date(need.at)))));
@@ -2062,18 +2118,23 @@ function showNeeds() {
 
 /** Show saved entries as rows, rebuilding them only when one of them changed. */
 function showEntries(holder, entries, collection, describe) {
-  const rows = entries.map(([id, entry]) => [id, entry, saved.failureOf(collection, id), saved.overruledWords(collection, id, () => "this")]);
+  const rows = entries.map(([id, entry]) => [describe(id, entry), entry, saved.failureOf(collection, id), saved.overruledWords(collection, id, () => "this")]);
   const description = JSON.stringify(rows);
   if (shownRows.get(holder) === description) return;
   shownRows.set(holder, description);
-  holder.replaceChildren(...rows.map(([id, entry, failure, overruled]) => {
-    const { text, facts, buttons } = describe(id, entry);
+  holder.replaceChildren(...rows.map(([{ text, facts, buttons, links, limits = [] }, , failure, overruled]) => {
     const actions = buttons.map(([words, act]) => build("button", { className: "plain", onclick: () => { tapGuard.ignoreSecondTap(); act(); }, attributes: { "aria-label": `${words}: ${text}` } }, words));
     return build("li", {}, build("div", { className: "saved-line" }, build("span", {}, text), ...actions),
-      build("p", { className: "small soft" }, facts.filter(Boolean).join(" · ")),
+      build("p", { className: "small soft" }, facts.filter(Boolean).join(" · ")), ...linkList(links), ...limits.map(limitRow),
       failure ? build("p", { className: "small failed" }, `Not saved: ${failure}`) : "",
       overruled ? build("p", { className: "overruled" }, overruled) : "");
   }));
+}
+
+/** What a limit holds back, with the way to the setting of that limit. */
+function limitRow({ words, setting, title }) {
+  const change = setting && build("button", { className: "plain", onclick: () => settings.get(setting).title.focus(), attributes: { "aria-label": `Change the limit: ${title}` } }, "Change the limit");
+  return build("div", {}, build("p", {}, words), change || "");
 }
 
 /** The entries taken away today, brought back one by one, the last one first. */
@@ -2253,25 +2314,34 @@ let shownPairContent = "";
 let shownSet = "";
 const answeredHere = new Set();
 
-/** The set of comparisons being answered or, once it is finished, the newest one, in its order. */
+/** The set of comparisons being answered or, once it is finished, the next one, in its order. */
 function currentPairs() {
   const answers = saved.documents("pair_answers");
-  const pairs = [...saved.documents("pairs")].map(([id, pair]) => ({ ...pair, id }));
-  const newest = pairs.map(({ set }) => textOf(set)).sort((first, second) => first.localeCompare(second, "en", { numeric: true })).at(-1);
-  const isUnfinished = pairs.some(({ id, set }) => textOf(set) === shownSet && !answers.has(id));
-  if (!isUnfinished && saved.hasConfirmed("pairs", "pair_answers")) shownSet = newest ?? "";
-  return pairs.filter(({ set }) => textOf(set) === (shownSet || newest)).sort((first, second) => Number(first.order) - Number(second.order));
+  const pairs = [...saved.documents("pairs")].map(([id, pair]) => ({ ...pair, id, set: textOf(pair.set) }));
+  const sets = [...new Set(pairs.map(({ set }) => set))].sort((first, second) => first.localeCompare(second, "en", { numeric: true }));
+  const isUnfinished = (wanted) => pairs.some(({ id, set }) => set === wanted && !answers.has(id));
+  if (!isUnfinished(shownSet) && saved.hasConfirmed("pairs", "pair_answers")) {
+    const begun = sets.findLastIndex((wanted) => pairs.some(({ id, set }) => set === wanted && answers.has(id)));
+    shownSet = sets.slice(Math.max(begun, 0)).find(isUnfinished) ?? sets.at(-1) ?? "";
+  }
+  return pairs.filter(({ set }) => set === (shownSet || sets.at(-1))).sort((first, second) => Number(first.order) - Number(second.order));
 }
+
+/** Whether an answer to a comparison was given today. */
+const isOfToday = ([, { at }]) => dateOf(at) !== null && localDay(dateOf(at)) === localDay(new Date());
 
 function showPairs() {
   const pairs = currentPairs();
   const answers = saved.documents("pair_answers");
   // Only the database itself knows every earlier answer; a copy may ask for one again.
   const isWaiting = !saved.isMissing && !saved.hasConfirmed("pairs", "pair_answers");
-  const index = isWaiting ? -1 : pairs.findIndex(({ id }) => !answers.has(id));
-  const isFinished = !isWaiting && pairs.length > 0 && index < 0;
+  const next = isWaiting ? -1 : pairs.findIndex(({ id }) => !answers.has(id));
+  const isEnough = next >= 0 && [...answers].filter(isOfToday).length >= COMPARISONS_A_DAY;
+  const index = isEnough ? -1 : next;
+  const isFinished = !isWaiting && pairs.length > 0 && next < 0;
+  const enough = `${COMPARISONS_A_DAY} are enough for today. The next show tomorrow.`;
   showText(byId("pair-empty"), isWaiting ? waitingPairWords() : pairs.length ? "" : "There are no comparisons yet.");
-  showText(byId("pair-progress"), isFinished ? `All ${pairs.length} are answered.` : index < 0 ? "" : `${index + 1} of ${pairs.length}`);
+  showText(byId("pair-progress"), isEnough ? enough : isFinished ? `All ${pairs.length} are answered.` : index < 0 ? "" : `${index + 1} of ${pairs.length}`);
   byId("pair-undo").hidden = isWaiting || !lastPairAnswer();
   byId("pair").hidden = index < 0;
   if (index < 0) {
@@ -2318,10 +2388,10 @@ function focusPair() {
   byId(shownPair ? "pair-question" : "pair-progress").focus({ preventScroll: true });
 }
 
-/** The latest answer of the shown set or of this visit, which an undo takes back. */
+/** The latest answer of the shown set, of this visit or of today, which an undo takes back. */
 function lastPairAnswer() {
   const ids = new Set([...currentPairs().map(({ id }) => id), ...answeredHere]);
-  return [...saved.documents("pair_answers")].filter(([id]) => ids.has(id)).sort(byTime).at(-1);
+  return [...saved.documents("pair_answers")].filter((entry) => ids.has(entry[0]) || isOfToday(entry)).sort(byTime).at(-1);
 }
 
 function undoLastPair() {
@@ -2336,36 +2406,48 @@ function undoLastPair() {
 
 // %% preferences
 
+const PREFERENCE_FIELDS = ["preference-text", "preference-area", "preference-until"];
 const preferenceDirection = new Choices("Should there be more or less of it?", DIRECTIONS, (value) => {
   unsent.set("preference-direction", value);
   preferenceDirection.show(value);
 });
 
-/** Show the default end date, counted from now, unless the reader chose one. */
+const preferenceEnd = new Choices("How long does it count?", PREFERENCE_ENDS, (value) => {
+  unsent.set("preference-end", value);
+  showPreferenceForm();
+});
+
+/** How long the new preference counts, which is until it is changed unless the reader chose a day. */
+const chosenEnd = () => unsent.get("preference-end") ?? UNTIL_CHANGED;
+
 function showPreferenceForm() {
   preferenceDirection.show(unsent.get("preference-direction") ?? "more");
-  const field = byId("preference-until");
-  if (unsent.get("preference-until") !== undefined || document.activeElement === field) return;
-  if (field.value !== dayAfter(PREFERENCE_DAYS)) field.value = dayAfter(PREFERENCE_DAYS);
+  preferenceEnd.show(chosenEnd());
+  byId("preference-until-part").hidden = chosenEnd() === UNTIL_CHANGED;
+}
+
+/** What the new preference still lacks, with the field it belongs in. */
+function preferenceProblem(text, until) {
+  if (!text) return ["Write the preference first.", "preference-text"];
+  const isPast = chosenEnd() !== UNTIL_CHANGED && !(until >= localDay(new Date()));
+  return isPast ? ["Choose a day from today on.", "preference-until"] : ["", ""];
 }
 
 function savePreference(event) {
   event.preventDefault();
-  const text = byId("preference-text").value.trim();
-  byId("preference-hint").hidden = Boolean(text);
-  if (!text) {
-    byId("preference-text").focus();
+  const [text, until] = ["preference-text", "preference-until"].map((id) => byId(id).value.trim());
+  const [problem, field] = preferenceProblem(text, until);
+  showText(byId("preference-hint"), problem);
+  if (problem) {
+    byId(field).focus();
     return;
   }
   const area = byId("preference-area").value;
-  const body = {
-    text, direction: unsent.get("preference-direction") ?? "more",
-    until: byId("preference-until").value || dayAfter(PREFERENCE_DAYS), at: new Date().toISOString(),
-  };
+  const body = { text, direction: unsent.get("preference-direction") ?? "more", at: new Date().toISOString() };
+  if (chosenEnd() !== UNTIL_CHANGED) body.until = until;
   if (area) body.area = area;
-  unsent.clear("preference-text", "preference-area", "preference-direction", "preference-until");
-  byId("preference-text").value = "";
-  byId("preference-area").value = "";
+  unsent.clear("preference-direction", "preference-end", ...PREFERENCE_FIELDS);
+  for (const id of PREFERENCE_FIELDS) byId(id).value = "";
   tapGuard.ignoreSecondTap();
   saved.write("preferences", newId(), { kind: "create", body });
 }
@@ -2376,13 +2458,22 @@ function changePreference(id, before, operation, words) {
 }
 
 function describePreference(id, preference) {
-  const until = textOf(preference.until) ? `until ${readableDay(preference.until, { day: "numeric", month: "long", year: "numeric" })}` : "";
+  const until = textOf(preference.until) ? `until ${readableDay(preference.until, { day: "numeric", month: "long", year: "numeric" })}` : preference.ended ? "" : "until you change it";
   const end = ["End", () => changePreference(id, preference, { kind: "update", body: { ended: true } }, "Ended")];
   const remove = ["Delete", () => changePreference(id, preference, { kind: "delete" }, "Deleted")];
   return {
     text: textOf(preference.text), facts: [wordsOf(DIRECTIONS, preference.direction), areaWords(preference.area), until],
-    buttons: isOver(preference) ? [remove] : [end, remove],
+    buttons: isOver(preference) ? [remove] : [end, remove], limits: isOver(preference) ? [] : limitsOn(id),
   };
+}
+
+/** The limits the shown list says hold a preference back. */
+function limitsOn(id) {
+  const known = saved.documents("settings");
+  return listOf(shownList?.list.preferences_held_back).filter(({ preference }) => preference === id).map(({ text, setting }) => ({
+    words: textOf(text) ? `A limit holds this back: ${textOf(text)}` : "A limit holds this back.",
+    setting: known.has(setting) ? setting : "", title: textOf(known.get(setting)?.title),
+  }));
 }
 
 function isOver({ ended, until }) {
@@ -2407,11 +2498,12 @@ function showPreferences() {
 /** Show this week's shares, what was noticed about the list, and from when the facts are. */
 function showWeekSoFar() {
   const list = fieldsOf(shownList?.list ?? today());
-  const [shares, noticed, sources] = [listOf(list.shares), listOf(list.findings), listOf(list.sources)];
+  const [shares, noticed, sources] = [sharesOf(list), listOf(list.findings), listOf(list.sources)];
   byId("shares").hidden = !shares.length && !noticed.length && !sources.length;
   byId("shares-part").hidden = !shares.length;
   byId("noticed").hidden = !noticed.length;
   byId("sources").hidden = !sources.length;
+  showText(byId("share-counts"), shareCountWords(list, shares));
   fill(byId("share-entries"), shares, () => shares.map((share) => shareRow(share, largestAmount(shares))));
   fill(byId("noticed"), noticed, () => noticed.map(({ text, fix }) => build("li", {}, [textOf(text), textOf(fix)].filter(Boolean).join(" "))));
   byId("sources-title").textContent = `Where the facts come from (${sources.length})`;
@@ -2419,6 +2511,31 @@ function showWeekSoFar() {
     build("b", {}, textOf(name)), build("p", { className: "small soft" }, sourceWords(readAt, textOf(problem))))));
   const missing = outdatedSources(list).map(({ name, read_at: readAt }) => `${textOf(name)} (${dateOf(readAt) ? `facts from ${momentDay(readAt)}` : textOf(readAt) ? "not known when it was read" : "never read"})`);
   showText(byId("sources-missing"), missing.length ? `Not read this time: ${missing.join(", ")}.` : "");
+}
+
+/** The week's shares, with what is done in the number that the limits use. */
+function sharesOf({ shares, share_counts: used }) {
+  return listOf(shares).map((share) => (wordOf(SHARE_COUNTS, used) ? { ...share, used, done: share[used] } : share));
+}
+
+const isCountedTwice = (share) => Object.keys(SHARE_COUNTS).some((name) => share[name] !== undefined);
+
+/** Say which number the limits use, and what the reader's own time leaves out. */
+function shareCountWords({ share_counts: used }, shares) {
+  if (!shares.some(isCountedTwice)) return "";
+  const words = wordOf(SHARE_COUNTS, used).toLowerCase();
+  const limits = words ? `The limits, minimum and maximum, use ${words}.` : "Nothing says which of the two numbers the limits use.";
+  return `${limits} Your own time is a low estimate: it only holds what could be read and what you noted, so the true number is probably higher.`;
+}
+
+/** The two numbers of one area, each in a line of its own. */
+function shareCountRows(share) {
+  if (!isCountedTwice(share)) return [];
+  return Object.entries(SHARE_COUNTS).map(([name, words]) => {
+    const points = numberOf(share[name]);
+    const row = `${words}: ${points === null ? "not known" : pointWords(points)}`;
+    return build("p", { className: "small" }, name === share.used ? build("b", {}, `${row} (the limits use this)`) : row);
+  });
 }
 
 /** The sources the list was made without, or from what was read long before it. */
@@ -2450,7 +2567,8 @@ const largestAmount = (shares) => Math.max(1, ...shares.flatMap(({ done, planned
 ]));
 
 /** One area's bar and the same in words. */
-function shareRow({ area, done, planned, least, most, noted }, largest) {
+function shareRow(share, largest) {
+  const { area, done, planned, least, most, noted } = share;
   const [isDone, isPlanned] = [numberOf(done) ?? 0, numberOf(planned) ?? 0];
   const part = (className, style) => Object.assign(build("span", { className }), { style });
   const width = (points) => `${(points / largest) * 100}%`;
@@ -2460,6 +2578,7 @@ function shareRow({ area, done, planned, least, most, noted }, largest) {
       isDone + isPlanned ? part("planned", `width: ${width(isDone + isPlanned)}`) : "",
       isDone ? part("done", `width: ${width(isDone)}`) : "",
       ...marks.map(([name, points]) => part(name, `left: ${width(points)}`))),
+    ...shareCountRows(share),
     build("p", { className: "small" }, shareWords(numberOf(done), numberOf(planned), numberOf(least), numberOf(most))),
     numberOf(noted) ? build("p", { className: "small soft" }, `${rounded(noted)} of the points done ${noted === 1 ? "is" : "are"} noted by you.`) : "");
 }
@@ -2493,6 +2612,21 @@ const pointWords = (points) => counted(rounded(points), "point");
 
 // %% questions
 
+/** The answers a question offers; where it asks what the reader waits for, the page knows them. */
+function optionsOf({ kind, options }) {
+  const given = listOf(options);
+  return given.length || kind !== "waits_for" ? given : WAIT_OPTIONS;
+}
+
+/** What a question is called; one about what the reader waits for names that work itself. */
+function titleOf({ kind, title, links, returns_after: returnsAfter }) {
+  if (textOf(title) || kind !== "waits_for") return textOf(title);
+  const [work] = worksOf(links);
+  const number = textOf(fieldsOf(returnsAfter).pull_request_number);
+  const name = work ? `\u201c${work.title}\u201d` : number && `#${number}`;
+  return name ? `You wait for ${name}. Right?` : "What do you wait for?";
+}
+
 /** One question with its answers. */
 class Question {
   constructor(id) {
@@ -2503,25 +2637,28 @@ class Question {
     this.element = build("li", {}, this.kind, this.title, this.content, this.answers.element);
   }
 
-  show({ kind, title, text, why, proof, options, note_allowed: allowsNote, proposed_day: proposedDay }) {
+  show(question) {
+    const { kind, text, why, proof, links, note_allowed: allowsNote, proposed_day: proposedDay } = question;
+    const event = wordOf(WAIT_EVENTS, fieldsOf(question.returns_after).event);
     showText(this.kind, wordOf(QUESTION_KINDS, kind));
-    showText(this.title, textOf(title) || "A question without a title");
+    showText(this.title, titleOf(question) || "A question without a title");
     const { text: proofText, url } = fieldsOf(proof);
-    fill(this.content, [text, why, proof], () => [
+    fill(this.content, [text, why, proof, links, event], () => [
       textOf(text) && build("p", {}, textOf(text)),
       textOf(proofText) && build("p", {}, build("b", {}, "Proof: "), textOf(proofText)),
       linkTo(url, "See the proof"),
       textOf(why) && build("p", { className: "soft" }, textOf(why)),
+      event && build("p", {}, `It comes back ${event}.`),
+      ...linkList(links),
     ].filter(Boolean));
-    const known = listOf(options);
     const noteOf = ({ key, needs }) => {
       const need = textOf(needs) || wordOf(NEEDS, key);
-      if (need === "day") return neededDay(textOf(proposedDay));
-      return need === "sentence" ? NEEDED_SENTENCE : allowsNote === true ? FREE_NOTE : null;
+      if (Object.hasOwn(NOTES_OF_NEEDS, need)) return NOTES_OF_NEEDS[need](textOf(proposedDay));
+      return allowsNote === true ? FREE_NOTE : null;
     };
     // Without proof the page has no opinion on whether work is finished.
     const mayRecommend = kind !== "finished" || textOf(proofText).trim() !== "";
-    this.answers.show(known.map((option) => ({ value: option.key, words: textOf(option.text), isRecommended: mayRecommend && Boolean(option.recommended), note: noteOf(option) })));
+    this.answers.show(optionsOf(question).map((option) => ({ value: option.key, words: textOf(option.text), isRecommended: mayRecommend && Boolean(option.recommended), note: noteOf(option) })));
   }
 }
 
@@ -2589,7 +2726,7 @@ function showWeeks() {
   const areas = areasOf(amounts);
   fill(byId("week-legend"), areas, () => [...areas.map((area) => legendRow(area, { "data-area": area })), legendRow("How much fits in the week", { class: "holds" })]);
   fill(byId("week-rows"), [amounts, goals, localDay(new Date())], () => weekRows(amounts, goals));
-  fill(byId("week-words"), amounts, () => amounts.map((week) => build("li", {}, weekWords(week))));
+  fill(byId("week-words"), amounts, () => amounts.map((week) => build("li", {}, weekWords(week), ...linkList(week.links))));
   const paces = [...listOf(plan.paces), ...(isPlainObject(plan.paceOfAllAreas) ? [{ ...plan.paceOfAllAreas, area: "All areas together" }] : [])];
   byId("paces").hidden = !paces.length;
   fill(byId("pace-entries"), paces, () => paces.map((pace) => build("li", {}, paceWords(pace))));
@@ -2600,14 +2737,14 @@ function showWeeks() {
 const legendRow = (words, attributes) => build("li", {}, build("i", { attributes }), words);
 
 /** A week with its areas in their fixed order, those without points left out. */
-function weekAmounts({ monday, capacity, areas }) {
+function weekAmounts({ monday, capacity, areas, links }) {
   const points = new Map();
   for (const entry of listOf(areas)) {
     const area = areaWords(entry.area) || "No area";
     if (numberOf(entry.points) > 0) points.set(area, (points.get(area) ?? 0) + entry.points);
   }
   const ordered = [...points].sort(([first], [second]) => placeOf(first) - placeOf(second) || first.localeCompare(second));
-  return { monday, holds: numberOf(capacity), areas: ordered, total: rounded(ordered.reduce((sum, [, each]) => sum + each, 0)) };
+  return { monday, links, holds: numberOf(capacity), areas: ordered, total: rounded(ordered.reduce((sum, [, each]) => sum + each, 0)) };
 }
 
 const placeOf = (area) => (AREA_ORDER.includes(area) ? AREA_ORDER.indexOf(area) : AREA_ORDER.length);
@@ -2675,14 +2812,14 @@ function goalDayRow({ day, className, words }, week) {
   return build("li", { className: `goal-day ${className}` }, build("i", { attributes: { "aria-hidden": "true" } }), build("span", {}, `${isLater ? "Later: " : ""}${words}`));
 }
 
-function goalRow({ title, area, deadline, startBy, openPoints, readyPoints, fits, fitsAsPlanned, note }) {
+function goalRow({ title, area, deadline, startBy, openPoints, readyPoints, fits, fitsAsPlanned, note, links }) {
   const facts = [areaWords(area), textOf(deadline) && `due ${shortDay(deadline)}`, wordOf(FITS, fits) || PACE_NOT_KNOWN];
   const planned = wordOf(FITS, fitsAsPlanned) && `${wordOf(FITS, fits) ? `At the pace of your last weeks there is ${FITS[fits]}` : "The pace of your last weeks is not known"}; at your planned pace there is ${FITS[fitsAsPlanned]}.`;
   const start = textOf(startBy) ? `Start by ${shortDay(startBy)}.` : "The last day to start is not known.";
   const ready = numberOf(readyPoints) === null ? "" : `, ${rounded(readyPoints)} of them ${readyPoints === 1 ? "is" : "are"} ready to start`;
   const open = numberOf(openPoints) === null ? "How much is open is not known." : `${pointWords(openPoints)} ${openPoints === 1 ? "is" : "are"} open${ready}.`;
   return build("li", {}, build("h3", {}, textOf(title)), build("p", { className: "facts" }, facts.filter(Boolean).join(" · ")),
-    build("p", {}, `${start} ${open}`), planned ? build("p", {}, planned) : "", textOf(note) ? build("p", { className: "soft" }, textOf(note)) : "");
+    build("p", {}, `${start} ${open}`), planned ? build("p", {}, planned) : "", textOf(note) ? build("p", { className: "soft" }, textOf(note)) : "", ...linkList(links));
 }
 
 // %% what the reader needed so far
@@ -2700,12 +2837,12 @@ function needCountRow({ title, source, days, stopped, helped, namedSolution, fir
   const span = [...new Set([firstAt, lastAt].filter(textOf).map(momentDay))].join(" to ");
   const helpedWords = helped > 0 ? ` and would have helped ${counted(helped, "time")}` : "";
   const stoppedWords = stopped > 0 ? `It stopped your work ${counted(stopped, "time")}` : "It never stopped your work";
-  const works = listOf(openWork).filter(({ title: name }) => textOf(name));
+  const works = linkList(openWork);
   return build("li", {}, wordOf(NEED_SOURCES, source) ? build("p", { className: "facts card-kind" }, NEED_SOURCES[source]) : "", build("h3", {}, textOf(title)),
     build("p", {}, `Met on ${counted(numberOf(days) ?? 0, "day")}${span ? `, ${span}` : ""}. ${stoppedWords}${helpedWords}.`),
     textOf(wordsShown) ? build("p", { className: "soft" }, `You wrote: \u201c${textOf(wordsShown)}\u201d`) : "",
     namedSolution > 0 ? build("p", { className: "soft" }, `You had a solution in mind ${counted(namedSolution, "time")}.`) : "",
-    works.length ? build("p", {}, "Open work about it: ", ...works.flatMap(({ title: name, url }, index) => [index ? ", " : "", linkTo(url, textOf(name)) || textOf(name)])) : build("p", { className: "soft" }, "No open work is about it."));
+    works.length ? build("p", {}, "Open work about it:") : build("p", { className: "soft" }, "No open work is about it."), ...works);
 }
 
 // %% the finding of the week
@@ -2765,7 +2902,7 @@ function showFindings() {
 /** One value the list is made with, and the reader's choice of it. */
 class Setting {
   constructor(id) {
-    this.title = build("h3", { id: `setting-${nextFieldNumber++}` });
+    this.title = build("h3", { id: `setting-${nextFieldNumber++}`, tabIndex: -1 });
     this.text = build("p");
     this.state = build("p", { className: "soft" });
     this.answers = new PickedOption({ collection: "setting_answers", id, fieldName: "value", describedBy: this.title.id });
@@ -2922,7 +3059,7 @@ function start(carried) {
   hasStarted = true;
   saved.restore(unsent.restore(carried));
   for (const [key, field] of NEED_FIELDS) unsent.follow(key, field);
-  for (const key of ["preference-text", "preference-area", "preference-until"]) unsent.follow(key, byId(key));
+  for (const key of PREFERENCE_FIELDS) unsent.follow(key, byId(key));
   showNeedForm();
   window.claude?.hot?.snapshot?.(() => unsent.state());
   saved.connect();
@@ -2930,6 +3067,7 @@ function start(carried) {
 }
 
 byId("preference-direction").append(preferenceDirection.element);
+byId("preference-end").append(preferenceEnd.element);
 byId("need-form").addEventListener("submit", saveNeed);
 byId("need-problem").addEventListener("input", () => { byId("need-hint").hidden = true; });
 byId("need-has-solution").addEventListener("change", (event) => {
