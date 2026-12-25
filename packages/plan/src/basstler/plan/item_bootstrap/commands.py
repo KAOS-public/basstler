@@ -28,6 +28,11 @@ from basstler.plan.model_alias import ModelAlias
 from basstler.plan.work_classification import WorkKind
 from basstler.text_file import TextFile
 
+BYTE_ORDER_MARK = "\ufeff"
+"""
+What some editors write at the start of a UTF-8 file, before its text.
+"""
+
 # %% commands
 
 
@@ -264,7 +269,8 @@ class UpdateCommand(BootstrapCommand):
             values_by_key[ManifestKey.NOTES] = TextFile(path=arguments.notes).read()
         if arguments.blockers:
             blocker_texts = [
-                TextFile(path=blocker).read().strip() for blocker in arguments.blockers
+                TextFile(path=blocker).read().removeprefix(BYTE_ORDER_MARK).strip()
+                for blocker in arguments.blockers
             ]
             values_by_key[ManifestKey.BLOCKERS] = [
                 text for text in blocker_texts if text
