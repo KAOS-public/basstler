@@ -9,7 +9,7 @@ allowed-tools: Bash, Read, Grep, Glob, Edit, Write, AskUserQuestion, Skill, Ente
 Run commands as [`running-commands.md`](../running-commands.md) says, with
 `${CLAUDE_PLUGIN_ROOT}` as the `${BASSTLER_PLUGIN_ROOT}` it and every linked document name.
 
-Plan-agnostic: never hardcode a plan id, item or branch. Step 1 creates nothing.
+Never hardcode a plan id, item or branch. Step 1 creates nothing.
 
 ## 1. Gather
 
@@ -34,13 +34,13 @@ Follow [`execution-modes.md`](../plan-item-mode/execution-modes.md) with
 ## 3. Draft the plan
 
 Check the unit of work with [`scope-decision.md`](../add-plan-item/scope-decision.md):
-propose folding if nothing substantial remains once overlapping edits are removed;
+propose folding if nothing substantial remains without the overlapping edits;
 otherwise name the overlapping files. Then plan what changes, in which files and order,
 and how each part is verified (tests first). Cite each part's source (the item's notes,
 a merged pull request, a standing rule) and flag any dependency not ready, any conflict
 between the notes and what landed, and anything still open.
 
-Read `plan-create/plan-schema.md` only when the plan changes the plan's structure.
+Read `plan-create/plan-schema.md` only to change the plan's structure.
 
 In `plan` mode present it with `ExitPlanMode` and stop. In `auto` mode it is settled;
 the flags go into the pull request description. No git or code in this step.
