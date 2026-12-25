@@ -1,0 +1,31 @@
+{"scenario": "check and titles of a good text; text without recipes; blanks at line ends and after marks do not count", "since": 1, "rule": 1, "passed": true}
+{"scenario": "line numbers count empty lines; mark alone is missing text also before the first title; ingredient or step before the first title", "since": 1, "rule": 1, "passed": true}
+{"scenario": "line without a mark is unknown; titles reports only the first wrong line", "since": 1, "rule": 1, "passed": true}
+{"scenario": "check stops at the first wrong line", "since": 1, "rule": 1, "passed": true}
+{"scenario": "show prints tidily; show puts ingredients before steps and an empty line between recipes; show without recipes", "since": 2, "rule": 2, "passed": true}
+{"scenario": "bad amounts", "since": 2, "rule": 2, "passed": true}
+{"scenario": "missing name comes before bad amount", "since": 2, "rule": 2, "passed": true}
+{"scenario": "show reports wrong lines as in requirement 1", "since": 2, "rule": 1, "passed": true}
+{"scenario": "usage messages; wrong call is reported before wrong text; show with an error prints nothing of its result", "since": 3, "rule": 3, "passed": false, "first_wrong": {"command": {"args": [], "stdin": ""}, "expected": {"code": 2, "out": "usage: missing command"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "commands are written exactly", "since": 3, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["Check"], "stdin": ""}, "expected": {"code": 2, "out": "usage: unknown command Check"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "printing amounts; halves are rounded upwards exactly; tiny amounts are printed as 0.01", "since": 4, "rule": 4, "passed": true}
+{"scenario": "mixed numbers; wrong decimals; large amounts stay exact", "since": 4, "rule": 4, "passed": true}
+{"scenario": "wrong fractions", "since": 4, "rule": 4, "passed": true}
+{"scenario": "duplicate titles; names are printed with single spaces; same ingredient several times in a recipe", "since": 5, "rule": 5, "passed": true}
+{"scenario": "steps are not names", "since": 5, "rule": 5, "passed": true}
+{"scenario": "names gathers and sorts; names compares in small letters by Unicode number; names without ingredients", "since": 6, "rule": 6, "passed": true}
+{"scenario": "names spells as at the first place", "since": 6, "rule": 5, "passed": true}
+{"scenario": "names follows the error rules", "since": 6, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["names", "x"], "stdin": "water\n"}, "expected": {"code": 2, "out": "usage: too many arguments"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "buy example before grams and kilograms are joined; buy keeps g and kg apart", "since": 7, "rule": 7, "passed": true}
+{"scenario": "buy adds amounts with the same unit; buy leaves out the bare name if there is an amount; buy spells all lines as at the first place", "since": 7, "rule": 7, "passed": true}
+{"scenario": "buy adds exactly and rounds only the sum", "since": 7, "rule": 4, "passed": true}
+{"scenario": "buy sorts by name, then no unit first, then units", "since": 7, "rule": 6, "passed": true}
+{"scenario": "buy of nothing", "since": 7, "rule": 6, "passed": true}
+{"scenario": "buy treats equal names as one", "since": 7, "rule": 5, "passed": true}
+{"scenario": "buy takes no arguments", "since": 7, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["buy", "x"], "stdin": "water\n"}, "expected": {"code": 2, "out": "usage: too many arguments"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "buy reports a wrong text", "since": 7, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["buy", "x", "y"], "stdin": "water\n"}, "expected": {"code": 2, "out": "usage: too many arguments"}, "found": {"code": 2, "out": ""}}}
+{"scenario": "show prints serves below the title; bad values of serves", "since": 8, "rule": 8, "passed": true}
+{"scenario": "messages for a serves line in order; keys are written exactly", "since": 8, "rule": 8, "passed": true}
+{"scenario": "time is not yet a key", "since": 8, "rule": 8, "passed": true}
+{"scenario": "home mark is not yet known", "since": 1, "rule": 1, "passed": true}
+{"scenario": "braces are not yet special", "since": 2, "rule": 2, "passed": true}
