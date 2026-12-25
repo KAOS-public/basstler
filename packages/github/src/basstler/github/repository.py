@@ -455,6 +455,14 @@ class Repository(GitRepository):
         """
         return f"{self.pull_request_path(number=number)}/reviews"
 
+    def review_threads_path(self, *, number: int) -> str:
+        """
+        :param number: The pull request's number.
+        :return: The REST path listing that pull request's review threads with their
+            resolved state, which only the proxy of a Claude Code session answers.
+        """
+        return f"{self.pull_request_path(number=number)}/ccr/review_threads"
+
     def pull_request_commits_path(self, *, number: int) -> str:
         """
         :param number: The pull request's number.

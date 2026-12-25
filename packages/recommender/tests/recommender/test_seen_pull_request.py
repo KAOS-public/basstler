@@ -51,7 +51,11 @@ def seen(**fields: Any) -> SeenPullRequest:
         ({"state": RestPullRequestState.CLOSED}, "closed without a merge"),
         (
             {"open_thread_count": 7},
-            "open, 7 conversations of its review not resolved, checks not read",
+            "open, 7 open conversations, checks not read",
+        ),
+        (
+            {"open_thread_count": None},
+            "open, its open conversations could not be read, checks not read",
         ),
     ],
 )

@@ -309,7 +309,7 @@ class UpstreamRestRoute(HasRepository):
         :param number: The pull request's number.
         :return: Its review threads.
         """
-        return f"{self.pull_request(number=number)}/ccr/review_threads"
+        return self.repository.review_threads_path(number=number)
 
     def check_runs(self, *, sha: str) -> str:
         """

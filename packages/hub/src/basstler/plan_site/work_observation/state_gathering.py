@@ -773,7 +773,7 @@ class StateGathering:
 
     def _sent_reviews(self) -> Iterator[SentReview]:
         """
-        :return: What the owner typed on pull requests lately, once a pull request and
+        :return: What the owner sent on pull requests lately, once a pull request and
             day; a review without a comment on a line is not seen.
         """
         if self._owner_account is None:
@@ -786,7 +786,7 @@ class StateGathering:
             )
             for number, day in sorted(
                 {
-                    (comment.pull_request_number, comment.created_at.date())
+                    (comment.pull_request_number, comment.sent_at.date())
                     for comment in comments
                     if comment.author is not None
                     and comment.author.is_same_account(other=self._owner_account)
@@ -1060,7 +1060,7 @@ class StateGathering:
                 else 0
             ),
             open_thread_count=(
-                (record.unresolved_review_thread_count or 0) if record.is_open else 0
+                record.unresolved_review_thread_count if record.is_open else 0
             ),
             merge_credit=self._merge_credit_of(reference=reference, record=record),
         )

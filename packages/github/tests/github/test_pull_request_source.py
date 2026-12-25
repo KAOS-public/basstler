@@ -180,6 +180,49 @@ def test_github_source_lists_the_comments_posted_since_a_moment():
     assert comment.created_at > moment
 
 
+def test_a_comment_is_dated_by_the_day_its_review_was_sent():
+    """
+    A review may be written for weeks before anybody but its author can read it.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    number = OPEN_PULL_REQUEST.number
+    moment = datetime(2030, 1, 15, tzinfo=UTC)
+    sent_at = datetime(2030, 1, 20, 10, tzinfo=UTC)
+    comment = {
+        "user": {"login": "someone"},
+        "body": "Why?",
+        "created_at": "2030-01-02T10:00:00Z",
+        "pull_request_url": (
+            f"https://api.github.com/{repository.pull_request_path(number=number)}"
+        ),
+        "pull_request_review_id": 5,
+    }
+    review = {
+        "id": 5,
+        "user": {"login": "someone"},
+        "state": "COMMENTED",
+        "body": "",
+        "commit_id": None,
+        "submitted_at": sent_at.isoformat(),
+    }
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(repository),
+            pages={
+                listing_path(repository): [[]],
+                f"/{repository.written_review_comments_path(moment=moment)}": [
+                    [comment]
+                ],
+                f"/{repository.pull_request_reviews_path(number=number)}": [[review]],
+            },
+        )
+    )
+
+    [read] = source.review_comments_since(repository=repository, moment=moment)
+
+    assert read.sent_at == sent_at
+
+
 # %% merged pull requests
 
 
@@ -741,6 +784,35 @@ def test_github_source_leaves_review_threads_unread_when_their_listing_is_refuse
     assert record.unresolved_review_thread_count is None
     assert record.review_count is None
     assert str(OPEN_PULL_REQUEST.repository) in caplog.text
+
+
+def test_github_source_reads_the_threads_of_one_pull_request_when_their_listing_is_refused():
+    """
+    A session's proxy refuses the listing and answers each pull request on its own.
+    """
+    source = a_source_reading_review_threads(
+        OPEN_PULL_REQUEST, [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_REFUSED]
+    )
+    repository, number = OPEN_PULL_REQUEST.repository, OPEN_PULL_REQUEST.number
+    is_resolved_by_thread = [False, True, False]
+    source.client.responses = {
+        **source.client.responses,
+        f"/{repository.review_threads_path(number=number)}": [
+            {
+                "resolved": is_resolved,
+                "outdated": False,
+                "path": "shelf.py",
+                "line": 3,
+                "comment_ids": [1, 2],
+            }
+            for is_resolved in is_resolved_by_thread
+        ],
+    }
+
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
+
+    assert record.unresolved_review_thread_count == is_resolved_by_thread.count(False)
+    assert record.review_count is None
 
 
 def test_github_source_reading_no_review_threads_sends_no_listing():

@@ -149,7 +149,7 @@ class RecordedPullRequestSource(PullRequestSource):
         return tuple(
             comment
             for comment in self.review_comments.get(repository, ())
-            if comment.created_at >= moment
+            if comment.sent_at >= moment
         )
 
     def waiting_for(

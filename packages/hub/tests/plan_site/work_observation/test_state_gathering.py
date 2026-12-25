@@ -1216,6 +1216,9 @@ def test_a_review_the_owner_sent_is_seen_once_a_pull_request_and_day(
         comment_on(number=8, account=COLLEAGUE),
         comment_on(number=9, body="Important: this is wrong"),
         comment_on(number=10, days_ago=30),
+        replace(
+            comment_on(number=7, days_ago=30), submitted_at=LOOK - timedelta(days=1)
+        ),
     )
 
     assert reviewing_world.look().sent_reviews == (

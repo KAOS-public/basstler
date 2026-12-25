@@ -313,6 +313,26 @@ class WrittenReviewComment(RestResponse, ValidatedJSONModel):
     The comment it answers, ``None`` when it begins a thread.
     """
 
+    review_identifier: Annotated[int | None, Field(alias="pull_request_review_id")] = (
+        None
+    )
+    """
+    The review it is part of, ``None`` when it names none.
+    """
+
+    submitted_at: datetime | None = None
+    """
+    When its review was sent, ``None`` while no review of it was read.
+    """
+
+    @property
+    def sent_at(self) -> datetime:
+        """
+        When others could first read it, which for one written into a review is the
+        moment that was sent.
+        """
+        return self.submitted_at or self.created_at
+
     @property
     def pull_request_number(self) -> int:
         """

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from http import HTTPStatus
 from typing import Any
@@ -58,6 +58,7 @@ from basstler.github.rest_models import (
     RestPullRequestCommit,
     RestPullRequestFile,
     RestReview,
+    RestReviewThread,
     WrittenReviewComment,
 )
 from basstler.github.states import RestPullRequestState, ReviewState
@@ -121,7 +122,7 @@ class PullRequestSource(ABC):
         """
         :param repository: A repository that can be read.
         :param moment: A moment.
-        :return: Each comment on lines of its pull requests posted from then on, none
+        :return: Each comment on lines of its pull requests sent from then on, none
             unless the source lists them.
         """
         return ()
@@ -531,13 +532,59 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         if self.read_failure_of(repository=repository) is not None:
             return ()
-        comments = (
+        changed = [
             WrittenReviewComment.from_json(data=entry)
             for entry in self.client.get_entries(
                 path=f"/{repository.written_review_comments_path(moment=moment)}"
             )
+        ]
+        submissions = {
+            number: self.submission_by_review(repository=repository, number=number)
+            for number in sorted(
+                {
+                    comment.pull_request_number
+                    for comment in changed
+                    if comment.review_identifier is not None
+                }
+            )
+        }
+        dated = (
+            replace(
+                comment,
+                submitted_at=submissions.get(comment.pull_request_number, {}).get(
+                    comment.review_identifier
+                ),
+            )
+            for comment in changed
         )
-        return tuple(comment for comment in comments if comment.created_at >= moment)
+        return tuple(comment for comment in dated if comment.sent_at >= moment)
+
+    def submission_by_review(
+        self, *, repository: Repository, number: int
+    ) -> dict[int | None, datetime]:
+        """
+        :param repository: A repository that can be read.
+        :param number: The number of one of its pull requests.
+        :return: When each of its reviews was sent, by the review's identifier.
+        """
+        return {
+            review.identifier: datetime.fromisoformat(review.submitted_at)
+            for review in self.reviews_of(repository=repository, number=number)
+            if review.submitted_at is not None
+        }
+
+    def reviews_of(self, *, repository: Repository, number: int) -> list[RestReview]:
+        """
+        :param repository: A repository that can be read.
+        :param number: The number of one of its pull requests.
+        :return: Its reviews, oldest first, with the reading account's unsent one.
+        """
+        return [
+            RestReview.from_json(data=entry)
+            for entry in self.client.get_entries(
+                path=f"/{repository.pull_request_reviews_path(number=number)}"
+            )
+        ]
 
     def unsent_comment_count(self, *, reference: PullRequestReference) -> int:
         """
@@ -545,12 +592,6 @@ class GitHubPullRequestSource(PullRequestSource):
         alone.
         """
         repository, number = reference.repository, reference.number
-        reviews = [
-            RestReview.from_json(data=entry)
-            for entry in self.client.get_entries(
-                path=f"/{repository.pull_request_reviews_path(number=number)}"
-            )
-        ]
         return sum(
             bool(review.body)
             + len(
@@ -558,7 +599,7 @@ class GitHubPullRequestSource(PullRequestSource):
                     path=f"/{repository.review_comments_path(number=number, review_identifier=review.identifier)}"
                 )
             )
-            for review in reviews
+            for review in self.reviews_of(repository=repository, number=number)
             if review.state is ReviewState.PENDING
         )
 
@@ -637,7 +678,8 @@ class GitHubPullRequestSource(PullRequestSource):
     ) -> None:
         """
         Fill in how many reviews an open pull request has and how many of its review
-        threads are unresolved; both stay unread when GitHub refused to list them.
+        threads are unresolved; when GitHub refused to list them, the threads are read
+        of this pull request alone and the reviews stay unread.
 
         :param record: The pull request's record.
         :param reference: The pull request, of a repository that can be read.
@@ -649,11 +691,31 @@ class GitHubPullRequestSource(PullRequestSource):
             )
         review_state = self.review_states[repository].get(reference)
         if review_state is None:
+            record.unresolved_review_thread_count = self.unresolved_thread_count(
+                reference=reference
+            )
             return
         record.review_count = review_state.review_count
         record.unresolved_review_thread_count = (
             review_state.thread_page.unresolved_count
         )
+
+    def unresolved_thread_count(self, *, reference: PullRequestReference) -> int | None:
+        """
+        :param reference: A pull request of a repository that can be read.
+        :return: How many of its review threads are unresolved, ``None`` when its
+            threads cannot be read, which is reported.
+        """
+        path = reference.repository.review_threads_path(number=reference.number)
+        answer = self.client.attempt_get(path=f"/{path}")
+        if answer.failure is not None:
+            logger.warning(
+                f"cannot read the review threads of {reference}: "
+                f"{answer.failure.error_message()}"
+            )
+            return None
+        threads = [RestReviewThread.from_json(data=entry) for entry in answer.body]
+        return sum(not thread.is_resolved for thread in threads)
 
     def list_review_states_of(
         self, *, repository: Repository

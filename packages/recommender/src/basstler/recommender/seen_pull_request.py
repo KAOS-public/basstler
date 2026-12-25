@@ -160,9 +160,12 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
     these on GitHub.
     """
 
-    open_thread_count: Annotated[int, Field(exclude_if=lambda given: not given)] = 0
+    open_thread_count: Annotated[
+        int | None, Field(exclude_if=lambda given: given == 0)
+    ] = 0
     """
-    How many conversations of its reviews were read as not resolved.
+    How many conversations of its reviews are not resolved, ``None`` when they could not
+    be read.
     """
 
     merge_credit: Annotated[MergeCredit | None, UNSET_LEFT_OUT] = None
@@ -199,7 +202,7 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
         Whether comments everyone can read wait for an answer, and the owner began no
         further ones.
         """
-        return self.open_thread_count > 0 and self.unsent_comment_count == 0
+        return bool(self.open_thread_count) and self.unsent_comment_count == 0
 
     @property
     def needed_task_kind(self) -> TaskKind:
@@ -294,9 +297,10 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
         words = ["open, a draft" if self.is_draft else "open"]
         if self.unsent_comment_count > 0:
             words.append(f"{self._unsent_comments_text} of yours not sent yet")
-        if self.open_thread_count > 0:
-            threads = CountedNoun(count=self.open_thread_count, singular="conversation")
-            words.append(f"{threads.text} of its review not resolved")
+        if self.open_thread_count is None:
+            words.append("its open conversations could not be read")
+        elif self.open_thread_count > 0:
+            words.append(self._open_conversations_text)
         words.append(CHECK_WORDS[self.checks])
         if self.conflicts_with_base:
             words.append("conflicts with its base")
