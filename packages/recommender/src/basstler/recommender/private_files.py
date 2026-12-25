@@ -9,6 +9,12 @@ from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from pathlib import Path
 
+from basstler.recommender.commitments import (
+    Commitment,
+    Commitments,
+    Verdict,
+    Verdicts,
+)
 from basstler.recommender.owner_settings import OwnerSetting, OwnerSettings
 from basstler.recommender.page_answers import (
     FindingAnswer,
@@ -161,6 +167,16 @@ class AnsweredFiles:
     The chosen settings.
     """
 
+    commitments: Commitments
+    """
+    The results wanted by a day.
+    """
+
+    verdicts: Verdicts
+    """
+    What was learned from closed work.
+    """
+
     @classmethod
     def read_from(cls, *, folder: Path) -> AnsweredFiles:
         """
@@ -177,6 +193,8 @@ class AnsweredFiles:
             snoozed=SnoozedWorks.read_from(folder=folder),
             page_answers=PageAnswers.read_from(folder=folder),
             settings=OwnerSettings.read_from(folder=folder),
+            commitments=Commitments.read_from(folder=folder),
+            verdicts=Verdicts.read_from(folder=folder),
         )
 
     @property
@@ -193,6 +211,8 @@ class AnsweredFiles:
             self.snoozed,
             self.page_answers,
             self.settings,
+            self.commitments,
+            self.verdicts,
         )
 
     def write_changed(self, *, folder: Path, earlier: AnsweredFiles) -> tuple[str, ...]:
@@ -231,6 +251,8 @@ class AnsweredFiles:
             *self.page_answers.places,
             *self.page_answers.questions,
             *self.page_answers.findings,
+            *self.commitments.works,
+            *self.verdicts.works,
         )
         return frozenset(
             record.page_answer for record in records if record.page_answer is not None
@@ -280,6 +302,20 @@ class AnsweredFiles:
                 ),
             ),
             settings=settings,
+            commitments=Commitments(
+                works=Commitment.last_words_among(
+                    words=answered.brought_into(
+                        records=self.commitments.works, kind=Commitment
+                    )
+                )
+            ),
+            verdicts=Verdicts(
+                works=Verdict.last_words_among(
+                    words=answered.brought_into(
+                        records=self.verdicts.works, kind=Verdict
+                    )
+                )
+            ),
         )
 
     def _problems_with(self, *, answered: AnsweredRecords) -> Problems:

@@ -168,6 +168,11 @@ class AssessedTask(Role[JudgedTask]):
     The sign that it is over, ``None`` without one the owner did not contradict.
     """
 
+    confirmed_day: date | None = None
+    """
+    A day its plan names that the owner said is real, ``None`` without one.
+    """
+
     phd_reasons: tuple[PhdReason, ...] = ()
     """
     Why the task counts for the PhD, none when it does not.
@@ -197,12 +202,16 @@ class AssessedTask(Role[JudgedTask]):
     def own_deadline(self) -> date | None:
         """
         The last day the task itself is of use, as corrected, or the day the owner wants
-        its result by when that is first.
+        its result or a problem it solves done by, or said is a real one, when that is
+        first.
         """
-        deadline = self.correction.deadline or self.associated_object.deadline
-        if self.commitment is None:
-            return deadline
-        return min(self.commitment.day, deadline or self.commitment.day)
+        days = (
+            self.correction.deadline or self.associated_object.deadline,
+            None if self.commitment is None else self.commitment.day,
+            self.confirmed_day,
+            *(problem.ready_by for problem in self.solved_problems),
+        )
+        return min((day for day in days if day is not None), default=None)
 
     @property
     def frees_dated_work_first(self) -> bool:
@@ -538,6 +547,7 @@ class OwnerKnowledge:
         """
         if not folder.is_dir():
             raise PrivateFolderMissing(folder=folder)
+        page_answers = PageAnswers.read_from(folder=folder)
         return cls(
             problems=Problems.read_from(folder=folder),
             benefits=BenefitJudgements.read_from(folder=folder),
@@ -547,10 +557,10 @@ class OwnerKnowledge:
             issues=DescribedIssues.read_from(folder=folder),
             extra_work=ExtraWorks.read_from(folder=folder),
             snoozed=SnoozedWorks.read_from(folder=folder),
-            page_answers=PageAnswers.read_from(folder=folder),
+            page_answers=page_answers,
             settings=OwnerSettings.read_from(folder=folder),
             observations=Observations.read_from(folder=folder),
-            goals=Goals.read_from(folder=folder),
+            goals=Goals.read_from(folder=folder).decided_by(answers=page_answers),
             commitments=Commitments.read_from(folder=folder),
             verdicts=Verdicts.read_from(folder=folder),
             phd_problem=PhdProblem.read_from(folder=folder),
@@ -576,6 +586,7 @@ class OwnerKnowledge:
             commitments=self.commitments,
             observations=self.observations,
             corrections=self.corrections,
+            page_answers=self.page_answers,
         )
 
     def refuse_names_undeclared_in(self, *, policy: PriorityPolicy) -> None:
@@ -933,6 +944,7 @@ class OwnerKnowledge:
         days = (
             None if correction is None else correction.deadline,
             None if commitment is None else commitment.day,
+            self.page_answers.confirmed_day_of(work_name=work_name),
         )
         return min((day for day in days if day is not None), default=None)
 
@@ -1016,6 +1028,7 @@ class OwnerKnowledge:
                 label=next(iter(task.focus_area_names), None),
                 work_name=work_name,
             ),
+            confirmed_day=self.page_answers.confirmed_day_of(work_name=work_name),
             phd_reasons=area_scope.phd_reasons_by_work_name.get(work_name, ()),
             benefits=benefits,
             solved_problems=tuple(

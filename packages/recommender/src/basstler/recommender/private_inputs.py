@@ -234,6 +234,11 @@ class ProblemOccurrence(HasPageAnswer):
     The area they were working for, ``None`` when nothing says.
     """
 
+    ready_by: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
+    """
+    The day they need it solved by, ``None`` when they gave none.
+    """
+
     @property
     def really_blocked(self) -> bool:
         """
@@ -296,6 +301,20 @@ class Problem(NamedPolicyEntry):
                 ),
                 key=lambda occurrence: occurrence.day,
             )
+        )
+
+    @property
+    def ready_by(self) -> date | None:
+        """
+        The first day the owner needs it solved by, ``None`` when they gave none.
+        """
+        return min(
+            (
+                occurrence.ready_by
+                for occurrence in self.real_occurrences
+                if occurrence.ready_by is not None
+            ),
+            default=None,
         )
 
     def days_met(self, *, strength: NeedStrength | None = None) -> tuple[date, ...]:

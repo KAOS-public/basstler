@@ -5,14 +5,16 @@ verdict that closes them.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date
 from functools import cached_property
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import AfterValidator, AwareDatetime, ConfigDict
 
 from basstler.recommender.goals import WorkResult
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.page_document import HasPageAnswer
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT, NamedPolicyEntry
 from basstler.recommender.private_inputs import (
     CalendarDayText,
@@ -23,7 +25,7 @@ from basstler.recommender.private_inputs import (
 # %% a result by a day
 
 
-class OwnerWord(NamedPolicyEntry, HasWorkReference):
+class OwnerWord(NamedPolicyEntry, HasWorkReference, HasPageAnswer):
     """
     What the owner settled about one piece of work, the last word on it alone.
     """
@@ -36,6 +38,19 @@ class OwnerWord(NamedPolicyEntry, HasWorkReference):
     @property
     def distinguishing_name(self) -> str:
         return self.work_name
+
+    @classmethod
+    def last_words_among(cls, *, words: Iterable[Self]) -> tuple[Self, ...]:
+        """
+        :param words: What the owner settled, about a piece of work once or more.
+        :return: The latest about each.
+        """
+        latest: dict[str, Self] = {}
+        for word in words:
+            earlier = latest.get(word.work_name)
+            if earlier is None or earlier.given_at <= word.given_at:
+                latest[word.work_name] = word
+        return tuple(latest.values())
 
 
 class Commitment(OwnerWord):

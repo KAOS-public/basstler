@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
 
+from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.benefit_order import BenefitOrder
 from basstler.recommender.goals import GoalState
@@ -135,7 +136,7 @@ class OwnerQuestions:
         """
         :param title_by_name: The title of each open piece of work.
         :return: Whether each day to come that a sentence of theirs names is real, none
-            for work the owner gave a day.
+            the owner answered and none for work they gave a day.
         """
         for work_name, title in title_by_name.items():
             observed = self.knowledge.observations.work_by_name.get(work_name)
@@ -147,7 +148,12 @@ class OwnerQuestions:
             ):
                 continue
             for named in observed.dates:
-                if named.day < self.benefit_order.day:
+                if (
+                    named.day < self.benefit_order.day
+                    or self.knowledge.page_answers.has_answer_about_day(
+                        work_name=work_name, about_day=named.day
+                    )
+                ):
                     continue
                 yield OwnerQuestion(
                     kind=QuestionKind.REAL_DATE,
@@ -160,9 +166,15 @@ class OwnerQuestions:
 
     def _about_begun_piece(self) -> Iterator[OwnerQuestion]:
         """
-        :return: Whether the begun piece that helps most of those not listed is finished
-            or closed, none without one.
+        :return: Whether the piece that helps most of those put off again and again is
+            finished or closed, else of those begun and not listed; none without one.
         """
+        put_off = [
+            task
+            for task in self.tasks
+            if task.absence_reason is AbsenceReason.ASKED_ABOUT
+            and not task.is_never_listed
+        ]
         begun = [
             task
             for task in self.tasks
@@ -171,7 +183,7 @@ class OwnerQuestions:
             and task.is_known_useful
             and task.work_name not in self.listed_names
         ]
-        for task in self.benefit_order.arrange(tasks=begun)[:1]:
+        for task in self.benefit_order.arrange(tasks=put_off or begun)[:1]:
             yield OwnerQuestion(
                 kind=QuestionKind.FINISH_OR_CLOSE,
                 title=task.plain_title,

@@ -18,6 +18,7 @@ from basstler.recommender.observations import (
     Observations,
     ObservedEnd,
 )
+from basstler.recommender.page_answers import EndingOption, PageAnswers
 from basstler.recommender.private_inputs import Corrections
 
 # %% the states
@@ -75,6 +76,11 @@ class WorkAims:
     What the owner corrects of it.
     """
 
+    page_answers: PageAnswers = PageAnswers()
+    """
+    What they answered on the page.
+    """
+
     @cached_property
     def goals_by_work_name(self) -> dict[str, tuple[Goal, ...]]:
         """
@@ -120,9 +126,24 @@ class WorkAims:
         ):
             return WorkState.AIMED
         observed = self.observations.work_by_name.get(work_name)
+        if self._is_put_back(work_name=work_name):
+            return WorkState.IDEA
         if is_begun or (observed is not None and observed.is_started):
             return WorkState.HALF_FINISHED
         return WorkState.IDEA
+
+    def _is_put_back(self, *, work_name: str) -> bool:
+        """
+        :param work_name: A piece of work.
+        :return: Whether the owner last said that it is an idea again, and nobody changed
+            it on a later day.
+        """
+        ending = self.page_answers.last_ending_of(work_name=work_name)
+        if ending is None or ending.option != EndingOption.LATER:
+            return False
+        observed = self.observations.work_by_name.get(work_name)
+        last_change = None if observed is None else observed.last_real_change
+        return last_change is None or last_change <= ending.answered_at.date()
 
     def end_of(self, *, work_name: str) -> ObservedEnd | None:
         """

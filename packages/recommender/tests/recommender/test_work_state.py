@@ -28,7 +28,21 @@ from basstler.recommender.observations import (
     ObservedEnd,
     ObservedWork,
 )
+from basstler.recommender.page_answers import (
+    EndingOption,
+    PageAnswers,
+    QuestionAnswer,
+    QuestionKind,
+    RealDateOption,
+)
+from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.private_inputs import (
+    BenefitJudgements,
+    NeedStrength,
+    OccurrenceOrigin,
+    Problem,
+    ProblemOccurrence,
+    Problems,
     Correction,
     Corrections,
     EvidenceBasis,
@@ -41,6 +55,7 @@ from basstler_testing.manifest_builders import manifest_item
 
 from .ranked_work_builders import (
     PULL_REQUEST_NUMBER,
+    benefit,
     daily_list_policy,
     item_reference,
     open_tasks,
@@ -376,3 +391,109 @@ def test_the_day_a_result_is_wanted_by_is_the_works_deadline():
         wanted_by,
         TODAY,
     )
+
+
+# %% what the owner answered on the page
+
+
+def answer(option: str, *, kind: QuestionKind, **fields: Any) -> QuestionAnswer:
+    """
+    :param option: The key of the option chosen.
+    :param kind: What the question settles.
+    :param fields: The answer's other fields.
+    :return: An answer about ``piece``, given today.
+    """
+    return QuestionAnswer(
+        kind=kind,
+        title="A piece",
+        option=option,
+        option_text=option,
+        answered_at=NOW,
+        work=item_reference("piece"),
+        page_answer=PageDocumentPath(
+            collection=PageCollection.QUESTION_ANSWERS, identifier="asked"
+        ),
+        **fields,
+    )
+
+
+@pytest.mark.parametrize(
+    ("last_real_change", "state"),
+    [
+        (TODAY - timedelta(days=3), WorkState.IDEA),
+        (TODAY + timedelta(days=3), WorkState.HALF_FINISHED),
+    ],
+)
+def test_work_put_back_is_an_idea_until_somebody_goes_on_with_it(
+    last_real_change: date, state: WorkState
+):
+    """
+    The owner answered "later" when they were asked how it ends.
+    """
+    knowledge = replace(
+        observed(is_started=True, last_real_change=last_real_change),
+        page_answers=PageAnswers(
+            questions=(answer(EndingOption.LATER, kind=QuestionKind.FINISH_OR_CLOSE),)
+        ),
+    )
+
+    assert assessed(knowledge).state is state
+
+
+@pytest.mark.parametrize(
+    ("option", "deadline"),
+    [
+        (RealDateOption.YES, TODAY + timedelta(days=20)),
+        (RealDateOption.NO, None),
+    ],
+)
+def test_a_day_the_owner_said_is_real_is_the_works_deadline(
+    option: RealDateOption, deadline: date | None
+):
+    """
+    A day they said is not real is none.
+    """
+    knowledge = OwnerKnowledge(
+        page_answers=PageAnswers(
+            questions=(
+                answer(
+                    option,
+                    kind=QuestionKind.REAL_DATE,
+                    about_day=TODAY + timedelta(days=20),
+                ),
+            )
+        )
+    )
+
+    assert assessed(knowledge).deadline == deadline
+
+
+def test_work_is_due_when_a_problem_it_solves_has_to_be_gone():
+    """
+    The first of the days the problem was wanted solved by.
+    """
+    first_day = TODAY + timedelta(days=10)
+    knowledge = OwnerKnowledge(
+        problems=Problems(
+            problems=(
+                Problem(
+                    identifier="slow-build",
+                    statement="The build is slow.",
+                    occurrences=tuple(
+                        ProblemOccurrence(
+                            day=TODAY,
+                            strength=NeedStrength.WOULD_HAVE_HELPED,
+                            origin=OccurrenceOrigin.REAL,
+                            ready_by=ready_by,
+                        )
+                        for ready_by in (first_day + timedelta(days=5), first_day, None)
+                    ),
+                ),
+            )
+        ),
+        benefits=BenefitJudgements(
+            judgements=(benefit("piece", solved_problem_ids=("slow-build",)),)
+        ),
+    )
+
+    assert assessed(knowledge).deadline == first_day

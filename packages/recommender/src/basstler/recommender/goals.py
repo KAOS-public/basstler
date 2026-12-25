@@ -4,6 +4,7 @@ What the owner wants done by a day, and the work it takes.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 from enum import StrEnum
 from typing import Annotated
@@ -12,6 +13,11 @@ import pydantic
 from pydantic import AfterValidator, ConfigDict, Field
 
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.page_answers import (
+    DecisionOption,
+    PageAnswers,
+    QuestionAnswer,
+)
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT, NamedPolicyEntry
 from basstler.recommender.private_inputs import CalendarDayText, PrivateInputs
 from basstler.recommender.work_reference import WorkNamedInFile, WorkReferenceText
@@ -63,6 +69,15 @@ class GoalState(StrEnum):
     """
     Its work is held for good.
     """
+
+
+STATE_BY_DECISION: dict[str, GoalState] = {
+    DecisionOption.YES: GoalState.ACTIVE,
+    DecisionOption.NO: GoalState.DROPPED,
+}
+"""
+What an answer makes of an undecided goal, which any other answer leaves undecided.
+"""
 
 
 class Goal(NamedPolicyEntry):
@@ -126,6 +141,18 @@ class Goal(NamedPolicyEntry):
             )
         )
 
+    def decided_by(self, *, answer: QuestionAnswer | None) -> Goal:
+        """
+        :param answer: The owner's last answer on whether they go after it, ``None``
+            without one.
+        :return: The goal, one that is undecided as they decided.
+        """
+        if self.state is not GoalState.UNDECIDED or answer is None:
+            return self
+        return replace(
+            self, state=STATE_BY_DECISION.get(answer.option, GoalState.UNDECIDED)
+        )
+
 
 # %% the file
 
@@ -141,3 +168,17 @@ class Goals(PrivateInputs, config=ConfigDict(title=PrivateInputFile.GOALS.name))
     """
     Each of them.
     """
+
+    def decided_by(self, *, answers: PageAnswers) -> Goals:
+        """
+        :param answers: What the owner answered on the page.
+        :return: The goals, each undecided one as they decided about it since.
+        """
+        return Goals(
+            goals=tuple(
+                goal.decided_by(
+                    answer=answers.last_decision_about(goal_identifier=goal.identifier)
+                )
+                for goal in self.goals
+            )
+        )
