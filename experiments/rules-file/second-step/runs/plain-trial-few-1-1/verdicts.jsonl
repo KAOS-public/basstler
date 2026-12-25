@@ -1,0 +1,138 @@
+{"scenario": "slip without hours is all zero", "since": 1, "rule": 1, "passed": true}
+{"scenario": "logs of one date and of several dates add up within the month", "since": 1, "rule": 1, "passed": true}
+{"scenario": "half a cent goes up also to an odd number", "since": 1, "rule": 1, "passed": true}
+{"scenario": "base is rounded once per month, not per date", "since": 1, "rule": 1, "passed": true}
+{"scenario": "a date holds 1440 minutes and a refused log changes nothing", "since": 1, "rule": 1, "passed": true}
+{"scenario": "bad names and wages of add_employee", "since": 1, "rule": 1, "passed": true}
+{"scenario": "bad dates and minutes of log", "since": 1, "rule": 1, "passed": true}
+{"scenario": "bad months of slip", "since": 1, "rule": 1, "passed": true}
+{"scenario": "errors come in the stated order", "since": 1, "rule": 1, "passed": true}
+{"scenario": "first errors are subclasses of PayError", "since": 1, "rule": 1, "passed": true}
+{"scenario": "later errors are subclasses of PayError too", "since": 24, "rule": 1, "passed": true}
+{"scenario": "booleans are no integers in later methods", "since": 19, "rule": 1, "passed": true}
+{"scenario": "example of extra pay", "since": 2, "rule": 2, "passed": true}
+{"scenario": "equal extra labels stay separate and in order", "since": 2, "rule": 2, "passed": true}
+{"scenario": "extras stay with their employee and month", "since": 2, "rule": 2, "passed": true}
+{"scenario": "errors of add_extra", "since": 2, "rule": 2, "passed": true}
+{"scenario": "deductions lower net and not gross", "since": 3, "rule": 3, "passed": true}
+{"scenario": "equal deduction labels stay separate and in order", "since": 3, "rule": 3, "passed": true}
+{"scenario": "deductions stay with their employee and month", "since": 3, "rule": 3, "passed": true}
+{"scenario": "errors of add_deduction", "since": 3, "rule": 3, "passed": true}
+{"scenario": "overtime is not made by the total of several dates", "since": 4, "rule": 4, "passed": true}
+{"scenario": "overtime is not made by two employees on one date", "since": 4, "rule": 4, "passed": true}
+{"scenario": "overtime keys are zero without hours", "since": 4, "rule": 4, "passed": true}
+{"scenario": "overtime from several logs of one date in the final rules", "since": 15, "rule": 4, "passed": true}
+{"scenario": "overtime pay is rounded once per month", "since": 15, "rule": 4, "passed": true}
+{"scenario": "example of a wage change", "since": 5, "rule": 5, "passed": true}
+{"scenario": "wage changes set in any order hold until the next date", "since": 5, "rule": 5, "passed": true}
+{"scenario": "setting the wage of a date again replaces it", "since": 5, "rule": 5, "passed": true}
+{"scenario": "errors of set_wage", "since": 5, "rule": 5, "passed": true}
+{"scenario": "overtime is paid by the wage of its own date", "since": 15, "rule": 5, "passed": true}
+{"scenario": "example of tax bands", "since": 6, "rule": 6, "passed": true}
+{"scenario": "no tax until set, then for all months, last table holds", "since": 6, "rule": 6, "passed": true}
+{"scenario": "tax parts are added exactly and rounded once half up", "since": 6, "rule": 6, "passed": true}
+{"scenario": "bad tax tables leave the old one in place", "since": 6, "rule": 6, "passed": true}
+{"scenario": "full date looks at logged minutes without the break", "since": 8, "rule": 8, "passed": true}
+{"scenario": "holiday is paid double beside ordinary dates", "since": 9, "rule": 9, "passed": true}
+{"scenario": "holiday added twice and before the hours is for all employees", "since": 9, "rule": 9, "passed": true}
+{"scenario": "holiday pay is rounded once per month", "since": 9, "rule": 9, "passed": true}
+{"scenario": "holiday pay follows the wage of its date", "since": 9, "rule": 5, "passed": true}
+{"scenario": "bad holiday dates", "since": 9, "rule": 9, "passed": true}
+{"scenario": "example of carried deductions", "since": 10, "rule": 10, "passed": true}
+{"scenario": "carried sum is taken first and over the turn of the year", "since": 10, "rule": 10, "passed": true}
+{"scenario": "deductions take only what tax leaves", "since": 10, "rule": 10, "passed": true}
+{"scenario": "a deduction after an exhausted one is listed with 0", "since": 10, "rule": 10, "passed": true}
+{"scenario": "example of a percentage deduction", "since": 11, "rule": 11, "passed": true}
+{"scenario": "percentage is of gross before tax", "since": 11, "rule": 11, "passed": true}
+{"scenario": "replaced percentage keeps its place and 0 removes", "since": 11, "rule": 11, "passed": true}
+{"scenario": "percentage of 0 cents is not listed, half a cent is 1", "since": 11, "rule": 11, "passed": true}
+{"scenario": "percentage stands between carried over and fixed and is carried itself", "since": 11, "rule": 11, "passed": true}
+{"scenario": "errors of set_percent", "since": 11, "rule": 11, "passed": true}
+{"scenario": "example of a tax-free extra", "since": 12, "rule": 12, "passed": true}
+{"scenario": "taxable without a tax table and extras in usual order", "since": 12, "rule": 12, "passed": true}
+{"scenario": "percentage deduction is of the whole gross with tax-free pay", "since": 12, "rule": 12, "passed": true}
+{"scenario": "bad taxfree values", "since": 12, "rule": 12, "passed": true}
+{"scenario": "tax-free pay can cover deductions", "since": 12, "rule": 12, "passed": true}
+{"scenario": "leave beside 480 worked minutes makes no overtime", "since": 13, "rule": 13, "passed": true}
+{"scenario": "leave pay is in gross and taxable and not in minutes", "since": 13, "rule": 13, "passed": true}
+{"scenario": "leave and work make no break together", "since": 13, "rule": 13, "passed": true}
+{"scenario": "leave on a holiday is paid once", "since": 13, "rule": 13, "passed": true}
+{"scenario": "limits of a date for leave and for both together", "since": 13, "rule": 13, "passed": true}
+{"scenario": "errors of log_leave", "since": 13, "rule": 13, "passed": true}
+{"scenario": "leave follows the wage of its date and is rounded once", "since": 13, "rule": 5, "passed": true}
+{"scenario": "closed slip ignores later tax and percentages", "since": 14, "rule": 14, "passed": true}
+{"scenario": "closing covers all earlier months", "since": 14, "rule": 14, "passed": true}
+{"scenario": "bad months for closing", "since": 14, "rule": 14, "passed": true}
+{"scenario": "calls into a closed month are refused", "since": 14, "rule": 14, "passed": true}
+{"scenario": "closed month is checked between unknown name and full date", "since": 14, "rule": 14, "passed": true}
+{"scenario": "carried sum of the last closed month reaches the open one", "since": 14, "rule": 14, "passed": true}
+{"scenario": "employee added after a closing", "since": 14, "rule": 14, "passed": true}
+{"scenario": "example without the break on an ordinary date", "since": 15, "rule": 15, "passed": true}
+{"scenario": "all logged minutes of a holiday are paid double", "since": 15, "rule": 15, "passed": true}
+{"scenario": "no break just above 360 minutes", "since": 15, "rule": 15, "passed": true}
+{"scenario": "no break on a date with leave", "since": 15, "rule": 15, "passed": true}
+{"scenario": "whole day of 1440 minutes counts fully", "since": 15, "rule": 15, "passed": true}
+{"scenario": "example of the leave allowance", "since": 16, "rule": 16, "passed": true}
+{"scenario": "allowance holds for its year only", "since": 16, "rule": 16, "passed": true}
+{"scenario": "leave on a holiday is free and given back", "since": 16, "rule": 16, "passed": true}
+{"scenario": "set_leave below the leave used", "since": 16, "rule": 16, "passed": true}
+{"scenario": "LeaveExceeded is the last check", "since": 16, "rule": 16, "passed": true}
+{"scenario": "errors of set_leave and leave_left", "since": 16, "rule": 16, "passed": true}
+{"scenario": "allowance may be set for a closed year", "since": 16, "rule": 16, "passed": true}
+{"scenario": "example of an advance in instalments", "since": 17, "rule": 17, "passed": true}
+{"scenario": "advance does not cover deductions and is not taxed", "since": 17, "rule": 17, "passed": true}
+{"scenario": "instalments stand after fixed deductions, one per advance", "since": 17, "rule": 17, "passed": true}
+{"scenario": "instalment that cannot be taken is carried", "since": 17, "rule": 10, "passed": true}
+{"scenario": "errors of pay_advance", "since": 17, "rule": 17, "passed": true}
+{"scenario": "set_attendance_bonus is gone", "since": 18, "rule": 18, "passed": true}
+{"scenario": "no extra by itself for dates worked", "since": 18, "rule": 18, "passed": true}
+{"scenario": "extra labelled attendance keeps the order of adding", "since": 18, "rule": 18, "passed": true}
+{"scenario": "extra labelled attendance may be tax-free", "since": 18, "rule": 18, "passed": true}
+{"scenario": "example of the pension", "since": 19, "rule": 19, "passed": true}
+{"scenario": "pension without a tax table, replaced, rounded half up", "since": 19, "rule": 19, "passed": true}
+{"scenario": "deductions use what pension and tax leave, percentage is of whole gross", "since": 19, "rule": 19, "passed": true}
+{"scenario": "pension acts on open months only", "since": 19, "rule": 14, "passed": true}
+{"scenario": "pension is of leave and holiday pay too, not of an advance", "since": 19, "rule": 19, "passed": true}
+{"scenario": "errors of set_pension", "since": 19, "rule": 19, "passed": true}
+{"scenario": "example of back pay", "since": 20, "rule": 20, "passed": true}
+{"scenario": "back pay of several closed months is one extra", "since": 20, "rule": 20, "passed": true}
+{"scenario": "back pay looks at holiday, leave and overtime pay", "since": 20, "rule": 20, "passed": true}
+{"scenario": "back pay is taxed and in pension and percentages", "since": 20, "rule": 20, "passed": true}
+{"scenario": "later back pay goes to the month then open", "since": 20, "rule": 20, "passed": true}
+{"scenario": "no back pay without closed work, for others or for a lower wage", "since": 20, "rule": 20, "passed": true}
+{"scenario": "errors of set_wage in a closed month", "since": 20, "rule": 20, "passed": true}
+{"scenario": "example of year totals", "since": 21, "rule": 21, "passed": true}
+{"scenario": "carried of a year is that of December", "since": 21, "rule": 21, "passed": true}
+{"scenario": "year adds rounded months", "since": 21, "rule": 21, "passed": true}
+{"scenario": "year with an advance over the turn of the year", "since": 21, "rule": 21, "passed": true}
+{"scenario": "back pay counts in the year whose slip lists it", "since": 21, "rule": 21, "passed": true}
+{"scenario": "year adds closed and open months as their slips are", "since": 21, "rule": 21, "passed": true}
+{"scenario": "errors of year_totals", "since": 21, "rule": 21, "passed": true}
+{"scenario": "whole slip with every key", "since": 22, "rule": 22, "passed": true}
+{"scenario": "example of the time bank", "since": 22, "rule": 22, "passed": true}
+{"scenario": "overtime before the start of the time bank is still paid", "since": 22, "rule": 22, "passed": true}
+{"scenario": "banked minutes are rounded down once per month", "since": 22, "rule": 22, "passed": true}
+{"scenario": "earliest start of the time bank counts", "since": 22, "rule": 22, "passed": true}
+{"scenario": "leave is checked against allowance plus banked minutes", "since": 22, "rule": 22, "passed": true}
+{"scenario": "time bank without allowance and in another year", "since": 22, "rule": 22, "passed": true}
+{"scenario": "holiday that removes banked overtime makes leave_left negative", "since": 22, "rule": 22, "passed": true}
+{"scenario": "errors of set_time_bank", "since": 22, "rule": 22, "passed": true}
+{"scenario": "banked overtime gives no back pay", "since": 22, "rule": 22, "passed": true}
+{"scenario": "text of a slip without any pay", "since": 23, "rule": 23, "passed": true}
+{"scenario": "text with nearly every line in order", "since": 23, "rule": 23, "passed": true}
+{"scenario": "text leaves out deductions of 0 and shows carried", "since": 23, "rule": 23, "passed": true}
+{"scenario": "text shows banked hours with two-digit minutes", "since": 23, "rule": 23, "passed": true}
+{"scenario": "text has no thousands separator and repeats equal labels", "since": 23, "rule": 23, "passed": true}
+{"scenario": "errors of slip_text", "since": 23, "rule": 23, "passed": true}
+{"scenario": "text of a closed month stays", "since": 23, "rule": 14, "passed": true}
+{"scenario": "unused leave is paid out in the last month", "since": 24, "rule": 24, "passed": true}
+{"scenario": "payout uses the wage of the last day", "since": 24, "rule": 24, "passed": true}
+{"scenario": "payout is last, taxed and follows later changes until closing", "since": 24, "rule": 24, "passed": true}
+{"scenario": "no payout for 0 cents or without allowance", "since": 24, "rule": 24, "passed": true}
+{"scenario": "banked minutes are paid out and shown in the text", "since": 24, "rule": 24, "passed": true}
+{"scenario": "instalments still due are taken in the last month", "since": 24, "rule": 24, "passed": true}
+{"scenario": "advance paid in the last month is due at once and its rest carried on", "since": 24, "rule": 24, "passed": true}
+{"scenario": "calls after the last day are refused", "since": 24, "rule": 24, "passed": true}
+{"scenario": "end of employment is refused while later work, leave or advances exist", "since": 24, "rule": 24, "passed": true}
+{"scenario": "order of errors around the end of employment", "since": 24, "rule": 24, "passed": true}
+{"scenario": "back pay after the end leaves out the payout", "since": 24, "rule": 24, "passed": true}
