@@ -1,0 +1,5 @@
+{"scenario": "select keeps columns in the written order and ignores repetitions", "since": 1, "rule": 1, "passed": true}
+{"scenario": "spaces mean nothing and blank lines are skipped but counted", "since": 1, "rule": 1, "passed": true}
+{"scenario": "malformed queries of the first stage kinds", "since": 1, "rule": 1, "passed": true}
+{"scenario": "bad query goes before unknown names and the leftmost unknown name is reported", "since": 1, "rule": 1, "passed": true}
+{"scenario": "number cells print as written before rounding exists", "since": 1, "rule": 1, "passed": true}

@@ -1,0 +1,57 @@
+{"scenario": "select keeps columns in the written order and ignores repetitions", "since": 1, "rule": 1, "passed": true}
+{"scenario": "spaces mean nothing and blank lines are skipped but counted", "since": 1, "rule": 1, "passed": true}
+{"scenario": "malformed queries of the first stage kinds", "since": 1, "rule": 1, "passed": true}
+{"scenario": "bad query goes before unknown names and the leftmost unknown name is reported", "since": 1, "rule": 1, "passed": true}
+{"scenario": "six signs on numbers and texts", "since": 2, "rule": 2, "passed": true}
+{"scenario": "numbers are less than texts and never equal to a quoted number", "since": 2, "rule": 2, "passed": true}
+{"scenario": "texts compare by character code", "since": 2, "rule": 2, "passed": true}
+{"scenario": "quoted text may hold a bar and its spaces count", "since": 2, "rule": 2, "passed": true}
+{"scenario": "only cells of the number form are numbers", "since": 2, "rule": 2, "passed": true}
+{"scenario": "where reports the leftmost unknown column", "since": 2, "rule": 1, "passed": true}
+{"scenario": "malformed where", "since": 2, "rule": 1, "passed": true}
+{"scenario": "names match in any case and headings keep the written form", "since": 3, "rule": 3, "passed": true}
+{"scenario": "unknown names are shown as the query writes them", "since": 3, "rule": 3, "passed": true}
+{"scenario": "a comparison with a missing value is false for every sign", "since": 4, "rule": 4, "passed": true}
+{"scenario": "is missing and is not missing", "since": 4, "rule": 4, "passed": true}
+{"scenario": "is missing in capitals is malformed and its column is checked", "since": 4, "rule": 3, "passed": true}
+{"scenario": "sort by several columns with desc for one of them", "since": 5, "rule": 5, "passed": true}
+{"scenario": "equal rows keep their order also with desc", "since": 5, "rule": 5, "passed": true}
+{"scenario": "a column named again in sort changes nothing", "since": 5, "rule": 5, "passed": true}
+{"scenario": "sort orders numbers by value and before texts", "since": 5, "rule": 2, "passed": true}
+{"scenario": "missing values sort last in both directions", "since": 5, "rule": 4, "passed": true}
+{"scenario": "sort takes names in any case but not its words", "since": 5, "rule": 3, "passed": true}
+{"scenario": "a malformed later stage wins over an earlier unknown name", "since": 6, "rule": 6, "passed": true}
+{"scenario": "the error of the earlier stage is reported", "since": 6, "rule": 6, "passed": true}
+{"scenario": "names are checked even when there are no rows", "since": 6, "rule": 6, "passed": true}
+{"scenario": "queries after an error run and the exit code remembers", "since": 6, "rule": 6, "passed": true}
+{"scenario": "copied numbers are shown rounded and trimmed", "since": 7, "rule": 7, "passed": true}
+{"scenario": "comparing uses the exact value", "since": 7, "rule": 7, "passed": true}
+{"scenario": "renaming happens all at once and columns keep their places", "since": 8, "rule": 8, "passed": true}
+{"scenario": "rename that makes two equal names is a duplicate column", "since": 8, "rule": 8, "passed": true}
+{"scenario": "renaming one old column twice is malformed", "since": 8, "rule": 8, "passed": true}
+{"scenario": "rename checks names before duplicates", "since": 8, "rule": 6, "passed": true}
+{"scenario": "rename takes old names in any case and shows the new one as written", "since": 8, "rule": 3, "passed": true}
+{"scenario": "let adds a calculated column at the right end", "since": 9, "rule": 9, "passed": true}
+{"scenario": "operators bind and associate as written", "since": 9, "rule": 9, "passed": true}
+{"scenario": "a minus subtracts after a value and is a sign elsewhere", "since": 9, "rule": 9, "passed": true}
+{"scenario": "a text in a calculation is an error naming the left one first", "since": 9, "rule": 9, "passed": true}
+{"scenario": "dividing by zero is an error", "since": 9, "rule": 9, "passed": true}
+{"scenario": "calculated numbers are exact and shown rounded", "since": 9, "rule": 7, "passed": true}
+{"scenario": "a later stage uses the exact calculated number", "since": 9, "rule": 7, "passed": true}
+{"scenario": "a calculation with a missing value is missing and no error", "since": 9, "rule": 4, "passed": false, "first_wrong": {"command": {"args": [], "stdin": "table people\nname, age, city\nAnn, 31, Oslo\nBo, , Rome\nCy, 40,\nDee, 25, Oslo\nend\nfrom people | let r = age + 1 | select name, r\nfrom people | where age is missing | let r = age * name | let s = name - age | select r, s, name\nfrom people | where age is missing | let r = age / 0 | select r, name\nfrom people | where age * 2 != 62 | let r = \"\" | select r, name\n"}, "expected": {"code": 0, "out": "name,r\nAnn,32\nBo,\nCy,41\nDee,26\n\nr,s,name\n,,Bo\n\nr,name\n,Bo\n\nr,name\n,Cy\n,Dee"}, "found": {"code": 1, "out": "name,r\nAnn,32\nBo,\nCy,41\nDee,26\n\nerror line 9: not a number: Bo\n\nerror line 10: division by zero\n\nr,name\n,Cy\n,Dee"}}}
+{"scenario": "is missing tests a calculation", "since": 9, "rule": 4, "passed": true}
+{"scenario": "let on an existing name is a duplicate column", "since": 9, "rule": 8, "passed": false, "first_wrong": {"command": {"args": [], "stdin": "table people\nname, age, city\nAnn, 31, Oslo\nBo, 25, Rome\nCy, 40, Oslo\nDee, 25, Bergen\nend\nfrom people | let AGE = 3\nfrom people | let age = zz\nfrom people | let age = name + 1\nfrom people | select name | let age = 1\n"}, "expected": {"code": 1, "out": "error line 8: duplicate column AGE\n\nerror line 9: unknown column zz\n\nerror line 10: duplicate column age\n\nname,age\nAnn,1\nBo,1\nCy,1\nDee,1"}, "found": {"code": 1, "out": "error line 8: duplicate column AGE\n\nerror line 9: unknown column zz\n\nerror line 10: not a number: Ann\n\nname,age\nAnn,1\nBo,1\nCy,1\nDee,1"}}}
+{"scenario": "let checks all names before any value", "since": 9, "rule": 6, "passed": true}
+{"scenario": "a value error in an earlier stage goes before a later unknown name", "since": 9, "rule": 6, "passed": true}
+{"scenario": "value errors are found row by row and then left to right", "since": 9, "rule": 6, "passed": true}
+{"scenario": "names in let have any case", "since": 9, "rule": 3, "passed": true}
+{"scenario": "group makes one row per combination in order of appearance", "since": 10, "rule": 10, "passed": true}
+{"scenario": "min and max use the order of numbers before texts", "since": 10, "rule": 2, "passed": true}
+{"scenario": "missing is a group value and is left out of calculations", "since": 10, "rule": 4, "passed": false, "first_wrong": {"command": {"args": [], "stdin": "table t\ng, v\na, 4\n, 1\na,\nb,\n, 2\na, 6\nend\nfrom t | group g: count() as n, sum(v) as s, average(v) as m, min(v) as low, max(v) as high\n"}, "expected": {"code": 0, "out": "g,n,s,m,low,high\na,3,10,5,4,6\n,2,3,1.5,1,2\nb,1,,,,"}, "found": {"code": 0, "out": "g,n,s,m,low,high\na,3,,,4,6\n,2,3,1.5,1,2\nb,1,,,,"}}}
+{"scenario": "group shows columns as created and finds them in any case", "since": 10, "rule": 3, "passed": true}
+{"scenario": "group with two equal names is a duplicate column", "since": 10, "rule": 8, "passed": false, "first_wrong": {"command": {"args": [], "stdin": "table jobs\nwho, city, job, pay\nAnn, Rome, cook, 10\nBo, Oslo, cook, 20\nCy, Rome, cook, 13\nDee, Rome, smith, 7\nEve, Oslo, cook, 5\nend\nfrom jobs | group city: count() as City\nfrom jobs | group city: count() as n, sum(pay) as N\nfrom jobs | group city: count() as n, sum(who) as n\nfrom jobs | group city: count() as city, sum(zz) as s\n"}, "expected": {"code": 1, "out": "error line 9: duplicate column City\n\nerror line 10: duplicate column N\n\nerror line 11: duplicate column n\n\nerror line 12: unknown column zz"}, "found": {"code": 1, "out": "error line 9: duplicate column City\n\nerror line 10: duplicate column N\n\nerror line 11: not a number: Ann\n\nerror line 12: unknown column zz"}}}
+{"scenario": "group sums and averages exactly", "since": 10, "rule": 7, "passed": true}
+{"scenario": "group tells numbers apart by exact value", "since": 10, "rule": 7, "passed": true}
+{"scenario": "group finds unknown names left to right and value errors row by row", "since": 10, "rule": 6, "passed": true}
+{"scenario": "group of no rows has no rows but checks names", "since": 10, "rule": 6, "passed": true}
+{"scenario": "texts with commas print bare before quoting exists", "since": 9, "rule": 9, "passed": true}
