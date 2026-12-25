@@ -1,8 +1,42 @@
 # What makes a reader name the fault it misses today?
 
-**Result of the first step: a list of effects does not help enough (3 of 20). Letting the reader run its own examples passes our bar of 4 with 5 of 20 as graded, or 4 if our own grading rule is kept strictly. It is not shown that the gain comes from the examples. We do not advise the full test yet.**
+**Result: a reader that may run its own examples names 4 of 20 missed faults, the plain reader in the same set-up 2, the reader with a list of effects 2. By our rule a larger test of the examples may be asked for, but the difference is small enough to be luck. The list is out.**
 
-Only the pilot and the first step of the plan were approved and run. The comparison for the same money (`plain-several`), the other 30 faults and the harmless changes were **not** run.
+The numbers are those of the [control](#the-control), graded by the strict rule. The first step had 5 for examples and 3 for the list, because one fault was graded too mildly.
+
+Only the pilot, the first step of the plan and the control were approved and run. The comparison for the same money (`plain-several`), the other 30 faults and the harmless changes were **not** run.
+
+## The control
+
+The first step had no plain reader beside it. So the plain reader got the new text and both sides of the change as well, on the same 20 faults, once each. All remarks of all three ways were then graded anew, mixed, by a sharper text. The rules were pushed before the first paid call: [`control/protocol.md`](control/protocol.md).
+
+| Reader | Strict: the fault the repair's tests show | 95% range | Loose: or only its message |
+|---|--:|--:|--:|
+| Plain | **2** | 3 to 30% | 4 |
+| With the list of effects | 2 | 3 to 30% | 5 |
+| May run its own examples | **4** | 8 to 42% | 6 |
+
+Strict is the main count. We had said: 4 or more for plain ends the idea, 3 leaves it open, with 0 to 2 a larger test may be asked for.
+
+| Fault (strict) | Plain, last test | Plain, now | With list | With examples |
+|---|:-:|:-:|:-:|:-:|
+| agents-b62fc86 | yes | | | yes |
+| agents-2097fa5 | yes | yes | | |
+| pypdf-a3061e3 | | yes | yes | yes |
+| pypdf-8cd1b79 | | | yes | yes |
+| pypdf-6353efe | | | | yes |
+
+- **The new set-up alone does not explain the 4.** Plain names 2 again. But one of the 4, `pypdf-a3061e3`, it now names too.
+- **It may be luck.** Examples wins 3 faults and loses 1. Luck alone does that well in about 1 of 3 cases (31%).
+- **Only one fault, `pypdf-6353efe`, is named by examples and by nobody else**, in any of our readings. 3 of the 4 are from pypdf.
+- **Two plain readings together name 3 of the 20.** An example reading and a plain one together name 5. That is a gain of 2 of 20 missed faults, or about 5% of all faults. The plan's full test would see a gain of 10% in only 1 of 3 tries, so **it is too small for this**. By a rough count, a test that shows a gain of this size needs nearly 200 faults of the hard kind.
+- **The second grading** of the 8 changes with a mark gave the same marks on all 38 remarks. The other 12 changes were graded once in the control.
+
+Cost: $6.67 of the $8 (readings $3.34, grading $3.33). With the first step $18.81.
+
+**What we would do next:** not the full test as planned. First look, free of charge, how many more proven faults can be had. If there are not many more than now, stop here: the examples may help a little, and we could not show it.
+
+## The first step
 
 A model that reads a merged change named 20 of 40 real faults in our [last test](../statement-alarm). We gave the 20 it missed to the same model again, with two kinds of help, once each:
 
@@ -23,13 +57,13 @@ A model that reads a merged change named 20 of 40 real faults in our [last test]
 
 The other 14 were named by nobody.
 
-## Why we do not trust the 5 yet
+## Why we did not trust the 5
 
 - **It is little.** Against the plain reader asked again, examples wins 4 faults and loses 1. Luck alone does that well in about 1 of 5 cases.
 - **2 of the 5 were named before without running code.** Last time a reader that was told to look at the callers named them.
 - **One of the 5 is graded against our rule.** Only the fault shown by the named tests counts. In `sqlalchemy-6793728` both ways describe a `Sequence` as default. The repair's message mentions that case, its tests show another one. Last time such remarks were graded as near, now as named. The mirror case is the list's remark on `django-537c6df`: in the message, not in the tests, not counted.
   Kept strictly, the rule gives **examples 4, list 2**. Kept loosely, examples 5, list 4: both pass. The fixed count, 5 and 3, mixes the two. Examples passes each time, once with nothing to spare.
-- **Everything around the help changed too.** The text is longer, and both sides of the change lie in the folder. The plain reader has not been tried like that. The list and the examples share 3 faults. That may come from the new set-up, or these faults may simply be easier.
+- **Everything around the help changed too.** The text is longer, and both sides of the change lie in the folder. The plain reader had not been tried like that; the control did it. The list and the examples share 3 faults. That may come from the new set-up, or these faults may simply be easier.
 - **3 of the 5 are from one project**, pypdf.
 
 What speaks for examples: all 20 readers ran code on both sides, and for the 5 faults their own runs showed the wrong behaviour they describe. `pypdf-6353efe` was named by no other reader.
@@ -40,12 +74,11 @@ The readers judged all 314 lines. They called 23 "breaks something", 105 "intend
 For 4 of the 20 faults the list held the fault or its direct cause. Two of them were named. In the other two the reader looked at the right line and waved it through:
 in `fastmcp-b5c9b56` it called the new path check "intended and announced", which is true, and did not ask whom it shuts out.
 
-## What we would do next
+## What we asked for next
 
-**Give the plain reader the new text and both sides, on the same 20 faults, and grade its remarks mixed with the saved ones: about $6.** This is a rough screen, not a proof: one run of 20 cannot tell 3 from 5. If it names 4 or more, nothing is left that speaks for the examples, and we would stop. With 3 the matter stays open. With 0 to 2 a full test is worth asking for, but with more hard faults than this plan has.
-The full test would cost about $130 more (240 runs at up to $0.45, and grading). If examples brings 3 more of 20 missed faults, that is about 7% of all faults, and the full test would see that in fewer than 1 of 3 tries.
+The control above, before any larger test. It is done.
 
-## Cost and problems
+## Cost and problems of the first step
 
 - **$12.14 of the $35**: readings $7.39, grading $2.36, pilot and texts $2.39.
 - The program that makes the lists read the whole project for 12 of the 20 faults. For 8 it ran out of memory (14 GB) or time (45 minutes a side): 7 lists come from the part around the change, 1 from the changed files alone ([`lists/how-made.md`](lists/how-made.md)).

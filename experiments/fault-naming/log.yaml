@@ -96,6 +96,336 @@ changes:
 - about: control/count.py
   what: 'New: its count.'
   reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/agents-2097fa5-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/agents-2097fa5-1-second.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/agents-28d9e74-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/agents-2e66aa0-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/agents-6d1e385-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/agents-b62fc86-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/agents-b62fc86-1-second.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/agents-d33794a-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/django-537c6df-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/django-537c6df-1-second.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/fastmcp-21dc2a0-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/fastmcp-9f5d434-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/fastmcp-b5c9b56-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/fastmcp-edc991e-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/mypy-b645e06-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/narwhals-7dc193c-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/nicegui-0aaceaf-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/nicegui-cb94767-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/nicegui-cb94767-1-second.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/pypdf-6353efe-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/pypdf-6353efe-1-second.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/pypdf-8cd1b79-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/pypdf-8cd1b79-1-second.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/pypdf-a3061e3-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/pypdf-a3061e3-1-second.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/scrapy-a0e3b34-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/sqlalchemy-6793728-1-first.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/grades/sqlalchemy-6793728-1-second.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/money.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/results.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-2097fa5-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-2097fa5-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-2097fa5-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-2097fa5-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-28d9e74-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-28d9e74-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-28d9e74-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-28d9e74-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-2e66aa0-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-2e66aa0-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-2e66aa0-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-2e66aa0-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-6d1e385-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-6d1e385-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-6d1e385-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-6d1e385-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-b62fc86-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-b62fc86-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-b62fc86-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-b62fc86-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-d33794a-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-d33794a-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-d33794a-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-agents-d33794a-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-django-537c6df-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-django-537c6df-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-django-537c6df-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-django-537c6df-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-21dc2a0-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-21dc2a0-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-21dc2a0-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-21dc2a0-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-9f5d434-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-9f5d434-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-9f5d434-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-9f5d434-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-b5c9b56-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-b5c9b56-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-b5c9b56-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-b5c9b56-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-edc991e-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-edc991e-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-edc991e-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-fastmcp-edc991e-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-mypy-b645e06-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-mypy-b645e06-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-mypy-b645e06-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-mypy-b645e06-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-narwhals-7dc193c-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-narwhals-7dc193c-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-narwhals-7dc193c-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-narwhals-7dc193c-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-nicegui-0aaceaf-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-nicegui-0aaceaf-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-nicegui-0aaceaf-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-nicegui-0aaceaf-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-nicegui-cb94767-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-nicegui-cb94767-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-nicegui-cb94767-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-nicegui-cb94767-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-6353efe-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-6353efe-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-6353efe-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-6353efe-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-8cd1b79-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-8cd1b79-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-8cd1b79-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-8cd1b79-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-a3061e3-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-a3061e3-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-a3061e3-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-pypdf-a3061e3-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-scrapy-a0e3b34-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-scrapy-a0e3b34-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-scrapy-a0e3b34-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-scrapy-a0e3b34-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-sqlalchemy-6793728-1/answer.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-sqlalchemy-6793728-1/decisions.jsonl
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-sqlalchemy-6793728-1/prompt.md
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
+- about: control/runs/plain-sqlalchemy-6793728-1/run.json
+  what: 'New: a record of the control.'
+  reason: The user approved a control after the gate. It is no part of the plan.
 left_out:
 - solutions:
   - plain
@@ -204,6 +534,9 @@ results:
 - id: rest-not-run
   experiment: naming-the-fault
   text: The comparison with plain-several and the harmless changes were not run.
+- id: control
+  experiment: naming-the-fault
+  text: 'Not in the plan: the plain reader in the new set-up names 2 of the 20 missed faults. Graded anew by the strict rule, effects-alone names 2 and examples-alone 4. Examples wins 3 faults and loses 1 against plain; luck does that well in 31% of cases.'
 evidence:
 - id: e1
   result: gate-effects
@@ -221,6 +554,14 @@ evidence:
   result: rest-not-run
   hypothesis: no-more-false-alarms
   verdict: unclear
+- id: e5
+  result: control
+  hypothesis: examples-help
+  verdict: unclear
+- id: e6
+  result: control
+  hypothesis: effects-help
+  verdict: refutes
 forecasts:
 - id: f1
   solution: plain
