@@ -1,0 +1,138 @@
+{"scenario": "rooms sorted by character codes, with total", "since": 12, "rule": 1, "passed": true}
+{"scenario": "room names that do not fit", "since": 1, "rule": 1, "passed": true}
+{"scenario": "limits of beds and price", "since": 1, "rule": 1, "passed": true}
+{"scenario": "adding a room twice is refused", "since": 1, "rule": 1, "passed": true}
+{"scenario": "unknown or missing action", "since": 1, "rule": 1, "passed": true}
+{"scenario": "null counts as left out", "since": 2, "rule": 2, "passed": true}
+{"scenario": "whole numbers without fraction, text or true", "since": 2, "rule": 2, "passed": true}
+{"scenario": "unknown fields are ignored", "since": 2, "rule": 2, "passed": true}
+{"scenario": "fields are checked before the stored rooms", "since": 2, "rule": 2, "passed": true}
+{"scenario": "book checks its fields in order before the room", "since": 4, "rule": 2, "passed": true}
+{"scenario": "persons is checked before the stored bookings", "since": 8, "rule": 2, "passed": true}
+{"scenario": "amount and count must be whole numbers", "since": 13, "rule": 2, "passed": true}
+{"scenario": "extra_bed is checked after persons", "since": 16, "rule": 2, "passed": true}
+{"scenario": "later errors of book come after the older ones", "since": 19, "rule": 2, "passed": true}
+{"scenario": "day of cancelling given as null", "since": 22, "rule": 2, "passed": true}
+{"scenario": "same guest in other spelling loses the phone, with total", "since": 12, "rule": 3, "passed": true}
+{"scenario": "guests sorted without regard to A-Z against a-z, with total", "since": 12, "rule": 3, "passed": true}
+{"scenario": "guest names that do not fit", "since": 3, "rule": 3, "passed": true}
+{"scenario": "phones that do not fit", "since": 3, "rule": 3, "passed": true}
+{"scenario": "season name in other spelling is the same season", "since": 12, "rule": 3, "passed": true}
+{"scenario": "extra name in other spelling is the same extra", "since": 13, "rule": 3, "passed": true}
+{"scenario": "bookings filtered by guest in other spelling", "since": 17, "rule": 3, "passed": true}
+{"scenario": "one guest leaves when the next arrives", "since": 4, "rule": 4, "passed": true}
+{"scenario": "room taken for any shared night", "since": 4, "rule": 4, "passed": true}
+{"scenario": "order of unknown room, no nights, room taken", "since": 4, "rule": 4, "passed": true}
+{"scenario": "dates that do not fit", "since": 4, "rule": 4, "passed": true}
+{"scenario": "show_booking refuses numbers", "since": 4, "rule": 4, "passed": true}
+{"scenario": "booking registers a new guest and keeps a known one, with total", "since": 12, "rule": 4, "passed": true}
+{"scenario": "cancelling an unknown booking", "since": 5, "rule": 5, "passed": true}
+{"scenario": "filters of list_bookings that do not fit", "since": 5, "rule": 5, "passed": true}
+{"scenario": "nights are free after cancelling and the number is not reused", "since": 22, "rule": 5, "passed": true}
+{"scenario": "bookings sorted by arrival, then number, and filtered, full entries", "since": 17, "rule": 5, "passed": true}
+{"scenario": "filter for a room or guest that does not exist", "since": 12, "rule": 5, "passed": true}
+{"scenario": "refused bookings use up no number", "since": 6, "rule": 6, "passed": true}
+{"scenario": "errors of change_booking", "since": 6, "rule": 6, "passed": true}
+{"scenario": "refused change leaves the booking where it was", "since": 6, "rule": 6, "passed": true}
+{"scenario": "booking moved over its own nights, full answer", "since": 17, "rule": 6, "passed": true}
+{"scenario": "refused booking registers no guest, with total", "since": 12, "rule": 6, "passed": true}
+{"scenario": "refused season change keeps the old days", "since": 12, "rule": 6, "passed": true}
+{"scenario": "refused change to a dearer room keeps the price", "since": 17, "rule": 6, "passed": true}
+{"scenario": "bill of an unknown booking", "since": 7, "rule": 7, "passed": true}
+{"scenario": "bill follows a season set after the booking", "since": 11, "rule": 7, "passed": true}
+{"scenario": "bill follows a changed booking", "since": 17, "rule": 7, "passed": true}
+{"scenario": "bill of a checked in booking still follows the seasons", "since": 15, "rule": 7, "passed": true}
+{"scenario": "too many persons when booking", "since": 8, "rule": 8, "passed": true}
+{"scenario": "too many persons when changing only the room", "since": 8, "rule": 8, "passed": true}
+{"scenario": "free rooms by beds and nights", "since": 8, "rule": 8, "passed": true}
+{"scenario": "errors of free_rooms", "since": 8, "rule": 8, "passed": true}
+{"scenario": "seasons sorted by their first day, with total", "since": 12, "rule": 9, "passed": true}
+{"scenario": "errors of set_season", "since": 9, "rule": 9, "passed": true}
+{"scenario": "price of a season night is rounded before multiplying", "since": 11, "rule": 9, "passed": true}
+{"scenario": "half a cent is rounded up", "since": 11, "rule": 9, "passed": true}
+{"scenario": "first and last day belong to the season", "since": 14, "rule": 9, "passed": true}
+{"scenario": "cancelled booking is shown with an empty bill, full answers", "since": 22, "rule": 10, "passed": true}
+{"scenario": "cancelled booking cannot be cancelled or changed", "since": 22, "rule": 10, "passed": true}
+{"scenario": "status filter that does not fit", "since": 10, "rule": 10, "passed": true}
+{"scenario": "bookings filtered by status", "since": 22, "rule": 10, "passed": true}
+{"scenario": "cancelled booking blocks neither free_rooms nor a closure", "since": 22, "rule": 10, "passed": true}
+{"scenario": "paying in parts", "since": 11, "rule": 11, "passed": true}
+{"scenario": "errors of pay and refund", "since": 11, "rule": 11, "passed": true}
+{"scenario": "nothing to refund", "since": 11, "rule": 11, "passed": true}
+{"scenario": "refund after a cheaper season", "since": 11, "rule": 11, "passed": true}
+{"scenario": "refund after cancelling without fee", "since": 22, "rule": 11, "passed": true}
+{"scenario": "rooms in parts", "since": 12, "rule": 12, "passed": true}
+{"scenario": "skip and limit that do not fit", "since": 12, "rule": 12, "passed": true}
+{"scenario": "guests and seasons in parts", "since": 12, "rule": 12, "passed": true}
+{"scenario": "total counts the filtered bookings", "since": 17, "rule": 12, "passed": true}
+{"scenario": "extras in parts", "since": 13, "rule": 12, "passed": true}
+{"scenario": "closures in parts", "since": 19, "rule": 12, "passed": true}
+{"scenario": "turned away guests in parts", "since": 23, "rule": 12, "passed": true}
+{"scenario": "extras sorted by name with their newest price", "since": 13, "rule": 13, "passed": true}
+{"scenario": "extras are own lines at the price of their moment", "since": 13, "rule": 13, "passed": true}
+{"scenario": "errors of set_extra and add_extra", "since": 13, "rule": 13, "passed": true}
+{"scenario": "no extra for a cancelled booking and none left on its bill", "since": 22, "rule": 13, "passed": true}
+{"scenario": "one night costs only the night", "since": 14, "rule": 14, "passed": true}
+{"scenario": "one night in a season with an extra", "since": 14, "rule": 14, "passed": true}
+{"scenario": "one night is settled with its plain price", "since": 14, "rule": 14, "passed": true}
+{"scenario": "one night in a free room costs nothing", "since": 14, "rule": 14, "passed": true}
+{"scenario": "stay shortened to one night has no surcharge", "since": 17, "rule": 14, "passed": true}
+{"scenario": "statuses only move forward", "since": 15, "rule": 15, "passed": true}
+{"scenario": "checking out with money to give back is refused", "since": 15, "rule": 15, "passed": true}
+{"scenario": "what is refused after check-in", "since": 15, "rule": 15, "passed": true}
+{"scenario": "what is refused after check-out", "since": 15, "rule": 15, "passed": true}
+{"scenario": "bill is frozen by check-out", "since": 15, "rule": 15, "passed": true}
+{"scenario": "nights stay occupied after check-out", "since": 15, "rule": 15, "passed": true}
+{"scenario": "cancelled booking cannot check in", "since": 22, "rule": 15, "passed": true}
+{"scenario": "bookings filtered by in and out", "since": 17, "rule": 15, "passed": true}
+{"scenario": "changing a checked in booking with the same arrival", "since": 17, "rule": 15, "passed": true}
+{"scenario": "a closure cannot cover nights of a finished stay", "since": 19, "rule": 15, "passed": true}
+{"scenario": "extra bed allows one person more", "since": 16, "rule": 16, "passed": true}
+{"scenario": "extra_bed that does not fit", "since": 16, "rule": 16, "passed": true}
+{"scenario": "extra bed is not touched by a season and is charged if not needed", "since": 16, "rule": 16, "passed": true}
+{"scenario": "free_rooms counts only ordinary beds", "since": 16, "rule": 16, "passed": true}
+{"scenario": "change keeps the extra bed until it is given", "since": 17, "rule": 16, "passed": true}
+{"scenario": "new price is shown for the room", "since": 17, "rule": 17, "passed": true}
+{"scenario": "errors of set_price", "since": 17, "rule": 17, "passed": true}
+{"scenario": "booking keeps the price of its making", "since": 17, "rule": 17, "passed": true}
+{"scenario": "only a move to a different room takes a new price", "since": 17, "rule": 17, "passed": true}
+{"scenario": "season is applied to the kept price", "since": 17, "rule": 17, "passed": true}
+{"scenario": "nights before and in a season", "since": 18, "rule": 18, "passed": true}
+{"scenario": "nights in and after a season", "since": 18, "rule": 18, "passed": true}
+{"scenario": "departure day in a season costs nothing more", "since": 18, "rule": 18, "passed": true}
+{"scenario": "each night is rounded by itself over two seasons", "since": 18, "rule": 18, "passed": true}
+{"scenario": "short season in the middle of a stay", "since": 18, "rule": 18, "passed": true}
+{"scenario": "closed nights cannot be booked", "since": 19, "rule": 19, "passed": true}
+{"scenario": "errors of close_room", "since": 19, "rule": 19, "passed": true}
+{"scenario": "opening removes the whole closure from its first day", "since": 19, "rule": 19, "passed": true}
+{"scenario": "closures sorted by room and day", "since": 19, "rule": 19, "passed": true}
+{"scenario": "free_rooms leaves out closed rooms", "since": 19, "rule": 19, "passed": true}
+{"scenario": "discount at 6, 7, 27 and 28 nights", "since": 20, "rule": 20, "passed": true}
+{"scenario": "half a cent of discount is rounded away from zero", "since": 20, "rule": 20, "passed": true}
+{"scenario": "discount stands between extra bed and extras", "since": 20, "rule": 20, "passed": true}
+{"scenario": "long stay in a free room has a discount of 0", "since": 20, "rule": 20, "passed": true}
+{"scenario": "discount from the season prices of a lengthened stay", "since": 20, "rule": 20, "passed": true}
+{"scenario": "one guest books several rooms for the same nights", "since": 21, "rule": 21, "passed": true}
+{"scenario": "change into nights of the guest's other booking", "since": 21, "rule": 21, "passed": true}
+{"scenario": "the same room is still taken for the same guest", "since": 21, "rule": 21, "passed": true}
+{"scenario": "bookings of one guest are billed and paid apart", "since": 21, "rule": 21, "passed": true}
+{"scenario": "cancelling exactly 7 days before is free", "since": 22, "rule": 22, "passed": true}
+{"scenario": "cancelling 6 days before costs half", "since": 22, "rule": 22, "passed": true}
+{"scenario": "cancelling after the arrival day costs half", "since": 22, "rule": 22, "passed": true}
+{"scenario": "fee ignores discount, extra bed and extras", "since": 22, "rule": 22, "passed": true}
+{"scenario": "fee is rounded and never changes afterwards", "since": 22, "rule": 22, "passed": true}
+{"scenario": "fee can be paid and money beyond it refunded", "since": 22, "rule": 22, "passed": true}
+{"scenario": "fee of a free room gives no line", "since": 22, "rule": 22, "passed": true}
+{"scenario": "errors of cancel with a day", "since": 22, "rule": 22, "passed": true}
+{"scenario": "fee follows seasons and kept price", "since": 22, "rule": 22, "passed": true}
+{"scenario": "turned away guests are noted each time", "since": 23, "rule": 23, "passed": true}
+{"scenario": "other refusals are not noted", "since": 23, "rule": 23, "passed": true}
+{"scenario": "noted spelling is that of the moment", "since": 23, "rule": 23, "passed": true}
+{"scenario": "noted request stays after the room becomes free", "since": 23, "rule": 23, "passed": true}
+{"scenario": "arrivals, departures and staying guests", "since": 24, "rule": 24, "passed": true}
+{"scenario": "cancelled bookings are not on the sheet", "since": 24, "rule": 24, "passed": true}
+{"scenario": "sheet shows checked in and out bookings", "since": 24, "rule": 24, "passed": true}
+{"scenario": "closed rooms are not free on the sheet", "since": 24, "rule": 24, "passed": true}
+{"scenario": "dates of the sheet", "since": 24, "rule": 24, "passed": true}
+{"scenario": "staying and departing bookings sorted by arrival, then number", "since": 24, "rule": 5, "passed": true}
+{"scenario": "one guest with several rooms on the sheet", "since": 24, "rule": 21, "passed": true}
