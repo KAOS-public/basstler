@@ -14,6 +14,7 @@ from basstler.code_modification.actions import (
     ActionPlan,
     ImportInsertion,
     NodeReplacement,
+    NodeReplacements,
 )
 from basstler.code_modification.exceptions import ActionTargetMissingError
 from basstler.code_modification.positions import PositionedModule
@@ -91,6 +92,75 @@ def test_a_replacement_whose_node_is_gone_raises(two_calls):
 
     with pytest.raises(ActionTargetMissingError):
         replacement.apply(target=applied.result)
+
+
+# %% replacing several nodes at once
+
+
+@pytest.fixture
+def both_calls_renamed(two_calls) -> NodeReplacements:
+    """
+    :return: The replacements of both calls by calls of functions with longer names,
+        the last one first.
+    """
+    return NodeReplacements(
+        replacements=tuple(
+            NodeReplacement(
+                location=location,
+                original=node,
+                replacement=node.with_changes(func=libcst.Name("absolute")),
+            )
+            for node, location in reversed(two_calls.positions.items())
+            if isinstance(node, libcst.Call)
+        )
+    )
+
+
+def test_replacements_made_at_once_give_what_making_them_from_the_end_gives(
+    two_calls, both_calls_renamed
+):
+    """
+    Each replacement is located in the module as it is before any of them.
+    """
+    one_by_one = ActionPlan(
+        actions=tuple(
+            sorted(
+                both_calls_renamed.replacements,
+                key=lambda replacement: -replacement.location.start.line,
+            )
+        )
+    )
+
+    assert (
+        both_calls_renamed.apply(target=two_calls.module).result.code
+        == one_by_one.apply(target=two_calls.module).result.code
+    )
+
+
+def test_the_inverse_of_several_replacements_restores_the_module_exactly(
+    two_calls, both_calls_renamed
+):
+    """
+    Every node is put back, wherever the other replacements moved it.
+    """
+    applied = both_calls_renamed.apply(target=two_calls.module)
+
+    assert (
+        applied.inverse.apply(target=applied.result).result.code
+        == two_calls.module.code
+    )
+
+
+def test_several_replacements_of_which_one_node_is_gone_raise(
+    two_calls, both_calls_renamed
+):
+    """
+    None is made when the module lacks one of the nodes.
+    """
+    changed = first_call_replacement(two_calls, "float").apply(target=two_calls.module)
+
+    with pytest.raises(ActionTargetMissingError):
+        both_calls_renamed.apply(target=changed.result)
 
 
 # %% plans

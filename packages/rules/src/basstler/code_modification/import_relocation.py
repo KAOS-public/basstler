@@ -12,9 +12,9 @@ from libcst.helpers import get_full_name_for_node
 
 from basstler.code_modification.actions import (
     Action,
-    ActionPlan,
     AppliedAction,
     NodeReplacement,
+    NodeReplacements,
 )
 from basstler.code_modification.exceptions import ImportRelocationUnsupportedError
 from basstler.code_modification.positions import PositionedModule
@@ -73,9 +73,7 @@ class ImportRelocation(Action[libcst.Module]):
             )
             for occurrence in self.occurrences(module=PositionedModule(module=target))
         ]
-        return ActionPlan.from_replacements(replacements=replacements).apply(
-            target=target
-        )
+        return NodeReplacements(replacements=tuple(replacements)).apply(target=target)
 
     def occurrences(self, *, module: PositionedModule) -> list[ImportOccurrence]:
         """

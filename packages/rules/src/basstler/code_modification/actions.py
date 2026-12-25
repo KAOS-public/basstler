@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
+from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from itertools import takewhile
 from types import ModuleType
@@ -77,18 +78,13 @@ class NodeReplacement(Action[libcst.Module]):
 
     def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:
         positions = PositionedModule(module=target).positions
-        original = next(
-            (
+        original = self.original_among(
+            nodes=(
                 node
                 for node, code_range in positions.items()
-                if code_range == self.location and node.deep_equals(self.original)
-            ),
-            None,
-        )
-        if original is None:
-            raise ActionTargetMissingError(
-                location=self.location, node_type=type(self.original).__name__
+                if code_range == self.location
             )
+        )
         replaced = libcst.ensure_type(
             target.deep_replace(original, self.replacement), libcst.Module
         )
@@ -101,6 +97,92 @@ class NodeReplacement(Action[libcst.Module]):
                 location=replacement_location,
                 original=self.replacement,
                 replacement=self.original,
+            ),
+        )
+
+    def original_among(self, *, nodes: Iterable[libcst.CSTNode]) -> libcst.CSTNode:
+        """
+        :param nodes: The nodes a module holds at :attr:`location`.
+        :return: The one of them that is the node replaced.
+        :raises ActionTargetMissingError: If none of them is.
+        """
+        for node in nodes:
+            if node.deep_equals(self.original):
+                return node
+        raise ActionTargetMissingError(
+            location=self.location, node_type=type(self.original).__name__
+        )
+
+
+class NodeSubstitution(libcst.CSTTransformer):
+    """
+    Puts nodes of a module in the place of others.
+    """
+
+    def __init__(self, *, substitutes: Mapping[libcst.CSTNode, libcst.CSTNode]) -> None:
+        """
+        :param substitutes: The node put in the place of each node replaced.
+        """
+        super().__init__()
+        self.substitutes = substitutes
+
+    def on_visit(self, node: libcst.CSTNode) -> bool:
+        """
+        :meth:`libcst.CSTTransformer.on_visit`, but for the nodes inside a node
+        replaced, which go with it.
+        """
+        return node not in self.substitutes
+
+    def on_leave(
+        self, original_node: libcst.CSTNode, updated_node: libcst.CSTNode
+    ) -> libcst.CSTNode:
+        """
+        :return: The node put in the place of *original_node*; *updated_node* where
+            none is.
+        """
+        return self.substitutes.get(original_node, updated_node)
+
+
+@dataclass(frozen=True, kw_only=True)
+class NodeReplacements(Action[libcst.Module]):
+    """
+    Replaces several nodes of one module at once, none of them inside another.
+    """
+
+    replacements: tuple[NodeReplacement, ...] = ()
+    """
+    The replacements, each located in the module as it is before any of them.
+    """
+
+    def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:
+        if not self.replacements:
+            return AppliedAction(result=target, inverse=self)
+        nodes_by_location: defaultdict[CodeRange, list[libcst.CSTNode]] = defaultdict(
+            list
+        )
+        for node, location in PositionedModule(module=target).positions.items():
+            nodes_by_location[location].append(node)
+        substitution = NodeSubstitution(
+            substitutes={
+                replacement.original_among(
+                    nodes=nodes_by_location[replacement.location]
+                ): replacement.replacement
+                for replacement in self.replacements
+            }
+        )
+        replaced = libcst.ensure_type(target.visit(substitution), libcst.Module)
+        positions = PositionedModule(module=replaced).positions
+        return AppliedAction(
+            result=replaced,
+            inverse=NodeReplacements(
+                replacements=tuple(
+                    NodeReplacement(
+                        location=positions[replacement.replacement],
+                        original=replacement.replacement,
+                        replacement=replacement.original,
+                    )
+                    for replacement in self.replacements
+                )
             ),
         )
 
@@ -199,28 +281,6 @@ class ActionPlan[Target](Action[Target]):
     """
     The actions, in the order they are applied.
     """
-
-    @staticmethod
-    def from_replacements(
-        *, replacements: Iterable[NodeReplacement]
-    ) -> ActionPlan[libcst.Module]:
-        """
-        :param replacements: Replacements of nodes of one module, none inside another.
-        :return: The plan making them from the end of the module towards its start, so
-            that each leaves the location of the next unchanged.
-        """
-        return ActionPlan(
-            actions=tuple(
-                sorted(
-                    replacements,
-                    key=lambda replacement: (
-                        replacement.location.start.line,
-                        replacement.location.start.column,
-                    ),
-                    reverse=True,
-                )
-            )
-        )
 
     def apply(self, *, target: Target) -> AppliedAction[Target]:
         inverses: list[Action[Target]] = []

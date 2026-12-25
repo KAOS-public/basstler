@@ -8,7 +8,7 @@ from __future__ import annotations
 import libcst
 import pytest
 
-from basstler.code_modification.actions import ActionPlan
+from basstler.code_modification.actions import NodeReplacements
 from basstler.code_modification.command_line import (
     CodeModificationExitCode,
     rename as rename_symbol,
@@ -130,14 +130,14 @@ def test_the_occurrences_are_the_places_the_name_is_a_name(before, rename):
 
 def test_a_module_without_the_symbol_is_left_as_it_is(rename):
     """
-    There is nothing to rename, so the plan is empty and the source is unchanged.
+    There is nothing to rename, so nothing is replaced and the source is unchanged.
     """
     module = libcst.parse_module("value = 1\n")
 
     applied = rename.apply(target=module)
 
     assert applied.result.code == module.code
-    assert applied.inverse == ActionPlan()
+    assert applied.inverse == NodeReplacements()
 
 
 # %% the command

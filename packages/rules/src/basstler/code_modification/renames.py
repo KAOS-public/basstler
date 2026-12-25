@@ -12,9 +12,9 @@ from libcst import matchers
 
 from basstler.code_modification.actions import (
     Action,
-    ActionPlan,
     AppliedAction,
     NodeReplacement,
+    NodeReplacements,
 )
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
@@ -99,9 +99,7 @@ class SymbolRename(Action[libcst.Module]):
                 )
                 for mention in self.mentions(module=module)
             ]
-        return ActionPlan.from_replacements(replacements=replacements).apply(
-            target=target
-        )
+        return NodeReplacements(replacements=tuple(replacements)).apply(target=target)
 
     def occurrences(self, *, module: PositionedModule) -> list[NameOccurrence]:
         """

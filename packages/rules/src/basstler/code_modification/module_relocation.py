@@ -18,6 +18,7 @@ from basstler.code_modification.actions import (
     ActionPlan,
     AppliedAction,
     NodeReplacement,
+    NodeReplacements,
 )
 from basstler.code_modification.exceptions import UnrewritableImportError
 from basstler.code_modification.file_actions import FileMove, ModuleEdit
@@ -156,14 +157,15 @@ class ModuleRelocation(Action[SourceTree]):
             module = PositionedModule(
                 module=libcst.parse_module(content.decode(encoding="utf-8"))
             )
-            rewrites = ActionPlan.from_replacements(
-                replacements=ImportRewriter(
+            replacements = tuple(
+                ImportRewriter(
                     path=path, importer=importer, locations=locations
                 ).replacements(module=module)
             )
-            if rewrites.actions:
+            if replacements:
                 yield ModuleEdit(
-                    path=self.destinations.get(path, path), action=rewrites
+                    path=self.destinations.get(path, path),
+                    action=NodeReplacements(replacements=replacements),
                 )
 
 
