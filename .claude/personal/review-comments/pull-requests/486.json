@@ -1,6 +1,6 @@
 {
   "number": 486,
-  "read_at": "2026-12-25T18:59:10.151858Z",
+  "read_at": "2026-12-25T19:22:01.920834Z",
   "threads": {
     "4993586875": {
       "id": "4993586875",
@@ -637,5 +637,56 @@
         }
       ]
     }
-  }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-20T15:12:41Z"
+    },
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-20T17:48:07Z"
+    },
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "We always use str to refer to a commit, is it perhaps time for a class for that?",
+      "submittedAt": "2026-12-20T18:21:38Z"
+    },
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-25T17:32:54Z"
+    }
+  ],
+  "comments": [
+    {
+      "body": "<!-- basstler:maintenance-hand-back -->\n\n### Addressed to\n\nThis pull request's description names no session to address.\n\n### \ud83d\udd34 MAINTENANCE - NEEDS RESOLUTION\n\nIntegrating `main` into `review-triage/02-moves` conflicts, so this branch was left untouched and skipped.\n\n### What to do\n\nMerge `main` into this branch, resolve the conflicts in the merge commit and push. A plain push publishes it; the pass never force-pushes a merged branch. This branch is labelled `needs-resolution` so later passes skip it rather than re-reporting the same conflict; the label is cleared automatically once it merges cleanly again, and the branch rejoins the pass.\n\n### Conflicting files\n\n- `packages/git/src/basstler/git/commit_tree.py`\n- `packages/review-triage/tests/review_triage/conftest.py`\n- `packages/review-triage/tests/review_triage/samples.py`\n",
+      "author_login": "tomsch420",
+      "created_at": "2026-12-20T14:59:42Z"
+    },
+    {
+      "body": "<!-- basstler:maintenance-hand-back -->\n\n### Addressed to\n\nThis pull request's description names no session to address.\n\n### \ud83d\udd34 MAINTENANCE - NEEDS RESOLUTION\n\nIntegrating `main` into `review-triage/02-moves` conflicts, so this branch was left untouched and skipped.\n\n### What to do\n\nMerge `main` into this branch, resolve the conflicts in the merge commit and push. A plain push publishes it; the pass never force-pushes a merged branch. This branch is labelled `needs-resolution` so later passes skip it rather than re-reporting the same conflict; the label is cleared automatically once it merges cleanly again, and the branch rejoins the pass.\n\n### Conflicting files\n\n- `packages/core/src/basstler/locations.py`\n- `packages/github/src/basstler/github/pull_request_changes.py`\n- `packages/github/src/basstler/github/repository.py`\n- `packages/review-triage/src/basstler/review_triage/command_line.py`\n- `packages/review-triage/src/basstler/review_triage/comparison.py`\n- `packages/review-triage/src/basstler/review_triage/detection.py`\n- `packages/review-triage/src/basstler/review_triage/python_source.py`\n- `packages/review-triage/src/basstler/review_triage/renames.py`\n- `packages/review-triage/src/basstler/review_triage/triage.py`\n- `packages/review-triage/tests/review_triage/conftest.py`\n- `packages/review-triage/tests/review_triage/samples.py`\n- `packages/review-triage/tests/review_triage/test_comparison.py`\n- `packages/review-triage/tests/review_triage/test_pull_request_triage.py`\n- `packages/reviews/src/basstler/upstream_reviews/readers.py`\n- `packages/rules/src/basstler/code_modification/actions.py`\n",
+      "author_login": "tomsch420",
+      "created_at": "2026-12-22T12:02:51Z"
+    },
+    {
+      "body": "**A few moves are called mechanical although the program behaves differently afterwards.** I ran five small cases on this branch's current head (9a0e7fa1). In each one, every file is reported as needing no review.\n\n**1. A function moves unchanged, but a name it uses means something else in the new module**\n\n- The constant it reads has another value there (`LIMIT` is 3 before, 5 after).\n- The same name is imported from another module there.\n- The name does not exist there, so calling the function fails.\n- A relative import inside the function finds another package's module.\n\nThe triage compares the function's text. Of the names in the receiving module, it checks only those the pull request newly imports.\n\n*Possible fix:* for every name the moved function reads from its module, compare what it is bound to before and after the move: the same import target, or a definition that moved along unchanged. A relative import inside the function would be resolved from both modules. If any name is missing or differs, the receiving module needs review.\n\n**2. A caller's `isinstance` check is narrowed to the new subclass**\n\nWhen a property moves down into a new subclass, a caller that goes from `isinstance(value, Branch)` to `isinstance(value, NamedBranch)` is called mechanical. It now accepts fewer values.\n\n*Possible fix:* do not accept the subclass in place of the class where it is a type being checked against, such as the second argument of `isinstance` or `issubclass`, or the type in an `except` or a `match` case.\n\n**To reproduce:** the branch [`experiment/moved-name-meaning`](https://github.com/KAOS-public/basstler/tree/experiment/moved-name-meaning) holds the five cases as failing tests, in `test_definition_moves.py` and `test_subclass_substitutions.py`. It merges into this branch without conflicts; the 196 other tests of the package still pass there. The fixes above are suggestions and have not been tried. Nothing was pushed to this branch.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+      "author_login": "AbdelrhmanBassiouny",
+      "created_at": "2026-12-23T18:02:01Z"
+    }
+  ]
 }
