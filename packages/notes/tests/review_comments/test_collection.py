@@ -6,18 +6,25 @@ the pull requests updated since the last collection that no resolve read.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
 
 from basstler.git.commands import GitCommandRunner
-from basstler.github.issue import IssueListing, IssueState
+from basstler.github.issue import IssueListing, IssueState, PostedIssueComment
 from basstler.github.repository import PullRequestReference
-from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
+from basstler.github.review_models import Author
+from basstler.github.rest_models import RestReview
 from basstler.review_comments.collection import ReviewCommentCollection
 from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
 from basstler.review_comments.records import PullRequestReviewRecord
 from basstler.text_file import TextFile
+from basstler.upstream_reviews.readers import (
+    PullRequestSource,
+    UpstreamPullRequestReader,
+)
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation
@@ -26,9 +33,15 @@ from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
     NUMBER,
     PULL_REQUEST,
+    ROUTE,
     UPSTREAM,
     make_reader,
     pull_request_responses,
+)
+from basstler_testing.upstream_reviews.replay import (
+    RecordedResponse,
+    RecordedRestResponse,
+    ReplayingClient,
 )
 
 LAST_COLLECTION = datetime(2026, 8, 6, 10, tzinfo=UTC)
@@ -49,6 +62,15 @@ The recorded pull request a resolve read after its last update.
 RESOLVED_AT = datetime(2026, 8, 6, 10, 45, tzinfo=UTC)
 """
 When that resolve read it, after its update at half past ten.
+"""
+
+COMMENT = PostedIssueComment(
+    body="Fit to merge.",
+    author_login="second-reviewer",
+    created_at="2026-08-06T11:30:00Z",
+)
+"""
+The one comment on the recorded pull request itself.
 """
 
 
@@ -74,7 +96,8 @@ def collection(notes: ReviewCommentNotes) -> ReviewCommentCollection:
         pages={
             UPSTREAM.issue_listing_path(
                 query=IssueListing(state=IssueState.ALL, since=LAST_COLLECTION).query
-            ): json.loads(TextFile(path=DatasetLocation.ISSUES_UPDATED_SINCE).read())
+            ): json.loads(TextFile(path=DatasetLocation.ISSUES_UPDATED_SINCE).read()),
+            UPSTREAM.issue_comments_path(number=NUMBER): [[COMMENT.to_json()]],
         }
     )
     return ReviewCommentCollection(
@@ -135,9 +158,10 @@ def test_only_pull_requests_updated_since_and_read_by_no_resolve_are_read(
     ]
 
 
-def test_a_collected_pull_request_s_comments_are_saved(collected_before):
+def test_everything_said_on_a_collected_pull_request_is_saved(collected_before):
     """
-    The pull request read is saved as read at the collection's time.
+    The pull request read is saved with its threads, reviews and comments, as read at
+    the collection's time.
     """
     collection(collected_before).collect(now=NOW)
     collected_before.branch.fetch()
@@ -150,7 +174,106 @@ def test_a_collected_pull_request_s_comments_are_saved(collected_before):
             pull_request_number=NUMBER
         ),
         read_at=NOW,
+        reviews=[
+            RestReview.from_json(data=entry).review
+            for page in RecordedRestResponse.REVIEWS.load()
+            for entry in page
+        ],
+        comments=[COMMENT],
     )
+
+
+# %% what one record holds
+
+
+def source_listing_drafts_over_rest() -> PullRequestSource:
+    """
+    :return: A REST reader of the recorded pull request, as listed to somebody who began
+        a review on it and has not sent it.
+    """
+    return make_reader(
+        {
+            **pull_request_responses(),
+            ROUTE.reviews(
+                number=NUMBER
+            ): RecordedRestResponse.REVIEWS_WITH_A_DRAFT.load(),
+            ROUTE.review_comments(
+                number=NUMBER
+            ): RecordedRestResponse.REVIEW_COMMENTS_WITH_DRAFTS.load(),
+            ROUTE.review_threads(
+                number=NUMBER
+            ): RecordedRestResponse.REVIEW_THREADS_WITH_DRAFTS.load(),
+        }
+    )
+
+
+def source_listing_drafts_over_graphql() -> PullRequestSource:
+    """
+    :return: A GraphQL reader of the same.
+    """
+    return UpstreamPullRequestReader(
+        client=ReplayingClient(
+            responses=[RecordedResponse.PULL_REQUEST_WITH_DRAFTS.load()]
+        ),
+        upstream_repository=UPSTREAM,
+        fork_owner=UPSTREAM.owner,
+    )
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param(source_listing_drafts_over_rest, id="rest"),
+        pytest.param(source_listing_drafts_over_graphql, id="graphql"),
+    ],
+)
+def test_a_review_begun_but_not_sent_is_in_no_record(notes, source):
+    """
+    The recorded draft has a text of its own, a reply in a thread and a thread it
+    starts, each opening with the same word.
+    """
+    record = replace(collection(notes), pull_request_source=source()).read_record(
+        pull_request=PULL_REQUEST, read_at=NOW
+    )
+
+    texts = [review.body for review in record.reviews] + [
+        comment.body
+        for thread in record.threads.values()
+        for comment in thread.comments
+    ]
+    assert [text for text in texts if text.startswith("Draft:")] == []
+    assert "does quit mean here it is not printing it?" in texts
+
+
+def test_words_of_a_deleted_account_are_saved_under_the_unknown_author(notes):
+    """
+    GitHub names no user for a review or a comment whose account is gone.
+    """
+    reviews = RecordedRestResponse.REVIEWS.load()
+    reviews[0][0]["user"] = None
+    reading = replace(
+        collection(notes),
+        pull_request_source=make_reader(
+            {**pull_request_responses(), ROUTE.reviews(number=NUMBER): reviews}
+        ),
+        github=RecordedGitHubClient(
+            pages={
+                UPSTREAM.issue_comments_path(number=NUMBER): [
+                    [{**COMMENT.to_json(), "user": None}]
+                ]
+            }
+        ),
+    )
+
+    record = reading.read_record(pull_request=PULL_REQUEST, read_at=NOW)
+
+    assert (record.reviews[0].author, record.comments) == (
+        Author(login=Author.unknown_login),
+        [replace(COMMENT, author_login=Author.unknown_login)],
+    )
+
+
+# %% the time of the last collection
 
 
 def test_a_collection_moves_the_last_collection_to_now(collected_before):

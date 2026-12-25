@@ -15,6 +15,7 @@ import pytest
 from basstler.github.repository import Repository
 from basstler.locations import PackageLocation, ProjectLocation
 from basstler.github.stack_configuration import StackSetting
+from basstler.stack.checkout import GitArgument
 from basstler.stack.exceptions import (
     AmbiguousForkRemoteError,
     ForkRemoteNotFoundError,
@@ -184,6 +185,101 @@ def test_load_configuration_takes_the_fork_from_a_personal_notes_override(
 
     assert configuration.fork_repository == StackRepository.SOMEBODY_ELSES_FORK.value
     assert configuration.fork_remote == RemoteName.THEIRS
+
+
+# %% when the notes are asked for
+
+
+@pytest.fixture
+def checkout_naming_its_remote_in_the_notes(
+    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    """
+    Run in a checkout whose personal notes name the upstream's remote.
+
+    :return: The path :meth:`Configuration.load` should be pointed at.
+    """
+    configuration_path = _committed_configuration_path(scratch_repository)
+    scratch_repository.publish_notes_branch(
+        files={
+            ProjectLocation.PERSONAL_STACK_CONFIGURATION: a_setting_line(
+                StackSetting.UPSTREAM_REMOTE, RemoteName.PERSONAL_UPSTREAM
+            )
+        }
+    )
+    scratch_repository.resolve_notes_remote_to()
+    monkeypatch.chdir(scratch_repository.project_root)
+    return configuration_path
+
+
+def fetches_among(git_calls: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
+    """
+    :return: The git commands that ask a remote for a branch.
+    """
+    return [call for call in git_calls if call[0] == GitArgument.FETCH]
+
+
+def test_one_load_asks_for_the_notes_once(
+    checkout_naming_its_remote_in_the_notes: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    The settings are read once, though both the configuration and the remotes come from
+    them.
+    """
+    Configuration.load(path=checkout_naming_its_remote_in_the_notes)
+
+    assert len(fetches_among(git_calls)) == 1
+
+
+def test_finding_where_a_branch_is_current_asks_for_the_notes_once(
+    checkout_naming_its_remote_in_the_notes: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    Whether the project names an upstream and which base it has come from one reading of
+    the settings.
+    """
+    configuration = Configuration.load(path=checkout_naming_its_remote_in_the_notes)
+    git_calls.clear()
+
+    location = Configuration.location_of(
+        branch=configuration.upstream_base,
+        fork_location=configuration.fork_remote,
+        path=checkout_naming_its_remote_in_the_notes,
+    )
+
+    assert location == configuration.upstream_location
+    assert len(fetches_among(git_calls)) == 1
+
+
+def test_notes_fetched_just_before_are_read_without_asking_a_remote(
+    checkout_naming_its_remote_in_the_notes: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    The settings the notes hold still apply.
+    """
+    Configuration.load(path=checkout_naming_its_remote_in_the_notes)
+    git_calls.clear()
+
+    configuration = Configuration.load(
+        path=checkout_naming_its_remote_in_the_notes, has_fetched_notes=True
+    )
+
+    assert configuration.upstream_remote == RemoteName.PERSONAL_UPSTREAM
+    assert fetches_among(git_calls) == []
+
+
+def test_a_clone_holding_no_notes_after_the_fetch_runs_on_the_defaults(
+    checkout_naming_its_remote_in_the_notes: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    A fetch that brought no notes is not tried again.
+    """
+    configuration = Configuration.load(
+        path=checkout_naming_its_remote_in_the_notes, has_fetched_notes=True
+    )
+
+    assert configuration.upstream_remote == RemoteName.UPSTREAM
+    assert fetches_among(git_calls) == []
 
 
 # %% resolving which remote is the fork

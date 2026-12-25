@@ -246,6 +246,13 @@ class ForkCheckout(ScratchClone):
         """
         return self.run_git("show", f"{remote}/{branch}:{name}") + "\n"
 
+    def follow_only_the_base(self) -> None:
+        """
+        Have a plain fetch of the fork refresh the base alone, as in a clone made with
+        ``--single-branch`` or ``--depth``.
+        """
+        self.run_git("remote", "set-branches", RemoteName.ORIGIN, UPSTREAM_BASE)
+
     def commit_on_the_fork(self, *, branch: str) -> str:
         """
         Read a branch from the fork itself rather than from this clone's view of it.

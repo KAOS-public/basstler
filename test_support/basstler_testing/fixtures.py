@@ -27,6 +27,7 @@ from basstler.environment import UserDirectoryVariable
 
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
+    GitStubVariable,
     InterpreterName,
     SearchPathVariable,
 )
@@ -122,3 +123,24 @@ def stub_bin(tmp_path: Path) -> ExecutableStubDirectory:
     :return: The stub directory.
     """
     return ExecutableStubDirectory.create(parent=tmp_path)
+
+
+@pytest.fixture
+def old_git(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Make the git this process and the ones it starts find answer as git 2.30 does.
+
+    :param tmp_path_factory: Makes the directory the stub is in.
+    :param monkeypatch: What sets the environment.
+    """
+    git = shutil.which("git")
+    if git is None:
+        pytest.fail("there is no git on PATH for the stub to hand its runs to")
+    stubs = ExecutableStubDirectory.create(parent=tmp_path_factory.mktemp("old-git"))
+    stubs.install(executable_name="git", stub_name="old_git")
+    monkeypatch.setenv(GitStubVariable.GIT, git)
+    monkeypatch.setenv(
+        SearchPathVariable.EXECUTABLE_SEARCH_PATH, stubs.ahead_of_inherited_path()
+    )

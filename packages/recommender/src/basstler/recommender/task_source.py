@@ -15,7 +15,6 @@ from basstler.github.issue import AuthoredIssue
 from basstler.github.repository import HasRepository
 from basstler.github.repository_resources import TypeBinding
 from basstler.plan.dependencies import DependencyResolver
-from basstler.plan.model import ItemStatus
 from basstler.plan.structure import Item
 from basstler.recommender.dependent_items import DependentItems
 from basstler.recommender.work_task import (
@@ -98,14 +97,15 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
         """
         :param work: One repository's work.
-        :return: What this source finds there that waits on someone else.
+        :return: What this source finds there that waits on someone else or is held by a
+            blocker.
         """
 
 
 class StartableItemSource(TaskSource[StartableItemTask]):
     """
-    The items not started yet and not set aside, without an open pull request, whose
-    dependencies are ready to build on; waiting, those whose dependency was handed over.
+    The items ready to start and not set aside; waiting, those not started whose
+    dependency was handed over and those only a blocker holds.
     """
 
     def tasks_in(self, *, work: RepositoryWork) -> list[StartableItemTask]:
@@ -117,12 +117,13 @@ class StartableItemSource(TaskSource[StartableItemTask]):
                 leverage=work.dependent_items.count_committed_items_waiting_on(
                     plan=resolver.plan, item=item
                 ),
+                freed_item_count=work.dependent_items.count_items_freed_by(
+                    plan=resolver.plan, item=item
+                ),
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
-            if item.status is ItemStatus.NOT_STARTED
-            and not item.has_open_pull_request
-            and resolver.dependencies_are_ready(item=item)
+            if resolver.is_ready_to_start(item=item)
         ]
 
     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
@@ -135,9 +136,20 @@ class StartableItemSource(TaskSource[StartableItemTask]):
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
-            if item.status is ItemStatus.NOT_STARTED
-            and not item.has_open_pull_request
+            if item.is_yet_to_start
             and (handover := resolver.handover_waited_on(item=item)) is not None
+        ] + [
+            WaitingWork(
+                work.repository,
+                item.title,
+                work.repository.url,
+                WaitingReason.BLOCKER,
+                tuple(item.blockers),
+            )
+            for resolver in work.plans
+            for item in resolver.plan.items_worked_on
+            if not item.has_open_pull_request
+            and resolver.is_held_only_by_blockers(item=item)
         ]
 
 
@@ -155,6 +167,9 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
                 item=item,
                 stage=stage,
                 leverage=work.dependent_items.count_committed_items_waiting_on(
+                    plan=resolver.plan, item=item
+                ),
+                freed_item_count=work.dependent_items.count_items_freed_by(
                     plan=resolver.plan, item=item
                 ),
             )

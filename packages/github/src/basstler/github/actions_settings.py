@@ -6,6 +6,7 @@ whether one secret is stored - each read, and where GitHub allows it, written.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any
 
@@ -135,6 +136,11 @@ class StoredSecretMetadata[Secret: ActionsSecret](ValidatedJSONModel):
     secret: Annotated[Secret, Field(alias="name")]
     """
     The secret, which GitHub names it by.
+    """
+
+    updated_at: datetime | None = None
+    """
+    When its value was last set, ``None`` when the answer does not say.
     """
 
 

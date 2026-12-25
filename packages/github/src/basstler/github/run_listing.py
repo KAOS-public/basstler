@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 
 from pydantic import Field
 
+from basstler.git.commit import GitCommit
 from basstler.github.client import (
     GitHubReader,
 )
@@ -18,6 +19,7 @@ from basstler.github.repository import Repository
 from basstler.github.states import CheckOutcome
 from basstler.github.web_url import HasWebUrl
 from basstler.github.workflow_run import WorkflowRun
+from basstler.github.workflows import TriggerEvent
 from basstler.json_model import ValidatedJSONModel
 from basstler.standard_streams import StandardStreamHandler
 from basstler.locations import ActionsWorkflowFile
@@ -53,7 +55,7 @@ class ListedRun(WorkflowRun, HasWebUrl):
 
 class RunListing(ValidatedJSONModel):
     """
-    The latest runs on one branch of a repository, newest first.
+    The latest runs a repository lists for one query, newest first.
     """
 
     workflow_runs: list[ListedRun]
@@ -80,7 +82,23 @@ class RunListing(ValidatedJSONModel):
                 "per_page": runs_per_page,
             }
         )
-        return f"{repository.api_path}/actions/runs?{query}"
+        return repository.workflow_run_listing_path(query=query)
+
+    @staticmethod
+    def pull_request_runs_path(*, repository: Repository, commit: GitCommit) -> str:
+        """
+        :param repository: The repository.
+        :param commit: The head commit of a pull request.
+        :return: The REST path listing the latest runs its pull requests started on it.
+        """
+        query = urlencode(
+            {
+                "head_sha": commit.object_hash,
+                "event": TriggerEvent.PULL_REQUEST,
+                "per_page": MAXIMUM_RUNS_PER_PAGE,
+            }
+        )
+        return repository.workflow_run_listing_path(query=query)
 
     @classmethod
     def read(
@@ -131,6 +149,28 @@ class RunListing(ValidatedJSONModel):
             None,
         )
 
+    def deciding_run(
+        self, *, workflow: ActionsWorkflowFile, not_before: datetime | None = None
+    ) -> ListedRun | None:
+        """
+        :param workflow: The workflow.
+        :param not_before: When what the workflow needs last changed, ``None`` when not
+            known.
+        :return: Its latest run that ended, which tells whether it works; ``None`` when
+            there is none, or when a newer run goes on and this one was cancelled or
+            started before *not_before*.
+        """
+        runs = self.select(workflow=workflow).workflow_runs
+        ended = next(
+            (run for run in runs if run.outcome is not CheckOutcome.PENDING), None
+        )
+        if ended is None or ended == runs[0]:
+            return ended
+        is_outdated = not_before is not None and ended.created_at < not_before
+        if is_outdated or ended.outcome is CheckOutcome.CANCELLED:
+            return None
+        return ended
+
     def latest_success(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
         """
         :param workflow: The workflow.
@@ -145,11 +185,3 @@ class RunListing(ValidatedJSONModel):
             ),
             None,
         )
-
-    def succeeded(self, *, workflow: ActionsWorkflowFile) -> bool:
-        """
-        :param workflow: The workflow.
-        :return: Whether its latest run succeeded.
-        """
-        latest = self.latest(workflow=workflow)
-        return latest is not None and latest.outcome is CheckOutcome.SUCCESS

@@ -152,6 +152,17 @@ class MarkViewedSetup(TemplatePage):
         return ReviewTriageLocation.MARK_VIEWED_SETUP_TEMPLATE.name
 
     @property
+    def is_complete(self) -> bool:
+        """
+        Whether every step is in place, once :meth:`run` ran. One that was refused or
+        could not be read is not, even when it leaves the user no step to take.
+        """
+        return all(
+            step.state in (SetupState.DONE, SetupState.ALREADY_DONE)
+            for step in self.steps
+        )
+
+    @property
     def caller_workflow(self) -> str:
         """
         The workflow installed on the workflow repository.

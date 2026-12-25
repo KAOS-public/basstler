@@ -35,7 +35,11 @@ from basstler.github.repository_access import (
     GitHubRepository,
     GitHubRepositoryPath,
 )
-from basstler.github.states import CombinedCheckState, RestPullRequestState
+from basstler.github.states import (
+    CombinedCheckState,
+    RestPullRequestState,
+    ReviewState,
+)
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import (
     DatasetLocation,
@@ -460,6 +464,45 @@ def test_the_listing_of_review_threads_asks_whether_more_follow():
     assert "hasNextPage" in asked_of_threads
 
 
+def test_github_source_leaves_a_thread_not_submitted_uncounted():
+    """
+    Only its author can read it, so nobody is asked for an answer yet.
+    """
+    reference = PullRequestReference(repository=OPEN_PULL_REQUEST.repository, number=15)
+    source = a_source_reading_review_threads(
+        reference, [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_WITH_A_DRAFT]
+    )
+
+    record = source.pull_request(reference=reference)
+
+    assert record.unresolved_review_thread_count == 1
+
+
+def test_the_listing_of_review_threads_counts_every_review_but_a_pending_one():
+    """
+    GitHub counts a pending review of the reader's own unless the states leave it out.
+    """
+    _, _, from_the_states = GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read().partition(
+        "reviews(states: ["
+    )
+    states, _, _ = from_the_states.partition("]")
+
+    assert {
+        ReviewState.from_github_name(spelling=state) for state in states.split(", ")
+    } == set(ReviewState) - {ReviewState.PENDING}
+
+
+def test_the_listing_of_review_threads_asks_which_are_not_submitted():
+    """
+    Without the answer to it, a draft would read as a thread everyone can see.
+    """
+    _, _, asked_of_comments = (
+        GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read().partition("comments(")
+    )
+
+    assert "state" in asked_of_comments.split()
+
+
 def test_github_source_leaves_review_threads_unread_when_their_listing_is_refused(
     caplog: pytest.LogCaptureFixture,
 ):
@@ -594,6 +637,27 @@ def test_github_source_reads_an_issue_url():
     )
 
 
+@pytest.mark.parametrize(
+    "status",
+    [HTTPStatus.NOT_FOUND, HTTPStatus.GONE, HTTPStatus.MOVED_PERMANENTLY],
+    ids=["never opened", "deleted", "transferred"],
+)
+def test_github_source_answers_no_url_for_an_issue_its_repository_does_not_have(
+    status: HTTPStatus,
+):
+    """
+    A repository that can be read answers each of these for a number it has no issue at.
+    """
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(UPSTREAM_REPOSITORY), refusal=status
+        )
+    )
+    assert (
+        source.issue_url(repository=UPSTREAM_REPOSITORY, number=TRACKING_ISSUE) is None
+    )
+
+
 def test_github_source_reraises_a_refusal_other_than_not_found():
     """
     A refused issue read is raised with the status GitHub refused it with.
@@ -675,7 +739,7 @@ def test_a_repository_met_by_the_rate_limit_is_not_checked_rather_than_unreadabl
     assert (
         LiveState.classify(
             pull_request_number=ELSEWHERE_PULL_REQUEST.number,
-            repository=str(ELSEWHERE_PULL_REQUEST.repository),
+            repository=ELSEWHERE_PULL_REQUEST.repository,
             live_pull_requests=live_pull_requests,
         )
         is LiveState.NOT_CHECKED

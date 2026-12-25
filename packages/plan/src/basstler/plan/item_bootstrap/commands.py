@@ -12,6 +12,7 @@ from typing import Any
 
 from basstler.class_property import classproperty
 from basstler.command_line import Command
+from basstler.plan.dependencies import DependencyReference
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.item_bootstrap.blockers import BranchReport, OwnedBlocker
 from basstler.plan.item_bootstrap.check import ItemCheckRequest, StalenessReport
@@ -27,6 +28,11 @@ from basstler.plan.model import (
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.work_classification import WorkKind
 from basstler.text_file import TextFile
+
+BYTE_ORDER_MARK = "\ufeff"
+"""
+What some editors write at the start of a UTF-8 file, before its text.
+"""
 
 # %% commands
 
@@ -125,6 +131,15 @@ class RecordCommand(BootstrapCommand):
         parser.add_argument("--roadmap-entry")
         parser.add_argument("--title")
         parser.add_argument("--track")
+        parser.add_argument(
+            "--depends-on",
+            type=lambda text: DependencyReference.from_text(text=text),
+            action="append",
+            help=(
+                "What the item depends on, as depends_on writes it; repeat for each. An "
+                "existing item's dependencies are replaced"
+            ),
+        )
         self.declare_difficulty_argument(parser=parser)
         parser.add_argument("--kind", type=WorkKind)
         self.declare_sources_argument(parser=parser)
@@ -139,6 +154,7 @@ class RecordCommand(BootstrapCommand):
             roadmap_entry=arguments.roadmap_entry,
             title=arguments.title,
             track=arguments.track,
+            depends_on=arguments.depends_on,
             difficulty=arguments.difficulty,
             kind=arguments.kind,
             sources_to_add=arguments.sources,
@@ -238,7 +254,10 @@ class UpdateCommand(BootstrapCommand):
             "--blockers",
             type=Path,
             action="append",
-            help="A file whose text becomes one blocker; repeat for each",
+            help=(
+                "A file whose text becomes one blocker; repeat for each. An empty file "
+                "adds none, so one alone leaves the item without blockers"
+            ),
         )
         self.declare_sources_argument(parser=parser)
 
@@ -260,8 +279,12 @@ class UpdateCommand(BootstrapCommand):
         if arguments.notes:
             values_by_key[ManifestKey.NOTES] = TextFile(path=arguments.notes).read()
         if arguments.blockers:
+            blocker_texts = [
+                TextFile(path=blocker).read().removeprefix(BYTE_ORDER_MARK).strip()
+                for blocker in arguments.blockers
+            ]
             values_by_key[ManifestKey.BLOCKERS] = [
-                TextFile(path=blocker).read().strip() for blocker in arguments.blockers
+                text for text in blocker_texts if text
             ]
         return ItemUpdateRequest(
             plan_identifier=arguments.plan,

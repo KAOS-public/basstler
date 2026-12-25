@@ -12,7 +12,7 @@ from __future__ import annotations
 import os
 from datetime import timedelta
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from cyclopts import App
@@ -36,7 +36,7 @@ from basstler.locations import ClaudeCodeVariable, WorkflowLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.maintenance.landed_closing import ClosedAsLanded
 from basstler.maintenance.landed_closing_follow_up import LandedClosingFollowUp
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shared_read import SharedRead
@@ -274,11 +274,11 @@ The command, which takes no arguments.
 
 
 def recorded_site(
-    network_timeout: timedelta | None = NETWORK_TIMEOUT,
+    silence_limit: timedelta | None = NETWORK_TIMEOUT,
 ) -> SiteRepository | None:
     """
-    :param network_timeout: How long reading the notes branch may wait for the
-        network, ``None`` for no limit.
+    :param silence_limit: How long the notes branch's remote may stay silent,
+        ``None`` for no limit.
     :return: The site repository this clone's notes branch records, ``None`` when no
         plan site lists this repository.
     """
@@ -291,8 +291,11 @@ def recorded_site(
     return SiteRepository.recorded_on(
         notes_branch=RemoteBranch(
             repository=Remote(
-                git=GitCommandRunner(
-                    working_directory=project_root, network_timeout=network_timeout
+                git=replace(
+                    GitCommandRunner.build_with_network_timeout(
+                        working_directory=project_root
+                    ),
+                    silence_limit=silence_limit,
                 ),
                 location=location.remote,
             ),
@@ -307,7 +310,7 @@ def start_recorded_build() -> str | None:
 
     :return: What happened, ``None`` when no plan site lists this repository.
     """
-    site = recorded_site(network_timeout=None)
+    site = recorded_site(silence_limit=None)
     if site is None:
         return None
     attempt = BuildStart.attempt(site=site, client=GitHubRestClient())

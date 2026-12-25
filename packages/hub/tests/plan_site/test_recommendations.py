@@ -21,8 +21,16 @@ import yaml
 from playwright.sync_api import Locator, Page, Route, expect
 
 from basstler.github.issue import AuthoredIssue
-from basstler.github.repository import Repository
+from basstler.github.pull_request_description import (
+    PullRequestDescription,
+    UpstreamPullRequestLink,
+)
+from basstler.github.pull_request_record import PullRequestField
+from basstler.github.pull_request_state import PullRequestRecord
+from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.locations import ProjectLocation
+from basstler.plan.dependencies import ItemReference
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument
 from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
@@ -66,8 +74,15 @@ from basstler_testing.constants.paths import (
     RecordedRankedWorkAnswer,
 )
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
+from basstler_testing.github.pull_request_api import api_pull_request
 from basstler_testing.github.visibility_client import visibility_client
-from basstler_testing.plan.first_plan import FIRST_PLAN
+from basstler_testing.manifest_builders import manifest_item
+from basstler_testing.plan.first_plan import (
+    FIRST_PLAN,
+    OPEN_PULL_REQUEST,
+    PLAN_REPOSITORY,
+)
+from basstler_testing.plan.other_repository_notes import item_in_other_repository
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
@@ -81,12 +96,12 @@ POLICY_TEXT = TextFile(path=PriorityPolicyFile.RANKING.value).read()
 A policy giving daily slots to every task source the ranking has.
 """
 
-RANKING_FILE_URL = f"{SiteSampleText.SITE_URL}{SiteFile.RECOMMENDATIONS}"
+RANKING_FILE_URL = f"{SiteSampleText.SITE_URL}{SiteFile.RECOMMENDATIONS.as_posix()}"
 """
 Where the site under test serves the ranking's file.
 """
 
-STYLESHEET_URL = f"{SiteSampleText.SITE_URL}{SiteFile.STYLESHEET}"
+STYLESHEET_URL = f"{SiteSampleText.SITE_URL}{SiteFile.STYLESHEET.as_posix()}"
 """
 Where the site under test serves its stylesheet.
 """
@@ -422,6 +437,15 @@ def test_an_item_of_another_plan_waiting_on_a_task_counts_as_its_leverage(
     assert recommendations.tasks[1].leverage == 1
 
 
+def test_an_item_of_another_plan_is_freed_by_the_only_task_it_waits_on(
+    recommendations: Recommendations,
+):
+    """
+    The second plan's one item depends on the open item and on nothing else.
+    """
+    assert recommendations.tasks[1].freed_item_count == 1
+
+
 def test_the_days_queue_is_published_in_the_order_of_the_policys_slots(
     recommendations: Recommendations,
 ):
@@ -520,6 +544,101 @@ def test_a_task_says_whether_it_starts_new_work(recommendations: Recommendations
     ]
 
 
+# %% pull requests stacked across a plan the repository does not publish
+
+LOWEST_ITEM = "lowest-item"
+"""
+The second plan's item whose pull request the first plan's open item is stacked on.
+"""
+
+
+def second_plan_stacked_through(open_item: ItemReference) -> dict[Path, str]:
+    """
+    :param open_item: The first plan's open item, as the second plan names it.
+    :return: The second plan's file, by its path inside the plans directory: its item
+        depends on the open item, and it holds :data:`LOWEST_ITEM`.
+    """
+    manifest_path = Path(SitePlan.SECOND) / PlanDocument.MANIFEST
+    manifest = yaml.safe_load(dataset_plans()[manifest_path])
+    [highest] = manifest[ManifestKey.ITEMS.key]
+    highest[ManifestKey.PULL_REQUEST_NUMBER.key] = 4
+    highest[ManifestKey.DEPENDS_ON.key] = [open_item.text]
+    manifest[ManifestKey.ITEMS.key].append(
+        manifest_item(LOWEST_ITEM, pull_request_number=3)
+    )
+    return {manifest_path: yaml.safe_dump(manifest)}
+
+
+def lowest_item_leverage(
+    remote_root: Path, pull_request_source: RecordedPullRequestSource, output: Path
+) -> int:
+    """
+    Build the site while the second plan's item is stacked on the first plan's open
+    item, which is stacked on :data:`LOWEST_ITEM`.
+
+    :param remote_root: The directory :func:`publish_registry` filled.
+    :param pull_request_source: The live state of the first plan's pull requests.
+    :param output: The directory to build into.
+    :return: The leverage the ranking gives :data:`LOWEST_ITEM`.
+    """
+    for number, base in ((2, LOWEST_ITEM), (3, "main"), (4, OPEN_ITEM.branch)):
+        pull_request_source.records[
+            PullRequestReference(repository=PLAN_REPOSITORY, number=number)
+        ] = PullRequestRecord(state=RestPullRequestState.OPEN, draft=True, base=base)
+    hub_site_over(remote_root, pull_request_source).build(output=output)
+    [leverage] = [
+        task.leverage
+        for task in published_recommendations(output).tasks
+        if task.title == manifest_item(LOWEST_ITEM)[ManifestKey.TITLE.key]
+    ]
+    return leverage
+
+
+def test_a_stack_through_a_plan_that_fails_validation_is_counted(
+    tmp_path: Path, pull_request_source: RecordedPullRequestSource
+):
+    """
+    The first plan is left out of the site, its track naming a wave it does not have.
+    """
+    open_item = ItemReference(
+        item_identifier=OPEN_ITEM.identifier, plan_id=SitePlan.FIRST
+    )
+    plans = dataset_plans() | second_plan_stacked_through(open_item)
+    manifest_path = Path(SitePlan.FIRST) / PlanDocument.MANIFEST
+    manifest = yaml.safe_load(plans[manifest_path])
+    for track in manifest[ManifestKey.TRACKS.key]:
+        track[ManifestKey.WAVE.key] = "unknown-wave"
+    plans[manifest_path] = yaml.safe_dump(manifest)
+
+    remote_root = publish_registry(tmp_path / "remotes", plans)
+    assert (
+        lowest_item_leverage(remote_root, pull_request_source, tmp_path / "site") == 2
+    )
+
+
+def test_a_stack_through_a_plan_in_another_repositorys_notes_is_counted(
+    tmp_path: Path, pull_request_source: RecordedPullRequestSource
+):
+    """
+    The first plan is kept in the notes of another repository the hub lists.
+    """
+    open_item = item_in_other_repository(OPEN_ITEM.identifier, SitePlan.FIRST)
+    remote_root = publish_registry(
+        tmp_path / "remotes",
+        second_plan_stacked_through(open_item),
+        listed=(NOTES_REPOSITORY, open_item.notes_repository),
+    )
+    manifest_path = Path(SitePlan.FIRST) / PlanDocument.MANIFEST
+    publish_notes(
+        remote_root,
+        open_item.notes_repository,
+        {manifest_path: dataset_plans()[manifest_path]},
+    )
+    assert (
+        lowest_item_leverage(remote_root, pull_request_source, tmp_path / "site") == 2
+    )
+
+
 # %% work in progress against the limit
 
 
@@ -577,6 +696,47 @@ def test_the_limit_is_exceeded_once_more_wait_than_it_allows(
     assert ranking.is_over_awaiting_review_limit is is_exceeded
 
 
+@pytest.mark.parametrize(
+    "check_state", [CombinedCheckState.SUCCESS, CombinedCheckState.NOT_REPORTED]
+)
+def test_a_pull_request_under_review_upstream_counts_against_the_limit(
+    hub_site: HubSite,
+    pull_request_source: RecordedPullRequestSource,
+    tmp_path: Path,
+    check_state: CombinedCheckState,
+):
+    """
+    A maintenance pass linked the open item's pull request to its upstream one, so it is
+    no task but the one pull request waiting for a review, where the policy allows none.
+    """
+    linked = PullRequestDescription(text="Prose.").add_upstream_link(
+        link=UpstreamPullRequestLink(
+            repository=Repository(owner="an-upstream-owner", name="a-project"), number=7
+        )
+    )
+    pull_request_source.records[OPEN_PULL_REQUEST] = dataclasses.replace(
+        PullRequestRecord.from_api(
+            api_record={
+                **api_pull_request(OPEN_PULL_REQUEST),
+                PullRequestField.BODY.key: linked,
+                PullRequestField.REQUESTED_REVIEWERS.key: [],
+            }
+        ),
+        check_state=check_state,
+        unresolved_review_thread_count=0,
+        merges_into_default_branch=True,
+    )
+
+    hub_site.build(output=tmp_path / "site")
+    ranking = dataclasses.replace(
+        published_recommendations(tmp_path / "site"), awaiting_review_limit=0
+    )
+
+    assert OPEN_ITEM.title not in [task.title for task in ranking.tasks]
+    assert ranking.awaiting_review_count == 1
+    assert ranking.is_over_awaiting_review_limit
+
+
 # %% the ranked list by kind
 
 
@@ -630,6 +790,37 @@ def test_the_hub_shows_every_task_with_why_it_is_actionable_and_its_command(
     assert [text for text in expected if html.escape(text) not in page] == []
 
 
+@pytest.mark.parametrize(("freed_item_count", "is_shown"), [(1, True), (0, False)])
+def test_the_hub_shows_how_many_items_can_start_once_a_task_lands(
+    built: SiteSummary,
+    recommendations: Recommendations,
+    freed_item_count: int,
+    is_shown: bool,
+):
+    """
+    Two items wait on the task; a task that frees none of them shows no number.
+    """
+    with_waiting_items = dataclasses.replace(
+        recommendations,
+        tasks=(
+            dataclasses.replace(
+                recommendations.tasks[1],
+                leverage=2,
+                freed_item_count=freed_item_count,
+            ),
+        ),
+    )
+    page = HubPage(
+        site=built,
+        stylesheet_url=STYLESHEET_URL,
+        ranking_panel=RankingPanel(
+            recommendations=with_waiting_items, file_url=RANKING_FILE_URL
+        ),
+    ).render()
+    assert ">committed items waiting on it: 2<" in page
+    assert (f">can start once this lands: {freed_item_count}<" in page) == is_shown
+
+
 def test_the_hub_lists_the_waiting_work_with_what_it_waits_on(built_site: Path):
     """
     The assigned issue is linked beside its reason.
@@ -637,6 +828,28 @@ def test_the_hub_lists_the_waiting_work_with_what_it_waits_on(built_site: Path):
     page = TextFile(path=built_site / SiteFile.PAGE).read()
     assert f'href="{ASSIGNED_ISSUE.url}"' in page
     assert WaitingReason.ASSIGNEE.value in page
+
+
+def test_the_hub_lists_an_item_held_by_a_blocker_apart_from_what_waits_on_others(
+    built: SiteSummary, recommendations: Recommendations
+):
+    """
+    The blocker can be the owner's own decision, so it waits on no one else.
+    """
+    on_someone, held = waiting_for(WaitingReason.ASSIGNEE, WaitingReason.BLOCKER)
+    held = dataclasses.replace(held, blockers=("Which of the two layouts to keep.",))
+    ranking = dataclasses.replace(recommendations, waiting=(on_someone, held))
+
+    page = HubPage(
+        site=built,
+        stylesheet_url=STYLESHEET_URL,
+        ranking_panel=RankingPanel(recommendations=ranking, file_url=RANKING_FILE_URL),
+    ).render()
+
+    assert ranking.held_by_blocker == (held,)
+    assert ranking.waiting_on_others == (on_someone,)
+    held_section = page.partition("<h2>Held by a blocker</h2>")[2]
+    assert held.blockers[0] in held_section.partition("</section>")[0]
 
 
 def test_the_hub_shows_a_finding_with_how_to_fix_it(
@@ -886,7 +1099,7 @@ class ServedSite:
         content_type, _ = mimetypes.guess_type(path.name)
         route.fulfill(content_type=content_type, body=path.read_bytes())
 
-    def open(self, *, fragment: str = "") -> None:
+    def open_page(self, *, fragment: str = "") -> None:
         """
         Open the hub, with *fragment* as its address's fragment.
         """
@@ -935,7 +1148,7 @@ def test_the_hub_leads_with_the_task_to_do_now(
     """
     The day's first task is the card under "Do this now".
     """
-    served.open()
+    served.open_page()
     expect(served.page.locator(".do-now h3:visible")).to_have_text(
         recommendations.diverse_day.tasks[0].title
     )
@@ -968,7 +1181,7 @@ def test_choosing_another_day_shows_its_queue_at_once(
     Choosing another day shows its queue at once.
     """
     day = another_day_than_the_first(recommendations)
-    served.open()
+    served.open_page()
     choose_day(served, day)
     expect(served.page.locator(".do-now h3:visible")).to_have_text(day.tasks[0].title)
 
@@ -980,7 +1193,7 @@ def test_why_a_pull_requests_task_is_actionable_links_its_pull_request(
     The reason naming the pull request opens it.
     """
     [task] = [task for task in recommendations.tasks if task.pull_request_url]
-    served.open()
+    served.open_page()
     expect(
         served.page.locator(f'a[href="{task.pull_request_url}"]:visible').first
     ).to_have_text(task.actionable_because)
@@ -993,7 +1206,7 @@ def test_the_chosen_day_is_kept_when_the_hub_is_opened_again(
     The chosen day is kept when the hub is opened again.
     """
     day = another_day_than_the_first(recommendations)
-    served.open()
+    served.open_page()
     choose_day(served, day)
     served.page.reload()
     expect(served.page.locator(f"[{RankingPanelAttribute.DAY_CHOICE}]")).to_have_value(
@@ -1010,7 +1223,7 @@ def test_a_tasks_action_button_copies_its_command(
     command.
     """
     served.page.add_init_script(path=CLIPBOARD_RECORDER)
-    served.open()
+    served.open_page()
     served.page.locator(".do-now .task-actions .action-button:visible").click()
     assert served.page.evaluate("window.copiedTexts") == [
         recommendations.diverse_day.tasks[0].command
@@ -1037,7 +1250,7 @@ def test_new_work_asks_to_finish_or_park_one_first_over_the_limit(
         built,
         RankingPanel(recommendations=over_limit, file_url=RANKING_FILE_URL),
     )
-    served.open()
+    served.open_page()
     buttons = served.page.locator(
         f"[{RankingPanelAttribute.TAB_PANEL}='{HubTab.RECOMMENDED}'] "
         ".recommended-task .task-actions .action-button"
@@ -1061,7 +1274,7 @@ def test_the_recommended_tab_lists_the_tasks_by_kind(
     """
     Choosing the tab shows a heading per kind, in the order the kinds first rank.
     """
-    served.open()
+    served.open_page()
     served.page.locator(f"[{RankingPanelAttribute.TAB}='{HubTab.RECOMMENDED}']").click()
     panel = served.page.locator(
         f"[{RankingPanelAttribute.TAB_PANEL}='{HubTab.RECOMMENDED}']"
@@ -1078,7 +1291,7 @@ def test_the_tasks_to_fix_fold_into_one_line_above_the_ranked_list(
     """
     However many tasks carry a finding, the list of them starts folded, naming how many.
     """
-    served.open(fragment=f"#{HubTab.RECOMMENDED}")
+    served.open_page(fragment=f"#{HubTab.RECOMMENDED}")
     tasks_to_fix = served.page.locator(".tasks-to-fix")
     expect(tasks_to_fix).not_to_have_attribute("open", "")
     expect(tasks_to_fix.locator("summary")).to_have_text(
@@ -1091,7 +1304,7 @@ def test_an_address_naming_the_recommended_tab_opens_it(served: ServedSite):
     """
     The repositories are hidden behind it.
     """
-    served.open(fragment=f"#{HubTab.RECOMMENDED}")
+    served.open_page(fragment=f"#{HubTab.RECOMMENDED}")
     expect(
         served.page.locator(
             f"[{RankingPanelAttribute.TAB_PANEL}='{HubTab.RECOMMENDED}']"
@@ -1115,7 +1328,7 @@ def test_a_newer_ranking_than_the_page_shows_is_offered(
     """
     newer = later(recommendations)
     served.rankings = [newer]
-    served.open()
+    served.open_page()
     link = ranking_status(served.page).locator("a")
     expect(link).to_be_visible()
     query = parse_qs(urlsplit(link.get_attribute("href")).query)
@@ -1130,7 +1343,7 @@ def test_the_ranking_the_page_shows_offers_nothing_newer(
     The file holds the ranking the page was built with.
     """
     served.rankings = [recommendations]
-    served.open()
+    served.open_page()
     served.page.wait_for_load_state("networkidle")
     expect(ranking_status(served.page)).to_have_text("")
 
@@ -1154,7 +1367,7 @@ def test_refresh_waits_for_a_newer_ranking_then_shows_it(
         ),
     )
     served.rankings = [recommendations] * 4 + [later(recommendations)]
-    served.open()
+    served.open_page()
     served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
     served.page.wait_for_url(f"**?{RankingAddressParameter.BUILT_AT}=*")
 
@@ -1176,7 +1389,7 @@ def test_refresh_says_when_no_newer_ranking_came(
     )
     write_hub(built_site, built, panel)
     served.rankings = [recommendations]
-    served.open()
+    served.open_page()
     served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
     expect(ranking_status(served.page)).to_have_text(
         "No newer ranking was built in"
@@ -1205,7 +1418,7 @@ def test_refresh_on_the_local_site_asks_its_server_to_build_anew(
         )
     )
     served.rankings = [recommendations]
-    served.open()
+    served.open_page()
     served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
     expect(ranking_status(served.page)).to_have_text("Waiting for a newer ranking…")
     assert served.posts == [SiteSampleText.SITE_URL]
@@ -1221,7 +1434,7 @@ def test_the_day_comes_first_and_nothing_overflows_at_phone_width(
     The day's tasks stack above the tabs, and the page is no wider than the screen.
     """
     served.page.set_viewport_size(PHONE_VIEWPORT)
-    served.open()
+    served.open_page()
     today = served.page.locator(".today").bounding_box()
     tabs = served.page.locator(".hub-tabs").bounding_box()
     assert today["y"] + today["height"] <= tabs["y"]
@@ -1236,5 +1449,5 @@ def test_a_hub_site_without_a_policy_has_no_panel(
     """
     output = tmp_path / "site-without-ranking"
     dataclasses.replace(hub_site, priority_policy=None).build(output=output)
-    ServedSite(page=browser_page, site_directory=output).open()
+    ServedSite(page=browser_page, site_directory=output).open_page()
     expect(browser_page.locator(".today")).to_have_count(0)

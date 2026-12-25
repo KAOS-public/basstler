@@ -43,3 +43,17 @@ class BasstlerHome:
             directory=UserDirectoryVariable.DATA_HOME.directory(environment=environment)
             / BasstlerHomeFile.HOME_UNDER_DATA
         )
+
+    @property
+    def environments(self) -> Path:
+        """
+        The directory holding every project's package environment.
+        """
+        return self.directory / BasstlerHomeFile.ENVIRONMENTS
+
+    @property
+    def install_locks(self) -> Path:
+        """
+        The directory holding the environments' install locks.
+        """
+        return self.directory / BasstlerHomeFile.INSTALL_LOCKS

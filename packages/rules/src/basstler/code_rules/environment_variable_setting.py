@@ -115,10 +115,20 @@ class SetenvCall(EnvironmentVariableSetting):
 
     @classproperty
     def matcher(cls) -> matchers.Call:
+        return cls.matcher_of_variable(variable=EnvironmentSettingPart.VARIABLE.matcher)
+
+    @classmethod
+    def matcher_of_variable(
+        cls, *, variable: matchers.OneOf | matchers.SaveMatchedNode
+    ) -> matchers.Call:
+        """
+        :param variable: Matches the expression naming the variable.
+        :return: The matcher of a call setting such a variable.
+        """
         return matchers.Call(
             func=matchers.Attribute(attr=matchers.Name("setenv")),
             args=[
-                matchers.Arg(EnvironmentSettingPart.VARIABLE.matcher),
+                matchers.Arg(variable),
                 matchers.Arg(EnvironmentSettingPart.VALUE.matcher),
                 matchers.ZeroOrMore(),
             ],

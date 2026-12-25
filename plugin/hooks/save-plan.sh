@@ -10,8 +10,9 @@ set -euo pipefail
 # The save carries only what the session changed since it read the plan: each
 # top-level field, item and the roadmap the session changed is applied onto the
 # branch as it is now, and the save is refused when another writer changed the
-# same part since. A push the branch rejects because it moved meanwhile is
-# repeated from the fetch, up to --attempts times.
+# same part since, or a field or the roadmap of a plan this save would remove. A
+# push the branch rejects because it moved meanwhile is repeated from the fetch,
+# up to --attempts times.
 #
 # Usage: save-plan.sh <plan-id> --manifest <plan.yaml> --roadmap <roadmap.md>
 #                     [--read-at <commit>] [--attempts <count>]
@@ -114,11 +115,7 @@ if [ -n "${NOTES_ACCESS}" ]; then
   exit 1
 fi
 
-if ! fetch_personal_notes_branch; then
-  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
-  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
-  exit 1
-fi
+fetch_notes_to_save || exit 1
 
 if [ -z "${PLAN_ID}" ]; then
   PLAN_ID="$(plan_id_for_branch "$(git rev-parse --abbrev-ref HEAD)" || true)"
@@ -182,7 +179,7 @@ ROADMAP_PATH="$(plan_roadmap_path "${PLAN_ID}")"
 cp "${MANIFEST_FILE}" "${SESSION_PLAN_DIR}/${PLAN_MANIFEST_FILENAME}"
 cp "${ROADMAP_FILE}" "${SESSION_PLAN_DIR}/${PLAN_ROADMAP_FILENAME}"
 
-[ -n "${READ_AT}" ] || READ_AT="$(git rev-parse "${PERSONAL_NOTES_REFERENCE}")"
+[ -n "${READ_AT}" ] || READ_AT="${NOTES_COMMIT}"
 if ! git cat-file -e "${READ_AT}^{commit}" 2>/dev/null; then
   echo "--read-at '${READ_AT}' is not a commit of '${NOTES_BRANCH}' this clone has fetched." >&2
   exit 1
@@ -199,7 +196,7 @@ ORIGIN_URL="$(git config --get remote.origin.url || true)"
 ATTEMPT=1
 while :; do
   remove_scratch_worktree
-  git worktree add -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+  add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${NOTES_COMMIT}"
 
   # Exits CHANGED_SINCE_READ when another writer changed a part this save changes; a
   # plan whose every item landed is removed from the checkout.
@@ -222,7 +219,7 @@ while :; do
       || echo "Saving all the same: the priority policy never refuses a save." >&2
   fi
 
-  git -C "${SCRATCH_DIR}" add --all -- \
+  git -C "${SCRATCH_DIR}" add --force --all -- \
     "${PLANS_DIR}" \
     "${PLAN_BRANCH_INDEX_PATH}"
 
@@ -241,7 +238,7 @@ while :; do
   fi
   ATTEMPT=$((ATTEMPT + 1))
   echo "'${NOTES_BRANCH}' moved during the save; merging onto it again (attempt ${ATTEMPT} of ${ATTEMPTS})." >&2
-  if ! fetch_personal_notes_branch; then
+  if ! fetch_notes_to_save; then
     echo "Could not fetch '${NOTES_BRANCH}' again - nothing was saved." >&2
     exit 1
   fi

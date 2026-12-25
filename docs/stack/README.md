@@ -88,7 +88,9 @@ next to the workflow it describes, because it is read rather than run.
     `conflicting_paths`, the `base_location` it read the base from, and the `base_commit` and
     `head_commit` it merged) and exits `0` (`success`) when clean and `13` (`merge-conflicts`) when
     conflicting, saying on stderr which commits conflict and where, so the answer never waits on
-    GitHub's lazily computed `mergeable_state`.
+    GitHub's lazily computed `mergeable_state`. A shallow clone is given the whole history when it
+    may lack the last commit both branches share; if that commit may still be missing, the command
+    prints no verdict and exits `14` (`history-incomplete`).
   - `"$BASSTLER_PYTHON" -m basstler.stack promotion-link --branch B --title T --body ...` - the upstream
     compare-and-create URL, encoded and within the length limit, warning on stderr when the body had
     to be shortened.
@@ -136,11 +138,17 @@ local state. It sits beside the v2 tools above until the items replacing them re
 - `basstler stack restack <branch>` or `--pull-request N` rebases the commits of each branch
   of the stack in a worktree of their own, which moves no branch. It pushes every moved
   branch in one atomic push, leased on the commit it fetched, moves the checkout's copy of
-  what it published, and retargets each pull request whose base landed. A conflict is reported on the branch whose commit conflicts, never
-  resolved; the branches above it are reported blocked. A branch that has to move while
-  another worktree has it checked out, or is rebasing or bisecting it, stays where it is and
-  is reported as `checked-out-elsewhere`, with git's message naming that worktree. The
-  command exits `10` when any branch was left behind.
+  what it published, and retargets each pull request whose base landed. A conflict is
+  reported on the branch whose commit conflicts, never resolved; the branches above it are
+  reported blocked. A branch that has to move while another worktree has it checked out, or
+  is rebasing or bisecting it, stays where it is and is reported as
+  `checked-out-elsewhere`, with git's message naming that worktree. One git cannot write is
+  reported as `local-copy-not-writable`. The command exits `10` when any branch was left
+  behind.
+- The checkout stays on its branch while it works. A copy that cannot follow its published
+  branch - somebody committed on it meanwhile, or a changed, untracked or ignored file is in
+  the way - stays where it is. `unmoved_local_copy` then gives git's reason and the arguments
+  of the git command that moves it, commits made meanwhile included.
 
 ## The state machine (your approval gate)
 
