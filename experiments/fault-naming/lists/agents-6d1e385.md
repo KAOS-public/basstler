@@ -1,0 +1,4 @@
+agents.sandbox.capabilities.skills.Skills._skill_metadata
+  1. newly, here: reads agents.sandbox.capabilities.skills.logger; reads field agents.sandbox.entries.artifacts.Dir.is_dir [maybe]; reads field agents.sandbox.entries.artifacts.GitRepo.is_dir [maybe]; reads field agents.sandbox.entries.artifacts.LocalDir.is_dir [maybe]; reads field agents.sandbox.entries.base.BaseEntry.is_dir [maybe]; reads field is_dir [maybe]
+  2. newly, through what it calls: raises agents.sandbox.errors.InvalidManifestPathError [through iter_entries]
+  3. newly calls: agents.sandbox.capabilities.skills._get_manifest_entry_by_path; agents.sandbox.capabilities.skills._validate_relative_path; agents.sandbox.manifest.Manifest.iter_entries; agents.sandbox.session.sandbox_session._read_with_expected_span_errors; builtins.any; io.IOBase.__enter__; io.IOBase.__exit__; logging.Logger.warning; pathlib.PurePath.__fspath__; pathlib.PurePath.__rtruediv__
