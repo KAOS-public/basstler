@@ -6,7 +6,6 @@ quotes.
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 
@@ -104,37 +103,6 @@ class LogMarker(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class SharedLimit:
-    """
-    How much several parts may take up together.
-    """
-
-    maximum: int
-    """
-    The most they may take up.
-    """
-
-    def shares(self, *, sizes: Sequence[int]) -> list[int]:
-        """
-        Divide :attr:`maximum` evenly, a part smaller than its share leaving the rest of
-        it to the others.
-
-        >>> SharedLimit(maximum=40).shares(sizes=[5, 100, 30])
-        [5, 18, 17]
-
-        :param sizes: How large each part is.
-        :return: How much of each part there is room for, in the same order.
-        """
-        shares = [0] * len(sizes)
-        room = self.maximum
-        smallest_first = sorted(range(len(sizes)), key=sizes.__getitem__)
-        for shared_count, part in enumerate(smallest_first):
-            shares[part] = min(sizes[part], room // (len(sizes) - shared_count))
-            room -= shares[part]
-        return shares
-
-
-@dataclass(frozen=True, kw_only=True)
 class FailedStep:
     """
     What a job printed up to where one of its steps failed.
@@ -190,10 +158,12 @@ class FailedStep:
         Pytest's summary, up to where the runner flagged the failure, empty where pytest
         wrote none.
         """
-        summary = self._from_marker(marker=LogMarker.PYTEST_SUMMARY)
-        for index, line in enumerate(summary):
-            if LogMarker.ERROR_ANNOTATION in line:
-                return summary[: index + 1]
+        summary = []
+        for line in self.lines:
+            if summary or LogMarker.PYTEST_SUMMARY in line:
+                summary.append(line)
+            if summary and LogMarker.ERROR_ANNOTATION in line:
+                break
         return summary
 
     @property
@@ -224,23 +194,12 @@ class FailedStep:
 
     def excerpt(self, *, line_count: int) -> list[str]:
         """
-        :param line_count: How many lines to keep, at most as many as there are
-            :attr:`telling_lines`.
+        :param line_count: How many lines to keep at most, one or more.
         :return: The first of the :attr:`standout_lines`, else the last printed.
         """
         if self.standout_lines:
             return self.standout_lines[:line_count]
-        return self.lines[len(self.lines) - line_count :]
-
-    def _from_marker(self, *, marker: LogMarker) -> list[str]:
-        """
-        :param marker: What opens the part worth keeping.
-        :return: That line and everything after it, empty where it never appears.
-        """
-        for index, line in enumerate(self.lines):
-            if marker in line:
-                return self.lines[index:]
-        return []
+        return self.lines[-line_count:]
 
 
 # %% the job behind a failed check
@@ -372,7 +331,7 @@ class FailureLog:
         if not self.omitted_line_count:
             return None
         count = f"{self.omitted_line_count}{' or more' * self.omits_unread_annotations}"
-        return f"_Cut at {self.line_limit} lines; {count} left out._"
+        return f"_Cut at {len(self.lines)} lines; {count} left out._"
 
     @classproperty
     def line_limit(cls) -> int:
@@ -422,20 +381,17 @@ class FailureLog:
         steps = FailedStep.all_in(
             lines=[LogFormatting.remove_from(line=line) for line in log.splitlines()]
         )
-        sizes = [len(step.telling_lines) for step in steps]
-        shares = SharedLimit(maximum=cls.line_limit).shares(
-            sizes=sizes[-cls.quoted_step_limit :]
-        )
+        quoted_steps = steps[-cls.quoted_step_limit :]
+        lines = [
+            cls.shortened(line=line)
+            for step in quoted_steps
+            for line in step.excerpt(line_count=cls.line_limit // len(quoted_steps))
+        ]
         return cls(
             check_name=check_name,
-            lines=[
-                cls.shortened(line=line)
-                for step, share in zip(
-                    steps[-cls.quoted_step_limit :], shares, strict=True
-                )
-                for line in step.excerpt(line_count=share)
-            ],
-            omitted_line_count=sum(sizes) - sum(shares),
+            lines=lines,
+            omitted_line_count=sum(len(step.telling_lines) for step in steps)
+            - len(lines),
         )
 
     @classmethod

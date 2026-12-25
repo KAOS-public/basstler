@@ -15,6 +15,7 @@ from basstler.github.pull_request_models import (
 from basstler.github.review_models import (
     ReviewThread,
 )
+from basstler.github.states import CombinedCheckState
 from basstler.upstream_reviews.failure_logs import (
     FailureLog,
     FailureLogSource,
@@ -38,8 +39,8 @@ class ReportText(StrEnum):
     )
     NOTHING_TO_QUOTE = "_It holds nothing to quote._"
     LOG_NOT_QUOTED = (
-        "_Left out: the logs quoted above fill this report. The check's link leads to "
-        "its log._"
+        "_Left out: one comment has no room for it beside the rest of this report. The "
+        "check's link leads to its log._"
     )
     REVIEWS_HEADING = "## Reviews"
     NO_REVIEWS = "No reviews submitted."
@@ -67,12 +68,6 @@ class UpstreamPullRequestReport:
     failure_logs: list[FailureLog] = field(default_factory=list)
     """
     The excerpts to quote under the checks, empty where none were read.
-    """
-
-    quoted_character_limit: int = MAXIMUM_BODY_LENGTH * 2 // 3
-    """
-    How many characters all the quoted excerpts may have together, which leaves the rest
-    of a comment to the checks, reviews and threads.
     """
 
     character_limit: int = MAXIMUM_BODY_LENGTH - 1_000
@@ -134,10 +129,12 @@ class UpstreamPullRequestReport:
             f"({succeeded}/{len(checks.results)} passed)",
             "",
         ]
-        failed_first = sorted(
-            unsuccessful, key=lambda result: result not in checks.holding_back
+        severity_order = CombinedCheckState.severity_order()
+        worst_first = sorted(
+            unsuccessful,
+            key=lambda result: severity_order.index(result.outcome.combined_state),
         )
-        for result in failed_first[: self.listed_check_limit]:
+        for result in worst_first[: self.listed_check_limit]:
             location = f" <{result.target_url}>" if result.target_url else ""
             lines.append(f"- **{result.name}** — {result.outcome}{location}")
         return [*lines, "", *self._note_unlisted(check_count=len(unsuccessful))]
@@ -150,7 +147,8 @@ class UpstreamPullRequestReport:
         unlisted_count = check_count - self.listed_check_limit
         if unlisted_count <= 0:
             return []
-        return [f"_{unlisted_count} more checks are not listed._", ""]
+        subject = "check is" if unlisted_count == 1 else "checks are"
+        return [f"_{unlisted_count} more {subject} not listed._", ""]
 
     def _render_failure_logs(self, *, character_limit: int) -> list[str]:
         """
@@ -166,16 +164,14 @@ class UpstreamPullRequestReport:
             f"### {failure.check_name}\n\n{ReportText.LOG_NOT_QUOTED}\n"
             for failure in listed
         ]
-        room = min(
-            self.quoted_character_limit,
-            character_limit - len("\n".join([*lines, *unquoted, *ending])),
-        )
+        room = character_limit - len("\n".join([*lines, *unquoted, *ending]))
         for failure in listed:
             quoted = "\n".join(self._quote(failure=failure))
-            if len(quoted) > room:
+            further_length = len(quoted) - len(ReportText.LOG_NOT_QUOTED)
+            if further_length > max(room, 0):
                 quoted = f"{ReportText.LOG_NOT_QUOTED}\n"
             else:
-                room -= len(quoted)
+                room -= further_length
             lines.extend([f"### {failure.check_name}", "", quoted])
         return [*lines, *ending]
 

@@ -1439,8 +1439,8 @@ def test_every_failed_step_of_a_job_is_excerpted(
         check_name=str(RecordedCheck.FAILING), log=f"{first.load()}{second.load()}"
     )
 
-    assert excerpt.lines[: len(excerpts[0].lines)] == excerpts[0].lines
-    assert excerpt.lines[-len(excerpts[1].lines) :] == excerpts[1].lines
+    share = FailureLog.line_limit // 2
+    assert excerpt.lines == [*excerpts[0].lines[-share:], *excerpts[1].lines[-share:]]
 
 
 def test_failed_steps_that_printed_much_share_the_line_limit():
@@ -1459,6 +1459,21 @@ def test_failed_steps_that_printed_much_share_the_line_limit():
 
     assert excerpt.lines == [*step[-share:], *step[-share:]]
     assert excerpt.omitted_line_count == 2 * (len(step) - share)
+
+
+def test_an_excerpt_says_at_how_many_lines_it_was_cut():
+    """
+    A short failed step leaves part of its share of the lines unused.
+    """
+    log = RecordedJobLog.FAILED_FORMATTING_CHECK.load()
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING),
+        log=f"{log}{RecordedJobLog.FAILED_JOB.load()}",
+    )
+
+    assert len(excerpt.lines) < FailureLog.line_limit
+    assert excerpt.omission_note.startswith(f"_Cut at {len(excerpt.lines)} lines;")
 
 
 def test_an_error_flagged_after_a_failed_step_is_excerpted_too():
@@ -1491,8 +1506,8 @@ What pytest lists at the end of a passing run that skipped tests.
 
 def test_a_step_that_passed_does_not_hide_the_later_one_that_failed():
     """
-    A passing step may list its skipped tests or report an error; the whole failed step
-    is quoted, below the error reported before it.
+    A passing step may list its skipped tests or report an error; the end of the failed
+    step is quoted, below the error reported before it.
     """
     failed_step = FailureLog.excerpt(
         check_name=str(RecordedCheck.FAILING),
@@ -1506,7 +1521,8 @@ def test_a_step_that_passed_does_not_hide_the_later_one_that_failed():
         ),
     )
 
-    assert excerpt.lines == [FLAGGED, *failed_step.lines]
+    share = FailureLog.line_limit // 2
+    assert excerpt.lines == [FLAGGED, *failed_step.lines[-share:]]
 
 
 def test_the_last_of_many_failed_steps_are_quoted_with_what_they_printed():
@@ -1897,6 +1913,60 @@ def test_a_failed_check_is_listed_before_the_skipped_ones(
     assert f"- **{failed.name}**" in rendered
 
 
+def test_checks_are_listed_with_the_failed_ones_first_and_pending_ones_next(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    Checks that still run do not push the failed one past the limit.
+    """
+    skipped, pending, failed = (
+        CheckResult(name=outcome.name, outcome=outcome, target_url="")
+        for outcome in (
+            CheckOutcome.SKIPPED,
+            CheckOutcome.PENDING,
+            CheckOutcome.FAILURE,
+        )
+    )
+    limit = UpstreamPullRequestReport.listed_check_limit
+    snapshot = dataclasses.replace(
+        current_state,
+        checks=CheckStatus.over(results=[skipped, *[pending] * (limit - 1), failed]),
+    )
+
+    rendered = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert [line for line in rendered.splitlines() if line.startswith("- **")][
+        :limit
+    ] == [
+        f"- **{result.name}** — {result.outcome}"
+        for result in [failed, *[pending] * (limit - 1)]
+    ]
+    assert "_1 more check is not listed._" in rendered
+
+
+def test_a_log_left_out_for_a_long_discussion_is_not_blamed_on_the_quoted_logs(
+    current_state: UpstreamPullRequestSnapshot,
+):
+    """
+    Reviews may fill the comment, where a log that could not be read still says so.
+    """
+    review = dataclasses.replace(
+        current_state.reviews[0], body="x" * MAXIMUM_BODY_LENGTH
+    )
+    snapshot = dataclasses.replace(current_state, reviews=[review])
+    logged = FailureLog(check_name="logged", lines=["x" * FailureLog.line_length_limit])
+    unreadable = FailureLog(
+        check_name="unreadable", lines=[], source=FailureLogSource.NOTHING_READABLE
+    )
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=snapshot, failure_logs=[logged, unreadable]
+    ).render()
+
+    assert f"### logged\n\n{ReportText.LOG_NOT_QUOTED}\n" in rendered
+    assert f"### unreadable\n\n{unreadable.source.note}\n" in rendered
+
+
 def test_a_log_that_holds_nothing_is_said_to_be_empty(
     current_state: UpstreamPullRequestSnapshot,
 ):
@@ -1942,12 +2012,12 @@ def test_the_logs_of_many_failed_checks_leave_the_report_within_one_comment(
         log="\n".join([longest_line] * FailureLog.line_limit),
     )
     report = UpstreamPullRequestReport(snapshot=snapshot, failure_logs=[failure] * 20)
-    quoted_count = report.quoted_character_limit // len(failure.text)
 
     rendered = report.render()
 
-    assert len(rendered) < MAXIMUM_BODY_LENGTH
-    assert rendered.count(failure.text) == quoted_count > 0
+    quoted_count = rendered.count(failure.text)
+    assert quoted_count > 0
+    assert len(rendered) <= report.character_limit < len(rendered) + len(failure.text)
     assert rendered.count(ReportText.LOG_NOT_QUOTED) == 20 - quoted_count
 
 
