@@ -389,9 +389,9 @@ class GitOption(StrEnum):
     Prints each entry's object hash and nothing else.
     """
 
-    OCCURRENCES_CHANGED = "-S"
+    LINES_CHANGED = "-G"
     """
-    ``log``: list the commits that changed how often a file holds a text.
+    ``log``: lists the commits that added or removed a line matching a pattern.
     """
 
     ONE_COMMIT = "--max-count=1"

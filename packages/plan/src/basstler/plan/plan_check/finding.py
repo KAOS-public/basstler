@@ -5,6 +5,7 @@ What a plan check reports.
 from __future__ import annotations
 
 import hashlib
+from dataclasses import replace
 from enum import StrEnum
 
 from pydantic import computed_field
@@ -26,11 +27,6 @@ class FaultKind(StrEnum):
     The item is underway on a pull request that is over.
     """
 
-    FOLDED_WORK_LANDED = "it was folded into work that landed"
-    """
-    The item says another pull request holds its work, and that one merged.
-    """
-
     LANDED_AS_ANOTHER_CHANGE = "a change with its title landed"
     """
     The default branch holds a change titled as the item is.
@@ -41,9 +37,9 @@ class FaultKind(StrEnum):
     Two plans hold an item of one name about the same code.
     """
 
-    WAIT_IS_OVER = "it waits for something that landed"
+    HELD_BY_ENDED_WORK = "it names work that has ended"
     """
-    The item says it waits for a change the default branch holds.
+    The part counts on a pull request, an issue or an item that is over.
     """
 
     NAME_GONE = "it names code that is gone"
@@ -54,11 +50,6 @@ class FaultKind(StrEnum):
     DROPPED_ITEM_KEPT = "it was dropped or folded and is still listed"
     """
     The item says no one is going to do it.
-    """
-
-    ITEM_GONE = "it names an item no plan holds any more"
-    """
-    The text names an item that left the plans without landing.
     """
 
     DATE_PASSED = "its date passed"
@@ -82,14 +73,14 @@ class Certainty(StrEnum):
     How sure a finding is.
     """
 
-    EXACT = "exact"
+    CERTAIN = "certain"
     """
-    What was read says so itself.
+    A field of the plan with a fixed form says so itself.
     """
 
-    LIKELY = "likely"
+    TO_READ = "to read"
     """
-    What was read is true, and a reader decides whether it makes the item wrong.
+    What was read is true, and a reader decides whether it makes the text wrong.
     """
 
 
@@ -231,6 +222,27 @@ class SimilarChange(HasFingerprint):
 # %% what was not looked at
 
 
+class NotCheckedReason(StrEnum):
+    """
+    Why nothing is said about work a plan names.
+    """
+
+    OTHER_REPOSITORY = "as it may be of another repository"
+    """
+    Only one repository is read.
+    """
+
+    OTHER_NOTES = "as another repository's notes hold it"
+    """
+    Only one notes branch is read.
+    """
+
+    UNKNOWN_NUMBER = "as GitHub shows no pull request or closed issue with the number"
+    """
+    It may be mistyped, or not readable.
+    """
+
+
 class NotChecked(ValidatedJSONModel):
     """
     Something a check says nothing about, so its silence is not taken for a pass.
@@ -245,6 +257,13 @@ class NotChecked(ValidatedJSONModel):
     """
     Why not.
     """
+
+    def named_in(self, *, part: str) -> NotChecked:
+        """
+        :param part: The name of a part of a plan.
+        :return: This, said of that part.
+        """
+        return replace(self, subject=f"{self.subject} of {part}")
 
 
 class FailedRead(NotChecked):

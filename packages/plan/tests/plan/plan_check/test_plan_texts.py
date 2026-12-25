@@ -11,7 +11,7 @@ import pytest
 
 from basstler.github.repository import Repository
 from basstler.plan.model import ItemStatus, PlanDocument
-from basstler.plan.plan_check.finding import FaultKind
+from basstler.plan.plan_check.finding import Certainty, FaultKind, NotCheckedReason
 
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 from basstler_testing.constants.paths import DatasetLocation
@@ -45,10 +45,10 @@ def test_every_entry_of_a_roadmap_is_checked(
         if finding.part == "counter roadmap"
     } == {
         (FaultKind.NAME_GONE, "Keep light_the_wood lit."),
-        (FaultKind.WAIT_IS_OVER, "Waits for #7."),
-        (FaultKind.WAIT_IS_OVER, "`proofing-box` lands first."),
+        (FaultKind.HELD_BY_ENDED_WORK, "Waits for #7."),
+        (FaultKind.HELD_BY_ENDED_WORK, "`proofing-box` lands first."),
         (FaultKind.DATE_PASSED, "Open by June 20."),
-        (FaultKind.ITEM_GONE, "`cellar-shelves` lands first."),
+        (FaultKind.HELD_BY_ENDED_WORK, "`cellar-shelves` lands first."),
     }
 
 
@@ -96,35 +96,46 @@ def test_a_plan_with_nothing_underway_is_not_read(
 # %% items that are gone
 
 
-def test_an_item_is_gone_where_plans_held_it_and_it_did_not_land(
+def parts_naming_a_gone_item(
+    *, bakery: Bakery, pull_requests: RecordedPullRequestSource
+) -> set[str]:
+    """
+    :param bakery: The project.
+    :param pull_requests: What GitHub says.
+    :return: The parts of plans reported for naming an item no plan holds.
+    """
+    return {
+        finding.part
+        for finding in bakery.findings(
+            pull_requests=pull_requests, kind=FaultKind.HELD_BY_ENDED_WORK
+        )
+        for evidence in finding.evidence
+        if evidence.quote.endswith("which no plan holds any more")
+    }
+
+
+def test_an_item_no_plan_holds_is_gone_wherever_it_is_named(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    An item that landed left its plan as it should, a word no plan held is no item, and
-    a text saying where its own work came from looks for nothing.
+    The text needs no word of waiting, as whoever looks for the item finds nothing.
+
+    A word no plan held is no item, and a sentence may say itself that one was replaced.
     """
     expected = {
-        "Builds on `cellar-shelves`.": True,
-        "Builds on `cellar-shelves` (#8).": True,
-        "Builds on `cellar-shelves` (#7).": False,
-        "Builds on `cellar-shelves` (cook/courier#7).": False,
-        "Split from bakery/cellar-shelves.": False,
-        "Folds in cellar-shelves.": False,
+        "See `cellar-shelves`.": True,
+        "See bakery/cellar-shelves.": True,
         "Replaces cellar-shelves.": False,
-        "Builds on `proofing-box`.": False,
-        "Builds on `sourdough`.": False,
-        "Builds on `well-known`.": False,
+        "See `proofing-box`.": False,
+        "See `sourdough`.": False,
+        "See `well-known`.": False,
+        "See kitchen/cellar-shelves/plank.py.": False,
     }
     bakery.write_plan(
         identifier="counter", items=[{"notes": notes} for notes in expected]
     )
 
-    gone = {
-        finding.part
-        for finding in bakery.findings(
-            pull_requests=pull_requests, kind=FaultKind.ITEM_GONE
-        )
-    }
+    gone = parts_naming_a_gone_item(bakery=bakery, pull_requests=pull_requests)
 
     assert {
         notes: f"counter/item-{number}" in gone for number, notes in enumerate(expected)
@@ -134,7 +145,8 @@ def test_an_item_is_gone_where_plans_held_it_and_it_did_not_land(
 @pytest.fixture
 def left_plans(bakery: Bakery) -> dict[str, bool]:
     """
-    Take items out of the plan ``store``, one of them into another plan.
+    Take items out of the plan ``store``, one of them into another plan, then add one
+    whose id opens as that of one taken out.
 
     :return: Whether each of them is gone, by its id.
     """
@@ -144,6 +156,8 @@ def left_plans(bakery: Bakery) -> dict[str, bool]:
         "merged-shelf": False,
         "side-shelf": False,
         "courier-shelf": False,
+        "far-shelf": False,
+        "top-shelf": True,
         "moved-shelf": False,
     }
     fields = {
@@ -152,6 +166,8 @@ def left_plans(bakery: Bakery) -> dict[str, bool]:
         "merged-shelf": {"branch": "dough-mixer"},
         "side-shelf": {"pull_request_number": 10},
         "courier-shelf": {"pull_request_number": 3, "repository": "cook/courier"},
+        "far-shelf": {"pull_request_number": 404},
+        "top-shelf": {},
         "moved-shelf": {},
     }
     bakery.write_plan(
@@ -160,6 +176,7 @@ def left_plans(bakery: Bakery) -> dict[str, bool]:
     )
     bakery.write_plan(identifier="cellar", items=[{"id": "moved-shelf"}])
     bakery.write_plan(identifier="store", items=[{}])
+    bakery.write_plan(identifier="store", items=[{}, {"id": "top-shelf-two"}])
     return expected
 
 
@@ -169,20 +186,15 @@ def test_an_item_that_landed_or_moved_is_not_gone(
     left_plans: dict[str, bool],
 ):
     """
-    Done, merged by its branch or its pull request, held by another plan, or landing in
-    a repository that is not read: nothing shows that it is gone.
+    Done, merged by its branch or its pull request, held by another plan, or with a pull
+    request that is not read or not known: nothing shows that it is gone.
     """
     bakery.write_plan(
         identifier="counter",
         items=[{"notes": f"Builds on {identifier}."} for identifier in left_plans],
     )
 
-    gone = {
-        finding.part
-        for finding in bakery.findings(
-            pull_requests=pull_requests, kind=FaultKind.ITEM_GONE
-        )
-    }
+    gone = parts_naming_a_gone_item(bakery=bakery, pull_requests=pull_requests)
 
     assert {
         identifier: f"counter/item-{number}" in gone
@@ -191,20 +203,33 @@ def test_an_item_that_landed_or_moved_is_not_gone(
 
 
 @pytest.mark.usefixtures("left_plans")
-def test_a_wait_for_an_item_of_another_repository_is_not_checked(
+def test_a_removed_item_whose_pull_request_was_not_read_is_not_checked(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    Its pull request's number is not looked up here.
+    Neither another repository's number nor one GitHub does not know says how it ended.
     """
     bakery.write_plan(
-        identifier="counter", items=[{"notes": "Waits for courier-shelf."}]
+        identifier="counter",
+        items=[
+            {"notes": "Waits for courier-shelf."},
+            {"notes": "Waits for far-shelf."},
+        ],
     )
 
     report = bakery.report(pull_requests=pull_requests)
 
-    assert "courier-shelf in counter/item-0" in {
-        unchecked.subject for unchecked in report.not_checked
+    assert {
+        unchecked.subject: unchecked.reason
+        for unchecked in report.not_checked
+        if "counter" in unchecked.subject
+    } == {
+        "cook/courier#3 of courier-shelf of counter/item-0": (
+            NotCheckedReason.OTHER_REPOSITORY
+        ),
+        "cook/bakery#404 of far-shelf of counter/item-1": (
+            NotCheckedReason.UNKNOWN_NUMBER
+        ),
     }
 
 
@@ -263,9 +288,10 @@ def test_a_plan_with_open_items_needs_its_tracking_issue_open(
         pull_requests=pull_requests, kind=FaultKind.TRACKING_ISSUE_CLOSED
     )
 
-    assert [(finding.part, finding.evidence[0].address) for finding in findings] == [
-        ("counter", REPOSITORY.issue_url(number=2))
-    ]
+    assert [
+        (finding.part, finding.certainty, finding.evidence[0].address)
+        for finding in findings
+    ] == [("counter", Certainty.CERTAIN, REPOSITORY.issue_url(number=2))]
 
 
 def test_an_open_tracking_issue_no_plan_records_is_found(

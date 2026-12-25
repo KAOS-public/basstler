@@ -5,9 +5,10 @@ how sure it is of each.
 
 from __future__ import annotations
 
-from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
+
+import pytest
 
 from basstler.github.repository import PullRequestReference
 from basstler.plan.model import ItemStatus
@@ -17,14 +18,14 @@ from basstler.plan.plan_check.written_plans import DatedText
 
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
-from .conftest import FIRST_DAY, LANDED, REPOSITORY, Bakery
+from .conftest import DATASET, REPOSITORY, Bakery, dataset_files, plan_files
 
-EXACT = Certainty.EXACT
+CERTAIN = Certainty.CERTAIN
 """
-The certainty of a text that says the fault itself.
+The certainty of a field that says the fault itself.
 """
 
-LIKELY = Certainty.LIKELY
+TO_READ = Certainty.TO_READ
 """
 The certainty of a text a reader has to judge.
 """
@@ -44,14 +45,19 @@ def test_each_fault_is_found_in_the_items_that_have_it(
         kind: [finding.part for finding in findings if finding.kind is kind]
         for kind in FaultKind
     } == {
-        FaultKind.FOLDED_WORK_LANDED: ["bakery/hand-kneading", "bakery/scones"],
         FaultKind.LANDED_AS_ANOTHER_CHANGE: ["bakery/mixer"],
-        FaultKind.WAIT_IS_OVER: ["bakery/pizza", "bakery/rolls", "bakery/sourdough"],
+        FaultKind.HELD_BY_ENDED_WORK: [
+            "bakery/hand-kneading",
+            "bakery/scones",
+            "bakery/rolls",
+            "bakery/baguettes",
+            "bakery/sourdough",
+            "bakery/pizza",
+        ],
         FaultKind.NAME_GONE: ["bakery/chimney"],
         FaultKind.PULL_REQUEST_CLOSED: ["bakery/waffles"],
         FaultKind.DROPPED_ITEM_KEPT: ["bakery/pretzels"],
         FaultKind.PLANNED_TWICE: ["bakery/cake-tin"],
-        FaultKind.ITEM_GONE: [],
         FaultKind.DATE_PASSED: [],
         FaultKind.TRACKING_ISSUE_CLOSED: [],
         FaultKind.TRACKING_ISSUE_WITHOUT_PLAN: [],
@@ -62,12 +68,12 @@ def test_a_finding_quotes_the_item_and_addresses_what_landed(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    A wait that is over is shown by the sentence saying so and the merged pull request.
+    A wait on a merged pull request is shown by its sentence and by when that merged.
     """
     rolls = next(
         finding
         for finding in bakery.findings(
-            pull_requests=pull_requests, kind=FaultKind.WAIT_IS_OVER
+            pull_requests=pull_requests, kind=FaultKind.HELD_BY_ENDED_WORK
         )
         if finding.part == "bakery/rolls"
     )
@@ -75,149 +81,196 @@ def test_a_finding_quotes_the_item_and_addresses_what_landed(
     said, landed = rolls.evidence
 
     assert said.quote == "Starts after #7 merges."
+    assert landed.quote == "Names #7, merged on 2030-06-30"
     assert landed.address == REPOSITORY.pull_request_url(number=7)
 
 
-# %% waits
+# %% what holds an item
 
 
-def test_a_wait_is_over_where_the_text_waits_for_what_landed(
+def test_a_sentence_naming_ended_work_in_a_wait_is_given_to_a_reader(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    Only a sentence that is the wait itself is exact; one that says the wait ended, or
-    may name another repository's number, is none.
+    Whatever the sentence says of the work, a reader judges it: nothing is certain, and
+    no wait is missed.
+
+    One without a word of waiting is left alone.
     """
+    pull_requests.issue_urls[PullRequestReference(repository=REPOSITORY, number=3)] = (
+        REPOSITORY.issue_url(number=3)
+    )
     expected = {
-        "Waits for #7.": EXACT,
-        "Waits for: #7.": EXACT,
-        "Blocked by #7, which moves the oven.": EXACT,
-        "Starts after #7 merges.": EXACT,
-        "Waits for PR #7.": EXACT,
-        "Waits for cook/bakery#7.": EXACT,
-        "Waits for https://github.com/cook/bakery/pull/7.": EXACT,
-        "Bake them (cold until #7 lands), then serve.": LIKELY,
-        "Waits for #7, and for the flour in CRAM.": EXACT,
-        "`proofing-box` lands first.": EXACT,
-        "`proofing-box` needs nothing and can start at once.": LIKELY,
-        "No longer waits for #7.": None,
-        "This is not blocked by #7.": None,
-        "It was blocked by #7 until May.": None,
+        "Waits for #7.": TO_READ,
+        "Blocked by #7, which moves the oven.": TO_READ,
+        "Starts after #7 merges.": TO_READ,
+        "After #7 merges, bake.": TO_READ,
+        "Waits for PR #7.": TO_READ,
+        "Waits for cook/bakery#7.": TO_READ,
+        "Waits for https://github.com/cook/bakery/pull/7.": TO_READ,
+        "Do not start until #7 merges.": TO_READ,
+        "Waits for #8 and #7.": TO_READ,
+        "Start when #7 lands.": TO_READ,
+        "Depends on #7.": TO_READ,
+        "Waits for #7's follow-up.": TO_READ,
+        "Waits for #7 to be reverted.": TO_READ,
+        "Waits for #7 or #8.": TO_READ,
+        "Folded into #7.": TO_READ,
+        "Absorbed by dough-mixer.": TO_READ,
+        "Nothing waits for #7.": TO_READ,
+        "Draft #7 blocks this.": TO_READ,
+        "cellar-shelves": TO_READ,
+        "Waits for #9.": TO_READ,
+        "Waits for #10.": TO_READ,
+        "Waits for #3.": TO_READ,
+        "Waits for proofing-box.": TO_READ,
+        "Waits for bakery/proofing-box.": TO_READ,
+        "Waits for `bakery/proofing-box`.": TO_READ,
+        "Waits for pretzel-stand.": TO_READ,
+        "Waits for clean-counter.": TO_READ,
         "Waits for #8.": None,
-        "Waits for #9.": None,
-        "Waits for #10.": None,
+        "Waits for #1.": None,
+        "Waits for open-fold.": None,
+        "Waits for a well-known baker.": None,
+        "As #7 shows, bake.": None,
+        "Absorbs dough-mixer.": None,
+        "Bake. #7 is about dough. Then wait.": None,
         "Waits for CRAM #7.": None,
         "Waits for the upstream's #7.": None,
-        "Waits for upstream #7.": None,
-        "Waits for #7. Cold (until #5 lands).": LIKELY,
+        "Waits for #7 upstream.": None,
         "Waits for cook/courier#7.": None,
-        "Waits for https://github.com/cook/courier/pull/7.": None,
-        "Colour abc#7 waits for abc#7.": None,
     }
+    bakery.write_plan(
+        identifier="stand",
+        items=[
+            {"id": "pretzel-stand", "status": ItemStatus.DEFERRED.value},
+            {"id": "clean-counter", "status": ItemStatus.DONE.value},
+        ],
+    )
 
     assert (
         bakery.certainty_by_notes(
             notes=tuple(expected),
             pull_requests=pull_requests,
-            kind=FaultKind.WAIT_IS_OVER,
+            kind=FaultKind.HELD_BY_ENDED_WORK,
         )
         == expected
     )
 
 
-def test_a_wait_written_after_the_merge_is_for_a_reader(
+@pytest.mark.parametrize(
+    ("number", "ending"),
+    [
+        (7, "merged on 2030-06-30"),
+        (9, "closed without merging"),
+        (10, "merged on 2030-06-30 into another branch"),
+        (3, "closed"),
+    ],
+)
+def test_a_reader_is_told_how_the_work_ended(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource, number: int, ending: str
+):
+    """
+    Work that was given up is told apart from work that landed.
+    """
+    pull_requests.issue_urls[PullRequestReference(repository=REPOSITORY, number=3)] = (
+        REPOSITORY.issue_url(number=3)
+    )
+    bakery.write_plan(identifier="counter", items=[{"notes": f"Waits for #{number}."}])
+
+    finding = bakery.findings(
+        pull_requests=pull_requests, kind=FaultKind.HELD_BY_ENDED_WORK
+    )[-1]
+
+    assert [evidence.quote for evidence in finding.evidence] == [
+        f"Waits for #{number}.",
+        f"Names #{number}, {ending}",
+    ]
+
+
+def test_each_sentence_is_a_finding_of_its_own(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    Whoever wrote it may mean another number, as the pull request had merged already.
+    So saying no to one leaves the others.
     """
-    reference = PullRequestReference(repository=REPOSITORY, number=7)
-    pull_requests.records[reference] = replace(LANDED, merged_at=FIRST_DAY)
+    bakery.write_plan(
+        identifier="counter",
+        items=[{"notes": "Waits for #7. Cold until #5 and #7 land."}],
+    )
 
-    assert bakery.certainty_by_notes(
-        notes=["Waits for #7."],
-        pull_requests=pull_requests,
-        kind=FaultKind.WAIT_IS_OVER,
-    ) == {"Waits for #7.": LIKELY}
+    findings = bakery.findings(
+        pull_requests=pull_requests, kind=FaultKind.HELD_BY_ENDED_WORK
+    )
+
+    assert [
+        [evidence.address for evidence in finding.evidence[1:]]
+        for finding in findings
+        if finding.part == "counter/item-0"
+    ] == [
+        [REPOSITORY.pull_request_url(number=number) for number in numbers]
+        for numbers in ((7,), (5, 7))
+    ]
 
 
-def test_a_blocker_on_a_merged_branch_is_exact_where_it_says_nothing_else(
+def test_a_field_naming_ended_work_is_certain(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    A blocker holding more than the branch and that it has not landed is for a reader,
-    and one written after the merge is no fault.
+    A dependency, and a blocker that is a reference and nothing else, say what they
+    mean; any other blocker is prose.
     """
-    bakery.repository.run_git("checkout", "--quiet", "-b", "proofing-cellar")
-    bakery.commit(files={Path("cellar.txt"): "cold\n"}, message="Dig a cellar")
-    bakery.repository.run_git("checkout", "--quiet", "-")
+    bakery.write_plan(
+        identifier="stand",
+        items=[
+            {"id": "sold", "status": ItemStatus.DONE.value},
+            {"id": "parked", "status": ItemStatus.DEFERRED.value},
+            {"id": "open"},
+        ],
+    )
+    bakery.write_plan(
+        identifier="closed", items=[{"id": "all", "status": ItemStatus.DONE.value}]
+    )
+    fields = {
+        "depends_on": {
+            "stand/sold": CERTAIN,
+            "stand/parked": CERTAIN,
+            "stand/unheard-of": CERTAIN,
+            "no-such-plan/*": CERTAIN,
+            "closed/*": CERTAIN,
+            "item-0": None,
+            "stand/open": None,
+            "stand/*": None,
+            "cook/courier:routes/bicycle": None,
+        },
+        "blockers": {
+            "#7": CERTAIN,
+            "PR #7": CERTAIN,
+            "dough-mixer": CERTAIN,
+            "proofing-box": CERTAIN,
+            "https://github.com/cook/bakery/pull/7": CERTAIN,
+            "#7 has not landed.": TO_READ,
+            "dough-mixer has not landed.": TO_READ,
+            "dough-mixer, then the owner's word on salt": TO_READ,
+            "#8": None,
+            "the owner's word on salt": None,
+        },
+    }
     expected = {
-        "proofing-cellar": EXACT,
-        "proofing-cellar has not landed.": EXACT,
-        "proofing-cellar, then the owner's word on salt": LIKELY,
-        "dough-mixer": None,
+        text: certainty
+        for certainties in fields.values()
+        for text, certainty in certainties.items()
     }
     bakery.write_plan(
         identifier="counter",
-        items=[{"blockers": [blocker]} for blocker in expected],
-    )
-    bakery.start_day()
-    bakery.repository.run_git(
-        "merge",
-        "--quiet",
-        "--no-ff",
-        "-m",
-        "Merge pull request #5 from cook/proofing-cellar\n\nDig a cellar",
-        "proofing-cellar",
+        items=[{field: [text]} for field, texts in fields.items() for text in texts],
     )
 
     assert (
         bakery.certainty_by_counter_item(
             texts=tuple(expected),
             pull_requests=pull_requests,
-            kind=FaultKind.WAIT_IS_OVER,
-        )
-        == expected
-    )
-
-
-# %% folded work
-
-
-def test_folded_work_landed_where_every_pull_request_named_first_merged(
-    bakery: Bakery, pull_requests: RecordedPullRequestSource
-):
-    """
-    Only notes that are nothing but the fold are exact; a condition, an exception or a
-    rest to do is for a reader, and a number of another repository is no evidence.
-    """
-    expected = {
-        "Folded into #7.": EXACT,
-        "Folded into #7": EXACT,
-        "Folded into dough-mixer, #7.": EXACT,
-        "Folded into dough-mixer (#7).": EXACT,
-        "Absorbed by #7.": EXACT,
-        "Folded into #7, except the tests, which still have to be written.": LIKELY,
-        "Folded into #7; the crust is still to be done.": LIKELY,
-        "Folded into #7\n- still to do: the crust": LIKELY,
-        "Folded into #7. The crust is still to be done.": LIKELY,
-        "Folded into #7 by mistake, still wanted": LIKELY,
-        "Folded into the follow-up of #7.": LIKELY,
-        "Folded into #7 and #5.": LIKELY,
-        "Folded into #8, stacked on #7.": None,
-        "Folded into #8 and #7.": None,
-        "Folded into #10.": None,
-        "Folded into CRAM #7 with the ovens.": None,
-        "Folded into the upstream's #7.": None,
-        "Folded into cook/courier#7.": None,
-        "Not folded into #7.": None,
-    }
-
-    assert (
-        bakery.certainty_by_notes(
-            notes=tuple(expected),
-            pull_requests=pull_requests,
-            kind=FaultKind.FOLDED_WORK_LANDED,
+            kind=FaultKind.HELD_BY_ENDED_WORK,
         )
         == expected
     )
@@ -247,20 +300,58 @@ def test_a_deferred_item_is_only_reported_as_dropped(
     ] == [FaultKind.DROPPED_ITEM_KEPT]
 
 
-# %% landed titles
-
-
-def test_a_landed_title_is_exact_where_it_landed_after_the_item_was_written(
+def test_a_deferred_item_is_dropped_where_its_notes_open_by_saying_so(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    An item written after a change of its title may ask for the work again.
+    A word of the work is no word on the item.
+    """
+    expected = {
+        "Dropped: nobody eats them.": TO_READ,
+        "Dropped (2030-05-02).": TO_READ,
+        "Dropped.": TO_READ,
+        "Folded into rolls.": TO_READ,
+        "Superseded by rolls.": TO_READ,
+        "Dropped frames are counted here.": None,
+        "After the summer.": None,
+    }
+    bakery.write_plan(
+        identifier="counter",
+        items=[
+            {"notes": notes, "status": ItemStatus.DEFERRED.value} for notes in expected
+        ],
+    )
+
+    assert (
+        bakery.certainty_by_counter_item(
+            texts=tuple(expected),
+            pull_requests=pull_requests,
+            kind=FaultKind.DROPPED_ITEM_KEPT,
+        )
+        == expected
+    )
+
+
+# %% landed titles
+
+
+def test_a_title_landed_however_its_change_was_merged(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    GitHub adds a squashed pull request's number to its title.
     """
     bakery.write_plan(
         identifier="counter",
-        items=[{"title": "Paint the door"}, {"title": "Oil the hinges"}],
+        items=[
+            {"title": "Paint the door"},
+            {"title": "Oil the hinges"},
+            {"title": "Oil the lock"},
+            {"title": "Oil the key"},
+        ],
     )
     bakery.commit(files={Path("hinge.txt"): "oil\n"}, message="Oil the Hinges!")
+    bakery.commit(files={Path("lock.txt"): "oil\n"}, message="Oil the lock (#5)")
 
     findings = bakery.findings(
         pull_requests=pull_requests, kind=FaultKind.LANDED_AS_ANOTHER_CHANGE
@@ -270,39 +361,33 @@ def test_a_landed_title_is_exact_where_it_landed_after_the_item_was_written(
         finding.part: finding.certainty
         for finding in findings
         if finding.part.startswith("counter/")
-    } == {"counter/item-0": LIKELY, "counter/item-1": EXACT}
+    } == {f"counter/item-{number}": TO_READ for number in range(3)}
 
 
 # %% reverted work
 
 
-def test_work_that_was_reverted_has_not_landed(
+def test_a_reader_is_told_that_the_work_was_reverted(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    A pull request GitHub says merged is no evidence once the default branch reverted
-    it.
+    GitHub still says merged once the default branch reverted a pull request.
     """
     merge = bakery.repository.git.commit_at(reference="HEAD~1")
     bakery.start_day()
     bakery.repository.run_git("revert", "-m", "1", "--no-edit", merge)
-    bakery.write_plan(
-        identifier="counter",
-        items=[{"notes": "Folded into #7."}, {"notes": "Waits for #7."}],
-    )
+    bakery.write_plan(identifier="counter", items=[{"notes": "Waits for #7."}])
 
     findings = bakery.report(pull_requests=pull_requests).findings
 
-    assert {
-        finding.part
+    assert [
+        finding.evidence[1].quote
         for finding in findings
-        if finding.kind
-        in {
-            FaultKind.FOLDED_WORK_LANDED,
-            FaultKind.LANDED_AS_ANOTHER_CHANGE,
-            FaultKind.WAIT_IS_OVER,
-        }
-    } == {"bakery/sourdough"}
+        if finding.part == "counter/item-0"
+    ] == ["Names #7, merged on 2030-06-30 and reverted since"]
+    assert FaultKind.LANDED_AS_ANOTHER_CHANGE not in {
+        finding.kind for finding in findings
+    }
 
 
 def test_a_revert_that_was_reverted_leaves_the_work_landed(
@@ -335,11 +420,11 @@ def test_a_name_is_gone_where_the_default_branch_defined_it_before(
     gone, and a text that says itself what became of one misleads no one.
     """
     expected = {
-        "Keep light_the_wood.": LIKELY,
-        "Keep WoodOven.light_the_wood warm.": LIKELY,
-        "Read kitchen/chimney.py first.": LIKELY,
+        "Keep light_the_wood.": TO_READ,
+        "Keep WoodOven.light_the_wood warm.": TO_READ,
+        "Read kitchen/chimney.py first.": TO_READ,
         "Read chimney.py first.": None,
-        "Set the clock with oven_timer.": LIKELY,
+        "Set the clock with oven_timer.": TO_READ,
         "Give ElectricOven a timer.": None,
         "Read kitchen/oven.py first.": None,
         "Add bake_the_bread.": None,
@@ -383,7 +468,7 @@ def test_a_name_defined_after_the_plans_named_it_first_can_be_gone(
     A text written while the default branch had the name counts on it.
     """
     bakery.write_plan(identifier="counter", items=[{"notes": "Add ring_the_bell."}])
-    bell = {Path("bell.py"): "def ring_the_bell():\n    ...\n"}
+    bell = dataset_files(directory=DATASET / "project-with-bell")
     bakery.commit(files=bell, message="Hang a bell")
     bakery.write_plan(
         identifier="counter", items=[{"notes": "Use ring_the_bell at noon."}]
@@ -422,7 +507,7 @@ def test_a_name_an_older_commit_the_text_cites_defines_is_gone(
 
     assert bakery.certainty_by_notes(
         notes=[notes], pull_requests=pull_requests, kind=FaultKind.NAME_GONE
-    ) == {notes: LIKELY}
+    ) == {notes: TO_READ}
 
 
 def test_only_a_branch_that_brings_a_name_back_keeps_it(
@@ -443,13 +528,13 @@ def test_only_a_branch_that_brings_a_name_back_keeps_it(
     after_removal = git.commit_at(reference="HEAD")
     bakery.repository.run_git("checkout", "--quiet", before_removal)
     bakery.commit(
-        files={Path("stove.py"): "def light_the_wood():\n    ...\n", **slicer},
+        files={**dataset_files(directory=DATASET / "project-with-stove"), **slicer},
         message="Light the wood again",
     )
     brought_back = git.commit_at(reference="HEAD")
     bakery.repository.run_git("checkout", "--quiet", after_removal)
     for branch, commit in {"old": before_removal, "wood-again": brought_back}.items():
-        bakery.repository.run_git("update-ref", f"refs/remotes/origin/{branch}", commit)
+        bakery.publish_branch(name=branch, commit=commit)
     notes = "Keep light_the_wood."
     cited = f"The bakery has light_the_wood since {before_removal[:9]}."
     bakery.write_plan(
@@ -465,9 +550,48 @@ def test_only_a_branch_that_brings_a_name_back_keeps_it(
 
     findings = bakery.findings(pull_requests=pull_requests, kind=FaultKind.NAME_GONE)
 
+    assert {
+        finding.part: finding.evidence[1].quote
+        for finding in findings
+        if finding.part.startswith("counter")
+    } == {
+        "counter/item-0": "light_the_wood left the default branch after old was cut "
+        "from it, and was here",
+        "counter/item-2": "light_the_wood is on the default branch no more, and was "
+        "here",
+        "counter/item-3": "bread_slicer is on the default branch no more, and was here",
+    }
+
+
+def test_a_name_in_quoted_notes_is_read_as_any_other(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    A line break written as an escape is no part of the name after it.
+    """
+    bakery.write_notes(files=plan_files(directory=DATASET / "quoted-notes"))
+
+    findings = bakery.findings(pull_requests=pull_requests, kind=FaultKind.NAME_GONE)
+
     assert [
-        finding.part for finding in findings if finding.part.startswith("counter")
-    ] == ["counter/item-0", "counter/item-2", "counter/item-3"]
+        finding.evidence[0].quote for finding in findings if "counter" in finding.part
+    ] == ["light_the_wood early."]
+
+
+def test_a_name_defined_the_second_a_text_was_written_was_there(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    A change that lands at a moment is part of what the default branch held then.
+    """
+    change = bakery.check(pull_requests=pull_requests).default_branch.changes[-1]
+
+    assert (
+        bakery.check(pull_requests=pull_requests).default_branch.commit_at(
+            moment=change.landed_at
+        )
+        == change.commit
+    )
 
 
 # %% items underway
@@ -527,14 +651,17 @@ def test_a_date_passed_where_it_was_ahead_when_written(
     A date a text looks back on, and one still to come, are no faults.
     """
     expected = {
-        "Serve by 2030-06-20.": LIKELY,
-        "Serve by June 20.": LIKELY,
-        "Serve on 20 June 2030.": LIKELY,
-        "Baking (Jun 2-20), then selling.": LIKELY,
+        "Serve by 2030-06-20.": TO_READ,
+        "Serve by June 20.": TO_READ,
+        "Serve on 20 June 2030.": TO_READ,
+        "Baking (Jun 2-20), then selling.": TO_READ,
         "Baking (Jun 2 - Dec 18).": None,
         "Agreed on 2030-05-02.": None,
         "Agreed on May 2.": None,
         "Serve by 2030-12-18.": None,
+        "Serve by 2030-07-29.": TO_READ,
+        "Serve by 2030-07-30.": None,
+        "Agreed on 2030-05-08.": None,
         "Serve by 2030-13-45.": None,
     }
 

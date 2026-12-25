@@ -36,6 +36,11 @@ from basstler_testing.scratch_repository import ScratchRepository
 
 # %% the project and its plans
 
+DATASET = DatasetLocation.PLAN_CHECK.value
+"""
+The files of the project and its plans.
+"""
+
 REPOSITORY = Repository.parse(text="cook/bakery")
 """
 The repository the plans' items land in.
@@ -163,6 +168,16 @@ class Bakery:
         if roadmap is not None:
             files[directory / PlanDocument.ROADMAP] = roadmap
         self.write_notes(files=files)
+
+    def publish_branch(self, *, name: str, commit: str) -> None:
+        """
+        :param name: A branch's name on the project's remote.
+        :param commit: The commit it is at. This clone does not follow it.
+        """
+        self.repository.run_git(
+            "push", "--quiet", "origin", f"{commit}:refs/heads/{name}"
+        )
+        self.repository.run_git("update-ref", "-d", f"refs/remotes/origin/{name}")
 
     @property
     def notes_branch(self) -> PersonalNotesBranch:
@@ -312,16 +327,16 @@ def bakery(
     """
     :return: The project, whose plans were written before its latest change landed.
     """
+    notes_repository.serve_origin_as(clone_url=REPOSITORY.clone_url)
     bakery = Bakery(repository=notes_repository, monkeypatch=monkeypatch)
-    dataset = DatasetLocation.PLAN_CHECK.value
     bakery.commit(
-        files=dataset_files(directory=dataset / "project-before"), message="Open"
+        files=dataset_files(directory=DATASET / "project-before"), message="Open"
     )
-    bakery.write_notes(files=plan_files(directory=dataset / "earlier-notes"))
-    bakery.write_notes(files=plan_files(directory=dataset / "notes"))
+    bakery.write_notes(files=plan_files(directory=DATASET / "earlier-notes"))
+    bakery.write_notes(files=plan_files(directory=DATASET / "notes"))
     notes_repository.run_git("checkout", "--quiet", "-b", "dough-mixer")
     bakery.commit(
-        files=dataset_files(directory=dataset / "project-after"),
+        files=dataset_files(directory=DATASET / "project-after"),
         message="Bake on electricity, and write a menu of breads",
     )
     notes_repository.run_git("checkout", "--quiet", "-")
@@ -348,7 +363,6 @@ def command_line(
     :return: The project as the ``plan-check`` commands meet it, run from its clone with
         GitHub answering what it says there.
     """
-    bakery.repository.add_remote(name="origin", url=REPOSITORY.clone_url)
     monkeypatch.chdir(bakery.repository.project_root)
     monkeypatch.setattr(
         GitHubPullRequestSource, "from_environment", lambda **settings: pull_requests

@@ -14,6 +14,7 @@ from cyclopts import App
 
 from basstler.basstler_command import BasstlerCommand
 from basstler.class_property import classproperty
+from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.personal_notes import PersonalNotesBranch
@@ -99,7 +100,10 @@ class PlanCheckInClone:
             default branch's latest.
         :return: The check of the clone the command runs in.
         """
-        git = GitCommandRunner.build_with_network_timeout(working_directory=Path.cwd())
+        started_in = GitCommandRunner(working_directory=Path.cwd())
+        git = GitCommandRunner.build_with_network_timeout(
+            working_directory=Path(started_in.run("rev-parse", GitOption.TOP_LEVEL))
+        )
         branch = PersonalNotesBranch.from_clone(git=git, environment=os.environ)
         repository = Repository.from_configured_remote(git=git)
         if notes_commit is None:
@@ -198,7 +202,7 @@ def dismiss(
     )
     report = run.check.report(answers=PlanCheckAnswers())
     unknown = run.answers.unknown(
-        fingerprints=fingerprints, reports=(*report.findings, *report.to_read)
+        fingerprints=fingerprints, reports=(*report.findings, *report.similar_changes)
     )
     if unknown:
         raise UnknownReportError(fingerprints=unknown)

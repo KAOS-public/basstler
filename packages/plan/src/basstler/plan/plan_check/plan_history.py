@@ -22,7 +22,6 @@ from basstler.plan.model import (
     PlanItem,
     PlanManifest,
 )
-from basstler.plan.plan_check.code_names import CodeName
 from basstler.plan.plan_check.written_plans import DatedText
 from basstler.regular_expression import CharacterClass, RegularExpression
 
@@ -114,17 +113,20 @@ class PlanHistory:
             for seconds, patch in itertools.batched(fields, 2, strict=True)
         )
 
-    @cached_property
-    def first_mentions(self) -> dict[str, datetime]:
+    def first_named_at(self, *, name: str) -> datetime | None:
         """
-        When the plans named each piece of code first.
+        :param name: A name of code.
+        :return: When the plans held it first, ``None`` where they only ever wrote it
+            with escapes.
         """
-        mentions: dict[str, datetime] = {}
-        for addition in self.additions:
-            for name in CodeName.mentioned_in(text=addition.text):
-                for part in name.parts:
-                    mentions.setdefault(part, addition.written_at)
-        return mentions
+        return next(
+            (
+                addition.written_at
+                for addition in self.additions
+                if name in addition.text
+            ),
+            None,
+        )
 
     @staticmethod
     @cache
@@ -155,13 +157,12 @@ class PlanHistory:
         """
         if identifier not in self.listed_identifiers:
             return None
-        opening = f"{ManifestKey.IDENTIFIER.key}: {identifier}"
         removal = self.git.run(
             "log",
             GitOption.ONE_COMMIT,
             GitOption.FORMAT.join_value(value="%H"),
-            GitOption.OCCURRENCES_CHANGED,
-            opening,
+            GitOption.LINES_CHANGED,
+            f"{ManifestKey.IDENTIFIER.key}: {identifier}$",
             self.commit.object_hash,
             GitOption.END_OF_OPTIONS,
             ProjectLocation.PLANS.as_posix(),

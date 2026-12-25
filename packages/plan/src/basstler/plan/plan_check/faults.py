@@ -10,31 +10,30 @@ from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from datetime import datetime
 from enum import StrEnum
 from functools import cache
 
 from basstler.class_property import classproperty
 from basstler.git.commit import GitCommit
 from basstler.github.pull_request_source import PullRequestSource
-from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import PullRequestReference
 from basstler.plan.model import ItemStatus
 from basstler.plan.plan_check.code_names import CodeName
-from basstler.plan.plan_check.default_branch import DefaultBranch, NameSearch
+from basstler.plan.plan_check.default_branch import (
+    BranchDefinitions,
+    DefaultBranch,
+    NameSearch,
+)
 from basstler.plan.plan_check.finding import (
     Certainty,
     Evidence,
     FaultKind,
     Finding,
     NotChecked,
+    NotCheckedReason,
     Outcome,
 )
 from basstler.plan.plan_check.plan_history import PlanHistory
-from basstler.plan.plan_check.pull_request_mentions import (
-    PullRequestMention,
-    RepositoryNames,
-)
 from basstler.plan.plan_check.written_plans import (
     DatedText,
     OpenPlans,
@@ -90,7 +89,7 @@ class FaultFinder(ABC):
         *,
         part: str,
         evidence: tuple[Evidence, ...],
-        certainty: Certainty = Certainty.EXACT,
+        certainty: Certainty = Certainty.TO_READ,
     ) -> Finding:
         """
         :param part: The name of the faulty part.
@@ -142,15 +141,12 @@ class SameTitleFinder(FaultFinder):
             change = changes.get(self.words(title=item.title.text))
             if change is None:
                 continue
-            # Whoever writes a title that landed already may want the work again.
-            landed_since = change.landed_at > item.title.written_at
             yield self.finding(
                 part=item.reference_text,
                 evidence=(
                     Evidence(quote=item.title.text),
                     self.default_branch.evidence_of(change=change),
                 ),
-                certainty=Certainty.EXACT if landed_since else Certainty.LIKELY,
             )
 
 
@@ -168,6 +164,11 @@ class MentionedPart:
     branch_name: str | None
     """
     The branch that part's work is on, ``None`` where it has none.
+    """
+
+    is_begun: bool
+    """
+    Whether that work was started.
     """
 
     text: DatedText
@@ -205,6 +206,7 @@ class MentionedPart:
                     yield cls(
                         plan_part=plan_part.reference_text,
                         branch_name=plan_part.branch_name,
+                        is_begun=plan_part.is_begun,
                         text=text,
                         name=name,
                         part=part,
@@ -358,34 +360,38 @@ class GoneNameFinder(FaultFinder):
         ]
         meant = {mention: self.commits_meant(mention=mention) for mention in absent}
         held = self.definitions_by_commit(meant=meant)
-        added = self.definitions_by_branch(mentions=absent)
         yield from dict.fromkeys(
-            search.failure
-            for search in (*held.values(), *added.values())
-            if search.failure is not None
+            search.failure for search in held.values() if search.failure is not None
         )
+        holding = {
+            mention: commit
+            for mention, commits in meant.items()
+            for commit in reversed(commits)
+            if mention.part in held[commit].found
+        }
+        branches = self.definitions_by_branch(mentions=tuple(holding))
         evidence: dict[str, list[Evidence]] = defaultdict(list)
-        for mention, commits in meant.items():
-            holding = next(
-                (commit for commit in commits if mention.part in held[commit].found),
-                None,
-            )
-            on_branch = added.get(mention.branch_name)
-            if holding is None or (
-                on_branch is not None
-                and holding not in self.commits_cited(text=mention.text)
-                and (on_branch.failure is not None or mention.part in on_branch.found)
-            ):
+        for mention, commit in holding.items():
+            branch = branches.get(mention.branch_name)
+            is_unread = branch is not None and branch.failure is not None
+            if is_unread and (mention.is_begun or not branch.is_absent):
+                yield branch.failure.named_in(part=mention.plan_part)
+                continue
+            is_cited = commit in self.commits_cited(text=mention.text)
+            if branch is not None and mention.part in branch.added and not is_cited:
                 continue
             evidence[mention.plan_part] += [
                 Evidence(quote=mention.sentence),
-                self.evidence_of_loss(name=mention.name, held_at=holding),
+                self.evidence_of_loss(
+                    mention=mention,
+                    held_at=commit,
+                    is_on_branch=branch is not None and mention.part in branch.kept,
+                ),
             ]
         for part, shown in evidence.items():
             yield self.finding(
                 part=part,
                 evidence=tuple(dict.fromkeys(shown)),
-                certainty=Certainty.LIKELY,
             )
 
     def definitions_by_commit(
@@ -411,22 +417,20 @@ class GoneNameFinder(FaultFinder):
 
     def definitions_by_branch(
         self, *, mentions: Sequence[MentionedPart]
-    ) -> dict[str, NameSearch]:
+    ) -> dict[str, BranchDefinitions]:
         """
-        :param mentions: Mentions of names the default branch does not hold now.
-        :return: Which of the names the branch of each mentioning item defines anew,
-            where this clone holds the branch.
+        :param mentions: Mentions of names the default branch held and holds no more.
+        :return: Which of the names the branch of each mentioning item defines.
         """
         names: dict[str, set[str]] = defaultdict(set)
         for mention in mentions:
             if mention.branch_name is not None:
                 names[mention.branch_name].add(mention.part)
         return {
-            branch_name: self.default_branch.definitions_added_by(
-                reference=f"origin/{branch_name}", names=parts
+            branch_name: self.default_branch.definitions_of_branch(
+                branch_name=branch_name, names=parts
             )
             for branch_name, parts in names.items()
-            if self.default_branch.git.commit_or_none(reference=f"origin/{branch_name}")
         }
 
     def commits_meant(self, *, mention: MentionedPart) -> tuple[GitCommit, ...]:
@@ -435,10 +439,11 @@ class GoneNameFinder(FaultFinder):
         :return: The default branch's commits it speaks of: those the text cites, and
             the latest when the plans named it first and when the text was written.
         """
-        first_named_at = self.history.first_mentions[mention.part]
+        first_named_at = self.history.first_named_at(name=mention.part)
         latest = (
             self.default_branch.commit_at(moment=moment)
             for moment in (first_named_at, mention.text.written_at)
+            if moment is not None
         )
         return tuple(
             dict.fromkeys(
@@ -459,16 +464,24 @@ class GoneNameFinder(FaultFinder):
             if self.default_branch.holds(commit=commit)
         )
 
-    def evidence_of_loss(self, *, name: CodeName, held_at: GitCommit) -> Evidence:
+    def evidence_of_loss(
+        self, *, mention: MentionedPart, held_at: GitCommit, is_on_branch: bool
+    ) -> Evidence:
         """
-        :param name: A name the default branch does not hold.
+        :param mention: A mention of a name the default branch does not hold.
         :param held_at: A commit at which it did.
+        :param is_on_branch: Whether the item's own branch still has it from there.
         :return: What shows that it is gone.
         """
+        loss = (
+            f"left the default branch after {mention.branch_name} was cut from it"
+            if is_on_branch
+            else "is on the default branch no more"
+        )
         return Evidence(
-            quote=f"{name.text} is on the default branch no more, and was here",
+            quote=f"{mention.name.text} {loss}, and was here",
             address=self.default_branch.repository.commit_url(commit=held_at),
-            identity=name.text,
+            identity=mention.name.text,
         )
 
 
@@ -511,7 +524,6 @@ class PlannedTwiceFinder(FaultFinder):
                     )
                     for item in (first, *twins)
                 ),
-                certainty=Certainty.LIKELY,
             )
 
     @staticmethod
@@ -574,8 +586,20 @@ class DroppedItemFinder(FaultFinder):
         return (
             RegularExpression.sequence(
                 Anchor.TEXT_START,
-                RegularExpression.either(*Disposal),
-                Anchor.WORD_BOUNDARY,
+                RegularExpression.either(
+                    Disposal.FOLDED,
+                    Disposal.ABSORBED,
+                    Disposal.SUPERSEDED,
+                    # Dropped frames are the work's subject, not its end.
+                    RegularExpression.sequence(
+                        Disposal.DROPPED,
+                        RegularExpression.negative_lookahead(
+                            piece=RegularExpression.sequence(
+                                Separator.SPACE, CharacterClass.WORD_CHARACTER
+                            )
+                        ),
+                    ),
+                ),
             )
             .case_insensitive()
             .compiled()
@@ -605,88 +629,14 @@ class DroppedItemFinder(FaultFinder):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PullRequestFaultFinder(FaultFinder, ABC):
+class ClosedPullRequestFinder(FaultFinder):
     """
-    Finds a fault that a pull request's state shows.
+    Finds items underway on a pull request that was closed without merging.
     """
 
     pull_request_source: PullRequestSource
     """
     Where pull requests are read from.
-    """
-
-    def record_of(self, *, number: int) -> PullRequestRecord | None:
-        """
-        :param number: A pull request's number on the default branch's repository.
-        :return: What GitHub says of it, ``None`` where no pull request has the number.
-        """
-        return self.pull_request_source.pull_request(
-            reference=PullRequestReference(
-                repository=self.default_branch.repository, number=number
-            )
-        )
-
-    def landed_at(self, *, number: int) -> datetime | None:
-        """
-        :param number: A pull request's number on the default branch's repository.
-        :return: When it merged into the default branch, ``None`` where it did not or
-            was reverted since.
-        """
-        record = self.record_of(number=number)
-        if (
-            record is None
-            or not record.merges_into_default_branch
-            or self.default_branch.reverted_pull_request(number=number)
-        ):
-            return None
-        return record.merged_at
-
-    def evidence_of_merge(self, *, number: int) -> Evidence:
-        """
-        :param number: The number of a merged pull request.
-        :return: Where it can be read.
-        """
-        return Evidence(
-            quote=f"#{number} merged",
-            address=self.default_branch.repository.pull_request_url(number=number),
-        )
-
-    def reason_not_checked(
-        self,
-        *,
-        mention: PullRequestMention,
-        plan_part: WrittenPart,
-        sentence: str,
-        plans: OpenPlans,
-    ) -> NotChecked | None:
-        """
-        :param mention: A number.
-        :param plan_part: The part of a plan naming it.
-        :param sentence: The sentence that does.
-        :param plans: The plans.
-        :return: Why nothing can be said about it, ``None`` where GitHub knows it as a
-            pull request of the default branch's repository.
-        """
-        subject = f"{mention.text} in {plan_part.reference_text}"
-        names = RepositoryNames(
-            own=self.default_branch.repository, others=plans.other_repositories
-        )
-        if (
-            plan_part.manifest.default_repository != self.default_branch.repository
-            or not names.certainly_owns(mention=mention, sentence=sentence)
-        ):
-            return NotChecked(
-                subject=subject, reason="may be a number of another repository"
-            )
-        if self.record_of(number=mention.number) is None:
-            return NotChecked(subject=subject, reason="no pull request here has it")
-        return None
-
-
-@dataclass(frozen=True, kw_only=True)
-class ClosedPullRequestFinder(PullRequestFaultFinder):
-    """
-    Finds items underway on a pull request that was closed without merging.
     """
 
     @classproperty
@@ -702,16 +652,18 @@ class ClosedPullRequestFinder(PullRequestFaultFinder):
             number = item.item.pull_request_number
             if number is None:
                 continue
-            record = self.record_of(number=number)
+            repository = self.default_branch.repository
+            record = self.pull_request_source.pull_request(
+                reference=PullRequestReference(repository=repository, number=number)
+            )
             if record is None:
                 yield NotChecked(
-                    subject=f"#{number} in {item.reference_text}",
-                    reason="no pull request here has it",
+                    subject=f"#{number} of {item.reference_text}",
+                    reason=NotCheckedReason.UNKNOWN_NUMBER,
                 )
                 continue
             if record.is_open or record.was_merged:
                 continue
-            repository = self.default_branch.repository
             yield self.finding(
                 part=item.reference_text,
                 evidence=(
@@ -720,103 +672,5 @@ class ClosedPullRequestFinder(PullRequestFaultFinder):
                         address=repository.pull_request_url(number=number),
                     ),
                 ),
-            )
-
-
-@dataclass(frozen=True, kw_only=True)
-class FoldedWorkFinder(PullRequestFaultFinder):
-    """
-    Finds items whose notes open by saying that other pull requests hold their work,
-    where those landed.
-    """
-
-    @classproperty
-    def kind(cls) -> FaultKind:
-        return FaultKind.FOLDED_WORK_LANDED
-
-    @classproperty
-    def proposal(cls) -> str:
-        return "Record it done, once nothing its notes ask for is missing from what landed."
-
-    @staticmethod
-    @cache
-    def fold_pattern() -> re.Pattern[str]:
-        """
-        :return: The pattern of notes that open by saying where the work went.
-        """
-        return (
-            RegularExpression.sequence(
-                Anchor.TEXT_START,
-                RegularExpression.either(Disposal.FOLDED, Disposal.ABSORBED),
-                Anchor.WORD_BOUNDARY,
-            )
-            .case_insensitive()
-            .compiled()
-        )
-
-    @staticmethod
-    @cache
-    def bare_fold_pattern() -> re.Pattern[str]:
-        """
-        >>> pattern = FoldedWorkFinder.bare_fold_pattern()
-        >>> pattern.fullmatch("Folded into the-mixer, #7.") is not None
-        True
-        >>> pattern.fullmatch("Folded into #7 by mistake.") is not None
-        False
-
-        :return: The pattern of notes holding one fold and nothing else.
-        """
-        holder = CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/`-").one_or_more()
-        return (
-            RegularExpression.sequence(
-                RegularExpression.either(Disposal.FOLDED, Disposal.ABSORBED),
-                Separator.SPACE,
-                RegularExpression.sequence(
-                    holder, RegularExpression.either(", ", " (", " ")
-                ).optional(),
-                "#",
-                CharacterClass.DIGIT.one_or_more(),
-                RegularExpression.literal(text=")").optional(),
-                RegularExpression.literal(text=".").optional(),
-            )
-            .case_insensitive()
-            .compiled()
-        )
-
-    def find(self, *, plans: OpenPlans) -> Iterator[Outcome]:
-        for item in plans.active_items:
-            fold = item.notes and self.fold_pattern().match(item.notes.text)
-            if not fold:
-                continue
-            sentence = item.notes.sentence_around(start=fold.start(), end=fold.end())
-            mentions = tuple(PullRequestMention.all_in(text=sentence))
-            unchecked = [
-                reason
-                for mention in mentions
-                for reason in (
-                    self.reason_not_checked(
-                        mention=mention,
-                        plan_part=item,
-                        sentence=sentence,
-                        plans=plans,
-                    ),
-                )
-                if reason is not None
-            ]
-            yield from unchecked
-            numbers = tuple(dict.fromkeys(mention.number for mention in mentions))
-            if (
-                unchecked
-                or not numbers
-                or any(self.landed_at(number=number) is None for number in numbers)
-            ):
-                continue
-            says_only_that = self.bare_fold_pattern().fullmatch(item.notes.text)
-            yield self.finding(
-                part=item.reference_text,
-                evidence=(
-                    Evidence(quote=item.notes.text, identity=sentence),
-                    *(self.evidence_of_merge(number=number) for number in numbers),
-                ),
-                certainty=Certainty.EXACT if says_only_that else Certainty.LIKELY,
+                certainty=Certainty.CERTAIN,
             )

@@ -69,6 +69,7 @@ class ClosedTrackingIssueFinder(TrackingIssueFinder):
                         address=plans.repository.issue_url(number=number),
                     ),
                 ),
+                certainty=Certainty.CERTAIN,
             )
 
 
@@ -104,5 +105,4 @@ class IssueWithoutPlanFinder(TrackingIssueFinder):
                         address=plans.repository.issue_url(number=issue.number),
                     ),
                 ),
-                certainty=Certainty.LIKELY,
             )

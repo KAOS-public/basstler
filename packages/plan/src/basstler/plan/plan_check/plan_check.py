@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from functools import cached_property
 
+from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan.plan_check.answers import PlanCheckAnswers
@@ -19,12 +20,13 @@ from basstler.plan.plan_check.faults import (
     ClosedPullRequestFinder,
     DroppedItemFinder,
     FaultFinder,
-    FoldedWorkFinder,
     GoneNameFinder,
     PlannedTwiceFinder,
     SameTitleFinder,
 )
+from basstler.plan.plan_check.ended_work import EndedWorkFinder, WorkStates
 from basstler.plan.plan_check.finding import (
+    Certainty,
     FailedRead,
     Finding,
     NotChecked,
@@ -36,12 +38,6 @@ from basstler.plan.plan_check.similar_changes import ReadingList
 from basstler.plan.plan_check.tracking_issues import (
     ClosedTrackingIssueFinder,
     IssueWithoutPlanFinder,
-)
-from basstler.plan.plan_check.waits import (
-    BranchBlockerFinder,
-    GoneItemFinder,
-    ItemWaitFinder,
-    PullRequestWaitFinder,
 )
 from basstler.plan.plan_check.written_plans import OpenPlans, WrittenPlans
 
@@ -68,15 +64,14 @@ class PlanCheckReport(ValidatedJSONModel):
     The faults found.
     """
 
-    to_read: tuple[SimilarChange, ...]
+    similar_changes: tuple[SimilarChange, ...]
     """
     Items a landed change may have overtaken, for a reader to compare.
     """
 
     not_checked: tuple[NotChecked, ...]
     """
-    What may be about another repository, which was not read, or is nothing GitHub
-    knows.
+    What may be about another repository, or could not be told, by why.
     """
 
     failed_reads: tuple[FailedRead, ...]
@@ -85,14 +80,27 @@ class PlanCheckReport(ValidatedJSONModel):
     """
 
     @property
+    def certain(self) -> tuple[Finding, ...]:
+        """
+        Those of :attr:`findings` a field says itself.
+        """
+        return tuple(
+            finding
+            for finding in self.findings
+            if finding.certainty is Certainty.CERTAIN
+        )
+
+    @property
     def text(self) -> str:
         """
         The report as printed.
         """
+        to_read = [finding for finding in self.findings if finding not in self.certain]
         lines = [
             f"Your plans: {self.checked_item_count} open items and "
             f"{self.checked_section_count} other texts checked, "
-            f"{len(self.findings)} findings, {len(self.to_read)} items to read, "
+            f"{len(self.certain)} certain, {len(to_read)} to read, "
+            f"{len(self.similar_changes)} items to compare, "
             f"{len(self.not_checked)} not checked, "
             f"{len(self.failed_reads)} reads failed",
             *(
@@ -100,12 +108,12 @@ class PlanCheckReport(ValidatedJSONModel):
                 f"{failed.reason}"
                 for failed in self.failed_reads
             ),
-            *(finding.text for finding in self.findings),
+            *(finding.text for finding in (*self.certain, *to_read)),
         ]
-        if self.to_read:
+        if self.similar_changes:
             lines += [
-                "To read: did the change do some of the item's work?",
-                *(similar.text for similar in self.to_read),
+                "To compare: did the change do some of the item's work?",
+                *(similar.text for similar in self.similar_changes),
             ]
         subjects: dict[str, list[str]] = defaultdict(list)
         for unchecked in self.not_checked:
@@ -173,40 +181,9 @@ class PlanCheck:
         return (
             SameTitleFinder(default_branch=self.default_branch),
             DroppedItemFinder(default_branch=self.default_branch),
-            BranchBlockerFinder(default_branch=self.default_branch),
             PlannedTwiceFinder(default_branch=self.default_branch),
             GoneNameFinder(default_branch=self.default_branch, history=self.history),
             PassedDateFinder(default_branch=self.default_branch, moment=self.moment),
-        )
-
-    @property
-    def finders_reading_pull_requests(self) -> tuple[FaultFinder, ...]:
-        """
-        What finds the faults only a pull request shows.
-        """
-        return (
-            FoldedWorkFinder(
-                default_branch=self.default_branch,
-                pull_request_source=self.pull_request_source,
-            ),
-            ClosedPullRequestFinder(
-                default_branch=self.default_branch,
-                pull_request_source=self.pull_request_source,
-            ),
-            PullRequestWaitFinder(
-                default_branch=self.default_branch,
-                pull_request_source=self.pull_request_source,
-            ),
-            ItemWaitFinder(
-                default_branch=self.default_branch,
-                pull_request_source=self.pull_request_source,
-                history=self.history,
-            ),
-            GoneItemFinder(
-                default_branch=self.default_branch,
-                pull_request_source=self.pull_request_source,
-                history=self.history,
-            ),
         )
 
     @property
@@ -232,16 +209,6 @@ class PlanCheck:
                 reason=str(unreadable),
             )
             return
-        for finder in self.finders_reading_pull_requests:
-            yield from finder.find(plans=self.open_plans)
-        yield from self.outcomes_of_tracking_issues
-
-    @property
-    def outcomes_of_tracking_issues(self) -> Iterator[Outcome]:
-        """
-        What the repository's open issues show.
-        """
-        repository = self.default_branch.repository
         issues = tuple(self.pull_request_source.open_issues(repository=repository))
         # A refused listing is empty too, and a plan's own issue should be in it.
         if not issues:
@@ -249,16 +216,38 @@ class PlanCheck:
                 subject=f"open issues of {repository}",
                 reason="GitHub lists none, or refuses to",
             )
-            return
-        for finder in (
-            ClosedTrackingIssueFinder(
-                default_branch=self.default_branch, open_issues=issues
-            ),
-            IssueWithoutPlanFinder(
-                default_branch=self.default_branch, open_issues=issues
-            ),
-        ):
+        for finder in self.finders_reading_github(open_issues=issues):
             yield from finder.find(plans=self.open_plans)
+
+    def finders_reading_github(
+        self, *, open_issues: tuple[AuthoredIssue, ...]
+    ) -> Iterator[FaultFinder]:
+        """
+        :param open_issues: The repository's open issues, none where they were not read.
+        :return: What finds the faults only GitHub shows.
+        """
+        yield ClosedPullRequestFinder(
+            default_branch=self.default_branch,
+            pull_request_source=self.pull_request_source,
+        )
+        yield EndedWorkFinder(
+            default_branch=self.default_branch,
+            states=WorkStates(
+                default_branch=self.default_branch,
+                pull_request_source=self.pull_request_source,
+                open_issues=open_issues,
+                history=self.history,
+                plans=self.open_plans,
+            ),
+        )
+        if not open_issues:
+            return
+        yield ClosedTrackingIssueFinder(
+            default_branch=self.default_branch, open_issues=open_issues
+        )
+        yield IssueWithoutPlanFinder(
+            default_branch=self.default_branch, open_issues=open_issues
+        )
 
     @property
     def parts_landing_elsewhere(self) -> Iterator[NotChecked]:
@@ -279,7 +268,9 @@ class PlanCheck:
         :return: What the check finds that was not said no to.
         """
         outcomes = tuple(self.outcomes)
-        to_read = ReadingList(default_branch=self.default_branch).changes_to_read(
+        similar_changes = ReadingList(
+            default_branch=self.default_branch
+        ).changes_to_read(
             items=[
                 item
                 for item in self.open_plans.active_items
@@ -293,7 +284,9 @@ class PlanCheck:
             findings=answers.unanswered(
                 reports=[each for each in outcomes if isinstance(each, Finding)]
             ),
-            to_read=answers.unanswered(reports=to_read)[: self.reading_list_length],
+            similar_changes=answers.unanswered(reports=similar_changes)[
+                : self.reading_list_length
+            ],
             not_checked=(
                 *self.parts_landing_elsewhere,
                 *dict.fromkeys(

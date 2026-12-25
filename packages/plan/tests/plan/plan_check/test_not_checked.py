@@ -9,14 +9,17 @@ import pytest
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.client import HttpMethod
 from basstler.github.exceptions import GitHubUnreachableError
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.plan_check.command import PlanCheckExitCode, check_plans
+from basstler.plan.model import ItemStatus
 from basstler.plan.plan_check.finding import FaultKind
 from basstler.plan.plan_check.plan_check import PlanCheckReport
 from basstler.plan.plan_check.pull_request_mentions import (
     PullRequestMention,
     RepositoryNames,
 )
+
+from basstler.shell_configuration import FetchedBranchReference
 
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
@@ -52,8 +55,9 @@ def test_an_item_of_another_repository_is_listed_as_not_checked(
         ("Folded into cook/courier#7.", "cook/courier#7"),
         ("Folded into the upstream's #7.", "upstream's #7"),
         ("In courier's plan, this waits for #7.", "#7"),
+        ("Waits for #7 upstream.", "#7"),
+        ("Waits for PR #7 on the upstream repository.", "#7"),
         ("Waits for #404.", "#404"),
-        ("Builds on cellar-shelves of cook/courier#7.", "cellar-shelves"),
     ],
 )
 def test_a_number_that_was_not_looked_up_is_listed(
@@ -66,7 +70,7 @@ def test_a_number_that_was_not_looked_up_is_listed(
 
     report = bakery.report(pull_requests=pull_requests)
 
-    assert unchecked_subjects(report=report)[1:] == [f"{number} in counter/item-0"]
+    assert unchecked_subjects(report=report)[1:] == [f"{number} of counter/item-0"]
     assert "counter/item-0" not in {finding.part for finding in report.findings}
 
 
@@ -84,7 +88,7 @@ def test_a_number_of_an_item_landing_elsewhere_than_its_plan_is_not_looked_up(
 
     report = bakery.report(pull_requests=pull_requests)
 
-    assert unchecked_subjects(report=report)[1:] == ["#7 in counter/item-0"]
+    assert unchecked_subjects(report=report)[1:] == ["#7 of counter/item-0"]
 
 
 @pytest.mark.parametrize(
@@ -95,6 +99,8 @@ def test_a_number_of_an_item_landing_elsewhere_than_its_plan_is_not_looked_up(
         ("cook/bread_and_butter#7", True),
         ("It takes 5 MB, as #7 says", True),
         ("It is in the BAB, as #7 says", False),
+        ("After #7", True),
+        ("It lands upstream, as #7 says", False),
     ],
 )
 def test_a_fork_does_not_own_a_number_its_upstream_may(text: str, is_own: bool):
@@ -134,24 +140,30 @@ def test_pull_requests_that_cannot_be_read_show_no_fault(
     assert [failed.reason for failed in report.failed_reads] == [str(failure)]
     assert {finding.kind for finding in report.findings} == {
         FaultKind.LANDED_AS_ANOTHER_CHANGE,
-        FaultKind.WAIT_IS_OVER,
         FaultKind.NAME_GONE,
         FaultKind.DROPPED_ITEM_KEPT,
         FaultKind.PLANNED_TWICE,
     }
 
 
-def test_an_empty_listing_of_issues_closes_no_tracking_issue(
+def test_an_empty_listing_of_issues_closes_no_issue(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    A refused listing is empty too, so it shows nothing about the issues plans record.
+    A refused listing is empty too, so it shows nothing about the issues plans name.
     """
     pull_requests.issues.clear()
+    pull_requests.issue_urls[PullRequestReference(repository=REPOSITORY, number=3)] = (
+        REPOSITORY.issue_url(number=3)
+    )
+    bakery.write_plan(identifier="counter", items=[{"notes": "Waits for #3."}])
 
     report = bakery.report(pull_requests=pull_requests)
 
-    assert len(report.failed_reads) == 1
+    assert [failed.subject for failed in report.failed_reads] == [
+        f"open issues of {REPOSITORY}"
+    ]
+    assert unchecked_subjects(report=report)[1:] == ["#3 of counter/item-0"]
     assert FaultKind.TRACKING_ISSUE_CLOSED not in {
         finding.kind for finding in report.findings
     }
@@ -180,27 +192,79 @@ def failing_search(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(GitCommandRunner, "attempt", attempt_without_search)
 
 
-def test_a_branch_that_cannot_be_compared_makes_no_name_gone(
+def test_a_branch_that_cannot_be_read_makes_no_name_gone(
     bakery: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    Whether the item's own branch defines the name is then not known.
+    Whether the item's own branch defines the name is then not known, though its text
+    cites a commit that does.
     """
+    git = bakery.repository.git
+    cited = git.commit_at(reference="HEAD~2")
     bakery.repository.run_git("checkout", "--quiet", "--orphan", "unrelated")
     bakery.commit(files={}, message="Start over")
-    git = bakery.repository.git
-    unrelated = git.commit_at(reference="HEAD")
+    bakery.publish_branch(name="unrelated", commit=git.commit_at(reference="HEAD"))
     bakery.repository.run_git("checkout", "--quiet", "-")
-    bakery.repository.run_git("update-ref", "refs/remotes/origin/unrelated", unrelated)
     bakery.write_plan(
         identifier="counter",
-        items=[{"notes": "Keep light_the_wood.", "branch": "unrelated"}],
+        items=[
+            {
+                "notes": f"Keep light_the_wood of {cited[:9]}.",
+                "status": status.value,
+                "branch": branch,
+            }
+            for branch, status in (
+                ("unrelated", ItemStatus.IN_PROGRESS),
+                ("no-such-branch", ItemStatus.IN_PROGRESS),
+                ("unrelated", ItemStatus.NOT_STARTED),
+            )
+        ],
     )
 
     report = bakery.report(pull_requests=pull_requests)
 
-    assert len(report.failed_reads) == 1
-    assert "counter/item-0" not in {finding.part for finding in report.findings}
+    assert unchecked_subjects(report=report)[1:] == [
+        "branch unrelated of counter/item-0",
+        "branch no-such-branch of counter/item-1",
+        "branch unrelated of counter/item-2",
+    ]
+    assert "counter" not in {finding.part[:7] for finding in report.findings}
+
+
+def test_a_branch_not_begun_hides_no_name_that_is_gone(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    An item nobody started may record the name its branch is to have.
+    """
+    bakery.write_plan(
+        identifier="counter",
+        items=[{"notes": "Keep light_the_wood.", "branch": "no-such-branch"}],
+    )
+
+    findings = bakery.findings(pull_requests=pull_requests, kind=FaultKind.NAME_GONE)
+
+    assert "counter/item-0" in {finding.part for finding in findings}
+
+
+def test_reading_a_branch_leaves_the_persons_own_references_alone(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    What the clone last saw of its remote is the person's.
+    """
+    commit = bakery.repository.git.commit_at(reference="HEAD~2")
+    bakery.publish_branch(name="old", commit=commit)
+    bakery.write_plan(
+        identifier="counter",
+        items=[{"notes": "Keep light_the_wood.", "branch": "old"}],
+    )
+    remote_branches = ("for-each-ref", "refs/remotes", "refs/heads")
+    before = bakery.repository.git.run(*remote_branches)
+
+    bakery.report(pull_requests=pull_requests)
+
+    assert bakery.repository.git.run(*remote_branches) == before
 
 
 @pytest.mark.usefixtures("failing_search")
@@ -212,24 +276,31 @@ def test_a_failed_search_makes_no_name_gone(
     """
     report = bakery.report(pull_requests=pull_requests)
 
-    assert len(report.failed_reads) == 1
+    assert [failed.subject for failed in report.failed_reads] == [
+        "names of code the plans mention"
+    ]
     assert FaultKind.NAME_GONE not in {finding.kind for finding in report.findings}
 
 
+@pytest.mark.parametrize(
+    "reference", ["HEAD~2", f"{FetchedBranchReference.PERSONAL_NOTES}~1"]
+)
 def test_a_history_that_is_cut_off_is_a_failed_read(
-    bakery: Bakery, pull_requests: RecordedPullRequestSource
+    bakery: Bakery, pull_requests: RecordedPullRequestSource, reference: str
 ):
     """
-    A clone without all of the default branch's history hides changes, which is said.
+    A clone without all of the default branch's or the plans' history hides changes,
+    which is said.
     """
+    bakery.notes_branch.fetch()
     git = bakery.repository.git
     (git.common_directory() / "shallow").write_bytes(
-        git.commit_at(reference="HEAD~2").encode() + b"\n"
+        git.commit_at(reference=reference).encode() + b"\n"
     )
 
     report = bakery.report(pull_requests=pull_requests)
 
-    assert len(report.failed_reads) == 1
+    assert [failed.subject for failed in report.failed_reads] == ["the history"]
 
 
 # %% the command
@@ -240,6 +311,17 @@ def test_the_command_succeeds_where_everything_was_read():
     """
     Faults found, and items of other repositories, are no failure.
     """
+    assert check_plans(default_branch_commit="HEAD") is PlanCheckExitCode.SUCCESS
+
+
+def test_the_command_runs_from_a_directory_of_the_project(
+    command_line: Bakery, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The plans are the clone's, wherever in it the command is started.
+    """
+    monkeypatch.chdir(command_line.repository.project_root / "kitchen")
+
     assert check_plans(default_branch_commit="HEAD") is PlanCheckExitCode.SUCCESS
 
 

@@ -9,13 +9,12 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, datetime
-from enum import IntEnum, StrEnum
+from enum import StrEnum
 from functools import cache
 
 from basstler.class_property import classproperty
 from basstler.plan.plan_check.faults import FaultFinder
 from basstler.plan.plan_check.finding import (
-    Certainty,
     Evidence,
     FaultKind,
     Outcome,
@@ -31,101 +30,14 @@ from basstler.regular_expression import (
 # %% how a date is written
 
 
-class Month(IntEnum):
-    """
-    The months, whose names a text writes out or cuts to three letters.
-    """
-
-    JANUARY = 1
-    """
-    January.
-    """
-
-    FEBRUARY = 2
-    """
-    February.
-    """
-
-    MARCH = 3
-    """
-    March.
-    """
-
-    APRIL = 4
-    """
-    April.
-    """
-
-    MAY = 5
-    """
-    May.
-    """
-
-    JUNE = 6
-    """
-    June.
-    """
-
-    JULY = 7
-    """
-    July.
-    """
-
-    AUGUST = 8
-    """
-    August.
-    """
-
-    SEPTEMBER = 9
-    """
-    September.
-    """
-
-    OCTOBER = 10
-    """
-    October.
-    """
-
-    NOVEMBER = 11
-    """
-    November.
-    """
-
-    DECEMBER = 12
-    """
-    December.
-    """
-
-    @property
-    def full_name(self) -> str:
-        """
-        The month as a text writes it out.
-        """
-        return self.name.capitalize()
-
-    @property
-    def short_name(self) -> str:
-        """
-        The month cut to three letters.
-        """
-        return self.full_name[:3]
-
-    @classproperty
-    def piece(cls) -> RegularExpression:
-        """
-        The pattern of a month's name.
-        """
-        return RegularExpression.either(
-            *(month.full_name for month in cls), *(month.short_name for month in cls)
-        )
-
-    @classmethod
-    def named(cls, *, text: str) -> Month:
-        """
-        :param text: A month's name, written out or cut.
-        :return: The month.
-        """
-        return next(month for month in cls if text.startswith(month.short_name))
+MONTH_BY_NAME = {
+    name: month
+    for month in calendar.Month
+    for name in (month.name.capitalize(), month.name.capitalize()[:3])
+}
+"""
+The months by their names, written out or cut to three letters.
+"""
 
 
 class DateGroup(StrEnum):
@@ -183,6 +95,8 @@ class WrittenDate:
             be a range, and of one opening with the day.
         """
         one_or_two_digits = CharacterClass.DIGIT.repeated(minimum=1, maximum=2)
+        # The whole name first, or a text's June would be read as Jun.
+        month = RegularExpression.either(*sorted(MONTH_BY_NAME, key=len, reverse=True))
         two_digits = CharacterClass.DIGIT.repeated(minimum=2, maximum=2)
         year = CharacterClass.DIGIT.repeated(minimum=4, maximum=4).captured_as(
             group=DateGroup.YEAR
@@ -192,7 +106,7 @@ class WrittenDate:
             CharacterSet.any_of("\N{EN DASH}-"),
             Separator.SPACE.zero_or_more(),
             RegularExpression.sequence(
-                Month.piece.captured_as(group=DateGroup.LAST_MONTH), Separator.SPACE
+                month.captured_as(group=DateGroup.LAST_MONTH), Separator.SPACE
             ).optional(),
             one_or_two_digits.captured_as(group=DateGroup.LAST_DAY),
         )
@@ -204,7 +118,7 @@ class WrittenDate:
             two_digits.captured_as(group=DateGroup.DAY),
         )
         month_first = RegularExpression.sequence(
-            Month.piece.captured_as(group=DateGroup.MONTH),
+            month.captured_as(group=DateGroup.MONTH),
             Separator.SPACE,
             one_or_two_digits.captured_as(group=DateGroup.DAY),
             range_end.optional(),
@@ -215,7 +129,7 @@ class WrittenDate:
         day_first = RegularExpression.sequence(
             one_or_two_digits.captured_as(group=DateGroup.DAY),
             Separator.SPACE,
-            Month.piece.captured_as(group=DateGroup.MONTH),
+            month.captured_as(group=DateGroup.MONTH),
             RegularExpression.sequence(Separator.SPACE, year).optional(),
         )
         beside = CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/-")
@@ -256,9 +170,7 @@ class WrittenDate:
         :return: The date, the last day of a range, ``None`` where no such day exists.
         """
         month_text = parts.get(DateGroup.LAST_MONTH) or parts[DateGroup.MONTH]
-        month = (
-            int(month_text) if month_text.isdigit() else Month.named(text=month_text)
-        )
+        month = int(month_text) if month_text.isdigit() else MONTH_BY_NAME[month_text]
         day = int(parts.get(DateGroup.LAST_DAY) or parts[DateGroup.DAY])
         year = parts[DateGroup.YEAR]
         years = (
@@ -267,7 +179,8 @@ class WrittenDate:
         possible = [
             date(year, month, day)
             for year in years
-            if month in set(Month) and 1 <= day <= calendar.monthrange(year, month)[1]
+            if month in set(calendar.Month)
+            and 1 <= day <= calendar.monthrange(year, month)[1]
         ]
         return min(possible, key=lambda one: abs(one - written_on), default=None)
 
@@ -317,5 +230,4 @@ class PassedDateFinder(FaultFinder):
                             for written in passed
                         )
                     ),
-                    certainty=Certainty.LIKELY,
                 )

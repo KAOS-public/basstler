@@ -70,20 +70,86 @@ class PullRequestWord(StrEnum):
     """
 
 
-class RelatedRepositoryWord(StrEnum):
+class HoldingWord(StrEnum):
     """
-    The plain words that name another repository.
-    """
-
-    UPSTREAM = "upstream"
-    """
-    The repository this one was forked from.
+    The beginnings of the words by which a sentence makes work hang on other work.
     """
 
-    FORK = "fork"
+    WAIT = "wait"
     """
-    A repository forked from this one.
+    As in *waits for*.
     """
+
+    BLOCK = "block"
+    """
+    As in *blocked by*.
+    """
+
+    DEPEND = "depend"
+    """
+    As in *depends on*.
+    """
+
+    START = "start"
+    """
+    As in *starts when*.
+    """
+
+    BEFORE = "before"
+    """
+    Something comes first.
+    """
+
+    AFTER = "after"
+    """
+    Something comes later.
+    """
+
+    UNTIL = "until"
+    """
+    Something is left undone up to then.
+    """
+
+    ONCE = "once"
+    """
+    Something is done then.
+    """
+
+    LAND = "land"
+    """
+    As in *lands first*.
+    """
+
+    FOLDED = "folded"
+    """
+    The other work holds this, as in *folded into*.
+    """
+
+    ABSORBED = "absorbed"
+    """
+    The other work holds this, as in *absorbed by*.
+    """
+
+    @classmethod
+    def is_in(cls, *, text: str) -> bool:
+        """
+        >>> [HoldingWord.is_in(text=text) for text in ("Waits for flour.", "A concept.")]
+        [True, False]
+
+        :param text: A text.
+        :return: Whether a word of it begins with one of these.
+        """
+        pattern = RegularExpression.sequence(
+            Anchor.WORD_BOUNDARY, RegularExpression.either(*cls)
+        )
+        return pattern.case_insensitive().compiled().search(text) is not None
+
+
+UPSTREAM = "upstream"
+"""
+The word that makes any number of its sentence one of the repository this was forked
+from.
+"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -104,7 +170,12 @@ class PullRequestMention:
 
     word_before: str = ""
     """
-    The word before a bare number, empty where it opens the text.
+    The word before a bare number, empty where there is none.
+    """
+
+    opens_text: bool = False
+    """
+    Whether the text begins with that word, so its capital says nothing.
     """
 
     @classmethod
@@ -156,6 +227,7 @@ class PullRequestMention:
             number=int(match[MentionGroup.NUMBER]),
             repository_text=match[MentionGroup.ATTACHED].strip("./-"),
             word_before=match[MentionGroup.WORD_BEFORE] or "",
+            opens_text=match.start() == 0,
         )
 
     @classmethod
@@ -163,7 +235,7 @@ class PullRequestMention:
         """
         >>> text = "After #5 and cook/courier#7, as https://github.com/a/b/pull/8 says"
         >>> [mention.text for mention in PullRequestMention.all_in(text=text)]
-        ['After #5', 'cook/courier#7', 'a/b#8']
+        ['#5', 'cook/courier#7', 'a/b#8']
 
         :param text: A text.
         :return: Every number it names.
@@ -186,13 +258,17 @@ class PullRequestMention:
         the number is.
         """
         word = self.word_before
-        if word in set(PullRequestWord):
+        if word in set(PullRequestWord) or HoldingWord.is_in(text=word):
             return False
-        return (
-            word in set(RelatedRepositoryWord)
-            or word != word.casefold()
-            or not {"'", "/"}.isdisjoint(word)
-        )
+        lettering = word[:1].casefold() + word[1:] if self.opens_text else word
+        return lettering != word.casefold() or not {"'", "/"}.isdisjoint(word)
+
+    @property
+    def is_plain(self) -> bool:
+        """
+        Whether nothing but what says that a number follows stands before the number.
+        """
+        return self.word_before in {"", *PullRequestWord}
 
 
 # %% whose it is
@@ -248,4 +324,6 @@ class RepositoryNames:
         if mention.word_before_may_name_repository:
             return mention.word_before in own_names
         word = CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "-").one_or_more()
-        return self.other_names.isdisjoint(word.compiled().findall(sentence))
+        return {*self.other_names, UPSTREAM}.isdisjoint(
+            word.compiled().findall(sentence)
+        )

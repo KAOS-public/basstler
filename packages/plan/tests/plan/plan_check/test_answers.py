@@ -4,7 +4,6 @@ Tests for what a plan check reports to a person, and for saying no to it.
 
 from __future__ import annotations
 
-import inspect
 from dataclasses import replace
 from pathlib import PurePosixPath
 
@@ -15,7 +14,12 @@ from basstler.plan.model import PlanDocument
 from basstler.plan.plan_check.answers import PlanCheckAnswers
 from basstler.plan.plan_check.command import check_plans, dismiss
 from basstler.plan.plan_check.exceptions import UnknownReportError
-from basstler.plan.plan_check.finding import Evidence, FaultKind, Finding
+from basstler.plan.plan_check.finding import (
+    Certainty,
+    Evidence,
+    FaultKind,
+    Finding,
+)
 
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
@@ -34,7 +38,7 @@ def test_the_items_most_like_a_later_change_are_given_to_a_reader(
         answers=PlanCheckAnswers()
     )
 
-    assert {similar.part for similar in report.to_read} == {
+    assert {similar.part for similar in report.similar_changes} == {
         "bakery/mixer",
         "bakery/menu",
     }
@@ -52,7 +56,7 @@ def test_an_item_is_not_compared_with_a_change_that_landed_before_it(
 
     report = bakery.report(pull_requests=pull_requests)
 
-    assert "counter/item-0" not in {similar.part for similar in report.to_read}
+    assert "counter/item-0" not in {similar.part for similar in report.similar_changes}
 
 
 def test_a_merge_is_compared_by_the_messages_of_what_it_brought(
@@ -63,7 +67,9 @@ def test_a_merge_is_compared_by_the_messages_of_what_it_brought(
     """
     report = bakery.report(pull_requests=pull_requests)
 
-    menu = next(similar for similar in report.to_read if similar.part == "bakery/menu")
+    menu = next(
+        similar for similar in report.similar_changes if similar.part == "bakery/menu"
+    )
 
     assert menu.evidence[1].quote.startswith("Knead the dough in a mixer")
 
@@ -105,7 +111,7 @@ def test_a_reworded_program_keeps_what_was_said_no_to(
     A release that words a kind, a proposal or a piece of evidence anew says nothing
     new.
     """
-    said, landed = finding.evidence
+    said, landed, *others = finding.evidence
     reworded = replace(
         finding,
         proposal="Another proposal.",
@@ -114,6 +120,7 @@ def test_a_reworded_program_keeps_what_was_said_no_to(
             Evidence(
                 quote="Other words", address=landed.address, identity=landed.identity
             ),
+            *others,
         ),
     )
     fingerprint = finding.fingerprint
@@ -126,9 +133,11 @@ def test_another_quote_of_the_plan_is_another_report(finding: Finding):
     """
     What was said no to is asked again once the plan says something else.
     """
-    said, landed = finding.evidence
+    said, landed, *others = finding.evidence
 
-    changed = replace(finding, evidence=(Evidence(quote=f"{said.quote}!"), landed))
+    changed = replace(
+        finding, evidence=(Evidence(quote=f"{said.quote}!"), landed, *others)
+    )
 
     assert changed.fingerprint != finding.fingerprint
 
@@ -137,7 +146,7 @@ def test_another_quote_of_the_plan_is_another_report(finding: Finding):
     ("kind", "part", "written", "changed"),
     [
         (
-            FaultKind.FOLDED_WORK_LANDED,
+            FaultKind.HELD_BY_ENDED_WORK,
             "bakery/scones",
             "The recipe is still to be written.",
             "The recipe is half written.",
@@ -186,6 +195,43 @@ def test_an_edit_beside_the_evidence_does_not_ask_again(
     assert fingerprint() == before
 
 
+def test_each_text_naming_what_is_gone_is_said_no_to_on_its_own(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    Two entries of one roadmap may name the same item, and only one of them be right.
+    """
+    bakery.write_plan(
+        identifier="counter",
+        items=[{}],
+        roadmap="# Counter\n\n- See cellar-shelves.\n- Paint cellar-shelves.\n",
+    )
+
+    findings = [
+        finding
+        for finding in bakery.report(pull_requests=pull_requests).findings
+        if finding.part == "counter roadmap"
+    ]
+
+    assert len({finding.fingerprint for finding in findings}) == 2
+
+
+def test_the_report_counts_what_is_certain_apart_from_what_is_to_read(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    Whoever reads it knows how much of it is a question.
+    """
+    report = bakery.report(pull_requests=pull_requests)
+    certain = [each for each in report.findings if each.certainty is Certainty.CERTAIN]
+
+    assert report.certain == tuple(certain)
+    assert (
+        f"{len(certain)} certain, {len(report.findings) - len(certain)} to read"
+        in report.text.splitlines()[0]
+    )
+
+
 def test_a_report_dismissed_before_is_known_though_it_is_made_no_more():
     """
     Saying no twice is no mistake.
@@ -220,7 +266,7 @@ def test_a_dismissal_is_kept_beside_the_earlier_ones(
     """
     report = command_line.report(pull_requests=pull_requests)
     first = report.findings[0].fingerprint
-    second = report.to_read[-1].fingerprint
+    second = report.similar_changes[-1].fingerprint
     dismiss(first, default_branch_commit="HEAD")
     dismiss(second, first, default_branch_commit="HEAD")
 
@@ -247,11 +293,10 @@ def test_checking_changes_no_plan(
     command_line: Bakery, pull_requests: RecordedPullRequestSource
 ):
     """
-    The check only shows: it takes no option to save, and leaves the notes as they were.
+    The check only shows, and leaves the notes as they were.
     """
     notes = command_line.check(pull_requests=pull_requests).plans.commit
 
     check_plans(default_branch_commit="HEAD")
 
     assert command_line.check(pull_requests=pull_requests).plans.commit == notes
-    assert "apply" not in inspect.signature(check_plans).parameters

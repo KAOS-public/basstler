@@ -1,0 +1,8 @@
+id: counter
+title: A counter
+default_repository: cook/bakery
+items:
+  - id: item-0
+    title: "Clean the counter"
+    status: not started
+    notes: "Do this.\nlight_the_wood early.\nring_the_gong loudly."

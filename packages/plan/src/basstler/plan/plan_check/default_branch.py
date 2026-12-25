@@ -15,9 +15,11 @@ from pathlib import PurePosixPath
 
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
+from basstler.git.remote import Remote
+from basstler.git.remote_branch import RemoteBranch
 from basstler.git.commit import GitCommit
 from basstler.github.repository import HasRepository
-from basstler.plan.plan_check.finding import Evidence, FailedRead
+from basstler.plan.plan_check.finding import Evidence, FailedRead, NotChecked
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -111,7 +113,7 @@ class LandedChange:
             it squashes into one commit.
         """
         return RegularExpression.sequence(
-            "(#",
+            " (#",
             CharacterClass.DIGIT.one_or_more().captured_as(
                 group=MergeMessageGroup.NUMBER
             ),
@@ -125,7 +127,7 @@ class LandedChange:
         The number of the pull request it is, ``None`` for a commit made on the branch.
         """
         message = self.merged_pull_request or self.squash_title_pattern().search(
-            self.title
+            self.first_line
         )
         return None if message is None else int(message[MergeMessageGroup.NUMBER])
 
@@ -142,8 +144,15 @@ class LandedChange:
         The merged pull request's title, or the first line of another change's message.
         """
         if self.merged_pull_request is None:
-            return self.message.partition("\n")[0]
+            return self.squash_title_pattern().sub("", self.first_line)
         return self.merged_pull_request[MergeMessageGroup.TITLE]
+
+    @property
+    def first_line(self) -> str:
+        """
+        The first line of its message.
+        """
+        return self.message.partition("\n")[0]
 
     @property
     def branch_name(self) -> str | None:
@@ -202,6 +211,33 @@ class NameSearch:
     """
 
 
+@dataclass(frozen=True, kw_only=True)
+class BranchDefinitions:
+    """
+    Which names of code an item's own branch defines.
+    """
+
+    added: frozenset[str] = frozenset()
+    """
+    Those it defines anew since it left the default branch.
+    """
+
+    kept: frozenset[str] = frozenset()
+    """
+    Those it still has from there.
+    """
+
+    failure: NotChecked | None = None
+    """
+    Why neither is known, ``None`` where the branch was read.
+    """
+
+    is_absent: bool = False
+    """
+    Whether that is because the repository has no such branch.
+    """
+
+
 class DefinitionKeyword(StrEnum):
     """
     The words a class or function is defined with.
@@ -248,6 +284,11 @@ class DefaultBranch(HasRepository):
     commit: GitCommit
     """
     The commit the branch is read at.
+    """
+
+    remote_name: str = "origin"
+    """
+    The clone's name of the repository.
     """
 
     @cached_property
@@ -435,30 +476,46 @@ class DefaultBranch(HasRepository):
             ),
         )
 
-    def definitions_added_by(
-        self, *, reference: str, names: Collection[str]
-    ) -> NameSearch:
+    def definitions_of_branch(
+        self, *, branch_name: str, names: Collection[str]
+    ) -> BranchDefinitions:
         """
-        :param reference: A branch of the clone.
+        :param branch_name: Another branch of the repository, read as it is there now.
         :param names: Names of files, modules and code.
-        :return: Those the branch defines anew since it left this one. A name this one
-            lost since is still on it, but not by its own doing.
+        :return: Those the branch defines. A name this one lost since the branch left
+            it is still held there, but not added.
         """
+        # Fetched by the remote's name, git would move the person's own references too.
+        address = Remote(git=self.git, location=self.remote_name).url
+        branch = RemoteBranch(
+            repository=Remote(git=self.git, location=address), name=branch_name
+        )
+        listing = branch.listing_attempt()
+        if listing.succeeded and not listing.output:
+            return replace(
+                self.unread_branch(name=branch_name, reason="there is none"),
+                is_absent=True,
+            )
+        fetched = branch.fetch_attempt()
+        if not fetched.succeeded:
+            return self.unread_branch(name=branch_name, reason=fetched.error_output)
         changes = self.git.attempt(
             "diff",
             GitOption.NO_CONTEXT,
             GitOption.NO_COLOR,
             GitOption.NO_EXTERNAL_DIFF,
-            f"{self.commit.object_hash}...{reference}",
+            f"{self.commit.object_hash}...{branch.local_reference}",
         )
-        if changes.exit_status != 0:
-            return NameSearch(
-                found=frozenset(),
-                failure=FailedRead(
-                    subject=f"the changes of {reference}",
-                    reason=f"git could not compare them: {changes.error_output}",
-                ),
-            )
+        if not changes.succeeded:
+            return self.unread_branch(name=branch_name, reason=changes.error_output)
+        held = self.definitions_at(
+            commit=GitCommit(
+                object_hash=self.git.commit_at(reference=branch.local_reference)
+            ),
+            names=names,
+        )
+        if held.failure is not None:
+            return self.unread_branch(name=branch_name, reason=held.failure.reason)
         added = [
             line.removeprefix("+")
             for line in changes.output.split("\n")
@@ -480,7 +537,22 @@ class DefaultBranch(HasRepository):
                 if line.startswith("++ b/")
             )
         )
-        return NameSearch(found=frozenset(names) & (defined | files))
+        added_names = frozenset(names) & (defined | files)
+        return BranchDefinitions(added=added_names, kept=held.found - added_names)
+
+    @staticmethod
+    def unread_branch(*, name: str, reason: str) -> BranchDefinitions:
+        """
+        :param name: A branch's name.
+        :param reason: Why it was not read.
+        :return: That nothing is known of what it defines.
+        """
+        return BranchDefinitions(
+            failure=NotChecked(
+                subject=f"branch {name}",
+                reason=f"as git could not read it: {' '.join(reason.split())}",
+            )
+        )
 
     @staticmethod
     def names_of_paths(*, paths: Iterable[PurePosixPath]) -> frozenset[str]:

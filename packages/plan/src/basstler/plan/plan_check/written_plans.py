@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from enum import StrEnum
 from functools import cached_property
@@ -48,6 +48,19 @@ class DatedText:
     """
     When its latest line was committed.
     """
+
+    is_blocker: bool = False
+    """
+    Whether it is what an item says blocks it, so all it names holds the item.
+    """
+
+    @property
+    def sentences(self) -> tuple[str, ...]:
+        """
+        Its sentences, without what separates them.
+        """
+        *others, last = self.text.split(". ")
+        return (*(f"{sentence}." for sentence in others), last)
 
     def sentence_around(self, *, start: int, end: int) -> str:
         """
@@ -110,6 +123,13 @@ class WrittenPart(ABC):
         The branch its work is on, ``None`` where it has none.
         """
         return None
+
+    @property
+    def is_begun(self) -> bool:
+        """
+        Whether someone started one of :attr:`items`.
+        """
+        return any(item.status is not ItemStatus.NOT_STARTED for item in self.items)
 
     @property
     def open_items(self) -> tuple[PlanItem, ...]:
@@ -368,7 +388,7 @@ class DatedManifest:
                 iter(self.dated_values(mapping=node, keys=(ManifestKey.NOTES,))), None
             ),
             blockers=tuple(
-                self.dated(text=blocker, node=entry)
+                replace(self.dated(text=blocker, node=entry), is_blocker=True)
                 for blocker, entry in zip(item.blockers, blockers.value, strict=True)
             )
             if item.blockers
