@@ -196,6 +196,9 @@ class DefinitionMoveComparison(PythonComparison):
 
     @classproperty
     def kinds(cls) -> ChangeKinds:
+        """
+        :attr:`PythonComparison.kinds`, and definitions moved in or out.
+        """
         return PythonComparison.kinds | {
             MechanicalChange.DEFINITIONS_MOVED_IN,
             MechanicalChange.DEFINITIONS_MOVED_OUT,
@@ -203,6 +206,10 @@ class DefinitionMoveComparison(PythonComparison):
 
     @classmethod
     def applies(cls, *, change: FileVersions) -> bool:
+        """
+        :meth:`PythonComparison.applies`, and an added Python module other than a
+        package initializer.
+        """
         return super().applies(change=change) or (
             change.base_text is None
             and change.head_text is not None
@@ -213,6 +220,10 @@ class DefinitionMoveComparison(PythonComparison):
     def changes(
         self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
+        """
+        :meth:`PythonComparison.changes`, a module definitions move into or out of
+        judged by what is left once they are taken out.
+        """
         base_path = change.previous_path or change.path
         arriving = context.moved_definitions.arriving_at(path=change.path)
         leaving = context.moved_definitions.leaving(path=base_path)
