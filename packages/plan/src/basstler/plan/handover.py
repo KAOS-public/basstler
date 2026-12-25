@@ -15,6 +15,7 @@ from pathlib import Path, PurePosixPath
 import rustworkx
 
 from basstler.class_property import classproperty
+from basstler.credential_redaction import CredentialRedaction
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
@@ -297,10 +298,21 @@ class RemovedPlans:
     The ids of those the notes branch recorded no handover of.
     """
 
+    shown_repository_address: str
+    """
+    The address of the repository holding the notes branch, as it is shown to a user.
+    """
+
+    branch_name: str
+    """
+    The notes branch's name.
+    """
+
     @property
     def restoring_command(self) -> str:
         """
-        The command that brings them back into a checkout of the notes branch.
+        The command that brings them back, run in the top directory of a clone that has
+        the notes branch checked out.
         """
         return shlex.join(
             [
@@ -704,11 +716,10 @@ class PlanHandover:
                 for branch in self.progress_notes
             }
         )
-        NotesBranchWriter(
-            branch=RepositoryRulesStore.from_project_root(
-                project_root=project_root
-            ).branch
-        ).write(
+        branch = RepositoryRulesStore.from_project_root(
+            project_root=project_root
+        ).branch
+        NotesBranchWriter(branch=branch).write(
             edit=NotesFileChanges(changes=changes),
             message=f"Remove handed-over plans {', '.join(sorted(removed))}",
         )
@@ -728,6 +739,10 @@ class PlanHandover:
                     text=checkout.run_git("show", f"{last_commit}:{path}")
                 ).content
             ),
+            shown_repository_address=CredentialRedaction.from_environment().redacted(
+                text=branch.git.remote_address(remote=branch.serving_remote())
+            ),
+            branch_name=branch.location.branch,
         )
 
 
