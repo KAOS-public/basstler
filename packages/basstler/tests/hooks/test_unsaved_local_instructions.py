@@ -170,6 +170,29 @@ def test_a_copy_of_an_edited_file_is_kept_and_named(
     )
 
 
+def test_the_summary_says_which_branch_the_copied_progress_is_for(
+    session_repository: ScratchRepository,
+):
+    """
+    After a change of branch the copy holds the progress of the branch before, which
+    must not be put into the new one's section.
+    """
+    start_session(session_repository)
+    edited = TextFile(path=local_instructions(session_repository))
+    edited.write(
+        text=written_into(ClaudeLocalSection.PULL_REQUEST_PROGRESS)(edited.read())
+    )
+    session_repository.run_git("switch", "--create", "next-work-branch")
+
+    output = start_session(session_repository)
+
+    (copy,) = kept_copies(session_repository)
+    assert f"for branch '{ScratchBranch.WORK}'" in TextFile(path=copy).read()
+    assert "the branch the copy names" in summary_value(
+        output, SummaryLine.UNSAVED_EDITS
+    )
+
+
 def test_a_file_no_session_start_wrote_is_copied(session_repository: ScratchRepository):
     """
     Notes written by hand before the first session start are nowhere else.
