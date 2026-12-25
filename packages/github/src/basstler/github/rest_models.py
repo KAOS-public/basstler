@@ -12,7 +12,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any
 
-from pydantic import ConfigDict, Field
+from pydantic import AliasPath, ConfigDict, Field
 
 from basstler.github.pull_request_models import (
     CheckResult,
@@ -26,6 +26,7 @@ from basstler.github.review_models import (
     ThreadComment,
 )
 from basstler.github.states import (
+    CheckOutcome,
     ConclusionOutcome,
     PullRequestState,
     RestPullRequestState,
@@ -377,6 +378,41 @@ class RestCheckRun(CheckResult):
     """
     The run's page, empty when it has none.
     """
+
+    check_suite_identifier: Annotated[
+        int | None, Field(validation_alias=AliasPath("check_suite", "id"))
+    ] = None
+    """
+    The check suite holding the run, ``None`` when GitHub names none.
+    """
+
+    started_at: datetime | None = None
+    """
+    When it last started, ``None`` when it has not.
+    """
+
+    @property
+    def ran_to_its_end(self) -> bool:
+        """
+        Whether it passed, failed or used up its time, so it was neither skipped nor cut
+        short.
+        """
+        return self.outcome in {
+            CheckOutcome.SUCCESS,
+            CheckOutcome.FAILURE,
+            CheckOutcome.TIMED_OUT,
+        }
+
+    def started_after(self, *, earlier: RestCheckRun) -> bool:
+        """
+        :param earlier: Another check run.
+        :return: Whether this one is known to have started after it.
+        """
+        return (
+            self.started_at is not None
+            and earlier.started_at is not None
+            and self.started_at > earlier.started_at
+        )
 
 
 class AnnotationLevel(StrEnum):

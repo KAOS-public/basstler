@@ -14,7 +14,7 @@ from pydantic import Field
 from basstler.github.client import (
     GitHubReader,
 )
-from basstler.github.repository import Repository
+from basstler.github.repository import MAXIMUM_RUNS_PER_PAGE, Repository
 from basstler.github.states import CheckOutcome
 from basstler.github.web_url import HasWebUrl
 from basstler.github.workflow_run import WorkflowRun
@@ -25,11 +25,6 @@ from basstler.locations import ActionsWorkflowFile
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
-"""
-
-MAXIMUM_RUNS_PER_PAGE = 100
-"""
-The most runs GitHub lists on one page.
 """
 
 # %% the runs that confirm a step

@@ -13,7 +13,7 @@ from enum import Enum, StrEnum
 from typing import Any
 
 from basstler.git.branch import Branch
-from basstler.github.client import GitHubClient, GitHubPath, GitHubRestClient
+from basstler.github.client import GitHubFullClient, GitHubPath, GitHubRestClient
 from basstler.github.issue import (
     ClosingReason,
     IssueClosing,
@@ -30,6 +30,7 @@ from basstler.github.pull_request_record import (
     CommitChecks,
     PullRequestRecord,
 )
+from basstler.github.replaced_checks import CommitCheckRuns
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.rest_models import (
     RestCheckRunPage,
@@ -320,7 +321,7 @@ class GitHubRepository(
     Every pull-request and label call this tooling makes, against one repository.
     """
 
-    client: GitHubClient
+    client: GitHubFullClient
     """
     How the calls reach GitHub.
     """
@@ -382,7 +383,7 @@ class GitHubRepository(
         )
 
     def check_state(self, *, commit: str) -> CombinedCheckState:
-        runs = [
+        check_runs = tuple(
             run
             for page in self.client.get_pages(
                 path=self._listing(
@@ -393,7 +394,13 @@ class GitHubRepository(
                 )
             )
             for run in RestCheckRunPage.from_json(data=page).check_runs
-        ]
+        )
+        counted = CommitCheckRuns.with_workflow_runs(
+            check_runs=check_runs,
+            client=self.client,
+            repository=self.repository,
+            commit=commit,
+        ).counted
         statuses = [
             status
             for page in self.client.get_pages(
@@ -404,7 +411,7 @@ class GitHubRepository(
             )
             for status in RestCombinedStatusPage.from_json(data=page).statuses
         ]
-        checks = CheckStatus.over(results=runs + statuses)
+        checks = CheckStatus.over(results=counted + statuses)
         return CombinedCheckState.NOT_REPORTED if checks is None else checks.state
 
     @staticmethod

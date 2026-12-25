@@ -19,6 +19,11 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.repository import GitRepository
 from basstler.git.command_options import GitOption
 
+MAXIMUM_RUNS_PER_PAGE = 100
+"""
+The most workflow runs GitHub lists on one page.
+"""
+
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
 """
 The most annotations GitHub lists on one page of a check run's.
@@ -458,6 +463,15 @@ class Repository(GitRepository):
         :return: The REST path of that run.
         """
         return f"{self.api_path}/actions/runs/{run}"
+
+    def commit_runs_path(self, *, commit: str) -> str:
+        """
+        :param commit: A commit of this repository.
+        :return: The REST path listing the latest Actions workflow runs on it, as many
+            as one page holds.
+        """
+        query = urlencode({"head_sha": commit, "per_page": MAXIMUM_RUNS_PER_PAGE})
+        return f"{self.api_path}/actions/runs?{query}"
 
     def job_log_path(self, *, job: int) -> str:
         """

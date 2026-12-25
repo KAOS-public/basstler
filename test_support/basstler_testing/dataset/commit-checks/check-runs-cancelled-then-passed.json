@@ -1,0 +1,10 @@
+{
+  "total_count": 5,
+  "check_runs": [
+    {"name": "Tests passed", "status": "completed", "conclusion": "success", "started_at": "2026-12-20T15:34:28Z", "check_suite": {"id": 136846870238}, "details_url": null},
+    {"name": "personal-notes setup on Windows", "status": "completed", "conclusion": "success", "started_at": "2026-12-20T15:24:57Z", "check_suite": {"id": 136846870278}, "details_url": null},
+    {"name": "Documentation site", "status": "completed", "conclusion": "success", "started_at": "2026-12-20T15:25:00Z", "check_suite": {"id": 136846870276}, "details_url": null},
+    {"name": "personal-notes setup on Windows", "status": "completed", "conclusion": "cancelled", "started_at": "2026-12-20T15:24:52Z", "check_suite": {"id": 136846865667}, "details_url": null},
+    {"name": "Documentation site", "status": "completed", "conclusion": "cancelled", "started_at": "2026-12-20T15:24:52Z", "check_suite": {"id": 136846865632}, "details_url": null}
+  ]
+}

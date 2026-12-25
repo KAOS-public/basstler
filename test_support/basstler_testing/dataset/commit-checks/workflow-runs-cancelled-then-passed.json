@@ -1,0 +1,10 @@
+{
+  "total_count": 5,
+  "workflow_runs": [
+    {"id": 50643550545, "head_sha": "6bc88cae5c035b8733863732e58d0d75a2f5a81d", "head_branch": "feature", "check_suite_id": 136846870276, "workflow_id": 444561529, "event": "pull_request", "run_number": 61, "run_attempt": 1, "status": "completed", "conclusion": "success", "run_started_at": "2026-12-20T15:24:52Z"},
+    {"id": 50643550543, "head_sha": "6bc88cae5c035b8733863732e58d0d75a2f5a81d", "head_branch": "feature", "check_suite_id": 136846870278, "workflow_id": 416694951, "event": "pull_request", "run_number": 374, "run_attempt": 1, "status": "completed", "conclusion": "success", "run_started_at": "2026-12-20T15:24:52Z"},
+    {"id": 50643550565, "head_sha": "6bc88cae5c035b8733863732e58d0d75a2f5a81d", "head_branch": "feature", "check_suite_id": 136846870238, "workflow_id": 387110478, "event": "pull_request", "run_number": 1682, "run_attempt": 1, "status": "completed", "conclusion": "success", "run_started_at": "2026-12-20T15:24:52Z"},
+    {"id": 50643548838, "head_sha": "6bc88cae5c035b8733863732e58d0d75a2f5a81d", "head_branch": "feature", "check_suite_id": 136846865632, "workflow_id": 444561529, "event": "pull_request", "run_number": 60, "run_attempt": 1, "status": "completed", "conclusion": "cancelled", "run_started_at": "2026-12-20T15:24:51Z"},
+    {"id": 50643548846, "head_sha": "6bc88cae5c035b8733863732e58d0d75a2f5a81d", "head_branch": "feature", "check_suite_id": 136846865667, "workflow_id": 416694951, "event": "pull_request", "run_number": 373, "run_attempt": 1, "status": "completed", "conclusion": "cancelled", "run_started_at": "2026-12-20T15:24:51Z"}
+  ]
+}
