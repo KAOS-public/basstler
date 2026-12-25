@@ -260,6 +260,21 @@ class DatasetLocation(PathEnumeration):
     another session of the same clone does.
     """
 
+    SCRIPT_RUNNING_HOOK = DIRECTORY / "script-running-hook.sh"
+    """
+    A git hook that runs the script a test names.
+    """
+
+    ENVIRONMENT_RECORDING_HOOK = DIRECTORY / "environment-recording-hook.sh"
+    """
+    A git hook that records the variables git starts it with.
+    """
+
+    NOTE_SAVING_SCRIPT = DIRECTORY / "save_a_note.py"
+    """
+    A script that saves a file to the notes branch as the package's commands do.
+    """
+
     MEANWHILE_HOOK = DIRECTORY / "meanwhile-hook.sh"
     """
     A hook that runs a git command in another worktree while git works in this one, as
@@ -497,6 +512,11 @@ class DatasetLocation(PathEnumeration):
     The input of a ``SessionStart`` hook that runs because the session was compacted.
     """
 
+    NOTES_REPOSITORY_POINTER = DIRECTORY / "notes-repository-pointer.gitconfig"
+    """
+    A file of a notes branch naming a notes repository.
+    """
+
     MERGE_WORKFLOW_PULL_REQUEST = DIRECTORY / "merge-workflow-pull-request.json"
     """
     The REST response for the pull request proposing to remove the plan site's merge
@@ -626,6 +646,11 @@ class DatasetLocation(PathEnumeration):
     BUILD_START_STUB = STUBS / "build_start_prints_its_name.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, printing its name.
+    """
+
+    FAILING_BUILD_START_STUB = STUBS / "build_start_fails.py"
+    """
+    A module standing in for :mod:`basstler.plan_site.build_start`, which fails.
     """
 
     SIGNER_STUB = STUBS / "gpg.sh"

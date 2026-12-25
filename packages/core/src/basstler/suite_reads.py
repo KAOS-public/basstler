@@ -17,6 +17,7 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 
+from basstler.environment import GitCheckoutVariable
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import SystemLocation, WorkspaceLocation
 from basstler.program_call import ProgramCall
@@ -518,6 +519,7 @@ class SuiteReads:
             ),
             input="".join(f"{path}{PATH_SEPARATOR}" for path in relative),
             cwd=self.root,
+            env=GitCheckoutVariable.environment_in(working_directory=Path(self.root)),
             capture_output=True,
             encoding="utf-8",
         ).stdout.split(PATH_SEPARATOR)

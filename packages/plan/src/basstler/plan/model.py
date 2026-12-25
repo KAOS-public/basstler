@@ -1360,18 +1360,27 @@ class PlanManifest:
             }
         )
 
-    def without_landed_items(self) -> PlanManifest:
+    def without_landed_items(
+        self, *, stored_manifest: PlanManifest | None = None
+    ) -> PlanManifest:
         """
         A landed item tells a future session nothing it needs: its work is in the code
         and its history in git. Dropping it also drops every dependency on it, since a
         dependency that has landed is already satisfied.
 
+        :param stored_manifest: The plan as last saved, or ``None`` if it never was.
         :return: This manifest with every landed item removed, and counted in
-            :attr:`landed_item_count`.
+            :attr:`landed_item_count` unless the plan as last saved no longer held it.
         """
         landed = self.landed_identifiers
         if not landed:
             return self
+        counted = (
+            landed
+            if stored_manifest is None
+            else landed & {item.identifier for item in stored_manifest.items}
+        )
+        count = self.landed_item_count + len(counted)
         remaining = [
             item.without_dependencies(identifiers=landed).content
             for item in self.items
@@ -1380,7 +1389,7 @@ class PlanManifest:
         return PlanManifest(
             content={
                 **self.content,
-                ManifestKey.LANDED_ITEM_COUNT.key: self.landed_item_count + len(landed),
+                **({ManifestKey.LANDED_ITEM_COUNT.key: count} if count else {}),
                 ManifestKey.ITEMS.key: remaining,
             }
         )

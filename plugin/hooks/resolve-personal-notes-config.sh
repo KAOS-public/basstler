@@ -42,6 +42,21 @@ export MSYS2_ARG_CONV_EXCL="refs/;+refs/"
 # plugin lives outside the project it serves.
 PROJECT_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 PROJECT_ROOT="$(cd "${PROJECT_ROOT}" && path_for_every_program "${PWD}")"
+
+# Every git command below works in the repository of the directory it runs in, whatever
+# git's environment names, as it does for a hook or an alias. The index named stays for a
+# check of what is committed, unless it is of another worktree than PROJECT_ROOT.
+if [ -n "${GIT_DIR:-}${GIT_COMMON_DIR:-}${GIT_WORK_TREE:-}${GIT_INDEX_FILE:-}" ]; then
+  NAMED_GIT_DIRECTORY="$(git rev-parse --absolute-git-dir 2>/dev/null)" || true
+  FOUND_GIT_DIRECTORY="$(
+    unset GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE
+    git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir 2>/dev/null
+  )" || true
+  if [ -n "${FOUND_GIT_DIRECTORY}" ]; then
+    unset GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE
+    [ "${FOUND_GIT_DIRECTORY}" = "${NAMED_GIT_DIRECTORY}" ] || unset GIT_INDEX_FILE
+  fi
+fi
 # Every answer below is about a git repository, so anywhere else fails closed rather
 # than reporting plausible rows about nothing. The status is
 # basstler.exit_codes.ShellConfigurationExitCode.NOT_IN_REPOSITORY. A hook, which sets
@@ -493,9 +508,20 @@ notes_not_stored_line() {
   echo "'$(remote_without_credentials "$1")' has the branch '${NOTES_BRANCH}', but this clone could not store it in '${REPOSITORY_COMMON_DIRECTORY}'. Make that directory writable, with space left, then run $2."
 }
 
-# say_nothing_was_saved: the first line of every refusal of a save.
+# unsaved_copies_directory: prints where session starts keep copies of the edits they replace.
+unsaved_copies_directory() {
+  echo "$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler/unsaved-local-instructions"
+}
+
+# say_nothing_was_saved: the first line of every refusal of a save, or SAVE_RESULT where that
+# is not known. Says where the edits are if a session start has written CLAUDE.local.md since
+# SESSION_START, when the save read it.
 say_nothing_was_saved() {
-  echo "Nothing was saved, and what you wrote stays where it is." >&2
+  if [ "${SESSION_START:-$(last_session_start)}" = "$(last_session_start)" ]; then
+    echo "${SAVE_RESULT:-Nothing was saved}, and what you wrote stays where it is." >&2
+  else
+    echo "${SAVE_RESULT:-Nothing was saved}, and a session start replaced CLAUDE.local.md meanwhile. Before you save again, make your edits again in what it holds now: the newest copies in '$(unsaved_copies_directory)', if there are any, hold them." >&2
+  fi
 }
 
 # fetch_notes_from_the_named_repository: fetch_notes_commit from NOTES_REMOTE, the only
@@ -603,7 +629,14 @@ commit_personal_notes() {
 
 # add_notes_worktree <argument...>: adds a worktree to edit the notes branch in, with those
 # arguments of git worktree add. The project's hooks do not run, as in commit_personal_notes.
+# The worktree has an index of its own, and a repository git finds from its directory.
 add_notes_worktree() {
+  unset GIT_INDEX_FILE
+  if [ -n "${GIT_DIR:-}" ]; then
+    echo "Nothing was saved: GIT_DIR is set, and git finds no repository from ${PROJECT_ROOT}" >&2
+    echo "without it. Save from a checkout that has a .git of its own." >&2
+    return 1
+  fi
   git -c core.hooksPath=/dev/null worktree add --quiet "$@"
 }
 
@@ -617,12 +650,29 @@ restart_notes_worktree() {
 }
 
 # push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
-# any credential in it, and returns git's own status.
+# any credential in it, and returns git's own status. The project's pre-push hook runs, but
+# for the push of a save that hook starts, which BASSTLER_PUSHING_NOTES marks.
 push_notes_branch() {
+  local hooks_setting="${BASSTLER_PUSHING_NOTES:+core.hooksPath=/dev/null}"
   {
-    git -C "$1" push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
+    BASSTLER_PUSHING_NOTES=true git -C "$1" ${hooks_setting:+-c "${hooks_setting}"} \
+      push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
     return "${PIPESTATUS[0]}"
   } 3>&1
+}
+
+# notes_branch_holds_save <worktree>: whether NOTES_COMMIT leaves every file as the save
+# committed in <worktree> does, as where a hook its push ran saved the same.
+notes_branch_holds_save() {
+  {
+    git -C "$1" diff-tree -r HEAD~1 "${NOTES_COMMIT}"
+    echo "saved:"
+    git -C "$1" diff-tree -r HEAD~1 HEAD
+  } | LC_ALL=C awk '
+    $0 == "saved:" { is_saved = 1; next }
+    !is_saved { held[$0]; next }
+    { saved++; if ($0 in held) found++ }
+    END { exit !(saved && saved == found) }'
 }
 
 # SAVE_ATTEMPTS: how many pushes a save makes before it gives up; SAVE_ATTEMPT: which one
@@ -633,20 +683,28 @@ SAVE_ATTEMPT=1
 BASSTLER_PUSH_WAIT_SECONDS="${BASSTLER_PUSH_WAIT_SECONDS:-1}"
 
 # push_save <worktree>: pushes the save committed in <worktree>. Returns 1 where another
-# session pushed first, with NOTES_COMMIT set to what it pushed. Ends the script, having
+# save was pushed first that differs, with NOTES_COMMIT set to it. Ends the script, having
 # said why, where the save is over.
 push_save() {
   local pushed_onto="${NOTES_COMMIT}" shown="${SHOWN_NOTES_REMOTE}" address
   address="$(remote_url "${ACTIVE_NOTES_REMOTE}")"
   until push_notes_branch "$1" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; do
-    if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
-      echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved. The last refusal is above." >&2
-      exit 1
-    fi
+    SAVE_RESULT="It is not known whether the save arrived"
     fetch_notes_to_save || exit 1
     if [ "$(remote_url "${ACTIVE_NOTES_REMOTE}")" != "${address}" ]; then
       say_nothing_was_saved
       echo "The address the notes are read from changed during the save, which started with '${shown}', and a save goes on only with the notes repository it started with. Check where your notes are kept, then save again." >&2
+      exit 1
+    fi
+    if git merge-base --is-ancestor "$(git -C "$1" rev-parse HEAD)" "${NOTES_COMMIT}"; then
+      echo "The push went through all the same: its commit arrived on '${NOTES_BRANCH}'." >&2
+      return 0
+    fi
+    notes_branch_holds_save "$1" && return 0
+    SAVE_RESULT="Nothing was saved"
+    if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
+      echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'. The last refusal is above." >&2
+      say_nothing_was_saved
       exit 1
     fi
     SAVE_ATTEMPT=$((SAVE_ATTEMPT + 1))
@@ -952,10 +1010,6 @@ RECOMMENDER_COMMAND_MODULE="basstler.plan_site.recommender_command"
 # file (see docs/recommender.md). Mirrors RecommenderProjectLocation.PRIORITY_POLICY
 # in basstler.recommender.locations.
 PRIORITY_POLICY_PATH="${PLANS_DIR}/_priorities.yaml"
-# PLAN_SITE_DISPATCH_WORKFLOW_PATH: the notes branch's workflow that starts the plan
-# site's build on every push (see basstler.plan_site.publication). Mirrors
-# SiteWorkflowLocation.PLAN_SITE_DISPATCH in basstler.plan_site.locations.
-PLAN_SITE_DISPATCH_WORKFLOW_PATH=".github/workflows/plan-site-dispatch.yml"
 
 # *_MODULE: every Python entry point in this system - defined once, here, so
 # every SKILL.md and every workflow source this file and
@@ -1053,10 +1107,6 @@ UPSTREAM_REVIEWS_MODULE="basstler.upstream_reviews"
 # basstler.upstream_reviews.mirror: asks the fork's Action to mirror a fork pull
 # request's upstream review onto it, and reads that comment - run by /upstream-reviews.
 UPSTREAM_REVIEWS_MIRROR_MODULE="basstler.upstream_reviews.mirror"
-# basstler.upstream_reviews.action: installs UPSTREAM_REVIEWS_ACTION_BRANCH, which
-# holds the caller workflows and nothing of the project's.
-UPSTREAM_REVIEWS_ACTION_MODULE="basstler.upstream_reviews.action"
-UPSTREAM_REVIEWS_ACTION_BRANCH="basstler/upstream-reviews"
 # basstler.playbook.session_start: runs the playbook's session-start steps and prints
 # their rows of session-start.sh's summary.
 SESSION_START_MODULE="basstler.playbook.session_start"
@@ -1461,6 +1511,13 @@ print_basstler_install_command() {
   printf '%s\n' "${quoted# }"
 }
 
+# told_of_no_checkout <command...>: runs it without the variables that name one, so the
+# git it starts works in the repository of the clone it is given.
+told_of_no_checkout() (
+  unset GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE GIT_INDEX_FILE
+  "$@"
+)
+
 # clone_basstler_release: clones the plugin's release into BASSTLER_WORKSPACE,
 # outside a checkout and where it is missing, leaving what git said in
 # BASSTLER_INSTALL_OUTPUT and returning its exit status.
@@ -1468,7 +1525,8 @@ clone_basstler_release() {
   [ -z "${BASSTLER_CHECKOUT}" ] || return 0
   [ ! -d "${BASSTLER_WORKSPACE}/.git" ] || return 0
   mkdir -p "${BASSTLER_RELEASES_DIRECTORY}"
-  BASSTLER_INSTALL_OUTPUT="$(git clone --quiet --depth 1 --branch "$(plugin_release)" \
+  BASSTLER_INSTALL_OUTPUT="$(told_of_no_checkout git clone --quiet --depth 1 \
+    --branch "$(plugin_release)" \
     "${BASSTLER_REPOSITORY_URL}" "${BASSTLER_WORKSPACE}" 2>&1)"
 }
 
@@ -2084,7 +2142,8 @@ install_basstler_into_environment() {
   fi
   if ! install_basstler_from_pypi; then
     clone_basstler_release || return
-    BASSTLER_INSTALL_OUTPUT="$(NO_COLOR=1 "${BASSTLER_INSTALL_COMMAND[@]}" 2>&1)" || return
+    BASSTLER_INSTALL_OUTPUT="$(NO_COLOR=1 told_of_no_checkout \
+      "${BASSTLER_INSTALL_COMMAND[@]}" 2>&1)" || return
   fi
   printf '%s\n' "${source}" > "${BASSTLER_INSTALLED_SOURCE_FILE}"
   plugin_content_digest > "${BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE}"

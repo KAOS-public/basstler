@@ -287,19 +287,25 @@ def test_a_save_another_session_gets_ahead_of_is_left_to_save_again(
 
 
 def save_while_a_session_starts(
-    repository: ScratchRepository, document: SavedSection, *arguments: str
+    repository: ScratchRepository,
+    document: SavedSection,
+    *arguments: str,
+    after: str = "true",
 ) -> subprocess.CompletedProcess[str]:
     """
     :param repository: The repository the session works in.
     :param document: What it saves.
     :param arguments: The arguments of the saving script.
+    :param after: A shell command that runs just before the other session starts.
     :return: The finished save, which another session start in this clone ran during.
     """
     script = repository.plugin_root.joinpath(
         PluginLocation.HOOKS.value.name, PluginLocation.SESSION_START_SCRIPT.name
     )
     command = Bash.locate(environment=os.environ).command(script.as_posix())
-    repository.run_git("config", "alias.start-a-session", f"!{shlex.join(command)}")
+    repository.run_git(
+        "config", "alias.start-a-session", f"!{after} && {shlex.join(command)}"
+    )
     return run_while(
         repository,
         *arguments,
@@ -328,6 +334,57 @@ def test_a_session_start_during_a_save_does_not_undo_it(
     assert (saving.returncode, saving_again.returncode) == (0, 0), saving_again.stderr
     assert put_back == FIRST
     assert document.saved(two_session_repository) == FIRST + "- Ours.\n"
+
+
+@either_section
+def test_edits_a_session_start_replaced_are_added_to_what_another_session_saved(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    The stopped save says where the edits are.
+
+    The lines added from there are saved beside those the session start read.
+    """
+    remote = two_session_repository.notes_remote_path
+    branch = f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+    document.save_from_another_session(two_session_repository, FIRST)
+    document.start_session(two_session_repository)
+    document.edit(two_session_repository, FIRST + "- Ours.\n")
+    read = two_session_repository.run_git("rev-parse", branch, cwd=remote).stdout
+    document.save_from_another_session(two_session_repository, "- Theirs.\n" + FIRST)
+    theirs = two_session_repository.run_git("rev-parse", branch, cwd=remote).stdout
+    two_session_repository.run_git("update-ref", branch, read.strip(), cwd=remote)
+    copies = (
+        two_session_repository.project_root
+        / ".git"
+        / WorktreeStateLocation.UNSAVED_LOCAL_INSTRUCTIONS
+    )
+
+    stopped = save_while_a_session_starts(
+        two_session_repository,
+        document,
+        after=shlex.join(
+            [
+                "git",
+                f"--git-dir={remote.as_posix()}",
+                "update-ref",
+                branch,
+                theirs.strip(),
+            ]
+        ),
+    )
+    (copy,) = copies.iterdir()
+    shown = document.text(two_session_repository)
+    edited = document.section.within(text=TextFile(path=copy).read())
+    lacking = [line for line in edited.splitlines(True) if line not in shown]
+    document.edit(two_session_repository, shown + "".join(lacking))
+    saving = document.save(two_session_repository)
+
+    assert (stopped.returncode, saving.returncode) == (1, 0), saving.stderr
+    assert f"'{copies.as_posix()}'" in stopped.stderr
+    assert document.saved(two_session_repository) == (
+        "- Theirs.\n" + FIRST + "- Ours.\n"
+    )
 
 
 def test_a_session_start_during_a_save_from_a_file_leaves_the_file_the_sessions_own(

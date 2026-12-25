@@ -18,10 +18,14 @@ from pathlib import Path, PurePosixPath
 from types import TracebackType
 
 from basstler.directory_tree import DirectoryTree
+from basstler.environment import EnvironmentFlag
+from basstler.personal_notes.environment import NotesBasstlerVariable
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
     NotesPushRejectedError,
+    NotesPushUnconfirmedError,
     NotesRepositoryNotReachedError,
+    NotesRepositoryNotSavedToError,
     PointerNotFollowedError,
     PointerToNoOtherRepositoryError,
     UnsafeNotesPathError,
@@ -73,6 +77,31 @@ class FetchedNotes:
 
 
 @dataclass(frozen=True, kw_only=True)
+class NotesToSaveFetch:
+    """
+    What fetching the notes branch for a save came to.
+    """
+
+    notes: FetchedNotes | None = None
+    """
+    The branch as a remote served it, ``None`` where the save is refused or the remote
+    has no such branch.
+    """
+
+    refusal: NotesRepositoryNotSavedToError | NotesBranchMissingError | None = None
+    """
+    Why nothing may be saved, ``None`` where nothing stands against it.
+    """
+
+    @property
+    def is_branch_missing(self) -> bool:
+        """
+        Whether the remote answered that it has no such branch.
+        """
+        return self.notes is None and self.refusal is None
+
+
+@dataclass(frozen=True, kw_only=True)
 class NotesToSave:
     """
     The notes a save edits, fetched only from the repository the save may go to.
@@ -85,34 +114,42 @@ class NotesToSave:
 
     def fetch(self) -> FetchedNotes:
         """
-        Fetch the branch for a save: from the repository a setting or a followed pointer
-        names and no other, else from where
-        :meth:`PersonalNotesBranch.fetch` reads it.
+        :meth:`attempt_fetch`, with the refusal raised.
 
-        :raises NotesRepositoryNotReachedError: If the named repository, or ``origin``,
-            which could hold a pointer, cannot be read.
+        :raises NotesRepositoryNotSavedToError: If the repository the notes are kept in
+            cannot be read or is not known.
         :raises NotesBranchMissingError: If no remote asked has such a branch.
-        :raises PointerNotFollowedError: If the branch points to another repository.
-        :raises PointerToNoOtherRepositoryError: If its pointer names none.
+        """
+        fetch = self.attempt_fetch()
+        if fetch.refusal is not None:
+            raise fetch.refusal
+        return fetch.notes
+
+    def attempt_fetch(self) -> NotesToSaveFetch:
+        """
+        :return: The branch from the repository a setting or a followed pointer names
+            and no other, else from where :meth:`PersonalNotesBranch.fetch` reads it, or
+            why it cannot be saved to.
         """
         named, origin = self.branch.location.remote, PersonalNotesSetting.REMOTE.default
         is_named = self.is_remote_named()
         if is_named and not self.branch.git.is_unknown_remote_name(remote=named):
-            return self.fetch_from_the_only_remote(remote=named)
-        on_origin = None
+            fetch = self.attempt_fetch_from(remote=named)
+            return self.missing_from(named) if fetch.is_branch_missing else fetch
+        on_origin = NotesToSaveFetch()
         if not self.branch.git.is_unknown_remote_name(remote=origin):
-            on_origin = self.fetch_without_pointer(remote=origin)
+            on_origin = self.attempt_fetch_from(remote=origin)
+        if on_origin.refusal is not None:
+            return on_origin
         candidates = self.branch.candidate_remotes()
-        if on_origin is not None and (not is_named or origin in candidates):
+        if on_origin.notes is not None and (not is_named or origin in candidates):
             return on_origin
         for remote in candidates:
             if remote not in (named, origin):
-                on_upstream = self.fetch_without_pointer(remote=remote)
-                if on_upstream is not None:
+                on_upstream = self.attempt_fetch_from(remote=remote)
+                if not on_upstream.is_branch_missing:
                     return on_upstream
-        raise NotesBranchMissingError(
-            branch=self.branch.location.branch, attempted_remotes=tuple(candidates)
-        )
+        return self.missing_from(*candidates)
 
     def already_fetched(self) -> FetchedNotes | None:
         """
@@ -131,8 +168,11 @@ class NotesToSave:
         ):
             return None
         fetched = FetchedNotes(remote=remote, commit=commit)
-        if not self.is_remote_named():
-            self.refuse_pointer(fetched=fetched)
+        if self.is_remote_named():
+            return fetched
+        refusal = self.pointer_refusal(fetched=fetched)
+        if refusal is not None:
+            raise refusal
         return fetched
 
     def is_remote_named(self) -> bool:
@@ -144,39 +184,23 @@ class NotesToSave:
             or self.branch.location.remote_source != PersonalNotesSettingSource.DEFAULT
         )
 
-    def fetch_from_the_only_remote(self, *, remote: str) -> FetchedNotes:
+    def missing_from(self, *remotes: str) -> NotesToSaveFetch:
         """
-        :param remote: The remote named for the notes.
-        :return: The branch as it serves it.
-        :raises NotesRepositoryNotReachedError: If it cannot be read.
-        :raises NotesBranchMissingError: If it has no such branch.
+        :param remotes: Every remote asked, none of which has the branch.
+        :return: The refusal saying so.
         """
-        fetched = self.fetch_commit(remote=remote)
-        if fetched is None:
-            raise NotesBranchMissingError(
-                branch=self.branch.location.branch, attempted_remotes=(remote,)
+        return NotesToSaveFetch(
+            refusal=NotesBranchMissingError(
+                branch=self.branch.location.branch, attempted_remotes=remotes
             )
-        return fetched
+        )
 
-    def fetch_without_pointer(self, *, remote: str) -> FetchedNotes | None:
-        """
-        :param remote: A remote that nothing names for the notes.
-        :return: The branch as it serves it, ``None`` where it has none.
-        :raises NotesRepositoryNotReachedError: If it cannot be read.
-        :raises PointerNotFollowedError: If the branch points to another repository.
-        :raises PointerToNoOtherRepositoryError: If its pointer names none.
-        """
-        fetched = self.fetch_commit(remote=remote)
-        if fetched is not None:
-            self.refuse_pointer(fetched=fetched)
-        return fetched
-
-    def fetch_commit(self, *, remote: str) -> FetchedNotes | None:
+    def attempt_fetch_from(self, *, remote: str) -> NotesToSaveFetch:
         """
         :param remote: The remote to ask.
         :return: The branch as it serves it, whatever other sessions of the clone fetch
-            meanwhile, ``None`` where it has none.
-        :raises NotesRepositoryNotReachedError: If it cannot be read.
+            meanwhile, refused where the remote cannot be read, or holds a pointer and
+            is not named for the notes.
         """
         own_reference = f"{NOTES_TO_SAVE_REFERENCES}/{os.getpid()}"
         branch_reference = f"refs/heads/{self.branch.location.branch}"
@@ -188,21 +212,41 @@ class NotesToSave:
             remote,
             f"+{branch_reference}:{own_reference}",
         ).succeeded:
-            found = self.branch.git.attempt(
-                "ls-remote", GitOption.END_OF_OPTIONS, remote, branch_reference
-            )
-            if found.succeeded and not found.output:
-                return None
-            if found.succeeded:
-                raise NotesNotStoredError(
-                    remote=remote, git_directory=self.branch.git.common_directory()
-                )
-            raise NotesRepositoryNotReachedError(remote=remote)
+            return self.explain_failed_fetch(remote=remote)
         commit = self.branch.git.commit_at(reference=own_reference)
         self.branch.git.attempt("update-ref", GitOption.DELETE_REFERENCE, own_reference)
         fetched = FetchedNotes(remote=remote, commit=commit)
         self.keep(fetched=fetched)
-        return fetched
+        if self.is_remote_named() and remote == self.branch.location.remote:
+            return NotesToSaveFetch(notes=fetched)
+        refusal = self.pointer_refusal(fetched=fetched)
+        return NotesToSaveFetch(
+            notes=fetched if refusal is None else None, refusal=refusal
+        )
+
+    def explain_failed_fetch(self, *, remote: str) -> NotesToSaveFetch:
+        """
+        :param remote: The remote that did not serve the branch.
+        :return: Why it did not, empty where it has no such branch.
+        """
+        found = self.branch.git.attempt(
+            "ls-remote",
+            GitOption.END_OF_OPTIONS,
+            remote,
+            f"refs/heads/{self.branch.location.branch}",
+        )
+        if not found.succeeded:
+            return NotesToSaveFetch(
+                refusal=NotesRepositoryNotReachedError(remote=remote)
+            )
+        if not found.output:
+            return NotesToSaveFetch()
+        return NotesToSaveFetch(
+            refusal=NotesNotStoredError(
+                remote=remote,
+                git_directory=self.branch.git.common_directory(),
+            )
+        )
 
     def keep(self, *, fetched: FetchedNotes) -> None:
         """
@@ -216,19 +260,22 @@ class NotesToSave:
         ):
             self.branch.git.attempt("update-ref", reference, fetched.commit)
 
-    def refuse_pointer(self, *, fetched: FetchedNotes) -> None:
+    def pointer_refusal(
+        self, *, fetched: FetchedNotes
+    ) -> NotesRepositoryNotSavedToError | None:
         """
         :param fetched: The branch, from a remote that nothing names for the notes.
-        :raises PointerNotFollowedError: If it points to another repository.
-        :raises PointerToNoOtherRepositoryError: If its pointer names none.
+        :return: Why nothing may be saved to it, ``None`` where it holds no pointer to
+            another repository.
         """
         pointer = NotesRepositoryPointer.at_commit(
             git=self.branch.git, commit=fetched.commit, remote=fetched.remote
         )
         if pointer.state is PointerState.NAMES_ANOTHER_REPOSITORY:
-            raise PointerNotFollowedError(remote=pointer.repository_address)
+            return PointerNotFollowedError(remote=pointer.repository_address)
         if pointer.state is PointerState.NAMES_NO_OTHER_REPOSITORY:
-            raise PointerToNoOtherRepositoryError(remote=fetched.remote)
+            return PointerToNoOtherRepositoryError(remote=fetched.remote)
+        return None
 
 
 # %% writing
@@ -353,6 +400,22 @@ class NotesFileChanges(NotesEdit):
 
 
 @dataclass(frozen=True, kw_only=True)
+class NotesEditSequence(NotesEdit):
+    """
+    Edits made one after the other, which are saved together or not at all.
+    """
+
+    edits: tuple[NotesEdit, ...]
+    """
+    The edits, in the order they are made.
+    """
+
+    def apply(self, *, root: Path) -> None:
+        for edit in self.edits:
+            edit.apply(root=root)
+
+
+@dataclass(frozen=True, kw_only=True)
 class NotesBranchWriter:
     """
     Commits edits onto the personal-notes branch and pushes them.
@@ -378,15 +441,17 @@ class NotesBranchWriter:
     def write(self, *, edit: NotesEdit, message: str) -> NotesWriteOutcome:
         """
         Apply *edit* to the latest notes branch in one commit, push it to the remote it
-        was fetched from, and leave the clone holding it; a rejected push is retried
-        from a fresh fetch. The project's commit hooks do not run, since the branch has
-        none of the files they check, and files the clone ignores are written too.
+        was fetched from, and leave the clone holding it; a refused push is repeated onto
+        what that remote then holds, unless that has the edit. The project's commit hooks
+        do not run, and files the clone ignores are written too.
 
         :param edit: The change to make.
         :param message: The commit message.
         :raises NotesRepositoryNotSavedToError: If the repository the notes are kept in
             cannot be read or is not known, since nothing is saved anywhere else.
         :raises NotesBranchMissingError: If no remote has the branch.
+        :raises NotesPushUnconfirmedError: If the branch cannot be read after a push git
+            reports as failed.
         :raises NotesPushRejectedError: If every push attempt was rejected.
         :return: Whether anything was pushed.
         """
@@ -411,20 +476,63 @@ class NotesBranchWriter:
                     GitOption.MESSAGE,
                     message,
                 )
-                if worktree.attempt(
-                    "push",
-                    GitOption.QUIET,
-                    GitOption.END_OF_OPTIONS,
-                    fetched.remote,
-                    f"HEAD:{self.branch.location.branch}",
-                ).succeeded:
+                if self._push(worktree=worktree, remote=fetched.remote):
                     notes.keep(
                         fetched=replace(
                             fetched, commit=worktree.commit_at(reference="HEAD")
                         )
                     )
                     return NotesWriteOutcome.PUSHED
-                fetched = None
+                after_push = notes.attempt_fetch()
+                if after_push.notes is None:
+                    raise NotesPushUnconfirmedError(
+                        branch=self.branch.location.branch,
+                        remote=fetched.remote,
+                        commit=worktree.commit_at(reference="HEAD"),
+                    )
+                fetched = after_push.notes
+                if worktree.contains(candidate="HEAD", descendant=fetched.commit):
+                    return NotesWriteOutcome.PUSHED
+                if self._is_edit_held(worktree=worktree, commit=fetched.commit):
+                    return NotesWriteOutcome.UNCHANGED
         raise NotesPushRejectedError(
             branch=self.branch.location.branch, attempts=self.push_attempts
         )
+
+    def _push(self, *, worktree: GitCommandRunner, remote: str) -> bool:
+        """
+        Push the commit made in *worktree*. The project's pre-push hook runs, but for the
+        push of a write that hook starts.
+
+        :param worktree: The checkout holding the commit.
+        :param remote: The remote to push it to.
+        :return: Whether the remote took it.
+        """
+        is_started_by_a_push = NotesBasstlerVariable.PUSHING_NOTES.is_true()
+        return worktree.attempt(
+            *((GitOption.CONFIGURATION, NO_HOOKS) if is_started_by_a_push else ()),
+            "push",
+            GitOption.QUIET,
+            GitOption.END_OF_OPTIONS,
+            remote,
+            f"HEAD:{self.branch.location.branch}",
+            environment={NotesBasstlerVariable.PUSHING_NOTES: EnvironmentFlag.TRUE},
+        ).succeeded
+
+    @staticmethod
+    def _is_edit_held(*, worktree: GitCommandRunner, commit: str) -> bool:
+        """
+        :param worktree: The checkout holding the commit of the edit.
+        :param commit: What the notes branch holds now.
+        :return: Whether that leaves every file as the edit does, as where a hook its
+            push ran saved the same.
+        """
+        edited, held = (
+            set(
+                worktree.run("diff-tree", GitOption.RECURSIVE, "HEAD~1", changed).split(
+                    "\n"
+                )
+            )
+            for changed in ("HEAD", commit)
+        )
+        return edited <= held

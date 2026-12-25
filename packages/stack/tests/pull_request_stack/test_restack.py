@@ -5,13 +5,12 @@ standing in for the fork.
 
 from __future__ import annotations
 
-import shutil
-from dataclasses import dataclass
-from enum import StrEnum
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
@@ -26,58 +25,26 @@ from basstler.pull_request_stack.restack import (
 )
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import FileMode, MeanwhileHookVariable
-from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.environment import FileMode
 from basstler_testing.constants.stack import RemoteName, StackBranch
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.fork_checkout import ForkCheckout
+from basstler_testing.git_hooks import (
+    CheckoutHook,
+    GitDirectory,
+    ServerHook,
+    work_in_another_worktree,
+)
 from basstler_testing.github.recorded_client import RecordedGitHubClient
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 
 from .listed_pull_requests import STACK_REPOSITORY, ListedPullRequests, stack_branch
 
 # %% building and restacking a stack
-
-
-class GitDirectory(StrEnum):
-    """
-    The directories of a bare repository a test writes into.
-    """
-
-    HOOKS = "hooks"
-    """
-    Where the repository's hooks live.
-    """
-
-
-class ServerHook(StrEnum):
-    """
-    The hooks a repository runs when it is pushed to, named as git looks them up.
-    """
-
-    PRE_RECEIVE = "pre-receive"
-    """
-    Runs before any reference is updated, refusing the whole push when it fails.
-    """
-
-    UPDATE = "update"
-    """
-    Runs after :attr:`PRE_RECEIVE` for each reference, refusing its update when it fails.
-    """
-
-
-class CheckoutHook(StrEnum):
-    """
-    The hooks a checkout runs, named as git looks them up.
-    """
-
-    PRE_REBASE = "pre-rebase"
-    """
-    Runs before the first commit is rebased.
-    """
-
-    POST_COMMIT = "post-commit"
-    """
-    Runs after each commit a rebase replays.
-    """
 
 
 SHARED_FILE = "a-shared-file"
@@ -178,35 +145,6 @@ def refuse_every_push(fork_checkout: ForkCheckout, *, hook: ServerHook) -> None:
     refusing = fork_checkout.fork_path / GitDirectory.HOOKS / hook
     TextFile(path=refusing).write(text=REJECTING_HOOK)
     refusing.chmod(FileMode.EXECUTABLE)
-
-
-def work_in_another_worktree(
-    monkeypatch: pytest.MonkeyPatch,
-    fork_checkout: ForkCheckout,
-    *,
-    during: ServerHook | CheckoutHook,
-    worktree: Path,
-    command: str,
-) -> None:
-    """
-    Have a git command run in another worktree while the restack is at work.
-
-    :param monkeypatch: The test's patcher, which tells the hook what to run.
-    :param fork_checkout: The checkout the restack runs from.
-    :param during: The hook git runs at that moment.
-    :param worktree: The worktree somebody works in.
-    :param command: The git command they run, its words separated by spaces.
-    """
-    repository = (
-        fork_checkout.fork_path
-        if isinstance(during, ServerHook)
-        else fork_checkout.project_root / ".git"
-    )
-    shutil.copy(
-        DatasetLocation.MEANWHILE_HOOK, repository / GitDirectory.HOOKS / during
-    )
-    monkeypatch.setenv(MeanwhileHookVariable.WORKTREE, worktree.as_posix())
-    monkeypatch.setenv(MeanwhileHookVariable.COMMAND, command)
 
 
 def move_the_root(fork_checkout: ForkCheckout, *, checked_out: str) -> None:
@@ -731,6 +669,102 @@ def test_a_branch_another_worktree_stopped_in_the_middle_of_holds_those_above_it
     assert {
         branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in published
     } == published
+
+
+@pytest.mark.parametrize("locked", [False, True])
+def test_a_branch_of_a_worktree_out_of_reach_stays_where_it_is(
+    fork_checkout: ForkCheckout, tmp_path: Path, locked: bool
+):
+    """
+    Once the disk it is on is back, its files are what the branch holds.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    elsewhere = tmp_path / "engine"
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", elsewhere.as_posix(), StackBranch.ENGINE
+    )
+    if locked:
+        fork_checkout.run_git("worktree", "lock", elsewhere.as_posix())
+    out_of_reach = elsewhere.rename(tmp_path / "out-of-reach")
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    other = GitCommandRunner(working_directory=out_of_reach.rename(elsewhere))
+    assert (
+        run.outcomes[StackBranch.ENGINE],
+        other.run("status", GitOption.PORCELAIN),
+    ) == (BranchRestackOutcome.CHECKED_OUT_ELSEWHERE, "")
+
+
+def test_a_branch_of_a_worktree_that_is_gone_is_restacked_once_git_forgets_it(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Nothing else tells that worktree from one on a disk that comes back.
+    """
+    listed = a_chain(fork_checkout)
+    worktree = tmp_path / "engine"
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", worktree.as_posix(), StackBranch.ENGINE
+    )
+    DirectoryTree(root=worktree).remove()
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+
+    held = restack(fork_checkout, listed, StackBranch.ENGINE)
+    fork_checkout.run_git(
+        *("worktree", "remove", "--force", "--force"), worktree.as_posix()
+    )
+    freed = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    path = worktree.resolve().as_posix()
+    assert [
+        branch.refusal
+        for branch in held.report.branches
+        if branch.outcome is BranchRestackOutcome.CHECKED_OUT_ELSEWHERE
+    ] == [
+        f"'{StackBranch.ENGINE}' is checked out, rebased or bisected in '{path}'; only if '{path}' is gone for "
+        f"good, free the branch with `git worktree remove --force --force {path}`"
+    ]
+    assert freed.outcomes[StackBranch.ENGINE] is BranchRestackOutcome.RESTACKED
+
+
+def test_the_checkouts_branch_stays_while_another_worktree_rebases_it(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    That rebase, once done, would put the branch back on what it was started from.
+    """
+    listed = a_chain(fork_checkout)
+    for branch in (StackBranch.ENGINE, StackBranch.BASE):
+        fork_checkout.commit_on(
+            branch=branch, name=f"a-later-{branch}-file", content="moved\n"
+        )
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    other = GitCommandRunner(working_directory=tmp_path / "engine")
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        other.working_directory.as_posix(),
+        StackBranch.ENGINE,
+    )
+    other.attempt("rebase", "--exec", "false", "HEAD~1")
+    fork_checkout.run_git(
+        "checkout", "--quiet", "--ignore-other-worktrees", StackBranch.ENGINE
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert run.outcomes[StackBranch.ENGINE] is (
+        BranchRestackOutcome.CHECKED_OUT_ELSEWHERE
+    )
 
 
 @pytest.mark.parametrize(
@@ -1317,3 +1351,90 @@ def test_a_checkout_without_copies_of_the_branches_gets_them(
     } == {
         branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in branches
     }
+
+
+# %% a git older than some of its options
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_stack_is_restacked_with_an_old_git(fork_checkout: ForkCheckout):
+    """
+    Git before 2.38 never moves a branch along with a rebase, and knows no option
+    against it.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert run.outcomes == dict.fromkeys(
+        (StackBranch.ENGINE, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS),
+        BranchRestackOutcome.RESTACKED,
+    )
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_branch_checked_out_elsewhere_stays_there_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Git before 2.38 would move it, and that worktree list changes nobody made.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    other = GitCommandRunner(working_directory=tmp_path / "engine")
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        other.working_directory.as_posix(),
+        StackBranch.ENGINE,
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert (
+        run.outcomes[StackBranch.ENGINE],
+        other.run("status", GitOption.PORCELAIN),
+    ) == (BranchRestackOutcome.CHECKED_OUT_ELSEWHERE, "")
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_a_restack_leaves_the_worktree_git_started_it_in(
+    fork_checkout: ForkCheckout, start: GitStart
+):
+    """
+    The branches are switched in a temporary worktree, which works in its own repository.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE,
+        name=fork_checkout.own_file(branch=StackBranch.ENGINE),
+        content="the engine moved\n",
+    )
+    worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    before = CheckoutState.read(checkout=worktree)
+
+    with start.start_this_process(checkout=worktree):
+        run = restack(
+            replace(fork_checkout, project_root=worktree),
+            listed,
+            StackBranch.ENGINE_DOCS,
+        )
+
+    assert run.outcomes == {
+        StackBranch.ENGINE: BranchRestackOutcome.ALREADY_CURRENT,
+        StackBranch.ENGINE_UI: BranchRestackOutcome.RESTACKED,
+        StackBranch.ENGINE_DOCS: BranchRestackOutcome.RESTACKED,
+    }
+    assert CheckoutState.read(checkout=worktree) == before

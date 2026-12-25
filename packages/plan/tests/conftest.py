@@ -7,6 +7,7 @@ from __future__ import annotations
 from basstler_testing.fixtures import (
     package_environment_of_the_suite,
     python3_directory,
+    stub_bin,
 )
 from basstler_testing.notes_fixtures import (
     notes_repository,
@@ -28,4 +29,5 @@ __all__ = [
     "python3_directory",
     "scratch_repository",
     "session_in_another_project",
+    "stub_bin",
 ]

@@ -4,7 +4,6 @@ written to a tips file every session start, which the user's settings name once.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.setup.feature_tips
-    "${BASSTLER_PYTHON}" -m basstler.setup.feature_tips status
 """
 
 from __future__ import annotations
@@ -28,13 +27,7 @@ from basstler.playbook.feature_hint import FeatureHint
 from basstler.playbook.playbook import PlaybookFile
 from basstler.setup.locations import SetupUserDataLocation
 from basstler.setup.report import CheckResult, CheckStatus
-from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
-
-logger = StandardStreamHandler.logger_for(module_name=__name__)
-"""
-This module's logger, which is also what its command prints through.
-"""
 
 # %% the tips file
 
@@ -236,7 +229,7 @@ class FeatureTipsSetup:
 
 app = App(help=__doc__)
 """
-The command: writes the tips file, or prints whether Claude Code reads it.
+The command, which takes no arguments.
 """
 
 
@@ -264,14 +257,6 @@ def write_feature_tips() -> StackExitCode:
         text=json.dumps(tips.tips_file().to_json(), indent=2) + "\n"
     )
     return StackExitCode.SUCCESS
-
-
-@app.command
-def status() -> None:
-    """
-    Print whether Claude Code shows the feature tips, as a status and a detail.
-    """
-    logger.info(FeatureTipsSetup.from_current_user().status().fields)
 
 
 if __name__ == "__main__":

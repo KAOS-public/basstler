@@ -9,7 +9,7 @@ import argparse
 import json
 import logging
 import shutil
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 import pytest
 
@@ -35,6 +35,7 @@ from basstler.maintenance.restack_steps import (
     BranchOutcome,
     RestackOutcome,
 )
+from basstler.pull_request_stack.restack import UnmovedLocalCopy
 from basstler.stack.checkout import ForkRefresh
 from basstler.stack.model import PullRequest, SkippedPullRequest, SkipReason, Stack
 from basstler.git.commands import GitCommandRunner, IntegrationStrategy
@@ -528,6 +529,25 @@ def test_a_branch_left_unpublished_is_never_reported_as_a_clean_pass(
         a_report(restack_outcome=left_behind).exit_code
         == StackExitCode.BRANCH_NEEDS_ATTENTION
     )
+
+
+def test_a_printed_restack_tells_of_a_local_copy_it_left(
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The line of a published branch shows its commit, so the copy gets a line of its own.
+    """
+    report = a_report()
+    (pushed,) = report.restacked
+    copy = UnmovedLocalCopy(reason="a reason", moving_command=("rebase", pushed.branch))
+
+    replace(
+        report, restacked=(replace(pushed, unmoved_local_copy=copy),)
+    ).print_restack()
+
+    lines = capsys.readouterr().out.splitlines()
+    assert [line for line in lines if line.endswith(copy.explanation)] == lines[1:]
+    assert len(lines) == 2
 
 
 def test_every_status_names_itself_distinctly():

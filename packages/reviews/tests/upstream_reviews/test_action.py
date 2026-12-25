@@ -19,7 +19,11 @@ import basstler.upstream_reviews.action.read
 import basstler.upstream_reviews.mirror.__main__
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.environment import GitVariable
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import (
+    GitCommandFailed,
+    GitCommandRunner,
+    RemoteSubcommand,
+)
 from basstler.github.remote import GitHubRemote
 from basstler.github.basstler_project import BasstlerWorkflowInput
 from basstler.github.workflows import TriggerEvent
@@ -58,7 +62,6 @@ from basstler.upstream_reviews.exceptions import (
     ActionRunNotStarted,
 )
 
-from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.plugin_manifest import PluginSource
 from basstler_testing.release_workflow import plugin_release_branch, release_branch
 from .test_command_line import (
@@ -465,6 +468,18 @@ def test_a_request_to_a_fork_without_the_action_is_refused(fork):
         ActionRead(branch=fork.branch, request=a_request()).send()
 
 
+def test_a_fork_that_cannot_be_reached_is_not_said_to_lack_the_action(fork):
+    """
+    A fork that cannot be reached is not said to lack the action.
+    """
+    git(fork.clone, "remote", "set-url", "origin", str(fork.clone / "unreachable"))
+
+    with pytest.raises(GitCommandFailed) as failure:
+        ActionRead(branch=fork.branch, request=a_request()).send()
+
+    assert failure.value.arguments[0] == RemoteSubcommand.LIST_REMOTE
+
+
 def test_the_result_answering_the_request_is_collected(fork):
     """
     The result answering the request is collected.
@@ -866,17 +881,6 @@ def test_status_fails_where_the_fork_cannot_be_read(fork):
     )
 
     assert status == ActionExitCode.GIT_COMMAND_FAILED
-
-
-def test_the_shell_configuration_names_the_same_branch():
-    """
-    The shell configuration names the same branch.
-    """
-    configuration = (
-        RepositoryLocation.HOOKS / "resolve-personal-notes-config.sh"
-    ).read_text(encoding="utf-8")
-
-    assert f'UPSTREAM_REVIEWS_ACTION_BRANCH="{ActionBranch.NAME}"' in configuration
 
 
 # %% where the plugin is released from

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import shutil
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -212,6 +213,33 @@ def test_a_save_of_a_plan_whose_items_all_merged_removes_it(
 
     assert staged == StagedPlan.REMOVED
     assert not saved_manifest(save).exists()
+
+
+def test_two_sessions_saving_in_turn_count_a_landed_item_once(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    Each session holds a copy of the plan from before the item was dropped.
+    """
+    first_directory = tmp_path / "first"
+    first_directory.mkdir()
+    first = save_of(plan.manifest, first_directory, RecordedPullRequestSource())
+    first.stage()
+    second_directory = tmp_path / "second"
+    second_directory.mkdir()
+    second = replace(
+        save_of(plan.manifest, second_directory, RecordedPullRequestSource()),
+        read=first.destination.manifest.parent,
+        notes_checkout=first.notes_checkout,
+    )
+    retitle(second.session)
+
+    second.stage()
+
+    session = PlanManifest.from_file(path=second.session / PlanDocument.MANIFEST)
+    assert PlanManifest.from_file(path=saved_manifest(second)) == (
+        session.without_landed_items()
+    )
 
 
 def retitle(plan_directory: Path) -> None:

@@ -439,6 +439,23 @@ def test_every_latest_file_of_a_name_under_a_directory_is_read_in_path_order(
     ]
 
 
+def test_files_under_a_directory_of_an_unreachable_remote_are_not_taken_for_none(
+    fork_checkout, tmp_path
+):
+    """
+    Which files the branch holds stays unknown, so git's error is the answer.
+    """
+    gone = Remote(
+        git=GitCommandRunner(working_directory=fork_checkout.project_root),
+        location=str(tmp_path / "gone"),
+    )
+
+    with pytest.raises(GitCommandFailed):
+        RemoteBranch(repository=gone, name="notes/someone").read_every_latest(
+            directory="plans", file_name="plan.yaml"
+        )
+
+
 def test_a_missing_branch_reads_no_files_under_a_directory(fork_checkout):
     """
     A branch the remote lacks has nothing under any directory.

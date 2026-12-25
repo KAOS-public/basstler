@@ -16,7 +16,11 @@ from pathlib import Path
 
 import pytest
 
-from basstler_testing.constants.environment import FileMode, SearchPathVariable
+from basstler_testing.constants.environment import (
+    FailingFetchStubVariable,
+    FileMode,
+    SearchPathVariable,
+)
 from basstler_testing.constants.paths import DatasetLocation
 
 # %% where a script cannot stand in for an executable
@@ -110,6 +114,25 @@ class ExecutableStubDirectory:
             self.stub_for(executable_name=stub_name or executable_name), destination
         )
         destination.chmod(FileMode.EXECUTABLE)
+
+    def fail_one_fetch_from_origin(
+        self, *, monkeypatch: pytest.MonkeyPatch, failing_fetch: int
+    ) -> None:
+        """
+        Give one fetch of this process and the ones it starts no answer from ``origin``.
+
+        :param monkeypatch: What sets the environment.
+        :param failing_fetch: Which fetch from ``origin`` it is, counted from one.
+        """
+        self.install(executable_name="git", stub_name="git_failing_one_fetch")
+        monkeypatch.setenv(
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH, self.ahead_of_inherited_path()
+        )
+        monkeypatch.setenv(FailingFetchStubVariable.FAILING_FETCH, str(failing_fetch))
+        monkeypatch.setenv(
+            FailingFetchStubVariable.FETCH_COUNT_FILE,
+            (self.path / "fetches").as_posix(),
+        )
 
     def ahead_of(self, *, search_path: str) -> str:
         """

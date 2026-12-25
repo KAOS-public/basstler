@@ -474,6 +474,21 @@ def test_a_forks_branch_named_like_another_base_is_not_the_base():
     assert waiting_counts(plan) == {"a": 0, "b": 0}
 
 
+def test_a_branch_whose_fork_was_deleted_counts_as_the_base_it_is_named_like():
+    """
+    With its fork deleted, GitHub no longer names the repository ``a`` comes from, so it
+    is taken to come from the one ``b`` merges into.
+    """
+    plan = resolved_plan(
+        manifest_item("a", branch="develop", pull_request_number=1),
+        manifest_item("b", pull_request_number=2),
+    )
+    a, b = plan.plan.items
+    open_pull_request_on(a, base="main", head_repository=None)
+    open_pull_request_on(b, base="develop", merges_into_default_branch=False)
+    assert waiting_counts(plan) == {"a": 1, "b": 0}
+
+
 @pytest.mark.parametrize(
     ("status", "waiting_count"), [(ItemStatus.IN_PROGRESS, 2), (ItemStatus.DEFERRED, 1)]
 )

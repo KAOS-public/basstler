@@ -4,7 +4,7 @@ The environment variables the git commands set.
 
 from __future__ import annotations
 
-from basstler.environment import EnvironmentVariable
+from basstler.environment import EnvironmentVariable, GitCheckoutVariable
 from basstler.locations import BasstlerShellVariable
 
 
@@ -13,7 +13,7 @@ class GitVariable(EnvironmentVariable):
     The variables git reads that this package, or its tests, set for the commands run.
     """
 
-    INDEX_FILE = "GIT_INDEX_FILE"
+    INDEX_FILE = GitCheckoutVariable.INDEX_FILE
     """
     The index git stages into, in place of the clone's own.
     """
@@ -44,12 +44,12 @@ class GitVariable(EnvironmentVariable):
     ``'key=value'`` with a space between them.
     """
 
-    DIRECTORY = "GIT_DIR"
+    DIRECTORY = GitCheckoutVariable.DIRECTORY
     """
     The git directory to use, in place of the one found from the current directory.
     """
 
-    COMMON_DIRECTORY = "GIT_COMMON_DIR"
+    COMMON_DIRECTORY = GitCheckoutVariable.COMMON_DIRECTORY
     """
     The git directory a repository's worktrees share, in place of the one
     :attr:`DIRECTORY` names.

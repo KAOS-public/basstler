@@ -20,6 +20,7 @@ from basstler.github.repository import Repository
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
+    NotesPushUnconfirmedError,
     NotesRepositoryNotReachedError,
     PointerNotFollowedError,
     PointerToNoOtherRepositoryError,
@@ -71,6 +72,7 @@ A remote configured as a URL holding a credential.
         NotesRepositoryUnresolvedError(notes_remote=REMOTE),
         NotesRepositoryNotReachedError(remote=REMOTE),
         NotesNotStoredError(remote=REMOTE, git_directory=Path(".git")),
+        NotesPushUnconfirmedError(branch="notes", remote=REMOTE, commit="a-commit"),
         PointerNotFollowedError(remote=REMOTE),
         PointerToNoOtherRepositoryError(remote=REMOTE),
         PublicationPushRefusedError(
