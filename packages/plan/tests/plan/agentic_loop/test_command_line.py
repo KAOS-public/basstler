@@ -6,11 +6,14 @@ its successor when the turn ends.
 
 from __future__ import annotations
 
+import shlex
+
 import pytest
 
 from basstler.environment import EnvironmentFlag
 from basstler.locations import ClaudeCodeVariable
 from basstler.plan.agentic_loop.command_line import (
+    agentic_loop_app,
     finish_changes,
     finish_review,
     turn_off,
@@ -20,8 +23,11 @@ from basstler.plan.agentic_loop.session_start import CloudSessionRequest
 from basstler.plan.agentic_loop.settings import LoopSettings, LoopSettingsStore
 from basstler.plan.agentic_loop.stage import LoopStage, PendingSession
 from basstler.plan.agentic_loop.stop_hook import NextSessionStartStep
+from basstler.plan.kickoff_review import OwedReview
 from basstler.playbook.turn_end import ContinuedTurn, EndingTurn
 
+from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plugin_hooks import ending_turn
 from basstler_testing.scratch_repository import ScratchRepository
@@ -93,6 +99,26 @@ def test_a_kickoff_with_the_loop_on_records_the_first_review(
     """
     turn_on()
     finish_changes(pull_request_number=LOOP_PULL_REQUEST.number)
+    assert pending_session(entered_checkout) == session_on_pull_request(
+        LoopStage.REVIEW, 1
+    )
+
+
+def test_the_request_a_kickoff_ends_with_hands_over_to_the_loop(
+    entered_checkout: ScratchRepository,
+):
+    """
+    The command the kickoff's review request names records the first review.
+    """
+    turn_on()
+    owed = OwedReview(
+        branch=LOOP_PULL_REQUEST.branch,
+        base_branch=ScratchBranch.WORK,
+        remote=RemoteName.ORIGIN,
+        pull_request_number=LOOP_PULL_REQUEST.number,
+    )
+    command = owed.review_request.partition("plan.agentic_loop ")[2].partition("`")[0]
+    agentic_loop_app(shlex.split(command), result_action="return_value")
     assert pending_session(entered_checkout) == session_on_pull_request(
         LoopStage.REVIEW, 1
     )

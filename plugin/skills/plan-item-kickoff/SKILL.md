@@ -86,8 +86,3 @@ decisions as they are made, and stop to ask only past the bar in
 this pull request goes to the plan's tracking issue and the user. Finish by pushing the
 work, then at once run `"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.kickoff_review`
 and run the code review it prints; push its fixes, then report what was built and decided.
-
-## 6. Loop
-
-In `auto` mode, once those fixes are pushed, end with `basstler.sh plan.agentic_loop
-finish-changes --pull-request-number <n>`, plus `--[no-]loop` for `loop=on|off`.

@@ -136,7 +136,21 @@ class OwedReview(ValidatedJSONModel):
             f"the {review.skill.skill_name} skill with the arguments "
             f"`{review.argument_text}` ({review.command_line}). Once it has finished, "
             "commit its fixes in the user's identity, push them, update the "
-            "PR-progress note and report."
+            f"PR-progress note and report. {self.loop_handover_request}"
+        )
+
+    @property
+    def loop_handover_request(self) -> str:
+        """
+        What Claude is told to do last, so an agentic loop goes on from the kickoff.
+        """
+        return (
+            "Last, once those fixes are pushed, hand over to the agentic loop, which "
+            "says itself whether it is on: run "
+            '`"${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.agentic_loop '
+            f"finish-changes --pull-request-number {self.pull_request_number} "
+            "--review-round 0`, adding `--loop` or `--no-loop` if the kickoff was "
+            "invoked with `loop=on` or `loop=off`."
         )
 
     @property
