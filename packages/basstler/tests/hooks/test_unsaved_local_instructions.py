@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+import basstler.playbook.session_start
 from basstler.locations import PluginLocation, ProjectLocation, WorktreeStateLocation
 from basstler.playbook.hook_event import HookEvent
 from basstler.text_file import TextFile
@@ -165,6 +166,33 @@ def test_a_copy_of_an_edited_file_is_kept_and_named(
     assert EDIT.strip() in edited.decode()
     assert copy.read_bytes() == edited
     assert path.read_bytes().decode() == written
+    assert summary_value(output, SummaryLine.UNSAVED_EDITS) == summary_message(
+        SummaryMessage.LOCAL_INSTRUCTIONS_COPIED, copy
+    )
+
+
+def test_a_copy_is_kept_also_where_the_shell_writes_the_file(
+    session_repository: ScratchRepository,
+):
+    """
+    It does so where the session-start steps cannot run, as they write it otherwise.
+    """
+    start_session(session_repository)
+    path = local_instructions(session_repository)
+    TextFile(path=path).write(text=EDIT + TextFile(path=path).read())
+    edited = path.read_bytes()
+    session_repository.replace_package_module(
+        module=basstler.playbook.session_start,
+        stand_in=DatasetLocation.MODULE_FAILING_TO_IMPORT_STUB,
+    )
+
+    output = start_session(session_repository)
+
+    (copy,) = kept_copies(session_repository)
+    assert copy.read_bytes() == edited
+    assert "- a rule\n" == ClaudeLocalSection.PERSONAL_NOTES.within(
+        text=TextFile(path=path).read()
+    )
     assert summary_value(output, SummaryLine.UNSAVED_EDITS) == summary_message(
         SummaryMessage.LOCAL_INSTRUCTIONS_COPIED, copy
     )
