@@ -59,16 +59,6 @@ HAS_NOTES_SECTION=0
 if local_instructions_have_section PERSONAL-NOTES; then
   HAS_NOTES_SECTION=1
 fi
-if [ "${HAS_NOTES_SECTION}" = "0" ] \
-    && [ -n "$(git show "${NOTES_COMMIT}:${NOTES_PATH}" 2>/dev/null)" ] \
-    && [ "$(git rev-parse "${NOTES_COMMIT}:${NOTES_PATH}")" \
-      != "$(git rev-parse --verify --quiet "${SAVED_NOTES_REFERENCE}:${NOTES_PATH}")" ]; then
-  echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') holds notes" >&2
-  echo "that CLAUDE.local.md has no section of, so saving would replace notes this session never read." >&2
-  echo "Keep a copy of what you wrote, run session-start.sh to read them, edit the section it writes and save again." >&2
-  exit 1
-fi
-
 CONTENT_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
 cleanup() {
@@ -77,36 +67,47 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if [ "${HAS_NOTES_SECTION}" = "1" ]; then
-  local_instructions_section PERSONAL-NOTES > "${CONTENT_FILE}"
-  merge_saved_notes "${NOTES_PATH}" "${CONTENT_FILE}" replace_local_instructions_section PERSONAL-NOTES
-else
-  # No notes section yet: keep what a person wrote, without the sections and
-  # headers session-start.sh generated, or the blank lines left after them.
-  notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
-    /^<!-- BEGIN-[A-Z-]+(: .*)? -->$/ { generated = 1; next }
-    /^<!-- END-[A-Z-]+ -->$/ { generated = 0; next }
-    /^<!--$/ { header = 1 }
-    header { if ($0 ~ /-->$/) header = 0; next }
-    !generated
-  ' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
-fi
+while :; do
+  if [ "${HAS_NOTES_SECTION}" = "0" ] \
+      && [ -n "$(git show "${NOTES_COMMIT}:${NOTES_PATH}" 2>/dev/null)" ] \
+      && [ "$(git rev-parse "${NOTES_COMMIT}:${NOTES_PATH}")" \
+        != "$(git rev-parse --verify --quiet "${SAVED_NOTES_REFERENCE}:${NOTES_PATH}")" ]; then
+    echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') holds notes" >&2
+    echo "that CLAUDE.local.md has no section of, so saving would replace notes this session never read." >&2
+    echo "Keep a copy of what you wrote, run session-start.sh to read them, edit the section it writes and save again." >&2
+    exit 1
+  fi
 
-add_notes_worktree --detach "${SCRATCH_DIR}" "${NOTES_COMMIT}"
+  if [ "${HAS_NOTES_SECTION}" = "1" ]; then
+    local_instructions_section PERSONAL-NOTES > "${CONTENT_FILE}"
+    merge_saved_notes "${NOTES_PATH}" "${CONTENT_FILE}" replace_local_instructions_section PERSONAL-NOTES
+  else
+    # No notes section yet: keep what a person wrote, without the sections and
+    # headers session-start.sh generated, or the blank lines left after them.
+    notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
+      /^<!-- BEGIN-[A-Z-]+(: .*)? -->$/ { generated = 1; next }
+      /^<!-- END-[A-Z-]+ -->$/ { generated = 0; next }
+      /^<!--$/ { header = 1 }
+      header { if ($0 ~ /-->$/) header = 0; next }
+      !generated
+    ' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
+  fi
 
-mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
-cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
-git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
+  restart_notes_worktree "${SCRATCH_DIR}"
 
-if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
-  record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
-  echo "No changes to save - '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
-  exit 0
-fi
+  mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
+  cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
+  git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
 
-commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
-# To ACTIVE_NOTES_REMOTE, where the notes were read from - see fetch_notes_to_save.
-push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+  if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
+    record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
+    echo "No changes to save - '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
+    exit 0
+  fi
+
+  commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
+  push_save "${SCRATCH_DIR}" && break
+done
 [ "${HAS_NOTES_SECTION}" = "1" ] \
   || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
 record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
