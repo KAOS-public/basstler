@@ -88,7 +88,7 @@ def checkout(directory: Path, commit: str, tests_from: str) -> Path:
     return directory / ".venv/bin/python"
 
 
-def pytest_output(python: Path, directory: Path, test: str) -> str:
+def pytest_output(python: Path, directory: Path, test: str, *options: str) -> str:
     """
     :return: What plain pytest prints for one test.
     """
@@ -99,7 +99,17 @@ def pytest_output(python: Path, directory: Path, test: str) -> str:
     }
     (directory.parent / "home").mkdir(exist_ok=True)
     done = subprocess.run(
-        [python, "-m", "pytest", "-vv", "--tb=long", "-p", "no:cacheprovider", test],
+        [
+            python,
+            "-m",
+            "pytest",
+            "-vv",
+            "--tb=long",
+            "-p",
+            "no:cacheprovider",
+            *options,
+            test,
+        ],
         cwd=directory,
         env=environment,
         capture_output=True,

@@ -1,0 +1,78 @@
+{
+ "title": "Pull request #636",
+ "base": "2c6159cc4eaf61c9d8ecb806d5ee22869266cc5c",
+ "head": "e5965cc4d6258f056656f05f7c559fb48855b345",
+ "install_seconds": 6.9,
+ "run_seconds": 6.3,
+ "tests": [
+  {
+   "label": "Different",
+   "test": "packages/github/tests/github/test_wire_form.py::test_a_review_without_the_commit_key_cannot_be_read",
+   "words": "A review without the commit key cannot be read.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "",
+   "check": "with pytest.raises(ValidationError):",
+   "subject": "",
+   "before": "DID NOT RAISE ValidationError",
+   "after": "does not happen"
+  },
+  {
+   "label": "New",
+   "test": "packages/github/tests/github/test_wire_form.py::test_a_commit_named_by_its_object_hash_is_read_as_that_commit",
+   "words": "A commit named by its object hash is read as that commit.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "RestReview.commit",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "review.commit\nis GitCommit(object_hash='0123456789abcdef0123456789abcdef01234567')"
+  },
+  {
+   "label": "New",
+   "test": "packages/github/tests/github/test_wire_form.py::test_a_review_whose_commit_github_no_longer_knows_has_no_commit",
+   "words": "A review whose commit github no longer knows has no commit.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "RestReview.commit",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "This holds: review.commit is None"
+  },
+  {
+   "label": "Not known",
+   "test": "packages/github/tests/github/test_wire_form.py::test_a_commit_named_by_its_object_hash_is_written_as_its_object_hash",
+   "words": "A commit named by its object hash is written as its object hash.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "Before the change it stops before its own check: KeyError: 'commit_id'",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  },
+  {
+   "label": "No difference seen",
+   "test": "packages/notes/tests/review_comments/test_owner_words.py::test_a_pending_review_is_left_out",
+   "words": "A pending review is left out.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  }
+ ],
+ "values": [],
+ "values_not_known": {},
+ "changed_functions": 4,
+ "functions_not_called": {}
+}

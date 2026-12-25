@@ -1,0 +1,52 @@
+{
+ "title": "Pull request #688",
+ "base": "36c551a61381b7b2c2c32f778f62ab8248375afd",
+ "head": "91e7c74b5ab4e36d32836af6f4af77aef9900661",
+ "install_seconds": 6.9,
+ "run_seconds": 3.4,
+ "tests": [
+  {
+   "label": "New",
+   "test": "packages/rules/tests/code_rules/test_instructions.py::test_the_checkers_are_those_of_the_checked_rules",
+   "words": "The checkers the repository's rules declare, in the order the rules are listed.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "MethodsRules.NO_MAIN_WORK_IN_A_CONDITION",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "RuleModule(module=rules).checkers\nis (HandBuiltAddressChecker(package_directory=<PackageLocation.DIRECTORY: PosixPath('<project>/packages/core/src/basstler')>), NestedMainWorkChecker(fewest_statements=4), HandWrittenPatternChecker(exempt_modules=(<ShippedPath.REGULAR_EXPRESSION_MODULE: PosixPath('regular_expression.py')>,)), MissingDocstringChecker(), ProseLengthChecker(docstring_lines=4, comment_ …"
+  },
+  {
+   "label": "New",
+   "test": "packages/rules/tests/code_rules/test_nested_main_work.py::test_a_condition_holding_the_main_work_is_reported",
+   "words": "In a function, an asynchronous one and a loop, and before an else that raises, in a class body too.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.code_rules.nested_main_work.NestedMainWorkChecker",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "snippet.reported_lines(checker=NestedMainWorkChecker())\nis [12, 23, 35, 46, 60, 72]"
+  },
+  {
+   "label": "New",
+   "test": "packages/rules/tests/code_rules/test_nested_main_work.py::test_a_condition_that_leaving_early_would_not_improve_is_left_alone",
+   "words": "Each function of the snippet says why its condition stays.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.code_rules.nested_main_work.NestedMainWorkChecker",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "snippet.reported_code(checker=NestedMainWorkChecker())\nis []"
+  }
+ ],
+ "values": [],
+ "values_not_known": {},
+ "changed_functions": 10,
+ "functions_not_called": {}
+}

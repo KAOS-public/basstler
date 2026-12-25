@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #642: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #642: its own tests, before and after</h1>
+<p>The 48 test functions this change adds or edits were run on the code before it and after it. <b>1</b> came out differently, <b>5</b> need something that is new.</p>
+<h2>Comes out differently</h2>
+<article>
+<h3>Only the final newline is left out, the one committing the text adds.</h3>
+<p class="small">Case <code>  an indented first line</code>, one of 3 like this out of 3</p>
+<p class="small">The value of <code>git.file_at(commit=commit, path=&#39;notes.txt&#39;)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&#39;an indented first line&#39;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&#39;  an indented first line&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/git/tests/git/test_commands.py::test_a_file_reads_back_with_the_whitespace_around_its_text</code><br>Its check: <code>git.file_at(commit=commit, path=&#39;notes.txt&#39;) == text</code></p></details>
+</article>
+<h2>New: cannot run on the code before</h2>
+<p class="small">What these 5 tests need and the code before does not have:</p>
+<details class="new"><summary><code>basstler.git.commands.GitFileMode</code> <span class="small">1 test</span></summary>
+<ul><li>Writing an executable file&#39;s text again leaves it one; a new file is none.<pre>modes
+is {&#39;run it.sh&#39;: &#39;100755&#39;, &#39;notes.txt&#39;: &#39;100644&#39;, &#39;new.txt&#39;: &#39;100644&#39;}</pre></li></ul>
+</details>
+<details class="new"><summary><code>ResponseHeader.REMAINING_CALLS</code> <span class="small">1 test</span></summary>
+<ul><li>GitHub tells it from a missing permission by its message alone, or by the status.<pre>This holds: failure.retry_time is None</pre></li></ul>
+</details>
+<details class="new"><summary><code>FailureLog.omitted_line_count</code> <span class="small">1 test</span></summary>
+<ul><li>Whichever part of the log is quoted, the excerpt counts what it leaves out of it.<pre>excerpt.omitted_line_count
+is 3</pre></li></ul>
+</details>
+<details class="new"><summary><code>FailureLog.omission_note</code> <span class="small">1 test</span></summary>
+<ul><li>A full page of annotations may be followed by further ones, so their number is the least there are.<pre>excerpt.omission_note
+is None</pre></li></ul>
+</details>
+<details class="new"><summary><code>the argument omitted_line_count of FailureLog.__init__()</code> <span class="small">1 test</span></summary>
+<ul><li>The note stands below the lines that are quoted.<pre>This holds: f&#39;FAILED\n```\n\n{failure.omission_note}\n&#39; in rendered</pre></li></ul>
+</details>
+<h2>The rest</h2>
+<details><summary>42 not known, with the reason</summary><section class="group">
+<h3>Two runs on the code after the change disagree.</h3>
+<ul><li>A plan is removed with its last item, whether that landed or was dropped.</li><li>The copy is the edited file, byte for byte. <span class="small">(notes)</span></li><li>Notes written by hand before the first session start are nowhere else.</li><li>An editor may write another encoding, which macOS&#39;s text tools stop at.</li><li>Each worktree has its own CLAUDE.local.md, so an edit in one says nothing about another.</li><li>Claude Code runs the hook for a compaction too, in the middle of the work.</li><li>Loading the notes again is worth less than the edits.</li><li>The notes are loaded all the same.</li><li>The edits are copied once, since the file is replaced.</li><li>It holds no edits of the file, so nothing is copied.</li><li>There is no old file at the first start, and the later ones find what the last wrote, also after the notes changed on their branch.</li><li>An editor that ends every line another way changed no text.</li><li>The next session start writes the saved edit into the file itself.</li><li>A second start in a row finds the file the first one wrote.</li><li>The copy just made is never the one dropped.</li><li>The title is written to the item, not only when the item is new.</li><li>A track given for an existing item is written, so a wrong one is not passed over.</li><li>The last call the limit allows can be refused for another reason.</li><li>The time is the one the answer&#39;s header gives.</li><li>A limit that is not used up is not what refused the call, and a number too large gives no time. <span class="small">(limit not used up)</span></li><li>Retry-After goes before the renewal of a limit that is not used up.</li><li>A caller asking for git&#39;s output with its whitespace gets it.</li><li>The limit says nothing about whether the repository can be read. <span class="small">(403)</span></li><li>A token that is granted the repository is not asked for.</li><li>The plan reads as before with that one item, whatever section follows its items, and keeps the comment beside them. <span class="small">(items: [])</span></li><li>Fields the item has and one it may lack are set on it alone, and every comment stays. <span class="small">(quoted)</span></li><li>The comment after the items stays after them.</li><li>An id left empty names nothing, as an id that is not there does. <span class="small">(id:)</span></li><li>A comment indented deeper than its field is neither lost nor read as part of the new value. <span class="small">(title)</span></li><li>A line of a note that opens as a comment does is the note&#39;s text, so a new note replaces it.</li><li>The item is there, so it is not reported as unknown. <span class="small">(False)</span></li><li>The new item cannot stand among them, and would land in the section after them.</li><li>Only the one item stands in braces, so another is added below it.</li><li>The new item does not take the place of what stands there. <span class="small">(items:\n  first-item: null)</span></li><li>A notes: nested in a key the schema does not name is not where the item&#39;s own fields end, nor is a comment on the item&#39;s first line where they stand.</li><li>It was not checked, which is not to say that it cannot be read.</li><li>A plan that was never saved and holds no item is an error, not one whose items have all landed.</li><li>YAML reads a bare items: as nothing.</li><li>YAML reads a bare items: as nothing, which is a plan without items.</li><li>The path is one a caller can open, not git&#39;s quoted form of it.</li></ul>
+</section>
+<section class="group">
+<h3>Two runs on the code before the change disagree.</h3>
+<ul><li>A name git would quote in a listing for people is read without the quoting, and one starting with a space keeps it.</li></ul>
+</section>
+<section class="group">
+<h3>Before the change: out of time.</h3>
+<ul><li>Two texts that only differ in bytes no UTF-8 text holds must not pass for one; the files beside them are read as ever.</li></ul>
+</section>
+</details><h2>Changed functions none of these tests ran</h2>
+<ul><li>packages/github/src/basstler/github/exceptions.py: <code>GitHubRequestFailed.describe_unread_repository</code></li><li>packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py: <code>ManifestText.block_scalar_style</code></li></ul>
+<p class="small">Before is <code>14d07201b</code>, after is <code>1fe7a39d6</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

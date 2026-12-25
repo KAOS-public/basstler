@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #687: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #687: its own tests, before and after</h1>
+<p>The 59 test functions this change adds or edits were run on the code before it and after it. <b>3</b> came out differently, <b>16</b> need something that is new.</p>
+<h2>Comes out differently</h2>
+<article>
+<h3>The notes stay on the default remote.</h3>
+<p class="small">Case <code>--an-option=a-value</code>, one of 2 like this out of 2</p>
+<p class="small">The value of <code>resolved</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&#39;--an-option=a-value&#39;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&#39;origin&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/core/tests/test_shell_configuration.py::test_a_recorded_text_that_names_no_repository_is_not_used</code><br>Its check: <code>resolved == PersonalNotesSetting.REMOTE.default</code></p></details>
+</article>
+<article>
+<h3>The notes stay on the default remote.</h3>
+<p class="small">Case <code>{relative_path}</code>, one of 4 like this out of 4</p>
+<p class="small">The value of <code>resolved</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&#39;a-directory/notes.git&#39;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&#39;origin&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/core/tests/test_shell_configuration.py::test_a_recorded_address_on_this_computer_is_not_used</code><br>Its check: <code>resolved == PersonalNotesSetting.REMOTE.default</code></p></details>
+</article>
+<article>
+<h3>The branch is to be created in the named repository, the only one tried.</h3>
+<p class="small">Case <code>origin</code>, one of 2 like this out of 2</p>
+<p class="small">The check <code>with pytest.raises(NotesBranchMissingError) as raised:</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>DID NOT RAISE NotesBranchMissingError</pre></dd>
+<dt>After</dt><dd class="after"><pre>does not happen</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/notes/tests/personal_notes/test_branch.py::test_nothing_is_saved_elsewhere_where_the_named_repository_has_no_notes_branch</code></p></details>
+</article>
+<h2>New: cannot run on the code before</h2>
+<p class="small">What these 16 tests need and the code before does not have:</p>
+<details class="new"><summary><code>basstler.personal_notes.exceptions.NotesRepositoryNotReachedError</code> <span class="small">3 tests</span></summary>
+<ul><li>The message and its suggestion keep the address and leave the token out.<pre>This holds: TOKEN not in str(error)</pre></li><li>The error names the repository.<pre>upstream_holding_notes.notes_commit()
+is &#39;fb656ca665b07d09a648f17a3a41d4ee65cdd04c\trefs/heads/claude/personal-notes\n&#39;</pre></li><li>Only origin could say whether the notes are kept elsewhere.<pre>fork_holding_notes.notes_commit()
+is &#39;59930fc4b321f954b3a6f3c88a8c1c546580bf73\trefs/heads/claude/personal-notes\n&#39;</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.repository_address.RepositoryAddress</code> <span class="small">3 tests</span></summary>
+<ul><li>The clone has no remote of that name.<pre>This holds: address.can_be_pointed_to(configured_url=None) is names_a_repository</pre></li><li>But never by a text git could take for something else.<pre>This holds: address.can_be_pointed_to(configured_url=KEPT_NOTES_PATH.as_posix()) is can_be_followed</pre></li><li>By its host and its whole path there.<pre>This holds: RepositoryAddress(text=text).names_the_same_repository_as(other=RepositoryAddress(text=AddressOfTheProject.URL)) is is_the_project</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.personal_notes.exceptions.PointerNotFollowedError</code> <span class="small">3 tests</span></summary>
+<ul><li>No session start followed the pointer yet.<pre>raised.value.remote
+is &#39;https://notes.example/a-person/notes.git&#39;</pre></li><li>Nothing is saved to the fork either, whose notes branch holds no pointer.<pre>fork_holding_notes.notes_commit()
+is &#39;8e72b4693ef3a019aff959dc1c0e7f6dcec05fb5\trefs/heads/claude/personal-notes\n&#39;</pre></li><li>Whatever address the clone gives that remote.<pre>raised.value.remote
+is &#39;a-remote&#39;</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.personal_notes.exceptions.PointerToNoOtherRepositoryError</code> <span class="small">3 tests</span></summary>
+<ul><li>Its key is mistyped, or it names the project&#39;s own repository on another host.<pre>raised.value.remote
+is &#39;origin&#39;</pre></li><li>The write is refused, and the text reaches no git command.</li><li>Though a repository with a notes branch is there.</li></ul>
+</details>
+<details class="new"><summary><code>basstler.personal_notes.branch.NotesToSave</code> <span class="small">2 tests</span></summary>
+<ul><li>The commit it was handed stays the one it edits.<pre>worktree.commit_at(reference=&#39;HEAD&#39;)
+is &#39;2ea8ed3cbad4fd4399a216634dcf73c3f3038552&#39;</pre></li><li>What names origin wins over the pointer, as it does for the hooks.<pre>NotesToSave(branch=branch).fetch().remote
+is &#39;origin&#39;</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.personal_notes.branch.NOTES_TO_SAVE_REFERENCES</code> <span class="small">1 test</span></summary>
+<ul><li>The repository answered, so it is not what has to be made reachable.<pre>raised.value.git_directory
+is PosixPath(&#39;&lt;temporary&gt;/test_notes_the_clone_cannot_st0/project/.git&#39;)</pre></li></ul>
+</details>
+<details><summary>1 more</summary><details class="new"><summary><code>basstler.personal_notes.branch.NOTES_REPOSITORY_POINTER_KEY</code> <span class="small">1 test</span></summary>
+<ul><li>The package and the hooks read the same pointer.<pre>NOTES_REPOSITORY_POINTER_KEY
+is &#39;notes.repository&#39;</pre></li></ul>
+</details>
+</details><h2>The rest</h2>
+<details><summary>13 with no difference seen: they pass on both sides</summary><ul><li>A clone whose session start followed origin&#39;s pointer reads its notes from the repository the pointer named, and says so.</li><li>Nothing is named, so the notes are saved to the fork the branch follows.</li><li>A pointer that moves the notes nowhere stops no save.</li><li>What names origin wins over the pointer.</li><li>It names no repository, so the notes are saved where they were read.</li><li>So creating it again works once the repository can be reached.</li><li>A clone no setting points anywhere reads the notes from the repository origin&#39;s pointer names, and says so.</li><li>Every hook sourcing the shell configuration after session start resolves the remote session start followed, without reading the pointer again.</li><li>One hop only: a notes repository whose own notes branch points back to origin is a cycle, reported rather than followed.</li><li>Whatever address the clone gives that remote.</li><li>Git config wins over the pointer, and a pointer naming its own repository is none.</li><li>origin answers, so nothing names another repository.</li><li>A pointer that moves the notes nowhere stops no write.</li></ul></details><details><summary>27 not known, with the reason</summary><section class="group">
+<h3>Two runs on the code after the change disagree.</h3>
+<ul><li>The refusal names the repository, and what was to be saved stays where it is. <span class="small">(save-personal-notes.sh-name_in_git_config)</span></li><li>Whatever remote the branch follows, and though that one has a notes branch. <span class="small">(save-personal-notes.sh-follow_a_fork)</span></li><li>Also where no session start followed the pointer that names it. <span class="small">(name_in_git_config)</span></li><li>The branch follows a fork that has a notes branch, and only origin could say whether the notes are kept elsewhere. <span class="small">(True)</span></li><li>The save it stops leaves the clone as it was, so other branches are saved as before.</li><li>The refusal names the pointer&#39;s file. <span class="small">(name_no_repository)</span></li><li>The scripts and the package tell an address from other text alike. <span class="small">(https://notes.example/a-person/notes.git-True)</span></li><li>Whatever address the clone gives that remote.</li><li>The scripts and the package compare addresses alike. <span class="small">(https://notes.example/a-person/project-True)</span></li><li>The refusal names the directory that cannot be written.</li><li>The save is refused, whichever remote holds the pointer. <span class="small">(True---an-option=a-value)</span></li><li>Though a repository with a notes branch is there, nothing is saved to it. <span class="small">(True-{relative_path})</span></li><li>The notes stay on the default remote. <span class="small">(--an-option=a-value)</span></li><li>The notes stay on the default remote. <span class="small">({relative_path})</span></li><li>The summary names the pointer&#39;s file, and nothing is recorded.</li><li>The refusal names the hook that creates the branch there. <span class="small">(save-personal-notes.sh)</span></li><li>The project&#39;s own repository holds the notes as they were before they moved.</li><li>An edit of what the project&#39;s own repository served, saved to the notes repository once it can be reached, is never taken for one that is saved already.</li><li>The clone calls the project&#39;s own repository by another name. <span class="small">(True)</span></li><li>Nothing is saved beside the pointer, nor on a fork whose notes branch holds none. <span class="small">(True)</span></li><li>Also where the project&#39;s own repository still serves an older notes branch. <span class="small">(name_in_git_config)</span></li></ul>
+</section>
+<section class="group">
+<h3>Two runs on the code before the change disagree.</h3>
+<ul><li>In a session that can attach it. <span class="small">(save-personal-notes.sh)</span></li><li>Whichever fetch from origin it is, nothing is saved beside the pointer. <span class="small">(2)</span></li><li>A file stands where the clone keeps what it records.</li><li>A session of another worktree fetches the project&#39;s own notes branch after every fetch of the save, into the reference both share.</li><li>The named repository, the only one saved to, cannot be reached.</li></ul>
+</section>
+<section class="group">
+<h3>A child process failed before the change: `bash create-personal-notes-branch.sh` ended with 1</h3>
+<ul><li>The project&#39;s own repository has a notes branch from before the notes moved.</li></ul>
+</section>
+</details><h2>Changed functions none of these tests ran</h2>
+<ul><li>packages/git/src/basstler/git/commands.py: <code>GitCommandRunner.fetch</code>, <code>GitCommandRunner.fetch_branch</code>, <code>GitCommandRunner.push</code></li><li>packages/git/src/basstler/git/personal_notes.py: <code>PersonalNotesBranch.fetch_unless_absent</code>, <code>PersonalNotesBranch.fetch_attempt</code></li><li>packages/git/src/basstler/git/remote_branch.py: <code>RemoteBranch.listing_attempt</code>, <code>RemoteBranch.fetch_attempt</code></li><li>packages/github/src/basstler/github/release_version.py: <code>PublishedReleases.listing_attempt</code></li><li>packages/hub/src/basstler/plan_site/hub.py: <code>NotesBranch.fetch</code>, <code>NotesBranch.prefetch</code></li><li>packages/hub/src/basstler/plan_site/publication.py: <code>PlanSitePublication.default_branch_of</code></li></ul><details><summary>10 more files</summary><ul><li>packages/plan/src/basstler/plan/handover_continuation.py: <code>UnderwayWork.copy_branch_to_receiver</code></li><li>packages/plan/src/basstler/plan/handover_originals.py: <code>SenderOriginalPullRequests.delete_continued_branches</code></li><li>packages/plan/src/basstler/plan/handover_pull_request.py: <code>HandoverOffer.push_and_open_pull_request</code>, <code>HandoverPullRequest.read_carried_handover</code></li><li>packages/plan/src/basstler/plan/item_bootstrap/opening.py: <code>WorkOpener.publish</code></li><li>packages/plan/src/basstler/plan/other_repository_plans.py: <code>NotesBranchPlansReader.read</code></li><li>packages/reviews/src/basstler/upstream_reviews/action/branch.py: <code>AbandonedRequests.identifiers</code></li><li>packages/stack/src/basstler/maintenance/default_branch_sync.py: <code>DefaultBranchSync.drop_stale_tracking_reference</code></li><li>packages/stack/src/basstler/pull_request_stack/restack.py: <code>StackRestack._fetch</code>, <code>StackRestack._publish</code></li><li>packages/stack/src/basstler/stack/checkout.py: <code>CurrentCheckout.published_branches</code></li><li>packages/stack/src/basstler/stack/merge_probe.py: <code>MergeProbe.fetch_branches</code></li></ul></details><ul></ul>
+<p class="small">Before is <code>b5eca8151</code>, after is <code>f2e05ac9a</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

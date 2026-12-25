@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #485: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #485: its own tests, before and after</h1>
+<p>The 51 test functions this change adds or edits were run on the code before it and after it. <b>0</b> came out differently, <b>7</b> need something that is new.</p>
+<h2>New: cannot run on the code before</h2>
+<p class="small">What these 7 tests need and the code before does not have:</p>
+<details class="new"><summary><code>basstler.code_modification.symbolic_expression.SymbolicExpression</code> <span class="small">3 tests</span></summary>
+<ul><li>An expression that binds looser than an attribute is put in parentheses, once.<pre>expression.parent.source
+is &#39;path.parent&#39;</pre></li><li>What is written reads as the code it gives.<pre>path.as_posix().source
+is &#39;Path(os.environ).as_posix()&#39;</pre></li><li>Only what is called changes: the arguments, their commas and their lines stay.<pre>SymbolicExpression.naming(Path).called_as_in(call).source
+is &#39;Path(\n    tree,\n    quietly=True,\n)&#39;</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.code_rules.file_uri.FileUriChecker</code> <span class="small">2 tests</span></summary>
+<ul><li>Each formatted string that is file:// followed by one path is reported.<pre>snippet.reported_code(FileUriChecker())
+is [&#39;url = f&#34;file://{repository}&#34;&#39;, &#39;nested_url = str(f&#34;file://{repository.parent}&#34;)&#39;]</pre></li><li>URLs that are anything but file:// and one unconverted path are left alone.<pre>list(FileUriChecker().violations(FileUriSnippet.OTHER_URLS))
+is []</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.code_modification.subclass_names.SubclassNameFinder</code> <span class="small">1 test</span></summary>
+<ul><li>Reading the source finds the classes importing the module gives.<pre>SubclassNameFinder(PathEnumeration).names_in(module)
+is frozenset({&#39;ActionsWorkflowFile&#39;, &#39;BasstlerRepositoryFile&#39;, &#39;BasstlerRepositoryLocation&#39;, &#39;ClaudeCodeStateLocation&#39;, &#39;InstructionsTemplate&#39;, &#39;InstructionsTemplateFile&#39;, &#39;PackageFile&#39;, &#39;PackageLocation&#39;, &#39;PluginFile&#39;, &#39;PluginLocation&#39;, &#39;PluginSkillLocation&#39;, &#39;ProjectFile&#39;, &#39;ProjectLocation&#39;, &#39;RepositoryStateFile&#39;, &#39;RepositoryStateLocation&#39;, &#39;S …</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.code_rules.posix_path_text.PosixPathTextChecker</code> <span class="small">1 test</span></summary>
+<ul><li>The example imports ProjectLocation as Location.<pre>SubclassNameFinder(PathEnumeration).names_in(module)
+is frozenset({&#39;Location&#39;})</pre></li></ul>
+</details>
+<h2>The rest</h2>
+<details><summary>15 with no difference seen: they pass on both sides</summary><ul><li>The local instructions carry the plugin&#39;s session rules unchanged, so every skill a session runs is bound by them.</li><li>The session rules do not depend on the user having written any notes.</li><li>Notes outlive the release they were written against, so a session is told up front which of their commands would fail, and what replaced each.</li><li>A tracked branch loads the plan s standing rules</li><li>Every plan on the notes branch is recorded, not only the one tracking this branch.</li><li>A setup check run during the install reads the marker to say &#34;wait&#34; rather than &#34;missing&#34;, so it is there while the installer runs and gone once it returns.</li><li>uv installs where there is one, since it runs no code of its own inside the environment&#39;s interpreter, however new that interpreter is.</li><li>A declaration that cannot be read is reported as such rather than as an environment with nothing missing - which is what an empty answer means, and would install nothing while saying everything was already there.</li><li>A plugin update names a new source for the package; the environment, installed from the old one, is installed into again so the hooks and the package stay one release.</li><li>The reported case: an older plugin copy ran against the latest release&#39;s package, which no longer accepted an option its hooks pass. A hook readies the package at its own plugin&#39;s release instead.</li><li>A clone with no environment gets one from uv, asked for an interpreter the package supports, with the package installed into it by uv too.</li><li>A directory whose name extends the plugin root&#39;s is another directory.</li><li>Anything but the entry point alone gets no answer, so the user is asked as before.</li><li>The path is reported even when the file is absent, so a session can tell the user where to put one without deriving the path itself.</li><li>A runner on a project that never named its upstream gets told where to name it.</li></ul></details><details><summary>29 not known, with the reason</summary><section class="group">
+<h3>Two runs on the code after the change disagree.</h3>
+<ul><li>A machine with no uv and only an interpreter too old for the package still gets an environment: uv is installed with the pip there is, and fetches one.</li><li>Without uv, the newest supported interpreter on the path installs it, so a machine with only a supported Python and its pip still gets an environment.</li><li>The uv a session start installed is used again rather than installed again.</li><li>The merge workflow an earlier release installed fails to start on every pull request, so the session says what to merge to remove it.</li><li>A site workflow calling basstler&#39;s build where it no longer lives fails every build, so the session rewrites it and says so.</li><li>Keeps the environment a live install holds</li><li>What a step prints, or writes to standard output&#39;s descriptor itself or through a child process, stays out of the rows, and the command ends at the deadline though a check is still running.</li><li>The empty line says every step before the checks is done, even where there is none.</li><li>The refusal is handed over rather than provoked, because root is refused nothing. <span class="small">(False)</span></li><li>Without :attr:`DirectoryTree.ignore_non_permission_errors`, a refusal making a tree writable does not cure is raised.</li><li>With :attr:`DirectoryTree.ignore_non_permission_errors`, the entry that refuses is left in place.</li><li>Ignoring errors still makes read-only entries writable, which is why the tree is removed rather than left.</li><li>The branch holds the merge commit&#39;s plugin directory at its root, every file as merged but the manifest.</li><li>A class is imported from the module that exports it, never from the private module it is defined in.</li><li>Where no name says which environment bash runs in, the command is reported and the fix changes nothing, rather than guess one. <span class="small">(unnamed-environment)</span></li><li>Every file URL the package, its scripts and its suite build comes from :meth:`pathlib.PurePath.as_uri`, which Windows paths need.</li><li>The checkers the repository&#39;s rules declare, in the order the rules are listed.</li><li>A pattern showing an example is not, and neither is a class that is no pattern.</li><li>No pattern of the package, its scripts or its suite leaves its shape to be worked out from its matcher.</li><li>Text of no path, of a path whose type the module does not show, and POSIX text are left alone.</li><li>Every path the package, its scripts and its suite turn into text is POSIX text, which reads the same on Windows.</li><li>Each call is reported, whether or not it ignores errors.</li><li>The module is resolved through its imports, not matched by its spelling.</li><li>A function or method sharing the name is not :func:`shutil.rmtree`.</li><li>The one module allowed to call :func:`shutil.rmtree` is left out.</li><li>A call passing what :class:`DirectoryTree` cannot take over is reported, and the report does not promise the fix.</li><li>Fixing changes nothing in a module whose only removal has a handler.</li><li>The keyword the fix turns ignore_errors into is one the tree takes.</li><li>Every directory the package, its scripts and its suite remove goes through :class:`basstler.directory_tree.DirectoryTree`, so the suite passes on Windows too.</li></ul>
+</section>
+</details><h2>Changed functions none of these tests ran</h2>
+<ul><li>packages/core/src/basstler/exceptions.py: <code>PluginRootUnsetError.suggest_correction</code>, <code>PluginRootNotADirectoryError.suggest_correction</code></li><li>packages/core/src/basstler/package_map.py: <code>Workspace.package_directories</code></li><li>packages/core/src/basstler/suite_reads.py: <code>ReadTracer.run</code></li><li>packages/notes/src/basstler/setup/steps.py: <code>main</code></li><li>packages/plan/src/basstler/plan/item_mode.py: <code>MalformedModeSettingsError.suggest_correction</code>, <code>SettingsWriteRefusedError.error_message</code>, <code>SettingsWriteReport.to_json</code>, <code>render_settings</code></li><li>packages/rules/src/basstler/code_modification/patterns.py: <code>CodePattern.sources_in</code></li></ul><details><summary>6 more files</summary><ul><li>packages/rules/src/basstler/code_rules/bash_by_name.py: <code>StartedCommandLine.of_run</code>, <code>LocatedBashFix.required_imports</code>, <code>LocatedBashFix.replacement</code></li><li>packages/rules/src/basstler/code_rules/file_uri.py: <code>AsUriFix.replacement</code></li><li>packages/rules/src/basstler/code_rules/fixes.py: <code>CodeFix.required_imports</code></li><li>packages/rules/src/basstler/code_rules/posix_path_text.py: <code>PathExpression.applies</code>, <code>PathText.found_in</code>, <code>PathText.required_imports</code>, <code>PathText.posix_text</code>, <code>ConvertedPath.posix_text</code>, <code>InterpolatedPath.posix_text</code>, <code>RelativePathText.required_imports</code>, <code>RelativePathText.posix_text</code>, <code>AsPosixFix.required_imports</code>, <code>AsPosixFix.replacement</code></li><li>packages/rules/src/basstler/code_rules/text_file_usage.py: <code>TextFileFix.required_imports</code>, <code>TextFileFix.replacement</code></li><li>packages/rules/src/basstler/code_rules/tree_removal.py: <code>DirectoryTreeFix.required_imports</code>, <code>DirectoryTreeFix.replacement</code></li></ul></details><ul></ul>
+<p class="small">Before is <code>de82ea252</code>, after is <code>041e7226b</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

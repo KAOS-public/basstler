@@ -1,0 +1,160 @@
+{
+ "title": "Pull request #689",
+ "base": "a93e6cbf8dad77849ae378fa85d6d168df01c47e",
+ "head": "3ffbf836b2a2c034a20e1197b8cbea6cc5ab8592",
+ "install_seconds": 6.8,
+ "run_seconds": 6.8,
+ "tests": [
+  {
+   "label": "Different",
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suite_with_repositories_of_its_own_is_skipped_for_a_page_it_does_not_read",
+   "words": "None of these suites reads the repository through git or declares reading docs/index.md.",
+   "case": "packages/basstler/tests",
+   "cases": 3,
+   "cases_alike": 3,
+   "reason": "",
+   "check": "choice.rule is None",
+   "subject": "choice.rule",
+   "before": "<ChoiceRule.READS_THROUGH_GIT: 'it reads the repository through git'>",
+   "after": "None"
+  },
+  {
+   "label": "New",
+   "test": "packages/core/tests/test_affected_tests.py::test_one_shard_is_enough_unless_the_suite_of_every_distribution_is_chosen",
+   "words": "Each change beside whether one shard runs all its suites: not once it chooses the basstler suite, as the hooks, the readme, the lock and an unlisted change do.",
+   "case": "changed_files0-True",
+   "cases": 6,
+   "cases_alike": 6,
+   "reason": "SuiteSelection.fits_one_shard",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "selection.fits_one_shard\nis True"
+  },
+  {
+   "label": "New",
+   "test": "packages/core/tests/test_affected_tests.py::test_the_command_prints_whether_one_shard_is_enough",
+   "words": "A workflow compares what is printed with true.",
+   "case": "docs/index.md-true",
+   "cases": 2,
+   "cases_alike": 2,
+   "reason": "basstler.affected_tests.print_whether_one_shard_fits",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "capsys.readouterr().out.strip()\nis 'true'"
+  },
+  {
+   "label": "Not known",
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_one_shard_leaves_out_every_shard_but_the_first",
+   "words": "The matrix lists every shard, and excludes each but the first only when the caller asks for one; no shard is numbered -1.",
+   "case": "linux-tests.yml",
+   "cases": 2,
+   "cases_alike": 2,
+   "reason": "Before the change it stops before its own check: KeyError: <WorkflowKey.EXCLUDE: 'exclude'>",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  },
+  {
+   "label": "Not known",
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_only_an_answer_that_one_shard_is_enough_runs_one",
+   "words": "A step that failed or did not run writes nothing, which runs every shard.",
+   "case": "linux-tests.yml",
+   "cases": 2,
+   "cases_alike": 2,
+   "reason": "Before the change it stops before its own check: KeyError: 'one-shard'",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  },
+  {
+   "label": "Not known",
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_the_shards_are_counted_for_the_suites_they_choose",
+   "words": "The step deciding on one shard is given the options every shard chooses its suites with, under the condition the shards are given them.",
+   "case": "linux-tests.yml",
+   "cases": 2,
+   "cases_alike": 2,
+   "reason": "Before the change it stops before its own check: KeyError: 'one_shard'",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  },
+  {
+   "label": "No difference seen",
+   "test": "packages/core/tests/test_affected_tests.py::test_a_traced_suite_runs_in_the_workspace_it_belongs_to",
+   "words": "Recording what a suite reads changes nothing about where it runs.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  },
+  {
+   "label": "No difference seen",
+   "test": "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+   "words": "A failed test still ran, so its suite's reads are whole; a run that stopped before its tests, or was killed, read only part of what they read.",
+   "case": "0-True",
+   "cases": 7,
+   "cases_alike": 7,
+   "reason": "",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  },
+  {
+   "label": "No difference seen",
+   "test": "packages/core/tests/test_affected_tests.py::test_a_traced_suite_writes_no_bytecode",
+   "words": "With a source's bytecode cached, Python only looks the source up, which would read as a tool's probe; so no suite leaves bytecode for the next one.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  },
+  {
+   "label": "No difference seen",
+   "test": "packages/core/tests/test_affected_tests.py::test_a_traced_suite_finds_no_bytecode_cached_before_it",
+   "words": "Bytecode left by an earlier run sits beside its source; the suite looks for it in a directory of its own, which holds none.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  },
+  {
+   "label": "No difference seen",
+   "test": "packages/rules/tests/test_source_tree.py::test_a_module_added_to_the_source_tree_chooses_this_suite",
+   "words": "A pull request adding one runs :func:`test_no_module_sits_directly_in_the_source_tree`.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  }
+ ],
+ "values": [],
+ "values_not_known": {},
+ "changed_functions": 4,
+ "functions_not_called": {
+  "packages/core/src/basstler/affected_tests.py": [
+   "run_suites"
+  ]
+ }
+}

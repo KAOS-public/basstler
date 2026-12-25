@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #644: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #644: its own tests, before and after</h1>
+<p>The 8 test functions this change adds or edits were run on the code before it and after it. <b>5</b> came out differently, <b>0</b> need something that is new.</p>
+<h2>Comes out differently</h2>
+<article>
+<h3>A change of imports needs review when another import than before may be the last to bind a name.</h3>
+<p class="small">Case <code>star-imports-swapped</code>, one of 10 like this out of 10</p>
+<p class="small">The value of <code>FileTriager(renames=RenameMap()).triage(change=change)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>MechanicalFile(change=FileVersions(path=PurePosixPath(&#39;sample.py&#39;), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text=&#39;from json import *\nfrom marshal import *\n\nprint(loads)\n&#39;, head_text=&#39;from marshal import *\nfrom json import *\n\nprint(loads)\n&#39;), kinds=frozenset({&lt;MechanicalChange.IMPORTS: &#39;imports&#39;&gt;}))</pre></dd>
+<dt>After</dt><dd class="after"><pre>FileNeedingReview(change=FileVersions(path=PurePosixPath(&#39;sample.py&#39;), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text=&#39;from json import *\nfrom marshal import *\n\nprint(loads)\n&#39;, head_text=&#39;from marshal import *\nfrom json import *\n\nprint(loads)\n&#39;))</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_change_that_may_rebind_a_name_needs_review</code><br>Its check: <code>FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(change=change)</code></p></details>
+</article>
+<article>
+<h3>An import moved past an assignment or a definition of a name it may bind needs review.</h3>
+<p class="small">Case <code>import-moved-past-assignment</code>, one of 4 like this out of 4</p>
+<p class="small">The value of <code>FileTriager(renames=RenameMap()).triage(change=change)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>MechanicalFile(change=FileVersions(path=PurePosixPath(&#39;sample.py&#39;), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text=&#39;from json import loads\nloads = 1\n\nprint(loads)\n&#39;, head_text=&#39;loads = 1\nfrom json import loads\n\nprint(loads)\n&#39;), kinds=frozenset({&lt;MechanicalChange.FORMATTING: &#39;formatting&#39;&gt;}))</pre></dd>
+<dt>After</dt><dd class="after"><pre>FileNeedingReview(change=FileVersions(path=PurePosixPath(&#39;sample.py&#39;), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text=&#39;from json import loads\nloads = 1\n\nprint(loads)\n&#39;, head_text=&#39;loads = 1\nfrom json import loads\n\nprint(loads)\n&#39;))</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_moved_past_code_binding_its_name_needs_review</code><br>Its check: <code>FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(change=change)</code></p></details>
+</article>
+<article>
+<h3>An import added or removed needs review when the file&#39;s other code binds its name, although nothing in the file reads it.</h3>
+<p class="small">Case <code>import-hiding-definition-added</code>, one of 3 like this out of 3</p>
+<p class="small">The value of <code>FileTriager(renames=RenameMap()).triage(change=change)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>MechanicalFile(change=FileVersions(path=PurePosixPath(&#39;sample.py&#39;), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text=&#39;def load():\n    return 1\n&#39;, head_text=&#39;def load():\n    return 1\n\n\nfrom json import load\n&#39;), kinds=frozenset({&lt;MechanicalChange.IMPORTS: &#39;imports&#39;&gt;}))</pre></dd>
+<dt>After</dt><dd class="after"><pre>FileNeedingReview(change=FileVersions(path=PurePosixPath(&#39;sample.py&#39;), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text=&#39;def load():\n    return 1\n&#39;, head_text=&#39;def load():\n    return 1\n\n\nfrom json import load\n&#39;))</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_one_version_has_of_a_name_the_code_binds_needs_review</code><br>Its check: <code>FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(change=change)</code></p></details>
+</article>
+<article>
+<h3>A change of imports needs review when a place in the file that reads a name finds other imports of it than before.</h3>
+<p class="small">Case <code>used-import-removed</code>, one of 7 like this out of 7</p>
+<p class="small">The value of <code>FileTriager(renames=RenameMap()).triage(change=change)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>MechanicalFile(change=FileVersions(path=PurePosixPath(&#39;sample.py&#39;), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text=&#39;import os\nprint(os.sep)\n&#39;, head_text=&#39;print(os.sep)\n&#39;), kinds=frozenset({&lt;MechanicalChange.IMPORTS: &#39;imports&#39;&gt;}))</pre></dd>
+<dt>After</dt><dd class="after"><pre>FileNeedingReview(change=FileVersions(path=PurePosixPath(&#39;sample.py&#39;), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text=&#39;import os\nprint(os.sep)\n&#39;, head_text=&#39;print(os.sep)\n&#39;))</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/review-triage/tests/review_triage/test_comparison.py::test_an_import_change_the_code_reading_its_name_sees_needs_review</code><br>Its check: <code>FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(change=change)</code></p></details>
+</article>
+<article>
+<h3>An import needs review, whatever name it binds, when it leaves the block of statements it stood in or stands above what has to come first.</h3>
+<p class="small">Case <code>guarded-import-removed</code>, one of 10 like this out of 10</p>
+<p class="small">The value of <code>FileTriager(renames=RenameMap()).triage(change=change)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>MechanicalFile(change=FileVersions(path=PurePosixPath(&#39;sample.py&#39;), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text=&#39;try:\n    import tomllib\n    FOUND = True\nexcept ImportError:\n    FOUND = False\n&#39;, head_text=&#39;try:\n    FOUND = True\nexcept ImportError:\n    FOUND = False\n&#39;), kinds=frozenset({&lt;MechanicalChange.IMPORTS: &#39;imports&#39;&gt;}))</pre></dd>
+<dt>After</dt><dd class="after"><pre>FileNeedingReview(change=FileVersions(path=PurePosixPath(&#39;sample.py&#39;), insertions=0, deletions=0, previous_path=None, is_binary=False, base_text=&#39;try:\n    import tomllib\n    FOUND = True\nexcept ImportError:\n    FOUND = False\n&#39;, head_text=&#39;try:\n    FOUND = True\nexcept ImportError:\n    FOUND = False\n&#39;))</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/review-triage/tests/review_triage/test_comparison.py::test_a_changed_import_whose_place_matters_needs_review</code><br>Its check: <code>FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(change=change)</code></p></details>
+</article>
+<h2>The rest</h2>
+<details><summary>3 with no difference seen: they pass on both sides</summary><ul><li>Each sample whose change cannot alter what the file does or says is mechanical, with the kinds of change it consists of.</li><li>Imports of one package&#39;s modules bind the same package in any order, and imports on the same side of a star import as before keep their names.</li><li>An import moved past code that binds none of its names changes the layout only.</li></ul></details><p class="small">Before is <code>f2e05ac9a</code>, after is <code>c00a12876</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

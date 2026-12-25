@@ -1,0 +1,39 @@
+{
+ "title": "Pull request #516",
+ "base": "71eb25d456effca55f54ff88a2626632ade1cb84",
+ "head": "7002ce5acfe9700862c33eeb29f772155fd7669f",
+ "install_seconds": 7.0,
+ "run_seconds": 2.4,
+ "tests": [
+  {
+   "label": "Different",
+   "test": "packages/core/tests/test_suite_reads.py::test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it",
+   "words": "two lines.log is one ignored path, however the paths reach git; a line-based exchange also breaks where Windows turns each line break into  .",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "",
+   "check": "reads.repository_paths() == [PurePosixPath('README.md')]",
+   "subject": "reads.repository_paths()",
+   "before": "[PurePosixPath('README.md'), PurePosixPath('two\\nlines.log')]",
+   "after": "[PurePosixPath('README.md')]"
+  },
+  {
+   "label": "No difference seen",
+   "test": "packages/core/tests/test_suite_reads.py::test_a_traced_program_reports_its_status_and_the_files_it_read",
+   "words": "cat README.md run in the repository reads README.md and passes.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": ""
+  }
+ ],
+ "values": [],
+ "values_not_known": {},
+ "changed_functions": 1,
+ "functions_not_called": {}
+}

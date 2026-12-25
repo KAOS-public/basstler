@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #684: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #684: its own tests, before and after</h1>
+<p>The 83 test functions this change adds or edits were run on the code before it and after it. <b>13</b> came out differently, <b>45</b> need something that is new.</p>
+<h2>Comes out differently</h2>
+<article>
+<h3>Each start-up costs every session and every test of a hook a few tenths of a second, so a new one fails here rather than slowing them unnoticed.</h3>
+
+<p class="small">The value of <code>len(runs)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>7</pre></dd>
+<dt>After</dt><dd class="after"><pre>4</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/hooks/test_session_start.py::test_a_session_start_starts_python_exactly_as_often_as_budgeted</code><br>Its check: <code>len(runs) == SESSION_START_PYTHON_STARTS</code></p></details>
+</article>
+<article>
+<h3>The package an install that failed left in place may be of a release before the steps, which must not go unsaid.</h3>
+
+<p class="small">The value of <code>summary_value(result.stdout, label)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&#39;none removed&#39;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&#39;not checked - no session-start step reported it&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/hooks/test_session_start.py::test_the_package_s_rows_say_so_where_no_step_reports_them</code><br>Its check: <code>summary_value(result.stdout, label) == summary_message(SummaryMessage.SESSION_START_STEP_NOT_CHECKED)</code></p></details>
+</article>
+<article>
+<h3>A playbook the runner cannot read fails it; the summary says so on one row, and its other lines are still there.</h3>
+
+<p class="small">The value of <code>summary_value(result.stdout, label)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&#39;none removed&#39;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&#39;not checked - no session-start step reported it&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/hooks/test_session_start.py::test_a_runner_that_fails_leaves_one_row_saying_so</code><br>Its check: <code>summary_value(result.stdout, label) == summary_message(SummaryMessage.SESSION_START_STEP_NOT_CHECKED)</code></p></details>
+</article>
+<article>
+<h3>A turn kept going by the review never loads the commands and skills the distributions contribute, nor a subpackage only the step held back needs.</h3>
+
+<p class="small">The value of <code>loaded_subpackages</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>{&#39;basstler.code_modification&#39;, &#39;basstler.code_rules&#39;, &#39;basstler.git&#39;, &#39;basstler.github&#39;, &#39;basstler.maintenance&#39;, &#39;basstler.orchestration&#39;, &#39;basstler.personal_notes&#39;, &#39;basstler.plan&#39;, &#39;basstler.plan.item_bootstrap&#39;, &#39;basstler.plan_site&#39;, &#39;basstler.playbook&#39;, &#39;basstler.pull_request_stack&#39;, &#39;basstler.recommender&#39;, &#39;basstler.review_triage&#39;, &#39;basstler.setup&#39;, &#39;basstler.stack&#39;, &#39;basstler.upstream_review …</pre></dd>
+<dt>After</dt><dd class="after"><pre>{&#39;basstler.git&#39;, &#39;basstler.plan&#39;, &#39;basstler.playbook&#39;}</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py::test_the_stop_hook_imports_only_what_the_review_needs</code><br>Its check: <code>loaded_subpackages == STOP_HOOK_SUBPACKAGES</code></p></details>
+</article>
+<article>
+<h3>The matrix of Pythons cannot leave one out by itself.</h3>
+
+<p class="small">The value of <code>LINUX_TESTS.jobs[JobKey.SHARD].condition</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>None</pre></dd>
+<dt>After</dt><dd class="after"><pre>&#39;inputs.run-shards&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/test_tests_workflow.py::test_the_shards_run_only_when_the_tests_workflow_asks_for_them</code><br>Its check: <code>LINUX_TESTS.jobs[JobKey.SHARD].condition == f&#39;inputs.{RUN_SHARDS_INPUT}&#39;</code></p></details>
+</article>
+<details><summary>8 more</summary><article>
+<h3>Its last draft run may have left the lowest versions out.</h3>
+
+<p class="small">The value of <code>TESTS.trigger(event=TriggerEvent.PULL_REQUEST).activity_types</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>frozenset()</pre></dd>
+<dt>After</dt><dd class="after"><pre>frozenset({&lt;ActivityType.OPENED: &#39;opened&#39;&gt;, &lt;ActivityType.READY_FOR_REVIEW: &#39;ready_for_review&#39;&gt;, &lt;ActivityType.REOPENED: &#39;reopened&#39;&gt;, &lt;ActivityType.SYNCHRONIZE: &#39;synchronize&#39;&gt;})</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/test_tests_workflow.py::test_marking_a_draft_ready_runs_the_tests</code><br>Its check: <code>TESTS.trigger(event=TriggerEvent.PULL_REQUEST).activity_types == {*ActivityType.pull_request_defaults, ActivityType.READY_FOR_REVIEW}</code></p></details>
+</article>
+<article>
+<h3>A branch protection requires this job, whatever the number of shards.</h3>
+
+<p class="small">The value of <code>(alternatives(declared_job(JobKey.PASSED)[&#39;name&#39;])[-1], job_of(JobKey.PASSED).needs)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>(&#39;Tests passed&#39;, (&#39;test&#39;,))</pre></dd>
+<dt>After</dt><dd class="after"><pre>(&#34;&#39;Tests passed&#39;&#34;, (&#39;test&#39;,))</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/test_tests_workflow.py::test_one_job_reports_whether_every_shard_passed</code><br>Its check: <code>(alternatives(declared_job(JobKey.PASSED)[&#39;name&#39;])[-1], job_of(JobKey.PASSED).needs) == (f&#34;&#39;{PASSED_JOB_NAME}&#39;&#34;, (JobKey.SHARD,))</code></p></details>
+</article>
+<article>
+<h3>A pass that may have left the lowest versions out never reads as the whole one.</h3>
+
+<p class="small">The value of <code>alternatives(declared_job(JobKey.PASSED)[&#39;name&#39;])</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[&#39;Tests passed&#39;]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[&#34;github.event.pull_request.draft &amp;&amp; !contains(github.event.pull_request.labels.*.name, &#39;full-tests&#39;) &amp;&amp; &#39;Draft tests passed&#39;&#34;, &#34;&#39;Tests passed&#39;&#34;]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/test_tests_workflow.py::test_a_draft_reports_under_another_name</code><br>Its check: <code>alternatives(declared_job(JobKey.PASSED)[&#39;name&#39;]) == [f&#34;{DRAFT_CONDITION} &amp;&amp; {FULL_TESTS_CONDITION} &amp;&amp; &#39;{DRAFT_PASSED_JOB_NAME}&#39;&#34;, f&#34;&#39;{PASSED_JOB_NAME}&#39;&#34;]</code></p></details>
+</article>
+<article>
+<h3>Actions usage, ruff, two Pythons of four Linux shards, the pass check and eight Windows shards: the nineteen jobs a push to main starts.</h3>
+
+<p class="small">The value of <code>workflow.jobs_per_run</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>15</pre></dd>
+<dt>After</dt><dd class="after"><pre>19</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/github/tests/github/test_actions_budget.py::test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts</code><br>Its check: <code>workflow.jobs_per_run == 1 + 1 + 2 * 4 + 1 + 8</code></p></details>
+</article>
+<article>
+<h3>The recorded failed check is on the second page of the checks.</h3>
+
+<p class="small">The value of <code>report</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre># Upstream pull request: #513 [DevTools] Even more scripted and Less agentic stacked PRs maintenance
+
+https://github.com/example-upstream/example-repo/pull/513
+
+## Checks: failure (1/1 passed)
+
+
+## Reviews
+
+No reviews submitted.
+
+## No unresolved review threads
+
+Nothing to act on.
+</pre></dd>
+<dt>After</dt><dd class="after"><pre># Upstream pull request: #513 [DevTools] Even more scripted and Less agentic stacked PRs maintenance
+
+https://github.com/example-upstream/example-repo/pull/513
+
+## Checks: failure (1/2 passed)
+
+- **test (robokudo)** — failure &lt;https://github.com/example-upstream/example-repo/actions/runs/1/job/22&gt;
+
+## Reviews
+
+No reviews submitted.
+
+## No unresolved review threads
+
+Nothing to act on.
+</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/reviews/tests/upstream_reviews/test_command_line.py::test_the_report_names_a_failed_check_of_a_later_page</code><br>Its check: <code>f&#39;- **{RecordedCheck.FAILING}** — {CheckOutcome.FAILURE}&#39; in report</code></p></details>
+</article>
+<article>
+<h3>An argument, a joined path and an attribute may hold a relative path or text, so the string is left as it is.</h3>
+
+<p class="small">The value of <code>fixed.result.code</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>    &#34;&#34;&#34;
+    subprocess.run([&#34;git&#34;, &#34;clone&#34;, remote.as_uri(), &#34;clone&#34;], check=True)
+
+    &#34;&#34;&#34;
+    return (root / page).as_uri()
+
+        &#34;&#34;&#34;
+        return self.path.as_uri()</pre></dd>
+<dt>After</dt><dd class="after"><pre>    &#34;&#34;&#34;
+    subprocess.run([&#34;git&#34;, &#34;clone&#34;, f&#34;file://{remote}&#34;, &#34;clone&#34;], check=True)
+
+    &#34;&#34;&#34;
+    return f&#34;file://{root / page}&#34;
+
+        &#34;&#34;&#34;
+        return f&#34;file://{self.path}&#34;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/rules/tests/code_rules/test_file_uri.py::test_a_path_not_shown_to_be_absolute_is_reported_without_a_fix</code><br>Its check: <code>fixed.result.code == source_file.read()</code></p></details>
+</article>
+<article>
+<h3>The space is shown as a plain one, which keeps the row.</h3>
+<p class="small">Case <code>\xa0</code>, one of 2 like this out of 2</p>
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>StepReport.__post_init__ in packages/core/src/basstler/playbook/session_start.py</code><br><pre>ReportLineNotPrintable: the step reported &#39;plugin and package both run from the checkout &lt;temporary&gt;/test_a_checkout_whose_path_hol0/a\xa0checkout&#39;, which holds an unprintable character</pre></dd>
+<dt>After</dt><dd class="after"><pre>release_row(plugin)
+is &#39;plugin and package both run from the checkout &lt;temporary&gt;/test_a_checkout_whose_path_hol0/a checkout&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/notes/tests/setup/test_package_steps.py::test_a_checkout_whose_path_holds_an_unprintable_space_is_named</code></p></details>
+</article>
+<article>
+<h3>A directory may be configured as the repository.</h3>
+<p class="small">Case <code>\xa0</code>, one of 2 like this out of 2</p>
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>StepReport.__post_init__ in packages/core/src/basstler/playbook/session_start.py</code><br><pre>ReportLineNotPrintable: the step reported &#34;the plugin is v1.1.0 but the package is 1.2.0 - its hooks may pass what this package does not accept; start a new session, or install &#39;basstler @ git+/a\xa0fork@v1.1.0&#39;&#34;, which holds an unprintable character</pre></dd>
+<dt>After</dt><dd class="after"><pre>This holds: release_row(plugin).endswith(f&#34;install &#39;basstler @ git+/a fork@{OTHER_RELEASE.tag}&#39;&#34;)</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/notes/tests/setup/test_package_steps.py::test_what_to_install_names_a_repository_whose_path_holds_an_unprintable_space</code></p></details>
+</article>
+</details><h2>New: cannot run on the code before</h2>
+<p class="small">What these 45 tests need and the code before does not have:</p>
+<details class="new"><summary><code>basstler.setup.package_steps.AbandonedEnvironmentRemoval</code> <span class="small">16 tests</span></summary>
+<ul><li>The environment the first run removed is named though the second finds none, and the check answers for what the install left.<pre>This holds: SummaryRow(summary_label=check.summary_label, line=check.line).rendered in result.stdout.splitlines()</pre></li><li>This session then finds nothing to install, though its first run of the steps failed for what was missing.<pre>This holds: not summary_value(result.stdout, SummaryLine.RELEASE).startswith(NOT_CHECKED_PREFIX)</pre></li><li>Removes the environment of a project that is gone.<pre>summary_value(result.stdout, SummaryLine.ENVIRONMENTS)
+is &#39;removed &lt;temporary&gt;/test_removes_the_environment_o0/basstler-home/environments/other-project-2205451884 - their projects are gone&#39;</pre></li><li>Keeps the environment of a project that still exists.<pre>summary_value(result.stdout, SummaryLine.ENVIRONMENTS)
+is &#39;none removed&#39;</pre></li><li>Each removed one is named, in the order of their names.<pre>list(environment.home.environments.iterdir())
+is []</pre></li><li>Its removal must not go unsaid; the space is shown as a plain one.<pre>This holds: not directory.exists()</pre></li><li>The space is shown as a plain one here too.<pre>row
+is StepReport(line=&#39;none removed; not removed: &lt;temporary&gt;/test_an_environment_left_whose0/a project-1 ([Errno 13] Permission denied)&#39;, details=())</pre></li><li>Keeps the environment of a project that still exists.<pre>This holds: environment.directory.is_dir()</pre></li><li>As on a machine whose package comes from elsewhere.<pre>environments_row(tmp_path)
+is StepReport(line=&#39;none removed&#39;, details=())</pre></li><li>A session start may leave the look behind at its deadline, but never a removal.<pre>This holds: environment.directory.is_dir()</pre></li><li>The project came back, and a live process holds the lock by the time of the removal.<pre>This holds: environment.directory.is_dir()</pre></li><li>Its install may be over already, so no lock tells of it.<pre>This holds: environment.directory.is_dir()</pre></li><li>Two sessions that start at once find the same environments.<pre>second()
+is StepReport(line=&#39;none removed&#39;, details=())</pre></li><li>Another session start may remove its record between two looks at it.<pre>environments_row(tmp_path)
+is StepReport(line=&#39;none removed&#39;, details=())</pre></li><li>One that cannot be removed neither hides the others nor stops them.<pre>environments_row(tmp_path)
+is StepReport(line=&#39;removed &lt;temporary&gt;/test_names_what_was_removed_an0/home/environments/zebra-1 - their projects are gone; not removed: &lt;temporary&gt;/test_names_what_was_removed_an0/home/environments/other-project-1 ([Errno 13] Permission denied)&#39;, details=())</pre></li><li>Whether it is abandoned stays unknown, so it is kept.<pre>This holds: environment.directory.is_dir()</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.playbook.hook_step.HookStepGroup</code> <span class="small">6 tests</span></summary>
+<ul><li>A turn kept going by its first step ends before the later step&#39;s missing module is looked for.<pre>answer
+is ContinuedTurn(reason=&#39;Review the work.&#39;, decision=&lt;TurnEndDecision.BLOCK: &#39;block&#39;&gt;)</pre></li><li>Reaching a step whose module does not exist raises, naming the module.<pre>MISNAMED_STEP.module
+is &#39;basstler.no_such_module&#39;</pre></li><li>The default playbook, which running a basstler command and the plugin&#39;s build read, holds every registered step, so a wrong name is found without ending a turn.</li><li>A project building on the default playbook finds the registered steps in it.<pre>DefaultPlaybook().components_of(kind=TurnEndStep)
+is (ReviewAskingStep(),)</pre></li><li>A project&#39;s own playbook without the registered step keeps it from running.<pre>list(TurnEnd(playbook=source).ordered_steps)
+is []</pre></li><li>The order installed distributions are listed in differs between machines.<pre>DefaultPlaybook().components_of(kind=TurnEndStep)
+is (SecondReviewAskingStep(), ReviewAskingStep())</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.setup.package_steps.InstalledDependencies</code> <span class="small">6 tests</span></summary>
+<ul><li>The environment is the one the hook names, whichever interpreter answers.<pre>InstalledDependencies().run(project_root=tmp_path)
+is StepReport(line=&#39;already installed in &lt;temporary&gt;/test_an_environment_with_every0&#39;, details=())</pre></li><li>As when the runner is started by hand.<pre>InstalledDependencies().run(project_root=tmp_path)
+is StepReport(line=&#39;already installed in &lt;project&gt;/.venv&#39;, details=())</pre></li><li>The space is shown as a plain one, which keeps the row.<pre>InstalledDependencies().run(project_root=declaration.parent)
+is StepReport(line=&#39;already installed in /a home/project-1&#39;, details=())</pre></li><li>A step cannot install into the environment it runs in, so it says nothing.<pre>This holds: InstalledDependencies().run(project_root=tmp_path) is None</pre></li><li>Nothing is said to be installed that was not looked for.<pre>rows
+is (SummaryRow(summary_label=&#39;dependencies&#39;, line=&#34;not checked - &lt;temporary&gt;/test_requirements_that_cannot_0/pyproject.toml does not exist, so this package&#39;s dependencies cannot be read&#34;, details=()),)</pre></li><li>Every session start without a playbook of its own prints their rows.<pre>This holds: AbandonedEnvironmentRemoval() in components</pre></li></ul>
+</details>
+<details class="new"><summary><code>ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE</code> <span class="small">5 tests</span></summary>
+<ul><li>A distribution removed from the environment changes no file the hook compares, so the step finds it missing, and the same session start installs it.<pre>TextFile(path=call_log).read().splitlines()
+is [&#39;sync --frozen --package basstler --no-dev --project &lt;temporary&gt;/test_installs_what_is_missing_0/basstler-checkout&#39;]</pre></li><li>The next session start then looks for nothing itself.<pre>recorded
+is &#39;4279122939 28068\n&#39;</pre></li><li>The record wrongly says nothing is missing, so the package cannot tell whose session it is until the install at the end of the session start.<pre>summary_value(result.stdout, SummaryLine.GIT_IDENTITY)
+is &#34;set from &#39;claude/personal-notes&#39; (.claude/personal/git-identities/a-colleague): Grace Hopper &lt;grace@example.com&gt;&#34;</pre></li><li>Nothing is left to install by the time the steps look, so this session installs nothing itself.<pre>session_start_repository.local_git_identity()
+is GitIdentity(name=&#39;Grace Hopper&#39;, email=&#39;grace@example.com&#39;)</pre></li><li>One written for the wrong person would stay.<pre>summary_value(result.stdout, SummaryLine.GIT_IDENTITY)
+is &#39;not checked - basstler.personal_notes.git_identity did not run, so none was written&#39;</pre></li></ul>
+</details>
+<details class="new"><summary><code>the argument earlier_rows of SessionStart.run()</code> <span class="small">2 tests</span></summary>
+<ul><li>The step would find nothing left to change and say so; a check is made again, for what it reads may have changed since.<pre>runs
+is [&#39;check&#39;]</pre></li><li>It may have failed for what was missing then.<pre>rows
+is (SummaryRow(summary_label=&#39;local files&#39;, line=&#39;done&#39;, details=()),)</pre></li></ul>
+</details>
+<details class="new"><summary><code>PythonSourceFile.syntax_tree</code> <span class="small">2 tests</span></summary>
+<ul><li>Some Windows editors start a file with the mark, which Python skips.<pre>ast.dump(marked.syntax_tree())
+is &#39;Module(body=[Expr(value=Constant(value=&#34;\\nA project\&#39;s playbook holding only basstler-core\&#39;s contribution.\\n&#34;)), ImportFrom(module=\&#39;__future__\&#39;, names=[alias(name=\&#39;annotations\&#39;)], level=0), ImportFrom(module=\&#39;basstler.playbook.core_contribution\&#39;, names=[alias(name=\&#39;CoreContribution\&#39;)], level=0), ImportFrom(module=\&#39;basstler.playbook.playbook\&#39;, names=[ …</pre></li><li>A check reads many files, so the error has to say which one to correct.<pre>error.value.filename
+is &#39;&lt;temporary&gt;/test_a_file_that_is_not_python0/prose.py&#39;</pre></li></ul>
+</details>
+<details><summary>8 more</summary><details class="new"><summary><code>the value this case is made from</code> <span class="small">1 test</span></summary>
+<ul><li>A step under another phase&#39;s group, or something that is no step, is refused.<pre>(refusal.value.step_path, refusal.value.registration)
+is (&#39;tests.playbook.turn_end_steps:ReviewAskingStep&#39;, &lt;HookStepGroup.TURN_END_ACT_ON_PUSHED_WORK: &#39;basstler.turn_end.act_on_pushed_work&#39;&gt;)</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.playbook.exceptions.MisregisteredHookStep</code> <span class="small">1 test</span></summary>
+<ul><li>A hook never reads the contributions, so a step in one is refused rather than left out of the turn&#39;s end.<pre>refusal.value.registration
+is &#39;StepContribution&#39;</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.playbook.contribution.RegisteredHookSteps</code> <span class="small">1 test</span></summary>
+<ul><li>Without a playbook module, a hook reads the registrations alone.<pre>source
+is RegisteredHookSteps()</pre></li></ul>
+</details>
+<details class="new"><summary><code>Playbook.steps_in_group</code> <span class="small">1 test</span></summary>
+<ul><li>A playbook answers with its steps of the group asked for, and no other component.<pre>{phase: tuple(playbook.steps_in_group(kind=TurnEndStep, group=phase.value)) for phase in TurnEndPhase}
+is {&lt;TurnEndPhase.CHANGE_THE_WORK: &lt;HookStepGroup.TURN_END_CHANGE_THE_WORK: &#39;basstler.turn_end.change_the_work&#39;&gt;&gt;: (ReviewAskingStep(),), &lt;TurnEndPhase.ACT_ON_PUSHED_WORK: &lt;HookStepGroup.TURN_END_ACT_ON_PUSHED_WORK: &#39;basstler.turn_end.act_on_pushed_work&#39;&gt;&gt;: ()}</pre></li></ul>
+</details>
+<details class="new"><summary><code>SummaryRow.from_rendered</code> <span class="small">1 test</span></summary>
+<ul><li>A label may be longer than its column, and a line may hold a colon.<pre>SummaryRow.from_rendered(text=&#39;&#39;.join((f&#39;{row.rendered}\n&#39; for row in rows)))
+is (SummaryRow(summary_label=&#39;checkout&#39;, line=&#39;changed: 2&#39;, details=(&#39;a: b&#39;, &#39;c&#39;)), SummaryRow(summary_label=&#39;a label longer than its column&#39;, line=&#39;done&#39;, details=()))</pre></li></ul>
+</details>
+<details class="new"><summary><code>Unknown option: --continues-earlier-run.</code> <span class="small">1 test</span></summary>
+<ul><li>The rows of the steps before the checks are printed as they were.<pre>SummaryRow.from_rendered(text=result.stdout)[0]
+is SummaryRow(summary_label=&#39;local files&#39;, line=&#39;changed before&#39;, details=())</pre></li></ul>
+</details>
+<details class="new"><summary><code>QueryVariable.CHECK_CURSOR</code> <span class="small">1 test</span></summary>
+<ul><li>The second page of the checks is asked for by the cursor the first one ends at.<pre>[call.variables[QueryVariable.CHECK_CURSOR] for call in client_paging_checks.calls]
+is [None, &#39;CHECKS_CURSOR_PAGE_ONE&#39;]</pre></li></ul>
+</details>
+<details class="new"><summary><code>the argument first_line of ImportStatement.__init__()</code> <span class="small">1 test</span></summary>
+<ul><li>An import may rename what it takes, span lines or stand below the top level; a relative one stays within its distribution.<pre>FileImports(path=path).statements
+is (ImportStatement(first_line=5, last_line=5, module=PythonModule(parts=(&#39;__future__&#39;,), root=None), names=(&#39;annotations&#39;,)), ImportStatement(first_line=7, last_line=7, module=PythonModule(parts=(&#39;os&#39;, &#39;path&#39;), root=None), names=()), ImportStatement(first_line=8, last_line=11, module=PythonModule(parts=(&#39;collections&#39;, &#39;abc&#39;), root=None), names=(&#39;Iterator&#39;, &#39;Mappi …</pre></li></ul>
+</details>
+</details><h2>The rest</h2>
+<details><summary>17 with no difference seen: they pass on both sides</summary><ul><li>Where the record says nothing is missing, the row comes from the step alone.</li><li>The playbook leaves out the look for what is missing, so the hook looks itself.</li><li>The record is of the environment before that install, so it is not relied on.</li><li>Keeps the environment a live install holds.</li><li>A session exported an environment whose project has since gone; it still runs it.</li><li>The default playbook ends a turn with the kickoff&#39;s review before the triage.</li><li>An installer may link an environment&#39;s files to those in its cache.</li><li>The port the running service holds is freed by its restart, so it is no reason to refuse the move.</li><li>Run by hand, as a session start that could not check says to, the command does what the session start would have.</li><li>An install that has just taken the lock has not recorded its process yet.</li><li>With no other address set, the releases compared with are basstler&#39;s own.</li><li>The session start&#39;s call records the running plugin&#39;s release and source.</li><li>The item is chosen by the program&#39;s own arguments, in the plan of the directory it runs in.</li><li>The manifest keeps only a count of them, which the plan&#39;s progress is drawn from.</li><li>A check whose GraphQL type names neither shape a check comes in is refused.</li><li>A check tagged as a check run that carries a status&#39;s keys is refused.</li><li>The fetch still running then may end, and changes no branch and no file.</li></ul></details><details><summary>8 not known, with the reason</summary><section class="group">
+<h3>Two runs on the code before the change disagree.</h3>
+<ul><li>The line names where the package comes from, which may hold a credential.</li><li>The line names where the package comes from, which may hold a credential.</li></ul>
+</section>
+<section class="group">
+<h3>Before the change it stops before its own check: KeyError: &#39;requirements_changed&#39;</h3>
+<ul><li>GitHub checks out the merge with the base, whose first parent is the base. <span class="small">(README.md-changed=false\n)</span></li><li>Without an answer both versions run.</li></ul>
+</section>
+<section class="group">
+<h3>The code before the change makes a call that does not fit what the test hands it: TypeError: time.sleep() takes no keyword arguments</h3>
+<ul><li>A result that is not there at the first look is collected at a later one, with the real clock.</li><li>A run that is not listed at the first look is found at a later one, with the real clock.</li></ul>
+</section>
+<section class="group">
+<h3>It fails after the change here too: AssertionError: assert &#39;not run (SyntaxError: invalid decimal literal) - run: &#34;${BASSTLER_PYTHON}&#34; -m basstler.playbook.session_start&#39; == &#39;not run (SyntaxError: invalid syntax) - run: &#34;${BASSTLER_PYTHON}&#34; -m basstler.playbook.session_start&#39;</h3>
+<ul><li>The install writes its call into the playbook, which can no longer be read.</li></ul>
+</section>
+<section class="group">
+<h3>Before the change it stops before its own check: KeyError: &#39;run-shards&#39;</h3>
+<ul><li>Any one of these runs a Python&#39;s shards, so a push, a pull request ready for review and a requirement that could not be compared all run both.</li></ul>
+</section>
+</details><h2>Changed functions none of these tests ran</h2>
+<ul><li>.github/actions_budget.py: <code>actions_budget</code></li><li>packages/core/src/basstler/playbook/hook_step.py: <code>HookStep.group</code>, <code>HookStepSource.steps_in_group</code></li><li>packages/core/src/basstler/playbook/session_start.py: <code>start_session</code></li><li>packages/rules/src/basstler/code_rules/package_boundaries.py: <code>PackageBoundaryChecker.violations</code>, <code>PackageBoundaryChecker.module_of_file</code></li></ul>
+<p class="small">Before is <code>bb37a1887</code>, after is <code>78d9d2f9b</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

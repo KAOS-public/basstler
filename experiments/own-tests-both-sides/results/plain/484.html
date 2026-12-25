@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #484: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #484: its own tests, before and after</h1>
+<p>The 13 test functions this change adds or edits were run on the code before it and after it. <b>0</b> came out differently, <b>13</b> need something that is new.</p>
+<h2>New: cannot run on the code before</h2>
+<p class="small">What these 13 tests need and the code before does not have:</p>
+<details class="new"><summary><code>basstler.review_criteria.catalogue.Criterion</code> <span class="small">5 tests</span></summary>
+<ul><li>A refinement that does not retire its parent adds to it.<pre>CriterionCatalogue((parent, sharper)).effective_entries()
+is (Criterion(name=&#39;parent&#39;, evidence=(CommentLink(web_url=&#39;https://github.com/example-upstream/example-repo/pull/1#discussion_r1&#39;, repository=Repository(owner=&#39;example-upstream&#39;, name=&#39;example-repo&#39;)),), confirmed_at=datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), parent_name=None, retires_parent=False, question=&#39;Does it …</pre></li><li>A criterion is changed only by a refinement that retires it.<pre>CriterionCatalogue((retired, replacement, untouched)).effective_entries()
+is (Criterion(name=&#39;replacement&#39;, evidence=(CommentLink(web_url=&#39;https://github.com/example-upstream/example-repo/pull/1#discussion_r1&#39;, repository=Repository(owner=&#39;example-upstream&#39;, name=&#39;example-repo&#39;)),), confirmed_at=datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), parent_name=&#39;retired&#39;, retires_paren …</pre></li><li>Every criterion cites at least one comment.<pre>refusals(raised)
+is {(&#39;too_short&#39;, &#39;evidence&#39;)}</pre></li><li>Every entry has a name to be refined by.<pre>refusals(raised)
+is {(&#39;string_too_short&#39;, &#39;name&#39;)}</pre></li><li>A misspelled refinement never reads as an entry of its own.<pre>refusals(raised)
+is {(&#39;unexpected_keyword_argument&#39;, &#39;refine&#39;)}</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.review_criteria.catalogue.CriterionCatalogue</code> <span class="small">2 tests</span></summary>
+<ul><li>Every refinement names one entry of the catalogue, none leads back to itself, and no entry is retired twice; a cycle is named before any other contradiction of its entry.</li><li>A repository none of whose criteria the owner confirmed has none.<pre>CriterionCatalogue.read_from(branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM])))
+is CriterionCatalogue(entries=())</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.review_comments.notes.PrivateCommentGuard</code> <span class="small">2 tests</span></summary>
+<ul><li>Evidence reaches notes no less private than the comment.<pre>This holds: CriterionCatalogue((criterion(&#39;private&#39;),)).ensure_evidence_may_be_kept(guard) is None</pre></li><li>A criterion citing a private repository&#39;s comment is refused in public notes.</li></ul>
+</details>
+<details class="new"><summary><code>basstler.review_criteria.locations.ReviewCriterionLocation</code> <span class="small">2 tests</span></summary>
+<ul><li>The criteria file on the notes branch reads as its entries, in their order.<pre>[entry.name for entry in catalogue.entries]
+is [&#39;a-question&#39;, &#39;a-sharper-question&#39;]</pre></li><li>Criteria the clone has not fetched are never read as none.</li></ul>
+</details>
+<details class="new"><summary><code>basstler.review_criteria.evidence.CommentLink</code> <span class="small">1 test</span></summary>
+<ul><li>A link to a comment on a pull request or an issue reads as that repository&#39;s.<pre>CommentLink.from_url(url)
+is CommentLink(web_url=&#39;https://github.com/example-upstream/example-repo/pull/1#discussion_r10&#39;, repository=Repository(owner=&#39;example-upstream&#39;, name=&#39;example-repo&#39;))</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.review_criteria.exceptions.MalformedCommentLinkError</code> <span class="small">1 test</span></summary>
+<ul><li>Only a link to a comment on an issue or pull request counts as evidence.</li></ul>
+</details>
+<h2>Changed functions none of these tests ran</h2>
+<ul><li>packages/notes/src/basstler/review_comments/notes.py: <code>ReviewCommentNotes.for_access</code></li></ul>
+<p class="small">Before is <code>135602a6c</code>, after is <code>8e762b27d</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #478: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #478: its own tests, before and after</h1>
+<p>The 10 test functions this change adds or edits were run on the code before it and after it. <b>1</b> came out differently, <b>9</b> need something that is new.</p>
+<h2>Comes out differently</h2>
+<article>
+<h3>A staged module holding a pattern written as text fails the check run with no paths.</h3>
+
+<p class="small">The value of <code>check()</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&lt;CodeRulesExitCode.SUCCESS: 0&gt;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&lt;CodeRulesExitCode.CHANGES_NEEDED: 1&gt;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files</code><br>Its check: <code>check() == CodeRulesExitCode.CHANGES_NEEDED</code></p></details>
+</article>
+<h2>New: cannot run on the code before</h2>
+<p class="small">What these 9 tests need and the code before does not have:</p>
+<details class="new"><summary><code>basstler.code_rules.checker.CheckerSuite</code> <span class="small">9 tests</span></summary>
+<ul><li>Every bash the package, its scripts and its suite start is the one :class:`basstler.bash.Bash` locates, so the suite passes on Windows too.<pre>[violation.render() for violation in violations]
+is []</pre></li><li>The committed overlong module docstring is left alone; the overlong attribute docstring the staged change appends is reported.<pre>[violation.first_line &gt; committed_lines for violation in violations]
+is [True]</pre></li><li>Moving the module keeps its committed overlong docstring out of the check.<pre>violations
+is []</pre></li><li>A Python file goes to the checker reading Python sources, a pyproject.toml to the one reading distribution metadata.<pre>given
+is {EveryFileReportingChecker(): [PosixPath(&#39;&lt;project&gt;/test_support/basstler_testing/dataset/prose-length/overlong-module-docstring.py&#39;)], EveryMetadataReportingChecker(): [PosixPath(&#39;&lt;project&gt;/test_support/basstler_testing/dataset/downstream-requirements/packages/pinned/pyproject.toml&#39;)]}</pre></li><li>No basstler distribution requires a distribution that requires basstler.<pre>[violation.render() for violation in violations]
+is []</pre></li><li>Every issue and comment the package posts is a write built from a post.<pre>[violation.render() for violation in violations]
+is []</pre></li><li>Every test that moves the home directory patches :meth:`pathlib.Path.home`, so it moves on Windows too.<pre>[violation.render() for violation in violations]
+is []</pre></li><li>Every text the package, its scripts and its suite read or write is UTF-8, so the suite passes on Windows too.<pre>[violation.render() for violation in violations]
+is []</pre></li><li>Every directory the package, its scripts and its suite remove goes through :class:`basstler.directory_tree.DirectoryTree`, so the suite passes on Windows too.<pre>[violation.render() for violation in violations]
+is []</pre></li></ul>
+</details>
+<p class="small">Before is <code>cce2503a9</code>, after is <code>aaf0562c1</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

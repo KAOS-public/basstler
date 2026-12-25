@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #438: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #438: its own tests, before and after</h1>
+<p>The 37 test functions this change adds or edits were run on the code before it and after it. <b>0</b> came out differently, <b>36</b> need something that is new.</p>
+<h2>New: cannot run on the code before</h2>
+<p class="small">What these 36 tests need and the code before does not have:</p>
+<details class="new"><summary><code>basstler.plan.model.HandoverRecord</code> <span class="small">24 tests</span></summary>
+<ul><li>An offer naming no receiver is taken to be for the owner of the repository it is opened on.<pre>offer.handover_record(offered)
+is HandoverRecord(receiver_login=&#39;named-receiver&#39;, pull_request_url=HttpUrl(&#39;https://github.com/receiver/repo/pull/31&#39;))</pre></li><li>Each plan handed over records the receiver and the pull request on the sender&#39;s notes branch, and reads back as it was handed over.<pre>PlanHandover.from_notes_branch(project_root=exporting_repository.project_root, plan_identifiers=list(HandedOverPlan))
+is PlanHandover(plans=(HandoverPlan(manifest=PlanManifest(content={&#39;schema_version&#39;: 1, &#39;id&#39;: &#39;upstream-work&#39;, &#39;title&#39;: &#39;Upstream work&#39;, &#39;description&#39;: &#39;The layers other work builds on.&#39;, &#39;default_repository&#39;: &#39;owner/repo&#39;, &#39;tracking_issue&#39;: 7, &#39;waves&#39;: [{&#39;id&#39;: &#39;wave-1&#39;, &#39;name&#39;: &#39;W …</pre></li><li>An export is handed over without a pull request.<pre>saved_handover_records(exporting_repository, tmp_path / &#39;notes&#39;)
+is {&lt;HandedOverPlan.UPSTREAM: &#39;upstream-work&#39;&gt;: {&#39;receiver_login&#39;: &#39;receiver&#39;}, &lt;HandedOverPlan.DOWNSTREAM: &#39;downstream-work&#39;&gt;: {&#39;receiver_login&#39;: &#39;receiver&#39;}}</pre></li><li>Its card, shown only on asking, still says how far it got.<pre>CountedItem.from_plan(plan)
+is [CountedItem(status=&lt;ItemStatus.NOT_STARTED: &#39;not started&#39;&gt;, reached_stages=[], listing_url=None, number=None), CountedItem(status=&lt;ItemStatus.DEFERRED: &#39;deferred&#39;&gt;, reached_stages=[], listing_url=None, number=None)]</pre></li><li>The items of a plan set aside are not worked on for now.<pre>(repository.plans_worked_on, repository.done, repository.total)
+is ([PlanSummary(counted_items=[CountedItem(status=&lt;ItemStatus.DONE: &#39;done&#39;&gt;, reached_stages=[&lt;ProgressStage.DONE: &#39;done&#39;&gt;], listing_url=None, number=None), CountedItem(status=&lt;ItemStatus.IN_PROGRESS: &#39;in progress&#39;&gt;, reached_stages=[], listing_url=None, number=None), CountedItem(status=&lt;ItemStatus.IN_PROGRESS: &#39;in progress&#39;&gt;, reached_ …</pre></li><li>The plan&#39;s card is rendered hidden, and a checkbox shows it again.<pre>This holds: f&#39;type=&#34;checkbox&#34; {SetAsidePlanAttribute.TOGGLE}&#39; in html</pre></li><li>The receiver works the plan&#39;s items, so its sender&#39;s page offers none of them.<pre>(card.action, card.pending_start_action)
+is (None, None)</pre></li><li>Nor does the page offer to start an item once its draft dependency moves on.<pre>This holds: renderer.render().cards_by_identifier[&#39;b&#39;].pending_start_action is None</pre></li><li>A deferred item, and every item of a plan handed over, is set aside; the rest are not.<pre>[cards[identifier].set_aside for identifier in &#39;ab&#39;]
+is [Deferral(), None]</pre></li><li>The page stays, saying who continues the plan and where it was offered.<pre>This holds: f&#39;&lt;p class=&#34;meta-line&#34;&gt;&lt;a href=&#34;{record.url}&#34;&gt;{record.label}&lt;/a&gt;&lt;/p&gt;&#39; in output</pre></li><li>A plan exported, or handed over by hand, has no pull request to link.<pre>This holds: f&#39;&lt;p class=&#34;meta-line&#34;&gt;{record.label}&lt;/p&gt;&#39; in output</pre></li><li>Its masthead names no reason the plan is set aside.<pre>[f&#39;&lt;p class=&#34;meta-line&#34;&gt;{set_aside.label}&#39; in output for set_aside in [HandoverRecord(receiver_login=&#39;receiver&#39;), Deferral()]]
+is [False, False]</pre></li><li>The receiver starts the plan&#39;s items, so its sender&#39;s page lists none.<pre>renderer.render().overview.ready_to_start
+is []</pre></li><li>The record marks the sender&#39;s copy alone, so the receiver&#39;s copy stays theirs to rank.<pre>recorded.without_handover_record()
+is HandoverPlan(manifest=PlanManifest(content={&#39;schema_version&#39;: 1, &#39;id&#39;: &#39;upstream-work&#39;, &#39;title&#39;: &#39;Upstream work&#39;, &#39;description&#39;: &#39;The layers other work builds on.&#39;, &#39;default_repository&#39;: &#39;owner/repo&#39;, &#39;tracking_issue&#39;: 7, &#39;waves&#39;: [{&#39;id&#39;: &#39;wave-1&#39;, &#39;name&#39;: &#39;Wave 1&#39;}], &#39;tracks&#39;: [{&#39;id&#39;: &#39;track-1&#39;, &#39;name&#39;: &#39;Track 1&#39;, &#39;wave&#39;: &#39;wave-1&#39;}], &#39;items&#39;: [{&#39;id&#39;: &#39;base-la …</pre></li><li>The record is read as written, and marks the plan handed over.<pre>(plan.handover_record, plan.set_aside)
+is (HandoverRecord(receiver_login=&#39;receiver&#39;, pull_request_url=HttpUrl(&#39;https://github.com/receiver/repo/pull/31&#39;)), HandoverRecord(receiver_login=&#39;receiver&#39;, pull_request_url=HttpUrl(&#39;https://github.com/receiver/repo/pull/31&#39;)))</pre></li><li>A plan exported, or handed over by hand, records no pull request.<pre>plan.handover_record
+is HandoverRecord(receiver_login=&#39;receiver&#39;, pull_request_url=None)</pre></li><li>A deferred item of a plan handed over is the receiver&#39;s too.<pre>[plan.set_aside_of(item) for item in plan.items]
+is [HandoverRecord(receiver_login=&#39;receiver&#39;, pull_request_url=None), HandoverRecord(receiver_login=&#39;receiver&#39;, pull_request_url=None)]</pre></li><li>A receiver&#39;s login with the handover pull request&#39;s address passes.</li><li>The plan depending on the fixture&#39;s other plan was handed over, so its receiver waits, not its owner.<pre>dependents.count_committed_items_waiting_on(other_plan.plan, depended_on)
+is 0</pre></li><li>Someone else continues the plan, so none of its items is the owner&#39;s to start.<pre>StartableItemSource().tasks_in(work)
+is []</pre></li><li>Its pull requests are the receiver&#39;s, at whatever stage.<pre>stage_source().waiting_work_in(work)
+is []</pre></li><li>Only the handed-over plan is left out of the repository&#39;s work.<pre>StartableItemSource().tasks_in(work)
+is [StartableItemTask(repository=Repository(owner=&#39;owner&#39;, name=&#39;repo&#39;), leverage=0, plan=Plan(title=&#39;Test Plan&#39;, experiment_questions=[], id=&#39;test-plan&#39;, description=&#39;A plan.&#39;, default_repository=&#39;owner/repo&#39;, waves=[Wave(id=&#39;wave-1&#39;, name=&#39;Wave 1&#39;, description=None)], tracks=[Track(id=&#39;track-1&#39;, name=&#39;Track 1&#39;, wave=&#39;wave-1&#39;, description=None)], items=[Item(t …</pre></li><li>The receiver finishes the work it depends on, so it is reported, never queued.<pre>StartableItemSource().waiting_work_in(work)
+is [WaitingWork(repository=Repository(owner=&#39;owner&#39;, name=&#39;repo&#39;), title=&#39;B&#39;, page_url=&#39;https://github.com/receiver/repo/pull/31&#39;, reason=&lt;WaitingReason.HANDED_OVER: &#39;waits on work handed over to someone else&#39;&gt;)]</pre></li><li>Once the work handed over is recorded done, its dependent is the owner&#39;s to start.<pre>StartableItemSource().waiting_work_in(work)
+is []</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.plan.model.Deferral</code> <span class="small">5 tests</span></summary>
+<ul><li>Both are set aside, so the index counts neither and hides both.<pre>(len(repository.plans_worked_on), len(repository.set_aside_plans))
+is (1, 1)</pre></li><li>A plan whose every item is deferred is set aside as a whole.<pre>This holds: f&#39;&lt;p class=&#34;meta-line&#34;&gt;{Deferral().label}&lt;/p&gt;&#39; in output</pre></li><li>A plan whose every item is deferred is set aside as a whole.<pre>plan.set_aside
+is Deferral()</pre></li><li>A plan worked on sets aside only what its owner put off.<pre>[plan.set_aside_of(item) for item in plan.items]
+is [None, Deferral()]</pre></li><li>Each kind of set-aside names itself, and links the decision where one is recorded.<pre>(set_aside.label, set_aside.url)
+is (&#39;Deferred&#39;, None)</pre></li></ul>
+</details>
+<details class="new"><summary><code>ManifestKey.HANDED_OVER</code> <span class="small">2 tests</span></summary>
+<ul><li>An export may be no handover, so it leaves the plans in the ranking unless told whom it is for.<pre>saved_handover_records(exporting_repository, tmp_path / &#39;notes&#39;)
+is {&lt;HandedOverPlan.UPSTREAM: &#39;upstream-work&#39;&gt;: None, &lt;HandedOverPlan.DOWNSTREAM: &#39;downstream-work&#39;&gt;: None}</pre></li><li>The validator reports it; a reader that skips validation reads the plan as kept.<pre>This holds: plan.handover_record is None</pre></li></ul>
+</details>
+<details class="new"><summary><code>Plan.items_worked_on</code> <span class="small">1 test</span></summary>
+<ul><li>A deferred item is not done for now, so it is neither done nor still to do.<pre>CountedItem.from_plan(plan)
+is [CountedItem(status=&lt;ItemStatus.NOT_STARTED: &#39;not started&#39;&gt;, reached_stages=[], listing_url=None, number=None)]</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.plan_site.hub_page.SetAsidePlanAttribute</code> <span class="small">1 test</span></summary>
+<ul><li>There is nothing to show, so nothing offers to.<pre>This holds: SetAsidePlanAttribute.TOGGLE not in html</pre></li></ul>
+</details>
+<details class="new"><summary><code>ItemCard.set_aside_css_class</code> <span class="small">1 test</span></summary>
+<ul><li>A deferred item&#39;s card is dimmed; a not-started one&#39;s is not.<pre>This holds: (f&#39;class=&#34;item {Item.status_css_class(status)} {ItemCard.set_aside_css_class}&#34;&#39; in output) is set_aside</pre></li></ul>
+</details>
+<details><summary>2 more</summary><details class="new"><summary><code>Plan.handover_record</code> <span class="small">1 test</span></summary>
+<ul><li>A plan without handed_over is its owner&#39;s.<pre>(plan.handover_record, plan.set_aside)
+is (None, None)</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.plan.exceptions.MalformedHandoverRecord</code> <span class="small">1 test</span></summary>
+<ul><li>Each shape the record does not have is one problem naming what was written.<pre>error.value.problems
+is [MalformedHandoverRecord(print_stack_trace=True, raised_from=None, raised_while_handling=None, value=&#39;receiver&#39;)]</pre></li></ul>
+</details>
+</details><h2>The rest</h2>
+<details><summary>1 with no difference seen: they pass on both sides</summary><ul><li>The owner deferred the work it depends on, so nobody else is waited on.</li></ul></details><h2>Changed functions none of these tests ran</h2>
+<ul><li>packages/hub/src/basstler/plan_site/__main__.py: <code>RepositorySite.publish</code></li><li>packages/plan/src/basstler/plan/dependencies.py: <code>Dependency.set_aside</code>, <code>PlanDependency.set_aside</code>, <code>DependencyWithoutTarget.set_aside</code></li><li>packages/plan/src/basstler/plan/handover_command.py: <code>offer_plans</code></li><li>packages/recommender/src/basstler/recommender/task_source.py: <code>PullRequestStageSource.stage_due_on</code></li></ul>
+<p class="small">Before is <code>6d9d496a2</code>, after is <code>93d10b2ac</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

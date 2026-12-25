@@ -1,0 +1,121 @@
+{
+ "title": "Pull request #686",
+ "base": "3ffbf836b2a2c034a20e1197b8cbea6cc5ab8592",
+ "head": "8ca1e6ce5961542705554a2a92333e2178f418ca",
+ "install_seconds": 7.8,
+ "run_seconds": 3.3,
+ "tests": [
+  {
+   "label": "New",
+   "test": "packages/github/tests/github/test_release_label_check.py::test_the_part_a_description_declares",
+   "words": "Each description is listed beside the part it declares, if any.",
+   "case": "**Release:** minor: a new command.-minor",
+   "cases": 14,
+   "cases_alike": 14,
+   "reason": "basstler.github.release_label_check.DescribedPullRequest",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "declaration and declaration.version_part\nis <VersionPart.MINOR: 'minor'>"
+  },
+  {
+   "label": "New",
+   "test": "packages/github/tests/github/test_release_label_check.py::test_a_declaration_quotes_the_line_it_stands_on",
+   "words": "The line is quoted whole, without the lines around it.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.github.release_label_check.DescribedPullRequest",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "described.declaration\nis ReleaseDeclaration(version_part=<VersionPart.MINOR: 'minor'>, line='**Release:** minor: a new command.')"
+  },
+  {
+   "label": "New",
+   "test": "packages/github/tests/github/test_release_label_check.py::test_a_correct_label_passes_whatever_else_the_description_says",
+   "words": "Only the label for the highest part declared outside code passes.",
+   "case": "minor-beside-no-label-lines-minor",
+   "cases": 5,
+   "cases_alike": 5,
+   "reason": "basstler.github.release_label_check.DescribedPullRequest",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "passing\nis [<VersionPart.MINOR: 'minor'>]"
+  },
+  {
+   "label": "New",
+   "test": "packages/github/tests/github/test_release_label_check.py::test_a_description_declaring_nothing_passes_with_any_label",
+   "words": "A description that declares no release is no mismatch.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.github.release_label_check.DescribedPullRequest",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "This holds: described.mismatch is None"
+  },
+  {
+   "label": "New",
+   "test": "packages/github/tests/github/test_release_label_check.py::test_a_mismatch_names_the_label_and_the_declaration",
+   "words": "A mismatch carries the label's part and the declaration, and its text names both.",
+   "case": "label missing",
+   "cases": 3,
+   "cases_alike": 3,
+   "reason": "basstler.github.release_label_check.DescribedPullRequest",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "This holds: body in str(mismatch)"
+  },
+  {
+   "label": "New",
+   "test": "packages/github/tests/github/test_release_label_check.py::test_the_command_ends_with_the_mismatch_and_writes_nothing",
+   "words": "The command exits with the mismatch's text, and sets no label.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.github.release_label_check",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "client.writes\nis []"
+  },
+  {
+   "label": "New",
+   "test": "packages/github/tests/github/test_release_label_check.py::test_the_command_succeeds_when_the_label_agrees",
+   "words": "The command returns without a failure.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.github.release_label_check",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "This holds: release_label_check.check(data['number'], repository=REPOSITORY) is None"
+  },
+  {
+   "label": "New",
+   "test": "packages/github/tests/github/test_release_label_check.py::test_the_workflow_checks_every_description_and_head_commit_without_a_condition",
+   "words": "A job a condition skips counts as passed, so the check has none.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "the file release-label.yml",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "job.condition\nis ''"
+  }
+ ],
+ "values": [],
+ "values_not_known": {},
+ "changed_functions": 6,
+ "functions_not_called": {
+  "packages/core/src/basstler/markdown_code_block.py": [
+   "CodeBlockLanguage.fence"
+  ]
+ }
+}

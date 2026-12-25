@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #671: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #671: its own tests, before and after</h1>
+<p>The 81 test functions this change adds or edits were run on the code before it and after it. <b>8</b> came out differently, <b>41</b> need something that is new.</p>
+<h2>Comes out differently</h2>
+<article>
+<h3>An environment&#39;s interpreter is such a link, to a program other projects run.</h3>
+
+<p class="small">The value of <code>mode_of(interpreter)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>448</pre></dd>
+<dt>After</dt><dd class="after"><pre>493</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/core/tests/test_directory_tree.py::test_a_link_out_of_the_tree_is_removed_without_touching_what_it_names</code><br>Its check: <code>mode_of(interpreter) == FileMode.EXECUTABLE</code></p></details>
+</article>
+<article>
+<h3>An installer may link an environment&#39;s files to those in its cache.</h3>
+
+<p class="small">The value of <code>mode_of(cached)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>448</pre></dd>
+<dt>After</dt><dd class="after"><pre>493</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/core/tests/test_directory_tree.py::test_a_file_that_has_another_name_outside_the_tree_keeps_its_mode</code><br>Its check: <code>mode_of(cached) == FileMode.EXECUTABLE</code></p></details>
+</article>
+<article>
+<h3>A tree that cannot be removed for the directory it is in is refused, not forced.</h3>
+
+<p class="small">The value of <code>mode_when_removed</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[448]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[365]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/core/tests/test_directory_tree.py::test_the_directory_holding_the_tree_keeps_its_mode</code><br>Its check: <code>mode_when_removed == [FileMode.READ_ONLY_DIRECTORY]</code></p></details>
+</article>
+<article>
+<h3>Lines between two changes are not counted as changed, and lines are counted in the file itself, not in the text a person has git show for it.</h3>
+<p class="small">Case <code>diff.interHunkContext-5</code>, one of 2 like this out of 2</p>
+<p class="small">The value of <code>StagedLines(git=git).lines_by_file</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>{PosixPath(&#39;&lt;temporary&gt;/test_only_the_changed_lines_ar0/counted.py&#39;): {1, 2, 3}}</pre></dd>
+<dt>After</dt><dd class="after"><pre>{PosixPath(&#39;&lt;temporary&gt;/test_only_the_changed_lines_ar0/counted.py&#39;): {1, 3}}</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/rules/tests/code_rules/test_checker.py::test_only_the_changed_lines_are_read_however_git_shows_a_diff</code><br>Its check: <code>StagedLines(git=git).lines_by_file == {path.resolve(): {1, 3}}</code></p></details>
+</article>
+<article>
+<h3>Something else may remove the same tree at the same time.</h3>
+
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>DirectoryTree.handle_refusal in packages/core/src/basstler/directory_tree.py</code><br><pre>FileNotFoundError</pre></dd>
+<dt>After</dt><dd class="after"><pre>removals
+is []</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/core/tests/test_directory_tree.py::test_an_entry_already_gone_is_no_error</code></p></details>
+</article>
+<details><summary>3 more</summary><article>
+<h3>A fetch another session of the clone overtakes still brings the latest notes.</h3>
+
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>PersonalNotesBranch.fetch in packages/notes/src/basstler/personal_notes/branch.py</code><br><pre>NotesBranchMissingError: branch &#39;claude/personal-notes&#39; doesn&#39;t exist yet (tried: notes)</pre></dd>
+<dt>After</dt><dd class="after"><pre>branch.git.read_file_at(commit=FetchedBranchReference.PERSONAL_NOTES, path=str(NOTES_FILE))
+is &#39;second&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/notes/tests/personal_notes/test_branch.py::test_notes_are_fetched_while_another_session_fetches_them</code></p></details>
+</article>
+<article>
+<h3>A pull request whose fork was deleted is not taken for it.</h3>
+
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>ValidatedJSONModel.from_json in packages/core/src/basstler/json_model.py</code><br><pre>ValidationError: 1 validation error for RestPullRequestSummary</pre></dd>
+<dt>After</dt><dd class="after"><pre>len(sent_of(client, NewPullRequest))
+is 1</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/review-triage/tests/review_triage/test_viewed_setup.py::test_a_pull_request_whose_fork_was_deleted_is_not_taken_for_it</code></p></details>
+</article>
+<article>
+<h3>GitHub names no repository for the head of a pull request whose fork was deleted.</h3>
+
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>ValidatedJSONModel.from_json in packages/core/src/basstler/json_model.py</code><br><pre>ValidationError: 1 validation error for RestPullRequestSummary</pre></dd>
+<dt>After</dt><dd class="after"><pre>([pull_request.head.name for pull_request in stack.pull_requests], list(stack.other_repository_pull_requests))
+is ([&#39;engine&#39;], [])</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/stack/tests/pull_request_stack/test_reader.py::test_a_pull_request_whose_repository_was_deleted_is_left_out</code></p></details>
+</article>
+</details><h2>New: cannot run on the code before</h2>
+<p class="small">What these 41 tests need and the code before does not have:</p>
+<details class="new"><summary><code>ShellConfigurationFunction.PACKAGE_DECLARATIONS_DIGEST</code> <span class="small">23 tests</span></summary>
+<ul><li>The session waits for a hook; what a user runs may download for as long as it takes.<pre>result.stdout.splitlines()
+is [&#39;  git network limit: 0:00:10&#39;]</pre></li><li>An entry point the clone declares since the install is installed without a session start, once, and the hook after that has nothing to say.<pre>pulled_clone.install_count
+is 1</pre></li><li>Neither hook waits for the install the other one asks for.<pre>pulled_clone.install_count
+is 1</pre></li><li>The process holding the lock never ends, so a hook that waited would give up.<pre>pulled_clone.install_count
+is 0</pre></li><li>A file where the locks are kept refuses the lock as a read-only directory does, for whichever user runs the test.<pre>pulled_clone.install_count
+is 0</pre></li><li>Each hook runs the package as it is installed; the one after the failure says why.<pre>pulled_clone.install_count
+is 1</pre></li><li>A directory where the failure is recorded refuses the record as a read-only environment does; each hook would otherwise start the same install.<pre>pulled_clone.install_count
+is 0</pre></li><li>An install that broke halfway leaves a clone&#39;s own source importable, but not what it imports; the uv stub then puts the module right.<pre>pulled_clone.install_count
+is 2</pre></li><li>Another pull may have repaired what the install failed for.<pre>This holds: time.monotonic() &lt; deadline</pre></li><li>A process writes a file as it ends, and the uv stub copies what the file holds while it installs: nothing, had it not waited.<pre>TextFile(path=seen_during_the_install).read()
+is &#39;ended&#39;</pre></li><li>A failure is left to the next session start, not kept for good.<pre>pulled_clone.run_hook().stderr
+is &#39;&#39;</pre></li><li>A project whose notes cannot be reached installs nothing at session start, so its hooks alone recover once the network is back.<pre>This holds: not pulled_clone.failure_record.exists()</pre></li><li>Running the command the failure names installs the package without the hooks&#39; help.<pre>pulled_clone.install_count
+is 1</pre></li><li>The uv stub changes the clone&#39;s declarations while it installs, as a pull does.<pre>This holds: pulled_clone.environment_directory in result.stderr</pre></li><li>A plugin older than the record installs an older commit&#39;s declarations, and the clone then returns to the commit the record names.<pre>This holds: time.monotonic() &lt; deadline</pre></li><li>Outside a clone only another plugin declares something else, which the plugin&#39;s own digest shows, so no record of the declarations is asked for.<pre>This holds: not call_log.exists()</pre></li><li>A new one is being taken just now; an old one is what a full disk leaves.<pre>len(TextFile(path=call_log).read().splitlines())
+is 0</pre></li><li>The number of the process that took it may be another program&#39;s by now.<pre>This holds: time.monotonic() &lt; deadline</pre></li><li>A full disk still makes the lock&#39;s directory, but writes no process number.<pre>This holds: not install_lock(entry_point_repository).exists()</pre></li><li>Each start-up costs every hook a few tenths of a second, so a new one fails here rather than slowing them unnoticed.<pre>len(runs)
+is 2</pre></li><li>The uv stub ends its error with a hint, as uv does.<pre>This holds: f&#39;error: stub uv refused to install {source} Caused by: stub uv was told to fail - run: &#39; in result.stderr</pre></li><li>A file where the locks are kept refuses the lock as a read-only directory does.<pre>This holds: lock in summary_value(result.stdout, SummaryLine.DEPENDENCIES)</pre></li><li>So one slow download does not cost the other steps their rows.<pre>This holds: SummaryRow(summary_label=check.summary_label, line=str(NETWORK_TIMEOUT)).rendered in result.stdout.splitlines()</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.setup.package_environment.PackageEnvironment</code> <span class="small">16 tests</span></summary>
+<ul><li>Its record is all that ties it to the project.<pre>This holds: environment.is_abandoned()</pre></li><li>A git older than 2.31 echoes the option asking it for an absolute path, so such a record says nothing about whether the project is gone.<pre>This holds: not environment.is_abandoned()</pre></li><li>The record holds the bytes of the path.<pre>This holds: environment.is_abandoned()</pre></li><li>One created before environments recorded their project may still be used.<pre>This holds: not environment.is_abandoned()</pre></li><li>Its record cannot be read, so it says nothing of its project.<pre>This holds: not is_abandoned</pre></li><li>Whether it is still there cannot be seen.<pre>This holds: not is_abandoned</pre></li><li>A session exported an environment whose project has since gone; it still runs it.<pre>This holds: not environment.is_abandoned()</pre></li><li>Whatever the session names as its own, the one this code runs in is in use.<pre>This holds: not environment.is_abandoned()</pre></li><li>The home directory may be reached through a link.<pre>This holds: not environment.is_abandoned()</pre></li><li>Nothing of it is left behind.<pre>This holds: not environment.install_lock.directory.exists()</pre></li><li>Its project may have come back since it was looked at.<pre>This holds: not environment.install_lock.directory.exists()</pre></li><li>The process is the one bash knows, whose ids are its own on Windows.<pre>This holds: environment.install_lock.holder_record.is_file()</pre></li><li>The lock goes with the environment.<pre>This holds: not environment.install_lock.directory.exists()</pre></li><li>A second attempt to take the lock is refused until the environment is gone.<pre>taken_meanwhile
+is [False]</pre></li><li>A file in the lock&#39;s place stands in for a directory that cannot be written to.<pre>This holds: environment.directory.is_dir()</pre></li><li>What it names was never one of basstler&#39;s environments.<pre>This holds: outside.is_dir()</pre></li></ul>
+</details>
+<details class="new"><summary><code>the argument leave_refused_entries of DirectoryTree.__init__()</code> <span class="small">1 test</span></summary>
+<ul><li>With :attr:`DirectoryTree.leave_refused_entries`, a permission error stands for a file a program has open, which making it writable would not cure.<pre>entry.stat().st_mode
+is 33133</pre></li></ul>
+</details>
+<details class="new"><summary><code>GitVariable.TRACE_PACKETS</code> <span class="small">1 test</span></summary>
+<ul><li>The variables the traffic is watched through win over the caller&#39;s own.<pre>This holds: result.succeeded</pre></li></ul>
+</details>
+<h2>The rest</h2>
+<details><summary>32 not known, with the reason</summary><section class="group">
+<h3>Two runs on the code after the change disagree.</h3>
+<ul><li>The fetch takes longer than the timeout, and its output is git&#39;s own. <span class="small">(ssh)</span></li><li>Whether it never answered or stopped in the middle of its answer. <span class="small">(100000-ssh)</span></li><li>A list of references is no pack, so only the packets show that it is coming.</li><li>However much the remote sends until then.</li><li>Elsewhere only a silent remote stops it. <span class="small">(True-total_limit0)</span></li><li>What git notes holds the repository&#39;s contents, and git itself finishes the fetch.</li><li>An untouched file is silence, however long ago the command started.</li><li>A young one may still be in use, and another program&#39;s directory is not ours.</li><li>Each wait is made, not only reported.</li><li>The upstream link is read from a description edited in the browser.</li><li>The prose of a description edited in the browser leaves out the sections.</li><li>A repository that can be read answers each of these for a number it has no issue at. <span class="small">(never opened)</span></li><li>Git then prints several tags on one line, also into a pipe.</li><li>Recording items done changes their statuses and nothing else in the file.</li><li>Another plan loses the entries naming what landed, each with the comments directly above it, and nothing else. <span class="small">(before.yaml-dependencies-released.yaml)</span></li><li>A save takes the landed items out, each with the comments directly above it and those indented under it, and counts them above the items.</li><li>A plan that lost items before has its count changed in place.</li><li>A plan without a count gets it above the items and the comments directly above them, however their key is written. <span class="small">(items-first)</span></li><li>A session start that finds items merged takes them out and changes nothing else.</li><li>Items merged in two plans at once, one waiting for the other, leave the waiting plan without its merged items and without the dependencies that landed.</li><li>Editing a list two items share would change both or neither, so the plan is written anew, and the reader is told which plan lost its comments.</li><li>A landed item in a list in brackets has no lines of its own to remove, and a plan whose keys open no line has none above its items to count them on. <span class="small">(items-in-brackets.yaml)</span></li><li>Each way of writing a value that an edit in place would break has the plan written anew, and the reader is told which plan lost its comments. <span class="small">(status-over-several-lines.yaml)</span></li><li>A flush item is added to an indented plan.</li><li>A flush edit of an item joins an indented plan.</li><li>An indented save follows a flush one.</li><li>An indented item is added to a flush plan.</li></ul>
+</section>
+<section class="group">
+<h3>The code before the change makes a call that does not fit what the test hands it: TypeError: open() missing required argument &#39;flags&#39; (pos 2)</h3>
+<ul><li>It is refused while it is opened, before anything in it was removed.</li><li>What refuses it is not its mode, so trying again would never end.</li></ul>
+</section>
+<section class="group">
+<h3>A child process failed before the change: `bash save-personal-notes.sh` ended with 1</h3>
+<ul><li>A save whose fetch another session of the clone overtakes still finds the branch.</li></ul>
+</section>
+<section class="group">
+<h3>Two runs on the code before the change disagree.</h3>
+<ul><li>A person&#39;s settings for the diffs they read neither hide a plan&#39;s change nor colour it. <span class="small">(diff.external-true)</span></li></ul>
+</section>
+<section class="group">
+<h3>Before the change it stops before its own check: GitHubRequestFailed: GET /repos/an-upstream-owner/a-project/pulls?state=open&amp;per_page=100 failed with 403 using the token the client was given: </h3>
+<ul><li>A fork is read also with a token that is not granted its upstream, which is reported. <span class="small">(403)</span></li></ul>
+</section>
+</details><h2>Changed functions none of these tests ran</h2>
+<ul><li>packages/git/src/basstler/git/remote_traffic.py: <code>RemoteTraffic.watched</code>, <code>RemoteTraffic.destination</code>, <code>RemoteTraffic.inherited_descriptors</code>, <code>FiledRemoteTraffic.destination</code></li><li>packages/hub/src/basstler/plan_site/build_start.py: <code>recorded_site</code></li><li>packages/notes/src/basstler/setup/package_environment.py: <code>PackageEnvironment.all_in</code></li></ul>
+<p class="small">Before is <code>d8c9334c3</code>, after is <code>9217be82a</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

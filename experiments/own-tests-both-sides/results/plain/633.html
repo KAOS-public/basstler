@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #633: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #633: its own tests, before and after</h1>
+<p>The 31 test functions this change adds or edits were run on the code before it and after it. <b>12</b> came out differently, <b>9</b> need something that is new.</p>
+<h2>Comes out differently</h2>
+<article>
+<h3>Asking again cannot help, so the mistake reaches the caller as what it is.</h3>
+
+<p class="small">The check <code>with pytest.raises(InvalidURL):</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>DID NOT RAISE InvalidURL</pre></dd>
+<dt>After</dt><dd class="after"><pre>does not happen</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/github/tests/github/test_client.py::test_a_path_no_request_can_carry_is_no_network_problem</code></p></details>
+</article>
+<article>
+<h3>GitHub finds a repository in any letter case, so lists and lookups do too.</h3>
+<p class="small">Case <code>AN-OWNER/A-REPOSITORY-True</code>, one of 2 like this out of 3</p>
+<p class="small">The value of <code>other == REPOSITORY</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>False</pre></dd>
+<dt>After</dt><dd class="after"><pre>True</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/github/tests/github/test_repository.py::test_a_repository_is_the_same_one_in_any_letter_case</code><br>Its check: <code>(other == REPOSITORY) is is_same</code></p></details>
+</article>
+<article>
+<h3>A repository listed in another letter case is not listed again.</h3>
+
+<p class="small">The check <code>not hub.register(repository=str(REGISTRY).upper())</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>not True
++  where True = &lt;bound method PlanHub.register of PlanHub(registry=&#39;owner/notes&#39;, repositories=[&#39;owner/notes&#39;, &#39;OWNER/NOTES&#39;], site_url=None, notes_branch=&#39;claude/personal-notes&#39;)&gt;(repository=&#39;OWNER/NOTES&#39;)
++    where &lt;bound method PlanHub.register of PlanHub(registry=&#39;owner/notes&#39;, repositories=[&#39;owner/notes&#39;, &#39;OWNER/NOTES&#39;], site_url=None, notes_branch=&#39;claude/personal-notes&#39;)&gt; = PlanHu …</pre></dd>
+<dt>After</dt><dd class="after"><pre>not False
++  where False = &lt;bound method PlanHub.register of PlanHub(registry=&#39;owner/notes&#39;, repositories=[&#39;owner/notes&#39;], site_url=None, notes_branch=&#39;claude/personal-notes&#39;)&gt;(repository=&#39;OWNER/NOTES&#39;)
++    where &lt;bound method PlanHub.register of PlanHub(registry=&#39;owner/notes&#39;, repositories=[&#39;owner/notes&#39;], site_url=None, notes_branch=&#39;claude/personal-notes&#39;)&gt; = PlanHub(registry=&#39;owner/notes&#39;, re …</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/hub/tests/plan_site/test_hub.py::test_register_finds_a_repository_listed_in_another_letter_case</code></p></details>
+</article>
+<article>
+<h3>Two spellings of one repository are one entry, as spelled first, and the reader is told both.</h3>
+
+<p class="small">The value of <code>PlanHub.from_yaml(text=text).repositories</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[&#39;owner/notes&#39;, &#39;OWNER/NOTES&#39;]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[&#39;owner/notes&#39;]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/hub/tests/plan_site/test_hub.py::test_a_repository_listed_in_two_spellings_is_read_once_and_both_are_named</code><br>Its check: <code>PlanHub.from_yaml(text=text).repositories == [str(REGISTRY)]</code></p></details>
+</article>
+<article>
+<h3>A repository named in another letter case gets the address of its published page.</h3>
+
+<p class="small">The value of <code>capsys.readouterr().out.strip()</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&#39;https://owner.github.io/site/owner/notes/&#39;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&#39;https://owner.github.io/site/OWNER/NOTES/&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_address_the_hub_file_spells</code><br>Its check: <code>capsys.readouterr().out.strip() == SITE.repository_url(repository=str(REGISTRY).upper())</code></p></details>
+</article>
+<details><summary>7 more</summary><article>
+<h3>The site publishes the pages under the spelling the hub file lists, whichever the clone&#39;s remote uses.</h3>
+
+<p class="small">The value of <code>report</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>StepReport(line=&#39;https://owner.github.io/site/ - this session: https://owner.github.io/site/a-fork-owner/a-fork/&#39;, details=())</pre></dd>
+<dt>After</dt><dd class="after"><pre>StepReport(line=&#39;https://owner.github.io/site/ - this session: https://owner.github.io/site/A-FORK-OWNER/A-FORK/&#39;, details=())</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/hub/tests/plan_site/test_session_page.py::test_the_row_spells_the_repository_as_the_hub_file_lists_it</code><br>Its check: <code>report == StepReport(line=SessionPageLine.REGISTERED.format(site=SITE.site_url, position=SITE.repository_url(repository=listed)))</code></p></details>
+</article>
+<article>
+<h3>A repository named in another letter case has the same branches.</h3>
+
+<p class="small">The value of <code>BranchPullRequests.from_pull_requests(pull_requests=PULL_REQUESTS, repository=Repository.parse(text=REPOSITORY.full_name.upper()))</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>BranchPullRequests(open_branches=frozenset(), finished_branches=frozenset())</pre></dd>
+<dt>After</dt><dd class="after"><pre>BranchPullRequests(open_branches=frozenset({&#39;reopened-work&#39;, &#39;open-work&#39;}), finished_branches=frozenset({&#39;merged-work&#39;}))</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/notes/tests/personal_notes/test_progress_notes.py::test_a_repository_named_in_another_letter_case_has_the_same_branches</code><br>Its check: <code>BranchPullRequests.from_pull_requests(pull_requests=PULL_REQUESTS, repository=Repository.parse(text=REPOSITORY.full_name.upper())) == branch_pull_requests()</code></p></details>
+</article>
+<article>
+<h3>The remote has only the longer name, so the item&#39;s branch is still to be published.</h3>
+
+<p class="small">The value of <code>{branch: checkout.branch_is_published(branch=branch, remote=RemoteName.ORIGIN) for branch in (published, &#39;topic&#39;)}</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>{&#39;someone/topic&#39;: True, &#39;topic&#39;: True}</pre></dd>
+<dt>After</dt><dd class="after"><pre>{&#39;someone/topic&#39;: True, &#39;topic&#39;: False}</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/plan/tests/plan/item_bootstrap/test_documents.py::test_a_branch_whose_name_ends_in_the_item_s_is_another</code><br>Its check: <code>{branch: checkout.branch_is_published(branch=branch, remote=RemoteName.ORIGIN) for branch in (published, &#39;topic&#39;)} == {published: True, &#39;topic&#39;: False}</code></p></details>
+</article>
+<article>
+<h3>The answer for a fork named in another letter case holds its pull requests, and finds them for a head GitHub names in its own spelling.</h3>
+
+<p class="small">The value of <code>answer.upstream_pull_requests.pull_request_for(head=head)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>None</pre></dd>
+<dt>After</dt><dd class="after"><pre>140</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py::test_a_fork_named_in_another_letter_case_finds_its_pull_requests</code><br>Its check: <code>answer.upstream_pull_requests.pull_request_for(head=head) == StackPullRequestNumber.UPSTREAM</code></p></details>
+</article>
+<article>
+<h3>It is opened for bytes by default, and its encoding is the fourth argument.</h3>
+
+<p class="small">The value of <code>snippet.reported_lines(checker=LocaleEncodingChecker())</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[21]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[14, 15, 16, 17, 18]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/rules/tests/code_rules/test_locale_encoding.py::test_a_compressed_file_is_text_only_where_its_mode_says_so</code><br>Its check: <code>snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines</code></p></details>
+</article>
+<article>
+<h3>A branch whose head is on the fork is not skipped, in whatever letter case the fork is named.</h3>
+<p class="small">Case <code>A-FORK-OWNER/A-FORK</code>, one of 1 like this out of 2</p>
+<p class="small">The value of <code>stack.branches[0].skipped_pull_request</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>SkippedPullRequest(pull_request=PullRequest(number=2, head=&lt;StackBranch.CHILD: &#39;a-child&#39;&gt;, base=&lt;StackBranch.LANDED_ELSEWHERE: &#39;landed-elsewhere&#39;&gt;, draft=False, head_repository=&#39;A-FORK-OWNER/A-FORK&#39;, labels=[], check_state=&lt;CombinedCheckState.NOT_REPORTED: &#39;not reported&#39;&gt;, upstream_pull_request=None, session=None, title=None, description=None, upstream_link=None), reason=&lt;SkipReason.HEAD_ON_ANOTHE …</pre></dd>
+<dt>After</dt><dd class="after"><pre>None</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/stack/tests/stack/test_landed_and_skipped.py::test_a_branch_whose_head_is_on_the_fork_is_not_skipped</code><br>Its check: <code>stack.branches[0].skipped_pull_request is None</code></p></details>
+</article>
+<article>
+<h3>GitHub names an account regardless of letter case, so the fork&#39;s owner may be given in another one than the account was created in.</h3>
+
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>PullRequestSource.resolve_pull_request_number in packages/reviews/src/basstler/upstream_reviews/readers.py</code><br><pre>UpstreamPullRequestNotFound: no pull request on example-upstream/example-repo has head &#39;EXAMPLE-FORK-OWNER:some-branch&#39;</pre></dd>
+<dt>After</dt><dd class="after"><pre>number
+is 513</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_branch_is_claimed_in_any_letter_case_of_the_fork_owner</code></p></details>
+</article>
+</details><h2>New: cannot run on the code before</h2>
+<p class="small">What these 9 tests need and the code before does not have:</p>
+<details class="new"><summary><code>basstler.affected_tests.BackgroundInstaller</code> <span class="small">6 tests</span></summary>
+<ul><li>Tests that never ran must never read as passed.<pre>calls.made
+is [(&lt;UvWord.PROGRAM: &#39;uv&#39;&gt;, &lt;UvWord.SYNC: &#39;sync&#39;&gt;, &#39;--resolution&#39;, &#39;lowest-direct&#39;, &lt;UvWord.PACKAGE: &#39;--package&#39;&gt;, &lt;Distribution.HUB: &#39;basstler-hub&#39;&gt;, &lt;UvWord.PYTHON: &#39;--python&#39;&gt;, &#39;3.12&#39;)]</pre></li><li>The page tests cannot run without their browser.<pre>calls.made
+is [(&lt;UvWord.PROGRAM: &#39;uv&#39;&gt;, &lt;UvWord.SYNC: &#39;sync&#39;&gt;, &#39;--resolution&#39;, &#39;lowest-direct&#39;, &lt;UvWord.PACKAGE: &#39;--package&#39;&gt;, &lt;Distribution.HUB: &#39;basstler-hub&#39;&gt;, &lt;UvWord.PYTHON: &#39;--python&#39;&gt;, &#39;3.12&#39;), (&#39;&lt;project&gt;/.venv/suites/basstler-hub/bin/python&#39;, &lt;PythonWord.MODULE: &#39;-m&#39;&gt;, &lt;PlaywrightWord.MODULE: &#39;playwright&#39;&gt;, &lt;PlaywrightWord.INSTALL: &#39;install&#39;&gt;, &lt;PlaywrightWord.BROWSER: &#39;chromium&#39;&gt;)]</pre></li><li>A shard then waits for the install of the first suite&#39;s environment alone.<pre>suite_run.failed_suites(suites=suite_run.suites)
+is FailedSuites(suite_directories=())</pre></li><li>Installing into an environment whose tests are running could change them.<pre>[words for words in calls.made if PytestWord.MODULE not in words]
+is [(&lt;UvWord.PROGRAM: &#39;uv&#39;&gt;, &lt;UvWord.SYNC: &#39;sync&#39;&gt;, &#39;--resolution&#39;, &#39;lowest-direct&#39;, &lt;UvWord.PACKAGE: &#39;--package&#39;&gt;, &lt;Distribution.META_PACKAGE: &#39;basstler&#39;&gt;, &lt;UvWord.PYTHON: &#39;--python&#39;&gt;, &#39;3.12&#39;)]</pre></li><li>A Windows console may encode none of a progress bar&#39;s characters.<pre>installation_by(SuiteInstallProgram.DRAWING_PROGRESS_BAR)
+is SuiteInstallation(succeeded=True, output=&#39;? 100%\n&#39;)</pre></li><li>A suite must not run in an environment that is only partly installed.<pre>installation_by(SuiteInstallProgram.FAILING)
+is SuiteInstallation(succeeded=False, output=&#39;no such package\n&#39;)</pre></li></ul>
+</details>
+<details class="new"><summary><code>the argument distribution of SuiteRun.sync_call()</code> <span class="small">1 test</span></summary>
+<ul><li>The oldest Python runs at the lowest versions allowed, so a lower bound is tested.<pre>suite_run.sync_call(distribution=suite.distribution).words
+is (&lt;UvWord.PROGRAM: &#39;uv&#39;&gt;, &lt;UvWord.SYNC: &#39;sync&#39;&gt;, &#39;--resolution&#39;, &#39;lowest-direct&#39;, &lt;UvWord.PACKAGE: &#39;--package&#39;&gt;, &lt;Distribution.HUB: &#39;basstler-hub&#39;&gt;, &lt;UvWord.PYTHON: &#39;--python&#39;&gt;, &#39;3.12&#39;)</pre></li></ul>
+</details>
+<details class="new"><summary><code>PlanHub.site_address</code> <span class="small">1 test</span></summary>
+<ul><li>A listed repository named in another letter case has the address of the page the site publishes, and one the hub file does not list keeps its spelling.<pre>site.repository_url(repository=unlisted)
+is &#39;https://owner.github.io/site/owner/notes-OF-ANOTHER-NAME/&#39;</pre></li></ul>
+</details>
+<details class="new"><summary><code>GitVariable.GLOBAL_CONFIGURATION</code> <span class="small">1 test</span></summary>
+<ul><li>A user who signs every commit, or has git maintain every repository, turned both on for the whole machine.<pre>effective
+is &#39;false&#39;</pre></li></ul>
+</details>
+<h2>The rest</h2>
+<details><summary>3 with no difference seen: they pass on both sides</summary><ul><li>A letter outside ASCII that is one of a word&#39;s letters in another case spells it too.</li><li>Comparing names regardless of letter case leaves the name shown as written.</li><li>What the group&#39;s tests share is then prepared on one runner only.</li></ul></details><details><summary>7 not known, with the reason</summary><section class="group">
+<h3>Before the change it stops before its own check: AttributeError: &#39;InterruptedRun&#39; object has no attribute &#39;failed_suites&#39;</h3>
+<ul><li>The second install never writes that it ended, and no third one starts.</li><li>The second install was still running when the run was interrupted, and was named.</li></ul>
+</section>
+<section class="group">
+<h3>Before the change it stops before its own check: AttributeError: &#39;JournaledRun&#39; object has no attribute &#39;failed_suites&#39;</h3>
+<ul><li>One install at a time leaves the other processors to the tests running meanwhile.</li><li>A failed install is explained only by what its programs printed on either stream.</li></ul>
+</section>
+<section class="group">
+<h3>Two runs on the code before the change disagree.</h3>
+<ul><li>A name holding many words, each of which may name a credential, is read once.</li><li>The dependent repository is listed first, and its page still links the item&#39;s card on the other repository&#39;s plan page. <span class="small">(remotes1)</span></li></ul>
+</section>
+<section class="group">
+<h3>It fails after the change here too: Error: BrowserType.launch: Executable doesn&#39;t exist at &lt;home&gt;/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell</h3>
+<ul><li>The key repeats while it is held, on the button the focus has moved back to. <span class="small">(Enter)</span></li></ul>
+</section>
+</details><h2>Changed functions none of these tests ran</h2>
+<ul><li>packages/core/src/basstler/affected_tests.py: <code>run_suites</code></li><li>packages/github/src/basstler/github/client.py: <code>GitHubHttpClient._is_timeout</code></li><li>packages/github/src/basstler/github/pull_request_source.py: <code>GitHubPullRequestSource.upstream_pull_requests_of</code></li><li>packages/hub/src/basstler/plan_site/attach_approval.py: <code>PlanRepositories.permit</code></li><li>packages/hub/src/basstler/plan_site/local_repositories.py: <code>RepositorySelection.hub</code></li></ul>
+<p class="small">Before is <code>40e16e1b5</code>, after is <code>14d07201b</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

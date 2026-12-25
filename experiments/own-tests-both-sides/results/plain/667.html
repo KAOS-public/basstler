@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #667: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #667: its own tests, before and after</h1>
+<p>The 19 test functions this change adds or edits were run on the code before it and after it. <b>11</b> came out differently, <b>3</b> need something that is new.</p>
+<h2>Comes out differently</h2>
+<article>
+<h3>What a person keeps out of the project&#39;s commits still belongs on the notes branch.</h3>
+
+<p class="small">The value of <code>outcome</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&lt;NotesWriteOutcome.UNCHANGED: &#39;unchanged&#39;&gt;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&lt;NotesWriteOutcome.PUSHED: &#39;pushed&#39;&gt;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/notes/tests/personal_notes/test_branch.py::test_writing_pushes_a_new_file_the_clone_ignores</code><br>Its check: <code>outcome == NotesWriteOutcome.PUSHED</code></p></details>
+</article>
+<article>
+<h3>A person&#39;s settings for the diffs they read do not hide a staged file from the check.</h3>
+<p class="small">Case <code>diff.noprefix-true</code>, one of 3 like this out of 3</p>
+<p class="small">The value of <code>StagedLines(git=git).files</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[PosixPath(&#39;&lt;temporary&gt;/test_the_staged_change_is_read0/module.py&#39;)]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/rules/tests/code_rules/test_checker.py::test_the_staged_change_is_read_however_git_shows_a_diff</code><br>Its check: <code>StagedLines(git=git).files == [path.resolve()]</code></p></details>
+</article>
+<article>
+<h3>They are neither missed nor counted as lines of the file listed before it.</h3>
+
+<p class="small">The value of <code>StagedLines(git=git).lines_by_file</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>{}</pre></dd>
+<dt>After</dt><dd class="after"><pre>{PosixPath(&#39;&lt;temporary&gt;/test_the_lines_of_a_file_whose0/überblick.py&#39;): {1, 2}}</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/rules/tests/code_rules/test_checker.py::test_the_lines_of_a_file_whose_name_is_not_ascii_are_its_own</code><br>Its check: <code>StagedLines(git=git).lines_by_file == {path.resolve(): {1, 2}}</code></p></details>
+</article>
+<article>
+<h3>A fix writing one of basstler&#39;s own classes is made only in a project that requires basstler; every other fix is made in each.</h3>
+<p class="small">Case <code>without-basstler</code>, one of 2 like this out of 3</p>
+<p class="small">The value of <code>source.read()</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>from pathlib import Path
+from basstler.text_file import TextFile
+from basstler.directory_tree import DirectoryTree
+
+def load(folder: Path) -&gt; str:
+    return TextFile(path=folder / &#34;notes.txt&#34;).read()
+
+def clear(folder: Path) -&gt; None:
+    DirectoryTree(root=folder).remove()</pre></dd>
+<dt>After</dt><dd class="after"><pre>from pathlib import Path
+
+def load(folder: Path) -&gt; str:
+    return (folder / &#34;notes.txt&#34;).read_text(encoding=&#34;utf-8&#34;)
+
+def clear(folder: Path) -&gt; None:
+    shutil.rmtree(folder)</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/rules/tests/code_rules/test_command_line.py::test_fixing_imports_basstler_only_where_the_project_requires_it</code><br>Its check: <code>source.read() == TextFile(path=project / RuleFixExampleFile.AFTER).read()</code></p></details>
+</article>
+<article>
+<h3>Once a project without basstler is fixed, what is still reported is not said to be fixed by the command.</h3>
+
+<p class="small">The value of <code>reported.out + reported.err</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>… s text through the path; use TextFile for encoding=&#34;utf-8&#34;; `basstler code-rules fix` fixes it
+&lt;temporary&gt;/test_checking_promises_no_fix_0/after.py:11: function has no docstring; add one
+&lt;temporary&gt;/test_checking_promises_no_fix_0/after.py:15: function has no docstring; add one
+&lt;temporary&gt;/test_checking_promises_no_fix_0/after.py:16: removes a directory with shutil.rmtree, which stops at a read-on …</pre></dd>
+<dt>After</dt><dd class="after"><pre>… s text through the path; use TextFile for encoding=&#34;utf-8&#34;; the replacement needs basstler, and no [project] dependencies in a pyproject.toml of this project name it without a condition, so `basstler code-rules fix` leaves it
+&lt;temporary&gt;/test_checking_promises_no_fix_0/after.py:11: function has no docstring; add one
+&lt;temporary&gt;/test_checking_promises_no_fix_0/after.py:15: function has no docstring …</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/rules/tests/code_rules/test_command_line.py::test_checking_promises_no_fix_that_fixing_leaves</code><br>Its check: <code>f&#39;`{CodeRulesCommand.FIX.invocation}` leaves it&#39; in reported.out + reported.err</code></p></details>
+</article>
+<details><summary>6 more</summary><article>
+<h3>Nothing tells that basstler is installed where the file runs.</h3>
+
+<p class="small">The value of <code>source.read()</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>from pathlib import Path
+from basstler.text_file import TextFile
+from basstler.directory_tree import DirectoryTree
+
+def load(folder: Path) -&gt; str:
+    return TextFile(path=folder / &#34;notes.txt&#34;).read()
+
+def clear(folder: Path) -&gt; None:
+    DirectoryTree(root=folder).remove()</pre></dd>
+<dt>After</dt><dd class="after"><pre>from pathlib import Path
+
+def load(folder: Path) -&gt; str:
+    return (folder / &#34;notes.txt&#34;).read_text(encoding=&#34;utf-8&#34;)
+
+def clear(folder: Path) -&gt; None:
+    shutil.rmtree(folder)</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/rules/tests/code_rules/test_command_line.py::test_a_file_outside_every_project_gets_no_basstler_import</code><br>Its check: <code>source.read() == TextFile(path=ProjectToFix.WITHOUT_BASSTLER / RuleFixExampleFile.AFTER).read()</code></p></details>
+</article>
+<article>
+<h3>Each commit gives its subject alone where git is set to show signatures too.</h3>
+
+<p class="small">The value of <code>context.commit_subjects</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>(&#34;gpg: Can&#39;t check signature: No public key&#34;, &#39;write a-parent-file&#39;, &#34;gpg: Can&#39;t check signature: No public key&#34;, &#39;write a-second-file&#39;)</pre></dd>
+<dt>After</dt><dd class="after"><pre>(&#39;write a-parent-file&#39;, &#39;write a-second-file&#39;)</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/stack/tests/maintenance/test_promotion_context.py::test_the_commits_are_listed_without_their_signatures</code><br>Its check: <code>context.commit_subjects == tuple(subjects)</code></p></details>
+</article>
+<article>
+<h3>A person&#39;s setting for their own merges does not stop a restack.</h3>
+
+<p class="small">The value of <code>child.outcome</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&lt;RestackOutcome.INTEGRATION_FAILED: &#39;integration-failed&#39;&gt;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&lt;RestackOutcome.PUSHED: &#39;pushed&#39;&gt;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/stack/tests/maintenance/test_restack.py::test_a_branch_is_integrated_where_git_merges_only_by_fast_forward</code><br>Its check: <code>child.outcome is RestackOutcome.PUSHED</code></p></details>
+</article>
+<article>
+<h3>A merge is still known as a restack&#39;s own where git is set to write the subjects of the merged commits into its message.</h3>
+
+<p class="small">The value of <code>merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>2</pre></dd>
+<dt>After</dt><dd class="after"><pre>1</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/stack/tests/maintenance/test_superseded_merges.py::test_a_second_restack_replaces_the_merge_where_git_lists_the_merged_commits</code><br>Its check: <code>merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD) == 1</code></p></details>
+</article>
+<article>
+<h3>What git says about a merge&#39;s signature is not read as part of its message.</h3>
+
+<p class="small">The value of <code>merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>2</pre></dd>
+<dt>After</dt><dd class="after"><pre>1</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/stack/tests/maintenance/test_superseded_merges.py::test_a_second_restack_replaces_a_signed_merge_where_git_shows_signatures</code><br>Its check: <code>merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD) == 1</code></p></details>
+</article>
+<article>
+<h3>Only the dates of the commits are read, not what git says about their signatures.</h3>
+
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>NotesBranch.history_of in packages/hub/src/basstler/plan_site/hub.py</code><br><pre>ValueError: Invalid isoformat string: &#34;gpg: Can&#39;t check signature: No public key&#34;</pre></dd>
+<dt>After</dt><dd class="after"><pre>notes.history_of(plan_directory_name=SitePlan.FIRST)
+is PlanHistory(created_at=datetime.datetime(2026, 10, 1, 9, 0, tzinfo=datetime.timezone.utc), modified_at=datetime.datetime(2026, 10, 1, 9, 0, tzinfo=datetime.timezone.utc))</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/hub/tests/plan_site/test_hub.py::test_a_plan_s_history_is_read_where_git_shows_signatures</code></p></details>
+</article>
+</details><h2>New: cannot run on the code before</h2>
+<p class="small">What these 3 tests need and the code before does not have:</p>
+<details class="new"><summary><code>basstler.code_rules.source_project.SourceProject</code> <span class="small">3 tests</span></summary>
+<ul><li>Metadata that is incomplete or written wrongly tells nothing, and stops nothing.<pre>This holds: SourceProject(directory=tmp_path).depends_on_basstler is depends</pre></li><li>A project within another is asked for itself, not for the one around it.<pre>SourceProject.from_source_file(path=inner / &#39;module.py&#39;)
+is SourceProject(directory=PosixPath(&#39;&lt;temporary&gt;/test_a_file_belongs_to_the_inn0/without-basstler&#39;))</pre></li><li>No directory above the file holds a pyproject.toml.<pre>This holds: SourceProject.from_source_file(path=tmp_path / &#39;module.py&#39;) is None</pre></li></ul>
+</details>
+<h2>The rest</h2>
+<details><summary>1 with no difference seen: they pass on both sides</summary><ul><li>In a project requiring basstler, every place is said to be fixed by the command.</li></ul></details><details><summary>4 not known, with the reason</summary><section class="group">
+<h3>A child process failed before the change: `bash save-personal-notes.sh` ended with 1</h3>
+<ul><li>A person who keeps .claude out of their commits still wants their notes saved. <span class="small">(save-personal-notes.sh)</span></li><li>The notes branch carries none of the files such a hook works on. <span class="small">(save-personal-notes.sh)</span></li></ul>
+</section>
+<section class="group">
+<h3>A child process failed before the change: `bash plan-updates-since.sh test-plan --since 04e2e3db7dbd3de8b59e772e124645426e545969` ended with 1</h3>
+<ul><li>The baseline&#39;s date is read without what git says about its signature.</li></ul>
+</section>
+<section class="group">
+<h3>Two runs on the code before the change disagree.</h3>
+<ul><li>A post-checkout hook of the project that fails does not stop the write.</li></ul>
+</section>
+</details><p class="small">Before is <code>e7ba5a8c3</code>, after is <code>d8c9334c3</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

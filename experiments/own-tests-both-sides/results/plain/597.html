@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request #597: its own tests, before and after</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2127; --soft: #5b6470; --paper: #fff; --panel: #f4f5f7; --line: #d9dde3; --before: #a33b20; --after: #1f7a45; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e6e8eb; --soft: #a0a8b3; --paper: #15181c; --panel: #1f242a; --line: #353c45; --before: #f0987d; --after: #74cf9a; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 20px 16px 48px; max-width: 760px; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.small { font-size: .85rem; color: var(--soft); margin: 4px 0; }
+p { overflow-wrap: anywhere; }
+article, .group { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 6px; }
+dt { font-weight: 600; font-size: .85rem; padding-top: 6px; }
+dd { margin: 0; background: var(--panel); border-left: 3px solid var(--line); padding: 6px 8px; overflow-wrap: anywhere; font-size: .9rem; }
+dd.before { border-color: var(--before); } dd.after { border-color: var(--after); }
+pre, code { font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; max-height: 16rem; overflow-y: auto; }
+.group pre { background: var(--panel); padding: 6px 8px; }
+ul { margin: 6px 0; padding-left: 20px; } li { overflow-wrap: anywhere; }
+summary { cursor: pointer; padding: 6px 0; } article summary { font-size: .85rem; color: var(--soft); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Pull request #597: its own tests, before and after</h1>
+<p>The 106 test functions this change adds or edits were run on the code before it and after it. <b>21</b> came out differently, <b>79</b> need something that is new.</p>
+<h2>Comes out differently</h2>
+<article>
+<h3>A save that has not finished, or was cut off before it could clean up, does not stop the next one.</h3>
+
+<p class="small">The value of <code>notes_saving_repository.published_file(path=ProjectLocation.PERSONAL_NOTES_DOCUMENT)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>None</pre></dd>
+<dt>After</dt><dd class="after"><pre>- Open every pull request as a draft.
+</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/hooks/test_personal_notes_saving.py::test_notes_are_saved_while_another_save_is_pushing</code><br>Its check: <code>notes_saving_repository.published_file(path=ProjectLocation.PERSONAL_NOTES_DOCUMENT) == notes</code></p></details>
+</article>
+<article>
+<h3>Local instructions without a notes section, as a session start that could not reach the notes leaves them, never replace the notes the branch holds.</h3>
+
+<p class="small">The value of <code>saving.returncode</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>0</pre></dd>
+<dt>After</dt><dd class="after"><pre>1</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/hooks/test_personal_notes_saving.py::test_notes_the_session_never_read_are_not_replaced</code><br>Its check: <code>saving.returncode != 0</code></p></details>
+</article>
+<article>
+<h3>A branch name git may hold but quotes when it lists paths keeps its progress note.</h3>
+
+<p class="small">The value of <code>exported.progress_notes</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>{}</pre></dd>
+<dt>After</dt><dd class="after"><pre>{&#39;layer/base-größe&#39;: &#39;## Plan\n- Land the base layer.\n\n## Done\n- The layer itself.\n\n## Next\n- Answer the review.\n&#39;}</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/plan/test_handover_saving.py::test_an_export_carries_the_progress_note_of_a_branch_named_beyond_ascii</code><br>Its check: <code>exported.progress_notes == {branch_name: note}</code></p></details>
+</article>
+<article>
+<h3>Runs every hook script in the bash claude code is configured with.</h3>
+
+<p class="small">The value of <code>call_log.read_text(encoding=&#39;utf-8&#39;).splitlines()</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>… ok_script_in0/basstler-checkout/plugin/hooks/check-setup.sh&#39;, &#39;&lt;temporary&gt;/test_runs_every_hook_script_in0/basstler-checkout/plugin/hooks/check-setup.sh&#39;]</pre></dd>
+<dt>After</dt><dd class="after"><pre>… ok_script_in0/basstler-checkout/plugin/hooks/check-setup.sh&#39;]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/setup/test_personal_notes.py::test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with</code><br>Its check: <code>call_log.read_text(encoding=&#39;utf-8&#39;).splitlines() == [*(str(setup.plugin_root.path_of(location=script)) for script in scripts_before_the_sync), &#39;-c&#39;, str(setup.plugin_root.path_of(location=SetupPluginLocation.SETUP_CHECK_SCRIPT))]</code></p></details>
+</article>
+<article>
+<h3>The remote has only the longer name, so the shorter one is a missing branch.</h3>
+<p class="small">Case <code>someone/topic</code>, one of 2 like this out of 2</p>
+<p class="small">The check <code>not missing.exists()</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>not True
++  where True = &lt;bound method RemoteBranch.exists of RemoteBranch(repository=Remote(git=GitCommandRunner(working_directory=PosixPath(&#39;&lt;temporary&gt;/test_a_branch_whose_name_ends_0/project&#39;), network_timeout=None), location=&lt;RemoteName.ORIGIN: &#39;origin&#39;&gt;), name=&#39;topic&#39;)&gt;()
++    where &lt;bound method RemoteBranch.exists of RemoteBranch(repository=Remote(git=GitCommandRunner(working_directory=Pos …</pre></dd>
+<dt>After</dt><dd class="after"><pre>not False
++  where False = &lt;bound method RemoteBranch.exists of RemoteBranch(repository=Remote(git=GitCommandRunner(working_directory=PosixPath(&#39;&lt;temporary&gt;/test_a_branch_whose_name_ends_0/project&#39;), network_timeout=None), location=&lt;RemoteName.ORIGIN: &#39;origin&#39;&gt;), name=&#39;topic&#39;)&gt;()
++    where &lt;bound method RemoteBranch.exists of RemoteBranch(repository=Remote(git=GitCommandRunner(working_directory=P …</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/git/tests/git/test_remote_branch.py::test_a_branch_whose_name_ends_in_the_missing_one_s_is_another</code></p></details>
+</article>
+<details><summary>16 more</summary><article>
+<h3>A path git would quote in a listing for people is given unquoted.</h3>
+
+<p class="small">The value of <code>branch.repository.git.paths_at(commit=branch.fetch())</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>(PurePosixPath(&#39;&#34;docs/gr\\303\\266\\303\\237e.md&#34;&#39;),)</pre></dd>
+<dt>After</dt><dd class="after"><pre>(PurePosixPath(&#39;docs/größe.md&#39;),)</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/git/tests/git/test_remote_branch.py::test_a_commit_s_paths_name_a_file_beyond_ascii_as_it_is_named</code><br>Its check: <code>branch.repository.git.paths_at(commit=branch.fetch()) == (PurePosixPath(&#39;docs/größe.md&#39;),)</code></p></details>
+</article>
+<article>
+<h3>A connection past its end answers an empty page without a cursor, and is still asked for by its last one while the other connection goes on.</h3>
+
+<p class="small">The value of <code>[request.variables for request in answers.requests]</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[{&#39;owner&#39;: &#39;owner&#39;, &#39;first_cursor&#39;: None, &#39;second_cursor&#39;: None}, {&#39;owner&#39;: &#39;owner&#39;, &#39;first_cursor&#39;: &#39;a&#39;, &#39;second_cursor&#39;: &#39;b&#39;}, {&#39;owner&#39;: &#39;owner&#39;, &#39;first_cursor&#39;: &#39;c&#39;, &#39;second_cursor&#39;: None}]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[{&#39;owner&#39;: &#39;owner&#39;, &#39;first_cursor&#39;: None, &#39;second_cursor&#39;: None}, {&#39;owner&#39;: &#39;owner&#39;, &#39;first_cursor&#39;: &#39;a&#39;, &#39;second_cursor&#39;: &#39;b&#39;}, {&#39;owner&#39;: &#39;owner&#39;, &#39;first_cursor&#39;: &#39;c&#39;, &#39;second_cursor&#39;: &#39;b&#39;}]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/github/tests/github/test_graphql_listing.py::test_a_connection_read_to_its_end_is_not_read_again_from_its_start</code><br>Its check: <code>[request.variables for request in answers.requests] == [{&#39;owner&#39;: &#39;owner&#39;, &#39;first_cursor&#39;: None, &#39;second_cursor&#39;: None}, {&#39;owner&#39;: &#39;owner&#39;, &#39;first_cursor&#39;: &#39;a&#39;, &#39;second_cursor&#39;: &#39;b&#39;}, {&#39;owner&#39;: &#39;owner&#39;, &#39;first_cursor&#39;: &#39;c&#39;, &#39;second_cursor&#39;: &#39;b&#39;}]</code></p></details>
+</article>
+<article>
+<h3>Text quoted from elsewhere may hold a line that reads like a heading of the post.</h3>
+<p class="small">Case <code>summary</code>, one of 2 like this out of 2</p>
+<p class="small">The value of <code>SummaryAndDetailsPost.from_markdown(markdown=post.markdown)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>SummaryAndDetailsPost(summary=&#39;The tests failed.&#39;, details=&#39;- `unit`&#39;)</pre></dd>
+<dt>After</dt><dd class="after"><pre>SummaryAndDetailsPost(summary=&#39;The tests failed.&#39;, details=&#39;- `unit`\n\n### Summary\n- `lint`&#39;)</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/github/tests/github/test_post.py::test_a_section_quoting_a_heading_already_read_reads_back_whole</code><br>Its check: <code>SummaryAndDetailsPost.from_markdown(markdown=post.markdown) == post</code></p></details>
+</article>
+<article>
+<h3>The name is encoded, so no character of it ends the path or the query early and it decodes to the branch it names.</h3>
+<p class="small">Case <code>fix/issue#2-&lt;lambda&gt;0</code>, one of 24 like this out of 24</p>
+<p class="small">The value of <code>address.fragment</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&#39;2/a.md&#39;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&#39;&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/github/tests/github/test_repository.py::test_an_address_of_a_branch_carries_its_whole_name</code><br>Its check: <code>address.fragment == &#39;&#39;</code></p></details>
+</article>
+<article>
+<h3>A file or a branch whose name an address would cut short is still the one read.</h3>
+
+<p class="small">The value of <code>REPOSITORY.contents_path(file_path=&#39;notes/größe #2.md&#39;, revision=&#39;a&amp;b+c&#39;)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&#39;repos/an-owner/a-repository/contents/notes/größe #2.md?ref=a&amp;b+c&#39;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&#39;repos/an-owner/a-repository/contents/notes/gr%C3%B6%C3%9Fe%20%232.md?ref=a%26b%2Bc&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/github/tests/github/test_repository.py::test_a_contents_path_carries_the_whole_file_path_and_revision</code><br>Its check: <code>REPOSITORY.contents_path(file_path=&#39;notes/größe #2.md&#39;, revision=&#39;a&amp;b+c&#39;) == f&#39;repos/{REPOSITORY.full_name}/contents/notes/gr%C3%B6%C3%9Fe%20%232.md?ref=a%26b%2Bc&#39;</code></p></details>
+</article>
+<article>
+<h3>Setting a field the item lacks adds it, and leaves its external dependency&#39;s alone.</h3>
+<p class="small">Case <code>notes</code>, one of 1 like this out of 2</p>
+<p class="small">The value of <code>only_item(manifest_text=patched).content</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>… ting on a plan that was not handed over&#39;, &#39;track&#39;: &#39;core&#39;, &#39;depends_on&#39;: [], &#39;status&#39;: &#39;not started&#39;, &#39;external_dependencies&#39;: [{&#39;reference&#39;: &#39;sender-plan/groundwork&#39;, &#39;title&#39;: &#39;Groundwork&#39;, &#39;status&#39;: &#39;in progress&#39;, &#39;plan_description&#39;: &#34;The sender&#39;s own plan.&#34;, &#39;branch&#39;: &#39;sender/groundwork&#39;}], &#39;notes&#39;: &#39;Our own note.\n&#39;}</pre></dd>
+<dt>After</dt><dd class="after"><pre>… ting on a plan that was not handed over&#39;, &#39;track&#39;: &#39;core&#39;, &#39;notes&#39;: &#39;Our own note.\n&#39;, &#39;depends_on&#39;: [], &#39;status&#39;: &#39;not started&#39;, &#39;external_dependencies&#39;: [{&#39;reference&#39;: &#39;sender-plan/groundwork&#39;, &#39;title&#39;: &#39;Groundwork&#39;, &#39;status&#39;: &#39;in progress&#39;, &#39;plan_description&#39;: &#34;The sender&#39;s own plan.&#34;, &#39;branch&#39;: &#39;sender/groundwork&#39;, &#39;notes&#39;: &#39;What the sender recorded about the groundwork.\n&#39;}]}</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_setting_a_field_keeps_the_one_an_external_dependency_has</code><br>Its check: <code>only_item(manifest_text=patched).content == {**item.content, manifest_key.key: value}</code></p></details>
+</article>
+<article>
+<h3>An external dependency&#39;s notes are written |; the item&#39;s own would be &gt;.</h3>
+
+<p class="small">The value of <code>ManifestText.from_text(manifest_text=manifest_text).block_scalar_style(plan_identifier=&#39;received-plan&#39;, item_identifier=only_item(manifest_text=manifest_text).identifier, manifest_key=ManifestKey.NOTES)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>&lt;BlockScalarStyle.LITERAL: &#39;|&#39;&gt;</pre></dd>
+<dt>After</dt><dd class="after"><pre>&lt;BlockScalarStyle.FOLDED: &#39;&gt;&#39;&gt;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_an_item_without_notes_is_not_given_the_style_of_an_external_dependency_s</code><br>Its check: <code>ManifestText.from_text(manifest_text=manifest_text).block_scalar_style(plan_identifier=&#39;received-plan&#39;, item_identifier=only_item(manifest_text=manifest_text).identifier, manifest_key=ManifestKey.NOTES) is BlockScalarStyle.FOLDED</code></p></details>
+</article>
+<article>
+<h3>A line of the item&#39;s notes opening with a key&#39;s name is prose, not the field.</h3>
+
+<p class="small">The value of <code>only_item(manifest_text=patched).content[ManifestKey.NOTES.key]</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>First.
+</pre></dd>
+<dt>After</dt><dd class="after"><pre>First.
+session: ask the sender.
+</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/plan/tests/plan/item_bootstrap/test_manifest_text.py::test_setting_a_field_keeps_prose_that_reads_like_it</code><br>Its check: <code>only_item(manifest_text=patched).content[ManifestKey.NOTES.key] == only_item(manifest_text=noted).content[ManifestKey.NOTES.key]</code></p></details>
+</article>
+<article>
+<h3>A renamed file changes at the path it leaves as well as at the one it takes.</h3>
+
+<p class="small">The value of <code>overlap.shared_paths</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[&#39;already-on-base.md&#39;]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/plan/tests/plan/test_check_scope_overlap.py::test_candidate_renaming_a_requested_file_reports_it_as_shared</code><br>Its check: <code>overlap.shared_paths == [EXISTING_PATH]</code></p></details>
+</article>
+<article>
+<h3>Git quotes and escapes such a path unless told not to.</h3>
+
+<p class="small">The value of <code>[overlap.shared_paths for overlap in report.candidates]</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[[]]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[[&#39;docs/übersicht.md&#39;]]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/plan/tests/plan/test_check_scope_overlap.py::test_candidate_touching_a_path_beyond_ascii_reports_it_as_shared</code><br>Its check: <code>[overlap.shared_paths for overlap in report.candidates] == [[path]]</code></p></details>
+</article>
+<article>
+<h3>A plan waiting for every item of the finished one no longer waits for it.</h3>
+
+<p class="small">The value of <code>dependencies_saved_in(dependent_directory)</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[&#39;finished-plan/*&#39;]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/plan/tests/plan/test_size_limits.py::test_staging_a_finished_plan_drops_a_dependency_on_it_as_a_whole</code><br>Its check: <code>dependencies_saved_in(dependent_directory) == []</code></p></details>
+</article>
+<article>
+<h3>A verdict left without its experiment by the save that removed the landed experiment is no mistake of whoever saves the plan next.</h3>
+
+<p class="small">The value of <code>validator.problems</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[VerdictWithoutExperiment(print_stack_trace=True, raised_from=None, raised_while_handling=None, item_identifier=&#39;decision&#39;)]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/plan/tests/plan/test_validation.py::test_validation_accepts_a_saved_verdict_whose_experiment_landed</code><br>Its check: <code>validator.problems == []</code></p></details>
+</article>
+<article>
+<h3>A skipped or neutral check did not fail, so the report quotes nothing for it.</h3>
+<p class="small">Case <code>skipped</code>, one of 2 like this out of 2</p>
+<p class="small">The value of <code>reader.read(checks=CheckStatus.over(results=[set_aside]))</code>:</p><dl>
+<dt>Before</dt><dd class="before"><pre>[FailureLog(check_name=&#39;test (robokudo)&#39;, lines=[], source=&lt;FailureLogSource.NOTHING_READABLE: &#39;nothing: neither its log nor its annotations are readable here&#39;&gt;)]</pre></dd>
+<dt>After</dt><dd class="after"><pre>[]</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/reviews/tests/upstream_reviews/test_command_line.py::test_a_check_that_was_set_aside_left_no_failure_behind</code><br>Its check: <code>reader.read(checks=CheckStatus.over(results=[set_aside])) == []</code></p></details>
+</article>
+<article>
+<h3>A save that has not finished, or was cut off before it could clean up, does not stop the next one.</h3>
+
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>TextFile.read in packages/core/src/basstler/text_file.py</code><br><pre>FileNotFoundError: [Errno 2] No such file or directory: &#39;&lt;temporary&gt;/test_progress_is_saved_while_a0/verify/.claude/personal/pr-progress/some-work-branch.md&#39;</pre></dd>
+<dt>After</dt><dd class="after"><pre>saved_progress(progress_repository)
+is &#39;- Next: write the tests.\n&#39;</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/basstler/tests/hooks/test_save_pr_progress.py::test_progress_is_saved_while_another_save_is_pushing</code></p></details>
+</article>
+<article>
+<h3>A connection that drops in the middle of the answer is as passing as one that drops before it.</h3>
+
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>GitHubHttpClient._exchange in packages/github/src/basstler/github/client.py</code><br><pre>IncompleteRead: IncompleteRead(20 bytes read, 1 more expected)</pre></dd>
+<dt>After</dt><dd class="after"><pre>len(api_server.requests)
+is 2</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/github/tests/github/test_client.py::test_a_read_whose_answer_is_cut_short_is_asked_again</code></p></details>
+</article>
+<article>
+<h3>A caller told GitHub was not read never takes the part that arrived for the whole.</h3>
+
+<dl>
+<dt>Before</dt><dd class="before"><b>An error</b> in <code>GitHubHttpClient._exchange in packages/github/src/basstler/github/client.py</code><br><pre>IncompleteRead: IncompleteRead(20 bytes read, 1 more expected)</pre></dd>
+<dt>After</dt><dd class="after"><pre>This holds: type(response.failure) is GitHubUnreachableError</pre></dd>
+</dl>
+<details><summary>Where</summary><p class="small"><code>packages/github/tests/github/test_client.py::test_an_answer_that_keeps_being_cut_short_is_no_answer</code></p></details>
+</article>
+</details><h2>New: cannot run on the code before</h2>
+<p class="small">What these 79 tests need and the code before does not have:</p>
+<details class="new"><summary><code>basstler.shared_read.SharedRead</code> <span class="small">51 tests</span></summary>
+<ul><li>Equal reads are one, also while the first is still being made.<pre>subjects_read
+is [&#39;notes&#39;]</pre></li><li>One that hangs keeps no other from answering, of another subject or kind.<pre>This holds: not hanging_answer.done()</pre></li><li>A read that failed is not made again.<pre>refused.subjects_read
+is [&#39;notes&#39;]</pre></li><li>Neither waits for the other&#39;s lock.<pre>answer.result(ANSWER_TIMEOUT_SECONDS)
+is &#39;read NOTES&#39;</pre></li><li>A process that ends soon shares the answer; one that runs on sees a new release.<pre>published.latest()
+is ReleaseVersion(major=2, minor=0, patch=0)</pre></li><li>Another branch of the same repository may hold an older copy.<pre>[other.full_name for other in others]
+is [&#39;owner/project&#39;]</pre></li><li>Most repositories have no plan site, and wait for none.<pre>This holds: {call[0] for call in git_calls}.isdisjoint({&#39;fetch&#39;, &#39;ls-remote&#39;})</pre></li><li>However many steps need it, the notes&#39; remote is not asked again.<pre>This holds: {call[0] for call in git_calls}.isdisjoint({&#39;fetch&#39;, &#39;ls-remote&#39;})</pre></li><li>The step&#39;s row then says why the site was not checked.</li><li>Nobody has to have a plan site.<pre>result
+is CheckResult(status=&lt;CheckStatus.INFORMATIONAL: &#39;info&#39;&gt;, detail=&#34;&#39;claude/personal-notes&#39; does not start a plan site build - to publish this repository&#39;s plans, run: &lt;project&gt;/.venv/bin/python -m basstler.plan_site.publication&#34;, other_repositories=())</pre></li><li>The site exists; only a push does not start its build.<pre>This holds: result.detail.startswith(f&#39;the plan site {SITE.site_url} exists, but &#39;)</pre></li><li>The notes branch&#39;s own row says what to set up.<pre>This holds: result.detail.startswith(&#39;not checked - the branch that would &#39;)</pre></li><li>As the dispatch check words it.<pre>This holds: SITE.repository.full_name in result.detail</pre></li><li>A copy that is the registry&#39;s own is not fetched a second time to be read.<pre>[call[0] for call in git_calls].count(&#39;fetch&#39;)
+is 1</pre></li><li>The clone&#39;s copy may list fewer.<pre>len(result.other_repositories)
+is 1</pre></li><li>The check&#39;s row then says why the site was not checked.</li><li>There are no runs to read.</li><li>Nothing is asked of GitHub.<pre>client.reads
+is []</pre></li><li>There is no repository whose access could be checked.<pre>result
+is CheckResult(status=&lt;CheckStatus.INFORMATIONAL: &#39;info&#39;&gt;, detail=&#39;no repository the plan site is built in was found on the configured notes remote, so a plan save starts no build&#39;, other_repositories=())</pre></li><li>A plan save looks for the site on the configured remote.<pre>result.detail
+is &#39;no repository the plan site is built in was found on the configured notes remote, so a plan save starts no build&#39;</pre></li><li>A plan save then starts the build itself.<pre>This holds: result.status is CheckStatus.OK</pre></li><li>Only a cloud session can get it by itself, by attaching the repository.<pre>result
+is CheckResult(status=&lt;CheckStatus.NEEDS_SETUP: &#39;needs-setup&#39;&gt;, detail=&#39;A plan save cannot start the build in an-owner/plans yet (GET repos/an-owner/plans failed with 401 using the token the client was given: ). Attach an-owner/plans to this session: call mcp__claude-code-remote__add_repo with owner an-owner, repo plans and access push, then run &#34;${BASSTLER_PYTHON}&#34; -m basstler.plan_site.bu …</pre></li><li>Nothing was asked of GitHub.</li><li>Notes without one list no site, which is not known here.</li><li>The session start&#39;s own row included, from notes no remote is asked for again.<pre>client.reads
+is [&#39;repos/an-owner/plans&#39;]</pre></li><li>Every project without a playbook of its own is told about its plan site.<pre>This holds: check in HubContribution.playbook_components</pre></li><li>Both rows say where.<pre>(NotesBranchCheck().result(clone=clone), NotesFileCheck().result(clone=clone))
+is (CheckResult(status=&lt;CheckStatus.OK: &#39;ok&#39;&gt;, detail=&#34;&#39;claude/personal-notes&#39; found on &#39;&lt;temporary&gt;/test_the_notes_are_found_on_th0/personal-notes.git&#39;&#34;, other_repositories=()), CheckResult(status=&lt;CheckStatus.OK: &#39;ok&#39;&gt;, detail=&#34;&#39;.claude/personal/notes.md&#39; exists on &#39;claude/personal-notes&#39;&#34;, other_repositories=()))</pre></li><li>However many rows the notes answer.<pre>[call[0] for call in git_calls if call[0] in frozenset(RemoteSubcommand)]
+is [&#39;fetch&#39;]</pre></li><li>The rows are the same as after a fetch.<pre>This holds: not {call[0] for call in git_calls} &amp; set(RemoteSubcommand)</pre></li><li>The clone holds notes, and nobody says they are the latest.<pre>This holds: result.status is CheckStatus.OK</pre></li><li>Another process fetches newer notes between two checks.<pre>This holds: result.status is CheckStatus.INFORMATIONAL</pre></li><li>A remote that never answers cannot hold the report.<pre>timeouts
+is [datetime.timedelta(seconds=10)]</pre></li><li>A session start run by hand in a fresh clone holds no notes yet.<pre>This holds: result.status is CheckStatus.OK</pre></li><li>The configured remote has no notes branch.<pre>result.detail
+is &#34;&#39;claude/personal-notes&#39; found on &#39;mine&#39;&#34;</pre></li><li>Every remote asked is named, and the file is not looked for.<pre>This holds: file.detail.startswith(&#39;not checked - the branch that would hold it&#39;)</pre></li><li>A clone without any remote is one nobody set up, not one that cannot be read.<pre>This holds: f&#39;on any of: {PersonalNotesSetting.REMOTE.default} - &#39; in result.detail</pre></li><li>The first remote answers that it has none.</li><li>Whether or not it has the notes branch.<pre>This holds: &#39;invented-value&#39; not in result.detail</pre></li><li>The remote does not answer, or has the branch and the clone cannot take it.</li><li>One that did not answer the fetch is not asked again what it has.<pre>asked
+is [&#39;fetch&#39;]</pre></li><li>The file is the one the clone&#39;s setting names.<pre>This holds: &#34;has no &#39;other.md&#39;&#34; in result.detail</pre></li><li>The branch lists the file, and the clone lost its text.</li><li>The project&#39;s own file is asked first.<pre>git_calls
+is []</pre></li><li>A project that is no fork names none itself.<pre>result
+is CheckResult(status=&lt;CheckStatus.OK: &#39;ok&#39;&gt;, detail=&#34;named in .claude/personal/stack.toml on &#39;claude/personal-notes&#39;&#34;, other_repositories=())</pre></li><li>Only one skill needs it.<pre>This holds: result.status is CheckStatus.INFORMATIONAL</pre></li><li>The line naming the upstream is there, but may not be taken for an answer.</li><li>As one in the project.</li><li>Only a project with an upstream has a use for it.<pre>This holds: &#39;ls-remote&#39; not in {call[0] for call in git_calls}</pre></li><li>The skill reads the upstream without one, but never through another release&#39;s.<pre>This holds: says in result.detail</pre></li><li>There is no release the Action should run.<pre>This holds: result.detail.startswith(&#39;not checked - the plugin names no release&#39;)</pre></li><li>The row then is context, as the skill can do without the Action.<pre>This holds: UpstreamReviewsActionCheck.status_when_unreadable is CheckStatus.INFORMATIONAL</pre></li></ul>
+</details>
+<details class="new"><summary><code>basstler.setup.environment.GitAuthorVariable</code> <span class="small">15 tests</span></summary>
+<ul><li>Elsewhere git&#39;s own credential reaches it, or the fetch says why not.<pre>This holds: result.status is status</pre></li><li>The session is told to run the setup checks again.<pre>result.detail
+is &#39;This session cannot reach the personal-notes repository an-owner/a-project-notes yet (GET repos/an-owner/a-project-notes failed with 403 using the token the client was given: ). Attach an-owner/a-project-notes to this session: call mcp__claude-code-remote__add_repo with owner an-owner, repo a-project-notes and access push, then run &#34;${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh&#34;.  …</pre></li><li>The repository answers the session&#39;s credential.<pre>This holds: result.status is CheckStatus.OK</pre></li><li>The row names it, and where it is recorded.<pre>result
+is CheckResult(status=&lt;CheckStatus.OK: &#39;ok&#39;&gt;, detail=&#34;commits here are authored as Scratch Repo &lt;scratch-repo@example.com&gt;, matching &#39;.claude/personal/git-identity&#39; on &#39;claude/personal-notes&#39;&#34;, other_repositories=())</pre></li><li>Whose session it is stays unknown, so the notes&#39; first identity file applies.<pre>This holds: f&#34;&#39;{ProjectLocation.GIT_IDENTITY.as_posix()}&#39;&#34; in result.detail</pre></li><li>Whoever shares the owner&#39;s notes commits as themselves.<pre>This holds: f&#34;&#39;{record.path}&#39;&#34; in result.detail</pre></li><li>The row says who commits are authored by meanwhile.<pre>This holds: result.detail.startswith(f&#34;no complete &#39;{ProjectLocation.GIT_IDENTITY.as_posix()}&#39; on &#39;{ScratchBranch.PERSONAL_NOTES}&#39; - commits here are authored as {SHOWN_IDENTITY},&#34;)</pre></li><li>The row says where to look, which no git configuration shows.<pre>This holds: GitAuthorVariable.NAME in result.detail</pre></li><li>Either half says somebody else made the commit.<pre>This holds: f&#39;records {SHOWN_IDENTITY}, but commits here are authored as {in_force.name} &lt;{in_force.email}&gt; - &#39; in result.detail</pre></li><li>Git authors commits with whatever text it is given.<pre>This holds: f&#39;authored as {identity.name} &lt;{identity.email}&gt;,&#39; in result.detail</pre></li><li>No variable is named where none is set.<pre>This holds: result.detail.endswith(&#39;in git config --local and --global&#39;)</pre></li><li>A commit there fails.<pre>This holds: result.detail.startswith(&#39;git cannot determine an author identity&#39;)</pre></li><li>There is nowhere to look.<pre>result
+is CheckResult(status=&lt;CheckStatus.NEEDS_SETUP: &#39;needs-setup&#39;&gt;, detail=&#34;not checked - the branch that would record it doesn&#39;t exist yet&#34;, other_repositories=())</pre></li><li>The name is there, before the line that breaks the file.</li><li>The notes list the file, and its text is gone.</li></ul>
+</details>
+<details class="new"><summary><code>basstler.setup.release_checks</code> <span class="small">10 tests</span></summary>
+<ul><li>The row says that no newer one is out.<pre>result
+is CheckResult(status=&lt;CheckStatus.OK: &#39;ok&#39;&gt;, detail=&#34;basstler 1.0.0, the plugin&#39;s own release, the latest release&#34;, other_repositories=())</pre></li><li>As context: the plugin and the package still are one release.<pre>This holds: result.detail.endswith(&#39;; the latest release is v1.1.0&#39;)</pre></li><li>The plugin and the package are compared without them.<pre>This holds: result.detail.endswith(f&#39;; the latest release could not be read from {gone}&#39;)</pre></li><li>The row is printed in every session.<pre>This holds: result.detail.endswith(f&#39;; the latest release could not be read from {shown}&#39;)</pre></li><li>The command is the shell configuration&#39;s own.<pre>result
+is CheckResult(status=&lt;CheckStatus.MISMATCHED: &#39;mismatched&#39;&gt;, detail=&#39;the plugin at &lt;temporary&gt;/test_a_plugin_and_a_package_of1/basstler-checkout/plugin is v1.0.0 but the package is basstler 0.9.0 - start a new session, or run: print_basstler_install_command in &lt;temporary&gt;/test_a_plugin_and_a_package_of1/project&#39;, other_repositories=())</pre></li><li>The row would otherwise tell the reader to run nothing.</li><li>Nothing pins the package to it.<pre>This holds: &#39;names no release&#39; in result.detail</pre></li><li>Their row says what is not installed.<pre>This holds: result.status is CheckStatus.INFORMATIONAL</pre></li><li>The session start&#39;s own row included.<pre>[call[0] for call in git_calls].count(&#39;ls-remote&#39;)
+is 1</pre></li><li>With the newer release, and the release the session runs.<pre>This holds: str(newer) in result.detail</pre></li></ul>
+</details>
+<details class="new"><summary><code>the argument other_repositories of CheckResult.__init__()</code> <span class="small">1 test</span></summary>
+<ul><li>Each in a row of its own.<pre>[(other.subject, other.result) for other in others]
+is [(&lt;RepositoryCheck.PLAN_SITE_REPOSITORY: &#39;plan_site_repository&#39;&gt;, CheckResult(status=&lt;CheckStatus.INFORMATIONAL: &#39;info&#39;&gt;, detail=&#39;one&#39;, other_repositories=())), (&lt;RepositoryCheck.PLAN_SITE_REPOSITORY: &#39;plan_site_repository&#39;&gt;, CheckResult(status=&lt;CheckStatus.INFORMATIONAL: &#39;info&#39;&gt;, detail=&#39;another&#39;, other_repositories=()))]</pre></li></ul>
+</details>
+<details class="new"><summary><code>the value this case is made from</code> <span class="small">1 test</span></summary>
+<ul><li>Git takes the other half from the configuration, which is right.<pre>This holds: result.detail.endswith(&#39;outranks every git config file&#39;)</pre></li></ul>
+</details>
+<details class="new"><summary><code>InspectedClone.has_fetched_notes</code> <span class="small">1 test</span></summary>
+<ul><li>No remote is asked for them a second time.<pre>This holds: inspection.script.clone.has_fetched_notes</pre></li></ul>
+</details>
+<h2>The rest</h2>
+<details><summary>4 with no difference seen: they pass on both sides</summary><ul><li>The notes a save put on the branch are the session&#39;s own, which it may replace before the next session start writes their section; the empty file a new notes branch starts with holds none.</li><li>A check that is declared is also asked.</li><li>A plan waiting for every item of another goes on waiting while one is open.</li><li>A verdict saved with an experiment still has to name one.</li></ul></details><details><summary>2 not known, with the reason</summary><section class="group">
+<h3>A child process failed before the change: `bash create-personal-notes-branch.sh` ended with 1</h3>
+<ul><li>The remote has only a longer name, so the notes branch is still to be created.</li></ul>
+</section>
+<section class="group">
+<h3>A child process failed before the change: `bash check-setup.sh` ended with 3</h3>
+<ul><li>Asked about no check, it would report on every one.</li></ul>
+</section>
+</details><h2>Changed functions none of these tests ran</h2>
+<ul><li>packages/core/src/basstler/shared_read.py: <code>SharedRead.read</code></li><li>packages/hub/src/basstler/plan_site/build_start.py: <code>check_access</code></li><li>packages/hub/src/basstler/plan_site/dispatch_check.py: <code>report_dispatch</code></li><li>packages/hub/src/basstler/plan_site/hub.py: <code>PlanHub.published_repositories</code></li><li>packages/hub/src/basstler/plan_site/site_repository.py: <code>SiteRepository.recorded_on</code></li><li>packages/hub/src/basstler/plan_site/site_workflow_refresh.py: <code>SiteWorkflowRefresh.prepare</code></li></ul><details><summary>3 more files</summary><ul><li>packages/plan/src/basstler/plan/dependencies.py: <code>PlanDirectory.plan</code></li><li>packages/plan/src/basstler/plan/handover_pull_request.py: <code>HandoverPullRequest.read_carried_handover</code></li><li>packages/reviews/src/basstler/upstream_reviews/session_start_steps.py: <code>UpstreamReviewsActionUpdate.run</code></li></ul></details><ul></ul>
+<p class="small">Before is <code>f5622eafe</code>, after is <code>30a3c5dad</code>. Everything here comes from the code and from running it. A test that passes on both sides does not mean that nothing changed.</p>
+</body>
+</html>

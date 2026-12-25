@@ -1,0 +1,134 @@
+{
+ "title": "Pull request #437",
+ "base": "a95f7e896672daa068fe88cbc10714954b545c88",
+ "head": "32404942118125aa5889a597fe6a961dd45267da",
+ "install_seconds": 6.3,
+ "run_seconds": 3.1,
+ "tests": [
+  {
+   "label": "New",
+   "test": "packages/plan/tests/plan/test_change.py::test_an_unchanged_plan_has_no_part_changes",
+   "words": "An unchanged plan has no part changes",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.plan.change.PlanChange",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "PlanChange.between(read_version(), read_version()).parts\nis ()"
+  },
+  {
+   "label": "New",
+   "test": "packages/plan/tests/plan/test_change.py::test_an_edited_item_names_the_fields_that_changed",
+   "words": "An edited item names the fields that changed",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.plan.change.PlanChange",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "change.parts\nis (PartChange(part=ItemPart(item_identifier='an-existing-item'), kind=<PartChangeKind.CHANGED: 'changed'>, changed_fields=('status', 'notes')),)"
+  },
+  {
+   "label": "New",
+   "test": "packages/plan/tests/plan/test_change.py::test_an_added_item_is_added_without_fields",
+   "words": "An added item is added without fields",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.plan.change.PlanChange",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "change.parts\nis (PartChange(part=ItemPart(item_identifier='a-merged-in-item'), kind=<PartChangeKind.ADDED: 'added'>, changed_fields=()),)"
+  },
+  {
+   "label": "New",
+   "test": "packages/plan/tests/plan/test_change.py::test_a_removed_item_is_removed",
+   "words": "A removed item is removed",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.plan.change.PlanChange",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "change.parts\nis (PartChange(part=ItemPart(item_identifier='an-existing-item'), kind=<PartChangeKind.REMOVED: 'removed'>, changed_fields=()),)"
+  },
+  {
+   "label": "New",
+   "test": "packages/plan/tests/plan/test_change.py::test_a_rewritten_roadmap_is_changed",
+   "words": "A rewritten roadmap is changed",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.plan.change.PlanChange",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "change.parts\nis (PartChange(part=RoadmapPart(), kind=<PartChangeKind.CHANGED: 'changed'>, changed_fields=()),)"
+  },
+  {
+   "label": "New",
+   "test": "packages/plan/tests/plan/test_change.py::test_each_part_change_is_one_line_naming_its_kind_part_and_fields",
+   "words": "Each part change is one line naming its kind part and fields",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.plan.change.PartChange",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "part_change.markdown\nis \"- changed the item 'an-existing-item': `status`, `notes`\""
+  },
+  {
+   "label": "New",
+   "test": "packages/plan/tests/plan/test_change.py::test_a_plan_change_lists_one_line_per_part",
+   "words": "A plan change lists one line per part",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.plan.change.PartChange",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "PlanChange(parts=(removed, roadmap)).markdown\nis \"- removed the item 'an-existing-item'\\n- changed the roadmap\""
+  },
+  {
+   "label": "New",
+   "test": "packages/plan/tests/plan/test_tracking_issue.py::test_a_change_post_reads_back_from_its_markdown",
+   "words": "A post announcing a change to the plan renders to Markdown and parses back to the same post.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.plan.tracking_issue.PlanChangePost",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "PlanChangePost.from_markdown(CHANGE_POST.markdown)\nis PlanChangePost(changes=\"- changed the item 'an-existing-item': `status`\", reason='The owner agreed to it in the review of #1.')"
+  },
+  {
+   "label": "New",
+   "test": "packages/plan/tests/plan/test_tracking_issue.py::test_a_change_post_lists_the_change",
+   "words": "The post's changes are the change's own list of the parts that differ.",
+   "case": "",
+   "cases": 1,
+   "cases_alike": 1,
+   "reason": "basstler.plan.tracking_issue.PlanChangePost",
+   "check": "",
+   "subject": "",
+   "before": "",
+   "after": "CHANGE_POST.changes\nis \"- changed the item 'an-existing-item': `status`\""
+  }
+ ],
+ "values": [],
+ "values_not_known": {},
+ "changed_functions": 9,
+ "functions_not_called": {
+  "packages/plan/src/basstler/plan/merge.py": [
+   "PlanMerge.resolutions"
+  ]
+ }
+}

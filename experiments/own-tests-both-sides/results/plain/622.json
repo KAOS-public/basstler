@@ -1,0 +1,29 @@
+{
+ "title": "Pull request #622",
+ "base": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+ "head": "40e16e1b51b3999b18833afefd567c3d70b202c1",
+ "install_seconds": 7.8,
+ "run_seconds": 0.5,
+ "tests": [],
+ "values": [],
+ "values_not_known": {},
+ "changed_functions": 8,
+ "functions_not_called": {
+  "packages/git/src/basstler/git/commit_range.py": [
+   "CommitRange.base_tree",
+   "CommitRange.head_tree",
+   "CommitRange.file_changes",
+   "CommitRange.edited_lines",
+   "CommitRange.file_versions"
+  ],
+  "packages/github/src/basstler/github/pull_request_changes.py": [
+   "PullRequestChangesReader.read"
+  ],
+  "packages/review-triage/src/basstler/review_triage/detection.py": [
+   "RenameDetection.decisions"
+  ],
+  "packages/stack/src/basstler/maintenance/promotion_context.py": [
+   "PromotionContextReader.context_of"
+  ]
+ }
+}
