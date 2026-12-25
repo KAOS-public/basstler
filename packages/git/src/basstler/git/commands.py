@@ -1043,7 +1043,7 @@ class GitCommandRunner:
         listed = self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n")
         return {
             Path(location.removeprefix("worktree ")): attributes
-            for location, *attributes in map(str.splitlines, listed)
+            for location, *attributes in (worktree.split("\n") for worktree in listed)
         }
 
     def worktree_holding(self, *, branch: str) -> Path | None:
@@ -1114,7 +1114,7 @@ class GitCommandRunner:
             "rev-parse", GitOption.TOP_LEVEL, GitOption.COMMON_GIT_DIRECTORY
         )
         return found.succeeded and [
-            Path(directory, line).resolve() for line in found.output.splitlines()
+            Path(directory, line).resolve() for line in found.output.split("\n")
         ] == [directory.resolve(), self.common_directory()]
 
     def tracks(self, *, file: Path) -> bool:

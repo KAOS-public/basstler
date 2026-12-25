@@ -24,6 +24,7 @@ from basstler.git.commands import (
 )
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
+from basstler.git.worktree import BranchInUse
 from basstler.github.constants import MaintenanceText, MergeableState
 from basstler.github.pull_request_record import (
     PullRequestField,
@@ -455,8 +456,7 @@ class BranchUnderRestack:
         # Git itself refuses to move a branch in use only from version 2.38 on.
         using = self.git.worktrees_using(branch=self.branch.name)
         if using:
-            places = ", ".join(f"'{worktree.as_posix()}'" for worktree in using)
-            return f"it is checked out, rebased or bisected in {places}"
+            return f"it {BranchInUse(worktrees=using).explanation}"
         if local is not None and not self.git.contains(
             candidate=local, descendant=self.published_commit.object_hash
         ):

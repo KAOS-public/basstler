@@ -10,10 +10,16 @@ from pathlib import Path
 
 import pytest
 
+from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.local_repository import LocalRepository
-from basstler.git.worktree import DetachedCheckout, ScratchWorktree
+from basstler.git.worktree import (
+    BranchInUse,
+    DetachedCheckout,
+    ScratchWorktree,
+    WorktreeRelease,
+)
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
@@ -240,3 +246,45 @@ def test_a_scratch_worktree_works_in_its_own_repository(
 
     assert parent == before.commit
     assert CheckoutState.read(checkout=checkout) == before
+
+
+# %% a branch a worktree uses
+
+
+@pytest.mark.parametrize("gone", [False, True])
+def test_a_branch_in_use_names_the_way_out_only_where_the_directory_is_gone(
+    fork_checkout: ForkCheckout, gone: bool
+):
+    """
+    Pruning frees no branch of a worktree that is still there.
+    """
+    worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    if gone:
+        DirectoryTree(root=worktree).remove()
+
+    explanation = BranchInUse(
+        worktrees=fork_checkout.git.worktrees_using(branch="linked")
+    ).explanation
+
+    assert worktree.as_posix() in explanation
+    assert [release in explanation for release in WorktreeRelease] == [gone] * len(
+        WorktreeRelease
+    )
+
+
+@pytest.mark.parametrize("locked", [False, True])
+def test_the_way_out_frees_the_branch_of_a_directory_that_is_gone(
+    fork_checkout: ForkCheckout, locked: bool
+):
+    """
+    Git prunes no worktree that is locked.
+    """
+    worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    DirectoryTree(root=worktree).remove()
+    if locked:
+        fork_checkout.run_git("worktree", "lock", worktree.as_posix())
+        fork_checkout.run_git(*WorktreeRelease.UNLOCK.split()[1:], worktree.as_posix())
+
+    fork_checkout.run_git(*WorktreeRelease.PRUNE.split()[1:])
+
+    assert fork_checkout.git.worktrees_using(branch="linked") == ()

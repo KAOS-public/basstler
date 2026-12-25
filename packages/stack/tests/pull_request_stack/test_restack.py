@@ -10,10 +10,12 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
+from basstler.git.worktree import BranchInUse
 from basstler.github.pull_request import PullRequestBase
 from basstler.pull_request_stack.reader import PullRequestStackReader
 from basstler.pull_request_stack.restack import (
@@ -697,6 +699,36 @@ def test_a_branch_of_a_worktree_out_of_reach_stays_where_it_is(
         run.outcomes[StackBranch.ENGINE],
         other.run("status", GitOption.PORCELAIN),
     ) == (BranchRestackOutcome.CHECKED_OUT_ELSEWHERE, "")
+
+
+def test_a_branch_of_a_worktree_that_is_gone_is_restacked_once_git_prunes_it(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Nothing else tells that worktree from one on a disk that comes back.
+    """
+    listed = a_chain(fork_checkout)
+    worktree = tmp_path / "engine"
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", worktree.as_posix(), StackBranch.ENGINE
+    )
+    DirectoryTree(root=worktree).remove()
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+
+    held = restack(fork_checkout, listed, StackBranch.ENGINE)
+    fork_checkout.run_git("worktree", "prune")
+    freed = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    refusal = BranchInUse(worktrees=(worktree.resolve(),)).explanation
+    assert [
+        branch.refusal
+        for branch in held.report.branches
+        if branch.outcome is BranchRestackOutcome.CHECKED_OUT_ELSEWHERE
+    ] == [f"'{StackBranch.ENGINE}' {refusal}"]
+    assert freed.outcomes[StackBranch.ENGINE] is BranchRestackOutcome.RESTACKED
 
 
 def test_the_checkouts_branch_stays_while_another_worktree_rebases_it(

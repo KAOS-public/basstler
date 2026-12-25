@@ -16,7 +16,7 @@ from basstler.git.commands import CommitLease, GitCommandFailed, GitCommandRunne
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
-from basstler.git.worktree import ScratchWorktree
+from basstler.git.worktree import BranchInUse, ScratchWorktree
 from basstler.github.client import GitHubWriter
 from basstler.github.pull_request import PullRequestBase
 from basstler.github.repository import PullRequestReference, Repository
@@ -437,10 +437,9 @@ class StackRestack:
         # The checkout's own files move along where the branch is checked out in it.
         if not using or (len(using) == 1 and git.checked_out_branch() == branch.name):
             return None
-        places = ", ".join(f"'{worktree.as_posix()}'" for worktree in using)
         return RefusalToMove(
             outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
-            message=f"'{branch.name}' is checked out, rebased or bisected in {places}",
+            message=f"'{branch.name}' {BranchInUse(worktrees=using).explanation}",
         )
 
     def _rebase_of(self, *, pull_request: StackedPullRequest) -> BranchRebase:

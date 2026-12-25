@@ -643,6 +643,21 @@ def test_a_worktree_out_of_reach_still_uses_its_branch(
     assert checkout.worktrees_using(branch="idle") == ()
 
 
+@pytest.mark.parametrize("separator", ["\u0085", "\u2028"])
+def test_a_worktree_uses_a_branch_whose_name_holds_a_line_separator(
+    checkout: GitCommandRunner, tmp_path: Path, separator: str
+) -> None:
+    """
+    Git ends a line of its list with a line feed alone.
+    """
+    branch = f"to{separator}pic"
+    other = tmp_path / f"ot{separator}her"
+    checkout.run("worktree", "add", "--quiet", "-b", branch, other.as_posix())
+
+    assert checkout.worktrees_using(branch=branch) == (other.resolve(),)
+    assert checkout.worktree_holding(branch=branch) == other.resolve()
+
+
 def test_a_reference_has_been_at_its_former_commits_but_not_beneath_them(
     checkout: GitCommandRunner,
 ) -> None:

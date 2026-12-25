@@ -1,6 +1,6 @@
 """
-Changing the checkout a command was invoked in for a while: detaching it, or adding a
-worktree to it.
+Changing the checkout a command was invoked in for a while, by detaching it or adding a
+worktree to it, and saying which worktrees keep a branch where it is.
 """
 
 from __future__ import annotations
@@ -9,6 +9,7 @@ import tempfile
 from abc import ABC, abstractmethod
 from contextlib import ExitStack
 from dataclasses import dataclass, replace
+from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -17,6 +18,7 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner, HasGitCommandRunner
 from basstler.git.local_repository import LocalRepository
 from basstler.git.command_options import GitOption
+from basstler.locations import WorkspaceLocation
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -159,3 +161,64 @@ class ScratchWorktree(CheckoutChange):
             GitOption.FORCE,
             str(self.worktree.working_directory),
         )
+
+
+# %% a branch a worktree uses
+
+
+class WorktreeRelease(StrEnum):
+    """
+    The commands that free the branch of a worktree whose directory is gone.
+    """
+
+    PRUNE = "git worktree prune"
+    """
+    Has git forget every worktree that is gone and not locked.
+    """
+
+    UNLOCK = "git worktree unlock"
+    """
+    Lets git forget the worktree named after it.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class BranchInUse:
+    """
+    A branch that has to stay where it is because worktrees use it.
+    """
+
+    worktrees: tuple[Path, ...]
+    """
+    The directories of the worktrees, as :meth:`GitCommandRunner.worktrees_using` finds
+    them.
+    """
+
+    @property
+    def explanation(self) -> str:
+        """
+        :return: What the worktrees do with the branch, to be read after its name, and
+            how to free it from those whose directory is gone.
+        """
+        places = self._quoted(worktrees=self.worktrees)
+        used = f"is checked out, rebased or bisected in {places}"
+        gone = tuple(
+            worktree
+            for worktree in self.worktrees
+            if not (worktree / WorkspaceLocation.GIT_DIRECTORY).exists()
+        )
+        if not gone:
+            return used
+        return (
+            f"{used}; if {self._quoted(worktrees=gone)} is gone for good, "
+            f"`{WorktreeRelease.PRUNE}` frees the branch, after "
+            f"`{WorktreeRelease.UNLOCK}` where it is locked"
+        )
+
+    @staticmethod
+    def _quoted(*, worktrees: tuple[Path, ...]) -> str:
+        """
+        :param worktrees: The directories to name.
+        :return: Each of them in quotes.
+        """
+        return ", ".join(f"'{worktree.as_posix()}'" for worktree in worktrees)

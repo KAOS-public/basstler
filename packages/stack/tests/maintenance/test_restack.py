@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.directory_tree import DirectoryTree
 from basstler.exit_codes import StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commands import (
@@ -21,6 +22,7 @@ from basstler.git.commands import (
     ProposedPush,
     PushLease,
 )
+from basstler.git.worktree import BranchInUse
 from basstler.stack.commit_move import RefusalReason
 from basstler.github.constants import MergeableState
 from basstler.maintenance.commands import RestackCommand
@@ -549,6 +551,31 @@ def test_a_copy_left_in_another_worktree_is_reported_with_what_updates_it(
     assert (tmp_path / "other").as_posix() in child.unmoved_local_copy.reason
     other.run(*child.unmoved_local_copy.moving_command)
     assert other.commit_at(reference="HEAD") == child.pushed_commit
+
+
+def test_a_copy_left_for_a_worktree_that_is_gone_is_reported_with_the_way_out(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Nobody can update the copy in a directory that is not there.
+    """
+    a_parent_and_child(fork_checkout)
+    worktree = tmp_path / "other"
+    a_worktree_on(fork_checkout, branch=StackBranch.CHILD, path=worktree)
+    DirectoryTree(root=worktree).remove()
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-later-file", content="the parent moved\n"
+    )
+
+    outcomes = restack(
+        a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    assert child.unmoved_local_copy is not None
+    assert child.unmoved_local_copy.reason == (
+        f"it {BranchInUse(worktrees=(worktree.resolve(),)).explanation}"
+    )
 
 
 def test_a_commit_taken_off_the_fork_stays_on_the_local_copy(
