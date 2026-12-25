@@ -221,6 +221,11 @@ class FileMode(IntEnum):
     Readable and runnable by everyone, writable by its owner.
     """
 
+    UNREADABLE = 0o200
+    """
+    Writable by its owner, readable by no one.
+    """
+
     READ_ONLY_DIRECTORY = 0o555
     """
     A directory everyone can list and enter but no one can add to or delete from.

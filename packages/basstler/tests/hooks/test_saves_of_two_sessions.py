@@ -20,10 +20,11 @@ from basstler.locations import (
 )
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import SearchPathVariable
+from basstler_testing.constants.environment import FileMode, SearchPathVariable
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import PersonalNotesPath
 from basstler_testing.executable_stubs import (
+    NEEDS_REFUSED_READING,
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
 )
@@ -409,6 +410,29 @@ def test_notes_that_are_no_utf_8_are_saved_and_merged(
     assert saving.returncode == 0, saving.stderr
     assert saved_blob.stdout == expected_blob.stdout
     assert both.read_bytes() in path.read_bytes()
+
+
+# %% a file that may not be read
+
+
+@NEEDS_REFUSED_READING
+@either_section
+def test_a_save_that_may_not_read_the_file_names_the_permission(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    It cannot tell whether the file has the section.
+    """
+    document.save_from_another_session(two_session_repository, FIRST)
+    document.start_session(two_session_repository)
+    path = document.local_instructions(two_session_repository).path
+    path.chmod(FileMode.UNREADABLE)
+
+    saving = document.save(two_session_repository)
+
+    path.chmod(FileMode.EXECUTABLE)
+    assert saving.returncode == 1
+    assert saving.stderr.startswith("Nothing was saved: this session has no permission")
 
 
 # %% notes written without the section

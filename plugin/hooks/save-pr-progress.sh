@@ -80,6 +80,7 @@ if [ -z "${SOURCE_FILE}" ] && [ ! -f "${CLAUDE_LOCAL_MD}" ]; then
   echo "No CLAUDE.local.md at the project root (${CLAUDE_LOCAL_MD}) - nothing to save." >&2
   exit 1
 fi
+check_text_may_be_read "${SOURCE_FILE:-${CLAUDE_LOCAL_MD}}"
 
 if [ -z "${SOURCE_FILE}" ] && ! local_instructions_have_section PR-PROGRESS; then
   echo "CLAUDE.local.md has no PR-progress section to extract." >&2

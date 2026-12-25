@@ -16,10 +16,11 @@ import pytest
 from basstler.locations import PluginLocation, ProjectLocation, WorktreeStateLocation
 from basstler.playbook.hook_event import HookEvent
 from basstler.text_file import TextFile
-from basstler_testing.constants.environment import SearchPathVariable
+from basstler_testing.constants.environment import FileMode, SearchPathVariable
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
 from basstler_testing.executable_stubs import (
+    NEEDS_REFUSED_READING,
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
 )
@@ -277,6 +278,26 @@ def test_a_file_that_cannot_be_copied_is_left_as_it_is(
     copy = Path(line.split("'")[1])
     assert copy.parent == in_the_way
     assert line == summary_message(SummaryMessage.LOCAL_INSTRUCTIONS_NOT_REPLACED, copy)
+
+
+@NEEDS_REFUSED_READING
+def test_a_file_the_session_may_not_read_is_left_and_the_permission_named(
+    session_repository: ScratchRepository,
+):
+    """
+    No place to copy it to would help.
+    """
+    path = local_instructions(session_repository)
+    TextFile(path=path).write(text=EDIT)
+    path.chmod(FileMode.UNREADABLE)
+
+    output = start_session(session_repository)
+
+    path.chmod(FileMode.EXECUTABLE)
+    assert TextFile(path=path).read() == EDIT
+    assert summary_value(output, SummaryLine.UNSAVED_EDITS) == summary_message(
+        SummaryMessage.LOCAL_INSTRUCTIONS_NOT_READABLE
+    )
 
 
 # %% a start that cannot keep its records

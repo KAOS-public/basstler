@@ -587,6 +587,15 @@ notes_lines() {
   LC_ALL=C awk '{ sub(/\r$/, ""); print }'
 }
 
+# check_text_may_be_read <file>: says why nothing is saved, and returns 1, where this
+# session has no permission to read it.
+check_text_may_be_read() {
+  [ -r "$1" ] && return 0
+  echo "Nothing was saved: this session has no permission to read '$1'." >&2
+  echo "Give it that permission, then save again." >&2
+  return 1
+}
+
 # saved_notes_text <commit>:<path>: prints the lines of that file of the notes branch.
 saved_notes_text() {
   git cat-file blob "$1" | notes_lines

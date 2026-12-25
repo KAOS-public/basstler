@@ -434,7 +434,10 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
   WRITTEN_HASH_FILE="${WORKTREE_STATE}/written-local-instructions-hash"
   # A file that cannot be read counts as edited: a copy too many loses nothing.
   NEW_HASH="$(hash_of_lines "${OUTPUT_FILE}")" || NEW_HASH="not-read"
-  if [ -f "${CLAUDE_LOCAL_MD}" ] && [ -s "${CLAUDE_LOCAL_MD}" ]; then
+  if [ -f "${CLAUDE_LOCAL_MD}" ] && [ ! -r "${CLAUDE_LOCAL_MD}" ]; then
+    SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_not_readable)"
+    WROTE_ANYTHING=0
+  elif [ -f "${CLAUDE_LOCAL_MD}" ] && [ -s "${CLAUDE_LOCAL_MD}" ]; then
     OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")" || OLD_HASH="unknown"
     if [ "${OLD_HASH}" != "${NEW_HASH}" ] \
         && [ "${OLD_HASH}" != "$(cat "${WRITTEN_HASH_FILE}" 2>/dev/null)" ]; then
