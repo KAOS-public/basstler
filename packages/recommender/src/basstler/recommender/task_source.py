@@ -98,14 +98,15 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
         """
         :param work: One repository's work.
-        :return: What this source finds there that waits on someone else.
+        :return: What this source finds there that waits on someone else or is held by a
+            blocker.
         """
 
 
 class StartableItemSource(TaskSource[StartableItemTask]):
     """
     The items ready to start and not set aside, without an open pull request; waiting,
-    those not started whose dependency was handed over or which only a blocker holds.
+    those not started whose dependency was handed over and those only a blocker holds.
     """
 
     def tasks_in(self, *, work: RepositoryWork) -> list[StartableItemTask]:

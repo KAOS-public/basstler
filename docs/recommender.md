@@ -39,8 +39,9 @@ assigned only to other accounts. An item set aside is neither a task nor waiting
 counted as waiting on another: a deferred item, and every item of a plan handed over to
 someone else (its `handed_over` in `plan.yaml` names the receiver). An item not started
 that depends on handed-over work not done yet waits on its receiver, linking the handover
-pull request where there is one. An item that only its recorded blockers keep from being
-started waits too, listed with what they say.
+pull request where there is one. A blocked item without an open pull request whose
+dependencies are all ready is held by its blocker alone: it is listed apart, with what the
+blocker says, since that can be your own decision.
 
 Six rules order the tasks, and each rule decides only what the rules before it leave equal:
 
@@ -91,7 +92,7 @@ shows it:
 |---|---|
 | The strip | How many plan items' pull requests wait for someone else's review, teammates' included, against the policy's `awaiting_review_limit`; when the ranking was built; and a Refresh button, which waits for a newer ranking (below). |
 | Today | A menu showing the possible day queues. Choosing one shows its queue at once: "Do this now", the day's first task, then the rest of its queue and its points against the budget. The browser keeps the choice for the next visit. Today sits beside the repositories, and above them at phone width. |
-| The Recommended tab | What to fix, folded into one line naming how many tasks need it, every ranked task grouped by kind in rank order, and the work waiting on someone else. `#recommended` at the end of the hub's address opens it. |
+| The Recommended tab | What to fix, folded into one line naming how many tasks need it, every ranked task grouped by kind in rank order, the items held by a blocker, and the work waiting on someone else. `#recommended` at the end of the hub's address opens it. |
 
 Each task shows its reasons as chips, the one naming its pull request linking it, and two
 actions. The first is the one its item's card offers, such as Start now or Resolve, which

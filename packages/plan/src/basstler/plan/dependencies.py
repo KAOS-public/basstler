@@ -940,14 +940,11 @@ class DependencyResolver:
 
     def is_held_only_by_blockers(self, *, item: Item) -> bool:
         """
-        :param item: The item to start.
-        :return: Whether the item would be ready to start without its blockers.
+        :param item: The item that may be held.
+        :return: Whether the item is blocked and has only dependencies that are ready to
+            build on.
         """
-        return (
-            item.status is ItemStatus.NOT_STARTED
-            and item.is_blocked
-            and self.dependencies_are_ready(item=item)
-        )
+        return item.is_blocked and self.dependencies_are_ready(item=item)
 
     def handover_waited_on(self, *, item: Item) -> HandoverRecord | None:
         """

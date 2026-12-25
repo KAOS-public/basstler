@@ -185,12 +185,13 @@ def test_a_not_started_item_with_a_recorded_blocker_is_not_startable():
     assert StartableItemSource().tasks_in(work=repository_work(plan)) == []
 
 
-def test_an_item_held_only_by_its_blockers_waits_on_them():
+@pytest.mark.parametrize("status", [ItemStatus.NOT_STARTED, ItemStatus.BLOCKED])
+def test_an_item_held_only_by_its_blockers_waits_on_them(status: ItemStatus):
     """
-    Its blockers are what keeps it from being started, so they are reported with it.
+    Its blockers are what holds it, so they are reported with it.
     """
     blockers = ["A release of a library.", "An answer from Ann."]
-    plan = resolved_plan(manifest_item("a", blockers=blockers))
+    plan = resolved_plan(manifest_item("a", status=status, blockers=blockers))
     assert StartableItemSource().waiting_work_in(work=repository_work(plan)) == [
         WaitingWork(
             repository=REPOSITORY,

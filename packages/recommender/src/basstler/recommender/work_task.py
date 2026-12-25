@@ -507,7 +507,7 @@ class IssueTask(WorkTask):
 
 class WaitingReason(StrEnum):
     """
-    Whom or what work that needs nothing from the owner waits on.
+    Whom or what work that is never ranked waits on.
     """
 
     CHECKS_RUNNING = "its checks are still running"
@@ -541,9 +541,10 @@ class WaitingReason(StrEnum):
     An item not started whose dependency someone else continues and has not finished.
     """
 
-    BLOCKER = "held by a recorded blocker"
+    BLOCKER = "held by a blocker"
     """
-    An item only its blockers keep from being started.
+    A blocked item whose dependencies, if any, are ready; what it waits for can be the
+    owner's own decision.
     """
 
     @classmethod
@@ -599,7 +600,8 @@ class LinkedWork(ValidatedJSONModel):
 
 class WaitingWork(LinkedWork):
     """
-    Work that waits on someone else, which is shown and never queued.
+    Work that waits on someone else or is held by a blocker, which is shown and never
+    queued.
     """
 
     reason: WaitingReason
@@ -609,5 +611,5 @@ class WaitingWork(LinkedWork):
 
     blockers: tuple[str, ...] = ()
     """
-    What the item's blockers say, where they are the reason.
+    What the item's blockers say, where :attr:`reason` is :attr:`WaitingReason.BLOCKER`.
     """
