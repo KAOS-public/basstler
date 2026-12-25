@@ -327,6 +327,7 @@ class Item(PlannedWork):
             and base.has_open_pull_request
             and self.pull_request_record is not None
             and self.pull_request_record.base is not None
+            and self.pull_request_record.merges_into_default_branch is not True
             and self.pull_request_record.base == base.branch
             and self.pull_request_reference.repository
             == base.pull_request_reference.repository

@@ -260,3 +260,16 @@ def test_a_branch_of_the_same_name_in_another_repository_is_not_the_base():
         repository=Repository(owner="owner", name="another"), number=2
     )
     assert waiting_counts(plan) == {"a": 0, "b": 0}
+
+
+def test_a_forks_branch_named_like_the_default_branch_is_not_the_base():
+    """
+    ``a`` comes from the ``main`` of a fork, ``b`` merges into the repository's own.
+    """
+    plan = resolved_plan(
+        manifest_item("a", branch="main", pull_request_number=1),
+        manifest_item("b", pull_request_number=2),
+    )
+    for item in plan.plan.items:
+        open_pull_request_on(item, base="main", merges_into_default_branch=True)
+    assert waiting_counts(plan) == {"a": 0, "b": 0}
