@@ -76,6 +76,39 @@ class SharesOverWhole(PolicyViolation):
 
 
 @dataclass(kw_only=True)
+class LeastShareOverMost(PolicyViolation):
+    """
+    Raised when a weekly target asks for more of the week than it allows.
+    """
+
+    focus_area_name: str
+    """
+    The focus area the target is of.
+    """
+
+    least_share: float
+    """
+    The least share of the week the target asks for.
+    """
+
+    most_share: float
+    """
+    The most share of the week the target allows.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.focus_area_name} takes at least {self.least_share} of the week and "
+            f"at most {self.most_share}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "lower least_point_share_of_the_week or raise most_point_share_of_the_week"
+        )
+
+
+@dataclass(kw_only=True)
 class SizeBucketsOutOfOrder(PolicyViolation):
     """
     Raised when a size bucket other than the last does not end above the one before it.

@@ -2179,6 +2179,17 @@ class PriorityPolicyFile(PathEnumeration):
     A daily queue giving one source slots in two entries.
     """
 
+    DAILY_LIST = DIRECTORY / "daily-list.yaml"
+    """
+    A policy whose thesis takes at least half of each week and whose tooling takes at
+    most three tenths.
+    """
+
+    LEAST_SHARE_OVER_MOST = DIRECTORY / "least-share-over-most.yaml"
+    """
+    A weekly target whose least share is above its most share.
+    """
+
     SHARES_OVER_WHOLE = DIRECTORY / "shares-over-whole.yaml"
     """
     Weekly targets asking for more than all of a week's points.

@@ -16,6 +16,7 @@ from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import (
     IncompleteKindOrder,
+    LeastShareOverMost,
     PolicyViolation,
     RepeatedName,
     SharesOverWhole,
@@ -89,9 +90,25 @@ def test_a_policy_without_the_optional_sections_sets_none_of_them():
     ) == ((), (), (), ())
 
 
+def test_a_weekly_target_may_set_the_most_share_an_area_takes():
+    """
+    The daily list's policy caps tooling and leaves the thesis uncapped.
+    """
+    policy = read_policy(PriorityPolicyFile.DAILY_LIST)
+
+    assert {
+        target.focus_area_name: target.most_point_share_of_the_week
+        for target in policy.weekly_targets
+    } == {"thesis": None, "tooling": 0.3}
+
+
 @pytest.mark.parametrize(
     "policy_file",
-    [PriorityPolicyFile.EVERY_SECTION, PriorityPolicyFile.REQUIRED_SECTIONS],
+    [
+        PriorityPolicyFile.EVERY_SECTION,
+        PriorityPolicyFile.REQUIRED_SECTIONS,
+        PriorityPolicyFile.DAILY_LIST,
+    ],
     ids=str,
 )
 def test_a_rendered_policy_reads_back_as_the_same_policy(
@@ -114,6 +131,7 @@ def test_a_rendered_policy_reads_back_as_the_same_policy(
         (PriorityPolicyFile.REPEATED_KIND, IncompleteKindOrder),
         (PriorityPolicyFile.REPEATED_SLOT_SOURCE, RepeatedName),
         (PriorityPolicyFile.SHARES_OVER_WHOLE, SharesOverWhole),
+        (PriorityPolicyFile.LEAST_SHARE_OVER_MOST, LeastShareOverMost),
         (PriorityPolicyFile.SIZE_BUCKETS_OUT_OF_ORDER, SizeBucketsOutOfOrder),
         (PriorityPolicyFile.SIZE_POINTS_NOT_RISING, SizePointsNotRising),
         (PriorityPolicyFile.SIZE_WITHOUT_BUCKET, SizeWithoutBucket),

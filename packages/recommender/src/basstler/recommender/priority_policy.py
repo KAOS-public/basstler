@@ -25,6 +25,7 @@ from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import (
     EmptyWorkMatcher,
     IncompleteKindOrder,
+    LeastShareOverMost,
     RepeatedName,
     SharesOverWhole,
     SizeBucketsOutOfOrder,
@@ -149,13 +150,35 @@ class DailyQueue(PolicySection):
 
 class WeeklyTarget(NamedPolicyEntry, HasFocusAreaName):
     """
-    The least share of a week's points one focus area takes.
+    The shares of a week's points one focus area takes: at least one and, where the area
+    is capped, at most another.
     """
 
     least_point_share_of_the_week: Annotated[float, Field(gt=0, le=1)]
     """
     The fraction of the week's points spent on the area's items, at least.
     """
+
+    most_point_share_of_the_week: Annotated[float, Field(gt=0, le=1)] | None = None
+    """
+    The fraction of the week's points spent on the area's items, at most; ``None`` for
+    an area without a cap.
+    """
+
+    @pydantic.model_validator(mode="after")
+    def refuse_least_share_over_most(self) -> Self:
+        """
+        :raises LeastShareOverMost: If the least share is above the most share.
+        :return: The target.
+        """
+        most_share = self.most_point_share_of_the_week
+        if most_share is None or self.least_point_share_of_the_week <= most_share:
+            return self
+        raise LeastShareOverMost(
+            focus_area_name=self.focus_area_name,
+            least_share=self.least_point_share_of_the_week,
+            most_share=most_share,
+        )
 
     @property
     def distinguishing_name(self) -> str:

@@ -1,0 +1,29 @@
+# A policy whose week holds thirty points in five days: at least half for the thesis and at
+# most three tenths for tooling, with two areas that have no target.
+kind_order: [bug, maintenance, feature]
+daily_queue:
+  maximum_point_budget_for_the_day: 6
+  slots:
+  - task_source_name: startable-item
+    slot_count: 4
+awaiting_review_limit: 3
+size_buckets:
+- name: S
+  most_changed_lines: 50
+  points: 1
+- name: M
+  most_changed_lines: 200
+  points: 2
+- name: L
+  points: 4
+focus_areas:
+- name: thesis
+- name: tooling
+- name: teaching
+- name: household
+weekly_targets:
+- focus_area_name: thesis
+  least_point_share_of_the_week: 0.5
+- focus_area_name: tooling
+  least_point_share_of_the_week: 0.1
+  most_point_share_of_the_week: 0.3
