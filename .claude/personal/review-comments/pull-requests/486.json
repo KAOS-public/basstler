@@ -1,6 +1,6 @@
 {
   "number": 486,
-  "read_at": "2026-12-25T17:32:40.927430Z",
+  "read_at": "2026-12-25T17:35:44.180779Z",
   "threads": {
     "4993586875": {
       "id": "4993586875",
@@ -501,6 +501,137 @@
           "state": "SUBMITTED"
         }
       ]
+    },
+    "5056154259": {
+      "id": "5056154259",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/review-triage/src/basstler/review_triage/command_line.py",
+      "line": 185,
+      "comments": [
+        {
+          "databaseId": 5056154259,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "make an enum for this",
+          "diffHunk": "@@ -109,6 +182,13 @@ def publish(self, *, outputs: tuple[TriageOutput, ...]) -> None:\n \n # %% the commands\n \n+COMPARISON_START_GROUP = Group(",
+          "createdAt": "2026-12-25T16:54:07Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056154259",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5056162671": {
+      "id": "5056162671",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/review-triage/src/basstler/review_triage/commit_tree.py",
+      "line": 300,
+      "comments": [
+        {
+          "databaseId": 5056162671,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "the \"show\" belong to the enum of git commands",
+          "diffHunk": "@@ -0,0 +1,301 @@\n+\"\"\"\n+The Python modules of one commit, searched for their dotted paths and definitions.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import re\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from functools import cached_property\n+from pathlib import PurePosixPath\n+\n+from basstler.regular_expression import (\n+    CharacterRange,\n+    CharacterSet,\n+    RegularExpression,\n+)\n+from basstler.git.commands import GitCommandResult, GitOutputMarker\n+from basstler.locations import FileSuffix\n+from basstler.git.commit_tree import CommitTree, GitGrepExitCode\n+from basstler.review_triage.definitions import DefinitionSearch\n+from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR\n+from basstler.git.command_options import GitOption\n+\n+# %% the search\n+\n+\n+class PythonFilePattern(StrEnum):\n+    \"\"\"\n+    The path patterns of the Python files a definition is searched in.\n+    \"\"\"\n+\n+    MODULE = f\"*{FileSuffix.PYTHON}\"\n+    \"\"\"\n+    A module's source.\n+    \"\"\"\n+\n+    STUB = f\"*{FileSuffix.PYTHON_STUB}\"\n+    \"\"\"\n+    A stub declaring a module's types.\n+    \"\"\"\n+\n+\n+class PythonFileName(StrEnum):\n+    \"\"\"\n+    The names Python gives files of a special role.\n+    \"\"\"\n+\n+    PACKAGE_INITIALIZER = f\"__init__{FileSuffix.PYTHON}\"\n+    \"\"\"\n+    The file that makes a directory a package, its own module the package's.\n+    \"\"\"\n+\n+\n+class DefinitionLinePattern(StrEnum):\n+    \"\"\"\n+    The POSIX extended regular expressions ``git grep`` finds definition lines with.\n+    \"\"\"\n+\n+    DEFINITION = r\"^[[:space:]]*(async[[:space:]]+)?(def|class)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*\"\n+    \"\"\"\n+    Matches the start of a line defining a function, method or class, up to its name.\n+    \"\"\"\n+\n+    CLASS_HEADER_WITH_BASES = (\n+        r\"^[[:space:]]*class[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*[(\\\\]\"\n+    )\n+    \"\"\"\n+    Matches the start of a line defining a class that has bases or continues on the next\n+    line.\n+    \"\"\"\n+\n+\n+# %% class headers\n+\n+\n+class BaseListToken(StrEnum):\n+    \"\"\"\n+    The characters that delimit the bases on a line defining a class.\n+    \"\"\"\n+\n+    OPENING = \"(\"\n+    \"\"\"\n+    Starts the bases, or a call or group within them.\n+    \"\"\"\n+\n+    CLOSING = \")\"\n+    \"\"\"\n+    Ends what an opening parenthesis started.\n+    \"\"\"\n+\n+    COMMENT = \"#\"\n+    \"\"\"\n+    Starts a comment, after which the line says nothing of the bases.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ClassHeader:\n+    \"\"\"\n+    A line of a commit that starts defining a class with bases.\n+    \"\"\"\n+\n+    file: str\n+    \"\"\"\n+    The key of the file holding it.\n+    \"\"\"\n+\n+    line: str\n+    \"\"\"\n+    The line's text.\n+    \"\"\"\n+\n+    @cached_property\n+    def bases(self) -> str | None:\n+        \"\"\"\n+        The text between the parentheses around the class's bases, ``None`` unless\n+        they close on this line before any comment.\n+        \"\"\"\n+        start = self.line.find(BaseListToken.OPENING)\n+        if start < 0:\n+            return None\n+        depth = 0\n+        for position, character in enumerate(self.line[start:], start):\n+            if character == BaseListToken.COMMENT:\n+                return None\n+            if character == BaseListToken.OPENING:\n+                depth += 1\n+            elif character == BaseListToken.CLOSING:\n+                depth -= 1\n+            if depth == 0:\n+                return self.line[start + 1 : position]\n+        return None\n+\n+    @cached_property\n+    def base_names(self) -> tuple[str, ...]:\n+        \"\"\"\n+        Every Python name among :attr:`bases`, in the order they are written.\n+        \"\"\"\n+        return tuple(self.identifier_pattern().findall(self.bases or \"\"))\n+\n+    @classmethod\n+    def identifier_pattern(cls) -> re.Pattern[str]:\n+        \"\"\"\n+        >>> ClassHeader.identifier_pattern().findall(\"Base, mixin.Part[int]\")\n+        ['Base', 'mixin', 'Part', 'int']\n+\n+        :return: Matches a Python name.\n+        \"\"\"\n+        return RegularExpression.sequence(\n+            CharacterSet.any_of(CharacterRange.ASCII_LETTER, \"_\"),\n+            CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, \"_\").zero_or_more(),\n+        ).compiled()\n+\n+\n+# %% the commit\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CommitModules(DefinitionSearch):\n+    \"\"\"\n+    The Python modules of one commit.\n+    \"\"\"\n+\n+    tree: CommitTree\n+    \"\"\"\n+    The commit's files.\n+    \"\"\"\n+\n+    def module_path(self, *, path: PurePosixPath) -> str:\n+        \"\"\"\n+        :param path: A module's file.\n+        :return: The dotted path the module is imported by, through every enclosing\n+            directory that is a package.\n+        \"\"\"\n+        components = (\n+            [] if path.name == PythonFileName.PACKAGE_INITIALIZER else [path.stem]\n+        )\n+        package = path.parent\n+        while package != PurePosixPath(\".\") and self.tree.holds(\n+            path=package / PythonFileName.PACKAGE_INITIALIZER\n+        ):\n+            components.insert(0, package.name)\n+            package = package.parent\n+        return DOTTED_NAME_SEPARATOR.join(components)\n+\n+    @cached_property\n+    def definition_files(self) -> dict[str, tuple[str, ...]]:\n+        \"\"\"\n+        The files defining a function, method or class of each name, listed by one\n+        search of the whole commit.\n+\n+        :raises GitCommandFailed: If the search itself fails.\n+        \"\"\"\n+        search = self.tree.git.attempt(\n+            \"grep\",\n+            GitOption.ONLY_MATCHING,\n+            GitOption.EXTENDED_REGULAR_EXPRESSION,\n+            GitOption.PATTERN,\n+            DefinitionLinePattern.DEFINITION,\n+            self.tree.commit,\n+            GitOption.END_OF_OPTIONS,\n+            *PythonFilePattern,\n+        )\n+        files: dict[str, dict[str, None]] = {}\n+        for line in self.listed_lines(search=search):\n+            file, definition = line.rsplit(\":\", 1)\n+            files.setdefault(definition.split()[-1], {})[file] = None\n+        return {name: tuple(listed) for name, listed in files.items()}\n+\n+    def files_defining(self, *, names: frozenset[str]) -> tuple[str, ...]:\n+        return tuple(\n+            dict.fromkeys(\n+                file for name in names for file in self.definition_files.get(name, ())\n+            )\n+        )\n+\n+    @cached_property\n+    def class_headers(self) -> tuple[ClassHeader, ...]:\n+        \"\"\"\n+        Every line of the commit starting a class with bases, listed by one search.\n+\n+        :raises GitCommandFailed: If the search itself fails.\n+        \"\"\"\n+        search = self.tree.git.attempt(\n+            \"grep\",\n+            GitOption.NUL_AFTER_FILE_NAME,\n+            GitOption.EXTENDED_REGULAR_EXPRESSION,\n+            GitOption.PATTERN,\n+            DefinitionLinePattern.CLASS_HEADER_WITH_BASES,\n+            self.tree.commit,\n+            GitOption.END_OF_OPTIONS,\n+            *PythonFilePattern,\n+        )\n+        return tuple(\n+            ClassHeader(*line.split(GitOutputMarker.PATH_TERMINATOR, 1))\n+            for line in self.listed_lines(search=search)\n+        )\n+\n+    @cached_property\n+    def files_by_base(self) -> dict[str, tuple[str, ...]]:\n+        \"\"\"\n+        The files naming each word among the bases a class header lists on its line.\n+        \"\"\"\n+        files: dict[str, dict[str, None]] = {}\n+        for header in self.class_headers:\n+            for word in header.base_names:\n+                files.setdefault(word, {})[header.file] = None\n+        return {word: tuple(listed) for word, listed in files.items()}\n+\n+    @cached_property\n+    def files_with_unlisted_bases(self) -> tuple[str, ...]:\n+        \"\"\"\n+        The files with a class header whose bases its line does not list in full.\n+        \"\"\"\n+        return tuple(\n+            dict.fromkeys(\n+                header.file for header in self.class_headers if header.bases is None\n+            )\n+        )\n+\n+    def files_subclassing(self, *, name: str) -> tuple[str, ...]:\n+        \"\"\"\n+        :param name: A class's name.\n+        :return: Every file defining a class that may derive from it; files defining\n+            none may be among them.\n+        \"\"\"\n+        return tuple(\n+            dict.fromkeys(\n+                (*self.files_by_base.get(name, ()), *self.files_with_unlisted_bases)\n+            )\n+        )\n+\n+    @staticmethod\n+    def listed_lines(*, search: GitCommandResult) -> tuple[str, ...]:\n+        \"\"\"\n+        :param search: A finished ``git grep``.\n+        :return: The lines it printed, none when nothing matched.\n+        :raises GitCommandFailed: If the search itself failed.\n+        \"\"\"\n+        if search.exit_status == GitGrepExitCode.NO_MATCH:\n+            return ()\n+        return tuple(search.raise_if_failed().output.splitlines())\n+\n+    def files_mentioning(self, *, name: str) -> tuple[str, ...]:\n+        return self.listed_lines(\n+            search=self.tree.git.attempt(\n+                \"grep\",\n+                GitOption.NAME_ONLY,\n+                GitOption.WHOLE_WORDS,\n+                GitOption.FIXED_STRINGS,\n+                GitOption.PATTERN,\n+                name,\n+                self.tree.commit,\n+                GitOption.END_OF_OPTIONS,\n+                *PythonFilePattern,\n+            )\n+        )\n+\n+    def text_of(self, *, file: str) -> str:",
+          "createdAt": "2026-12-25T16:56:18Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056162671",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5056169238": {
+      "id": "5056169238",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/review-triage/src/basstler/review_triage/comparison.py",
+      "line": 46,
+      "comments": [
+        {
+          "databaseId": 5056169238,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "shouldnt these be classes that describe how they are detected?",
+          "diffHunk": "@@ -31,6 +37,12 @@ def no_change(cls) -> frozenset[ChangeKind]:\n         return frozenset()\n \n \n+ChangeKinds = frozenset[ChangeKind]\n+\"\"\"\n+The kinds of change one judgment found.\n+\"\"\"\n+\n+\n class MechanicalChange(ChangeKind):",
+          "createdAt": "2026-12-25T16:57:59Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056169238",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5056308537": {
+      "id": "5056308537",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/src/basstler/code_modification/actions.py",
+      "line": 213,
+      "comments": [
+        {
+          "databaseId": 5056308537,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "use subclassafe generic",
+          "diffHunk": "@@ -208,3 +208,16 @@ def apply(self, *, target: Target) -> AppliedAction[Target]:\n         return AppliedAction(\n             result=target, inverse=ActionPlan(actions=tuple(reversed(inverses)))\n         )\n+\n+\n+class PlanBuilder[Target](ABC):",
+          "createdAt": "2026-12-25T17:32:27Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056308537",
+          "state": "SUBMITTED"
+        }
+      ]
     }
-  }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-20T15:12:41Z"
+    },
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-20T17:48:07Z"
+    },
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "We always use str to refer to a commit, is it perhaps time for a class for that?",
+      "submittedAt": "2026-12-20T18:21:38Z"
+    },
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-25T17:32:54Z"
+    }
+  ],
+  "comments": [
+    {
+      "body": "<!-- basstler:maintenance-hand-back -->\n\n### Addressed to\n\nThis pull request's description names no session to address.\n\n### \ud83d\udd34 MAINTENANCE - NEEDS RESOLUTION\n\nIntegrating `main` into `review-triage/02-moves` conflicts, so this branch was left untouched and skipped.\n\n### What to do\n\nMerge `main` into this branch, resolve the conflicts in the merge commit and push. A plain push publishes it; the pass never force-pushes a merged branch. This branch is labelled `needs-resolution` so later passes skip it rather than re-reporting the same conflict; the label is cleared automatically once it merges cleanly again, and the branch rejoins the pass.\n\n### Conflicting files\n\n- `packages/git/src/basstler/git/commit_tree.py`\n- `packages/review-triage/tests/review_triage/conftest.py`\n- `packages/review-triage/tests/review_triage/samples.py`\n",
+      "author_login": "tomsch420",
+      "created_at": "2026-12-20T14:59:42Z"
+    },
+    {
+      "body": "<!-- basstler:maintenance-hand-back -->\n\n### Addressed to\n\nThis pull request's description names no session to address.\n\n### \ud83d\udd34 MAINTENANCE - NEEDS RESOLUTION\n\nIntegrating `main` into `review-triage/02-moves` conflicts, so this branch was left untouched and skipped.\n\n### What to do\n\nMerge `main` into this branch, resolve the conflicts in the merge commit and push. A plain push publishes it; the pass never force-pushes a merged branch. This branch is labelled `needs-resolution` so later passes skip it rather than re-reporting the same conflict; the label is cleared automatically once it merges cleanly again, and the branch rejoins the pass.\n\n### Conflicting files\n\n- `packages/core/src/basstler/locations.py`\n- `packages/github/src/basstler/github/pull_request_changes.py`\n- `packages/github/src/basstler/github/repository.py`\n- `packages/review-triage/src/basstler/review_triage/command_line.py`\n- `packages/review-triage/src/basstler/review_triage/comparison.py`\n- `packages/review-triage/src/basstler/review_triage/detection.py`\n- `packages/review-triage/src/basstler/review_triage/python_source.py`\n- `packages/review-triage/src/basstler/review_triage/renames.py`\n- `packages/review-triage/src/basstler/review_triage/triage.py`\n- `packages/review-triage/tests/review_triage/conftest.py`\n- `packages/review-triage/tests/review_triage/samples.py`\n- `packages/review-triage/tests/review_triage/test_comparison.py`\n- `packages/review-triage/tests/review_triage/test_pull_request_triage.py`\n- `packages/reviews/src/basstler/upstream_reviews/readers.py`\n- `packages/rules/src/basstler/code_modification/actions.py`\n",
+      "author_login": "tomsch420",
+      "created_at": "2026-12-22T12:02:51Z"
+    },
+    {
+      "body": "**A few moves are called mechanical although the program behaves differently afterwards.** I ran five small cases on this branch's current head (9a0e7fa1). In each one, every file is reported as needing no review.\n\n**1. A function moves unchanged, but a name it uses means something else in the new module**\n\n- The constant it reads has another value there (`LIMIT` is 3 before, 5 after).\n- The same name is imported from another module there.\n- The name does not exist there, so calling the function fails.\n- A relative import inside the function finds another package's module.\n\nThe triage compares the function's text. Of the names in the receiving module, it checks only those the pull request newly imports.\n\n*Possible fix:* for every name the moved function reads from its module, compare what it is bound to before and after the move: the same import target, or a definition that moved along unchanged. A relative import inside the function would be resolved from both modules. If any name is missing or differs, the receiving module needs review.\n\n**2. A caller's `isinstance` check is narrowed to the new subclass**\n\nWhen a property moves down into a new subclass, a caller that goes from `isinstance(value, Branch)` to `isinstance(value, NamedBranch)` is called mechanical. It now accepts fewer values.\n\n*Possible fix:* do not accept the subclass in place of the class where it is a type being checked against, such as the second argument of `isinstance` or `issubclass`, or the type in an `except` or a `match` case.\n\n**To reproduce:** the branch [`experiment/moved-name-meaning`](https://github.com/KAOS-public/basstler/tree/experiment/moved-name-meaning) holds the five cases as failing tests, in `test_definition_moves.py` and `test_subclass_substitutions.py`. It merges into this branch without conflicts; the 196 other tests of the package still pass there. The fixes above are suggestions and have not been tried. Nothing was pushed to this branch.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+      "author_login": "AbdelrhmanBassiouny",
+      "created_at": "2026-12-23T18:02:01Z"
+    }
+  ]
 }
