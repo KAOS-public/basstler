@@ -110,7 +110,8 @@ class NotesRepositoryPointer:
             pointer,
             GitOption.GET,
             NOTES_REPOSITORY_POINTER_KEY,
-        ).output
+            strip_output=False,
+        ).output.rstrip("\n")
         configured_url = git.configured_remote_url(remote=pointed)
         served_url = git.configured_remote_url(remote=remote) or remote
         if pointed != served_url and not RepositoryAddress(

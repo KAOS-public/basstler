@@ -88,6 +88,7 @@ from basstler_testing.constants.environment import (
     SearchPathVariable,
 )
 from basstler_testing.constants.notes import (
+    AddressOfNoRepository,
     ClaudeLocalSection,
     RepositoryAddressSample,
     ScratchBranch,
@@ -892,6 +893,28 @@ def put_a_credential_in_the_pointer(repository: ScratchRepository) -> None:
     )
 
 
+def put_a_space_before_the_address(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    point_origin_at(repository, AddressOfNoRepository.SPACE_BEFORE_AN_ADDRESS)
+
+
+def put_a_space_after_the_address(repository: ScratchRepository) -> None:
+    """
+    Name the notes repository by a URL that git takes with the space.
+
+    :param repository: The scratch repository.
+    """
+    url = f"{RepositoryAddressSample.URL} "
+    point_origin_at(repository, url)
+    repository.run_git(
+        "config",
+        repository.url_rewriting_key(replacement=str(repository.notes_remote_path)),
+        url,
+    )
+
+
 def configure_the_remote_of_the_notes(repository: ScratchRepository) -> None:
     """
     Name the notes remote, while origin's pointer names an empty repository.
@@ -963,6 +986,8 @@ class NotesOfASessionStart:
         point_origin_nowhere,
         point_back_to_origin,
         put_a_credential_in_the_pointer,
+        put_a_space_before_the_address,
+        put_a_space_after_the_address,
         configure_the_remote_of_the_notes,
         replace_the_pointer_by_notes,
     ],
@@ -986,6 +1011,27 @@ def test_the_shell_does_with_a_pointer_what_the_package_does(
     )
 
     assert in_the_shell == NotesOfASessionStart.from_run_in(repository=pointing_origin)
+
+
+def test_the_shell_fetches_the_notes_where_the_package_fails_midway(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The rows a failing command printed are not all it had to say.
+    """
+    session_start_repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "- a rule\n"}
+    )
+    session_start_repository.resolve_notes_remote_to()
+    session_start_repository.replace_package_module(
+        module=session_notes,
+        stand_in=DatasetLocation.MODULE_FAILING_AFTER_ITS_FIRST_ROW_STUB,
+    )
+
+    result = run_session_start(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert loaded_notes(session_start_repository) == "- a rule\n"
 
 
 # %% the plan line

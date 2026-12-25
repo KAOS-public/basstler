@@ -152,6 +152,17 @@ class UpstreamHoldingNotes:
             f"{self.name}/{ScratchBranch.WORK}",
         )
 
+    def save_a_note(self) -> None:
+        """
+        Move the remote's notes branch on by a commit.
+        """
+        git = GitCommandRunner(working_directory=self.repository.project_root)
+        saved = git.run(
+            *("commit-tree", f"{ScratchBranch.PERSONAL_NOTES}^{{tree}}"),
+            *("-p", ScratchBranch.PERSONAL_NOTES, "-m", "Save a note"),
+        )
+        git.run("push", "--quiet", self.name, f"{saved}:{ScratchBranch.PERSONAL_NOTES}")
+
     def notes_commit(self) -> str:
         """
         :return: The commit of the remote's notes branch.
@@ -585,6 +596,56 @@ def test_notes_fetched_before_from_the_upstream_are_not_saved_there(
 
     assert raised.value.attempted_remotes == (str(empty_remote),)
     assert upstream_holding_notes.notes_commit() == commit_before
+
+
+def test_a_write_does_not_start_from_what_the_notes_remote_served_earlier(
+    notes_repository, upstream_holding_notes: UpstreamHoldingNotes
+):
+    """
+    The last fetch read the upstream, as the notes' own remote was away.
+    """
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+    notes_repository.update_notes_branch_file(
+        relative_path="another-note.md", content="saved elsewhere\n"
+    )
+    remote = notes_repository.notes_remote_path
+    away = remote.rename(remote.with_name("away.git"))
+    upstream_holding_notes.save_a_note()
+    assert branch.fetch() == upstream_holding_notes.name
+    away.rename(remote)
+
+    outcome = NotesBranchWriter(branch=branch, has_fetched_notes=True).write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
+    )
+
+    assert outcome == NotesWriteOutcome.PUSHED
+    assert branch.text_of(path="another-note.md") == "saved elsewhere"
+
+
+def test_notes_fetched_before_are_not_pushed_to_a_repository_named_since(
+    notes_repository, git_calls
+):
+    """
+    Which repository served them is known, whatever the setting names now.
+    """
+    notes_branch(notes_repository).fetch()
+    empty_remote = initialize_bare_repository(
+        notes_repository.project_root.parent / "empty.git"
+    )
+    notes_repository.resolve_notes_remote_to(remote=empty_remote)
+
+    with pytest.raises(NotesBranchMissingError) as raised:
+        NotesBranchWriter(
+            branch=notes_branch(notes_repository), has_fetched_notes=True
+        ).write(
+            edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+            message="Save notes",
+        )
+
+    assert raised.value.attempted_remotes == (str(empty_remote),)
+    assert RemoteSubcommand.PUSH not in [call[0] for call in git_calls]
 
 
 def test_nothing_is_saved_beside_a_pointer_fetched_before(notes_repository):
