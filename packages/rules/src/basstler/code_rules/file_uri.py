@@ -5,16 +5,16 @@ URL, and fixes them to :meth:`pathlib.PurePath.as_uri`.
 
 from __future__ import annotations
 
-import os
-import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import cached_property
 from pathlib import Path, PurePath
 from typing import override
 
 import libcst
 from libcst import matchers
+from libcst.metadata import BaseAssignment
 
 from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
@@ -22,6 +22,7 @@ from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
 from basstler.code_modification.symbolic_expression import SymbolicExpression
 from basstler.code_modification.syntax import ExpressionSyntax
+from basstler.code_rules.known_expressions import KnownExpressions, KnownPaths
 from basstler.code_rules.plain_interpolation import PlainInterpolation
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
@@ -29,11 +30,6 @@ from basstler.code_rules.fixes import (
     CodeFix,
     FixableChecker,
     UnfixablePlace,
-)
-from basstler.code_rules.posix_path_text import (
-    PATH_CLASSES,
-    PATH_METHODS,
-    RelativePathCall,
 )
 
 FILE_SCHEME = "file://"
@@ -61,20 +57,6 @@ class FileSchemeText(StrEnum):
 # %% the patterns
 
 
-class PathClass(CodePattern):
-    """
-    A :mod:`pathlib` class, by its name alone or as the module's.
-
-        >>> PathClass.sources_in(source="pathlib.Path; PurePath; Pathway")
-        ['pathlib.Path', 'Path', 'PurePath']
-    """
-
-    @classproperty
-    def matcher(cls) -> matchers.OneOf:
-        name = matchers.OneOf(*map(matchers.Name, sorted(PATH_CLASSES)))
-        return matchers.OneOf(name, matchers.Attribute(attr=name))
-
-
 class AbsolutePathCall(CodePattern):
     """
     A call of the methods of a path that make it absolute.
@@ -95,114 +77,11 @@ class AbsolutePathCall(CodePattern):
         )
 
 
-class RelativePath(CodePattern):
-    """
-    A path that is, or may be, relative: one made relative to another, or built from
-    text that does not start at the root.
-
-        >>> RelativePath.sources_in(source="page.relative_to(root); Path('page.html')")
-        ['page.relative_to(root)', "Path('page.html')"]
-        >>> RelativePath.sources_in(source="Path(name); Path('/pages'); page.with_name(name)")
-        []
-    """
-
-    @classproperty
-    def matcher(cls) -> matchers.OneOf:
-        relative_text = matchers.MatchIfTrue(
-            lambda value: (
-                not (ExpressionSyntax(expression=value).literal_text or "/").startswith(
-                    "/"
-                )
-            )
-        )
-        return matchers.OneOf(
-            matchers.Call(
-                func=matchers.Attribute(
-                    attr=matchers.Name(PurePath.relative_to.__name__)
-                )
-            ),
-            RelativePathCall.matcher,
-            matchers.Call(
-                func=PathClass.matcher,
-                args=[matchers.Arg(value=relative_text), matchers.ZeroOrMore()],
-            ),
-        )
-
-    @classmethod
-    def is_in(cls, *, expression: libcst.BaseExpression) -> bool:
-        """
-        :param expression: An expression giving a path.
-        :return: Whether it is built from a relative path, so that the path it gives may
-            be relative too.
-        """
-        return not AbsolutePathCall.matches(node=expression) and bool(
-            matchers.findall(expression, cls.matcher)
-        )
-
-
-class PathTextAttribute(StrEnum):
-    """
-    The attributes that hold text, of a path or of a module.
-    """
-
-    NAME = "name"
-    """
-    The last component of a path.
-    """
-
-    STEM = "stem"
-    """
-    The last component of a path without its suffix.
-    """
-
-    SUFFIX = "suffix"
-    """
-    The end of a path's last component, from its last dot.
-    """
-
-    FILE = "__file__"
-    """
-    Where a module was loaded from, also a name of its own within the module.
-    """
-
-
-class PlainPath(CodePattern):
-    """
-    An expression that is taken for a path where an f-string puts it after
-    :data:`FILE_SCHEME` or it is turned into text: a name, an attribute, paths joined
-    with ``/``, or a call giving a path; unless it is known to hold text.
-
-        >>> PlainPath.matches(node=libcst.parse_expression("(root / name).resolve()"))
-        True
-        >>> [PlainPath.matches(node=libcst.parse_expression(source)) for source in
-        ...     ("quote(root.as_posix())", "pages[0]", "page.name", "__file__")]
-        [False, False, False, False]
-    """
-
-    @classproperty
-    def matcher(cls) -> matchers.OneOf:
-        path_method = matchers.OneOf(*map(matchers.Name, sorted(PATH_METHODS)))
-        text = matchers.OneOf(*map(matchers.Name, PathTextAttribute))
-        system_module = matchers.OneOf(
-            matchers.Name(os.__name__), matchers.Name(sys.__name__)
-        )
-        return matchers.OneOf(
-            matchers.Name(value=matchers.DoesNotMatch(PathTextAttribute.FILE)),
-            matchers.Attribute(
-                value=matchers.DoesNotMatch(system_module),
-                attr=matchers.DoesNotMatch(text),
-            ),
-            matchers.BinaryOperation(operator=matchers.Divide()),
-            matchers.Call(func=PathClass.matcher),
-            matchers.Call(func=matchers.Attribute(attr=path_method)),
-        )
-
-
 class PathAsText(CodePattern):
     """
-    A path turned into text; the path is saved as :attr:`saved_path_name`.
+    What may be a path turned into text; the path is saved as :attr:`saved_path_name`.
 
-        >>> PathAsText.sources_in(source="str(path); path.as_posix(); str(quote(name))")
+        >>> PathAsText.sources_in(source="str(path); path.as_posix(); quote(name)")
         ['str(path)', 'path.as_posix()']
     """
 
@@ -215,16 +94,15 @@ class PathAsText(CodePattern):
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
-        plain_path = matchers.SaveMatchedNode(PlainPath.matcher, cls.saved_path_name)
-        any_path = matchers.SaveMatchedNode(matchers.DoNotCare(), cls.saved_path_name)
+        path = matchers.SaveMatchedNode(matchers.DoNotCare(), cls.saved_path_name)
         return matchers.OneOf(
             matchers.Call(
                 func=matchers.Name(str.__name__),
-                args=[matchers.Arg(value=plain_path, keyword=None, star="")],
+                args=[matchers.Arg(value=path, keyword=None, star="")],
             ),
             matchers.Call(
                 func=matchers.Attribute(
-                    value=any_path, attr=matchers.Name(PurePath.as_posix.__name__)
+                    value=path, attr=matchers.Name(PurePath.as_posix.__name__)
                 ),
                 args=[],
             ),
@@ -279,7 +157,59 @@ class PathAfterScheme(CodePattern):
         )
 
 
+class AddedHost(CodePattern):
+    """
+    What is added to :attr:`FileSchemeText.SCHEME` with nothing in it turned from a path
+    into text, so that it may be a host as well as a path.
+
+        >>> AddedHost.sources_in(source="'file://' + host; 'file://' + str(path)")
+        ["'file://' + host"]
+        >>> AddedHost.sources_in(source="'file:///' + path; 'https://' + host")
+        []
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.BinaryOperation:
+        return matchers.BinaryOperation(
+            left=matchers.MatchIfTrue(
+                lambda expression: (
+                    ExpressionSyntax(expression=expression).literal_text
+                    == FileSchemeText.SCHEME
+                )
+            ),
+            operator=matchers.Add(),
+            right=matchers.MatchIfTrue(
+                lambda added: not matchers.findall(added, PathAsText.matcher)
+            ),
+        )
+
+
 # %% the places
+
+
+@dataclass(frozen=True, kw_only=True)
+class AbsolutePaths(KnownExpressions):
+    """
+    The paths of a module that show themselves absolute.
+    """
+
+    @cached_property
+    def paths(self) -> KnownPaths:
+        """
+        The paths of :attr:`module`, absolute or not.
+        """
+        return KnownPaths(module=self.module)
+
+    @override
+    def shows_kind(
+        self, *, expression: libcst.BaseExpression, followed: frozenset[BaseAssignment]
+    ) -> bool:
+        if AbsolutePathCall.matches(node=expression):
+            return self.paths.include(expression=expression)
+        return isinstance(expression, libcst.BinaryOperation) and (
+            isinstance(expression.operator, libcst.Divide)
+            and self.include(expression=expression.left, followed=followed)
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -295,7 +225,7 @@ class PathAfterFileScheme(Specification):
 
     path: libcst.BaseExpression | None
     """
-    The path that follows, ``None`` where what follows is not plainly an absolute one.
+    The path that follows, ``None`` where what follows does not show itself absolute.
     """
 
 
@@ -312,9 +242,8 @@ class AsUriFix(CodeFix[PathAfterFileScheme]):
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
             effect=BehaviourEffect.CHANGED,
-            explanation="The URL percent-encodes characters such as spaces, writes a Windows path "
-            "as file:///C:/..., and raises ValueError for a relative path; the "
-            "interpolated value must be a path, not a string.",
+            explanation="The URL percent-encodes characters such as spaces, and writes a Windows "
+            "path as file:///C:/....",
         )
 
     def replacement(self, *, specification: PathAfterFileScheme) -> libcst.CSTNode:
@@ -362,17 +291,18 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
     @override
     def unfixable_places(self, *, module: PositionedModule) -> Iterator[UnfixablePlace]:
         """
-        :meth:`FixableChecker.unfixable_places`: strings whose path was changed as text.
+        :meth:`FixableChecker.unfixable_places`: strings of what may be a relative path,
+        a path changed as text or plain text.
         """
         for place in self.places_in(module=module):
             if place.path is None:
                 yield UnfixablePlace(
                     location=place.location,
-                    reason=f"what follows {FILE_SCHEME} is not plainly an absolute path",
+                    reason=f"what follows {FILE_SCHEME} may be no absolute path",
                 )
 
-    @staticmethod
-    def places_in(*, module: PositionedModule) -> Iterator[PathAfterFileScheme]:
+    @classmethod
+    def places_in(cls, *, module: PositionedModule) -> Iterator[PathAfterFileScheme]:
         """
         :param module: A module to check.
         :return: Every place in it that breaks the rule, fixable or not.
@@ -383,37 +313,21 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
             if isinstance(node, libcst.ConcatenatedString)
             for part in (node.left, node.right)
         }
+        absolute_paths = AbsolutePaths(module=module)
         for occurrence in PathAfterScheme.found_in(module=module):
             if occurrence.node in concatenated:
                 continue
             following = PathAfterScheme.captures(node=occurrence.node)[
                 PathAfterScheme.saved_path_name
             ]
-            path = FileUriChecker.path_in(
-                following=following,
-                is_interpolated=isinstance(occurrence.node, libcst.FormattedString),
-            )
+            if AddedHost.matches(node=occurrence.node):
+                continue
+            as_text = PathAsText.captures(node=following)
+            path = as_text[PathAsText.saved_path_name] if as_text else following
+            is_text = as_text or isinstance(occurrence.node, libcst.FormattedString)
+            is_absolute = is_text and absolute_paths.include(expression=path)
             yield PathAfterFileScheme(
                 location=occurrence.location,
                 node=occurrence.node,
-                path=None
-                if path is None or RelativePath.is_in(expression=path)
-                else path,
+                path=path if is_absolute else None,
             )
-
-    @staticmethod
-    def path_in(
-        *, following: libcst.BaseExpression, is_interpolated: bool
-    ) -> libcst.BaseExpression | None:
-        """
-        :param following: The expression that follows :data:`FILE_SCHEME`.
-        :param is_interpolated: Whether an f-string turns it into text; where it is
-            added to a string, it is text already.
-        :return: The path it gives, ``None`` where it is not plainly one.
-        """
-        as_text = PathAsText.captures(node=following)
-        if as_text is not None:
-            return as_text[PathAsText.saved_path_name]
-        if is_interpolated and PlainPath.matches(node=following):
-            return following
-        return None

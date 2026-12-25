@@ -14,7 +14,7 @@ from pydantic import ValidationError
 
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
-from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.review_comments.exceptions import PrivateCommentsInPublicNotesError
 from basstler.review_comments.notes import PrivateCommentGuard
 from basstler.review_criteria.catalogue import Criterion, CriterionCatalogue

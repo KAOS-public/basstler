@@ -101,8 +101,9 @@ class CodeRuleChecker(ABC):
     @classproperty
     def required_texts(cls) -> tuple[str, ...]:
         """
-        Texts one of which is written in every file that breaks the rule; empty where
-        no text tells.
+        Texts one of which is written in every file that breaks the rule, but for a file
+        that writes it only with an escape or split over two strings; empty where no
+        text tells.
         """
         return ()
 
@@ -220,11 +221,18 @@ class StagedLines:
             are in, with moves detected so a moved file keeps its committed lines.
         """
         diff = self.git.run(
+            GitOption.CONFIGURATION,
+            "core.quotePath=false",
             "diff",
             GitOption.STAGED,
             GitOption.FIND_RENAMES,
             GitOption.NO_CONTEXT,
+            GitOption.NO_JOINED_HUNKS,
             GitOption.NO_COLOR,
+            GitOption.NO_EXTERNAL_DIFF,
+            GitOption.NO_TEXT_CONVERSION,
+            GitOption.SOURCE_PREFIX.join_value(value="a/"),
+            GitOption.DESTINATION_PREFIX.join_value(value="b/"),
             GitOption.RELATIVE,
         )
         lines_by_file: dict[Path, set[int]] = {}

@@ -481,7 +481,11 @@ class DefaultBranchSync:
         head = self.git.commit_at(reference="HEAD")
         if self.git.contains(candidate=head, descendant=base_tip) and (
             self.git.attempt(
-                "merge", GitOption.FAST_FORWARD_ONLY, GitOption.QUIET, base_tip
+                "merge",
+                GitOption.FAST_FORWARD_ONLY,
+                GitOption.NO_AUTOSTASH,
+                GitOption.QUIET,
+                base_tip,
             ).succeeded
         ):
             return {
@@ -515,6 +519,7 @@ class DefaultBranchSync:
             "ls-remote",
             GitOption.EXIT_CODE,
             GitOption.HEADS,
+            GitOption.END_OF_OPTIONS,
             self.source.fork_remote,
             f"refs/heads/{branch}",
         )
@@ -547,6 +552,7 @@ class DefaultBranchSync:
             .attempt(
                 "merge",
                 GitOption.FAST_FORWARD_ONLY,
+                GitOption.NO_AUTOSTASH,
                 GitOption.NO_OVERWRITE_IGNORED,
                 GitOption.QUIET,
                 upstream_tip,

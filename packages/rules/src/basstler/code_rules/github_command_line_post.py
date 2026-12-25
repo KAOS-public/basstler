@@ -8,7 +8,6 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
-from itertools import pairwise
 from pathlib import Path
 from typing import override
 
@@ -25,6 +24,11 @@ from basstler.code_rules.syntax_tree_checker import SyntaxTreeChecker
 COMMAND_LINE = "gh"
 """
 The name GitHub's command line is started by.
+"""
+
+SENTENCE_PUNCTUATION = "().,;:!?"
+"""
+What stands around the words of a sentence, and around few arguments of a command.
 """
 
 # %% the subcommands that post
@@ -61,6 +65,22 @@ class GitHubCommandLinePost(StrEnum):
         The subcommand's words, as a command line lists them.
         """
         return tuple(self.split())
+
+
+class RepositoryOption(StrEnum):
+    """
+    The option of GitHub's command line that may stand between a subcommand's words.
+    """
+
+    SHORT = "-R"
+    """
+    Its short form, whose value may follow without a space.
+    """
+
+    LONG = "--repo"
+    """
+    Its long form, whose value may follow after an equals sign.
+    """
 
 
 # %% the pattern
@@ -167,7 +187,7 @@ class CommandLineWords:
         """
         :param command: The words of a command.
         :return: Whether the command line starts with them, in their order and with
-            nothing but options and their values between them.
+            nothing but a :class:`RepositoryOption` between them.
 
         >>> def begins(line: str) -> bool:
         ...     return CommandLineWords(words=tuple(line.split())).begin_with(
@@ -175,7 +195,7 @@ class CommandLineWords:
         ...     )
         >>> [begins(line) for line in ("issue comment 7", "issue --repo o/r comment")]
         [True, True]
-        >>> [begins(line) for line in ("issue list comment", "an issue comment")]
+        >>> [begins(line) for line in ("issue list comment", "issue -x comment")]
         [False, False]
         """
         first, *others = command
@@ -184,7 +204,7 @@ class CommandLineWords:
         return not others or any(
             CommandLineWords(words=self.words[start:]).begin_with(command=tuple(others))
             for start in range(1, len(self.words))
-            if self.are_options(words=self.words[1:start])
+            if self.name_repository(words=self.words[1:start])
         )
 
     def hold(self, *, command: tuple[str, ...]) -> bool:
@@ -198,15 +218,43 @@ class CommandLineWords:
         )
 
     @staticmethod
-    def are_options(*, words: tuple[str | None, ...]) -> bool:
+    def name_repository(*, words: tuple[str | None, ...]) -> bool:
         """
         :param words: Consecutive words of a command line.
-        :return: Whether each is an option, or stands right after one as its value.
+        :return: Whether there are none, or they are one :class:`RepositoryOption` with
+            its value.
         """
-        is_option = [word is not None and word.startswith("-") for word in words]
-        return all(
-            option or preceding_option
-            for preceding_option, option in pairwise([False, *is_option])
+        match words:
+            case ():
+                return True
+            case (str() as option,):
+                return option not in RepositoryOption and option.startswith(
+                    tuple(RepositoryOption)
+                )
+            case (option, _):
+                return option in RepositoryOption
+        return False
+
+    def go_on_as_prose(self, *, command: tuple[str, ...]) -> bool:
+        """
+        :param command: The words of a command the command line begins with.
+        :return: Whether a sentence follows them, not the arguments of a command: more
+            than one word of letters, punctuation around it aside.
+
+        >>> def goes_on(line: str) -> bool:
+        ...     return CommandLineWords(words=tuple(line.split())).go_on_as_prose(
+        ...         command=("issue", "comment")
+        ...     )
+        >>> [goes_on(line) for line in ("issue comment is left out", "issue comment 7")]
+        [True, False]
+        >>> goes_on("issue comment (needs a body)")
+        True
+        >>> [goes_on(line) for line in ("issue comment", "issue comment name --web")]
+        [False, False]
+        """
+        following = self.words[self.words.index(command[-1]) + 1 :][:2]
+        return len(following) == 2 and all(
+            word.strip(SENTENCE_PUNCTUATION).isalpha() for word in following
         )
 
 
@@ -259,13 +307,17 @@ class GitHubCommandLinePostChecker(SyntaxTreeChecker):
         """
         :param expression: A sequence or a string.
         :param post: A subcommand that posts.
-        :return: Whether *expression* is a command line running *post*; only a string
-            has to name the executable too, as prose may hold the same words.
+        :return: Whether *expression* is a command line running *post*; a string has to
+            name the executable too and be no sentence, as prose may hold the same words.
         """
         if isinstance(expression, libcst.List | libcst.Tuple):
             return CommandLineWords.of_sequence(sequence=expression).hold(
                 command=post.words
             )
-        return CommandLineWords.of_text(
+        line = CommandLineWords.of_text(
             string=libcst.ensure_type(expression, libcst.BaseString)
-        ).begin_with(command=(COMMAND_LINE, *post.words))
+        )
+        command = (COMMAND_LINE, *post.words)
+        return line.begin_with(command=command) and not line.go_on_as_prose(
+            command=command
+        )

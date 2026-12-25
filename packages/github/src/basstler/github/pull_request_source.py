@@ -18,7 +18,7 @@ from basstler.github.client import (
 )
 from basstler.github.comparison import Comparison
 from basstler.github.constants import MergeableState
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
 from basstler.github.issue import AuthoredIssue, IssueListing
 from basstler.github.pull_request_models import (
@@ -40,7 +40,11 @@ from basstler.github.repository import (
     PullRequestReference,
     Repository,
 )
-from basstler.github.repository_access import GitHubPath, GitHubRepository
+from basstler.github.repository_access import (
+    GitHubPath,
+    GitHubRepository,
+    PullRequestListState,
+)
 from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.states import RestPullRequestState
 from basstler.standard_streams import StandardStreamHandler
@@ -53,6 +57,14 @@ This module's logger, which reports a repository that cannot be read.
 READ_ACCESS_STATUSES = frozenset({HTTPStatus.NOT_FOUND, HTTPStatus.FORBIDDEN})
 """
 What GitHub answers a token that is not granted a repository.
+"""
+
+ABSENT_NUMBER_STATUSES = frozenset(
+    {HTTPStatus.NOT_FOUND, HTTPStatus.GONE, HTTPStatus.MOVED_PERMANENTLY}
+)
+"""
+What GitHub answers for a number a repository it lets the token read does not have: one
+never opened, one deleted, and one transferred to another repository.
 """
 
 # %% live pull request state
@@ -83,8 +95,9 @@ class PullRequestSource(ABC):
     def read_failure_of(self, *, repository: Repository) -> GitHubRequestFailed | None:
         """
         :param repository: A repository a plan's items name.
-        :return: The refusal of the token's access to it, or ``None`` if it can be read;
-            ``None`` unless the source finds otherwise.
+        :return: The refusal of the token's access to it, or of any call for now by the
+            rate limit, or ``None`` if it can be read; ``None`` unless the source finds
+            otherwise.
         """
         return None
 
@@ -286,22 +299,26 @@ class GitHubPullRequestSource(PullRequestSource):
         See :meth:`PullRequestSource.read_failure_of`: the refusal of the repository's
         details, asked once and reported when refused.
 
-        :raises GitHubCallFailed: If the read fails other than by a refused access.
+        :raises GitHubCallFailed: If the read fails other than by a refused access or
+            the rate limit.
         """
         if repository in self.repository_details:
             return self.repository_details[repository].failure
         details = self.client.attempt_get(path=f"/{repository.api_path}")
         failure = details.failure
         if failure is not None and not (
-            isinstance(failure, GitHubRequestFailed)
-            and failure.status in READ_ACCESS_STATUSES
+            isinstance(failure, GitHubRateLimitReached)
+            or (
+                isinstance(failure, GitHubRequestFailed)
+                and failure.status in READ_ACCESS_STATUSES
+            )
         ):
             raise failure
         self.repository_details[repository] = details
         if failure is not None:
             logger.warning(
-                f"cannot read {repository}, so its pull requests are left out: "
-                f"{failure.error_message()}"
+                f"{failure.describe_unread_repository(repository=repository)} - its "
+                "pull requests are left out"
             )
         return failure
 
@@ -322,14 +339,27 @@ class GitHubPullRequestSource(PullRequestSource):
     ) -> dict[str, int]:
         """
         :meth:`PullRequestSource.upstream_pull_requests_of`, empty unless
-        :attr:`reads_upstream_pull_requests`.
+        :attr:`reads_upstream_pull_requests`, and for an upstream the token is not
+        granted, which is reported.
         """
         if not self.reads_upstream_pull_requests:
             return {}
+        upstream = lineage.upstream_repository
+        refusal = self.client.attempt_get(
+            path=f"/{PullRequestListState.OPEN.path_on(repository=upstream)}"
+        ).failure
+        if (
+            isinstance(refusal, GitHubRequestFailed)
+            and not isinstance(refusal, GitHubRateLimitReached)
+            and refusal.status in READ_ACCESS_STATUSES
+        ):
+            logger.warning(
+                f"{refusal.describe_unread_repository(repository=upstream)} - its "
+                f"pull requests opened from {fork} are not found"
+            )
+            return {}
         return PullRequestHead.numbers_by_branch(
-            records=self.client_for(
-                repository=lineage.upstream_repository
-            ).open_pull_requests(),
+            records=self.client_for(repository=upstream).open_pull_requests(),
             repository=fork,
         )
 
@@ -413,7 +443,9 @@ class GitHubPullRequestSource(PullRequestSource):
         if review_state is None:
             return
         record.review_count = review_state.review_count
-        record.unresolved_review_thread_count = review_state.unresolved_count
+        record.unresolved_review_thread_count = (
+            review_state.thread_page.unresolved_count
+        )
 
     def list_review_states_of(
         self, *, repository: Repository
@@ -606,14 +638,15 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         Make one read, treating an absent resource as an answer rather than a failure.
 
-        :param path: The resource's REST path.
-        :return: The response, or ``None`` if the API answered that it does not exist.
+        :param path: The REST path of an issue or pull request of a repository that can
+            be read.
+        :return: The response, or ``None`` if the repository does not have it.
         :raises GitHubRequestFailed: If the API refused the read for any other reason.
         """
         answer = self.client.attempt_get(path=path)
         if (
             isinstance(answer.failure, GitHubRequestFailed)
-            and answer.failure.status == HTTPStatus.NOT_FOUND
+            and answer.failure.status in ABSENT_NUMBER_STATUSES
         ):
             return None
         return answer.raise_if_failed()

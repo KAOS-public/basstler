@@ -21,6 +21,7 @@ from basstler.plan.item_bootstrap.exceptions import (
     PlanSaveRefusedError,
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
+    PullRequestUnconfirmedError,
     UnknownItemError,
     UnknownPlanError,
 )
@@ -320,6 +321,9 @@ def test_each_refusal_carries_its_own_exit_code():
             PlanItemBootstrapExitCode.PULL_REQUEST_DETAILS_MISSING
         ),
         PullRequestRefusedError: PlanItemBootstrapExitCode.PULL_REQUEST_REFUSED,
+        PullRequestUnconfirmedError: (
+            PlanItemBootstrapExitCode.PULL_REQUEST_UNCONFIRMED
+        ),
         PlanSaveRefusedError: PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED,
         PlanNotWrittenError: PlanItemBootstrapExitCode.PLAN_NOT_WRITTEN,
     }

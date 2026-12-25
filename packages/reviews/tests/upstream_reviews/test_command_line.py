@@ -27,7 +27,7 @@ from basstler.github.pull_request_models import (
     UpstreamPullRequestSnapshot,
 )
 from basstler.github.query_documents import QueryVariable
-from basstler.github.repository import Repository
+from basstler.github.repository import MAXIMUM_ANNOTATIONS_PER_PAGE, Repository
 from basstler.github.rest_models import AnnotationLevel, CheckRunAnnotation
 from basstler.github.review_models import (
     PageInfo,
@@ -453,7 +453,13 @@ def test_a_check_of_a_graphql_type_no_model_reads_is_rejected():
 
     with pytest.raises(ValidationError):
         GraphQLCheckStatus.from_json(
-            data={"state": "SUCCESS", "contexts": {"nodes": [context_of_a_new_type]}}
+            data={
+                "state": "SUCCESS",
+                "contexts": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [context_of_a_new_type],
+                },
+            }
         )
 
 
@@ -472,7 +478,10 @@ def test_a_check_run_is_read_only_from_a_check_run_s_keys():
         GraphQLCheckStatus.from_json(
             data={
                 "state": "SUCCESS",
-                "contexts": {"nodes": [check_run_with_status_keys]},
+                "contexts": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [check_run_with_status_keys],
+                },
             }
         )
 
@@ -580,6 +589,50 @@ def test_paging_goes_on_while_only_the_reviews_have_a_next_page():
         Reviewer.ON_PAGE_ONE,
         Reviewer.ON_PAGE_TWO,
     ]
+
+
+# %% check pagination
+
+
+@pytest.fixture
+def client_paging_checks() -> ReplayingClient:
+    """:return: A client answering with a pull request whose checks fill two pages."""
+    return ReplayingClient(
+        responses=[
+            RecordedResponse.PULL_REQUEST_CHECKS_PAGE_ONE.load(),
+            RecordedResponse.PULL_REQUEST_CHECKS_PAGE_TWO.load(),
+        ]
+    )
+
+
+def test_the_report_names_a_failed_check_of_a_later_page(client_paging_checks):
+    """
+    The recorded failed check is on the second page of the checks.
+    """
+    snapshot = make_reader(client_paging_checks).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+
+    report = UpstreamPullRequestReport(snapshot=snapshot).render()
+
+    assert f"- **{RecordedCheck.FAILING}** — {CheckOutcome.FAILURE}" in report
+
+
+def test_the_second_request_carries_the_first_pages_check_cursor(client_paging_checks):
+    """
+    The second page of the checks is asked for by the cursor the first one ends at.
+    """
+    make_reader(client_paging_checks).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+    first_page = RecordedResponse.PULL_REQUEST_CHECKS_PAGE_ONE.recorded(
+        upstream=UPSTREAM
+    ).pull_request
+
+    assert [
+        call.variables[QueryVariable.CHECK_CURSOR]
+        for call in client_paging_checks.calls
+    ] == [None, first_page.check_page_info.end_cursor]
 
 
 # %% the reviews section
@@ -1345,6 +1398,28 @@ def test_an_excerpt_is_capped_at_the_line_limit():
     assert len(excerpt.lines) == FailureLog.line_limit
 
 
+@pytest.mark.parametrize(
+    ("first_line", "further_line"),
+    [
+        (LogMarker.PYTEST_SUMMARY, "FAILED test_module.py::test_case"),
+        (LogMarker.ERROR_ANNOTATION, LogMarker.ERROR_ANNOTATION),
+        ("Collecting packages", "Collecting packages"),
+    ],
+    ids=["pytest-summary", "error-annotations", "last-lines"],
+)
+def test_an_excerpt_counts_the_lines_past_the_limit(first_line: str, further_line: str):
+    """
+    Whichever part of the log is quoted, the excerpt counts what it leaves out of it.
+    """
+    lines = [first_line, *[further_line] * (FailureLog.line_limit + 2)]
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log="\n".join(lines)
+    )
+
+    assert excerpt.omitted_line_count == 3
+
+
 def test_an_excerpt_names_the_check_its_job_reported_for():
     """An excerpt names the check its job reported for."""
     excerpt = FailureLog.excerpt(
@@ -1441,6 +1516,30 @@ def test_a_job_whose_log_is_refused_is_quoted_from_its_annotations(current_check
     assert excerpt.lines == [annotation.quoted_line for annotation in annotations]
 
 
+@pytest.mark.parametrize(
+    ("annotation_count", "note"),
+    [
+        (FailureLog.line_limit, None),
+        (FailureLog.line_limit + 1, "_Cut at 40 lines; 1 left out._"),
+        (MAXIMUM_ANNOTATIONS_PER_PAGE, "_Cut at 40 lines; 10 or more left out._"),
+    ],
+    ids=["all-quoted", "one-left-out", "page-full"],
+)
+def test_annotations_past_the_line_limit_are_said_to_be_left_out(
+    annotation_count: int, note: str | None
+):
+    """
+    A full page of annotations may be followed by further ones, so their number is the
+    least there are.
+    """
+    excerpt = FailureLog.from_annotations(
+        check_name=str(RecordedCheck.FAILING),
+        annotations=[CheckRunAnnotation.from_json(data=ANNOTATION)] * annotation_count,
+    )
+
+    assert excerpt.omission_note == note
+
+
 def test_a_job_whose_log_and_annotations_are_refused_says_nothing_was_readable(
     current_checks,
 ):
@@ -1499,6 +1598,24 @@ def test_the_report_quotes_each_log_it_was_given(paginated_client):
 
     assert ReportText.FAILURE_LOGS_HEADING in rendered
     assert excerpt.lines[0] in rendered
+
+
+def test_the_report_says_that_a_log_was_cut(paginated_client):
+    """
+    The note stands below the lines that are quoted.
+    """
+    snapshot = make_reader(paginated_client).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+    failure = FailureLog(
+        check_name=str(RecordedCheck.FAILING), lines=["FAILED"], omitted_line_count=5
+    )
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=snapshot, failure_logs=[failure]
+    ).render()
+
+    assert f"FAILED\n```\n\n{failure.omission_note}\n" in rendered
 
 
 @pytest.mark.parametrize(

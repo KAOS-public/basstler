@@ -17,9 +17,16 @@ command = (
     "gh issue "  # violation
     "create --title done"
 )
+subprocess.run(
+    "gh issue "  # violation
+    f"comment {number}",
+    shell=True,
+)
 subprocess.run(["gh", "issue", "--repo", repository, "comment", "7"])  # violation
 subprocess.run(["gh", "pr", "--repo=owner/name", "review", "7"])  # violation
 
 subprocess.run("gh issue view 7 --comments", shell=True)
 subprocess.run(["gh", "issue", "list", "--search", "comment"])
 message = "never post with gh issue comment"
+rule = "gh issue comment is what we never use"
+options = ("issue", "-x", "comment")
