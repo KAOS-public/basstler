@@ -182,3 +182,29 @@ class UnknownSkillError(CommandFailure, DataclassException, LookupError):
 
     def suggest_correction(self) -> str:
         return f"name one of: {', '.join(self.gated_skill_names)}"
+
+
+@dataclass(kw_only=True)
+class InstallLockError(DataclassException, OSError):
+    """
+    Raised when an environment's install lock can neither be taken nor found held.
+    """
+
+    directory: Path
+    """
+    The lock.
+    """
+
+    reason: str
+    """
+    What the attempt printed.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the install lock {self.directory.as_posix()} could not be taken: "
+            f"{self.reason}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "make the directory holding it writable"

@@ -287,6 +287,32 @@ def test_no_changes_since_the_baseline_prints_a_clear_message(
     assert PlanUpdatesSinceMessage.NO_CHANGES in result.stdout
 
 
+@pytest.mark.parametrize(
+    ("setting", "value"), [("diff.external", "true"), ("color.ui", "always")]
+)
+def test_a_change_is_printed_plainly_however_git_shows_a_diff(
+    scratch_repo: ScratchRepository, setting: str, value: str
+):
+    """
+    A person's settings for the diffs they read neither hide a plan's change nor colour
+    it.
+    """
+    sha_before = write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
+    )
+    write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_IN_PROGRESS, PLAN_ROADMAP, "v2"
+    )
+    scratch_repo.run_git("config", setting, value)
+
+    result = run_plan_updates_since(
+        scratch_repo, PLAN_ID, PlanUpdatesSinceOption.SINCE, sha_before
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "+    status: in_progress" in result.stdout.splitlines()
+
+
 # %% the recheck stamp
 
 
@@ -484,6 +510,37 @@ def test_prints_tracking_issue_comments_via_the_gh_backend(
         in logged_call
     )
     assert "since=" in logged_call
+
+
+def test_prints_tracking_issue_comments_where_git_shows_signatures(
+    scratch_repo: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    signed_commits_shown: None,
+):
+    """
+    The baseline's date is read without what git says about its signature.
+    """
+    stub_bin.install(executable_name=GitHubExecutable.COMMAND_LINE)
+    baseline = write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_WITH_TRACKING_ISSUE, PLAN_ROADMAP, "v1"
+    )
+    comment = PostedIssueComment(
+        author_login="octocat", created_at="2026-08-01T00:00:00Z", body="Looks good"
+    )
+
+    result = run_plan_updates_since(
+        scratch_repo,
+        PLAN_ID,
+        PlanUpdatesSinceOption.SINCE,
+        baseline,
+        env={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            "STUB_GH_ISSUE_COMMENTS_JSON": json.dumps([comment.to_json()]),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert comment.formatted() in result.stdout
 
 
 @NEEDS_STUB_AHEAD_OF_GIT_TOOLS

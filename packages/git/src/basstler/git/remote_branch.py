@@ -66,7 +66,11 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             the remote cannot be read.
         """
         return self.repository.git.attempt(
-            "ls-remote", GitOption.HEADS, self.repository.location, self.reference
+            "ls-remote",
+            GitOption.HEADS,
+            GitOption.END_OF_OPTIONS,
+            self.repository.location,
+            self.reference,
         )
 
     def fetch(self) -> str | None:
@@ -127,6 +131,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             GitOption.QUIET,
             GitOption.NO_TAGS,
             GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.END_OF_OPTIONS,
             self.repository.location,
             f"+{self.reference}:{self.local_reference}",
         )

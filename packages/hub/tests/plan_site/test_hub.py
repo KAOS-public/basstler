@@ -354,6 +354,31 @@ def test_a_plan_is_dated_by_its_first_and_latest_commit(tmp_path: Path):
     )
 
 
+def test_a_plan_s_history_is_read_where_git_shows_signatures(
+    tmp_path: Path, signed_commits_shown: None
+):
+    """
+    Only the dates of the commits are read, not what git says about their signatures.
+    """
+    committed_at = "2026-10-01T09:00:00+00:00"
+    publish_notes(tmp_path, REGISTRY, {})
+    commit_plan_change(
+        tmp_path, REGISTRY, Path(SitePlan.FIRST) / PlanDocument.MANIFEST, committed_at
+    )
+
+    notes = NotesBranch.fetch(
+        repository=REGISTRY,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=str(tmp_path),
+        scratch=tmp_path / "scratch",
+    )
+
+    assert notes.history_of(plan_directory_name=SitePlan.FIRST) == PlanHistory(
+        created_at=datetime.fromisoformat(committed_at),
+        modified_at=datetime.fromisoformat(committed_at),
+    )
+
+
 def test_a_plan_the_branch_never_held_has_no_history(tmp_path: Path):
     """
     A plan the branch never held has no history.

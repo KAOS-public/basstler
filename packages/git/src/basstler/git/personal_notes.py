@@ -6,7 +6,7 @@ the files on it.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 
 from basstler.git.command_options import GitOption
@@ -16,6 +16,7 @@ from basstler.shell_configuration import (
     FetchedBranchReference,
     NotesSourceReference,
     PersonalNotesSetting,
+    PersonalNotesSettingSource,
 )
 
 # %% where the notes live
@@ -42,6 +43,13 @@ class PersonalNotesLocation:
     The personal-notes file, relative to the branch's root.
     """
 
+    remote_source: PersonalNotesSettingSource = field(
+        default=PersonalNotesSettingSource.DEFAULT, compare=False
+    )
+    """
+    What named :attr:`remote`.
+    """
+
     @classmethod
     def resolve(
         cls, *, project_root: Path, environment: Mapping[str, str]
@@ -51,10 +59,12 @@ class PersonalNotesLocation:
         :param environment: The environment to read the settings' variables from.
         :return: The location the hooks resolve for that clone.
         """
+        remote = PersonalNotesSetting.REMOTE.resolve_with_source(
+            project_root=project_root, environment=environment
+        )
         return cls(
-            remote=PersonalNotesSetting.REMOTE.resolve(
-                project_root=project_root, environment=environment
-            ),
+            remote=remote.value,
+            remote_source=remote.source,
             branch=PersonalNotesSetting.BRANCH.resolve(
                 project_root=project_root, environment=environment
             ),
@@ -151,7 +161,10 @@ class PersonalNotesBranch:
             if self.git.is_unknown_remote_name(remote=remote):
                 continue
             if failure.timed_out or self.git.run(
-                "ls-remote", remote, f"refs/heads/{self.location.branch}"
+                "ls-remote",
+                GitOption.END_OF_OPTIONS,
+                remote,
+                f"refs/heads/{self.location.branch}",
             ):
                 failure.raise_if_failed()
         return None
@@ -162,14 +175,23 @@ class PersonalNotesBranch:
         :return: The fetch of the branch from it, into the references
             :meth:`fetch_if_present` names, whether or not it succeeded.
         """
+        reference = FetchedBranchReference.PERSONAL_NOTES
+        before = self.git.commit_or_none(reference=reference)
         fetched = self.git.attempt(
             "fetch",
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.END_OF_OPTIONS,
             remote,
             f"+refs/heads/{self.location.branch}:"
             f"{FetchedBranchReference.PERSONAL_NOTES}",
         )
+        # Git refuses to move a reference another session of the clone moved meanwhile.
+        if (
+            not fetched.succeeded
+            and self.git.commit_or_none(reference=reference) != before
+        ):
+            return self.fetch_attempt(remote=remote)
         if fetched.succeeded:
             self._keep_source(remote=remote)
         return fetched
