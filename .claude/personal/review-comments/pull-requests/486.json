@@ -1,9 +1,9 @@
 {
   "number": 486,
-  "read_at": "2026-12-25T17:36:46.363191Z",
+  "read_at": "2026-12-25T17:49:08.042808Z",
   "threads": {
     "4993586875": {
-      "id": "PRRT_kwDOVMbtZs7Gsx7D",
+      "id": "4993586875",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commands.py",
@@ -17,7 +17,8 @@
           "body": "i think this also should point to the two commits merged",
           "diffHunk": "@@ -121,6 +127,22 @@ def raise_if_failed(self) -> GitCommandResult:\n         return self\n \n \n+@dataclass(frozen=True)\n+class MergeCommit:",
           "createdAt": "2026-12-20T15:10:49Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993586875"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993586875",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 4993588086,
@@ -27,7 +28,8 @@
           "body": "is there a concrete commit class already?",
           "diffHunk": "@@ -121,6 +127,22 @@ def raise_if_failed(self) -> GitCommandResult:\n         return self\n \n \n+@dataclass(frozen=True)\n+class MergeCommit:",
           "createdAt": "2026-12-20T15:11:08Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993588086"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993588086",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 4993612766,
@@ -37,12 +39,13 @@
           "body": "Yes: `GitCommit` (`basstler.git.commit`). `MergeCommit` now subclasses it and holds the two merged commits as `first_parent` and `second_parent`, both `GitCommit`. `merge_commit` takes them as `GitCommit` too. A new test, `test_a_merge_commit_names_the_two_commits_it_merges`, checks the parents against git. Done in 8293161e.",
           "diffHunk": "@@ -121,6 +127,22 @@ def raise_if_failed(self) -> GitCommandResult:\n         return self\n \n \n+@dataclass(frozen=True)\n+class MergeCommit:",
           "createdAt": "2026-12-20T15:17:41Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993612766"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993612766",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4993590488": {
-      "id": "PRRT_kwDOVMbtZs7Gsye8",
+      "id": "4993590488",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commit_range.py",
@@ -56,7 +59,8 @@
           "body": "no module level constants, put this and related constants in an enum",
           "diffHunk": "@@ -5,9 +5,16 @@\n from __future__ import annotations\n \n from dataclasses import asdict, dataclass\n+from functools import cached_property\n from pathlib import PurePosixPath\n \n from basstler.git.commands import GitCommandRunner\n+from basstler.git.commit_tree import CommitTree\n+\n+HUNK_HEADER = \"@@\"",
           "createdAt": "2026-12-20T15:11:45Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993590488"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993590488",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 4993612874,
@@ -66,12 +70,13 @@
           "body": "Done in 8293161e. `HUNK_HEADER` and the related markers the git readers split output on (`\\t`, `\\0`, and `-` for a binary file in `--numstat`) are now members of `GitOutputMarker` in `basstler.git.commands`. The other module-level constant this PR added, `MERGE_CONFLICT_EXIT_STATUS`, became `GitMergeTreeExitCode`, an `ExitCode` like the existing `GitGrepExitCode`.",
           "diffHunk": "@@ -5,9 +5,16 @@\n from __future__ import annotations\n \n from dataclasses import asdict, dataclass\n+from functools import cached_property\n from pathlib import PurePosixPath\n \n from basstler.git.commands import GitCommandRunner\n+from basstler.git.commit_tree import CommitTree\n+\n+HUNK_HEADER = \"@@\"",
           "createdAt": "2026-12-20T15:17:43Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993612874"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993612874",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4993592500": {
-      "id": "PRRT_kwDOVMbtZs7Gsyyr",
+      "id": "4993592500",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commit_range.py",
@@ -85,7 +90,8 @@
           "body": "also the git options, put them in an enum listing them",
           "diffHunk": "@@ -127,9 +148,42 @@ def file_changes(self) -> tuple[FileChange, ...]:\n             )\n         return tuple(changes)\n \n-    def file_versions(self) -> tuple[FileVersions, ...]:\n+    def edited_lines(self, path: PurePosixPath) -> tuple[str, ...]:\n+        \"\"\"\n+        :param path: A file's path in both commits.\n+        :return: The lines the range removes from and adds to the file, each behind its\n+            ``-`` or ``+``, in diff order and without line numbers or context.\n+        \"\"\"\n+        diff = self.git.run(\n+            \"diff\",\n+            \"--unified=0\",",
           "createdAt": "2026-12-20T15:12:16Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993592500"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993592500",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 4993612956,
@@ -95,12 +101,13 @@
           "body": "Done in 8293161e. `GitOption` in `basstler.git.commands` lists every option the diff calls in `CommitRange` and the `merge-tree`/`commit-tree` calls in `merge_commit` pass, each with a docstring. The calls use its members.",
           "diffHunk": "@@ -127,9 +148,42 @@ def file_changes(self) -> tuple[FileChange, ...]:\n             )\n         return tuple(changes)\n \n-    def file_versions(self) -> tuple[FileVersions, ...]:\n+    def edited_lines(self, path: PurePosixPath) -> tuple[str, ...]:\n+        \"\"\"\n+        :param path: A file's path in both commits.\n+        :return: The lines the range removes from and adds to the file, each behind its\n+            ``-`` or ``+``, in diff order and without line numbers or context.\n+        \"\"\"\n+        diff = self.git.run(\n+            \"diff\",\n+            \"--unified=0\",",
           "createdAt": "2026-12-20T15:17:44Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993612956"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993612956",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994065123": {
-      "id": "PRRT_kwDOVMbtZs7Gt6R5",
+      "id": "4994065123",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/github/src/basstler/github/rest_models.py",
@@ -114,7 +121,8 @@
           "body": "this looks weird, why is that?",
           "diffHunk": "@@ -221,6 +221,12 @@ class RestReview(RestResponse, ValidatedJSONModel):\n     When the review was submitted, as an ISO 8601 timestamp.\n     \"\"\"\n \n+    commit: Annotated[str | None, Field(alias=\"commit_id\")] = None",
           "createdAt": "2026-12-20T17:07:51Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994065123"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994065123",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 4994168102,
@@ -124,7 +132,8 @@
           "body": "The field is there so review triage can start from the commit you last reviewed: GitHub's review resource names it as `commit_id`. It looked off in three ways, and I've changed all three in a5f2e37a:\n- It held a bare `str`. It's now a `GitCommit`, read and written through a new `CommitObjectHash` wire form in `basstler.github.wire_form`, like `RepositoryFullName`.\n- It defaulted to `None` only because the upstream-reviews test payload had no `commit_id`. GitHub always sends the key (as `null` when it no longer knows the commit), so the default is gone and that payload now has `commit_id`.\n- It's still named `commit` rather than `commit_id`, because it now holds the commit itself, not its id.\n\nTests in `test_wire_form.py` cover reading, writing back, `null`, and a payload without the key being refused.\n",
           "diffHunk": "@@ -221,6 +221,12 @@ class RestReview(RestResponse, ValidatedJSONModel):\n     When the review was submitted, as an ISO 8601 timestamp.\n     \"\"\"\n \n+    commit: Annotated[str | None, Field(alias=\"commit_id\")] = None",
           "createdAt": "2026-12-20T17:34:11Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994168102"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994168102",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 4994182468,
@@ -134,7 +143,8 @@
           "body": "the question for me is, why does it need this Annotated[] wrapper?",
           "diffHunk": "@@ -221,6 +221,12 @@ class RestReview(RestResponse, ValidatedJSONModel):\n     When the review was submitted, as an ISO 8601 timestamp.\n     \"\"\"\n \n+    commit: Annotated[str | None, Field(alias=\"commit_id\")] = None",
           "createdAt": "2026-12-20T17:37:48Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994182468"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994182468",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5017280033,
@@ -144,12 +154,13 @@
           "body": "The `Annotated[...]` carries what pydantic needs to read the field; the type alone can't say it:\n\n- `Field(alias=\"commit_id\")`: GitHub names the key `commit_id`, the field is `commit`.\n- `CommitObjectHash()`: the wire form that turns the hash text into a `GitCommit` and back.\n\n`author: Annotated[Author, Field(alias=\"user\")]` right above it works the same way, and so do the other wire forms (`RepositoryFullName`, `PullRequestNumber`). To drop the wrapper, the field would have to be named `commit_id` and `GitCommit` would have to validate itself as a pydantic type. I left it as it is; say if you'd prefer that.\n",
           "diffHunk": "@@ -221,6 +221,12 @@ class RestReview(RestResponse, ValidatedJSONModel):\n     When the review was submitted, as an ISO 8601 timestamp.\n     \"\"\"\n \n+    commit: Annotated[str | None, Field(alias=\"commit_id\")] = None",
           "createdAt": "2026-12-22T12:43:17Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017280033"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017280033",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994067102": {
-      "id": "PRRT_kwDOVMbtZs7Gt6kC",
+      "id": "4994067102",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/base_branch_merges.py",
@@ -163,7 +174,8 @@
           "body": "use an enum here as well, generally scan the entire PR for constants like this and group them with enums",
           "diffHunk": "@@ -0,0 +1,96 @@\n+\"\"\"\n+A pull request's changes since a commit, told apart into those merges of its base branch\n+made and those it made itself.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import dataclass, replace\n+\n+from basstler.git.commit import GitCommit\n+from basstler.git.commit_range import CommitRange, FileVersions\n+from basstler.github.pull_request_changes import PullRequestChanges\n+\n+REVIEWED_ON_BASE_MESSAGE = \"Merge the base branch into the reviewed commit\"",
           "createdAt": "2026-12-20T17:08:23Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994067102"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994067102",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 4994168210,
@@ -173,12 +185,13 @@
           "body": "Done in a5f2e37a, across every module-level constant the PR adds:\n- **Existing enums:** `PLAN_TRAILER` joined `CommitTrailer`, `FILE_NAME_TERMINATOR` is `GitOutputMarker.PATH_TERMINATOR`, and `MODULE_SUFFIX` is `FileSuffix.PYTHON`. Review triage had its own `FileSuffix`, which duplicated core's, so I merged it into core's. `NAMESPACE` is `Distribution.META_PACKAGE`.\n- **New enums:** `SeparationCommitMessage`, `PythonFilePattern`, `PythonFileName`, `DefinitionLinePattern`, `AnnotationName`, `CommentMarker`, `PropertyDecorator`, `NamePrefix` and `SharedTestHome`.\n- **Regular expressions:** `IDENTIFIER` and `IMPORT_LINE` became `ClassHeader.identifier_pattern()` and `RenameMap.import_line_pattern()`, the way main keeps its patterns (as `TriageDeclaration.comment_pattern()` does). An enum of `RegularExpression` doesn't work, because `Enum` replaces `__str__` and a member would format as its name instead of its pattern.\n- **Tests:** the `Rename`/`RenameMap` constants are members of krrood's `DataclassInstanceEnum`. It's copied to `basstler.dataclass_instance_enumeration`, since no krrood release ships it yet. The dataset paths are a `PathEnumeration`, the sample files are `StrEnum`s giving their `PurePosixPath`, and the rule set is a fixture.\n\nTwo remain at module level. `COMPARISON_START_GROUP` is a cyclopts `Group` (an attrs class, not a dataclass) that two commands' parameter annotations need at import. `ChangeKinds` and `Definition` are type aliases rather than constants.\n",
           "diffHunk": "@@ -0,0 +1,96 @@\n+\"\"\"\n+A pull request's changes since a commit, told apart into those merges of its base branch\n+made and those it made itself.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import dataclass, replace\n+\n+from basstler.git.commit import GitCommit\n+from basstler.git.commit_range import CommitRange, FileVersions\n+from basstler.github.pull_request_changes import PullRequestChanges\n+\n+REVIEWED_ON_BASE_MESSAGE = \"Merge the base branch into the reviewed commit\"",
           "createdAt": "2026-12-20T17:34:13Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994168210"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994168210",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994219841": {
-      "id": "PRRT_kwDOVMbtZs7GuRtM",
+      "id": "4994219841",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/definitions.py",
@@ -192,7 +205,8 @@
           "body": "give them a shared base instead",
           "diffHunk": "@@ -0,0 +1,668 @@\n+\"\"\"\n+The functions, methods and classes a commit defines, read once from each file into\n+small records holding only what deciding a call's binding needs.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from abc import ABC, abstractmethod\n+from collections.abc import Iterator\n+from dataclasses import dataclass, field\n+from enum import StrEnum\n+\n+from basstler.review_triage.python_source import PythonSource\n+\n+# %% names the reading recognises\n+\n+\n+class DataclassName(StrEnum):\n+    \"\"\"\n+    The names of the standard library's dataclass machinery a class definition uses.\n+    \"\"\"\n+\n+    MODULE = \"dataclasses\"\n+    \"\"\"\n+    The module that provides it.\n+    \"\"\"\n+\n+    DECORATOR = \"dataclass\"\n+    \"\"\"\n+    The decorator that generates a class's initializer from its fields.\n+    \"\"\"\n+\n+    FIELD = \"field\"\n+    \"\"\"\n+    The function that configures one field.\n+    \"\"\"\n+\n+    KEYWORD_ONLY = \"kw_only\"\n+    \"\"\"\n+    The option that makes fields keyword-only.\n+    \"\"\"\n+\n+    INITIALIZED = \"init\"\n+    \"\"\"\n+    The option that decides whether the initializer takes a field, or is generated.\n+    \"\"\"\n+\n+    KEYWORD_ONLY_MARKER = \"KW_ONLY\"\n+    \"\"\"\n+    The annotation after which every field is keyword-only.\n+    \"\"\"\n+\n+    CLASS_VARIABLE = \"ClassVar\"\n+    \"\"\"\n+    The annotation of a class attribute that is not a field.\n+    \"\"\"\n+\n+\n+class PropertyDecorator(StrEnum):\n+    \"\"\"\n+    The decorators that make a method an attribute holding what it returns.\n+    \"\"\"\n+\n+    PROPERTY = \"property\"\n+    \"\"\"\n+    Computes the attribute on every read.\n+    \"\"\"\n+\n+    CACHED_PROPERTY = \"cached_property\"\n+    \"\"\"\n+    Computes the attribute on the first read and keeps it.\n+    \"\"\"\n+\n+\n+# %% the conventional receiver names\n+\n+\n+class ReceiverName(StrEnum):\n+    \"\"\"\n+    The names a method's code conventionally refers to what it is called on by.\n+    \"\"\"\n+\n+    INSTANCE = \"self\"\n+    \"\"\"\n+    The instance an instance method is called on.\n+    \"\"\"\n+\n+    CLASS = \"cls\"\n+    \"\"\"\n+    The class a class method is called on.\n+    \"\"\"\n+\n+    PARENT = \"super\"\n+    \"\"\"\n+    The function giving access to the methods a class inherits.\n+    \"\"\"\n+\n+\n+# %% the records\n+\n+\n+@dataclass(frozen=True, slots=True)\n+class FunctionDefinition:\n+    \"\"\"\n+    A function or method, as far as a call's binding depends on it.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The function's name.\n+    \"\"\"\n+\n+    owner: str | None\n+    \"\"\"\n+    The name of the class whose body defines it directly, ``None`` outside a class.\n+    \"\"\"\n+\n+    decorators: tuple[str | None, ...]\n+    \"\"\"\n+    The names its decorators are referred to by, ``None`` for one that is no plain\n+    reference.\n+    \"\"\"\n+\n+    parameters: tuple[str, ...]\n+    \"\"\"\n+    The names of the parameters an argument can be passed to positionally, in order,\n+    the instance or class of a method included.\n+    \"\"\"\n+\n+    positional_only: int\n+    \"\"\"\n+    How many of the first parameters can only be passed positionally.\n+    \"\"\"\n+\n+    variadic: bool\n+    \"\"\"\n+    Whether further positional arguments are collected by a ``*`` parameter.\n+    \"\"\"\n+\n+    returns_its_argument: bool\n+    \"\"\"\n+    Whether it is an undecorated function of one parameter that only returns it.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, slots=True)\n+class DataclassField:\n+    \"\"\"\n+    One field a dataclass's generated initializer takes.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The field's name, the initializer's parameter.\n+    \"\"\"\n+\n+    keyword_only: bool\n+    \"\"\"\n+    Whether the parameter can only be passed by keyword.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, slots=True)\n+class AttributeType:\n+    \"\"\"\n+    The class an attribute of a class's instances is declared to hold.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The attribute's name.\n+    \"\"\"\n+\n+    class_name: str | None\n+    \"\"\"\n+    The name of the one class its annotation allows, ``None`` when it allows none or\n+    several.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, slots=True)\n+class ClassDefinition:\n+    \"\"\"\n+    A class, as far as a call of it or of its methods depends on it.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The class's name.\n+    \"\"\"\n+\n+    decorators: tuple[str | None, ...]\n+    \"\"\"\n+    The names its decorators are referred to by, ``None`` for one that is no plain\n+    reference.\n+    \"\"\"\n+\n+    bases: tuple[str | None, ...]\n+    \"\"\"\n+    The names its base classes are referred to by, ``None`` for one that is no plain\n+    reference.\n+    \"\"\"\n+\n+    customized: bool\n+    \"\"\"\n+    Whether its definition passes keywords, such as a metaclass, that may change how\n+    it is called.\n+    \"\"\"\n+\n+    methods: tuple[FunctionDefinition, ...]\n+    \"\"\"\n+    The methods its body defines.\n+    \"\"\"\n+\n+    dataclass_fields: tuple[DataclassField, ...] | None\n+    \"\"\"\n+    The fields its standard dataclass decorator generates the initializer from, in\n+    order, empty when it is no dataclass and ``None`` when they cannot be read.\n+    \"\"\"\n+\n+    is_dataclass: bool\n+    \"\"\"\n+    Whether the standard dataclass decorator generates its initializer.\n+    \"\"\"\n+\n+    attribute_types: tuple[AttributeType, ...]\n+    \"\"\"\n+    The attributes it declares a class for: in its body, on ``self`` in its methods\n+    or as the return of its properties.\n+    \"\"\"\n+\n+    def method(self, name: str) -> FunctionDefinition | None:\n+        \"\"\"\n+        :param name: The name of a method.\n+        :return: The method of that name the class defines itself, ``None`` when it\n+            defines none.\n+        \"\"\"\n+        return next((method for method in self.methods if method.name == name), None)\n+\n+\n+Definition = FunctionDefinition | ClassDefinition",
           "createdAt": "2026-12-20T17:46:54Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994219841"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994219841",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5017280335,
@@ -202,12 +216,13 @@
           "body": "Done in 4891a0f3. `Definition` is now an abstract frozen dataclass declaring `name` and `decorators`, and `FunctionDefinition` and `ClassDefinition` subclass it instead of being joined in a union alias.\n",
           "diffHunk": "@@ -0,0 +1,668 @@\n+\"\"\"\n+The functions, methods and classes a commit defines, read once from each file into\n+small records holding only what deciding a call's binding needs.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from abc import ABC, abstractmethod\n+from collections.abc import Iterator\n+from dataclasses import dataclass, field\n+from enum import StrEnum\n+\n+from basstler.review_triage.python_source import PythonSource\n+\n+# %% names the reading recognises\n+\n+\n+class DataclassName(StrEnum):\n+    \"\"\"\n+    The names of the standard library's dataclass machinery a class definition uses.\n+    \"\"\"\n+\n+    MODULE = \"dataclasses\"\n+    \"\"\"\n+    The module that provides it.\n+    \"\"\"\n+\n+    DECORATOR = \"dataclass\"\n+    \"\"\"\n+    The decorator that generates a class's initializer from its fields.\n+    \"\"\"\n+\n+    FIELD = \"field\"\n+    \"\"\"\n+    The function that configures one field.\n+    \"\"\"\n+\n+    KEYWORD_ONLY = \"kw_only\"\n+    \"\"\"\n+    The option that makes fields keyword-only.\n+    \"\"\"\n+\n+    INITIALIZED = \"init\"\n+    \"\"\"\n+    The option that decides whether the initializer takes a field, or is generated.\n+    \"\"\"\n+\n+    KEYWORD_ONLY_MARKER = \"KW_ONLY\"\n+    \"\"\"\n+    The annotation after which every field is keyword-only.\n+    \"\"\"\n+\n+    CLASS_VARIABLE = \"ClassVar\"\n+    \"\"\"\n+    The annotation of a class attribute that is not a field.\n+    \"\"\"\n+\n+\n+class PropertyDecorator(StrEnum):\n+    \"\"\"\n+    The decorators that make a method an attribute holding what it returns.\n+    \"\"\"\n+\n+    PROPERTY = \"property\"\n+    \"\"\"\n+    Computes the attribute on every read.\n+    \"\"\"\n+\n+    CACHED_PROPERTY = \"cached_property\"\n+    \"\"\"\n+    Computes the attribute on the first read and keeps it.\n+    \"\"\"\n+\n+\n+# %% the conventional receiver names\n+\n+\n+class ReceiverName(StrEnum):\n+    \"\"\"\n+    The names a method's code conventionally refers to what it is called on by.\n+    \"\"\"\n+\n+    INSTANCE = \"self\"\n+    \"\"\"\n+    The instance an instance method is called on.\n+    \"\"\"\n+\n+    CLASS = \"cls\"\n+    \"\"\"\n+    The class a class method is called on.\n+    \"\"\"\n+\n+    PARENT = \"super\"\n+    \"\"\"\n+    The function giving access to the methods a class inherits.\n+    \"\"\"\n+\n+\n+# %% the records\n+\n+\n+@dataclass(frozen=True, slots=True)\n+class FunctionDefinition:\n+    \"\"\"\n+    A function or method, as far as a call's binding depends on it.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The function's name.\n+    \"\"\"\n+\n+    owner: str | None\n+    \"\"\"\n+    The name of the class whose body defines it directly, ``None`` outside a class.\n+    \"\"\"\n+\n+    decorators: tuple[str | None, ...]\n+    \"\"\"\n+    The names its decorators are referred to by, ``None`` for one that is no plain\n+    reference.\n+    \"\"\"\n+\n+    parameters: tuple[str, ...]\n+    \"\"\"\n+    The names of the parameters an argument can be passed to positionally, in order,\n+    the instance or class of a method included.\n+    \"\"\"\n+\n+    positional_only: int\n+    \"\"\"\n+    How many of the first parameters can only be passed positionally.\n+    \"\"\"\n+\n+    variadic: bool\n+    \"\"\"\n+    Whether further positional arguments are collected by a ``*`` parameter.\n+    \"\"\"\n+\n+    returns_its_argument: bool\n+    \"\"\"\n+    Whether it is an undecorated function of one parameter that only returns it.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, slots=True)\n+class DataclassField:\n+    \"\"\"\n+    One field a dataclass's generated initializer takes.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The field's name, the initializer's parameter.\n+    \"\"\"\n+\n+    keyword_only: bool\n+    \"\"\"\n+    Whether the parameter can only be passed by keyword.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, slots=True)\n+class AttributeType:\n+    \"\"\"\n+    The class an attribute of a class's instances is declared to hold.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The attribute's name.\n+    \"\"\"\n+\n+    class_name: str | None\n+    \"\"\"\n+    The name of the one class its annotation allows, ``None`` when it allows none or\n+    several.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, slots=True)\n+class ClassDefinition:\n+    \"\"\"\n+    A class, as far as a call of it or of its methods depends on it.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The class's name.\n+    \"\"\"\n+\n+    decorators: tuple[str | None, ...]\n+    \"\"\"\n+    The names its decorators are referred to by, ``None`` for one that is no plain\n+    reference.\n+    \"\"\"\n+\n+    bases: tuple[str | None, ...]\n+    \"\"\"\n+    The names its base classes are referred to by, ``None`` for one that is no plain\n+    reference.\n+    \"\"\"\n+\n+    customized: bool\n+    \"\"\"\n+    Whether its definition passes keywords, such as a metaclass, that may change how\n+    it is called.\n+    \"\"\"\n+\n+    methods: tuple[FunctionDefinition, ...]\n+    \"\"\"\n+    The methods its body defines.\n+    \"\"\"\n+\n+    dataclass_fields: tuple[DataclassField, ...] | None\n+    \"\"\"\n+    The fields its standard dataclass decorator generates the initializer from, in\n+    order, empty when it is no dataclass and ``None`` when they cannot be read.\n+    \"\"\"\n+\n+    is_dataclass: bool\n+    \"\"\"\n+    Whether the standard dataclass decorator generates its initializer.\n+    \"\"\"\n+\n+    attribute_types: tuple[AttributeType, ...]\n+    \"\"\"\n+    The attributes it declares a class for: in its body, on ``self`` in its methods\n+    or as the return of its properties.\n+    \"\"\"\n+\n+    def method(self, name: str) -> FunctionDefinition | None:\n+        \"\"\"\n+        :param name: The name of a method.\n+        :return: The method of that name the class defines itself, ``None`` when it\n+            defines none.\n+        \"\"\"\n+        return next((method for method in self.methods if method.name == name), None)\n+\n+\n+Definition = FunctionDefinition | ClassDefinition",
           "createdAt": "2026-12-22T12:43:18Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017280335"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017280335",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994224434": {
-      "id": "PRRT_kwDOVMbtZs7GuSXu",
+      "id": "4994224434",
       "isResolved": true,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/definitions.py",
@@ -221,7 +236,8 @@
           "body": "this looks a bit duplicated with what krrood does in krrood check. Please look and deduplicate",
           "diffHunk": "",
           "createdAt": "2026-12-20T17:48:00Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994224434"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994224434",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5017280589,
@@ -231,7 +247,8 @@
           "body": "I compared it with krrood's checkers. The overlap is with `krrood.development_tools.agents.positional_parameters`: finding a class's `dataclass` decorator, reading `kw_only` from it, and walking the classes of a file. That is what `DefinitionReader.dataclass_decorator`, `literal_options` and `definitions` do here. krrood-core's `source_analysis.source_extraction` also reads top-level definitions, but its spans leave out decorators and assignment docstrings, which `PythonSource.definition_span` needs.\n\nI can't import the checker's code: it ships in krrood-development-tools, and no basstler distribution may require it (dependencies run krrood-core \u2192 basstler \u2192 krrood-development-tools). Deduplicating would mean moving the shared reading (dataclass decorator, its options, the class walk) into krrood-core, having krrood's checker use it, and switching `definitions.py` once a krrood release ships it.\n\nDo you want that krrood change? I've left this unresolved until you decide.\n",
           "diffHunk": "",
           "createdAt": "2026-12-22T12:43:19Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017280589"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017280589",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5056106676,
@@ -241,16 +258,17 @@
           "body": "no not yet",
           "diffHunk": "",
           "createdAt": "2026-12-25T16:42:44Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056106676"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056106676",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994302831": {
-      "id": "PRRT_kwDOVMbtZs7GueKR",
+      "id": "4994302831",
       "isResolved": true,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/file_moves.py",
-      "line": 22,
+      "line": 24,
       "comments": [
         {
           "databaseId": 4994302831,
@@ -260,7 +278,8 @@
           "body": "why is this not a dataclass?",
           "diffHunk": "@@ -0,0 +1,72 @@\n+\"\"\"\n+Finding the files a pull request moves, as renames of the paths prose refers to them by.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from collections import Counter\n+from pathlib import PurePosixPath\n+\n+from basstler.class_property import classproperty\n+from basstler.github.pull_request_changes import PullRequestChanges\n+from basstler.review_triage.rename_sources import RenameSource\n+from basstler.review_triage.renames import Rename, RenameDecisions\n+from basstler.git.command_options import GitOption\n+\n+# %% detection\n+\n+\n+class FileMoveDetection(RenameSource):",
           "createdAt": "2026-12-20T18:07:46Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994302831"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994302831",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5017280852,
@@ -270,12 +289,13 @@
           "body": "It should be. Done in d435f7dd: `FileMoveDetection`, `ModuleMoveDetection` and `DefinitionMoveDetection`, plus the file judgments `ProseComparison`, `EmptyPackageAddition` and `RenamedTextComparison`, are now `@dataclass(frozen=True, kw_only=True)` like the other rename sources.\n",
           "diffHunk": "@@ -0,0 +1,72 @@\n+\"\"\"\n+Finding the files a pull request moves, as renames of the paths prose refers to them by.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from collections import Counter\n+from pathlib import PurePosixPath\n+\n+from basstler.class_property import classproperty\n+from basstler.github.pull_request_changes import PullRequestChanges\n+from basstler.review_triage.rename_sources import RenameSource\n+from basstler.review_triage.renames import Rename, RenameDecisions\n+from basstler.git.command_options import GitOption\n+\n+# %% detection\n+\n+\n+class FileMoveDetection(RenameSource):",
           "createdAt": "2026-12-22T12:43:20Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017280852"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017280852",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994304772": {
-      "id": "PRRT_kwDOVMbtZs7Guecn",
+      "id": "4994304772",
       "isResolved": true,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/module_moves.py",
@@ -289,7 +309,8 @@
           "body": "dataclass",
           "diffHunk": "@@ -0,0 +1,54 @@\n+\"\"\"\n+Finding the modules a pull request moves, as renames of their dotted paths.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+\n+from basstler.class_property import classproperty\n+from basstler.review_triage.commit_tree import CommitModules\n+from basstler.github.pull_request_changes import PullRequestChanges\n+from basstler.review_triage.rename_sources import RenameSource\n+from basstler.review_triage.renames import (\n+    DOTTED_NAME_SEPARATOR,\n+    Rename,\n+    RenameDecisions,\n+)\n+from basstler.locations import FileSuffix\n+\n+# %% detection\n+\n+\n+class ModuleMoveDetection(RenameSource):",
           "createdAt": "2026-12-20T18:08:17Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994304772"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994304772",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5017281114,
@@ -299,12 +320,13 @@
           "body": "Done in d435f7dd, together with the other rename sources and file judgments that weren't declared dataclasses.\n",
           "diffHunk": "@@ -0,0 +1,54 @@\n+\"\"\"\n+Finding the modules a pull request moves, as renames of their dotted paths.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+\n+from basstler.class_property import classproperty\n+from basstler.review_triage.commit_tree import CommitModules\n+from basstler.github.pull_request_changes import PullRequestChanges\n+from basstler.review_triage.rename_sources import RenameSource\n+from basstler.review_triage.renames import (\n+    DOTTED_NAME_SEPARATOR,\n+    Rename,\n+    RenameDecisions,\n+)\n+from basstler.locations import FileSuffix\n+\n+# %% detection\n+\n+\n+class ModuleMoveDetection(RenameSource):",
           "createdAt": "2026-12-22T12:43:22Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017281114"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017281114",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994307230": {
-      "id": "PRRT_kwDOVMbtZs7Gue1q",
+      "id": "4994307230",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/moved_definitions.py",
@@ -318,7 +340,8 @@
           "body": "make this a path",
           "diffHunk": "@@ -0,0 +1,102 @@\n+\"\"\"\n+The definitions a pull request moves from one module to another, with the base version\n+of the module each one left.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import dataclass\n+from pathlib import PurePosixPath\n+\n+from basstler.review_triage.python_source import PythonSource\n+from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR\n+\n+# %% one moved definition\n+\n+\n+@dataclass(frozen=True)\n+class MovedDefinition:\n+    \"\"\"\n+    A top-level definition that left one module for another.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The name it is defined by in both modules.\n+    \"\"\"\n+\n+    source_path: PurePosixPath\n+    \"\"\"\n+    The file of the module it left, in the base commit.\n+    \"\"\"\n+\n+    source_text: str\n+    \"\"\"\n+    The base version of the module it left.\n+    \"\"\"\n+\n+    target_path: PurePosixPath\n+    \"\"\"\n+    The file of the module it moved into, in the head commit.\n+    \"\"\"\n+\n+    old_path: str\n+    \"\"\"\n+    Its dotted path in the module it left.\n+    \"\"\"\n+\n+    new_path: str",
           "createdAt": "2026-12-20T18:08:52Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994307230"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994307230",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5017281392,
@@ -328,12 +351,13 @@
           "body": "Done in 55699710. A new `DottedPath` in `renames.py` holds a dotted path's names and gives its `text`, `parent` and `member(name=...)`. `MovedDefinition.old_path` and `new_path` are `DottedPath`, and the `source_module` property is gone, since `old_path.parent` says the same. Tests cover parsing and both navigations.\n",
           "diffHunk": "@@ -0,0 +1,102 @@\n+\"\"\"\n+The definitions a pull request moves from one module to another, with the base version\n+of the module each one left.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import dataclass\n+from pathlib import PurePosixPath\n+\n+from basstler.review_triage.python_source import PythonSource\n+from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR\n+\n+# %% one moved definition\n+\n+\n+@dataclass(frozen=True)\n+class MovedDefinition:\n+    \"\"\"\n+    A top-level definition that left one module for another.\n+    \"\"\"\n+\n+    name: str\n+    \"\"\"\n+    The name it is defined by in both modules.\n+    \"\"\"\n+\n+    source_path: PurePosixPath\n+    \"\"\"\n+    The file of the module it left, in the base commit.\n+    \"\"\"\n+\n+    source_text: str\n+    \"\"\"\n+    The base version of the module it left.\n+    \"\"\"\n+\n+    target_path: PurePosixPath\n+    \"\"\"\n+    The file of the module it moved into, in the head commit.\n+    \"\"\"\n+\n+    old_path: str\n+    \"\"\"\n+    Its dotted path in the module it left.\n+    \"\"\"\n+\n+    new_path: str",
           "createdAt": "2026-12-22T12:43:23Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017281392"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017281392",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994310080": {
-      "id": "PRRT_kwDOVMbtZs7GufQl",
+      "id": "4994310080",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/python_source.py",
@@ -347,7 +371,8 @@
           "body": "subclass of krrood Bounds?",
           "diffHunk": "@@ -166,6 +289,26 @@ def agrees_with(self, other: ImportBindings) -> bool:\n         )\n \n \n+# %% a run of lines\n+\n+\n+@dataclass(frozen=True)\n+class LineSpan:",
           "createdAt": "2026-12-20T18:09:37Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994310080"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994310080",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5017281636,
@@ -357,7 +382,8 @@
           "body": "I tried it. `LineSpan` can't subclass krrood's bounds without becoming mutable: under `BoundsInterface`, `SubClassSafeGeneric` is a non-frozen dataclass, and `Bounds` is one too, so a frozen subclass fails with `cannot inherit frozen dataclass from a non-frozen one`. The spans must stay frozen and hashable, because `DefinitionMoveComparison` collects section headers in a set. krrood-core's own `source_extraction.LineSpan` is mutable for the same reason.\n\nI left `LineSpan` as it is. If krrood made `SubClassSafeGeneric` / `BoundsInterface` work for frozen subclasses, `LineSpan` could become a `BoundsInterface[int]`. Do you want that?\n",
           "diffHunk": "@@ -166,6 +289,26 @@ def agrees_with(self, other: ImportBindings) -> bool:\n         )\n \n \n+# %% a run of lines\n+\n+\n+@dataclass(frozen=True)\n+class LineSpan:",
           "createdAt": "2026-12-22T12:43:25Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017281636"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017281636",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5030269207,
@@ -367,7 +393,8 @@
           "body": "unfreeze it and subclass bounds",
           "diffHunk": "@@ -166,6 +289,26 @@ def agrees_with(self, other: ImportBindings) -> bool:\n         )\n \n \n+# %% a run of lines\n+\n+\n+@dataclass(frozen=True)\n+class LineSpan:",
           "createdAt": "2026-12-23T09:14:27Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5030269207"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5030269207",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5030387294,
@@ -377,12 +404,13 @@
           "body": "Done in 259561f1. `LineSpan` is now a mutable `Bounds[int]`: `lower` is the first line, `upper` the last. A mutable span has no hash, so `DefinitionMoveComparison.spans` now collects section headers in a dict keyed by line number instead of a set.\n",
           "diffHunk": "@@ -166,6 +289,26 @@ def agrees_with(self, other: ImportBindings) -> bool:\n         )\n \n \n+# %% a run of lines\n+\n+\n+@dataclass(frozen=True)\n+class LineSpan:",
           "createdAt": "2026-12-23T09:24:28Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5030387294"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5030387294",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994315721": {
-      "id": "PRRT_kwDOVMbtZs7GugJG",
+      "id": "4994315721",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/recorded_plans.py",
@@ -396,7 +424,8 @@
           "body": "this enum looks weird",
           "diffHunk": "@@ -0,0 +1,154 @@\n+\"\"\"\n+The code modification plans a commit can record having applied, and reading which ones a\n+pull request's commits record.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from typing import Self\n+\n+from basstler.class_property import classproperty\n+from basstler.code_modification.actions import PlanBuilder\n+from basstler.git.command_options import GitOption\n+from basstler.code_modification.source_tree import SourceTree\n+from basstler.git.commands import CommitTrailer\n+from basstler.git.commit_range import CommitRange\n+from basstler.package_map import Distribution\n+from basstler.review_triage.exceptions import UnknownRecordedPlanError\n+from basstler.review_triage.workspace_packages import WorkspacePackagesPlan\n+\n+# %% the plans\n+\n+\n+class RecordedPlan(StrEnum):",
           "createdAt": "2026-12-20T18:11:04Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994315721"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994315721",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5017281918,
@@ -406,12 +435,13 @@
           "body": "Agreed. Done in d8121248. `RecordedPlan` is now a `DataclassInstanceEnum` of a frozen `ReplayablePlan(recorded_name, builder)`, instead of a `StrEnum` whose members carry a builder set in `__new__`. While doing this I found that the unknown-plan raise passed its values to `DataclassException`'s own fields; it now fills `plan_name` and `known_names`, and `test_recorded_plans.py` covers both the known and the unknown case.\n",
           "diffHunk": "@@ -0,0 +1,154 @@\n+\"\"\"\n+The code modification plans a commit can record having applied, and reading which ones a\n+pull request's commits record.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from typing import Self\n+\n+from basstler.class_property import classproperty\n+from basstler.code_modification.actions import PlanBuilder\n+from basstler.git.command_options import GitOption\n+from basstler.code_modification.source_tree import SourceTree\n+from basstler.git.commands import CommitTrailer\n+from basstler.git.commit_range import CommitRange\n+from basstler.package_map import Distribution\n+from basstler.review_triage.exceptions import UnknownRecordedPlanError\n+from basstler.review_triage.workspace_packages import WorkspacePackagesPlan\n+\n+# %% the plans\n+\n+\n+class RecordedPlan(StrEnum):",
           "createdAt": "2026-12-22T12:43:26Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017281918"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017281918",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994341789": {
-      "id": "PRRT_kwDOVMbtZs7GukQj",
+      "id": "4994341789",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/workspace_packages.py",
@@ -425,7 +455,8 @@
           "body": "method of DeclaredDistributions?",
           "diffHunk": "@@ -0,0 +1,591 @@\n+\"\"\"\n+The plan splitting the single ``basstler`` package into a directory per distribution,\n+built from the tree it is applied to and read without importing any of it.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from collections.abc import Callable, Iterator, Mapping\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from functools import cached_property\n+from pathlib import Path\n+\n+from basstler.code_modification.actions import Action, ActionPlan, PlanBuilder\n+from basstler.code_modification.file_actions import (\n+    FileCreation,\n+    FileDeletion,\n+    FileMove,\n+)\n+from basstler.code_modification.module_relocation import ImportRoots, ModuleRelocation\n+from basstler.code_modification.source_tree import SourceTree\n+from basstler.locations import WorkspaceLocation\n+from basstler.package_map import Distribution\n+from basstler.review_triage.locations import SinglePackageLocation\n+from basstler.review_triage.commit_tree import PythonFileName\n+from basstler.locations import FileSuffix\n+\n+\n+class NamePrefix(StrEnum):\n+    \"\"\"\n+    What the names of the workspace's distributions and test modules start with.\n+    \"\"\"\n+\n+    DISTRIBUTION = f\"{Distribution.META_PACKAGE}-\"\n+    \"\"\"\n+    Starts every distribution's name but the meta-package's, which its directory leaves\n+    out.\n+    \"\"\"\n+\n+    TEST_MODULE = \"test_\"\n+    \"\"\"\n+    Starts the name of a module holding tests.\n+    \"\"\"\n+\n+\n+class SharedTestHome(StrEnum):\n+    \"\"\"\n+    Where a test file goes when it belongs to no one distribution, in place of a\n+    distribution's name.\n+    \"\"\"\n+\n+    TEST_SUPPORT = \"test support\"\n+    \"\"\"\n+    The helpers, fixtures and data the tests of several distributions share.\n+    \"\"\"\n+\n+\n+# %% the distributions the tree declares\n+\n+\n+@dataclass(frozen=True)\n+class DeclaredDistributions:\n+    \"\"\"\n+    The distribution each module of the package belongs to, as the tree's package map\n+    declares it.\n+    \"\"\"\n+\n+    distributions: Mapping[str, str]\n+    \"\"\"\n+    The distribution's name, by the dotted name within the package of each module or\n+    subpackage it ships.\n+    \"\"\"\n+\n+    @classmethod\n+    def read(cls, tree: SourceTree) -> DeclaredDistributions:\n+        \"\"\"\n+        :param tree: A tree holding :attr:`SinglePackageLocation.PACKAGE_MAP`.\n+        :return: The distributions its ``DistributionDeclaration`` calls declare.\n+        :raises KeyError: If the tree holds no package map.\n+        \"\"\"\n+        module = ast.parse(tree.files[SinglePackageLocation.PACKAGE_MAP])\n+        names = {\n+            statement.targets[0].id: statement.value.value\n+            for node in ast.walk(module)\n+            if isinstance(node, ast.ClassDef) and node.name == \"Distribution\"\n+            for statement in node.body\n+            if isinstance(statement, ast.Assign)\n+            and isinstance(statement.value, ast.Constant)\n+        }\n+        distributions = {}\n+        for node in ast.walk(module):\n+            if not (\n+                isinstance(node, ast.Call)\n+                and isinstance(node.func, ast.Name)\n+                and node.func.id == \"DistributionDeclaration\"\n+            ):\n+                continue\n+            distribution = names[node.args[0].attr]\n+            modules = next(\n+                argument\n+                for argument in node.args\n+                if isinstance(argument, ast.Tuple)\n+                and all(isinstance(element, ast.Constant) for element in argument.elts)\n+            )\n+            for element in modules.elts:\n+                distributions[element.value] = distribution\n+        return cls(distributions)\n+\n+    def distribution_of(self, module: tuple[str, ...]) -> str | None:\n+        \"\"\"\n+        :param module: A dotted name within the package, split at its dots.\n+        :return: The distribution of the longest declared name *module* starts with,\n+            ``None`` when none is declared.\n+        \"\"\"\n+        return next(\n+            (\n+                self.distributions[\".\".join(module[:length])]\n+                for length in range(len(module), 0, -1)\n+                if \".\".join(module[:length]) in self.distributions\n+            ),\n+            None,\n+        )\n+\n+    @property\n+    def directories(self) -> frozenset[str]:\n+        \"\"\"\n+        The directory under :attr:`WorkspaceLocation.PACKAGES` of each distribution.\n+        \"\"\"\n+        return frozenset(\n+            directory_name(distribution) for distribution in self.distributions.values()\n+        )\n+\n+\n+def directory_name(distribution: str) -> str:\n+    \"\"\"\n+    :param distribution: A distribution's name.\n+    :return: Its directory under :attr:`WorkspaceLocation.PACKAGES`.\n+    \"\"\"\n+    return distribution.removeprefix(NamePrefix.DISTRIBUTION)\n+\n+\n+# %% the templates\n+\n+\n+@dataclass(frozen=True)\n+class TemplateReaders:\n+    \"\"\"\n+    The distribution whose modules name each template of the tree.\n+    \"\"\"\n+\n+    tree: SourceTree\n+    \"\"\"\n+    The single-package tree.\n+    \"\"\"\n+\n+    declared: DeclaredDistributions\n+    \"\"\"\n+    The distribution of each of its modules.\n+    \"\"\"\n+\n+    def distribution_of(self, template: str) -> str | None:\n+        \"\"\"\n+        :param template: A template's file name.\n+        :return: The one distribution whose modules name the template, through the\n+            class of :attr:`SinglePackageLocation.LOCATIONS` that holds it or as a\n+            string; ``None`` when no single one does.\n+        \"\"\"\n+        holder = self.holding_classes.get(template)\n+        readers = self.name_readers.get(holder, frozenset()) if holder else frozenset()\n+        readers = readers or self.literal_readers.get(template, frozenset())\n+        return next(iter(readers)) if len(readers) == 1 else None\n+\n+    @cached_property\n+    def holding_classes(self) -> dict[str, str]:\n+        \"\"\"\n+        The class of :attr:`SinglePackageLocation.LOCATIONS` naming each template.\n+        \"\"\"\n+        module = ast.parse(self.tree.files[SinglePackageLocation.LOCATIONS])\n+        return {\n+            constant.value: node.name\n+            for node in module.body\n+            if isinstance(node, ast.ClassDef)\n+            for constant in ast.walk(node)\n+            if isinstance(constant, ast.Constant)\n+            and isinstance(constant.value, str)\n+            and SinglePackageLocation.TEMPLATES / constant.value in self.tree.files\n+        }\n+\n+    @cached_property\n+    def name_readers(self) -> dict[str, frozenset[str]]:\n+        \"\"\"\n+        The distributions whose modules use each name.\n+        \"\"\"\n+        return self.readers(\n+            lambda node: node.id if isinstance(node, ast.Name) else None\n+        )\n+\n+    @cached_property\n+    def literal_readers(self) -> dict[str, frozenset[str]]:\n+        \"\"\"\n+        The distributions whose modules hold each string.\n+        \"\"\"\n+        return self.readers(\n+            lambda node: (\n+                node.value\n+                if isinstance(node, ast.Constant) and isinstance(node.value, str)\n+                else None\n+            )\n+        )\n+\n+    def readers(\n+        self, word_of: Callable[[ast.AST], str | None]\n+    ) -> dict[str, frozenset[str]]:\n+        \"\"\"\n+        :param word_of: The word a syntax node holds, ``None`` for a node holding none.\n+        :return: The distributions whose modules, the locations module aside, hold\n+            each word.\n+        \"\"\"\n+        readers: dict[str, set[str]] = {}\n+        for path, content in self.tree.files.items():\n+            distribution = source_distribution(self.declared, path)\n+            if (\n+                distribution is None\n+                or path.suffix != FileSuffix.PYTHON\n+                or path == SinglePackageLocation.LOCATIONS\n+            ):\n+                continue\n+            for node in ast.walk(ast.parse(content)):\n+                word = word_of(node)\n+                if word is not None:\n+                    readers.setdefault(word, set()).add(distribution)\n+        return {word: frozenset(found) for word, found in readers.items()}\n+\n+\n+def source_distribution(declared: DeclaredDistributions, path: Path) -> str | None:",
           "createdAt": "2026-12-20T18:16:27Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994341789"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994341789",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5017282253,
@@ -435,12 +466,13 @@
           "body": "Yes. Done in 7b774632: `source_distribution` is now `DeclaredDistributions.source_distribution(path=...)`, and so is `directory_name`. The third free function, `module_name`, is a static method of `TestHomes`, the only class using it.\n",
           "diffHunk": "@@ -0,0 +1,591 @@\n+\"\"\"\n+The plan splitting the single ``basstler`` package into a directory per distribution,\n+built from the tree it is applied to and read without importing any of it.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from collections.abc import Callable, Iterator, Mapping\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from functools import cached_property\n+from pathlib import Path\n+\n+from basstler.code_modification.actions import Action, ActionPlan, PlanBuilder\n+from basstler.code_modification.file_actions import (\n+    FileCreation,\n+    FileDeletion,\n+    FileMove,\n+)\n+from basstler.code_modification.module_relocation import ImportRoots, ModuleRelocation\n+from basstler.code_modification.source_tree import SourceTree\n+from basstler.locations import WorkspaceLocation\n+from basstler.package_map import Distribution\n+from basstler.review_triage.locations import SinglePackageLocation\n+from basstler.review_triage.commit_tree import PythonFileName\n+from basstler.locations import FileSuffix\n+\n+\n+class NamePrefix(StrEnum):\n+    \"\"\"\n+    What the names of the workspace's distributions and test modules start with.\n+    \"\"\"\n+\n+    DISTRIBUTION = f\"{Distribution.META_PACKAGE}-\"\n+    \"\"\"\n+    Starts every distribution's name but the meta-package's, which its directory leaves\n+    out.\n+    \"\"\"\n+\n+    TEST_MODULE = \"test_\"\n+    \"\"\"\n+    Starts the name of a module holding tests.\n+    \"\"\"\n+\n+\n+class SharedTestHome(StrEnum):\n+    \"\"\"\n+    Where a test file goes when it belongs to no one distribution, in place of a\n+    distribution's name.\n+    \"\"\"\n+\n+    TEST_SUPPORT = \"test support\"\n+    \"\"\"\n+    The helpers, fixtures and data the tests of several distributions share.\n+    \"\"\"\n+\n+\n+# %% the distributions the tree declares\n+\n+\n+@dataclass(frozen=True)\n+class DeclaredDistributions:\n+    \"\"\"\n+    The distribution each module of the package belongs to, as the tree's package map\n+    declares it.\n+    \"\"\"\n+\n+    distributions: Mapping[str, str]\n+    \"\"\"\n+    The distribution's name, by the dotted name within the package of each module or\n+    subpackage it ships.\n+    \"\"\"\n+\n+    @classmethod\n+    def read(cls, tree: SourceTree) -> DeclaredDistributions:\n+        \"\"\"\n+        :param tree: A tree holding :attr:`SinglePackageLocation.PACKAGE_MAP`.\n+        :return: The distributions its ``DistributionDeclaration`` calls declare.\n+        :raises KeyError: If the tree holds no package map.\n+        \"\"\"\n+        module = ast.parse(tree.files[SinglePackageLocation.PACKAGE_MAP])\n+        names = {\n+            statement.targets[0].id: statement.value.value\n+            for node in ast.walk(module)\n+            if isinstance(node, ast.ClassDef) and node.name == \"Distribution\"\n+            for statement in node.body\n+            if isinstance(statement, ast.Assign)\n+            and isinstance(statement.value, ast.Constant)\n+        }\n+        distributions = {}\n+        for node in ast.walk(module):\n+            if not (\n+                isinstance(node, ast.Call)\n+                and isinstance(node.func, ast.Name)\n+                and node.func.id == \"DistributionDeclaration\"\n+            ):\n+                continue\n+            distribution = names[node.args[0].attr]\n+            modules = next(\n+                argument\n+                for argument in node.args\n+                if isinstance(argument, ast.Tuple)\n+                and all(isinstance(element, ast.Constant) for element in argument.elts)\n+            )\n+            for element in modules.elts:\n+                distributions[element.value] = distribution\n+        return cls(distributions)\n+\n+    def distribution_of(self, module: tuple[str, ...]) -> str | None:\n+        \"\"\"\n+        :param module: A dotted name within the package, split at its dots.\n+        :return: The distribution of the longest declared name *module* starts with,\n+            ``None`` when none is declared.\n+        \"\"\"\n+        return next(\n+            (\n+                self.distributions[\".\".join(module[:length])]\n+                for length in range(len(module), 0, -1)\n+                if \".\".join(module[:length]) in self.distributions\n+            ),\n+            None,\n+        )\n+\n+    @property\n+    def directories(self) -> frozenset[str]:\n+        \"\"\"\n+        The directory under :attr:`WorkspaceLocation.PACKAGES` of each distribution.\n+        \"\"\"\n+        return frozenset(\n+            directory_name(distribution) for distribution in self.distributions.values()\n+        )\n+\n+\n+def directory_name(distribution: str) -> str:\n+    \"\"\"\n+    :param distribution: A distribution's name.\n+    :return: Its directory under :attr:`WorkspaceLocation.PACKAGES`.\n+    \"\"\"\n+    return distribution.removeprefix(NamePrefix.DISTRIBUTION)\n+\n+\n+# %% the templates\n+\n+\n+@dataclass(frozen=True)\n+class TemplateReaders:\n+    \"\"\"\n+    The distribution whose modules name each template of the tree.\n+    \"\"\"\n+\n+    tree: SourceTree\n+    \"\"\"\n+    The single-package tree.\n+    \"\"\"\n+\n+    declared: DeclaredDistributions\n+    \"\"\"\n+    The distribution of each of its modules.\n+    \"\"\"\n+\n+    def distribution_of(self, template: str) -> str | None:\n+        \"\"\"\n+        :param template: A template's file name.\n+        :return: The one distribution whose modules name the template, through the\n+            class of :attr:`SinglePackageLocation.LOCATIONS` that holds it or as a\n+            string; ``None`` when no single one does.\n+        \"\"\"\n+        holder = self.holding_classes.get(template)\n+        readers = self.name_readers.get(holder, frozenset()) if holder else frozenset()\n+        readers = readers or self.literal_readers.get(template, frozenset())\n+        return next(iter(readers)) if len(readers) == 1 else None\n+\n+    @cached_property\n+    def holding_classes(self) -> dict[str, str]:\n+        \"\"\"\n+        The class of :attr:`SinglePackageLocation.LOCATIONS` naming each template.\n+        \"\"\"\n+        module = ast.parse(self.tree.files[SinglePackageLocation.LOCATIONS])\n+        return {\n+            constant.value: node.name\n+            for node in module.body\n+            if isinstance(node, ast.ClassDef)\n+            for constant in ast.walk(node)\n+            if isinstance(constant, ast.Constant)\n+            and isinstance(constant.value, str)\n+            and SinglePackageLocation.TEMPLATES / constant.value in self.tree.files\n+        }\n+\n+    @cached_property\n+    def name_readers(self) -> dict[str, frozenset[str]]:\n+        \"\"\"\n+        The distributions whose modules use each name.\n+        \"\"\"\n+        return self.readers(\n+            lambda node: node.id if isinstance(node, ast.Name) else None\n+        )\n+\n+    @cached_property\n+    def literal_readers(self) -> dict[str, frozenset[str]]:\n+        \"\"\"\n+        The distributions whose modules hold each string.\n+        \"\"\"\n+        return self.readers(\n+            lambda node: (\n+                node.value\n+                if isinstance(node, ast.Constant) and isinstance(node.value, str)\n+                else None\n+            )\n+        )\n+\n+    def readers(\n+        self, word_of: Callable[[ast.AST], str | None]\n+    ) -> dict[str, frozenset[str]]:\n+        \"\"\"\n+        :param word_of: The word a syntax node holds, ``None`` for a node holding none.\n+        :return: The distributions whose modules, the locations module aside, hold\n+            each word.\n+        \"\"\"\n+        readers: dict[str, set[str]] = {}\n+        for path, content in self.tree.files.items():\n+            distribution = source_distribution(self.declared, path)\n+            if (\n+                distribution is None\n+                or path.suffix != FileSuffix.PYTHON\n+                or path == SinglePackageLocation.LOCATIONS\n+            ):\n+                continue\n+            for node in ast.walk(ast.parse(content)):\n+                word = word_of(node)\n+                if word is not None:\n+                    readers.setdefault(word, set()).add(distribution)\n+        return {word: frozenset(found) for word, found in readers.items()}\n+\n+\n+def source_distribution(declared: DeclaredDistributions, path: Path) -> str | None:",
           "createdAt": "2026-12-22T12:43:28Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017282253"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017282253",
+          "state": "SUBMITTED"
         }
       ]
     },
     "4994346274": {
-      "id": "PRRT_kwDOVMbtZs7Guk6l",
+      "id": "4994346274",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/tests/review_triage/conftest.py",
@@ -454,7 +486,8 @@
           "body": "this dict[str,any] seems to appear regulary, make it a class",
           "diffHunk": "@@ -71,6 +82,49 @@ def get(self, path: str) -> Any:\n     def get_pages(self, path: str) -> list[Any]:\n         return [self.payload]\n \n+    def attempt_get(self, path: str) -> GitHubResponse:\n+        return GitHubResponse(self.payload)\n+\n+\n+@dataclass(frozen=True)\n+class ReviewedPullRequestReader(OnePullRequestReader):\n+    \"\"\"\n+    Answers the reads of the authenticated account and of the pull request's reviews,\n+    and every other read with the pull request's payload.\n+    \"\"\"\n+\n+    account: dict[str, Any] | None",
           "createdAt": "2026-12-20T18:17:37Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994346274"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994346274",
+          "state": "SUBMITTED"
         },
         {
           "databaseId": 5017282616,
@@ -464,16 +497,17 @@
           "body": "Done in a031b744 for the reader you commented on: `ReviewedPullRequestReader.account` is an `Author` and `reviews` a tuple of `RestReview`, both serialised with `to_json()` only where the reader answers. `ReviewedHistory.reviews` parses the sample's reviews into `RestReview`.\n\n`OnePullRequestReader.payload` and the other `dict[str, Any]` payloads in these tests come from main and stay raw JSON, since the tests edit keys `RestPullRequest` doesn't model. Say if you want those typed too.\n",
           "diffHunk": "@@ -71,6 +82,49 @@ def get(self, path: str) -> Any:\n     def get_pages(self, path: str) -> list[Any]:\n         return [self.payload]\n \n+    def attempt_get(self, path: str) -> GitHubResponse:\n+        return GitHubResponse(self.payload)\n+\n+\n+@dataclass(frozen=True)\n+class ReviewedPullRequestReader(OnePullRequestReader):\n+    \"\"\"\n+    Answers the reads of the authenticated account and of the pull request's reviews,\n+    and every other read with the pull request's payload.\n+    \"\"\"\n+\n+    account: dict[str, Any] | None",
           "createdAt": "2026-12-22T12:43:29Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017282616"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017282616",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5056154259": {
-      "id": "PRRT_kwDOVMbtZs7I8TTt",
-      "isResolved": false,
+      "id": "5056154259",
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/command_line.py",
-      "line": 185,
+      "line": 198,
       "comments": [
         {
           "databaseId": 5056154259,
@@ -483,13 +517,25 @@
           "body": "make an enum for this",
           "diffHunk": "@@ -109,6 +182,13 @@ def publish(self, *, outputs: tuple[TriageOutput, ...]) -> None:\n \n # %% the commands\n \n+COMPARISON_START_GROUP = Group(",
           "createdAt": "2026-12-25T16:54:07Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056154259"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056154259",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5056366584,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in 61849f3c: the title is `OptionGroupTitle.COMPARISON_START`. The `Group` itself stays one shared constant, since it carries the mutually-exclusive validator.\n\nMade with AI assistance",
+          "diffHunk": "@@ -109,6 +182,13 @@ def publish(self, *, outputs: tuple[TriageOutput, ...]) -> None:\n \n # %% the commands\n \n+COMPARISON_START_GROUP = Group(",
+          "createdAt": "2026-12-25T17:46:54Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056366584",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5056162671": {
-      "id": "PRRT_kwDOVMbtZs7I8Uia",
-      "isResolved": false,
+      "id": "5056162671",
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/commit_tree.py",
       "line": 300,
@@ -502,16 +548,28 @@
           "body": "the \"show\" belong to the enum of git commands",
           "diffHunk": "@@ -0,0 +1,301 @@\n+\"\"\"\n+The Python modules of one commit, searched for their dotted paths and definitions.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import re\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from functools import cached_property\n+from pathlib import PurePosixPath\n+\n+from basstler.regular_expression import (\n+    CharacterRange,\n+    CharacterSet,\n+    RegularExpression,\n+)\n+from basstler.git.commands import GitCommandResult, GitOutputMarker\n+from basstler.locations import FileSuffix\n+from basstler.git.commit_tree import CommitTree, GitGrepExitCode\n+from basstler.review_triage.definitions import DefinitionSearch\n+from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR\n+from basstler.git.command_options import GitOption\n+\n+# %% the search\n+\n+\n+class PythonFilePattern(StrEnum):\n+    \"\"\"\n+    The path patterns of the Python files a definition is searched in.\n+    \"\"\"\n+\n+    MODULE = f\"*{FileSuffix.PYTHON}\"\n+    \"\"\"\n+    A module's source.\n+    \"\"\"\n+\n+    STUB = f\"*{FileSuffix.PYTHON_STUB}\"\n+    \"\"\"\n+    A stub declaring a module's types.\n+    \"\"\"\n+\n+\n+class PythonFileName(StrEnum):\n+    \"\"\"\n+    The names Python gives files of a special role.\n+    \"\"\"\n+\n+    PACKAGE_INITIALIZER = f\"__init__{FileSuffix.PYTHON}\"\n+    \"\"\"\n+    The file that makes a directory a package, its own module the package's.\n+    \"\"\"\n+\n+\n+class DefinitionLinePattern(StrEnum):\n+    \"\"\"\n+    The POSIX extended regular expressions ``git grep`` finds definition lines with.\n+    \"\"\"\n+\n+    DEFINITION = r\"^[[:space:]]*(async[[:space:]]+)?(def|class)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*\"\n+    \"\"\"\n+    Matches the start of a line defining a function, method or class, up to its name.\n+    \"\"\"\n+\n+    CLASS_HEADER_WITH_BASES = (\n+        r\"^[[:space:]]*class[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*[(\\\\]\"\n+    )\n+    \"\"\"\n+    Matches the start of a line defining a class that has bases or continues on the next\n+    line.\n+    \"\"\"\n+\n+\n+# %% class headers\n+\n+\n+class BaseListToken(StrEnum):\n+    \"\"\"\n+    The characters that delimit the bases on a line defining a class.\n+    \"\"\"\n+\n+    OPENING = \"(\"\n+    \"\"\"\n+    Starts the bases, or a call or group within them.\n+    \"\"\"\n+\n+    CLOSING = \")\"\n+    \"\"\"\n+    Ends what an opening parenthesis started.\n+    \"\"\"\n+\n+    COMMENT = \"#\"\n+    \"\"\"\n+    Starts a comment, after which the line says nothing of the bases.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ClassHeader:\n+    \"\"\"\n+    A line of a commit that starts defining a class with bases.\n+    \"\"\"\n+\n+    file: str\n+    \"\"\"\n+    The key of the file holding it.\n+    \"\"\"\n+\n+    line: str\n+    \"\"\"\n+    The line's text.\n+    \"\"\"\n+\n+    @cached_property\n+    def bases(self) -> str | None:\n+        \"\"\"\n+        The text between the parentheses around the class's bases, ``None`` unless\n+        they close on this line before any comment.\n+        \"\"\"\n+        start = self.line.find(BaseListToken.OPENING)\n+        if start < 0:\n+            return None\n+        depth = 0\n+        for position, character in enumerate(self.line[start:], start):\n+            if character == BaseListToken.COMMENT:\n+                return None\n+            if character == BaseListToken.OPENING:\n+                depth += 1\n+            elif character == BaseListToken.CLOSING:\n+                depth -= 1\n+            if depth == 0:\n+                return self.line[start + 1 : position]\n+        return None\n+\n+    @cached_property\n+    def base_names(self) -> tuple[str, ...]:\n+        \"\"\"\n+        Every Python name among :attr:`bases`, in the order they are written.\n+        \"\"\"\n+        return tuple(self.identifier_pattern().findall(self.bases or \"\"))\n+\n+    @classmethod\n+    def identifier_pattern(cls) -> re.Pattern[str]:\n+        \"\"\"\n+        >>> ClassHeader.identifier_pattern().findall(\"Base, mixin.Part[int]\")\n+        ['Base', 'mixin', 'Part', 'int']\n+\n+        :return: Matches a Python name.\n+        \"\"\"\n+        return RegularExpression.sequence(\n+            CharacterSet.any_of(CharacterRange.ASCII_LETTER, \"_\"),\n+            CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, \"_\").zero_or_more(),\n+        ).compiled()\n+\n+\n+# %% the commit\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CommitModules(DefinitionSearch):\n+    \"\"\"\n+    The Python modules of one commit.\n+    \"\"\"\n+\n+    tree: CommitTree\n+    \"\"\"\n+    The commit's files.\n+    \"\"\"\n+\n+    def module_path(self, *, path: PurePosixPath) -> str:\n+        \"\"\"\n+        :param path: A module's file.\n+        :return: The dotted path the module is imported by, through every enclosing\n+            directory that is a package.\n+        \"\"\"\n+        components = (\n+            [] if path.name == PythonFileName.PACKAGE_INITIALIZER else [path.stem]\n+        )\n+        package = path.parent\n+        while package != PurePosixPath(\".\") and self.tree.holds(\n+            path=package / PythonFileName.PACKAGE_INITIALIZER\n+        ):\n+            components.insert(0, package.name)\n+            package = package.parent\n+        return DOTTED_NAME_SEPARATOR.join(components)\n+\n+    @cached_property\n+    def definition_files(self) -> dict[str, tuple[str, ...]]:\n+        \"\"\"\n+        The files defining a function, method or class of each name, listed by one\n+        search of the whole commit.\n+\n+        :raises GitCommandFailed: If the search itself fails.\n+        \"\"\"\n+        search = self.tree.git.attempt(\n+            \"grep\",\n+            GitOption.ONLY_MATCHING,\n+            GitOption.EXTENDED_REGULAR_EXPRESSION,\n+            GitOption.PATTERN,\n+            DefinitionLinePattern.DEFINITION,\n+            self.tree.commit,\n+            GitOption.END_OF_OPTIONS,\n+            *PythonFilePattern,\n+        )\n+        files: dict[str, dict[str, None]] = {}\n+        for line in self.listed_lines(search=search):\n+            file, definition = line.rsplit(\":\", 1)\n+            files.setdefault(definition.split()[-1], {})[file] = None\n+        return {name: tuple(listed) for name, listed in files.items()}\n+\n+    def files_defining(self, *, names: frozenset[str]) -> tuple[str, ...]:\n+        return tuple(\n+            dict.fromkeys(\n+                file for name in names for file in self.definition_files.get(name, ())\n+            )\n+        )\n+\n+    @cached_property\n+    def class_headers(self) -> tuple[ClassHeader, ...]:\n+        \"\"\"\n+        Every line of the commit starting a class with bases, listed by one search.\n+\n+        :raises GitCommandFailed: If the search itself fails.\n+        \"\"\"\n+        search = self.tree.git.attempt(\n+            \"grep\",\n+            GitOption.NUL_AFTER_FILE_NAME,\n+            GitOption.EXTENDED_REGULAR_EXPRESSION,\n+            GitOption.PATTERN,\n+            DefinitionLinePattern.CLASS_HEADER_WITH_BASES,\n+            self.tree.commit,\n+            GitOption.END_OF_OPTIONS,\n+            *PythonFilePattern,\n+        )\n+        return tuple(\n+            ClassHeader(*line.split(GitOutputMarker.PATH_TERMINATOR, 1))\n+            for line in self.listed_lines(search=search)\n+        )\n+\n+    @cached_property\n+    def files_by_base(self) -> dict[str, tuple[str, ...]]:\n+        \"\"\"\n+        The files naming each word among the bases a class header lists on its line.\n+        \"\"\"\n+        files: dict[str, dict[str, None]] = {}\n+        for header in self.class_headers:\n+            for word in header.base_names:\n+                files.setdefault(word, {})[header.file] = None\n+        return {word: tuple(listed) for word, listed in files.items()}\n+\n+    @cached_property\n+    def files_with_unlisted_bases(self) -> tuple[str, ...]:\n+        \"\"\"\n+        The files with a class header whose bases its line does not list in full.\n+        \"\"\"\n+        return tuple(\n+            dict.fromkeys(\n+                header.file for header in self.class_headers if header.bases is None\n+            )\n+        )\n+\n+    def files_subclassing(self, *, name: str) -> tuple[str, ...]:\n+        \"\"\"\n+        :param name: A class's name.\n+        :return: Every file defining a class that may derive from it; files defining\n+            none may be among them.\n+        \"\"\"\n+        return tuple(\n+            dict.fromkeys(\n+                (*self.files_by_base.get(name, ()), *self.files_with_unlisted_bases)\n+            )\n+        )\n+\n+    @staticmethod\n+    def listed_lines(*, search: GitCommandResult) -> tuple[str, ...]:\n+        \"\"\"\n+        :param search: A finished ``git grep``.\n+        :return: The lines it printed, none when nothing matched.\n+        :raises GitCommandFailed: If the search itself failed.\n+        \"\"\"\n+        if search.exit_status == GitGrepExitCode.NO_MATCH:\n+            return ()\n+        return tuple(search.raise_if_failed().output.splitlines())\n+\n+    def files_mentioning(self, *, name: str) -> tuple[str, ...]:\n+        return self.listed_lines(\n+            search=self.tree.git.attempt(\n+                \"grep\",\n+                GitOption.NAME_ONLY,\n+                GitOption.WHOLE_WORDS,\n+                GitOption.FIXED_STRINGS,\n+                GitOption.PATTERN,\n+                name,\n+                self.tree.commit,\n+                GitOption.END_OF_OPTIONS,\n+                *PythonFilePattern,\n+            )\n+        )\n+\n+    def text_of(self, *, file: str) -> str:",
           "createdAt": "2026-12-25T16:56:18Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056162671"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056162671",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5056366653,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in 67a8d240. There was no enum of git subcommands yet, so I added `GitSubcommand` to the git package (`basstler.git.commands`, beside `RemoteSubcommand`) with the five review triage runs: `show`, `grep`, `ls-tree`, `log` and `rev-parse`. Every review-triage call uses it now. Other packages still pass these subcommands as strings; I left them alone as outside this PR.\n\nMade with AI assistance",
+          "diffHunk": "@@ -0,0 +1,301 @@\n+\"\"\"\n+The Python modules of one commit, searched for their dotted paths and definitions.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import re\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from functools import cached_property\n+from pathlib import PurePosixPath\n+\n+from basstler.regular_expression import (\n+    CharacterRange,\n+    CharacterSet,\n+    RegularExpression,\n+)\n+from basstler.git.commands import GitCommandResult, GitOutputMarker\n+from basstler.locations import FileSuffix\n+from basstler.git.commit_tree import CommitTree, GitGrepExitCode\n+from basstler.review_triage.definitions import DefinitionSearch\n+from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR\n+from basstler.git.command_options import GitOption\n+\n+# %% the search\n+\n+\n+class PythonFilePattern(StrEnum):\n+    \"\"\"\n+    The path patterns of the Python files a definition is searched in.\n+    \"\"\"\n+\n+    MODULE = f\"*{FileSuffix.PYTHON}\"\n+    \"\"\"\n+    A module's source.\n+    \"\"\"\n+\n+    STUB = f\"*{FileSuffix.PYTHON_STUB}\"\n+    \"\"\"\n+    A stub declaring a module's types.\n+    \"\"\"\n+\n+\n+class PythonFileName(StrEnum):\n+    \"\"\"\n+    The names Python gives files of a special role.\n+    \"\"\"\n+\n+    PACKAGE_INITIALIZER = f\"__init__{FileSuffix.PYTHON}\"\n+    \"\"\"\n+    The file that makes a directory a package, its own module the package's.\n+    \"\"\"\n+\n+\n+class DefinitionLinePattern(StrEnum):\n+    \"\"\"\n+    The POSIX extended regular expressions ``git grep`` finds definition lines with.\n+    \"\"\"\n+\n+    DEFINITION = r\"^[[:space:]]*(async[[:space:]]+)?(def|class)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*\"\n+    \"\"\"\n+    Matches the start of a line defining a function, method or class, up to its name.\n+    \"\"\"\n+\n+    CLASS_HEADER_WITH_BASES = (\n+        r\"^[[:space:]]*class[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*[(\\\\]\"\n+    )\n+    \"\"\"\n+    Matches the start of a line defining a class that has bases or continues on the next\n+    line.\n+    \"\"\"\n+\n+\n+# %% class headers\n+\n+\n+class BaseListToken(StrEnum):\n+    \"\"\"\n+    The characters that delimit the bases on a line defining a class.\n+    \"\"\"\n+\n+    OPENING = \"(\"\n+    \"\"\"\n+    Starts the bases, or a call or group within them.\n+    \"\"\"\n+\n+    CLOSING = \")\"\n+    \"\"\"\n+    Ends what an opening parenthesis started.\n+    \"\"\"\n+\n+    COMMENT = \"#\"\n+    \"\"\"\n+    Starts a comment, after which the line says nothing of the bases.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ClassHeader:\n+    \"\"\"\n+    A line of a commit that starts defining a class with bases.\n+    \"\"\"\n+\n+    file: str\n+    \"\"\"\n+    The key of the file holding it.\n+    \"\"\"\n+\n+    line: str\n+    \"\"\"\n+    The line's text.\n+    \"\"\"\n+\n+    @cached_property\n+    def bases(self) -> str | None:\n+        \"\"\"\n+        The text between the parentheses around the class's bases, ``None`` unless\n+        they close on this line before any comment.\n+        \"\"\"\n+        start = self.line.find(BaseListToken.OPENING)\n+        if start < 0:\n+            return None\n+        depth = 0\n+        for position, character in enumerate(self.line[start:], start):\n+            if character == BaseListToken.COMMENT:\n+                return None\n+            if character == BaseListToken.OPENING:\n+                depth += 1\n+            elif character == BaseListToken.CLOSING:\n+                depth -= 1\n+            if depth == 0:\n+                return self.line[start + 1 : position]\n+        return None\n+\n+    @cached_property\n+    def base_names(self) -> tuple[str, ...]:\n+        \"\"\"\n+        Every Python name among :attr:`bases`, in the order they are written.\n+        \"\"\"\n+        return tuple(self.identifier_pattern().findall(self.bases or \"\"))\n+\n+    @classmethod\n+    def identifier_pattern(cls) -> re.Pattern[str]:\n+        \"\"\"\n+        >>> ClassHeader.identifier_pattern().findall(\"Base, mixin.Part[int]\")\n+        ['Base', 'mixin', 'Part', 'int']\n+\n+        :return: Matches a Python name.\n+        \"\"\"\n+        return RegularExpression.sequence(\n+            CharacterSet.any_of(CharacterRange.ASCII_LETTER, \"_\"),\n+            CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, \"_\").zero_or_more(),\n+        ).compiled()\n+\n+\n+# %% the commit\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CommitModules(DefinitionSearch):\n+    \"\"\"\n+    The Python modules of one commit.\n+    \"\"\"\n+\n+    tree: CommitTree\n+    \"\"\"\n+    The commit's files.\n+    \"\"\"\n+\n+    def module_path(self, *, path: PurePosixPath) -> str:\n+        \"\"\"\n+        :param path: A module's file.\n+        :return: The dotted path the module is imported by, through every enclosing\n+            directory that is a package.\n+        \"\"\"\n+        components = (\n+            [] if path.name == PythonFileName.PACKAGE_INITIALIZER else [path.stem]\n+        )\n+        package = path.parent\n+        while package != PurePosixPath(\".\") and self.tree.holds(\n+            path=package / PythonFileName.PACKAGE_INITIALIZER\n+        ):\n+            components.insert(0, package.name)\n+            package = package.parent\n+        return DOTTED_NAME_SEPARATOR.join(components)\n+\n+    @cached_property\n+    def definition_files(self) -> dict[str, tuple[str, ...]]:\n+        \"\"\"\n+        The files defining a function, method or class of each name, listed by one\n+        search of the whole commit.\n+\n+        :raises GitCommandFailed: If the search itself fails.\n+        \"\"\"\n+        search = self.tree.git.attempt(\n+            \"grep\",\n+            GitOption.ONLY_MATCHING,\n+            GitOption.EXTENDED_REGULAR_EXPRESSION,\n+            GitOption.PATTERN,\n+            DefinitionLinePattern.DEFINITION,\n+            self.tree.commit,\n+            GitOption.END_OF_OPTIONS,\n+            *PythonFilePattern,\n+        )\n+        files: dict[str, dict[str, None]] = {}\n+        for line in self.listed_lines(search=search):\n+            file, definition = line.rsplit(\":\", 1)\n+            files.setdefault(definition.split()[-1], {})[file] = None\n+        return {name: tuple(listed) for name, listed in files.items()}\n+\n+    def files_defining(self, *, names: frozenset[str]) -> tuple[str, ...]:\n+        return tuple(\n+            dict.fromkeys(\n+                file for name in names for file in self.definition_files.get(name, ())\n+            )\n+        )\n+\n+    @cached_property\n+    def class_headers(self) -> tuple[ClassHeader, ...]:\n+        \"\"\"\n+        Every line of the commit starting a class with bases, listed by one search.\n+\n+        :raises GitCommandFailed: If the search itself fails.\n+        \"\"\"\n+        search = self.tree.git.attempt(\n+            \"grep\",\n+            GitOption.NUL_AFTER_FILE_NAME,\n+            GitOption.EXTENDED_REGULAR_EXPRESSION,\n+            GitOption.PATTERN,\n+            DefinitionLinePattern.CLASS_HEADER_WITH_BASES,\n+            self.tree.commit,\n+            GitOption.END_OF_OPTIONS,\n+            *PythonFilePattern,\n+        )\n+        return tuple(\n+            ClassHeader(*line.split(GitOutputMarker.PATH_TERMINATOR, 1))\n+            for line in self.listed_lines(search=search)\n+        )\n+\n+    @cached_property\n+    def files_by_base(self) -> dict[str, tuple[str, ...]]:\n+        \"\"\"\n+        The files naming each word among the bases a class header lists on its line.\n+        \"\"\"\n+        files: dict[str, dict[str, None]] = {}\n+        for header in self.class_headers:\n+            for word in header.base_names:\n+                files.setdefault(word, {})[header.file] = None\n+        return {word: tuple(listed) for word, listed in files.items()}\n+\n+    @cached_property\n+    def files_with_unlisted_bases(self) -> tuple[str, ...]:\n+        \"\"\"\n+        The files with a class header whose bases its line does not list in full.\n+        \"\"\"\n+        return tuple(\n+            dict.fromkeys(\n+                header.file for header in self.class_headers if header.bases is None\n+            )\n+        )\n+\n+    def files_subclassing(self, *, name: str) -> tuple[str, ...]:\n+        \"\"\"\n+        :param name: A class's name.\n+        :return: Every file defining a class that may derive from it; files defining\n+            none may be among them.\n+        \"\"\"\n+        return tuple(\n+            dict.fromkeys(\n+                (*self.files_by_base.get(name, ()), *self.files_with_unlisted_bases)\n+            )\n+        )\n+\n+    @staticmethod\n+    def listed_lines(*, search: GitCommandResult) -> tuple[str, ...]:\n+        \"\"\"\n+        :param search: A finished ``git grep``.\n+        :return: The lines it printed, none when nothing matched.\n+        :raises GitCommandFailed: If the search itself failed.\n+        \"\"\"\n+        if search.exit_status == GitGrepExitCode.NO_MATCH:\n+            return ()\n+        return tuple(search.raise_if_failed().output.splitlines())\n+\n+    def files_mentioning(self, *, name: str) -> tuple[str, ...]:\n+        return self.listed_lines(\n+            search=self.tree.git.attempt(\n+                \"grep\",\n+                GitOption.NAME_ONLY,\n+                GitOption.WHOLE_WORDS,\n+                GitOption.FIXED_STRINGS,\n+                GitOption.PATTERN,\n+                name,\n+                self.tree.commit,\n+                GitOption.END_OF_OPTIONS,\n+                *PythonFilePattern,\n+            )\n+        )\n+\n+    def text_of(self, *, file: str) -> str:",
+          "createdAt": "2026-12-25T17:46:55Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056366653",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5056169238": {
-      "id": "PRRT_kwDOVMbtZs7I8Vcj",
-      "isResolved": false,
+      "id": "5056169238",
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/comparison.py",
-      "line": 46,
+      "line": 61,
       "comments": [
         {
           "databaseId": 5056169238,
@@ -521,12 +579,24 @@
           "body": "shouldnt these be classes that describe how they are detected?",
           "diffHunk": "@@ -31,6 +37,12 @@ def no_change(cls) -> frozenset[ChangeKind]:\n         return frozenset()\n \n \n+ChangeKinds = frozenset[ChangeKind]\n+\"\"\"\n+The kinds of change one judgment found.\n+\"\"\"\n+\n+\n class MechanicalChange(ChangeKind):",
           "createdAt": "2026-12-25T16:57:59Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056169238"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056169238",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5056366728,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in 74def246. Each kind is still a member of `MechanicalChange`, the report's vocabulary, but every class that finds kinds declares them now. They are `ChangeKindDetector`s with a `kinds` classproperty:\n- the judgments: `PythonComparison`, `ProseComparison`, `DefinitionMoveComparison`, `EmptyPackageAddition`, `RenamedTextComparison`;\n- `FileTriager` for MOVE and SUBCLASS_SUBSTITUTED;\n- `PullRequestTriager` for BASE_BRANCH_MERGE.\n\n`test_every_mechanical_change_has_a_detector` checks that every kind has a detector.\n\nWith it, a file's judgment is now chosen by krrood's `SpecificityRule` instead of an ordered tuple: the most specific applicable class decides, and equally specific ones raise. `DefinitionMoveComparison` subclasses `PythonComparison`.\n\nMade with AI assistance",
+          "diffHunk": "@@ -31,6 +37,12 @@ def no_change(cls) -> frozenset[ChangeKind]:\n         return frozenset()\n \n \n+ChangeKinds = frozenset[ChangeKind]\n+\"\"\"\n+The kinds of change one judgment found.\n+\"\"\"\n+\n+\n class MechanicalChange(ChangeKind):",
+          "createdAt": "2026-12-25T17:46:56Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056366728",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5056308537": {
-      "id": "PRRT_kwDOVMbtZs7I8p5n",
+      "id": "5056308537",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/rules/src/basstler/code_modification/actions.py",
@@ -540,9 +610,72 @@
           "body": "use subclassafe generic",
           "diffHunk": "@@ -208,3 +208,16 @@ def apply(self, *, target: Target) -> AppliedAction[Target]:\n         return AppliedAction(\n             result=target, inverse=ActionPlan(actions=tuple(reversed(inverses)))\n         )\n+\n+\n+class PlanBuilder[Target](ABC):",
           "createdAt": "2026-12-25T17:32:27Z",
-          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056308537"
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056308537",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5056366820,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "I tried it, and it doesn't fit as krrood ships it. `SubClassSafeGeneric` is a non-frozen dataclass (`@dataclass(kw_only=True, eq=False)`), and the one builder, `WorkspacePackagesPlan`, is a frozen dataclass. Python refuses that inheritance: \"cannot inherit frozen dataclass from a non-frozen one\". Our rules say never to unfreeze a class to make it fit, so I left `PlanBuilder[Target]` a plain PEP 695 generic. A frozen-compatible `SubClassSafeGeneric` in krrood would fix it. Should I propose that there, or is there a variant I missed?\n\nMade with AI assistance",
+          "diffHunk": "@@ -208,3 +208,16 @@ def apply(self, *, target: Target) -> AppliedAction[Target]:\n         return AppliedAction(\n             result=target, inverse=ActionPlan(actions=tuple(reversed(inverses)))\n         )\n+\n+\n+class PlanBuilder[Target](ABC):",
+          "createdAt": "2026-12-25T17:46:57Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5056366820",
+          "state": "SUBMITTED"
         }
       ]
     }
-  }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-20T15:12:41Z"
+    },
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-20T17:48:07Z"
+    },
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "We always use str to refer to a commit, is it perhaps time for a class for that?",
+      "submittedAt": "2026-12-20T18:21:38Z"
+    },
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-25T17:32:54Z"
+    }
+  ],
+  "comments": [
+    {
+      "body": "<!-- basstler:maintenance-hand-back -->\n\n### Addressed to\n\nThis pull request's description names no session to address.\n\n### \ud83d\udd34 MAINTENANCE - NEEDS RESOLUTION\n\nIntegrating `main` into `review-triage/02-moves` conflicts, so this branch was left untouched and skipped.\n\n### What to do\n\nMerge `main` into this branch, resolve the conflicts in the merge commit and push. A plain push publishes it; the pass never force-pushes a merged branch. This branch is labelled `needs-resolution` so later passes skip it rather than re-reporting the same conflict; the label is cleared automatically once it merges cleanly again, and the branch rejoins the pass.\n\n### Conflicting files\n\n- `packages/git/src/basstler/git/commit_tree.py`\n- `packages/review-triage/tests/review_triage/conftest.py`\n- `packages/review-triage/tests/review_triage/samples.py`\n",
+      "author_login": "tomsch420",
+      "created_at": "2026-12-20T14:59:42Z"
+    },
+    {
+      "body": "<!-- basstler:maintenance-hand-back -->\n\n### Addressed to\n\nThis pull request's description names no session to address.\n\n### \ud83d\udd34 MAINTENANCE - NEEDS RESOLUTION\n\nIntegrating `main` into `review-triage/02-moves` conflicts, so this branch was left untouched and skipped.\n\n### What to do\n\nMerge `main` into this branch, resolve the conflicts in the merge commit and push. A plain push publishes it; the pass never force-pushes a merged branch. This branch is labelled `needs-resolution` so later passes skip it rather than re-reporting the same conflict; the label is cleared automatically once it merges cleanly again, and the branch rejoins the pass.\n\n### Conflicting files\n\n- `packages/core/src/basstler/locations.py`\n- `packages/github/src/basstler/github/pull_request_changes.py`\n- `packages/github/src/basstler/github/repository.py`\n- `packages/review-triage/src/basstler/review_triage/command_line.py`\n- `packages/review-triage/src/basstler/review_triage/comparison.py`\n- `packages/review-triage/src/basstler/review_triage/detection.py`\n- `packages/review-triage/src/basstler/review_triage/python_source.py`\n- `packages/review-triage/src/basstler/review_triage/renames.py`\n- `packages/review-triage/src/basstler/review_triage/triage.py`\n- `packages/review-triage/tests/review_triage/conftest.py`\n- `packages/review-triage/tests/review_triage/samples.py`\n- `packages/review-triage/tests/review_triage/test_comparison.py`\n- `packages/review-triage/tests/review_triage/test_pull_request_triage.py`\n- `packages/reviews/src/basstler/upstream_reviews/readers.py`\n- `packages/rules/src/basstler/code_modification/actions.py`\n",
+      "author_login": "tomsch420",
+      "created_at": "2026-12-22T12:02:51Z"
+    },
+    {
+      "body": "**A few moves are called mechanical although the program behaves differently afterwards.** I ran five small cases on this branch's current head (9a0e7fa1). In each one, every file is reported as needing no review.\n\n**1. A function moves unchanged, but a name it uses means something else in the new module**\n\n- The constant it reads has another value there (`LIMIT` is 3 before, 5 after).\n- The same name is imported from another module there.\n- The name does not exist there, so calling the function fails.\n- A relative import inside the function finds another package's module.\n\nThe triage compares the function's text. Of the names in the receiving module, it checks only those the pull request newly imports.\n\n*Possible fix:* for every name the moved function reads from its module, compare what it is bound to before and after the move: the same import target, or a definition that moved along unchanged. A relative import inside the function would be resolved from both modules. If any name is missing or differs, the receiving module needs review.\n\n**2. A caller's `isinstance` check is narrowed to the new subclass**\n\nWhen a property moves down into a new subclass, a caller that goes from `isinstance(value, Branch)` to `isinstance(value, NamedBranch)` is called mechanical. It now accepts fewer values.\n\n*Possible fix:* do not accept the subclass in place of the class where it is a type being checked against, such as the second argument of `isinstance` or `issubclass`, or the type in an `except` or a `match` case.\n\n**To reproduce:** the branch [`experiment/moved-name-meaning`](https://github.com/KAOS-public/basstler/tree/experiment/moved-name-meaning) holds the five cases as failing tests, in `test_definition_moves.py` and `test_subclass_substitutions.py`. It merges into this branch without conflicts; the 196 other tests of the package still pass there. The fixes above are suggestions and have not been tried. Nothing was pushed to this branch.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+      "author_login": "AbdelrhmanBassiouny",
+      "created_at": "2026-12-23T18:02:01Z"
+    }
+  ]
 }
