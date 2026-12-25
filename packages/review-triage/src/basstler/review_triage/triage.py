@@ -15,23 +15,19 @@ from basstler.github.pull_request_changes import (
 from basstler.review_triage.base_branch_merges import BaseBranchMergeDetection
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.comparison import (
+    ChangeKind,
+    ChangeKindDetector,
+    ChangeKinds,
     FileJudgment,
-    FileTriager,
     FileNeedingReview,
     FileVerdict,
     JudgmentContext,
     MechanicalChange,
     MechanicalFile,
-    EmptyPackageAddition,
-    ProseComparison,
-    RenamedTextComparison,
 )
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
-from basstler.review_triage.definition_moves import (
-    DefinitionMoveComparison,
-    DefinitionMoveDetection,
-)
+from basstler.review_triage.definition_moves import DefinitionMoveDetection
 from basstler.review_triage.file_moves import FileMoveDetection
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.rename_sources import RenameSource
@@ -39,6 +35,8 @@ from basstler.review_triage.review_samples import ReviewSampling
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.rules import TriageRule
+from basstler.class_property import classproperty
+from basstler.git.commit_range import FileVersions
 from basstler.review_triage.definitions import DefinitionIndex
 
 # %% the outcome
@@ -85,14 +83,78 @@ class TriageOutcome:
         return tuple(file for file in self.files if isinstance(file, FileNeedingReview))
 
 
+# %% judging a file
+
+
+@dataclass(frozen=True, kw_only=True)
+class FileTriager(ChangeKindDetector):
+    """
+    Judges each changed file by the most specific :class:`FileJudgment` applying to it;
+    a file none applies to is mechanical only when its content is unchanged.
+    """
+
+    context: JudgmentContext
+    """
+    What the judgments may consult about the pull request.
+    """
+
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        return frozenset({MechanicalChange.MOVE, MechanicalChange.SUBCLASS_SUBSTITUTED})
+
+    def triage(self, *, change: FileVersions) -> FileVerdict:
+        """
+        :param change: A file the pull request changes.
+        :return: Whether a reviewer has to read it.
+        """
+        kinds = self.judged_changes(change=change)
+        if change.previous_path is not None and kinds is not None:
+            kinds |= {MechanicalChange.MOVE}
+        if not kinds:
+            return FileNeedingReview(change=change)
+        return MechanicalFile(change=change, kinds=kinds)
+
+    def judged_changes(self, *, change: FileVersions) -> frozenset[ChangeKind] | None:
+        """
+        :param change: A file the pull request changes.
+        :return: What its content change consists of, ``None`` when it needs
+            review.
+        """
+        if change.head_text is not None and change.base_text == change.head_text:
+            return ChangeKind.no_change
+        judgment_class = FileJudgment.most_applicable(change=change)
+        if judgment_class is None:
+            return None
+        judgment = judgment_class()
+        kinds = judgment.changes(change=change, context=self.context)
+        substituted_class = self.context.substitutions.word_pattern
+        if (
+            kinds is not None
+            or substituted_class is None
+            or not substituted_class.search(change.base_text or "")
+        ):
+            return kinds
+        substituted = judgment.changes(change=change, context=self.context.substituted)
+        if substituted is None:
+            return None
+        return substituted - {MechanicalChange.RENAME} | {
+            MechanicalChange.SUBCLASS_SUBSTITUTED
+        }
+
+
 # %% triaging
 
 
 @dataclass(frozen=True, kw_only=True)
-class PullRequestTriager:
+class PullRequestTriager(ChangeKindDetector):
     """
-    Triages a pull request with a configurable set of rename sources and file judgments.
+    Triages a pull request with a configurable set of rename sources, each file by the
+    most specific :class:`FileJudgment` applying to it.
     """
+
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        return frozenset({MechanicalChange.BASE_BRANCH_MERGE})
 
     rename_sources: tuple[RenameSource, ...] = (
         RenameDetection(),
@@ -103,16 +165,6 @@ class PullRequestTriager:
     )
     """
     The sources of the pull request's renames, a later source outranking an earlier.
-    """
-
-    judgments: tuple[FileJudgment, ...] = (
-        DefinitionMoveComparison(),
-        ProseComparison(),
-        EmptyPackageAddition(),
-        RenamedTextComparison(),
-    )
-    """
-    The judgments of each file, the first one applying to a file deciding it.
     """
 
     rules: frozenset[TriageRule] = frozenset()
@@ -155,7 +207,6 @@ class PullRequestTriager:
                 ),
                 rules=self.rules,
             ),
-            judgments=self.judgments,
         )
         verdicts: dict[PurePosixPath, FileVerdict] = {
             change.path: MechanicalFile(

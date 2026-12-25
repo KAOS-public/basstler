@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.review_triage.commit_tree import (
@@ -18,7 +18,6 @@ from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKinds,
     FileVersions,
-    FileJudgment,
     JudgmentContext,
     MechanicalChange,
     PythonComparison,
@@ -189,19 +188,22 @@ class DefinitionMoveDetection(RenameSource):
 
 
 @dataclass(frozen=True, kw_only=True)
-class DefinitionMoveComparison(FileJudgment):
+class DefinitionMoveComparison(PythonComparison):
     """
     Judges a module that definitions move into or out of by what is left once they are
-    taken out, and any other Python file as :attr:`comparison` does.
+    taken out, and any other Python file as :class:`PythonComparison` does.
     """
 
-    comparison: PythonComparison = field(default_factory=PythonComparison)
-    """
-    How what is left of a module, and every other Python file, is compared.
-    """
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        return PythonComparison.kinds | {
+            MechanicalChange.DEFINITIONS_MOVED_IN,
+            MechanicalChange.DEFINITIONS_MOVED_OUT,
+        }
 
-    def applies_to(self, *, change: FileVersions) -> bool:
-        return self.comparison.applies_to(change=change) or (
+    @classmethod
+    def applies(cls, *, change: FileVersions) -> bool:
+        return super().applies(change=change) or (
             change.base_text is None
             and change.head_text is not None
             and change.path.suffix == FileSuffix.PYTHON
@@ -217,7 +219,7 @@ class DefinitionMoveComparison(FileJudgment):
         if not arriving and not leaving:
             if change.base_text is None:
                 return None
-            return self.comparison.changes(change=change, context=context)
+            return super().changes(change=change, context=context)
         head = PythonSource(text=change.head_text, package=change.path.parent.parts)
         base = PythonSource(text=change.base_text or "", package=base_path.parent.parts)
         head_rest = head.without(
@@ -291,7 +293,7 @@ class DefinitionMoveComparison(FileJudgment):
         kinds: set[ChangeKind] = set()
         for definition in arriving:
             source = definition.source
-            definition_kinds = self.comparison.text_changes(
+            definition_kinds = self.text_changes(
                 base_text=source.lines_of(
                     span=source.definition_span(name=definition.name)
                 ),
@@ -381,9 +383,7 @@ class DefinitionMoveComparison(FileJudgment):
             if not only_imports or head_rest.comments:
                 return None
             return frozenset()
-        kinds = self.comparison.source_changes(
-            base=base_rest, head=head_rest, context=context
-        )
+        kinds = self.source_changes(base=base_rest, head=head_rest, context=context)
         if kinds is None or kinds != {MechanicalChange.FORMATTING}:
             return kinds
         if base_rest.non_blank_lines == head_rest.non_blank_lines:

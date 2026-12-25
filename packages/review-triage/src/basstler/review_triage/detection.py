@@ -34,7 +34,7 @@ class RenameDetection(RenameSource):
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         candidates = RenameCandidates()
         for change in changes.files:
-            if PythonComparison().applies_to(change=change):
+            if PythonComparison.applies(change=change):
                 self.collect(
                     base=PythonSource(text=change.base_text),
                     head=PythonSource(text=change.head_text),

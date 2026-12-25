@@ -10,18 +10,20 @@ from pathlib import PurePosixPath
 import pytest
 
 from basstler.git.commit_range import FileVersions
+from krrood.patterns.specificity_ranking import concrete_subclasses, mro_depth
+
+from basstler.class_property import classproperty
 from basstler.review_triage.comparison import (
     ChangeKind,
+    ChangeKindDetector,
     ChangeKinds,
     FileJudgment,
     FileNeedingReview,
-    FileTriager,
     JudgmentContext,
     MechanicalChange,
     MechanicalFile,
-    ProseComparison,
-    PythonComparison,
 )
+from basstler.review_triage.triage import FileTriager
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.renames import Rename, RenameMap
 from basstler.text_file import TextFile
@@ -467,10 +469,26 @@ class GeneratedChange(ChangeKind):
 
 class GeneratedFileJudgment(FileJudgment):
     """
-    Judges every file under a generated directory mechanical.
+    Judges every file under a generated directory mechanical, whatever its type.
     """
 
-    def applies_to(self, *, change: FileVersions) -> bool:
+    @classproperty
+    def kinds(cls) -> ChangeKinds:
+        return frozenset({GeneratedChange.GENERATED})
+
+    @classproperty
+    def specificity(cls) -> int:
+        """
+        Above every other judgment's, so a generated file is decided here.
+        """
+        return 1 + max(
+            mro_depth(judgment)
+            for judgment in FileJudgment.alternatives()
+            if judgment is not cls
+        )
+
+    @classmethod
+    def applies(cls, *, change: FileVersions) -> bool:
         return change.path.parts[0] == "generated"
 
     def changes(
@@ -481,15 +499,25 @@ class GeneratedFileJudgment(FileJudgment):
 
 def test_an_extension_judgment_decides_the_files_it_applies_to():
     """
-    A judgment placed first decides its files, with change kinds its extension declares.
+    A judgment an extension declares more specific than the built-in ones decides its
+    files, with change kinds the extension declares.
     """
     change = replace(
         FileSample.BEHAVIOUR_CHANGED.change(), path=PurePosixPath("generated/sample.py")
     )
-    triager = FileTriager(
-        context=JudgmentContext(),
-        judgments=(GeneratedFileJudgment(), PythonComparison(), ProseComparison()),
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(change=change, kinds=frozenset({GeneratedChange.GENERATED}))
+
+
+# %% the detectors of each kind
+
+
+def test_every_mechanical_change_has_a_detector():
+    """
+    Each built-in kind of mechanical change is declared by a class that finds it.
+    """
+    declared = frozenset().union(
+        *(detector.kinds for detector in concrete_subclasses(ChangeKindDetector))
     )
-    assert triager.triage(change=change) == MechanicalFile(
-        change=change, kinds=frozenset({GeneratedChange.GENERATED})
-    )
+    assert set(MechanicalChange) <= declared
