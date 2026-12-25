@@ -372,14 +372,17 @@ class PhdScopeSetting(OwnerSetting[PhdScope]):
 
     @classproperty
     def explanation(cls) -> str:
-        return "The rest of your research code is counted beside it."
+        return (
+            "The rest of your research code is counted beside it. Until it is written "
+            "down which work serves the problem, the area judged for each piece decides."
+        )
 
     @classproperty
     def options(cls) -> tuple[SettingOption[PhdScope], ...]:
         return (
             SettingOption(
                 value=PhdScope.NEEDED,
-                text="Only what a paper, a chapter, an experiment or a demo needs",
+                text="Only what serves the problem it solves",
             ),
             SettingOption(value=PhdScope.ALL, text="All of your research code"),
             SettingOption(

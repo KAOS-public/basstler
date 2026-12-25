@@ -1,0 +1,12 @@
+{
+  "statement": "Results of simulated experiments cannot be compared.",
+  "hypothesis": "One shared benchmark makes them comparable.",
+  "parts": [
+    {
+      "id": "comparable-results",
+      "question": "When do two simulators give the same result?",
+      "shown_by": "Two simulators agree on the ten tasks of the benchmark."
+    }
+  ],
+  "confirmed": false
+}

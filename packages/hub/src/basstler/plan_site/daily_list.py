@@ -19,6 +19,8 @@ from basstler.recommender.day_plan import (
     LeftOutReason,
     ListingReason,
 )
+from basstler.recommender.page_documents import PlainFinding
+from basstler.recommender.plain_findings import FindingWords
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitSize,
@@ -309,10 +311,17 @@ class DailyList(ValidatedJSONModel):
     The entries, in the order to take them.
     """
 
+    plain_findings: tuple[PlainFinding, ...]
+    """
+    Those of :attr:`findings` the owner can act on, in the words of their page, the most
+    urgent first.
+    """
+
     @classmethod
-    def from_day_plan(cls, *, plan: DayPlan) -> DailyList:
+    def from_day_plan(cls, *, plan: DayPlan, words: FindingWords) -> DailyList:
         """
         :param plan: A day's list.
+        :param words: The words of the owner's page.
         :return: The list as written.
         """
         return cls(
@@ -328,4 +337,5 @@ class DailyList(ValidatedJSONModel):
                 DailyListEntry.from_plan_entry(entry=entry, place=place)
                 for place, entry in enumerate(plan.entries, start=1)
             ),
+            plain_findings=words.in_order_of_urgency(findings=plan.findings),
         )

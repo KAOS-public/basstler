@@ -27,6 +27,7 @@ from basstler.recommender.exceptions import (
 )
 from basstler.recommender.goals import Goals
 from basstler.recommender.observations import Observations
+from basstler.recommender.phd_problem import PhdProblem
 from basstler.recommender.private_inputs import (
     BenefitJudgements,
     Corrections,
@@ -57,6 +58,7 @@ INPUT_KINDS = (
     Goals,
     Commitments,
     Verdicts,
+    PhdProblem,
 )
 """
 Every kind of private input.

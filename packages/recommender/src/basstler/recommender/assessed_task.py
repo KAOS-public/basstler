@@ -38,6 +38,7 @@ from basstler.recommender.observations import (
 )
 from basstler.recommender.owner_settings import OwnerSettings, SnoozeDays
 from basstler.recommender.page_answers import PageAnswers
+from basstler.recommender.phd_problem import PhdProblem, ServedPart, ServedParts
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.private_inputs import (
     Beneficiary,
@@ -166,6 +167,11 @@ class AssessedTask(Role[JudgedTask]):
     The sign that it is over, ``None`` without one the owner did not contradict.
     """
 
+    served_parts: tuple[ServedPart, ...] = ()
+    """
+    The parts of the PhD's problem the task serves.
+    """
+
     counted_area_names: tuple[str, ...]
     """
     The areas the task's points are split between, the one it is listed for first; none
@@ -230,6 +236,7 @@ class AssessedTask(Role[JudgedTask]):
         """
         return (
             isinstance(self.root_persistent_entity, ExtraWorkTask)
+            or bool(self.served_parts)
             or self.correction.focus_area_name is not None
         )
 
@@ -479,6 +486,16 @@ class OwnerKnowledge:
     What they chose of the recommender's own rules.
     """
 
+    phd_problem: PhdProblem = PhdProblem()
+    """
+    The problem their PhD solves.
+    """
+
+    served_parts: ServedParts = ServedParts()
+    """
+    The work that serves it.
+    """
+
     most_days_put_off: int = 2
     """
     On how many days work may be put off before the owner is asked whether they still
@@ -535,6 +552,8 @@ class OwnerKnowledge:
             goals=Goals.read_from(folder=folder),
             commitments=Commitments.read_from(folder=folder),
             verdicts=Verdicts.read_from(folder=folder),
+            phd_problem=PhdProblem.read_from(folder=folder),
+            served_parts=ServedParts.read_from(folder=folder),
             unknown_file_names=tuple(
                 sorted(
                     file.name
@@ -820,6 +839,17 @@ class OwnerKnowledge:
         }
         return tuple(area_by_url.get(work.page_url.lower()) for work in waiting)
 
+    def area_scope_under(self, *, policy: PriorityPolicy) -> AreaScope:
+        """
+        :param policy: The policy declaring the areas.
+        :return: The rule giving each piece of work its areas.
+        """
+        return AreaScope(
+            policy=policy,
+            settings=self.settings,
+            served_work_names=frozenset(self.served_parts.by_work_name),
+        )
+
     def assess(
         self, *, tasks: Iterable[WorkTask], policy: PriorityPolicy, day: date
     ) -> tuple[AssessedTask, ...]:
@@ -969,12 +999,12 @@ class OwnerKnowledge:
             known_size_bucket=self._known_size_bucket_of(task=task, policy=policy),
             assumed_size_bucket=assumed_size_bucket,
             correction=correction,
-            counted_area_names=AreaScope(
-                policy=policy, settings=self.settings
-            ).areas_counted(
+            counted_area_names=self.area_scope_under(policy=policy).areas_counted(
                 judged_area_name=correction.focus_area_name,
                 label=next(iter(task.focus_area_names), None),
+                work_name=work_name,
             ),
+            served_parts=self.served_parts.by_work_name.get(work_name, ()),
             benefits=benefits,
             solved_problems=tuple(
                 problem
