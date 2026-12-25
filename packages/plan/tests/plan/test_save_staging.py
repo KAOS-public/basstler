@@ -16,9 +16,15 @@ from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
-from basstler.plan.exceptions import PlanValidationError
+from basstler.plan.exceptions import PlanValidationError, UnknownStatus
 from basstler.plan.manifest_tools import BranchIndex
-from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
+from basstler.plan.model import (
+    ItemStatus,
+    ManifestKey,
+    PlanDocument,
+    PlanItem,
+    PlanManifest,
+)
 from basstler.plan.save_staging import PlanSave
 from basstler.plan.size_limits import StagedPlan
 from basstler.text_file import TextFile
@@ -221,6 +227,37 @@ def test_a_save_from_a_checkout_of_another_repository_writes_nothing(
     with pytest.raises(PlanValidationError):
         save.stage()
 
+    assert not saved_manifest(save).exists()
+
+
+def test_a_save_of_a_misspelt_status_is_refused_naming_it(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    The plan's rules are checked before an item's status is read to look up its pull
+    request.
+    """
+    item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
+    misspelt = "startd"
+    content = plan.manifest.content
+    items = [
+        {**listed, ManifestKey.STATUS.key: misspelt}
+        if PlanItem(content=listed) == item
+        else listed
+        for listed in content[ManifestKey.ITEMS.key]
+    ]
+    save = save_of(
+        PlanManifest(content={**content, ManifestKey.ITEMS.key: items}),
+        tmp_path,
+        RecordedPullRequestSource(),
+    )
+
+    with pytest.raises(PlanValidationError) as refused:
+        save.stage()
+
+    assert refused.value.problems == [
+        UnknownStatus(item_identifier=item.identifier, status=misspelt)
+    ]
     assert not saved_manifest(save).exists()
 
 

@@ -57,6 +57,7 @@ from basstler.github.repository import (
     Repository,
 )
 from basstler.github.repository_access import PullRequestListState
+from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.rest_models import RestPullRequestSummary
 from basstler.github.token_form import CreateToken, StoreToken, TokenStep
 from basstler.github.run_listing import ListedRun, RunListing
@@ -74,6 +75,7 @@ from basstler.plan_site import (
 )
 from basstler.plan_site.build_start import SiteAccess
 from basstler.plan_site.exceptions import (
+    MalformedHubEntryError,
     PublicationPushRefusedError,
     PushRefusal,
     SiteRepositoryUnreachableError,
@@ -84,6 +86,7 @@ from basstler.plan_site.publication import (
     PUBLICATION_COMMAND,
     PlanSitePublication,
     PublicationOption,
+    PublicationReport,
 )
 from basstler.plan_site.publication import app as publication_app
 from basstler.plan_site.site_read import (
@@ -998,6 +1001,30 @@ def test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflo
     )
     assert published.hub_on(repository=published.notes_repository) == expected
     assert published.hub_on(repository=second_repository) == expected
+
+
+def test_an_entry_that_names_no_repository_ends_publishing_with_nothing_written(
+    published,
+):
+    """
+    Which repositories the build must read is not known until the entry is corrected.
+    """
+    hub = published.hub_on(repository=published.notes_repository)
+    with_an_entry_to_correct = replace(hub, repositories=[*hub.repositories, "oops"])
+    notes_branch_of(published.checkout).write(
+        files={
+            SiteProjectLocation.PLAN_HUB.as_posix(): with_an_entry_to_correct.to_text()
+        },
+        message="List a repository by hand",
+    )
+
+    with pytest.raises(MalformedHubEntryError):
+        published.publication(runs=published.runs_none()).publish()
+
+    assert (
+        published.hub_on(repository=published.notes_repository)
+        == with_an_entry_to_correct
+    )
 
 
 # %% the dispatch workflow
@@ -2949,6 +2976,26 @@ def test_marking_files_viewed_is_reported_after_the_plan_site(published):
     """Marking files viewed is reported after the plan site."""
     report = published_marking_viewed(published)
     assert report.render().endswith(report.mark_viewed_report)
+
+
+def test_an_entry_that_names_no_repository_ends_marking_files_viewed(published):
+    """
+    The token the build shares has to be stored in every listed repository.
+    """
+    publication = replace(
+        published.publication(runs=published.runs_none()),
+        mark_viewed_on=published.notes_repository,
+    )
+    notes_details = RepositoryDetailsRead(repository=published.notes_repository).parse(
+        body=json.loads(TextFile(path=DatasetLocation.REPOSITORY_PRIVATE).read())
+    )
+
+    with pytest.raises(MalformedHubEntryError):
+        publication.set_up_mark_viewed(
+            notes_details=notes_details,
+            hub=PlanHub(registry=None, repositories=["oops"]),
+            report=PublicationReport(site_url=published.site.site_url),
+        )
 
 
 # %% recommending the local site

@@ -804,6 +804,11 @@ class DatasetLocation(PathEnumeration):
     A rules file in which two rules share an id.
     """
 
+    HUB_FILES = DIRECTORY / "hub-files"
+    """
+    Hub files a person wrote by hand, each with a slip in its list of repositories.
+    """
+
     SITE_PLANS = DIRECTORY / "site-plans"
     """
     A ``plans`` directory as the notes branch carries it: two valid plans, one whose
@@ -1991,6 +1996,11 @@ class LocaleEncodingSnippet(PathEnumeration):
     """
     Compressed files opened for text and for bytes, those in the locale encoding marked
     as violations.
+    """
+
+    LZMA_FILES = DIRECTORY / "lzma-files.py"
+    """
+    The same with :mod:`lzma`.
     """
 
     REBOUND_FUNCTIONS = DIRECTORY / "rebound-functions.py"
