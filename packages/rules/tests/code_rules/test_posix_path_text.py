@@ -90,14 +90,10 @@ HANDED_TO_WINDOWS = (
         source="assert arguments[arguments.index(PowerShellWord.FILE) + 1] == str("
         "SiteTemplate.END_LOGON_TASK)",
     ),
-    PathTextInSource(
-        file=PurePosixPath("test_support/basstler_testing/fixtures.py"),
-        source="search_path = [str(Path(sys.executable).parent)]",
-    ),
 )
 """
 The places that hand a path to Windows in its own spelling, which the rule does not let
-through yet; pull request 543 decides how it does.
+through.
 """
 
 
