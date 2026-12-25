@@ -71,7 +71,6 @@ from basstler.github.release_version import PublishedReleases, ReleaseVersion
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.personal_notes.exceptions import (
     NotesRepositoryNotReachedError,
-    NotesWriting,
 )
 from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
@@ -1069,9 +1068,7 @@ def test_publishing_says_when_the_notes_cannot_be_read(clone_on_github, capsys):
 
     status = publish()
 
-    refusal = NotesRepositoryNotReachedError(
-        remote=RemoteName.ORIGIN, writing=NotesWriting.PUBLISH
-    )
+    refusal = NotesRepositoryNotReachedError(remote=RemoteName.ORIGIN)
     assert (status, capsys.readouterr().err) == (
         StackExitCode.GITHUB_REQUEST_FAILED,
         f"{refusal}\n",

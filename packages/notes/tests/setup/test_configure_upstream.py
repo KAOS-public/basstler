@@ -18,6 +18,7 @@ from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.stack_configuration import StackSetting
 from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
 from basstler.personal_notes.access import NotesRepositoryAccess
+from basstler.personal_notes.exceptions import NotesRepositoryNotReachedError
 from basstler.setup.locations import SetupPluginLocation
 from basstler.setup.report import CheckResult, CheckStatus, SetupCheckName, SetupReport
 from basstler.setup.steps import (
@@ -203,15 +204,16 @@ def test_the_personal_stack_file_is_read_from_the_project_the_step_runs_for(
 
 
 def test_naming_an_upstream_stops_when_the_earlier_settings_cannot_be_read(
-    upstream_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+    upstream_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ):
     """
     Settings that cannot be read are not taken for none, which would write a file
     without them.
     """
-    upstream_repository.resolve_notes_remote_to(
-        remote=upstream_repository.project_root / "gone.git"
-    )
+    unreadable = upstream_repository.project_root / "gone.git"
+    upstream_repository.resolve_notes_remote_to(remote=unreadable)
     monkeypatch.setenv(
         ClaudeCodeVariable.PROJECT_DIRECTORY,
         upstream_repository.project_root.as_posix(),
@@ -225,7 +227,10 @@ def test_naming_an_upstream_stops_when_the_earlier_settings_cannot_be_read(
         ]
     )
 
-    assert status == 1
+    refusal = PersonalNotesWriteRefusedError(
+        detail=f"{NotesRepositoryNotReachedError(remote=unreadable.as_posix())}"
+    )
+    assert (status, capsys.readouterr().err) == (1, f"{refusal}\n")
 
 
 def test_the_earlier_settings_are_read_only_where_the_new_ones_are_saved(

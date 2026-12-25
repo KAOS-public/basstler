@@ -42,7 +42,6 @@ from basstler.locations import (
 )
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.personal_notes.branch import NotesToSave
-from basstler.personal_notes.exceptions import NotesWriting
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan.model import PlanDocument, PlanManifest
@@ -1012,9 +1011,7 @@ def publish(
     :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
     """
     notes = notes_of_this_clone()
-    fetch = NotesToSave(branch=notes, writing=NotesWriting.PUBLISH).attempt_fetch_from(
-        remote=notes.location.remote
-    )
+    fetch = NotesToSave(branch=notes).attempt_fetch_from(remote=notes.location.remote)
     if fetch.refusal is not None:
         logger.error(f"{fetch.refusal}")
         return StackExitCode.GITHUB_REQUEST_FAILED
