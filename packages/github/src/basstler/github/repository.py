@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
+from datetime import datetime
 from urllib.parse import quote, urlencode, urlsplit
 
 from pydantic import Field
@@ -460,6 +461,22 @@ class Repository(GitRepository):
         :return: The REST path listing that pull request's commits, oldest first.
         """
         return f"{self.pull_request_path(number=number)}/commits"
+
+    def pull_request_files_path(self, *, number: int) -> str:
+        """
+        :param number: The pull request's number.
+        :return: The REST path listing the files that pull request changes.
+        """
+        return f"{self.pull_request_path(number=number)}/files"
+
+    def written_review_comments_path(self, *, moment: datetime) -> str:
+        """
+        :param moment: A moment.
+        :return: The REST path listing the review comments on every pull request that
+            were changed from then on.
+        """
+        query = urlencode({"since": moment.isoformat()})
+        return f"{self.pull_requests_path}/comments?{query}"
 
     def review_comments_path(self, *, number: int, review_identifier: int) -> str:
         """

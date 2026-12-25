@@ -9,14 +9,16 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Annotated, Any
+from urllib.parse import urlsplit
 
 from pydantic import ConfigDict, Field
 
 from basstler.github.pull_request_models import (
     CheckResult,
 )
+from basstler.github.account import GitHubAccount
 from basstler.github.review_models import (
     Author,
     BranchPullRequest,
@@ -253,6 +255,65 @@ class RestPullRequestCommit(RestResponse, ValidatedJSONModel):
     """
     What git holds of it.
     """
+
+
+class RestPullRequestFile(RestResponse, ValidatedJSONModel):
+    """
+    One file a pull request changes, as REST lists it.
+    """
+
+    path: Annotated[PurePosixPath, Field(alias="filename")]
+    """
+    The file, from the repository's root.
+    """
+
+    changes: int
+    """
+    How many of its lines were added and deleted.
+    """
+
+    patch: str | None = None
+    """
+    The changed lines, ``None`` for a file of no text or of too much.
+    """
+
+
+class WrittenReviewComment(RestResponse, ValidatedJSONModel):
+    """
+    One comment on the lines of any pull request of a repository.
+    """
+
+    author: Annotated[GitHubAccount | None, Field(alias="user")]
+    """
+    Whose account posted it, ``None`` once the account is gone.
+    """
+
+    body: str
+    """
+    What it says.
+    """
+
+    created_at: datetime
+    """
+    When it was posted.
+    """
+
+    pull_request_url: str
+    """
+    The REST address of its pull request.
+    """
+
+    answered_comment: Annotated[int | None, Field(alias="in_reply_to_id")] = None
+    """
+    The comment it answers, ``None`` when it begins a thread.
+    """
+
+    @property
+    def pull_request_number(self) -> int:
+        """
+        The number its pull request's address ends with.
+        """
+        return int(PurePosixPath(urlsplit(self.pull_request_url).path).name)
 
 
 class RestReview(RestResponse, ValidatedJSONModel):

@@ -14,6 +14,7 @@ from itertools import chain
 from pathlib import Path
 
 from basstler.git.commit import GitCommit
+from basstler.github.account import GitHubAccount
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.pull_request_state import LivePullRequests, PullRequestRecord
 from basstler.github.constants import MergeableState
@@ -49,6 +50,7 @@ from basstler.plan_site.work_observation.plan_past import (
     PlansPast,
     PlanVersion,
 )
+from basstler.plan_site.work_observation.typed_comment import TypedCommentRule
 from basstler.plan_site.work_observation.work_sentences import WorkSentence
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.recommender.observations import (
@@ -58,6 +60,7 @@ from basstler.recommender.observations import (
     ObservedSource,
     ObservedWork,
     PaperDay,
+    SentReview,
 )
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
@@ -255,6 +258,12 @@ class StateGathering:
     the weeks the pace is read from.
     """
 
+    days_of_reviews: int = 14
+    """
+    How many days back the owner's comments on pull requests are looked for, which has
+    to cover the weeks a share is counted in.
+    """
+
     @classmethod
     def open_in(
         cls,
@@ -316,14 +325,55 @@ class StateGathering:
         ]
         in_no_plan = tuple(self._merged_in_no_plan())
         paper_days = tuple(self._paper_days())
-        unread = (
-            work for work in self.look.previous.works if self._is_unread(work=work)
-        )
+        waiting = tuple(self._waiting_in_no_plan())
+        sent_reviews = tuple(self._sent_reviews())
+        previous = self.look.previous
+        unread = (work for work in previous.works if self._is_unread(work=work))
         return Observations(
             made_at=self.look.made_at,
             sources=tuple(self.look.source_by_name.values()),
             works=(*seen, *in_no_plan, *unread),
             paper_days=paper_days,
+            sent_reviews=(
+                *sent_reviews,
+                *(
+                    review
+                    for review in previous.sent_reviews
+                    if self._is_unread_repository(
+                        repository=review.pull_request.repository
+                    )
+                ),
+            ),
+            waiting_pull_requests=(
+                *waiting,
+                *self._not_read_again(pull_requests=previous.waiting_pull_requests),
+            ),
+            merges_by_others=(
+                *self._merges_by_others,
+                *self._not_read_again(pull_requests=previous.merges_by_others),
+            ),
+        )
+
+    def _is_unread_repository(self, *, repository: Repository) -> bool:
+        """
+        :param repository: A repository.
+        :return: Whether its pull requests were asked for and could not be read.
+        """
+        return self.look.has_problem_with(
+            names=(self._pull_requests_of(repository=repository),)
+        )
+
+    def _not_read_again(
+        self, *, pull_requests: Iterable[SeenPullRequest]
+    ) -> Iterator[SeenPullRequest]:
+        """
+        :param pull_requests: Pull requests the look before saw.
+        :return: Those whose repository could not be read now.
+        """
+        return (
+            pull_request
+            for pull_request in pull_requests
+            if self._is_unread_repository(repository=pull_request.repository)
         )
 
     def _is_unread(self, *, work: ObservedWork) -> bool:
@@ -333,8 +383,8 @@ class StateGathering:
         """
         if isinstance(work.work, ItemReference):
             return self._plan_of(reference=work.work) not in self._read_plans
-        return isinstance(work.work, IssueReference) and self.look.has_problem_with(
-            names=(self._pull_requests_of(repository=work.work.repository),)
+        return isinstance(work.work, IssueReference) and self._is_unread_repository(
+            repository=work.work.repository
         )
 
     # %% the plans
@@ -621,38 +671,154 @@ class StateGathering:
             seen_at=merged_on,
         )
 
-    def _merged_in_no_plan(self) -> Iterator[ObservedWork]:
+    @cached_property
+    def _reference_by_pull_request(self) -> dict[PullRequestReference, ItemReference]:
         """
-        :return: Every pull request the owner had a commit in that was merged lately and
-            that no item of a plan ever named, none while nobody says who the owner is.
+        The item each pull request a plan names or named belongs to.
         """
-        if not self.owner.commit_emails:
-            return
-        named = {
-            *self._dropped_pull_requests.values(),
-            *(piece.pull_request for piece in self.pieces),
-        }
-        repositories = (
-            *self.hub.listed_repositories,
-            *(piece.repository for piece in self.pieces),
+        named = (
+            *self._dropped_pull_requests.items(),
+            *((piece.reference, piece.pull_request) for piece in self.pieces),
         )
-        for repository in dict.fromkeys(repositories):
+        return {
+            pull_request: reference
+            for reference, pull_request in named
+            if pull_request is not None
+        }
+
+    @cached_property
+    def _repositories_with_pull_requests(self) -> tuple[Repository, ...]:
+        """
+        The repositories whose pull requests are listed and can be read.
+        """
+        readable = []
+        for repository in dict.fromkeys(
+            (
+                *self.hub.listed_repositories,
+                *(piece.repository for piece in self.pieces),
+                *(other.repository for other in self.owner.other_repositories),
+            )
+        ):
             failure = self.pull_requests.read_failure_of(repository=repository)
             self.look.record(
                 name=self._pull_requests_of(repository=repository),
                 problem=None if failure is None else failure.error_message(),
             )
-            if failure is not None:
-                continue
-            merged = self.pull_requests.merged_since(
+            if failure is None:
+                readable.append(repository)
+        return tuple(readable)
+
+    @cached_property
+    def _merges_in_no_plan(self) -> tuple[SeenPullRequest, ...]:
+        """
+        Every pull request merged lately that no item of a plan ever named, none while
+        nobody says who the owner is.
+        """
+        if not self.owner.commit_emails:
+            return ()
+        return tuple(
+            self._seen(reference=reference, record=record)
+            for repository in self._repositories_with_pull_requests
+            for reference, record in self.pull_requests.merged_since(
                 repository=repository, moment=self._first_counted_merge
+            ).items()
+            if reference not in self._reference_by_pull_request
+        )
+
+    @property
+    def _merges_by_others(self) -> Iterator[SeenPullRequest]:
+        """
+        Those of :attr:`_merges_in_no_plan` without a commit of the owner.
+        """
+        return (
+            seen for seen in self._merges_in_no_plan if seen.has_owner_commit is False
+        )
+
+    def _merged_in_no_plan(self) -> Iterator[ObservedWork]:
+        """
+        :return: Those of :attr:`_merges_in_no_plan` the owner had a commit in, as work.
+        """
+        return (
+            self._observed_merge(seen=seen)
+            for seen in self._merges_in_no_plan
+            if seen.has_owner_commit
+        )
+
+    @cached_property
+    def _owner_account(self) -> GitHubAccount | None:
+        """
+        The owner's account, ``None`` when nothing says.
+        """
+        return self.pull_requests.account()
+
+    def _waiting_in_no_plan(self) -> Iterator[SeenPullRequest]:
+        """
+        :return: Every open pull request that waits for the owner and that no item of a
+            plan names.
+        """
+        if self._owner_account is None:
+            return
+        for repository in self._repositories_with_pull_requests:
+            waiting = self.pull_requests.waiting_for(
+                reviewer=self._owner_account, repository=repository
             )
-            for reference, record in merged.items():
-                if reference in named:
-                    continue
-                seen = self._seen(reference=reference, record=record)
-                if seen.has_owner_commit:
-                    yield self._observed_merge(seen=seen)
+            for reference, record in waiting.items():
+                if reference not in self._reference_by_pull_request:
+                    yield self._seen(reference=reference, record=record)
+
+    def _sent_reviews(self) -> Iterator[SentReview]:
+        """
+        :return: What the owner typed on pull requests lately, once a pull request and
+            day; a review without a comment on a line is not seen.
+        """
+        if self._owner_account is None:
+            return
+        rule = TypedCommentRule()
+        for repository in self._repositories_with_pull_requests:
+            comments = self.pull_requests.review_comments_since(
+                repository=repository,
+                moment=self.look.made_at - timedelta(days=self.days_of_reviews),
+            )
+            for number, day in sorted(
+                {
+                    (comment.pull_request_number, comment.created_at.date())
+                    for comment in comments
+                    if comment.author is not None
+                    and comment.author.is_same_account(other=self._owner_account)
+                    and rule.is_typed(comment=comment)
+                }
+            ):
+                yield self._sent_review(
+                    reference=PullRequestReference(
+                        repository=repository, number=number
+                    ),
+                    day=day,
+                )
+
+    def _sent_review(self, *, reference: PullRequestReference, day: date) -> SentReview:
+        """
+        :param reference: A pull request.
+        :param day: A day the owner commented on it.
+        :return: That they did.
+        """
+        work = self._reference_by_pull_request.get(reference)
+        piece = self._piece_by_reference.get(work)
+        record = self.pull_requests.pull_request(reference=reference)
+        return SentReview(
+            pull_request=IssueReference(
+                repository=reference.repository, number=reference.number
+            ),
+            day=day,
+            work=work,
+            title=None if record is None else record.title,
+            focus_area_name=next(
+                iter(() if piece is None else piece.item.focus),
+                self._usual_area_by_repository.get(reference.repository),
+            ),
+            changed_line_count=self.pull_requests.hand_written_line_count(
+                reference=reference
+            ),
+        )
 
     @property
     def _first_counted_merge(self) -> datetime:
@@ -683,7 +849,8 @@ class StateGathering:
     @cached_property
     def _usual_area_by_repository(self) -> dict[Repository, str]:
         """
-        The area most items in each repository serve, by the repository.
+        The area the owner names for each repository, else the one most items in it
+        serve, by the repository.
         """
         counts: defaultdict[Repository, Counter[str]] = defaultdict(Counter)
         for piece in self.pieces:
@@ -692,6 +859,9 @@ class StateGathering:
             repository: area_names.most_common(1)[0][0]
             for repository, area_names in counts.items()
             if area_names
+        } | {
+            other.repository: other.focus_area_name
+            for other in self.owner.other_repositories
         }
 
     def _paper_days(self) -> Iterator[PaperDay]:
@@ -758,7 +928,7 @@ class StateGathering:
         """
         :param reference: Finished work.
         :param pull_request: Its pull request, ``None`` without one.
-        :return: How many lines it changed, asked only of work no look before knew it
+        :return: How many lines somebody wrote it changed, asked only of work no look before knew it
             of; ``None`` when nothing says.
         """
         work_name = WorkReferenceText().caseless_name_of(reference=reference)
@@ -771,7 +941,7 @@ class StateGathering:
             is not None
         ):
             return None
-        return self.pull_requests.changed_line_count(reference=pull_request)
+        return self.pull_requests.hand_written_line_count(reference=pull_request)
 
     def _observed(self, *, piece: PlannedPiece) -> ObservedWork:
         """
@@ -867,7 +1037,16 @@ class StateGathering:
             merged_on=None if record.merged_at is None else record.merged_at.date(),
             checks=record.check_state,
             conflicts_with_base=record.mergeable_state is MergeableState.DIRTY,
-            changed_line_count=record.changed_line_count,
+            head_commit=(
+                None
+                if record.head_commit is None
+                else GitCommit(object_hash=record.head_commit)
+            ),
+            changed_line_count=(
+                self._open_line_count_of(reference=reference, record=record)
+                if record.is_open
+                else record.changed_line_count
+            ),
             unsent_comment_count=(
                 self.pull_requests.unsent_comment_count(reference=reference)
                 if record.is_open
@@ -875,6 +1054,37 @@ class StateGathering:
             ),
             has_owner_commit=self._has_owner_commit(reference=reference, record=record),
         )
+
+    def _open_line_count_of(
+        self, *, reference: PullRequestReference, record: PullRequestRecord
+    ) -> int | None:
+        """
+        :param reference: An open pull request.
+        :param record: What GitHub says of it now.
+        :return: How many lines somebody wrote it changes, asked only at a commit no
+            look before saw it at; ``None`` when nothing says.
+        """
+        before = self._seen_before.get(reference)
+        if (
+            before is not None
+            and before.head_commit is not None
+            and before.head_commit.object_hash == record.head_commit
+        ):
+            return before.changed_line_count
+        return self.pull_requests.hand_written_line_count(reference=reference)
+
+    @cached_property
+    def _seen_before(self) -> dict[PullRequestReference, SeenPullRequest]:
+        """
+        Each pull request the look before saw.
+        """
+        previous = self.look.previous
+        of_works = (work.pull_request for work in previous.works)
+        return {
+            seen.reference: seen
+            for seen in (*of_works, *previous.waiting_pull_requests)
+            if seen is not None
+        }
 
     def _has_owner_commit(
         self, *, reference: PullRequestReference, record: PullRequestRecord

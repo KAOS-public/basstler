@@ -17,6 +17,7 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.rest_models import WrittenReviewComment
 from basstler.github.states import RestPullRequestState
 
 # %% the pull requests GitHub reports
@@ -85,6 +86,13 @@ class RecordedPullRequestSource(PullRequestSource):
     Who wrote the commits of each pull request, by address.
     """
 
+    review_comments: dict[Repository, tuple[WrittenReviewComment, ...]] = field(
+        default_factory=dict
+    )
+    """
+    The comments posted on the pull requests of each repository that has any.
+    """
+
     looked_up: list[PullRequestReference] = field(default_factory=list)
     """
     Every pull request asked for, in order.
@@ -125,6 +133,32 @@ class RecordedPullRequestSource(PullRequestSource):
         :attr:`unsent_comment_counts`.
         """
         return self.unsent_comment_counts.get(reference, 0)
+
+    def review_comments_since(
+        self, *, repository: Repository, moment: datetime
+    ) -> tuple[WrittenReviewComment, ...]:
+        """
+        :meth:`PullRequestSource.review_comments_since`, answered from
+        :attr:`review_comments`.
+        """
+        return tuple(
+            comment
+            for comment in self.review_comments.get(repository, ())
+            if comment.created_at >= moment
+        )
+
+    def waiting_for(
+        self, *, reviewer: GitHubAccount, repository: Repository
+    ) -> dict[PullRequestReference, PullRequestRecord]:
+        """
+        :meth:`PullRequestSource.waiting_for`, answered from :attr:`records`.
+        """
+        return {
+            reference: record
+            for reference, record in self.records.items()
+            if reference.repository == repository
+            and record.waits_for(reviewer=reviewer)
+        }
 
     def commit_author_emails(
         self, *, reference: PullRequestReference

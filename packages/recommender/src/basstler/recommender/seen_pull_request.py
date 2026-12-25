@@ -9,6 +9,7 @@ from typing import Annotated
 
 from pydantic import AwareDatetime, Field
 
+from basstler.github.head_commit import HasHeadCommit
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.github.wire_form import RepositoryFullName
@@ -19,7 +20,7 @@ from basstler.recommender.work_reference import IssueReference, WorkReferenceTex
 # %% one pull request
 
 
-class SeenPullRequest(PolicySection):
+class SeenPullRequest(HasHeadCommit, PolicySection):
     """
     A pull request as it was read.
     """
@@ -79,7 +80,8 @@ class SeenPullRequest(PolicySection):
 
     changed_line_count: Annotated[int | None, UNSET_LEFT_OUT] = None
     """
-    How many lines it adds and deletes together, ``None`` while that was not read.
+    How many lines somebody wrote it adds and deletes together, ``None`` while that was
+    not read.
     """
 
     unsent_comment_count: Annotated[int, Field(exclude_if=lambda given: not given)] = 0

@@ -202,8 +202,8 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
 
     changed_line_count: Annotated[int | None, Field(ge=0), UNSET_LEFT_OUT] = None
     """
-    How many lines the pull request that finished it added and deleted, ``None`` for
-    unfinished work and when nothing says.
+    How many lines somebody wrote the pull request that finished it added and deleted,
+    ``None`` for unfinished work and when nothing says.
     """
 
     end: Annotated[ObservedEnd | None, UNSET_LEFT_OUT] = None
@@ -313,7 +313,7 @@ class SentReview(NamedPolicyEntry):
 
     changed_line_count: Annotated[int | None, Field(ge=0), UNSET_LEFT_OUT] = None
     """
-    How many lines it adds and deletes, ``None`` when nothing says.
+    How many lines somebody wrote it adds and deletes, ``None`` when nothing says.
     """
 
     @property
@@ -369,6 +369,13 @@ class Observations(
     ] = ()
     """
     What they said on pull requests lately, the earliest first.
+    """
+
+    waiting_pull_requests: Annotated[
+        tuple[SeenPullRequest, ...], Field(exclude_if=lambda given: not given)
+    ] = ()
+    """
+    The open pull requests no plan names that the owner opened or is asked to review.
     """
 
     merges_by_others: Annotated[

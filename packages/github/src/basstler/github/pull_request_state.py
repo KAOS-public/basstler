@@ -230,6 +230,12 @@ class PullRequestRecord:
     while it is unknown whether any is.
     """
 
+    author: GitHubAccount | None = None
+    """
+    The account that opened the pull request, ``None`` when the source it was read from
+    does not say.
+    """
+
     requested_reviewers: list[GitHubAccount] | None = None
     """
     The accounts asked to review the pull request, ``None`` when the source it was read
@@ -308,6 +314,7 @@ class PullRequestRecord:
         reviewer_logins = PullRequestField.REQUESTED_REVIEWERS.read(
             record=api_record, number=number
         )
+        author_login = PullRequestField.AUTHOR.read(record=api_record, number=number)
         changed_lines = [
             PullRequestField.ADDITIONS.read(record=api_record, number=number),
             PullRequestField.DELETIONS.read(record=api_record, number=number),
@@ -322,6 +329,9 @@ class PullRequestRecord:
             head_repository=PullRequestHead.repository_in(record=api_record),
             assignees=PullRequestField.ASSIGNEES.read(record=api_record, number=number)
             or [],
+            author=(
+                None if author_login is None else GitHubAccount(login=author_login)
+            ),
             requested_reviewers=(
                 None
                 if reviewer_logins is None
@@ -394,6 +404,20 @@ class PullRequestRecord:
         upstream was not read.
         """
         return self.upstream_link is not None or self.is_listed_upstream
+
+    def waits_for(self, *, reviewer: GitHubAccount) -> bool:
+        """
+        :param reviewer: An account.
+        :return: Whether the pull request is open and was opened by that account, or
+            asks it for a review.
+        """
+        accounts = (
+            *(() if self.author is None else (self.author,)),
+            *(self.requested_reviewers or ()),
+        )
+        return self.is_open and any(
+            account.is_same_account(other=reviewer) for account in accounts
+        )
 
     @property
     def is_open(self) -> bool:

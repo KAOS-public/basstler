@@ -93,6 +93,11 @@ class PullRequestFieldShape(StrEnum):
     A list of labels, each given either plainly or as an object carrying a ``name``.
     """
 
+    ACCOUNT_LOGIN = "account-login"
+    """
+    One account, an object carrying a ``login``.
+    """
+
     ACCOUNT_LOGINS = "account-logins"
     """
     A list of accounts, each an object carrying a ``login``.
@@ -192,6 +197,13 @@ class PullRequestField(PullRequestFieldSpecification, Enum):
     """
     The logins of the accounts it is assigned to.
     """
+    AUTHOR = PullRequestFieldSpecification(
+        key="user", shape=PullRequestFieldShape.ACCOUNT_LOGIN
+    )
+    """
+    The login of the account that opened it.
+    """
+
     REQUESTED_REVIEWERS = PullRequestFieldSpecification(
         key="requested_reviewers", shape=PullRequestFieldShape.ACCOUNT_LOGINS
     )
@@ -232,6 +244,8 @@ class PullRequestField(PullRequestFieldSpecification, Enum):
                     label if isinstance(label, str) else str(label["name"])
                     for label in value
                 ]
+            case PullRequestFieldShape.ACCOUNT_LOGIN:
+                return str(value[AccountField.LOGIN])
             case PullRequestFieldShape.ACCOUNT_LOGINS:
                 return [str(account[AccountField.LOGIN]) for account in value]
             case _:

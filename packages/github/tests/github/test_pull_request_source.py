@@ -102,7 +102,99 @@ def test_github_source_counts_the_comments_of_a_review_not_sent(
     assert source.unsent_comment_count(reference=OPEN_PULL_REQUEST) == count
 
 
+# %% pull requests waiting for a review
+
+
+def test_github_source_finds_the_pull_requests_waiting_for_an_account():
+    """
+    Those it opened and those that ask it, in any letter case, while they are open.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    listed = [
+        api_pull_request(
+            PullRequestReference(repository=repository, number=number),
+            {
+                PullRequestField.STATE: state,
+                PullRequestField.AUTHOR: {"login": author},
+                PullRequestField.REQUESTED_REVIEWERS: reviewers,
+            },
+        )
+        for number, state, author, reviewers in (
+            (1, "open", "Me", []),
+            (2, "open", "someone", [{"login": "me"}]),
+            (3, "open", "someone", []),
+            (4, "closed", "me", []),
+        )
+    ]
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(repository),
+            pages={listing_path(repository): [listed]},
+        ),
+        reads_check_states=False,
+    )
+
+    waiting = source.waiting_for(
+        reviewer=GitHubAccount(login="me"), repository=repository
+    )
+
+    assert [reference.number for reference in waiting] == [1, 2]
+
+
+# %% comments sent
+
+
+def test_github_source_lists_the_comments_posted_since_a_moment():
+    """
+    One posted earlier and only changed since is left out.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    moment = datetime(2030, 1, 15, tzinfo=UTC)
+    comments = [
+        {
+            "user": {"login": "someone"},
+            "body": "Why?",
+            "created_at": created_at,
+            "pull_request_url": (
+                f"https://api.github.com/{OPEN_PULL_REQUEST.repository.pull_request_path(number=OPEN_PULL_REQUEST.number)}"
+            ),
+        }
+        for created_at in ("2030-01-10T10:00:00Z", "2030-01-20T10:00:00Z")
+    ]
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(repository),
+            pages={
+                listing_path(repository): [[]],
+                f"/{repository.written_review_comments_path(moment=moment)}": [
+                    comments
+                ],
+            },
+        )
+    )
+
+    [comment] = source.review_comments_since(repository=repository, moment=moment)
+
+    assert comment.pull_request_number == OPEN_PULL_REQUEST.number
+    assert comment.created_at > moment
+
+
 # %% merged pull requests
+
+
+def test_github_source_counts_the_lines_somebody_wrote():
+    """
+    The lock file's are left out.
+    """
+    repository, number = OPEN_PULL_REQUEST.repository, OPEN_PULL_REQUEST.number
+    path = f"/{repository.pull_request_files_path(number=number)}"
+    files = [
+        {"filename": "door.py", "changes": 1, "patch": "@@ -0,0 +1 @@\n+open()"},
+        {"filename": "uv.lock", "changes": 80, "patch": "@@ -0,0 +1 @@\n+pinned"},
+    ]
+    source = GitHubPullRequestSource(client=RecordedGitHubClient(pages={path: [files]}))
+
+    assert source.hand_written_line_count(reference=OPEN_PULL_REQUEST) == 1
 
 
 def test_github_source_names_who_wrote_the_commits_of_a_pull_request():

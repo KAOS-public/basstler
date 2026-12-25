@@ -21,6 +21,7 @@ from basstler.github.comparison import Comparison
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
+from basstler.github.hand_written_lines import HandWrittenLines
 from basstler.github.issue import AuthoredIssue, IssueListing
 from basstler.github.pull_request_models import (
     OpenPullRequestThreadsResult,
@@ -47,7 +48,12 @@ from basstler.github.repository_access import (
     PullRequestListState,
 )
 from basstler.github.repository_details import RepositoryDetailsRead
-from basstler.github.rest_models import RestPullRequestCommit, RestReview
+from basstler.github.rest_models import (
+    RestPullRequestCommit,
+    RestPullRequestFile,
+    RestReview,
+    WrittenReviewComment,
+)
 from basstler.github.states import RestPullRequestState, ReviewState
 from basstler.standard_streams import StandardStreamHandler
 
@@ -95,6 +101,25 @@ class PullRequestSource(ABC):
         record = self.pull_request(reference=reference)
         return None if record is None else record.changed_line_count
 
+    def hand_written_line_count(self, *, reference: PullRequestReference) -> int | None:
+        """
+        :param reference: A pull request of a repository that can be read.
+        :return: How many lines it adds and deletes that somebody wrote, all of them
+            when the source cannot tell; ``None`` when it knows no lines.
+        """
+        return self.changed_line_count(reference=reference)
+
+    def review_comments_since(
+        self, *, repository: Repository, moment: datetime
+    ) -> tuple[WrittenReviewComment, ...]:
+        """
+        :param repository: A repository that can be read.
+        :param moment: A moment.
+        :return: Each comment on lines of its pull requests posted from then on, none
+            unless the source lists them.
+        """
+        return ()
+
     def unsent_comment_count(self, *, reference: PullRequestReference) -> int:
         """
         :param reference: A pull request of a repository that can be read.
@@ -121,6 +146,17 @@ class PullRequestSource(ABC):
         :param moment: A moment.
         :return: Each of its pull requests merged from then on, none unless the source
             lists them.
+        """
+        return {}
+
+    def waiting_for(
+        self, *, reviewer: GitHubAccount, repository: Repository
+    ) -> dict[PullRequestReference, PullRequestRecord]:
+        """
+        :param reviewer: An account.
+        :param repository: A repository.
+        :return: Each open pull request there that the account opened or is asked to
+            review, none unless the source lists them.
         """
         return {}
 
@@ -447,6 +483,38 @@ class GitHubPullRequestSource(PullRequestSource):
         own_read = self.read_on_its_own(reference=reference)
         return None if own_read is None else own_read.changed_line_count
 
+    def hand_written_line_count(self, *, reference: PullRequestReference) -> int | None:
+        """
+        :meth:`PullRequestSource.hand_written_line_count`, by the files GitHub lists,
+        which are at most 3000.
+        """
+        repository, number = reference.repository, reference.number
+        return HandWrittenLines(
+            files=tuple(
+                RestPullRequestFile.from_json(data=entry)
+                for entry in self.client.get_entries(
+                    path=f"/{repository.pull_request_files_path(number=number)}"
+                )
+            )
+        ).count
+
+    def review_comments_since(
+        self, *, repository: Repository, moment: datetime
+    ) -> tuple[WrittenReviewComment, ...]:
+        """
+        :meth:`PullRequestSource.review_comments_since`, without those only changed
+        since.
+        """
+        if self.read_failure_of(repository=repository) is not None:
+            return ()
+        comments = (
+            WrittenReviewComment.from_json(data=entry)
+            for entry in self.client.get_entries(
+                path=f"/{repository.written_review_comments_path(moment=moment)}"
+            )
+        )
+        return tuple(comment for comment in comments if comment.created_at >= moment)
+
     def unsent_comment_count(self, *, reference: PullRequestReference) -> int:
         """
         :meth:`PullRequestSource.unsent_comment_count`, which GitHub tells the reviewer
@@ -500,6 +568,25 @@ class GitHubPullRequestSource(PullRequestSource):
             if reference.repository == repository
             and record.merged_at is not None
             and record.merged_at >= moment
+        }
+
+    def waiting_for(
+        self, *, reviewer: GitHubAccount, repository: Repository
+    ) -> dict[PullRequestReference, PullRequestRecord]:
+        """
+        :meth:`PullRequestSource.waiting_for`, each read in full.
+        """
+        if self.read_failure_of(repository=repository) is not None:
+            return {}
+        self.list_pull_requests_of(repository=repository)
+        waiting = [
+            reference
+            for reference, record in self.pull_requests.items()
+            if reference.repository == repository
+            and record.waits_for(reviewer=reviewer)
+        ]
+        return {
+            reference: self.pull_request(reference=reference) for reference in waiting
         }
 
     def read_on_its_own(

@@ -13,9 +13,26 @@ from pydantic import ConfigDict
 from basstler.github.repository import Repository
 from basstler.github.wire_form import RepositoryFullName
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.priority_policy import PolicySection
 from basstler.recommender.private_inputs import PrivateInputs
 
 # %% the file
+
+
+class RepositoryOfArea(PolicySection):
+    """
+    A repository of the owner's that no plan covers.
+    """
+
+    repository: Annotated[Repository, RepositoryFullName()]
+    """
+    The repository.
+    """
+
+    focus_area_name: str
+    """
+    The area work in it serves.
+    """
 
 
 class OwnerIdentity(
@@ -33,6 +50,11 @@ class OwnerIdentity(
     paper_repositories: tuple[Annotated[Repository, RepositoryFullName()], ...] = ()
     """
     The repositories holding the text and the experiments of their papers.
+    """
+
+    other_repositories: tuple[RepositoryOfArea, ...] = ()
+    """
+    The repositories no plan covers whose merged pull requests count all the same.
     """
 
     @cached_property

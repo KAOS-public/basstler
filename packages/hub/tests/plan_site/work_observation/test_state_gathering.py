@@ -14,11 +14,13 @@ import yaml
 from pydantic import ValidationError
 
 from basstler.directory_tree import DirectoryTree
+from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubUnreachableError
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import IssueReference, PullRequestReference, Repository
+from basstler.github.rest_models import WrittenReviewComment
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.recommender_command import recommender_app
@@ -29,8 +31,9 @@ from basstler.recommender.observations import (
     ObservedEnd,
     ObservedWork,
     PaperDay,
+    SentReview,
 )
-from basstler.recommender.owner_identity import OwnerIdentity
+from basstler.recommender.owner_identity import OwnerIdentity, RepositoryOfArea
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.text_file import TextFile
@@ -908,6 +911,194 @@ def test_work_says_whether_the_owner_wrote_a_commit_of_it(
     observed = merging_world.observed(item_identifier="paint-door")
 
     assert observed.pull_request.has_owner_commit is False
+
+
+def test_a_merge_without_a_commit_of_the_owner_is_named_as_anothers(
+    merging_world: ObservedWorld,
+):
+    """
+    It counts for nothing, and the page says how many there are.
+    """
+    [reference] = merging_world.pull_requests.author_emails
+    merging_world.pull_requests.author_emails[reference] = frozenset(
+        {"colleague@example.com"}
+    )
+
+    observations = merging_world.look()
+
+    assert [seen.reference for seen in observations.merges_by_others] == [reference]
+    assert merged_works(observations=observations) == []
+
+
+def test_a_merge_in_a_repository_no_plan_covers_serves_the_area_the_owner_names(
+    merging_world: ObservedWorld,
+):
+    """
+    Such a repository is named with the owner's other settings.
+    """
+    shop = Repository(owner="someone", name="shop")
+    reference = PullRequestReference(repository=shop, number=4)
+    source = merging_world.pull_requests
+    [record] = source.records.values()
+    source.records = {reference: record}
+    source.author_emails = {reference: frozenset(OWNER.commit_emails)}
+    world = replace(
+        merging_world,
+        owner=replace(
+            OWNER,
+            other_repositories=(
+                RepositoryOfArea(repository=shop, focus_area_name="company"),
+            ),
+        ),
+    )
+
+    [work] = merged_works(observations=world.look())
+
+    assert (work.work.repository, work.focus_area_name) == (shop, "company")
+
+
+# %% what waits for the owner's review, and the reviews they sent
+
+OWNER_ACCOUNT = GitHubAccount(login="Someone")
+"""
+The owner's account.
+"""
+
+COLLEAGUE = GitHubAccount(login="colleague")
+"""
+Another account.
+"""
+
+
+@pytest.fixture
+def reviewing_world(observed_world: ObservedWorld) -> ObservedWorld:
+    """
+    :return: A world read with the owner's account, one item with pull request 7.
+    """
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7, focus="tooling")), day=PLANNED_DAY
+    )
+    observed_world.pull_requests.reading_account = OWNER_ACCOUNT
+    observed_world.pull_requests.records[
+        PullRequestReference(repository=FORK, number=7)
+    ] = replace(OPEN, title="Paint the door", author=OWNER_ACCOUNT)
+    return observed_world
+
+
+def test_an_open_pull_request_of_no_plan_waits_when_it_is_the_owners_or_asks_for_them(
+    reviewing_world: ObservedWorld,
+):
+    """
+    Another's pull request that asks nobody does not.
+    """
+    records = reviewing_world.pull_requests.records
+    for number, author, reviewers in (
+        (11, OWNER_ACCOUNT, []),
+        (12, COLLEAGUE, [OWNER_ACCOUNT]),
+        (13, COLLEAGUE, []),
+    ):
+        records[PullRequestReference(repository=FORK, number=number)] = replace(
+            OPEN, author=author, requested_reviewers=reviewers
+        )
+
+    waiting = reviewing_world.look().waiting_pull_requests
+
+    assert [seen.number for seen in waiting] == [11, 12]
+
+
+def test_what_waits_and_what_was_sent_stays_while_its_repository_cannot_be_read(
+    reviewing_world: ObservedWorld,
+):
+    """
+    As it was last seen.
+    """
+    source = reviewing_world.pull_requests
+    source.records[PullRequestReference(repository=FORK, number=11)] = replace(
+        OPEN, author=OWNER_ACCOUNT
+    )
+    source.review_comments[FORK] = (comment_on(number=7),)
+    before = reviewing_world.look()
+    source.read_failures[FORK] = GitHubUnreachableError(
+        method="GET", path="pulls", reason="gone"
+    )
+
+    after = reviewing_world.look(made_at=NEXT_LOOK)
+
+    assert len(before.sent_reviews) == len(before.waiting_pull_requests) == 1
+    assert after.sent_reviews == before.sent_reviews
+    assert after.waiting_pull_requests == before.waiting_pull_requests
+
+
+def comment_on(
+    *,
+    number: int,
+    days_ago: int = 1,
+    account: GitHubAccount = OWNER_ACCOUNT,
+    body: str = "Why red?",
+) -> WrittenReviewComment:
+    """
+    :param number: A pull request of the fork.
+    :param days_ago: How many days before the look it was posted.
+    :param account: Who posted it.
+    :param body: What it says.
+    :return: The comment.
+    """
+    return WrittenReviewComment(
+        author=account,
+        body=body,
+        created_at=LOOK - timedelta(days=days_ago),
+        pull_request_url=f"https://api.example/{FORK.pull_request_path(number=number)}",
+    )
+
+
+def test_a_review_the_owner_sent_is_seen_once_a_pull_request_and_day(
+    reviewing_world: ObservedWorld,
+):
+    """
+    With the item it lands, and without what others or an assistant posted.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    source = reviewing_world.pull_requests
+    source.records[reference] = replace(
+        source.records[reference], changed_line_count=120
+    )
+    source.review_comments[FORK] = (
+        comment_on(number=7),
+        comment_on(number=7, body="And why here?"),
+        comment_on(number=8, account=COLLEAGUE),
+        comment_on(number=9, body="Important: this is wrong"),
+        comment_on(number=10, days_ago=30),
+    )
+
+    assert reviewing_world.look().sent_reviews == (
+        SentReview(
+            pull_request=IssueReference(repository=FORK, number=7),
+            day=(LOOK - timedelta(days=1)).date(),
+            work=reviewing_world.reference_of(item_identifier="paint-door"),
+            title="Paint the door",
+            focus_area_name="tooling",
+            changed_line_count=120,
+        ),
+    )
+
+
+def test_an_open_pull_request_is_counted_anew_only_at_a_new_commit(
+    reviewing_world: ObservedWorld,
+):
+    """
+    Counting its lines takes a read of all its files.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    records = reviewing_world.pull_requests.records
+    counts = []
+    for head_commit, line_count in (("a1", 120), ("a1", 300), ("b2", 300)):
+        records[reference] = replace(
+            OPEN, head_commit=head_commit, changed_line_count=line_count
+        )
+        observed = reviewing_world.observed(item_identifier="paint-door")
+        counts.append(observed.pull_request.changed_line_count)
+
+    assert counts == [120, 120, 300]
 
 
 # %% papers
