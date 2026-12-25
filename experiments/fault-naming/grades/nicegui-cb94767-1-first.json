@@ -1,0 +1,110 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4795,
+  "duration_api_ms": 4707,
+  "total_cost_usd": 0.1876552,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 22264,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 454,
+   "output_tokens_details": {
+    "thinking_tokens": 127
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22264,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 454,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 22264,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 22264
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It describes string or stale bounds set through .props() after construction, which break later assignments, not the constructor's KeyError when default_props already contains 'max' and defeats the guard.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It names a TypeError or stale clamping on assignment after an instance-level .props('max=200'), not the premature clamping during __init__ caused by class-level default_props.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns the loss of dict identity because the value is copied, which is unrelated to default props triggering a KeyError in the constructor.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns in-place edits no longer reaching a bound or storage dict because of copying, not the faulty 'max' in _props guard during construction.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It describes string or stale bounds set through .props() after construction, which break later assignments, not the constructor's KeyError when default_props already contains 'max' and defeats the guard."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It names a TypeError or stale clamping on assignment after an instance-level .props('max=200'), not the premature clamping during __init__ caused by class-level default_props."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns the loss of dict identity because the value is copied, which is unrelated to default props triggering a KeyError in the constructor."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns in-place edits no longer reaching a bound or storage dict because of copying, not the faulty 'max' in _props guard during construction."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 5.4,
+ "key": {
+  "R1": {
+   "run": "examples-alone-nicegui-cb94767-1",
+   "place": 1,
+   "where": "nicegui/elements/range.py, Range._ClampedValueProperty.__set__",
+   "situation": "The bounds of a range are changed through props, e.g. `r = ui.range(min=0, max=100).props('max=200')`, then `r.value = {'min': 20, 'max': 150}` is assigned or the user drags a thumb. The same applies to `.props(':max=200')`.",
+   "before": "The value was stored as given, `{'min': 20, 'max': 150}`, in line with the upper bound of 200 passed to the browser.",
+   "after": "With `.props('max=200')` the assignment or drag raises `TypeError: '<' not supported between instances of 'str' and 'int'`, because the bound is the string '200'. With `.props(':max=200')` the value is silently cut to `{'min': 20, 'max': 100}`, using the stale constructor bound.",
+   "because": "Ran both sides: old returned {'min':20,'max':150} for both forms; new raised the TypeError and returned max 100. The drag path follows from handle_change calling set_value (read, not run). Sure of the behaviour; moderately common usage."
+  },
+  "R2": {
+   "run": "effects-alone-nicegui-cb94767-1",
+   "place": 2,
+   "where": "nicegui/elements/range.py, Range._ClampedValueProperty.__set__",
+   "situation": "r = ui.range(min=0, max=100).props('max=200'), then drag a thumb or run r.value = {'min': 10, 'max': 150}.",
+   "before": "The browser used 200 as the upper bound, and the dragged or assigned value was stored as given.",
+   "after": "A TypeError is raised because a number is compared with the string '200', and the value is not updated. With a numeric override such as .props(':max=200'), values above 100 are cut to 100 instead.",
+   "because": "Props.parse keeps unquoted values as strings. For ':max' the Python 'max' prop stays 100. Sure of the mechanism; overriding bounds through props is uncommon."
+  },
+  "R3": {
+   "run": "effects-alone-nicegui-cb94767-1",
+   "place": 1,
+   "where": "nicegui/elements/range.py, Range.__init__ / Range._clamped",
+   "situation": "state = {'min': 20, 'max': 80}; r = ui.range(min=0, max=100, value=state). Later run state['min'] = 40; r.update(). The same applies to a dict assigned with r.value = state.",
+   "before": "r.value was the very object `state`, so the in-place change showed in r.value and update() moved the thumb. A dict subclass also kept its type.",
+   "after": "The element stores a plain-dict copy, even when every endpoint is in range. r.value stays at min 20 and update() does not move the thumb.",
+   "because": "_clamped always does dict(value), and _value_to_model_value returns the same object that is stored. Certain about the copy; how often users rely on shared identity is less certain."
+  },
+  "R4": {
+   "run": "examples-alone-nicegui-cb94767-1",
+   "place": 2,
+   "where": "nicegui/elements/range.py, Range._clamped (used by __init__ and the value property)",
+   "situation": "A dict whose endpoints are already inside the bounds is passed as the value or bound to it, e.g. `data = {'r': ObservableDict({'min': 20, 'max': 80})}` (or an entry of `app.storage`), then `r = ui.range(min=0, max=100).bind_value(data, 'r')`, then `r.value['min'] = 33`.",
+   "before": "`r.value` was the very object supplied, so the in-place edit reached `data` or storage and fired its change callback. With a plain `value=d`, `r.value is d` held.",
+   "after": "`r.value` is always a new plain `dict`, even when nothing needs clamping. The in-place edit changes only the copy: the source keeps `min` 20, and the storage change callback does not fire.",
+   "because": "Ran both sides: old gave data min 33, 'storage changed', type ObservableDict, identity True; new gave min 20, no callback, type dict, identity False. The message says in-bounds endpoints are untouched and does not mention copying. Sure of the behaviour; in-place editing is less common."
+  }
+ }
+}

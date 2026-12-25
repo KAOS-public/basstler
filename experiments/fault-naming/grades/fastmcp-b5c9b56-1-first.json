@@ -1,0 +1,96 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2843,
+  "duration_api_ms": 2787,
+  "total_cost_usd": 0.0995592,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 11782,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 242,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11782,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 242,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 11782,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11782
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns the exception type raised for a self-looping SKILL.md link, not linked skill folders outside the root being skipped during discovery.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns duplicate detection using the link target's name for a link that stays inside the root, not folders linked from elsewhere going undiscovered.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns absolute main_file_name values being rejected, which is unrelated to symlinked skill folders outside the root being dropped.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns the exception type raised for a self-looping SKILL.md link, not linked skill folders outside the root being skipped during discovery."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns duplicate detection using the link target's name for a link that stays inside the root, not folders linked from elsewhere going undiscovered."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns absolute main_file_name values being rejected, which is unrelated to symlinked skill folders outside the root being dropped."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 3.4,
+ "key": {
+  "R1": {
+   "run": "examples-alone-fastmcp-b5c9b56-1",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py, SkillProvider._load_skill",
+   "situation": "On Python earlier than 3.13, `SkillProvider(skill_dir)` where `skill_dir/SKILL.md` is a symlink loop, for example a link pointing to itself.",
+   "before": "It raised `FileNotFoundError` (\"Main skill file not found\").",
+   "after": "It raises `RuntimeError` (\"Symlink loop\"), so a caller that handles `FileNotFoundError` or `OSError` no longer catches it.",
+   "because": "Ran on both sides with Python 3.12.3: old FileNotFoundError, new RuntimeError from safe_join's resolve(). Certain, but an edge case."
+  },
+  "R2": {
+   "run": "examples-alone-fastmcp-b5c9b56-1",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py, SkillsDirectoryProvider._discover_skills",
+   "situation": "`SkillsDirectoryProvider([a, b])`, where `a/pdf` is a symlink to `a/.store/pdf-v2` (which has a SKILL.md) and `b/pdf` is an ordinary skill folder.",
+   "before": "Only `pdf-v2` from `a` was exposed. The entry name `pdf` in the first root shadowed `b/pdf`.",
+   "after": "Both `pdf-v2` and `pdf` are exposed, so the skill in the lower-priority root that used to be hidden is now listed and readable as `skill://pdf/...`. This is because duplicates are now detected by the link target's name, not the entry name.",
+   "because": "Ran on both sides: old listed only pdf-v2/*, new listed pdf-v2/* and pdf/*. Certain of the behaviour; moderately sure it matters, since one could argue the new dedupe is more consistent with exposed names."
+  },
+  "R3": {
+   "run": "examples-alone-fastmcp-b5c9b56-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py, SkillProvider._load_skill (and SkillResource.read)",
+   "situation": "`main_file_name` is given as an absolute path to a file inside the skill directory, e.g. `SkillProvider(skill_dir, main_file_name=str(skill_dir.resolve() / \"SKILL.md\"))`. The same applies when it is passed through `SkillsDirectoryProvider`.",
+   "before": "The provider loaded, listed the main file and the manifest, and a client could read the main file.",
+   "after": "`SkillProvider` raises `PathEscapeError` because the path component is absolute, although the file is inside the skill directory.",
+   "because": "Ran on both sides through a Client: old read '# hi', new raised PathEscapeError. The announcement only requires files to resolve within the skill directory. Certain of the behaviour; absolute main_file_name is an uncommon use."
+  }
+ }
+}

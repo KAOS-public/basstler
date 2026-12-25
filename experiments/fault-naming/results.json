@@ -1,0 +1,99 @@
+{
+ "counted_runs": [
+  "effects-alone-agents-2097fa5-1",
+  "effects-alone-agents-28d9e74-1",
+  "effects-alone-agents-2e66aa0-1",
+  "effects-alone-agents-6d1e385-1",
+  "effects-alone-agents-b62fc86-1",
+  "effects-alone-agents-d33794a-1",
+  "effects-alone-django-537c6df-1",
+  "effects-alone-fastmcp-21dc2a0-1",
+  "effects-alone-fastmcp-9f5d434-1",
+  "effects-alone-fastmcp-b5c9b56-1",
+  "effects-alone-fastmcp-edc991e-1",
+  "effects-alone-mypy-b645e06-1",
+  "effects-alone-narwhals-7dc193c-1",
+  "effects-alone-nicegui-0aaceaf-1",
+  "effects-alone-nicegui-cb94767-1",
+  "effects-alone-pypdf-6353efe-1",
+  "effects-alone-pypdf-8cd1b79-1",
+  "effects-alone-pypdf-a3061e3-1",
+  "effects-alone-scrapy-a0e3b34-1",
+  "effects-alone-sqlalchemy-6793728-1",
+  "examples-alone-agents-2097fa5-1",
+  "examples-alone-agents-28d9e74-1",
+  "examples-alone-agents-2e66aa0-1",
+  "examples-alone-agents-6d1e385-1",
+  "examples-alone-agents-b62fc86-1",
+  "examples-alone-agents-d33794a-1",
+  "examples-alone-django-537c6df-1",
+  "examples-alone-fastmcp-21dc2a0-1",
+  "examples-alone-fastmcp-9f5d434-1",
+  "examples-alone-fastmcp-b5c9b56-1",
+  "examples-alone-fastmcp-edc991e-1",
+  "examples-alone-mypy-b645e06-1",
+  "examples-alone-narwhals-7dc193c-1",
+  "examples-alone-nicegui-0aaceaf-1",
+  "examples-alone-nicegui-cb94767-1",
+  "examples-alone-pypdf-6353efe-1",
+  "examples-alone-pypdf-8cd1b79-1",
+  "examples-alone-pypdf-a3061e3-1",
+  "examples-alone-scrapy-a0e3b34-1",
+  "examples-alone-sqlalchemy-6793728-1"
+ ],
+ "detail": {
+  "effects-alone": {
+   "cases": [
+    "pypdf-8cd1b79",
+    "pypdf-a3061e3",
+    "sqlalchemy-6793728"
+   ],
+   "dollars": 3.8267,
+   "lists_that_were_empty": 0,
+   "named": 3,
+   "named_by_the_first_remark": 2,
+   "passes_the_gate": false,
+   "range": [
+    0.0524,
+    0.3604
+   ],
+   "remarks": 20,
+   "runs": 20,
+   "stopped_at_its_money": 0
+  },
+  "examples-alone": {
+   "cases": [
+    "agents-b62fc86",
+    "pypdf-6353efe",
+    "pypdf-8cd1b79",
+    "pypdf-a3061e3",
+    "sqlalchemy-6793728"
+   ],
+   "dollars": 3.5634,
+   "named": 5,
+   "named_by_the_first_remark": 3,
+   "passes_the_gate": true,
+   "ran_nothing": 0,
+   "ran_on_both_sides": 20,
+   "range": [
+    0.1119,
+    0.4687
+   ],
+   "remarks": 27,
+   "runs": 20,
+   "stopped_at_its_money": 0
+  }
+ },
+ "graded_twice": {
+  "judged_differently": 0,
+  "remarks": 6
+ },
+ "named": {
+  "effects": null,
+  "effects-alone": 0.15,
+  "examples": null,
+  "examples-alone": 0.25,
+  "plain": null,
+  "plain-several": null
+ }
+}

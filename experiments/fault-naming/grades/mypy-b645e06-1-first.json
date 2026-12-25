@@ -1,0 +1,110 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3241,
+  "duration_api_ms": 3185,
+  "total_cost_usd": 0.1718792,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 20707,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 288,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20707,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 288,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 20707,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20707
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns cache invalidation under --debug-cache, not the skipped checking of property getters or overload parts in two-phase checking.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns a stale local_partial_types value restored from the cache, not overloads being split between the interface and implementation phases.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns cached options never matching under --debug-cache, which is unrelated to missing errors in settable properties.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns a removed inline option carried over from cached metadata, not property getter bodies left unchecked when the setter defines an attribute.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns cache invalidation under --debug-cache, not the skipped checking of property getters or overload parts in two-phase checking."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns a stale local_partial_types value restored from the cache, not overloads being split between the interface and implementation phases."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns cached options never matching under --debug-cache, which is unrelated to missing errors in settable properties."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns a removed inline option carried over from cached metadata, not property getter bodies left unchecked when the setter defines an attribute."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 3.8,
+ "key": {
+  "R1": {
+   "run": "examples-alone-mypy-b645e06-1",
+   "place": 2,
+   "where": "mypy/build.py, find_cache_meta",
+   "situation": "Run `mypy b.py --debug-cache` twice on an unchanged file (e.g. `x = 1`) with the same cache directory.",
+   "before": "The second run reused the cache: metadata was fresh for b, builtins and the other modules.",
+   "after": "Every module's cache is abandoned with \"options differ\", so b and all of typeshed are rechecked on every run.",
+   "because": "Ran with -v on both sides. Old: 'Metadata fresh'. New: 'Metadata abandoned ...: options differ' for every module. With debug_cache the snapshot holds a local_partial_types key, which is deleted from the cached options but not from the current ones. Very sure."
+  },
+  "R2": {
+   "run": "effects-alone-mypy-b645e06-1",
+   "place": 1,
+   "where": "mypy/build.py, State.new_state",
+   "situation": "a.py starts with `# mypy: no-local-partial-types` and is checked with the cache enabled. Then the comment is removed (the file changes) and mypy is run again with the same cache. For example, a.py then holds `x = None` followed by `def f() -> None:` / `    global x` / `    x = 1`.",
+   "before": "The second run checks a.py with the default local_partial_types=True, the same as a run with an empty cache.",
+   "after": "The cached False is applied to the module's options before the cache is validated and stays after the cache is rejected. a.py is checked without local partial types, False is written back to the cache so it persists on later runs, and with --num-workers it reports '--local-partial-types must be enabled in parallel mode'.",
+   "because": "Read new_state: options.apply_changes runs before validate_meta. apply_inline_configuration only applies changes on top of self.options, so a removed comment never resets the value. High confidence; not run."
+  },
+  "R3": {
+   "run": "effects-alone-mypy-b645e06-1",
+   "place": 2,
+   "where": "mypy/build.py, find_cache_meta",
+   "situation": "Run mypy twice on an unchanged file with --debug-cache (or debug_cache = True) and the same cache directory.",
+   "before": "The second run finds the cached options equal to the current ones and reuses the cache.",
+   "after": "Every module is abandoned with 'options differ' and rechecked on every run, because local_partial_types is missing from the cached side only.",
+   "because": "options_snapshot with debug_cache returns every option in OPTIONS_AFFECTING_CACHE_NO_PLATFORM, which includes local_partial_types through PER_MODULE_OPTIONS. find_cache_meta deletes it from cached_options but not from current_options. High confidence; not run."
+  },
+  "R4": {
+   "run": "examples-alone-mypy-b645e06-1",
+   "place": 1,
+   "where": "mypy/build.py, State.__init__ (restoring local_partial_types from cached meta)",
+   "situation": "Incremental cache on, default options. a.py is `# mypy: no-local-partial-types`, then `x = []`, `def f() -> None:` / `x.append(1)`, `reveal_type(x)`. Run `mypy a.py`, delete the inline comment line, and run `mypy a.py` again, using the same cache.",
+   "before": "The second run applied the default local partial types again. It reported `Need type annotation for \"x\"` and revealed `list[Any]`, the same as a fresh run.",
+   "after": "The removed setting is carried over from the cache. The second run reveals `list[int]` and reports success, and so do later runs. A run with `--no-incremental` still reports the error.",
+   "because": "Ran the sequence on both sides. Old: error on the second and third runs. New: 'Success' on both, while a fresh run errors. The cause is that options are overridden from meta.options before the inline config is re-applied. Very sure."
+  }
+ }
+}

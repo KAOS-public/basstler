@@ -1,0 +1,110 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3579,
+  "duration_api_ms": 3513,
+  "total_cost_usd": 0.2180792,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 26402,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 320,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 26402,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 320,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 26402,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 26402
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It concerns an aliasing transform that lists one identity under two names, which makes _listed_name return None; the repair keeps that refusal and instead fixes names computed from a one-tool listing rather than the full catalog.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It describes the same multiple-names alias refusal, which the repair leaves in place, not a transform whose naming depends on the whole catalog.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns the identity hash being lost when a transform replaces meta, which is a different cause that the repair does not address.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns meta being stripped so the identity check fails, not the listed name being derived from a single-tool list instead of the full catalog.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It concerns an aliasing transform that lists one identity under two names, which makes _listed_name return None; the repair keeps that refusal and instead fixes names computed from a one-tool listing rather than the full catalog."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It describes the same multiple-names alias refusal, which the repair leaves in place, not a transform whose naming depends on the whole catalog."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns the identity hash being lost when a transform replaces meta, which is a different cause that the repair does not address."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns meta being stripped so the identity check fails, not the listed name being derived from a single-tool list instead of the full catalog."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 4.2,
+ "key": {
+  "R1": {
+   "run": "effects-alone-fastmcp-21dc2a0-1",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, _listed_name",
+   "situation": "A custom transform adds an alias: list_tools returns each tool plus a copy named `alias_<name>`, and get_tool resolves both names. The client calls the hashed name of an app tool `save`.",
+   "before": "The hashed call skipped the transform and ran `save`.",
+   "after": "The hashed call returns `Unknown tool`, although both `save` and `alias_save` can be called by name.",
+   "because": "_listed_name returns None when one identity is listed under more than one name. The docstring mentions this but the commit message does not. Read in code, not run; sure of the logic, niche in practice."
+  },
+  "R2": {
+   "run": "examples-alone-fastmcp-21dc2a0-1",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, _listed_name",
+   "situation": "A server with a FastMCPApp(\"contacts\") tool `save` has an aliasing Transform: list_tools returns each tool plus a copy named `<name>_alias`, and get_tool resolves both names. A client calls `<hash>_save`.",
+   "before": "The hashed call ran `save`.",
+   "after": "The hashed call fails with \"Unknown tool\", although both `save` and `save_alias` remain callable by name.",
+   "because": "Ran on old and new with such a transform: hash call returned 'vNone a' on old and 'ERR Unknown tool' on new; by name both worked. `_listed_name` returns None when one identity has more than one listed name, which the message does not announce."
+  },
+  "R3": {
+   "run": "effects-alone-fastmcp-21dc2a0-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider.get_tool_by_hash",
+   "situation": "A FastMCPApp tool `save` of app `contacts` sits behind a custom transform that keeps the name but replaces `meta`, for example `tool.model_copy(update={\"meta\": {\"team\": \"crm\"}})` in both list_tools and get_tool. The client calls `<hash>_save`.",
+   "before": "The hashed call skipped the transform, found the tool and ran it.",
+   "after": "The hashed call fails with `Unknown tool`, while calling `save` by name still works, so the app's UI can no longer reach its backend tool.",
+   "because": "Line 305 rejects a result whose tool_identity differs from the hash; only ToolTransform's meta override preserves the framework namespace. Read in code, not run; fairly sure, though such custom transforms are uncommon."
+  },
+  "R4": {
+   "run": "examples-alone-fastmcp-21dc2a0-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider.get_tool_by_hash (with _listed_name)",
+   "situation": "A FastMCPApp(\"contacts\") backend tool `save` is on a server with a custom Transform whose list_tools and get_tool return `tool.model_copy(update={\"meta\": None})`, or otherwise replace meta without keeping meta[\"fastmcp\"]. A client calls `save` by its hashed name `<hash>_save`.",
+   "before": "The hashed call ran the tool and returned its result.",
+   "after": "The hashed call fails with \"Unknown tool\", although calling `save` by name still works. The app UI's backend calls stop working.",
+   "because": "Ran on old and new: by name both returned 'vNone a'; by hash old returned 'vNone a', new gave 'ERR Unknown tool'. The cause is the final `tool_identity(tool) != tool_hash` check. The message says a hashed name resolves like a name call. Certain of the behaviour; how often users strip meta is less certain."
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2999,
+  "duration_api_ms": 2935,
+  "total_cost_usd": 0.11192719999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13378,
+   "cache_read_input_tokens": 2276,
+   "output_tokens": 222,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13378,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 222,
+     "cache_read_input_tokens": 2276,
+     "cache_creation_input_tokens": 13378,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13378
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It describes a startup RuntimeError for catalog-hidden task tools without the tasks extension, not a renamed/transformed task tool being dropped from get_tasks() because its task_config was lost.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It concerns search/CodeMode-hidden task tools now triggering the missing-extension check, which is a different behaviour from ToolTransform-renamed task tools vanishing from server-level get_tasks().\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It describes a startup RuntimeError for catalog-hidden task tools without the tasks extension, not a renamed/transformed task tool being dropped from get_tasks() because its task_config was lost."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It concerns search/CodeMode-hidden task tools now triggering the missing-extension check, which is a different behaviour from ToolTransform-renamed task tools vanishing from server-level get_tasks()."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 3.6,
+ "key": {
+  "R1": {
+   "run": "effects-alone-fastmcp-edc991e-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/server.py, FastMCP.get_tasks (seen at server startup in server/mixins/lifespan.py)",
+   "situation": "A server has a tool declared with `@mcp.tool(task=True)`, has `mcp.add_transform(BM25SearchTransform())` (or RegexSearchTransform or CodeMode), and has no tasks extension registered. Start it, for example by opening `Client(mcp)`.",
+   "before": "The server started, and the tool could be called in the normal foreground way through the client or the search transform's call tool.",
+   "after": "Startup fails with `RuntimeError: Task-enabled tools (...) require the tasks extension, but no extension with identifier ... is registered`.",
+   "because": "The missing-extension check in lifespan.py calls get_tasks() and filters by supports_tasks(). The old server-level catalog transform replaced the tool list, so the hidden tool never reached the check; _keep_hidden now keeps it. The message announces registration, not a new startup failure. It is arguably the guard working as designed. Confirmed by reading the code, not run; fairly sure."
+  },
+  "R2": {
+   "run": "examples-alone-fastmcp-edc991e-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider._apply_task_transforms (reaches the startup check in fastmcp_slim/fastmcp/server/mixins/lifespan.py, _require_tasks_extension)",
+   "situation": "A server with a `@mcp.tool(task=True)` tool, no TasksExtension registered, and `mcp.add_transform(BM25SearchTransform())` or `CodeMode()` (also when such a child is mounted into a parent). Then connect with `Client(mcp)` or serve it.",
+   "before": "The server started. The hidden tool was not counted as a task tool, and calling `slow` with {\"n\": 1} ran it in the foreground and returned 1.",
+   "after": "The server fails to start with `RuntimeError: Task-enabled tools (slow) require the tasks extension, but no extension with identifier 'io.modelcontextprotocol/tasks' is registered`, so none of its tools can be used.",
+   "because": "Ran on both sides for BM25, CodeMode and a mounted child (c_slow): old connected and the call returned 1; new raised RuntimeError at connect. The message only announces registering hidden task tools with Docket, not that servers that used to run now refuse to start. Certain of the behaviour. The maintainers might consider the new strictness consistent with servers without search."
+  }
+ }
+}

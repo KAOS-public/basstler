@@ -1,0 +1,110 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3358,
+  "duration_api_ms": 3280,
+  "total_cost_usd": 0.085956,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9931,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 325,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9931,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 325,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 9931,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9931
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"why\":\"It says getbuffer() in get_stream_size forces a BytesIO built from bytes to copy the whole file when PdfReader reads a classic xref table, which is exactly the repaired memory fault.\"},{\"label\":\"R2\",\"verdict\":1,\"why\":\"It describes the same full private copy of the BytesIO contents, triggered by xref parsing and retained while the reader lives, which the repair removed.\"},{\"label\":\"R3\",\"verdict\":0,\"why\":\"It concerns valid files with 19-byte xref entries being rejected by the size limit, not the stream copy that was repaired.\"},{\"label\":\"R4\",\"verdict\":0,\"why\":\"It concerns a false LimitReachedError for tables with 19-byte entries, which is a different problem from the memory copy and is untouched by the repair.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "why": "It says getbuffer() in get_stream_size forces a BytesIO built from bytes to copy the whole file when PdfReader reads a classic xref table, which is exactly the repaired memory fault."
+    },
+    {
+     "label": "R2",
+     "verdict": 1,
+     "why": "It describes the same full private copy of the BytesIO contents, triggered by xref parsing and retained while the reader lives, which the repair removed."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "why": "It concerns valid files with 19-byte xref entries being rejected by the size limit, not the stream copy that was repaired."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "why": "It concerns a false LimitReachedError for tables with 19-byte entries, which is a different problem from the memory copy and is untouched by the repair."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 4.2,
+ "key": {
+  "R1": {
+   "run": "examples-alone-pypdf-a3061e3-1",
+   "place": 2,
+   "where": "pypdf/_utils.py, get_stream_size (called from PdfReader._read_standard_xref_table__handle_size)",
+   "situation": "`data` is a large `bytes` object that the caller still holds, and the caller does `PdfReader(io.BytesIO(data))` on a PDF with a classic xref table, for example a file of about 20 MB.",
+   "before": "The BytesIO kept sharing the caller's bytes, so opening and reading the page count allocated only a few kB (about 9 kB peak).",
+   "after": "`stream.getbuffer()` forces the BytesIO to make a private copy of the whole file, so peak allocation is about 20 MB. Memory use for the input roughly doubles.",
+   "because": "Ran tracemalloc on both sides with a 20 MB file: old cur/peak 7031/8879, new 20007516/20009093. This follows from CPython's copy-on-export for shared BytesIO buffers. Certain for CPython."
+  },
+  "R2": {
+   "run": "effects-alone-pypdf-a3061e3-1",
+   "place": 2,
+   "where": "pypdf/_utils.py, get_stream_size (called from PdfReader._read_standard_xref_table__handle_size)",
+   "situation": "`data = open('large.pdf','rb').read(); reader = PdfReader(io.BytesIO(data))`, where the PDF is large, has a classic xref table, and the caller still holds `data`.",
+   "before": "The BytesIO shared the caller's bytes, so parsing a well-formed file did not duplicate the file contents.",
+   "after": "Parsing the xref table makes the BytesIO take a private copy of the whole file, so memory use grows by about the file size and stays there while the reader is alive. When a path is passed, the peak is temporarily doubled.",
+   "because": "CPython's BytesIO.getbuffer() unshares a shared initial-bytes buffer. This rests on knowledge of CPython internals and was not measured; fairly sure."
+  },
+  "R3": {
+   "run": "effects-alone-pypdf-a3061e3-1",
+   "place": 1,
+   "where": "pypdf/_reader.py, PdfReader._read_standard_xref_table__handle_size",
+   "situation": "Open a small, otherwise valid PDF whose classic xref entries are 19 bytes each (single \\n, no space before it). For example: a header, a catalog, an empty page tree, then `xref\\n0 500` with mostly free entries `0000000000 65535 f\\n`, a trailer and startxref. The file is about 9.7 kB.",
+   "before": "The reader accepted the 19-byte entries and the document opened.",
+   "after": "Opening raises LimitReachedError (\"Declared size 500 exceeds allowed limit of ...\"), because the file size divided by 20 is below the real number of entries. This happens with strict=False too.",
+   "because": "The parser explicitly steps back one byte for 19-byte entries, while the new limit is file size // 20. Checked by reading the code, not run. Certain of the logic, though such files are probably rare."
+  },
+  "R4": {
+   "run": "examples-alone-pypdf-a3061e3-1",
+   "place": 1,
+   "where": "pypdf/_reader.py, PdfReader._read_standard_xref_table__handle_size",
+   "situation": "A PDF whose classic xref table uses 19-byte entries (`0000000000 00000 f\\n`, a bare LF with no space, which the reader explicitly tolerates) and where the table makes up most of the file. An example is a 3-object, 1-page document with 1000 extra free entries and `0 1004` as the subsection header, about 19 kB in total. Open it with `PdfReader`, strict or not.",
+   "before": "The file opened and reported 1 page.",
+   "after": "Opening raises `LimitReachedError: Declared size 1004 exceeds allowed limit of 965!`, although every declared entry is present.",
+   "because": "Ran on both sides: old opened it (1 page) with strict False and True; new raised that error for both. The limit assumes 20 bytes per entry, but the parser accepts 19. The 20-byte variant opens on both sides. Certain; it needs a small file dominated by the table."
+  }
+ }
+}
