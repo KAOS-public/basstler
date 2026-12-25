@@ -520,7 +520,8 @@ class SessionStart:
         project_root: Path,
         deadline_seconds: float,
         earlier_rows: tuple[SummaryRow, ...] = (),
-        closing_instructions: str | None = None,
+        closing_instructions: str = "",
+        local_instructions_paths: Sequence[Path] = (),
     ) -> tuple[SummaryRow, ...]:
         """
         Run the steps before the checks one after another, writing the local
@@ -535,6 +536,8 @@ class SessionStart:
             but for those of :attr:`SessionStartPhase.WRITE_LOCAL_INSTRUCTIONS`.
         :param closing_instructions: A section ending the local instructions, below the
             steps' own.
+        :param local_instructions_paths: The files to write the local instructions to,
+            each left as it is where there is no section; none writes them nowhere.
         :return: A row for each step with something to say, in :attr:`ordered_steps`
             order.
         """
@@ -558,7 +561,7 @@ class SessionStart:
         )
         self._write_local_instructions(
             sections=(*(run.local_instructions for run in runs), closing_instructions),
-            project_root=project_root,
+            paths=local_instructions_paths,
         )
         runs = self._run_in_turn(
             steps=[
@@ -676,20 +679,20 @@ class SessionStart:
 
     @staticmethod
     def _write_local_instructions(
-        *, sections: Iterable[str | None], project_root: Path
+        *, sections: Iterable[str | None], paths: Sequence[Path]
     ) -> None:
         """
-        Write the project's local instructions, or leave them as they are where there is
-        no section.
+        Write the local instructions, or leave them as they are where there is no
+        section.
 
         :param sections: The sections in order, an absent one ``None`` or empty.
-        :param project_root: The checkout the session works in.
+        :param paths: The files to write them to.
         """
-        written = [section for section in sections if section]
-        if written:
-            TextFile(path=project_root / ProjectLocation.LOCAL_INSTRUCTIONS).write(
-                text="\n".join(written)
-            )
+        written = "\n".join(section for section in sections if section)
+        if not written:
+            return
+        for path in paths:
+            TextFile(path=path).write(text=written)
 
 
 # %% the command line
@@ -706,6 +709,7 @@ def start_session(
     continues_earlier_run: bool = False,
     *,
     closing_instructions: Path | None = None,
+    written_copy: Path | None = None,
 ) -> NoReturn:
     """
     Run the project's session-start steps and print their rows; whatever a step or a
@@ -717,7 +721,10 @@ def start_session(
     :param continues_earlier_run: Whether standard input holds the rows an earlier run
         printed, whose answers this one keeps, as :meth:`SessionStart.run` says.
     :param closing_instructions: A file whose text ends the project's local instructions,
-        below the steps' own sections.
+        below the steps' own sections; without it they are left as they are, since only
+        the caller knows what else they hold.
+    :param written_copy: A file to write the same text to, left as it is where the local
+        instructions are.
     """
     earlier_rows = (
         SummaryRow.from_rendered(text=sys.stdin.buffer.read().decode("utf-8"))
@@ -741,9 +748,21 @@ def start_session(
             deadline_seconds=deadline_seconds,
             earlier_rows=earlier_rows,
             closing_instructions=(
-                None
+                ""
                 if closing_instructions is None
                 else TextFile(path=closing_instructions).read()
+            ),
+            local_instructions_paths=(
+                ()
+                if closing_instructions is None
+                else tuple(
+                    path
+                    for path in (
+                        project_root / ProjectLocation.LOCAL_INSTRUCTIONS,
+                        written_copy,
+                    )
+                    if path is not None
+                )
             ),
         )
     summary.write("".join(f"{row.rendered}\n" for row in rows))
