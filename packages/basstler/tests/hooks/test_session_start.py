@@ -2009,6 +2009,28 @@ def test_reports_a_failed_install_and_finishes_the_run(
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) != ""
 
 
+def test_a_failed_install_names_the_error_rather_than_the_hint_after_it(
+    session_start_repository: ScratchRepository, stub_bin: ExecutableStubDirectory
+):
+    """
+    The ``uv`` stub ends its error with a hint, as uv does.
+    """
+    require_the_uninstallable(session_start_repository)
+    stub_bin.install(executable_name=PackageManager.UV)
+
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_STATUS: "1",
+        },
+    )
+
+    reason = summary_value(result.stdout, SummaryLine.DEPENDENCIES).split(" - ")[1]
+    assert reason.startswith("error: stub uv refused to install ")
+    assert reason.endswith(" Caused by: stub uv was told to fail")
+
+
 def test_names_the_install_lock_it_cannot_make(
     session_start_repository: ScratchRepository,
 ):
@@ -3074,6 +3096,34 @@ def test_reports_an_environment_it_could_not_create_and_finishes_the_run(
     assert (
         session_start_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
     ).exists()
+
+
+def test_an_environment_not_created_names_the_error_rather_than_the_hint_after_it(
+    session_start_repository: ScratchRepository, stub_bin: ExecutableStubDirectory
+):
+    """
+    Without the Python basstler needs, uv names it first and ends with a hint.
+    """
+    without_an_environment(session_start_repository)
+    stub_bin.install(executable_name=PackageManager.UV)
+
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_STATUS: "1",
+        },
+    )
+
+    python_requirement = session_start_repository.configuration_value(
+        variable_name=ConfigurationVariable.PYTHON_REQUIREMENT
+    )
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_ENVIRONMENT_NOT_CREATED,
+        environment_directory(session_start_repository),
+        f"error: stub uv found no interpreter satisfying {python_requirement}",
+        python_requirement,
+    )
 
 
 # %% finding the environment's interpreter

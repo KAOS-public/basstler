@@ -1711,14 +1711,14 @@ record_basstler_project() {
   basstler_project_directory > "${BASSTLER_PROJECT_FILE}"
 }
 
-# basstler_install_error: prints, on one line, the error in
-# BASSTLER_INSTALL_OUTPUT and the line after it, which names the cause where uv
-# knows one. The last line where none is marked as an error.
-basstler_install_error() {
+# installer_error: prints, on one line, the error in $1, what git or uv printed,
+# and the line after it, which names the cause where uv knows one. The last line
+# where none is marked as an error.
+installer_error() {
   local error
-  error="$(printf '%s\n' "${BASSTLER_INSTALL_OUTPUT}" \
+  error="$(printf '%s\n' "$1" \
     | grep -m 1 -A 1 -E '^ *(error:|fatal:|×)' | tr -s ' \n' ' ')" || true
-  [ -n "${error}" ] || error="$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)"
+  [ -n "${error}" ] || error="$(printf '%s' "$1" | tail -1)"
   error="${error# }"
   printf '%s' "${error% }"
 }
@@ -1739,10 +1739,10 @@ basstler_package_failure_line() {
     environment-failed)
       printf 'could not create basstler'"'"'s environment at %s: %s\n' \
         "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
-        "$(printf '%s' "${BASSTLER_ENVIRONMENT_OUTPUT}" | tail -1)" ;;
+        "$(installer_error "${BASSTLER_ENVIRONMENT_OUTPUT}")" ;;
     install-failed)
       printf 'could not install %s: %s - run: %s\n' "${BASSTLER_PACKAGE_REQUIREMENTS}" \
-        "$(basstler_install_error)" \
+        "$(installer_error "${BASSTLER_INSTALL_OUTPUT}")" \
         "${BASSTLER_INSTALL_COMMAND[*]}" ;;
     release-not-named)
       printf 'the plugin at %s names no release in its plugin.json, so there is no basstler package of its release to run - reinstall the plugin from the marketplace\n' \

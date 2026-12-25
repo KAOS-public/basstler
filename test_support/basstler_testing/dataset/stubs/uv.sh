@@ -78,6 +78,7 @@ fi
 
 if [ "${STATUS}" != "0" ]; then
   echo "error: stub uv found no interpreter satisfying $4" >&2
+  printf '\nhint: stub uv ends with a hint, as uv does\n' >&2
   exit "${STATUS}"
 fi
 
