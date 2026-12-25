@@ -11,11 +11,16 @@ from pathlib import Path
 
 from basstler.class_property import classproperty
 from basstler.github.client import GitHubAttemptClient, GitHubRestClient
+from basstler.github.repository_visibility import (
+    RepositoryVisibility,
+    VisibilityReading,
+)
 from basstler.locations import ClaudeCodeVariable
 from basstler.plan_site import publication
 from basstler.plan_site.build_start import NO_SITE_REPOSITORY, SharedSiteAccess
 from basstler.plan_site.dispatch_check import DispatchCheck
 from basstler.plan_site.site_record import FetchedSiteRecord
+from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.setup.checks import SetupCheck
 from basstler.setup.report import (
     CheckResult,
@@ -23,6 +28,7 @@ from basstler.setup.report import (
     InspectedClone,
     SetupCheckName,
 )
+from basstler.setup.steps import resolve_repository
 
 # %% starting the build on a push
 
@@ -35,7 +41,8 @@ class PlanSiteCheck(SetupCheck):
 
     client: GitHubAttemptClient = field(default_factory=GitHubRestClient)
     """
-    Reads each published repository's token and dispatch runs.
+    Reads each published repository's token and dispatch runs, and whether the clone's
+    own is private.
     """
 
     @classproperty
@@ -58,13 +65,26 @@ class PlanSiteCheck(SetupCheck):
             else self.publication_advice(record=record),
         )
 
-    @staticmethod
-    def publication_advice(*, record: FetchedSiteRecord) -> str:
+    def publication_advice(self, *, record: FetchedSiteRecord) -> str:
         """
         :param record: Notes without the workflow starting the build.
-        :return: What the workflow's absence means, and the command adding it.
+        :return: What the workflow's absence means, and the command adding it; for a
+            repository GitHub says is private, how to serve its plans locally.
         """
-        branch_name = record.notes.branch.location.branch
+        location = record.notes.branch.location
+        repository = resolve_repository(
+            record.notes.branch.git.working_directory, location.remote
+        )
+        if (
+            repository is not None
+            and self.client.has_credential
+            and VisibilityReading.read(
+                github=self.client, repository=repository
+            ).visibility
+            is RepositoryVisibility.PRIVATE
+        ):
+            return LocalSiteRecommendation.advise_on_private(repository)
+        branch_name = location.branch
         command = f"{Path(sys.executable).as_posix()} -m {publication.__name__}"
         hub = record.hub()
         if hub is None or hub.site_url is None:

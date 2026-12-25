@@ -337,6 +337,16 @@ class LocalSiteRecommendation:
             f"'{SiteLauncher.listed_name}'."
         )
 
+    @classmethod
+    def advise_on_private(cls, *repositories: Repository) -> str:
+        """
+        :param repositories: The private repositories, at least one.
+        :return: The advice, saying which repositories it is for.
+        """
+        names = ", ".join(repository.full_name for repository in repositories)
+        verb = "is" if len(repositories) == 1 else "are"
+        return f"{names} {verb} private, so {cls.text}"
+
     @classproperty
     def install_command(cls) -> str:
         """
