@@ -23,7 +23,7 @@ Follow [`pull-request-gathering.md`](../pull-request-gathering.md), then
 Then learn the pattern this item follows: for the files it will touch, find the merged
 pull requests that last changed them (`git log <base> -- <paths>`) and read their diffs
 and descriptions (`mcp__github__pull_request_read`), including review-driven decisions.
-If the item's branch already exists, build on what is on it.
+If the item's branch already exists, build on it.
 
 ## 2. Resolve the mode
 
@@ -48,10 +48,10 @@ the flags go into the pull request description. No git or code in this step.
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap check --plan <plan-id> --item <item-id>
-# stop here if it refuses the item; otherwise:
+# stop if it refuses the item; else:
 git checkout -b <branch> <base-branch>
 git commit --allow-empty -m "Bootstrap <item-id>"
-git push -u origin <branch>
+git push -u origin refs/heads/<branch>:refs/heads/<branch>
 # create the draft pull request yourself, then:
 "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap open --plan <plan-id> \
     --item <item-id> --branch <branch> --base <base-branch> \
@@ -61,16 +61,14 @@ git push -u origin <branch>
 ```
 
 The base follows dependency readiness; the branch is the one this session develops on.
-All three print a JSON report led by `status` and `exit_code`.
+Each prints a JSON report led by `status` and `exit_code`.
 
 Write the plan down:
 
 - **The pull request description**: what was decided and why, with its assumptions.
 - **`--roadmap-entry`**: only a rule binding every later item, as one sentence.
 - **The PR-progress note**: Plan, Done, Next as short lists, replaced, not accumulated,
-  saved with
-  `"${CLAUDE_PLUGIN_ROOT}/hooks/save-pr-progress.sh" --branch <branch> --source <file>`
-  once the branch exists.
+  written and saved once the branch exists, as the session rules in `CLAUDE.local.md` say.
 
 Then give the item's page, `plan_site_page_url <plan-id> <item-id>`,
 which the record's push rebuilds. Later transitions follow

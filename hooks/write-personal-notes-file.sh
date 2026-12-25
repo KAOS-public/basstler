@@ -23,6 +23,7 @@ set -euo pipefail
 # Safe to re-run: a no-op (exit 0, nothing pushed) if --destination's content
 # on the branch already matches --source. Does its work in a scratch
 # worktree, so it never touches the caller's current branch or working tree.
+# Saves nothing where another session saves or removes --destination during the save.
 # Fails with a clear message if the target branch doesn't exist yet on any
 # resolved remote - run ./create-personal-notes-branch.sh first in that case.
 
@@ -72,28 +73,37 @@ esac
 fetch_notes_to_save || exit 1
 
 SCRATCH_DIR="$(mktemp -d)"
-# Suffixed with $$ (this process's PID) so two concurrent invocations never
-# race over the same worktree branch name.
-SCRATCH_BRANCH="__write-personal-notes-file-tmp-$$"
 cleanup() {
   git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
-  git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
-git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
-add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${NOTES_COMMIT}"
+COPIED_ONTO="${NOTES_COMMIT}"
+while :; do
+  restart_notes_worktree "${SCRATCH_DIR}"
 
-mkdir -p "${SCRATCH_DIR}/$(dirname "${DESTINATION_PATH}")"
-cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
-git -C "${SCRATCH_DIR}" add --force "${DESTINATION_PATH}"
+  mkdir -p "${SCRATCH_DIR}/$(dirname "${DESTINATION_PATH}")"
+  cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
+  git -C "${SCRATCH_DIR}" add --force "${DESTINATION_PATH}"
 
-if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
-  echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}')."
-  exit 0
-fi
+  if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
+    echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}')."
+    exit 0
+  fi
 
-commit_personal_notes "${SCRATCH_DIR}" "${COMMIT_MESSAGE}"
-push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+  if ! git -C "${SCRATCH_DIR}" diff-tree -r --quiet "${COPIED_ONTO}" "${NOTES_COMMIT}" -- "${DESTINATION_PATH}"; then
+    say_nothing_was_saved
+    if git cat-file -e "${NOTES_COMMIT}:${DESTINATION_PATH}" 2>/dev/null; then
+      echo "Another session saved '${DESTINATION_PATH}' on '${NOTES_BRANCH}' meanwhile, and its version stays there. To see it: git show '${NOTES_COMMIT}:${DESTINATION_PATH}'" >&2
+    else
+      echo "Another session removed '${DESTINATION_PATH}' from '${NOTES_BRANCH}' meanwhile, and it stays removed." >&2
+    fi
+    echo "To save yours instead, run the same command again. If you edit this file yourself, first add to it what you want to keep of the other version." >&2
+    exit 1
+  fi
+
+  commit_personal_notes "${SCRATCH_DIR}" "${COMMIT_MESSAGE}"
+  push_save "${SCRATCH_DIR}" && break
+done
 
 echo "Wrote '${DESTINATION_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
