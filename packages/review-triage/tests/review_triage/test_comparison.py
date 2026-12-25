@@ -24,6 +24,7 @@ from basstler.review_triage.comparison import (
 )
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.renames import Rename, RenameMap
+from basstler.text_file import TextFile
 
 from .samples import FileSample, ReviewTriageDataset
 
@@ -420,7 +421,7 @@ def test_a_text_file_of_another_type_whose_whitespace_changes_needs_review():
     """
     change = replace(
         FileSample.TEMPLATE_RENAMED.change(),
-        head_text=ReviewTriageDataset.TEMPLATE_REINDENTED.read_text(),
+        head_text=TextFile(path=ReviewTriageDataset.TEMPLATE_REINDENTED).read(),
     )
     assert FileTriager(
         context=JudgmentContext(renames=FollowedRenameMap.MODULE_MOVED)
