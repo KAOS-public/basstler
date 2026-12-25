@@ -49,6 +49,22 @@ if [ "${REPOSITORY_ANSWER%%$'\n'*}" != true ]; then
   exit 78
 fi
 REPOSITORY_COMMON_DIRECTORY="${REPOSITORY_ANSWER#*$'\n'}"
+# Git before 2.31, as on Debian 11, does not know --path-format: it repeats the option,
+# then names the directory as seen from PROJECT_ROOT. The shell follows that, as git asked
+# inside .git would look for its path in safe.directory; one that is not there stays as named.
+case "${REPOSITORY_COMMON_DIRECTORY}" in
+  --path-format=*)
+    REPOSITORY_COMMON_DIRECTORY="${REPOSITORY_COMMON_DIRECTORY#*$'\n'}"
+    REPOSITORY_COMMON_DIRECTORY="$(
+      unset CDPATH
+      cd -- "${PROJECT_ROOT}"
+      if [ -d "${REPOSITORY_COMMON_DIRECTORY}" ]; then
+        cd -- "${REPOSITORY_COMMON_DIRECTORY}" && pwd -P
+      else
+        printf '%s/%s' "$(pwd -P)" "${REPOSITORY_COMMON_DIRECTORY}"
+      fi
+    )" ;;
+esac
 CLAUDE_LOCAL_MD="${PROJECT_ROOT}/CLAUDE.local.md"
 # Whether Claude Code runs this in a cloud session (basstler.locations.ClaudeCodeVariable.REMOTE),
 # which setup-review-triage's skill reads; unset elsewhere, so it is "false" there.
@@ -92,10 +108,49 @@ NOTES_REPOSITORY_POINTER_REFERENCE="refs/basstler/notes-repository-pointer"
 # followed it (basstler.locations.RepositoryStateLocation.NOTES_REPOSITORY_RECORD).
 NOTES_REPOSITORY_RECORD="${REPOSITORY_STATE_DIRECTORY}/notes-repository"
 
+# address_on_host <url>: prints the host and the whole path there, in lower case and
+# without the user, port and suffix a URL's forms differ in; nothing for a path. Mirrors
+# basstler.repository_address.RepositoryAddress.on_host.
+address_on_host() {
+  printf '%s\n' "$1" | sed -nE \
+      -e 's#^[^/:]+://([^/]*@)?([^/:@]{2,})(:[^/]*)?/+(.*[^/])/*$#\2/\4#p' -e t \
+      -e 's#^([^/:]*@)?([^/:@]{2,}):/?([^/]|[^/].*[^/])/*$#\2/\3#p' \
+    | sed 's#\.git$##' | tr '[:upper:]' '[:lower:]'
+}
+
+# can_be_pointed_to <text>: whether a pointer holding <text> is followed: only to a remote
+# of this clone or to a repository another computer serves. Mirrors
+# basstler.repository_address.RepositoryAddress.can_be_pointed_to.
+can_be_pointed_to() {
+  case "$1" in
+    "" | -* | *[[:cntrl:]]*) return 1 ;;
+  esac
+  [ -z "$(git config --get "remote.$1.url" 2>/dev/null)" ] || return 0
+  case "$1" in
+    https://* | http://* | ssh://* | git://*) ;;
+    *://* | *::*) return 1 ;;
+  esac
+  [ -n "$(address_on_host "$1")" ]
+}
+
+# pointed_repository <commit> <remote>: prints the repository the pointer in a commit of
+# <remote>'s notes branch names, nothing where it names none. <remote>'s own address, by
+# which the notes stay where they are, may be a path.
+pointed_repository() {
+  local pointed
+  pointed="$(git config --blob "$1:${NOTES_REPOSITORY_POINTER_PATH}" \
+    --get "${NOTES_REPOSITORY_POINTER_KEY}" 2>/dev/null)" || return 0
+  [ "${pointed}" = "$(remote_url "$2")" ] || can_be_pointed_to "${pointed}" || return 0
+  printf '%s\n' "${pointed}"
+}
+
 # resolve_notes_remote: sets NOTES_REMOTE, the remote name or URL every read and write
 # of the notes branch goes to - git config > environment variable > the repository
 # NOTES_REPOSITORY_RECORD names > origin - and NOTES_REMOTE_SOURCE to which of them.
+NOTES_REMOTE_DEFAULT_SOURCE="built-in default"
+NOTES_REMOTE_POINTER_SOURCE="the pointer on origin's ${NOTES_BRANCH}"
 resolve_notes_remote() {
+  local recorded
   NOTES_REMOTE="$(git config --get claude.personalNotesRemote || true)"
   NOTES_REMOTE_SOURCE="git config claude.personalNotesRemote"
   if [ -z "${NOTES_REMOTE}" ]; then
@@ -103,12 +158,15 @@ resolve_notes_remote() {
     NOTES_REMOTE_SOURCE="environment variable CLAUDE_PERSONAL_NOTES_REMOTE"
   fi
   if [ -z "${NOTES_REMOTE}" ] && [ -s "${NOTES_REPOSITORY_RECORD}" ]; then
-    NOTES_REMOTE="$(cat "${NOTES_REPOSITORY_RECORD}")"
-    NOTES_REMOTE_SOURCE="the pointer on origin's ${NOTES_BRANCH}"
+    recorded="$(cat "${NOTES_REPOSITORY_RECORD}")"
+    if can_be_pointed_to "${recorded}"; then
+      NOTES_REMOTE="${recorded}"
+      NOTES_REMOTE_SOURCE="${NOTES_REMOTE_POINTER_SOURCE}"
+    fi
   fi
   if [ -z "${NOTES_REMOTE}" ]; then
     NOTES_REMOTE="origin"
-    NOTES_REMOTE_SOURCE="built-in default"
+    NOTES_REMOTE_SOURCE="${NOTES_REMOTE_DEFAULT_SOURCE}"
   fi
 }
 resolve_notes_remote
@@ -123,13 +181,13 @@ SILENT_NOTES_REMOTE=""
 # Under a limit git itself gives up, so nothing it started stays and no file is kept.
 fetch_quietly() {
   if [ -z "${NETWORK_LIMIT_SECONDS}" ]; then
-    git fetch --quiet --no-write-fetch-head "$@" 2>/dev/null
+    git fetch --quiet --no-write-fetch-head -- "$@" 2>/dev/null
     return
   fi
   [ "$1" != "${SILENT_NOTES_REMOTE}" ] || return 1
   local errors
   errors="$(git -c http.lowSpeedLimit=1 -c "http.lowSpeedTime=${NETWORK_LIMIT_SECONDS}" \
-    fetch --quiet --no-write-fetch-head "$@" 2>&1)" && return
+    fetch --quiet --no-write-fetch-head -- "$@" 2>&1)" && return
   case "${errors}" in
     *"Operation too slow"*) SILENT_NOTES_REMOTE="$1" ;;
   esac
@@ -140,7 +198,8 @@ fetch_quietly() {
 # the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
 # pointer is not read), not-read (origin's notes branch could not be fetched, the record
-# kept), none, followed, names-origin or unreadable (the last two refused) - and
+# kept), none, followed, names-origin, or unreadable (it names no repository, or one named
+# like origin's elsewhere; the last two are not followed) - and
 # NOTES_REPOSITORY_POINTED to the repository the pointer names, with
 # SHOWN_NOTES_REPOSITORY_POINTED what messages name it as.
 follow_notes_repository_pointer() {
@@ -157,24 +216,36 @@ follow_notes_repository_pointer() {
     return 0
   fi
   local pointer="${NOTES_REPOSITORY_POINTER_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}"
-  rm -f "${NOTES_REPOSITORY_RECORD}"
   if ! git cat-file -e "${pointer}" 2>/dev/null; then
     NOTES_REPOSITORY_POINTER_STATE="none"
   else
-    NOTES_REPOSITORY_POINTED="$(git config --blob "${pointer}" \
-      --get "${NOTES_REPOSITORY_POINTER_KEY}" 2>/dev/null || true)"
+    NOTES_REPOSITORY_POINTED="$(pointed_repository "${NOTES_REPOSITORY_POINTER_REFERENCE}" origin)"
     SHOWN_NOTES_REPOSITORY_POINTED="$(remote_without_credentials "${NOTES_REPOSITORY_POINTED}")"
     if [ -z "${NOTES_REPOSITORY_POINTED}" ]; then
       NOTES_REPOSITORY_POINTER_STATE="unreadable"
-    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" origin; then
+    elif are_one_address "${NOTES_REPOSITORY_POINTED}" origin; then
       NOTES_REPOSITORY_POINTER_STATE="names-origin"
+    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" origin; then
+      NOTES_REPOSITORY_POINTER_STATE="unreadable"
     else
-      mkdir -p "$(dirname "${NOTES_REPOSITORY_RECORD}")"
-      printf '%s\n' "${NOTES_REPOSITORY_POINTED}" > "${NOTES_REPOSITORY_RECORD}"
       NOTES_REPOSITORY_POINTER_STATE="followed"
+      name_notes_repository_by_pointer "${NOTES_REPOSITORY_POINTED}"
+      return 0
     fi
   fi
+  rm -f "${NOTES_REPOSITORY_RECORD}"
   resolve_notes_remote
+}
+
+# name_notes_repository_by_pointer <repository>: makes the repository origin's pointer
+# names NOTES_REMOTE, and records it for later runs, where the clone can. Moved into place
+# whole, so no other session finds the record missing.
+name_notes_repository_by_pointer() {
+  local written="${NOTES_REPOSITORY_RECORD}.$$"
+  { mkdir -p "$(dirname "${NOTES_REPOSITORY_RECORD}")" && printf '%s\n' "$1" > "${written}" \
+    && mv -f "${written}" "${NOTES_REPOSITORY_RECORD}"; } || true
+  NOTES_REMOTE="$1"
+  NOTES_REMOTE_SOURCE="${NOTES_REMOTE_POINTER_SOURCE}"
 }
 
 # PERSONAL_SETTINGS_PATH / LOCAL_SETTINGS_RELATIVE_PATH / LOCAL_SETTINGS_JSON /
@@ -276,12 +347,10 @@ fetch_personal_notes_branch_from() {
 # separated list of every remote that was tried (for callers that want to
 # report it), and returns 1.
 #
-# Read-only fallback: this never affects where create-personal-notes-branch.sh
-# creates the branch, or (by itself) where save-personal-notes.sh pushes an
-# edit back to - callers that push should push back to ACTIVE_NOTES_REMOTE,
-# i.e. wherever the branch was actually read from, not unconditionally to
-# NOTES_REMOTE, so a save always lands on the same remote the notes came from.
+# For reading only: a save fetches with fetch_notes_to_save, and pushes back to
+# ACTIVE_NOTES_REMOTE, the remote the notes came from.
 fetch_personal_notes_branch() {
+  ACTIVE_NOTES_REMOTE=""
   ATTEMPTED_NOTES_REMOTES="$(remote_without_credentials "${NOTES_REMOTE}")"
   if fetch_personal_notes_branch_from "${NOTES_REMOTE}" "${CONFIGURED_NOTES_SOURCE}"; then
     ACTIVE_NOTES_REMOTE="${NOTES_REMOTE}"
@@ -304,6 +373,166 @@ fetch_personal_notes_branch() {
   return 1
 }
 
+# saves_go_only_to_the_named_repository: whether a setting or a pointer names the notes
+# repository, so nothing is saved anywhere else. A name no remote has names none.
+saves_go_only_to_the_named_repository() {
+  [ "${NOTES_REMOTE_SOURCE}" != "${NOTES_REMOTE_DEFAULT_SOURCE}" ] \
+    && [ -n "$(remote_url "${NOTES_REMOTE}")" ]
+}
+
+# named_repository_serves_the_notes: whether the notes last fetched may be saved, since
+# they came from the repository that is named for them, or none is.
+named_repository_serves_the_notes() {
+  ! saves_go_only_to_the_named_repository || [ "${ACTIVE_NOTES_REMOTE}" = "${NOTES_REMOTE}" ]
+}
+
+# notes_repository_access: prints how a cloud session gets the notes repository attached,
+# then runs $1; nothing where it reaches it, elsewhere, or without the package.
+notes_repository_access() {
+  "${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" --retry "$1" 2>/dev/null || true
+}
+
+# notes_repository_is_reachable: whether git can read NOTES_REMOTE.
+notes_repository_is_reachable() {
+  git ls-remote -- "${NOTES_REMOTE}" > /dev/null 2>&1
+}
+
+# notes_not_served_line: prints why the named NOTES_REMOTE did not serve the notes
+# branch, and what to do before running $1.
+notes_not_served_line() {
+  local shown access
+  access="$(notes_repository_access "$1")"
+  shown="$(remote_without_credentials "${NOTES_REMOTE}")"
+  if [ -n "${access}" ]; then
+    printf '%s\n' "${access}"
+  elif serves_notes "${NOTES_REMOTE}"; then
+    notes_not_stored_line "${NOTES_REMOTE}" "$1"
+  elif notes_repository_is_reachable; then
+    echo "The notes repository '${shown}' has no branch '${NOTES_BRANCH}' yet, and notes are saved nowhere else. Run create-personal-notes-branch.sh, then $1."
+  else
+    echo "The notes repository '${shown}' cannot be reached, and notes are saved nowhere else. Attach it to this session, or give this computer access to it, until 'git ls-remote ${shown}' works; then run $1."
+  fi
+}
+
+# fetch_notes_commit <remote> [<source ref>]: fetches NOTES_BRANCH from <remote> for a
+# save, and sets NOTES_COMMIT to what it served, whatever other sessions of the clone
+# fetch meanwhile. Keeps it as fetch_personal_notes_branch does, for what only reads it.
+fetch_notes_commit() {
+  local fetched="refs/basstler/notes-to-save/$$"
+  git fetch --quiet --no-write-fetch-head -- "$1" \
+    "+refs/heads/${NOTES_BRANCH}:${fetched}" 2>/dev/null || return 1
+  NOTES_COMMIT="$(git rev-parse --verify --quiet "${fetched}")" || return 1
+  git update-ref -d "${fetched}" || true
+  git update-ref "${PERSONAL_NOTES_REFERENCE}" "${NOTES_COMMIT}" 2>/dev/null || true
+  [ -z "${2:-}" ] || git update-ref "$2" "${NOTES_COMMIT}" 2>/dev/null || true
+  ACTIVE_NOTES_REMOTE="$1"
+  SHOWN_NOTES_REMOTE="$(remote_without_credentials "$1")"
+}
+
+# answers_without_notes <remote>: whether <remote> can be read and has no NOTES_BRANCH.
+answers_without_notes() {
+  local found
+  found="$(git ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" && [ -z "${found}" ]
+}
+
+# serves_notes <remote>: whether <remote> can be read and has NOTES_BRANCH.
+serves_notes() {
+  [ -n "$(git ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" ]
+}
+
+# notes_not_stored_line <remote>: prints that <remote> has the notes branch and this clone
+# did not store it, and what to do before running $2.
+notes_not_stored_line() {
+  echo "'$(remote_without_credentials "$1")' has the branch '${NOTES_BRANCH}', but this clone could not store it in '${REPOSITORY_COMMON_DIRECTORY}'. Make that directory writable, with space left, then run $2."
+}
+
+# say_nothing_was_saved: the first line of every refusal of a save.
+say_nothing_was_saved() {
+  echo "Nothing was saved, and what you wrote stays where it is." >&2
+}
+
+# fetch_notes_from_the_named_repository: fetch_notes_commit from NOTES_REMOTE, the only
+# repository the notes are saved to. Otherwise says why nothing was saved, and returns 1.
+fetch_notes_from_the_named_repository() {
+  fetch_notes_commit "${NOTES_REMOTE}" "${CONFIGURED_NOTES_SOURCE}" && return 0
+  say_nothing_was_saved
+  notes_not_served_line "the save again" >&2
+  return 1
+}
+
+# follow_pointer_to_save: where NOTES_COMMIT holds a pointer, fetches the notes from the
+# repository it names instead, so nothing is saved beside a pointer. Returns 1, having said
+# why, where that cannot be done.
+follow_pointer_to_save() {
+  local pointed
+  git cat-file -e "${NOTES_COMMIT}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null || return 0
+  pointed="$(pointed_repository "${NOTES_COMMIT}" "${ACTIVE_NOTES_REMOTE}")"
+  if [ -n "${pointed}" ] && are_one_address "${pointed}" "${ACTIVE_NOTES_REMOTE}"; then
+    return 0
+  fi
+  if [ -z "${pointed}" ] || are_the_same_repository "${pointed}" "${ACTIVE_NOTES_REMOTE}"; then
+    say_nothing_was_saved
+    echo "The pointer '${NOTES_REPOSITORY_POINTER_PATH}' on '${SHOWN_NOTES_REMOTE}' names no other repository: '${NOTES_REPOSITORY_POINTER_KEY}' is missing in it, is not a repository's address, or names one of this name at another address. Correct the pointer or remove it, then save again." >&2
+    return 1
+  fi
+  if [ "${NOTES_REMOTE_SOURCE}" != "${NOTES_REMOTE_DEFAULT_SOURCE}" ] \
+      && [ "${NOTES_REMOTE_SOURCE}" != "${NOTES_REMOTE_POINTER_SOURCE}" ]; then
+    say_nothing_was_saved
+    echo "The notes on '${SHOWN_NOTES_REMOTE}' moved to '$(remote_without_credentials "${pointed}")', and the ${NOTES_REMOTE_SOURCE} names '$(remote_without_credentials "${NOTES_REMOTE}")', a remote this clone lacks. Remove that setting, then save again." >&2
+    return 1
+  fi
+  if [ "${ACTIVE_NOTES_REMOTE}" = origin ]; then
+    name_notes_repository_by_pointer "${pointed}"
+  else
+    NOTES_REMOTE="${pointed}"
+    NOTES_REMOTE_SOURCE="the pointer on '${SHOWN_NOTES_REMOTE}'"
+  fi
+  fetch_notes_from_the_named_repository
+}
+
+# fetch_notes_to_save: fetches the notes branch a save edits and sets NOTES_COMMIT to its
+# commit, and ACTIVE_NOTES_REMOTE and SHOWN_NOTES_REMOTE to where the save goes: the
+# repository a setting or a pointer names and no other, else where the notes are read from.
+# Returns 1, having said why, also where a pointer could stand that cannot be read.
+fetch_notes_to_save() {
+  local upstream origin_has_notes=0
+  if saves_go_only_to_the_named_repository; then
+    fetch_notes_from_the_named_repository
+    return
+  fi
+  if [ -n "$(remote_url origin)" ]; then
+    if fetch_notes_commit origin; then
+      origin_has_notes=1
+      follow_pointer_to_save || return 1
+    elif serves_notes origin; then
+      say_nothing_was_saved
+      notes_not_stored_line origin "the save again" >&2
+      return 1
+    elif ! answers_without_notes origin; then
+      say_nothing_was_saved
+      echo "'origin' does not answer, so it is not known whether it names another repository for the notes. Save again once 'git ls-remote origin' works." >&2
+      return 1
+    fi
+  fi
+  upstream="$(current_branch_upstream_remote)"
+  if [ "${origin_has_notes}" = 1 ] && { [ "${upstream}" = origin ] \
+      || [ "${NOTES_REMOTE_SOURCE}" = "${NOTES_REMOTE_DEFAULT_SOURCE}" ] \
+      || saves_go_only_to_the_named_repository; }; then
+    return 0
+  fi
+  if [ -n "${upstream}" ] && [ "${upstream}" != origin ] \
+      && fetch_notes_commit "${upstream}" "${UPSTREAM_NOTES_SOURCES}/${upstream}"; then
+    follow_pointer_to_save
+    return
+  fi
+  ATTEMPTED_NOTES_REMOTES="$(remote_without_credentials "${NOTES_REMOTE}")"
+  [ -z "${upstream}" ] || [ "${upstream}" = "${NOTES_REMOTE}" ] \
+    || ATTEMPTED_NOTES_REMOTES="${ATTEMPTED_NOTES_REMOTES}, ${upstream}"
+  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
+  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
+  return 1
+}
+
 # notes_lines: prints standard input with every line, also the last, ended by a line feed
 # alone, so texts that differ only in that compare as the same and a marker written after
 # one stands on a line of its own. Read as bytes, as all here is that reads such a text:
@@ -312,10 +541,9 @@ notes_lines() {
   LC_ALL=C awk '{ sub(/\r$/, ""); print }'
 }
 
-# saved_notes_text <path>: prints the lines of the file at <path> on the fetched notes
-# branch.
+# saved_notes_text <commit>:<path>: prints the lines of that file of the notes branch.
 saved_notes_text() {
-  git cat-file blob "${PERSONAL_NOTES_REFERENCE}:$1" | notes_lines
+  git cat-file blob "$1" | notes_lines
 }
 
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
@@ -336,7 +564,7 @@ add_notes_worktree() {
 # any credential in it, and returns git's own status.
 push_notes_branch() {
   {
-    git -C "$1" push "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
+    git -C "$1" push -- "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
     return "${PIPESTATUS[0]}"
   } 3>&1
 }
@@ -372,10 +600,11 @@ replace_local_instructions_section() {
 }
 
 # read_notes_reference <path>: prints the ref whose blob is the text of the notes branch's
-# <path> this worktree last read or saved. Hashed, since not every path is a ref name.
+# <path> this worktree last read from or saved to SHOWN_NOTES_REMOTE. Hashed, since not
+# every path is a ref name.
 read_notes_reference() {
   printf 'refs/worktree/basstler/read-notes/%s\n' \
-    "$(printf '%s' "${NOTES_BRANCH}:$1" | git hash-object --stdin)"
+    "$(printf '%s' "${SHOWN_NOTES_REMOTE}:${NOTES_BRANCH}:$1" | git hash-object --stdin)"
 }
 
 # read_notes_text <path>: prints that text, and nothing where none is recorded.
@@ -402,11 +631,11 @@ merge_saved_notes() {
     echo "Join them, remove the lines starting with <<<<<<<, ======= and >>>>>>>, and save again." >&2
     return 1
   fi
-  git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${path}" 2>/dev/null || return 0
+  git cat-file -e "${NOTES_COMMIT}:${path}" 2>/dev/null || return 0
   read_text="$(mktemp)"
   saved_text="$(mktemp)"
   read_notes_text "${path}" > "${read_text}"
-  saved_notes_text "${path}" > "${saved_text}"
+  saved_notes_text "${NOTES_COMMIT}:${path}" > "${saved_text}"
   if cmp -s "${read_text}" "${saved_text}" || cmp -s "${file}" "${saved_text}"; then
     rm -f "${read_text}" "${saved_text}"
     return 0
@@ -548,16 +777,24 @@ recorded_git_identity() {
   printf '%s\t%s\n' "${name}" "${email}"
 }
 
-# git_identity_path: prints where the notes branch records the identity of the
-# account this session works as - PERSONAL_GIT_IDENTITY_PATH for the notes
-# repository's owner, a file below CONTRIBUTOR_GIT_IDENTITIES_DIRECTORY for anyone
-# else (see basstler.personal_notes.git_identity). The owner's path when the
-# package cannot run or GitHub does not say who the session is.
-git_identity_path() {
+# git_identity_path_from_package: prints where the notes branch records the
+# identity of the account this session works as - PERSONAL_GIT_IDENTITY_PATH for the
+# notes repository's owner, also when GitHub does not say who the session is, a file
+# below CONTRIBUTOR_GIT_IDENTITIES_DIRECTORY for anyone else (see
+# basstler.personal_notes.git_identity). Fails, printing nothing, when the package
+# cannot run.
+git_identity_path_from_package() {
   local identity_path
   identity_path="$("${BASSTLER_PYTHON}" -m "${GIT_IDENTITY_MODULE}" 2>/dev/null)" \
-    || identity_path=""
-  printf '%s\n' "${identity_path:-${PERSONAL_GIT_IDENTITY_PATH}}"
+    || return 1
+  [ -n "${identity_path}" ] || return 1
+  printf '%s\n' "${identity_path}"
+}
+
+# git_identity_path: git_identity_path_from_package, the owner's path when the
+# package cannot run.
+git_identity_path() {
+  git_identity_path_from_package || printf '%s\n' "${PERSONAL_GIT_IDENTITY_PATH}"
 }
 
 # PLANS_DIR / PLAN_MANIFEST_FILENAME / PLAN_ROADMAP_FILENAME: the one,
@@ -897,6 +1134,17 @@ are_the_same_repository() {
   [ "${first}" = "${second}" ]
 }
 
+# are_one_address: whether remotes $1 and $2 (names or URLs) are addresses of one
+# repository: the same text, or one host and path in whatever form.
+are_one_address() {
+  local first second on_host
+  first="$(remote_url "$1")"
+  second="$(remote_url "$2")"
+  [ "${first}" != "${second}" ] || return 0
+  on_host="$(address_on_host "${first}")"
+  [ -n "${on_host}" ] && [ "${on_host}" = "$(address_on_host "${second}")" ]
+}
+
 # branch_can_hold_plan_item: whether a plan item could ever track the given
 # branch. False for a detached HEAD, the repo's default branch, and the
 # personal-notes branch: none of the three is per-change work, so telling a
@@ -1183,14 +1431,18 @@ installed_for_this_plugin() {
   [ "$(cat "${BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE}")" = "$(plugin_content_digest)" ]
 }
 
-# installed_package_is_current: whether BASSTLER_PYTHON imports the package and
-# it was installed from what basstler_package_source names now, for the plugin
-# running now.
-installed_package_is_current() {
+# installed_from_current_source: whether the environment's package was installed
+# from what basstler_package_source names now, for the plugin running now.
+installed_from_current_source() {
   installed_for_this_plugin || return 1
   [ -f "${BASSTLER_INSTALLED_SOURCE_FILE}" ] || return 1
-  [ "$(cat "${BASSTLER_INSTALLED_SOURCE_FILE}")" = "$(basstler_package_source)" ] \
-    || return 1
+  [ "$(cat "${BASSTLER_INSTALLED_SOURCE_FILE}")" = "$(basstler_package_source)" ]
+}
+
+# installed_package_is_current: whether BASSTLER_PYTHON imports the package and
+# it was installed from the current source.
+installed_package_is_current() {
+  installed_from_current_source || return 1
   "${BASSTLER_PYTHON}" -c "import basstler" > /dev/null 2>&1
 }
 
@@ -1237,6 +1489,21 @@ package_declarations_are_recorded() {
   [ ! "${BASSTLER_INSTALLED_SOURCE_FILE}" -nt "${BASSTLER_INSTALLED_DECLARATIONS_FILE}" ] \
     || return 1
   [ "$(cat "${BASSTLER_INSTALLED_DECLARATIONS_FILE}")" = "$(package_declarations_digest)" ]
+}
+
+# package_is_recorded_complete: whether the environment was last known to hold
+# everything the package requires, and nothing changed since that a file tells.
+# Starts no Python, so it does not notice what was removed from the environment.
+# False where the locks' directory cannot be written, which the full check names.
+package_is_recorded_complete() {
+  [ -x "${BASSTLER_ENVIRONMENT_INTERPRETER}" ] || return 1
+  if [ -e "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ]; then
+    [ -d "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ] || return 1
+    [ -w "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ] || return 1
+  fi
+  basstler_install_in_progress && return 1
+  installed_from_current_source || return 1
+  package_declarations_are_recorded
 }
 
 # missing_dependencies: prints the requirement specifiers - the package itself,
@@ -1434,23 +1701,6 @@ record_basstler_project() {
   basstler_project_directory > "${BASSTLER_PROJECT_FILE}"
 }
 
-# remove_abandoned_basstler_environments: removes every environment whose
-# recorded project directory no longer exists, printing each one removed. Never
-# the session's own, one with no record, or one a live install holds.
-remove_abandoned_basstler_environments() {
-  local environment lock
-  for environment in "${BASSTLER_ENVIRONMENTS_DIRECTORY}"/*/; do
-    environment="${environment%/}"
-    [ "${environment}" = "${BASSTLER_ENVIRONMENT_DIRECTORY}" ] && continue
-    [ -f "${environment}/${BASSTLER_PROJECT_FILE_NAME}" ] || continue
-    [ -d "$(cat "${environment}/${BASSTLER_PROJECT_FILE_NAME}")" ] && continue
-    lock="$(basstler_install_lock_of "${environment}")"
-    install_held_by_live_process "${lock}" && continue
-    rm -rf "${environment}" "${lock}"
-    printf '%s\n' "${environment}"
-  done
-}
-
 # basstler_install_error: prints, on one line, the error in
 # BASSTLER_INSTALL_OUTPUT and the line after it, which names the cause where uv
 # knows one. The last line where none is marked as an error.
@@ -1504,12 +1754,12 @@ ready_basstler_python() {
     package_declarations_are_recorded && return 0
     # A checkout's own source is always found; what it imports may not be.
     if "${BASSTLER_PYTHON}" -c "import basstler${1:+.$1}" > /dev/null 2>&1; then
-      { install_changed_declarations_later || true; } >&2
+      { install_changed_declarations_later || true; } | text_without_credentials >&2
       return 0
     fi
   fi
   if ! ensure_basstler_package; then
-    basstler_package_failure_line >&2
+    basstler_package_failure_line | text_without_credentials >&2
     exit 1
   fi
 }
