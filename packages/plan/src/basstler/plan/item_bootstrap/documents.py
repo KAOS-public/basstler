@@ -352,7 +352,7 @@ class PlanDocuments:
 
     def save(
         self, *, manifest_text: str, roadmap_text: str, project_root: Path
-    ) -> None:
+    ) -> PlanVersion:
         """
         Push an edited manifest and roadmap through ``save-plan.sh`` as edits of the
         documents read at :attr:`read_at`, then read the notes branch back to confirm
@@ -363,6 +363,7 @@ class PlanDocuments:
         :param project_root: The repository to run the script from.
         :raises PlanSaveRefusedError: If the script refuses the documents.
         :raises PlanNotWrittenError: If the branch does not carry the edit afterwards.
+        :return: The plan as the branch then carries it, without what has landed.
         """
         written = {
             PlanDocument.MANIFEST: manifest_text,
@@ -372,7 +373,7 @@ class PlanDocuments:
             version=PlanVersion(manifest_text=manifest_text, roadmap_text=roadmap_text),
             project_root=project_root,
         )
-        self.confirm_written(written=written, project_root=project_root)
+        return self.confirm_written(written=written, project_root=project_root)
 
     def stored_version(self, *, project_root: Path) -> PlanVersion:
         """
@@ -392,7 +393,7 @@ class PlanDocuments:
 
     def confirm_written(
         self, *, written: dict[PlanDocument, str], project_root: Path
-    ) -> None:
+    ) -> PlanVersion:
         """
         Check that the notes branch carries every change the save made to the documents
         as they were read, as the save stores them: without the items that landed,
@@ -402,6 +403,8 @@ class PlanDocuments:
         :param project_root: The repository to read within.
         :raises PlanNotWrittenError: If the branch lacks a change the save made, also
             when it lacks the plan, removed with its last item.
+        :return: The plan as the branch carries it, absent once a save removed it with
+            its last item.
         """
         stored = self.stored_version(project_root=project_root)
         saved = PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
@@ -429,6 +432,7 @@ class PlanDocuments:
                 plan_identifier=self.plan_identifier,
                 documents=tuple(dict.fromkeys(part.document for part in unapplied)),
             )
+        return stored
 
 
 # %% saving through the hook script

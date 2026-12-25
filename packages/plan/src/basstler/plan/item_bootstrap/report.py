@@ -77,9 +77,14 @@ class BootstrapReport(OperationReport):
     How many paragraphs the written note reads as, when one was written.
     """
 
+    depends_on: tuple[str, ...] | None = None
+    """
+    What the saved item depends on, when that was set and the save kept the item.
+    """
+
     blocker_count: int | None = None
     """
-    How many blockers were written, when they were set.
+    How many blockers the saved item has, when they were set and the save kept the item.
     """
 
     @property
@@ -101,6 +106,8 @@ class BootstrapReport(OperationReport):
             document[ReportKey.PULL_REQUEST_URL] = self.pull_request_url
         if self.note_paragraphs is not None:
             document[ReportKey.NOTE_PARAGRAPHS] = self.note_paragraphs
+        if self.depends_on is not None:
+            document[ManifestKey.DEPENDS_ON.key] = list(self.depends_on)
         if self.blocker_count is not None:
             document[ReportKey.BLOCKER_COUNT] = self.blocker_count
         return document

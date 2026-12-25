@@ -10,6 +10,7 @@ import subprocess
 import pytest
 import yaml
 
+from basstler.plan.exceptions import UnknownDependency
 from basstler.plan.item_bootstrap.commands import BootstrapCommand
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode, ReportKey
 from basstler.plan.model_alias import ModelAlias
@@ -29,6 +30,7 @@ from .bootstrap_scenario import (
     CONFLICT_REASON,
     EXISTING_ITEM,
     NEW_BRANCH,
+    NEW_ITEM,
     NO_PLANS_BRANCH,
     OWNER,
     PLAN_IDENTIFIER,
@@ -36,6 +38,7 @@ from .bootstrap_scenario import (
     an_entry_over_the_length_limit,
     publish_the_branch_index,
     published_items,
+    record_request,
     second_item_branch,
     the_length_violation_of,
     update_request,
@@ -185,6 +188,89 @@ def test_the_record_subcommand_writes_the_kind_it_is_given(
     assert (
         published_items(bootstrap_repository)[EXISTING_ITEM][ManifestKey.KIND.key]
         == WorkKind.MAINTENANCE
+    )
+
+
+def test_the_record_subcommand_adds_an_item_depending_on_another(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    An item added to a plan with ``record`` names the item it builds on, so no second
+    save is needed before the plan stops offering it as ready to start.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        "record",
+        "--plan",
+        PLAN_IDENTIFIER,
+        "--item",
+        NEW_ITEM,
+        "--title",
+        "An item that builds on the second",
+        "--track",
+        "a-track",
+        "--status",
+        ItemStatus.NOT_STARTED.value,
+        "--difficulty",
+        ItemDifficulty.ROUTINE.value,
+        "--kind",
+        WorkKind.FEATURE.value,
+        "--depends-on",
+        SECOND_ITEM,
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    assert published_items(bootstrap_repository)[NEW_ITEM][
+        ManifestKey.DEPENDS_ON.key
+    ] == [SECOND_ITEM]
+
+
+def test_the_record_subcommand_writes_every_dependency_it_is_given(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    Each further ``--depends-on`` adds a dependency instead of replacing the one before.
+    """
+    record_request(
+        bootstrap_repository,
+        item_identifier=NEW_ITEM,
+        title="A brand new item",
+        track="a-track",
+        kind=WorkKind.FEATURE,
+    ).record(project_root=bootstrap_repository.project_root)
+
+    result = run_bootstrap(
+        bootstrap_repository,
+        *record_arguments(
+            PLAN_IDENTIFIER, "--depends-on", SECOND_ITEM, "--depends-on", NEW_ITEM
+        ),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    assert published_items(bootstrap_repository)[EXISTING_ITEM][
+        ManifestKey.DEPENDS_ON.key
+    ] == [SECOND_ITEM, NEW_ITEM]
+
+
+def test_a_dependency_with_a_control_character_is_refused_as_unknown(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    An entry YAML cannot hold as written is refused by the plan save like any other id
+    the plan does not track, and named in a form that shows the character.
+    """
+    entry = "a\x01b"
+
+    result = run_bootstrap(
+        bootstrap_repository, *record_arguments(PLAN_IDENTIFIER, "--depends-on", entry)
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED
+    assert (
+        UnknownDependency(
+            item_identifier=EXISTING_ITEM, dependency_identifier=entry
+        ).error_message()
+        in result.stderr
     )
 
 
