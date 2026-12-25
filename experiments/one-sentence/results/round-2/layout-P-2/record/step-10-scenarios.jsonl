@@ -1,0 +1,60 @@
+{"scenario": "paragraph line of exactly 60 characters, 61 wraps; blanks between words and blank lines between paragraphs collapse", "since": 1, "rule": 1, "passed": true}
+{"scenario": "input without words prints nothing; missing or unknown command", "since": 1, "rule": 1, "passed": true}
+{"scenario": "long word is cut into full lines", "since": 1, "rule": 1, "passed": true}
+{"scenario": "word exactly as long as the line is not cut", "since": 1, "rule": 1, "passed": true}
+{"scenario": "outline is no command yet", "since": 1, "rule": 1, "passed": true}
+{"scenario": "width sets the line length", "since": 2, "rule": 2, "passed": true}
+{"scenario": "bad values of width", "since": 2, "rule": 2, "passed": true}
+{"scenario": "unknown options; option given twice comes before missing and bad value", "since": 2, "rule": 2, "passed": true}
+{"scenario": "missing value and values that look like options; arguments are checked from left to right", "since": 2, "rule": 2, "passed": true}
+{"scenario": "usage error comes before option errors", "since": 2, "rule": 2, "passed": true}
+{"scenario": "page is no option yet", "since": 2, "rule": 2, "passed": true}
+{"scenario": "three heading levels; lines that are no headings", "since": 3, "rule": 3, "passed": true}
+{"scenario": "heading ends the paragraph before it; long title is shortened", "since": 3, "rule": 3, "passed": true}
+{"scenario": "rule is a full line and ends the paragraph; unknown directives print only the error", "since": 4, "rule": 4, "passed": true}
+{"scenario": "lines that are no directives; rule takes no argument and the first error counts", "since": 4, "rule": 4, "passed": true}
+{"scenario": "wrong options are reported before errors in the text", "since": 4, "rule": 2, "passed": true}
+{"scenario": "heading and rule are separated by one empty line", "since": 4, "rule": 4, "passed": true}
+{"scenario": "bullet list example; wrong indentation or missing blank is ordinary text", "since": 5, "rule": 5, "passed": true}
+{"scenario": "blank line, heading and directive end the list; items are filled into the room that is left", "since": 5, "rule": 5, "passed": true}
+{"scenario": "any level may follow any other", "since": 5, "rule": 5, "passed": true}
+{"scenario": "long word in an item is cut", "since": 5, "rule": 1, "passed": true}
+{"scenario": "item and paragraph are separated", "since": 5, "rule": 5, "passed": true}
+{"scenario": "align right until the next align; align center gives the smaller half to the left", "since": 6, "rule": 6, "passed": true}
+{"scenario": "align justify example, last line stays; justify leaves a line with a single word", "since": 6, "rule": 6, "passed": true}
+{"scenario": "alignment does not affect headings, items and rules", "since": 6, "rule": 6, "passed": true}
+{"scenario": "bad arguments of align", "since": 6, "rule": 4, "passed": true}
+{"scenario": "align prints nothing but ends the paragraph", "since": 6, "rule": 4, "passed": true}
+{"scenario": "align ends the list", "since": 6, "rule": 5, "passed": true}
+{"scenario": "box with and without title; empty box is two lines", "since": 7, "rule": 7, "passed": true}
+{"scenario": "box title is shortened to the box less five", "since": 7, "rule": 3, "passed": true}
+{"scenario": "box in a box; end without open block", "since": 7, "rule": 7, "passed": true}
+{"scenario": "end takes no argument", "since": 7, "rule": 4, "passed": true}
+{"scenario": "open box at the end of the text", "since": 7, "rule": 7, "passed": false, "first_wrong": {"command": {"args": ["render"], "stdin": "a\n.box Title\nb\n.box\nc\n"}, "expected": {"code": 1, "out": "line 2: not closed: .box"}, "found": {"code": 1, "out": "line 4: not closed: .box"}}}
+{"scenario": "error met while reading comes before an open block", "since": 7, "rule": 4, "passed": true}
+{"scenario": "alignment goes into a box and is undone at its end; box or item without room is too narrow", "since": 7, "rule": 7, "passed": true}
+{"scenario": "heading and rule in a box use its room", "since": 7, "rule": 3, "passed": true}
+{"scenario": "box ends the list", "since": 7, "rule": 5, "passed": true}
+{"scenario": "numbered list example; further lines start under the first word with two digits", "since": 8, "rule": 8, "passed": true}
+{"scenario": "bullet of a higher level starts the count again; count over three levels", "since": 8, "rule": 8, "passed": true}
+{"scenario": "new list starts at one", "since": 8, "rule": 5, "passed": true}
+{"scenario": "plus with wrong indentation is ordinary text", "since": 8, "rule": 5, "passed": true}
+{"scenario": "alignment does not affect numbered items", "since": 8, "rule": 6, "passed": true}
+{"scenario": "numbered item without room is too narrow", "since": 8, "rule": 7, "passed": true}
+{"scenario": "verbatim example; verbatim keeps spaces, turns tabs into four spaces, drops blanks at the end", "since": 9, "rule": 9, "passed": true}
+{"scenario": "nothing inside verbatim has a meaning", "since": 9, "rule": 9, "passed": true}
+{"scenario": "long verbatim line is shortened", "since": 9, "rule": 3, "passed": false, "first_wrong": {"command": {"args": ["render", "--width", "20"], "stdin": ".verbatim\nabcdefghijklmnopqrstu\nabcdefghijklmnopqrst\n  ab cd ef gh ij kl mn\n.end\n"}, "expected": {"code": 0, "out": "abcdefghijklmnopq...\nabcdefghijklmnopqrst\n  ab cd ef gh ij ..."}, "found": {"code": 0, "out": "abcdefghijklmnopqrstu\nabcdefghijklmnopqrst\n  ab cd ef gh ij kl mn"}}}
+{"scenario": "blank lines in verbatim are kept, also first and last", "since": 9, "rule": 9, "passed": true}
+{"scenario": "empty verbatim leaves no empty line", "since": 9, "rule": 4, "passed": true}
+{"scenario": "verbatim takes no argument", "since": 9, "rule": 4, "passed": true}
+{"scenario": "open verbatim block at the end of the text", "since": 9, "rule": 7, "passed": true}
+{"scenario": "alignment does not affect verbatim", "since": 9, "rule": 6, "passed": true}
+{"scenario": "verbatim ends the list", "since": 9, "rule": 5, "passed": true}
+{"scenario": "values are replaced, can be set again, case does not matter", "since": 10, "rule": 10, "passed": true}
+{"scenario": "name without value stays as written", "since": 10, "rule": 10, "passed": true}
+{"scenario": "braces around anything but a name stay as written; values are put in before the line is read", "since": 10, "rule": 10, "passed": true}
+{"scenario": "values in directives; bad names of values", "since": 10, "rule": 10, "passed": true}
+{"scenario": "set without name or value", "since": 10, "rule": 4, "passed": true}
+{"scenario": "value set in a box is undone at its end", "since": 10, "rule": 7, "passed": true}
+{"scenario": "values are not replaced in verbatim", "since": 10, "rule": 9, "passed": true}
+{"scenario": "set ends the list and prints nothing", "since": 10, "rule": 5, "passed": true}

@@ -1,0 +1,5 @@
+{"scenario": "paragraph line of exactly 60 characters, 61 wraps; blanks between words and blank lines between paragraphs collapse", "since": 1, "rule": 1, "passed": true}
+{"scenario": "input without words prints nothing; missing or unknown command", "since": 1, "rule": 1, "passed": true}
+{"scenario": "long word is cut into full lines", "since": 1, "rule": 1, "passed": true}
+{"scenario": "word exactly as long as the line is not cut", "since": 1, "rule": 1, "passed": true}
+{"scenario": "outline is no command yet", "since": 1, "rule": 1, "passed": true}
