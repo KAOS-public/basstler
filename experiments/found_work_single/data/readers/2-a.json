@@ -1,0 +1,44 @@
+{
+ "2": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Small, tested option beside difficulty and kind; it removes a hand edit that the ranking's own finding asks for."
+ },
+ "5": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Stops a healthy plan site being reported broken, with needless token replacement advice, while a run is queued or was cancelled by a later save."
+ },
+ "8": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Items waiting on a recorded blocker were offered as ready to start; one shared rule now fixes page, button and recommender, with tests."
+ },
+ "11": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Replaces a useless exit-code line with the failed command's output; narrow change, tested on a recorded log and checked on 525 real ones."
+ },
+ "14": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "The probe and item brief failed outright in shallow cloud clones; whole history is fetched only when the branches share no commit."
+ },
+ "17": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Replaced cancelled runs made passing pull requests read as failing and could hold back approved branches; the rule is conservative and well tested."
+ },
+ "20": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Moving a branched item that another plan depends on was impossible; this does it in one validated commit, with thorough tests, and fixes an indentation bug."
+ }
+}

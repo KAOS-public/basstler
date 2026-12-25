@@ -1,0 +1,44 @@
+{
+ "1": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "An installed login service had no documented way back; removal mirrors installation on both systems, and a refused stop leaves it retryable."
+ },
+ "4": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "The guide's own follow-up commands refused plans handed over without dependencies; small fix, and the check protecting dependent plans stays."
+ },
+ "7": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Tracking issues of departed plans pollute the ranking; matching the title prefix, derived from where titles are built, is simple and sound."
+ },
+ "10": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Release labels inside batches were silently ignored; matching merge commits finds them, checked against real releases, though it lists every closed pull request."
+ },
+ "13": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Concurrent saves could leave notes unsaved; sharing the plan save's retry re-merges each time and stops at once on genuine refusals."
+ },
+ "16": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "The recommender command could not say what to do next; this reads the already published ranking and fails clearly without one."
+ },
+ "19": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Change requests written in review bodies were silently missing from what resolving sessions read; old records still load and the readers are shared."
+ }
+}

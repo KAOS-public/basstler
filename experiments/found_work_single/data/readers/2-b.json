@@ -1,0 +1,44 @@
+{
+ "2": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Small, tested option beside --kind and --difficulty; it saves hand-editing plan.yaml for a finding the ranking itself reports."
+ },
+ "5": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Queued or cancelled runs no longer trigger false advice to replace a working token; real failures still show. One overlong docstring line is cosmetic."
+ },
+ "8": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Recorded blockers were ignored, so blocked work was recommended; one shared readiness rule now fixes the page, button and recommender together."
+ },
+ "11": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "An exit code alone tells the reader nothing; quoting the output before it is a small change, tested on a recorded log."
+ },
+ "14": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "The probe and item brief broke on older branches in cloud sessions; whole history is fetched only when no shared commit is found."
+ },
+ "17": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Replaced cancelled runs made clean pull requests read as failing; the rule is conservative and well tested, and the unchanged GraphQL gap is stated."
+ },
+ "20": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "The documented move was impossible for items with branches; one atomic, validated commit fixes that and an indentation bug that broke saved YAML."
+ }
+}

@@ -1,0 +1,2821 @@
+============================== CHANGE 2
+Size a plan item with `--size` when recording or updating it
+
+The ranking reports "Nothing sizes the item" and leaves its size to a hand edit:
+neither `plan.item_bootstrap record` nor `update` could set `size`, though both set
+the difficulty and the kind that stand next to it in the item. Whoever records an
+item or cleans up the ranking's findings had to edit plan.yaml and save the whole
+plan.
+
+On this repository's notes branch 51 of the 995 plan edits between 14 November and
+22 December changed sizes, 353 items in all, and 80 of 443 open items still have
+none.
+
+Both commands now take `--size <bucket>`. Leaving it out keeps the size an existing
+item has. A bucket the policy does not declare is reported by the ranking, as it is
+for a size written by hand.
+
+One test records a new item with a size, the other sizes an existing item; both
+failed before with "unrecognized arguments: --size small". The ranking's guide and
+the plan schema name the option.
+
+Release label: release:minor, a new option.
+
+diff --git a/docs/recommender.md b/docs/recommender.md
+index c965b437..86c59f1c 100644
+--- a/docs/recommender.md
++++ b/docs/recommender.md
+@@ -78,7 +78,7 @@ finding says how to fix it:
+ | Finding | Fix |
+ |---|---|
+ | The item names no `kind` | Set `kind` in `plan.yaml`. |
+-| Nothing sizes the item | Set `size` in `plan.yaml` to one of the policy's size buckets. |
++| Nothing sizes the item | Set `size` in `plan.yaml` to one of the policy's size buckets, by hand or with `plan.item_bootstrap update --plan <plan-id> --item <item-id> --size <bucket>`. |
+ | A `focus` or a `size` the policy does not declare | Declare it in the policy, or correct the item. |
+ | Neither the item nor its plan names a `focus`, while the policy declares areas | Set `focus` on the item or its plan. |
+ | The task counts more points than a day's budget | Split the item, or raise the budget. |
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_command_line.py b/packages/basstler/tests/plan/item_bootstrap/test_command_line.py
+index 26b07255..8cc288ba 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/test_command_line.py
++++ b/packages/basstler/tests/plan/item_bootstrap/test_command_line.py
+@@ -28,6 +28,7 @@ from .bootstrap_scenario import (
+     CONFLICT_REASON,
+     EXISTING_ITEM,
+     NEW_BRANCH,
++    NEW_ITEM,
+     NO_PLANS_BRANCH,
+     OWNER,
+     PLAN_IDENTIFIER,
+@@ -40,6 +41,11 @@ from .bootstrap_scenario import (
+     update_request,
+ )
+ 
++ITEM_SIZE = "small"
++"""
++The name of a size bucket an item is given.
++"""
++
+ # %% the command line
+ 
+ 
+@@ -187,6 +193,64 @@ def test_the_record_subcommand_writes_the_kind_it_is_given(
+     )
+ 
+ 
++def test_the_record_subcommand_sizes_a_new_item(
++    bootstrap_repository: ScratchRepository,
++):
++    """
++    ``--size`` puts the bucket a new item is expected to fall in into its entry.
++    """
++    result = run_bootstrap(
++        bootstrap_repository,
++        "record",
++        "--plan",
++        PLAN_IDENTIFIER,
++        "--item",
++        NEW_ITEM,
++        "--title",
++        "A brand new item",
++        "--track",
++        "a-track",
++        "--status",
++        ItemStatus.NOT_STARTED.value,
++        "--difficulty",
++        ItemDifficulty.ROUTINE.value,
++        "--kind",
++        WorkKind.FEATURE.value,
++        "--size",
++        ITEM_SIZE,
++    )
++
++    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
++    assert (
++        published_items(bootstrap_repository)[NEW_ITEM][ManifestKey.SIZE.key]
++        == ITEM_SIZE
++    )
++
++
++def test_the_update_subcommand_sizes_an_item(
++    bootstrap_repository: ScratchRepository,
++):
++    """
++    An item the ranking reports as unsized gets its size without an edit by hand.
++    """
++    result = run_bootstrap(
++        bootstrap_repository,
++        "update",
++        "--plan",
++        PLAN_IDENTIFIER,
++        "--item",
++        EXISTING_ITEM,
++        "--size",
++        ITEM_SIZE,
++    )
++
++    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
++    assert (
++        published_items(bootstrap_repository)[EXISTING_ITEM][ManifestKey.SIZE.key]
++        == ITEM_SIZE
++    )
++
++
+ def test_the_record_subcommand_writes_the_sources_a_file_lists(
+     bootstrap_repository: ScratchRepository,
+ ):
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/commands.py b/packages/plan/src/basstler/plan/item_bootstrap/commands.py
+index b575724c..b5a38dc5 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/commands.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/commands.py
+@@ -85,6 +85,23 @@ class BootstrapCommand(Command):
+             help="The model an item recorded before; set as the difficulty it stood for",
+         )
+ 
++    @staticmethod
++    def declare_classification_arguments(*, parser: argparse.ArgumentParser) -> None:
++        """
++        Let the command set what the item does to the code and how large its change is
++        expected to be.
++
++        :param parser: The command's own parser.
++        """
++        parser.add_argument("--kind", type=WorkKind)
++        parser.add_argument(
++            "--size",
++            help=(
++                "The size bucket of the priority policy the item's change is expected "
++                "to fall in"
++            ),
++        )
++
+     @staticmethod
+     def declare_sources_argument(*, parser: argparse.ArgumentParser) -> None:
+         """
+@@ -126,7 +143,7 @@ class RecordCommand(BootstrapCommand):
+         parser.add_argument("--title")
+         parser.add_argument("--track")
+         self.declare_difficulty_argument(parser=parser)
+-        parser.add_argument("--kind", type=WorkKind)
++        self.declare_classification_arguments(parser=parser)
+         self.declare_sources_argument(parser=parser)
+ 
+     def run(
+@@ -141,6 +158,7 @@ class RecordCommand(BootstrapCommand):
+             track=arguments.track,
+             difficulty=arguments.difficulty,
+             kind=arguments.kind,
++            size_bucket_name=arguments.size,
+             sources_to_add=arguments.sources,
+         ).record(project_root=project_root)
+ 
+@@ -224,7 +242,7 @@ class UpdateCommand(BootstrapCommand):
+         parser.add_argument("--pull-request-number", type=int)
+         parser.add_argument("--session")
+         self.declare_difficulty_argument(parser=parser)
+-        parser.add_argument("--kind", type=WorkKind)
++        self.declare_classification_arguments(parser=parser)
+         notes = parser.add_mutually_exclusive_group()
+         notes.add_argument(
+             "--notes", type=Path, help="A file whose text becomes the item's notes"
+@@ -254,6 +272,7 @@ class UpdateCommand(BootstrapCommand):
+                 (ManifestKey.SESSION, arguments.session),
+                 (ManifestKey.DIFFICULTY, arguments.difficulty),
+                 (ManifestKey.KIND, arguments.kind),
++                (ManifestKey.SIZE, arguments.size),
+             )
+             if value is not None
+         }
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/record.py b/packages/plan/src/basstler/plan/item_bootstrap/record.py
+index 5bb667a6..39c3053f 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/record.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/record.py
+@@ -62,6 +62,12 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
+     What the item does to the code; ``None`` leaves an existing item's as it is.
+     """
+ 
++    size_bucket_name: str | None = None
++    """
++    The size bucket the item's change is expected to fall in; ``None`` leaves an
++    existing item's as it is.
++    """
++
+     roadmap_entry: str | None = None
+     """
+     A standing rule of the plan the item settled, added to its roadmap; ``None`` leaves
+@@ -79,13 +85,16 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
+         return {ManifestKey.DIFFICULTY: self.difficulty.value}
+ 
+     @property
+-    def kind_value(self) -> dict[ManifestKey, str]:
++    def classification_values(self) -> dict[ManifestKey, str]:
+         """
+-        :return: The manifest value to write for :attr:`kind`, empty when it is not set.
++        :return: The manifest values to write for :attr:`kind` and
++            :attr:`size_bucket_name`, without the one that is not set.
+         """
+-        if self.kind is None:
+-            return {}
+-        return {ManifestKey.KIND: self.kind.value}
++        values = {
++            ManifestKey.KIND: self.kind,
++            ManifestKey.SIZE: self.size_bucket_name,
++        }
++        return {key: str(value) for key, value in values.items() if value is not None}
+ 
+     @property
+     def placement_values(self) -> dict[ManifestKey, str]:
+@@ -123,7 +132,7 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
+             ManifestKey.DEPENDS_ON: (),
+             ManifestKey.STATUS: self.status.value,
+             **self.difficulty_value,
+-            **self.kind_value,
++            **self.classification_values,
+             **PlanItem(content={}).values_adding_sources(added=self.sources_to_add),
+         }
+         return ManifestKey.IDENTIFIER.render(
+@@ -171,7 +180,7 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
+                     **self.placement_values,
+                     ManifestKey.STATUS: self.status.value,
+                     **self.difficulty_value,
+-                    **self.kind_value,
++                    **self.classification_values,
+                     **PlanItem(
+                         content=documents.item(item_identifier=self.item_identifier)
+                     ).values_adding_sources(added=self.sources_to_add),
+diff --git a/plugin/skills/plan-create/plan-schema.md b/plugin/skills/plan-create/plan-schema.md
+index c26c8356..eb7ac741 100644
+--- a/plugin/skills/plan-create/plan-schema.md
++++ b/plugin/skills/plan-create/plan-schema.md
+@@ -95,7 +95,7 @@ items:                         # the actual trackable units of work - flat,
+     kind: bug | maintenance | feature  # required on new items by default: what the item does to the code
+     focus: <area>  # optional: the one area the item serves, replacing the plan's focus
+     experiment: [question]  # optional, verdict too: experiments.md
+-    size: <bucket>  # optional: a policy size bucket
++    size: <bucket>  # optional: a policy size bucket, `item_bootstrap update --size`
+     session: <url or omitted>
+     notes: "short, freeform"
+     blockers: ["freeform reasons", ...]   # optional, defaults to []
+
+============================== CHANGE 5
+Judge the plan site by a run that ended, not one still queued or replaced
+
+Right after a plan save, the setup check at session start reported the plan site
+as broken: "latest dispatch run is pending ... 0 of its 100 latest dispatch runs
+failed", followed by "Open the failed run's log" and advice to replace the token.
+Publishing the site did the same and asked to create and store the token again and
+to turn GitHub Pages on. Nothing was wrong: the run the save started had not ended.
+
+Over the latest 300 runs on this repository's notes branch, 21 to 25 December, the
+newest run was unfinished 8% of the time. 103 of the 300 were cancelled by a later
+save, so the run before a queued one is often a cancelled one.
+
+The check and the publication judged by the newest run whatever became of it. They
+now judge by the newest run that has a result, leaving out runs still going and
+cancelled ones. When no run has one yet, as during the very first run, the check says
+so and is unverified instead of needing setup. The count of failed runs and the
+newest run are still reported.
+
+The tests read a listing whose newest run is queued, the one before it cancelled and
+an older one successful, for the check and for publishing, and a listing whose only
+run is still going. All three failed before.
+
+Release label: none, a bug fix.
+
+diff --git a/packages/github/src/basstler/github/run_listing.py b/packages/github/src/basstler/github/run_listing.py
+index d4b54463..f0e46b3f 100644
+--- a/packages/github/src/basstler/github/run_listing.py
++++ b/packages/github/src/basstler/github/run_listing.py
+@@ -131,6 +131,21 @@ class RunListing(ValidatedJSONModel):
+             None,
+         )
+ 
++    def latest_result(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
++        """
++        :param workflow: The workflow.
++        :return: Its latest run that has a result, its latest run when none has, and
++            ``None`` when the listing holds no run of it.
++        """
++        return next(
++            (
++                run
++                for run in self.workflow_runs
++                if run.workflow_file_path == workflow and run.has_result
++            ),
++            self.latest(workflow=workflow),
++        )
++
+     def latest_success(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
+         """
+         :param workflow: The workflow.
+@@ -149,7 +164,7 @@ class RunListing(ValidatedJSONModel):
+     def succeeded(self, *, workflow: ActionsWorkflowFile) -> bool:
+         """
+         :param workflow: The workflow.
+-        :return: Whether its latest run succeeded.
++        :return: Whether its latest run that has a result succeeded.
+         """
+-        latest = self.latest(workflow=workflow)
++        latest = self.latest_result(workflow=workflow)
+         return latest is not None and latest.outcome is CheckOutcome.SUCCESS
+diff --git a/packages/github/src/basstler/github/workflow_run.py b/packages/github/src/basstler/github/workflow_run.py
+index 78ffeb66..246c0342 100644
+--- a/packages/github/src/basstler/github/workflow_run.py
++++ b/packages/github/src/basstler/github/workflow_run.py
+@@ -44,6 +44,14 @@ class WorkflowRun(ValidatedJSONModel):
+         """:return: Whether it ended without succeeding."""
+         return self.outcome not in {CheckOutcome.SUCCESS, CheckOutcome.PENDING}
+ 
++    @property
++    def has_result(self) -> bool:
++        """
++        :return: Whether it ran to its end, so it says whether its workflow works; a
++            cancelled run, such as one a later run replaced, does not.
++        """
++        return self.outcome not in {CheckOutcome.PENDING, CheckOutcome.CANCELLED}
++
+ 
+ # %% the jobs it ran
+ 
+diff --git a/packages/hub/src/basstler/plan_site/dispatch_check.py b/packages/hub/src/basstler/plan_site/dispatch_check.py
+index f60ca626..ad08663e 100644
+--- a/packages/hub/src/basstler/plan_site/dispatch_check.py
++++ b/packages/hub/src/basstler/plan_site/dispatch_check.py
+@@ -240,16 +240,22 @@ class DispatchState(StrEnum):
+     The dispatch has not run on the notes branch.
+     """
+ 
++    NO_RESULT_YET = "no result yet"
++    """
++    Every listed run is still running or was cancelled, so none says whether the token
++    works.
++    """
++
+     TOKEN_STORED_AFTER_FAILURE = "token stored after failure"
+     """
+-    The latest run did not succeed, but the token was set after it started, so no run
++    The latest run with a result did not succeed, but the token was set after it started, so no run
+     has used the token yet.
+     """
+ 
+     STOPPED_STARTING_BUILD = "stopped starting build"
+     """
+-    The latest run did not succeed with the token as it is stored, but an earlier one
+-    did.
++    The latest run with a result did not succeed with the token as it is stored, but an
++    earlier one did.
+     """
+ 
+     RUN_FAILED = "run failed"
+@@ -259,7 +265,7 @@ class DispatchState(StrEnum):
+ 
+     STARTS_BUILD = "starts build"
+     """
+-    The latest run succeeded.
++    The latest run with a result succeeded.
+     """
+ 
+     @property
+@@ -269,7 +275,10 @@ class DispatchState(StrEnum):
+         """
+         if self is DispatchState.STARTS_BUILD:
+             return CheckStatus.OK
+-        if self is DispatchState.TOKEN_STORED_AFTER_FAILURE:
++        if self in {
++            DispatchState.TOKEN_STORED_AFTER_FAILURE,
++            DispatchState.NO_RESULT_YET,
++        }:
+             return CheckStatus.UNVERIFIED
+         return CheckStatus.NEEDS_SETUP
+ 
+@@ -375,6 +384,14 @@ class RepositoryDispatch(DispatchReading):
+         """
+         return self.runs.latest(workflow=DispatchWorkflow.location)
+ 
++    @property
++    def latest_result(self) -> ListedRun | None:
++        """
++        :return: Its latest dispatch run that has a result, its latest one when none
++            has, and ``None`` when it has none.
++        """
++        return self.runs.latest_result(workflow=DispatchWorkflow.location)
++
+     @property
+     def latest_success(self) -> ListedRun | None:
+         """
+@@ -389,13 +406,15 @@ class RepositoryDispatch(DispatchReading):
+         """
+         if self.token.state is SecretState.MISSING:
+             return DispatchState.TOKEN_MISSING
+-        if self.latest_run is None:
++        if self.latest_result is None:
+             return DispatchState.NEVER_RAN
+-        if self.latest_run.outcome is CheckOutcome.SUCCESS:
++        if not self.latest_result.has_result:
++            return DispatchState.NO_RESULT_YET
++        if self.latest_result.outcome is CheckOutcome.SUCCESS:
+             return DispatchState.STARTS_BUILD
+         if (
+             self.token.updated_at is not None
+-            and self.token.updated_at > self.latest_run.created_at
++            and self.token.updated_at > self.latest_result.created_at
+         ):
+             return DispatchState.TOKEN_STORED_AFTER_FAILURE
+         if self.latest_success is not None:
+@@ -433,25 +452,32 @@ class RepositoryDispatch(DispatchReading):
+                     f"{name} has never run {DispatchWorkflow.location} on "
+                     f"'{self.notes_branch}'; {self.token.describe(repository=self.repository)}"
+                 )
++            case DispatchState.NO_RESULT_YET:
++                return (
++                    f"no dispatch run of {name} has a result yet; {self.run_history}; "
++                    f"{self.token.describe(repository=self.repository)}. Run the check "
++                    "again once one has ended"
++                )
+             case DispatchState.TOKEN_STORED_AFTER_FAILURE:
+                 return (
+                     f"{name}'s {PlanSiteSecret.TOKEN} was set after its latest "
+-                    f"dispatch run ({self.latest_run.web_url}), and takes effect at the "
++                    f"dispatch run ({self.latest_result.web_url}), and takes effect at the "
+                     f"next push to '{self.notes_branch}'; {self.run_history}"
+                 )
+             case DispatchState.STOPPED_STARTING_BUILD:
+                 causes = "; or ".join(FailureAfterSuccessCause)
+                 return (
+-                    f"{name}'s latest dispatch run is {self.latest_run.outcome} "
+-                    f"({self.latest_run.web_url}), though {self.latest_success.web_url} "
++                    f"{name}'s latest dispatch run with a result is "
++                    f"{self.latest_result.outcome} ({self.latest_result.web_url}), though {self.latest_success.web_url} "
+                     f"succeeded on {self.latest_success.created_at:%Y-%m-%d}; "
+                     f"{self.run_history}; {self.token.describe(repository=self.repository)}. "
+                     f"Open the failed run's log to see which happened: {causes}"
+                 )
+             case DispatchState.RUN_FAILED:
+                 return (
+-                    f"{name}'s latest dispatch run is {self.latest_run.outcome} "
+-                    f"({self.latest_run.web_url}); {self.run_history}; "
++                    f"{name}'s latest dispatch run with a result is "
++                    f"{self.latest_result.outcome} ({self.latest_result.web_url}); "
++                    f"{self.run_history}; "
+                     f"{self.token.describe(repository=self.repository)}"
+                 )
+             case DispatchState.STARTS_BUILD:
+diff --git a/packages/hub/src/basstler/plan_site/publication.py b/packages/hub/src/basstler/plan_site/publication.py
+index 7514785e..c762870e 100644
+--- a/packages/hub/src/basstler/plan_site/publication.py
++++ b/packages/hub/src/basstler/plan_site/publication.py
+@@ -436,7 +436,7 @@ class PlanSitePublication:
+             report.pending.append(
+                 user_steps.pending(
+                     step=UserStep.TURN_ON_PAGES,
+-                    latest_run=site_runs.latest(workflow=SiteWorkflow.location),
++                    latest_run=site_runs.latest_result(workflow=SiteWorkflow.location),
+                 )
+             )
+         token_in_viewed_steps = (
+@@ -452,7 +452,9 @@ class PlanSitePublication:
+         if not token_in_viewed_steps and not notes_runs.succeeded(
+             workflow=DispatchWorkflow.location
+         ):
+-            latest_dispatch = notes_runs.latest(workflow=DispatchWorkflow.location)
++            latest_dispatch = notes_runs.latest_result(
++                workflow=DispatchWorkflow.location
++            )
+             report.pending.extend(
+                 user_steps.pending(step=step, latest_run=latest_dispatch)
+                 for step in (UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN)
+diff --git a/packages/hub/src/basstler/plan_site/user_steps.py b/packages/hub/src/basstler/plan_site/user_steps.py
+index bb46f1a2..d9294012 100644
+--- a/packages/hub/src/basstler/plan_site/user_steps.py
++++ b/packages/hub/src/basstler/plan_site/user_steps.py
+@@ -118,7 +118,7 @@ class PendingStep:
+ 
+     latest_run: ListedRun | None = None
+     """
+-    The latest run of the workflow whose failure to succeed makes the step necessary,
++    The run of the workflow that makes the step necessary by not having succeeded,
+     ``None`` when it has not run.
+     """
+ 
+diff --git a/packages/hub/tests/plan_site/test_dispatch_check.py b/packages/hub/tests/plan_site/test_dispatch_check.py
+index f528ef6f..3b711bc1 100644
+--- a/packages/hub/tests/plan_site/test_dispatch_check.py
++++ b/packages/hub/tests/plan_site/test_dispatch_check.py
+@@ -227,6 +227,29 @@ def test_a_run_failing_after_an_earlier_success_is_told_apart():
+     assert dispatch.state is DispatchState.STOPPED_STARTING_BUILD
+ 
+ 
++def test_a_run_that_has_not_ended_leaves_the_verdict_to_the_last_result():
++    """
++    A queued run, and one a later push cancelled, say nothing of the token: the run that
++    succeeded before them decides.
++    """
++    dispatch = dispatch_of(
++        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED, TOKEN_BEFORE_FAILURE
++    )
++
++    assert dispatch.state is DispatchState.STARTS_BUILD
++
++
++def test_a_first_run_that_has_not_ended_is_not_a_failure():
++    """
++    While the only run is still running, the dispatch is unverified.
++    """
++    dispatch = dispatch_of(
++        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING, TOKEN_BEFORE_FAILURE
++    )
++
++    assert dispatch.status is CheckStatus.UNVERIFIED
++
++
+ def test_a_run_failing_after_an_earlier_success_names_every_cause_to_look_for():
+     """
+     A run failing after an earlier success names every cause to look for.
+diff --git a/packages/hub/tests/plan_site/test_publication.py b/packages/hub/tests/plan_site/test_publication.py
+index 96785cf7..437d4c5a 100644
+--- a/packages/hub/tests/plan_site/test_publication.py
++++ b/packages/hub/tests/plan_site/test_publication.py
+@@ -2367,6 +2367,20 @@ def test_once_both_workflows_succeeded_nothing_is_left(published):
+     assert published.publication(runs=runs).publish().complete
+ 
+ 
++def test_a_run_that_has_not_ended_leaves_nothing_to_the_user(published):
++    """
++    A run still running after a succeeded one asks for no token and no Pages setting.
++    """
++    runs = published.runs(
++        site_listing=DatasetLocation.PLAN_SITE_RUNS_REPLACED,
++        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED,
++    )
++
++    assert [
++        pending.step for pending in published.publication(runs=runs).publish().pending
++    ] == []
++
++
+ def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
+     """A failed latest dispatch leaves the token to the user."""
+     runs = published.runs(
+diff --git a/plugin/skills/setup-personal-notes/SKILL.md b/plugin/skills/setup-personal-notes/SKILL.md
+index 8af47e0a..ad0e988a 100644
+--- a/plugin/skills/setup-personal-notes/SKILL.md
++++ b/plugin/skills/setup-personal-notes/SKILL.md
+@@ -239,7 +239,8 @@ mirrored review to read and says so.
+ ## 8. `plan_site` — publish this repository's plans on the user's plan site
+ 
+ Unless the row is `ok`, which it is only once this clone's own repository stores
+-`PLAN_SITE_TOKEN` and its notes branch's latest dispatch run succeeded. Where the
++`PLAN_SITE_TOKEN` and its notes branch's latest dispatch run succeeded, a run still
++running or cancelled aside. Where the
+ credential may not read secrets, the row says so and judges by the runs alone.
+ Pass on what the row says: whether the repository stores the token, how many of its
+ dispatch runs failed, and the command it gives to store the token.
+diff --git a/test_support/basstler_testing/constants/paths.py b/test_support/basstler_testing/constants/paths.py
+index 5f8de473..9d324298 100644
+--- a/test_support/basstler_testing/constants/paths.py
++++ b/test_support/basstler_testing/constants/paths.py
+@@ -342,6 +342,27 @@ class DatasetLocation(PathEnumeration):
+     A notes repository's run listing in which no dispatch run succeeded.
+     """
+ 
++    PLAN_SITE_DISPATCH_RUNS_REPLACED = (
++        DIRECTORY / "plan-site-dispatch-runs-replaced.json"
++    )
++    """
++    A notes repository's run listing whose latest dispatch run is queued, after one a
++    later push cancelled and an earlier one that succeeded.
++    """
++
++    PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING = (
++        DIRECTORY / "plan-site-dispatch-runs-first-running.json"
++    )
++    """
++    A notes repository's run listing whose only dispatch run is still running.
++    """
++
++    PLAN_SITE_RUNS_REPLACED = DIRECTORY / "plan-site-runs-replaced.json"
++    """
++    A site repository's run listing whose latest plan-site run is running, after one a
++    later start cancelled and an earlier one that succeeded.
++    """
++
+     PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE = (
+         DIRECTORY / "plan-site-token-stored-before-failure.json"
+     )
+diff --git a/test_support/basstler_testing/dataset/plan-site-dispatch-runs-first-running.json b/test_support/basstler_testing/dataset/plan-site-dispatch-runs-first-running.json
+new file mode 100644
+index 00000000..0f82cdb7
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/plan-site-dispatch-runs-first-running.json
+@@ -0,0 +1,6 @@
++{
++  "total_count": 1,
++  "workflow_runs": [
++    {"id": 4001, "head_sha": "4001400140014001400140014001400140014001", "created_at": "2026-10-01T10:00:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/4001", "name": "Plan site dispatch", "path": ".github/workflows/plan-site-dispatch.yml", "status": "in_progress", "conclusion": null}
++  ]
++}
+diff --git a/test_support/basstler_testing/dataset/plan-site-dispatch-runs-replaced.json b/test_support/basstler_testing/dataset/plan-site-dispatch-runs-replaced.json
+new file mode 100644
+index 00000000..9afb7d6f
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/plan-site-dispatch-runs-replaced.json
+@@ -0,0 +1,8 @@
++{
++  "total_count": 3,
++  "workflow_runs": [
++    {"id": 4006, "head_sha": "4006400640064006400640064006400640064006", "created_at": "2026-10-03T11:00:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/4006", "name": "Plan site dispatch", "path": ".github/workflows/plan-site-dispatch.yml", "status": "queued", "conclusion": null},
++    {"id": 4005, "head_sha": "4005400540054005400540054005400540054005", "created_at": "2026-10-03T10:00:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/4005", "name": "Plan site dispatch", "path": ".github/workflows/plan-site-dispatch.yml", "status": "completed", "conclusion": "cancelled"},
++    {"id": 4002, "head_sha": "4002400240024002400240024002400240024002", "created_at": "2026-10-01T10:00:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/4002", "name": "Plan site dispatch", "path": ".github/workflows/plan-site-dispatch.yml", "status": "completed", "conclusion": "success"}
++  ]
++}
+diff --git a/test_support/basstler_testing/dataset/plan-site-runs-replaced.json b/test_support/basstler_testing/dataset/plan-site-runs-replaced.json
+new file mode 100644
+index 00000000..f72f9cb8
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/plan-site-runs-replaced.json
+@@ -0,0 +1,8 @@
++{
++  "total_count": 3,
++  "workflow_runs": [
++    {"id": 3004, "head_sha": "3004300430043004300430043004300430043004", "created_at": "2026-10-03T11:00:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/3004", "name": "Plan site", "path": ".github/workflows/plan-site.yml", "status": "in_progress", "conclusion": null},
++    {"id": 3003, "head_sha": "3003300330033003300330033003300330033003", "created_at": "2026-10-03T10:00:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/3003", "name": "Plan site", "path": ".github/workflows/plan-site.yml", "status": "completed", "conclusion": "cancelled"},
++    {"id": 3002, "head_sha": "3002300230023002300230023002300230023002", "created_at": "2026-10-01T11:00:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/3002", "name": "Plan site", "path": ".github/workflows/plan-site.yml", "status": "completed", "conclusion": "success"}
++  ]
++}
+
+============================== CHANGE 8
+Stop offering to start plan items that wait on a recorded blocker
+
+**What a user saw.** An item that is not started but waits on something outside the plans,
+such as a library release, records that in `blockers`. The plan page still listed it under
+"Ready to start" with a "Start now" button, and the recommender ranked it as work to do
+now, saying "everything it depends on is ready to build on". The ranking published on
+2026-12-23 held two such items of the plan krrood-basstler-codevelopment.
+
+**Cause.** The page, the button and the recommender each looked only at the item's status
+and its dependencies, and none at its blockers.
+
+**Fix.** An item that is not started and records a blocker now counts as blocked, like one
+whose status says so. One rule says whether an item is ready to start, and the page's list
+and the recommender both ask it. The item's button is "Resolve", whether or not its
+dependencies are ready, and the page lists it under "Blocker may be cleared" once a
+dependency is ready. Clearing the blockers offers it to start again.
+
+**Tests.** New tests cover the recommender, the page's two lists and the button; the first
+two failed before the fix. The suites of the plan and recommender packages pass. In the
+hub's suite 868 tests pass, and the 88 that open a browser could not run here, because the
+browser version they need is not installed.
+
+diff --git a/docs/recommender.md b/docs/recommender.md
+index c965b437f..6f398b2ed 100644
+--- a/docs/recommender.md
++++ b/docs/recommender.md
+@@ -23,7 +23,7 @@ thing to do is a task, and a task source draws it:
+ | Task source | What it draws |
+ |---|---|
+ | `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, merge it. The first stage that applies is the task. |
+-| `startable-item` | A plan item that is not started, has no open pull request, and whose dependencies are all ready to build on. |
++| `startable-item` | A plan item that is not started, records no blocker, has no open pull request, and whose dependencies are all ready to build on. |
+ | `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out. It ranks as a `bug`. |
+ 
+ A pull request only needs merging when it merges into its repository's default branch, is
+diff --git a/packages/hub/src/basstler/plan_site/item_classifier.py b/packages/hub/src/basstler/plan_site/item_classifier.py
+index 706d35da5..2ccf137bb 100644
+--- a/packages/hub/src/basstler/plan_site/item_classifier.py
++++ b/packages/hub/src/basstler/plan_site/item_classifier.py
+@@ -235,19 +235,19 @@ class ItemClassifier(HasPublishedPlanPages):
+     def _action_for(self, *, item: Item) -> PlanItemAction | None:
+         """
+         One item's action button: none for an item of a plan handed over, whose receiver
+-        acts on it, for a done item, or for a not-started item until its dependencies
+-        are ready to build on.
++        acts on it, for a done item, or for an unblocked not-started item until its
++        dependencies are ready to build on.
+         """
+         if self.plan.handover_record is not None:
+             return None
+         match item.status:
+             case ItemStatus.DONE:
+                 return None
+-            case ItemStatus.NOT_STARTED:
++            case ItemStatus.NOT_STARTED if not item.is_blocked:
+                 if not self.dependencies.dependencies_are_ready(item=item):
+                     return None
+                 return self._start_action_for(item=item)
+-            case ItemStatus.BLOCKED:
++            case ItemStatus.NOT_STARTED | ItemStatus.BLOCKED:
+                 label = ResolveLabel.RESOLVE
+             case ItemStatus.IN_PROGRESS:
+                 label = ResolveLabel.RESUME
+diff --git a/packages/hub/src/basstler/plan_site/plan_overview.py b/packages/hub/src/basstler/plan_site/plan_overview.py
+index e011410ea..48238950e 100644
+--- a/packages/hub/src/basstler/plan_site/plan_overview.py
++++ b/packages/hub/src/basstler/plan_site/plan_overview.py
+@@ -21,7 +21,8 @@ class NextSteps:
+ 
+     ready_to_start: list[Item]
+     """
+-    Not-started items not set aside whose dependencies are all ready to build on.
++    Not-started items not set aside that no blocker holds and whose dependencies are all
++    ready to build on.
+     """
+ 
+     blocker_maybe_cleared: list[Item]
+@@ -46,13 +47,12 @@ class NextSteps:
+             ready_to_start=[
+                 item
+                 for item in plan.items_worked_on
+-                if item.status is ItemStatus.NOT_STARTED
+-                and dependencies.dependencies_are_ready(item=item)
++                if dependencies.is_ready_to_start(item=item)
+             ],
+             blocker_maybe_cleared=[
+                 item
+                 for item in plan.items_worked_on
+-                if item.status is ItemStatus.BLOCKED
++                if item.is_blocked
+                 and any(
+                     dependency.is_ready_to_unblock_dependents()
+                     for dependency in dependencies.dependencies_of(item=item)
+@@ -62,7 +62,7 @@ class NextSteps:
+                 item
+                 for item in plan.items
+                 if item.needs_review
+-                and item.status is not ItemStatus.BLOCKED
++                and not item.is_blocked
+                 and all(
+                     dependency.is_ready_for_dependent_review()
+                     for dependency in dependencies.dependencies_of(item=item)
+diff --git a/packages/hub/tests/plan_site/test_plan_page_actions.py b/packages/hub/tests/plan_site/test_plan_page_actions.py
+index c4bf0a389..8b7d511f1 100644
+--- a/packages/hub/tests/plan_site/test_plan_page_actions.py
++++ b/packages/hub/tests/plan_site/test_plan_page_actions.py
+@@ -5,6 +5,8 @@ how the page renders it.
+ 
+ from __future__ import annotations
+ 
++from dataclasses import replace
++
+ import pytest
+ 
+ from basstler.github.pull_request_state import (
+@@ -147,6 +149,23 @@ def test_action_is_resolve_for_a_blocked_item():
+     assert action.command == "/plan-item-resolve test-plan a"
+ 
+ 
++@pytest.mark.parametrize("dependency_status", [ItemStatus.DONE, ItemStatus.IN_PROGRESS])
++def test_action_is_resolve_for_a_not_started_item_with_a_recorded_blocker(
++    dependency_status: ItemStatus,
++):
++    """
++    Its blocker is what to work on, whether or not its dependency is ready.
++    """
++    waiting = replace(
++        item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
++        blockers=["A release of a library that carries the fix."],
++    )
++    page = make_renderer([item("a", dependency_status), waiting]).render()
++    card = page.cards_by_identifier["b"]
++    assert card.action.command == "/plan-item-resolve test-plan b"
++    assert card.pending_start_action is None
++
++
+ def test_action_is_resume_for_an_in_progress_item():
+     """
+     An in-progress item gets the resolve command, labelled Resume.
+diff --git a/packages/hub/tests/plan_site/test_plan_page_next_steps.py b/packages/hub/tests/plan_site/test_plan_page_next_steps.py
+index 2fb232f78..0a08fd935 100644
+--- a/packages/hub/tests/plan_site/test_plan_page_next_steps.py
++++ b/packages/hub/tests/plan_site/test_plan_page_next_steps.py
+@@ -4,6 +4,7 @@ Tests for :mod:`basstler.plan_site.plan_page`: which items the page lists as nex
+ 
+ from __future__ import annotations
+ 
++from dataclasses import replace
+ from datetime import datetime
+ 
+ from basstler.github.pull_request_state import (
+@@ -133,6 +134,29 @@ def test_dependency_free_not_started_item_is_ready_to_start():
+     assert summary.ready_to_start == ["a"]
+ 
+ 
++def test_not_started_item_with_a_recorded_blocker_is_not_ready_to_start():
++    """
++    What it waits for is no plan item, so only its blocker says that it waits.
++    """
++    waiting = replace(
++        item("a", ItemStatus.NOT_STARTED),
++        blockers=["A release of a library that carries the fix."],
++    )
++    assert make_renderer([waiting]).render().overview.ready_to_start == []
++
++
++def test_not_started_item_with_a_recorded_blocker_is_recheck_candidate():
++    """
++    One of its dependencies being ready is a reason to look at its blocker again.
++    """
++    waiting = replace(
++        item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
++        blockers=["A release of a library that carries the fix."],
++    )
++    overview = make_renderer([item("a", ItemStatus.DONE), waiting]).render().overview
++    assert overview.blocker_maybe_cleared == ["b"]
++
++
+ def test_no_item_of_a_handed_over_plan_is_ready_to_start():
+     """
+     The receiver starts the plan's items, so its sender's page lists none.
+diff --git a/packages/plan/src/basstler/plan/dependencies.py b/packages/plan/src/basstler/plan/dependencies.py
+index 9ded26f4c..71d4c3943 100644
+--- a/packages/plan/src/basstler/plan/dependencies.py
++++ b/packages/plan/src/basstler/plan/dependencies.py
+@@ -17,6 +17,7 @@ from basstler.github.repository import PullRequestReference, Repository
+ from basstler.plan.model import (
+     DependencyReferenceSyntax,
+     HandoverRecord,
++    ItemStatus,
+     PlanDocument,
+     PlanItem,
+     PlanManifest,
+@@ -925,6 +926,18 @@ class DependencyResolver:
+             for dependency in self.dependencies_of(item=item)
+         )
+ 
++    def is_ready_to_start(self, *, item: Item) -> bool:
++        """
++        :param item: The item to start.
++        :return: Whether the item is not started, not blocked, and has only dependencies
++            that are ready to build on.
++        """
++        return (
++            item.status is ItemStatus.NOT_STARTED
++            and not item.is_blocked
++            and self.dependencies_are_ready(item=item)
++        )
++
+     def handover_waited_on(self, *, item: Item) -> HandoverRecord | None:
+         """
+         :param item: The depending item.
+diff --git a/packages/plan/src/basstler/plan/structure.py b/packages/plan/src/basstler/plan/structure.py
+index 638583d61..0c1eb3dc2 100644
+--- a/packages/plan/src/basstler/plan/structure.py
++++ b/packages/plan/src/basstler/plan/structure.py
+@@ -328,6 +328,16 @@ class Item(PlannedWork):
+             ItemStatus.DONE,
+         )
+ 
++    @property
++    def is_blocked(self) -> bool:
++        """
++        Whether this item waits on something its dependencies do not name: its status
++        says so, or it is not started and records a blocker.
++        """
++        return self.status is ItemStatus.BLOCKED or (
++            self.status is ItemStatus.NOT_STARTED and bool(self.blockers)
++        )
++
+     @property
+     def is_reviewed(self) -> bool:
+         """
+diff --git a/packages/recommender/src/basstler/recommender/task_source.py b/packages/recommender/src/basstler/recommender/task_source.py
+index f9679cd60..af245317f 100644
+--- a/packages/recommender/src/basstler/recommender/task_source.py
++++ b/packages/recommender/src/basstler/recommender/task_source.py
+@@ -104,8 +104,8 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
+ 
+ class StartableItemSource(TaskSource[StartableItemTask]):
+     """
+-    The items not started yet and not set aside, without an open pull request, whose
+-    dependencies are ready to build on; waiting, those whose dependency was handed over.
++    The items ready to start and not set aside, without an open pull request; waiting,
++    those not started whose dependency was handed over.
+     """
+ 
+     def tasks_in(self, *, work: RepositoryWork) -> list[StartableItemTask]:
+@@ -120,9 +120,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
+             )
+             for resolver in work.plans
+             for item in resolver.plan.items_worked_on
+-            if item.status is ItemStatus.NOT_STARTED
+-            and not item.has_open_pull_request
+-            and resolver.dependencies_are_ready(item=item)
++            if not item.has_open_pull_request and resolver.is_ready_to_start(item=item)
+         ]
+ 
+     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
+diff --git a/packages/recommender/tests/recommender/test_task_sources.py b/packages/recommender/tests/recommender/test_task_sources.py
+index 34964ac40..28a48bbd1 100644
+--- a/packages/recommender/tests/recommender/test_task_sources.py
++++ b/packages/recommender/tests/recommender/test_task_sources.py
+@@ -175,6 +175,16 @@ def test_a_not_started_item_with_an_open_pull_request_is_not_startable():
+     assert StartableItemSource().tasks_in(work=repository_work(plan)) == []
+ 
+ 
++def test_a_not_started_item_with_a_recorded_blocker_is_not_startable():
++    """
++    What it waits for is no plan item, so only its blocker says that it waits.
++    """
++    plan = resolved_plan(
++        manifest_item("a", blockers=["A release of a library that carries the fix."])
++    )
++    assert StartableItemSource().tasks_in(work=repository_work(plan)) == []
++
++
+ # %% pull request stages
+ 
+ 
+diff --git a/plugin/skills/plan-create/plan-schema.md b/plugin/skills/plan-create/plan-schema.md
+index 88b343b95..ffb0b9c7c 100644
+--- a/plugin/skills/plan-create/plan-schema.md
++++ b/plugin/skills/plan-create/plan-schema.md
+@@ -98,7 +98,8 @@ items:                         # the actual trackable units of work - flat,
+     size: <bucket>  # optional: a policy size bucket
+     session: <url or omitted>
+     notes: "short, freeform"
+-    blockers: ["freeform reasons", ...]   # optional, defaults to []
++    blockers: ["freeform reasons", ...]   # optional, defaults to []; a not-started item
++                                          # with one is not offered to start
+     sources:                     # optional CSL items, see "Sources"
+       - id: <citation-key>
+         type: webpage            # a CSL type
+
+============================== CHANGE 11
+Quote what a failed command printed in the upstream review report
+
+**What a user saw.** When a formatting, lint, docs or install step failed, the report
+quoted only "Process completed with exit code 1." for it. The file or error was in the
+job's log, but not in the report.
+
+**Cause.** Without a pytest summary, the excerpt kept only the lines the runner marks as
+errors. For a failed command that is usually just its exit code.
+
+**Fix.** Where the exit code is all the runner marked, the excerpt is now the last 40
+lines up to that line, so it shows what the command printed and leaves out the cleanup
+after it. A pytest summary, and error lines that say more, are quoted as before. Where
+the log can't be read, the report still has only the check run's annotations.
+
+**Tests.** The recorded log is from a failed formatting check in this repository. One
+test checks that the excerpt names both refused files, and failed before the fix. A
+second checks that the excerpt ends where the command failed. The reviews package's
+tests pass. Of 525 logs of failed jobs in this repository, 109 gave only the exit code
+before, and none does now.
+
+Release label: none, as this is a bug fix.
+
+diff --git a/packages/reviews/src/basstler/upstream_reviews/failure_logs.py b/packages/reviews/src/basstler/upstream_reviews/failure_logs.py
+index e2c3a057b..7c74157b4 100644
+--- a/packages/reviews/src/basstler/upstream_reviews/failure_logs.py
++++ b/packages/reviews/src/basstler/upstream_reviews/failure_logs.py
+@@ -83,8 +83,13 @@ class LogMarker(StrEnum):
+ 
+     ERROR_ANNOTATION = "##[error]"
+     """
+-    Marks a line the runner itself flagged, which is all a job that died before pytest
+-    leaves behind.
++    Marks a line the runner itself flagged.
++    """
++
++    EXIT_CODE_ANNOTATION = f"{ERROR_ANNOTATION}Process completed with exit code"
++    """
++    Flags the end of a failed command by its exit code alone; what went wrong is in the
++    lines the command printed above it.
+     """
+ 
+ 
+@@ -219,8 +224,9 @@ class FailureLog:
+     @classmethod
+     def excerpt(cls, *, check_name: str, log: str) -> FailureLog:
+         """
+-        Cut one whole job log down to pytest's summary, else the runner's error annotations,
+-        else its last lines, without timestamps or colour.
++        Cut one whole job log down to pytest's summary, else the error annotations that say
++        more than an exit code, else the last lines up to where a command failed, without
++        timestamps or colour.
+ 
+         :param check_name: The check the job reported for.
+         :param log: The job log, exactly as the runner recorded it.
+@@ -236,16 +242,17 @@ class FailureLog:
+                 omitted_line_count=cls.omitted_line_count_of(lines=ended),
+             )
+         annotations = [line for line in lines if LogMarker.ERROR_ANNOTATION in line]
+-        if annotations:
++        if any(LogMarker.EXIT_CODE_ANNOTATION not in line for line in annotations):
+             return cls(
+                 check_name=check_name,
+                 lines=annotations[: cls.line_limit],
+                 omitted_line_count=cls.omitted_line_count_of(lines=annotations),
+             )
++        ended = cls._until_marker(lines=lines, marker=LogMarker.EXIT_CODE_ANNOTATION)
+         return cls(
+             check_name=check_name,
+-            lines=lines[-cls.line_limit :],
+-            omitted_line_count=cls.omitted_line_count_of(lines=lines),
++            lines=ended[-cls.line_limit :],
++            omitted_line_count=cls.omitted_line_count_of(lines=ended),
+         )
+ 
+     @classmethod
+diff --git a/packages/reviews/tests/upstream_reviews/test_command_line.py b/packages/reviews/tests/upstream_reviews/test_command_line.py
+index 54c77cd3b..1e6e8f1b2 100644
+--- a/packages/reviews/tests/upstream_reviews/test_command_line.py
++++ b/packages/reviews/tests/upstream_reviews/test_command_line.py
+@@ -1380,6 +1380,37 @@ def test_a_job_that_died_before_pytest_is_excerpted_from_its_error_annotations()
+     assert all(LogMarker.ERROR_ANNOTATION in line for line in excerpt.lines)
+ 
+ 
++def test_a_command_that_failed_outside_pytest_is_excerpted_with_what_it_printed():
++    """
++    The runner's own error line gives only the exit code, so the excerpt also names the
++    files the formatting check refused.
++    """
++    excerpt = FailureLog.excerpt(
++        check_name=str(RecordedCheck.FAILING),
++        log=RecordedJobLog.FAILED_FORMATTING_CHECK.load(),
++    )
++
++    example_directory = (
++        "test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text"
++    )
++    assert [line for line in excerpt.lines if "-->" in line] == [
++        f"  --> {example_directory}/after.py:12:24",
++        f"  --> {example_directory}/before.py:13:11",
++    ]
++
++
++def test_an_excerpt_of_a_failed_command_leaves_out_the_steps_after_it():
++    """
++    The job's cleanup runs after the command failed and says nothing about it.
++    """
++    excerpt = FailureLog.excerpt(
++        check_name=str(RecordedCheck.FAILING),
++        log=RecordedJobLog.FAILED_FORMATTING_CHECK.load(),
++    )
++
++    assert excerpt.lines[-1] == f"{LogMarker.EXIT_CODE_ANNOTATION} 1."
++
++
+ def test_a_log_with_neither_marker_falls_back_to_its_last_lines():
+     """A log with neither marker falls back to its last lines."""
+     log = "\n".join(f"line {number}" for number in range(FailureLog.line_limit + 10))
+diff --git a/test_support/basstler_testing/dataset/upstream-review-responses/failed_formatting_check.log b/test_support/basstler_testing/dataset/upstream-review-responses/failed_formatting_check.log
+new file mode 100644
+index 000000000..27371af23
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/upstream-review-responses/failed_formatting_check.log
+@@ -0,0 +1,39 @@
++2026-12-23T09:14:29.5297439Z ##[group]Run ruff format --check .
++2026-12-23T09:14:29.5297792Z [36;1mruff format --check .[0m
++2026-12-23T09:14:29.5335923Z shell: /usr/bin/bash -e {0}
++2026-12-23T09:14:29.5336197Z env:
++2026-12-23T09:14:29.5336462Z   BASE_COMMIT: 30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
++2026-12-23T09:14:29.5336876Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
++2026-12-23T09:14:29.5337342Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
++2026-12-23T09:14:29.5337815Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
++2026-12-23T09:14:29.5338212Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
++2026-12-23T09:14:29.5338616Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
++2026-12-23T09:14:29.5339015Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
++2026-12-23T09:14:29.5339360Z ##[endgroup]
++2026-12-23T09:14:29.6564422Z unformatted: File would be reformatted
++2026-12-23T09:14:29.6565585Z   --> test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text/after.py:12:24
++2026-12-23T09:14:29.6566488Z    |
++2026-12-23T09:14:29.6566860Z 11 | page_added = root.as_uri() + "/page.html"
++2026-12-23T09:14:29.6567388Z    - interpolated = (root / 'pages').as_uri()
++2026-12-23T09:14:29.6567904Z 12 + interpolated = (root / "pages").as_uri()
++2026-12-23T09:14:29.6568388Z 13 | wrapped = root.as_uri()
++2026-12-23T09:14:29.6568765Z    |
++2026-12-23T09:14:29.6568989Z 
++2026-12-23T09:14:29.6569160Z unformatted: File would be reformatted
++2026-12-23T09:14:29.6570131Z   --> test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text/before.py:13:11
++2026-12-23T09:14:29.6570927Z    |
++2026-12-23T09:14:29.6571339Z 12 | interpolated = f"file://{(root / 'pages').as_posix()}"
++2026-12-23T09:14:29.6571887Z    - wrapped = (
++2026-12-23T09:14:29.6572240Z    -     "file://" + str(root)
++2026-12-23T09:14:29.6572619Z    - )
++2026-12-23T09:14:29.6572943Z 13 + wrapped = "file://" + str(root)
++2026-12-23T09:14:29.6573390Z    |
++2026-12-23T09:14:29.6573567Z 
++2026-12-23T09:14:29.6573841Z 2 files would be reformatted, 1226 files already formatted
++2026-12-23T09:14:29.6597421Z ##[error]Process completed with exit code 1.
++2026-12-23T09:14:29.6759062Z Post job cleanup.
++2026-12-23T09:14:29.7737150Z [command]/usr/bin/git version
++2026-12-23T09:14:29.7787476Z git version 2.56.1
++2026-12-23T09:14:29.7834108Z Temporarily overriding HOME='/home/runner/work/_temp/cc00f2cc-f416-4979-a107-ad9aa94981fd' before making global git config changes
++2026-12-23T09:14:29.7835580Z Adding repository directory to the temporary git global config as a safe directory
++2026-12-23T09:14:29.7840626Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/basstler/basstler
+diff --git a/test_support/basstler_testing/upstream_reviews/replay.py b/test_support/basstler_testing/upstream_reviews/replay.py
+index 0aaac2fdc..849638379 100644
+--- a/test_support/basstler_testing/upstream_reviews/replay.py
++++ b/test_support/basstler_testing/upstream_reviews/replay.py
+@@ -119,6 +119,7 @@ class RecordedJobLog(StrEnum):
+ 
+     FAILED_JOB = "failed_job"
+     FAILED_JOB_WITHOUT_SUMMARY = "failed_job_without_summary"
++    FAILED_FORMATTING_CHECK = "failed_formatting_check"
+ 
+     def load(self) -> str:
+         """:return: The recorded log, exactly as recorded."""
+
+============================== CHANGE 14
+Get a merge verdict for an older branch in a cloud session's shallow clone
+
+**What a user saw.** In a shallow clone, such as a cloud session's checkout,
+`basstler.sh stack merge-probe` ended with "refusing to merge unrelated histories" for a
+branch cut before the clone's history starts. The item brief, which runs the same probe,
+stopped with a traceback and printed nothing. In a clone of the latest 50 commits this
+happened for 13 of the 122 open pull requests, all of which do conflict.
+
+**Cause.** The probe fetched both branches but not the history the shallow clone lacks,
+so git found no commit the two share and refused to merge them.
+
+**Fix.** When the two fetched branches share no commit, the probe fetches them once more
+with their whole history. The clone then keeps that history. Other probes fetch as before.
+
+**Tests.** A new test probes the same two branches in a full and in a shallow clone and
+expects the same answer; it failed before. The tests of the git, stack and plan packages
+pass. In a clone of 50 commits, those 13 pull requests now get the verdict and the number
+of conflicting files a full clone gives, in about 5 seconds each.
+
+Release label: none, this is a bug fix.
+
+diff --git a/packages/git/src/basstler/git/command_options.py b/packages/git/src/basstler/git/command_options.py
+index 1cb6bac0a..dc72fbb58 100644
+--- a/packages/git/src/basstler/git/command_options.py
++++ b/packages/git/src/basstler/git/command_options.py
+@@ -474,6 +474,12 @@ class GitOption(StrEnum):
+     Fails unless the name resolves to exactly one object.
+     """
+ 
++    WHOLE_HISTORY = "--depth=2147483647"
++    """
++    Fetches every commit a shallow clone lacks; git reads this depth as unlimited and,
++    unlike ``--unshallow``, takes it in a complete clone too.
++    """
++
+     WHOLE_WORDS = "--word-regexp"
+     """
+     Matches the pattern only as a whole word.
+diff --git a/packages/stack/src/basstler/stack/merge_probe.py b/packages/stack/src/basstler/stack/merge_probe.py
+index 1b78b90e1..152e3bb89 100644
+--- a/packages/stack/src/basstler/stack/merge_probe.py
++++ b/packages/stack/src/basstler/stack/merge_probe.py
+@@ -142,7 +142,8 @@ class MergeProbe:
+ 
+     def run(self, *, working_directory: Path) -> MergeProbeResult:
+         """
+-        Fetch both branches and merge them.
++        Fetch both branches and merge them. A shallow checkout whose history does not
++        reach a commit both branches share is given the whole history first.
+ 
+         :param working_directory: The checkout to fetch into.
+         :return: The verdict on the commits just fetched.
+@@ -150,17 +151,11 @@ class MergeProbe:
+             merge them for a reason other than a conflict.
+         """
+         git = GitCommandRunner(working_directory=working_directory)
+-        for location, branch, reference in (
+-            (self.base_location, self.base, ProbedReference.BASE),
+-            (self.head_location, self.head, ProbedReference.HEAD),
++        self.fetch_branches(git=git)
++        if not git.share_history(
++            first=ProbedReference.BASE, second=ProbedReference.HEAD
+         ):
+-            git.run(
+-                GitArgument.FETCH,
+-                GitOption.QUIET,
+-                GitOption.NO_WRITE_FETCH_HEAD,
+-                location,
+-                f"+refs/heads/{branch}:{reference}",
+-            )
++            self.fetch_branches(GitOption.WHOLE_HISTORY, git=git)
+         merge = git.attempt(
+             GitArgument.MERGE_TREE,
+             GitOption.WRITE_TREE,
+@@ -185,3 +180,24 @@ class MergeProbe:
+             verdict=MergeVerdict.CLEAN if clean else MergeVerdict.CONFLICTS,
+             conflicting_paths=tuple(sorted({path for path in conflicting if path})),
+         )
++
++    def fetch_branches(self, *options: GitOption, git: GitCommandRunner) -> None:
++        """
++        Fetch both branches to where the probe keeps them.
++
++        :param options: Options for each fetch, beside the ones every probe passes.
++        :param git: The checkout to fetch into.
++        :raises GitCommandFailed: If either branch cannot be fetched.
++        """
++        for location, branch, reference in (
++            (self.base_location, self.base, ProbedReference.BASE),
++            (self.head_location, self.head, ProbedReference.HEAD),
++        ):
++            git.run(
++                GitArgument.FETCH,
++                GitOption.QUIET,
++                GitOption.NO_WRITE_FETCH_HEAD,
++                *options,
++                location,
++                f"+refs/heads/{branch}:{reference}",
++            )
+diff --git a/packages/stack/tests/stack/test_merge_probe.py b/packages/stack/tests/stack/test_merge_probe.py
+index 34526b20d..085802da4 100644
+--- a/packages/stack/tests/stack/test_merge_probe.py
++++ b/packages/stack/tests/stack/test_merge_probe.py
+@@ -7,6 +7,8 @@ from __future__ import annotations
+ 
+ import json
+ import subprocess
++from dataclasses import replace
++from pathlib import Path
+ 
+ import pytest
+ 
+@@ -67,6 +69,27 @@ def conflicting_feature(checkout: ForkCheckout) -> str:
+     return shared_file
+ 
+ 
++def shallow_clone_of(checkout: ForkCheckout, *, parent_directory: Path) -> ForkCheckout:
++    """
++    Clone only the latest commit of the fork's base, as a cloud session's checkout holds
++    only the latest commits of the branch it starts on.
++
++    :param checkout: The checkout whose fork is cloned.
++    :param parent_directory: Where to put the clone.
++    :return: The clone.
++    """
++    project_root = parent_directory / "shallow-clone"
++    checkout.run_git(
++        "clone",
++        "--quiet",
++        "--depth=1",
++        f"--branch={StackBranch.BASE}",
++        checkout.fork_path.as_uri(),
++        project_root.as_posix(),
++    )
++    return replace(checkout, project_root=project_root)
++
++
+ # %% the verdict
+ 
+ 
+@@ -116,6 +139,32 @@ def test_a_conflicting_path_beyond_ascii_is_named_as_it_is(fork_checkout: ForkCh
+     assert json.loads(result.stdout)["conflicting_paths"] == [name]
+ 
+ 
++def test_a_shallow_clone_gives_the_verdict_of_a_full_one(
++    fork_checkout: ForkCheckout, tmp_path: Path
++):
++    """
++    A branch cut from a commit the clone's history no longer reaches is merged like any
++    other.
++    """
++    checkout = fork_checkout
++    checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
++    checkout.commit_on(
++        branch=StackBranch.BASE,
++        name=checkout.own_file(branch=StackBranch.BASE),
++        content="the base's line\n",
++    )
++    shallow = shallow_clone_of(checkout, parent_directory=tmp_path)
++
++    in_full = probe(checkout, base=StackBranch.BASE, head=StackBranch.FEATURE)
++    in_shallow = probe(shallow, base=StackBranch.BASE, head=StackBranch.FEATURE)
++
++    assert json.loads(in_full.stdout)["verdict"] == MergeVerdict.CLEAN
++    assert (in_shallow.returncode, in_shallow.stdout) == (
++        StackExitCode.SUCCESS,
++        in_full.stdout,
++    ), in_shallow.stderr
++
++
+ def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):
+     """
+     The probe reports the commits it merged.
+
+============================== CHANGE 17
+Stop calling a pull request failing for a cancelled run that a later run replaced
+
+**What a user saw.** When two runs of one workflow start on the same commit, the first is
+cancelled for the second. A pull request then read as failing although every check of the
+second run passed: on the plan site, in the recommender, in an item's brief and in the
+upstream review report. Stack maintenance holds back an approved branch with a failed
+check. Three open pull requests show it today, #303, #306 and #583; GitHub reports all
+three as clean.
+
+**Cause.** GitHub keeps listing the check runs of the cancelled run beside those of the
+second one, and both REST readers of a commit's checks counted all of them.
+
+**Fix.** The new `CommitCheckRuns` leaves out a check suite that had checks cancelled when
+one later suite on the commit runs all of those checks again. Both readers use it. A
+matrix cancelled before it was expanded is listed under its expression, which no later run
+names, so it is not looked for. A suite that failed with nothing cancelled still counts,
+because two workflows may use the same check names. The GraphQL read, used outside cloud
+sessions, is unchanged: it could not be tried here.
+
+**Tests.** One test for each reader on a shortened copy of #583's check runs; both failed
+before the fix. More tests cover the matrix, and the checks that must keep counting. The
+tests of the github, reviews and stack packages pass. On the head commits of 439 pull
+requests the rule left out 10 suites, each one replaced by a later run of the same
+workflow. Read live, #303, #306 and #583 now pass, and #584, whose second run was
+cancelled too, still fails.
+
+Release label: none, this is a bug fix.
+
+diff --git a/packages/github/src/basstler/github/repository_access.py b/packages/github/src/basstler/github/repository_access.py
+index ef4216e8a..6b803b719 100644
+--- a/packages/github/src/basstler/github/repository_access.py
++++ b/packages/github/src/basstler/github/repository_access.py
+@@ -32,7 +32,7 @@ from basstler.github.pull_request_record import (
+ )
+ from basstler.github.repository import HasRepository, Repository
+ from basstler.github.rest_models import (
+-    RestCheckRunPage,
++    CommitCheckRuns,
+     RestCombinedStatusPage,
+ )
+ from basstler.github.states import CombinedCheckState, RestPullRequestState
+@@ -382,9 +382,8 @@ class GitHubRepository(
+         )
+ 
+     def check_state(self, *, commit: str) -> CombinedCheckState:
+-        runs = [
+-            run
+-            for page in self.client.get_pages(
++        runs = CommitCheckRuns.from_pages(
++            pages=self.client.get_pages(
+                 path=self._listing(
+                     path=self._commit_report(
+                         commit=commit, report=CommitReport.CHECK_RUNS
+@@ -392,8 +391,7 @@ class GitHubRepository(
+                     filters={},
+                 )
+             )
+-            for run in RestCheckRunPage.from_json(data=page).check_runs
+-        ]
++        ).current
+         statuses = [
+             status
+             for page in self.client.get_pages(
+diff --git a/packages/github/src/basstler/github/rest_models.py b/packages/github/src/basstler/github/rest_models.py
+index d24bcf3ab..475a576f5 100644
+--- a/packages/github/src/basstler/github/rest_models.py
++++ b/packages/github/src/basstler/github/rest_models.py
+@@ -11,7 +11,7 @@ from enum import StrEnum
+ from pathlib import Path
+ from typing import Annotated, Any
+ 
+-from pydantic import ConfigDict, Field
++from pydantic import AliasPath, ConfigDict, Field
+ 
+ from basstler.github.pull_request_models import (
+     CheckResult,
+@@ -25,6 +25,7 @@ from basstler.github.review_models import (
+     ThreadComment,
+ )
+ from basstler.github.states import (
++    CheckOutcome,
+     ConclusionOutcome,
+     PullRequestState,
+     RestPullRequestState,
+@@ -314,6 +315,12 @@ class RestReviewThread(RestResponse, ValidatedJSONModel):
+         )
+ 
+ 
++ACTIONS_EXPRESSION_OPENING = "${{"
++"""
++What opens an expression in a GitHub Actions workflow.
++"""
++
++
+ class RestCheckRun(CheckResult):
+     """
+     A check run, as the REST check-runs listing returns it.
+@@ -329,6 +336,22 @@ class RestCheckRun(CheckResult):
+     The run's page, empty when it has none.
+     """
+ 
++    check_suite_identifier: Annotated[
++        int | None, Field(validation_alias=AliasPath("check_suite", "id"))
++    ] = None
++    """
++    The number of the check suite holding the run, which holds the checks of one
++    workflow run; a later suite has a higher one. ``None`` when GitHub names none.
++    """
++
++    @property
++    def names_unexpanded_matrix(self) -> bool:
++        """
++        Whether its name still holds the expression of a matrix that was cancelled or
++        skipped before GitHub expanded it.
++        """
++        return ACTIONS_EXPRESSION_OPENING in self.name
++
+ 
+ class AnnotationLevel(StrEnum):
+     """
+@@ -406,6 +429,67 @@ class RestCheckRunPage(RestResponse, ValidatedJSONModel):
+     """
+ 
+ 
++@dataclass(frozen=True, kw_only=True)
++class CommitCheckRuns:
++    """
++    Every check run reported against one commit.
++    """
++
++    runs: tuple[RestCheckRun, ...]
++    """
++    The check runs, in the order GitHub lists them.
++    """
++
++    @classmethod
++    def from_pages(cls, *, pages: list[Any]) -> CommitCheckRuns:
++        """
++        :param pages: Every page of the commit's check-runs listing.
++        :return: The check runs on them.
++        """
++        return cls(
++            runs=tuple(
++                run
++                for page in pages
++                for run in RestCheckRunPage.from_json(data=page).check_runs
++            )
++        )
++
++    @property
++    def current(self) -> list[RestCheckRun]:
++        """
++        The check runs without those of a check suite cancelled for a later one.
++        """
++        suites = {run.check_suite_identifier for run in self.runs} - {None}
++        replaced = {
++            suite for suite in suites if self._is_replaced(check_suite_identifier=suite)
++        }
++        return [run for run in self.runs if run.check_suite_identifier not in replaced]
++
++    def _is_replaced(self, *, check_suite_identifier: int) -> bool:
++        """
++        :param check_suite_identifier: One of the commit's check suites.
++        :return: Whether checks of it were cancelled and one later suite runs all of
++            those again.
++        """
++        cancelled = {
++            run.name
++            for run in self.runs
++            if run.check_suite_identifier == check_suite_identifier
++            and run.outcome is CheckOutcome.CANCELLED
++            and not run.names_unexpanded_matrix
++        }
++        if not cancelled:
++            return False
++        later_names: dict[int, set[str]] = {}
++        for run in self.runs:
++            if (
++                run.check_suite_identifier is not None
++                and run.check_suite_identifier > check_suite_identifier
++            ):
++                later_names.setdefault(run.check_suite_identifier, set()).add(run.name)
++        return any(cancelled <= names for names in later_names.values())
++
++
+ class RestCombinedStatusPage(RestResponse, ValidatedJSONModel):
+     """
+     One page of the statuses posted against a commit.
+diff --git a/packages/github/tests/github/test_commit_check_runs.py b/packages/github/tests/github/test_commit_check_runs.py
+new file mode 100644
+index 000000000..47d83d1a6
+--- /dev/null
++++ b/packages/github/tests/github/test_commit_check_runs.py
+@@ -0,0 +1,132 @@
++"""
++Tests for basstler.github.rest_models.CommitCheckRuns: which check runs of a commit
++still count once a later run replaced a cancelled one.
++"""
++
++from __future__ import annotations
++
++import pytest
++
++from basstler.github.rest_models import CommitCheckRuns, RestCheckRun
++from basstler.github.states import CheckOutcome
++
++# %% the check runs of one commit
++
++EARLIER_SUITE = 101
++"""
++The check suite of the run that started first.
++"""
++
++LATER_SUITE = 102
++"""
++The check suite of a run that started after it.
++"""
++
++
++def check_run(
++    *, name: str, outcome: CheckOutcome, suite: int | None = EARLIER_SUITE
++) -> RestCheckRun:
++    """
++    :param name: What the check calls itself.
++    :param outcome: Where it stands.
++    :param suite: The check suite holding it.
++    :return: The check run.
++    """
++    return RestCheckRun(
++        name=name, outcome=outcome, target_url="", check_suite_identifier=suite
++    )
++
++
++# %% a suite a later one replaced
++
++
++@pytest.mark.parametrize("later_outcome", list(CheckOutcome))
++def test_only_the_later_suite_counts_whatever_became_of_it(
++    later_outcome: CheckOutcome,
++):
++    """
++    A replaced suite says nothing, neither its cancelled check nor the one that failed
++    for it; the later suite's checks stay, passed or not.
++    """
++    later = check_run(name="lint", outcome=later_outcome, suite=LATER_SUITE)
++    runs = CommitCheckRuns(
++        runs=(
++            later,
++            check_run(name="lint", outcome=CheckOutcome.CANCELLED),
++            check_run(name="all passed", outcome=CheckOutcome.FAILURE),
++        )
++    )
++
++    assert runs.current == [later]
++
++
++def test_a_cancelled_matrix_is_replaced_by_the_jobs_it_expands_to():
++    """
++    A matrix cancelled before it was expanded is listed under its expression, which the
++    later run never names.
++    """
++    later = (
++        check_run(name="lint", outcome=CheckOutcome.SUCCESS, suite=LATER_SUITE),
++        check_run(name="test on 3.13", outcome=CheckOutcome.SUCCESS, suite=LATER_SUITE),
++    )
++    runs = CommitCheckRuns(
++        runs=(
++            *later,
++            check_run(name="lint", outcome=CheckOutcome.CANCELLED),
++            check_run(
++                name="test on ${{ matrix.python }}", outcome=CheckOutcome.CANCELLED
++            ),
++        )
++    )
++
++    assert runs.current == list(later)
++
++
++# %% checks that keep counting
++
++
++@pytest.mark.parametrize(
++    "runs",
++    [
++        pytest.param(
++            (check_run(name="lint", outcome=CheckOutcome.CANCELLED),),
++            id="cancelled-and-never-run-again",
++        ),
++        pytest.param(
++            (
++                check_run(
++                    name="lint", outcome=CheckOutcome.CANCELLED, suite=LATER_SUITE
++                ),
++                check_run(name="lint", outcome=CheckOutcome.SUCCESS),
++            ),
++            id="cancelled-after-the-run-that-passed",
++        ),
++        pytest.param(
++            (
++                check_run(name="docs", outcome=CheckOutcome.SUCCESS, suite=LATER_SUITE),
++                check_run(name="lint", outcome=CheckOutcome.CANCELLED),
++                check_run(name="docs", outcome=CheckOutcome.CANCELLED),
++            ),
++            id="later-suite-runs-only-one-of-the-cancelled-checks",
++        ),
++        pytest.param(
++            (
++                check_run(name="test", outcome=CheckOutcome.SUCCESS, suite=LATER_SUITE),
++                check_run(name="test", outcome=CheckOutcome.FAILURE),
++            ),
++            id="failed-without-being-cancelled",
++        ),
++        pytest.param(
++            (
++                check_run(name="lint", outcome=CheckOutcome.SUCCESS, suite=LATER_SUITE),
++                check_run(name="lint", outcome=CheckOutcome.CANCELLED, suite=None),
++            ),
++            id="in-no-suite",
++        ),
++    ],
++)
++def test_checks_no_later_suite_replaced_all_count(runs: tuple[RestCheckRun, ...]):
++    """
++    A check is left out only when its suite was cancelled and run again as a whole.
++    """
++    assert CommitCheckRuns(runs=runs).current == list(runs)
+diff --git a/packages/github/tests/github/test_pull_request_source.py b/packages/github/tests/github/test_pull_request_source.py
+index 9969e75f0..6b3ea68af 100644
+--- a/packages/github/tests/github/test_pull_request_source.py
++++ b/packages/github/tests/github/test_pull_request_source.py
+@@ -192,6 +192,39 @@ def test_github_source_reads_the_checks_of_an_open_pull_request():
+     )
+ 
+ 
++def test_github_source_passes_checks_whose_cancelled_run_a_later_run_replaced():
++    """
++    A workflow run cancelled for a later run on the same commit fails nothing once every
++    check of the later run passed.
++    """
++    source = GitHubPullRequestSource(
++        client=RecordedGitHubClient(
++            responses=details_of(OPEN_PULL_REQUEST.repository),
++            pages={
++                listing_path(OPEN_PULL_REQUEST.repository): [
++                    [api_pull_request_at_head(RestPullRequestState.OPEN)]
++                ],
++                commit_report_path(CommitReport.CHECK_RUNS): [
++                    json.loads(
++                        TextFile(
++                            path=RecordedCommitChecks.CHECK_RUNS_CANCELLED_THEN_PASSED.value
++                        ).read()
++                    )
++                ],
++                commit_report_path(CommitReport.STATUS): [
++                    json.loads(
++                        TextFile(path=RecordedCommitChecks.NO_STATUSES.value).read()
++                    )
++                ],
++            },
++        )
++    )
++    assert (
++        source.pull_request(reference=OPEN_PULL_REQUEST).check_state
++        is CombinedCheckState.SUCCESS
++    )
++
++
+ def test_github_source_leaves_the_checks_of_a_closed_pull_request_unread():
+     """
+     Github source leaves the checks of a closed pull request unread.
+diff --git a/packages/reviews/src/basstler/upstream_reviews/readers.py b/packages/reviews/src/basstler/upstream_reviews/readers.py
+index 00deed1a3..e74ebff2b 100644
+--- a/packages/reviews/src/basstler/upstream_reviews/readers.py
++++ b/packages/reviews/src/basstler/upstream_reviews/readers.py
+@@ -24,7 +24,7 @@ from basstler.github.pull_request_models import (
+ from basstler.github.query_documents import GraphQLDocument, QueryVariable
+ from basstler.github.repository import HasRepository, PullRequestReference, Repository
+ from basstler.github.rest_models import (
+-    RestCheckRunPage,
++    CommitCheckRuns,
+     RestCombinedStatusPage,
+     RestPullRequestSummary,
+     RestReview,
+@@ -389,13 +389,12 @@ class RestPullRequestReader(PullRequestSource):
+         Read the check runs and the commit statuses, which REST reports apart.
+ 
+         :param sha: The head commit.
+-        :return: The checks, or ``None`` when nothing has reported.
++        :return: The checks, without those of a cancelled run a later one replaced, or
++            ``None`` when nothing has reported.
+         """
+-        runs = [
+-            run
+-            for page in self.client.get_pages(path=self.route.check_runs(sha=sha))
+-            for run in RestCheckRunPage.from_json(data=page).check_runs
+-        ]
++        runs = CommitCheckRuns.from_pages(
++            pages=self.client.get_pages(path=self.route.check_runs(sha=sha))
++        ).current
+         statuses = [
+             status
+             for page in self.client.get_pages(path=self.route.commit_status(sha=sha))
+diff --git a/packages/reviews/tests/upstream_reviews/test_rest.py b/packages/reviews/tests/upstream_reviews/test_rest.py
+index a53c21115..4299f5309 100644
+--- a/packages/reviews/tests/upstream_reviews/test_rest.py
++++ b/packages/reviews/tests/upstream_reviews/test_rest.py
+@@ -5,6 +5,8 @@ held to the same report as the GraphQL reader for the same recorded pull request
+ 
+ from __future__ import annotations
+ 
++import json
++
+ import pytest
+ 
+ from basstler.github.pull_request_models import UpstreamPullRequestSnapshot
+@@ -25,7 +27,10 @@ from basstler.upstream_reviews.readers import (
+ from basstler.upstream_reviews.report import (
+     UpstreamPullRequestReport,
+ )
++from basstler.text_file import TextFile
++from basstler_testing.constants.paths import RecordedCommitChecks
+ from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
++    HEAD_SHA,
+     NUMBER,
+     ROUTE,
+     UPSTREAM,
+@@ -203,6 +208,29 @@ def test_check_runs_and_commit_statuses_are_read_together_in_order():
+     ]
+ 
+ 
++def test_checks_of_a_cancelled_run_a_later_run_replaced_hold_nothing_back():
++    """
++    A workflow run cancelled for a later run on the same commit leaves nothing to act on
++    once every check of the later run passed.
++    """
++    responses = {
++        **pull_request_responses(status=RecordedRestResponse.STATUS_NONE),
++        ROUTE.check_runs(sha=HEAD_SHA): [
++            json.loads(
++                TextFile(
++                    path=RecordedCommitChecks.CHECK_RUNS_CANCELLED_THEN_PASSED.value
++                ).read()
++            )
++        ],
++    }
++
++    checks = (
++        make_reader(responses).read_current_state(pull_request_number=NUMBER).checks
++    )
++
++    assert [(result.name, result.outcome) for result in checks.holding_back] == []
++
++
+ def test_a_head_commit_nothing_reported_against_has_no_checks():
+     """
+     A head commit nothing reported against has no checks.
+diff --git a/test_support/basstler_testing/constants/paths.py b/test_support/basstler_testing/constants/paths.py
+index 6d874c1bd..6ca3e4b80 100644
+--- a/test_support/basstler_testing/constants/paths.py
++++ b/test_support/basstler_testing/constants/paths.py
+@@ -909,6 +909,14 @@ class RecordedCommitChecks(PathEnumeration):
+     Three finished check runs, ending in success, skipped and neutral.
+     """
+ 
++    CHECK_RUNS_CANCELLED_THEN_PASSED = (
++        DIRECTORY / "check-runs-cancelled-then-passed.json"
++    )
++    """
++    Two runs of one workflow on the same commit, three check runs each: the earlier was
++    cancelled, which failed its ``Tests passed``, and every check of the later passed.
++    """
++
+     NO_CHECK_RUNS = DIRECTORY / "check-runs-none.json"
+     """
+     A listing with no check runs in it.
+diff --git a/test_support/basstler_testing/dataset/commit-checks/check-runs-cancelled-then-passed.json b/test_support/basstler_testing/dataset/commit-checks/check-runs-cancelled-then-passed.json
+new file mode 100644
+index 000000000..dec68df7b
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/commit-checks/check-runs-cancelled-then-passed.json
+@@ -0,0 +1,11 @@
++{
++  "total_count": 6,
++  "check_runs": [
++    {"id": 158589091086, "name": "Tests passed", "status": "completed", "conclusion": "success", "started_at": "2026-12-23T12:40:14Z", "check_suite": {"id": 138685818723}, "details_url": "https://github.com/owner/notes/actions/runs/51329398519/job/158589091086"},
++    {"id": 158572989254, "name": "ruff", "status": "completed", "conclusion": "success", "started_at": "2026-12-23T12:15:18Z", "check_suite": {"id": 138685818723}, "details_url": "https://github.com/owner/notes/actions/runs/51329398519/job/158572989254"},
++    {"id": 158572988793, "name": "Actions usage", "status": "completed", "conclusion": "success", "started_at": "2026-12-23T12:17:45Z", "check_suite": {"id": 138685818723}, "details_url": "https://github.com/owner/notes/actions/runs/51329398519/job/158572988793"},
++    {"id": 158572438290, "name": "Tests passed", "status": "completed", "conclusion": "failure", "started_at": "2026-12-23T12:14:15Z", "check_suite": {"id": 138685808914}, "details_url": "https://github.com/owner/notes/actions/runs/51329395066/job/158572438290"},
++    {"id": 158572422358, "name": "ruff", "status": "completed", "conclusion": "cancelled", "started_at": "2026-12-23T12:13:28Z", "check_suite": {"id": 138685808914}, "details_url": "https://github.com/owner/notes/actions/runs/51329395066/job/158572422358"},
++    {"id": 158572422030, "name": "Actions usage", "status": "completed", "conclusion": "cancelled", "started_at": "2026-12-23T12:13:27Z", "check_suite": {"id": 138685808914}, "details_url": "https://github.com/owner/notes/actions/runs/51329395066/job/158572422030"}
++  ]
++}
+
+============================== CHANGE 20
+Move a plan item, with everything that names it, into another plan with one command
+
+**What a user saw.** An item with a branch that another plan's item depends on
+could not be moved into another plan. The plan schema says to save it in the new
+plan first, but that save is refused because two items then name one branch.
+Taking it out of the old plan first is refused too, because the other plan still
+names it. An item without a branch took a save of each plan, with every
+reference changed by hand.
+
+**Cause.** A save writes one plan, and each save is checked on its own. A move
+changes two or more plans, and the plans in between break one of the two rules.
+
+**Fix.** `basstler.sh plan.item_bootstrap move --plan <plan> --item <item>
+--to-plan <plan> --track <track>` moves the item as it is, changes every
+`depends_on` in every plan that names it, and pushes all of it in one commit.
+Each changed plan is held to the rules and size limits of a normal save, and a
+refused move pushes nothing. The plan schema and the refusal of a removed item
+now name the command. Like other direct writes to the notes branch, it does not
+start the plan site's build; the plan schema gives the command that does.
+
+The same mistake was in the save: an item written at another indentation than
+the plan it was merged into broke the plan's YAML. Both now indent the item as
+the plan it joins does.
+
+**Tests.** The two tests of the move failed before the change, as did the test
+of a save whose items are indented differently. Further tests cover a third
+plan's references, the item's own dependencies, a plan left empty and the
+refused moves. The tests of the plan and basstler packages pass. So do those of
+the notes package, but for one that fails in a cloud session and passes once
+`CLAUDE_CODE_REMOTE` is unset. On a local copy of this repository's plans, 49 of
+50 sampled moves kept every field of the item but its track and `depends_on`,
+which a move may change; the other was refused because the plan it would join was
+full.
+
+Release label: `release:minor`
+
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_move.py b/packages/basstler/tests/plan/item_bootstrap/test_move.py
+new file mode 100644
+index 000000000..2c390a85a
+--- /dev/null
++++ b/packages/basstler/tests/plan/item_bootstrap/test_move.py
+@@ -0,0 +1,164 @@
++"""
++Tests for moving an item from one plan into another.
++"""
++
++from __future__ import annotations
++
++import subprocess
++from pathlib import Path
++
++from basstler.exit_codes import ManifestToolsExitCode
++from basstler.plan.dependencies import ItemReference
++from basstler.plan.handover import PlanHandover
++from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
++from basstler.plan.model import ManifestKey, PlanDocument, PlanItem, PlanManifest
++
++from basstler_testing.plan.handover import HandedOverPlan, plan_named
++from basstler_testing.scratch_repository import ScratchRepository
++from basstler_testing.script_runner import PythonModuleRunner
++from .bootstrap_scenario import BOOTSTRAP_MODULE
++
++MOVED_ITEM = "base-layer"
++"""
++The underway item of :attr:`HandedOverPlan.UPSTREAM`, on a branch of its own, which an
++item of each plan depends on.
++"""
++
++DEPENDENT_LEFT_BEHIND = "top-layer"
++"""
++The item of :attr:`HandedOverPlan.UPSTREAM` depending on :data:`MOVED_ITEM`.
++"""
++
++DEPENDENT_JOINED = "uses-base"
++"""
++The item of :attr:`HandedOverPlan.DOWNSTREAM` depending on :data:`MOVED_ITEM`.
++"""
++
++# %% moving the item
++
++
++def move_downstream(
++    repository: ScratchRepository, *, moved: PlanItem, track: str | None = None
++) -> subprocess.CompletedProcess[str]:
++    """
++    Move an item of :attr:`HandedOverPlan.UPSTREAM` into
++    :attr:`HandedOverPlan.DOWNSTREAM`, whose track has the same id.
++
++    :param repository: A clone whose notes branch holds both plans.
++    :param moved: The item to move.
++    :param track: The track to put it on, the one it is on if ``None``.
++    :return: The finished command.
++    """
++    return PythonModuleRunner(
++        project_root=repository.project_root, module_name=BOOTSTRAP_MODULE
++    ).run(
++        "move",
++        "--plan",
++        HandedOverPlan.UPSTREAM.value,
++        "--item",
++        moved.identifier,
++        "--to-plan",
++        HandedOverPlan.DOWNSTREAM.value,
++        "--track",
++        track or moved.content[ManifestKey.TRACK.key],
++    )
++
++
++def published_items_by_plan(
++    repository: ScratchRepository, *, checkout_directory: Path
++) -> dict[HandedOverPlan, dict[str, PlanItem]]:
++    """
++    :param repository: A clone whose notes branch holds both plans.
++    :param checkout_directory: Where to check its notes branch out.
++    :return: Each plan's items as the branch holds them, by their ids.
++    """
++    checkout = repository.clone_notes_branch(destination=checkout_directory)
++    return {
++        plan: {
++            item.identifier: item
++            for item in PlanManifest.from_file(
++                path=checkout
++                / PlanDocument.MANIFEST.path_within_notes_branch(plan_identifier=plan)
++            ).items
++        }
++        for plan in HandedOverPlan
++    }
++
++
++def test_an_underway_item_moves_into_another_plan_as_it_is(
++    exporting_repository: ScratchRepository,
++    dataset_handover: PlanHandover,
++    tmp_path: Path,
++):
++    """
++    The item leaves its plan and is in the other one with its branch, pull request and
++    everything else recorded on it.
++    """
++    moved = plan_named(dataset_handover, HandedOverPlan.UPSTREAM).manifest.item_named(
++        identifier=MOVED_ITEM
++    )
++
++    result = move_downstream(exporting_repository, moved=moved)
++
++    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
++    published = published_items_by_plan(
++        exporting_repository, checkout_directory=tmp_path / "published"
++    )
++    assert set(published[HandedOverPlan.UPSTREAM]) == {DEPENDENT_LEFT_BEHIND}
++    assert published[HandedOverPlan.DOWNSTREAM][MOVED_ITEM].content == moved.content
++
++
++def test_the_items_depending_on_a_moved_item_name_it_in_its_new_plan(
++    exporting_repository: ScratchRepository,
++    dataset_handover: PlanHandover,
++    tmp_path: Path,
++):
++    """
++    An item left behind names the moved one with its new plan, and an item of that plan
++    by its bare id.
++    """
++    moved = plan_named(dataset_handover, HandedOverPlan.UPSTREAM).manifest.item_named(
++        identifier=MOVED_ITEM
++    )
++
++    result = move_downstream(exporting_repository, moved=moved)
++
++    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
++    published = published_items_by_plan(
++        exporting_repository, checkout_directory=tmp_path / "published"
++    )
++    left_behind = published[HandedOverPlan.UPSTREAM][DEPENDENT_LEFT_BEHIND]
++    joined = published[HandedOverPlan.DOWNSTREAM][DEPENDENT_JOINED]
++    assert left_behind.content[ManifestKey.DEPENDS_ON.key] == [
++        ItemReference(
++            item_identifier=MOVED_ITEM, plan_id=HandedOverPlan.DOWNSTREAM.value
++        ).text
++    ]
++    assert joined.content[ManifestKey.DEPENDS_ON.key] == [MOVED_ITEM]
++
++
++def test_a_refused_move_leaves_every_plan_as_it_was(
++    exporting_repository: ScratchRepository,
++    dataset_handover: PlanHandover,
++    tmp_path: Path,
++):
++    """
++    A move that breaks a rule of a save ends with that rule's status and pushes nothing.
++    """
++    upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM).manifest
++    downstream = plan_named(dataset_handover, HandedOverPlan.DOWNSTREAM).manifest
++
++    result = move_downstream(
++        exporting_repository,
++        moved=upstream.item_named(identifier=MOVED_ITEM),
++        track="no-such-track",
++    )
++
++    assert result.returncode == ManifestToolsExitCode.INVALID_MANIFEST, result.stderr
++    published = published_items_by_plan(
++        exporting_repository, checkout_directory=tmp_path / "published"
++    )
++    assert published == {
++        HandedOverPlan.UPSTREAM: {item.identifier: item for item in upstream.items},
++        HandedOverPlan.DOWNSTREAM: {item.identifier: item for item in downstream.items},
++    }
+diff --git a/packages/notes/src/basstler/personal_notes/branch.py b/packages/notes/src/basstler/personal_notes/branch.py
+index 93eb178da..c62c8c35f 100644
+--- a/packages/notes/src/basstler/personal_notes/branch.py
++++ b/packages/notes/src/basstler/personal_notes/branch.py
+@@ -7,6 +7,7 @@ session works in is never switched or touched.
+ 
+ from __future__ import annotations
+ 
++import os
+ import tempfile
+ from abc import ABC, abstractmethod
+ from collections.abc import Mapping
+@@ -100,6 +101,21 @@ class PersonalNotesBranch:
+     The clone that fetches the branch.
+     """
+ 
++    @classmethod
++    def from_project_root(cls, *, project_root: Path) -> PersonalNotesBranch:
++        """
++        :param project_root: The clone whose settings say where the notes are.
++        :return: The branch as that clone reaches it, giving up on a remote that hangs.
++        """
++        return cls(
++            location=PersonalNotesLocation.resolve(
++                project_root=project_root, environment=os.environ
++            ),
++            git=GitCommandRunner.build_with_network_timeout(
++                working_directory=project_root
++            ),
++        )
++
+     def candidate_remotes(self) -> list[str]:
+         """
+         :return: The configured remote, then the current branch's upstream remote when
+diff --git a/packages/plan/src/basstler/plan/exceptions.py b/packages/plan/src/basstler/plan/exceptions.py
+index cec07c3a4..06814e44a 100644
+--- a/packages/plan/src/basstler/plan/exceptions.py
++++ b/packages/plan/src/basstler/plan/exceptions.py
+@@ -451,8 +451,9 @@ class RemovedItemStillNamed(ValidationProblem):
+         item.
+         """
+         return (
+-            "point each of them at the item's new <plan-id>/<item-id>, or drop it "
+-            "there, and save them before removing it; mark a finished item done instead"
++            "move it into another plan with basstler.plan.item_bootstrap's move, or "
++            "drop it from each of them and save them before removing it; mark a "
++            "finished item done instead"
+         )
+ 
+ 
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/__main__.py b/packages/plan/src/basstler/plan/item_bootstrap/__main__.py
+index 677baa90a..4a2e7fed5 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/__main__.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/__main__.py
+@@ -9,9 +9,9 @@ import os
+ import sys
+ from pathlib import Path
+ 
++from basstler.exit_codes import CommandFailure
+ from basstler.locations import ClaudeCodeVariable
+ from basstler.plan.item_bootstrap.commands import BootstrapCommand
+-from basstler.plan.item_bootstrap.exceptions import BootstrapError
+ from basstler.standard_streams import StandardStreamHandler
+ 
+ # %% command line
+@@ -41,7 +41,7 @@ def main() -> int:
+     )
+     try:
+         report = command.run(arguments=arguments, project_root=project_root)
+-    except BootstrapError as error:
++    except CommandFailure as error:
+         logger.error(f"{error.exit_code.name_for_a_caller}: {error}")
+         return int(error.exit_code)
+ 
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/commands.py b/packages/plan/src/basstler/plan/item_bootstrap/commands.py
+index b575724ca..c50bbbd8d 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/commands.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/commands.py
+@@ -12,9 +12,12 @@ from typing import Any
+ 
+ from basstler.class_property import classproperty
+ from basstler.command_line import Command
++from basstler.git.commands import GitCommandRunner
++from basstler.github.pull_request_source import GitHubPullRequestSource
+ from basstler.plan.difficulty import ItemDifficulty
+ from basstler.plan.item_bootstrap.blockers import BranchReport, OwnedBlocker
+ from basstler.plan.item_bootstrap.check import ItemCheckRequest, StalenessReport
++from basstler.plan.item_bootstrap.move import ItemMove
+ from basstler.plan.item_bootstrap.opening import WorkOpener, WorkOpenRequest
+ from basstler.plan.item_bootstrap.record import ItemRecordRequest
+ from basstler.plan.item_bootstrap.report import BootstrapReport, OperationReport
+@@ -276,6 +279,46 @@ class UpdateCommand(BootstrapCommand):
+         ).update(project_root=project_root)
+ 
+ 
++@dataclass(frozen=True, kw_only=True)
++class MoveCommand(BootstrapCommand):
++    """
++    Moves an item into another plan, with every reference to it.
++    """
++
++    @classproperty
++    def description(cls) -> str:
++        return "Move an item into another plan, with every reference to it"
++
++    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
++        """
++        :meth:`Command.declare_arguments`: the item, the plan it leaves, and the plan
++        and track it joins.
++        """
++        parser.add_argument("--plan", required=True)
++        parser.add_argument("--item", required=True)
++        parser.add_argument("--to-plan", required=True)
++        parser.add_argument(
++            "--track", required=True, help="A track of the plan the item joins"
++        )
++
++    def run(
++        self, *, arguments: argparse.Namespace, project_root: Path
++    ) -> BootstrapReport:
++        return ItemMove(
++            plan_identifier=arguments.plan,
++            item_identifier=arguments.item,
++            destination_plan_identifier=arguments.to_plan,
++            track=arguments.track,
++            origin_url=GitCommandRunner(
++                working_directory=project_root
++            ).configured_remote_url(remote="origin")
++            or "",
++            pull_request_source=GitHubPullRequestSource.from_environment(
++                reads_check_states=False
++            ),
++        ).push(project_root=project_root)
++
++
+ @dataclass(frozen=True, kw_only=True)
+ class CheckCommand(BootstrapCommand):
+     """
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py b/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py
+index 67fb4c030..328d4bb1d 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py
+@@ -316,6 +316,24 @@ class ManifestText:
+             field_indent=" " * field_width,
+         )
+ 
++    def item_block_lines(
++        self, *, block: tuple[int, int], indentation: ItemIndentation
++    ) -> list[str]:
++        """
++        :param block: The half-open line range of an item block.
++        :param indentation: How the manifest the lines are for indents its items.
++        :return: The block's lines, its marker as deep as that manifest's.
++        """
++        start, end = block
++        former_indent = " " * self.indentation_width(line=self.lines[start])
++        indent = " " * self.indentation_width(line=indentation.marker)
++        return [
++            indent + line.removeprefix(former_indent)
++            if line.strip() and line.startswith(former_indent)
++            else line
++            for line in self.lines[start:end]
++        ]
++
+     def without_marker(self, *, line_number: int) -> str:
+         """
+         :param line_number: The line that opens an item.
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/move.py b/packages/plan/src/basstler/plan/item_bootstrap/move.py
+new file mode 100644
+index 000000000..77441d1f2
+--- /dev/null
++++ b/packages/plan/src/basstler/plan/item_bootstrap/move.py
+@@ -0,0 +1,232 @@
++"""
++Moving an item from one plan into another.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass, replace
++from pathlib import Path
++
++from basstler.github.pull_request_source import PullRequestSource
++from basstler.locations import ProjectLocation
++from basstler.personal_notes.branch import (
++    NotesBranchWriter,
++    NotesEdit,
++    PersonalNotesBranch,
++)
++from basstler.plan.dependencies import DependencyReference, ItemReference
++from basstler.plan.exceptions import DuplicateItemId, PlanValidationError
++from basstler.plan.item_bootstrap.exceptions import UnknownItemError, UnknownPlanError
++from basstler.plan.item_bootstrap.manifest_text import ManifestText
++from basstler.plan.item_bootstrap.report import BootstrapReport
++from basstler.plan.merge import ItemPart, PlanVersion
++from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
++from basstler.plan.save_staging import PlanSave
++
++# %% moving an item
++
++
++@dataclass(frozen=True, kw_only=True)
++class ItemMove(NotesEdit):
++    """
++    Moves one item into another plan as it is, with every reference to it, in one commit
++    of the notes branch.
++    """
++
++    plan_identifier: str
++    """
++    The plan the item leaves.
++    """
++
++    item_identifier: str
++    """
++    The item, whose id stays the same.
++    """
++
++    destination_plan_identifier: str
++    """
++    The plan the item joins.
++    """
++
++    track: str
++    """
++    The track of the joined plan the item is on.
++    """
++
++    origin_url: str
++    """
++    The URL of the moving checkout's ``origin``; a changed plan for another repository
++    is refused.
++    """
++
++    pull_request_source: PullRequestSource
++    """
++    Where the changed plans' pull requests are read from, as in every save of a plan.
++    """
++
++    def push(self, *, project_root: Path, push_attempts: int = 5) -> BootstrapReport:
++        """
++        Make the move on the latest notes branch and push it.
++
++        :param project_root: The clone whose settings say where the notes are.
++        :param push_attempts: How many pushes to make before giving up on a branch that
++            keeps moving.
++        :raises CommandFailure: If the move is refused; nothing is pushed.
++        :raises NotesPushRejectedError: If every push was rejected.
++        :return: The item in the plan it joined.
++        """
++        NotesBranchWriter(
++            branch=PersonalNotesBranch.from_project_root(project_root=project_root),
++            push_attempts=push_attempts,
++        ).write(
++            edit=self,
++            message=f"Move plan item {self.item_identifier} from {self.plan_identifier} "
++            f"to {self.destination_plan_identifier}",
++        )
++        return BootstrapReport(
++            plan_identifier=self.destination_plan_identifier,
++            item_identifier=self.item_identifier,
++        )
++
++    def apply(self, *, root: Path) -> None:
++        """
++        :meth:`NotesEdit.apply`, holding every changed plan to the rules of a save.
++
++        :raises UnknownPlanError: If there is no such plan to leave or to join.
++        :raises UnknownItemError: If the plan to leave has no such item.
++        :raises CommandFailure: If a changed plan breaks a rule or a size limit.
++        """
++        plans_directory = root / ProjectLocation.PLANS
++        changed_versions = self.changed_versions(
++            versions={
++                manifest_path.parent.name: PlanVersion.from_directory(
++                    directory=manifest_path.parent
++                )
++                for manifest_path in sorted(
++                    plans_directory.glob(f"*/{PlanDocument.MANIFEST}")
++                )
++            }
++        )
++        for plan_identifier, version in changed_versions.items():
++            version.write(directory=plans_directory / plan_identifier)
++        for plan_identifier in changed_versions:
++            PlanSave(
++                plan_identifier=plan_identifier,
++                read=plans_directory / plan_identifier,
++                session=plans_directory / plan_identifier,
++                notes_checkout=root,
++                origin_url=self.origin_url,
++                pull_request_source=self.pull_request_source,
++            ).stage()
++
++    def changed_versions(
++        self, *, versions: dict[str, PlanVersion]
++    ) -> dict[str, PlanVersion]:
++        """
++        :param versions: Every plan of the notes branch, by id.
++        :raises UnknownPlanError: If there is no such plan to leave or to join.
++        :raises UnknownItemError: If the plan to leave has no such item.
++        :raises PlanValidationError: If the plan to join has an item of that id.
++        :return: The plan the item leaves, the plan it joins and every other plan that
++            names the one it leaves, as they stand after the move.
++        """
++        for plan_identifier in (self.plan_identifier, self.destination_plan_identifier):
++            if plan_identifier not in versions:
++                raise UnknownPlanError(
++                    plan_identifier=plan_identifier,
++                    manifest_path=PlanDocument.MANIFEST.path_within_notes_branch(
++                        plan_identifier=plan_identifier
++                    ),
++                )
++        left = versions[self.plan_identifier]
++        joined = versions[self.destination_plan_identifier]
++        if self.item_identifier not in left.items_by_identifier:
++            raise UnknownItemError(
++                plan_identifier=self.plan_identifier,
++                item_identifier=self.item_identifier,
++            )
++        if self.item_identifier in joined.items_by_identifier:
++            raise PlanValidationError(
++                problems=[DuplicateItemId(duplicate_identifiers=[self.item_identifier])]
++            )
++        moved_part = ItemPart(item_identifier=self.item_identifier)
++        moved_versions = {
++            self.plan_identifier: moved_part.copied_from(session=joined, onto=left),
++            self.destination_plan_identifier: moved_part.copied_from(
++                session=left, onto=joined
++            ),
++        }
++        for plan_identifier, version in versions.items():
++            depended_on_plans = DependencyReference.read_other_plans(
++                plan_identifier=plan_identifier,
++                entries=(
++                    entry
++                    for item in PlanManifest(content=version.manifest_content).items
++                    for entry in item.dependencies
++                ),
++            )
++            if self.plan_identifier in depended_on_plans:
++                moved_versions.setdefault(plan_identifier, version)
++        return {
++            plan_identifier: self.with_references_renamed(
++                plan_identifier=plan_identifier, version=version
++            )
++            for plan_identifier, version in moved_versions.items()
++        }
++
++    def with_references_renamed(
++        self, *, plan_identifier: str, version: PlanVersion
++    ) -> PlanVersion:
++        """
++        :param plan_identifier: The id of a changed plan.
++        :param version: The plan, already without the moved item or with it.
++        :return: The plan with every ``depends_on`` entry naming what it named before
++            the move, and the moved item on its new track.
++        """
++        manifest_text = version.manifest_text
++        for item in PlanManifest(content=version.manifest_content).items:
++            is_moved = (
++                plan_identifier == self.destination_plan_identifier
++                and item.identifier == self.item_identifier
++            )
++            dependencies = [
++                self.reference_after_move(
++                    reference=DependencyReference.from_text(text=entry).qualified_in(
++                        plan_id=self.plan_identifier if is_moved else plan_identifier
++                    )
++                )
++                .written_in(plan_id=plan_identifier)
++                .text
++                for entry in item.dependencies
++            ]
++            values_by_key: dict[ManifestKey, str | list[str]] = {}
++            if is_moved:
++                values_by_key[ManifestKey.TRACK] = self.track
++            if dependencies != item.dependencies:
++                values_by_key[ManifestKey.DEPENDS_ON] = dependencies
++            if not values_by_key:
++                continue
++            manifest_text = ManifestText.from_text(
++                manifest_text=manifest_text
++            ).set_item_fields(
++                plan_identifier=plan_identifier,
++                item_identifier=item.identifier,
++                values_by_key=values_by_key,
++            )
++        return PlanVersion(
++            manifest_text=manifest_text, roadmap_text=version.roadmap_text
++        )
++
++    def reference_after_move(
++        self, *, reference: DependencyReference
++    ) -> DependencyReference:
++        """
++        :param reference: What an item depended on before the move, naming its plan.
++        :return: The same work after the move.
++        """
++        moved = ItemReference(
++            item_identifier=self.item_identifier, plan_id=self.plan_identifier
++        )
++        if reference != moved:
++            return reference
++        return replace(moved, plan_id=self.destination_plan_identifier)
+diff --git a/packages/plan/src/basstler/plan/merge.py b/packages/plan/src/basstler/plan/merge.py
+index 20d79bfad..178c6d9c5 100644
+--- a/packages/plan/src/basstler/plan/merge.py
++++ b/packages/plan/src/basstler/plan/merge.py
+@@ -293,16 +293,23 @@ class ItemPart(PlanPart):
+         onto_text = ManifestText.from_text(manifest_text=onto.manifest_text)
+         onto_block = onto_text.item_block_named(item_identifier=self.item_identifier)
+         if session_block is None:
+-            manifest_text = ManifestText.from_text(
+-                manifest_text=onto_text.replace_lines(bounds=onto_block, replacement=[])
+-            ).write_out_empty_items()
+-        elif onto_block is None:
+-            block = "\n".join(session_text.lines[session_block[0] : session_block[1]])
++            return PlanVersion(
++                manifest_text=ManifestText.from_text(
++                    manifest_text=onto_text.replace_lines(
++                        bounds=onto_block, replacement=[]
++                    )
++                ).write_out_empty_items(),
++                roadmap_text=onto.roadmap_text,
++            )
++        block_lines = session_text.item_block_lines(
++            block=session_block, indentation=onto_text.item_indentation()
++        )
++        if onto_block is None:
++            block = "\n".join(block_lines)
+             manifest_text = onto_text.add_item(block=block.rstrip("\n") + "\n")
+         else:
+             manifest_text = onto_text.replace_lines(
+-                bounds=onto_block,
+-                replacement=session_text.lines[session_block[0] : session_block[1]],
++                bounds=onto_block, replacement=block_lines
+             )
+         return PlanVersion(manifest_text=manifest_text, roadmap_text=onto.roadmap_text)
+ 
+diff --git a/packages/plan/src/basstler/plan/merged_items/every_plan.py b/packages/plan/src/basstler/plan/merged_items/every_plan.py
+index da3f72920..1b421a29a 100644
+--- a/packages/plan/src/basstler/plan/merged_items/every_plan.py
++++ b/packages/plan/src/basstler/plan/merged_items/every_plan.py
+@@ -4,7 +4,6 @@ Recording the merged items of every plan on a notes branch and dropping the land
+ 
+ from __future__ import annotations
+ 
+-import os
+ import shutil
+ import tempfile
+ from concurrent.futures import ThreadPoolExecutor
+@@ -12,7 +11,6 @@ from dataclasses import dataclass, field
+ from enum import StrEnum
+ from pathlib import Path
+ 
+-from basstler.git.commands import GitCommandRunner
+ from basstler.github.exceptions import GitHubRequestFailed
+ from basstler.github.pull_request_state import PullRequestRecord
+ from basstler.github.pull_request_source import PullRequestSource
+@@ -22,7 +20,6 @@ from basstler.personal_notes.branch import (
+     NotesBranchWriter,
+     NotesEdit,
+     PersonalNotesBranch,
+-    PersonalNotesLocation,
+ )
+ from basstler.plan.manifest_tools import BranchIndex
+ from basstler.plan.merged_items.plan_items import MergedItems
+@@ -298,15 +295,8 @@ class MergedItemsInEveryPlan(NotesEdit):
+         :raises NotesPushRejectedError: If every push was rejected.
+         :return: The line saying what was recorded.
+         """
+-        branch = PersonalNotesBranch(
+-            location=PersonalNotesLocation.resolve(
+-                project_root=project_root, environment=os.environ
+-            ),
+-            git=GitCommandRunner.build_with_network_timeout(
+-                working_directory=project_root
+-            ),
+-        )
+-        NotesBranchWriter(branch=branch, push_attempts=push_attempts).write(
+-            edit=self, message="Record merged plan items"
+-        )
++        NotesBranchWriter(
++            branch=PersonalNotesBranch.from_project_root(project_root=project_root),
++            push_attempts=push_attempts,
++        ).write(edit=self, message="Record merged plan items")
+         return self.summary.line
+diff --git a/packages/plan/tests/plan/item_bootstrap/test_item_move.py b/packages/plan/tests/plan/item_bootstrap/test_item_move.py
+new file mode 100644
+index 000000000..2b3aa5ebc
+--- /dev/null
++++ b/packages/plan/tests/plan/item_bootstrap/test_item_move.py
+@@ -0,0 +1,286 @@
++"""
++Tests for :mod:`basstler.plan.item_bootstrap.move`: the plans of a notes checkout after
++an item moved between two of them.
++"""
++
++from __future__ import annotations
++
++from dataclasses import replace
++from pathlib import Path
++
++import pytest
++
++from basstler.locations import ProjectLocation
++from basstler.plan.dependencies import ItemReference, PlanReference
++from basstler.plan.exceptions import (
++    DuplicateItemId,
++    PlanValidationError,
++    UnknownTrack,
++)
++from basstler.plan.handover import PlanHandover
++from basstler.plan.item_bootstrap.exceptions import UnknownItemError, UnknownPlanError
++from basstler.plan.item_bootstrap.move import ItemMove
++from basstler.plan.merge import PlanVersion
++from basstler.plan.model import ManifestKey, PlanDocument, PlanItem, PlanManifest
++
++from basstler_testing.plan.concurrent_edits import (
++    PLAN_IDENTIFIER,
++    PLAN_REPOSITORY,
++    read_version,
++)
++from basstler_testing.plan.handover import HandedOverPlan
++from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
++
++# %% the notes checkout and the move
++
++
++@pytest.fixture
++def notes_checkout(tmp_path: Path, dataset_handover: PlanHandover) -> Path:
++    """
++    :return: A notes checkout holding three plans of one repository: the two handed-over
++        ones, whose items stand flush with their key, and one whose items are indented.
++    """
++    write_plan(tmp_path, read_version())
++    for plan in dataset_handover.plans:
++        write_plan(
++            tmp_path,
++            replace(
++                plan,
++                manifest=PlanManifest(
++                    content={
++                        **plan.manifest.content,
++                        ManifestKey.DEFAULT_REPOSITORY.key: PLAN_REPOSITORY.full_name,
++                    }
++                ),
++            ).version,
++        )
++    return tmp_path
++
++
++@pytest.fixture
++def move() -> ItemMove:
++    """
++    :return: The move of an item two plans depend on into the plan that depends on
++        neither.
++    """
++    return ItemMove(
++        plan_identifier=HandedOverPlan.UPSTREAM,
++        item_identifier="base-layer",
++        destination_plan_identifier=PLAN_IDENTIFIER,
++        track="a-track",
++        origin_url=PLAN_REPOSITORY.clone_url,
++        pull_request_source=RecordedPullRequestSource(),
++    )
++
++
++def plan_directory(notes_checkout: Path, plan_identifier: str) -> Path:
++    """
++    :return: Where the checkout holds that plan.
++    """
++    return notes_checkout / ProjectLocation.PLANS / plan_identifier
++
++
++def write_plan(notes_checkout: Path, version: PlanVersion) -> None:
++    """
++    Write a plan into the checkout.
++    """
++    version.write(
++        directory=plan_directory(
++            notes_checkout, version.manifest_content[ManifestKey.IDENTIFIER.key]
++        )
++    )
++
++
++def manifest_of(notes_checkout: Path, plan_identifier: str) -> PlanManifest:
++    """
++    :return: The plan's manifest as the checkout holds it.
++    """
++    return PlanManifest.from_file(
++        path=plan_directory(notes_checkout, plan_identifier) / PlanDocument.MANIFEST
++    )
++
++
++def replace_items(
++    notes_checkout: Path, plan_identifier: str, items: list[PlanItem]
++) -> None:
++    """
++    Make *items* the only ones of a plan in the checkout.
++    """
++    manifest = manifest_of(notes_checkout, plan_identifier)
++    PlanManifest(
++        content={
++            **manifest.content,
++            ManifestKey.ITEMS.key: [item.content for item in items],
++        }
++    ).write(
++        path=plan_directory(notes_checkout, plan_identifier) / PlanDocument.MANIFEST
++    )
++
++
++def item_depending_on(item: PlanItem, *entries: str) -> PlanItem:
++    """
++    :return: *item* depending on *entries* and nothing else.
++    """
++    return PlanItem(content={**item.content, ManifestKey.DEPENDS_ON.key: list(entries)})
++
++
++# %% what the move changes
++
++
++def test_an_item_joins_a_plan_indenting_its_items_differently(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    The item is read back as it was but for its track, beside the items already there.
++    """
++    former_items = manifest_of(notes_checkout, PLAN_IDENTIFIER).items
++    moved = manifest_of(notes_checkout, HandedOverPlan.UPSTREAM).item_named(
++        identifier=move.item_identifier
++    )
++
++    move.apply(root=notes_checkout)
++
++    assert manifest_of(notes_checkout, PLAN_IDENTIFIER).items == [
++        *former_items,
++        PlanItem(content={**moved.content, ManifestKey.TRACK.key: move.track}),
++    ]
++
++
++def test_an_item_of_a_third_plan_names_the_moved_item_in_its_new_plan(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    A plan the item neither leaves nor joins names it where it is now.
++    """
++    move.apply(root=notes_checkout)
++
++    [dependent] = manifest_of(notes_checkout, HandedOverPlan.DOWNSTREAM).items
++    assert dependent.dependencies == [
++        ItemReference(
++            item_identifier=move.item_identifier, plan_id=PLAN_IDENTIFIER
++        ).text
++    ]
++
++
++def test_a_moved_item_still_names_what_it_depends_on(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    The item names an item of the plan it left with that plan, and one of the plan it
++    joined by its bare id.
++    """
++    [base_layer, top_layer] = manifest_of(notes_checkout, HandedOverPlan.UPSTREAM).items
++    joined_item = manifest_of(notes_checkout, PLAN_IDENTIFIER).items[0]
++    replace_items(
++        notes_checkout,
++        HandedOverPlan.UPSTREAM,
++        [
++            base_layer,
++            item_depending_on(
++                top_layer,
++                base_layer.identifier,
++                ItemReference(
++                    item_identifier=joined_item.identifier, plan_id=PLAN_IDENTIFIER
++                ).text,
++            ),
++        ],
++    )
++
++    replace(move, item_identifier=top_layer.identifier).apply(root=notes_checkout)
++
++    moved = manifest_of(notes_checkout, PLAN_IDENTIFIER).item_named(
++        identifier=top_layer.identifier
++    )
++    assert moved.dependencies == [
++        ItemReference(
++            item_identifier=base_layer.identifier, plan_id=HandedOverPlan.UPSTREAM
++        ).text,
++        joined_item.identifier,
++    ]
++
++
++def test_moving_the_last_item_of_a_plan_removes_the_plan(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    A plan left without items is removed, as a save removes one.
++    """
++    [base_layer, _] = manifest_of(notes_checkout, HandedOverPlan.UPSTREAM).items
++    replace_items(notes_checkout, HandedOverPlan.UPSTREAM, [base_layer])
++
++    move.apply(root=notes_checkout)
++
++    assert not plan_directory(notes_checkout, HandedOverPlan.UPSTREAM).exists()
++
++
++# %% the moves it refuses
++
++
++def test_emptying_a_plan_another_plan_depends_on_as_a_whole_is_refused(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    An entry naming every item of a plan would name nothing once the plan is removed.
++    """
++    [base_layer, _] = manifest_of(notes_checkout, HandedOverPlan.UPSTREAM).items
++    replace_items(notes_checkout, HandedOverPlan.UPSTREAM, [base_layer])
++    [dependent] = manifest_of(notes_checkout, HandedOverPlan.DOWNSTREAM).items
++    replace_items(
++        notes_checkout,
++        HandedOverPlan.DOWNSTREAM,
++        [
++            item_depending_on(
++                dependent, PlanReference(plan_id=HandedOverPlan.UPSTREAM).text
++            )
++        ],
++    )
++
++    with pytest.raises(PlanValidationError):
++        move.apply(root=notes_checkout)
++
++
++def test_a_track_the_joined_plan_lacks_is_refused(notes_checkout: Path, move: ItemMove):
++    """
++    The item is not put on a track its new plan does not declare.
++    """
++    with pytest.raises(PlanValidationError) as refusal:
++        replace(move, track="another-track").apply(root=notes_checkout)
++
++    assert [type(problem) for problem in refusal.value.problems] == [UnknownTrack]
++
++
++def test_an_item_the_joined_plan_already_has_is_refused(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    An item never replaces another of the same id.
++    """
++    with pytest.raises(PlanValidationError) as refusal:
++        replace(move, destination_plan_identifier=move.plan_identifier).apply(
++            root=notes_checkout
++        )
++
++    assert refusal.value.problems == [
++        DuplicateItemId(duplicate_identifiers=[move.item_identifier])
++    ]
++
++
++@pytest.mark.parametrize(
++    "plan_field", ["plan_identifier", "destination_plan_identifier"]
++)
++def test_an_unknown_plan_is_refused(
++    notes_checkout: Path, move: ItemMove, plan_field: str
++):
++    """
++    Neither the plan to leave nor the plan to join may be missing.
++    """
++    with pytest.raises(UnknownPlanError):
++        replace(move, **{plan_field: "no-such-plan"}).apply(root=notes_checkout)
++
++
++def test_an_unknown_item_is_refused(notes_checkout: Path, move: ItemMove):
++    """
++    Only an item of the plan to leave can be moved.
++    """
++    with pytest.raises(UnknownItemError):
++        replace(move, item_identifier="no-such-item").apply(root=notes_checkout)
+diff --git a/packages/plan/tests/plan/test_merge.py b/packages/plan/tests/plan/test_merge.py
+index 52883d98b..a7f8d1e10 100644
+--- a/packages/plan/tests/plan/test_merge.py
++++ b/packages/plan/tests/plan/test_merge.py
+@@ -150,6 +150,19 @@ def test_dropping_one_flush_item_keeps_the_others():
+     assert parsed_items(result) == parsed_items(without_item(latest, FIRST_ITEM))
+ 
+ 
++def test_an_item_the_session_wrote_flush_joins_the_indented_items():
++    """
++    A session that rewrote the plan with flush items changes one item of a plan whose
++    items are indented.
++    """
++    session = blocked(flush_version(), FIRST_ITEM)
++    latest = deferred(read_version(), SECOND_ITEM)
++
++    result = merged(session, latest)
++
++    assert parsed_items(result) == parsed_items(blocked(latest, FIRST_ITEM))
++
++
+ def test_a_flush_plan_field_the_session_changed_is_merged_whole():
+     """
+     A flush plan field the session changed is merged whole.
+diff --git a/plugin/skills/plan-create/plan-schema.md b/plugin/skills/plan-create/plan-schema.md
+index c26c83569..88b343b95 100644
+--- a/plugin/skills/plan-create/plan-schema.md
++++ b/plugin/skills/plan-create/plan-schema.md
+@@ -191,10 +191,16 @@ Four rules, each rejected outright rather than passed over:
+   manifest carrying one is refused when the tooling was given no directory
+   (`--plans-dir`, see [`SKILL.md`](./SKILL.md)).
+ 
+-A save also refuses removing an item that another plan's item still names. To
+-move items into another plan, save them there first, then every plan that names
+-them with their new `<plan-id>/<item-id>`, and only then the plan they leave. A
+-finished item is marked done instead of removed.
++A save also refuses removing an item that another plan's item still names. A
++finished item is marked done instead of removed. To move an item into another
++plan, never edit the plans by hand: one command moves it as it is, with every
++`depends_on` that names it, in one commit, then the plan site is built again:
++
++```bash
++"${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap move --plan <plan-id> \
++  --item <item-id> --to-plan <plan-id> --track <track-id of the plan it joins>
++"${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan_site.build_start
++```
+ 
+ The cycle check runs over the resulting union graph, so a loop that closes
+ through another plan is caught even though neither manifest can see it alone.

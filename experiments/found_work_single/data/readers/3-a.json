@@ -1,0 +1,44 @@
+{
+ "3": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Reuses the existing error picker everywhere, so a failed session start names the actual cause instead of uv's trailing hint; tested."
+ },
+ "6": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "An untested head commit was reported clean, a wrong verdict sessions act on; small fix within the existing unchecked mechanism, with a failing-first test."
+ },
+ "9": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Removes a false lost-save error in a common flow; the check gets laxer when items or the whole plan vanish, an acceptable trade."
+ },
+ "12": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Stops steering private repositories to a site that omits their plans; falls back safely without token or answer, and shares the wording."
+ },
+ "15": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Clearing the last blocker was impossible and saved a blank one; the filter is small, documented and tested through the command line."
+ },
+ "18": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Recording an item with its dependencies in one save avoids hand edits and a window where it wrongly looks ready to start."
+ },
+ "21": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "The install's own follow-up command opened the wrong port; it now reads the installed service's port and keeps the default otherwise."
+ }
+}

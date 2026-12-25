@@ -1,0 +1,44 @@
+{
+ "3": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Failed session starts showed uv's hint instead of the error; reusing the existing extraction function in all four places is small and tested."
+ },
+ "6": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Calling an untested commit clean is a wrong result sessions act on; the fix is small and says honestly what was not checked."
+ },
+ "9": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "A successful save was reported as lost in a common flow; the check now allows for landed items and still refuses a missing unfinished plan."
+ },
+ "12": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Private repositories were told to publish to a site that omits them; unknown visibility safely keeps the old advice."
+ },
+ "15": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "An empty blockers file saved a blank blocker and none could be cleared; the fix is minimal, documented and tested."
+ },
+ "18": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "New items were recorded as depending on nothing until a second hand edit; the option follows existing patterns and the skill uses it."
+ },
+ "21": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "The installer's own suggested open command went to the wrong port; reading the installed service's port fixes it and keeps the default."
+ }
+}

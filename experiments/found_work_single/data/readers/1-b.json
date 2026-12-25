@@ -1,0 +1,44 @@
+{
+ "1": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Installing a login service without any way to remove it is a real gap; removal is ordered safely, retryable and tested on both systems."
+ },
+ "4": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "The guide's own follow-up commands refused a supported handover; the small fix keeps the refusal protecting plans that stay behind."
+ },
+ "7": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Removes non-work issues from the ranking with a prefix shared with the title's builder; small, tested, low risk."
+ },
+ "10": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Labels inside batches were ignored, so features or breaking changes would publish as patches; matching merge commits fixes it and was checked against past releases."
+ },
+ "13": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Concurrent saves could leave a session's notes unsaved; sharing the existing bounded retry fixes all scripts and stops pointless repeats on permission refusals."
+ },
+ "16": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "The recommender had no command giving its recommendation; this reuses the published ranking, fails clearly, and is tested against a served site."
+ },
+ "19": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Review bodies and pull request comments were silently missing, so requested changes could be overlooked; old records still read and the reading code is shared."
+ }
+}

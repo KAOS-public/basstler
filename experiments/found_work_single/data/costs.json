@@ -1,0 +1,7 @@
+{
+ "single agent, up to its last change": 1344486,
+ "single agent, whole": 1433480,
+ "single agent, minutes up to its last change": 62.6,
+ "quick readers": {"1-a": 83712, "1-b": 84454, "2-a": 83064, "2-b": 85642, "3-a": 55350, "3-b": 55041},
+ "close readers": {"2": 77368, "5": 159361, "7": 82367, "9": 96902, "10": 65170}
+}

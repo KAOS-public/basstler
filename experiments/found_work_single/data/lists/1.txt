@@ -1,0 +1,2903 @@
+============================== CHANGE 1
+Remove the local plan site's service again with `plan-site uninstall-service`
+
+`basstler plan-site install-service` keeps the plan site running from now on
+and at every login, and adds "Basstler plans" to the desktop's apps. Nothing
+took that back: there was no command, and neither the documentation nor the
+messages said how. Someone who stops using basstler, or only tried the site,
+had to find out by themselves which systemd unit or Windows task, which
+launcher and which files to remove. A plugin that is uninstalled leaves the
+service running. How many people have it installed is not known;
+/setup-personal-notes offers it to everyone who sets up a private repository.
+
+`basstler plan-site uninstall-service` stops the service, keeps it from
+starting at a login, and removes what installing it wrote, on Linux and on
+Windows. It names the directory of the last build, which holds the plans of
+private repositories, and leaves it to the user to delete. A service the
+system refuses to stop stays as it is, so the command can be run again. With
+no service installed it says so.
+
+docs/SETUP.md names the command below the one that installs the service.
+
+Tests: installing and then uninstalling leaves neither service nor launcher, on
+Linux and on Windows; a refusal and a missing systemctl leave the unit; with
+nothing installed systemctl is not called. Before, the command was unknown.
+They run against stand-ins for systemctl and schtasks, not the real programs.
+The five test files of the service, its launcher and its commands pass (70, 3
+skipped off Windows).
+
+Release label: release:minor, a new command.
+
+diff --git a/docs/SETUP.md b/docs/SETUP.md
+index 4f7cade6..032e0ee8 100644
+--- a/docs/SETUP.md
++++ b/docs/SETUP.md
+@@ -165,6 +165,12 @@ offers all of this when it sets up a private repository.
+ The service follows the plugin: once the plugin updates, the next session start serves
+ the site from the new release, keeping the service's port and repositories.
+ 
++To stop it for good and take it off your desktop's apps:
++
++```bash
++"$BASSTLER_PYTHON" -m basstler plan-site uninstall-service
++```
++
+ When a newer release is out before the plugin has it, the service's own page offers
+ **Update the site**: it installs that release into the service's own environment,
+ `~/.local/share/basstler/environments/plan-site`, with `uv` and restarts the service on
+diff --git a/packages/hub/src/basstler/plan_site/desktop_launcher.py b/packages/hub/src/basstler/plan_site/desktop_launcher.py
+index c1dce644..f6b3faaa 100644
+--- a/packages/hub/src/basstler/plan_site/desktop_launcher.py
++++ b/packages/hub/src/basstler/plan_site/desktop_launcher.py
+@@ -84,6 +84,12 @@ class SiteLauncher(ABC):
+         self.application_directory.mkdir(parents=True, exist_ok=True)
+         TextFile(path=self.entry_path).write(text=f"{self.render()}\n")
+ 
++    def uninstall(self) -> None:
++        """
++        Remove the entry, if there is one.
++        """
++        self.entry_path.unlink(missing_ok=True)
++
+ 
+ # %% the desktop entry
+ 
+diff --git a/packages/hub/src/basstler/plan_site/exceptions.py b/packages/hub/src/basstler/plan_site/exceptions.py
+index 27cff337..b6df2118 100644
+--- a/packages/hub/src/basstler/plan_site/exceptions.py
++++ b/packages/hub/src/basstler/plan_site/exceptions.py
+@@ -414,6 +414,24 @@ class UserServiceInstallError(DataclassException):
+         )
+ 
+ 
++@dataclass(kw_only=True)
++class UserServiceRemovalError(DataclassException):
++    """
++    Raised when the plan site's user service cannot be stopped and removed.
++    """
++
++    reason: str
++    """
++    What the program controlling the service answered, or that there is none.
++    """
++
++    def error_message(self) -> str:
++        return f"the plan site's user service was not removed: {self.reason}"
++
++    def suggest_correction(self) -> str:
++        return "Its files were left in place; uninstall it again once that is solved."
++
++
+ @dataclass(kw_only=True)
+ class LocalSitePortTaken(DataclassException):
+     """
+diff --git a/packages/hub/src/basstler/plan_site/local_commands.py b/packages/hub/src/basstler/plan_site/local_commands.py
+index f6a91d3d..5791642f 100644
+--- a/packages/hub/src/basstler/plan_site/local_commands.py
++++ b/packages/hub/src/basstler/plan_site/local_commands.py
+@@ -116,6 +116,11 @@ class LocalSiteCommand(StrEnum):
+     Keep the site served from every login, with a launcher that opens it.
+     """
+ 
++    UNINSTALL_SERVICE = "uninstall-service"
++    """
++    Stop serving the site and remove the service and its launcher.
++    """
++
+     OPEN = "open"
+     """
+     Open the served site in the browser.
+@@ -446,6 +451,30 @@ def install_service(
+     )
+ 
+ 
++@plan_site_app.command(name=LocalSiteCommand.UNINSTALL_SERVICE)
++def uninstall_service() -> None:
++    """
++    Stop the installed service, now and at every login, and remove it and its launcher
++    from the desktop's apps.
++
++    :raises UserServiceRemovalError: If the service's controller refuses to stop it.
++    """
++    desktop = Desktop.from_this_computer()
++    service = desktop.service_kind.installed_for_current_user()
++    if service is None:
++        logger.info("The plan site is not installed as a service; nothing to remove.")
++        return
++    settings = ServeSettings.from_service_command(command=service.command)
++    service.uninstall()
++    url = LocalSiteServer.url_on_port(port=settings.port)
++    desktop.launcher_kind.from_current_user(url=url).uninstall()
++    logger.info(
++        f"Removed the service; {url} is no longer served. Its last build is still in "
++        f"{settings.builds_directory().as_posix()}, private repositories' plans "
++        f"included, for you to delete."
++    )
++
++
+ @plan_site_app.command(name=LocalSiteCommand.UPDATE_SERVICE)
+ def update_service() -> None:
+     """
+diff --git a/packages/hub/src/basstler/plan_site/logon_task.py b/packages/hub/src/basstler/plan_site/logon_task.py
+index eb9b0f7a..8d75d200 100644
+--- a/packages/hub/src/basstler/plan_site/logon_task.py
++++ b/packages/hub/src/basstler/plan_site/logon_task.py
+@@ -41,11 +41,12 @@ class ScheduledTaskWord(StrEnum):
+     """
+ 
+     CREATE = "/Create"
++    DELETE = "/Delete"
+     RUN = "/Run"
+     QUERY = "/Query"
+     TASK_NAME = "/TN"
+     DEFINITION = "/XML"
+-    REPLACE_EXISTING = "/F"
++    WITHOUT_ASKING = "/F"
+     FORMAT = "/FO"
+     COMMA_SEPARATED = "CSV"
+     EVERY_PROPERTY = "/V"
+@@ -290,6 +291,10 @@ class LogonTaskService(UserService):
+             )
+         )
+ 
++    @property
++    def definition_files(self) -> tuple[Path, ...]:
++        return (self.definition_path, self.record_path)
++
+     def ending_call(self) -> ProgramCall:
+         """
+         :return: The call that ends every running instance of the task together with
+@@ -318,11 +323,22 @@ class LogonTaskService(UserService):
+                 *named,
+                 ScheduledTaskWord.DEFINITION,
+                 str(self.definition_path),
+-                ScheduledTaskWord.REPLACE_EXISTING,
++                ScheduledTaskWord.WITHOUT_ASKING,
+             ),
+             self.controller_call(ScheduledTaskWord.RUN, *named),
+         )
+ 
++    def ending_steps(self) -> tuple[ProgramCall, ...]:
++        return (
++            self.ending_call(),
++            self.controller_call(
++                ScheduledTaskWord.DELETE,
++                ScheduledTaskWord.TASK_NAME,
++                self.task_name,
++                ScheduledTaskWord.WITHOUT_ASKING,
++            ),
++        )
++
+     def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:
+         """
+         :return: *command*, started detached so it outlives the process starting it.
+diff --git a/packages/hub/src/basstler/plan_site/user_service.py b/packages/hub/src/basstler/plan_site/user_service.py
+index cbb3707b..3e90f9db 100644
+--- a/packages/hub/src/basstler/plan_site/user_service.py
++++ b/packages/hub/src/basstler/plan_site/user_service.py
+@@ -20,7 +20,10 @@ from basstler.class_property import classproperty
+ from basstler.environment import OperatingSystemVariable
+ from basstler.github.release_version import HasRelease, ReleaseVersion
+ from basstler.environment import UserDirectoryVariable
+-from basstler.plan_site.exceptions import UserServiceInstallError
++from basstler.plan_site.exceptions import (
++    UserServiceInstallError,
++    UserServiceRemovalError,
++)
+ from basstler.plan_site.locations import SiteTemplate, UserServiceLocation
+ from basstler.program_call import HasCommand, ProgramCall
+ from basstler.render_common import TemplatePage
+@@ -111,6 +114,20 @@ class UserService(ServedCommand, ABC):
+             definition anew and at every login.
+         """
+ 
++    @property
++    @abstractmethod
++    def definition_files(self) -> tuple[Path, ...]:
++        """
++        The files :meth:`write_definition` writes.
++        """
++
++    @abstractmethod
++    def ending_steps(self) -> tuple[ProgramCall, ...]:
++        """
++        :return: The calls that, in order, stop the service now and keep it from being
++            started at a login.
++        """
++
+     def controller_call(self, *arguments: str) -> ProgramCall:
+         """
+         :param arguments: What :attr:`controller` is started with.
+@@ -149,13 +166,39 @@ class UserService(ServedCommand, ABC):
+         if shutil.which(self.controller) is None:
+             raise UserServiceInstallError(reason=f"{self.controller} is not on PATH")
+         self.write_definition()
+-        for step in self.starting_steps():
++        refusal = self.first_refusal(steps=self.starting_steps())
++        if refusal is not None:
++            replace(self, release=None).write_definition()
++            raise UserServiceInstallError(reason=refusal)
++
++    def uninstall(self) -> None:
++        """
++        Stop the service for good, then remove its definition. A refused stop leaves the
++        definition, so the service can be uninstalled again.
++
++        :raises UserServiceRemovalError: If there is no :attr:`controller` or it
++            refuses.
++        """
++        if shutil.which(self.controller) is None:
++            raise UserServiceRemovalError(reason=f"{self.controller} is not on PATH")
++        refusal = self.first_refusal(steps=self.ending_steps())
++        if refusal is not None:
++            raise UserServiceRemovalError(reason=refusal)
++        for file in self.definition_files:
++            file.unlink(missing_ok=True)
++
++    @staticmethod
++    def first_refusal(*, steps: tuple[ProgramCall, ...]) -> str | None:
++        """
++        Run the steps in order, up to the first refused one.
++
++        :return: What the refused step answered, ``None`` when every step succeeded.
++        """
++        for step in steps:
+             answer = step.run()
+             if answer.returncode != 0:
+-                replace(self, release=None).write_definition()
+-                raise UserServiceInstallError(
+-                    reason=(answer.stderr or answer.stdout).strip()
+-                )
++                return (answer.stderr or answer.stdout).strip()
++        return None
+ 
+ 
+ # %% the unit
+@@ -169,6 +212,8 @@ class SystemctlWord(StrEnum):
+     USER = "--user"
+     DAEMON_RELOAD = "daemon-reload"
+     ENABLE = "enable"
++    DISABLE = "disable"
++    NOW = "--now"
+     RESTART = "restart"
+     IS_ACTIVE = "is-active"
+ 
+@@ -381,6 +426,20 @@ class SystemdUserService(UserService):
+             ),
+         )
+ 
++    @property
++    def definition_files(self) -> tuple[Path, ...]:
++        return (self.unit_path,)
++
++    def ending_steps(self) -> tuple[ProgramCall, ...]:
++        return (
++            self.controller_call(
++                SystemctlWord.USER,
++                SystemctlWord.DISABLE,
++                SystemctlWord.NOW,
++                self.unit_name,
++            ),
++        )
++
+     def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:
+         """
+         :return: *command*, run as a transient user unit that outlives this session.
+diff --git a/packages/hub/tests/plan_site/test_local_commands.py b/packages/hub/tests/plan_site/test_local_commands.py
+index 27d1f7d2..08128637 100644
+--- a/packages/hub/tests/plan_site/test_local_commands.py
++++ b/packages/hub/tests/plan_site/test_local_commands.py
+@@ -27,6 +27,7 @@ from basstler.plan_site.local_commands import (
+     open_site,
+     plan_site_app,
+     serve,
++    uninstall_service,
+     update_service,
+ )
+ from basstler.github.release_version import ReleaseVersion
+@@ -181,6 +182,52 @@ def test_reinstalling_while_the_service_itself_holds_the_port_restarts_it(
+     )
+ 
+ 
++# %% removing the service
++
++
++@NEEDS_SCRIPT_AS_EXECUTABLE
++def test_uninstalling_the_service_removes_what_installing_it_added(
++    systemctl_log: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++):
++    """
++    Neither the service nor the desktop's launcher is left.
++    """
++    monkeypatch.setenv(
++        UserDirectoryVariable.CONFIGURATION_HOME.variable, str(tmp_path / "config")
++    )
++    monkeypatch.setenv(UserDirectoryVariable.DATA_HOME.variable, str(tmp_path / "data"))
++    monkeypatch.chdir(tmp_path)
++    port = free_port()
++    plan_site_app(
++        [LocalSiteCommand.INSTALL_SERVICE, ServeOption.PORT, str(port)],
++        result_action="return_value",
++    )
++
++    plan_site_app([LocalSiteCommand.UNINSTALL_SERVICE], result_action="return_value")
++
++    launcher = DesktopLauncher.from_current_user(
++        url=LocalSiteServer.url_on_port(port=port)
++    )
++    assert SystemdUserService.installed_for_current_user() is None
++    assert not launcher.entry_path.exists()
++
++
++@NEEDS_SCRIPT_AS_EXECUTABLE
++def test_uninstalling_with_no_service_installed_stops_nothing(
++    systemctl_log: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++):
++    """
++    ``systemctl``, which would refuse to stop an unknown service, is not called.
++    """
++    monkeypatch.setenv(
++        UserDirectoryVariable.CONFIGURATION_HOME.variable, str(tmp_path / "config")
++    )
++
++    uninstall_service()
++
++    assert not systemctl_log.exists()
++
++
+ # %% following the plugin's release
+ 
+ 
+@@ -335,6 +382,32 @@ def test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcu
+     assert TextFile(path=shortcut.entry_path).read() == f"{shortcut.render()}\n"
+ 
+ 
++@NEEDS_SCRIPT_AS_EXECUTABLE
++def test_uninstalling_on_windows_removes_the_logon_task_and_the_start_menu_shortcut(
++    schtasks_log: Path, windows_desktop: Desktop
++):
++    """
++    On Windows the Task Scheduler forgets the task, and nothing installing it wrote is
++    left.
++    """
++    settings = ServeSettings(port=free_port())
++    install_service(settings=settings)
++    installed = LogonTaskService.installed_for_current_user()
++
++    uninstall_service()
++
++    assert TextFile(path=schtasks_log).read().splitlines()[-1] == (
++        f"{ScheduledTaskWord.DELETE} {ScheduledTaskWord.TASK_NAME} "
++        f"{installed.task_name} {ScheduledTaskWord.WITHOUT_ASKING}"
++    )
++    shortcut = StartMenuShortcut.from_current_user(
++        url=LocalSiteServer.url_on_port(port=settings.port)
++    )
++    assert not shortcut.entry_path.exists()
++    assert not installed.definition_path.exists()
++    assert not installed.record_path.exists()
++
++
+ @NEEDS_SCRIPT_AS_EXECUTABLE
+ def test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings(
+     schtasks_log: Path, windows_desktop: Desktop, session_release: ReleaseVersion
+diff --git a/packages/hub/tests/plan_site/test_logon_task.py b/packages/hub/tests/plan_site/test_logon_task.py
+index 4509a706..9d7e5fa4 100644
+--- a/packages/hub/tests/plan_site/test_logon_task.py
++++ b/packages/hub/tests/plan_site/test_logon_task.py
+@@ -168,7 +168,7 @@ def test_installing_ends_the_running_task_then_registers_and_runs_it_anew(
+     assert TextFile(path=schtasks_log).read().splitlines() == [
+         " ".join(service.ending_call().arguments),
+         f"{ScheduledTaskWord.CREATE} {named} {ScheduledTaskWord.DEFINITION} "
+-        f"{service.definition_path} {ScheduledTaskWord.REPLACE_EXISTING}",
++        f"{service.definition_path} {ScheduledTaskWord.WITHOUT_ASKING}",
+         f"{ScheduledTaskWord.RUN} {named}",
+     ]
+ 
+diff --git a/packages/hub/tests/plan_site/test_user_service.py b/packages/hub/tests/plan_site/test_user_service.py
+index 71b241b6..cfc5d479 100644
+--- a/packages/hub/tests/plan_site/test_user_service.py
++++ b/packages/hub/tests/plan_site/test_user_service.py
+@@ -12,9 +12,13 @@ import pytest
+ from basstler.environment import OperatingSystemVariable
+ from basstler.github.release_version import ReleaseVersion
+ from basstler.environment import UserDirectoryVariable
+-from basstler.plan_site.exceptions import UserServiceInstallError
++from basstler.plan_site.exceptions import (
++    UserServiceInstallError,
++    UserServiceRemovalError,
++)
+ from basstler.plan_site.user_service import SystemdUserService
+ 
++from basstler_testing.constants.environment import ServiceControllerStubVariable
+ from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+ from basstler.program_call import ProgramCall
+ from basstler.text_file import TextFile
+@@ -180,6 +184,57 @@ def test_with_no_unit_installed_no_service_reads_back(tmp_path: Path):
+     )
+ 
+ 
++# %% removing the service
++
++
++@NEEDS_SCRIPT_AS_EXECUTABLE
++def test_uninstalling_stops_the_service_for_good_and_removes_its_unit(
++    service: SystemdUserService, systemctl_log: Path
++):
++    """
++    The service is stopped now and no longer started at a login, and its unit is gone.
++    """
++    service.install()
++
++    service.uninstall()
++
++    assert TextFile(path=systemctl_log).read().splitlines()[-1] == (
++        f"--user disable --now {service.unit_name}"
++    )
++    assert service.installed_command() is None
++
++
++@NEEDS_SCRIPT_AS_EXECUTABLE
++def test_a_service_systemctl_refuses_to_stop_stays_installed(
++    service: SystemdUserService, systemctl_log: Path, monkeypatch: pytest.MonkeyPatch
++):
++    """
++    The unit stays, so the service can be uninstalled once ``systemctl`` answers.
++    """
++    service.install()
++    monkeypatch.setenv(ServiceControllerStubVariable.EXIT_CODE, "1")
++
++    with pytest.raises(UserServiceRemovalError):
++        service.uninstall()
++
++    assert service.installed_command() == service.command
++
++
++def test_without_systemctl_a_service_is_not_uninstalled(
++    service: SystemdUserService, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++):
++    """
++    With nothing to stop the service with, its unit stays.
++    """
++    service.write_definition()
++    monkeypatch.setenv(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH, str(tmp_path))
++
++    with pytest.raises(UserServiceRemovalError):
++        service.uninstall()
++
++    assert service.installed_command() == service.command
++
++
+ # %% following a newer release
+
+============================== CHANGE 4
+Remove a handed-over plan without naming the plans it depends on
+
+After handing a plan over with --without-dependencies, both follow-up commands of
+the guide refused it: "plan-handover remove <plan>" and "plan-handover
+delete-branches <plan>" stopped with "depends on items of plans the handover leaves
+out", and suggested an option neither of them accepts. The only way through was to
+name the plans it depends on as well, which removes plans that were never handed
+over.
+
+30 of the 56 plans on this repository's notes branch depend on another plan, so more
+than half would be refused. No handover is recorded there yet, so nobody has met it
+on this branch.
+
+Both commands read the plans as a complete handover, which must hold every plan it
+depends on. They now read them as a handover that may leave some out. Removing a plan
+that a plan staying behind depends on is refused as before.
+
+One test removes a plan and finds the plan it depends on still there; the other asks
+for its branches' deletion. Both failed before with the refusal above.
+
+Release label: none, a bug fix.
+
+diff --git a/docs/plan-handover.md b/docs/plan-handover.md
+index cc438943..89ab2f16 100644
+--- a/docs/plan-handover.md
++++ b/docs/plan-handover.md
+@@ -120,6 +120,7 @@ then see the same pull requests' live state. To remove them:
+ basstler plan-handover remove <plan-id> [<plan-id>...]
+ ```
+ 
+-It removes the plans and their items' progress notes. A plan that another of your plans
++It removes the plans and their items' progress notes. The plans they depend on stay
++unless you name them too. A plan that another of your plans
+ depends on is refused, naming the items that depend on it, until those dependencies are
+ dropped or that plan is removed with it.
+diff --git a/packages/basstler/tests/plan/test_handover_saving.py b/packages/basstler/tests/plan/test_handover_saving.py
+index 595a25b4..81d4be27 100644
+--- a/packages/basstler/tests/plan/test_handover_saving.py
++++ b/packages/basstler/tests/plan/test_handover_saving.py
+@@ -17,6 +17,7 @@ from basstler.plan.exceptions import (
+     PlanAlreadyTrackedError,
+     PlanStillNamedError,
+ )
++from basstler.plan.handover_command import PlanHandoverExitCode
+ from basstler.plan.handover import HandoverGuide, PlanHandover
+ from basstler.plan.model import (
+     HandoverRecord,
+@@ -31,6 +32,7 @@ from basstler_testing.plan.handover import (
+     plan_named,
+     UNRELATED_BRANCH,
+     HandedOverPlan,
++    plans_repository,
+ )
+ from basstler.text_file import TextFile
+ 
+@@ -313,6 +315,43 @@ def test_removing_handed_over_plans_leaves_only_what_they_do_not_carry(
+     ] == [PlanHandover.progress_note_path(branch=UNRELATED_BRANCH).as_posix()]
+ 
+ 
++def test_a_plan_handed_over_without_the_plan_it_depends_on_is_removed_alone(
++    exporting_repository: ScratchRepository,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++):
++    """
++    The plan it depends on was not handed over, so it stays on the notes branch.
++    """
++    monkeypatch.chdir(exporting_repository.project_root)
++
++    handover_command.remove_plans([HandedOverPlan.DOWNSTREAM])
++
++    checkout = exporting_repository.clone_notes_branch(destination=tmp_path / "notes")
++    assert [
++        path.parent.name
++        for path in (checkout / ProjectLocation.PLANS).glob(
++            f"*/{PlanDocument.MANIFEST.value}"
++        )
++    ] == [HandedOverPlan.UPSTREAM]
++
++
++def test_branches_are_deleted_for_a_plan_named_without_the_plan_it_depends_on(
++    exporting_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
++):
++    """
++    The command accepts the plan alone, as ``--without-dependencies`` offered it.
++    """
++    monkeypatch.chdir(exporting_repository.project_root)
++
++    assert (
++        handover_command.delete_branches(
++            [HandedOverPlan.DOWNSTREAM], receiver_repository=plans_repository()
++        )
++        is PlanHandoverExitCode.SUCCESS
++    )
++
++
+ def test_a_plan_another_plan_still_depends_on_is_not_removed(
+     exporting_repository: ScratchRepository,
+     dataset_handover: PlanHandover,
+diff --git a/packages/plan/src/basstler/plan/handover_command.py b/packages/plan/src/basstler/plan/handover_command.py
+index 96bb38ed..2500b757 100644
+--- a/packages/plan/src/basstler/plan/handover_command.py
++++ b/packages/plan/src/basstler/plan/handover_command.py
+@@ -183,12 +183,13 @@ def delete_branches(
+     :param plans: The ids of the plans handed over, as offered.
+     :param receiver_repository: The receiver's repository as ``owner/name``, as
+         offered.
+-    :raises PlanOutsideHandoverError: If a plan depends on a plan not named.
+     """
+     project_root = Path.cwd()
+     deletions = SenderOriginalPullRequests(
+         handover=PlanHandover.from_notes_branch(
+-            project_root=project_root, plan_identifiers=plans
++            project_root=project_root,
++            plan_identifiers=plans,
++            leaves_out_dependencies=True,
+         ),
+         receiver_repository=receiver_repository,
+         git=GitCommandRunner(working_directory=project_root),
+@@ -212,13 +213,14 @@ def remove_plans(plans: list[str]) -> PlanHandoverExitCode:
+     notes branch.
+ 
+     :param plans: The ids of the plans handed over, as offered.
+-    :raises PlanOutsideHandoverError: If a plan depends on a plan not named.
+     :raises PlanStillNamedError: If a plan staying on the notes branch depends on one
+         of them.
+     """
+     project_root = Path.cwd()
+     handover = PlanHandover.from_notes_branch(
+-        project_root=project_root, plan_identifiers=plans
++        project_root=project_root,
++        plan_identifiers=plans,
++        leaves_out_dependencies=True,
+     )
+     handover.remove_from_notes_branch(project_root=project_root)
+     logger.info(
+
+============================== CHANGE 7
+Stop recommending the tracking issues of plans that are gone
+
+The ranking of what to work on next listed `[plan-tracking] <plan>` issues as
+bugs to take, with an "Open" action, though such an issue says of itself "It
+is not a work item". On the site this repository's plans are published on, 4
+of the 18 issues in the ranking of 24 December are such issues. Their plans
+finished or moved to another repository.
+
+The ranking left out only the issues the kept plans name as their
+`tracking_issue`. A plan leaves the notes when its last item lands or it
+moves, and its tracking issue stays open, so nothing named it any more.
+
+An issue whose title starts with `[plan-tracking] ` is now left out whether or
+not its plan is still kept. The title tells it, not the label: 32 of this
+repository's 49 open tracking issues have no label.
+
+Tests: the open tracking issue of a plan that is gone is no task. It was one
+before.
+
+Release: no label, a bug fix.
+
+diff --git a/docs/recommender.md b/docs/recommender.md
+index c5a5f2e5..19fe4985 100644
+--- a/docs/recommender.md
++++ b/docs/recommender.md
+@@ -24,7 +24,7 @@ thing to do is a task, and a task source draws it:
+ |---|---|
+ | `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, merge it. The first stage that applies is the task. |
+ | `startable-item` | A plan item that is not started, has no open pull request, and whose dependencies are all ready to build on. |
+-| `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out. It ranks as a `bug`. |
++| `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out, also once the plan is gone. It ranks as a `bug`. |
+ 
+ A pull request only needs merging when it merges into its repository's default branch, is
+ out of draft, its checks passed, every review thread is resolved and no reviewer is asked
+diff --git a/packages/plan/src/basstler/plan/tracking_issue.py b/packages/plan/src/basstler/plan/tracking_issue.py
+index d599109f..a179136e 100644
+--- a/packages/plan/src/basstler/plan/tracking_issue.py
++++ b/packages/plan/src/basstler/plan/tracking_issue.py
+@@ -7,6 +7,7 @@ from __future__ import annotations
+ from pathlib import Path
+ from typing import Annotated
+ 
++from basstler.class_property import classproperty
+ from basstler.github.client import GitHubClient
+ from basstler.github.issue import (
+     MAXIMUM_ISSUES_PER_PAGE,
+@@ -80,9 +81,16 @@ class PlanChangePost(GitHubPost):
+ class NewPlanTrackingIssue(NewIssue):
+     """
+     A plan's tracking issue to open, labelled :attr:`GitHubLabel.PLAN_TRACKING` and
+-    titled with that label in brackets and the plan's id.
++    titled :attr:`title_start` and the plan's id.
+     """
+ 
++    @classproperty
++    def title_start(cls) -> str:
++        """
++        What every tracking issue's title starts with, whether or not it is labelled.
++        """
++        return f"[{GitHubLabel.PLAN_TRACKING}] "
++
+     @classmethod
+     def from_plan(
+         cls, *, repository: Repository, plan_identifier: str, plan_address: str
+@@ -95,7 +103,7 @@ class NewPlanTrackingIssue(NewIssue):
+         """
+         return cls(
+             repository=repository,
+-            title=f"[{GitHubLabel.PLAN_TRACKING}] {plan_identifier}",
++            title=f"{cls.title_start}{plan_identifier}",
+             body=PlanTrackingPost(
+                 purpose=(
+                     f"The coordination record of the plan `{plan_identifier}`: every "
+diff --git a/packages/recommender/src/basstler/recommender/task_source.py b/packages/recommender/src/basstler/recommender/task_source.py
+index f9679cd6..ceb44e3a 100644
+--- a/packages/recommender/src/basstler/recommender/task_source.py
++++ b/packages/recommender/src/basstler/recommender/task_source.py
+@@ -17,6 +17,7 @@ from basstler.github.repository_resources import TypeBinding
+ from basstler.plan.dependencies import DependencyResolver
+ from basstler.plan.model import ItemStatus
+ from basstler.plan.structure import Item
++from basstler.plan.tracking_issue import NewPlanTrackingIssue
+ from basstler.recommender.dependent_items import DependentItems
+ from basstler.recommender.work_task import (
+     IssueTask,
+@@ -210,10 +211,11 @@ class IssueSource(TaskSource[IssueTask]):
+     def issues_to_take_in(self, *, work: RepositoryWork) -> list[AuthoredIssue]:
+         """
+         :param work: One repository's work.
+-        :return: Its open issues, those its plans are tracked in left out.
++        :return: Its open issues, without those a plan is or was tracked in.
+         """
+         return [
+             issue
+             for issue in work.open_issues
+             if issue.number not in work.tracking_issue_numbers
++            and not issue.title.startswith(NewPlanTrackingIssue.title_start)
+         ]
+diff --git a/packages/recommender/tests/recommender/test_task_sources.py b/packages/recommender/tests/recommender/test_task_sources.py
+index 34964ac4..b4aef322 100644
+--- a/packages/recommender/tests/recommender/test_task_sources.py
++++ b/packages/recommender/tests/recommender/test_task_sources.py
+@@ -5,6 +5,8 @@ repository's plans and issues, and what it reports as waiting on someone else.
+ 
+ from __future__ import annotations
+ 
++from dataclasses import replace
++
+ import pytest
+ import yaml
+ 
+@@ -16,6 +18,7 @@ from basstler.github.pull_request_state import (
+ from basstler.github.states import CombinedCheckState
+ from basstler.plan.dependencies import PlanDirectory
+ from basstler.plan.model import HandoverRecord, ItemStatus, ManifestKey, PlanDocument
++from basstler.plan.tracking_issue import NewPlanTrackingIssue
+ from basstler.recommender.task_source import (
+     IssueSource,
+     PullRequestStageSource,
+@@ -531,6 +534,23 @@ def test_an_issue_nobody_else_is_assigned_to_is_a_task():
+     ]
+ 
+ 
++def test_the_tracking_issue_of_a_plan_no_longer_kept_is_no_task():
++    """
++    A plan whose every item landed is removed from the notes while its tracking issue,
++    which is no work item, stays open.
++    """
++    own = RecordedIssues.read().opened_by_owner
++    left_open = replace(
++        own,
++        title=NewPlanTrackingIssue.from_plan(
++            repository=REPOSITORY,
++            plan_identifier="landed",
++            plan_address=REPOSITORY.url,
++        ).title,
++    )
++    assert IssueSource().tasks_in(work=repository_work(issues=(left_open,))) == []
++
++
+ def test_the_owners_own_issue_no_plan_is_tracked_in_is_a_task():
+     """
+     The repository has no plan, so the owner's own issue tracks none.
+
+============================== CHANGE 10
+Release a feature as a minor version when its pull request landed in a batch
+
+**What a user saw.** Several pull requests can land on main with one merge, a batch. A
+`release:minor` or `release:major` label on a pull request inside the batch was ignored:
+unless the batch carried the label too, a feature or a breaking change would have been
+released as a patch. Four batches have landed so far, with 45 pull requests in them. None
+of those had a release label, so no published version is wrong. Of the 118 pull requests
+open when this was found, 56 have one.
+
+**Cause.** The release workflow asked GitHub which pull request each merge on main belongs
+to. For every commit of a batch checked, GitHub names only the batch.
+
+**Fix.** The workflow now lists the closed pull requests and keeps those whose own merge
+commit is among the commits since the latest release. That finds the batch and every pull
+request in it. A failed request still stops the release.
+
+**Tests.** A new test runs the workflow's step on a batch holding a pull request labelled
+`release:minor`, with a stand-in for `gh` that answers as GitHub does. It got a patch
+release before the change and gets a minor one now; it is skipped on Windows. The new step
+was also run, only reading from GitHub, at the commits of v6.14.16, v7.0.0, v7.0.16,
+v7.0.17 and v7.0.19: it found the pull requests inside the three batches among them, and
+each version came out as it was published.
+
+Release label: none, a bug fix.
+
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index 01f94e2b5..0d478cb1e 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -62,8 +62,10 @@ jobs:
+             uv sync --frozen --package basstler --no-dev --project basstler
+ 
+       # Every pull request merged since the latest release, so a run a later merge
+-      # cancelled while it waited still counts its labels. Bash fails the step on any
+-      # failed request, instead of releasing without that request's labels.
++      # cancelled while it waited still counts its labels. One that landed inside another
++      # is found by its own merge commit: asked which pull requests a commit belongs to,
++      # GitHub names only the outer one. Bash fails the step on any failed request,
++      # instead of releasing without that request's labels.
+       - name: Read the merged pull requests
+         shell: bash
+         working-directory: basstler
+@@ -72,9 +74,12 @@ jobs:
+         run: |
+           python -m basstler.github.release_version unreleased --checkout . \
+             | while read -r commit; do
+-                gh api "repos/${GITHUB_REPOSITORY}/commits/${commit}/pulls"
+-              done \
+-            | jq --slurp 'add // []' > "${RUNNER_TEMP}/pull-requests.json"
++                git rev-list "${commit}^1..${commit}"
++              done > "${RUNNER_TEMP}/unreleased-commits.txt"
++          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=closed&per_page=100" \
++            | jq --slurp --rawfile commits "${RUNNER_TEMP}/unreleased-commits.txt" \
++              'add // [] | map(select(.merge_commit_sha | IN($commits | splits("\n"))))' \
++              > "${RUNNER_TEMP}/pull-requests.json"
+ 
+       - name: Tag the release
+         id: release
+diff --git a/packages/github/tests/github/test_release_version.py b/packages/github/tests/github/test_release_version.py
+index 459d4726e..7350e2c06 100644
+--- a/packages/github/tests/github/test_release_version.py
++++ b/packages/github/tests/github/test_release_version.py
+@@ -29,14 +29,20 @@ from basstler.github.release_version import (
+     ReleaseVersion,
+     VersionPart,
+ )
++from basstler.github.repository import Repository
+ from basstler.github.workflows import ActivityType, Trigger, TriggerEvent, WorkflowKey
+ from basstler.github.workflows import Workflow as DeclaredWorkflow
+ from basstler.locations import PathEnumeration, BasstlerRepositoryLocation
+ from basstler.github.environment import GitHubActionsOutputVariable
+ from basstler.github.locations import ReleaseRepositoryLocation
++from basstler.text_file import TextFile
+ 
+ from basstler_testing.constants.environment import SearchPathVariable
+ from basstler_testing.constants.paths import RepositoryLocation
++from basstler_testing.executable_stubs import (
++    NEEDS_SCRIPT_AS_EXECUTABLE,
++    ExecutableStubDirectory,
++)
+ from basstler_testing.release_workflow import (
+     ReleaseWorkflowVariable,
+     plugin_release_branch,
+@@ -117,7 +123,7 @@ class ReleaseSampleLabel(StrEnum):
+ 
+ class ReleaseStepCommand(StrEnum):
+     """
+-    The commands that pick out the release workflow's tag step.
++    The commands that pick out one step of the release workflow each.
+     """
+ 
+     PUSH = "git push"
+@@ -125,6 +131,11 @@ class ReleaseStepCommand(StrEnum):
+     Only the tag step pushes.
+     """
+ 
++    READ_PULL_REQUESTS = "gh api"
++    """
++    Only the step reading the merged pull requests asks GitHub's REST interface.
++    """
++
+ 
+ class ReleaseSampleFile(PathEnumeration):
+     """
+@@ -492,15 +503,16 @@ def test_a_push_runs_the_tests_whatever_the_budget():
+ # %% the workflow's tag step
+ 
+ 
+-def release_step_script() -> str:
++def release_step_script(
++    *, running: ReleaseStepCommand = ReleaseStepCommand.PUSH
++) -> str:
+     """
+-    :return: The shell the release workflow runs to tag and push a release.
++    :param running: The command only the wanted step runs.
++    :return: The shell that step of the release workflow runs.
+     """
+     (job,) = Workflow.read(path=RepositoryLocation.RELEASE_WORKFLOW).jobs.values()
+     return next(
+-        step.command
+-        for step in job.steps
+-        if step.command and ReleaseStepCommand.PUSH in step.command
++        step.command for step in job.steps if step.command and running in step.command
+     )
+ 
+ 
+@@ -765,6 +777,213 @@ def test_the_release_step_does_nothing_when_nothing_changed(
+     assert not release_step_files.output.exists()
+ 
+ 
++# %% the workflow's step reading the merged pull requests
++
++
++class ReadStepVariable(StrEnum):
++    """
++    The variables the step reading the merged pull requests runs with.
++    """
++
++    REPOSITORY = "GITHUB_REPOSITORY"
++    """
++    The repository the workflow runs in, as ``owner/name``.
++    """
++
++    ANSWERS = "STUB_GH_ANSWERS"
++    """
++    The directory ``dataset/stubs/gh_answers_from_files.sh`` answers from.
++    """
++
++
++@dataclass(frozen=True, kw_only=True)
++class MergedBranch:
++    """
++    A pull request GitHub reports merged into ``main``.
++    """
++
++    number: int
++    """
++    Its number.
++    """
++
++    name: str
++    """
++    The branch it merged.
++    """
++
++    head: str
++    """
++    The commit its branch ended at.
++    """
++
++    merge_commit: str
++    """
++    The commit that merged it.
++    """
++
++    labels: tuple[str, ...] = ()
++    """
++    The names of its labels.
++    """
++
++    @property
++    def answer(self) -> dict[str, Any]:
++        """:return: The pull request as GitHub's REST interface returns one."""
++        return {
++            **pull_request_json(self.number, *self.labels),
++            "state": "closed",
++            "merged_at": "2026-12-23T10:57:53Z",
++            "merge_commit_sha": self.merge_commit,
++            "head": {"ref": self.name, "sha": self.head},
++            "base": {"ref": ReleaseGate.BRANCH},
++        }
++
++
++@dataclass(frozen=True, kw_only=True)
++class GitHubAnswers:
++    """
++    What GitHub answers about one repository, kept as files for a stubbed ``gh``.
++    """
++
++    directory: Path
++    """
++    The directory holding each answer at its REST path.
++    """
++
++    repository: Repository
++    """
++    The repository asked about.
++    """
++
++    def keep(self, *, path: str, answer: Any) -> None:
++        """
++        :param path: The REST path asked.
++        :param answer: What GitHub answers.
++        """
++        file = self.directory / f"{path}.json"
++        file.parent.mkdir(parents=True, exist_ok=True)
++        TextFile(path=file).write(text=json.dumps(answer))
++
++    def keep_merged(self, *branches: MergedBranch) -> None:
++        """
++        Answer for the merged pull requests themselves, alone and listed.
++
++        :param branches: Every pull request merged since the latest release.
++        """
++        for branch in branches:
++            self.keep(
++                path=self.repository.pull_request_path(number=branch.number),
++                answer=branch.answer,
++            )
++        self.keep(
++            path=self.repository.pull_requests_path,
++            answer=[branch.answer for branch in branches],
++        )
++
++    def keep_pull_request_of_commits(
++        self, *, commits: list[str], branch: MergedBranch
++    ) -> None:
++        """
++        :param commits: Commits of the default branch.
++        :param branch: The one pull request GitHub associates with each of them.
++        """
++        for commit in commits:
++            self.keep(
++                path=f"{self.repository.api_path}/commits/{commit}/pulls",
++                answer=[branch.answer],
++            )
++
++
++def merge_pull_request(
++    repository: ScratchRepository, *, number: int, name: str, labels: tuple[str, ...]
++) -> MergedBranch:
++    """
++    Merge a branch into the checked-out one, with the message GitHub gives a merge.
++
++    :param repository: The scratch checkout.
++    :param number: The pull request's number.
++    :param name: The branch it merges.
++    :param labels: The names of its labels.
++    :return: The merged pull request.
++    """
++    repository.git.run(
++        "merge",
++        "--quiet",
++        "--no-ff",
++        "-m",
++        f"Merge pull request #{number} from owner/{name}",
++        name,
++    )
++    return MergedBranch(
++        number=number,
++        name=name,
++        head=repository.git.commit_at(reference=name),
++        merge_commit=repository.git.commit_at(reference="HEAD"),
++        labels=labels,
++    )
++
++
++@NEEDS_SCRIPT_AS_EXECUTABLE
++def test_a_labelled_pull_request_landed_in_a_batch_releases_its_part(
++    released_checkout: ScratchRepository,
++    release_step_files: ReleaseStepFiles,
++    stub_bin: ExecutableStubDirectory,
++    tmp_path: Path,
++):
++    """
++    A batch merges several pull requests' branches and lands them with one merge. GitHub
++    marks each merged, and answers for every commit of the batch with the batch alone.
++    """
++    git = released_checkout.git
++    git.run("checkout", "--quiet", "-b", "feature")
++    change_and_commit(released_checkout, ReleaseSampleFile.PACKAGE_MODULE)
++    git.run(
++        "checkout", "--quiet", "-b", "batch", version(ReleaseSampleVersion.RELEASED).tag
++    )
++    feature = merge_pull_request(
++        released_checkout, number=1, name="feature", labels=(VersionPart.MINOR.label,)
++    )
++    git.run(
++        "checkout", "--quiet", "--detach", version(ReleaseSampleVersion.RELEASED).tag
++    )
++    batch = merge_pull_request(released_checkout, number=2, name="batch", labels=())
++    answers = GitHubAnswers(
++        directory=tmp_path / "answers", repository=Repository.parse(text="owner/name")
++    )
++    answers.keep_merged(feature, batch)
++    answers.keep_pull_request_of_commits(
++        commits=[feature.head, feature.merge_commit, batch.merge_commit], branch=batch
++    )
++    stub_bin.install(executable_name="gh", stub_name="gh_answers_from_files")
++
++    result = BashCommandRunner(
++        project_root=released_checkout.project_root,
++        script=release_step_script(running=ReleaseStepCommand.READ_PULL_REQUESTS),
++    ).run(
++        **{
++            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
++                search_path=os.pathsep.join(
++                    [
++                        Path(sys.executable).parent.as_posix(),
++                        os.environ[SearchPathVariable.EXECUTABLE_SEARCH_PATH],
++                    ]
++                )
++            ),
++            GitHubActionsVariable.RUNNER_TEMPORARY_DIRECTORY: str(
++                release_step_files.directory
++            ),
++            ReadStepVariable.REPOSITORY: str(answers.repository),
++            ReadStepVariable.ANSWERS: str(answers.directory),
++        }
++    )
++
++    assert result.returncode == 0, result.stderr
++    assert release_of(released_checkout).plan(
++        merged=MergedPullRequest.read_all(path=release_step_files.pull_requests)
++    ) == PlannedRelease(version=version(ReleaseSampleVersion.NEXT_MINOR))
++
++
+ # %% versions
+ 
+ 
+diff --git a/test_support/basstler_testing/dataset/stubs/gh_answers_from_files.sh b/test_support/basstler_testing/dataset/stubs/gh_answers_from_files.sh
+new file mode 100644
+index 000000000..44e2f7a95
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/stubs/gh_answers_from_files.sh
+@@ -0,0 +1,20 @@
++#!/bin/bash
++set -uo pipefail
++
++# Stands in for `gh` on PATH: prints the answer kept for a REST path, whatever options and
++# query it is asked with, from STUB_GH_ANSWERS/<path>.json. A path without one exits 64.
++
++for argument in "$@"; do
++  case "${argument}" in
++    repos/*)
++      answer="${STUB_GH_ANSWERS}/${argument%%\?*}.json"
++      if [ -f "${answer}" ]; then
++        cat "${answer}"
++        exit 0
++      fi
++      ;;
++  esac
++done
++
++echo "stub gh: no answer kept for: $*" >&2
++exit 64
+
+============================== CHANGE 13
+Save notes and progress even when another session saves at the same moment
+
+Two sessions that saved at nearly the same time could leave one of them with
+nothing saved: `save-personal-notes.sh`, `save-pr-progress.sh` and
+`write-personal-notes-file.sh` fetch the notes branch, commit and push once.
+When another session's save landed in between, git refused the push and the
+script ended with "failed to push some refs". A plan save already repeated
+such a push up to five times; the others did not.
+
+Refused saves are not recorded, but saves come close together: of 979 saves
+of notes and progress on this repository's notes branch, 31 follow the save
+before them within 5 seconds and 102 within 10.
+
+The step a plan save took after a refused push is now shared by all four
+scripts. It fetches the branch again and makes the save onto what the other
+session pushed, merging text both changed as any save does. A push refused
+though the branch did not move, such as one without permission, now ends the
+save at once instead of being repeated, also for a plan.
+
+Tests: every script that saves to an existing notes branch is run while
+another writer pushes between its fetch and its push. Three of the four failed
+before. The hook tests of saving notes, progress, plans and settings pass.
+
+Release: no label, a bug fix.
+
+diff --git a/packages/basstler/tests/hooks/test_refused_pushes.py b/packages/basstler/tests/hooks/test_refused_pushes.py
+index 3eca0df3..beb2097f 100644
+--- a/packages/basstler/tests/hooks/test_refused_pushes.py
++++ b/packages/basstler/tests/hooks/test_refused_pushes.py
+@@ -24,7 +24,11 @@ from basstler_testing.constants.paths import (
+ from basstler_testing.fixture_plans import dataset_plan_repository
+ from basstler_testing.scratch_repository import ScratchRepository
+ 
+-from .test_save_plan import DatasetPlan
++from .test_save_plan import (
++    ConcurrentWriterVariable,
++    DatasetPlan,
++    prepare_concurrent_writer,
++)
+ from basstler.text_file import TextFile
+ 
+ TOKEN = "a-token-of-no-known-shape"
+@@ -162,6 +166,38 @@ def test_a_refused_push_fails_the_script_and_is_shown_without_a_credential(
+     assert TOKEN not in result.stdout + result.stderr
+ 
+ 
++# %% pushes another writer got ahead of
++
++
++@pytest.mark.parametrize(
++    "script",
++    [script for script in PUSHING_SCRIPTS if not script.creates_the_branch],
++    ids=lambda script: script.script_name,
++)
++def test_a_save_goes_onto_what_another_writer_pushed_meanwhile(
++    pushing_repository: ScratchRepository, script: PushingScript
++):
++    """
++    A push the notes branch refuses, because another session saved to it since this save
++    fetched it, is made again onto that session's save.
++    """
++    pushing_repository.publish_notes_branch(
++        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
++    )
++    pushing_repository.resolve_notes_remote_to()
++    before = published_paths(pushing_repository)
++    writer = prepare_concurrent_writer(pushing_repository, writes=1)
++
++    result = pushing_repository.run_hook_script(
++        *script.arguments,
++        script_name=script.script_name,
++        **{ConcurrentWriterVariable.CHECKOUT: writer},
++    )
++
++    assert result.returncode == 0, result.stderr
++    assert before < published_paths(pushing_repository)
++
++
+ # %% files the clone ignores
+ 
+ 
+diff --git a/plugin/hooks/resolve-personal-notes-config.sh b/plugin/hooks/resolve-personal-notes-config.sh
+index a68b547f..7f66113c 100644
+--- a/plugin/hooks/resolve-personal-notes-config.sh
++++ b/plugin/hooks/resolve-personal-notes-config.sh
+@@ -537,6 +537,39 @@ add_notes_worktree() {
+   git -c core.hooksPath=/dev/null worktree add --quiet "$@"
+ }
+ 
++# restart_notes_worktree <directory>: makes <directory> a worktree of NOTES_COMMIT, whatever
++# it held.
++restart_notes_worktree() {
++  git worktree remove --force "$1" 2>/dev/null || rm -rf "$1"
++  add_notes_worktree --detach "$1" "${NOTES_COMMIT}"
++}
++
++# SAVE_ATTEMPTS: how many pushes a save makes before it gives up; SAVE_ATTEMPT: which one
++# it is at.
++SAVE_ATTEMPTS=5
++SAVE_ATTEMPT=1
++
++# fetch_notes_after_refused_push: fetches the notes branch again, to make a save whose push
++# was refused onto what another writer pushed meanwhile. Returns 1, having said why, where
++# the save is over: the branch did not move, cannot be fetched, or moved SAVE_ATTEMPTS times.
++fetch_notes_after_refused_push() {
++  local pushed_onto="${NOTES_COMMIT}"
++  if [ "${SAVE_ATTEMPT}" -ge "${SAVE_ATTEMPTS}" ]; then
++    echo "Gave up after ${SAVE_ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved." >&2
++    return 1
++  fi
++  if ! fetch_notes_to_save; then
++    echo "Could not fetch '${NOTES_BRANCH}' again - nothing was saved." >&2
++    return 1
++  fi
++  if [ "${NOTES_COMMIT}" = "${pushed_onto}" ]; then
++    echo "The push to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' was refused, for the reason above - nothing was saved." >&2
++    return 1
++  fi
++  SAVE_ATTEMPT=$((SAVE_ATTEMPT + 1))
++  echo "'${NOTES_BRANCH}' moved during the save; merging onto it again (attempt ${SAVE_ATTEMPT} of ${SAVE_ATTEMPTS})." >&2
++}
++
+ # push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
+ # any credential in it, and returns git's own status.
+ push_notes_branch() {
+diff --git a/plugin/hooks/save-personal-notes.sh b/plugin/hooks/save-personal-notes.sh
+index 38329e5f..575b4083 100755
+--- a/plugin/hooks/save-personal-notes.sh
++++ b/plugin/hooks/save-personal-notes.sh
+@@ -59,16 +59,6 @@ HAS_NOTES_SECTION=0
+ if local_instructions_have_section PERSONAL-NOTES; then
+   HAS_NOTES_SECTION=1
+ fi
+-if [ "${HAS_NOTES_SECTION}" = "0" ] \
+-    && [ -n "$(git show "${NOTES_COMMIT}:${NOTES_PATH}" 2>/dev/null)" ] \
+-    && [ "$(git rev-parse "${NOTES_COMMIT}:${NOTES_PATH}")" \
+-      != "$(git rev-parse --verify --quiet "${SAVED_NOTES_REFERENCE}:${NOTES_PATH}")" ]; then
+-  echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') holds notes" >&2
+-  echo "that CLAUDE.local.md has no section of, so saving would replace notes this session never read." >&2
+-  echo "Keep a copy of what you wrote, run session-start.sh to read them, edit the section it writes and save again." >&2
+-  exit 1
+-fi
+-
+ CONTENT_FILE="$(mktemp)"
+ SCRATCH_DIR="$(mktemp -d)"
+ cleanup() {
+@@ -77,36 +67,49 @@ cleanup() {
+ }
+ trap cleanup EXIT
+ 
+-if [ "${HAS_NOTES_SECTION}" = "1" ]; then
+-  local_instructions_section PERSONAL-NOTES > "${CONTENT_FILE}"
+-  merge_saved_notes "${NOTES_PATH}" "${CONTENT_FILE}" replace_local_instructions_section PERSONAL-NOTES
+-else
+-  # No notes section yet: keep what a person wrote, without the sections and
+-  # headers session-start.sh generated, or the blank lines left after them.
+-  notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
+-    /^<!-- BEGIN-[A-Z-]+(: .*)? -->$/ { generated = 1; next }
+-    /^<!-- END-[A-Z-]+ -->$/ { generated = 0; next }
+-    /^<!--$/ { header = 1 }
+-    header { if ($0 ~ /-->$/) header = 0; next }
+-    !generated
+-  ' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
+-fi
++while :; do
++  if [ "${HAS_NOTES_SECTION}" = "0" ] \
++      && [ -n "$(git show "${NOTES_COMMIT}:${NOTES_PATH}" 2>/dev/null)" ] \
++      && [ "$(git rev-parse "${NOTES_COMMIT}:${NOTES_PATH}")" \
++        != "$(git rev-parse --verify --quiet "${SAVED_NOTES_REFERENCE}:${NOTES_PATH}")" ]; then
++    echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') holds notes" >&2
++    echo "that CLAUDE.local.md has no section of, so saving would replace notes this session never read." >&2
++    echo "Keep a copy of what you wrote, run session-start.sh to read them, edit the section it writes and save again." >&2
++    exit 1
++  fi
+ 
+-add_notes_worktree --detach "${SCRATCH_DIR}" "${NOTES_COMMIT}"
++  if [ "${HAS_NOTES_SECTION}" = "1" ]; then
++    local_instructions_section PERSONAL-NOTES > "${CONTENT_FILE}"
++    merge_saved_notes "${NOTES_PATH}" "${CONTENT_FILE}" replace_local_instructions_section PERSONAL-NOTES
++  else
++    # No notes section yet: keep what a person wrote, without the sections and
++    # headers session-start.sh generated, or the blank lines left after them.
++    notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
++      /^<!-- BEGIN-[A-Z-]+(: .*)? -->$/ { generated = 1; next }
++      /^<!-- END-[A-Z-]+ -->$/ { generated = 0; next }
++      /^<!--$/ { header = 1 }
++      header { if ($0 ~ /-->$/) header = 0; next }
++      !generated
++    ' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
++  fi
+ 
+-mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
+-cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
+-git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
++  restart_notes_worktree "${SCRATCH_DIR}"
+ 
+-if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
+-  record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
+-  echo "No changes to save - '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
+-  exit 0
+-fi
++  mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
++  cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
++  git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
++
++  if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
++    record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
++    echo "No changes to save - '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
++    exit 0
++  fi
+ 
+-commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
+-# To ACTIVE_NOTES_REMOTE, where the notes were read from - see fetch_notes_to_save.
+-push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
++  commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
++  # To ACTIVE_NOTES_REMOTE, where the notes were read from - see fetch_notes_to_save.
++  push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}" && break
++  fetch_notes_after_refused_push || exit 1
++done
+ [ "${HAS_NOTES_SECTION}" = "1" ] \
+   || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
+ record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
+diff --git a/plugin/hooks/save-plan.sh b/plugin/hooks/save-plan.sh
+index ce222757..fd7ad42d 100755
+--- a/plugin/hooks/save-plan.sh
++++ b/plugin/hooks/save-plan.sh
+@@ -34,7 +34,6 @@ PLAN_ID=""
+ MANIFEST_SOURCE_FILE=""
+ ROADMAP_SOURCE_FILE=""
+ READ_AT=""
+-ATTEMPTS=5
+ while [ $# -gt 0 ]; do
+   case "$1" in
+     --read-at)
+@@ -42,7 +41,7 @@ while [ $# -gt 0 ]; do
+       shift 2
+       ;;
+     --attempts)
+-      ATTEMPTS="$2"
++      SAVE_ATTEMPTS="$2"
+       shift 2
+       ;;
+     --manifest)
+@@ -64,8 +63,8 @@ while [ $# -gt 0 ]; do
+   esac
+ done
+ 
+-if ! printf '%s' "${ATTEMPTS}" | grep -qE '^[1-9][0-9]*$'; then
+-  echo "--attempts must be a positive whole number, not '${ATTEMPTS}'." >&2
++if ! printf '%s' "${SAVE_ATTEMPTS}" | grep -qE '^[1-9][0-9]*$'; then
++  echo "--attempts must be a positive whole number, not '${SAVE_ATTEMPTS}'." >&2
+   exit 1
+ fi
+ 
+@@ -137,13 +136,8 @@ ROADMAP_FILE="$(mktemp)"
+ SCRATCH_DIR="$(mktemp -d)"
+ READ_PLAN_DIR="$(mktemp -d)"
+ SESSION_PLAN_DIR="$(mktemp -d)"
+-SCRATCH_BRANCH="__save-plan-tmp-$$"
+-remove_scratch_worktree() {
+-  git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
+-  git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
+-}
+ cleanup() {
+-  remove_scratch_worktree
++  git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
+   rm -rf "${READ_PLAN_DIR}" "${SESSION_PLAN_DIR}"
+   rm -f "${MANIFEST_FILE}" "${ROADMAP_FILE}"
+ }
+@@ -192,10 +186,8 @@ done
+ # origin's configured URL, not git's insteadOf rewrite of it; empty without an origin.
+ ORIGIN_URL="$(git config --get remote.origin.url || true)"
+ 
+-ATTEMPT=1
+ while :; do
+-  remove_scratch_worktree
+-  add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${NOTES_COMMIT}"
++  restart_notes_worktree "${SCRATCH_DIR}"
+ 
+   # Exits CHANGED_SINCE_READ when another writer changed a part this save changes; a
+   # plan whose every item landed is removed from the checkout.
+@@ -228,19 +220,8 @@ while :; do
+   fi
+ 
+   commit_personal_notes "${SCRATCH_DIR}" "Update plan manifest for ${PLAN_ID}"
+-  if push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; then
+-    break
+-  fi
+-  if [ "${ATTEMPT}" -ge "${ATTEMPTS}" ]; then
+-    echo "Gave up after ${ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved." >&2
+-    exit 1
+-  fi
+-  ATTEMPT=$((ATTEMPT + 1))
+-  echo "'${NOTES_BRANCH}' moved during the save; merging onto it again (attempt ${ATTEMPT} of ${ATTEMPTS})." >&2
+-  if ! fetch_notes_to_save; then
+-    echo "Could not fetch '${NOTES_BRANCH}' again - nothing was saved." >&2
+-    exit 1
+-  fi
++  push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}" && break
++  fetch_notes_after_refused_push || exit 1
+ done
+ 
+ if [ ! -e "${SCRATCH_DIR}/${MANIFEST_PATH}" ]; then
+diff --git a/plugin/hooks/save-pr-progress.sh b/plugin/hooks/save-pr-progress.sh
+index b57cd01b..7bd68b4c 100755
+--- a/plugin/hooks/save-pr-progress.sh
++++ b/plugin/hooks/save-pr-progress.sh
+@@ -97,12 +97,6 @@ cleanup() {
+ }
+ trap cleanup EXIT
+ 
+-if [ -n "${SOURCE_FILE}" ]; then
+-  notes_lines < "${SOURCE_FILE}" > "${CONTENT_FILE}"
+-else
+-  local_instructions_section PR-PROGRESS > "${CONTENT_FILE}"
+-fi
+-
+ # Puts the progress in the file $1 where the session edits it.
+ show_merged_progress() {
+   if [ -n "${SOURCE_FILE}" ]; then
+@@ -111,32 +105,40 @@ show_merged_progress() {
+     replace_local_instructions_section PR-PROGRESS "$1"
+   fi
+ }
+-merge_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" show_merged_progress
++while :; do
++  if [ -n "${SOURCE_FILE}" ]; then
++    notes_lines < "${SOURCE_FILE}" > "${CONTENT_FILE}"
++  else
++    local_instructions_section PR-PROGRESS > "${CONTENT_FILE}"
++  fi
++  merge_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" show_merged_progress
+ 
+-"${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
++  "${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
+ 
+-add_notes_worktree --detach "${SCRATCH_DIR}" "${NOTES_COMMIT}"
++  restart_notes_worktree "${SCRATCH_DIR}"
+ 
+-mkdir -p "${SCRATCH_DIR}/$(dirname "${PROGRESS_PATH}")"
+-cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
++  mkdir -p "${SCRATCH_DIR}/$(dirname "${PROGRESS_PATH}")"
++  cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
+ 
+-# Progress notes no session will read again - those of a branch whose pull
+-# requests have all merged or closed - are deleted in the same commit. Never fatal: the save goes ahead unpruned if this fails.
+-"${BASSTLER_PYTHON}" -m "${PROGRESS_NOTES_MODULE}" prune \
+-  --directory "${SCRATCH_DIR}/${PR_PROGRESS_DIRECTORY}" \
+-  --remote "$(git config "branch.${BRANCH}.remote" || echo origin)" \
+-  --keep "${BRANCH}" \
+-  || echo "Pruning finished branches' progress notes failed (above); saving without it." >&2
+-git -C "${SCRATCH_DIR}" add --force --all -- "${PR_PROGRESS_DIRECTORY}"
++  # Progress notes no session will read again - those of a branch whose pull
++  # requests have all merged or closed - are deleted in the same commit. Never fatal: the save goes ahead unpruned if this fails.
++  "${BASSTLER_PYTHON}" -m "${PROGRESS_NOTES_MODULE}" prune \
++    --directory "${SCRATCH_DIR}/${PR_PROGRESS_DIRECTORY}" \
++    --remote "$(git config "branch.${BRANCH}.remote" || echo origin)" \
++    --keep "${BRANCH}" \
++    || echo "Pruning finished branches' progress notes failed (above); saving without it." >&2
++  git -C "${SCRATCH_DIR}" add --force --all -- "${PR_PROGRESS_DIRECTORY}"
+ 
+-if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
+-  record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
+-  echo "No changes to save - '${PROGRESS_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
+-  exit 0
+-fi
++  if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
++    record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
++    echo "No changes to save - '${PROGRESS_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
++    exit 0
++  fi
+ 
+-commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
+-push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
++  commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
++  push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}" && break
++  fetch_notes_after_refused_push || exit 1
++done
+ record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
+ 
+ echo "Saved '${PROGRESS_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
+diff --git a/plugin/hooks/write-personal-notes-file.sh b/plugin/hooks/write-personal-notes-file.sh
+index 824c0a3f..c8eb1f0a 100755
+--- a/plugin/hooks/write-personal-notes-file.sh
++++ b/plugin/hooks/write-personal-notes-file.sh
+@@ -72,28 +72,26 @@ esac
+ fetch_notes_to_save || exit 1
+ 
+ SCRATCH_DIR="$(mktemp -d)"
+-# Suffixed with $$ (this process's PID) so two concurrent invocations never
+-# race over the same worktree branch name.
+-SCRATCH_BRANCH="__write-personal-notes-file-tmp-$$"
+ cleanup() {
+   git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
+-  git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
+ }
+ trap cleanup EXIT
+ 
+-git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
+-add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${NOTES_COMMIT}"
++while :; do
++  restart_notes_worktree "${SCRATCH_DIR}"
+ 
+-mkdir -p "${SCRATCH_DIR}/$(dirname "${DESTINATION_PATH}")"
+-cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
+-git -C "${SCRATCH_DIR}" add --force "${DESTINATION_PATH}"
++  mkdir -p "${SCRATCH_DIR}/$(dirname "${DESTINATION_PATH}")"
++  cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
++  git -C "${SCRATCH_DIR}" add --force "${DESTINATION_PATH}"
+ 
+-if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
+-  echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}')."
+-  exit 0
+-fi
++  if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
++    echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}')."
++    exit 0
++  fi
+ 
+-commit_personal_notes "${SCRATCH_DIR}" "${COMMIT_MESSAGE}"
+-push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
++  commit_personal_notes "${SCRATCH_DIR}" "${COMMIT_MESSAGE}"
++  push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}" && break
++  fetch_notes_after_refused_push || exit 1
++done
+ 
+ echo "Wrote '${DESTINATION_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
+
+============================== CHANGE 16
+Print what to do next in the terminal with `basstler recommender next`
+
+`basstler recommender` is described as ranking what to work on next, but none
+of its commands said what that is: they show the policy and check plans against
+it. The ranking could only be read on the plan site's hub page. A person in a
+terminal, or a Claude Code session asked "what should I do next?", had no
+command to ask, although every site build already publishes the ranking as
+`recommendations.json`.
+
+`basstler recommender next` reads that file and prints the day's queue as the
+hub first shows it: each task with why it needs you and the command or page
+that takes it up. When more pull requests wait for review than the policy
+allows, new work says to finish or park one first, as the hub does. Without
+`--registry` it uses the registry the checkout's notes name. A hub file naming
+no site, or a site that gives no ranking, is an error saying what to do, never
+an empty list.
+
+It reads the published site, so private repositories, which only a site served
+on your own computer ranks, are not in it.
+
+Tests: a site is built and served on this computer, and the command prints its
+tasks in the order of the day's queue; before, `next` was an unknown command.
+Others cover the review limit and a site that gives no ranking. Run in this
+repository, the command printed the eight tasks of the published ranking.
+
+Release: `release:minor`, a new command.
+
+diff --git a/docs/recommender.md b/docs/recommender.md
+index 86c59f1c..c5a5f2e5 100644
+--- a/docs/recommender.md
++++ b/docs/recommender.md
+@@ -157,11 +157,12 @@ policy does not declare, and exits with a status of its own when there is one.
+ 
+ | Command | What it does |
+ |---|---|
++| `basstler recommender next` | Prints the diverse day's tasks from the ranking the published site holds, each with the command or the page that takes it up. |
+ | `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. |
+ | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
+ | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
+ 
+-The first two take `--registry <owner/repository>`; without it they use the registry the
++The first three take `--registry <owner/repository>`; without it they use the registry the
+ checkout's notes name.
+ 
+ ## Size buckets
+diff --git a/packages/hub/src/basstler/plan_site/exceptions.py b/packages/hub/src/basstler/plan_site/exceptions.py
+index 6586acb8..27cff337 100644
+--- a/packages/hub/src/basstler/plan_site/exceptions.py
++++ b/packages/hub/src/basstler/plan_site/exceptions.py
+@@ -276,6 +276,44 @@ class RegistryFileMissing(DataclassException, LookupError):
+         return f"save {self.path.name} to the notes branch of {self.registry}"
+ 
+ 
++@dataclass(kw_only=True)
++class RankingUnreadable(DataclassException, LookupError):
++    """
++    Raised when the ranking of what to work on next cannot be read from the plan site.
++    """
++
++    registry: Repository
++    """
++    The repository whose hub file names the site.
++    """
++
++    site_url: str | None
++    """
++    The site's address, ``None`` when the hub file names none.
++    """
++
++    failure: GitHubCallFailed | None = None
++    """
++    Why reading the site failed, ``None`` when there was no site to read.
++    """
++
++    def error_message(self) -> str:
++        if self.failure is None:
++            return f"the hub file of {self.registry} names no plan site"
++        return (
++            f"{self.site_url} gives no ranking of what to work on next: "
++            f"{self.failure.error_message()}"
++        )
++
++    def suggest_correction(self) -> str:
++        if self.failure is None:
++            return "publish the plan site with /setup-personal-notes"
++        return (
++            "check that the site is published, and that its registry's notes hold a "
++            "priority policy: a site ranks only by one"
++        )
++
++
+ @dataclass(kw_only=True)
+ class PlansCheckoutFailedError(DataclassException):
+     """
+diff --git a/packages/hub/src/basstler/plan_site/recommendations.py b/packages/hub/src/basstler/plan_site/recommendations.py
+index 1e8a1fd0..52470254 100644
+--- a/packages/hub/src/basstler/plan_site/recommendations.py
++++ b/packages/hub/src/basstler/plan_site/recommendations.py
+@@ -378,6 +378,30 @@ class Recommendations(ValidatedJSONModel):
+         """
+         return tuple(task for task in self.tasks if task.findings)
+ 
++    def text_of(self, *, day: DayQueue) -> str:
++        """
++        :param day: One of :attr:`day_queues`.
++        :return: The day's tasks for a terminal, first ranked first, each with why it
++            needs the owner and what takes it up; over the review limit, new work says
++            to finish other work first.
++        """
++        lines = [
++            f"Ranked {self.built_at:%Y-%m-%d %H:%M %Z}. {len(day.tasks)} tasks for the "
++            f"day, {day.day_points} of {self.maximum_point_budget_for_the_day} points."
++        ]
++        for position, task in enumerate(day.tasks, start=1):
++            is_held_back = task.starts_new_work and self.is_over_awaiting_review_limit
++            lines += [
++                f"{position}. {task.title} ({task.repository})",
++                f"   {task.actionable_because}",
++                f"   Finish or park one first: {self.awaiting_review_count} pull "
++                f"requests wait for review, more than the {self.awaiting_review_limit} "
++                "your policy allows"
++                if is_held_back
++                else f"   {task.command or task.page_url}",
++            ]
++        return "\n".join(lines)
++
+     @property
+     def awaiting_review_count(self) -> int:
+         """
+diff --git a/packages/hub/src/basstler/plan_site/recommender_command.py b/packages/hub/src/basstler/plan_site/recommender_command.py
+index 1aa380ae..97ebc651 100644
+--- a/packages/hub/src/basstler/plan_site/recommender_command.py
++++ b/packages/hub/src/basstler/plan_site/recommender_command.py
+@@ -1,29 +1,35 @@
+ """
+-The ``basstler recommender`` commands: checking the owner's priority policy and the plans
+-against it.
++The ``basstler recommender`` commands: printing the day's tasks, and checking the owner's
++priority policy and the plans against it.
+ """
+ 
+ from __future__ import annotations
+ 
+ import tempfile
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ from pathlib import Path
+ 
+ import yaml
+ from cyclopts import App
+ 
+ from basstler.exit_codes import ExitCode
++from basstler.github.client import RetryPolicy, UnauthenticatedGitHubRestClient
+ from basstler.github.repository import GitHubAddress, Repository
+ from basstler.github.repository_option import RepositoryOption
+ from basstler.plan.dependencies import PlanDirectory
+ from basstler.plan.exceptions import UnknownManifestValue
+ from basstler.plan.structure import Plan
+ from basstler.plan.validation import PlanValidator
+-from basstler.plan_site.__main__ import HubSite, PlanSource
+-from basstler.plan_site.exceptions import NoRegistryNamed, RegistryFileMissing
++from basstler.plan_site.__main__ import HubSite, PlanSource, SiteFile
++from basstler.plan_site.exceptions import (
++    NoRegistryNamed,
++    RankingUnreadable,
++    RegistryFileMissing,
++)
+ from basstler.plan_site.hub import NotesBranch, PlanHub
+ from basstler.plan_site.local_commands import ServeSettings
+ from basstler.plan_site.locations import SiteProjectLocation
++from basstler.plan_site.recommendations import Recommendations
+ from basstler.recommender.locations import RecommenderProjectLocation
+ from basstler.recommender.priority_policy import PriorityPolicy
+ from basstler.standard_streams import StandardStreamHandler
+@@ -53,6 +59,22 @@ class RecommenderExitCode(ExitCode):
+     """
+ 
+ 
++# %% the registry a command reads
++
++
++def named_registry(registry: Repository | None) -> Repository:
++    """
++    :param registry: The registry a command was given, ``None`` for the one the notes of
++        the working directory's checkout name.
++    :return: That registry.
++    :raises NoRegistryNamed: If none is given and that checkout's notes name none.
++    """
++    found = registry or ServeSettings.registry_of_checkout(project_root=Path.cwd())
++    if found is None:
++        raise NoRegistryNamed(working_directory=Path.cwd())
++    return found
++
++
+ # %% a hub's policy
+ 
+ 
+@@ -88,11 +110,7 @@ class HubPriorityPolicy:
+         :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
+         :return: The registry's policy beside its hub file.
+         """
+-        registry = registry or ServeSettings.registry_of_checkout(
+-            project_root=Path.cwd()
+-        )
+-        if registry is None:
+-            raise NoRegistryNamed(working_directory=Path.cwd())
++        registry = named_registry(registry)
+         policy = HubSite.read_priority_policy(
+             registry=registry, remote_root=remote_root
+         )
+@@ -162,6 +180,51 @@ class HubPriorityPolicy:
+         return undeclared
+ 
+ 
++# %% the published ranking
++
++
++@dataclass(frozen=True, kw_only=True)
++class PublishedRanking:
++    """
++    The ranking of what to work on next, as a registry's plan site publishes it.
++    """
++
++    registry: Repository
++    """
++    The repository whose hub file names the site.
++    """
++
++    retry_policy: RetryPolicy = field(default_factory=RetryPolicy)
++    """
++    When a read the site answered with a server error is asked again.
++    """
++
++    def read(self, *, remote_root: str = GitHubAddress.WEB) -> Recommendations:
++        """
++        :param remote_root: Where the registry's notes are fetched from.
++        :return: The ranking of the site's latest build.
++        :raises RegistryFileMissing: If the registry's notes hold no hub file.
++        :raises RankingUnreadable: If the hub file names no site, or the site gives no
++            ranking.
++        """
++        hub = PlanHub.from_registry(registry=self.registry, remote_root=remote_root)
++        if hub is None:
++            raise RegistryFileMissing(
++                registry=self.registry, path=SiteProjectLocation.PLAN_HUB
++            )
++        if hub.site_address is None:
++            raise RankingUnreadable(registry=self.registry, site_url=None)
++        answer = UnauthenticatedGitHubRestClient(
++            api_root=hub.site_address.hub_url.rstrip("/"),
++            retry_policy=self.retry_policy,
++        ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
++        if answer.failure is not None:
++            raise RankingUnreadable(
++                registry=self.registry, site_url=hub.site_url, failure=answer.failure
++            )
++        return Recommendations.from_json(data=answer.body)
++
++
+ # %% reporting
+ 
+ 
+@@ -200,6 +263,29 @@ The ``recommender`` command group.
+ """
+ 
+ 
++@recommender_app.command(name="next")
++def print_next_tasks(
++    registry: RepositoryOption = None, remote_root: str = GitHubAddress.WEB.value
++) -> RecommenderExitCode:
++    """
++    Print the day's tasks from the ranking the plan site publishes, first ranked first,
++    each with the command or the page that takes it up.
++
++    :param registry: The repository whose hub file names the site, by default the
++        registry the checkout's notes name.
++    :param remote_root: Where repositories are fetched from: GitHub, or a directory
++        standing in for it.
++    :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
++    :raises RegistryFileMissing: If the registry's notes hold no hub file.
++    :raises RankingUnreadable: If the registry's site gives no ranking.
++    """
++    recommendations = PublishedRanking(registry=named_registry(registry)).read(
++        remote_root=remote_root
++    )
++    logger.info(recommendations.text_of(day=recommendations.diverse_day))
++    return RecommenderExitCode.SUCCESS
++
++
+ @recommender_app.command(name="show-policy")
+ def show_policy(
+     registry: RepositoryOption = None, remote_root: str = GitHubAddress.WEB.value
+diff --git a/packages/hub/tests/plan_site/test_recommendations.py b/packages/hub/tests/plan_site/test_recommendations.py
+index 23f1b41d..1309c1a1 100644
+--- a/packages/hub/tests/plan_site/test_recommendations.py
++++ b/packages/hub/tests/plan_site/test_recommendations.py
+@@ -10,9 +10,13 @@ import dataclasses
+ import html
+ import json
+ import mimetypes
++from collections.abc import Iterator
++from concurrent.futures import ThreadPoolExecutor
+ from dataclasses import dataclass, field
+ from datetime import UTC, datetime, timedelta
++from functools import partial
+ from http import HTTPMethod, HTTPStatus
++from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
+ from urllib.parse import parse_qs, urlsplit
+ 
+@@ -20,6 +24,7 @@ import pytest
+ import yaml
+ from playwright.sync_api import Locator, Page, Route, expect
+ 
++from basstler.github.client import RetryPolicy
+ from basstler.github.issue import AuthoredIssue
+ from basstler.github.repository import Repository
+ from basstler.locations import ProjectLocation
+@@ -28,6 +33,7 @@ from basstler.plan.structure import Plan
+ from basstler.plan.work_classification import WorkKind
+ from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
+ from basstler.plan_site.cards import ResolveAction, ResolveLabel
++from basstler.plan_site.exceptions import RankingUnreadable
+ from basstler.plan_site.hub import PlanHub, SiteAddress
+ from basstler.plan_site.hub_page import HubPage, SiteSummary
+ from basstler.plan_site.local_build import build_local_site
+@@ -48,6 +54,11 @@ from basstler.plan_site.recommendations import (
+     RankingPanelAttribute,
+     Recommendations,
+ )
++from basstler.plan_site.recommender_command import (
++    PublishedRanking,
++    RecommenderExitCode,
++    print_next_tasks,
++)
+ from basstler.recommender.locations import RecommenderProjectLocation
+ from basstler.recommender.priority_policy import PriorityPolicy
+ from basstler.recommender.work_ranker import WorkRanker
+@@ -137,6 +148,7 @@ def publish_registry(
+     remote_root: Path,
+     plans: dict[Path, str],
+     listed: tuple[Repository, ...] = (NOTES_REPOSITORY,),
++    site_url: str | None = SiteSampleText.SITE_URL.value,
+ ) -> Path:
+     """
+     Make the notes repository's notes hold plans, a hub file listing repositories, and
+@@ -145,12 +157,13 @@ def publish_registry(
+     :param remote_root: An empty directory standing in for GitHub.
+     :param plans: The plans files, by their path inside the plans directory.
+     :param listed: The repositories the hub file lists.
++    :param site_url: The site's address the hub file names, ``None`` for none.
+     :return: *remote_root*.
+     """
+     hub = PlanHub(
+         registry=str(NOTES_REPOSITORY),
+         repositories=[str(repository) for repository in listed],
+-        site_url=SiteSampleText.SITE_URL.value,
++        site_url=site_url,
+     )
+     publish_notes(
+         remote_root,
+@@ -246,6 +259,88 @@ def recommendations(built_site: Path) -> Recommendations:
+     return published_recommendations(built_site)
+ 
+ 
++# %% asking for the day's tasks from a shell
++
++
++@pytest.fixture
++def served_site_url(built_site: Path) -> Iterator[str]:
++    """
++    The address :func:`built_site` is served from, on this computer.
++    """
++    server = ThreadingHTTPServer(
++        ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=built_site)
++    )
++    with server, ThreadPoolExecutor() as executor:
++        executor.submit(server.serve_forever)
++        yield f"http://127.0.0.1:{server.server_port}/"
++        server.shutdown()
++
++
++def test_the_days_tasks_are_printed_with_how_to_take_each_up(
++    served_site_url: str,
++    recommendations: Recommendations,
++    tmp_path: Path,
++    capsys: pytest.CaptureFixture[str],
++):
++    """
++    In the order of the diverse day's queue: a plan item's task with its command, an
++    issue with its page.
++    """
++    remotes = publish_registry(tmp_path / "registry", {}, site_url=served_site_url)
++
++    status = print_next_tasks(NOTES_REPOSITORY, str(remotes))
++
++    printed = capsys.readouterr().out
++    day = recommendations.diverse_day
++    shown = [
++        text
++        for task in day.tasks
++        for text in (task.title, task.actionable_because, task.command or task.page_url)
++    ]
++    assert len(day.tasks) == 2
++    assert status is RecommenderExitCode.SUCCESS
++    assert [text for text in shown if text in printed] == shown
++    assert sorted(shown, key=printed.index) == shown
++
++
++def test_new_work_is_held_back_over_the_awaiting_review_limit(
++    recommendations: Recommendations,
++):
++    """
++    As the hub does, which then offers no action for a task starting new work.
++    """
++    over_the_limit = dataclasses.replace(
++        recommendations,
++        waiting=waiting_for(WaitingReason.REVIEW),
++        awaiting_review_limit=0,
++    )
++    [new_work] = [task for task in recommendations.tasks if task.starts_new_work][:1]
++
++    assert new_work.page_url in recommendations.text_of(day=recommendations.diverse_day)
++    assert new_work.page_url not in over_the_limit.text_of(
++        day=over_the_limit.diverse_day
++    )
++
++
++@pytest.mark.parametrize(
++    "site_url", [None, "http://127.0.0.1:1/"], ids=["no site", "no answer"]
++)
++def test_a_registry_whose_site_gives_no_ranking_is_refused(
++    site_url: str | None, tmp_path: Path
++):
++    """
++    Instead of printing that nothing is left to do.
++    """
++    remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
++
++    with pytest.raises(RankingUnreadable) as refused:
++        PublishedRanking(
++            registry=NOTES_REPOSITORY, retry_policy=RetryPolicy(retries=0)
++        ).read(remote_root=str(remotes))
++
++    assert refused.value.site_url == site_url
++
++
+ # %% the registry's policy
+
+============================== CHANGE 19
+Save and print reviews' own texts and pull request comments, not only threads
+
+**What a user saw.** `review_comments save`, which a session runs first when it resolves
+a pull request, printed and saved only the comments on lines of the diff. The text a
+review was submitted with, its verdict and the comments on the pull request itself were
+missing, and nothing said so. The collection at session start left them out too. On
+#486, the change request that begins "We always use str to refer to a commit" is missing
+from the saved record.
+
+**Cause.** Both commands read the review threads and nothing else, and the saved record
+had no place for the rest. The skill told the session to read reviews and comments by
+hand afterwards.
+
+**Fix.** Both commands now read a pull request through one method, which also reads its
+submitted reviews and its comments. A review with neither a text nor a verdict is left
+out: GitHub files one for each reply in a thread. Records saved earlier still read, with
+no reviews and no comments. The reads of reviews and comments that finding the owner's
+words already had are moved to a class both use, not copied. The resolve skill now reads
+by hand only when the command fails.
+
+A saved "changes requested" verdict could not be read back, because the enum accepted
+only GitHub's spelling of it. It now accepts its own value too, as do the check states
+that share the code.
+
+Each pull request read now takes at least two more GitHub requests. A comment for which
+GitHub names no account would still fail to read, as it already does for the other
+readers of these comments; I did not check whether GitHub sends any.
+
+**Tests.** New tests run the command against a recorded pull request and look for the
+thread comments, the review's text and the comment in what it prints; the last two
+failed before the fix. Others cover the collection, the reviews left out, reading a
+record back, records saved earlier, and every review verdict read back from its value.
+The existing collection test now also expects reviews and comments. The tests of the
+notes, github, reviews and plan packages pass, and so do the skill and whole-package
+tests of the basstler package; its full suite did not finish within my time limit. Those
+runs had `CLAUDE_CODE_REMOTE` unset, because a plugin update test this change does not
+touch fails in a cloud session with it set. Reading #486 from GitHub, without saving,
+gave its three change requests and two comments, and the record read back the same.
+
+Release label: `release:minor`, for a new capability.
+
+diff --git a/packages/github/src/basstler/github/states.py b/packages/github/src/basstler/github/states.py
+index 03c6ff97e..b81a2ee54 100644
+--- a/packages/github/src/basstler/github/states.py
++++ b/packages/github/src/basstler/github/states.py
+@@ -43,12 +43,13 @@ class NamedAsGitHub(StrEnum):
+     @classmethod
+     def from_github_name(cls, *, spelling: str) -> Self:
+         """
+-        :param spelling: A value as GitHub spells it, or a member already.
++        :param spelling: A value as GitHub spells it, or a member's own value, which is
++            how a saved model holds it.
+         :return: The member it names.
+         :raises KeyError: If no member has that name.
+         """
+-        if isinstance(spelling, cls):
+-            return spelling
++        if spelling in cls:
++            return cls(spelling)
+         return cls[spelling.upper()]
+ 
+     @classmethod
+diff --git a/packages/notes/src/basstler/review_comments/__main__.py b/packages/notes/src/basstler/review_comments/__main__.py
+index d6ac1543b..897389452 100644
+--- a/packages/notes/src/basstler/review_comments/__main__.py
++++ b/packages/notes/src/basstler/review_comments/__main__.py
+@@ -23,7 +23,6 @@ from basstler.github.repository import PullRequestReference
+ from basstler.locations import ClaudeCodeVariable
+ from basstler.review_comments.collection import ReviewCommentCollection
+ from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
+-from basstler.review_comments.records import PullRequestReviewRecord
+ from basstler.standard_streams import StandardStreamHandler
+ from basstler.upstream_reviews.readers import ReadSource
+ 
+@@ -40,16 +39,25 @@ The commands: collecting by default, and saving one pull request's comments.
+ """
+ 
+ 
+-def clone_notes(github: GitHubRestClient) -> ReviewCommentNotes:
++def clone_collection(github: GitHubRestClient) -> ReviewCommentCollection:
+     """
+-    :param github: Reads who can read the clone's repository and its notes repository.
+-    :return: The review comments of the clone the session works in.
++    :param github: Reads the clone's repository and who can read it.
++    :return: What reads the pull requests of the clone the session works in, and saves
++        what was said on them in its notes.
+     """
+-    project_root = Path(
+-        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
++    notes = ReviewCommentNotes.from_clone(
++        project_root=Path(
++            os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
++        ),
++        environment=os.environ,
++        github=github,
+     )
+-    return ReviewCommentNotes.from_clone(
+-        project_root=project_root, environment=os.environ, github=github
++    return ReviewCommentCollection(
++        notes=notes,
++        pull_request_source=ReadSource.detect().reader(
++            upstream_repository=notes.repository, fork_owner=notes.repository.owner
++        ),
++        github=github,
+     )
+ 
+ 
+@@ -65,14 +73,7 @@ def collect() -> StackExitCode:
+     if github.found_credential is None:
+         logger.info("Review comments were not collected: no GitHub token is available.")
+         return StackExitCode.SUCCESS
+-    notes = clone_notes(github)
+-    collected = ReviewCommentCollection(
+-        notes=notes,
+-        pull_request_source=ReadSource.detect().reader(
+-            upstream_repository=notes.repository, fork_owner=notes.repository.owner
+-        ),
+-        github=github,
+-    ).collect(now=datetime.now(UTC))
++    collected = clone_collection(github).collect(now=datetime.now(UTC))
+     if collected is None:
+         logger.info("Review comments were not collected: there are no personal notes.")
+         return StackExitCode.SUCCESS
+@@ -88,20 +89,18 @@ def collect() -> StackExitCode:
+ @app.command
+ def save(*, pull_request: int) -> StackExitCode:
+     """
+-    Save and print the review threads of one of the clone's own pull requests.
++    Save and print what was said on one of the clone's own pull requests: its review
++    threads, its reviews and the comments on it.
+ 
+     :param pull_request: The pull request's number on the clone's repository.
+     :return: :attr:`StackExitCode.SUCCESS`.
+     """
+-    notes = clone_notes(GitHubRestClient())
+-    reader = ReadSource.detect().reader(
+-        upstream_repository=notes.repository, fork_owner=notes.repository.owner
+-    )
+-    record = PullRequestReviewRecord.from_threads(
++    collection = clone_collection(GitHubRestClient())
++    notes = collection.notes
++    record = collection.read_record(
+         pull_request=PullRequestReference(
+             repository=notes.repository, number=pull_request
+         ),
+-        threads=reader.read_review_threads(pull_request_number=pull_request),
+         read_at=datetime.now(UTC),
+     )
+     notes.save(write=ReviewCommentWrite(records=(record,)))
+diff --git a/packages/notes/src/basstler/review_comments/collection.py b/packages/notes/src/basstler/review_comments/collection.py
+index d4414701d..e1b9bad8e 100644
+--- a/packages/notes/src/basstler/review_comments/collection.py
++++ b/packages/notes/src/basstler/review_comments/collection.py
+@@ -13,6 +13,7 @@ from basstler.github.client import GitHubReader
+ from basstler.github.issue import IssueListing, IssueState
+ from basstler.github.repository import PullRequestReference
+ from basstler.github.rest_models import IssueUpdate
++from basstler.review_comments.discussion import PullRequestDiscussionReader
+ from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
+ from basstler.review_comments.records import PullRequestReviewRecord
+ from basstler.upstream_reviews.readers import PullRequestSource
+@@ -36,7 +37,8 @@ class ReviewCommentCollection:
+ 
+     github: GitHubReader
+     """
+-    Lists the repository's updated pull requests.
++    Lists the repository's updated pull requests, and what was said on one outside its
++    review threads.
+     """
+ 
+     def collect(self, *, now: datetime) -> list[PullRequestReference] | None:
+@@ -63,21 +65,40 @@ class ReviewCommentCollection:
+         if not pull_requests:
+             return []
+         with ThreadPoolExecutor() as executor:
+-            threads = executor.map(
+-                lambda number: self.pull_request_source.read_review_threads(
+-                    pull_request_number=number
+-                ),
+-                [pull_request.number for pull_request in pull_requests],
+-            )
+             records = tuple(
+-                PullRequestReviewRecord.from_threads(
+-                    pull_request=pull_request, threads=read, read_at=now
++                executor.map(
++                    lambda pull_request: self.read_record(
++                        pull_request=pull_request, read_at=now
++                    ),
++                    pull_requests,
+                 )
+-                for pull_request, read in zip(pull_requests, threads, strict=True)
+             )
+         self.notes.save(write=ReviewCommentWrite(records=records, collected_at=now))
+         return pull_requests
+ 
++    def read_record(
++        self, *, pull_request: PullRequestReference, read_at: datetime
++    ) -> PullRequestReviewRecord:
++        """
++        :param pull_request: One of the repository's pull requests.
++        :param read_at: When it is read.
++        :return: Everything said on it: its review threads, its reviews' own texts and
++            verdicts, and the comments on the pull request itself.
++        """
++        discussion = PullRequestDiscussionReader(github=self.github)
++        return PullRequestReviewRecord.from_threads(
++            pull_request=pull_request,
++            threads=self.pull_request_source.read_review_threads(
++                pull_request_number=pull_request.number
++            ),
++            read_at=read_at,
++            reviews=[
++                review.review
++                for review in discussion.submitted_reviews(pull_request=pull_request)
++            ],
++            comments=discussion.comments(pull_request=pull_request),
++        )
++
+     def unread_since(self, *, last_collection: datetime) -> list[int]:
+         """
+         :param last_collection: When comments were last collected.
+diff --git a/packages/notes/src/basstler/review_comments/discussion.py b/packages/notes/src/basstler/review_comments/discussion.py
+new file mode 100644
+index 000000000..108ed93ad
+--- /dev/null
++++ b/packages/notes/src/basstler/review_comments/discussion.py
+@@ -0,0 +1,59 @@
++"""
++Reading what was said on a pull request outside its review threads.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++
++from basstler.github.client import GitHubReader
++from basstler.github.issue import PostedIssueComment
++from basstler.github.repository import PullRequestReference
++from basstler.github.rest_models import RestReview
++from basstler.upstream_reviews.readers import UpstreamRestRoute
++
++
++@dataclass(frozen=True, kw_only=True)
++class PullRequestDiscussionReader:
++    """
++    Reads a pull request's submitted reviews and the comments on the pull request
++    itself.
++    """
++
++    github: GitHubReader
++    """
++    Lists the pull request's reviews and comments.
++    """
++
++    def submitted_reviews(
++        self, *, pull_request: PullRequestReference
++    ) -> list[RestReview]:
++        """
++        :param pull_request: The pull request to read.
++        :return: Every submitted review on it, oldest first.
++        """
++        reviews = [
++            RestReview.from_json(data=entry)
++            for entry in self.github.get_entries(
++                path=UpstreamRestRoute(repository=pull_request.repository).reviews(
++                    number=pull_request.number
++                )
++            )
++        ]
++        return [review for review in reviews if review.submitted_at is not None]
++
++    def comments(
++        self, *, pull_request: PullRequestReference
++    ) -> list[PostedIssueComment]:
++        """
++        :param pull_request: The pull request to read.
++        :return: Every comment on it, oldest first.
++        """
++        return [
++            PostedIssueComment.from_json(data=entry)
++            for entry in self.github.get_entries(
++                path=pull_request.repository.issue_comments_path(
++                    number=pull_request.number
++                )
++            )
++        ]
+diff --git a/packages/notes/src/basstler/review_comments/notes.py b/packages/notes/src/basstler/review_comments/notes.py
+index 2f0f33fbd..2d6f4f744 100644
+--- a/packages/notes/src/basstler/review_comments/notes.py
++++ b/packages/notes/src/basstler/review_comments/notes.py
+@@ -39,13 +39,13 @@ from basstler.shell_configuration import FetchedBranchReference
+ @dataclass(frozen=True, kw_only=True)
+ class ReviewCommentWrite(NotesEdit):
+     """
+-    New records of pull requests' review threads, and the time of a collection, written
++    New records of what was said on pull requests, and the time of a collection, written
+     to the notes branch in one commit.
+     """
+ 
+     records: tuple[PullRequestReviewRecord, ...] = ()
+     """
+-    The pull requests whose saved threads are replaced.
++    The pull requests whose saved records are replaced.
+     """
+ 
+     collected_at: datetime | None = None
+diff --git a/packages/notes/src/basstler/review_comments/owner_words.py b/packages/notes/src/basstler/review_comments/owner_words.py
+index d9c0f9e9d..6cbd88934 100644
+--- a/packages/notes/src/basstler/review_comments/owner_words.py
++++ b/packages/notes/src/basstler/review_comments/owner_words.py
+@@ -10,13 +10,10 @@ from datetime import datetime
+ from enum import StrEnum
+ 
+ from basstler.github.account import GitHubAccount
+-from basstler.github.client import GitHubReader
+ from basstler.github.constants import ClaudeCodeSessionLink
+-from basstler.github.issue import PostedIssueComment
+ from basstler.github.post import GitHubPost
+ from basstler.github.repository import PullRequestReference
+-from basstler.github.rest_models import RestReview
+-from basstler.upstream_reviews.readers import UpstreamRestRoute
++from basstler.review_comments.discussion import PullRequestDiscussionReader
+ 
+ # %% what a session's words carry
+ 
+@@ -99,7 +96,7 @@ class PullRequestWords:
+ 
+ 
+ @dataclass(frozen=True, kw_only=True)
+-class OwnerWordsReader:
++class OwnerWordsReader(PullRequestDiscussionReader):
+     """
+     Reads what the owner wrote on a pull request in its review bodies and comments.
+     """
+@@ -109,11 +106,6 @@ class OwnerWordsReader:
+     The account the owner writes under, which the owner's sessions post under as well.
+     """
+ 
+-    github: GitHubReader
+-    """
+-    Lists the pull request's reviews and comments.
+-    """
+-
+     def read(self, *, pull_request: PullRequestReference) -> list[PullRequestWords]:
+         """
+         :param pull_request: The pull request to read.
+@@ -123,7 +115,7 @@ class OwnerWordsReader:
+         return [
+             words
+             for words in self._review_bodies(pull_request=pull_request)
+-            + self._comments(pull_request=pull_request)
++            + self._comment_words(pull_request=pull_request)
+             if self.owner.is_same_account(other=words.author)
+             and words.says_something
+             and not words.is_written_by_session
+@@ -136,14 +128,6 @@ class OwnerWordsReader:
+         :param pull_request: The pull request to read.
+         :return: The body of every submitted review on it, oldest first.
+         """
+-        reviews = [
+-            RestReview.from_json(data=entry)
+-            for entry in self.github.get_entries(
+-                path=UpstreamRestRoute(repository=pull_request.repository).reviews(
+-                    number=pull_request.number
+-                )
+-            )
+-        ]
+         return [
+             PullRequestWords(
+                 pull_request=pull_request,
+@@ -152,25 +136,16 @@ class OwnerWordsReader:
+                 text=review.body or "",
+                 written_at=datetime.fromisoformat(review.submitted_at),
+             )
+-            for review in reviews
+-            if review.submitted_at is not None
++            for review in self.submitted_reviews(pull_request=pull_request)
+         ]
+ 
+-    def _comments(
++    def _comment_words(
+         self, *, pull_request: PullRequestReference
+     ) -> list[PullRequestWords]:
+         """
+         :param pull_request: The pull request to read.
+         :return: Every comment on it, oldest first.
+         """
+-        comments = [
+-            PostedIssueComment.from_json(data=entry)
+-            for entry in self.github.get_entries(
+-                path=pull_request.repository.issue_comments_path(
+-                    number=pull_request.number
+-                )
+-            )
+-        ]
+         return [
+             PullRequestWords(
+                 pull_request=pull_request,
+@@ -179,5 +154,5 @@ class OwnerWordsReader:
+                 text=comment.body,
+                 written_at=datetime.fromisoformat(comment.created_at),
+             )
+-            for comment in comments
++            for comment in self.comments(pull_request=pull_request)
+         ]
+diff --git a/packages/notes/src/basstler/review_comments/records.py b/packages/notes/src/basstler/review_comments/records.py
+index 12f21d6c7..ec5479917 100644
+--- a/packages/notes/src/basstler/review_comments/records.py
++++ b/packages/notes/src/basstler/review_comments/records.py
+@@ -4,22 +4,25 @@ The saved form of a pull request's review comments.
+ 
+ from __future__ import annotations
+ 
++from collections.abc import Iterable
++from dataclasses import field
+ from datetime import datetime
+ from typing import Annotated
+ 
+ from pydantic import Field
+ 
++from basstler.github.issue import PostedIssueComment
+ from basstler.github.repository import PullRequestReference
+-from basstler.github.review_models import ReviewThread
++from basstler.github.review_models import Review, ReviewThread
+ from basstler.github.wire_form import PullRequestNumber
+ from basstler.json_model import ValidatedJSONModel
+ 
+-# %% a pull request's threads
++# %% what was said on a pull request
+ 
+ 
+ class PullRequestReviewRecord(ValidatedJSONModel):
+     """
+-    One pull request's review threads, as a read found them.
++    What was said on one pull request, as a read found it.
+     """
+ 
+     pull_request: Annotated[
+@@ -31,7 +34,7 @@ class PullRequestReviewRecord(ValidatedJSONModel):
+ 
+     read_at: datetime
+     """
+-    When its threads were read.
++    When it was read.
+     """
+ 
+     threads: dict[int, ReviewThread]
+@@ -40,6 +43,18 @@ class PullRequestReviewRecord(ValidatedJSONModel):
+     which GraphQL and REST report alike.
+     """
+ 
++    reviews: list[Review] = field(default_factory=list)
++    """
++    The submitted reviews that carry a text or a verdict of their own, oldest first;
++    none in a record saved before they were kept.
++    """
++
++    comments: list[PostedIssueComment] = field(default_factory=list)
++    """
++    The comments on the pull request itself, oldest first; none in a record saved before
++    they were kept.
++    """
++
+     @classmethod
+     def from_threads(
+         cls,
+@@ -47,12 +62,16 @@ class PullRequestReviewRecord(ValidatedJSONModel):
+         pull_request: PullRequestReference,
+         threads: list[ReviewThread],
+         read_at: datetime,
++        reviews: Iterable[Review] = (),
++        comments: Iterable[PostedIssueComment] = (),
+     ) -> PullRequestReviewRecord:
+         """
+         :param pull_request: The pull request read.
+         :param threads: Its review threads, as read.
+         :param read_at: When they were read.
+-        :return: Its threads, as saved.
++        :param reviews: Its submitted reviews.
++        :param comments: The comments on the pull request itself.
++        :return: What was said on it, as saved.
+         """
+         return cls(
+             pull_request=pull_request,
+@@ -62,6 +81,8 @@ class PullRequestReviewRecord(ValidatedJSONModel):
+                 for thread in threads
+                 if thread.comments
+             },
++            reviews=[review for review in reviews if review.says_something],
++            comments=list(comments),
+         )
+ 
+     def was_read_since(self, *, update: datetime) -> bool:
+diff --git a/packages/notes/tests/review_comments/test_collection.py b/packages/notes/tests/review_comments/test_collection.py
+index fcdf78c2c..2558dbbfc 100644
+--- a/packages/notes/tests/review_comments/test_collection.py
++++ b/packages/notes/tests/review_comments/test_collection.py
+@@ -11,8 +11,9 @@ from datetime import UTC, datetime
+ import pytest
+ 
+ from basstler.git.commands import GitCommandRunner
+-from basstler.github.issue import IssueListing, IssueState
++from basstler.github.issue import IssueListing, IssueState, PostedIssueComment
+ from basstler.github.repository import PullRequestReference
++from basstler.github.rest_models import RestReview
+ from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
+ from basstler.review_comments.collection import ReviewCommentCollection
+ from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
+@@ -26,10 +27,12 @@ from basstler_testing.scratch_repository import ScratchRepository
+ from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
+     NUMBER,
+     PULL_REQUEST,
++    ROUTE,
+     UPSTREAM,
+     make_reader,
+     pull_request_responses,
+ )
++from basstler_testing.upstream_reviews.replay import RecordedRestResponse
+ 
+ LAST_COLLECTION = datetime(2026, 8, 6, 10, tzinfo=UTC)
+ """
+@@ -51,6 +54,15 @@ RESOLVED_AT = datetime(2026, 8, 6, 10, 45, tzinfo=UTC)
+ When that resolve read it, after its update at half past ten.
+ """
+ 
++COMMENT = PostedIssueComment(
++    body="Fit to merge.",
++    author_login="second-reviewer",
++    created_at="2026-08-06T11:30:00Z",
++)
++"""
++The one comment on the recorded pull request itself.
++"""
++
+ 
+ def notes_commit_count(repository: ScratchRepository) -> int:
+     """
+@@ -74,7 +86,9 @@ def collection(notes: ReviewCommentNotes) -> ReviewCommentCollection:
+         pages={
+             UPSTREAM.issue_listing_path(
+                 query=IssueListing(state=IssueState.ALL, since=LAST_COLLECTION).query
+-            ): json.loads(TextFile(path=DatasetLocation.ISSUES_UPDATED_SINCE).read())
++            ): json.loads(TextFile(path=DatasetLocation.ISSUES_UPDATED_SINCE).read()),
++            ROUTE.reviews(number=NUMBER): RecordedRestResponse.REVIEWS.load(),
++            UPSTREAM.issue_comments_path(number=NUMBER): [[COMMENT.to_json()]],
+         }
+     )
+     return ReviewCommentCollection(
+@@ -135,9 +149,10 @@ def test_only_pull_requests_updated_since_and_read_by_no_resolve_are_read(
+     ]
+ 
+ 
+-def test_a_collected_pull_request_s_comments_are_saved(collected_before):
++def test_everything_said_on_a_collected_pull_request_is_saved(collected_before):
+     """
+-    The pull request read is saved as read at the collection's time.
++    The pull request read is saved with its threads, reviews and comments, as read at
++    the collection's time.
+     """
+     collection(collected_before).collect(now=NOW)
+     collected_before.branch.fetch()
+@@ -150,6 +165,12 @@ def test_a_collected_pull_request_s_comments_are_saved(collected_before):
+             pull_request_number=NUMBER
+         ),
+         read_at=NOW,
++        reviews=[
++            RestReview.from_json(data=entry).review
++            for page in RecordedRestResponse.REVIEWS.load()
++            for entry in page
++        ],
++        comments=[COMMENT],
+     )
+ 
+ 
+diff --git a/packages/notes/tests/review_comments/test_records.py b/packages/notes/tests/review_comments/test_records.py
+index 7f598a0af..3bf689435 100644
+--- a/packages/notes/tests/review_comments/test_records.py
++++ b/packages/notes/tests/review_comments/test_records.py
+@@ -1,12 +1,15 @@
+ """
+-Tests for review_comments/records.py: the saved form of a pull request's review threads.
++Tests for review_comments/records.py: the saved form of what was said on a pull request.
+ """
+ 
+ from __future__ import annotations
+ 
+ from datetime import UTC, datetime
+ 
++from basstler.github.issue import PostedIssueComment
+ from basstler.github.repository import HasRepository
++from basstler.github.review_models import Author, Review
++from basstler.github.states import ReviewState
+ from basstler.review_comments.records import PullRequestReviewRecord
+ 
+ from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
+@@ -25,6 +28,32 @@ READ_AT = datetime(2026, 8, 6, 12, tzinfo=UTC)
+ When the recorded pull request is taken to have been read.
+ """
+ 
++REVIEWER = Author(login="first-reviewer")
++"""
++Whoever submitted the sample reviews.
++"""
++
++COMMENT = PostedIssueComment(
++    body="Fit to merge.",
++    author_login=REVIEWER.login,
++    created_at=READ_AT.isoformat(),
++)
++"""
++A comment on the pull request itself.
++"""
++
++
++def review(state: ReviewState, body: str) -> Review:
++    """
++    :param state: The verdict submitted.
++    :param body: The text submitted with it.
++    :return: The review.
++    """
++    return Review(
++        author=REVIEWER, state=state, body=body, submitted_at=READ_AT.isoformat()
++    )
++
++
+ # %% threads by id
+ 
+ 
+@@ -90,6 +119,27 @@ def test_a_thread_whose_comments_are_all_gone_is_left_out():
+     assert list(record.threads) == [entry["comment_ids"][0] for entry in threads[1:]]
+ 
+ 
++# %% reviews
++
++
++def test_a_review_without_a_text_or_a_verdict_is_left_out():
++    """
++    GitHub files such a review for each reply in a thread, which the thread holds.
++    """
++    with_text = review(ReviewState.COMMENTED, "A few naming things.")
++    with_verdict = review(ReviewState.CHANGES_REQUESTED, "")
++    of_a_reply = review(ReviewState.COMMENTED, "")
++
++    record = PullRequestReviewRecord.from_threads(
++        pull_request=PULL_REQUEST,
++        threads=[],
++        read_at=READ_AT,
++        reviews=[with_text, of_a_reply, with_verdict],
++    )
++
++    assert record.reviews == [with_text, with_verdict]
++
++
+ # %% the saved form
+ 
+ 
+@@ -103,6 +153,8 @@ def test_a_record_reads_back_from_its_saved_form_in_its_repository():
+             pull_request_number=NUMBER
+         ),
+         read_at=READ_AT,
++        reviews=[review(ReviewState.CHANGES_REQUESTED, "A few naming things.")],
++        comments=[COMMENT],
+     )
+ 
+     assert (
+@@ -113,6 +165,27 @@ def test_a_record_reads_back_from_its_saved_form_in_its_repository():
+     )
+ 
+ 
++def test_a_record_saved_before_reviews_and_comments_were_kept_reads_back():
++    """
++    Records already in the notes hold neither key.
++    """
++    record = PullRequestReviewRecord.from_threads(
++        pull_request=PULL_REQUEST, threads=[], read_at=READ_AT
++    )
++    saved = {
++        key: value
++        for key, value in record.to_json().items()
++        if key in {"number", "read_at", "threads"}
++    }
++
++    assert (
++        PullRequestReviewRecord.from_json(
++            data=saved, read=HasRepository(repository=UPSTREAM)
++        )
++        == record
++    )
++
++
+ def test_a_record_was_read_since_an_update_no_later_than_its_read():
+     """
+     An update at the moment of the read counts as read.
+diff --git a/packages/notes/tests/review_comments/test_save_command.py b/packages/notes/tests/review_comments/test_save_command.py
+new file mode 100644
+index 000000000..2f6c41a70
+--- /dev/null
++++ b/packages/notes/tests/review_comments/test_save_command.py
+@@ -0,0 +1,125 @@
++"""
++Tests for the ``save`` command of review_comments: what a session resolving a pull
++request reads of what its reviewers said.
++"""
++
++from __future__ import annotations
++
++from pathlib import PurePosixPath
++
++import pytest
++
++from basstler.environment import EnvironmentFlag
++from basstler.github.client import GitHubRestClient
++from basstler.github.issue import PostedIssueComment
++from basstler.github.rest_models import RestReview
++from basstler.locations import ClaudeCodeVariable
++from basstler.review_comments.__main__ import save
++
++from basstler_testing.scratch_repository import ScratchRepository
++from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
++    NUMBER,
++    UPSTREAM,
++    make_reader,
++    pull_request_responses,
++)
++from basstler_testing.upstream_reviews.replay import (
++    RecordedRestResponse,
++    ReplayingRestClient,
++)
++
++REVIEW = RestReview.from_json(data=RecordedRestResponse.REVIEWS.load()[0][0])
++"""
++The recorded review that requests changes in its own text, not in a thread.
++"""
++
++COMMENT = PostedIssueComment(
++    body="Must fix: the report is lost when two sessions save at once.",
++    author_login=REVIEW.author.login,
++    created_at=REVIEW.submitted_at,
++)
++"""
++A reviewer's comment on the pull request itself, not on a line of its diff.
++"""
++
++# %% the session running the command
++
++
++@pytest.fixture
++def cloud_session(
++    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """
++    A cloud session in a clone of the recorded upstream, whose GitHub answers with the
++    recorded pull request and :data:`COMMENT` on it.
++    """
++    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
++    scratch_repository.commit_everything(message="initial commit")
++    scratch_repository.publish_notes_branch(
++        files={PurePosixPath(".claude/personal/notes.md"): "- a rule\n"}
++    )
++    scratch_repository.add_remote(name="origin", url=UPSTREAM.clone_url)
++    scratch_repository.serve_notes_remote_as(clone_url=UPSTREAM.clone_url)
++    github = ReplayingRestClient(
++        responses={
++            **pull_request_responses(),
++            UPSTREAM.issue_comments_path(number=NUMBER): [[COMMENT.to_json()]],
++        }
++    )
++    monkeypatch.setattr(
++        GitHubRestClient, "get", lambda _, *, path: github.get(path=path)
++    )
++    monkeypatch.setattr(
++        GitHubRestClient, "get_pages", lambda _, *, path: github.get_pages(path=path)
++    )
++    monkeypatch.setenv(
++        ClaudeCodeVariable.PROJECT_DIRECTORY,
++        scratch_repository.project_root.as_posix(),
++    )
++    monkeypatch.setenv(ClaudeCodeVariable.REMOTE, EnvironmentFlag.TRUE)
++
++
++# %% what the command prints
++
++
++def test_saving_prints_what_a_reviewer_said_in_a_thread(
++    cloud_session: None, capsys: pytest.CaptureFixture[str]
++):
++    """
++    Every comment of the pull request's review threads is printed.
++    """
++    threads = make_reader(pull_request_responses()).read_review_threads(
++        pull_request_number=NUMBER
++    )
++
++    save(pull_request=NUMBER)
++
++    printed = capsys.readouterr().out
++    assert [
++        comment.page_url
++        for thread in threads
++        for comment in thread.comments
++        if comment.page_url not in printed
++    ] == []
++
++
++def test_saving_prints_what_a_reviewer_said_in_the_review_itself(
++    cloud_session: None, capsys: pytest.CaptureFixture[str]
++):
++    """
++    The text a review was submitted with belongs to no thread, and is printed too.
++    """
++    save(pull_request=NUMBER)
++
++    assert REVIEW.body in capsys.readouterr().out
++
++
++def test_saving_prints_what_a_reviewer_commented_on_the_pull_request(
++    cloud_session: None, capsys: pytest.CaptureFixture[str]
++):
++    """
++    A comment on the pull request itself belongs to no thread, and is printed too.
++    """
++    save(pull_request=NUMBER)
++
++    assert COMMENT.body in capsys.readouterr().out
+diff --git a/packages/reviews/tests/upstream_reviews/test_validated_models.py b/packages/reviews/tests/upstream_reviews/test_validated_models.py
+index dd9e28186..93a103463 100644
+--- a/packages/reviews/tests/upstream_reviews/test_validated_models.py
++++ b/packages/reviews/tests/upstream_reviews/test_validated_models.py
+@@ -69,6 +69,14 @@ def test_a_value_is_read_by_its_github_name_in_any_case(member: ReviewState):
+     assert ReviewState.from_github_name(spelling=member.name.lower()) is member
+ 
+ 
++@pytest.mark.parametrize("member", list(ReviewState))
++def test_a_value_reads_back_from_its_saved_form(member: ReviewState):
++    """
++    A model saves a member as its value, which reads back as the same member.
++    """
++    assert ReviewState.from_github_name(spelling=member.value) is member
++
++
+ def test_a_member_reads_as_itself():
+     """
+     A value already read stays the member it is.
+diff --git a/plugin/skills/pull-request-resolve/SKILL.md b/plugin/skills/pull-request-resolve/SKILL.md
+index 2400f0af6..c16785f17 100644
+--- a/plugin/skills/pull-request-resolve/SKILL.md
++++ b/plugin/skills/pull-request-resolve/SKILL.md
+@@ -52,22 +52,21 @@ stall almost always is:
+   JSON object: `verdict`, every `conflicting_paths` entry, the `base_location` it read
+   and the `base_commit` and `head_commit` it merged. Exit 0 (`success`) is clean and 13
+   (`merge-conflicts`) is conflicting; any other status means the conflict state is *not
+-  checked* - stderr says why - so say so, and never report the pull request as mergeable. Then read its review threads
+-  with
++  checked* - stderr says why - so say so, and never report the pull request as mergeable. Then read what was
++  said on it with
+ 
+   ```bash
+   "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" review_comments save --pull-request <number>
+   ```
+ 
+-  which saves them in the personal notes and prints them as JSON, each thread with
+-  its path, quoted code and comments. If it exits non-zero, relay its stderr, say the
+-  comments were not saved, and read the threads with `method: "get_review_comments"`
+-  instead; then its reviews (`method: "get_reviews"`) and
+-  plain comments (`method: "get_comments"`) — read every one, not just the most
+-  recent, since an older unresolved thread is exactly the kind of thing this
+-  skill exists to surface. A review submitted with a body and no inline
+-  comment appears only among the reviews: page through all of them and read
+-  every body, newest included, past the empty ones each inline reply files. A failing check or a requested-changes review is
++  which saves it in the personal notes and prints it as JSON: `threads`, each with its
++  path, quoted code and comments; `reviews`, each with its verdict or text; and
++  `comments`, those on the pull request itself. If it exits non-zero, relay its
++  stderr, say the comments were not saved, and read the same instead with
++  `method: "get_review_comments"`, `method: "get_reviews"` and
++  `method: "get_comments"`, every page of each. Read every one, not just the most recent, since an older
++  unresolved thread is exactly the kind of thing this skill exists to surface, and a
++  review's text or a plain comment is in no thread. A failing check or a requested-changes review is
+   usually the actual blocker; state exactly which one and why, don't just
+   say "CI is failing."
+ - Invoke `/upstream-reviews` for the branch and read every
