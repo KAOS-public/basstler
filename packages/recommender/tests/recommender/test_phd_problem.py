@@ -19,6 +19,7 @@ from basstler.recommender.owner_settings import (
     PhdScopeSetting,
 )
 from basstler.recommender.phd_problem import ServedParts
+from basstler.recommender.phd_work import ServesQuestion, WrittenDownForPhd
 from basstler.recommender.priority_policy import FocusArea, PriorityPolicy
 from basstler.text_file import TextFile
 
@@ -34,7 +35,7 @@ SERVED = ServedParts.read_from(folder=DailyListDataset.SERVING_INPUTS.value)
 The dataset's one piece of work that serves the thesis.
 """
 
-[SERVED_WORK_NAME] = SERVED.by_work_name
+[SERVED_WORK_NAME] = [served.work_name for served in SERVED.works]
 """
 The name of that work, which the owner judged to be for their tools.
 """
@@ -58,7 +59,10 @@ def scope(
     return AreaScope(
         policy=policy,
         settings=OwnerSettings(settings=(PhdScopeSetting(value=phd_scope),)),
-        served_work_names=frozenset(SERVED.by_work_name),
+        phd_reasons_by_work_name={
+            served.work_name: (ServesQuestion(served=served),)
+            for served in SERVED.works
+        },
     )
 
 
@@ -119,9 +123,9 @@ def test_work_the_phd_does_not_need_is_research_where_the_policy_knows_it():
     ) == (RESEARCH_AREA_NAME,)
 
 
-def test_a_task_says_what_it_serves():
+def test_a_task_says_why_it_counts_for_the_phd():
     """
-    Its area is then as good as judged; other extra work of the thesis counts for none.
+    Its area is then as good as judged; extra work of the thesis counts by itself.
     """
     works = ExtraWorks.read_from(folder=DailyListDataset.MORNING_INPUTS.value)
     decision, reading, _ = works.works
@@ -136,7 +140,13 @@ def test_a_task_says_what_it_serves():
         for task in knowledge.assess(tasks=works.tasks, policy=POLICY, day=MONDAY)
     }
 
-    assert assessed[reading.reference].served_parts == (served_reading,)
+    assert assessed[reading.reference].phd_reasons == (
+        ServesQuestion(served=served_reading),
+        WrittenDownForPhd(extra=reading),
+    )
     assert assessed[reading.reference].focus_area_name == "thesis"
     assert assessed[reading.reference].is_area_judged
-    assert assessed[decision.reference].focus_area_name is None
+    assert assessed[decision.reference].phd_reasons == (
+        WrittenDownForPhd(extra=decision),
+    )
+    assert assessed[decision.reference].focus_area_name == "thesis"

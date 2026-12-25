@@ -4,7 +4,6 @@ The problem the owner's PhD solves, and the work that serves it.
 
 from __future__ import annotations
 
-from collections import defaultdict
 from enum import StrEnum
 from functools import cached_property
 from typing import Annotated
@@ -125,6 +124,17 @@ class ServedPart(HasWorkReference):
     """
 
 
+class PhdDuty(HasWorkReference):
+    """
+    Work the PhD needs whatever its problem is, such as the outline of the thesis.
+    """
+
+    reason: str
+    """
+    Why it is needed, in one sentence.
+    """
+
+
 class ServedParts(
     PrivateInputs, config=ConfigDict(title=PrivateInputFile.SERVED_PARTS.name)
 ):
@@ -137,12 +147,14 @@ class ServedParts(
     Each piece of work once for every part it serves.
     """
 
-    @cached_property
-    def by_work_name(self) -> dict[str, tuple[ServedPart, ...]]:
+    duties: tuple[PhdDuty, ...] = ()
+    """
+    The work needed whatever the problem is.
+    """
+
+    @property
+    def names_any_work(self) -> bool:
         """
-        What each piece of work serves, by its :attr:`~HasWorkReference.work_name`.
+        Whether somebody said which work the PhD takes.
         """
-        served: defaultdict[str, tuple[ServedPart, ...]] = defaultdict(tuple)
-        for work in self.works:
-            served[work.work_name] += (work,)
-        return dict(served)
+        return bool(self.works or self.duties)

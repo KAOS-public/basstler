@@ -498,6 +498,34 @@ def test_work_without_a_commit_is_started_by_its_plan_or_its_pull_request(
     assert (work.is_started, work.started_on) == (is_started, None)
 
 
+# %% what the work waits for
+
+
+def test_work_waits_for_the_items_its_plan_names(observed_world: ObservedWorld):
+    """
+    Every item of a plan it names whole, over or not.
+    """
+    observed_world.notes.save_plans(
+        plan_of(
+            manifest_item("sand-door"),
+            finishing(depends_on=["sand-door", "house/*"]),
+        ),
+        plan_of(
+            manifest_item("buy-paint"),
+            manifest_item("lay-floor", status=ItemStatus.DONE.value),
+            id="house",
+        ),
+        day=PLANNED_DAY,
+    )
+
+    assert observed_world.observed(item_identifier="paint-door").waits_for == (
+        observed_world.reference_of(item_identifier="sand-door"),
+        observed_world.reference_of(item_identifier="buy-paint", plan_id="house"),
+        observed_world.reference_of(item_identifier="lay-floor", plan_id="house"),
+    )
+    assert observed_world.observed(item_identifier="sand-door").waits_for == ()
+
+
 # %% the days a plan names
 
 

@@ -1,0 +1,24 @@
+{
+  "works": [
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "part": "comparable-results",
+      "how": "experiment",
+      "reason": "The benchmark only runs when the build is fast enough.",
+      "basis": "once"
+    },
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "part": "readable-results",
+      "how": "write",
+      "reason": "Its report is drawn by the build.",
+      "basis": "opinion"
+    }
+  ],
+  "duties": [
+    {
+      "work": "owner/repo:thesis/outline",
+      "reason": "The faculty asks for an outline."
+    }
+  ]
+}

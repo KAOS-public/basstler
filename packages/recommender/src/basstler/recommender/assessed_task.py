@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from functools import cached_property
 from pathlib import Path
@@ -38,7 +38,8 @@ from basstler.recommender.observations import (
 )
 from basstler.recommender.owner_settings import OwnerSettings, SnoozeDays
 from basstler.recommender.page_answers import PageAnswers
-from basstler.recommender.phd_problem import PhdProblem, ServedPart, ServedParts
+from basstler.recommender.phd_problem import PhdProblem, ServedParts
+from basstler.recommender.phd_work import PhdReason, PhdWork
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.private_inputs import (
     Beneficiary,
@@ -167,9 +168,9 @@ class AssessedTask(Role[JudgedTask]):
     The sign that it is over, ``None`` without one the owner did not contradict.
     """
 
-    served_parts: tuple[ServedPart, ...] = ()
+    phd_reasons: tuple[PhdReason, ...] = ()
     """
-    The parts of the PhD's problem the task serves.
+    Why the task counts for the PhD, none when it does not.
     """
 
     counted_area_names: tuple[str, ...]
@@ -236,7 +237,7 @@ class AssessedTask(Role[JudgedTask]):
         """
         return (
             isinstance(self.root_persistent_entity, ExtraWorkTask)
-            or bool(self.served_parts)
+            or bool(self.phd_reasons)
             or self.correction.focus_area_name is not None
         )
 
@@ -844,11 +845,18 @@ class OwnerKnowledge:
         :param policy: The policy declaring the areas.
         :return: The rule giving each piece of work its areas.
         """
-        return AreaScope(
-            policy=policy,
-            settings=self.settings,
-            served_work_names=frozenset(self.served_parts.by_work_name),
+        scope = AreaScope(policy=policy, settings=self.settings)
+        if not self.served_parts.names_any_work:
+            return scope
+        phd_work = PhdWork(
+            phd_area_name=scope.phd_area_name,
+            served_parts=self.served_parts,
+            aims=self.aims,
+            extra_work=self.extra_work,
+            corrections=self.corrections,
+            verdicts=self.verdicts,
         )
+        return replace(scope, phd_reasons_by_work_name=phd_work.reasons_by_work_name)
 
     def assess(
         self, *, tasks: Iterable[WorkTask], policy: PriorityPolicy, day: date
@@ -870,6 +878,7 @@ class OwnerKnowledge:
             ],
             policy=policy,
         )
+        area_scope = self.area_scope_under(policy=policy)
         titles = {
             WorkReferenceText().caseless_name_of(reference=task.work_reference): (
                 self._correction_of(task=task).plain_title or task.title
@@ -880,6 +889,7 @@ class OwnerKnowledge:
             self._assess_one(
                 task=task,
                 policy=policy,
+                area_scope=area_scope,
                 assumed_size_bucket=middle_bucket,
                 day=day,
                 titles=titles,
@@ -973,6 +983,7 @@ class OwnerKnowledge:
         *,
         task: JudgedTask,
         policy: PriorityPolicy,
+        area_scope: AreaScope,
         assumed_size_bucket: SizeBucket,
         day: date,
         titles: dict[str, str],
@@ -980,6 +991,7 @@ class OwnerKnowledge:
         """
         :param task: A judged task.
         :param policy: The policy judging it.
+        :param area_scope: The rule giving it its areas.
         :param assumed_size_bucket: The bucket it counts as when nothing sizes it.
         :param day: The day it is assessed on.
         :param titles: The title of each task by the name of its work.
@@ -999,12 +1011,12 @@ class OwnerKnowledge:
             known_size_bucket=self._known_size_bucket_of(task=task, policy=policy),
             assumed_size_bucket=assumed_size_bucket,
             correction=correction,
-            counted_area_names=self.area_scope_under(policy=policy).areas_counted(
+            counted_area_names=area_scope.areas_counted(
                 judged_area_name=correction.focus_area_name,
                 label=next(iter(task.focus_area_names), None),
                 work_name=work_name,
             ),
-            served_parts=self.served_parts.by_work_name.get(work_name, ()),
+            phd_reasons=area_scope.phd_reasons_by_work_name.get(work_name, ()),
             benefits=benefits,
             solved_problems=tuple(
                 problem

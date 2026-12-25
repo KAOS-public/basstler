@@ -10,6 +10,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import date
 from enum import StrEnum
+from functools import cached_property
 
 from krrood.exceptions import DataclassException
 
@@ -790,7 +791,7 @@ class DayPlanner:
         """
         return self.benefit_order.day
 
-    @property
+    @cached_property
     def _area_scope(self) -> AreaScope:
         """
         The rule giving each piece of work its areas.

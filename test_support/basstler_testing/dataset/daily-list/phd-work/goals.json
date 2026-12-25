@@ -1,0 +1,34 @@
+{
+  "goals": [
+    {
+      "id": "first-paper",
+      "title": "the first paper",
+      "area": "thesis",
+      "deadline": "2030-03-29",
+      "works": ["owner/repo:thesis/figure-script"]
+    },
+    {
+      "id": "second-paper",
+      "title": "the second paper",
+      "area": "thesis",
+      "deadline": "2030-09-30",
+      "works": ["owner/repo:thesis/second-draft"],
+      "state": "undecided"
+    },
+    {
+      "id": "poster",
+      "title": "the poster",
+      "area": "thesis",
+      "deadline": "2030-04-30",
+      "works": ["owner/repo:thesis/poster"],
+      "state": "dropped"
+    },
+    {
+      "id": "course",
+      "title": "the course",
+      "area": "teaching",
+      "deadline": "2030-04-30",
+      "works": ["owner/repo:teaching/slides"]
+    }
+  ]
+}

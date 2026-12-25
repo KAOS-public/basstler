@@ -5,8 +5,8 @@ PhD and their own tools.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import dataclass, field
 
 from basstler.recommender.exceptions import ScopeNotApplied, TooLittleWriting
 from basstler.recommender.owner_settings import (
@@ -17,6 +17,7 @@ from basstler.recommender.owner_settings import (
     ToolsScope,
     ToolsScopeSetting,
 )
+from basstler.recommender.phd_work import PhdReason
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_inputs import WorkDone
 from basstler.recommender.work_task import WorkActivity
@@ -49,9 +50,11 @@ class AreaScope:
     What the owner chose.
     """
 
-    served_work_names: frozenset[str] = frozenset()
+    phd_reasons_by_work_name: Mapping[str, tuple[PhdReason, ...]] = field(
+        default_factory=dict
+    )
     """
-    The work that serves the problem the PhD solves, none while nobody said which does.
+    Why each piece of the PhD's work counts for it, none while nobody said which does.
     """
 
     @property
@@ -95,7 +98,7 @@ class AreaScope:
         :param judged_area_name: The area the private inputs give, ``None`` without one.
         :param label: The area the plan itself gives, ``None`` without one.
         :param work_name: The work, its name in lower case; ``None`` for some work not
-            among :attr:`served_work_names`.
+            among :attr:`phd_reasons_by_work_name`.
         :return: The areas the work's points are split between, none when nothing says.
         """
         own_area_name = judged_area_name or label
@@ -103,7 +106,7 @@ class AreaScope:
         if self.phd_scope is PhdScope.ALL and is_labelled_phd:
             return (label,)
         if self.is_phd_work_named:
-            if work_name in self.served_work_names:
+            if work_name in self.phd_reasons_by_work_name:
                 return (self.phd_area_name,)
             if own_area_name == self.phd_area_name:
                 return self._areas_beside_phd(label=label)
@@ -124,19 +127,19 @@ class AreaScope:
     @property
     def is_phd_work_named(self) -> bool:
         """
-        Whether the PhD's work is exactly :attr:`served_work_names`, rather than what
-        was judged to be.
+        Whether the PhD's work is exactly that of :attr:`phd_reasons_by_work_name`,
+        rather than what was judged to be.
         """
         return (
             self.phd_scope is not PhdScope.ALL
             and self.phd_area_name is not None
-            and bool(self.served_work_names)
+            and bool(self.phd_reasons_by_work_name)
         )
 
     def _areas_beside_phd(self, *, label: str | None) -> tuple[str, ...]:
         """
         :param label: The area a plan gives work that was judged to be for the PhD and
-            serves no part of its problem.
+            has no reason to.
         :return: The area it counts for instead, none when nothing says.
         """
         if label not in (None, self.phd_area_name):
