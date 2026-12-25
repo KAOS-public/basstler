@@ -153,7 +153,7 @@ ensure_basstler_environment() {
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_failed \
         "${BASSTLER_PACKAGE_REQUIREMENTS}" "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
         "$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)" \
-        "${BASSTLER_INSTALL_COMMAND[*]}")" ;;
+        "$(print_basstler_install_command)")" ;;
     locked)
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_running \
         "${BASSTLER_INSTALL_LOCK}")" ;;
