@@ -42,7 +42,7 @@ in `fastmcp-b5c9b56` it called the new path check "intended and announced", whic
 
 ## What we would do next
 
-**Give the plain reader the new text and both sides, on the same 20 faults, and grade its remarks mixed with the saved ones: about $6.** This is a rough screen, not a proof: one run of 20 cannot tell 3 from 5. If it names 4 or more, nothing is left that speaks for the examples, and we would stop. If it names 0 to 2, the full test is worth asking for.
+**Give the plain reader the new text and both sides, on the same 20 faults, and grade its remarks mixed with the saved ones: about $6.** This is a rough screen, not a proof: one run of 20 cannot tell 3 from 5. If it names 4 or more, nothing is left that speaks for the examples, and we would stop. With 3 the matter stays open. With 0 to 2 a full test is worth asking for, but with more hard faults than this plan has.
 The full test would cost about $130 more (240 runs at up to $0.45, and grading). If examples brings 3 more of 20 missed faults, that is about 7% of all faults, and the full test would see that in fewer than 1 of 3 tries.
 
 ## Cost and problems
