@@ -68,6 +68,7 @@ items:
   depends_on:
   - terminological-action-model
   - basstler-package/basstler-krrood-dependency
+  - AbdelrhmanBassiouny/cognitive_robot_abstract_machine:terminological-knowledge-actions/knowledge-action-base
   status: not started
   recommended_model: opus
   kind: maintenance
@@ -77,8 +78,7 @@ items:
     code (rules, recipes, design review) depend on krrood-planning and EQL, and a recipe's precondition
     is an EQL query over the static catalogue; basstler-core and the setup that installs basstler stay
     free of EQL. krrood owns the concept; basstler keeps the source-file side.
-  blockers:
-  - Waits for the fork's terminological-knowledge-actions/knowledge-action-base in krrood; becomes a depends_on entry once plan-graph/cross-repository-dependencies lands.
+  blockers: []
 - id: recipe-registry
   size: L
   title: "Every terminological action is a recipe: listed, described and found by kind"
