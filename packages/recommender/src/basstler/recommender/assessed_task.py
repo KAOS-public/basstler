@@ -27,8 +27,15 @@ from basstler.recommender.exceptions import (
     ReferencesNotReady,
     UndeclaredFocusArea,
 )
+from basstler.recommender.commitments import Commitment, Commitments, Verdicts
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks, ExtraWorkTask
+from basstler.recommender.goals import Goal, Goals
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.observations import (
+    ObservationCertainty,
+    Observations,
+    ObservedEnd,
+)
 from basstler.recommender.owner_settings import OwnerSettings, SnoozeDays
 from basstler.recommender.page_answers import PageAnswers
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
@@ -57,6 +64,7 @@ from basstler.recommender.work_reference import (
     WorkReference,
     WorkReferenceText,
 )
+from basstler.recommender.work_state import WorkAims, WorkState
 from basstler.recommender.work_task import WaitingWork, WorkTask
 
 # %% one task
@@ -138,11 +146,38 @@ class AssessedTask(Role[JudgedTask]):
     What keeps the task off the list for now, ``None`` when nothing does.
     """
 
+    goals: tuple[Goal, ...] = ()
+    """
+    The active goals it belongs to.
+    """
+
+    commitment: Commitment | None = None
+    """
+    The result the owner wants of it by a day, ``None`` without any.
+    """
+
+    state: WorkState = WorkState.IDEA
+    """
+    How far it is from an end.
+    """
+
+    observed_end: ObservedEnd | None = None
+    """
+    The sign that it is over, ``None`` without one the owner did not contradict.
+    """
+
     counted_area_names: tuple[str, ...]
     """
     The areas the task's points are split between, the one it is listed for first; none
     when nothing says.
     """
+
+    @property
+    def work_name(self) -> str:
+        """
+        The name every private input knows its work by, in one letter case.
+        """
+        return WorkReferenceText().caseless_name_of(reference=self.work_reference)
 
     @property
     def plain_title(self) -> str:
@@ -154,9 +189,13 @@ class AssessedTask(Role[JudgedTask]):
     @property
     def own_deadline(self) -> date | None:
         """
-        The last day the task itself is of use, as corrected.
+        The last day the task itself is of use, as corrected, or the day the owner wants
+        its result by when that is first.
         """
-        return self.correction.deadline or self.associated_object.deadline
+        deadline = self.correction.deadline or self.associated_object.deadline
+        if self.commitment is None:
+            return deadline
+        return min(self.commitment.day, deadline or self.commitment.day)
 
     @property
     def frees_dated_work_first(self) -> bool:
@@ -274,10 +313,15 @@ class AssessedTask(Role[JudgedTask]):
     @property
     def set_aside_reason(self) -> SetAsideReason | None:
         """
-        Why the owner's correction leaves the task out, ``None`` when it does not.
+        Why the owner's correction, else a certain sign that it is over, leaves the task
+        out; ``None`` when neither does.
         """
-        set_aside = self.correction.set_aside
-        return None if set_aside is None else set_aside.reason
+        if self.correction.set_aside is not None:
+            return self.correction.set_aside.reason
+        end = self.observed_end
+        if end is None or end.certainty is ObservationCertainty.LIKELY:
+            return None
+        return end.state
 
     @property
     def is_never_listed(self) -> bool:
@@ -441,6 +485,26 @@ class OwnerKnowledge:
     want it.
     """
 
+    observations: Observations = Observations()
+    """
+    What the last look saw of the work.
+    """
+
+    goals: Goals = Goals()
+    """
+    What the owner wants done by a day.
+    """
+
+    commitments: Commitments = Commitments()
+    """
+    The single pieces of work they want a result of.
+    """
+
+    verdicts: Verdicts = Verdicts()
+    """
+    The work they closed with what they learned.
+    """
+
     unknown_file_names: tuple[str, ...] = ()
     """
     The files of the folder that hold no kind of input, such as one misspelt.
@@ -467,6 +531,10 @@ class OwnerKnowledge:
             snoozed=SnoozedWorks.read_from(folder=folder),
             page_answers=PageAnswers.read_from(folder=folder),
             settings=OwnerSettings.read_from(folder=folder),
+            observations=Observations.read_from(folder=folder),
+            goals=Goals.read_from(folder=folder),
+            commitments=Commitments.read_from(folder=folder),
+            verdicts=Verdicts.read_from(folder=folder),
             unknown_file_names=tuple(
                 sorted(
                     file.name
@@ -476,6 +544,18 @@ class OwnerKnowledge:
                     and Path(file.name) not in PrivateInputFile
                 )
             ),
+        )
+
+    @cached_property
+    def aims(self) -> WorkAims:
+        """
+        What the owner aims at, and what was seen of the rest.
+        """
+        return WorkAims(
+            goals=self.goals,
+            commitments=self.commitments,
+            observations=self.observations,
+            corrections=self.corrections,
         )
 
     def refuse_names_undeclared_in(self, *, policy: PriorityPolicy) -> None:
@@ -496,6 +576,7 @@ class OwnerKnowledge:
             ),
             *(work.focus_area_name for work in self.work_log.work_done),
             *(extra.focus_area_name for extra in self.extra_work.works),
+            *(goal.focus_area_name for goal in self.goals.goals),
         )
         undeclared = tuple(
             dict.fromkeys(
@@ -560,6 +641,8 @@ class OwnerKnowledge:
         work_name = WorkReferenceText().caseless_name_of(reference=task.work_reference)
         if isinstance(task, ExtraWorkTask) and task.extra.has_lapsed_on(day=day):
             return AbsenceReason.LAPSED
+        if work_name in self.verdicts.by_work_name:
+            return AbsenceReason.CLOSED_WITH_VERDICT
         if self._is_done(task=task, day=day):
             return AbsenceReason.DONE
         if work_name in self._names_waiting_for_owner(day=day):
@@ -575,7 +658,7 @@ class OwnerKnowledge:
         )
         if days_put_off > self.most_days_put_off:
             return AbsenceReason.ASKED_ABOUT
-        return None
+        return self.aims.held_reason_of(work_name=work_name)
 
     def _is_done(self, *, task: WorkTask, day: date) -> bool:
         """
@@ -609,6 +692,7 @@ class OwnerKnowledge:
                 self._is_done(task=task, day=day)
                 or task.extra.has_lapsed_on(day=day)
                 or (correction is not None and correction.set_aside is not None)
+                or work_name in self.verdicts.by_work_name
             ):
                 continue
             yield task.extra
@@ -803,10 +887,14 @@ class OwnerKnowledge:
         :param work: A piece of work, whether or not a task holds it.
         :return: The last day it is of use, ``None`` when nothing says.
         """
-        correction = self.correction_by_work_name.get(
-            WorkReferenceText().caseless_name_of(reference=work)
+        work_name = WorkReferenceText().caseless_name_of(reference=work)
+        correction = self.correction_by_work_name.get(work_name)
+        commitment = self.aims.commitment_of(work_name=work_name)
+        days = (
+            None if correction is None else correction.deadline,
+            None if commitment is None else commitment.day,
         )
-        return None if correction is None else correction.deadline
+        return min((day for day in days if day is not None), default=None)
 
     def _middle_size_bucket_of(
         self, *, tasks: Iterable[JudgedTask], policy: PriorityPolicy
@@ -868,9 +956,8 @@ class OwnerKnowledge:
         :return: The task with what is known of it.
         """
         correction = self._correction_of(task=task)
-        benefits = self.benefits_by_work_name.get(
-            WorkReferenceText().caseless_name_of(reference=task.work_reference), ()
-        )
+        work_name = WorkReferenceText().caseless_name_of(reference=task.work_reference)
+        benefits = self.benefits_by_work_name.get(work_name, ())
         solved_problem_ids = {
             problem_id
             for benefit in benefits
@@ -900,6 +987,13 @@ class OwnerKnowledge:
                 task=task.associated_object, day=day, titles=titles
             ),
             absence_reason=self.absence_reason_of(task=task.associated_object, day=day),
+            goals=self.aims.active_goals_of(work_name=work_name),
+            commitment=self.aims.commitment_of(work_name=work_name),
+            state=self.aims.state_of(
+                work_name=work_name,
+                is_begun=task.associated_object.helps_end_begun_work,
+            ),
+            observed_end=self.aims.end_of(work_name=work_name),
         )
 
     def _issue_of(self, *, task: JudgedTask) -> DescribedIssue | None:

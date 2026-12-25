@@ -490,15 +490,25 @@ class StateGathering:
         :param piece: An item of a plan.
         :return: What is seen of it now.
         """
-        days_changed = [self.past.past_by_item[piece.reference].last_content_change]
         branch_work = self.branch_work_by_repository.get(piece.repository)
-        if branch_work is not None and piece.item.branch is not None:
-            worked_on = branch_work.last_day_worked_on(branch_name=piece.item.branch)
-            days_changed += [] if worked_on is None else [worked_on]
+        days_worked_on = (
+            ()
+            if branch_work is None or piece.item.branch is None
+            else branch_work.days_worked_on(branch_name=piece.item.branch)
+        )
+        planned = self.past.past_by_item[piece.reference]
         page_url = self._page_url_of(piece=piece)
         return ObservedWork(
             work=piece.reference,
-            last_real_change=max(days_changed),
+            title=piece.item.title,
+            focus_area_name=next(iter(piece.item.focus), None),
+            is_started=(
+                bool(days_worked_on)
+                or piece.item.pull_request_number is not None
+                or piece.item.is_started
+            ),
+            started_on=next(iter(days_worked_on), None),
+            last_real_change=max((planned.last_content_change, *days_worked_on)),
             size=piece.item.size_estimate,
             end=next(self._ends_of(piece=piece), None),
             dates=tuple(

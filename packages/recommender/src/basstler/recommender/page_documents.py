@@ -14,6 +14,7 @@ from pydantic import AwareDatetime, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from basstler.json_model import ValidatedJSONModel
+from basstler.recommender.goals import GoalFit
 from basstler.recommender.page_answers import FindingVerdict, QuestionKind, RightPlace
 from basstler.recommender.priority_policy import UNSET_LEFT_OUT
 from basstler.recommender.private_inputs import (
@@ -507,16 +508,6 @@ class ShownStart(PageDocument):
     """
     What to do first.
     """
-
-
-class GoalFit(StrEnum):
-    """
-    Whether a goal's open work fits before its deadline.
-    """
-
-    YES = "yes"
-    TIGHT = "tight"
-    NO = "no"
 
 
 class ShownGoal(PageWritten):

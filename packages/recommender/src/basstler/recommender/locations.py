@@ -117,6 +117,16 @@ class PrivateInputFile(PathEnumeration):
     What the owner wants done by a day, and the work it takes.
     """
 
+    COMMITMENTS = Path("commitments.json")
+    """
+    The work the owner gave a result and a day.
+    """
+
+    VERDICTS = Path("verdicts.json")
+    """
+    The work the owner stopped, with what they learned.
+    """
+
 
 class RecommenderPageFile(PathEnumeration):
     """

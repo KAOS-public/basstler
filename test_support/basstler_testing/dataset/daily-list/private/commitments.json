@@ -1,0 +1,11 @@
+{
+  "works": [
+    {
+      "work": "owner/repo:toolbox/faster-build",
+      "result": "tool",
+      "result_text": "a build of under a minute",
+      "day": "2030-02-15",
+      "given_at": "2030-01-20T18:00:00Z"
+    }
+  ]
+}

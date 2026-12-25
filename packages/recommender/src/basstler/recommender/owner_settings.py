@@ -33,13 +33,13 @@ class SettingIdentifier(StrEnum):
     The names of the settings.
     """
 
-    STALE_AFTER_DAYS = "stale_after_days"
     TOOLS_MOST_SHARE = "tools_most_share"
     PHD_LEAST_SHARE = "phd_least_share"
     TOOLS_SCOPE = "tools_scope"
     PHD_SCOPE = "phd_scope"
     ENTRIES_A_DAY = "entries_a_day"
     SNOOZE_DAYS = "snooze_days"
+    NEW_WORK = "new_work"
 
 
 class ToolsScope(StrEnum):
@@ -50,6 +50,16 @@ class ToolsScope(StrEnum):
     ALL_TOOLS = "all-tools"
     HALF = "half"
     STARTUP = "startup"
+
+
+class NewWorkRule(StrEnum):
+    """
+    When the list may offer work nobody started and nothing aims at.
+    """
+
+    ONE_OUT_ONE_IN = "one_out_one_in"
+    GOALS_ONLY = "goals_only"
+    FREE = "free"
 
 
 class PhdScope(StrEnum):
@@ -155,42 +165,6 @@ class OwnerSetting[Value](NamedPolicyEntry, ABC):
 
 
 # %% each rule
-
-
-class StaleAfterDays(OwnerSetting[int]):
-    """
-    After how many days without a real change work leaves the list.
-    """
-
-    identifier: Annotated[
-        Literal[SettingIdentifier.STALE_AFTER_DAYS], Field(alias="id")
-    ] = SettingIdentifier.STALE_AFTER_DAYS
-    """
-    :attr:`OwnerSetting.identifier`, this one alone.
-    """
-
-    value: pydantic.PositiveInt = 60
-    """
-    Days without a real change.
-    """
-
-    @classproperty
-    def title(cls) -> str:
-        return "When should work nobody touched leave the list?"
-
-    @classproperty
-    def explanation(cls) -> str:
-        return (
-            "Only a real change to the work counts as a touch. Once a week the page asks "
-            "about one piece that left."
-        )
-
-    @classproperty
-    def options(cls) -> tuple[SettingOption[int], ...]:
-        return tuple(
-            SettingOption(value=days, text=f"After {days} days")
-            for days in (30, 60, 120)
-        )
 
 
 class ShareSetting(OwnerSetting[float], ABC):
@@ -480,14 +454,58 @@ class SnoozeDays(OwnerSetting[int]):
         )
 
 
+class NewWorkSetting(OwnerSetting[NewWorkRule]):
+    """
+    When the list may offer a new idea.
+    """
+
+    identifier: Annotated[Literal[SettingIdentifier.NEW_WORK], Field(alias="id")] = (
+        SettingIdentifier.NEW_WORK
+    )
+    """
+    :attr:`OwnerSetting.identifier`, this one alone.
+    """
+
+    value: NewWorkRule = NewWorkRule.ONE_OUT_ONE_IN
+    """
+    The rule that holds.
+    """
+
+    @classproperty
+    def title(cls) -> str:
+        return "When may the list offer a new idea?"
+
+    @classproperty
+    def explanation(cls) -> str:
+        return (
+            "Goals and half-finished work come first either way. Ideas are kept, however "
+            "old they are."
+        )
+
+    @classproperty
+    def options(cls) -> tuple[SettingOption[NewWorkRule], ...]:
+        return (
+            SettingOption(
+                value=NewWorkRule.ONE_OUT_ONE_IN,
+                text="One for each piece brought to an end",
+            ),
+            SettingOption(
+                value=NewWorkRule.GOALS_ONLY, text="Only when nothing else is left"
+            ),
+            SettingOption(
+                value=NewWorkRule.FREE, text="Whenever it helps more than the rest"
+            ),
+        )
+
+
 type AnyOwnerSetting = Annotated[
-    StaleAfterDays
-    | ToolsMostShare
+    ToolsMostShare
     | PhdLeastShare
     | ToolsScopeSetting
     | PhdScopeSetting
     | EntriesADay
-    | SnoozeDays,
+    | SnoozeDays
+    | NewWorkSetting,
     Field(discriminator="identifier"),
 ]
 """
@@ -525,7 +543,7 @@ class OwnerSettings(
             ToolsScopeSetting,
             EntriesADay,
             SnoozeDays,
-            StaleAfterDays,
+            NewWorkSetting,
         )
 
     def written[Setting: OwnerSetting](self, *, kind: type[Setting]) -> Setting | None:

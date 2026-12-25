@@ -16,6 +16,7 @@ from basstler.github.repository import IssueReference, Repository
 from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.assessed_task import OwnerKnowledge
+from basstler.recommender.commitments import Commitments, Verdicts
 from basstler.recommender.exceptions import (
     MalformedWorkReference,
     PolicyViolation,
@@ -24,6 +25,7 @@ from basstler.recommender.exceptions import (
     RepeatedName,
     WorkComparedWithItself,
 )
+from basstler.recommender.goals import Goals
 from basstler.recommender.observations import Observations
 from basstler.recommender.private_inputs import (
     BenefitJudgements,
@@ -52,6 +54,9 @@ INPUT_KINDS = (
     WorkComparisons,
     DescribedIssues,
     Observations,
+    Goals,
+    Commitments,
+    Verdicts,
 )
 """
 Every kind of private input.

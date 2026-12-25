@@ -1147,6 +1147,116 @@ class TooLittleWriting(DataclassException):
         return "list something to read, write or try"
 
 
+# %% what the owner aims at
+
+
+@dataclass(kw_only=True)
+class GoalFinding(DataclassException):
+    """
+    Something the owner should know about a result they want by a day.
+    """
+
+    title: str
+    """
+    What is wanted, in plain words.
+    """
+
+
+@dataclass(kw_only=True)
+class GoalNoLongerFits(GoalFinding):
+    """
+    There is more open work than the planned pace gets done in time.
+    """
+
+    deadline: date
+    """
+    The last day.
+    """
+
+    open_points: int
+    """
+    The points still open.
+    """
+
+    points_that_fit: int
+    """
+    The points the days left hold at the planned pace.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.title} no longer fits before {self.deadline.isoformat()}: "
+            f"{self.open_points} points are open and about {self.points_that_fit} fit"
+        )
+
+    def suggest_correction(self) -> str:
+        return "take work out of it, move its last day, or give its area more days"
+
+
+@dataclass(kw_only=True)
+class GoalFitsPlannedPaceOnly(GoalFinding):
+    """
+    The open work fits as planned, and does not at the pace of the last weeks.
+    """
+
+    deadline: date
+    """
+    The last day.
+    """
+
+    planned_pace: float
+    """
+    The points a day the week plans for its area.
+    """
+
+    real_pace: float
+    """
+    The points a day its area really took lately.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.title} is ready by {self.deadline.isoformat()} only at the planned "
+            f"{self.planned_pace:.1f} points a day; the last weeks had "
+            f"{self.real_pace:.1f}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "give its area more of the coming weeks, or take work out of it"
+
+
+@dataclass(kw_only=True)
+class GoalWaitsForOtherWork(GoalFinding):
+    """
+    Work is open and none of it can be done today.
+    """
+
+    def error_message(self) -> str:
+        return f"no step of {self.title} can be done today"
+
+    def suggest_correction(self) -> str:
+        return "see what its open work waits for"
+
+
+@dataclass(kw_only=True)
+class GoalPiecesNotFound(GoalFinding):
+    """
+    Nothing could be found of some of the work, so whether it fits is not known.
+    """
+
+    piece_count: int
+    """
+    How many pieces were not found.
+    """
+
+    def error_message(self) -> str:
+        pieces = "1 piece" if self.piece_count == 1 else f"{self.piece_count} pieces"
+        return f"{pieces} of {self.title} could not be found"
+
+    def suggest_correction(self) -> str:
+        return "correct their names in the goal, or gather the state of the work again"
+
+
 # %% the private folder
 
 

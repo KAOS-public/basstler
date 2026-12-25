@@ -463,6 +463,41 @@ def test_a_commit_of_the_branch_below_is_no_change_of_the_work_above(
     assert last_change(world=observed_world) == PLANNED_DAY
 
 
+# %% what was begun
+
+
+def test_work_with_a_commit_of_its_own_is_started(observed_world: ObservedWorld):
+    """
+    On the day of the first one.
+    """
+    paint_on_branch(world=observed_world)
+
+    work = observed_world.observed(item_identifier="paint-door")
+
+    assert (work.is_started, work.started_on) == (True, LATER_DAY)
+
+
+@pytest.mark.parametrize(
+    ("item", "is_started"),
+    [
+        ({}, False),
+        ({"status": ItemStatus.IN_PROGRESS.value}, True),
+        ({"pull_request_number": 7}, True),
+    ],
+)
+def test_work_without_a_commit_is_started_by_its_plan_or_its_pull_request(
+    item: dict[str, Any], is_started: bool, observed_world: ObservedWorld
+):
+    """
+    No day is known then.
+    """
+    observed_world.notes.save_plans(plan_of(finishing(**item)), day=PLANNED_DAY)
+
+    work = observed_world.observed(item_identifier="paint-door")
+
+    assert (work.is_started, work.started_on) == (is_started, None)
+
+
 # %% the days a plan names
 
 

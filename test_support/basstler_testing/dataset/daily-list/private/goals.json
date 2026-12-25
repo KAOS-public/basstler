@@ -1,0 +1,23 @@
+{
+  "goals": [
+    {
+      "id": "defence",
+      "title": "the defence",
+      "area": "thesis",
+      "deadline": "2030-03-29",
+      "works": [
+        "owner/repo:thesis/evaluation-chapter",
+        "owner/repo:thesis/figure-script"
+      ],
+      "reserve_days": 5,
+      "result": "thesis"
+    },
+    {
+      "id": "second-course",
+      "title": "a second course",
+      "area": "teaching",
+      "deadline": "2030-09-30",
+      "state": "undecided"
+    }
+  ]
+}

@@ -42,9 +42,29 @@ class AbsenceReason(StrEnum):
     Extra work past its last day.
     """
 
+    CLOSED_WITH_VERDICT = "closed by you with a verdict"
+    """
+    It never comes back.
+    """
+
+    GOAL_UNDECIDED = "you have not decided yet whether its goal goes on"
+    """
+    It comes back when the goal is active.
+    """
+
+    GOAL_DROPPED = "you dropped its goal"
+    """
+    It comes back when another goal or a commitment aims it.
+    """
+
     @property
     def is_over(self) -> bool:
         """
         Whether no deadline matters any more.
         """
-        return self in (AbsenceReason.DONE, AbsenceReason.LAPSED)
+        return self in (
+            AbsenceReason.DONE,
+            AbsenceReason.LAPSED,
+            AbsenceReason.CLOSED_WITH_VERDICT,
+            AbsenceReason.GOAL_DROPPED,
+        )
