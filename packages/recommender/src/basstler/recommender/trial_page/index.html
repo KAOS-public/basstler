@@ -45,29 +45,47 @@ body {
 }
 .band { padding: clamp(1.75rem, 5vw, 3rem) max(1rem, calc((100% - 47.5rem) / 2)); }
 .tint { background: var(--tint); }
-#part-today > :first-child { padding-top: 1rem; }
-#sources-missing { margin: 0 0 0.625rem; }
-header.band { background: var(--night); color: #f1f3ff; padding-block: 0.625rem 0.125rem; }
-header p { margin: 0.125rem 0 0; line-height: 1.4; color: #c9d1f5; }
-header .day { color: #fff; font-weight: 700; }
-header a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1.125rem; color: #7fe3e6; font-weight: 700; }
+#part-today > :first-child { padding-block: 0.75rem 0.5rem; }
+#questions { padding-block: 0.625rem 0.5rem; }
+#questions > h2 { font-size: 1.375rem; }
+#questions .cards { margin-top: 0.5rem; }
+
+/* %% parts of today that open with a tap */
+.folded { padding-block: 0; }
+.folded + .folded { border-top: 1px solid var(--line); }
+.part { margin: 0; }
+.part[open] { padding-bottom: 1.75rem; }
+.part > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.5rem; }
+.part > summary h2 { font-size: 1.1875rem; font-weight: 700; color: var(--ink); }
+.part > summary::after, .opener::after { content: "+"; content: "+" / ""; flex: none; width: 1.25rem; color: var(--accent); font: 700 1.5rem/1 "Red Hat Text", system-ui, sans-serif; text-align: center; }
+.part[open] > summary::after, .opener[aria-expanded="true"]::after { content: "\2212"; content: "\2212" / ""; }
+
+#recommendations details, #left-out, #earlier { margin-top: 0; }
+#sources-missing { margin: 0.25rem 0 0; }
+#about-list p { margin: 0 0 0.375rem; }
+header.band { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; min-height: 44px; padding-block: 0; background: var(--night); color: #f1f3ff; }
+header p { margin: 0; line-height: 1.4; color: #c9d1f5; }
+header a, nav a { display: inline-flex; align-items: center; min-height: 44px; color: #7fe3e6; font-weight: 700; white-space: nowrap; }
+header a { margin-left: auto; }
 h1, h2, h3 { font-family: "Red Hat Display", system-ui, sans-serif; line-height: 1.1; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(1.75rem, 7vw, 2.875rem); font-weight: 800; }
+h1 { font-size: 1.1875rem; font-weight: 800; }
 h2 { font-size: clamp(1.5625rem, 5vw, 2rem); font-weight: 800; }
 h3 { font-size: 1.3125rem; font-weight: 700; line-height: 1.2; }
 a { color: var(--accent); }
 main a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .soft { color: var(--soft); }
 .small { font-size: 0.875rem; }
-.notice { margin: 0 0 1.25rem; font-weight: 700; color: var(--warning); }
+.notice { margin: 0 0 0.75rem; font-weight: 700; }
+.notice.problem { color: var(--warning); }
 
 /* %% parts of the page */
 nav {
-  position: sticky; top: 0; z-index: 1; display: flex; gap: 4px; background: var(--night);
+  position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 0 4px; background: var(--night);
   padding: 0 max(0.5rem, calc((100% - 48.5rem) / 2)); border-bottom: 4px solid #4fc1c6;
 }
 nav button { border: 0; border-radius: 8px 8px 0 0; background: none; color: #c9d1f5; padding-inline: min(0.875rem, 3.5vw); font-weight: 700; white-space: nowrap; }
 nav button[aria-current="page"] { background: #4fc1c6; color: #0b1433; }
+nav a { margin-left: auto; padding-inline: min(0.625rem, 2.5vw); }
 nav :focus-visible { outline-color: #7fe3e6; outline-offset: -3px; }
 
 /* %% controls */
@@ -97,23 +115,29 @@ label { display: block; font-weight: 500; margin-bottom: 4px; }
 
 /* %% recommendations */
 #recommendations { list-style: none; margin: 0; padding: 0; }
-#recommendations > li { padding-block: 1.75rem; border-top: 1px solid var(--line); }
+#recommendations > li { padding-block: 0.625rem; border-top: 1px solid var(--line); }
 #recommendations > li:first-child { padding-top: 0; border-top: 0; }
-#recommendations h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.15; }
-#recommendations > li:first-child h2 { font-size: clamp(1.75rem, 6.4vw, 2.625rem); font-weight: 800; line-height: 1.05; }
-.facts { margin: 0 0 0.5rem; color: var(--soft); font-weight: 500; }
+#recommendations h2 { font-size: 1.1875rem; font-weight: 700; line-height: 1.2; }
+#recommendations > li:first-child h2 { font-size: clamp(1.5rem, 5vw, 2.375rem); font-weight: 800; line-height: 1.05; }
+.opener { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; padding: 0.25rem 0; border: 0; border-radius: 4px; background: none; font: inherit; line-height: inherit; text-align: left; }
+/* A closed entry says what it is, how long it takes and one reason. */
+.closed > :not(.facts, h2, .first-reason, .overruled, .given), .closed .facts-further, .closed .first-reason a { display: none; }
+.closed .first-reason .reason { margin-top: 0; font-size: 0.9375rem; line-height: 1.4; }
+.given { margin: 0.25rem 0 0; font-weight: 700; }
+.facts { margin: 0 0 0.25rem; color: var(--soft); font-size: 0.9375rem; font-weight: 500; line-height: 1.4; }
 .facts b { color: var(--accent); }
-.goal { margin: 0.375rem 0 0; font-weight: 700; }
+.goal { margin: 0.375rem 0 0; font-weight: 700; line-height: 1.35; }
+.later { margin: 0.375rem 0 0; font-weight: 500; }
 .goal[data-fits="no"] { color: var(--warning); }
-.first-step { margin: 0.25rem 0 0; font-weight: 500; white-space: pre-wrap; }
-.reason { margin: 0.5rem 0 0; }
-.reason a { display: flex; width: fit-content; }
+.first-step { margin: 0.25rem 0 0; font-weight: 500; line-height: 1.4; white-space: pre-wrap; }
+.first-step a { display: block; padding-block: 0.25rem; }
+.reason { margin: 0.375rem 0 0; line-height: 1.4; }
+.reason a { margin-left: 0.625rem; vertical-align: middle; }
 .basis { display: inline-block; padding: 0 0.5rem; border: 1.5px solid var(--edge); border-radius: 6px; font-size: 0.8125rem; line-height: 1.25rem; color: var(--soft); }
 .basis[data-sure="high"] { background: var(--tint); border-color: var(--tint); color: var(--ink); font-weight: 700; }
 .basis[data-sure="none"] { border-style: dashed; }
-.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.375rem; }
 .actions button { padding-inline: 0.25rem; }
-.reason a + .basis { margin-bottom: 2px; }
 .saved { margin-top: 0.75rem; padding: 0.375rem 0.875rem; border-radius: 10px; background: var(--tint); }
 .saved-line { display: flex; align-items: center; column-gap: 0.5rem; }
 .saved-line > :first-child { flex: 1; font-weight: 700; }
@@ -138,16 +162,16 @@ details h3 { font-size: 1.0625rem; margin: 1.125rem 0 0.5rem; }
 .start + .start, .command + .start { margin-top: 4px; }
 
 /* %% links to the work that is named */
-.links { list-style: none; margin: 0.375rem 0 0; padding: 0; }
-.links li { margin: 0; padding: 0 0 0.375rem; border: 0; }
-.links a { display: flex; font-weight: 500; line-height: 1.25; }
-.links p, .read-at { margin: 0; }
+.links { list-style: none; margin: 0; padding: 0; }
+.links li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.625rem; margin: 0; padding: 0; border: 0; }
+.links a { font-weight: 500; line-height: 1.25; }
+.links p, .cards .links p, .read-at, .cards .read-at { margin: 0; line-height: 1.35; }
 
 /* %% questions, findings and settings */
-.cards { list-style: none; margin: 1.125rem 0 0; padding: 0; display: grid; gap: 1.625rem; }
-.cards p { margin: 0.375rem 0 0; }
-.cards .card-kind { margin: 0 0 4px; }
-.options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.cards { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 1.125rem; }
+.cards p { margin: 0.25rem 0 0; line-height: 1.4; }
+.cards .card-kind { margin: 0 0 2px; }
+.options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 .options button { min-width: 44px; }
 
 /* %% this week's shares */
@@ -211,13 +235,17 @@ details h3 { font-size: 1.0625rem; margin: 1.125rem 0 0.5rem; }
 #new-list {
   position: fixed; top: 3.75rem; left: 50%; translate: -50% 0; z-index: 2; box-shadow: 0 2px 12px #0006;
 }
+#ignored-tap {
+  position: fixed; top: 6.5rem; left: 50%; translate: -50% 0; z-index: 2; width: max-content; max-width: calc(100% - 2rem); margin: 0;
+  padding: 0.625rem 0.875rem; border-radius: 10px; background: var(--ink); color: var(--page); font-weight: 700; box-shadow: 0 2px 12px #0006; pointer-events: none;
+}
 #unsaved {
   position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.875rem;
   padding: 0.625rem max(1rem, calc((100% - 47.5rem) / 2)); background: var(--night); color: #fff; border-top: 3px solid #e8452c;
 }
 #unsaved span { flex: 1 1 11.25rem; }
 #unsaved button { background: #fff; color: var(--night); border-color: #fff; }
-footer.band { padding-block: 1.5rem 2.5rem; }
+footer.band { padding-block: 0.5rem 1rem; }
 footer p { margin: 0; }
 @media (min-width: 600px) {
   .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -236,6 +264,9 @@ footer p { margin: 0; }
   .saved { padding-inline: 0.5rem; }
   input[type="date"] { padding-inline: 0.25rem; }
   h2, #recommendations h2, #recommendations > li:first-child h2 { font-size: 1.25rem; hyphens: auto; }
+  /* The answers come right after the title, so that both are on the first screen. */
+  #recommendations > li:not(.closed) { display: flex; flex-direction: column; }
+  #recommendations > li:not(.closed) > :not(h2, .actions) { order: 1; }
   h3 { font-size: 1.125rem; }
 }
 </style>
@@ -243,26 +274,31 @@ footer p { margin: 0; }
 <body>
 <header class="band">
   <h1>What next</h1>
-  <p class="day" id="made"></p>
-  <p id="counts"></p>
-  <p id="note"></p>
-  <a href="#need" id="to-need">I just needed something</a><a href="#questions" id="to-questions" hidden></a>
+  <p id="made"></p>
+  <a href="#questions" id="to-questions" hidden></a>
 </header>
 <nav aria-label="Parts of the page">
   <button data-part="today" aria-current="page">Today</button>
   <button data-part="weeks">Weeks</button>
   <button data-part="you">You</button>
+  <a href="#need" id="to-need">Note a need</a>
 </nav>
+<div role="status"><p id="ignored-tap" hidden>The page moved just then, so your tap did nothing. Tap again.</p></div>
 <div role="status"><button class="main" id="new-list" hidden>A new list is ready. Show it</button></div>
 <main>
 <div id="part-today">
   <section class="band" aria-label="The list">
-    <p class="notice" id="notice" role="status" hidden></p>
-    <p class="soft small" id="sources-missing" hidden></p>
+    <p class="notice problem" id="notice" role="status" hidden></p>
+    <p class="notice" id="list-day" role="status" hidden></p>
     <p id="list-empty">Loading the list.</p>
     <ol id="recommendations"></ol>
+    <p class="soft small" id="sources-missing" hidden></p>
     <details id="left-out" hidden>
       <summary id="left-out-title"></summary>
+      <div id="about-list">
+        <p><span id="made-at"></span> <span id="counts"></span></p>
+        <p id="note"></p>
+      </div>
       <ul class="plain-list" id="left-out-reasons"></ul>
     </details>
     <details id="earlier" hidden>
@@ -275,13 +311,13 @@ footer p { margin: 0; }
 
   <section class="band" id="questions" aria-labelledby="questions-title" hidden>
     <h2 id="questions-title" tabindex="-1">Questions for you</h2>
-    <p class="soft">One tap answers. You can change it or undo it.</p>
     <p id="questions-empty" hidden></p>
     <ul class="cards" id="question-entries"></ul>
   </section>
 
-  <section class="band" id="shares" aria-labelledby="shares-title" hidden>
-    <h2 id="shares-title" tabindex="-1">This week</h2>
+  <section class="band folded" id="shares" aria-labelledby="shares-title" hidden>
+    <details class="part">
+    <summary><h2 id="shares-title" tabindex="-1">This week</h2></summary>
     <div id="shares-part">
       <p class="soft">What you did and what is planned. Points count how much work something is, not how many things there are.</p>
       <ul class="legend" aria-hidden="true">
@@ -295,10 +331,12 @@ footer p { margin: 0; }
       <summary id="sources-title"></summary>
       <ul class="entries" id="source-entries"></ul>
     </details>
+    </details>
   </section>
 
-  <section class="band tint" id="need" aria-labelledby="need-title">
-    <h2 id="need-title" tabindex="-1">I just needed something</h2>
+  <section class="band folded" id="need" aria-labelledby="need-title">
+    <details class="part">
+    <summary><h2 id="need-title" tabindex="-1">I just needed something</h2></summary>
     <form class="form" id="need-form">
       <div>
         <label for="need-problem">What went wrong, or what was missing?</label>
@@ -331,20 +369,23 @@ footer p { margin: 0; }
       <ul class="entries" id="need-entries"></ul>
     </div>
     <div class="saved-line" id="need-undo-line" role="status" hidden><span id="need-undo-text"></span><button class="plain" id="need-undo">Bring it back</button></div>
+    </details>
   </section>
 
-  <section class="band" id="work" aria-labelledby="work-title">
-    <h2 id="work-title" tabindex="-1">Other work</h2>
-    <p class="soft">Reading, a meeting, a day in the lab: what no plan or repository shows. It counts from the next list on.</p>
-    <button id="work-open" aria-expanded="false" aria-controls="work-choices">I worked on something else</button>
-    <div class="form" id="work-choices" hidden><p class="soft">Three taps save it.</p></div>
+  <section class="band folded" id="work" aria-labelledby="work-title">
+    <details class="part">
+    <summary><h2 id="work-title" tabindex="-1">I worked on something else</h2></summary>
+    <p class="soft">Reading, a meeting, a day in the lab: what no plan or repository shows. Three taps save it, and it counts from the next list on.</p>
+    <div class="form" id="work-choices"></div>
     <p id="work-empty" hidden></p>
     <ul class="entries" id="work-entries"></ul>
     <div class="saved-line" id="work-undo-line" role="status" hidden><span id="work-undo-text"></span><button class="plain" id="work-undo">Bring it back</button></div>
+    </details>
   </section>
 
-  <section class="band" id="comparisons" aria-labelledby="comparisons-title">
-    <h2 id="comparisons-title" tabindex="-1">A few comparisons</h2>
+  <section class="band folded" id="comparisons" aria-labelledby="comparisons-title">
+    <details class="part">
+    <summary><h2 id="comparisons-title" tabindex="-1">A few comparisons</h2></summary>
     <p class="soft">Your answers show whether the list is in the right order.</p>
     <p id="pair-empty">Loading the comparisons.</p>
     <div id="pair" hidden>
@@ -362,6 +403,7 @@ footer p { margin: 0; }
       <span id="pair-progress" role="status" tabindex="-1"></span>
       <button class="plain" id="pair-undo" hidden>Undo the last answer</button>
     </div>
+    </details>
   </section>
 
 </div>
@@ -476,6 +518,7 @@ const CLAIMED_ELSEWHERE_PAUSE_MILLISECONDS = 500;
 const LONGEST_WAIT_FOR_KEPT_TEXT_MILLISECONDS = 3_000;
 const STALE_AFTER_HOURS = 36;
 const DOUBLE_TAP_MILLISECONDS = 400;
+const IGNORED_TAP_WORDS_MILLISECONDS = 4_000;
 // A control that moved less than this is still under the finger that aimed at it.
 const SAME_PLACE_PIXELS = 8;
 const TYPING_PAUSE_MILLISECONDS = 800;
@@ -496,14 +539,14 @@ const AREA_WORDS = { phd: "PhD", "own tools": "Your own tools", own_tools: "Your
 const AREA_ORDER = ["PhD", "Research software", "Your own tools", "Startup", "Side"];
 const KINDS = { decide: "Decide", read: "Read", write: "Write", review: "Review", experiment: "Experiment", build: "Build", answer: "Answer" };
 // The two ways a week's work is counted, by the field that holds each.
-const SHARE_COUNTS = { my_time: "Your own time", landed_work: "All finished work, also by sessions" };
+const SHARE_COUNTS = { my_time: "your own time", landed_work: "all finished work, also by sessions" };
 const LINK_KINDS = { plan_item: "Plan item", pull_request: "Pull request", issue: "Issue", page: "Page", paper: "Paper" };
 const FITS = { yes: "enough time", tight: "just enough time", no: "not enough time" };
 const PACE_NOT_KNOWN = "pace not known";
 const POINTS_WORDS = "Points count how much work something is, not how many things there are.";
 const STATES = { half_finished: "half finished", idea: "a new idea" };
 const QUESTION_KINDS = { still_wanted: "Still wanted?", finished: "Is this finished?", decision: "A decision", wrong_area: "The right area?", finish_or_close: "Finish it or stop it?",
-  real_date: "Is this day real?", goal_passed: "The day of this goal has passed", goal_cannot_be_met: "This goal cannot be ready in time", waits_for: "What you wait for" };
+  real_date: "Is this day real?", goal_passed: "The day of this goal has passed", goal_cannot_be_met: "This goal cannot be ready in time", what_learned: "What did you learn?", waits_for: "What you wait for" };
 // What the page offers where it asks which work the reader waits for.
 const WAIT_OPTIONS = [{ key: "yes", text: "Yes" }, { key: "another", text: "Another one" }, { key: "day", text: "A day" }];
 const WAIT_EVENTS = { merged: "once that is merged", done: "once that is done" };
@@ -550,6 +593,8 @@ const ACTIONS = [
   { action: "wrong_rank", button: "Wrong place in the list", savedWords: "Saved: wrong place" },
   { action: "done", button: "I did it", savedWords: "Saved: you did it" },
 ];
+/** Which answer each of these takes the place of: an entry is not both done and put off. */
+const EXCLUDED_ACTIONS = { done: "not_now", not_now: "done" };
 
 // %% small helpers
 
@@ -577,6 +622,8 @@ const areaWords = (area) => wordOf(AREA_WORDS, textOf(area).toLowerCase()) || te
 /** A stored number, or nothing where none is stored. */
 const numberOf = (value) => (typeof value === "number" && Number.isFinite(value) ? value : null);
 const rounded = (number) => Number(number.toFixed(1));
+/** A number as the page shows it; what is too small to show is not told as nothing. */
+const amountOf = (number) => (number > 0 && !rounded(number) ? "less than 0.1" : `${rounded(number)}`);
 const counted = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const byOrder = ([, first], [, second]) => Number(first.order) - Number(second.order);
 const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -667,10 +714,20 @@ class TapGuard {
     this.views = [];
     this.isRedrawing = false;
     document.addEventListener("click", (event) => {
-      if (performance.now() >= this.ignoredUntil && this.isSameAsBefore(event)) return;
+      const isSecondTap = performance.now() < this.ignoredUntil;
+      if (!isSecondTap && this.isSameAsBefore(event)) return;
       event.preventDefault();
       event.stopPropagation();
+      if (!isSecondTap) TapGuard.sayIgnored();
     }, true);
+  }
+
+  /** Say for a moment that a tap did nothing, so that no answer is believed to be given. */
+  static sayIgnored() {
+    const line = byId("ignored-tap");
+    line.hidden = false;
+    clearTimeout(TapGuard.lineEnd);
+    TapGuard.lineEnd = setTimeout(() => { line.hidden = true; }, IGNORED_TAP_WORDS_MILLISECONDS);
   }
 
   /** Ignore every tap for a moment, as the second one of two quick taps. */
@@ -718,7 +775,7 @@ class TapGuard {
       if (!detail) return before.length > 0;
       // A page the reader scrolled in between took its controls along.
       if (scrollY !== scrolled && before.some((other) => isAt(other.place, place.top + scrollY - scrolled))) return true;
-      return before.some((other) => isAt(other.place, place.top)) && !covers.some((cover) => !cover.element.contains(control) && isUnder(cover.place));
+      return before.some((other) => isAt(other.place, place.top) || isUnder(other.place)) && !covers.some((cover) => !cover.element.contains(control) && isUnder(cover.place));
     });
   }
 }
@@ -849,7 +906,7 @@ class SavedData {
     // What the reader changes on purpose is newer than what is shown, whatever another device's clock said.
     const madeAt = [new Date().toISOString(), changeTimeOf(this.rows[collection].get(id))].sort().at(-1);
     const operation = { kind, body, madeAt };
-    if (body && collection !== "pair_answers") operation.body = { ...body, changedAt: operation.madeAt };
+    if (body) operation.body = { ...body, changedAt: operation.madeAt };
     const path = `${collection}/${id}`;
     const change = this.changes.get(path) ?? { collection, id, current: null, next: null };
     change.next = SavedData.combined(change.next, operation);
@@ -970,7 +1027,7 @@ class SavedData {
     if (!stored && body?.undone) return null;
     if (!stored) return isChoice ? { kind: "set", body: { at: madeAt, ...body } } : operation;
     if (kind === "set" && !isAnswer) return operation;
-    if (kind === "create" && collection === "pair_answers") return null;
+    if (kind === "create" && collection === "pair_answers" && !stored.undone && !body.undone) return null;
     if (changeTimeOf(stored) > madeAt) return SavedData.missingDetail(body, stored);
     if (isChoice && stored.undone) return { kind: "set", body: SavedData.givenAgain(stored, body) };
     if (kind === "create") return { kind: "update", body };
@@ -1509,10 +1566,33 @@ const NOTES_OF_NEEDS = {
 
 // %% one answer to a recommendation
 
+/** One answer is one document on every device, so its id is made of what it answers. */
+const feedbackId = ({ day, item, action }) => `${day}:${item}:${action}`;
+const buttonOf = (action) => ACTIONS.find((known) => known.action === action)?.button ?? "";
+
+/** Give the answer again that the given one took the place of, and tell whether there was one. */
+function bringBackReplaced({ item, day, replaces }) {
+  const { action, detail } = fieldsOf(replaces);
+  if (!buttonOf(action)) return false;
+  const id = feedbackId({ day, item, action });
+  const stored = saved.documents("feedback").get(id);
+  if (stored && !stored.undone) return false;
+  saved.write("feedback", id, { kind: "create", body: { item, day, action, detail: fieldsOf(detail), at: new Date().toISOString(), replaces: null } });
+  return true;
+}
+
+/** Of two answers that exclude each other the later counts, as when two devices gave one each. */
+function standingAnswers(feedback) {
+  const isOverruled = ([, answer]) => feedback.some(([, other]) => other.action === EXCLUDED_ACTIONS[answer.action]
+    && (changeTimeOf(other) > changeTimeOf(answer) || (changeTimeOf(other) === changeTimeOf(answer) && other.action === "done")));
+  return feedback.filter((entry) => !isOverruled(entry));
+}
+
 /** What the reader answered with one of an entry's buttons, and its undo. */
 class Answer {
   constructor(item, day, { action, button, savedWords }) {
     Object.assign(this, { item, day, action, savedWords, id: "", savingState: "", isNew: false, isUnfolded: false, detail: {}, takenBack: {}, texts: [] });
+    this.excluded = null;
     this.button = build("button", { onclick: () => this.give() }, button);
     this.status = build("span", { attributes: { role: "status" } });
     this.first = build("div", { className: "follow-up" }, ...this.firstQuestion());
@@ -1526,9 +1606,8 @@ class Answer {
     this.isUnfolded = this.hasUnsentText();
   }
 
-  // One answer is one document on every device, so its id is made of what it answers.
   documentId() {
-    return `${this.day}:${this.item}:${this.action}`;
+    return feedbackId(this);
   }
 
   hasUnsentText() {
@@ -1569,26 +1648,44 @@ class Answer {
     });
   }
 
-  /** Save the answer; one given again starts from what was said before its undo. */
+  /**
+   * Save the answer; one given again starts from what was said before its undo. It keeps
+   * the answer it excludes, so that its own undo can bring that one back.
+   */
   give() {
     if (this.id) return;
+    const replaces = this.excluded?.takeAway() ?? null;
     const id = this.documentId();
     const detail = merged(this.takenBack, fieldsOf(saved.documents("feedback").get(id)?.detail));
     Object.assign(this, { isNew: true, isUnfolded: Object.keys(detail).length > 0 || this.hasUnsentText() });
     saved.write("feedback", id, {
-      kind: "create", body: { item: this.item, day: this.day, action: this.action, detail, at: new Date().toISOString() },
+      kind: "create", body: { item: this.item, day: this.day, action: this.action, detail, at: new Date().toISOString(), ...(replaces ? { replaces } : {}) },
     });
     for (const text of this.texts) text.save();
-    this.replaced?.undo();
+  }
+
+  /** Withdraw the answer, and tell what it was when it stood. */
+  takeAway() {
+    if (!this.id) return null;
+    for (const text of this.texts) text.save();
+    // An answer that never arrived is stored nowhere else once it is undone.
+    Object.assign(this, { isNew: false, isUnfolded: false, takenBack: this.detail });
+    saved.withdraw("feedback", this.id);
+    return { action: this.action, detail: this.takenBack };
   }
 
   undo() {
     if (!this.id) return;
     tapGuard.ignoreSecondTap();
-    for (const text of this.texts) text.save();
-    // An answer that never arrived is stored nowhere else once it is undone.
-    Object.assign(this, { isNew: false, isUnfolded: false, takenBack: this.detail });
-    saved.withdraw("feedback", this.id);
+    const answer = saved.documents("feedback").get(this.id);
+    this.takeAway();
+    if (bringBackReplaced(answer)) this.excluded.isUnfolded = Object.keys(this.excluded.detail).length > 0;
+    saved.onChange();
+  }
+
+  /** What the line about the saved answer says. */
+  statusWords() {
+    return this.savedWords;
   }
 
   hidesSomething() {
@@ -1617,7 +1714,8 @@ class Answer {
     this.button.setAttribute("aria-pressed", String(Boolean(id)));
     showText(this.overruled, saved.overruledWords("feedback", this.documentId(), () => this.savedWords.replace("Saved: ", "")));
     if (!id) return;
-    this.savingState = showSaving(this.status, "feedback", id, this.savedWords);
+    const replaced = buttonOf(fieldsOf(body.replaces).action);
+    this.savingState = showSaving(this.status, "feedback", id, `${this.statusWords()}${replaced && `, instead of \u201c${replaced}\u201d`}`);
     this.showFold();
     this.showDetail(this.detail);
   }
@@ -1658,6 +1756,11 @@ class NotNowAnswer extends Answer {
     return [this.until.element, this.untilDay.element, this.after.element];
   }
 
+  statusWords() {
+    const isIncomplete = this.detail.until === "day" && !textOf(this.detail.untilDay);
+    return isIncomplete ? `${this.savedWords}. The day is still missing` : this.savedWords;
+  }
+
   showDetail({ until, untilDay, after }) {
     this.until.show(until);
     this.untilDay.show(until === "day" ? textOf(untilDay) : "", this.savingState);
@@ -1694,23 +1797,26 @@ const isLikely = ({ certainty }) => certainty === "likely";
 /** One entry of the list. */
 class Recommendation {
   constructor(item, day) {
-    this.shownContent = "";
+    Object.assign(this, { shownContent: "", isFirst: false, isOpen: false });
     this.answers = ACTIONS.map((action) => new ANSWER_CLASSES[action.action](item, day, action));
-    const [done, notNow] = ["done", "not_now"].map((action) => this.answers.find((answer) => answer.action === action));
-    done.replaced = notNow;
+    for (const answer of this.answers) answer.excluded = this.answers.find(({ action }) => action === EXCLUDED_ACTIONS[answer.action]) ?? null;
+    this.isOpen = this.answers.some((answer) => answer.hasUnsentText());
     this.facts = build("p", { className: "facts" });
     this.title = build("h2", { id: `entry-${nextFieldNumber++}`, tabIndex: -1 });
+    this.opener = build("button", { className: "opener", onclick: () => this.toggle() });
     this.goal = build("p", { className: "goal", hidden: true });
-    this.firstReason = build("div");
+    this.firstReason = build("div", { className: "first-reason" });
+    this.given = build("p", { className: "given small", hidden: true });
+    this.later = build("p", { className: "later", hidden: true });
     this.firstStep = build("p", { className: "first-step", hidden: true });
     this.links = build("div");
     this.origin = build("div");
     this.summary = build("summary");
     this.more = build("div");
     this.fold = build("details", {}, this.summary, this.more);
-    this.element = build("li", {}, this.facts, this.title, this.goal, this.firstReason, this.firstStep,
+    this.element = build("li", {}, this.facts, this.title, this.firstStep, this.goal, this.firstReason, this.given,
       build("div", { className: "actions" }, ...this.answers.map((answer) => answer.button)),
-      ...this.answers.flatMap((answer) => [answer.overruled, answer.element]), this.links, this.origin, this.fold);
+      ...this.answers.flatMap((answer) => [answer.overruled, answer.element]), this.later, this.links, this.origin, this.fold);
     for (const button of this.element.querySelectorAll("button")) button.setAttribute("aria-describedby", this.title.id);
   }
 
@@ -1720,26 +1826,54 @@ class Recommendation {
       this.shownContent = description;
       this.showContent(content, rank);
     }
-    for (const answer of this.answers) answer.show(feedback);
+    this.isFirst = rank === 1;
+    const standing = standingAnswers(feedback);
+    for (const answer of this.answers) answer.show(standing);
+    const given = this.answers.filter(({ id }) => id);
+    showText(this.given, given.length ? `You said: ${given.map(({ action, savingState }) => `${buttonOf(action)}${savingState === "Not saved" ? " (not saved)" : ""}`).join(", ")}` : "");
+    this.showOpen();
+  }
+
+  /** Open a closed entry, or close it again; the first one is always open. */
+  toggle() {
+    tapGuard.ignoreSecondTap();
+    this.isOpen = !this.isOpen;
+    this.showOpen();
+  }
+
+  showOpen() {
+    const isOpen = this.isFirst || this.isOpen;
+    this.element.classList.toggle("closed", !isOpen);
+    this.opener.setAttribute("aria-expanded", String(isOpen));
+    this.given.hidden = isOpen || !this.given.textContent;
   }
 
   showContent(content, rank) {
     const [first, ...others] = listOf(content.reasons);
     const effort = textOf(content.effort);
     const minutes = numberOf(content.minutes) === null || effort.includes("minute") ? "" : `about ${counted(content.minutes, "minute")}`;
-    const facts = [wordOf(KINDS, content.task_kind) || wordOf(KINDS, content.kind), wordOf(STATES, content.state), areaWords(content.area), effort, minutes].filter(Boolean).join(" · ");
-    this.facts.replaceChildren(build("b", {}, `${rank}.`), ` ${facts}`);
-    this.title.textContent = textOf(content.title) || "An entry without a title";
+    const kind = wordOf(KINDS, content.task_kind) || wordOf(KINDS, content.kind);
+    const further = [wordOf(STATES, content.state), areaWords(content.area)].filter(Boolean).join(" · ");
+    const time = [effort, minutes].filter(Boolean).join(" · ");
+    this.facts.replaceChildren(build("b", {}, `${rank}.`), kind && ` ${kind}`,
+      further && build("span", { className: "facts-further" }, `${kind && " ·"} ${further}`), time && `${kind || further ? " ·" : ""} ${time}`);
+    const title = textOf(content.title) || "An entry without a title";
+    this.opener.textContent = title;
+    this.title.replaceChildren(rank === 1 ? title : this.opener);
     const goal = fieldsOf(content.goal);
     const goalWords = Recommendation.goalWords(goal);
     const later = worksOf(content.needed_first_for).flatMap((work, index) => [index ? " and " : "Needed first for ", workName({ ...work, title: `\u201c${work.title}\u201d` })]);
-    this.goal.replaceChildren(goalWords, goalWords && later.length ? ". " : "", ...later);
-    this.goal.hidden = !goalWords && !later.length;
+    showText(this.goal, goalWords);
+    this.later.replaceChildren(...later);
+    this.later.hidden = !later.length;
     this.goal.dataset.fits = textOf(goal.fits);
     this.firstReason.replaceChildren(first ? Recommendation.reason("p", first) : build("p", { className: "reason soft" }, "No reason was given."));
     const start = fieldsOf(content.start);
     const action = textOf(content.next_action);
-    showText(this.firstStep, action ? `Do now: ${action}` : textOf(start.text) && `First step: ${textOf(start.text)}`);
+    const step = action ? `Do now: ${action}` : textOf(start.text) && `First step: ${textOf(start.text)}`;
+    const place = [start.url, ...listOf(content.links).map(({ url }) => url)].find((url) => linkTo(url, step));
+    this.firstStep.replaceChildren((step && linkTo(place, step)) || step);
+    this.firstStep.hidden = !step;
     this.links.replaceChildren(...linkList(content.links));
     this.origin.replaceChildren(...Recommendation.origin(content));
     this.summary.textContent = others.length ? "More reasons, what it helps, how to start" : "What it helps, how to start";
@@ -1893,14 +2027,29 @@ function showHeader() {
   const list = shownList?.list;
   const made = new Date(textOf(list?.madeAt));
   const isDated = !Number.isNaN(made.getTime());
-  const old = list ? oldWords("This list", list.madeAt) : "";
-  const day = readableDay(list?.day, { weekday: "long", day: "numeric", month: "long" });
-  showText(byId("made"), [day, isDated ? `made at ${readableTime(made)}` : ""].filter(Boolean).join(", "));
+  showText(byId("made"), readableDay(list?.day, { weekday: "short", day: "numeric", month: "short" }));
+  showText(byId("made-at"), isDated ? `Made at ${readableTime(made)}.` : "");
   showText(byId("counts"), list ? countWords(list) : "");
   showText(byId("note"), textOf(list?.note));
   showText(byId("footer-text"), textOf(list?.footer));
   byId("footer").hidden = !textOf(list?.footer);
-  showText(byId("notice"), [old, connectionProblem()].filter(Boolean).join(" "));
+  const problem = connectionProblem();
+  showText(byId("notice"), problem);
+  showText(byId("list-day"), list && !(problem && !isListConfirmed) ? listDayWords(list) : "");
+}
+
+/** Say that the shown list is not today's, or that nothing tells whether it is still true. */
+function listDayWords(list) {
+  const day = textOf(list.day);
+  const now = localDay(new Date());
+  if (!day || day >= now) return oldWords("This list", list.madeAt);
+  const isYesterday = day === dayAfter(-1);
+  const isMissing = isListConfirmed && textOf(today()?.day) === day;
+  return [
+    isYesterday ? "This is yesterday's list." : `This is the list of ${shortDay(day)}.`,
+    isMissing && "Today's is not ready yet.",
+    !isYesterday && "Some of it may no longer be true.",
+  ].filter(Boolean).join(" ");
 }
 
 /** How much there is besides the shown entries, and how much of it was begun. */
@@ -1928,8 +2077,8 @@ function showLeftOut() {
     numberOf(states.idea) !== null && { words: "Ideas: nobody has begun them. They are kept and never lost." },
   ].filter(Boolean);
   const total = others + hidden.reduce((sum, { count }) => sum + Number(count), 0);
-  byId("left-out").hidden = !reasons.length && !meanings.length;
-  byId("left-out-title").textContent = total ? `Why ${total} more are not on it` : "What the numbers above mean";
+  byId("left-out").hidden = !shownList;
+  byId("left-out-title").textContent = total ? `Why ${total} more are not on it` : "About this list";
   fill(byId("left-out-reasons"), [...reasons, ...meanings], () => [...reasons, ...meanings].map(({ words, links }) => build("li", {}, words, ...linkList(links))));
 }
 
@@ -1981,7 +2130,10 @@ function showEarlier() {
     text: textOf(entries.get(answer.item)?.title) || "An entry that is gone",
     facts: [shortDay(answer.day), ACTIONS.find(({ action }) => action === answer.action)?.button, ...detailFacts(fieldsOf(answer.detail))],
     links: entries.get(answer.item)?.links,
-    buttons: [["Undo", () => saved.withdraw("feedback", id)]],
+    buttons: [["Undo", () => {
+      saved.withdraw("feedback", id);
+      bringBackReplaced(answer);
+    }]],
   }));
   showEntries(byId("earlier-needs"), needs, "needs", (id, need) => describeNeed(id, need, shortDay(localDay(new Date(need.at)))));
 }
@@ -2013,6 +2165,11 @@ function whyNothingIsListed(list) {
   if (notShown(list)) return `But ${notShown(list)} pieces of work are counted that had no place on it, so something may have gone wrong when it was made.`;
   if (numberOf(list.shown) !== 0) return "It does not say whether that is right.";
   return "Nothing is wrong: what waits for you elsewhere stays under Weeks and You.";
+}
+
+/** Open one of today's folded parts, given by its section's id. */
+function openPart(id) {
+  byId(id).querySelector(".part").open = true;
 }
 
 // %% I just needed something
@@ -2080,6 +2237,7 @@ function saveNeed(event) {
 
 /** Return a need's text to the form or, when that is in use, offer it in a line of its own. */
 function returnNeed(id, need, words) {
+  openPart("need");
   const isFormInUse = NEED_FIELDS.some(([, field]) => field.value.trim()) || unsent.get("need-strength") || unsent.get("need-cost");
   if (isFormInUse) {
     removedNeeds.add(id, need, `${words}: ${textOf(need.problem)}`);
@@ -2237,19 +2395,16 @@ function chooseWork(name, value) {
 
 function saveWork(chosen) {
   const now = new Date();
-  unsent.clear("work-open", ...Object.keys(WORK_CHOICES).map((name) => `work-${name}`));
+  unsent.clear(...Object.keys(WORK_CHOICES).map((name) => `work-${name}`));
   tapGuard.ignoreSecondTap();
   saved.write("work_notes", newId(), { kind: "create", body: { day: localDay(now), ...chosen, at: now.toISOString() } });
-  byId("work-open").focus({ preventScroll: true });
+  byId("work-title").focus({ preventScroll: true });
 }
 
 const workChoices = Object.entries(WORK_CHOICES).map(([name, [label, options]]) => [name, new Choices(label, options, (value) => chooseWork(name, value))]);
 byId("work-choices").append(...workChoices.map(([, choices]) => choices.element));
 
 function showWork() {
-  const isOpen = Boolean(unsent.get("work-open"));
-  byId("work-choices").hidden = !isOpen;
-  byId("work-open").setAttribute("aria-expanded", String(isOpen));
   for (const [name, choices] of workChoices) choices.show(unsent.get(`work-${name}`));
   showText(byId("work-empty"), saved.isBroken("work_notes") ? emptyWords(["work_notes"], "", "") : "");
   showWorkNotes();
@@ -2314,9 +2469,12 @@ let shownPairContent = "";
 let shownSet = "";
 const answeredHere = new Set();
 
+/** The comparisons' answers that were not taken back. */
+const pairAnswers = () => new Map([...saved.documents("pair_answers")].filter(([, { undone }]) => !undone));
+
 /** The set of comparisons being answered or, once it is finished, the next one, in its order. */
 function currentPairs() {
-  const answers = saved.documents("pair_answers");
+  const answers = pairAnswers();
   const pairs = [...saved.documents("pairs")].map(([id, pair]) => ({ ...pair, id, set: textOf(pair.set) }));
   const sets = [...new Set(pairs.map(({ set }) => set))].sort((first, second) => first.localeCompare(second, "en", { numeric: true }));
   const isUnfinished = (wanted) => pairs.some(({ id, set }) => set === wanted && !answers.has(id));
@@ -2332,7 +2490,7 @@ const isOfToday = ([, { at }]) => dateOf(at) !== null && localDay(dateOf(at)) ==
 
 function showPairs() {
   const pairs = currentPairs();
-  const answers = saved.documents("pair_answers");
+  const answers = pairAnswers();
   // Only the database itself knows every earlier answer; a copy may ask for one again.
   const isWaiting = !saved.isMissing && !saved.hasConfirmed("pairs", "pair_answers");
   const next = isWaiting ? -1 : pairs.findIndex(({ id }) => !answers.has(id));
@@ -2340,7 +2498,7 @@ function showPairs() {
   const index = isEnough ? -1 : next;
   const isFinished = !isWaiting && pairs.length > 0 && next < 0;
   const enough = `${COMPARISONS_A_DAY} are enough for today. The next show tomorrow.`;
-  showText(byId("pair-empty"), isWaiting ? waitingPairWords() : pairs.length ? "" : "There are no comparisons yet.");
+  showText(byId("pair-empty"), isWaiting ? waitingPairWords() : pairs.length ? "" : emptyWords([], "", "There are no comparisons yet."));
   showText(byId("pair-progress"), isEnough ? enough : isFinished ? `All ${pairs.length} are answered.` : index < 0 ? "" : `${index + 1} of ${pairs.length}`);
   byId("pair-undo").hidden = isWaiting || !lastPairAnswer();
   byId("pair").hidden = index < 0;
@@ -2376,7 +2534,7 @@ function answerPair(answer) {
   if (!shownPair) return;
   const body = { answer, ms: clock.milliseconds(), at: new Date().toISOString() };
   const againKey = `again/${shownPair.id}`;
-  if (unsent.get(againKey)) body.again = true;
+  if (unsent.get(againKey) || saved.documents("pair_answers").get(shownPair.id)?.undone) body.again = true;
   unsent.clear(againKey);
   answeredHere.add(shownPair.id);
   saved.write("pair_answers", shownPair.id, { kind: "create", body });
@@ -2391,7 +2549,7 @@ function focusPair() {
 /** The latest answer of the shown set, of this visit or of today, which an undo takes back. */
 function lastPairAnswer() {
   const ids = new Set([...currentPairs().map(({ id }) => id), ...answeredHere]);
-  return [...saved.documents("pair_answers")].filter((entry) => ids.has(entry[0]) || isOfToday(entry)).sort(byTime).at(-1);
+  return [...pairAnswers()].filter((entry) => ids.has(entry[0]) || isOfToday(entry)).sort(byTime).at(-1);
 }
 
 function undoLastPair() {
@@ -2400,7 +2558,7 @@ function undoLastPair() {
   shownSet = textOf(saved.documents("pairs").get(last[0])?.set) || shownSet;
   tapGuard.ignoreSecondTap();
   unsent.set(`again/${last[0]}`, true);
-  saved.write("pair_answers", last[0], { kind: "delete" });
+  saved.withdraw("pair_answers", last[0]);
   focusPair();
 }
 
@@ -2487,7 +2645,7 @@ function showPreferences() {
   const active = preferences.filter(([, preference]) => !isOver(preference));
   showEntries(byId("preference-entries"), active, "preferences", describePreference);
   showEntries(byId("preference-ended"), over, "preferences", describePreference);
-  showText(byId("preference-empty"), saved.isWaitingFor("preferences") ? "Loading your preferences." : active.length ? "" : "No preferences yet.");
+  showText(byId("preference-empty"), saved.isWaitingFor("preferences") ? "Loading your preferences." : active.length ? "" : emptyWords(["preferences"], "", "No preferences yet."));
   byId("preference-ended-part").hidden = !over.length;
   byId("preference-ended-title").textContent = `Ended (${over.length})`;
   removedPreferences.show();
@@ -2523,19 +2681,9 @@ const isCountedTwice = (share) => Object.keys(SHARE_COUNTS).some((name) => share
 /** Say which number the limits use, and what the reader's own time leaves out. */
 function shareCountWords({ share_counts: used }, shares) {
   if (!shares.some(isCountedTwice)) return "";
-  const words = wordOf(SHARE_COUNTS, used).toLowerCase();
+  const words = wordOf(SHARE_COUNTS, used);
   const limits = words ? `The limits, minimum and maximum, use ${words}.` : "Nothing says which of the two numbers the limits use.";
   return `${limits} Your own time is a low estimate: it only holds what could be read and what you noted, so the true number is probably higher.`;
-}
-
-/** The two numbers of one area, each in a line of its own. */
-function shareCountRows(share) {
-  if (!isCountedTwice(share)) return [];
-  return Object.entries(SHARE_COUNTS).map(([name, words]) => {
-    const points = numberOf(share[name]);
-    const row = `${words}: ${points === null ? "not known" : pointWords(points)}`;
-    return build("p", { className: "small" }, name === share.used ? build("b", {}, `${row} (the limits use this)`) : row);
-  });
 }
 
 /** The sources the list was made without, or from what was read long before it. */
@@ -2568,47 +2716,62 @@ const largestAmount = (shares) => Math.max(1, ...shares.flatMap(({ done, planned
 
 /** One area's bar and the same in words. */
 function shareRow(share, largest) {
-  const { area, done, planned, least, most, noted } = share;
+  const { area, done, planned, least, most } = share;
   const [isDone, isPlanned] = [numberOf(done) ?? 0, numberOf(planned) ?? 0];
   const part = (className, style) => Object.assign(build("span", { className }), { style });
   const width = (points) => `${(points / largest) * 100}%`;
   const marks = [["least", numberOf(least)], ["most", numberOf(most)]].filter(([, points]) => points !== null);
   return build("li", {}, build("b", {}, areaWords(area)),
     build("div", { className: "meter", attributes: { "aria-hidden": "true" } },
-      isDone + isPlanned ? part("planned", `width: ${width(isDone + isPlanned)}`) : "",
+      isPlanned ? part("planned", `width: ${width(isDone + isPlanned)}`) : "",
       isDone ? part("done", `width: ${width(isDone)}`) : "",
       ...marks.map(([name, points]) => part(name, `left: ${width(points)}`))),
-    ...shareCountRows(share),
-    build("p", { className: "small" }, shareWords(numberOf(done), numberOf(planned), numberOf(least), numberOf(most))),
-    numberOf(noted) ? build("p", { className: "small soft" }, `${rounded(noted)} of the points done ${noted === 1 ? "is" : "are"} noted by you.`) : "");
+    build("p", { className: "small" }, shareWords(share)));
 }
 
-/** What is done and what is only planned, each held against the bounds for itself. */
-function shareWords(done, planned, least, most) {
-  const amount = [
-    done === null ? "How much is done is not known" : `${pointWords(done)} done`,
-    planned === null ? "what is still planned is not known" : planned ? `${rounded(planned)} more planned` : "nothing more planned",
-  ].join(", ");
-  return [`${amount}.`, least !== null && leastWords(done, planned, least), most !== null && mostWords(done, planned, most)].filter(Boolean).join(" ");
+/** One sentence: what is done, what is planned, and both held against the limits, as they are shown. */
+function shareWords(share) {
+  const [done, planned, least, most] = ["done", "planned", "least", "most"].map((name) => numberOf(share[name]));
+  const parts = [
+    doneWords(share),
+    planned === null ? "what is still planned is not known" : planned ? `${amountOf(planned)} more planned` : "nothing more planned",
+    least !== null && leastWords(done, planned, rounded(least)), most !== null && mostWords(done, planned, rounded(most)),
+  ];
+  const words = parts.filter(Boolean).join(", ");
+  return `${words[0].toUpperCase()}${words.slice(1)}.`;
+}
+
+/** What is done, with what is known of the other way to count it. */
+function doneWords(share) {
+  const done = numberOf(share.done);
+  const noted = rounded(numberOf(share.noted) ?? 0);
+  const notedWords = noted ? `, ${noted} of them noted by you` : "";
+  if (!isCountedTwice(share)) return done === null ? "how much is done is not known" : `${pointWords(done)} done${notedWords}`;
+  const [own, all] = ["my_time", "landed_work"].map((name) => numberOf(share[name]));
+  const ownWords = own === null ? "how much of your own time is not known" : `${pointWords(own)} in your own time${notedWords}`;
+  const allWords = all === null ? "how much of all finished work is not known" : `${pointWords(all)} of all finished work`;
+  if (share.used === "landed_work") return `${allWords}${own === null ? "" : ` (${amountOf(own)} in your own time${notedWords})`}`;
+  return `${ownWords}${all === null ? "" : ` (${amountOf(all)} counting all finished work)`}`;
 }
 
 function leastWords(done, planned, least) {
-  if (done === null) return `The minimum is ${rounded(least)}.`;
-  if (done >= least) return `The minimum of ${rounded(least)} is reached.`;
-  const missing = rounded(least - done);
-  const covered = planned === null ? null : Math.min(missing, rounded(planned));
-  const plan = covered === null ? "" : covered === missing ? ", and all of them are planned" : covered ? `, and ${covered} of them ${covered === 1 ? "is" : "are"} planned` : ", and none of them is planned";
-  return `${missing} of the minimum of ${rounded(least)} ${missing === 1 ? "is" : "are"} still to do${missing === 1 && covered === 1 ? ", and it is planned" : plan}.`;
+  if (done === null) return `the minimum is ${least}`;
+  const missing = rounded(least - rounded(done));
+  if (missing <= 0) return `minimum of ${least} reached`;
+  return `${missing} short of the minimum of ${least}${planned !== null && rounded(planned) >= missing ? ", which the plan covers" : ""}`;
 }
 
 function mostWords(done, planned, most) {
-  if (done !== null && done > most) return `That is ${rounded(done - most)} over the maximum of ${rounded(most)}.`;
-  if (done === null || planned === null) return `The maximum is ${rounded(most)}.`;
-  const above = rounded(done + planned - most);
-  return above > 0 ? `With what is planned it goes ${above} over the maximum of ${rounded(most)}.` : `It stays within the maximum of ${rounded(most)}.`;
+  const above = done === null ? null : rounded(rounded(done) - most);
+  if (above > 0) return `${above} over the maximum of ${most}`;
+  if (above === 0) return `exactly at the maximum of ${most}`;
+  if (above === null || planned === null) return `the maximum is ${most}`;
+  const aboveThen = rounded(above + rounded(planned));
+  if (aboveThen < 0) return `within the maximum of ${most} so far`;
+  return `${aboveThen ? `${aboveThen} over` : "exactly at"} the maximum of ${most} once the plan is done`;
 }
 
-const pointWords = (points) => counted(rounded(points), "point");
+const pointWords = (points) => `${amountOf(points)} ${rounded(points) === 1 ? "point" : "points"}`;
 
 // %% questions
 
@@ -2665,11 +2828,10 @@ class Question {
 const questions = new Map();
 let shownQuestionIds = [];
 
-/** The questions of the shown list's day or, without any that day, of the last day that had some. */
+/** The questions of the shown list's day. */
 function currentQuestions() {
-  const known = [...saved.documents("questions")].filter(([, { day }]) => !shownList || textOf(day) <= listDay());
-  const day = known.map(([, question]) => textOf(question.day)).sort().at(-1);
-  return known.filter(([, question]) => textOf(question.day) === day).sort(byOrder).slice(0, QUESTIONS_A_DAY);
+  const isOfList = ([, { day }]) => shownList !== null && textOf(day) === listDay();
+  return [...saved.documents("questions")].filter(isOfList).sort(byOrder).slice(0, QUESTIONS_A_DAY);
 }
 
 function showQuestions() {
@@ -2701,10 +2863,9 @@ const isInUse = (element) => element.contains(document.activeElement);
 function earlierQuestionAnswers() {
   const all = saved.documents("questions");
   const shown = new Set(currentQuestions().map(([id]) => id));
-  const shownDay = textOf(all.get([...shown][0])?.day);
   const left = [...saved.documents("question_answers")].filter(([id, answer]) => !answer.undone && !shown.has(id) && all.has(id));
   const dayOf = ([id]) => textOf(all.get(id).day);
-  const day = left.map(dayOf).filter((earlier) => earlier <= shownDay).sort().at(-1);
+  const day = left.map(dayOf).filter((earlier) => shownList && earlier <= listDay()).sort().at(-1);
   return left.filter((entry) => dayOf(entry) === day).sort(byTime);
 }
 
@@ -2836,10 +2997,10 @@ function showNeedCounts() {
 function needCountRow({ title, source, days, stopped, helped, namedSolution, firstAt, lastAt, wordsShown, openWork }) {
   const span = [...new Set([firstAt, lastAt].filter(textOf).map(momentDay))].join(" to ");
   const helpedWords = helped > 0 ? ` and would have helped ${counted(helped, "time")}` : "";
-  const stoppedWords = stopped > 0 ? `It stopped your work ${counted(stopped, "time")}` : "It never stopped your work";
+  const stoppedWords = numberOf(stopped) === null ? "" : `${stopped > 0 ? `It stopped your work ${counted(stopped, "time")}` : "It never stopped your work"}${helpedWords}.`;
   const works = linkList(openWork);
   return build("li", {}, wordOf(NEED_SOURCES, source) ? build("p", { className: "facts card-kind" }, NEED_SOURCES[source]) : "", build("h3", {}, textOf(title)),
-    build("p", {}, `Met on ${counted(numberOf(days) ?? 0, "day")}${span ? `, ${span}` : ""}. ${stoppedWords}${helpedWords}.`),
+    build("p", {}, `${numberOf(stopped) === null ? "Named" : "Met"} on ${counted(numberOf(days) ?? 0, "day")}${span ? `, ${span}` : ""}. ${stoppedWords}`),
     textOf(wordsShown) ? build("p", { className: "soft" }, `You wrote: \u201c${textOf(wordsShown)}\u201d`) : "",
     namedSolution > 0 ? build("p", { className: "soft" }, `You had a solution in mind ${counted(namedSolution, "time")}.`) : "",
     works.length ? build("p", {}, "Open work about it:") : build("p", { className: "soft" }, "No open work is about it."), ...works);
@@ -2859,12 +3020,12 @@ class Finding {
     this.element = build("div", {}, this.facts, this.title, this.content, this.answers.element, this.fold);
   }
 
-  show({ week, title, text, evidence, basis, confidence, tryThis }) {
+  show({ week, title, text, evidence, basis, confidence, tryThis, links }) {
     const sure = wordOf(CONFIDENCES, confidence) || textOf(confidence) || "not known how sure";
     showText(this.facts, [textOf(week) && `Week of ${shortDay(week)}`, wordOf(FINDING_BASES, basis), sure].filter(Boolean).join(" · "));
     showText(this.title, textOf(title) || "A finding without a title");
-    fill(this.content, [text, tryThis], () => [
-      build("p", {}, textOf(text)), textOf(tryThis) ? build("p", {}, build("b", {}, "You could try: "), textOf(tryThis)) : "",
+    fill(this.content, [text, tryThis, links], () => [
+      build("p", {}, textOf(text)), textOf(tryThis) ? build("p", {}, build("b", {}, "You could try: "), textOf(tryThis)) : "", ...linkList(links),
     ]);
     this.fold.hidden = !textOf(evidence);
     showText(this.evidence, textOf(evidence));
@@ -2970,7 +3131,9 @@ function discardFailed() {
   for (const { collection, id, operation: { kind, body } } of saved.discardFailed()) {
     putBackTexts(collection, id, fieldsOf(body));
     if (!["create", "set"].includes(kind) || body.undone) continue;
+    if (collection === "feedback") bringBackReplaced(body);
     if (collection === "needs") returnNeed(id, body, "Not saved");
+    if (collection === "work_notes") openPart("work");
     if (collection === "work_notes") removedWork.add(id, body, `Not saved: ${workWords(body)}`);
     if (collection === "preferences") removedPreferences.add(id, body, `Not saved: ${textOf(body.text)}`);
   }
@@ -3061,6 +3224,9 @@ function start(carried) {
   for (const [key, field] of NEED_FIELDS) unsent.follow(key, field);
   for (const key of PREFERENCE_FIELDS) unsent.follow(key, byId(key));
   showNeedForm();
+  // What was begun before the page was closed is not hidden.
+  if (NEED_FIELDS.some(([, field]) => field.value)) openPart("need");
+  if (Object.keys(WORK_CHOICES).some((name) => unsent.get(`work-${name}`))) openPart("work");
   window.claude?.hot?.snapshot?.(() => unsent.state());
   saved.connect();
   showEverything();
@@ -3079,11 +3245,9 @@ byId("need-has-solution").addEventListener("change", (event) => {
 for (const button of document.querySelectorAll("nav button")) button.addEventListener("click", () => showPart(button.dataset.part));
 // The browser follows these links only after the part they lead into is shown.
 for (const link of ["to-need", "to-questions"]) byId(link).addEventListener("click", () => showPart("today"));
+byId("to-need").addEventListener("click", () => openPart("need"));
 byId("to-need").addEventListener("click", () => setTimeout(() => byId("need-problem").focus({ preventScroll: true })));
-byId("work-open").addEventListener("click", () => {
-  keepOrClear("work-open", !unsent.get("work-open"));
-  showWork();
-});
+for (const summary of document.querySelectorAll(".part > summary")) summary.addEventListener("click", () => tapGuard.ignoreSecondTap());
 byId("preference-form").addEventListener("submit", savePreference);
 byId("preference-text").addEventListener("input", () => { byId("preference-hint").hidden = true; });
 byId("pair-undo").addEventListener("click", undoLastPair);

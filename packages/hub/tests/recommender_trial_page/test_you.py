@@ -104,6 +104,22 @@ def test_the_newest_finding_says_how_sure_it_is(daily_page: TrialPage):
     )
 
 
+def test_a_finding_links_the_work_to_try_it_on(daily_page: TrialPage):
+    """
+    The links stand in the finding itself.
+    """
+    stored = daily_page.database.documents(collection=Collection.FINDINGS)
+    url = "https://github.com/owner/kitchen/pull/3"
+    stored["finding-new"]["links"] = [
+        {"kind": "pull_request", "title": "Soak the pans", "url": url}
+    ]
+    open_you(daily_page)
+
+    expect(
+        finding(daily_page).get_by_role("link", name="Soak the pans")
+    ).to_have_attribute("href", url)
+
+
 @pytest.mark.parametrize(
     ("name", "answer"),
     [
@@ -249,6 +265,21 @@ def test_a_count_names_its_source_and_is_never_added(further_page: TrialPage):
     expect(
         further_page.page.get_by_text("Their numbers cannot be compared or added.")
     ).to_be_visible()
+
+
+def test_a_count_does_not_claim_that_nothing_was_stopped(daily_page: TrialPage):
+    """
+    Where its source does not tell whether the work was.
+    """
+    counts = daily_page.database.documents(collection=Collection.NEED_COUNTS).values()
+    for count in counts:
+        del count["stopped"]
+    open_you(daily_page)
+
+    entries = daily_page.page.locator("#need-count-entries")
+
+    expect(entries).to_contain_text("Named on 4 days, 10 February to 2 March.")
+    expect(entries).not_to_contain_text("stopped your work")
 
 
 def test_a_count_without_a_source_names_none(daily_page: TrialPage):

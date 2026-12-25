@@ -324,8 +324,10 @@ a baseline for your own weights.
 runs as a private page with a database, on a phone and on a computer. It holds no data of
 its own and only shows what the database's documents say. It has three parts:
 
-- **Today**: the list, each entry with its kind of work and the goal it serves; up to two
-  questions; the week's shares; the form for "I just needed something"; the comparisons.
+- **Today**: the list, up to two questions, and, each opened with a tap, the week's
+  shares, "I just needed something", "I worked on something else" and the comparisons.
+  The first entry is open, with its kind of work, first step and goal. The others show
+  title, kind, time and one reason until tapped.
 - **Weeks**: one bar for each coming week, with a line at what the week holds and each
   goal's last day to start and deadline below the week it falls in. The same facts stand
   in words below the picture.
@@ -339,11 +341,14 @@ One that cannot be read says so where it would show, and the list stays.
 |---|---|
 | `today/list` | The day, the counts and the note, and optionally `states`, `shares`, `sources`, `findings`, `half_finished` and `preferences_held_back`. |
 | `recommendations/<id>` | One entry, optionally with `task_kind`, `links`, `state`, `goal`, `minutes`, `next_action`, `why_new`, `needed_first_for`, and `came_from` with its `problem` and `days`. |
-| `questions/<id>` | A question of a `day`. The first two by `order` are asked, with the list of that day. |
+| `questions/<id>` | A question of a `day`. The first two by `order` of the shown list's day are asked, and none of another day. |
 | `weeks/plan` | The weeks' `capacity` and points for each area, the `goals`, `paces` and `paceOfAllAreas`. |
 | `findings/<id>` | A finding of a `week`. The newest is asked about, the others are folded away. |
 | `need_counts/<id>` | How often a problem was met, by `order`, and the `source` that counted it: `reviews`, `chats` or `page`. |
 | `settings/<id>` | A value, its options and whether it is `confirmed`. |
+
+At the top, the page says when the list of `today/list` is not today's, from the first look
+of a new day by the clock of the device.
 
 How the page reads some of the fields:
 
@@ -368,12 +373,14 @@ How the page reads some of the fields:
   day the page asks no more until the next.
 - In `shares`, `planned` is the points still to come, on top of `done`. `least` and `most`
   are points as well, not parts of a whole.
+- A share is told in one sentence. An amount is rounded to one decimal before it is
+  compared with a limit, so one just at its limit is told as reached.
 - `share_counts` names the number the limits use: `my_time`, what you did yourself, or
   `landed_work`, all finished work, also by sessions. Each share then holds the points of
   both, `null` when not known, and `done` can be left out. The page shows both and says
   that your own time is a low estimate.
 - In `sources`, `read_at` is the last time the source *was* read, `null` when it never
-  was. A source that was not read this time is named above the list with the day its facts
+  was. A source that was not read this time is named below the list with the day its facts
   are from, or as never read. Without `sources` the page says that it does not know.
 - In `goal`, `days_left` is shown as given. `fits` is `yes`, `tight` or `no` at the pace of
   the last weeks; with `null` the page says "pace not known". `fitsAsPlanned`, in the
@@ -385,7 +392,8 @@ How the page reads some of the fields:
 - `came_from` holds the `url` and `day` of each review that named the entry's problem. One
   whose `certainty` is `likely` is shown as "maybe" and not counted as certain.
 - `next_action` is one sentence that says what to do now. It stands on the entry and again
-  above the command. Without it the entry shows the text of its `start` as the first step.
+  above the command, and opens the `url` of the entry's `start` or else its first link.
+  Without it the entry shows the text of its `start` as the first step.
 - `needs` of a question's option is `day` or `sentence`: the answer is stored only with
   one. `proposed_day` of the question is taken with the first tap and can be changed.
   Where `needs` is missing, an end (`close`, `stop`, `ended`, `dropped`, `leave_out`) asks
@@ -408,9 +416,15 @@ Work no plan or repository shows is noted with "I worked on something else" as
 `half_day`, `day`), perhaps `text`, `at` and `changedAt`. The page shows those of the last
 seven days. `noted` in a share says how many of its `done` points come from such notes.
 
+"I did it" and "Not now" exclude each other. The later one is stored in `feedback/<id>`
+with `replaces`, the `action` and `detail` of the one it took the place of, which gets
+`undone: true`. Undoing the later one gives the earlier one again. When two devices leave
+both standing, the one with the later `changedAt` counts.
+
 After an undo the document stays, with `undone: true`: read it as no answer. An answer
-given again takes that mark away. When two devices answer, the later tap counts, and the
-device whose answer does not count says so. A `note` or `day` that is `null` is none.
+given again takes that mark away, and one to a comparison then has `again: true`. When
+two devices answer, the later tap counts, and the device whose answer does not count says
+so. Of two answers to a comparison the first stands, until it is undone. A `note` or `day` that is `null` is none.
 A need noted on the page has `readyBy` when it has to be ready by a day. An entry put off
 until a day the reader chose has `until: "day"` and that day as `untilDay`.
 

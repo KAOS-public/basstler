@@ -92,3 +92,12 @@ def linked_page(device: Device) -> TrialPage:
     """
     device.database.answer_everything_from(other=FakeDatabase.with_linked_samples())
     return device.new_tab()
+
+
+@pytest.fixture
+def full_page(device: Device) -> TrialPage:
+    """
+    :return: The page over five entries with all they can have, not yet loaded.
+    """
+    device.database.answer_everything_from(other=FakeDatabase.with_full_samples())
+    return device.new_tab()

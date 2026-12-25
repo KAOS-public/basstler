@@ -67,7 +67,7 @@ def test_a_need_takes_only_the_problem_and_a_double_tap(
     """
     Everything else may stay empty, and the second tap is no empty entry.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.page.locator("#to-need").click()
     expect(trial_page.page.locator("#need-problem")).to_be_focused()
     trial_page.page.keyboard.type(need["problem"])
@@ -92,12 +92,12 @@ def test_a_full_need_is_listed_and_taken_back_into_the_form(
     """
     Today's entries stay listed over a reload, and taking one back returns its text.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     entries = write_need(trial_page, need)
     trial_page.wait_for_writes(count=1)
     assert trial_page.database.only_document(collection=Collection.NEEDS) == need
 
-    trial_page.reload()
+    trial_page.reload_unfolded()
     entries.get_by_role("button").click()
 
     expect(entries).to_have_count(0)
@@ -113,7 +113,7 @@ def test_a_need_taken_back_while_another_is_written_can_be_brought_back(
     """
     The form keeps what is being written, so the taken back text needs its own undo.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     entries = write_need(trial_page, need)
     trial_page.wait_out_second_tap()
     trial_page.page.locator("#need-doing").fill("frying")
@@ -133,7 +133,7 @@ def test_a_failed_need_keeps_its_text(trial_page: TrialPage, need: Document):
     """
     What was written is still there to be saved or taken back into the form.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.database.write_refusal = Refusal.UNAVAILABLE
     entries = write_need(trial_page, need)
     expect(entries).to_contain_text(["Not saved: "])
@@ -152,7 +152,7 @@ def test_a_need_whose_reply_was_lost_stays_one_document(
     """
     Taken back and saved again, it replaces what had arrived after all.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.database.loses_replies = True
     entries = write_need(trial_page, need)
     expect(entries).to_contain_text(["Not saved: "])
@@ -174,7 +174,7 @@ def test_a_refused_need_goes_back_into_the_form(trial_page: TrialPage, need: Doc
     """
     Giving up the change does not give up the words.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.database.write_refusal = Refusal.INVALID_ARGUMENT
     entries = write_need(trial_page, need)
     expect(trial_page.unsaved_bar()).to_contain_text("it may not be saved here")
@@ -194,7 +194,7 @@ def test_yesterdays_need_stays_in_sight(trial_page: TrialPage, need: Document):
     trial_page.database.documents(collection=Collection.NEEDS)["late"] = need | {
         "at": yesterday.isoformat()
     }
-    trial_page.load()
+    trial_page.load_unfolded()
 
     trial_page.page.get_by_text("What you said earlier (1)").click()
 
@@ -210,7 +210,7 @@ def test_a_preference_is_added_ended_and_deleted_each_with_an_undo(
     """
     Each step can be taken back, the last one first.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.open_part(part=PagePart.YOU)
     trial_page.page.locator("#preference-text").fill("quiet kitchens")
     trial_page.page.locator("#preference-area").select_option("side")
@@ -228,7 +228,7 @@ def test_a_preference_is_added_ended_and_deleted_each_with_an_undo(
     stored = trial_page.database.only_document
     assert stored(collection=Collection.PREFERENCES) == preference
 
-    trial_page.reload()
+    trial_page.reload_unfolded()
     trial_page.open_part(part=PagePart.YOU)
     active.get_by_role("button", name="End").click()
     expect(trial_page.page.get_by_text("Ended (1)")).to_be_visible()
@@ -254,7 +254,7 @@ def test_a_preference_can_be_about_research_software(trial_page: TrialPage):
     """
     The choice names the area as the list does.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.open_part(part=PagePart.YOU)
     trial_page.page.locator("#preference-text").fill("fewer spoons")
     trial_page.page.locator("#preference-area").select_option(label="Research software")
@@ -279,7 +279,7 @@ def test_a_double_tap_deletes_one_preference_and_every_deletion_can_be_undone(
     for second, name in enumerate(names):
         written_at = WRITTEN_AT.format(second=second)
         stored[name] = {"text": name, "direction": "more", "at": written_at}
-    trial_page.load()
+    trial_page.load_unfolded()
     trial_page.open_part(part=PagePart.YOU)
     active = trial_page.page.locator("#preference-entries li")
     expect(active).to_have_count(3)

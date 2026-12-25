@@ -226,7 +226,7 @@ def test_the_save_button_of_a_need_covers_no_field(trial_page: TrialPage):
     """
     trial_page.load(viewport=Viewport.PHONE)
 
-    trial_page.page.locator("#need-title").scroll_into_view_if_needed()
+    trial_page.page.locator("#to-need").click()
 
     expect(trial_page.page.locator("#need-problem")).to_be_in_viewport()
     expect(trial_page.page.locator("#need-save")).not_to_be_in_viewport()

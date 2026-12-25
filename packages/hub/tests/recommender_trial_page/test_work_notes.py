@@ -14,11 +14,6 @@ from playwright.sync_api import Locator, expect
 from .fake_database import Collection, Document, Refusal
 from .trial_page import ButtonName, TrialPage
 
-OPEN = "I worked on something else"
-"""
-The button that asks what it was.
-"""
-
 TAPS = ("PhD", "Reading", "Half a day")
 """
 The three taps of the note used here.
@@ -57,9 +52,9 @@ def tap(page: TrialPage, *, name: str) -> None:
 
 def note_work(page: TrialPage, *, taps: tuple[str, ...] = TAPS) -> None:
     """
-    Tap the button and then *taps*.
+    Tap *taps* in the open part.
     """
-    for name in (OPEN, *taps):
+    for name in taps:
         tap(page, name=name)
 
 
@@ -100,9 +95,9 @@ def test_three_taps_in_any_order_note_other_work(
     trial_page: TrialPage, taps: tuple[str, ...]
 ):
     """
-    The third saves it, once, and the buttons fold away again.
+    The third saves it, once, and no button stays pressed.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     note_work(trial_page, taps=taps[:2])
     trial_page.wait_out_second_tap()
     box(trial_page).get_by_role("button", name=taps[2], exact=True).dblclick()
@@ -111,7 +106,7 @@ def test_three_taps_in_any_order_note_other_work(
     expect(rows(trial_page)).to_have_count(1)
     expect(rows(trial_page)).to_contain_text(f"Saved: {SHOWN}")
     expect(rows(trial_page)).to_contain_text("Noted by you")
-    expect(box(trial_page).locator("#work-choices")).to_be_hidden()
+    expect(box(trial_page).locator("[aria-pressed=true]")).to_have_count(0)
     assert stored(trial_page) == STORED | today()
 
 
@@ -119,9 +114,9 @@ def test_two_taps_wait_for_the_third(trial_page: TrialPage):
     """
     They are still there after a reload, and a second tap on one takes it back.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     note_work(trial_page, taps=TAPS[:2])
-    trial_page.reload()
+    trial_page.reload_unfolded()
     reading = box(trial_page).get_by_role("button", name=TAPS[1], exact=True)
     expect(reading).to_have_attribute("aria-pressed", "true")
 
@@ -142,7 +137,7 @@ def test_a_note_is_added_in_its_own_time(trial_page: TrialPage):
     """
     It is optional and saves itself.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     note_work(trial_page)
     field = rows(trial_page).get_by_label("What was it? (optional)")
     field.fill(NOTE)
@@ -150,7 +145,7 @@ def test_a_note_is_added_in_its_own_time(trial_page: TrialPage):
     trial_page.wait_for_writes(count=2)
 
     assert stored(trial_page) == STORED | today() | {"text": NOTE}
-    trial_page.reload()
+    trial_page.reload_unfolded()
     expect(field).to_have_value(NOTE)
 
 
@@ -158,7 +153,7 @@ def test_an_undone_note_can_be_brought_back(trial_page: TrialPage):
     """
     Its document stays, marked, and comes back with its text.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     note_work(trial_page)
     rows(trial_page).get_by_label("What was it? (optional)").fill(NOTE)
     tap(trial_page, name=ButtonName.UNDO)
@@ -166,7 +161,7 @@ def test_an_undone_note_can_be_brought_back(trial_page: TrialPage):
     expect(trial_page.unsaved_bar()).to_be_hidden()
     documents = trial_page.database.documents(collection=Collection.WORK_NOTES)
     trial_page.wait_for_writes(count=3)
-    trial_page.reload()
+    trial_page.reload_unfolded()
     assert [document["undone"] for document in documents.values()] == [True]
 
     tap(trial_page, name="Bring it back")
@@ -179,7 +174,7 @@ def test_news_does_not_disturb_a_note_that_is_typed(trial_page: TrialPage):
     """
     Another device's note comes once the reader has left the field.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
     note_work(trial_page)
     field = rows(trial_page).get_by_label("What was it? (optional)")
     field.fill(NOTE)
@@ -205,13 +200,13 @@ def test_a_note_that_could_not_be_saved_survives_a_reload(trial_page: TrialPage)
     It is saved once, with its text, when the reader tries again.
     """
     trial_page.database.write_refusal = Refusal.UNAVAILABLE
-    trial_page.load()
+    trial_page.load_unfolded()
     note_work(trial_page)
     field = rows(trial_page).get_by_label("What was it? (optional)")
     field.fill(NOTE)
     field.blur()
     expect(rows(trial_page)).to_contain_text("Not saved")
-    trial_page.reload()
+    trial_page.reload_unfolded()
     expect(rows(trial_page)).to_contain_text("Not saved")
     trial_page.database.write_refusal = None
 
@@ -226,7 +221,7 @@ def test_a_note_given_up_can_be_brought_back(trial_page: TrialPage):
     Giving up a refused save does not lose what was tapped.
     """
     trial_page.database.write_refusal = Refusal.INVALID_ARGUMENT
-    trial_page.load()
+    trial_page.load_unfolded()
     note_work(trial_page)
     expect(trial_page.unsaved_bar()).to_be_visible()
     trial_page.tap(name=ButtonName.DISCARD)
@@ -246,7 +241,7 @@ def test_a_page_whose_notes_cannot_be_read_says_so_there(trial_page: TrialPage):
     trial_page.database.unreadable_collections[Collection.WORK_NOTES] = (
         Refusal.UNAVAILABLE
     )
-    trial_page.load()
+    trial_page.load_unfolded()
 
     expect(box(trial_page)).to_contain_text("This part cannot be read right now")
     expect(trial_page.page.locator("#notice")).to_be_hidden()
@@ -268,7 +263,7 @@ def test_only_notes_of_the_last_seven_days_are_shown(trial_page: TrialPage):
             "recent": earlier_note(days=1, text=NOTE),
         }
     )
-    trial_page.load()
+    trial_page.load_unfolded()
 
     expect(rows(trial_page)).to_have_count(2)
     expect(rows(trial_page).first).to_contain_text(SHOWN)
@@ -278,8 +273,8 @@ def test_only_notes_of_the_last_seven_days_are_shown(trial_page: TrialPage):
 @pytest.mark.parametrize(
     ("noted", "words"),
     [
-        (1.5, "1.5 of the points done are noted by you."),
-        (1, "1 of the points done is noted by you."),
+        (1.5, "5 points done, 1.5 of them noted by you, 3 more planned"),
+        (1, "5 points done, 1 of them noted by you, 3 more planned"),
     ],
 )
 def test_a_share_tells_what_the_reader_noted(
@@ -289,7 +284,7 @@ def test_a_share_tells_what_the_reader_noted(
     Work seen in a repository is not mixed up with it.
     """
     daily_page.database.the_list()["shares"][0]["noted"] = noted
-    daily_page.load()
+    daily_page.load_unfolded()
     shares = daily_page.page.locator("#share-entries li")
 
     expect(shares.first).to_contain_text(words)

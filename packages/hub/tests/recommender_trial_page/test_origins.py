@@ -101,6 +101,8 @@ def test_a_new_idea_says_why_it_and_no_other(further_page: TrialPage):
     reasons = further_page.database.documents(collection=Collection.RECOMMENDATIONS)[
         "rec-b"
     ]["why_new"]
+    entry(further_page, number=1).locator(".opener").click()
+    further_page.wait_out_second_tap()
     entry(further_page, number=1).get_by_text("What it helps, how to start").click()
 
     for reason in reasons:
@@ -111,11 +113,11 @@ def test_a_new_idea_says_why_it_and_no_other(further_page: TrialPage):
 
 def test_an_entry_names_what_waits_for_it(further_page: TrialPage):
     """
-    It stands where a goal would.
+    It stands below the buttons, apart from the goal.
     """
-    further_page.load()
+    further_page.load_unfolded()
 
-    expect(entry(further_page, number=2).locator(".goal")).to_have_text(
+    expect(entry(further_page, number=2).locator(".later")).to_have_text(
         "Needed first for \u201cPrint the soup book\u201d"
     )
 

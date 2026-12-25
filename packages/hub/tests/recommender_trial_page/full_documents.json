@@ -1,0 +1,46 @@
+{
+  "today": {
+    "list": {
+      "shown": 5,
+      "note": "Two entries came back today because what they waited for is finished.",
+      "preferences_held_back": []
+    }
+  },
+  "recommendations": {
+    "rec-a": {
+      "title": "Finish checking the new label printer: one template for all jars",
+      "state": "half_finished",
+      "area": "phd",
+      "effort": "medium",
+      "minutes": 45,
+      "goal": { "title": "The soup book", "deadline": "2031-05-09", "days_left": 66, "fits": "no" },
+      "reasons": [
+        { "text": "Your check was never handed over. Its 9 remarks are only on your desk, so nobody has acted on them.", "url": "https://example.org/check", "basis": "measured" },
+        { "text": "You said that the shelf waits for this check.", "basis": "once" },
+        { "text": "Two of the labels you print each week come from this template.", "basis": "opinion" }
+      ],
+      "next_action": "Open the template, read the last three labels, then hand the check over.",
+      "start": { "command": "print-labels --shelf top", "url": "https://example.org/labels" },
+      "needed_first_for": [{ "kind": "plan_item", "title": "Print the soup book", "url": "https://example.org/plans#item-book" }]
+    },
+    "rec-d": {
+      "day": "2031-03-04",
+      "order": 4,
+      "title": "Decide whether the old rack stays",
+      "area": "research software",
+      "task_kind": "decide",
+      "minutes": 10,
+      "reasons": []
+    },
+    "rec-e": {
+      "day": "2031-03-04",
+      "order": 5,
+      "title": "Make the pantry list shorter and put it on the door",
+      "area": "own tools",
+      "task_kind": "build",
+      "effort": "small",
+      "reasons": [{ "text": "Reading it took you minutes on four mornings.", "basis": "repeated" }],
+      "links": [{ "kind": "issue", "title": "The list is too long", "url": "https://example.org/issues/12", "state": "open", "read_at": "2031-03-04T05:00:00Z" }]
+    }
+  }
+}

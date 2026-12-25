@@ -36,6 +36,21 @@ def test_every_week_shows_what_is_planned_of_what_it_holds(daily_page: TrialPage
     )
 
 
+def test_a_week_that_does_not_say_what_it_holds_is_never_too_full(
+    daily_page: TrialPage,
+):
+    """
+    Only what is planned is known of it, in the picture and in words.
+    """
+    del daily_page.database.the_week_plan()["weeks"][1]["capacity"]
+    weeks = open_weeks(daily_page)
+
+    expect(weeks.nth(1).locator(".amount")).to_have_text("18")
+    expect(daily_page.page.locator("#week-words li").nth(1)).to_contain_text(
+        "Week of 10 March: 18 points."
+    )
+
+
 def test_an_area_keeps_its_place_and_width_in_every_week(daily_page: TrialPage):
     """
     The order of the areas is the same in each week, and a point is as wide in all.

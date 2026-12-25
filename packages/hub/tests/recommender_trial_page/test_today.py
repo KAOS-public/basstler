@@ -5,18 +5,11 @@ this week's shares and from when the facts are.
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
 from playwright.sync_api import expect
 
 from .fake_database import Collection, Document, FakeDatabase, Refusal
 from .trial_page import PagePart, TrialPage
-
-SHARES = "This week"
-"""
-The heading above the week's shares.
-"""
 
 # %% parts of the page
 
@@ -94,7 +87,7 @@ def test_an_entry_says_how_far_its_goal_is(daily_page: TrialPage):
     """
     An entry that serves no dated goal says nothing about one.
     """
-    daily_page.load()
+    daily_page.load_unfolded()
 
     expect(daily_page.page.locator("#recommendations .goal:visible")).to_have_text(
         [
@@ -128,146 +121,7 @@ def test_a_goal_whose_day_has_come_says_so(
     ).to_contain_text(words)
 
 
-# %% this week's shares
-
-
-def test_the_weeks_shares_are_told_in_words(daily_page: TrialPage):
-    """
-    What is planned is never told as reached, and nothing needs its colour.
-    """
-    daily_page.load()
-
-    shares = daily_page.section(name=SHARES).locator("#share-entries li")
-
-    expect(shares).to_contain_text(
-        [
-            "5 points done, 3 more planned. 4 of the minimum of 9 are still to do,"
-            " and 3 of them are planned.",
-            "2 points done, 1 more planned.",
-            "4 points done, 3 more planned. With what is planned it goes 1.5 over the"
-            " maximum of 5.5.",
-        ]
-    )
-    expect(shares).to_contain_text(["PhD", "Research software", "Your own tools"])
-
-
-@pytest.mark.parametrize(
-    ("share", "words"),
-    [
-        (
-            {"done": 9, "planned": 0, "least": 9},
-            "9 points done, nothing more planned. The minimum of 9 is reached.",
-        ),
-        (
-            {"done": 0, "planned": 12, "least": 10},
-            "0 points done, 12 more planned. 10 of the minimum of 10 are still to do,"
-            " and all of them are planned.",
-        ),
-        (
-            {"done": 8, "planned": 1, "least": 9},
-            "1 of the minimum of 9 is still to do, and it is planned.",
-        ),
-        (
-            {"done": 5, "planned": 0, "least": 9},
-            "4 of the minimum of 9 are still to do, and none of them is planned.",
-        ),
-        (
-            {"done": 5, "least": 9},
-            "5 points done, what is still planned is not known. 4 of the minimum of 9"
-            " are still to do.",
-        ),
-        (
-            {"done": 1, "planned": 0, "most": 5},
-            "It stays within the maximum of 5.",
-        ),
-        ({"done": 7, "planned": 1, "most": 5}, "That is 2 over the maximum of 5."),
-        ({"done": 4, "most": 5}, "is not known. The maximum is 5."),
-        (
-            {"planned": 2, "least": 9},
-            "How much is done is not known, 2 more planned. The minimum is 9.",
-        ),
-    ],
-)
-def test_a_share_is_held_against_its_bounds(
-    daily_page: TrialPage, share: dict[str, Any], words: str
-):
-    """
-    What is not known is said to be so and compared with nothing.
-    """
-    daily_page.database.the_list()["shares"] = [{"area": "phd"} | share]
-    daily_page.load()
-
-    expect(daily_page.page.locator("#share-entries li")).to_contain_text(words)
-
-
-def test_a_share_tells_the_readers_time_apart_from_all_finished_work(
-    linked_page: TrialPage,
-):
-    """
-    Each number has a line of its own, and one that is not known is never a zero.
-    """
-    linked_page.load()
-    rows = linked_page.page.locator("#share-entries > li")
-
-    tools = rows.filter(has_text="Your own tools").locator("p")
-    expect(tools.nth(0)).to_have_text("Your own time: 2 points (the limits use this)")
-    expect(tools.nth(1)).to_have_text("All finished work, also by sessions: 14 points")
-    side = rows.filter(has_text="Side").locator("p")
-    expect(side.nth(0)).to_have_text("Your own time: not known (the limits use this)")
-
-
-@pytest.mark.parametrize(
-    ("share_counts", "limits", "result"),
-    [
-        (
-            "my_time",
-            "The limits, minimum and maximum, use your own time.",
-            "It stays within the maximum of 5.5.",
-        ),
-        (
-            "landed_work",
-            "The limits, minimum and maximum, use all finished work, also by sessions.",
-            "That is 8.5 over the maximum of 5.5.",
-        ),
-    ],
-)
-def test_the_limits_use_the_number_the_list_names(
-    linked_page: TrialPage, share_counts: str, limits: str, result: str
-):
-    """
-    The page names it, and says that the reader's own time is a low estimate.
-    """
-    linked_page.database.the_list()["share_counts"] = share_counts
-    linked_page.load()
-
-    words = linked_page.page.locator("#share-counts")
-    expect(words).to_contain_text(limits)
-    expect(words).to_contain_text("Your own time is a low estimate")
-    tools = linked_page.page.locator("#share-entries > li").nth(1)
-    expect(tools).to_contain_text(result)
-
-
-def test_two_numbers_without_a_choice_say_that_it_is_missing(linked_page: TrialPage):
-    """
-    The page does not guess which of them counts.
-    """
-    del linked_page.database.the_list()["share_counts"]
-    linked_page.load()
-
-    expect(linked_page.page.locator("#share-counts")).to_contain_text(
-        "Nothing says which of the two numbers the limits use."
-    )
-
-
-def test_shares_of_an_older_list_have_one_number(daily_page: TrialPage):
-    """
-    Nothing is said of a second one.
-    """
-    daily_page.load()
-
-    expect(daily_page.page.locator("#share-entries > li")).to_have_count(3)
-    expect(daily_page.page.locator("#share-counts")).to_be_hidden()
-    expect(daily_page.page.locator("#shares")).not_to_contain_text("Your own time:")
+# %% what was noticed
 
 
 def test_what_was_noticed_about_the_list_stands_with_the_shares(daily_page: TrialPage):
@@ -285,7 +139,7 @@ def test_what_was_noticed_about_the_list_stands_with_the_shares(daily_page: Tria
 # %% from when the facts are
 
 
-def test_a_source_that_was_not_read_is_named_above_the_list(daily_page: TrialPage):
+def test_a_source_that_was_not_read_is_named_below_the_list(daily_page: TrialPage):
     """
     The page says from when its facts are, and leaves out the sources that were read.
     """
@@ -351,14 +205,14 @@ def test_a_list_of_unknown_age_says_so(
     daily_page.database.the_list()["madeAt"] = made_at
     daily_page.load()
 
-    expect(daily_page.page.locator("#notice")).to_have_text(words)
+    expect(daily_page.page.locator("#list-day")).to_have_text(words)
 
 
 def test_every_source_says_when_it_was_read(daily_page: TrialPage):
     """
     The reasons are folded away with it.
     """
-    daily_page.load()
+    daily_page.load_unfolded()
     daily_page.page.get_by_text("Where the facts come from (3)").click()
 
     expect(daily_page.page.locator("#source-entries li")).to_contain_text(
@@ -394,17 +248,17 @@ def test_the_first_trials_documents_show_no_empty_new_parts(trial_page: TrialPag
 
 
 @pytest.mark.parametrize(
-    ("shown", "words"),
+    ("shown", "words", "question_count"),
     [
-        (0, "There is nothing on the list today."),
-        (None, "There is no list yet."),
+        (0, "There is nothing on the list today.", 2),
+        (None, "There is no list yet.", 0),
     ],
 )
 def test_a_day_without_entries_says_what_there_is_to_do(
-    daily_page: TrialPage, shown: int | None, words: str
+    daily_page: TrialPage, shown: int | None, words: str, question_count: int
 ):
     """
-    The questions stay, also when nothing is worth recommending.
+    The questions of an empty list's day are asked; without a list there is no day.
     """
     entries = daily_page.database.documents(collection=Collection.RECOMMENDATIONS)
     entries.clear()
@@ -414,7 +268,7 @@ def test_a_day_without_entries_says_what_there_is_to_do(
     daily_page.load()
 
     expect(daily_page.page.locator("#list-empty")).to_contain_text(words)
-    expect(daily_page.page.locator("#questions li")).to_have_count(2)
+    expect(daily_page.page.locator("#questions li")).to_have_count(question_count)
 
 
 READ_TODAY = {"name": "The shelf plans", "read_at": "2031-03-04T05:00:00Z"}

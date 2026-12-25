@@ -276,6 +276,11 @@ class FakeDatabase:
     What every write is refused with, while they are.
     """
 
+    refused_paths: set[str] = field(default_factory=set)
+    """
+    The collection and identifier of each document no write to which can ever succeed.
+    """
+
     loses_replies: bool = False
     """
     Whether every write is done but reported as failed.
@@ -370,6 +375,16 @@ class FakeDatabase:
         """
         database = cls.with_further_samples()
         database.add(file_name="linked_documents.json")
+        return database
+
+    @classmethod
+    def with_full_samples(cls) -> FakeDatabase:
+        """
+        :return: A database holding five entries, whose first has a long title and all
+            that an entry can have.
+        """
+        database = cls.with_linked_samples()
+        database.add(file_name="full_documents.json")
         return database
 
     def add(self, *, file_name: str) -> None:
@@ -504,7 +519,8 @@ class FakeDatabase:
         documents = self.documents(collection=collection)
         if self.write_refusal:
             return self.write_refusal
-        if kind == WriteKind.UPDATE and identifier not in documents:
+        is_missing = kind == WriteKind.UPDATE and identifier not in documents
+        if is_missing or path in self.refused_paths:
             return Refusal.INVALID_ARGUMENT
         if kind == WriteKind.DELETE:
             documents.pop(identifier, None)

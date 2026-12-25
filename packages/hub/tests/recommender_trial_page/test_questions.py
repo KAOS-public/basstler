@@ -94,6 +94,38 @@ def test_no_more_than_two_questions_are_asked(daily_page: TrialPage):
     expect(daily_page.page.locator("#question-entries > li")).to_have_count(2)
 
 
+def test_a_list_whose_day_has_no_questions_asks_none(daily_page: TrialPage):
+    """
+    Those of the day before are not asked again.
+    """
+    stored = daily_page.database.documents(collection=Collection.QUESTIONS)
+    for content in stored.values():
+        content["day"] = "2031-03-03"
+    daily_page.load()
+
+    expect(daily_page.titles().first).to_be_visible()
+    expect(daily_page.page.locator("#questions")).to_be_hidden()
+    expect(daily_page.page.locator("#to-questions")).to_be_hidden()
+
+
+def test_an_answer_to_an_earlier_question_can_be_undone_when_none_is_asked(
+    daily_page: TrialPage,
+):
+    """
+    The new list came without questions.
+    """
+    daily_page.load()
+    option(daily_page, name=YES).click()
+    daily_page.wait_for_writes(count=1)
+    daily_page.database.make_new_list(day=NEXT_DAY)
+    daily_page.deliver_changes()
+    daily_page.tap(name=ButtonName.NEW_LIST)
+
+    expect(daily_page.page.locator("#earlier-title")).to_have_text(
+        "What you said earlier (1)"
+    )
+
+
 def test_the_header_counts_the_questions_still_open(daily_page: TrialPage):
     """
     The link leads to them and goes once all are answered.

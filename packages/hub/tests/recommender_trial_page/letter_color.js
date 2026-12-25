@@ -1,0 +1,1 @@
+(element) => getComputedStyle(element).color

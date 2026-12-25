@@ -472,23 +472,6 @@ def test_a_note_kept_by_the_browser_waits_until_its_answer_is_read(device: Devic
     expect(crashed_page.field(label=NOTE_LABEL)).to_have_value("after the lamp")
 
 
-def test_having_done_it_replaces_having_put_it_off(trial_page: TrialPage):
-    """
-    An entry cannot be both.
-    """
-    trial_page.load()
-    trial_page.button(name=ButtonName.NOT_NOW).click()
-
-    trial_page.button(name=ButtonName.DONE).click()
-
-    expect(trial_page.button(name=ButtonName.DONE)).to_have_attribute(
-        "aria-pressed", "true"
-    )
-    expect(trial_page.button(name=ButtonName.NOT_NOW)).to_have_attribute(
-        "aria-pressed", "false"
-    )
-
-
 def test_an_undo_by_keyboard_leaves_the_focus_at_its_entry(trial_page: TrialPage):
     """
     The button is gone, so the entry's title is read out instead.
@@ -505,7 +488,7 @@ def test_an_answers_button_names_its_entry(trial_page: TrialPage):
     """
     A screen reader hears which of the equal buttons it is on.
     """
-    trial_page.load()
+    trial_page.load_unfolded()
 
     for index, title in enumerate(trial_page.titles().all_inner_texts()):
         button = trial_page.page.get_by_role("button", name=ButtonName.DONE).nth(index)

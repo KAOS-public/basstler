@@ -365,6 +365,7 @@ def test_the_kinds_of_question_are_told_in_words(further_page: TrialPage):
     [
         ("real_date", "Is this day real?"),
         ("goal_cannot_be_met", "This goal cannot be ready in time"),
+        ("what_learned", "What did you learn?"),
     ],
 )
 def test_a_question_about_a_day_says_what_it_is_about(
