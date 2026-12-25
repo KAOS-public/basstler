@@ -53,6 +53,7 @@ from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.page_answers import (
     NotNeededAnswer,
     PageAnswers,
+    QuestionKind,
     StillWantedOption,
 )
 from basstler.recommender.phd_problem import FinishedParts, PhdProblem, ServedParts
@@ -314,22 +315,24 @@ class AssessedTask(Role[JudgedTask]):
         """
         if self.open_pull_request is None:
             return self.associated_object.start
-        if self.task_kind is TaskKind.BUILD:
-            return WorkStart(
-                url=self.open_pull_request.reference.url,
-                command=self.open_pull_request.resolution_of(
-                    work=self.work_reference
-                ).command_line,
-                text=self.open_pull_request.session_text,
-            )
-        text = "Read the change on GitHub, write what you see and send the review."
-        if self.unsent_comment_count > 0:
-            unsent = CountedNoun(count=self.unsent_comment_count, singular="comment")
-            text = (
-                f"Send the {unsent.text} you wrote already: open the changes on GitHub "
-                "and finish your review."
-            )
-        return WorkStart(url=self.open_pull_request.reference.url, text=text)
+        resolution = self.open_pull_request.resolution_of(work=self.work_reference)
+        return WorkStart(
+            url=self.open_pull_request.reference.url,
+            command=(
+                resolution.command_line if self.task_kind is TaskKind.BUILD else None
+            ),
+            text=self.open_pull_request.first_step,
+        )
+
+    @property
+    def actionable_because(self) -> str:
+        """
+        Why the task can be done now: with an open pull request what that needs, else
+        what the task says.
+        """
+        if self.open_pull_request is None:
+            return self.associated_object.actionable_because
+        return self.open_pull_request.actionable_because
 
     @property
     def plain_title(self) -> str:
@@ -719,6 +722,11 @@ class OwnerKnowledge:
     want it.
     """
 
+    days_to_say_finished: int = 3
+    """
+    How many days work that may be finished stays off the list for the owner's answer.
+    """
+
     observations: Observations = Observations()
     """
     What the last look saw of the work.
@@ -1098,7 +1106,29 @@ class OwnerKnowledge:
         )
         if days_put_off > self.most_days_put_off:
             return AbsenceReason.ASKED_ABOUT
-        return self.aims.held_reason_of(work_name=work_name)
+        if held_reason := self.aims.held_reason_of(work_name=work_name):
+            return held_reason
+        if self._is_asked_if_finished(work_name=work_name, day=day):
+            return AbsenceReason.MAY_BE_FINISHED
+        return None
+
+    def _is_asked_if_finished(self, *, work_name: str, day: date) -> bool:
+        """
+        :param work_name: A piece of work.
+        :param day: The day of the list.
+        :return: Whether it may be over and the owner has still time to say so.
+        """
+        end = self.aims.end_of(work_name=work_name)
+        if end is None or end.certainty is not ObservationCertainty.LIKELY:
+            return False
+        first_asked = self.shown.first_day_asked(
+            kind=QuestionKind.FINISHED,
+            work_name=work_name,
+            after=self.aims.still_open_on_by_work_name.get(work_name),
+        )
+        return (
+            first_asked is None or (day - first_asked).days < self.days_to_say_finished
+        )
 
     def _early_reason_of(self, *, extra: ExtraWork, day: date) -> AbsenceReason | None:
         """
@@ -1494,7 +1524,15 @@ class OwnerKnowledge:
         :param policy: The policy declaring the areas.
         :return: The rule giving each piece of work its areas.
         """
-        scope = AreaScope(policy=policy, settings=self.settings)
+        scope = AreaScope(
+            policy=policy,
+            settings=self.settings,
+            paper_experiment_names=frozenset(
+                work_name
+                for work_name, correction in self.correction_by_work_name.items()
+                if correction.is_experiment_of_submitted_paper
+            ),
+        )
         if not self.served_parts.names_any_work:
             return scope
         phd_work = PhdWork(

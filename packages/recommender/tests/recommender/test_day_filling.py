@@ -58,6 +58,7 @@ from basstler.recommender.page_answers import (
     StillWantedOption,
 )
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
+from basstler.recommender.page_documents import QuestionDocument
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitJudgements,
@@ -82,7 +83,12 @@ from basstler.recommender.seen_pull_request import (
     PullRequestResolution,
     SeenPullRequest,
 )
-from basstler.recommender.shown_days import RestRule, ShownDay, ShownDays
+from basstler.recommender.shown_days import (
+    RestRule,
+    ShownDay,
+    ShownDays,
+    ShownQuestion,
+)
 from basstler.recommender.snoozed_work import (
     ReturnCondition,
     ReturnEvent,
@@ -805,7 +811,7 @@ def test_the_owner_is_asked_what_only_they_know():
     An undecided goal, a likely end, a day in a sentence, and the best begun piece not
     on the list, which five others fill.
     """
-    names = [f"begun-{number}" for number in range(6)]
+    names = [f"begun-{number}" for number in range(7)]
     seen = begun(*names)
     likely = ObservedDate(
         day=MONDAY + timedelta(days=30),
@@ -846,13 +852,90 @@ def test_the_owner_is_asked_what_only_they_know():
             maybe_done.end.proof_text,
         ),
         (QuestionKind.REAL_DATE, None, item_reference("booth"), likely.text),
-        (QuestionKind.FINISH_OR_CLOSE, None, item_reference("begun-5"), None),
+        (QuestionKind.FINISH_OR_CLOSE, None, item_reference("begun-6"), None),
     ]
+
+
+def test_work_that_may_be_finished_is_asked_about_and_not_offered():
+    """
+    The next work takes its place, and one that would not come up is only counted.
+    """
+    names = [f"piece-{number}" for number in range(12)]
+    maybe_over = ("piece-0", "piece-11")
+    plan = plan_day(
+        *(item(name) for name in names),
+        knowledge=knowing(
+            *names,
+            observations=Observations(
+                works=ended(*maybe_over, certainty=ObservationCertainty.LIKELY)
+            ),
+        ),
+    )
+
+    assert [entry.task.title for entry in plan.entries] == names[1:6]
+    assert [
+        (question.kind, question.title, question.holds_off_entry)
+        for question in plan.questions
+    ] == [(QuestionKind.FINISHED, "piece-0", True)]
+    assert plan.ends_not_asked_count == 1
+    assert plan.hidden_counts[AbsenceReason.MAY_BE_FINISHED] == len(maybe_over)
+
+
+@pytest.mark.parametrize(
+    ("kind", "days_ago", "is_offered"),
+    [
+        (QuestionKind.FINISHED, 1, False),
+        (QuestionKind.FINISHED, 2, False),
+        (QuestionKind.FINISHED, 3, True),
+        (QuestionKind.FINISH_OR_CLOSE, 3, False),
+    ],
+)
+def test_work_that_may_be_finished_is_offered_again_without_an_answer(
+    kind: QuestionKind, days_ago: int, is_offered: bool
+):
+    """
+    After three days, and the same page does not ask about it then.
+    """
+    asked_on = MONDAY - timedelta(days=days_ago)
+    plan = plan_day(
+        item("maybe"),
+        item("other"),
+        knowledge=knowing(
+            "maybe",
+            "other",
+            observations=Observations(
+                works=ended("maybe", certainty=ObservationCertainty.LIKELY)
+            ),
+            shown=ShownDays(
+                questions=(
+                    ShownQuestion(
+                        identifier="asked",
+                        last_day=MONDAY - timedelta(days=1),
+                        document=QuestionDocument(
+                            day=MONDAY - timedelta(days=1),
+                            asked_on=asked_on,
+                            order=1,
+                            kind=kind,
+                            title="maybe",
+                            text="Is this finished?",
+                            options=(),
+                            work=item_reference("maybe"),
+                        ),
+                    ),
+                )
+            ),
+        ),
+    )
+
+    assert ("maybe" in [entry.task.title for entry in plan.entries]) is is_offered
+    assert (
+        QuestionKind.FINISHED in [question.kind for question in plan.questions]
+    ) is not is_offered
 
 
 def test_an_end_is_asked_about_when_it_changes_this_list_or_the_next():
     """
-    What is on the list first; the others are counted until they come up.
+    What would be on the list first; the others are counted until they come up.
     """
     names = [f"piece-{number}" for number in range(13)]
     seen = ended(*reversed(names), certainty=ObservationCertainty.LIKELY)
@@ -865,9 +948,12 @@ def test_an_end_is_asked_about_when_it_changes_this_list_or_the_next():
         for question in plan.questions
         if question.kind is QuestionKind.FINISHED
     ]
-    listed_titles = [entry.task.title for entry in plan.entries]
+    listed_titles = [
+        question.title for question in plan.questions if question.holds_off_entry
+    ]
 
     assert asked[: len(listed_titles)] == listed_titles
+    assert len(listed_titles) == DayPlanner.most_tasks_a_day
     assert len(asked) == 2 * len(listed_titles)
     assert plan.ends_not_asked_count == len(names) - len(asked)
 

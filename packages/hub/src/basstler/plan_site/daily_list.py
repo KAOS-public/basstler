@@ -299,6 +299,11 @@ class ListedQuestion(ValidatedJSONModel):
     Whether the proof shows that the whole of the work was merged where it ends up.
     """
 
+    holds_off_entry: bool = False
+    """
+    Whether the work would be on the day's list if the answer were known to be no.
+    """
+
     returns_after: ReturnCondition | None = None
     """
     What work put off most likely waits for, ``None`` for any other question.
@@ -324,6 +329,7 @@ class ListedQuestion(ValidatedJSONModel):
             proof_text=question.proof_text,
             proof_url=question.proof_url,
             is_landing_proven=question.is_landing_proven,
+            holds_off_entry=question.holds_off_entry,
             returns_after=question.returns_after,
             preference_identifier=question.preference_identifier,
         )
@@ -501,7 +507,7 @@ class DailyListEntry(ValidatedJSONModel):
                 beneficiary: size or UnjudgedBenefit.UNKNOWN
                 for beneficiary, size in task.sizes_by_beneficiary.items()
             },
-            actionable_because=task.actionable_because,
+            actionable_because=entry.actionable_because,
             listed_because=entry.listed_because,
             placed_because=entry.placed_because,
             question=entry.question,

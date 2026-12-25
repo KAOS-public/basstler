@@ -509,6 +509,33 @@ def test_github_source_leaves_the_mergeable_state_of_a_closed_or_draft_pull_requ
     assert source.pull_request(reference=OPEN_PULL_REQUEST).mergeable_state is None
 
 
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        (RestPullRequestState.OPEN, MergeableState.DIRTY),
+        (RestPullRequestState.CLOSED, None),
+    ],
+)
+def test_github_source_reads_the_mergeable_state_of_an_open_draft_when_asked_to(
+    state: RestPullRequestState, expected: MergeableState | None
+):
+    """
+    A closed one has none that matters.
+    """
+    source = a_source_reading_mergeable_states(
+        listed=api_pull_request(
+            OPEN_PULL_REQUEST,
+            {PullRequestField.STATE: state.value, PullRequestField.DRAFT: True},
+        ),
+        own_read=api_pull_request(
+            OPEN_PULL_REQUEST, {PullRequestField.MERGEABLE_STATE: MergeableState.DIRTY}
+        ),
+    )
+    source.reads_draft_mergeable_states = True
+
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).mergeable_state is expected
+
+
 def test_github_source_reads_the_changed_lines_of_an_open_pull_request_on_its_own():
     """
     A listing leaves additions and deletions out, so the pull request is read alone.

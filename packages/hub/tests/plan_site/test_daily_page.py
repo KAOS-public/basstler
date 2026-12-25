@@ -120,7 +120,7 @@ from basstler.recommender.snoozed_work import (
     SnoozedWorks,
 )
 from basstler.github.repository import Repository
-from basstler.recommender.shown_days import ShownDay, ShownDays
+from basstler.recommender.shown_days import ShownDay, ShownDays, ShownQuestion
 from basstler.recommender.work_findings import (
     FindingBasis,
     FindingConfidence,
@@ -733,7 +733,7 @@ def test_a_new_idea_says_whom_it_helps_most_and_what_nobody_knows(making: PageMa
 
 def test_an_end_nobody_confirmed_is_said(making: PageMaking):
     """
-    So the owner does not do again what is done.
+    So the owner does not do again what is done, once it is offered without an answer.
     """
     [ended] = [
         work for work in Observations.read_from(folder=making.private).works if work.end
@@ -742,6 +742,24 @@ def test_an_end_nobody_confirmed_is_said(making: PageMaking):
     Observations(works=(replace(ended, work=first.work),)).write_to(
         folder=making.private
     )
+    asked_on = MONDAY - timedelta(days=3)
+    ShownDays(
+        questions=(
+            ShownQuestion(
+                identifier="asked",
+                last_day=asked_on,
+                document=QuestionDocument(
+                    day=asked_on,
+                    order=1,
+                    kind=QuestionKind.FINISHED,
+                    title=first.title,
+                    text="Is this finished?",
+                    options=(),
+                    work=first.work,
+                ),
+            ),
+        )
+    ).write_to(folder=making.private)
 
     making.make()
 
@@ -1158,18 +1176,17 @@ def test_two_questions_a_day_the_one_about_begun_work_first(mornings: AskingMorn
     assert [question.order for question in questions.values()] == [1, 2]
 
 
-def test_whether_an_entry_is_finished_is_asked_before_other_questions(
+def test_whether_what_would_be_listed_is_finished_is_asked_before_other_questions(
     mornings: AskingMornings,
 ):
     """
-    The list should not send the owner to work that may be over.
+    Its answer decides at once whether the work is offered.
     """
-    listed = mornings.making.daily_list.entries[0].work
-    maybe_over = replace(LIKELY_END, title="An entry", work=listed)
+    held_off = replace(LIKELY_END, holds_off_entry=True)
 
-    questions = mornings.ask(GOAL_DECISION, NAMED_DAY, maybe_over, day=MONDAY)
+    questions = mornings.ask(GOAL_DECISION, NAMED_DAY, held_off, day=MONDAY)
 
-    assert [question.work for question in questions.values()][:1] == [listed]
+    assert [question.work for question in questions.values()][:1] == [held_off.work]
 
 
 def test_an_open_question_stands_beside_the_next_list_too(mornings: AskingMornings):

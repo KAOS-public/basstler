@@ -4,20 +4,23 @@ Tests for basstler.recommender.area_scope: which areas work counts for.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 
 import pytest
 
-from basstler.recommender.area_scope import AreaScope
+from basstler.recommender.area_scope import RESEARCH_AREA_NAME, AreaScope
 from basstler.recommender.exceptions import ScopeNotApplied, TooLittleWriting
 from basstler.recommender.owner_settings import (
     OwnerSettings,
+    PaperExperimentsArea,
+    PaperExperimentsSetting,
     PhdScope,
     PhdScopeSetting,
     ToolsScope,
     ToolsScopeSetting,
 )
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import FocusArea, PriorityPolicy
 from basstler.recommender.private_inputs import WorkDone
 from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
@@ -85,6 +88,52 @@ def test_work_counts_for_the_areas_the_owner_chose(
     """
     assert (
         chosen.areas_counted(judged_area_name=judged_area_name, label=label) == counted
+    )
+
+
+@pytest.mark.parametrize(
+    ("settings", "work_name", "counted"),
+    [
+        (OwnerSettings(), "owner/repo#5", ("thesis",)),
+        (
+            OwnerSettings(
+                settings=(
+                    PaperExperimentsSetting(
+                        value=PaperExperimentsArea.RESEARCH_SOFTWARE
+                    ),
+                )
+            ),
+            "owner/repo#5",
+            (RESEARCH_AREA_NAME,),
+        ),
+        (OwnerSettings(), "owner/repo#6", ()),
+    ],
+)
+@pytest.mark.parametrize("is_phd_work_named", [True, False])
+def test_an_experiment_for_a_paper_sent_in_counts_where_the_owner_chose(
+    settings: OwnerSettings,
+    work_name: str,
+    counted: tuple[str, ...],
+    is_phd_work_named: bool,
+):
+    """
+    Whether or not it is written down which work serves the PhD.
+    """
+    policy = scope().policy
+    with_research_area = replace(
+        policy,
+        focus_areas=(*policy.focus_areas, FocusArea(name=RESEARCH_AREA_NAME)),
+    )
+    chosen = AreaScope(
+        policy=with_research_area,
+        settings=settings,
+        phd_reasons_by_work_name={"owner/repo#1": ()} if is_phd_work_named else {},
+        paper_experiment_names=frozenset({"owner/repo#5"}),
+    )
+
+    assert (
+        chosen.areas_counted(judged_area_name=None, label=None, work_name=work_name)
+        == counted
     )
 
 

@@ -218,17 +218,58 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
         return TaskKind.REVIEW
 
     @property
-    def session_text(self) -> str:
+    def _open_conversations_text(self) -> str:
         """
-        What a session does with it, in one sentence.
+        How many conversations of its reviews wait for an answer.
         """
-        if not self.has_comments_to_answer:
+        return CountedNoun(
+            count=self.open_thread_count, singular="open conversation"
+        ).text
+
+    @property
+    def _unsent_comments_text(self) -> str:
+        """
+        How many comments the owner wrote and did not send.
+        """
+        return CountedNoun(count=self.unsent_comment_count, singular="comment").text
+
+    @property
+    def actionable_because(self) -> str:
+        """
+        Why :attr:`needed_task_kind` can be done now.
+        """
+        name = f"pull request #{self.number}"
+        if self.unsent_comment_count > 0:
+            return f"you wrote {self._unsent_comments_text} on {name} and did not send them"
+        if self.has_comments_to_answer:
+            return (
+                f"{self._open_conversations_text} of the review of {name} wait for an "
+                "answer"
+            )
+        if self.conflicts_with_base:
+            return f"{name} conflicts with its base"
+        if self.needed_task_kind is TaskKind.BUILD:
+            return f"the checks of {name} fail"
+        return f"{name} waits for your review"
+
+    @property
+    def first_step(self) -> str:
+        """
+        How :attr:`needed_task_kind` begins, in one sentence.
+        """
+        if self.has_comments_to_answer:
+            return (
+                "Start a session with this command: it answers the "
+                f"{self._open_conversations_text} of the review."
+            )
+        if self.needed_task_kind is TaskKind.BUILD:
             return "Start a session with this command: it mends the pull request."
-        comments = CountedNoun(count=self.open_thread_count, singular="open comment")
-        return (
-            f"Start a session with this command: it answers the {comments.text} of the "
-            "review."
-        )
+        if self.unsent_comment_count > 0:
+            return (
+                f"Send the {self._unsent_comments_text} you wrote already: open the "
+                "changes on GitHub and finish your review."
+            )
+        return "Read the change on GitHub, write what you see and send the review."
 
     def resolution_of(self, *, work: WorkReference) -> SkillInvocation:
         """
@@ -252,10 +293,9 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
             return "closed without a merge"
         words = ["open, a draft" if self.is_draft else "open"]
         if self.unsent_comment_count > 0:
-            unsent = CountedNoun(count=self.unsent_comment_count, singular="comment")
-            words.append(f"{unsent.text} of yours not sent yet")
+            words.append(f"{self._unsent_comments_text} of yours not sent yet")
         if self.open_thread_count > 0:
-            threads = CountedNoun(count=self.open_thread_count, singular="comment")
+            threads = CountedNoun(count=self.open_thread_count, singular="conversation")
             words.append(f"{threads.text} of its review not resolved")
         words.append(CHECK_WORDS[self.checks])
         if self.conflicts_with_base:

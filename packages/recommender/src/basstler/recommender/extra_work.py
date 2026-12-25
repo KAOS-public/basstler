@@ -30,6 +30,7 @@ from basstler.recommender.private_inputs import (
     EvidenceBasis,
     PrivateInputs,
 )
+from basstler.recommender.text_to_owner import TextToOwner
 from basstler.recommender.work_reference import (
     ExtraWorkReference,
     WorkNamedInFile,
@@ -50,7 +51,7 @@ class ExtraWorkBenefit(PolicySection):
     How much it helps.
     """
 
-    counter_argument: str
+    counter_argument: TextToOwner
     """
     The best reason it may not be worth doing.
     """
@@ -60,7 +61,7 @@ class ExtraWorkBenefit(PolicySection):
     What the judgement rests on, ``None`` for :attr:`ExtraWork.basis`.
     """
 
-    reason: str | None = None
+    reason: TextToOwner | None = None
     """
     Why it helps that much, ``None`` for :attr:`ExtraWork.why`.
     """
@@ -101,7 +102,7 @@ class ExtraWork(NamedPolicyEntry):
     What it counts towards a day and a week, 0 for a minute's answer.
     """
 
-    why: str
+    why: TextToOwner
     """
     Why it is worth doing, in one sentence.
     """

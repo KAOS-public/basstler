@@ -217,8 +217,8 @@ A file that breaks a rule is refused, naming the place. Work is named
 | File | What it holds |
 |---|---|
 | `problems.json` | Problems you met, each with its dated occurrences. |
-| `benefits.json` | How much a piece of work helps `daily_work`, `phd`, `research` or `tools`, what that rests on, and optionally `judged_from`: `before_start` or `after_start`, the text it was judged from. |
-| `corrections.json` | The one focus area of a piece of work, its deadline, kind or size, or why it is set aside. `entry_id` names the entry somebody wrote on the page by hand about it, so an answer to that entry is about the work. |
+| `benefits.json` | How much a piece of work helps `daily_work`, `phd`, `research` or `tools`, what that rests on, and optionally `judged_from`: `before_start` or `after_start`, the text it was judged from. The page shows you the reasons and counter arguments, so they say "you"; one that says "the owner" is refused. |
+| `corrections.json` | The one focus area of a piece of work, its deadline, kind or size, or why it is set aside. `is_experiment_of_submitted_paper` marks an experiment for a paper you sent in already; the setting `paper_experiments` gives its area. `entry_id` names the entry somebody wrote on the page by hand about it, so an answer to that entry is about the work. |
 | `preferences.json` | What you want more or less of, until a last day or until you change it. |
 | `work-log.json` | What you answered "I did it" about, day by day. Only `collect-answers` writes it; merged work and reviews are counted without it. |
 | `goals.json` | What you want done by a day: the works it takes, what to do first leading, the days kept free, its `result`, and whether it is `active`, `undecided` or `dropped`. Work no plan holds is named `extra:<id>`. |
@@ -331,6 +331,7 @@ missing has its recommended value. The two shares take the place of the policy's
 | `entries_a_day` | The most entries of a list. | 5 |
 | `snooze_days` | How long "Not now" lasts without a day. | 7 |
 | `new_work` | When a new idea may come in; see below. | `one_out_one_in` |
+| `paper_experiments` | What experiments for a paper you sent in already count for: `phd` or `research_software`. | `phd` |
 | `share_counts` | What fills a week's shares: `my_time` or `landed_work`. | `my_time` |
 
 The tools are the policy's one area with a most share, the PhD its one area with a least
@@ -425,7 +426,8 @@ not counted as finished.
 A sign that work is over is `certain` when a plan, a merge or all of its commits upstream
 say so: the work leaves the list and is counted as hidden. It is `likely` when only a
 sentence, a title or a closed pull request says so, when only a part of its branch landed, or
-when what landed was reverted: the work stays, and the list asks you.
+when what landed was reverted: the list asks you and does not offer the work, so the next
+work takes its place. Without an answer for three days the work may be offered again.
 A day found in a sentence never moves work either. Your corrections win both ways:
 `still_open_on` overrides every sign first seen up to that day.
 
@@ -567,8 +569,9 @@ An answer that cannot be read is named with its file, and all others are collect
 Answered questions stay on the page for good, so that you can still change the answer.
 
 It asks at most two questions a day. One a week is how a begun piece ends that is not on
-the list. The others are, in this order: goals whose day passed or that cannot be met, goals
-nobody decided on, work that seems to be over, and days only a sentence names. An open
+the list. The others are, in this order: work that seems to be over and would else be on the
+list, goals whose day passed or that cannot be met, goals nobody decided on, other work that
+seems to be over, and days only a sentence names. An open
 question stays while there is reason to ask it, and one asked on three working days without an
 answer rests for a week. What you answered is not asked again for four weeks.
 

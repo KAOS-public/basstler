@@ -17,6 +17,7 @@ from basstler.recommender.private_inputs import (
     HasWorkReference,
     PrivateInputs,
 )
+from basstler.recommender.text_to_owner import TextToOwner
 from basstler.recommender.work_reference import (
     ExtraWorkReference,
     IssueReference,
@@ -118,7 +119,7 @@ class ServedPart(HasWorkReference):
     What the work does for it.
     """
 
-    reason: str
+    reason: TextToOwner
     """
     Why the part needs it, in one sentence.
     """
@@ -134,7 +135,7 @@ class PhdDuty(HasWorkReference):
     Work the PhD needs whatever its problem is, such as the outline of the thesis.
     """
 
-    reason: str
+    reason: TextToOwner
     """
     Why it is needed, in one sentence.
     """

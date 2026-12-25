@@ -63,6 +63,24 @@ class RepeatedName(PolicyViolation):
 
 
 @dataclass(kw_only=True)
+class OwnerNotAddressed(PolicyViolation):
+    """
+    Raised when a text for the owner's page speaks of them as of somebody else.
+    """
+
+    text: str
+    """
+    The text as read.
+    """
+
+    def error_message(self) -> str:
+        return f"the page shows this to its owner, whom it calls 'the owner': {self.text!r}"
+
+    def suggest_correction(self) -> str:
+        return "write 'you' and 'your' instead"
+
+
+@dataclass(kw_only=True)
 class SharesOverWhole(PolicyViolation):
     """
     Raised when the weekly targets ask for more than all of a week's points.

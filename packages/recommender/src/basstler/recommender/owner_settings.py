@@ -45,6 +45,7 @@ class SettingIdentifier(StrEnum):
     SNOOZE_DAYS = "snooze_days"
     NEW_WORK = "new_work"
     SHARE_COUNTS = "share_counts"
+    PAPER_EXPERIMENTS = "paper_experiments"
 
 
 class ToolsScope(StrEnum):
@@ -84,6 +85,15 @@ class ShareCounts(StrEnum):
 
     MY_TIME = "my_time"
     LANDED_WORK = "landed_work"
+
+
+class PaperExperimentsArea(StrEnum):
+    """
+    What an experiment for a paper that was sent in already counts towards.
+    """
+
+    PHD = "phd"
+    RESEARCH_SOFTWARE = "research_software"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -627,6 +637,44 @@ class ShareCountsSetting(OwnerSetting[ShareCounts]):
         )
 
 
+class PaperExperimentsSetting(OwnerSetting[PaperExperimentsArea]):
+    """
+    What experiments for a paper that was sent in already count towards.
+    """
+
+    identifier: Annotated[
+        Literal[SettingIdentifier.PAPER_EXPERIMENTS], Field(alias="id")
+    ] = SettingIdentifier.PAPER_EXPERIMENTS
+    """
+    :attr:`OwnerSetting.identifier`, this one alone.
+    """
+
+    value: PaperExperimentsArea = PaperExperimentsArea.PHD
+    """
+    Which area they count for.
+    """
+
+    @classproperty
+    def title(cls) -> str:
+        return "What do experiments for a paper you sent in already count for?"
+
+    @classproperty
+    def explanation(cls) -> str:
+        return (
+            "It is about pull requests with experiments that no plan gives an area. "
+            "They fill the share you choose when you work on them or they are merged."
+        )
+
+    @classproperty
+    def options(cls) -> tuple[SettingOption[PaperExperimentsArea], ...]:
+        return (
+            SettingOption(value=PaperExperimentsArea.PHD, text="Your PhD"),
+            SettingOption(
+                value=PaperExperimentsArea.RESEARCH_SOFTWARE, text="Research software"
+            ),
+        )
+
+
 type AnyOwnerSetting = Annotated[
     ToolsMostShare
     | PhdLeastShare
@@ -635,7 +683,8 @@ type AnyOwnerSetting = Annotated[
     | EntriesADay
     | SnoozeDays
     | NewWorkSetting
-    | ShareCountsSetting,
+    | ShareCountsSetting
+    | PaperExperimentsSetting,
     Field(discriminator="identifier"),
 ]
 """
@@ -669,6 +718,7 @@ class OwnerSettings(
         return (
             PhdLeastShare,
             PhdScopeSetting,
+            PaperExperimentsSetting,
             ToolsMostShare,
             ToolsScopeSetting,
             ShareCountsSetting,

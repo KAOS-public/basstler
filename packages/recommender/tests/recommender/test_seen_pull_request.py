@@ -11,8 +11,23 @@ import pytest
 
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.recommender.work_task import TaskKind
 
 from .ranked_work_builders import REPOSITORY
+
+
+def seen(**fields: Any) -> SeenPullRequest:
+    """
+    :param fields: What was read of it.
+    :return: An open pull request read so.
+    """
+    return SeenPullRequest(
+        repository=REPOSITORY,
+        number=12,
+        read_at=datetime(2030, 1, 20, tzinfo=UTC),
+        **{"state": RestPullRequestState.OPEN, **fields},
+    )
+
 
 # %% its state
 
@@ -34,18 +49,69 @@ from .ranked_work_builders import REPOSITORY
             "merged on 3 January",
         ),
         ({"state": RestPullRequestState.CLOSED}, "closed without a merge"),
+        (
+            {"open_thread_count": 7},
+            "open, 7 conversations of its review not resolved, checks not read",
+        ),
     ],
 )
 def test_the_words_name_only_what_was_read(fields: dict[str, Any], text: str) -> None:
     """
     What was not read is said to be so or left out.
     """
-    given = {"state": RestPullRequestState.OPEN, **fields}
-    seen = SeenPullRequest(
-        repository=REPOSITORY,
-        number=12,
-        read_at=datetime(2030, 1, 20, tzinfo=UTC),
-        **given,
-    )
+    assert seen(**fields).state_text_on(day=date(2030, 1, 21)) == text
 
-    assert seen.state_text_on(day=date(2030, 1, 21)) == text
+
+# %% what it needs
+
+
+@pytest.mark.parametrize(
+    ("fields", "kind", "why", "step"),
+    [
+        (
+            {"unsent_comment_count": 2, "open_thread_count": 1},
+            TaskKind.REVIEW,
+            "you wrote 2 comments on pull request #12 and did not send them",
+            "Send the 2 comments you wrote already: open the changes on GitHub and "
+            "finish your review.",
+        ),
+        (
+            {"open_thread_count": 7, "conflicts_with_base": True},
+            TaskKind.BUILD,
+            "7 open conversations of the review of pull request #12 wait for an answer",
+            "Start a session with this command: it answers the 7 open conversations of "
+            "the review.",
+        ),
+        (
+            {"conflicts_with_base": True, "checks": CombinedCheckState.FAILURE},
+            TaskKind.BUILD,
+            "pull request #12 conflicts with its base",
+            "Start a session with this command: it mends the pull request.",
+        ),
+        (
+            {"checks": CombinedCheckState.FAILURE},
+            TaskKind.BUILD,
+            "the checks of pull request #12 fail",
+            "Start a session with this command: it mends the pull request.",
+        ),
+        (
+            {"is_draft": True},
+            TaskKind.REVIEW,
+            "pull request #12 waits for your review",
+            "Read the change on GitHub, write what you see and send the review.",
+        ),
+    ],
+)
+def test_what_a_pull_request_needs_is_told_the_same_everywhere(
+    fields: dict[str, Any], kind: TaskKind, why: str, step: str
+) -> None:
+    """
+    The kind of the work, why it can be done and its first step follow from one state.
+    """
+    pull_request = seen(**fields)
+
+    assert (
+        pull_request.needed_task_kind,
+        pull_request.actionable_because,
+        pull_request.first_step,
+    ) == (kind, why, step)

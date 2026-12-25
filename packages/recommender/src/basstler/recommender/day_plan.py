@@ -231,6 +231,15 @@ class DayPlanEntry:
             text="Look at it for two minutes, then answer here in one sentence.",
         )
 
+    @property
+    def actionable_because(self) -> str:
+        """
+        Why it can be done now: a question because nobody knows its answer.
+        """
+        if self.question is None:
+            return self.task.actionable_because
+        return self.listed_because
+
 
 @dataclass(frozen=True, kw_only=True)
 class DayPlan:
@@ -1113,22 +1122,15 @@ class DayPlanner:
             *(reason for _, reason in unlisted_reasons),
         ]
         open_work = OpenWork(knowledge=self.knowledge, tasks=assessed, day=self.day)
-        listed_names = frozenset(entry.task.work_name for entry in draft.entries)
+        held_off, next_held_off = self._held_off_names(assessed=assessed, review=review)
         owner_questions = OwnerQuestions(
             knowledge=self.knowledge,
             tasks=assessed,
             benefit_order=self.benefit_order,
             outlooks=review.outlooks,
-            listed_names=listed_names,
-            next_names=tuple(
-                entry.task.work_name
-                for entry in self._filled_draft(
-                    listable=[
-                        task for task in listable if task.work_name not in listed_names
-                    ],
-                    review=review,
-                ).entries
-            ),
+            listed_names=frozenset(entry.task.work_name for entry in draft.entries),
+            held_off_names=held_off,
+            next_held_off_names=next_held_off,
         )
         return DayPlan(
             day=self.day,
@@ -1240,6 +1242,44 @@ class DayPlanner:
             entry.listed_because is ListingReason.IDEAS_ONLY for entry in draft.entries
         ):
             yield IdeasFillDay()
+
+    def _held_off_names(
+        self, *, assessed: Iterable[AssessedTask], review: GoalReview
+    ) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        """
+        :param assessed: Everything the owner can do now.
+        :param review: How everything the owner aims at stands.
+        :return: The name of each piece of work that may be finished and would else be on
+            the day's list, then of each that would be on the next.
+        """
+        held_off = {
+            task.work_name
+            for task in assessed
+            if not task.is_never_listed
+            and task.absence_reason is AbsenceReason.MAY_BE_FINISHED
+        }
+        if not held_off:
+            return (), ()
+        candidates = [
+            replace(task, absence_reason=None) if task.work_name in held_off else task
+            for task in assessed
+            if task.is_listable or task.work_name in held_off
+        ]
+        names = [
+            entry.task.work_name
+            for entry in self._filled_draft(listable=candidates, review=review).entries
+        ]
+        next_names = [
+            entry.task.work_name
+            for entry in self._filled_draft(
+                listable=[task for task in candidates if task.work_name not in names],
+                review=review,
+            ).entries
+        ]
+        return (
+            tuple(name for name in names if name in held_off),
+            tuple(name for name in next_names if name in held_off),
+        )
 
     def _filled_draft(
         self, *, listable: list[AssessedTask], review: GoalReview

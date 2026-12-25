@@ -37,6 +37,12 @@ class AbsenceReason(StrEnum):
     It stays away until the question is answered.
     """
 
+    MAY_BE_FINISHED = "it may be finished, so you are asked first"
+    """
+    It comes back when the owner says that it is still open, or gives no answer for some
+    days.
+    """
+
     DONE = "you said that you did it"
     """
     Work a plan or an issue still holds after some days comes back.

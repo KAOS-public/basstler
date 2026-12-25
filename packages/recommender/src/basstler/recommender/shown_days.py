@@ -14,6 +14,7 @@ from typing import Annotated, Self
 from pydantic import AfterValidator, ConfigDict, Field
 
 from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.page_answers import QuestionKind
 from basstler.recommender.page_document import PageDocumentPath
 from basstler.recommender.page_documents import (
     QuestionDocument,
@@ -346,6 +347,25 @@ class ShownDays(PrivateInputs, config=ConfigDict(title=PrivateInputFile.SHOWN.na
         return tuple(
             day for day in self._days_by_work_name.get(work_name, ()) if day < before
         )
+
+    def first_day_asked(
+        self, *, kind: QuestionKind, work_name: str, after: date | None
+    ) -> date | None:
+        """
+        :param kind: What a question settles.
+        :param work_name: The piece of work it is about, its name in lower case.
+        :param after: The day after which asking counts, ``None`` to count all.
+        :return: The first day it was asked since, ``None`` when it never was.
+        """
+        days = (
+            question.document.asked_on or question.document.day
+            for question in self.questions
+            if question.document.kind is kind
+            and question.document.work is not None
+            and WorkReferenceText().caseless_name_of(reference=question.document.work)
+            == work_name
+        )
+        return min((day for day in days if after is None or day > after), default=None)
 
     def days_of_question(self, *, name: str, before: date) -> tuple[date, ...]:
         """

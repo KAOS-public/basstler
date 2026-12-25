@@ -158,7 +158,7 @@ class WorkAims:
         observed = self.observations.work_by_name.get(work_name)
         if observed is None or observed.end is None:
             return None
-        still_open_on = self._still_open_on_by_work_name.get(work_name)
+        still_open_on = self.still_open_on_by_work_name.get(work_name)
         if still_open_on is not None and observed.end.seen_at <= still_open_on:
             return None
         return observed.end
@@ -174,7 +174,7 @@ class WorkAims:
         return end
 
     @cached_property
-    def _still_open_on_by_work_name(self) -> dict[str, date]:
+    def still_open_on_by_work_name(self) -> dict[str, date]:
         """
         The day the owner last said that a piece of work is not over.
         """

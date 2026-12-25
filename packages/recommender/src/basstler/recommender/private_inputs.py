@@ -40,11 +40,13 @@ from basstler.recommender.page_document import (
     PageDocumentPath,
 )
 from basstler.recommender.priority_policy import (
+    FALSE_LEFT_OUT,
     UNSET_LEFT_OUT,
     HasFocusAreaName,
     NamedPolicyEntry,
     PolicySection,
 )
+from basstler.recommender.text_to_owner import TextToOwner
 from basstler.recommender.work_reference import (
     PlanReferenceText,
     WorkNamedInFile,
@@ -545,12 +547,12 @@ class BenefitJudgement(NamedPolicyEntry, HasWorkReference):
     What the judgement rests on.
     """
 
-    reason: str
+    reason: TextToOwner
     """
     Why it helps that much, in one sentence.
     """
 
-    counter_argument: str
+    counter_argument: TextToOwner
     """
     The best reason it may not be worth doing.
     """
@@ -674,7 +676,13 @@ class Correction(NamedPolicyEntry, HasWorkReference, HasPageAnswer):
     overrides every sign of its end seen up to that day; ``None`` when they never did.
     """
 
-    plain_title: Annotated[str | None, UNSET_LEFT_OUT] = None
+    is_experiment_of_submitted_paper: Annotated[bool, FALSE_LEFT_OUT] = False
+    """
+    Whether the work is an experiment for a paper that was sent in already, whose area
+    :class:`~basstler.recommender.owner_settings.PaperExperimentsSetting` decides.
+    """
+
+    plain_title: Annotated[TextToOwner | None, UNSET_LEFT_OUT] = None
     """
     What the work is in plain words, for a reader who does not know its plan; ``None``
     to keep its title.

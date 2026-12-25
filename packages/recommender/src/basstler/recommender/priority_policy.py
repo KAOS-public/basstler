@@ -51,6 +51,12 @@ Marks a field written only when it is set.
 """
 
 
+FALSE_LEFT_OUT = Field(exclude_if=lambda value: not value)
+"""
+Marks a truth value written only when it is true.
+"""
+
+
 class NamedPolicyEntry(PolicySection, ABC):
     """
     An entry of a list of the owner's file whose entries no two share a name.

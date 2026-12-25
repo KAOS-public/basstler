@@ -73,6 +73,11 @@ class OwnerQuestion:
     Whether the proof shows that the whole of the work was merged where it ends up.
     """
 
+    holds_off_entry: bool = False
+    """
+    Whether the work would be on the day's list if the answer were known to be no.
+    """
+
     returns_after: ReturnCondition | None = None
     """
     What work put off most likely waits for, ``None`` for any other question.
@@ -118,10 +123,15 @@ class OwnerQuestions:
     The name of each piece of work on the day's list.
     """
 
-    next_names: tuple[str, ...]
+    held_off_names: tuple[str, ...]
     """
-    The name of each piece that would be on the list once the day's own is done, in its
-    order.
+    The name of each piece that would be on the day's list if it were surely open, in
+    its order.
+    """
+
+    next_held_off_names: tuple[str, ...]
+    """
+    The name of each that would be once the day's own is done, in its order.
     """
 
     days_until_done_is_asked: int = 7
@@ -305,32 +315,28 @@ class OwnerQuestions:
     def _about_ends(self, *, title_by_name: dict[str, str]) -> Iterator[OwnerQuestion]:
         """
         :param title_by_name: The title of each open piece of work.
-        :return: Whether each piece with a likely end is over that is on the day's list
-            or comes next, in that order; the answer about any other changes no list yet,
-            so it is asked for once the piece comes up.
+        :return: Whether each piece is over that a likely end keeps off the day's list or
+            the next, in that order; the answer about any other changes no list yet, so
+            it is asked for once the piece comes up.
         """
-        listed_first = [
-            *(name for name in title_by_name if name in self.listed_names),
-            *(name for name in self.next_names if name in title_by_name),
-        ]
-        for work_name in listed_first:
+        for work_name in (*self.held_off_names, *self.next_held_off_names):
             end = self.knowledge.aims.end_of(work_name=work_name)
-            if end is not None and end.certainty is ObservationCertainty.LIKELY:
-                yield OwnerQuestion(
-                    kind=QuestionKind.FINISHED,
-                    title=title_by_name[work_name],
-                    work=self.knowledge.observations.work_by_name[work_name].work,
-                    proof_text=end.proof_text,
-                    proof_url=end.proof_url,
-                    is_landing_proven=end.is_landing,
-                )
+            yield OwnerQuestion(
+                kind=QuestionKind.FINISHED,
+                title=title_by_name[work_name],
+                work=self.knowledge.observations.work_by_name[work_name].work,
+                proof_text=end.proof_text,
+                proof_url=end.proof_url,
+                is_landing_proven=end.is_landing,
+                holds_off_entry=work_name in self.held_off_names,
+            )
 
     def count_ends_not_asked(self, *, open_work: OpenWork) -> int:
         """
         :param open_work: All the open work.
         :return: How many other pieces have a likely end.
         """
-        asked_names = {*self.listed_names, *self.next_names}
+        asked_names = {*self.held_off_names, *self.next_held_off_names}
         return sum(
             work_name not in asked_names
             and (end := self.knowledge.aims.end_of(work_name=work_name)) is not None

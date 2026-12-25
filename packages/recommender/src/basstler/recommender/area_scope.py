@@ -12,6 +12,8 @@ from basstler.recommender.exceptions import ScopeNotApplied, TooLittleWriting
 from basstler.recommender.owner_settings import (
     OwnerSetting,
     OwnerSettings,
+    PaperExperimentsArea,
+    PaperExperimentsSetting,
     PhdScope,
     PhdScopeSetting,
     ToolsScope,
@@ -55,6 +57,11 @@ class AreaScope:
     )
     """
     Why each piece of the PhD's work counts for it, none while nobody said which does.
+    """
+
+    paper_experiment_names: frozenset[str] = frozenset()
+    """
+    The name of each experiment for a paper that was sent in already.
     """
 
     @property
@@ -105,6 +112,8 @@ class AreaScope:
         is_labelled_phd = label is not None and label == self.phd_area_name
         if self.phd_scope is PhdScope.ALL and is_labelled_phd:
             return (label,)
+        if work_name in self.paper_experiment_names:
+            return self._areas_of_paper_experiments()
         if self.is_phd_work_named:
             if work_name in self.phd_reasons_by_work_name:
                 return (self.phd_area_name,)
@@ -147,6 +156,17 @@ class AreaScope:
         if RESEARCH_AREA_NAME in self.policy.focus_area_names:
             return (RESEARCH_AREA_NAME,)
         return ()
+
+    def _areas_of_paper_experiments(self) -> tuple[str, ...]:
+        """
+        :return: The area the owner lets experiments for a paper sent in already count
+            for, none when the policy lacks it.
+        """
+        area_name = {
+            PaperExperimentsArea.PHD: self.phd_area_name,
+            PaperExperimentsArea.RESEARCH_SOFTWARE: RESEARCH_AREA_NAME,
+        }[self.settings.in_effect(kind=PaperExperimentsSetting).value]
+        return (area_name,) if area_name in self.policy.focus_area_names else ()
 
     @property
     def _reason_tools_not_applied(self) -> str | None:

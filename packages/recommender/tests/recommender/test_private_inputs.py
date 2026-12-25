@@ -25,6 +25,7 @@ from basstler.recommender.effort_estimate import (
 from basstler.recommender.exceptions import (
     HoldsNothing,
     MalformedWorkReference,
+    OwnerNotAddressed,
     PolicyViolation,
     PreferenceMatchesNothing,
     PrivateFolderMissing,
@@ -36,7 +37,9 @@ from basstler.recommender.held_work import HeldWorks
 from basstler.recommender.observations import Observations, ObservedWork
 from basstler.recommender.phd_problem import PhdProblem
 from basstler.recommender.private_inputs import (
+    Beneficiary,
     BenefitJudgements,
+    BenefitSize,
     Correction,
     Corrections,
     DescribedIssues,
@@ -187,6 +190,32 @@ def test_an_input_breaking_a_rule_is_refused_for_that_rule(
     assert [type(error["ctx"]["error"]) for error in refused.value.errors()] == [
         violation
     ]
+
+
+@pytest.mark.parametrize("text", ["It saves the owner a day.", "The owner's figures."])
+@pytest.mark.parametrize("field_name", ["reason", "counter_argument"])
+def test_a_text_for_the_page_calls_its_reader_you(field_name: str, text: str):
+    """
+    The owner reads why their work is worth doing, so no text speaks about them.
+    """
+    judgement = {
+        "work": "owner/repo#4",
+        "beneficiary": Beneficiary.PHD.value,
+        "size": BenefitSize.LITTLE.value,
+        "basis": EvidenceBasis.OPINION.value,
+        "reason": "It saves you a day.",
+        "counter_argument": "Your figures are drawn already.",
+    }
+
+    assert BenefitJudgements.from_json(data={"judgements": [judgement]}).judgements
+    with pytest.raises(pydantic.ValidationError) as refused:
+        BenefitJudgements.from_json(
+            data={"judgements": [{**judgement, field_name: text}]}
+        )
+
+    assert [
+        (error["loc"][-1], error["ctx"]["error"]) for error in refused.value.errors()
+    ] == [(field_name, OwnerNotAddressed(text=text))]
 
 
 def test_a_number_is_no_day():

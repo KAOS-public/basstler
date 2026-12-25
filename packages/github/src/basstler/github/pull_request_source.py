@@ -306,6 +306,11 @@ class GitHubPullRequestSource(PullRequestSource):
     takes a request of its own; off, it stays unknown.
     """
 
+    reads_draft_mergeable_states: bool = False
+    """
+    Whether the mergeable state of an open draft is read as well.
+    """
+
     reads_upstream_pull_requests: bool = True
     """
     Whether a fork's upstream is listed for the open pull requests opened from the
@@ -351,6 +356,7 @@ class GitHubPullRequestSource(PullRequestSource):
         *,
         reads_check_states: bool = True,
         reads_mergeable_states: bool = False,
+        reads_draft_mergeable_states: bool = False,
         reads_upstream_pull_requests: bool = True,
         lists_pull_requests: bool = True,
         reads_changed_line_counts: bool = False,
@@ -360,6 +366,7 @@ class GitHubPullRequestSource(PullRequestSource):
         :param reads_check_states: Whether open pull requests' check states are read.
         :param reads_mergeable_states: Whether open pull requests' mergeable states are
             read.
+        :param reads_draft_mergeable_states: Whether open drafts' are read as well.
         :param reads_upstream_pull_requests: Whether a fork's upstream pull requests are
             read.
         :param lists_pull_requests: Whether a repository's pull requests are listed in
@@ -375,6 +382,7 @@ class GitHubPullRequestSource(PullRequestSource):
             client=GitHubRestClient(),
             reads_check_states=reads_check_states,
             reads_mergeable_states=reads_mergeable_states,
+            reads_draft_mergeable_states=reads_draft_mergeable_states,
             reads_upstream_pull_requests=reads_upstream_pull_requests,
             reads_changed_line_counts=reads_changed_line_counts,
             reads_review_threads=reads_review_threads,
@@ -467,7 +475,9 @@ class GitHubPullRequestSource(PullRequestSource):
             record.check_state = self.client_for(
                 repository=reference.repository
             ).check_state(commit=record.head_commit)
-        if self.reads_mergeable_states and record.has_unread_mergeable_state:
+        if (self.reads_mergeable_states and record.has_unread_mergeable_state) or (
+            self.reads_draft_mergeable_states and record.is_open and record.draft
+        ):
             record.mergeable_state = self.mergeable_state(reference=reference)
         if self.reads_changed_line_counts and record.is_open:
             record.changed_line_count = self.changed_line_count(reference=reference)
