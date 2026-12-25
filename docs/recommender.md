@@ -179,6 +179,7 @@ policy does not declare, and exits with a status of its own when there is one.
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 | `basstler recommender daily-list` | Experimental: writes one day's short list; see below. |
+| `basstler recommender gather-state` | Experimental: writes down what became of each piece of work; see below. |
 | `basstler recommender draw-questions` | Experimental: draws pairs of work to compare two orders by. |
 | `basstler recommender score-orders` | Experimental: scores every order by your answers. |
 
@@ -216,6 +217,10 @@ A file that breaks a rule is refused, naming the place. Work is named
 | `corrections.json` | The one focus area of a piece of work, its deadline, kind or size, or why it is set aside. |
 | `preferences.json` | What you want more or less of, until a last day. |
 | `work-log.json` | The points done for each focus area, day by day. |
+| `goals.json` | What you want done by a day: the works it takes, what to do first leading, the days kept free, its `result`, and whether it is `active`, `undecided` or `dropped`. Work no plan holds is named `extra:<id>`. |
+| `commitments.json` | The result and the day you want of a single piece of work. |
+| `verdicts.json` | Work you closed with what you learned, which never comes back. |
+| `observations.json` | What `gather-state` saw. |
 | `issues.json` | Open issues with their labels and body, as GitHub's API returns them. |
 | `weights.json` | What each feature counts, where it differs from the default. |
 | `questions.json`, `question-key.json` | The pairs `draw-questions` drew, and what the orders say of them. |
@@ -232,11 +237,25 @@ entries one by one:
 2. Work due today or within the next fourteen days comes first, the nearest deadline
    leading, whatever its area.
 3. Next is an area with useful work whose fourteen days without any would run out before
-   the next list, then the area missing the most points of its least share.
-4. Within the area, the order decides. The benefit order adds up a weighted value for each
-   beneficiary, a near deadline and your preferences. By default the effort and whether
-   the work is started count so little that they only part nearly equal work. How many
-   items wait on it decides only between equal sums.
+   the next list.
+4. Then one step towards something you aim at: the goal with the least time to spare gives
+   it, and within a goal the work it names first.
+5. Then one half-finished piece, the one that helps most.
+6. Then the area missing the most points of its least share.
+7. Then more steps, more half-finished pieces, and last new ideas, as many as the setting
+   `new_work` lets in.
+
+An area served by 3 or 6 gives what you aim at first, then what is half finished, and a new
+idea only without either. In all of them the order decides between equals. The benefit order
+adds up a weighted value for each beneficiary, a near deadline and your preferences. By
+default the effort and whether the work is started count so little that they only part
+nearly equal work. How many items wait on it decides only between equal sums.
+
+A list is never empty while something useful is ready. Its last resorts are, in this order:
+
+1. new ideas, although `new_work` keeps them, and a finding says so;
+2. the one question about work nobody judged;
+3. ten minutes of deciding what comes next.
 
 Work whose size nothing says counts as the middle size of the sized work, and its entry
 says so. A size the policy does not have is refused. Work judged to help none of the four
@@ -269,6 +288,53 @@ give the step that is ready the deadline yourself.
 
 In the written list, `ready_or_waiting` counts the work the ranking holds. Work that is
 deferred, handed over or waits on your own work is not in the ranking and not counted.
+
+### Aimed, half finished, idea
+
+Every open piece of work is in one of three states, however old it is:
+
+| State | What it means |
+|---|---|
+| `aimed` | An active goal names it, you gave it a result and a day, or it has a deadline and must begin within fourteen days to meet it. |
+| `half_finished` | Somebody began it: a branch, commits, a pull request or a started status. A decision or a review counts here too, since it is about something that exists. |
+| `idea` | Neither. |
+
+`new_work` in `settings.json` says when a new idea may come in:
+
+| Value | When |
+|---|---|
+| `one_out_one_in` | One for each piece brought to an end since the last idea was begun. The default. |
+| `goals_only` | Only when nothing else can be done. |
+| `free` | Whenever it helps more than the half-finished work. |
+
+A piece is brought to an end when it is certain to be finished, merged elsewhere or
+replaced, when your work log names it, or when you close it with a verdict. The entry of a
+new idea says why one is offered now, why this one, whom it helps, and what nobody knows.
+
+A goal fits when its open points, after those its area has due earlier, take no more
+working days than are left without its reserve. The pace is the area's share of the week.
+It is `tight` when it fits at that pace and not at the real one of the last four weeks,
+which counts once the log covers five working days. Pieces nobody could find leave the
+answer open. The work of an undecided goal is held, and the list asks you about the goal.
+Work that an active goal names acts by that goal, whatever a dropped one says.
+
+### What became of the work
+
+```bash
+basstler recommender gather-state --private-folder ~/private-ranking \
+  --registry owner/repository --landing-repository owner/upstream
+```
+
+It reads the plans of the registry's hub with their history, the code repositories, the
+repositories finished work ends up in, and the pull requests, and writes
+`observations.json`. A source that cannot be read is named there with its problem, and what
+was seen of it before stays.
+
+A sign that work is over is `certain` when a plan, a merge or all of its commits upstream
+say so: the work leaves the list and is counted as hidden. It is `likely` when only a
+sentence, a title or a closed pull request says so: the work stays, and the list asks you.
+A day found in a sentence never moves work either. Your corrections win both ways:
+`still_open_on` overrides every sign first seen up to that day.
 
 ### Comparing two orders
 

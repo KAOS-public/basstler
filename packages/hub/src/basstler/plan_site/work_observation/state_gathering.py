@@ -5,7 +5,7 @@ as the observations a day's list is made from.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from functools import cached_property
@@ -136,13 +136,16 @@ class SourceLook:
         source = self.source_by_name.get(repository.full_name)
         return source is not None and source.problem is None
 
-    @property
-    def has_problem(self) -> bool:
+    def has_problem_with(self, *, names: Iterable[str]) -> bool:
         """
-        Whether any source could not be read, so that a missing sign may only be unseen.
+        :param names: Sources.
+        :return: Whether any of them was asked and could not be read, so that a sign it
+            would show may only be unseen.
         """
         return any(
-            source.problem is not None for source in self.source_by_name.values()
+            name in self.source_by_name
+            and self.source_by_name[name].problem is not None
+            for name in names
         )
 
 
@@ -259,7 +262,6 @@ class StateGathering:
         :return: What is seen now, and what was seen before of the plans that cannot be
             read now.
         """
-        present = {piece.reference: piece for piece in self.pieces}
         finished_earlier = (
             ObservedWork(
                 work=reference,
@@ -267,12 +269,13 @@ class StateGathering:
                 end=self._finished_end(reference=reference),
             )
             for reference, past in self.past.past_by_item.items()
-            if past.finished_on is not None and reference not in present
+            if past.finished_on is not None
+            and reference not in self._piece_by_reference
         )
         seen = [
             self._with_earlier_signs(work=work)
             for work in chain(
-                (self._observed(piece=piece) for piece in present.values()),
+                (self._observed(piece=piece) for piece in self.pieces),
                 finished_earlier,
             )
         ]
@@ -410,6 +413,13 @@ class StateGathering:
             for item in plan.items
         )
 
+    @cached_property
+    def _piece_by_reference(self) -> dict[ItemReference, PlannedPiece]:
+        """
+        Each of :attr:`pieces` by its item.
+        """
+        return {piece.reference: piece for piece in self.pieces}
+
     # %% the code
 
     @cached_property
@@ -467,10 +477,18 @@ class StateGathering:
         ):
             failure = live.read_failures.get(repository)
             self.look.record(
-                name=f"pull requests of {repository}",
+                name=self._pull_requests_of(repository=repository),
                 problem=None if failure is None else failure.error_message(),
             )
         return live
+
+    @staticmethod
+    def _pull_requests_of(*, repository: Repository) -> str:
+        """
+        :param repository: A repository.
+        :return: The name of its pull requests as a source.
+        """
+        return f"pull requests of {repository}"
 
     @cached_property
     def replacement_by_pull_request(self) -> dict[PullRequestReference, str]:
@@ -675,11 +693,16 @@ class StateGathering:
         before = self.look.previous.work_by_name.get(work.work_name)
         if before is None:
             return work
+        is_source_unread = self.look.has_problem_with(
+            names=self._names_of_sources_about(reference=work.work)
+        )
         end = work.end
         if (
             end is None
             and before.end is not None
-            and self._may_be_unseen(end=before.end)
+            and is_source_unread
+            and before.end.state
+            not in (SetAsideReason.HANDED_OVER, SetAsideReason.DEFERRED)
         ):
             end = before.end
         elif (
@@ -689,17 +712,23 @@ class StateGathering:
         ):
             end = replace(end, seen_at=before.end.seen_at)
         last_changes = [work.last_real_change]
-        if self.look.has_problem and before.last_real_change is not None:
+        if is_source_unread and before.last_real_change is not None:
             last_changes.append(before.last_real_change)
         return replace(work, end=end, last_real_change=max(last_changes))
 
-    def _may_be_unseen(self, *, end: ObservedEnd) -> bool:
+    def _names_of_sources_about(self, *, reference: ItemReference) -> tuple[str, ...]:
         """
-        :param end: A sign of the look before that is gone now.
-        :return: Whether it may only be missing because a source could not be read; what
-            a plan says itself is read with the plan.
+        :param reference: An item of a plan.
+        :return: The sources besides its plan that may show that it is over.
         """
-        return self.look.has_problem and end.state not in (
-            SetAsideReason.HANDED_OVER,
-            SetAsideReason.DEFERRED,
+        landing_names = tuple(
+            repository.full_name for repository in self.landing_repositories
+        )
+        piece = self._piece_by_reference.get(reference)
+        if piece is None:
+            return landing_names
+        return (
+            *landing_names,
+            piece.repository.full_name,
+            self._pull_requests_of(repository=piece.repository),
         )
