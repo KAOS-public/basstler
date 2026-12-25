@@ -1,0 +1,207 @@
+{
+ "2ff8206a5117bd6cc945eb024426497224580d87": {
+  "date": "2026-12-21",
+  "title": "Keep root extra conditions when merging solver results (#11339)",
+  "tests": [
+   "tests/puzzle/test_solver.py",
+   "tests/puzzle/test_solver_internals.py"
+  ],
+  "regressions": {},
+  "ran": 234,
+  "probed": {
+   "2026-11-18": "failed",
+   "2026-11-09": "failed",
+   "2026-09-18": "did not run",
+   "2026-03-28": "did not run"
+  },
+  "repaired": [
+   "tests/puzzle/test_solver.py::test_solver_covers_unmatched_root_markers_with_different_child_extras",
+   "tests/puzzle/test_solver.py::test_solver_locks_versions_selected_by_a_root_extra[False]",
+   "tests/puzzle/test_solver.py::test_solver_locks_versions_selected_by_a_root_extra[True]",
+   "tests/puzzle/test_solver.py::test_solver_resolves_conflicting_dependency_in_root_extras",
+   "tests/puzzle/test_solver_internals.py::test_merge_override_packages_root_extras"
+  ]
+ },
+ "79a959f191c244d8679274292e41a1d2b8a0bca7": {
+  "date": "2026-12-08",
+  "title": "fix(solver): apply active extras before splitting Python markers (#11301)",
+  "tests": [
+   "tests/puzzle/test_solver.py"
+  ],
+  "regressions": {},
+  "ran": 209,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-08": "failed",
+   "2026-09-11": "did not run",
+   "2026-03-28": "did not run"
+  },
+  "repaired": [
+   "tests/puzzle/test_solver.py::test_solver_applies_python_constraints_with_selected_extras[==3.12.*-extras0-expected0]",
+   "tests/puzzle/test_solver.py::test_solver_applies_python_constraints_with_selected_extras[>=3.6,<3.13-extras2-expected2]",
+   "tests/puzzle/test_solver.py::test_solver_keeps_extras_from_different_packages_separate",
+   "tests/puzzle/test_solver.py::test_solver_keeps_packages_outside_dependency_override_regions",
+   "tests/puzzle/test_solver.py::test_solver_keeps_platform_branches_disjoint_for_dependency_extras",
+   "tests/puzzle/test_solver.py::test_solver_limits_override_markers_to_the_owners_extras[disjoint-pin-markers]",
+   "tests/puzzle/test_solver.py::test_solver_limits_override_markers_to_the_owners_extras[impossible-conflict]"
+  ]
+ },
+ "0a7c86ae528319c2cf26062e00dcdd5d6efc9d07": {
+  "date": "2026-11-21",
+  "title": "fix: check sdist hash before preparing sdist (#11253)",
+  "tests": [
+   "tests/installation/test_executor.py"
+  ],
+  "regressions": {},
+  "ran": 96,
+  "probed": {
+   "2026-11-15": "failed",
+   "2026-11-08": "failed",
+   "2026-09-09": "did not run",
+   "2026-03-28": "did not run"
+  },
+  "repaired": [
+   "tests/installation/test_executor.py::test_executor_verifies_sdist_hash_before_building[None]",
+   "tests/installation/test_executor.py::test_executor_verifies_sdist_hash_before_building[url]"
+  ]
+ },
+ "406ff8932e8775e1a82cea9f7f85c4b4b651eec7": {
+  "date": "2026-11-19",
+  "title": "fix: do not cache partial repositories (#11242)",
+  "tests": [
+   "tests/utils/test_authenticator.py"
+  ],
+  "regressions": {},
+  "ran": 77,
+  "probed": {
+   "2026-11-15": "failed",
+   "2026-11-01": "failed",
+   "2026-09-08": "did not run",
+   "2026-03-25": "did not run"
+  },
+  "repaired": [
+   "tests/utils/test_authenticator.py::test_authenticator_does_not_cache_partial_repositories_on_missing_url"
+  ]
+ },
+ "18668c8dacdbac00c6f758bd4609602122c78df4": {
+  "date": "2026-11-15",
+  "title": "fix(version): do not crash on prerelease bump of a dev release (#11217)",
+  "tests": [
+   "tests/console/commands/test_version.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-10-25": "failed",
+   "2026-09-05": "did not run",
+   "2026-03-07": "did not run"
+  },
+  "repaired": [
+   "tests/console/commands/test_version.py::test_increment_version[1.2.3.dev1-prerelease-1.2.3a0]",
+   "tests/console/commands/test_version.py::test_increment_version[1.2.3.post1.dev1-prerelease-1.2.4a0]",
+   "tests/console/commands/test_version.py::test_next_phase_version[1.2.3.dev1-prerelease-1.2.3a0]"
+  ]
+ },
+ "20da0fc94475d62d5ef9f382431639001234553d": {
+  "date": "2026-11-15",
+  "title": "fix(config): report the setting name for invalid integer values from environment variables (#11149)",
+  "tests": [
+   "tests/config/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 103,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-10-25": "did not run",
+   "2026-09-05": "did not run",
+   "2026-02-28": "did not run"
+  },
+  "repaired": [
+   "tests/config/test_config.py::test_config_get_from_environment_variable_invalid_int[installer.max-workers-POETRY_INSTALLER_MAX_WORKERS-0]",
+   "tests/config/test_config.py::test_config_get_from_environment_variable_invalid_int[installer.max-workers-POETRY_INSTALLER_MAX_WORKERS-not-a-number]",
+   "tests/config/test_config.py::test_config_get_from_environment_variable_invalid_int[requests.max-retries-POETRY_REQUESTS_MAX_RETRIES-not-a-number]",
+   "tests/config/test_config.py::test_config_get_from_environment_variable_invalid_int[solver.min-release-age-POETRY_SOLVER_MIN_RELEASE_AGE-not-a-number]"
+  ]
+ },
+ "d5991b1bc1e5e6a1b23c8bb09745079c45652c52": {
+  "date": "2026-11-15",
+  "title": "fix(publish): report a comprehensible error for a missing repository url (#11114)",
+  "tests": [
+   "tests/publishing/test_publisher.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-10-24": "did not run",
+   "2026-09-04": "did not run",
+   "2026-02-27": "did not run"
+  },
+  "repaired": [
+   "tests/publishing/test_publisher.py::test_publish_raises_error_for_repository_without_url",
+   "tests/publishing/test_publisher.py::test_publish_raises_error_for_undefined_repository"
+  ]
+ },
+ "86093b2cb42389125430918eba79303155190c7f": {
+  "date": "2026-11-15",
+  "title": "fix(authenticator): handle missing URL in repository config (#11081)",
+  "tests": [
+   "tests/utils/test_authenticator.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-10-24": "did not run",
+   "2026-09-04": "did not run",
+   "2026-02-25": "did not run"
+  },
+  "repaired": [
+   "tests/utils/test_authenticator.py::test_authenticator_raises_error_for_empty_repository_section_without_url"
+  ]
+ },
+ "141c3da7c3c5f80d85a0b6ff6bfdd5e6fef0417a": {
+  "date": "2026-11-08",
+  "title": "Update findpython (#11204)",
+  "tests": [
+   "tests/utils/test_python_manager.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "probed": {},
+  "repaired": []
+ },
+ "2de9b88285075eb8252da30e186d34c64b508a3f": {
+  "date": "2026-11-08",
+  "title": "config: track validator and normalizer of each setting in one place (#11218)",
+  "tests": [
+   "tests/config/test_config.py",
+   "tests/console/commands/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 178,
+  "probed": {},
+  "repaired": []
+ },
+ "bcabf629d4dc4d268aa355ad977262f6a2da60d3": {
+  "date": "2026-11-01",
+  "title": "config: report the setting name for invalid integer values (#11151)",
+  "tests": [
+   "tests/console/commands/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "probed": {
+   "2026-10-24": "did not run",
+   "2026-09-19": "did not run",
+   "2026-07-26": "did not run",
+   "2026-01-18": "did not run"
+  },
+  "repaired": [
+   "tests/console/commands/test_config.py::test_cannot_set_invalid_integer_value[installer.max-workers-abc]",
+   "tests/console/commands/test_config.py::test_cannot_set_invalid_integer_value[requests.max-retries-abc]",
+   "tests/console/commands/test_config.py::test_cannot_set_invalid_integer_value[solver.min-release-age-abc]"
+  ]
+ }
+}

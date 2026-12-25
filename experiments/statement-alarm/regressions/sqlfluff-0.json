@@ -437,5 +437,875 @@
    "test/core/templaters/builtins_test.py::test_relation_emulator_renders_bare_identifier[source-args6-caf__my_table]",
    "test/core/templaters/jinja_test.py::test__templater_full[jinja_c_dbt/dbt_builtins_source_hyphen-True-False]"
   ]
+ },
+ "71bd49a5b3147e26c9d67a53f874e834e47afa47": {
+  "date": "2026-12-11",
+  "title": "Fix super-linear regex in Python templater dot-notation handling (#9473)",
+  "tests": [
+   "test/core/templaters/python_test.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "probed": {},
+  "repaired": []
+ },
+ "ab63ac5ef37ea6ab98ec261607f67c3a79899620": {
+  "date": "2026-12-10",
+  "title": "perf: avoid importing pytest on startup unless already in sys.modules (#9472)",
+  "tests": [
+   "test/utils/testing/conditional_imports_test.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-06": "failed",
+   "2026-11-28": "failed",
+   "2026-11-15": "failed",
+   "2026-10-04": "failed",
+   "2026-02-20": "failed"
+  },
+  "repaired": [
+   "test/utils/testing/conditional_imports_test.py::test_sqlfluff_init_handles_missing_pytest"
+  ]
+ },
+ "4b4325fdcbca118e3fee50368b24484534b4066a": {
+  "date": "2026-12-09",
+  "title": "feat(rust): support freshly constructed RawSegment leaves in arena_fix (#9462)",
+  "tests": [
+   "test/core/parser/rust_apply_fixes_test.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "probed": {},
+  "repaired": []
+ },
+ "6da4464645adde37e4b900beb8d757bfb35e01f9": {
+  "date": "2026-12-09",
+  "title": "feat(rust): apply leaf fixes directly on the parse arena (#9449)",
+  "tests": [
+   "test/core/parser/rust_apply_fixes_test.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {},
+  "repaired": []
+ },
+ "8231e0563d2d77aa1aa7070eff941a0f31273822": {
+  "date": "2026-12-08",
+  "title": "Fix empty dbt model compilation and trailing whitespace handling (#9129)",
+  "tests": [
+   "plugins/sqlfluff-templater-dbt/test/templater_test.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "6e1f56ea0fd2a9691c9c4968d46085370815bd15": {
+  "date": "2026-12-08",
+  "title": "feat(rust): add RsTree.from_segments and lazy arena rebuild after fixes (#9441)",
+  "tests": [
+   "test/core/parser/rust_parser_test.py"
+  ],
+  "regressions": {},
+  "ran": 123,
+  "probed": {},
+  "repaired": []
+ },
+ "68ad45c710d99ecd080cc4fe376ed8921c54342e": {
+  "date": "2026-12-08",
+  "title": "perf(fix): skip rebuilding unchanged subtrees in `apply_fixes` (#9434)",
+  "tests": [
+   "test/core/linter/fix_test.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-04": "failed",
+   "2026-11-27": "failed",
+   "2026-11-14": "did not run",
+   "2026-10-03": "did not run",
+   "2026-02-15": "did not run"
+  },
+  "repaired": [
+   "test/core/linter/fix_test.py::test__apply_fixes_preserves_unchanged_subtrees",
+   "test/core/linter/fix_test.py::test__position_segments_reuses_unparented_segment_with_same_position"
+  ]
+ },
+ "1ed12157e21250bc6be76c16be509b71ccf5a046": {
+  "date": "2026-12-08",
+  "title": "feat: LT01 in Rust (#9390)",
+  "tests": [
+   "test/rules/lt01_rust_dispatch_test.py",
+   "test/rules/yaml_test_cases_test.py",
+   "test/utils/reflow/rust_sequence_test.py",
+   "test/utils/reflow/sequence_test.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "08f35d0ba4cc36ade76421dbf9f5920d652ca8e7": {
+  "date": "2026-12-08",
+  "title": "perf(rust): route validate_segment_with_reparse through Rust parser (#9433)",
+  "tests": [
+   "test/core/parser/rust_parser_test.py"
+  ],
+  "regressions": {},
+  "ran": 115,
+  "probed": {},
+  "repaired": []
+ },
+ "1beb6753249f3d21539c14d6c72a11d9a23bfdc7": {
+  "date": "2026-12-07",
+  "title": "feat(rust): port CP02 identifier capitalisation detection to Rust (#9419)",
+  "tests": [
+   "test/rules/cp01_rust_dispatch_test.py",
+   "test/rules/cp02_rust_dispatch_test.py"
+  ],
+  "regressions": {},
+  "ran": 136,
+  "probed": {},
+  "repaired": []
+ },
+ "f1a3341a8dd145dcd1f9801c86235e42076ebaf5": {
+  "date": "2026-12-06",
+  "title": "Parser: treat a closing quote as a code boundary for keyword terminators (#9358)",
+  "tests": [
+   "test/core/parser/match_algorithms_test.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-12-01": "failed",
+   "2026-11-27": "failed",
+   "2026-11-14": "failed",
+   "2026-09-28": "failed",
+   "2026-02-09": "failed"
+  },
+  "repaired": [
+   "test/core/parser/match_algorithms_test.py::test__parser__algorithms__greedy_match[raw_segments5-target_words5-False-result_slice5]",
+   "test/core/parser/match_algorithms_test.py::test__parser__algorithms__greedy_match[raw_segments6-target_words6-False-result_slice6]",
+   "test/core/parser/match_algorithms_test.py::test__parser__algorithms__greedy_match[raw_segments7-target_words7-False-result_slice7]",
+   "test/core/parser/match_algorithms_test.py::test__parser__algorithms__greedy_match[raw_segments8-target_words8-True-result_slice8]"
+  ]
+ },
+ "a5e63769f323825ff1d6da7abf7dff31c78a5dd1": {
+  "date": "2026-12-06",
+  "title": "refactor: move semantically literal check to PositionMarker and extract CliTable (#9374)",
+  "tests": [
+   "test/cli/formatters_test.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "probed": {},
+  "repaired": []
+ },
+ "f361b7e6b94b346f7f69f11fd5c2544516fbf08c": {
+  "date": "2026-12-05",
+  "title": "perf(rust): batch-materialize PyRsLexer tokens to Python segments in Rust (#9415)",
+  "tests": [
+   "test/core/parser/lexer_test.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "probed": {},
+  "repaired": []
+ },
+ "22a5532fc8752021b75d6c61c0d0f8fffeffe1cc": {
+  "date": "2026-12-05",
+  "title": "feat(rust): port CP05 datatype capitalisation detection to Rust (#9412)",
+  "tests": [
+   "test/rules/cp05_rust_dispatch_test.py"
+  ],
+  "regressions": {},
+  "ran": 61,
+  "probed": {},
+  "repaired": []
+ },
+ "372b9e1a696e671b6f7ca247075506bf08a4a1df": {
+  "date": "2026-12-04",
+  "title": "Merge commit from fork",
+  "tests": [
+   "test/core/templaters/jinja_test.py"
+  ],
+  "regressions": {},
+  "ran": 193,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-12-01": "failed",
+   "2026-11-25": "failed",
+   "2026-11-12": "failed",
+   "2026-09-26": "failed",
+   "2026-02-08": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/jinja_test.py::test__templater_jinja_library_path_none_overrides_project_config"
+  ]
+ },
+ "4e2f7a7607116e78b5e30536010a586ae9a40033": {
+  "date": "2026-12-04",
+  "title": "perf(rust): materialize Python BaseSegment trees directly in Rust (apply_to_python) (#9414)",
+  "tests": [
+   "test/core/parser/rust_parser_test.py"
+  ],
+  "regressions": {},
+  "ran": 110,
+  "probed": {},
+  "repaired": []
+ },
+ "875fcef043f8b35802a50b18f4dabcde9b26e933": {
+  "date": "2026-12-04",
+  "title": "Speed up PositionMarker and segment construction (#9357)",
+  "tests": [
+   "test/core/parser/markers_test.py",
+   "test/core/parser/rust_parser_test.py",
+   "test/core/parser/segments/segments_base_test.py",
+   "test/core/parser/segments/segments_raw_test.py"
+  ],
+  "regressions": {},
+  "ran": 168,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-25": "failed",
+   "2026-11-12": "failed",
+   "2026-09-26": "failed",
+   "2026-02-08": "failed"
+  },
+  "repaired": [
+   "test/core/parser/markers_test.py::test_markers__from_child_markers"
+  ]
+ },
+ "809b935c5502a45dee90327c306bd2251bd44ebc": {
+  "date": "2026-12-04",
+  "title": "Simple hint consistency and speed improvements split out from #8906 (#9406)",
+  "tests": [
+   "test/core/parser/grammar/grammar_other_test.py",
+   "test/core/parser/parity/special_cases_test.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-28": "failed",
+   "2026-11-24": "failed",
+   "2026-11-11": "failed",
+   "2026-09-22": "failed",
+   "2026-02-07": "did not run"
+  },
+  "repaired": [
+   "test/core/parser/grammar/grammar_other_test.py::test__parser__grammar_nothing_simple",
+   "test/core/parser/parity/special_cases_test.py::test__parity__codegen_hint_table_matches_python[ansi]",
+   "test/core/parser/parity/special_cases_test.py::test__parity__codegen_hint_table_matches_python[postgres]",
+   "test/core/parser/parity/special_cases_test.py::test__parity__codegen_hint_table_matches_python[tsql]",
+   "test/core/parser/parity/special_cases_test.py::test__parity__codegen_repeat_limit_below_reserved_value[AnyNumberOf-max_times-1]",
+   "test/core/parser/parity/special_cases_test.py::test__parity__codegen_repeat_limit_below_reserved_value[AnyNumberOf-max_times_per_element-2]",
+   "test/core/parser/parity/special_cases_test.py::test__parity__codegen_repeat_limit_below_reserved_value[AnySetOf-max_times-1]",
+   "test/core/parser/parity/special_cases_test.py::test__parity__codegen_reserved_ids_match_rust"
+  ]
+ },
+ "dbe8b75a71b43c6d704086b88fb5d573167d7217": {
+  "date": "2026-12-03",
+  "title": "Preserve dbt2 source slices after unanchored render output (#9404)",
+  "tests": [
+   "plugins/sqlfluff-templater-dbt2/test/trace_test.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "1b5220c4d4e95d49e1b17743caf01ce64d2d2cf5": {
+  "date": "2026-12-03",
+  "title": "Add experimental dbt v2 templater using upstream render traces (#8854)",
+  "tests": [
+   "plugins/sqlfluff-templater-dbt/test/version_test.py",
+   "plugins/sqlfluff-templater-dbt2/test/batch_test.py",
+   "plugins/sqlfluff-templater-dbt2/test/disabled_test.py",
+   "plugins/sqlfluff-templater-dbt2/test/live_test.py",
+   "plugins/sqlfluff-templater-dbt2/test/logging_test.py",
+   "plugins/sqlfluff-templater-dbt2/test/parquet_test.py",
+   "plugins/sqlfluff-templater-dbt2/test/runtime_trace_test.py",
+   "plugins/sqlfluff-templater-dbt2/test/templater_test.py",
+   "plugins/sqlfluff-templater-dbt2/test/trace_test.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "44ccd165864fc609f1ea2b64fc638e5d4829f3ed": {
+  "date": "2026-12-01",
+  "title": "fix(reflow): keep alignment coordinate spaces consistent (#9382)",
+  "tests": [
+   "test/core/parser/markers_test.py",
+   "test/rules/std_LT01_jinja_alignment_test.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "probed": {
+   "2026-11-28": "failed",
+   "2026-11-27": "failed",
+   "2026-11-22": "failed",
+   "2026-11-10": "failed",
+   "2026-09-18": "failed",
+   "2026-02-02": "failed"
+  },
+  "repaired": [
+   "test/core/parser/markers_test.py::test_markers__source_visual_column[2]",
+   "test/core/parser/markers_test.py::test_markers__source_visual_column[4]",
+   "test/core/parser/markers_test.py::test_markers__source_visual_column[8]",
+   "test/rules/std_LT01_jinja_alignment_test.py::test_lt01_source_alignment_with_tabs[4-auto]",
+   "test/rules/std_LT01_jinja_alignment_test.py::test_lt01_source_alignment_with_tabs[4-source]"
+  ]
+ },
+ "e9d0f73036d345e033921634269ad79e633d9bee": {
+  "date": "2026-11-29",
+  "title": "Postgres: allow hex, octal and binary integers in SET STATISTICS (#9359)",
+  "tests": [
+   "test/dialects/postgres_test.py"
+  ],
+  "regressions": {
+   "8046b3e949058c56f9b2e8ee90663f29d090f4f1": {
+    "date": "2026-11-28",
+    "title": "Postgres: support SET STATISTICS DEFAULT and negative targets (#9326)",
+    "tests": [
+     "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[0b1_0-True]",
+     "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[0x64-True]"
+    ],
+    "same failure": true,
+    "message": "assert True is not True",
+    "message at the change": "assert True is not True"
+   }
+  },
+  "ran": 60,
+  "probed": {
+   "2026-11-28": "passed"
+  },
+  "repaired": [
+   "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[-0o17-True]",
+   "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[0b1_0-True]",
+   "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[0x64-True]"
+  ]
+ },
+ "b39da5b8697e30465fa11857efff77c8e854719d": {
+  "date": "2026-11-28",
+  "title": "fix(rust): preserve Anything grammar flags (#9354)",
+  "tests": [
+   "test/core/parser/parity/special_cases_test.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-11-28": "failed",
+   "2026-11-27": "failed",
+   "2026-11-22": "failed",
+   "2026-11-09": "failed",
+   "2026-09-17": "failed",
+   "2026-01-31": "failed"
+  },
+  "repaired": [
+   "test/core/parser/parity/special_cases_test.py::test__parity__codegen_anything_flags[False-True]",
+   "test/core/parser/parity/special_cases_test.py::test__parity__codegen_anything_flags[True-True]"
+  ]
+ },
+ "8046b3e949058c56f9b2e8ee90663f29d090f4f1": {
+  "date": "2026-11-28",
+  "title": "Postgres: support SET STATISTICS DEFAULT and negative targets (#9326)",
+  "tests": [
+   "test/dialects/postgres_test.py"
+  ],
+  "regressions": {},
+  "ran": 57,
+  "probed": {
+   "2026-11-28": "failed",
+   "2026-11-27": "failed",
+   "2026-11-22": "failed",
+   "2026-11-09": "failed",
+   "2026-09-17": "failed",
+   "2026-01-31": "failed"
+  },
+  "repaired": [
+   "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[+10-True]",
+   "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[-1-True]",
+   "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[0.5-False]",
+   "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[DEFAULT-True]"
+  ]
+ },
+ "4d533f718fc899a237f6ac9cef070cd77f0371c0": {
+  "date": "2026-11-28",
+  "title": "fix(rust): CP rules describe the case consistent resolved to (#9342)",
+  "tests": [
+   "test/core/parser/rust_cp01_arena_test.py",
+   "test/core/parser/rust_cp03_arena_test.py",
+   "test/core/parser/rust_cp04_arena_test.py",
+   "test/rules/cp01_rust_dispatch_test.py",
+   "test/rules/cp03_rust_dispatch_test.py",
+   "test/rules/cp04_rust_dispatch_test.py"
+  ],
+  "regressions": {},
+  "ran": 229,
+  "probed": {},
+  "repaired": []
+ },
+ "ed89138a3209ab2fcc46018278d08aba2dad43bd": {
+  "date": "2026-11-28",
+  "title": "perf: cache select statement analysis per segment (#9338)",
+  "tests": [
+   "test/utils/analysis/select_test.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-25": "failed",
+   "2026-11-21": "failed",
+   "2026-11-09": "failed",
+   "2026-09-08": "failed",
+   "2026-01-24": "failed"
+  },
+  "repaired": [
+   "test/utils/analysis/select_test.py::test_select_info_cached_per_segment",
+   "test/utils/analysis/select_test.py::test_select_info_evicted_with_segment"
+  ]
+ },
+ "5380205a7bb5e6908dc246856758da1e9ac37fea": {
+  "date": "2026-11-28",
+  "title": "Speed up DepthMap construction and ReflowBlock config resolution (#9285)",
+  "tests": [
+   "test/core/parser/segments/segments_raw_test.py",
+   "test/utils/reflow/depthmap_test.py",
+   "test/utils/reflow/sequence_test.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "probed": {},
+  "repaired": []
+ },
+ "47510b6d12692cc68629e6d333167f46334647d8": {
+  "date": "2026-11-27",
+  "title": "perf: share one tree walk between seeker crawlers (#9337)",
+  "tests": [
+   "test/core/rules/crawlers_test.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-24": "failed",
+   "2026-11-19": "failed",
+   "2026-11-06": "failed",
+   "2026-09-07": "failed",
+   "2026-01-21": "failed"
+  },
+  "repaired": [
+   "test/core/rules/crawlers_test.py::test_rules_crawlers_walk_index_dropped_after_lint[False-10]",
+   "test/core/rules/crawlers_test.py::test_rules_crawlers_walk_index_dropped_after_lint[True-1]",
+   "test/core/rules/crawlers_test.py::test_rules_crawlers_walk_index_dropped_on_error"
+  ]
+ },
+ "e23b9e590d3fbfe4a57283dc126082e3053e89d2": {
+  "date": "2026-11-27",
+  "title": "perf: reuse rulepack across files with the same rules config (#9336)",
+  "tests": [
+   "test/core/linter/linter_test.py"
+  ],
+  "regressions": {},
+  "ran": 111,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-24": "failed",
+   "2026-11-19": "failed",
+   "2026-11-05": "failed",
+   "2026-09-07": "failed",
+   "2026-01-21": "did not run"
+  },
+  "repaired": [
+   "test/core/linter/linter_test.py::test__linter__get_rulepack_reuse[configs0]",
+   "test/core/linter/linter_test.py::test__linter__get_rulepack_reuse[configs1]",
+   "test/core/linter/linter_test.py::test__linter__get_rulepack_reuse[configs2]",
+   "test/core/linter/linter_test.py::test__linter__reused_rulepack_matches_fresh[CP01-SELECT a {{ 'from' }} t\\n-overrides0]",
+   "test/core/linter/linter_test.py::test__linter__reused_rulepack_matches_fresh[RF03-SELECT s.a, b FROM t\\n-overrides1]"
+  ]
+ },
+ "6854542c905a3ee78ace9fa3fc42df24e3bf5cd8": {
+  "date": "2026-11-27",
+  "title": "Postgres: lex hexadecimal, octal and binary integer literals (#9183)",
+  "tests": [
+   "test/dialects/postgres_test.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "probed": {
+   "2026-11-26": "failed",
+   "2026-11-24": "failed",
+   "2026-11-17": "failed",
+   "2026-11-05": "failed",
+   "2026-09-05": "failed",
+   "2026-01-20": "failed"
+  },
+  "repaired": [
+   "test/dialects/postgres_test.py::test_non_decimal_integer_literal_lexing[0b101-True]",
+   "test/dialects/postgres_test.py::test_non_decimal_integer_literal_lexing[0o17-True]",
+   "test/dialects/postgres_test.py::test_non_decimal_integer_literal_lexing[0x1F-True]",
+   "test/dialects/postgres_test.py::test_non_decimal_integer_literal_lexing[0xFFFF_FFFF-True]",
+   "test/dialects/postgres_test.py::test_non_decimal_integer_literal_lexing[0x_FF-True]"
+  ]
+ },
+ "5e20d7b03168ca084a2f40647b1c919dd53e9a92": {
+  "date": "2026-11-27",
+  "title": "Don't apply a code fix to a Jinja loop body that only some iterations need (#9206)",
+  "tests": [
+   "test/core/linter/fix_test.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "probed": {},
+  "repaired": []
+ },
+ "39790ca6bdf6c3e098ad659b575fef993eb5fc05": {
+  "date": "2026-11-25",
+  "title": "Read ini config and .sqlfluffignore files as UTF-8 (#9310)",
+  "tests": [
+   "test/core/config/loader_test.py",
+   "test/core/linter/discovery_test.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-22": "failed",
+   "2026-11-16": "failed",
+   "2026-11-04": "failed",
+   "2026-08-31": "failed",
+   "2026-01-10": "did not run"
+  },
+  "repaired": [
+   "test/core/config/loader_test.py::test__config__load_ini_not_utf8",
+   "test/core/config/loader_test.py::test__config__load_ini_utf8[utf-8-sig]",
+   "test/core/config/loader_test.py::test__config__load_ini_utf8[utf-8]",
+   "test/core/config/loader_test.py::test__config__load_resource_utf8",
+   "test/core/linter/discovery_test.py::test__linter__path_from_paths__ignore_utf8[utf-8-sig]",
+   "test/core/linter/discovery_test.py::test__linter__path_from_paths__ignore_utf8[utf-8]"
+  ]
+ },
+ "610cc9b09856d565643347a8bfa273c270f3a8e3": {
+  "date": "2026-11-25",
+  "title": "fix(oracle): parse division inside CREATE VIEW bodies (#8868)",
+  "tests": [
+   "test/core/parser/grammar/grammar_standalone_test.py"
+  ],
+  "regressions": {},
+  "ran": 23,
+  "probed": {},
+  "repaired": []
+ },
+ "b5ae0f68858199960e2ba4606ae93345be0d6a2f": {
+  "date": "2026-11-25",
+  "title": "Reuse unchanged ReflowPoint instances and avoid quadratic result copies during respacing (#9284)",
+  "tests": [
+   "test/utils/reflow/depthmap_test.py",
+   "test/utils/reflow/respace_test.py"
+  ],
+  "regressions": {},
+  "ran": 105,
+  "probed": {
+   "2026-11-24": "failed",
+   "2026-11-22": "failed",
+   "2026-11-16": "failed",
+   "2026-11-03": "failed",
+   "2026-08-31": "did not run"
+  },
+  "repaired": [
+   "test/utils/reflow/respace_test.py::test_reflow_respace_point_preserves_caller_results_and_identity"
+  ]
+ },
+ "eac214e7c2f2148685444755b1c450aa1ba3270a": {
+  "date": "2026-11-24",
+  "title": "feat(bigquery): add BQ01 to forbid WITH expressions (#9146)",
+  "tests": [
+   "test/rules/std_BQ01_test.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "probed": {},
+  "repaired": []
+ },
+ "91bb656f7e2022c488657b7436f193305cb00d83": {
+  "date": "2026-11-24",
+  "title": "Snowflake: parse Snowpipe Streaming COPY sources (#9275)",
+  "tests": [
+   "test/dialects/snowflake_streaming_pipe_test.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-11-22": "failed",
+   "2026-11-15": "failed",
+   "2026-11-03": "failed",
+   "2026-08-28": "failed"
+  },
+  "repaired": [
+   "test/dialects/snowflake_streaming_pipe_test.py::test_streaming_pipe_sources[False-sql0]"
+  ]
+ },
+ "36847b94f245fce4e39c7f1046c0980d7927300f": {
+  "date": "2026-11-22",
+  "title": "Snowflake: parse CREATE INTERACTIVE TABLE (#9276)",
+  "tests": [
+   "test/dialects/snowflake_interactive_table_test.py"
+  ],
+  "regressions": {},
+  "ran": 10,
+  "probed": {
+   "2026-11-22": "failed",
+   "2026-11-21": "failed",
+   "2026-11-15": "failed",
+   "2026-11-02": "failed",
+   "2026-08-18": "failed"
+  },
+  "repaired": [
+   "test/dialects/snowflake_interactive_table_test.py::test_interactive_tables[False-CREATE INTERACTIVE TABLE t (id INT) CLUSTER BY (id) AS SELECT 1 AS id;]",
+   "test/dialects/snowflake_interactive_table_test.py::test_interactive_tables[False-CREATE INTERACTIVE TABLE t (id INT) CLUSTER BY (id) ROW_TIMESTAMP = TRUE;]",
+   "test/dialects/snowflake_interactive_table_test.py::test_interactive_tables[False-CREATE INTERACTIVE TABLE t (id INT) CLUSTER BY (id);]",
+   "test/dialects/snowflake_interactive_table_test.py::test_interactive_tables[False-sql3]"
+  ]
+ },
+ "ccfe958df1deb101d04365546eba98886525f794": {
+  "date": "2026-11-22",
+  "title": "LT12: don't add a trailing newline to an empty file (#9231)",
+  "tests": [
+   "test/rules/std_LT12_test.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "probed": {
+   "2026-11-22": "failed",
+   "2026-11-19": "failed",
+   "2026-11-15": "failed",
+   "2026-10-30": "failed",
+   "2026-08-14": "failed"
+  },
+  "repaired": [
+   "test/rules/std_LT12_test.py::test_rules_LT12_LT13_empty_file_fix_is_stable",
+   "test/rules/std_LT12_test.py::test_rules_LT12_empty_file_default_rules_fix_is_stable",
+   "test/rules/std_LT12_test.py::test_rules_LT12_empty_file_no_violation[raw]"
+  ]
+ },
+ "29ed891c0bb5c7095f2efc81b6fd1627fab3e03c": {
+  "date": "2026-11-22",
+  "title": "Raise NotImplementedError in handle_respace__inline_without_space (#9259)",
+  "tests": [
+   "test/utils/reflow/respace_test.py"
+  ],
+  "regressions": {},
+  "ran": 96,
+  "probed": {
+   "2026-11-22": "failed",
+   "2026-11-18": "failed",
+   "2026-11-15": "failed",
+   "2026-10-30": "failed",
+   "2026-08-14": "did not run"
+  },
+  "repaired": [
+   "test/utils/reflow/respace_test.py::test_reflow__inline_without_space_requires_a_block"
+  ]
+ },
+ "f407c1a6b305a9798ca247f438df1b85ec9684c7": {
+  "date": "2026-11-22",
+  "title": "Fix typed scalars passed to the configuration API (#9244)",
+  "tests": [
+   "test/core/config/set_value_types_test.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "probed": {
+   "2026-11-22": "failed",
+   "2026-11-17": "failed",
+   "2026-11-15": "failed",
+   "2026-10-29": "failed",
+   "2026-08-14": "failed"
+  },
+  "repaired": [
+   "test/core/config/set_value_types_test.py::test_set_value_controls_jinja_dbt_builtins[False]",
+   "test/core/config/set_value_types_test.py::test_set_value_controls_jinja_dbt_builtins[True]",
+   "test/core/config/set_value_types_test.py::test_set_value_scalar_types[2.75-2.75_0]",
+   "test/core/config/set_value_types_test.py::test_set_value_scalar_types[False-False]",
+   "test/core/config/set_value_types_test.py::test_set_value_scalar_types[None-None0]",
+   "test/core/config/set_value_types_test.py::test_set_value_scalar_types[True-True]"
+  ]
+ },
+ "581780d5e338556b7282df5f8c7ea60a3fcad06b": {
+  "date": "2026-11-22",
+  "title": "fix(linter): retain rule failures in templated areas (#9084)",
+  "tests": [
+   "test/cli/commands_test.py",
+   "test/core/errors_test.py",
+   "test/core/rules/rules_test.py"
+  ],
+  "regressions": {},
+  "ran": 363,
+  "probed": {},
+  "repaired": []
+ },
+ "25e6340be2d9390ed8abe1e8f6058ae00ec1081d": {
+  "date": "2026-11-22",
+  "title": "perf: share file config per directory (#9278)",
+  "tests": [
+   "test/core/linter/linter_test.py"
+  ],
+  "regressions": {},
+  "ran": 106,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-16": "failed",
+   "2026-11-14": "failed",
+   "2026-10-29": "failed",
+   "2026-08-13": "failed"
+  },
+  "repaired": [
+   "test/core/linter/linter_test.py::test__linter__dir_config_shared"
+  ]
+ },
+ "12bd877d982fef41f9c953c871a7d9ebf282c53e": {
+  "date": "2026-11-19",
+  "title": "fix: recognize dbt BigQuery max partition in RF01 (#8849)",
+  "tests": [
+   "test/rules/std_RF01_test.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-15": "failed",
+   "2026-11-14": "failed",
+   "2026-10-28": "failed",
+   "2026-08-07": "failed"
+  },
+  "repaired": [
+   "test/rules/std_RF01_test.py::test_rf01_dbt_bigquery_context[bigquery-sql0-dbt_references0-other_references0]",
+   "test/rules/std_RF01_test.py::test_rf01_dbt_bigquery_context[bigquery-sql1-dbt_references1-other_references1]"
+  ]
+ },
+ "1f410e71a97d2d71596a22a1495f86732a01dc19": {
+  "date": "2026-11-18",
+  "title": "Speed up TemplatedFile raw slice lookups with bisect (#9234)",
+  "tests": [
+   "test/core/templaters/base_test.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "probed": {},
+  "repaired": []
+ },
+ "b3669f122e8f05630ed6ac56b72fc9cd39f8e917": {
+  "date": "2026-11-15",
+  "title": "Fix clearing inherited placeholder matchers with None (#8871)",
+  "tests": [
+   "test/core/templaters/placeholder_test.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "probed": {
+   "2026-11-15": "failed",
+   "2026-11-11": "failed",
+   "2026-10-24": "failed",
+   "2026-07-28": "failed"
+  },
+  "repaired": [
+   "test/core/templaters/placeholder_test.py::test__templater_clear_inherited_style[param_regex = __(?P<param_name>[\\\\w_]+)__-param_regex = None\\nparam_style = colon_optional_quotes-SELECT :my_name]",
+   "test/core/templaters/placeholder_test.py::test__templater_clear_inherited_style[param_style = colon_optional_quotes-param_style = None\\nparam_regex = __(?P<param_name>[\\\\w_]+)__-SELECT __my_name__]",
+   "test/core/templaters/placeholder_test.py::test__templater_setup[context1]",
+   "test/core/templaters/placeholder_test.py::test__templater_setup[context2]",
+   "test/core/templaters/placeholder_test.py::test__templater_setup[context3]"
+  ]
+ },
+ "c0a2818794f191a69f2d045ecce3f2b4510db2b9": {
+  "date": "2026-11-15",
+  "title": "Postgres: lex # and parse it as the bitwise XOR operator (#9189)",
+  "tests": [
+   "test/dialects/duckdb_test.py",
+   "test/dialects/redshift_test.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {
+   "2026-11-15": "failed",
+   "2026-11-11": "failed",
+   "2026-10-24": "failed",
+   "2026-07-28": "failed"
+  },
+  "repaired": [
+   "test/dialects/duckdb_test.py::test_hash_lexing[#1 # 2-res1]",
+   "test/dialects/duckdb_test.py::test_hash_lexing[a # b-res2]",
+   "test/dialects/duckdb_test.py::test_hash_lexing[a ##1-res3]",
+   "test/dialects/redshift_test.py::test_hash_lexing[#t # 1-res1]",
+   "test/dialects/redshift_test.py::test_hash_lexing[a # b-res2]",
+   "test/dialects/redshift_test.py::test_hash_lexing[a ## b-res3]",
+   "test/dialects/redshift_test.py::test_hash_lexing[a ##1-res5]",
+   "test/dialects/redshift_test.py::test_hash_lexing[a ##b-res4]"
+  ]
+ },
+ "a0a230e4c8d37703058593dd80122f5b35018fc0": {
+  "date": "2026-11-15",
+  "title": "fix(ST01): preserve comments when removing redundant ELSE NULL (#8562) (#9184)",
+  "tests": [
+   "test/rules/std_ST01_test.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {
+   "2026-11-15": "failed",
+   "2026-11-14": "failed",
+   "2026-11-11": "failed",
+   "2026-10-24": "failed",
+   "2026-07-28": "failed"
+  },
+  "repaired": [
+   "test/rules/std_ST01_test.py::test_rules_std_ST01_preserve_comments_end_to_end[in_sql0-out_sql0]",
+   "test/rules/std_ST01_test.py::test_rules_std_ST01_preserve_comments_end_to_end[in_sql1-out_sql1]"
+  ]
+ },
+ "c1ee11aa5bfd44cbc959031880d2f153815a273d": {
+  "date": "2026-11-15",
+  "title": "fix(rules): make noqa matching OS-independent (#9005) (#9085)",
+  "tests": [
+   "test/core/rules/noqa_test.py",
+   "test/core/rules/rules_test.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "probed": {
+   "2026-11-15": "failed",
+   "2026-11-14": "failed",
+   "2026-11-10": "failed",
+   "2026-10-24": "failed",
+   "2026-07-27": "failed"
+  },
+  "repaired": [
+   "test/core/rules/noqa_test.py::test_noqa_disable_prs_all_os_independent",
+   "test/core/rules/noqa_test.py::test_parse_noqa[noqa: disable=ALL-expected15]",
+   "test/core/rules/noqa_test.py::test_parse_noqa[noqa: disable=prs-expected18]",
+   "test/core/rules/noqa_test.py::test_parse_noqa[noqa: enable=ALL-expected16]",
+   "test/core/rules/noqa_test.py::test_parse_noqa[noqa:lt01-expected17]",
+   "test/core/rules/noqa_test.py::test_parse_noqa_os_independent",
+   "test/core/rules/rules_test.py::test_ruleset_get_rulepack_case_insensitive"
+  ]
+ },
+ "7cff78de667012653f20afb3cb4f6ee46c344e27": {
+  "date": "2026-11-15",
+  "title": "fix(rust): generate dialects from checkout in isolated builds (#9148) (#9149)",
+  "tests": [
+   "test/utils/rustify_test.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
  }
 }

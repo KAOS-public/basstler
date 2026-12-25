@@ -1474,5 +1474,487 @@
    "tests/test_input.py::test_outdated_async_validation[sync-dict]",
    "tests/test_input.py::test_validate_with_return_result_rejects_async_checks"
   ]
+ },
+ "5a1a143496e3eaef8327d3e1f757bc65672eb724": {
+  "date": "2026-11-06",
+  "title": "Keep the call order of JavaScript calls without await (#6473)",
+  "tests": [
+   "tests/test_awaitable_response.py",
+   "tests/test_javascript.py"
+  ],
+  "regressions": {},
+  "ran": 10,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-10-30": "did not run",
+   "2026-10-06": "did not run",
+   "2026-07-23": "did not run",
+   "2026-01-29": "did not run"
+  },
+  "repaired": [
+   "tests/test_javascript.py::test_response_from_javascript"
+  ]
+ },
+ "443f1ce3137416b0a17c3e5c82284a4c404335ba": {
+  "date": "2026-11-06",
+  "title": "Convert union sub-page parameters like plain pages (#6478)",
+  "tests": [
+   "tests/test_root_page.py",
+   "tests/test_sub_pages.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "02add5f584ed2e30278e004e08582e39f8c1fc73": {
+  "date": "2026-11-06",
+  "title": "Fix non-serializable Polars columns in `ui.table` and `ui.aggrid` (#6457)",
+  "tests": [
+   "tests/test_aggrid.py",
+   "tests/test_table.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
+ },
+ "455dd68421baa9067e601e3ecc8275ae4a404dc3": {
+  "date": "2026-11-06",
+  "title": "Tighten Ruff and mypy configuration (#6475)",
+  "tests": [
+   "tests/test_json.py",
+   "tests/test_page.py",
+   "tests/test_run.py",
+   "tests/test_website_i18n.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "8da82e52c5a35f7eae9c2e62eecd126449a23818": {
+  "date": "2026-11-06",
+  "title": "Support nameless callables in refreshables and exception handlers (#6476)",
+  "tests": [
+   "tests/test_page.py",
+   "tests/test_refreshable.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "probed": {
+   "2026-11-02": "did not run",
+   "2026-10-27": "did not run",
+   "2026-10-03": "did not run",
+   "2026-07-21": "did not run",
+   "2026-01-27": "did not run"
+  },
+  "repaired": [
+   "tests/test_page.py::test_page_exception_with_nameless_async_handler",
+   "tests/test_refreshable.py::test_refresh_partial",
+   "tests/test_refreshable.py::test_refreshable"
+  ]
+ },
+ "bb97d545024f34d714251120422307bbe6baa625": {
+  "date": "2026-11-06",
+  "title": "Fix ETag header of media files (#6474)",
+  "tests": [
+   "tests/test_serving_files.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "probed": {
+   "2026-11-02": "did not run",
+   "2026-10-27": "did not run",
+   "2026-10-03": "did not run",
+   "2026-07-21": "did not run",
+   "2026-01-27": "did not run"
+  },
+  "repaired": [
+   "tests/test_serving_files.py::test_media_file_revalidation"
+  ]
+ },
+ "824bb9a77b7b6162a5b32661bfcd1faf4f95b806": {
+  "date": "2026-11-02",
+  "title": "Merge commit from fork",
+  "tests": [
+   "tests/test_editor.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "2bfb17672ac64f4d11f74651b962dbd5fe17e3ed": {
+  "date": "2026-11-02",
+  "title": "Merge commit from fork",
+  "tests": [
+   "tests/test_upload.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "de2bf2d57433a7d4b7101cc6d966361f2c2dab97": {
+  "date": "2026-11-02",
+  "title": "Fix page routes ignoring the prefixes of included routers (#6423)",
+  "tests": [
+   "tests/test_api_router.py",
+   "tests/test_favicon.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "f00167f4fc90f4b45c6c95ceb85ef4653b21ec28": {
+  "date": "2026-11-01",
+  "title": "Fix ElementFilter.exclude with multiple markers (#6456)",
+  "tests": [
+   "tests/test_element_filter.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "0becc1ebd04a1cc255036e369efdd11cbbf3f1bf": {
+  "date": "2026-10-31",
+  "title": "Fix outdated async validation results (#6455)",
+  "tests": [
+   "tests/test_input.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "6729073abd822ad28a4c9ac8020e8c6e5a7638c2": {
+  "date": "2026-10-31",
+  "title": "Fix sub-page builders with stringified annotations (#6454)",
+  "tests": [
+   "tests/test_sub_pages.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "606d46154acc0f18197e05b8b2174bc4715e9e60": {
+  "date": "2026-10-31",
+  "title": "Fix shutdown waiting for a timer whose callback swallows the cancellation (#6442)",
+  "tests": [
+   "tests/test_timer.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "a9c9c7b547a941039344d9d8b7c3d144527b3ca4": {
+  "date": "2026-10-31",
+  "title": "Fix conversion of PEP 604 optional parameters in sub-pages (#6452)",
+  "tests": [
+   "tests/test_sub_pages.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "58ba973a7ff4da31a7177db9687b7329922dd171": {
+  "date": "2026-10-30",
+  "title": "Add common Three.js primitive geometries, `polar_grid` scene parameter, and `rotate(order=...)` (#5989)",
+  "tests": [
+   "tests/test_scene.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "2ac585df5b79c899ce739e5e84be4c58b8e183fb": {
+  "date": "2026-10-30",
+  "title": "Fix deep-copied observables notifying their original parent (#6449)",
+  "tests": [
+   "tests/test_observables.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "8de9eb4ad1aea9795f027341bf9e2a800624e457": {
+  "date": "2026-10-30",
+  "title": "Handle the init event while an element is hidden (#6424)",
+  "tests": [
+   "tests/test_leaflet.py",
+   "tests/test_scene.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "4277ffb59185f3ef63ebf3f468985c874dcdfc41": {
+  "date": "2026-10-28",
+  "title": "Fix the user simulation routing `ui.navigate`, `ui.notify` and `ui.download` to the last `User` touched (#6415)",
+  "tests": [
+   "tests/test_user_simulation.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "867cb428871c3dcdf8d6335bdf2ddd303f8c4458": {
+  "date": "2026-10-27",
+  "title": "Introduce `ui.uplot` for fast canvas charts (#5917)",
+  "tests": [
+   "tests/test_uplot.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "a3db1ffe0076a85f827b808a6acc796111cd5426": {
+  "date": "2026-10-26",
+  "title": "Raise RuntimeError from scene initialized() when WebGL is unavailable (#6405)",
+  "tests": [
+   "tests/test_scene.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "844c3760cbcdf8c9cb58f6eb5fb86238996b41ef": {
+  "date": "2026-10-26",
+  "title": "Fix shutdown with missing standard streams (#6396)",
+  "tests": [
+   "tests/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "ec7c97c276aab4a78fbe099485f431a925447da9": {
+  "date": "2026-10-25",
+  "title": "Fix the `user` fixture keeping every earlier run of the main file alive (#6425)",
+  "tests": [
+   "tests/test_user_simulation_context.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "a149c085a3e436cb8ff4188b2552da08a85862f2": {
+  "date": "2026-10-23",
+  "title": "Fix `ui.sub_pages` with `root_path` not leaving the page on links outside its root (#6400)",
+  "tests": [
+   "tests/test_sub_pages.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "de862b07fa7d65cf56a22e6581e76bef07f4562f": {
+  "date": "2026-10-21",
+  "title": "Fix node ID extraction for ui.mermaid click events (#6220)",
+  "tests": [
+   "tests/test_mermaid.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "927016f2690997ba6eabeba2640c5b1e0890d39a": {
+  "date": "2026-10-20",
+  "title": "Add register_type function to json interface (#6406)",
+  "tests": [
+   "tests/test_json.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "523fdd7725b5829437725e8fc1211582b031de7d": {
+  "date": "2026-10-20",
+  "title": "Fix embedded code fences in ui.code (#6404)",
+  "tests": [
+   "tests/test_code.py",
+   "tests/test_markdown_response.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "2be5cf0e84a4a693f087bc5189ad18630444ef95": {
+  "date": "2026-10-20",
+  "title": "Fix ui.timer cancelling @await_on_shutdown callbacks on shutdown (#6372)",
+  "tests": [
+   "tests/test_background_tasks.py",
+   "tests/test_timer.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "44896cfcf8e6be63ee5644f9d63f399906abe6b7": {
+  "date": "2026-10-16",
+  "title": "Fix ui.highchart failing when the first chart is created in an event handler (#6391)",
+  "tests": [
+   "tests/test_lazy_imports.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "061168b8b057bc446767c87e5253fbc14ae2d2e8": {
+  "date": "2026-10-13",
+  "title": "Fix Upload retention with a shared route (#6384)",
+  "tests": [
+   "tests/test_endpoint_docs.py",
+   "tests/test_upload.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "2449c4a4be064d364e4a0f838ad6d8bc6d9aad69": {
+  "date": "2026-10-07",
+  "title": "Merge commit from fork",
+  "tests": [
+   "tests/test_upload.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "e5a0fc1cc8f867d7b5ae96184711bcaa795845de": {
+  "date": "2026-10-07",
+  "title": "Add CodeMirror editor signals (focus, viewport, geometry) and reveal_line (#5984)",
+  "tests": [
+   "tests/test_codemirror_signals.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "f3505a041dfe4e26c66fed5a08108f5152ec568c": {
+  "date": "2026-10-07",
+  "title": "Fix `ui.scene` objects created before the scene is mounted (#6380)",
+  "tests": [
+   "tests/test_scene.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "d00cc7ad6ac3b8d8dd2bd09a01e0bb0a89cf5d52": {
+  "date": "2026-10-05",
+  "title": "Fix `ui.sub_pages` staying in the SPA for pages registered via `app.include_router()` (#6374)",
+  "tests": [
+   "tests/test_sub_pages.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "72273af66dbd9d985d3b6f55bb343aea6fbc687d": {
+  "date": "2026-10-05",
+  "title": "Fix element staying registered when constructor raises after registration (#6369)",
+  "tests": [
+   "tests/test_element.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "818aab814361f25fc00121499162c70a2cb40163": {
+  "date": "2026-10-04",
+  "title": "Report exceptions from fire-and-forget tasks to `ui.on_exception` (#6363)",
+  "tests": [
+   "tests/test_background_tasks.py",
+   "tests/test_event.py",
+   "tests/test_input.py",
+   "tests/test_lifecycle.py",
+   "tests/test_refreshable.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "9c2cc5369fea8156ec2caf05188c10bac4be4495": {
+  "date": "2026-10-04",
+  "title": "Fix duplicated tab sharing nested tab storage values with the original tab (#6364)",
+  "tests": [
+   "tests/test_storage.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "e8689eb3dde15979b7dc4ace955d7b1c50999893": {
+  "date": "2026-10-03",
+  "title": "Fix missing tab storage creation in the On Air handshake (#6332)",
+  "tests": [
+   "tests/test_storage.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "fe3cacd558722a83e71d1c4815d54688c67dde45": {
+  "date": "2026-10-03",
+  "title": "Explain JavaScript expressions in AG Grid options and log unknown row IDs (#6362)",
+  "tests": [
+   "tests/test_aggrid.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "81ef2ed120115cec4e10794627199ee32fea8a54": {
+  "date": "2026-10-02",
+  "title": "Create tab storage before invoking connect handlers (#6355)",
+  "tests": [
+   "tests/test_storage.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "28d94d59612ade1654f71017d18eebb376bcb0d1": {
+  "date": "2026-10-02",
+  "title": "Fix button.clicked() stacking a new click listener on every await (#6333)",
+  "tests": [
+   "tests/test_button.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
  }
 }

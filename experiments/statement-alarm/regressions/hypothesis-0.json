@@ -366,5 +366,561 @@
   "ran": 1,
   "probed": {},
   "repaired": []
+ },
+ "7687303be16f122da536dc02f6c383243f6b7472": {
+  "date": "2026-12-06",
+  "title": "Merge pull request #4961 from patrick-immometrica/fix-regex-bytes-negated-ignorecase",
+  "tests": [
+   "hypothesis/tests/cover/test_regex.py",
+   "hypothesis/tests/nocover/test_regex.py"
+  ],
+  "regressions": {},
+  "ran": 242,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-11-27": "failed",
+   "2026-10-19": "failed",
+   "2026-07-19": "failed"
+  },
+  "repaired": [
+   "hypothesis/tests/cover/test_regex.py::test_negated_literal_with_ignorecase_excludes_every_case_variant[[^\\u0130]-iI\\u0130\\u0131\\u03070]",
+   "hypothesis/tests/cover/test_regex.py::test_negated_literal_with_ignorecase_excludes_every_case_variant[[^\\u03c3]-\\u03a3\\u03c3\\u03c20]",
+   "hypothesis/tests/cover/test_regex.py::test_negated_literal_with_ignorecase_excludes_every_case_variant[[^a]-None]",
+   "hypothesis/tests/cover/test_regex.py::test_negated_literal_with_ignorecase_excludes_every_case_variant[[^k]-kK\\u212a0]"
+  ]
+ },
+ "bacfc9e4c701dee709dc44ebcf1d3f278a3b06ec": {
+  "date": "2026-12-06",
+  "title": "Import partial filters and Annotated metadata in ghostwritten tests",
+  "tests": [
+   "hypothesis/tests/ghostwriter/test_ghostwriter.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "8321ebc38c8de16e9379dc656c595fd776ce8aa0": {
+  "date": "2026-12-06",
+  "title": "Merge pull request #5017 from arod19/datetimes-overloads-naive-bounds",
+  "tests": [
+   "whole_repo_tests/types/test_mypy.py",
+   "whole_repo_tests/types/test_pyright.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
+ },
+ "18855eb0884d116fc7a2053aca8fa8354c069bde": {
+  "date": "2026-12-03",
+  "title": "Merge pull request #5005 from MatthewDeSouza/fix-symlinked-stdlib-location",
+  "tests": [
+   "hypothesis/tests/nocover/test_scrutineer.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {
+   "2026-11-29": "failed",
+   "2026-11-19": "failed",
+   "2026-10-16": "failed",
+   "2026-07-10": "failed"
+  },
+  "repaired": [
+   "hypothesis/tests/nocover/test_scrutineer.py::test_symlinked_stdlib_and_site_packages"
+  ]
+ },
+ "e9f41a6b397c4e200f3c24c92088b9ade06212ad": {
+  "date": "2026-11-30",
+  "title": "Merge pull request #4991 from Zac-HD/claude/amazing-galileo-16n56j",
+  "tests": [
+   "hypothesis/tests/cover/test_stateful.py"
+  ],
+  "regressions": {
+   "703ad36da7cad3b6be3e3f64344fc10b81aa24e7": {
+    "date": "2026-11-30",
+    "title": "Bump hypothesis version to 6.170.26 and update changelog",
+    "tests": [],
+    "same failure": false,
+    "message": "assert 10 < 10\n +  where 10 = MinStepsMachine({}).a\nFailing test case: <state machine>\nstate = MinStepsMachine()\nstate.init_a()\nstate.not_too_many_steps()\nstate.inc()\nstate.not_too_many_steps()\nstate.inc()\nstate.not_too_many_steps()\nstate.inc()\nstate.not_too_many_steps()\nstate.inc()\nstate.not_too_many_steps()\nstate.inc()\nstate.not_too_many_steps()\nstate.inc()\nstate.not_too_many_steps()\nstate.inc()\nstate.not_too_many_steps()\nstate.inc()\nstate.not_too_many_steps()\nstate.inc()\n[+4 more lines; full report in element text]",
+    "message at the change": ""
+   }
+  },
+  "ran": 108,
+  "probed": {
+   "2026-11-27": "passed"
+  },
+  "repaired": [
+   "hypothesis/tests/cover/test_stateful.py::test_min_steps_argument",
+   "hypothesis/tests/cover/test_stateful.py::test_settings_survive_creating_many_machine_classes"
+  ]
+ },
+ "d1ddfa39acd515451f264f771be78f1c256cf60c": {
+  "date": "2026-11-30",
+  "title": "Merge pull request #4986 from LowmistLMT/fix/lower-integers-together-shrink-towards",
+  "tests": [
+   "hypothesis/tests/conjecture/test_shrinker.py"
+  ],
+  "regressions": {},
+  "ran": 130,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-18": "failed",
+   "2026-10-15": "did not run",
+   "2026-07-08": "did not run"
+  },
+  "repaired": [
+   "hypothesis/tests/conjecture/test_shrinker.py::test_lower_integers_together"
+  ]
+ },
+ "66353c9091b4ccbbcc3c5a187b8cc2ed2a2f70ce": {
+  "date": "2026-11-29",
+  "title": "Merge pull request #4993 from jguida941/fix/shared-falsy-key",
+  "tests": [
+   "hypothesis/tests/nocover/test_sharing.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-06": "failed",
+   "2026-10-15": "failed",
+   "2026-07-07": "failed"
+  },
+  "repaired": [
+   "hypothesis/tests/nocover/test_sharing.py::test_falsy_keys_are_shared[-]",
+   "hypothesis/tests/nocover/test_sharing.py::test_falsy_keys_are_shared[0-0]",
+   "hypothesis/tests/nocover/test_sharing.py::test_falsy_keys_are_shared[0-False]",
+   "hypothesis/tests/nocover/test_sharing.py::test_falsy_keys_are_shared[False-False]",
+   "hypothesis/tests/nocover/test_sharing.py::test_falsy_keys_are_shared[key_a3-key_b3]"
+  ]
+ },
+ "4260ce9b2378768ae9de44f3be25c3a193de8515": {
+  "date": "2026-11-29",
+  "title": "Merge pull request #4989 from pganssle/abort-on-debugger-quit",
+  "tests": [
+   "hypothesis/tests/cover/test_abort_exceptions.py",
+   "hypothesis/tests/pytest/test_debugger_quit.py"
+  ],
+  "regressions": {},
+  "ran": 10,
+  "probed": {},
+  "repaired": []
+ },
+ "83a6932b70faa5ec82956dfbf8dc1ed14091c482": {
+  "date": "2026-11-27",
+  "title": "Merge pull request #4983 from P403n1x87/perf/prng-bookkeeping",
+  "tests": [
+   "hypothesis/tests/cover/test_random_module.py",
+   "hypothesis/tests/cover/test_searchstrategy.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "probed": {},
+  "repaired": []
+ },
+ "3881898bfeb70165da6e34e6a4a322b4aa5c787f": {
+  "date": "2026-11-27",
+  "title": "Merge pull request #4979 from patrick-immometrica/perf-local-constants-scan",
+  "tests": [
+   "hypothesis/tests/cover/test_constants_ast.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-10-26": "failed",
+   "2026-10-05": "failed",
+   "2026-06-21": "failed"
+  },
+  "repaired": [
+   "hypothesis/tests/cover/test_constants_ast.py::test_local_modules_ignores_test_modules[/a/file_test.py]",
+   "hypothesis/tests/cover/test_constants_ast.py::test_local_modules_ignores_test_modules[/a/test_file.py]",
+   "hypothesis/tests/cover/test_constants_ast.py::test_local_modules_ignores_test_modules[/path/to/test/module]",
+   "hypothesis/tests/cover/test_constants_ast.py::test_local_modules_ignores_test_modules[/path/to/tests/module]"
+  ]
+ },
+ "3c1448fb9a1d8b08db35335af0116411bdd924c7": {
+  "date": "2026-11-27",
+  "title": "Merge pull request #4963 from patrick-immometrica/perf-tz-transitions",
+  "tests": [
+   "hypothesis/tests/datetime/test_dateutil_timezones.py",
+   "hypothesis/tests/datetime/test_pytz_timezones.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
+ },
+ "949e17c14b0c123ee85297e9259ad1a504564aaf": {
+  "date": "2026-11-27",
+  "title": "Merge pull request #4912 from reachsridhard/fix/randoms-invalid-bounds",
+  "tests": [
+   "hypothesis/tests/cover/test_randoms.py",
+   "hypothesis/tests/numpy/test_randomness.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "df67e397a811a98f0d0530dd2d0cf182aef90b2f": {
+  "date": "2026-11-19",
+  "title": "Merge pull request #4965 from anubhavlal07/fix/scrutineer-clear-monitoring-events",
+  "tests": [
+   "hypothesis/tests/cover/test_monitoring.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "probed": {
+   "2026-11-03": "failed",
+   "2026-10-22": "failed",
+   "2026-09-23": "failed",
+   "2026-06-16": "failed"
+  },
+  "repaired": [
+   "hypothesis/tests/cover/test_monitoring.py::test_tracer_clears_monitoring_state_on_exit"
+  ]
+ },
+ "238160bd031d2470f7da24ba9415e1d0b6bdab68": {
+  "date": "2026-11-17",
+  "title": "Merge pull request #4962 from patrick-immometrica/perf-shrinker-sort-key",
+  "tests": [
+   "hypothesis/tests/conjecture/test_shrinker.py"
+  ],
+  "regressions": {},
+  "ran": 129,
+  "probed": {},
+  "repaired": []
+ },
+ "a5512a34f537a59e959d2cbff0b34351b1a568db": {
+  "date": "2026-10-28",
+  "title": "Merge pull request #4952 from jorenham/codemods/characters-kwargs",
+  "tests": [
+   "hypothesis/tests/codemods/test_codemods.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "df163ffc48577599bbfbbba9b235457a16434966": {
+  "date": "2026-10-26",
+  "title": "Merge pull request #4939 from Zac-HD/claude/bold-lovelace-1y9hgb",
+  "tests": [
+   "hypothesis/tests/conjecture/test_choice.py",
+   "hypothesis/tests/cover/test_stateful.py"
+  ],
+  "regressions": {},
+  "ran": 248,
+  "probed": {},
+  "repaired": []
+ },
+ "6359499ef994d4cf194e9c8f3733391e5f492bbd": {
+  "date": "2026-10-25",
+  "title": "Merge pull request #4941 from Zac-HD/claude/pensive-fermat-63pxrz",
+  "tests": [
+   "hypothesis/tests/cover/test_observability.py"
+  ],
+  "regressions": {},
+  "ran": 52,
+  "probed": {},
+  "repaired": []
+ },
+ "3785e8b9a225ba923ce680eddff735e574553739": {
+  "date": "2026-10-25",
+  "title": "Merge pull request #4937 from Zac-HD/claude/keen-franklin-f931by",
+  "tests": [
+   "hypothesis/tests/conjecture/test_forced.py",
+   "hypothesis/tests/conjecture/test_test_data.py",
+   "hypothesis/tests/conjecture/test_utils.py",
+   "hypothesis/tests/cover/test_sampled_from.py"
+  ],
+  "regressions": {},
+  "ran": 151,
+  "probed": {
+   "2026-10-22": "failed",
+   "2026-10-15": "failed",
+   "2026-08-15": "failed",
+   "2026-05-27": "did not run"
+  },
+  "repaired": [
+   "hypothesis/tests/conjecture/test_forced.py::test_forced_many",
+   "hypothesis/tests/conjecture/test_test_data.py::test_exception_from_draw_closes_all_spans[integers().filter(_raises)]",
+   "hypothesis/tests/conjecture/test_test_data.py::test_exception_from_draw_closes_all_spans[integers().map(_raises)]",
+   "hypothesis/tests/conjecture/test_test_data.py::test_exception_from_draw_closes_all_spans[lists(integers().map(_raises), min_size=1)]",
+   "hypothesis/tests/conjecture/test_test_data.py::test_exception_from_draw_closes_all_spans[lists(integers().map(_raises), min_size=1, unique=True)]",
+   "hypothesis/tests/conjecture/test_utils.py::test_astronomically_unlikely_draw_many",
+   "hypothesis/tests/conjecture/test_utils.py::test_break_from_many_below_min_size_is_invalid",
+   "hypothesis/tests/conjecture/test_utils.py::test_break_from_many_draws_forced_stop[False]",
+   "hypothesis/tests/conjecture/test_utils.py::test_break_from_many_draws_forced_stop[True]",
+   "hypothesis/tests/conjecture/test_utils.py::test_exception_in_many_closes_spans",
+   "hypothesis/tests/conjecture/test_utils.py::test_fixed_size_draw_many",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_cannot_be_entered_twice",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_cannot_be_iterated_after_exit",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_cannot_be_iterated_twice",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_cannot_resume_iteration_after_exit",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_detects_interleaved_iteration",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_detects_unbalanced_spans_on_exit",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_must_be_used_as_context_manager",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_reject_outside_element_is_an_error[after]",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_reject_outside_element_is_an_error[before]",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_reject_outside_element_is_an_error[twice]",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_with_max_size",
+   "hypothesis/tests/conjecture/test_utils.py::test_many_with_min_size",
+   "hypothesis/tests/conjecture/test_utils.py::test_rejected_element_span_is_discarded",
+   "hypothesis/tests/conjecture/test_utils.py::test_rejection_eventually_terminates_many",
+   "hypothesis/tests/conjecture/test_utils.py::test_rejection_eventually_terminates_many_invalid_for_min_size",
+   "hypothesis/tests/cover/test_sampled_from.py::test_unique_sampled_from_exhausted_below_min_size"
+  ]
+ },
+ "2d859e60b69f6969ee021b1f32860f249ad470b8": {
+  "date": "2026-10-23",
+  "title": "Merge pull request #4942 from moreati/issue4934",
+  "tests": [
+   "hypothesis/tests/datetime/test_dateutil_timezones.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "c134e15db3a58f5f9c169475669fa6245b0d36fd": {
+  "date": "2026-10-22",
+  "title": "Merge pull request #4936 from Zac-HD/claude/affectionate-pascal-e8sqgn",
+  "tests": [
+   "hypothesis/tests/conjecture/test_test_data.py"
+  ],
+  "regressions": {},
+  "ran": 56,
+  "probed": {
+   "2026-10-21": "failed",
+   "2026-10-15": "failed",
+   "2026-08-14": "failed",
+   "2026-05-27": "did not run"
+  },
+  "repaired": [
+   "hypothesis/tests/conjecture/test_test_data.py::test_simplest_template_unique_collections_of_collections[strategy0]",
+   "hypothesis/tests/conjecture/test_test_data.py::test_simplest_template_unique_collections_of_collections[strategy1]",
+   "hypothesis/tests/conjecture/test_test_data.py::test_simplest_template_unique_collections_of_collections[strategy2]",
+   "hypothesis/tests/conjecture/test_test_data.py::test_simplest_template_unique_collections_of_collections[strategy3]"
+  ]
+ },
+ "d01ccc3dcd81b4c400dd7fe0fb05c38e89c8706e": {
+  "date": "2026-10-22",
+  "title": "Merge pull request #4935 from Zac-HD/claude/gallant-meitner-6blj9q",
+  "tests": [
+   "hypothesis/tests/datetime/test_dateutil_timezones.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "d5af8b46eac69be1ec1aec6eb1eca2657b110018": {
+  "date": "2026-10-19",
+  "title": "Merge pull request #4913 from Liam-DeVoe/fix-integer-weights-key",
+  "tests": [
+   "hypothesis/tests/conjecture/test_choice.py",
+   "hypothesis/tests/conjecture/test_provider.py"
+  ],
+  "regressions": {},
+  "ran": 209,
+  "probed": {
+   "2026-10-15": "failed",
+   "2026-10-05": "failed",
+   "2026-08-07": "failed",
+   "2026-05-25": "failed"
+  },
+  "repaired": [
+   "hypothesis/tests/conjecture/test_choice.py::test_choice_constraints_equal_weighted_integers",
+   "hypothesis/tests/conjecture/test_provider.py::test_bytestring_draw_boolean_can_return_either_value"
+  ]
+ },
+ "ccb592eebb527799507b62d75734770587515bb2": {
+  "date": "2026-10-19",
+  "title": "Merge pull request #4915 from jorenham/typing/_settings/coverage",
+  "tests": [
+   "hypothesis/tests/cover/test_regressions.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {},
+  "repaired": []
+ },
+ "2e26f0b46086bed166a665b756f5a52fb01777c7": {
+  "date": "2026-10-19",
+  "title": "Merge pull request #4914 from Liam-DeVoe/fix-shrinker-invalid-sort-key",
+  "tests": [
+   "hypothesis/tests/conjecture/test_shrinker.py",
+   "hypothesis/tests/cover/test_one_of.py",
+   "hypothesis/tests/cover/test_regressions.py"
+  ],
+  "regressions": {},
+  "ran": 154,
+  "probed": {
+   "2026-10-15": "failed",
+   "2026-09-27": "failed",
+   "2026-08-04": "failed",
+   "2026-05-23": "did not run"
+  },
+  "repaired": [
+   "hypothesis/tests/conjecture/test_shrinker.py::test_discards_string_outside_its_intervals",
+   "hypothesis/tests/cover/test_one_of.py::test_shrinks_across_branches_with_different_alphabets"
+  ]
+ },
+ "ba6c3e39cf741c226412194acc21ab719a35f6e7": {
+  "date": "2026-10-15",
+  "title": "Merge pull request #4834 from Zac-HD/claude/hypothesis-4458-prototypes-nqza1f",
+  "tests": [
+   "hypothesis/tests/conjecture/test_mutations.py",
+   "hypothesis/tests/conjecture/test_test_data.py"
+  ],
+  "regressions": {},
+  "ran": 55,
+  "probed": {
+   "2026-10-14": "failed",
+   "2026-09-23": "failed",
+   "2026-08-01": "did not run",
+   "2026-05-19": "did not run"
+  },
+  "repaired": [
+   "hypothesis/tests/conjecture/test_mutations.py::test_mutations_avoid_duplicating_within_unique_collections",
+   "hypothesis/tests/conjecture/test_test_data.py::test_simplest_template_enumerates_unique_collection_elements",
+   "hypothesis/tests/conjecture/test_test_data.py::test_simplest_template_unique_collections_are_canonical"
+  ]
+ },
+ "1ad039f4ead3a91721bb8adde8da6c46979d549c": {
+  "date": "2026-10-15",
+  "title": "Merge pull request #4871 from Zac-HD/claude/hypothesis-conformance-tests-c6877l",
+  "tests": [
+   "hypothesis/tests/conjecture/test_provider.py",
+   "hypothesis/tests/cover/test_stateful.py",
+   "hypothesis/tests/crosshair/test_conformance.py",
+   "hypothesis/tests/nocover/test_provider_conformance.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "c3705d257fdde89324cdaca53390011cc116324a": {
+  "date": "2026-10-15",
+  "title": "Merge pull request #4898 from Arjun-Aravind/fix/unresolved-lazy-annotations",
+  "tests": [
+   "hypothesis/tests/cover/test_annotations.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {},
+  "repaired": []
+ },
+ "37c64201b5b708828bda91b0a5ec418efadcaf2f": {
+  "date": "2026-10-14",
+  "title": "Merge pull request #4903 from MarcoGorelli/random-seed-signature",
+  "tests": [
+   "hypothesis/tests/cover/test_randoms.py"
+  ],
+  "regressions": {},
+  "ran": 63,
+  "probed": {
+   "2026-10-05": "failed",
+   "2026-08-30": "failed",
+   "2026-07-28": "failed",
+   "2026-05-11": "did not run"
+  },
+  "repaired": [
+   "hypothesis/tests/cover/test_randoms.py::test_seed_accepts_same_arguments_as_random_seed[False]",
+   "hypothesis/tests/cover/test_randoms.py::test_seed_accepts_same_arguments_as_random_seed[True]"
+  ]
+ },
+ "29a1dc0da1c339de3908e4df335ed057abd23e50": {
+  "date": "2026-10-14",
+  "title": "Merge pull request #4883 from deepak7lal/fix/ghostwriter-no-arguments",
+  "tests": [
+   "hypothesis/tests/ghostwriter/test_ghostwriter.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "e8d38bef08ad1dbd0f8d06ddc502654d182d4841": {
+  "date": "2026-10-13",
+  "title": "Merge pull request #4892 from MarcoGorelli/data-strategy-keyword-args",
+  "tests": [
+   "hypothesis/tests/cover/test_arbitrary_data.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "probed": {
+   "2026-09-28": "failed",
+   "2026-08-29": "failed",
+   "2026-07-27": "failed",
+   "2026-04-27": "did not run"
+  },
+  "repaired": [
+   "hypothesis/tests/cover/test_arbitrary_data.py::test_errors_when_normal_strategy_functions_are_used_with_keyword[flatmap-expand]",
+   "hypothesis/tests/cover/test_arbitrary_data.py::test_errors_when_normal_strategy_functions_are_used_with_keyword[map-pack]"
+  ]
+ },
+ "1484f6dd4c0a220f68e2698afed29e2a16a3f654": {
+  "date": "2026-10-09",
+  "title": "Merge pull request #4896 from Liam-DeVoe/drop-python-3.10",
+  "tests": [
+   "hypothesis/tests/conjecture/test_engine.py",
+   "hypothesis/tests/conjecture/test_provider.py",
+   "hypothesis/tests/cover/test_compat.py",
+   "hypothesis/tests/cover/test_control.py",
+   "hypothesis/tests/cover/test_escalation.py",
+   "hypothesis/tests/cover/test_exceptiongroup.py",
+   "hypothesis/tests/cover/test_explicit_examples.py",
+   "hypothesis/tests/cover/test_flakiness.py",
+   "hypothesis/tests/cover/test_lambda_formatting.py",
+   "hypothesis/tests/cover/test_lookup.py",
+   "hypothesis/tests/cover/test_randoms.py",
+   "hypothesis/tests/cover/test_reflection.py",
+   "hypothesis/tests/cover/test_replay_logic.py",
+   "hypothesis/tests/cover/test_slippage.py",
+   "hypothesis/tests/ghostwriter/test_expected_output.py",
+   "hypothesis/tests/ghostwriter/test_ghostwriter.py",
+   "hypothesis/tests/ghostwriter/test_ghostwriter_cli.py",
+   "hypothesis/tests/nocover/test_conjecture_utils.py",
+   "hypothesis/tests/nocover/test_exceptiongroup.py",
+   "hypothesis/tests/nocover/test_interesting_origin.py",
+   "hypothesis/tests/nocover/test_regex.py",
+   "hypothesis/tests/nocover/test_sampled_from.py",
+   "hypothesis/tests/nocover/test_type_lookup.py",
+   "hypothesis/tests/numpy/test_from_type.py",
+   "hypothesis/tests/scipy/test_statistics.py",
+   "hypothesis/tests/test_annotated_types.py",
+   "hypothesis/tests/typing_extensions/test_backported_types.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "probed": {},
+  "repaired": []
+ },
+ "c1c9957de83aad3facea6610b0bccecf141632f6": {
+  "date": "2026-10-05",
+  "title": "Merge pull request #4894 from MarcoGorelli/django-from-field-return-type",
+  "tests": [
+   "whole_repo_tests/types/test_pyright.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "de4ec1c1bae27e5f1364b32b21295274c12b3e6f": {
+  "date": "2026-10-04",
+  "title": "Merge pull request #4887 from HypothesisWorks/create-pull-request/patch",
+  "tests": [
+   "hypothesis/tests/cover/test_monitoring.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
  }
 }

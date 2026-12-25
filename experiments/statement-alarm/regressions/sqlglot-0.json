@@ -206,5 +206,262 @@
   "repaired": [
    "tests/dialects/test_exasol.py::TestExasol::test_exasol"
   ]
+ },
+ "ce94174c11717ad3022115ea63f642ffa3bb5f15": {
+  "date": "2026-12-08",
+  "title": "fix(parser): report recursion limit failures as parse errors (#9548)",
+  "tests": [
+   "tests/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 84,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-04": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-11-02": "failed",
+   "2026-08-10": "failed"
+  },
+  "repaired": [
+   "tests/test_parser.py::TestParser::test_parser_recursion_error"
+  ]
+ },
+ "c37480614b2f4d4586419dac6a478f823ab45a95": {
+  "date": "2026-12-07",
+  "title": "fix(clickhouse): infer integer literal types by value for ClickHouse (#9425)",
+  "tests": [
+   "tests/dialects/test_clickhouse.py",
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 235,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-04": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-10-31": "failed",
+   "2026-08-10": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_signed_literals",
+   "tests/test_optimizer.py::TestOptimizer::test_clickhouse_order_by_positive_ordinal"
+  ]
+ },
+ "ced0244a5f3f733ad18f286d854226b90b6a71fe": {
+  "date": "2026-12-07",
+  "title": "fix(mysql): report unsupported percentile functions [CODEX] (#9524)",
+  "tests": [
+   "tests/dialects/test_dialect.py",
+   "tests/dialects/test_duckdb.py",
+   "tests/dialects/test_singlestore.py"
+  ],
+  "regressions": {},
+  "ran": 230,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-10-30": "failed",
+   "2026-08-10": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_median",
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_duckdb",
+   "tests/dialects/test_singlestore.py::TestSingleStore::test_percentile_null_ordering"
+  ]
+ },
+ "c5d3be05c6f7ecf6d5fc0af21cb0f3e7dc6f26ed": {
+  "date": "2026-12-07",
+  "title": "fix(postgres): parse underscores in decimal numeric literals",
+  "tests": [
+   "tests/dialects/test_dialect.py",
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 174,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-10-30": "failed",
+   "2026-08-10": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_underscore_scientific_notation",
+   "tests/dialects/test_postgres.py::TestPostgres::test_numeric_separators"
+  ]
+ },
+ "641948b6f9641a7fc7feec16744e5145b674ddc0": {
+  "date": "2026-12-07",
+  "title": "fix(snowflake): parse SHOW INDEXES statements",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 119,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-10-29": "failed",
+   "2026-08-09": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_show_indexes"
+  ]
+ },
+ "3bf93e9181229d8ae6e741fc017c7c52582ddb2f": {
+  "date": "2026-12-04",
+  "title": "fix(doris): generate CURRENT_CATALOG with parentheses",
+  "tests": [
+   "tests/dialects/test_doris.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-19": "failed",
+   "2026-10-29": "failed",
+   "2026-08-07": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_doris.py::TestDoris::test_identity"
+  ]
+ },
+ "647920df8d0d0529a05e8b0d308c89bca743a9f7": {
+  "date": "2026-12-04",
+  "title": "fix(bigquery): give a FROM-less SELECT a single-row source (#9501)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/dialects/test_duckdb.py",
+   "tests/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 250,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-11-30": "failed",
+   "2026-11-19": "failed",
+   "2026-10-29": "failed",
+   "2026-08-07": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_array_agg",
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_bigquery",
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_select_without_from",
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_duckdb",
+   "tests/test_parser.py::TestParser::test_window_clause_without_from"
+  ]
+ },
+ "8acc3190d5f1e6c23d36ecb44a88124bdd6320cf": {
+  "date": "2026-12-04",
+  "title": "fix(bigquery): keep DIV operands grouped when transpiling (#9483)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/test_generator.py"
+  ],
+  "regressions": {},
+  "ran": 88,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-12-02": "failed",
+   "2026-11-30": "failed",
+   "2026-11-18": "failed",
+   "2026-10-28": "failed",
+   "2026-08-06": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_integer_division"
+  ]
+ },
+ "dd9fd6c76ef1536c413656d2fc6c70eee71bbbc5": {
+  "date": "2026-12-03",
+  "title": "feat(trino): support named EXECUTE statements (#9492)",
+  "tests": [
+   "tests/dialects/test_trino.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-12-02": "failed",
+   "2026-11-27": "failed",
+   "2026-11-18": "failed",
+   "2026-10-27": "failed",
+   "2026-08-06": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_trino.py::TestTrino::test_execute",
+   "tests/dialects/test_trino.py::TestTrino::test_execute_comments",
+   "tests/dialects/test_trino.py::TestTrino::test_execute_return_status"
+  ]
+ },
+ "71afc41366bbd5796b0bc0efe32f8bbfaf73604f": {
+  "date": "2026-12-03",
+  "title": "fix(optimizer): preserve time when folding date intervals (#9485)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 181,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-12-01": "failed",
+   "2026-11-26": "failed",
+   "2026-11-17": "failed",
+   "2026-10-27": "failed",
+   "2026-08-06": "failed"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_simplify_date_interval_without_types"
+  ]
+ },
+ "9e0aaf15465cf58a0881e28ee0deeaf8a711b257": {
+  "date": "2026-12-03",
+  "title": "fix(clickhouse): preserve dateDiff boundary counts",
+  "tests": [
+   "tests/dialects/test_clickhouse.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-12-01": "failed",
+   "2026-11-26": "failed",
+   "2026-11-17": "failed",
+   "2026-10-26": "failed",
+   "2026-08-06": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_clickhouse",
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_date_diff_units"
+  ]
+ },
+ "c87f34221f5732b482e32b02ad92c8b77fba7179": {
+  "date": "2026-12-03",
+  "title": "fix(clickhouse): preserve DAY_OF_WEEK alias arguments",
+  "tests": [
+   "tests/dialects/test_clickhouse.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-12-01": "failed",
+   "2026-11-26": "failed",
+   "2026-11-17": "failed",
+   "2026-10-26": "failed",
+   "2026-08-06": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_clickhouse.py::TestClickhouse::test_clickhouse"
+  ]
  }
 }

@@ -553,5 +553,28 @@
    "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_prominent_group_single_node[DiGraph]",
    "networkx/algorithms/centrality/tests/test_group.py::TestProminentGroup::test_small_graph_and_group"
   ]
+ },
+ "971eee9bd4e075811bc82069936bcddbd97d1330": {
+  "date": "2026-10-21",
+  "title": "Ignoring self loops in chordal graphs -  8471 (#8913)",
+  "tests": [
+   "networkx/algorithms/tests/test_chordal.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-09-24": "failed",
+   "2026-09-09": "failed",
+   "2026-08-06": "failed",
+   "2026-02-21": "failed"
+  },
+  "repaired": [
+   "networkx/algorithms/tests/test_chordal.py::TestMCS::test_chordal_find_cliques",
+   "networkx/algorithms/tests/test_chordal.py::test_chordal_graph_clique_ignores_selfloops[1]",
+   "networkx/algorithms/tests/test_chordal.py::test_chordal_graph_clique_ignores_selfloops[2]",
+   "networkx/algorithms/tests/test_chordal.py::test_chordal_graph_clique_ignores_selfloops[3]",
+   "networkx/algorithms/tests/test_chordal.py::test_chordal_graph_clique_ignores_selfloops[4]",
+   "networkx/algorithms/tests/test_chordal.py::test_chordal_graph_clique_ignores_selfloops[5]"
+  ]
  }
 }

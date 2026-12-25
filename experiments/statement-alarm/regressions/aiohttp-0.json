@@ -301,5 +301,288 @@
    "tests/test_web_urldispatcher.py::test_add_query",
    "tests/test_web_urldispatcher.py::test_view_query_method"
   ]
+ },
+ "b8294bb9e9c20e2ea18007a33f73bb2a36552e39": {
+  "date": "2026-12-14",
+  "title": "Fix socket read timers after decompression resumes (#14015)",
+  "tests": [
+   "tests/test_client_functional.py",
+   "tests/test_client_proto.py"
+  ],
+  "regressions": {},
+  "ran": 384,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-02": "failed",
+   "2026-11-16": "failed",
+   "2026-10-06": "did not run",
+   "2026-07-14": "did not run"
+  },
+  "repaired": [
+   "tests/test_client_functional.py::test_gzip_repause_and_eof_keep_timer_stopped"
+  ]
+ },
+ "029a243ae376228de96dd1d1c97dc1924050321a": {
+  "date": "2026-12-13",
+  "title": "Consume the boundary after a multipart `_charset_` part (#13640)",
+  "tests": [
+   "tests/test_multipart.py"
+  ],
+  "regressions": {},
+  "ran": 192,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-01": "failed",
+   "2026-11-16": "did not run",
+   "2026-10-06": "did not run",
+   "2026-07-14": "did not run"
+  },
+  "repaired": [
+   "tests/test_multipart.py::TestMultipartReader::test_read_form_default_encoding",
+   "tests/test_multipart.py::TestMultipartReader::test_read_form_default_encoding_as_last_part",
+   "tests/test_multipart.py::TestMultipartReader::test_read_form_default_encoding_boundary_without_colon"
+  ]
+ },
+ "aee2bae4b3da76200094e7c20fe2548ddadbcfe8": {
+  "date": "2026-12-13",
+  "title": "Raise HTTPBadRequest for a malformed request body (#14699)",
+  "tests": [
+   "tests/test_web_functional.py",
+   "tests/test_web_request.py"
+  ],
+  "regressions": {},
+  "ran": 333,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-01": "failed",
+   "2026-11-16": "failed",
+   "2026-10-06": "did not run",
+   "2026-07-13": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_functional.py::test_malformed_body_error_middleware",
+   "tests/test_web_request.py::test_multipart_formdata_header_too_long",
+   "tests/test_web_request.py::test_multipart_formdata_headers_too_many"
+  ]
+ },
+ "073db0e0ea96d61f2843a73e5cc763c432d8fbe5": {
+  "date": "2026-12-12",
+  "title": "Close the connection instead of sending a second response (#14701)",
+  "tests": [
+   "tests/test_web_server.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-01": "failed",
+   "2026-11-13": "failed",
+   "2026-10-06": "did not run",
+   "2026-07-13": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_server.py::test_raw_server_other_response_after_started_response[False]",
+   "tests/test_web_server.py::test_raw_server_other_response_after_started_response[True]"
+  ]
+ },
+ "3af239d35f050b5a778146c118c267af77c07e79": {
+  "date": "2026-12-12",
+  "title": "Don't log a malformed request body as an unhandled exception while draining it (#14671)",
+  "tests": [
+   "tests/test_web_functional.py",
+   "tests/test_web_server.py"
+  ],
+  "regressions": {},
+  "ran": 202,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-01": "failed",
+   "2026-11-13": "failed",
+   "2026-10-05": "did not run",
+   "2026-07-13": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_functional.py::test_bad_request_payload"
+  ]
+ },
+ "0bce59f22dd3691c0948ddeda372f19054977ab4": {
+  "date": "2026-12-12",
+  "title": "Fix the Python parser giving a waiting reader a bare TransferEncodingError (#14670)",
+  "tests": [
+   "tests/test_http_parser.py"
+  ],
+  "regressions": {},
+  "ran": 940,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-01": "failed",
+   "2026-11-11": "did not run",
+   "2026-10-05": "did not run",
+   "2026-07-13": "did not run"
+  },
+  "repaired": [
+   "tests/test_http_parser.py::test_chunked_error_reaches_waiting_reader_py"
+  ]
+ },
+ "719cbefb370bcee89449d55680969edf23a10931": {
+  "date": "2026-12-09",
+  "title": "Reject a multipart preamble longer than max_field_size (#14635)",
+  "tests": [
+   "tests/test_multipart.py"
+  ],
+  "regressions": {},
+  "ran": 190,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-11-30": "failed",
+   "2026-11-11": "did not run",
+   "2026-10-05": "did not run",
+   "2026-07-12": "did not run"
+  },
+  "repaired": [
+   "tests/test_multipart.py::TestMultipartReader::test_reading_prelude_too_long"
+  ]
+ },
+ "f04d973d32813e146170ba8fa5bd8f596a99513d": {
+  "date": "2026-12-09",
+  "title": "Fix multipart _charset_ field failing on long boundaries and split values (#14634)",
+  "tests": [
+   "tests/test_multipart.py"
+  ],
+  "regressions": {},
+  "ran": 189,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-11-30": "failed",
+   "2026-11-10": "did not run",
+   "2026-10-05": "did not run",
+   "2026-07-09": "did not run"
+  },
+  "repaired": [
+   "tests/test_multipart.py::TestMultipartReader::test_read_form_default_encoding_long_boundary",
+   "tests/test_multipart.py::TestMultipartReader::test_read_form_default_encoding_split_across_reads",
+   "tests/test_multipart.py::TestMultipartReader::test_read_form_invalid_default_encoding_not_read_in_full"
+  ]
+ },
+ "5043937086a811a81ab3ddecbad96d3326b96e94": {
+  "date": "2026-12-09",
+  "title": "Fix BodyPartReader.readline() never reaching EOF on a truncated body (#14636)",
+  "tests": [
+   "tests/test_multipart.py"
+  ],
+  "regressions": {},
+  "ran": 186,
+  "probed": {
+   "2026-12-06": "failed",
+   "2026-11-30": "failed",
+   "2026-11-10": "did not run",
+   "2026-10-05": "did not run",
+   "2026-07-09": "did not run"
+  },
+  "repaired": [
+   "tests/test_multipart.py::TestPartReader::test_readline_without_boundary[after-last-line]",
+   "tests/test_multipart.py::TestPartReader::test_readline_without_boundary[empty-stream]"
+  ]
+ },
+ "99b9c4508a7bdf3faee7effb9505191b111a641c": {
+  "date": "2026-12-08",
+  "title": "Fix header lost after a nested multipart with no epilogue (#14630)",
+  "tests": [
+   "tests/test_multipart.py"
+  ],
+  "regressions": {},
+  "ran": 184,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-11-29": "failed",
+   "2026-11-10": "did not run",
+   "2026-10-05": "did not run",
+   "2026-07-09": "did not run"
+  },
+  "repaired": [
+   "tests/test_multipart.py::TestMultipartReader::test_read_part_after_nested_multipart[no-epilogue]",
+   "tests/test_multipart.py::TestMultipartReader::test_read_part_after_nested_multipart_header_too_long"
+  ]
+ },
+ "9129a460986afbe541518a23b724a19770c07e59": {
+  "date": "2026-12-08",
+  "title": "Fix RequestHandler.start() calling cleared request factory after connection_lost() (#14013)",
+  "tests": [
+   "tests/test_web_protocol.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-11-29": "failed",
+   "2026-11-09": "failed",
+   "2026-10-05": "did not run",
+   "2026-07-08": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_protocol.py::test_start_ignores_message_queued_before_connection_lost"
+  ]
+ },
+ "2f710a994ca0db3252546f8a982abce65e0db89a": {
+  "date": "2026-12-07",
+  "title": "Fix compressed multipart part corruption after a cancelled write (#14594)",
+  "tests": [
+   "tests/test_multipart.py"
+  ],
+  "regressions": {},
+  "ran": 181,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-27": "failed",
+   "2026-11-09": "did not run",
+   "2026-10-02": "did not run",
+   "2026-07-08": "did not run"
+  },
+  "repaired": [
+   "tests/test_multipart.py::test_writer_compressed_part_write_cancelled[False]",
+   "tests/test_multipart.py::test_writer_compressed_part_write_cancelled[True]"
+  ]
+ },
+ "bf68d01ef7e9e6f1e5cb1a107811fa8649707987": {
+  "date": "2026-12-04",
+  "title": "Fix Python parser ignoring close followed by whitespace (#14590)",
+  "tests": [
+   "tests/test_http_parser.py"
+  ],
+  "regressions": {},
+  "ran": 939,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-26": "did not run",
+   "2026-11-07": "did not run",
+   "2026-10-02": "did not run",
+   "2026-07-07": "did not run"
+  },
+  "repaired": [
+   "tests/test_http_parser.py::test_conn_close_followed_by_whitespace[py-parser]"
+  ]
+ },
+ "b5acd4372b2e38edfcf8e8a83d2f0724c2740a70": {
+  "date": "2026-12-02",
+  "title": "Reset writer before preparing a response (#14566)",
+  "tests": [
+   "tests/test_web_server.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-26": "failed",
+   "2026-11-07": "failed",
+   "2026-10-02": "did not run",
+   "2026-07-07": "did not run"
+  },
+  "repaired": [
+   "tests/test_web_server.py::test_other_response_after_abandoned_response[chunked]",
+   "tests/test_web_server.py::test_other_response_after_abandoned_response[compressed]",
+   "tests/test_web_server.py::test_other_response_after_abandoned_response[length]",
+   "tests/test_web_server.py::test_raw_server_error_page_after_abandoned_response[False]",
+   "tests/test_web_server.py::test_raw_server_error_page_after_abandoned_response[True]"
+  ]
  }
 }

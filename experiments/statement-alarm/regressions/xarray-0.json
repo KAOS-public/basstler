@@ -90,5 +90,280 @@
   "ran": 1135,
   "probed": {},
   "repaired": []
+ },
+ "09e9906a2bd2d475a0bb6084951b449d886c8d6c": {
+  "date": "2026-12-20",
+  "title": "Fix closing memory-mapped scipy files opened in another thread without the GIL (#12124)",
+  "tests": [
+   "xarray/tests/backends/test_api.py",
+   "xarray/tests/backends/test_scipy.py"
+  ],
+  "regressions": {},
+  "ran": 696,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-16": "failed",
+   "2026-12-03": "failed",
+   "2026-10-17": "failed",
+   "2026-02-04": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/backends/test_scipy.py::test_scipy_close_while_buffer_is_freed"
+  ]
+ },
+ "5c4b2949d5213afecb57cf6aa3d2363e387aa973": {
+  "date": "2026-12-19",
+  "title": "Unlink memory-mapped scipy netCDF file before overwriting in mode='w' (#12107)",
+  "tests": [
+   "xarray/tests/backends/test_scipy.py"
+  ],
+  "regressions": {},
+  "ran": 284,
+  "probed": {},
+  "repaired": []
+ },
+ "1d95033e61a0bd62793e28aca85ffee7b0b66988": {
+  "date": "2026-12-19",
+  "title": "Support outer and vectorized indexing in ArrayApiIndexingAdapter (#11991)",
+  "tests": [
+   "xarray/tests/test_array_api.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "29ddbe86ca5f2931f4b460d65de6405b48e7a3c2": {
+  "date": "2026-12-19",
+  "title": "Remove support for positional arguments to the plot methods (#12110)",
+  "tests": [
+   "xarray/tests/test_plot.py"
+  ],
+  "regressions": {},
+  "ran": 623,
+  "probed": {},
+  "repaired": []
+ },
+ "70a5254c19176f45607b0ecf40bc2718d9101dd2": {
+  "date": "2026-12-19",
+  "title": "Fix idxmin/idxmax for coordinates backed by pandas extension arrays (#12106)",
+  "tests": [
+   "xarray/tests/test_dataarray.py"
+  ],
+  "regressions": {},
+  "ran": 740,
+  "probed": {},
+  "repaired": []
+ },
+ "213e4bbb9043d5e4a21b6630c25aa3f9b39329a9": {
+  "date": "2026-12-19",
+  "title": "Pass a fixed rng to scipy's BarycentricInterpolator (#12114)",
+  "tests": [
+   "xarray/tests/test_missing.py"
+  ],
+  "regressions": {},
+  "ran": 122,
+  "probed": {},
+  "repaired": []
+ },
+ "9033daed55ebf021fa7828a95dfecd39260db89c": {
+  "date": "2026-12-18",
+  "title": "Allow subclasses to preserve their types during all binary ops and ufuncs (#11985)",
+  "tests": [
+   "xarray/tests/test_subclassing.py",
+   "xarray/tests/test_variable.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "c5215b8e2fc69c130b94a98560cc82bc388940c4": {
+  "date": "2026-12-18",
+  "title": "Fix drop_sel with duplicated labels and partial datetime strings (#12057)",
+  "tests": [
+   "xarray/tests/test_dataset.py"
+  ],
+  "regressions": {},
+  "ran": 648,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-13": "failed",
+   "2026-11-25": "did not run",
+   "2026-10-16": "failed",
+   "2026-02-02": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_dataset.py::TestDataset::test_drop_sel_duplicate_labels[2-expected0]",
+   "xarray/tests/test_dataset.py::TestDataset::test_drop_sel_duplicate_labels[labels1-expected1]",
+   "xarray/tests/test_dataset.py::TestDataset::test_drop_sel_duplicate_labels[labels2-expected2]",
+   "xarray/tests/test_dataset.py::TestDataset::test_drop_sel_duplicate_labels_errors",
+   "xarray/tests/test_dataset.py::TestDataset::test_drop_sel_multiindex",
+   "xarray/tests/test_dataset.py::TestDataset::test_drop_sel_partial_datetime_string[False]",
+   "xarray/tests/test_dataset.py::TestDataset::test_drop_sel_partial_datetime_string[True]"
+  ]
+ },
+ "ff18cfaab6b2e223be2ca8ec4c5549b0f46e5461": {
+  "date": "2026-12-17",
+  "title": "Remove the deprecated output_grid argument of the pydap backend (#12033)",
+  "tests": [
+   "xarray/tests/backends/test_pydap.py"
+  ],
+  "regressions": {},
+  "ran": 9,
+  "probed": {},
+  "repaired": []
+ },
+ "6e744ed3d3e2d9ac90a381b0dc9bd4f552e10030": {
+  "date": "2026-12-17",
+  "title": "BUG: Reject datetime64 data variables in curvefit (#12067)",
+  "tests": [
+   "xarray/tests/test_dataarray.py"
+  ],
+  "regressions": {},
+  "ran": 732,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-13": "failed",
+   "2026-11-25": "failed",
+   "2026-10-15": "failed",
+   "2026-01-29": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_dataarray.py::TestDataArray::test_curvefit_datetime_data"
+  ]
+ },
+ "20702d9882818664e252a5194901feef99c84b3d": {
+  "date": "2026-12-17",
+  "title": "Keep indexes of unaffected non-dimension coordinates in swap_dims (#11894)",
+  "tests": [
+   "xarray/tests/test_dataset.py"
+  ],
+  "regressions": {},
+  "ran": 641,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-13": "failed",
+   "2026-11-25": "failed",
+   "2026-10-15": "failed",
+   "2026-01-28": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_dataset.py::TestDataset::test_swap_dims_after_rename_vars",
+   "xarray/tests/test_dataset.py::TestDataset::test_swap_dims_keeps_unrelated_multiindex",
+   "xarray/tests/test_dataset.py::TestDataset::test_swap_dims_to_indexed_coordinate"
+  ]
+ },
+ "634aca515016c2f25466ac4f3463218fdf71fc5c": {
+  "date": "2026-12-17",
+  "title": "fix(backends): allow format='NETCDF4_CLASSIC' to default to h5netcdf (#12097)",
+  "tests": [
+   "xarray/tests/backends/test_api.py",
+   "xarray/tests/backends/test_h5netcdf.py"
+  ],
+  "regressions": {},
+  "ran": 917,
+  "probed": {},
+  "repaired": []
+ },
+ "242e1acd7d8693f4dfbb4d0eadc040118d89c664": {
+  "date": "2026-12-16",
+  "title": "Fix exact alignment for RangeIndex steps (#12048)",
+  "tests": [
+   "xarray/tests/test_range_index.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-12": "failed",
+   "2026-11-22": "failed",
+   "2026-10-15": "failed",
+   "2026-01-28": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_range_index.py::test_range_index_align_different_steps",
+   "xarray/tests/test_range_index.py::test_range_index_equals_different_steps[1.0-0.1-1.0-0.1000009]",
+   "xarray/tests/test_range_index.py::test_range_index_equals_different_steps[1e-08-1e-09-2e-08-2e-09]",
+   "xarray/tests/test_range_index.py::test_range_index_equals_exact",
+   "xarray/tests/test_range_index.py::test_range_index_equals_large_offset_different_start"
+  ]
+ },
+ "fdc3dcadd8a98619b939aaa40967e0c8ffdb454d": {
+  "date": "2026-12-16",
+  "title": "Center datetime coordinates before converting them to float in interpolate_na (#11958)",
+  "tests": [
+   "xarray/tests/test_missing.py"
+  ],
+  "regressions": {},
+  "ran": 121,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-12": "failed",
+   "2026-11-20": "failed",
+   "2026-10-14": "failed",
+   "2026-01-28": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_missing.py::test_interpolate_na_datetime_precision"
+  ]
+ },
+ "66677a07a8222294d30ac7f1e2dbcbe4fb365f00": {
+  "date": "2026-12-16",
+  "title": "Preserve multi-coordinate indexes when indexing with DataArrays (#12006)",
+  "tests": [
+   "xarray/tests/test_dataset.py"
+  ],
+  "regressions": {},
+  "ran": 638,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-12": "failed",
+   "2026-11-20": "failed",
+   "2026-10-14": "failed",
+   "2026-01-28": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_dataset.py::TestDataset::test_isel_dataarray_multiindex_conflict"
+  ]
+ },
+ "17c6181f447153c1a1702e59cd651020f514f628": {
+  "date": "2026-12-16",
+  "title": "Keep the coordinate dtype when scalar-indexing NaT (#12004)",
+  "tests": [
+   "xarray/tests/test_indexing.py"
+  ],
+  "regressions": {},
+  "ran": 191,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-12": "failed",
+   "2026-11-19": "failed",
+   "2026-10-14": "failed",
+   "2026-01-28": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_indexing.py::test_pandas_indexing_adapter_nat_scalar_preserves_dtype[datetime64[us]]",
+   "xarray/tests/test_indexing.py::test_pandas_indexing_adapter_nat_scalar_preserves_dtype[timedelta64[us]]"
+  ]
+ },
+ "4eba519b9ad82d63d96c2da5e6108ae76dfc9c7d": {
+  "date": "2026-12-16",
+  "title": "BUG: integrate and cumulative_integrate overflow for small integer and bool data (#12036)",
+  "tests": [
+   "xarray/tests/test_dataset.py"
+  ],
+  "regressions": {},
+  "ran": 637,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-10": "failed",
+   "2026-11-18": "failed",
+   "2026-10-14": "failed",
+   "2026-01-27": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_dataset.py::test_integrate_small_int_and_bool"
+  ]
  }
 }

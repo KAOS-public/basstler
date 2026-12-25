@@ -239,5 +239,213 @@
    "tests/_cli/test_file_path.py::test_github_issue_preserves_fences_in_markdown_cell[```]",
    "tests/_cli/test_file_path.py::test_github_issue_preserves_fences_in_markdown_cell[````]"
   ]
+ },
+ "d77f127b55e4bdffab6a3b16eefc26bcef68b4b7": {
+  "date": "2026-12-21",
+  "title": "fix: preserve raw cells and fenced code whitespace on Jupyter import (#12511)",
+  "tests": [
+   "tests/_convert/ipynb/test_ipynb_to_ir.py",
+   "tests/_convert/ipynb/test_strip_paragraph_tags.py"
+  ],
+  "regressions": {},
+  "ran": 113,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-16": "failed",
+   "2026-12-07": "failed",
+   "2026-11-26": "failed",
+   "2026-11-05": "failed",
+   "2026-09-01": "did not run"
+  },
+  "repaired": [
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_raw_cell_encoding_is_plain_text[base64]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_raw_cell_encoding_is_plain_text[latin-1]",
+   "tests/_convert/ipynb/test_ipynb_to_ir.py::test_raw_cells_preserved_as_comments",
+   "tests/_convert/ipynb/test_strip_paragraph_tags.py::TestStripParagraphTags::test_blank_lines_preserved_only_inside_fences"
+  ]
+ },
+ "2243c8ba7be9e00465a4382eb02ea294492cb946": {
+  "date": "2026-12-21",
+  "title": "fix(sql): convert DuckDB results with duplicate column names to polars (#12446)",
+  "tests": [
+   "tests/_sql/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "probed": {},
+  "repaired": []
+ },
+ "7e6cddb4a69dba94caf2314f3023fb42271213e1": {
+  "date": "2026-12-18",
+  "title": "fix: preserve separator characters when saving notebooks (#12384)",
+  "tests": [
+   "tests/_ast/test_codegen.py"
+  ],
+  "regressions": {},
+  "ran": 157,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-15": "failed",
+   "2026-12-04": "failed",
+   "2026-11-25": "did not run",
+   "2026-11-05": "did not run",
+   "2026-08-31": "did not run"
+  },
+  "repaired": [
+   "tests/_ast/test_codegen.py::test_comment_only_setup_with_line_separator",
+   "tests/_ast/test_codegen.py::test_save_preserves_separators_in_cell_source[\\u2028]",
+   "tests/_ast/test_codegen.py::test_save_preserves_separators_in_cell_source[\\u2029]",
+   "tests/_ast/test_codegen.py::test_save_preserves_separators_in_cell_source[\\x0b]",
+   "tests/_ast/test_codegen.py::test_save_preserves_separators_in_cell_source[\\x0c]",
+   "tests/_ast/test_codegen.py::test_save_preserves_separators_in_cell_source[\\x1c]",
+   "tests/_ast/test_codegen.py::test_save_preserves_separators_in_cell_source[\\x1d]",
+   "tests/_ast/test_codegen.py::test_save_preserves_separators_in_cell_source[\\x1e]",
+   "tests/_ast/test_codegen.py::test_save_preserves_separators_in_cell_source[\\x85]"
+  ]
+ },
+ "a2b42ad94f72114282b36ba90d19025db325bd33": {
+  "date": "2026-12-17",
+  "title": "fix(ci): resolve Ruff import diagnostics (#12435)",
+  "tests": [
+   "tests/_sql/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "probed": {},
+  "repaired": []
+ },
+ "3fd8c481563bebf2ad01331b7d8cdacfbd07e014": {
+  "date": "2026-12-16",
+  "title": "fix: visitor handling for generics (#12426)",
+  "tests": [
+   "tests/_ast/test_visitor.py"
+  ],
+  "regressions": {},
+  "ran": 156,
+  "probed": {},
+  "repaired": []
+ },
+ "2f3971ed9adda0a7147f6c6b739b753fc6ab73eb": {
+  "date": "2026-12-16",
+  "title": "Separate user and project configuration discovery (#12385)",
+  "tests": [
+   "tests/_cli/test_cli.py",
+   "tests/_cli/test_cli_check.py",
+   "tests/_cli/test_cli_config.py",
+   "tests/_cli/test_config_overrides.py",
+   "tests/_config/test_config_snapshots.py",
+   "tests/_config/test_config_utils.py",
+   "tests/_config/test_deprecations.py",
+   "tests/_config/test_env_var_reader.py",
+   "tests/_config/test_manager.py",
+   "tests/_config/test_project_discovery.py",
+   "tests/_config/test_provenance.py",
+   "tests/_config/test_reader.py",
+   "tests/_lint/test_run_check.py",
+   "tests/_plugins/ui/_impl/charts/test_altair_transformers.py",
+   "tests/_runtime/test_dotenv.py",
+   "tests/_server/ai/test_providers.py",
+   "tests/_server/host/test_host_bridge.py",
+   "tests/_server/test_sessions.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "3d96d6834d1fa0e3f58aab6b99f5b5128eff185f": {
+  "date": "2026-12-16",
+  "title": "fix: support table search with Polars Duration columns (#12411)",
+  "tests": [
+   "tests/_plugins/ui/_impl/tables/test_polars_table.py"
+  ],
+  "regressions": {},
+  "ran": 140,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-10": "failed",
+   "2026-12-03": "failed",
+   "2026-11-25": "failed",
+   "2026-11-04": "failed",
+   "2026-08-25": "failed"
+  },
+  "repaired": [
+   "tests/_plugins/ui/_impl/tables/test_polars_table.py::TestPolarsTableManagerFactory::test_search"
+  ]
+ },
+ "ce6a94bffbe62d5bbeeb0d87276fdc86a3547f53": {
+  "date": "2026-12-15",
+  "title": "fix: generate valid Polars code for row sampling (#12409)",
+  "tests": [
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py"
+  ],
+  "regressions": {},
+  "ran": 304,
+  "probed": {
+   "2026-12-14": "failed",
+   "2026-12-09": "failed",
+   "2026-12-03": "failed",
+   "2026-11-24": "failed",
+   "2026-11-04": "failed",
+   "2026-08-25": "failed"
+  },
+  "repaired": [
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_print_code_result_matches_actual_transform_polars"
+  ]
+ },
+ "cde7a7d20d7043c09c48176a0912387102b118bd": {
+  "date": "2026-12-11",
+  "title": "Reduce marimo server startup time (#12369)",
+  "tests": [
+   "tests/_ai/llm/test_impl.py",
+   "tests/_cli/test_cli_export.py",
+   "tests/_plugins/ui/test_exports.py"
+  ],
+  "regressions": {},
+  "ran": 187,
+  "probed": {},
+  "repaired": []
+ },
+ "19c7c708db25b231b7ebfaa75b8cec53c31266bb": {
+  "date": "2026-12-10",
+  "title": "Skip the legacy Bokeh formatter for Bokeh 4 (#12362)",
+  "tests": [
+   "tests/_output/formatters/test_formatters.py"
+  ],
+  "regressions": {},
+  "ran": 52,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-04": "failed",
+   "2026-12-02": "failed",
+   "2026-11-24": "failed",
+   "2026-11-03": "failed",
+   "2026-08-20": "failed"
+  },
+  "repaired": [
+   "tests/_output/formatters/test_formatters.py::test_bokeh_4_prerelease_skips_legacy_formatter"
+  ]
+ },
+ "41bf9cf02decccaeb5782947cae4ac463f13cfd9": {
+  "date": "2026-12-09",
+  "title": "Remove `completed-run` from the editor stream (#12350)",
+  "tests": [
+   "tests/_pyodide/test_pyodide_runtime.py",
+   "tests/_pyodide/test_pyodide_session.py",
+   "tests/_runtime/test_kernel_lifecycle.py",
+   "tests/_server/api/endpoints/test_auto_instantiate.py",
+   "tests/_server/api/endpoints/test_export.py",
+   "tests/_server/api/endpoints/test_kiosk.py",
+   "tests/_server/api/endpoints/test_resume_session.py",
+   "tests/_server/host/test_editor_websocket.py",
+   "tests/_server/host/test_host_api.py",
+   "tests/_server/host/test_host_events.py",
+   "tests/_server/host/test_host_websocket.py",
+   "tests/_server/test_scratchpad_integration.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
  }
 }
