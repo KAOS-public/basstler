@@ -34,6 +34,11 @@ from basstler.text_file import TextFile
 
 import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 from basstler_testing.constants.environment import (
     LingeringRemoteStubVariable,
     SearchPathVariable,
@@ -1076,3 +1081,42 @@ def test_a_fetch_stops_when_the_process_waiting_for_it_is_interrupted(
     assert impatient_reader.commit_or_none(reference="refs/remotes/slow/notes") is None
     assert list(temporary_directory.iterdir()) == []
     assert list(git_directory.rglob("*.lock")) == []
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_a_new_repository_is_made_in_the_directory_the_runner_works_in(
+    fork_checkout: ForkCheckout, tmp_path: Path, start: GitStart
+) -> None:
+    """
+    Whatever git's environment names.
+    """
+    checkout = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    before = CheckoutState.read(checkout=checkout)
+    another = GitCommandRunner(working_directory=tmp_path / "another")
+    another.working_directory.mkdir()
+
+    with start.start_this_process(checkout=checkout):
+        another.run("init", GitOption.QUIET)
+        directory = another.common_directory()
+
+    assert directory == (another.working_directory / ".git").resolve()
+    assert CheckoutState.read(checkout=checkout) == before
+
+
+def test_a_runner_in_the_directory_git_started_reads_the_index_git_names(
+    fork_checkout: ForkCheckout, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    A commit of named files has an index of its own, which its hooks are to check.
+    """
+    index = tmp_path / "index-of-the-commit"
+    (fork_checkout.project_root / "staged-file").touch()
+    monkeypatch.chdir(fork_checkout.project_root)
+    monkeypatch.setenv(GitVariable.INDEX_FILE, index.as_posix())
+
+    fork_checkout.git.run("add", "staged-file")
+
+    assert fork_checkout.git.run("ls-files") == "staged-file"

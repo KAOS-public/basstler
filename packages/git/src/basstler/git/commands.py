@@ -20,7 +20,11 @@ from typing import IO, Self
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
-from basstler.git.environment import GitBasstlerVariable, GitVariable
+from basstler.git.environment import (
+    VARIABLES_NAMING_A_CHECKOUT,
+    GitBasstlerVariable,
+    GitVariable,
+)
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitCommandSetting, GitOption
@@ -471,11 +475,6 @@ class GitCommandRunner:
     The settings in force for every command, taking precedence over the configuration.
     """
 
-    ignored_variables: frozenset[GitVariable] = frozenset()
-    """
-    The variables of the process's own environment no command is given.
-    """
-
     @classmethod
     def build_with_network_timeout(cls, *, working_directory: Path) -> Self:
         """
@@ -586,6 +585,22 @@ class GitCommandRunner:
             error_output=reason,
         )
 
+    def _inherited_environment(self, *, arguments: tuple[str, ...]) -> dict[str, str]:
+        """
+        :param arguments: The git subcommand and its arguments.
+        :return: This process's variables, those that name a checkout only for a command
+            run in the directory this process works in, which they are about. One that
+            adds a worktree is never told of an index, which it would fill.
+        """
+        variables = dict(os.environ)
+        named = VARIABLES_NAMING_A_CHECKOUT & variables.keys()
+        if not named:
+            return variables
+        if self.working_directory.resolve() == Path.cwd().resolve():
+            changes_worktrees = self._subcommand(arguments=arguments) == "worktree"
+            named = {GitVariable.INDEX_FILE} if changes_worktrees else set()
+        return {name: value for name, value in variables.items() if name not in named}
+
     def _start(
         self,
         *arguments: str,
@@ -605,12 +620,7 @@ class GitCommandRunner:
         :param has_own_session: Whether it can be stopped with every process it starts.
         :return: The running command.
         """
-        inherited = {
-            name: value
-            for name, value in os.environ.items()
-            if name not in self.ignored_variables
-        }
-        variables = {**inherited, **environment}
+        variables = {**self._inherited_environment(arguments=arguments), **environment}
         for setting in self.settings:
             variables |= setting.variables(environment=variables)
         return subprocess.Popen(

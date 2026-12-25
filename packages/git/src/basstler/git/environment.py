@@ -57,7 +57,8 @@ class GitVariable(EnvironmentVariable):
 
     WORK_TREE = "GIT_WORK_TREE"
     """
-    The directory of the files :attr:`DIRECTORY` belongs to, in place of the current one.
+    The directory whose files git works on, in place of the one found from the current
+    directory.
     """
 
     HTTP_LOW_SPEED_LIMIT = "GIT_HTTP_LOW_SPEED_LIMIT"
@@ -99,6 +100,20 @@ class GitVariable(EnvironmentVariable):
     """
     Where git copies the pack it receives from a remote to.
     """
+
+
+VARIABLES_NAMING_A_CHECKOUT = frozenset(
+    {
+        GitVariable.DIRECTORY,
+        GitVariable.COMMON_DIRECTORY,
+        GitVariable.WORK_TREE,
+        GitVariable.INDEX_FILE,
+    }
+)
+"""
+What git sets for the commands it starts, a hook or an alias, to name the checkout it
+was itself run in.
+"""
 
 
 class GitBasstlerVariable(BasstlerShellVariable):

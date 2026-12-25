@@ -5,7 +5,7 @@ standing in for the fork.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -35,6 +35,11 @@ from basstler_testing.git_hooks import (
     work_in_another_worktree,
 )
 from basstler_testing.github.recorded_client import RecordedGitHubClient
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 
 from .listed_pull_requests import STACK_REPOSITORY, ListedPullRequests, stack_branch
 
@@ -1363,3 +1368,37 @@ def test_a_branch_checked_out_elsewhere_stays_there_with_an_old_git(
         run.outcomes[StackBranch.ENGINE],
         other.run("status", GitOption.PORCELAIN),
     ) == (BranchRestackOutcome.CHECKED_OUT_ELSEWHERE, "")
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_a_restack_leaves_the_worktree_git_started_it_in(
+    fork_checkout: ForkCheckout, start: GitStart
+):
+    """
+    The branches are switched in a temporary worktree, which works in its own repository.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE,
+        name=fork_checkout.own_file(branch=StackBranch.ENGINE),
+        content="the engine moved\n",
+    )
+    worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    before = CheckoutState.read(checkout=worktree)
+
+    with start.start_this_process(checkout=worktree):
+        run = restack(
+            replace(fork_checkout, project_root=worktree),
+            listed,
+            StackBranch.ENGINE_DOCS,
+        )
+
+    assert run.outcomes == {
+        StackBranch.ENGINE: BranchRestackOutcome.ALREADY_CURRENT,
+        StackBranch.ENGINE_UI: BranchRestackOutcome.RESTACKED,
+        StackBranch.ENGINE_DOCS: BranchRestackOutcome.RESTACKED,
+    }
+    assert CheckoutState.read(checkout=worktree) == before

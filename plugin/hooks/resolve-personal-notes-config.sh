@@ -42,6 +42,21 @@ export MSYS2_ARG_CONV_EXCL="refs/;+refs/"
 # plugin lives outside the project it serves.
 PROJECT_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 PROJECT_ROOT="$(cd "${PROJECT_ROOT}" && path_for_every_program "${PWD}")"
+
+# Every git command below works in the repository of the directory it runs in, whatever
+# git's environment names, as it does for a hook or an alias. The index named stays for a
+# check of what is committed, unless it is of another worktree than PROJECT_ROOT.
+if [ -n "${GIT_DIR:-}${GIT_COMMON_DIR:-}${GIT_WORK_TREE:-}${GIT_INDEX_FILE:-}" ]; then
+  NAMED_GIT_DIRECTORY="$(git rev-parse --absolute-git-dir 2>/dev/null)" || true
+  FOUND_GIT_DIRECTORY="$(
+    unset GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE
+    git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir 2>/dev/null
+  )" || true
+  if [ -n "${FOUND_GIT_DIRECTORY}" ]; then
+    unset GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE
+    [ "${FOUND_GIT_DIRECTORY}" = "${NAMED_GIT_DIRECTORY}" ] || unset GIT_INDEX_FILE
+  fi
+fi
 # Every answer below is about a git repository, so anywhere else fails closed rather
 # than reporting plausible rows about nothing. The status is
 # basstler.exit_codes.ShellConfigurationExitCode.NOT_IN_REPOSITORY. A hook, which sets
@@ -603,7 +618,14 @@ commit_personal_notes() {
 
 # add_notes_worktree <argument...>: adds a worktree to edit the notes branch in, with those
 # arguments of git worktree add. The project's hooks do not run, as in commit_personal_notes.
+# The worktree has an index of its own, and a repository git finds from its directory.
 add_notes_worktree() {
+  unset GIT_INDEX_FILE
+  if [ -n "${GIT_DIR:-}" ]; then
+    echo "Nothing was saved: GIT_DIR is set, and git finds no repository from ${PROJECT_ROOT}" >&2
+    echo "without it. Save from a checkout that has a .git of its own." >&2
+    return 1
+  fi
   git -c core.hooksPath=/dev/null worktree add --quiet "$@"
 }
 

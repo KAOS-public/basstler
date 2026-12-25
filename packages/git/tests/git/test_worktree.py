@@ -17,6 +17,11 @@ from basstler.git.worktree import DetachedCheckout, ScratchWorktree
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.scratch_repository import ScratchRepository
 
@@ -203,3 +208,35 @@ def test_a_scratch_worktree_whose_checkout_hook_fails_is_removed(
 
     listed = scratch_repository.run_git("worktree", "list", "--porcelain").stdout
     assert (list(temporary_directory.iterdir()), listed) == ([], listed_before)
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+@pytest.mark.parametrize("is_linked", [True, False])
+def test_a_scratch_worktree_works_in_its_own_repository(
+    fork_checkout: ForkCheckout, start: GitStart, is_linked: bool
+):
+    """
+    A commit made in it is on no branch, whatever git's environment names.
+    """
+    checkout = fork_checkout.project_root
+    if is_linked:
+        checkout = add_linked_worktree(checkout=checkout, branch="linked")
+    (checkout / "staged-file").touch()
+    git = GitCommandRunner(working_directory=checkout)
+    git.run("add", "staged-file")
+    before = CheckoutState.read(checkout=checkout)
+
+    with (
+        start.start_this_process(checkout=checkout),
+        ScratchWorktree.added_to(git=git) as worktree,
+    ):
+        (worktree.working_directory / "another-file").touch()
+        worktree.run("add", "another-file")
+        worktree.run("commit", "--quiet", "-m", "a commit of its own")
+        parent = worktree.commit_at(reference="HEAD~1")
+
+    assert parent == before.commit
+    assert CheckoutState.read(checkout=checkout) == before

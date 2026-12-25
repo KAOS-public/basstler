@@ -21,6 +21,7 @@ from basstler.personal_notes.exceptions import (
     UnsafeNotesPathError,
 )
 from basstler.directory_tree import DirectoryTree
+from basstler.git.command_options import GitOption
 from basstler.git.commands import (
     GitCommandFailed,
     GitCommandRunner,
@@ -47,6 +48,11 @@ from basstler.personal_notes.pointer import NOTES_REPOSITORY_POINTER_KEY
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
 
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 from basstler_testing.constants.environment import ConfigurationVariable
 from basstler_testing.constants.notes import (
     KEPT_NOTES_PATH,
@@ -929,3 +935,39 @@ def test_a_notes_worktree_git_refuses_leaves_no_directory_behind(
         pass
 
     assert list(temporary_directory.iterdir()) == []
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+@pytest.mark.parametrize("is_linked", [True, False])
+def test_a_temporary_worktree_works_in_its_own_repository(
+    notes_repository: ScratchRepository, start: GitStart, is_linked: bool
+):
+    """
+    Whatever git's environment names.
+    """
+    checkout = notes_repository.project_root
+    if is_linked:
+        checkout = add_linked_worktree(checkout=checkout, branch="linked")
+    git = GitCommandRunner(working_directory=checkout)
+    (checkout / "staged-file").touch()
+    git.run("add", "staged-file")
+    before = CheckoutState.read(checkout=checkout)
+    path = PurePosixPath("a-note.md")
+
+    with start.start_this_process(checkout=checkout):
+        outcome = NotesBranchWriter(
+            branch=PersonalNotesBranch.from_clone(git=git, environment={})
+        ).write(edit=NotesFileChanges(changes={path: "a note\n"}), message="Add a note")
+
+    assert outcome is NotesWriteOutcome.PUSHED
+    assert GitCommandRunner(working_directory=notes_repository.notes_remote_path).run(
+        "diff-tree",
+        GitOption.RECURSIVE,
+        GitOption.NAME_ONLY,
+        f"{ScratchBranch.PERSONAL_NOTES}~1",
+        ScratchBranch.PERSONAL_NOTES,
+    ) == str(path)
+    assert CheckoutState.read(checkout=checkout) == before

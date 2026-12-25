@@ -14,7 +14,6 @@ from basstler.git.commands import (
     HasGitCommandRunner,
     TransientGitSetting,
 )
-from basstler.git.environment import GitVariable
 from basstler.git.worktree import ScratchWorktree
 
 # %% what a merge gives
@@ -39,19 +38,6 @@ class TrialMergeResult:
 
 
 # %% the merge
-
-VARIABLES_NAMING_A_CHECKOUT = frozenset(
-    {
-        GitVariable.DIRECTORY,
-        GitVariable.COMMON_DIRECTORY,
-        GitVariable.WORK_TREE,
-        GitVariable.INDEX_FILE,
-    }
-)
-"""
-The variables that have git work on the checkout they name wherever it runs, which git
-sets for a hook and for an alias.
-"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -105,12 +91,7 @@ class TrialMerge(HasGitCommandRunner):
             self.git.run("rev-parse", GitOption.VERIFY, f"{reference}^{{commit}}")
             for reference in (self.base, self.head)
         )
-        repository = replace(
-            self.git,
-            working_directory=self.git.common_directory(),
-            ignored_variables=VARIABLES_NAMING_A_CHECKOUT,
-            settings=self._settings_of_a_worktree_merge(),
-        )
+        repository = replace(self.git, settings=self._settings_of_a_worktree_merge())
         with ScratchWorktree.added_to(git=repository, commit=base) as worktree:
             merge = worktree.attempt(
                 "merge",

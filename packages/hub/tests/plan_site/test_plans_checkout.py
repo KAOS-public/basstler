@@ -20,7 +20,14 @@ from basstler.plan_site.hub import (
     SiteAddress,
 )
 from basstler.setup.steps import PersonalNotesSetting
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
+from basstler.text_file import TextFile
 from basstler_testing.constants.site import SitePlan, SiteSampleText
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
 from .test_hub import PLAN_MANIFEST, REGISTRY, publish_notes
@@ -148,3 +155,31 @@ def test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card(
     assert (
         card.left_out_reason == "cannot check out its plans: unable to read sha1 file"
     )
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_a_temporary_clone_works_in_its_own_repository(
+    fork_checkout: ForkCheckout, tmp_path: Path, start: GitStart
+):
+    """
+    The plans are written out there whatever git's environment names.
+    """
+    manifest = TextFile(path=PLAN_MANIFEST).read()
+    publish_notes(tmp_path / "remotes", REGISTRY, {MANIFEST_PATH: manifest})
+    checkout = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    before = CheckoutState.read(checkout=checkout)
+
+    with start.start_this_process(checkout=checkout):
+        plans = NotesBranch.fetch(
+            repository=REGISTRY,
+            branch=PersonalNotesSetting.BRANCH.default,
+            remote_root=(tmp_path / "remotes").as_uri(),
+            scratch=tmp_path / "scratch",
+        ).check_out_plans()
+
+    assert plans == tmp_path / "scratch" / ProjectLocation.PLANS
+    assert TextFile(path=plans / MANIFEST_PATH).read() == manifest
+    assert CheckoutState.read(checkout=checkout) == before

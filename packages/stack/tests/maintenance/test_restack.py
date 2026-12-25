@@ -39,6 +39,11 @@ from basstler.maintenance.restack_steps import (
 )
 from basstler.stack.model import PullRequest
 
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 from basstler_testing.constants.stack import RemoteName, StackBranch, StackLabel
 from basstler_testing.github.pull_request_samples import (
     A_SESSION_LINK,
@@ -1934,3 +1939,38 @@ def test_naming_a_branch_nothing_is_stacked_on_says_there_is_nothing_to_carry(
     assert capsys.readouterr().out.splitlines() == [
         RestackCommand.nothing_to_restack(stacked_on=StackBranch.CHILD)
     ]
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_a_restack_leaves_the_worktree_git_started_it_in(
+    fork_checkout: ForkCheckout, start: GitStart
+):
+    """
+    The branches are switched in a temporary worktree, which works in its own
+    repository.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
+    )
+    worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    linked = replace(fork_checkout, project_root=worktree)
+    (worktree / "staged-file").touch()
+    linked.run_git("add", "staged-file")
+    before = CheckoutState.read(checkout=worktree)
+
+    with start.start_this_process(checkout=worktree):
+        outcomes = restack(
+            a_stack(linked, the_board()), linked.git, RecordingPullRequests()
+        )
+
+    assert {outcome.branch: outcome.outcome for outcome in outcomes} == {
+        StackBranch.PARENT: RestackOutcome.UP_TO_DATE,
+        StackBranch.CHILD: RestackOutcome.PUSHED,
+    }
+    assert CheckoutState.read(checkout=worktree) == before
