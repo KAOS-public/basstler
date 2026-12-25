@@ -355,21 +355,15 @@ def test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with(
         ),
     )
     setup.run()
-    scripts_before_the_sync = [
-        SetupPluginLocation.SETUP_CHECK_SCRIPT,
-        PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT,
-        PluginLocation.SESSION_START_SCRIPT,
-    ]
-    # session start's base-branch sync reads the stack configuration through
-    # ``bash -c``, before the setup's own report runs check-setup.sh: all in the
-    # configured bash
-    assert call_log.read_text(encoding="utf-8").splitlines() == [
-        *(
-            str(setup.plugin_root.path_of(location=script))
-            for script in scripts_before_the_sync
-        ),
-        "-c",
-        str(setup.plugin_root.path_of(location=SetupPluginLocation.SETUP_CHECK_SCRIPT)),
+
+    assert TextFile(path=call_log).read().splitlines() == [
+        str(setup.plugin_root.path_of(location=script))
+        for script in (
+            SetupPluginLocation.SETUP_CHECK_SCRIPT,
+            PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT,
+            PluginLocation.SESSION_START_SCRIPT,
+            SetupPluginLocation.SETUP_CHECK_SCRIPT,
+        )
     ]
 
 

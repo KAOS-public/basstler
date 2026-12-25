@@ -17,7 +17,6 @@ from pathlib import Path, PurePosixPath
 from types import TracebackType
 
 from basstler.directory_tree import DirectoryTree
-from basstler.github.repository import Repository
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
     NotesPushRejectedError,
@@ -29,8 +28,10 @@ from basstler.personal_notes.exceptions import (
 from basstler.git.commands import GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.personal_notes import PersonalNotesBranch
-from basstler.locations import ProjectLocation
-from basstler.repository_address import RepositoryAddress
+from basstler.personal_notes.pointer import (
+    NotesRepositoryPointer,
+    PointerState,
+)
 from basstler.shell_configuration import (
     FetchedBranchReference,
     PersonalNotesSetting,
@@ -42,12 +43,6 @@ from basstler.git.command_options import GitOption
 NO_HOOKS = "core.hooksPath=/dev/null"
 """
 The git setting naming a hooks directory that holds no hooks, so git runs none.
-"""
-
-NOTES_REPOSITORY_POINTER_KEY = "notes.repository"
-"""
-The key naming the notes repository in the pointer on ``origin``'s notes branch, which
-the shell configuration's ``NOTES_REPOSITORY_POINTER_KEY`` spells the same.
 """
 
 NOTES_TO_SAVE_REFERENCES = "refs/basstler/notes-to-save"
@@ -100,10 +95,7 @@ class NotesToSave:
         :raises PointerToNoOtherRepositoryError: If its pointer names none.
         """
         named, origin = self.branch.location.remote, PersonalNotesSetting.REMOTE.default
-        is_named = (
-            named != origin
-            or self.branch.location.remote_source != PersonalNotesSettingSource.DEFAULT
-        )
+        is_named = self.is_remote_named()
         if is_named and not self.branch.git.is_unknown_remote_name(remote=named):
             return self.fetch_from_the_only_remote(remote=named)
         on_origin = None
@@ -119,6 +111,36 @@ class NotesToSave:
                     return on_upstream
         raise NotesBranchMissingError(
             branch=self.branch.location.branch, attempted_remotes=tuple(candidates)
+        )
+
+    def already_fetched(self) -> FetchedNotes | None:
+        """
+        :return: The branch as the clone last fetched it, ``None`` where it did not come
+            from the remote the notes are kept on, so only a fetch says where a save may
+            go.
+        :raises PointerNotFollowedError: If the branch points to another repository.
+        :raises PointerToNoOtherRepositoryError: If its pointer names none.
+        """
+        remote = self.branch.location.remote
+        commit = self.branch.git.commit_or_none(
+            reference=self.branch.source_reference(remote=remote)
+        )
+        if commit is None or commit != self.branch.git.commit_or_none(
+            reference=FetchedBranchReference.PERSONAL_NOTES
+        ):
+            return None
+        fetched = FetchedNotes(remote=remote, commit=commit)
+        if not self.is_remote_named():
+            self.refuse_pointer(fetched=fetched)
+        return fetched
+
+    def is_remote_named(self) -> bool:
+        """
+        :return: Whether a setting or a followed pointer names the notes' remote.
+        """
+        return (
+            self.branch.location.remote != PersonalNotesSetting.REMOTE.default
+            or self.branch.location.remote_source != PersonalNotesSettingSource.DEFAULT
         )
 
     def fetch_from_the_only_remote(self, *, remote: str) -> FetchedNotes:
@@ -177,12 +199,20 @@ class NotesToSave:
             raise NotesRepositoryNotReachedError(remote=remote)
         commit = self.branch.git.commit_at(reference=own_reference)
         self.branch.git.attempt("update-ref", GitOption.DELETE_REFERENCE, own_reference)
+        fetched = FetchedNotes(remote=remote, commit=commit)
+        self.keep(fetched=fetched)
+        return fetched
+
+    def keep(self, *, fetched: FetchedNotes) -> None:
+        """
+        :param fetched: The branch as a remote now holds it, kept for whoever only reads
+            the notes, where the clone's references can be written.
+        """
         for reference in (
             FetchedBranchReference.PERSONAL_NOTES,
-            self.branch.source_reference(remote=remote),
+            self.branch.source_reference(remote=fetched.remote),
         ):
-            self.branch.git.attempt("update-ref", reference, commit)
-        return FetchedNotes(remote=remote, commit=commit)
+            self.branch.git.attempt("update-ref", reference, fetched.commit)
 
     def refuse_pointer(self, *, fetched: FetchedNotes) -> None:
         """
@@ -190,39 +220,13 @@ class NotesToSave:
         :raises PointerNotFollowedError: If it points to another repository.
         :raises PointerToNoOtherRepositoryError: If its pointer names none.
         """
-        pointer = (
-            f"{fetched.commit}:{ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix()}"
+        pointer = NotesRepositoryPointer.at_commit(
+            git=self.branch.git, commit=fetched.commit, remote=fetched.remote
         )
-        if not self.branch.git.attempt(
-            "cat-file", GitOption.OBJECT_EXISTS, pointer
-        ).succeeded:
-            return
-        pointed = self.branch.git.attempt(
-            "config",
-            GitOption.BLOB,
-            pointer,
-            GitOption.GET,
-            NOTES_REPOSITORY_POINTER_KEY,
-        ).output
-        served_url = (
-            self.branch.git.configured_remote_url(remote=fetched.remote)
-            or fetched.remote
-        )
-        address = RepositoryAddress(text=pointed)
-        if pointed == served_url or address.names_the_same_repository_as(
-            other=RepositoryAddress(text=served_url)
-        ):
-            return
-        if not address.can_be_pointed_to(
-            configured_url=self.branch.git.configured_remote_url(remote=pointed)
-        ) or (
-            Repository.names_a_repository(url=pointed)
-            and Repository.names_a_repository(url=served_url)
-            and Repository.from_remote_url(url=pointed)
-            == Repository.from_remote_url(url=served_url)
-        ):
+        if pointer.state is PointerState.NAMES_ANOTHER_REPOSITORY:
+            raise PointerNotFollowedError(remote=pointer.repository_address)
+        if pointer.state is PointerState.NAMES_NO_OTHER_REPOSITORY:
             raise PointerToNoOtherRepositoryError(remote=fetched.remote)
-        raise PointerNotFollowedError(remote=pointed)
 
 
 # %% writing
@@ -360,12 +364,18 @@ class NotesBranchWriter:
     remote keeps rejecting is given up on.
     """
 
+    has_fetched_notes: bool = False
+    """
+    Whether the clone holds notes fetched just now, so the first attempt starts from
+    those.
+    """
+
     def write(self, *, edit: NotesEdit, message: str) -> NotesWriteOutcome:
         """
-        Apply *edit* to the latest notes branch in one commit, and push it to the remote
-        it was fetched from; a rejected push is retried from a fresh fetch. The
-        project's commit hooks do not run, since the branch carries none of the files
-        they check, and files the clone ignores are written too.
+        Apply *edit* to the latest notes branch in one commit, push it to the remote it
+        was fetched from, and leave the clone holding it; a rejected push is retried
+        from a fresh fetch. The project's commit hooks do not run, since the branch has
+        none of the files they check, and files the clone ignores are written too.
 
         :param edit: The change to make.
         :param message: The commit message.
@@ -375,8 +385,10 @@ class NotesBranchWriter:
         :raises NotesPushRejectedError: If every push attempt was rejected.
         :return: Whether anything was pushed.
         """
+        notes = NotesToSave(branch=self.branch)
+        fetched = notes.already_fetched() if self.has_fetched_notes else None
         for _ in range(self.push_attempts):
-            fetched = NotesToSave(branch=self.branch).fetch()
+            fetched = fetched or notes.fetch()
             with ScratchWorktree(
                 git=self.branch.git, commit=fetched.commit
             ) as worktree:
@@ -401,7 +413,13 @@ class NotesBranchWriter:
                     fetched.remote,
                     f"HEAD:{self.branch.location.branch}",
                 ).succeeded:
+                    notes.keep(
+                        fetched=replace(
+                            fetched, commit=worktree.commit_at(reference="HEAD")
+                        )
+                    )
                     return NotesWriteOutcome.PUSHED
+                fetched = None
         raise NotesPushRejectedError(
             branch=self.branch.location.branch, attempts=self.push_attempts
         )

@@ -27,7 +27,9 @@ from basstler.plan_site.build_start import (
     start_recorded_build,
 )
 from basstler.locations import ClaudeCodeVariable
+from basstler.environment import EnvironmentFlag
 from basstler.git.commands import GitCommandRunner
+from basstler.git.environment import GitBasstlerVariable
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.plan_site.site_repository import SiteRepository
 
@@ -236,7 +238,20 @@ def test_a_hook_reads_the_recorded_site_with_the_network_timeout(monkeypatch, tm
     """
     runner = read_recorded_site_through(monkeypatch, tmp_path)
 
-    assert runner.network_timeout == NETWORK_TIMEOUT
+    assert runner.silence_limit == NETWORK_TIMEOUT
+
+
+def test_a_hook_the_session_waits_for_reads_the_recorded_site_with_a_total_limit(
+    monkeypatch, tmp_path
+):
+    """
+    However much the remote sends until then.
+    """
+    monkeypatch.setenv(GitBasstlerVariable.SESSION_WAITS, EnvironmentFlag.TRUE)
+
+    runner = read_recorded_site_through(monkeypatch, tmp_path)
+
+    assert runner.network_time_limit == NETWORK_TIMEOUT
 
 
 def test_a_build_started_by_a_save_reads_the_recorded_site_without_a_limit(
@@ -247,7 +262,7 @@ def test_a_build_started_by_a_save_reads_the_recorded_site_without_a_limit(
     """
     runner = read_recorded_site_through(monkeypatch, tmp_path, None)
 
-    assert runner.network_timeout is None
+    assert runner.silence_limit is None
 
 
 def test_starting_the_recorded_build_reads_the_site_without_a_limit(monkeypatch):
@@ -263,4 +278,4 @@ def test_starting_the_recorded_build_reads_the_site_without_a_limit(monkeypatch)
 
     start_recorded_build()
 
-    assert asked == [{"network_timeout": None}]
+    assert asked == [{"silence_limit": None}]

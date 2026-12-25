@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
-from typing import Self
+from typing import IO, Self
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
@@ -439,7 +439,7 @@ class GitCommandRunner:
     The checkout every command runs in.
     """
 
-    network_timeout: timedelta | None = None
+    silence_limit: timedelta | None = None
     """
     How long a remote may stay silent before the command talking to it is stopped,
     ``None`` for no limit.
@@ -467,7 +467,7 @@ class GitCommandRunner:
         session_waits = GitBasstlerVariable.SESSION_WAITS.is_true()
         return cls(
             working_directory=working_directory,
-            network_timeout=NETWORK_TIMEOUT,
+            silence_limit=NETWORK_TIMEOUT,
             network_time_limit=NETWORK_TIMEOUT if session_waits else None,
         )
 
@@ -479,7 +479,7 @@ class GitCommandRunner:
         """
         if InterruptibleThreads.interrupted.is_set():
             return "interrupted"
-        silence, duration = self.network_timeout, self.network_time_limit
+        silence, duration = self.silence_limit, self.network_time_limit
         if silence is not None and traffic.has_been_silent_for(limit=silence):
             return f"no answer within {silence.total_seconds():g} s"
         if duration is not None and traffic.has_lasted(limit=duration):
@@ -518,7 +518,7 @@ class GitCommandRunner:
         """
         variables = environment or {}
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
-        has_no_limit = self.network_timeout is None and self.network_time_limit is None
+        has_no_limit = self.silence_limit is None and self.network_time_limit is None
         if not talks_to_remote or has_no_limit:
             process = self._start(*arguments, environment=variables)
             output, error_output = process.communicate()
@@ -530,26 +530,35 @@ class GitCommandRunner:
                 strip_output=strip_output,
             )
         channel = FiledRemoteTraffic if os.name == "nt" else PipedRemoteTraffic
-        with channel.watched() as traffic:
+        # In files: a pipe ends only with the last process git started, long after git.
+        with (
+            channel.watched() as traffic,
+            self._open_output_file() as output,
+            self._open_output_file() as error_output,
+        ):
             process = self._start(
                 *arguments,
                 environment={**variables, **traffic.environment},
+                output=output,
+                error_output=error_output,
                 inherited_descriptors=traffic.inherited_descriptors,
                 has_own_session=True,
             )
             with process, StoppedProcessTree(process=process):
                 while (reason := self._reason_to_stop(traffic=traffic)) is None:
                     try:
-                        output, error_output = process.communicate(
+                        exit_status = process.wait(
                             timeout=self.silence_check_interval.total_seconds()
                         )
                     except subprocess.TimeoutExpired:
                         continue
+                    output.seek(0)
+                    error_output.seek(0)
                     return GitCommandResult.of_exited_process(
                         arguments=arguments,
-                        exit_status=process.returncode,
-                        output=output,
-                        error_output=error_output,
+                        exit_status=exit_status,
+                        output=output.read(),
+                        error_output=error_output.read(),
                         strip_output=strip_output,
                     )
         return GitCommandResult(
@@ -559,26 +568,39 @@ class GitCommandRunner:
             error_output=reason,
         )
 
+    @staticmethod
+    def _open_output_file() -> IO[str]:
+        """
+        :return: An empty file for what a command writes, gone once it is closed.
+        """
+        return tempfile.TemporaryFile(
+            mode="w+", encoding=UTF_8, errors="surrogateescape"
+        )
+
     def _start(
         self,
         *arguments: str,
         environment: Mapping[str, str],
+        output: IO[str] | int = subprocess.PIPE,
+        error_output: IO[str] | int = subprocess.PIPE,
         inherited_descriptors: tuple[int, ...] = (),
         has_own_session: bool = False,
     ) -> subprocess.Popen[str]:
         """
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set on top of the process's own.
+        :param output: Where its stdout goes.
+        :param error_output: Where its stderr goes.
         :param inherited_descriptors: This process's file descriptors it can use, the
             standard ones aside.
         :param has_own_session: Whether it can be stopped with every process it starts.
-        :return: The running command, whose output is collected.
+        :return: The running command.
         """
         return subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stdout=output,
+            stderr=error_output,
             encoding=UTF_8,
             errors="surrogateescape",
             env={**os.environ, **environment},
@@ -681,6 +703,13 @@ class GitCommandRunner:
             branch moved to.
         """
         return f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}"
+
+    def remote_address(self, *, remote: str) -> str:
+        """
+        :param remote: A remote's name or address.
+        :return: Its address, *remote* itself where this clone configures none.
+        """
+        return self.configured_remote_url(remote=remote) or remote
 
     def configured_remote_url(self, *, remote: str) -> str | None:
         """
