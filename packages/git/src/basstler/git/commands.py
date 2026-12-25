@@ -431,7 +431,7 @@ class GitCommandRunner:
     The checkout every command runs in.
     """
 
-    network_timeout: timedelta | None = None
+    silence_limit: timedelta | None = None
     """
     How long a remote may stay silent before the command talking to it is stopped,
     ``None`` for no limit.
@@ -459,7 +459,7 @@ class GitCommandRunner:
         session_waits = GitBasstlerVariable.SESSION_WAITS.is_true()
         return cls(
             working_directory=working_directory,
-            network_timeout=NETWORK_TIMEOUT,
+            silence_limit=NETWORK_TIMEOUT,
             network_time_limit=NETWORK_TIMEOUT if session_waits else None,
         )
 
@@ -471,7 +471,7 @@ class GitCommandRunner:
         """
         if InterruptibleThreads.interrupted.is_set():
             return "interrupted"
-        silence, duration = self.network_timeout, self.network_time_limit
+        silence, duration = self.silence_limit, self.network_time_limit
         if silence is not None and traffic.has_been_silent_for(limit=silence):
             return f"no answer within {silence.total_seconds():g} s"
         if duration is not None and traffic.has_lasted(limit=duration):
@@ -510,7 +510,7 @@ class GitCommandRunner:
         """
         variables = environment or {}
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
-        has_no_limit = self.network_timeout is None and self.network_time_limit is None
+        has_no_limit = self.silence_limit is None and self.network_time_limit is None
         if not talks_to_remote or has_no_limit:
             process = self._start(*arguments, environment=variables)
             output, error_output = process.communicate()

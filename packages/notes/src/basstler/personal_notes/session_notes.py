@@ -276,7 +276,7 @@ def fetch_session_notes(*, retry: str) -> StackExitCode:
     notes = SessionNotes.fetch(
         # No limit on the whole fetch, however long the session waits for its notes.
         git=GitCommandRunner(
-            working_directory=Path.cwd(), network_timeout=NETWORK_TIMEOUT
+            working_directory=Path.cwd(), silence_limit=NETWORK_TIMEOUT
         ),
         environment=os.environ,
         retry_command=retry,

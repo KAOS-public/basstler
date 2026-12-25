@@ -49,7 +49,7 @@ def fetch_notes(repository: ScratchRepository) -> SessionNotes:
     return SessionNotes.fetch(
         git=GitCommandRunner(
             working_directory=repository.project_root,
-            network_timeout=timedelta(seconds=1),
+            silence_limit=timedelta(seconds=1),
         ),
         environment={},
         retry_command="run-it-again",

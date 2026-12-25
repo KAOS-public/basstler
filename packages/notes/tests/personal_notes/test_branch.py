@@ -809,8 +809,8 @@ def test_a_notes_worktree_keeps_the_network_timeout_of_its_checkout(tmp_path: Pa
     limited = GitCommandRunner.build_with_network_timeout(working_directory=tmp_path)
 
     with ScratchWorktree(git=limited) as limited_worktree:
-        limited_timeout = limited_worktree.network_timeout
+        limited_timeout = limited_worktree.silence_limit
     with ScratchWorktree(git=git) as unlimited_worktree:
-        unlimited_timeout = unlimited_worktree.network_timeout
+        unlimited_timeout = unlimited_worktree.silence_limit
 
     assert (limited_timeout, unlimited_timeout) == (NETWORK_TIMEOUT, None)
