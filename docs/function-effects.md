@@ -9,35 +9,49 @@ basstler code-questions functions "<condition>" --commit <commit>
 ```
 
 `effects` describes one function. `functions` lists every function a condition holds
-for. The functions are read again for each question, which takes between 3 and 50
-seconds for every 10,000 lines of the commit: about six minutes on basstler itself.
+for. Both answer in short: each effect, call and open step is named once, without its line
+and its assumptions. `--detail` adds those. On click, half of the short descriptions have
+at most 31 lines and nine of ten at most 236, where nine of ten detailed ones have up to
+2,706.
+
+The functions are read again for each question, which takes between 4 and 64
+seconds for every 10,000 lines of the commit: about eight minutes on basstler itself.
 
 ## How far to trust it
 
 An independent judge wrote 40 small programs with the expected facts first, then checked
-30 functions of basstler and ten questions. The verdict is *not trustworthy yet as
-stated*. No fact told as proved was false. Three claims fell:
+30 functions of basstler and ten questions. The verdict was *not trustworthy yet as
+stated*. No fact told as proved was false, and three claims fell:
 
-- **An assumed fact can be false.** `get` on a mapping of texts is taken for the method
-  of an unrelated mapping class of basstler, so 2,853 functions are said to raise
-  `UndeclaredDistribution`. *Corrected since*: a subclass is left out when its header says
-  it holds something else than the annotation does. 723 functions are still said to raise
-  it, which nobody checked. `if self.failure is not None: raise self.failure` is said to
-  raise `NoneType`, in 649 functions. *Corrected since*.
-- **"Does not change" can be false without a warning.** `apply(items, print)` is said to
-  change no streams, and nothing is said to be open. The same happened to every function
-  passed on that no description covers. *Corrected since*: such steps are now told or open.
-- **The table of real runs counted some things several times.** It is corrected below.
+- An assumed fact could be false: `UndeclaredDistribution` and `NoneType` were said to be
+  raised by functions that never raise them. Corrected, but 723 functions are still said to
+  raise `UndeclaredDistribution`, which nobody checked.
+- "Does not change" could be false without a warning: `apply(items, print)` was said to
+  change no streams. Corrected.
+- The table of real runs counted some things several times. Corrected below.
 
-A method of a parent class was also told as doing what only another child's method does.
-*Corrected since* for an object the function creates itself: elsewhere every child counts,
-and "who reaches this function" still counts every child. A call of `dataclasses.replace` can be missing from the calls. The answer for a large
-function can be thousands of lines long.
+A method of a parent class is told as doing what any child's method does, unless the
+function creates the object itself. So "who reaches this function" counts every child.
 
-The corrections uncovered one more false "does not": a function that gives `os.environ` to
-another one, whose parameter is annotated `Mapping[str, str]`, is not said to read the
-environment, and nothing is said to be open. *Not corrected yet.* The same may happen to an
-open file given where a wider class is annotated.
+After the corrections everything was measured again, with what counts as a win and as a loss
+[written down first](../test_support/basstler_testing/dataset/code-catalogue/judged/second/criteria.md):
+
+| Measured | Result |
+|---|---|
+| Nine projects, first run | *Loss.* 4 uses of files, environment and processes were missed, no fewer than before. |
+| Nine projects, after one more correction | *Win.* 1 is missed, and no other number of missed things grew. |
+| The judge's 40 programs | *Win.* Four descriptions changed, each from wrong to right. |
+| 20 new programs with 288 statements, first run | *Loss.* 1 was wrong without a warning, none was a false fact, 68 were undecided. |
+| Size of the answers | *Win.* |
+
+Both losses had one cause: `os.environ` passed to a parameter annotated `Mapping`. The
+first correction told the caller only, not the function that reads it, and lost it in a
+field without an annotation. The 20 programs were asked again after the correction: 0 wrong
+and 69 undecided. That second number is not independent, as one of them led to the correction.
+
+A part of the outside world put into a list or a dictionary is not followed. While the
+commit does so anywhere, each use of something a collection holds is left open, if its
+annotation allows that part.
 
 The judge also compared ten questions about basstler with a text search and reading of
 less than two minutes:
@@ -171,20 +185,20 @@ only, so each condition gives two queries: where it surely holds, and where it m
 
 The test suites of basstler and of eight public projects ran under a tracer, and each
 call, exception and change of an argument the tracer saw was looked up in the facts.
-The facts are those of commit `9b255b7b`, after the corrections above; the basstler that was run and read is commit
-`ce65c7f7`.
+The facts are those after every correction above; the basstler that was run and read is
+commit `ce65c7f7`.
 
 | Project | Calls seen | Missed | Assumption broken | Exceptions seen | Missed | Assumption broken | Argument changes seen | Missed | Assumption broken | Seconds for 10,000 lines |
 |---|---|---|---|---|---|---|---|---|---|---|
-| h11 | 537 | 0 | 0 | 44 | 0 | 0 | 123 | 0 | 0 | 20 |
-| click | 4,201 | 8 | 7 | 260 | 0 | 0 | 746 | 0 | 1 | 13 |
-| packaging | 4,599 | 1 | 110 | 192 | 0 | 2 | 510 | 0 | 4 | 8 |
-| itsdangerous | 234 | 0 | 0 | 22 | 0 | 0 | 35 | 0 | 0 | 3 |
-| idna | 1,271 | 0 | 0 | 117 | 0 | 0 | 70 | 0 | 0 | 14 |
-| tomlkit | 2,380 | 0 | 50 | 139 | 0 | 1 | 334 | 0 | 0 | 18 |
-| jinja2 | 3,263 | 4 | 33 | 200 | 0 | 3 | 793 | 0 | 4 | 50 |
-| more-itertools | 1,599 | 1 | 65 | 238 | 0 | 9 | 101 | 0 | 6 | 3 |
-| basstler | 18,857 | 3 | 229 | 353 | 0 | 1 | 3,700 | 0 | 165 | 17 |
+| h11 | 537 | 0 | 0 | 44 | 0 | 0 | 123 | 0 | 0 | 35 |
+| click | 4,201 | 8 | 7 | 260 | 0 | 0 | 746 | 0 | 1 | 21 |
+| packaging | 4,599 | 1 | 110 | 192 | 0 | 2 | 510 | 0 | 4 | 15 |
+| itsdangerous | 234 | 0 | 0 | 22 | 0 | 0 | 35 | 0 | 0 | 4 |
+| idna | 1,271 | 0 | 0 | 117 | 0 | 0 | 70 | 0 | 0 | 17 |
+| tomlkit | 2,380 | 0 | 50 | 139 | 0 | 1 | 334 | 0 | 0 | 19 |
+| jinja2 | 3,263 | 4 | 33 | 200 | 0 | 3 | 793 | 0 | 4 | 64 |
+| more-itertools | 1,599 | 1 | 65 | 238 | 0 | 8 | 101 | 0 | 6 | 4 |
+| basstler | 18,857 | 3 | 229 | 353 | 0 | 1 | 3,700 | 0 | 177 | 22 |
 
 "Missed" means the facts said nothing, not even that a step is open. "Assumption broken"
 means the facts rest on "operations are plain", and an operator or a loop did run code of
@@ -206,15 +220,13 @@ Every call told as proved was looked for in the runs too. Of 14,885 such calls i
 functions that ran, 26 were not seen, and of 47 exceptions told as proved, one. In each
 case a test had replaced something, or an earlier step raised.
 
-Being told is far from being seen for assumed facts. The runs showed 19,048 of 24,551
-calls told as assumed in functions that ran, but only 943 of 26,381 exceptions. The runs
+Being told is far from being seen for assumed facts. The runs showed 19,048 of 24,572
+calls told as assumed in functions that ran, but only 944 of 26,757 exceptions. The runs
 cannot tell whether the others are false, as tests do not take every branch. The judge
 found false ones in 10 of the 30 functions read by hand.
 
-Of 13,041 uses of files, the environment and processes, 4 were missed and 12 broke the
-assumption. Three of the four are the fault with `os.environ` named above, in
-`TransientGitSetting.variables`, `PluginRoot.locate` and `WindowsAccount.from_environment`.
-Two of these were hidden by the confusion of mappings before it was corrected.
+Of 13,041 uses of files, the environment and processes, 1 was missed, in
+`ParsedSource.tree`, and 11 broke the assumption.
 
 The price is silence. Something is left open in 60 to 80 of 100 functions, and in 99 of
 100 in idna. On basstler most open steps come from five libraries: pydantic, PyYAML,
@@ -237,5 +249,5 @@ some, and tells nothing of changes and exceptions.
 
 ## Next step
 
-Correct the fault with `os.environ` and what is left of the faults the judge found, then give a short summary before a long answer. The
-libraries that leave the most steps open, starting with pydantic, come after that.
+Describe the libraries that leave the most steps open, starting with pydantic. Before that,
+a second judge checks the claims above.
