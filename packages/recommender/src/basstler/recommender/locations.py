@@ -128,6 +128,17 @@ class PrivateInputFile(PathEnumeration):
     """
 
 
+class PageEditionFile(PathEnumeration):
+    """
+    The files beside the documents of one morning's page.
+    """
+
+    MANIFEST = Path("manifest.json")
+    """
+    The documents in the order to copy them, each with what becomes of it.
+    """
+
+
 class RecommenderPageFile(PathEnumeration):
     """
     The web pages the recommender ships.

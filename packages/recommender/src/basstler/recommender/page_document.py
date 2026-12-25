@@ -127,6 +127,12 @@ class PageDocumentPathText(WireForm[PageDocumentPath]):
         return owned.text
 
 
+type PageDocumentNamed = Annotated[PageDocumentPath, PageDocumentPathText()]
+"""
+A document as a file names it.
+"""
+
+
 class HasPageAnswer(PolicySection):
     """
     A private input that may come from an answer of the page, which then keeps it up to

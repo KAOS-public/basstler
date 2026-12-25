@@ -500,6 +500,13 @@ class HasDeadline(DataclassException, ABC):
         """
         return DueDay(deadline=self.deadline, day=self.day).text
 
+    @property
+    def plain_due_text(self) -> str:
+        """
+        :attr:`due_text` with the day as a reader names it.
+        """
+        return DueDay(deadline=self.deadline, day=self.day).plain_text
+
 
 @dataclass(kw_only=True)
 class DeadlinePassed(HasDeadline):
@@ -1167,6 +1174,43 @@ class PageExportMissing(DataclassException, NotADirectoryError):
 
     def suggest_correction(self) -> str:
         return "copy the page's documents there, one file per document"
+
+
+@dataclass(kw_only=True)
+class AnswerWouldBeOverwritten(DataclassException, ValueError):
+    """
+    Raised when a morning's documents hold one that only the owner writes.
+    """
+
+    document_names: tuple[str, ...]
+    """
+    The documents, as the database names them.
+    """
+
+    def error_message(self) -> str:
+        return f"the owner writes {', '.join(self.document_names)}, not a morning's run"
+
+    def suggest_correction(self) -> str:
+        return "write only documents of the collections that are made for the page"
+
+
+@dataclass(kw_only=True)
+class EditionOverExport(DataclassException, ValueError):
+    """
+    Raised when the page's new documents would replace the export they are compared
+    with.
+    """
+
+    folder: Path
+    """
+    The folder.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.folder.as_posix()} holds the exported page"
+
+    def suggest_correction(self) -> str:
+        return "choose another folder for the new documents"
 
 
 @dataclass(kw_only=True)
