@@ -118,6 +118,7 @@ def test_every_item_of_a_plan_handed_over_is_handed_over(
     [
         ("Superseded by the new door.", True),
         ("The old paint was superseded.", False),
+        ("Use the new brush, the old one is superseded by it.", False),
     ],
 )
 def test_a_note_naming_a_replacement_is_a_likely_end(

@@ -239,9 +239,10 @@ class WorkSentence:
     @property
     def names_replacement(self) -> bool:
         """
-        Whether it says that something replaced the work.
+        Whether it opens with what replaced the work; further in, it names what replaced
+        something else as often.
         """
-        return ReplacementCue.REPLACED in self.text.casefold()
+        return self.text.casefold().startswith(ReplacementCue.REPLACED)
 
     @property
     def replaced_pull_request_numbers(self) -> tuple[int, ...]:
