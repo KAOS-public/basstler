@@ -327,6 +327,20 @@ def test_without_a_notes_branch_nothing_is_collected(scratch_repository):
     assert collection(notes).collect(now=NOW) is None
 
 
+def test_nothing_is_collected_from_a_stand_in_for_notes_that_cannot_be_read(
+    collected_before: ReviewCommentNotes, scratch_repository: ScratchRepository
+):
+    """
+    What another remote holds of the notes is read, but nothing could be saved to it.
+    """
+    scratch_repository.track_notes_on_fork()
+    notes_remote = scratch_repository.notes_remote_path
+    fork = notes_remote.rename(notes_remote.with_name("fork.git"))
+    scratch_repository.run_git("remote", "set-url", "fork", fork.as_posix())
+
+    assert collection(collected_before).collect(now=NOW) == []
+
+
 # %% the command a session start runs
 
 

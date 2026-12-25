@@ -25,7 +25,6 @@ from basstler.personal_notes.exceptions import (
     NotesPushRejectedError,
     NotesRepositoryNotReachedError,
     NotesRepositoryNotSavedToError,
-    NotesWriting,
     PointerNotFollowedError,
     PointerToNoOtherRepositoryError,
     UnsafeNotesPathError,
@@ -77,7 +76,7 @@ class FetchedNotes:
 
 
 @dataclass(frozen=True, kw_only=True)
-class NotesFetch:
+class NotesToSaveFetch:
     """
     What fetching the notes branch for a save came to.
     """
@@ -112,11 +111,6 @@ class NotesToSave:
     The branch they are on.
     """
 
-    writing: NotesWriting = NotesWriting.SAVE
-    """
-    What the notes are fetched for, which a refusal names.
-    """
-
     def fetch(self) -> FetchedNotes:
         """
         :meth:`attempt_fetch`, with the refusal raised.
@@ -130,7 +124,7 @@ class NotesToSave:
             raise fetch.refusal
         return fetch.notes
 
-    def attempt_fetch(self) -> NotesFetch:
+    def attempt_fetch(self) -> NotesToSaveFetch:
         """
         :return: The branch from the repository a setting or a followed pointer names
             and no other, else from where :meth:`PersonalNotesBranch.fetch` reads it, or
@@ -141,7 +135,7 @@ class NotesToSave:
         if is_named and not self.branch.git.is_unknown_remote_name(remote=named):
             fetch = self.attempt_fetch_from(remote=named)
             return self.missing_from(named) if fetch.is_branch_missing else fetch
-        on_origin = NotesFetch()
+        on_origin = NotesToSaveFetch()
         if not self.branch.git.is_unknown_remote_name(remote=origin):
             on_origin = self.attempt_fetch_from(remote=origin)
         if on_origin.refusal is not None:
@@ -189,18 +183,18 @@ class NotesToSave:
             or self.branch.location.remote_source != PersonalNotesSettingSource.DEFAULT
         )
 
-    def missing_from(self, *remotes: str) -> NotesFetch:
+    def missing_from(self, *remotes: str) -> NotesToSaveFetch:
         """
         :param remotes: Every remote asked, none of which has the branch.
         :return: The refusal saying so.
         """
-        return NotesFetch(
+        return NotesToSaveFetch(
             refusal=NotesBranchMissingError(
                 branch=self.branch.location.branch, attempted_remotes=remotes
             )
         )
 
-    def attempt_fetch_from(self, *, remote: str) -> NotesFetch:
+    def attempt_fetch_from(self, *, remote: str) -> NotesToSaveFetch:
         """
         :param remote: The remote to ask.
         :return: The branch as it serves it, whatever other sessions of the clone fetch
@@ -223,11 +217,13 @@ class NotesToSave:
         fetched = FetchedNotes(remote=remote, commit=commit)
         self.keep(fetched=fetched)
         if self.is_remote_named() and remote == self.branch.location.remote:
-            return NotesFetch(notes=fetched)
+            return NotesToSaveFetch(notes=fetched)
         refusal = self.pointer_refusal(fetched=fetched)
-        return NotesFetch(notes=fetched if refusal is None else None, refusal=refusal)
+        return NotesToSaveFetch(
+            notes=fetched if refusal is None else None, refusal=refusal
+        )
 
-    def explain_failed_fetch(self, *, remote: str) -> NotesFetch:
+    def explain_failed_fetch(self, *, remote: str) -> NotesToSaveFetch:
         """
         :param remote: The remote that did not serve the branch.
         :return: Why it did not, empty where it has no such branch.
@@ -239,18 +235,15 @@ class NotesToSave:
             f"refs/heads/{self.branch.location.branch}",
         )
         if not found.succeeded:
-            return NotesFetch(
-                refusal=NotesRepositoryNotReachedError(
-                    remote=remote, writing=self.writing
-                )
+            return NotesToSaveFetch(
+                refusal=NotesRepositoryNotReachedError(remote=remote)
             )
         if not found.output:
-            return NotesFetch()
-        return NotesFetch(
+            return NotesToSaveFetch()
+        return NotesToSaveFetch(
             refusal=NotesNotStoredError(
                 remote=remote,
                 git_directory=self.branch.git.common_directory(),
-                writing=self.writing,
             )
         )
 
@@ -278,13 +271,9 @@ class NotesToSave:
             git=self.branch.git, commit=fetched.commit, remote=fetched.remote
         )
         if pointer.state is PointerState.NAMES_ANOTHER_REPOSITORY:
-            return PointerNotFollowedError(
-                remote=pointer.repository_address, writing=self.writing
-            )
+            return PointerNotFollowedError(remote=pointer.repository_address)
         if pointer.state is PointerState.NAMES_NO_OTHER_REPOSITORY:
-            return PointerToNoOtherRepositoryError(
-                remote=fetched.remote, writing=self.writing
-            )
+            return PointerToNoOtherRepositoryError(remote=fetched.remote)
         return None
 
 

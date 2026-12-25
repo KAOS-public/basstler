@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path, PurePosixPath
 
 from krrood.exceptions import DataclassException
@@ -16,33 +15,6 @@ from basstler.locations import PluginLocation, ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
 
 # %% the personal-notes branch
-
-
-class NotesWriting(StrEnum):
-    """
-    What a command writes the notes for, each value the verb asking to do it again.
-    """
-
-    SAVE = "save"
-    """
-    Saving an edit of the notes.
-    """
-
-    PUBLISH = "publish"
-    """
-    Publishing the plan site, whose files are on the notes branch.
-    """
-
-    @property
-    def done(self) -> str:
-        """
-        The word for what a refusal says was not done.
-        """
-        match self:
-            case NotesWriting.SAVE:
-                return "saved"
-            case NotesWriting.PUBLISH:
-                return "published"
 
 
 @dataclass(kw_only=True)
@@ -58,15 +30,10 @@ class NotesRepositoryNotSavedToError(DataclassException, RuntimeError, ABC):
     :class:`~basstler.credential_redaction.CredentialRedaction`.
     """
 
-    writing: NotesWriting = NotesWriting.SAVE
-    """
-    What was refused.
-    """
-
     def suggest_correction(self) -> str:
         return (
             f"run {PluginLocation.SESSION_START_SCRIPT.path_under_exported_root}, which "
-            f"reads the notes from there or says how to reach it, then {self.writing} again"
+            f"reads the notes from there or says how to reach it, then run this command again"
         )
 
 
@@ -79,7 +46,7 @@ class NotesRepositoryNotReachedError(NotesRepositoryNotSavedToError):
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
             text=(
-                f"nothing was {self.writing.done}: the notes repository '{self.remote}' cannot be "
+                f"nothing was written: the notes repository '{self.remote}' cannot be "
                 f"reached, and notes are saved nowhere else"
             )
         )
@@ -100,7 +67,7 @@ class NotesNotStoredError(NotesRepositoryNotSavedToError):
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
             text=(
-                f"nothing was {self.writing.done}: '{self.remote}' has the notes branch, but this "
+                f"nothing was written: '{self.remote}' has the notes branch, but this "
                 f"clone could not store it in '{self.git_directory.as_posix()}'"
             )
         )
@@ -111,7 +78,7 @@ class NotesNotStoredError(NotesRepositoryNotSavedToError):
         directory that does not take what is fetched.
         """
         return (
-            f"make that directory writable, with space left, then {self.writing} again"
+            "make that directory writable, with space left, then run this command again"
         )
 
 
@@ -125,7 +92,7 @@ class PointerNotFollowedError(NotesRepositoryNotSavedToError):
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
             text=(
-                f"nothing was {self.writing.done}: the notes are kept in '{self.remote}', which the "
+                f"nothing was written: the notes are kept in '{self.remote}', which the "
                 f"pointer on this repository's notes branch names and this clone does not "
                 f"follow yet"
             )
@@ -139,7 +106,7 @@ class PointerNotFollowedError(NotesRepositoryNotSavedToError):
         return CredentialRedaction.from_environment().redacted(
             text=(
                 f"run 'git config {PersonalNotesSetting.REMOTE.git_config_key} "
-                f"{self.remote}', then {self.writing} again"
+                f"{self.remote}', then run this command again"
             )
         )
 
@@ -154,7 +121,7 @@ class PointerToNoOtherRepositoryError(NotesRepositoryNotSavedToError):
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
             text=(
-                f"nothing was {self.writing.done}: the pointer "
+                f"nothing was written: the pointer "
                 f"'{ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix()}' on "
                 f"'{self.remote}' names no repository under the key this package "
                 f"reads, or that same repository at another address"
@@ -166,7 +133,7 @@ class PointerToNoOtherRepositoryError(NotesRepositoryNotSavedToError):
         Unlike :meth:`NotesRepositoryNotSavedToError.suggest_correction`, for a pointer
         no session start can follow.
         """
-        return f"correct the pointer or remove it, then {self.writing} again"
+        return "correct the pointer or remove it, then run this command again"
 
 
 @dataclass(kw_only=True)

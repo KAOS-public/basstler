@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.locations import ProjectLocation
 from basstler.plan.model import PlanDocument
 from basstler.plan_site.__main__ import HubSite
@@ -103,6 +103,21 @@ def test_plans_whose_contents_cannot_be_downloaded_are_refused(tmp_path: Path):
 
     assert refused.value.repository == REGISTRY
     assert refused.value.error_output
+
+
+def test_a_file_whose_content_cannot_be_downloaded_is_not_taken_as_absent(
+    tmp_path: Path,
+):
+    """
+    The branch lists the file, so failing to download it is an error.
+    """
+    notes = fetched_without_contents(
+        tmp_path, {MANIFEST_PATH: TextFile(path=PLAN_MANIFEST).read()}
+    )
+    cut_off(notes)
+
+    with pytest.raises(GitCommandFailed):
+        notes.read(path=ProjectLocation.PLANS / MANIFEST_PATH)
 
 
 def test_a_branch_without_plans_checks_out_an_empty_directory(tmp_path: Path):
