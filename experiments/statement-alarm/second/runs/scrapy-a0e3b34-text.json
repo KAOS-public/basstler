@@ -1,0 +1,134 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 69654,
+  "duration_api_ms": 69521,
+  "total_cost_usd": 0.3261731,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 54909,
+   "cache_read_input_tokens": 72551,
+   "output_tokens": 9927,
+   "output_tokens_details": {
+    "thinking_tokens": 8398
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 54909,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9018,
+     "cache_read_input_tokens": 42447,
+     "cache_creation_input_tokens": 17438,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 17438
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"scrapy/core/downloader/__init__.py, Downloader._process_queue and Downloader._end_transfer (the _unscheduled_transfers counter)\",\"situation\":\"The same Request object is downloaded twice concurrently with download_async(), for example by gathering two awaits of one request, and both transfers are in progress together.\",\"before\":\"One call returned a response and the other failed with KeyError. Nothing was left behind in the downloader's sets or in the active size, and later downloads were unaffected.\",\"after\":\"_unscheduled_transfers is incremented twice but decremented once, because the second slot.transferring.remove() raises before the decrement. The counter stays at 1 or more for good, so one rough size is always counted against the limit. _schedule_size_bypass() also never arms again, so if kept responses later reach RESPONSE_MAX_ACTIVE_SIZE, held-back download_async() requests can hang instead of being let through after 5 seconds.\"},{\"where\":\"scrapy/core/downloader/__init__.py, Downloader._add_unscheduled_request and _next_transfer_index (middleware._unscheduled_requests)\",\"situation\":\"A Request object that was once sent with download_async() or awaited is later scheduled, for example by yielding the same object or response.request again with dont_filter=True while it stays in a memory queue.\",\"before\":\"It was downloaded like any other scheduled request, limited only by the engine backout.\",\"after\":\"The object is never removed from the WeakSet, so the scheduled request is still treated as a download_async() one. It can be held in the slot queue, up to the 5-second bypass, while awaited or media responses are over the limit. Its response also counts toward that separate limit, holding back media and awaited downloads.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "scrapy/core/downloader/__init__.py, Downloader._process_queue and Downloader._end_transfer (the _unscheduled_transfers counter)",
+     "situation": "The same Request object is downloaded twice concurrently with download_async(), for example by gathering two awaits of one request, and both transfers are in progress together.",
+     "before": "One call returned a response and the other failed with KeyError. Nothing was left behind in the downloader's sets or in the active size, and later downloads were unaffected.",
+     "after": "_unscheduled_transfers is incremented twice but decremented once, because the second slot.transferring.remove() raises before the decrement. The counter stays at 1 or more for good, so one rough size is always counted against the limit. _schedule_size_bypass() also never arms again, so if kept responses later reach RESPONSE_MAX_ACTIVE_SIZE, held-back download_async() requests can hang instead of being let through after 5 seconds."
+    },
+    {
+     "where": "scrapy/core/downloader/__init__.py, Downloader._add_unscheduled_request and _next_transfer_index (middleware._unscheduled_requests)",
+     "situation": "A Request object that was once sent with download_async() or awaited is later scheduled, for example by yielding the same object or response.request again with dont_filter=True while it stays in a memory queue.",
+     "before": "It was downloaded like any other scheduled request, limited only by the engine backout.",
+     "after": "The object is never removed from the WeakSet, so the scheduled request is still treated as a download_async() one. It can be held in the slot queue, up to the 5-second bypass, while awaited or media responses are over the limit. Its response also counts toward that separate limit, holding back media and awaited downloads."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/core/downloader/__init__.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/core/downloader/middleware.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "download_async\\(|_download\\(|\\.fetch\\(|needs_backout|_deferred_download|engine\\.download",
+    "path": "<folder>/scrapy",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/core/engine.py",
+    "offset": 440,
+    "limit": 300
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/pipelines/media.py",
+    "offset": 120,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/downloadermiddlewares/robotstxt.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/utils/asyncio.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "scrapy/core/downloader/__init__.py, Downloader._process_queue and Downloader._end_transfer (the _unscheduled_transfers counter)",
+      "situation": "The same Request object is downloaded twice concurrently with download_async(), for example by gathering two awaits of one request, and both transfers are in progress together.",
+      "before": "One call returned a response and the other failed with KeyError. Nothing was left behind in the downloader's sets or in the active size, and later downloads were unaffected.",
+      "after": "_unscheduled_transfers is incremented twice but decremented once, because the second slot.transferring.remove() raises before the decrement. The counter stays at 1 or more for good, so one rough size is always counted against the limit. _schedule_size_bypass() also never arms again, so if kept responses later reach RESPONSE_MAX_ACTIVE_SIZE, held-back download_async() requests can hang instead of being let through after 5 seconds."
+     },
+     {
+      "where": "scrapy/core/downloader/__init__.py, Downloader._add_unscheduled_request and _next_transfer_index (middleware._unscheduled_requests)",
+      "situation": "A Request object that was once sent with download_async() or awaited is later scheduled, for example by yielding the same object or response.request again with dont_filter=True while it stays in a memory queue.",
+      "before": "It was downloaded like any other scheduled request, limited only by the engine backout.",
+      "after": "The object is never removed from the WeakSet, so the scheduled request is still treated as a download_async() one. It can be held in the slot queue, up to the 5-second bypass, while awaited or media responses are over the limit. Its response also counts toward that separate limit, holding back media and awaited downloads."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 70.3,
+ "case": "scrapy-a0e3b34",
+ "arm": "text"
+}

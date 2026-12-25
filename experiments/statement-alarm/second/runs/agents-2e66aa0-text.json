@@ -1,0 +1,110 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 37585,
+  "duration_api_ms": 37465,
+  "total_cost_usd": 0.1568427,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 24835,
+   "cache_read_input_tokens": 35707,
+   "output_tokens": 5392,
+   "output_tokens_details": {
+    "thinking_tokens": 4661
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24835,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4716,
+     "cache_read_input_tokens": 21426,
+     "cache_creation_input_tokens": 8385,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8385
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[]}",
+  "structured_output": {
+   "remarks": []
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Grep",
+    "tool_use_id": "toolu_01Apr1pJMGBocUGEVjwkCE6Z",
+    "tool_input": {
+     "pattern": "def merge_field_infos",
+     "path": "/",
+     "glob": "**/pydantic/fields.py",
+     "output_mode": "content",
+     "-A": 90
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/function_schema.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "validation_alias|AliasPath|AliasChoices|params_pydantic_model|model_fields",
+    "path": "<folder>/src/agents",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/_function_tool_arguments.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/tool.py",
+    "offset": 2820,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def merge_field_infos",
+    "path": "/",
+    "glob": "**/pydantic/fields.py",
+    "output_mode": "content",
+    "-A": 90
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": []
+   }
+  }
+ ],
+ "seconds": 38.1,
+ "case": "agents-2e66aa0",
+ "arm": "text"
+}

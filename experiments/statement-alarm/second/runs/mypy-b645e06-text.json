@@ -1,0 +1,234 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 21,
+  "duration_ms": 84052,
+  "duration_api_ms": 83824,
+  "total_cost_usd": 0.45231280000000007,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 74254,
+   "cache_read_input_tokens": 361748,
+   "output_tokens": 11909,
+   "output_tokens_details": {
+    "thinking_tokens": 8105
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 74254,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4005,
+     "cache_read_input_tokens": 74311,
+     "cache_creation_input_tokens": 4919,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4919
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"mypy/build.py, State.__init__ (the new copy of meta.options[\\\"local_partial_types\\\"] into options), together with find_cache_meta and write_cache\",\"situation\":\"Incremental sequential run. A module had the inline comment `# mypy: no-local-partial-types` when it was cached, and the comment is then removed from the source.\",\"before\":\"The cache was judged stale because the source changed, and the module was rechecked with the configured options (local partial types on by default).\",\"after\":\"The cached False is applied to the State's options before validate_meta, so it survives even though the cache is then rejected. Inline config only applies settings still present in the file, so the module is still checked without local partial types. write_cache stores False again, and find_cache_meta removes this key before comparing options. The setting therefore stays off on every later run until the cache is deleted, giving different inferred types and errors from a fresh run. With allow_redefinition it also reports a spurious \\\"--local-partial-types must be enabled\\\" error.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "mypy/build.py, State.__init__ (the new copy of meta.options[\"local_partial_types\"] into options), together with find_cache_meta and write_cache",
+     "situation": "Incremental sequential run. A module had the inline comment `# mypy: no-local-partial-types` when it was cached, and the comment is then removed from the source.",
+     "before": "The cache was judged stale because the source changed, and the module was rechecked with the configured options (local partial types on by default).",
+     "after": "The cached False is applied to the State's options before validate_meta, so it survives even though the cache is then rejected. Inline config only applies settings still present in the file, so the module is still checked without local partial types. write_cache stores False again, and find_cache_meta removes this key before comparing options. The setting therefore stays off on every later run until the cache is deleted, giving different inferred types and errors from a fresh run. With allow_redefinition it also reports a spurious \"--local-partial-types must be enabled\" error."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "process_stale_scc|local_partial_types|def find_cache_meta|def write_cache|num_workers|pass_num|meta_ex|error_lines",
+    "path": "<folder>/mypy",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 4770,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 1980,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 2700,
+    "limit": 100
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build_worker/worker.py",
+    "offset": 200,
+    "limit": 100
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (file_messages|format_messages|new_messages|flush_errors|is_errors|reset|set_file|simplify_path|prefer_remove_duplicates|sort_messages|remove_duplicates|add_error_info|clear_errors|is_blockers|is_real_errors)\\b|flushed_files|def _filter_error",
+    "path": "<folder>/mypy",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (finish_passes|type_check_first_pass|type_check_second_pass|detect_possibly_undefined_vars|generate_unused_ignore_notes|generate_ignore_without_code_notes|type_checker|write_cache|verify_dependencies|mark_interface_stale|parse_file|free_state)\\b",
+    "path": "<folder>/mypy/build.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "local_partial_types|process_stale_scc|preserve_asts|export_types",
+    "path": "<folder>",
+    "glob": "{mypyc,mypy/stubgen.py,mypy/dmypy_server.py,mypy/suggestions.py,mypy/inspections.py,mypy/checker.py}/**",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/build.py",
+    "offset": 3415,
+    "limit": 320
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/errors.py",
+    "offset": 675,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/errors.py",
+    "offset": 1078,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/checker.py",
+    "offset": 500,
+    "limit": 290
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def local_definitions",
+    "path": "<folder>/mypy/nodes.py",
+    "output_mode": "content",
+    "-A": 50
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "recurse_into_functions|def visit_func_def\\b|def visit_func_def_impl|def visit_decorator|def visit_overloaded_func_def|def_or_infer_vars",
+    "path": "<folder>/mypy/checker.py",
+    "output_mode": "content",
+    "-A": 6
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "self\\.options = self\\.options\\.apply_changes|def apply_inline|inline_config|\\.options\\.apply_changes",
+    "path": "<folder>/mypy/build.py",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "-redef|def add_redefinition|def add_symbol_table_node|def_or_infer_vars =",
+    "path": "<folder>/mypy/semanal.py",
+    "output_mode": "content",
+    "-C": 3
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/mypy/checker.py",
+    "offset": 1540,
+    "limit": 35
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "original_def",
+    "path": "<folder>/mypy/semanal.py",
+    "output_mode": "content",
+    "-C": 12
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "conditional.*(def|redefin)|testConditionalFunc|def_or_infer|local_definitions\\(",
+    "path": "<folder>/mypy",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "mypy/build.py, State.__init__ (the new copy of meta.options[\"local_partial_types\"] into options), together with find_cache_meta and write_cache",
+      "situation": "Incremental sequential run. A module had the inline comment `# mypy: no-local-partial-types` when it was cached, and the comment is then removed from the source.",
+      "before": "The cache was judged stale because the source changed, and the module was rechecked with the configured options (local partial types on by default).",
+      "after": "The cached False is applied to the State's options before validate_meta, so it survives even though the cache is then rejected. Inline config only applies settings still present in the file, so the module is still checked without local partial types. write_cache stores False again, and find_cache_meta removes this key before comparing options. The setting therefore stays off on every later run until the cache is deleted, giving different inferred types and errors from a fresh run. With allow_redefinition it also reports a spurious \"--local-partial-types must be enabled\" error."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 84.6,
+ "case": "mypy-b645e06",
+ "arm": "text"
+}

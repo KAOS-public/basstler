@@ -1,0 +1,98 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 18490,
+  "duration_api_ms": 18371,
+  "total_cost_usd": 0.09231980000000001,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 15957,
+   "cache_read_input_tokens": 30698,
+   "output_tokens": 2541,
+   "output_tokens_details": {
+    "thinking_tokens": 1682
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15957,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1533,
+     "cache_read_input_tokens": 17635,
+     "cache_creation_input_tokens": 3298,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3298
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"src/agents/extensions/memory/encrypt_session.py, _is_encrypted_envelope as used by EncryptedSession.pop_item (authenticate)\",\"situation\":\"Native SQLiteSession backend where the newest row is an envelope with a damaged string payload containing a non-ASCII character, for example ciphertext corrupted in storage.\",\"before\":\"authenticate() called extract_timestamp on the UTF-8 bytes, which raised InvalidToken. The SQLite transaction rolled back, so the row kept its ciphertext and position, as the pop_item docstring promises for unauthenticated items. The caller got the error.\",\"after\":\"The row no longer counts as an envelope, so authenticate() skips it and the delete is committed. pop_item then silently removes it and goes on to pop the older valid item, permanently losing the unauthenticated ciphertext. An ASCII-only corruption of the same record is still preserved. Non-string payloads (which used to raise AttributeError and roll back) are now deleted the same way.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "src/agents/extensions/memory/encrypt_session.py, _is_encrypted_envelope as used by EncryptedSession.pop_item (authenticate)",
+     "situation": "Native SQLiteSession backend where the newest row is an envelope with a damaged string payload containing a non-ASCII character, for example ciphertext corrupted in storage.",
+     "before": "authenticate() called extract_timestamp on the UTF-8 bytes, which raised InvalidToken. The SQLite transaction rolled back, so the row kept its ciphertext and position, as the pop_item docstring promises for unauthenticated items. The caller got the error.",
+     "after": "The row no longer counts as an envelope, so authenticate() skips it and the delete is committed. pop_item then silently removes it and goes on to pop the older valid item, permanently losing the unauthenticated ciphertext. An ASCII-only corruption of the same record is still preserved. Non-string payloads (which used to raise AttributeError and roll back) are now deleted the same way."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/extensions/memory/encrypt_session.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_is_encrypted_envelope|_unwrap|EncryptedSession",
+    "path": "<folder>/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_pop_item_with_validation",
+    "path": "<folder>",
+    "output_mode": "content",
+    "-A": 60,
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "src/agents/extensions/memory/encrypt_session.py, _is_encrypted_envelope as used by EncryptedSession.pop_item (authenticate)",
+      "situation": "Native SQLiteSession backend where the newest row is an envelope with a damaged string payload containing a non-ASCII character, for example ciphertext corrupted in storage.",
+      "before": "authenticate() called extract_timestamp on the UTF-8 bytes, which raised InvalidToken. The SQLite transaction rolled back, so the row kept its ciphertext and position, as the pop_item docstring promises for unauthenticated items. The caller got the error.",
+      "after": "The row no longer counts as an envelope, so authenticate() skips it and the delete is committed. pop_item then silently removes it and goes on to pop the older valid item, permanently losing the unauthenticated ciphertext. An ASCII-only corruption of the same record is still preserved. Non-string payloads (which used to raise AttributeError and roll back) are now deleted the same way."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.2,
+ "case": "agents-b62fc86",
+ "arm": "plain"
+}

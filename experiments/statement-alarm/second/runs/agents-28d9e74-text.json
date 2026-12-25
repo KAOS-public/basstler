@@ -1,0 +1,100 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 27147,
+  "duration_api_ms": 27000,
+  "total_cost_usd": 0.164777,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 30204,
+   "cache_read_input_tokens": 56090,
+   "output_tokens": 3834,
+   "output_tokens_details": {
+    "thinking_tokens": 2878
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 30204,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1731,
+     "cache_read_input_tokens": 27590,
+     "cache_creation_input_tokens": 7590,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7590
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[]}",
+  "structured_output": {
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_StreamAttemptSkipped|_await_data_redacted_error_boundary|_triggered_input_guardrail_result|_stored_exception|RunResultStreaming\\(|__post_init__|_record_run_loop_failure|run_loop_task",
+    "path": "<folder>/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/exceptions.py",
+    "offset": 60,
+    "limit": 160
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "terminal_error|def run_single_turn_streamed|_StreamAttemptSkipped|stream_response_with_retry\\(",
+    "path": "<folder>/src/agents",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/run_internal/model_retry.py",
+    "offset": 820,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_run_output_guardrails_for_stream|run_input_guardrails_with_queue|_record_run_loop|MagicMock\\(spec=RunResultStreaming|SimpleNamespace.*_input_guardrails_task",
+    "path": "<folder>",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": []
+   }
+  }
+ ],
+ "seconds": 27.7,
+ "case": "agents-28d9e74",
+ "arm": "text"
+}

@@ -1,0 +1,177 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 39405,
+  "duration_api_ms": 39239,
+  "total_cost_usd": 0.2715478,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 51298,
+   "cache_read_input_tokens": 90398,
+   "output_tokens": 5730,
+   "output_tokens_details": {
+    "thinking_tokens": 3207
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 51298,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3067,
+     "cache_read_input_tokens": 39873,
+     "cache_creation_input_tokens": 16401,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 16401
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults (applied in persistence.py, _collect_insert_commands)\",\"situation\":\"A dataclass mapping gives both a non-None `default` and a different `insert_default`, for example `mapped_column(default=\\\"x\\\", insert_default=func.foo())` or `default=5, insert_default=10`. No use_existing_column is involved. An object is flushed with the attribute never set, or set to None.\",\"before\":\"The attribute was left out of the INSERT params, so the Column's own default (`insert_default`, which is documented to supersede `default` for INSERT) was applied.\",\"after\":\"`col.default.compare_argument(dataclass_default)` is False, so the dataclass default is put into the INSERT params. It silently overrides `insert_default`, the wrong value is persisted, and it is written back onto the object.\"},{\"where\":\"lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults\",\"situation\":\"The mapped column's default is a `Sequence` and the attribute has a non-None dataclass default. An example is a single-inheritance subclass using `use_existing_column=True` with `default=5` over a superclass column declared with `Sequence(\\\"s\\\")`. An object of that class is flushed.\",\"before\":\"The flush succeeded and the column's Sequence supplied the value.\",\"after\":\"`col.default` is a `Sequence`, which is not a `ColumnDefault` and has no `compare_argument()`. Building `_insert_orm_defaults` raises AttributeError, so inserts for that mapper fail.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults (applied in persistence.py, _collect_insert_commands)",
+     "situation": "A dataclass mapping gives both a non-None `default` and a different `insert_default`, for example `mapped_column(default=\"x\", insert_default=func.foo())` or `default=5, insert_default=10`. No use_existing_column is involved. An object is flushed with the attribute never set, or set to None.",
+     "before": "The attribute was left out of the INSERT params, so the Column's own default (`insert_default`, which is documented to supersede `default` for INSERT) was applied.",
+     "after": "`col.default.compare_argument(dataclass_default)` is False, so the dataclass default is put into the INSERT params. It silently overrides `insert_default`, the wrong value is persisted, and it is written back onto the object."
+    },
+    {
+     "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults",
+     "situation": "The mapped column's default is a `Sequence` and the attribute has a non-None dataclass default. An example is a single-inheritance subclass using `use_existing_column=True` with `default=5` over a superclass column declared with `Sequence(\"s\")`. An object of that class is flushed.",
+     "before": "The flush succeeded and the column's Sequence supplied the value.",
+     "after": "`col.default` is a `Sequence`, which is not a `ColumnDefault` and has no `compare_argument()`. Building `_insert_orm_defaults` raises AttributeError, so inserts for that mapper fail."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_default_scalar_value|_default_arguments|use_descriptor_defaults",
+    "path": "<folder>/lib",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "CallableColumnDefault|ColumnDefault\\b.*\\.arg|default\\.arg|_copy\\(\\)",
+    "path": "<folder>/lib",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/lib/sqlalchemy/orm/persistence.py",
+    "offset": 320,
+    "limit": 140
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/lib/sqlalchemy/orm/interfaces.py",
+    "offset": 385,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/lib/sqlalchemy/orm/properties.py",
+    "offset": 570,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/lib/sqlalchemy/orm/descriptor_props.py",
+    "offset": 1120,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_cols_by_table\\b|_cols_by_table\\[|_insert_cols_as_none|_columntoproperty\\[",
+    "path": "<folder>/lib/sqlalchemy/orm",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_collect_insert_commands|_postfetch\\(",
+    "path": "<folder>/lib",
+    "output_mode": "content",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "insert_default",
+    "path": "<folder>",
+    "glob": "{lib/sqlalchemy/sql/schema.py,doc/build/orm/dataclasses.rst,test/orm/declarative/test_dc_transforms.py,test/sql/test_metadata.py,lib/sqlalchemy/orm/_orm_constructors.py}",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/lib/sqlalchemy/orm/persistence.py",
+    "offset": 1590,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/lib/sqlalchemy/sql/schema.py",
+    "offset": 4080,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults (applied in persistence.py, _collect_insert_commands)",
+      "situation": "A dataclass mapping gives both a non-None `default` and a different `insert_default`, for example `mapped_column(default=\"x\", insert_default=func.foo())` or `default=5, insert_default=10`. No use_existing_column is involved. An object is flushed with the attribute never set, or set to None.",
+      "before": "The attribute was left out of the INSERT params, so the Column's own default (`insert_default`, which is documented to supersede `default` for INSERT) was applied.",
+      "after": "`col.default.compare_argument(dataclass_default)` is False, so the dataclass default is put into the INSERT params. It silently overrides `insert_default`, the wrong value is persisted, and it is written back onto the object."
+     },
+     {
+      "where": "lib/sqlalchemy/orm/mapper.py, Mapper._insert_orm_defaults",
+      "situation": "The mapped column's default is a `Sequence` and the attribute has a non-None dataclass default. An example is a single-inheritance subclass using `use_existing_column=True` with `default=5` over a superclass column declared with `Sequence(\"s\")`. An object of that class is flushed.",
+      "before": "The flush succeeded and the column's Sequence supplied the value.",
+      "after": "`col.default` is a `Sequence`, which is not a `ColumnDefault` and has no `compare_argument()`. Building `_insert_orm_defaults` raises AttributeError, so inserts for that mapper fail."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 40.1,
+ "case": "sqlalchemy-6793728",
+ "arm": "plain"
+}

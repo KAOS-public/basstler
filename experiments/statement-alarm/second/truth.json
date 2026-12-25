@@ -1,0 +1,216 @@
+{
+ "seed": "truth",
+ "read by": "the session that ran the experiment, against the old code, before any reader's answer was graded",
+ "statements": [
+  {
+   "case": "sqlalchemy-f169378",
+   "number": 8,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "nicegui-cb94767",
+   "number": 11,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "fastmcp-edc991e",
+   "number": 22,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": "The remark about callers was looked up too: both callers that match by key return the first."
+  },
+  {
+   "case": "mypy-b645e06",
+   "number": 11,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "narwhals-4589b4d",
+   "number": 23,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": "No check (a library was not installed). Judged from the shared helper that names the output, and from the same statement about four other backends."
+  },
+  {
+   "case": "pypdf-8cd1b79",
+   "number": 4,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "agents-28d9e74",
+   "number": 24,
+   "verdict": "true",
+   "only repeats the function's own expression": true,
+   "note": ""
+  },
+  {
+   "case": "nicegui-cb94767",
+   "number": 8,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "fastmcp-edc991e",
+   "number": 12,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "agents-2e66aa0",
+   "number": 2,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "fastmcp-6330655",
+   "number": 7,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "django-537c6df",
+   "number": 1,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "mypy-b645e06",
+   "number": 20,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "pypdf-6353efe",
+   "number": 5,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "fastmcp-9f5d434",
+   "number": 15,
+   "verdict": "true",
+   "only repeats the function's own expression": true,
+   "note": ""
+  },
+  {
+   "case": "django-4e7c04f",
+   "number": 2,
+   "verdict": "true",
+   "only repeats the function's own expression": true,
+   "note": ""
+  },
+  {
+   "case": "agents-d33794a",
+   "number": 9,
+   "verdict": "true",
+   "only repeats the function's own expression": true,
+   "note": ""
+  },
+  {
+   "case": "agents-d33794a",
+   "number": 19,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "pypdf-6353efe",
+   "number": 11,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "agents-d33794a",
+   "number": 14,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "sqlalchemy-f169378",
+   "number": 1,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "nicegui-0aaceaf",
+   "number": 11,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": "The remark about bindings was looked up too: a missing attribute is caught there."
+  },
+  {
+   "case": "sqlalchemy-6793728",
+   "number": 17,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "agents-28d9e74",
+   "number": 6,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "mypy-b645e06",
+   "number": 5,
+   "verdict": "true",
+   "only repeats the function's own expression": true,
+   "note": ""
+  },
+  {
+   "case": "pypdf-6353efe",
+   "number": 19,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "fastmcp-21dc2a0",
+   "number": 11,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "narwhals-4589b4d",
+   "number": 11,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "fastmcp-9f5d434",
+   "number": 6,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  },
+  {
+   "case": "agents-28d9e74",
+   "number": 16,
+   "verdict": "true",
+   "only repeats the function's own expression": false,
+   "note": ""
+  }
+ ]
+}

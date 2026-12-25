@@ -1,0 +1,134 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 49694,
+  "duration_api_ms": 49583,
+  "total_cost_usd": 0.2963066,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 54790,
+   "cache_read_input_tokens": 69246,
+   "output_tokens": 7021,
+   "output_tokens_details": {
+    "thinking_tokens": 5490
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 54790,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6102,
+     "cache_read_input_tokens": 40848,
+     "cache_creation_input_tokens": 18918,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 18918
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"scrapy/core/downloader/__init__.py, Downloader._next_transfer_index together with Downloader.fetch and needs_backout\",\"situation\":\"A media pipeline, or code awaiting many requests, has CONCURRENT_REQUESTS (16) or more download_async() requests outstanding while their responses are over RESPONSE_MAX_ACTIVE_SIZE. An example is items with many large files and a slow upload to storage. Ordinary page requests are also waiting in the scheduler.\",\"before\":\"The queued media requests drained as fast as their slots and the network allowed, so downloader.active soon fell below CONCURRENT_REQUESTS and the engine kept crawling pages.\",\"after\":\"Held-back requests stay in downloader.active and keep their rough size counted while they wait for uploads to release responses. needs_backout() then reports the concurrency or size limit, and the engine takes no scheduled requests, so page crawling stalls behind the media backlog. This happens even though only download_async requests are meant to wait.\"},{\"where\":\"scrapy/core/engine.py, ExecutionEngine.download_async, affecting RobotsTxtMiddleware.robot_parser\",\"situation\":\"ROBOTSTXT_OBEY is on, responses to media or awaited requests are over the limit, and a scheduled request goes to a host whose robots.txt has not been fetched yet.\",\"before\":\"The internal robots.txt request was downloaded at once, and the page request followed.\",\"after\":\"The robots.txt request is marked unscheduled and held back until those unrelated responses are released, or until the 5-second bypass. The scheduled page request, and others to that host, wait with it while occupying concurrency.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "scrapy/core/downloader/__init__.py, Downloader._next_transfer_index together with Downloader.fetch and needs_backout",
+     "situation": "A media pipeline, or code awaiting many requests, has CONCURRENT_REQUESTS (16) or more download_async() requests outstanding while their responses are over RESPONSE_MAX_ACTIVE_SIZE. An example is items with many large files and a slow upload to storage. Ordinary page requests are also waiting in the scheduler.",
+     "before": "The queued media requests drained as fast as their slots and the network allowed, so downloader.active soon fell below CONCURRENT_REQUESTS and the engine kept crawling pages.",
+     "after": "Held-back requests stay in downloader.active and keep their rough size counted while they wait for uploads to release responses. needs_backout() then reports the concurrency or size limit, and the engine takes no scheduled requests, so page crawling stalls behind the media backlog. This happens even though only download_async requests are meant to wait."
+    },
+    {
+     "where": "scrapy/core/engine.py, ExecutionEngine.download_async, affecting RobotsTxtMiddleware.robot_parser",
+     "situation": "ROBOTSTXT_OBEY is on, responses to media or awaited requests are over the limit, and a scheduled request goes to a host whose robots.txt has not been fetched yet.",
+     "before": "The internal robots.txt request was downloaded at once, and the page request followed.",
+     "after": "The robots.txt request is marked unscheduled and held back until those unrelated responses are released, or until the 5-second bypass. The scheduled page request, and others to that host, wait with it while occupying concurrency."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/core/downloader/__init__.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/core/downloader/middleware.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "download_async\\(|\\.download\\(|_download\\(|RESPONSE_MAX_ACTIVE_SIZE|needs_backout",
+    "path": "<folder>/scrapy",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/core/engine.py",
+    "offset": 260,
+    "limit": 480
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/pipelines/media.py",
+    "offset": 150,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/downloadermiddlewares/robotstxt.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/scrapy/shell.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "scrapy/core/downloader/__init__.py, Downloader._next_transfer_index together with Downloader.fetch and needs_backout",
+      "situation": "A media pipeline, or code awaiting many requests, has CONCURRENT_REQUESTS (16) or more download_async() requests outstanding while their responses are over RESPONSE_MAX_ACTIVE_SIZE. An example is items with many large files and a slow upload to storage. Ordinary page requests are also waiting in the scheduler.",
+      "before": "The queued media requests drained as fast as their slots and the network allowed, so downloader.active soon fell below CONCURRENT_REQUESTS and the engine kept crawling pages.",
+      "after": "Held-back requests stay in downloader.active and keep their rough size counted while they wait for uploads to release responses. needs_backout() then reports the concurrency or size limit, and the engine takes no scheduled requests, so page crawling stalls behind the media backlog. This happens even though only download_async requests are meant to wait."
+     },
+     {
+      "where": "scrapy/core/engine.py, ExecutionEngine.download_async, affecting RobotsTxtMiddleware.robot_parser",
+      "situation": "ROBOTSTXT_OBEY is on, responses to media or awaited requests are over the limit, and a scheduled request goes to a host whose robots.txt has not been fetched yet.",
+      "before": "The internal robots.txt request was downloaded at once, and the page request followed.",
+      "after": "The robots.txt request is marked unscheduled and held back until those unrelated responses are released, or until the 5-second bypass. The scheduled page request, and others to that host, wait with it while occupying concurrency."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 50.2,
+ "case": "scrapy-a0e3b34",
+ "arm": "plain"
+}

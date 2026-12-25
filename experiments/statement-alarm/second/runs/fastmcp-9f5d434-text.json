@@ -1,0 +1,112 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 32735,
+  "duration_api_ms": 32644,
+  "total_cost_usd": 0.2231514,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 43482,
+   "cache_read_input_tokens": 24854,
+   "output_tokens": 4673,
+   "output_tokens_details": {
+    "thinking_tokens": 3545
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 43482,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4382,
+     "cache_read_input_tokens": 19878,
+     "cache_creation_input_tokens": 28580,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 28580
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"json_schema_type.py: _root_class_name, with the \\\"$ref\\\": \\\"#\\\" fallbacks in _build_dataclass and _convert_schema\",\"situation\":\"The root has `properties` and a title but no `type`, and a nested object refers back to it with \\\"$ref\\\": \\\"#\\\", either as a direct property or inside items or anyOf.\",\"before\":\"root_class_name was the sanitized title whatever the root's type, so \\\"#\\\" in the nested class resolved to the root class. A nested class with the same title also got a _2 suffix so it could not capture the reference.\",\"after\":\"_root_class_name returns None because `type` is not \\\"object\\\", although the root still becomes a dataclass. \\\"#\\\" falls back to the enclosing nested class, so the recursive position validates against the wrong shape and may reject valid data or drop fields. Same-titled nested classes are also no longer renamed.\"},{\"where\":\"json_schema_type.py: _object_schema_to_type, routing to _create_pydantic_model / _build_pydantic_model\",\"situation\":\"An object has properties and a schema-valued additionalProperties (including {}), with property names that are not identifiers or are keywords, such as `foo-bar` or `class`. This also applies to any caller treating the result as a dataclass.\",\"before\":\"A dataclass was produced with sanitized attributes (`.foo_bar`, `.class_`), and `dataclasses.asdict()` / `is_dataclass()` worked on it.\",\"after\":\"A BaseModel is produced whose fields keep the raw names, so `.foo_bar` and `.class_` raise AttributeError. `dataclasses.asdict(result.data)` now raises TypeError. The commit only says the extra fields are preserved.\"},{\"where\":\"json_schema_type.py: _object_schema_to_type \u2192 _build_pydantic_model (no equivalent of _create_dataclass's _apply_defaults / _merge_defaults)\",\"situation\":\"An object with properties and a schema-valued additionalProperties has an object-level `default` and receives {}. Or it has a nested object property with a dict `default` and receives only part of that object.\",\"before\":\"The dataclass validator used the schema's default in place of the empty input, and filled missing keys of a supplied nested object from that property's default.\",\"after\":\"The Pydantic model does neither. The same input now fails on missing required fields, or comes back with None or missing values where the defaults used to appear.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "json_schema_type.py: _root_class_name, with the \"$ref\": \"#\" fallbacks in _build_dataclass and _convert_schema",
+     "situation": "The root has `properties` and a title but no `type`, and a nested object refers back to it with \"$ref\": \"#\", either as a direct property or inside items or anyOf.",
+     "before": "root_class_name was the sanitized title whatever the root's type, so \"#\" in the nested class resolved to the root class. A nested class with the same title also got a _2 suffix so it could not capture the reference.",
+     "after": "_root_class_name returns None because `type` is not \"object\", although the root still becomes a dataclass. \"#\" falls back to the enclosing nested class, so the recursive position validates against the wrong shape and may reject valid data or drop fields. Same-titled nested classes are also no longer renamed."
+    },
+    {
+     "where": "json_schema_type.py: _object_schema_to_type, routing to _create_pydantic_model / _build_pydantic_model",
+     "situation": "An object has properties and a schema-valued additionalProperties (including {}), with property names that are not identifiers or are keywords, such as `foo-bar` or `class`. This also applies to any caller treating the result as a dataclass.",
+     "before": "A dataclass was produced with sanitized attributes (`.foo_bar`, `.class_`), and `dataclasses.asdict()` / `is_dataclass()` worked on it.",
+     "after": "A BaseModel is produced whose fields keep the raw names, so `.foo_bar` and `.class_` raise AttributeError. `dataclasses.asdict(result.data)` now raises TypeError. The commit only says the extra fields are preserved."
+    },
+    {
+     "where": "json_schema_type.py: _object_schema_to_type \u2192 _build_pydantic_model (no equivalent of _create_dataclass's _apply_defaults / _merge_defaults)",
+     "situation": "An object with properties and a schema-valued additionalProperties has an object-level `default` and receives {}. Or it has a nested object property with a dict `default` and receives only part of that object.",
+     "before": "The dataclass validator used the schema's default in place of the empty input, and filled missing keys of a supplied nested object from that property's default.",
+     "after": "The Pydantic model does neither. The same input now fails on missing required fields, or comes back with None or missing values where the defaults used to appear."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "json_schema_to_type|_parse_call_tool_result|safe_create_model",
+    "path": "<folder>/fastmcp_slim",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "json_schema_type.py: _root_class_name, with the \"$ref\": \"#\" fallbacks in _build_dataclass and _convert_schema",
+      "situation": "The root has `properties` and a title but no `type`, and a nested object refers back to it with \"$ref\": \"#\", either as a direct property or inside items or anyOf.",
+      "before": "root_class_name was the sanitized title whatever the root's type, so \"#\" in the nested class resolved to the root class. A nested class with the same title also got a _2 suffix so it could not capture the reference.",
+      "after": "_root_class_name returns None because `type` is not \"object\", although the root still becomes a dataclass. \"#\" falls back to the enclosing nested class, so the recursive position validates against the wrong shape and may reject valid data or drop fields. Same-titled nested classes are also no longer renamed."
+     },
+     {
+      "where": "json_schema_type.py: _object_schema_to_type, routing to _create_pydantic_model / _build_pydantic_model",
+      "situation": "An object has properties and a schema-valued additionalProperties (including {}), with property names that are not identifiers or are keywords, such as `foo-bar` or `class`. This also applies to any caller treating the result as a dataclass.",
+      "before": "A dataclass was produced with sanitized attributes (`.foo_bar`, `.class_`), and `dataclasses.asdict()` / `is_dataclass()` worked on it.",
+      "after": "A BaseModel is produced whose fields keep the raw names, so `.foo_bar` and `.class_` raise AttributeError. `dataclasses.asdict(result.data)` now raises TypeError. The commit only says the extra fields are preserved."
+     },
+     {
+      "where": "json_schema_type.py: _object_schema_to_type \u2192 _build_pydantic_model (no equivalent of _create_dataclass's _apply_defaults / _merge_defaults)",
+      "situation": "An object with properties and a schema-valued additionalProperties has an object-level `default` and receives {}. Or it has a nested object property with a dict `default` and receives only part of that object.",
+      "before": "The dataclass validator used the schema's default in place of the empty input, and filled missing keys of a supplied nested object from that property's default.",
+      "after": "The Pydantic model does neither. The same input now fails on missing required fields, or comes back with None or missing values where the defaults used to appear."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 33.3,
+ "case": "fastmcp-9f5d434",
+ "arm": "text"
+}

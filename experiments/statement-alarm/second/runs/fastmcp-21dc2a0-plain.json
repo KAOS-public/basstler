@@ -1,0 +1,161 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 58152,
+  "duration_api_ms": 58003,
+  "total_cost_usd": 0.3515262,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 63472,
+   "cache_read_input_tokens": 82662,
+   "output_tokens": 8936,
+   "output_tokens_details": {
+    "thinking_tokens": 6792
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 63472,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7373,
+     "cache_read_input_tokens": 51452,
+     "cache_creation_input_tokens": 16996,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 16996
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/server/providers/base.py: _listed_name (used by Provider.get_tool_by_hash)\",\"situation\":\"A server or provider has a custom transform that keeps an app tool and also lists a second copy under another name, such as an alias or a `save_dry_run` variant made with `Tool.from_tool` or `model_copy`. The copy inherits `meta.fastmcp.tool_hash`. The UI then calls `<hash>_save`.\",\"before\":\"The hashed lookup skipped transforms and ran the original `save` tool.\",\"after\":\"`_listed_name` sees one identity under two names and returns None, so the call fails with \\\"Unknown tool\\\", even though calling `save` by name still works.\"},{\"where\":\"fastmcp_slim/fastmcp/server/providers/base.py: Provider.get_tool_by_hash (final `tool_identity(tool) != tool_hash` check, and _listed_name)\",\"situation\":\"A custom transform rewrites a tool's `meta` without keeping the `fastmcp.tool_hash` entry, for example `model_copy(update={\\\"meta\\\": {\\\"team\\\": \\\"crm\\\"}})` in both list_tools and get_tool, possibly along with a rename. The UI then calls the tool by its hashed name.\",\"before\":\"The identity was matched beneath the transforms, so the hashed call ran the tool.\",\"after\":\"The looked-up tool no longer carries the hash, so it is rejected and the call returns \\\"Unknown tool\\\". After a rename, `_listed_name` also cannot find the new name. The call by listed name still works.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/base.py: _listed_name (used by Provider.get_tool_by_hash)",
+     "situation": "A server or provider has a custom transform that keeps an app tool and also lists a second copy under another name, such as an alias or a `save_dry_run` variant made with `Tool.from_tool` or `model_copy`. The copy inherits `meta.fastmcp.tool_hash`. The UI then calls `<hash>_save`.",
+     "before": "The hashed lookup skipped transforms and ran the original `save` tool.",
+     "after": "`_listed_name` sees one identity under two names and returns None, so the call fails with \"Unknown tool\", even though calling `save` by name still works."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/base.py: Provider.get_tool_by_hash (final `tool_identity(tool) != tool_hash` check, and _listed_name)",
+     "situation": "A custom transform rewrites a tool's `meta` without keeping the `fastmcp.tool_hash` entry, for example `model_copy(update={\"meta\": {\"team\": \"crm\"}})` in both list_tools and get_tool, possibly along with a rename. The UI then calls the tool by its hashed name.",
+     "before": "The identity was matched beneath the transforms, so the hashed call ran the tool.",
+     "after": "The looked-up tool no longer carries the hash, so it is rejected and the call returns \"Unknown tool\". After a rename, `_listed_name` also cannot find the new name. The call by listed name still works."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/base.py",
+    "offset": 150,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+    "offset": 60,
+    "limit": 480
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/server.py",
+    "offset": 680,
+    "limit": 820
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "get_tool_by_hash|def get_tool\\(|def _get_tool\\(|def list_tools\\(",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/tool_transform.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/namespace.py",
+    "offset": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/aggregate.py",
+    "offset": 80,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/proxy.py",
+    "offset": 880,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "tool_hash|hashed_backend_name|TOOL_HASH_META_KEY",
+    "path": "<folder>/fastmcp_slim/fastmcp",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/catalog.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/base.py: _listed_name (used by Provider.get_tool_by_hash)",
+      "situation": "A server or provider has a custom transform that keeps an app tool and also lists a second copy under another name, such as an alias or a `save_dry_run` variant made with `Tool.from_tool` or `model_copy`. The copy inherits `meta.fastmcp.tool_hash`. The UI then calls `<hash>_save`.",
+      "before": "The hashed lookup skipped transforms and ran the original `save` tool.",
+      "after": "`_listed_name` sees one identity under two names and returns None, so the call fails with \"Unknown tool\", even though calling `save` by name still works."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/base.py: Provider.get_tool_by_hash (final `tool_identity(tool) != tool_hash` check, and _listed_name)",
+      "situation": "A custom transform rewrites a tool's `meta` without keeping the `fastmcp.tool_hash` entry, for example `model_copy(update={\"meta\": {\"team\": \"crm\"}})` in both list_tools and get_tool, possibly along with a rename. The UI then calls the tool by its hashed name.",
+      "before": "The identity was matched beneath the transforms, so the hashed call ran the tool.",
+      "after": "The looked-up tool no longer carries the hash, so it is rejected and the call returns \"Unknown tool\". After a rename, `_listed_name` also cannot find the new name. The call by listed name still works."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 58.7,
+ "case": "fastmcp-21dc2a0",
+ "arm": "plain"
+}

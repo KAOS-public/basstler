@@ -1,0 +1,94 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 31611,
+  "duration_api_ms": 31482,
+  "total_cost_usd": 0.1499116,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 25824,
+   "cache_read_input_tokens": 42536,
+   "output_tokens": 4235,
+   "output_tokens_details": {
+    "thinking_tokens": 3464
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 25824,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1265,
+     "cache_read_input_tokens": 26210,
+     "cache_creation_input_tokens": 4590,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4590
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[]}",
+  "structured_output": {
+   "remarks": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/sandbox/capabilities/skills.py",
+    "offset": 500,
+    "limit": 520
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_read_with_expected_span_errors|def _get_manifest_entry_by_path|def _validate_relative_path|def iter_entries",
+    "path": "<folder>/src",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/src/agents/sandbox/capabilities/skills.py",
+    "offset": 348,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\.instructions\\(|def process_manifest|mount_path",
+    "path": "<folder>/src/agents/sandbox",
+    "glob": "{runtime*.py,manifest.py,entries/mounts/base.py}",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": []
+   }
+  }
+ ],
+ "seconds": 32.3,
+ "case": "agents-6d1e385",
+ "arm": "text"
+}

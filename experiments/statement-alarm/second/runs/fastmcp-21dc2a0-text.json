@@ -1,0 +1,138 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 62386,
+  "duration_api_ms": 62225,
+  "total_cost_usd": 0.3477153,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 62299,
+   "cache_read_input_tokens": 84773,
+   "output_tokens": 9003,
+   "output_tokens_details": {
+    "thinking_tokens": 7279
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 62299,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6066,
+     "cache_read_input_tokens": 52060,
+     "cache_creation_input_tokens": 15215,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 15215
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/server/providers/base.py, Provider.get_tool_by_hash (with the version fallback in FastMCP.get_tool and the version-constrained branch of the `base` lookup)\",\"situation\":\"Several versions of one app tool share a name and identity hash. The highest is app-visible and an older one is model-only (meta.ui.visibility == [\\\"model\\\"]). The highest is then disabled on the server, or excluded by a VersionFilter, and the tool is called as <hash>_<name>.\",\"before\":\"A hashed lookup only ever returned a tool whose visibility contained \\\"app\\\". It returned the app-visible highest version, and the model-only version could not be reached by hash.\",\"after\":\"The lookup falls back to the older version. The final check compares only tool_identity(tool) == tool_hash and does not re-check \\\"app\\\" visibility, so the model-only version is returned and executed through the hashed app path.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider.get_tool_by_hash (with the version fallback in FastMCP.get_tool and the version-constrained branch of the `base` lookup)",
+     "situation": "Several versions of one app tool share a name and identity hash. The highest is app-visible and an older one is model-only (meta.ui.visibility == [\"model\"]). The highest is then disabled on the server, or excluded by a VersionFilter, and the tool is called as <hash>_<name>.",
+     "before": "A hashed lookup only ever returned a tool whose visibility contained \"app\". It returned the app-visible highest version, and the model-only version could not be reached by hash.",
+     "after": "The lookup falls back to the older version. The final check compares only tool_identity(tool) == tool_hash and does not re-check \"app\" visibility, so the model-only version is returned and executed through the hashed app path."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/base.py",
+    "offset": 150,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/server.py",
+    "offset": 680,
+    "limit": 780
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+    "offset": 60,
+    "limit": 480
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "get_tool_by_hash|def get_tool\\(|def _get_tool\\(|get_app_tool",
+    "path": "<folder>/fastmcp_slim",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/aggregate.py",
+    "offset": 255,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/providers/proxy.py",
+    "offset": 900,
+    "limit": 100
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/server/transforms/tool_transform.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (list_tools|get_tool|transform_tools)\\b",
+    "path": "<folder>/fastmcp_slim/fastmcp/server/transforms",
+    "output_mode": "content",
+    "-A": 25,
+    "glob": "{search/*.py,namespace.py,visibility.py,version_filter.py,catalog.py}"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider.get_tool_by_hash (with the version fallback in FastMCP.get_tool and the version-constrained branch of the `base` lookup)",
+      "situation": "Several versions of one app tool share a name and identity hash. The highest is app-visible and an older one is model-only (meta.ui.visibility == [\"model\"]). The highest is then disabled on the server, or excluded by a VersionFilter, and the tool is called as <hash>_<name>.",
+      "before": "A hashed lookup only ever returned a tool whose visibility contained \"app\". It returned the app-visible highest version, and the model-only version could not be reached by hash.",
+      "after": "The lookup falls back to the older version. The final check compares only tool_identity(tool) == tool_hash and does not re-check \"app\" visibility, so the model-only version is returned and executed through the hashed app path."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 63.1,
+ "case": "fastmcp-21dc2a0",
+ "arm": "text"
+}

@@ -1,0 +1,112 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 23009,
+  "duration_api_ms": 22900,
+  "total_cost_usd": 0.1997916,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 41562,
+   "cache_read_input_tokens": 23156,
+   "output_tokens": 3122,
+   "output_tokens_details": {
+    "thinking_tokens": 2031
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 41562,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2836,
+     "cache_read_input_tokens": 18180,
+     "cache_creation_input_tokens": 28358,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 28358
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type, now routing to _build_pydantic_model / safe_create_model\",\"situation\":\"An object schema with properties and a schema-valued `additionalProperties` (including `{}`), where a property name is not a clean Python identifier, such as `user-id`, `class` or `_meta`. This applies to tool results and elicitation types.\",\"before\":\"The dataclass path sanitized the names, so `result.data.user_id` and `result.data.class_` worked.\",\"after\":\"The Pydantic model keeps the raw names (`user-id`, `class`) and renames only reserved ones (`_meta` becomes `field_meta`). Code that reads `.user_id` or `.class_` now raises AttributeError.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type \u2192 _build_pydantic_model (no _merge_defaults validator)\",\"situation\":\"A typed-extras object has a nested object property with its own object-level `default`, such as `{\\\"host\\\": \\\"a\\\", \\\"port\\\": 1}`, and the payload supplies only part of it, such as `{\\\"host\\\": \\\"b\\\"}`.\",\"before\":\"The dataclass's `_apply_defaults` validator called `_merge_defaults`, which filled the missing nested keys from the property's default, giving `port == 1`.\",\"after\":\"The Pydantic model has no such merge step. The missing nested keys are not filled from the parent default: `port` comes out as None or its own default, or validation fails if it is required, leaving `.data` as None.\"},{\"where\":\"fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type (the `isinstance(additional_props, Mapping)` branch)\",\"situation\":\"A caller treats hydrated data from a schema with `properties` and a schema-valued `additionalProperties` as a dataclass, for example with `dataclasses.asdict(result.data)` or `is_dataclass`.\",\"before\":\"`.data` (or the elicitation response type) was a dataclass, so these calls worked.\",\"after\":\"It is now a Pydantic BaseModel. `asdict` raises TypeError and `is_dataclass` returns False.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type, now routing to _build_pydantic_model / safe_create_model",
+     "situation": "An object schema with properties and a schema-valued `additionalProperties` (including `{}`), where a property name is not a clean Python identifier, such as `user-id`, `class` or `_meta`. This applies to tool results and elicitation types.",
+     "before": "The dataclass path sanitized the names, so `result.data.user_id` and `result.data.class_` worked.",
+     "after": "The Pydantic model keeps the raw names (`user-id`, `class`) and renames only reserved ones (`_meta` becomes `field_meta`). Code that reads `.user_id` or `.class_` now raises AttributeError."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type \u2192 _build_pydantic_model (no _merge_defaults validator)",
+     "situation": "A typed-extras object has a nested object property with its own object-level `default`, such as `{\"host\": \"a\", \"port\": 1}`, and the payload supplies only part of it, such as `{\"host\": \"b\"}`.",
+     "before": "The dataclass's `_apply_defaults` validator called `_merge_defaults`, which filled the missing nested keys from the property's default, giving `port == 1`.",
+     "after": "The Pydantic model has no such merge step. The missing nested keys are not filled from the parent default: `port` comes out as None or its own default, or validation fails if it is required, leaving `.data` as None."
+    },
+    {
+     "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type (the `isinstance(additional_props, Mapping)` branch)",
+     "situation": "A caller treats hydrated data from a schema with `properties` and a schema-valued `additionalProperties` as a dataclass, for example with `dataclasses.asdict(result.data)` or `is_dataclass`.",
+     "before": "`.data` (or the elicitation response type) was a dataclass, so these calls worked.",
+     "after": "It is now a Pydantic BaseModel. `asdict` raises TypeError and `is_dataclass` returns False."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "json_schema_to_type|_parse_call_tool_result",
+    "path": "<folder>/fastmcp_slim",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type, now routing to _build_pydantic_model / safe_create_model",
+      "situation": "An object schema with properties and a schema-valued `additionalProperties` (including `{}`), where a property name is not a clean Python identifier, such as `user-id`, `class` or `_meta`. This applies to tool results and elicitation types.",
+      "before": "The dataclass path sanitized the names, so `result.data.user_id` and `result.data.class_` worked.",
+      "after": "The Pydantic model keeps the raw names (`user-id`, `class`) and renames only reserved ones (`_meta` becomes `field_meta`). Code that reads `.user_id` or `.class_` now raises AttributeError."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type \u2192 _build_pydantic_model (no _merge_defaults validator)",
+      "situation": "A typed-extras object has a nested object property with its own object-level `default`, such as `{\"host\": \"a\", \"port\": 1}`, and the payload supplies only part of it, such as `{\"host\": \"b\"}`.",
+      "before": "The dataclass's `_apply_defaults` validator called `_merge_defaults`, which filled the missing nested keys from the property's default, giving `port == 1`.",
+      "after": "The Pydantic model has no such merge step. The missing nested keys are not filled from the parent default: `port` comes out as None or its own default, or validation fails if it is required, leaving `.data` as None."
+     },
+     {
+      "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py: _object_schema_to_type (the `isinstance(additional_props, Mapping)` branch)",
+      "situation": "A caller treats hydrated data from a schema with `properties` and a schema-valued `additionalProperties` as a dataclass, for example with `dataclasses.asdict(result.data)` or `is_dataclass`.",
+      "before": "`.data` (or the elicitation response type) was a dataclass, so these calls worked.",
+      "after": "It is now a Pydantic BaseModel. `asdict` raises TypeError and `is_dataclass` returns False."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 23.7,
+ "case": "fastmcp-9f5d434",
+ "arm": "plain"
+}
