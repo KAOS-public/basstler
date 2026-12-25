@@ -600,8 +600,7 @@ class UnknownRecommendedModel(ValidationProblem):
 @dataclass(kw_only=True)
 class UnknownManifestValue(ValidationProblem):
     """
-    A ``kind``, ``focus``, ``size``, ``verdict`` or ``difficulty`` holds a value outside
-    those it accepts.
+    A key such as ``kind``, ``size`` or ``due`` holds a value outside those it accepts.
     """
 
     key: ManifestKey
@@ -616,7 +615,8 @@ class UnknownManifestValue(ValidationProblem):
 
     item_identifier: str | None
     """
-    The offending item's effective id, or ``None`` when the plan itself holds it.
+    The offending item's effective id, or ``None`` when the plan itself or a wave holds
+    it.
     """
 
     def error_message(self) -> str:
@@ -794,6 +794,39 @@ class InvalidDependsOn(ValidationProblem):
 
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} depends_on must be a list, got {self.actual_type.__name__}"
+
+
+@dataclass(kw_only=True)
+class InvalidWaitsFor(ValidationProblem):
+    """
+    An item's ``waits_for`` isn't a list of references, each a pull request's or issue's
+    number or an item.
+    """
+
+    item_identifier: str
+    """
+    The offending item's effective id.
+    """
+
+    value: Any
+    """
+    The list, or the entry of it, that is no reference.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} waits_for must be a list of pull requests "
+            f'as "#7" and items as <plan-id>/<item-id>, got {self.value!r}'
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Say what YAML makes of a number without quotes.
+        """
+        return (
+            'Write a number in quotes, as "#7": without them YAML takes the # and what '
+            "follows for a comment. Reasons that are no reference belong in blockers."
+        )
 
 
 @dataclass(kw_only=True)

@@ -388,6 +388,20 @@ def test_item_from_mapping_defaults_every_optional_field_when_omitted():
     assert item_instance.sources == []
 
 
+def test_an_item_waiting_for_other_work_is_not_offered_to_start():
+    """
+    What it waits for is shown among its blockers.
+    """
+    item = Item.from_mapping(
+        data=manifest_item(
+            "a", status="not_started", blockers=["a key"], waits_for=["#7"]
+        )
+    )
+
+    assert item.blockers == ["a key", "Waits for #7"]
+    assert not item.is_free_to_start
+
+
 def test_item_from_mapping_reads_the_sources():
     """
     Item from mapping reads the sources.

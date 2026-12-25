@@ -85,7 +85,7 @@ class OtherLineBreak(StrEnum):
 class ManifestChange:
     """
     A plan as it was written, and the plan it is to become: some items gone and counted,
-    others with another status or fewer dependencies.
+    others with another status or depending on or waiting for less.
     """
 
     written_text: str
@@ -252,9 +252,10 @@ class ManifestChange:
                 yield from self.status_replacements(
                     node=node, before=before, after=after
                 )
-                yield from self.dependency_replacements(
-                    node=node, before=before, after=after
-                )
+                for manifest_key in (ManifestKey.DEPENDS_ON, ManifestKey.WAITS_FOR):
+                    yield from self.reference_replacements(
+                        manifest_key=manifest_key, node=node, before=before, after=after
+                    )
         if (
             self.manifest_before.landed_item_count
             != self.changed_manifest.landed_item_count
@@ -324,27 +325,31 @@ class ManifestChange:
                 new_text=status,
             )
 
-    def dependency_replacements(
-        self, *, node: yaml.Node, before: PlanItem, after: PlanItem
+    def reference_replacements(
+        self,
+        *,
+        manifest_key: ManifestKey,
+        node: yaml.Node,
+        before: PlanItem,
+        after: PlanItem,
     ) -> Iterator[TextReplacement]:
         """
+        :param manifest_key: A key listing other work.
         :param node: The item as written.
         :param before: The item before the change.
         :param after: The changed item.
-        :return: What takes the dependencies the item no longer has out of the text.
+        :return: What takes the work the key no longer lists out of the text.
         """
-        if before.dependencies == after.dependencies:
+        listed = before.content.get(manifest_key.key) or []
+        remaining = after.content.get(manifest_key.key) or []
+        if listed == remaining:
             return
-        key = self.written.key_node(mapping=node, manifest_key=ManifestKey.DEPENDS_ON)
-        written = self.written.value_node(
-            mapping=node, manifest_key=ManifestKey.DEPENDS_ON
-        )
+        key = self.written.key_node(mapping=node, manifest_key=manifest_key)
+        written = self.written.value_node(mapping=node, manifest_key=manifest_key)
         kept = [
             entry
-            for entry, dependency in zip(
-                written.value, before.dependencies, strict=True
-            )
-            if dependency in after.dependencies
+            for entry, reference in zip(written.value, listed, strict=True)
+            if reference in remaining
         ]
         if written.flow_style:
             entries = ", ".join(

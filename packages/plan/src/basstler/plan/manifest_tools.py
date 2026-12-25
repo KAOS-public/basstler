@@ -28,9 +28,11 @@ from basstler.plan.exceptions import (
     YamlBooleanCoercionError,
 )
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
+from basstler.plan.model import PlanDocument
 from basstler.plan.validation import PlanValidator
 from basstler.plan.validation_configuration import ValidationConfiguration
 from basstler.standard_streams import StandardStreamHandler
+from basstler.text_file import TextFile
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -233,6 +235,23 @@ class BranchIndex:
     """
     The manifest's fixed filename (e.g. ``plan.yaml``).
     """
+
+    @classmethod
+    def rewrite_in(cls, *, notes_checkout: Path) -> None:
+        """
+        Write the index anew from the plans a checkout of the notes branch holds.
+
+        :param notes_checkout: The checkout's root.
+        """
+        path = notes_checkout / ProjectLocation.PLAN_BRANCH_INDEX
+        path.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=path).write(
+            text=cls(
+                scratch_directory=notes_checkout,
+                plans_directory=ProjectLocation.PLANS,
+                manifest_filename=PlanDocument.MANIFEST,
+            ).render()
+        )
 
     @property
     def manifests(self) -> list[PlanManifest]:

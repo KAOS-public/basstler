@@ -10,8 +10,8 @@ from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.github.issue import AuthoredIssue
+from basstler.github.repository import IssueReference
 from basstler.github.tooling_labels import GitHubLabel
-from basstler.plan.model import ManifestKey, PlanManifest
 from basstler.plan.plan_check.faults import FaultFinder
 from basstler.plan.plan_check.finding import Certainty, Evidence, FaultKind, Outcome
 from basstler.plan.plan_check.written_plans import OpenPlans
@@ -28,14 +28,6 @@ class TrackingIssueFinder(FaultFinder):
     Every open issue of the repository.
     """
 
-    @staticmethod
-    def recorded_number(*, manifest: PlanManifest) -> int | None:
-        """
-        :param manifest: A plan.
-        :return: The number of its tracking issue, ``None`` where it records none.
-        """
-        return manifest.content.get(ManifestKey.TRACKING_ISSUE.key)
-
 
 @dataclass(frozen=True, kw_only=True)
 class ClosedTrackingIssueFinder(TrackingIssueFinder):
@@ -51,22 +43,29 @@ class ClosedTrackingIssueFinder(TrackingIssueFinder):
     def proposal(cls) -> str:
         return "Open the issue again, or drop what is left of the plan."
 
-    def find(self, *, plans: OpenPlans) -> Iterator[Outcome]:
-        tracked: dict[int | None, list[str]] = defaultdict(list)
+    def plans_by_closed_issue(self, *, plans: OpenPlans) -> dict[int, list[str]]:
+        """
+        :param plans: The plans.
+        :return: The ids of the plans with open items that each issue tracks which is
+            not open, by its number.
+        """
+        open_numbers = {issue.number for issue in self.open_issues}
+        tracked: dict[int, list[str]] = defaultdict(list)
         for plan in plans.written.plans:
+            issue = plan.manifest.tracking_issue
             if (
-                plan.manifest.default_repository == plans.repository
+                issue is not None
+                and issue.repository == plans.repository
+                and issue.number not in open_numbers
                 and plan.has_open_items
             ):
-                number = self.recorded_number(manifest=plan.manifest)
-                tracked[number].append(plan.manifest.identifier)
-        not_open = tracked.keys() - {
-            None,
-            *(issue.number for issue in self.open_issues),
-        }
-        for number in sorted(not_open):
+                tracked[issue.number].append(plan.manifest.identifier)
+        return dict(sorted(tracked.items()))
+
+    def find(self, *, plans: OpenPlans) -> Iterator[Outcome]:
+        for number, identifiers in self.plans_by_closed_issue(plans=plans).items():
             yield self.finding(
-                part=", ".join(tracked[number]),
+                part=", ".join(identifiers),
                 evidence=(
                     Evidence(
                         quote=f"#{number} is not among the open issues",
@@ -91,22 +90,41 @@ class IssueWithoutPlanFinder(TrackingIssueFinder):
     def proposal(cls) -> str:
         return "Close it, unless its plan is kept in other notes than these."
 
-    def find(self, *, plans: OpenPlans) -> Iterator[Outcome]:
+    @classproperty
+    def title_opening(cls) -> str:
+        """
+        What the title of every tracking issue opens with.
+        """
+        return f"[{GitHubLabel.PLAN_TRACKING}] "
+
+    def issues_without_plan(self, *, plans: OpenPlans) -> Iterator[AuthoredIssue]:
+        """
+        :param plans: The plans.
+        :return: The open tracking issues none of them records, without those named
+            after a plan that cannot be read.
+        """
         recorded = {
-            self.recorded_number(manifest=plan.manifest)
+            plan.manifest.tracking_issue
             for plan in plans.written.plans
-            if plan.manifest.default_repository == plans.repository
-        } | {
-            self.recorded_number(manifest=stored.manifest)
-            for stored in plans.written.unreadable
-            if isinstance(stored.content, dict)
+            if plan.manifest.tracking_issue is not None
         }
-        opening = f"[{GitHubLabel.PLAN_TRACKING}] "
-        for issue in self.open_issues:
-            if not issue.title.startswith(opening) or issue.number in recorded:
-                continue
+        unreadable = {
+            f"{self.title_opening}{stored.identifier}"
+            for stored in plans.written.unreadable
+        }
+        return (
+            issue
+            for issue in self.open_issues
+            if issue.title.startswith(self.title_opening)
+            and IssueReference(repository=plans.repository, number=issue.number)
+            not in recorded
+            and issue.title not in unreadable
+        )
+
+    def find(self, *, plans: OpenPlans) -> Iterator[Outcome]:
+        for issue in self.issues_without_plan(plans=plans):
             yield self.finding(
-                part=issue.title.removeprefix(opening),
+                part=issue.title.removeprefix(self.title_opening),
                 evidence=(
                     Evidence(
                         quote=issue.title,

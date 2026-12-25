@@ -197,10 +197,33 @@ class PlanCheck:
             PassedDateFinder(default_branch=self.default_branch, moment=self.moment),
         )
 
-    @property
-    def outcomes(self) -> Iterator[Outcome]:
+    @cached_property
+    def open_issues(self) -> tuple[AuthoredIssue, ...]:
         """
-        What each finder says, and what could not be read.
+        The repository's open issues, none where they cannot be read.
+        """
+        repository = self.default_branch.repository
+        if self.pull_request_source.read_failure_of(repository=repository) is not None:
+            return ()
+        return tuple(self.pull_request_source.open_issues(repository=repository))
+
+    @property
+    def work_states(self) -> WorkStates:
+        """
+        What became of the work the plans name.
+        """
+        return WorkStates(
+            default_branch=self.default_branch,
+            pull_request_source=self.pull_request_source,
+            open_issues=self.open_issues,
+            history=self.history,
+            plans=self.open_plans,
+        )
+
+    @property
+    def failed_reads(self) -> Iterator[FailedRead]:
+        """
+        What all the finders need and could not be read.
         """
         if self.default_branch.git.cut_off_commits(
             self.default_branch.commit.object_hash, self.plans.commit.object_hash
@@ -210,13 +233,6 @@ class PlanCheck:
                 reason="this clone holds only its latest part: run "
                 "`git fetch --unshallow`",
             )
-        for stored in self.plans.unreadable:
-            yield NotChecked(
-                subject=f"plan {stored.identifier}",
-                reason=f"as it cannot be read: {'; '.join(stored.problems)}",
-            )
-        for finder in self.finders:
-            yield from finder.find(plans=self.open_plans)
         repository = self.default_branch.repository
         unreadable = self.pull_request_source.read_failure_of(repository=repository)
         if unreadable is not None:
@@ -224,45 +240,62 @@ class PlanCheck:
                 subject=f"pull requests and issues of {repository}",
                 reason=str(unreadable),
             )
-            return
-        issues = tuple(self.pull_request_source.open_issues(repository=repository))
         # A refused listing is empty too, and a plan's own issue should be in it.
-        if not issues:
+        elif not self.open_issues:
             yield FailedRead(
                 subject=f"open issues of {repository}",
                 reason="GitHub lists none, or refuses to",
             )
-        for finder in self.finders_reading_github(open_issues=issues):
+
+    @property
+    def outcomes(self) -> Iterator[Outcome]:
+        """
+        What each finder says, and what could not be read.
+        """
+        yield from self.failed_reads
+        for stored in self.plans.unreadable:
+            yield NotChecked(
+                subject=f"plan {stored.identifier}",
+                reason=f"as it cannot be read: {'; '.join(stored.problems)}",
+            )
+        for finder in (*self.finders, *self.finders_reading_github):
             yield from finder.find(plans=self.open_plans)
 
-    def finders_reading_github(
-        self, *, open_issues: tuple[AuthoredIssue, ...]
-    ) -> Iterator[FaultFinder]:
+    @property
+    def finders_reading_github(self) -> Iterator[FaultFinder]:
         """
-        :param open_issues: The repository's open issues, none where they were not read.
-        :return: What finds the faults only GitHub shows.
+        What finds the faults only GitHub shows, nothing where it cannot be read.
         """
+        repository = self.default_branch.repository
+        if self.pull_request_source.read_failure_of(repository=repository) is not None:
+            return
         yield ClosedPullRequestFinder(
             default_branch=self.default_branch,
             pull_request_source=self.pull_request_source,
         )
         yield EndedWorkFinder(
-            default_branch=self.default_branch,
-            states=WorkStates(
-                default_branch=self.default_branch,
-                pull_request_source=self.pull_request_source,
-                open_issues=open_issues,
-                history=self.history,
-                plans=self.open_plans,
-            ),
+            default_branch=self.default_branch, states=self.work_states
         )
-        if not open_issues:
-            return
-        yield ClosedTrackingIssueFinder(
-            default_branch=self.default_branch, open_issues=open_issues
+        if self.open_issues:
+            yield self.closed_tracking_issues
+            yield self.issues_without_plan
+
+    @property
+    def closed_tracking_issues(self) -> ClosedTrackingIssueFinder:
+        """
+        What finds the plans whose tracking issue is closed.
+        """
+        return ClosedTrackingIssueFinder(
+            default_branch=self.default_branch, open_issues=self.open_issues
         )
-        yield IssueWithoutPlanFinder(
-            default_branch=self.default_branch, open_issues=open_issues
+
+    @property
+    def issues_without_plan(self) -> IssueWithoutPlanFinder:
+        """
+        What finds the tracking issues of plans that are gone.
+        """
+        return IssueWithoutPlanFinder(
+            default_branch=self.default_branch, open_issues=self.open_issues
         )
 
     @property

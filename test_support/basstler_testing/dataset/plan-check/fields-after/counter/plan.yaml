@@ -1,0 +1,26 @@
+id: counter
+title: "A counter"   # where the bread is sold
+default_repository: cook/bakery
+colour: green
+items:
+  # The mixer has to be in first.
+  - id: rolls
+    title: 'Sell rolls'
+    status: not started
+    waits_for:
+      # The roll press comes after.
+      - "#8"
+    smell: {fresh: yes}
+    notes: |-
+      Starts after #7 merges.
+
+      Costs 1.50 each.
+  - id: tarts
+    title: "Sell tarts"
+    status: not started
+    waits_for: [stand/open]
+  - id: buns
+    title: "Sell buns"
+    status: blocked
+    waits_for: []
+    notes: "Waits for #7."

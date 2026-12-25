@@ -2,7 +2,9 @@
 
 Plans age: what an item waits for lands, a module it names is renamed, a date passes.
 `basstler plan-check` compares every plan on your personal-notes branch with the default
-branch and GitHub, and prints what no longer fits. It changes no plan.
+branch and GitHub, and prints what no longer fits. It changes no plan;
+[`basstler plan-check fix`](#corrections-that-need-no-ones-word) corrects what has one
+right correction.
 
 ```bash
 basstler plan-check [--all] [--as-json] [--reading-list-length <number>]
@@ -15,6 +17,8 @@ basstler plan-check [--all] [--as-json] [--reading-list-length <number>]
   - items whose `depends_on`, or a blocker that is only a name, points at work that merged,
     closed, is done or deferred, or that no plan holds. A blocker that several items, or
     only a merged branch, have as their name is to read;
+  - items whose `waits_for` or `folded_into` points at such work, and a `due` day that
+    passed while its items are open;
   - tracking issues that are closed, each with every plan that records it and has open
     items.
 - **To read.** A text or a title seems to say so, and you decide. It finds:
@@ -56,6 +60,31 @@ branches the plans recorded once and do not any more.
   such as `rolls`, is taken for a plain word.
 - **Broken YAML.** A `plan.yaml` that is no YAML ends the check with an error naming the
   file and the line.
+
+## Corrections that need no one's word
+
+```bash
+basstler plan-check fix [--write]
+```
+
+Without `--write` it is a dry run: it prints the message and the change of every commit,
+and every issue it would open or close, and makes none. It corrects only what a field of a
+plan, or an issue's own past, says:
+
+- An entry of `waits_for` is taken out once it landed: its pull request merged into the
+  default branch and was not reverted, or its item is done. What was closed, deferred or
+  merged into another branch keeps the item waiting and is reported instead.
+- An item with `folded_into` leaves the plan once that item landed.
+- The tracking issue of a plan with open items is opened again where a commit closed it.
+  One a person closed is reported.
+- The tracking issue of a plan is closed once a save removed the plan, unless someone
+  closed or opened the issue before.
+
+No sentence is read for it and no note's words change. Items whose own pull request merged
+leave their plan at each session start and save already. Where the history, the pull
+requests or the open issues could not be read, nothing is corrected. Each plan is one
+commit on your personal-notes branch, whose message says why; `git revert <commit>` there
+takes it back.
 
 ## Saying no to a report
 

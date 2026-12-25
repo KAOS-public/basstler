@@ -24,6 +24,7 @@ from basstler.plan.manifest_change import ManifestChange
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.merged_items.plan_items import MergedItems
 from basstler.plan.model import PlanDocument, PlanManifest
+from basstler.plan.save_subject import PlanSaveSubject
 from basstler.plan.size_limits import PlanFiles
 from basstler.text_file import TextFile
 
@@ -256,15 +257,7 @@ class MergedItemsInEveryPlan(NotesEdit):
                 for identifier in sorted(identifiers)
             )
             self.save_without_landed_items(plan_directory=manifest_path.parent)
-        index = root / ProjectLocation.PLAN_BRANCH_INDEX
-        index.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=index).write(
-            text=BranchIndex(
-                scratch_directory=root,
-                plans_directory=ProjectLocation.PLANS,
-                manifest_filename=PlanDocument.MANIFEST,
-            ).render()
-        )
+        BranchIndex.rewrite_in(notes_checkout=root)
 
     @staticmethod
     def save_without_landed_items(*, plan_directory: Path) -> None:
@@ -318,5 +311,5 @@ class MergedItemsInEveryPlan(NotesEdit):
             branch=branch,
             push_attempts=push_attempts,
             has_fetched_notes=has_fetched_notes,
-        ).write(edit=self, message="Record merged plan items")
+        ).write(edit=self, message=PlanSaveSubject.MERGED_ITEMS_RECORDED)
         return self.summary.line

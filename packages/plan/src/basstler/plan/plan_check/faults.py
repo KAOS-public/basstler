@@ -571,7 +571,8 @@ class Disposal(StrEnum):
 @dataclass(frozen=True, kw_only=True)
 class DroppedItemFinder(FaultFinder):
     """
-    Finds deferred items whose notes open by saying that they are not going to be done.
+    Finds deferred items whose notes open by saying that they are not going to be done,
+    but do not name the item they leave with in a field.
     """
 
     @classproperty
@@ -614,7 +615,11 @@ class DroppedItemFinder(FaultFinder):
 
     def find(self, *, plans: OpenPlans) -> Iterator[Outcome]:
         for item in plans.items:
-            if item.item.status is not ItemStatus.DEFERRED or item.notes is None:
+            if (
+                item.item.status is not ItemStatus.DEFERRED
+                or item.item.successor is not None
+                or item.notes is None
+            ):
                 continue
             disposal = self.disposal_pattern().match(item.notes.text)
             if disposal is None:

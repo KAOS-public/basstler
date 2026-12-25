@@ -123,6 +123,27 @@ def test_notes_are_written_where_the_repository_state_cannot_be(notes_repository
     )
 
 
+def test_the_difference_an_edit_makes_is_told_without_making_it(notes_repository):
+    """
+    It is the one the save then makes, and the branch and the clone stay as they were.
+    """
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+    git = branch.git
+    edit = NotesFileChanges(changes={PurePosixPath("a-note.md"): "a note\n"})
+    references = git.run("for-each-ref")
+    before = git.commit_at(reference=FetchedBranchReference.PERSONAL_NOTES)
+
+    difference = edit.difference(git=git, commit=before)
+
+    assert git.run("for-each-ref") == references
+    assert "+a note" in difference.splitlines()
+    NotesBranchWriter(branch=branch).write(edit=edit, message="Add a note")
+    branch.fetch()
+    after = git.commit_at(reference=FetchedBranchReference.PERSONAL_NOTES)
+    assert git.run("diff", "--no-color", before, after) == difference
+
+
 # %% saving only to the notes repository that is named
 
 

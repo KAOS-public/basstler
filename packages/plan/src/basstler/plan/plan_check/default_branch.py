@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import itertools
 import re
-from collections.abc import Collection, Iterable
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from enum import IntEnum, StrEnum
@@ -177,6 +177,11 @@ class RevertMessageGroup(StrEnum):
     The hash of the commit taken back.
     """
 
+    NUMBER = "number"
+    """
+    The number of the pull request taken back.
+    """
+
 
 class GitSearchStatus(IntEnum):
     """
@@ -320,17 +325,42 @@ class DefaultBranch(HasRepository):
             )
         )
 
-    @staticmethod
-    def reverted_commit_pattern() -> re.Pattern[str]:
+    @cached_property
+    def revert_pattern(self) -> re.Pattern[str]:
         """
-        :return: The pattern of what git writes in the message of a revert.
+        The pattern of what git writes in the message of a revert, or GitHub in the
+        description of a pull request that reverts one of the repository.
         """
-        return RegularExpression.sequence(
-            "This reverts commit ",
-            CharacterSet.any_of(CharacterRange.ASCII_DIGIT, "abcdef")
-            .repeated(minimum=7, maximum=40)
-            .captured_as(group=RevertMessageGroup.COMMIT),
+        return RegularExpression.either(
+            RegularExpression.sequence(
+                "This reverts commit ",
+                CharacterSet.any_of(CharacterRange.ASCII_DIGIT, "abcdef")
+                .repeated(minimum=7, maximum=40)
+                .captured_as(group=RevertMessageGroup.COMMIT),
+            ),
+            RegularExpression.sequence(
+                f"Reverts {self.repository.full_name}#",
+                CharacterClass.DIGIT.one_or_more().captured_as(
+                    group=RevertMessageGroup.NUMBER
+                ),
+            ),
         ).compiled()
+
+    def commits_reverted_by(self, *, message: str) -> Iterator[str]:
+        """
+        :param message: A commit's message.
+        :return: The hash of each commit it says it takes back.
+        """
+        for match in self.revert_pattern.finditer(message):
+            if match[RevertMessageGroup.COMMIT] is not None:
+                yield match[RevertMessageGroup.COMMIT]
+                continue
+            number = int(match[RevertMessageGroup.NUMBER])
+            yield from (
+                change.commit.object_hash
+                for change in self.changes
+                if change.pull_request_number == number
+            )
 
     @cached_property
     def reverted_commits(self) -> frozenset[str]:
@@ -352,7 +382,7 @@ class DefaultBranch(HasRepository):
             strict=True,
         ):
             if object_hash not in reverted:
-                reverted.update(self.reverted_commit_pattern().findall(message))
+                reverted.update(self.commits_reverted_by(message=message))
         return frozenset(reverted)
 
     @cached_property

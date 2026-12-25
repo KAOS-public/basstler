@@ -4,6 +4,7 @@ Tests for what a plan check reports to a person, and for saying no to it.
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from pathlib import PurePosixPath
 
@@ -404,6 +405,40 @@ def test_the_counted_sentences_are_listed_when_asked(
     check_plans(default_branch_commit="HEAD", lists_all=lists_all)
 
     assert ("As #7 shows, bake." in caplog.text) is lists_all
+
+
+def test_the_counted_sentences_leave_json_whole(
+    command_line: Bakery, caplog: pytest.LogCaptureFixture
+):
+    """
+    JSON holds them already, so nothing is printed after it.
+    """
+    command_line.write_plan(
+        identifier="counter", items=[{"notes": "As #7 shows, bake."}]
+    )
+
+    check_plans(default_branch_commit="HEAD", as_json=True, lists_all=True)
+
+    (message,) = caplog.messages
+    assert "As #7 shows, bake." in {
+        mention["evidence"][0]["quote"] for mention in json.loads(message)["mentions"]
+    }
+
+
+def test_a_counted_sentence_can_be_dismissed_by_its_fingerprint(
+    command_line: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    Its fingerprint is a report's as any other.
+    """
+    command_line.write_plan(
+        identifier="counter", items=[{"notes": "As #7 shows, bake."}]
+    )
+    mention = command_line.report(pull_requests=pull_requests).mentions[0]
+
+    dismiss(mention.fingerprint, default_branch_commit="HEAD")
+
+    assert published_answers(bakery=command_line).dismissed == (mention.fingerprint,)
 
 
 def test_a_run_removes_the_references_of_branches_recorded_no_more(

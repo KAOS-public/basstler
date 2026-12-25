@@ -318,6 +318,25 @@ class NotesEdit(ABC):
         :param root: The root of a checkout of the latest notes branch.
         """
 
+    def stage_in(self, *, worktree: GitCommandRunner) -> None:
+        """
+        Make the change in a checkout of the notes branch and stage it.
+
+        :param worktree: Git in that checkout.
+        """
+        self.apply(root=worktree.working_directory)
+        worktree.run("add", GitOption.ALL_CHANGES, GitOption.FORCE)
+
+    def difference(self, *, git: GitCommandRunner, commit: str) -> str:
+        """
+        :param git: The clone holding the notes.
+        :param commit: A commit of the notes branch.
+        :return: What the edit would change there, which is written nowhere.
+        """
+        with ScratchWorktree(git=git, commit=commit) as worktree:
+            self.stage_in(worktree=worktree)
+            return worktree.run("diff", GitOption.STAGED, GitOption.NO_COLOR)
+
 
 @dataclass(frozen=True, kw_only=True)
 class NotesFileChanges(NotesEdit):
@@ -397,8 +416,7 @@ class NotesBranchWriter:
             with ScratchWorktree(
                 git=self.branch.git, commit=fetched.commit
             ) as worktree:
-                edit.apply(root=worktree.working_directory)
-                worktree.run("add", GitOption.ALL_CHANGES, GitOption.FORCE)
+                edit.stage_in(worktree=worktree)
                 if worktree.attempt(
                     "diff", GitOption.STAGED, GitOption.QUIET
                 ).succeeded:

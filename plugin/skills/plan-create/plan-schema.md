@@ -85,6 +85,11 @@ items:                         # the actual trackable units of work - flat,
     depends_on: [<item-id>, ...]  # structural/stacking dependency - a bare id for
                                    # an item of this plan, <plan-id>/<item-id> for
                                    # one in another plan (see below)
+    waits_for: ["#<number>", <plan-id>/<item-id>]  # optional: what must land first and is no
+                                   # code to stack on (see "Fields a program acts on")
+    folded_into: <plan-id>/<item-id>  # optional: the item that took over this one's work
+    due: 2027-03-01              # optional, on the plan and on a wave too: the last day
+    due_for: "What the day is"   # optional, with `due` only
     external_dependencies:       # optional, written by `plan-handover --without-dependencies`:
       - reference: <plan-id>/<item-id>   # one record per item of a plan not kept alongside
         title: ...                       # this one that the item stacked on, as it stood
@@ -215,6 +220,23 @@ A deferred item never unblocks its dependents. A save lists each item, of this p
 another, left depending on one, with the deferred item's own dependencies, so the owner
 can decide to depend on those instead; it never changes `depends_on`. The plan site marks
 such an item's card.
+
+### Fields a program acts on
+
+A sentence about a wait, a merge into another item or a deadline ages unseen. These fields
+do not: `basstler plan-check` reports each that has passed or cannot come true, and
+`basstler plan-check fix` makes the corrections that need no one's word
+(`docs/plan-check.md`).
+
+- `waits_for` lists the pull requests of the item's repository and the items it waits for
+  without stacking on their code. An entry is taken out once it landed; until none is left
+  the item is not offered to start. Quote a number, `"#7"`: YAML reads a bare `#7` as a
+  comment.
+- `folded_into`, on a deferred item, names the item that took over its work. The item
+  leaves the plan once that one landed.
+- `due` is a day as `YYYY-MM-DD`, and `due_for` what happens then.
+
+A save names the field for a new sentence that seems to say the same; it never refuses one.
 
 ### Why items are flat, not nested under wave/track
 

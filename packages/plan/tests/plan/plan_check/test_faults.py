@@ -6,11 +6,13 @@ how sure it is of each.
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
 from basstler.github.repository import PullRequestReference
+from basstler.locations import ProjectLocation
+from basstler.personal_notes.branch import NotesBranchWriter, NotesFileChanges
 from basstler.plan.model import ItemStatus
 from basstler.plan.plan_check.dates import WrittenDate
 from basstler.plan.plan_check.finding import Certainty, FaultKind
@@ -131,6 +133,7 @@ def test_a_sentence_naming_ended_work_in_a_wait_is_given_to_a_reader(
         "Follows #7.": TO_READ,
         "When #7 is merged, bake.": TO_READ,
         "As soon as #7 is in, bake.": TO_READ,
+        "The recipe exists only on #9.": TO_READ,
         "Waits for PR no. #7.": TO_READ,
         "Waits for proofing-box.": TO_READ,
         "Waits for bakery/proofing-box.": TO_READ,
@@ -313,7 +316,7 @@ def test_a_blocker_means_the_item_of_its_name_before_a_branch(
         "stand/rye-oven": CERTAIN,
         "shelf/rye-oven": None,
         "rye-oven": None,
-        "stand/tea-pot": None,
+        "stand/tea-pot": CERTAIN,
         "tea-pot": CERTAIN,
         "stand/jam-jar": CERTAIN,
         "jam-jar": TO_READ,
@@ -338,6 +341,74 @@ def test_a_blocker_means_the_item_of_its_name_before_a_branch(
 
     assert before == expected
     assert certainties() == {**expected, "dough-mixer": None}
+
+
+def test_a_plan_named_with_an_item_that_left_is_the_one_it_left(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    An item of the same id that left another plan says nothing of it.
+    """
+    left_store = [
+        {"id": "far-pan", "status": ItemStatus.DONE.value},
+        {"id": "lost-pan"},
+        {"id": "moved-pan"},
+    ]
+    bakery.write_plan(identifier="store", items=left_store)
+    bakery.write_plan(identifier="store", items=[{}])
+    bakery.write_plan(identifier="stand", items=[{"id": "moved-pan"}])
+    for identifier, status in (
+        ("attic", ItemStatus.DEFERRED),
+        ("shed", ItemStatus.DONE),
+    ):
+        bakery.write_plan(
+            identifier=identifier, items=[{"id": "old-pan", "status": status.value}]
+        )
+    NotesBranchWriter(branch=bakery.notes_branch, push_attempts=1).write(
+        edit=NotesFileChanges(
+            changes={
+                PurePosixPath(ProjectLocation.PLANS / identifier): None
+                for identifier in ("attic", "shed")
+            }
+        ),
+        message="Drop two plans at once",
+    )
+    expected = {
+        "store/far-pan": "Names store/far-pan, which is done",
+        "store/lost-pan": "Names store/lost-pan, which no plan holds any more",
+        "store/moved-pan": "Names store/moved-pan, which only another plan holds",
+        "stand/far-pan": "Names stand/far-pan, which no plan holds any more",
+        "attic/old-pan": "Names attic/old-pan, which no plan holds any more",
+        "shed/old-pan": "Names shed/old-pan, which is done",
+        "nowhere/far-pan": None,
+        "nowhere/lost-pan": None,
+        "nowhere/moved-pan": None,
+    }
+    for field in ("blockers", "depends_on"):
+        bakery.write_plan(
+            identifier="counter", items=[{field: [text]} for text in expected]
+        )
+        quotes = {
+            finding.part: (finding.evidence[1].quote, finding.certainty)
+            for finding in bakery.findings(
+                pull_requests=pull_requests, kind=FaultKind.HELD_BY_ENDED_WORK
+            )
+        }
+        assert {
+            text: quotes[f"counter/item-{number}"]
+            for number, (text, quote) in enumerate(expected.items())
+            if quote is not None
+        } == {
+            text: (quote, CERTAIN)
+            for text, quote in expected.items()
+            if quote is not None
+        }
+        if field == "blockers":
+            assert {
+                f"counter/item-{number}"
+                for number, quote in enumerate(expected.values())
+                if quote is None
+            }.isdisjoint(quotes)
 
 
 def test_a_deferred_item_is_only_reported_as_dropped(
@@ -737,6 +808,41 @@ def test_a_date_passed_where_it_was_ahead_when_written(
         )
         == expected
     )
+
+
+def test_a_due_day_that_passed_is_certain(
+    bakery: Bakery, pull_requests: RecordedPullRequestSource
+):
+    """
+    A plan's, a wave's and an item's, while work it is about is open; the day itself is
+    still in time.
+    """
+    passed = {"due": date(2030, 7, 29), "due_for": "The fair"}
+    bakery.write_plan(
+        identifier="counter",
+        items=[
+            {**passed},
+            {"due": date(2030, 7, 30)},
+            {"due": date(2030, 7, 29), "status": ItemStatus.DONE.value},
+            {"track": "sweet", "due": date(2030, 7, 29)},
+        ],
+        waves=[{"id": "summer", **passed}, {"id": "winter", **passed}],
+        tracks=[{"id": "sweet", "wave": "summer"}],
+        **passed,
+    )
+
+    findings = bakery.findings(pull_requests=pull_requests, kind=FaultKind.DATE_PASSED)
+
+    assert {
+        finding.part: (finding.certainty, finding.evidence[0].quote)
+        for finding in findings
+        if finding.part.startswith("counter")
+    } == {
+        "counter/item-0": (CERTAIN, "Due 2030-07-29 for The fair"),
+        "counter/item-3": (CERTAIN, "Due 2030-07-29"),
+        "counter description": (CERTAIN, "Due 2030-07-29 for The fair"),
+        "counter wave summer": (CERTAIN, "Due 2030-07-29 for The fair"),
+    }
 
 
 def test_a_date_without_a_year_is_the_nearest_one():

@@ -46,8 +46,10 @@ from basstler.plan.item_checks import (
     BlockersCheck,
     DependsOnCheck,
     DifficultyCheck,
+    DueDayCheck,
     ExperimentCheck,
     ExternalDependenciesCheck,
+    FoldedIntoCheck,
     ItemCheck,
     ItemFocusCheck,
     KindCheck,
@@ -59,6 +61,7 @@ from basstler.plan.item_checks import (
     TrackCheck,
     VerdictCheck,
     VerdictMarkCheck,
+    WaitsForCheck,
 )
 from basstler.plan.model import HandoverRecord, ManifestKey
 from basstler.plan.validation_configuration import ValidationConfiguration
@@ -124,6 +127,9 @@ class PlanValidator:
                 SizeCheck,
                 NewItemRequirementCheck,
                 DependsOnCheck,
+                WaitsForCheck,
+                FoldedIntoCheck,
+                DueDayCheck,
                 ExternalDependenciesCheck,
                 BlockersCheck,
                 SourcesCheck,
@@ -161,6 +167,7 @@ class PlanValidator:
             *self.plan_focus_problems(),
             *self.plan_experiment_problems(),
             *self.handover_record_problems(),
+            *self.due_day_problems(),
             *(
                 problem
                 for item in self.items
@@ -385,6 +392,21 @@ class PlanValidator:
         if handed_over is None or HandoverRecord.is_readable(content=handed_over):
             return []
         return [MalformedHandoverRecord(value=handed_over)]
+
+    def due_day_problems(self) -> list[ValidationProblem]:
+        """
+        :return: The problem of each ``due`` of the plan and its waves that is no day.
+        """
+        return [
+            problem
+            for content in (
+                self.manifest,
+                *(self.manifest.get(ManifestKey.WAVES.key) or []),
+            )
+            for problem in DueDayCheck.due_day_problems(
+                content=content, item_identifier=None
+            )
+        ]
 
     def names_experiment(self, *, entry: str) -> bool:
         """

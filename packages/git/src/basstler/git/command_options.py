@@ -579,6 +579,11 @@ class GitOption(StrEnum):
     Leaves untracked files out of the status.
     """
 
+    DELETED_ONLY = "--diff-filter=D"
+    """
+    Lists only deleted files.
+    """
+
     UNMERGED_ONLY = "--diff-filter=U"
     """
     Lists only the files a merge left unmerged.

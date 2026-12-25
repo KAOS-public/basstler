@@ -22,6 +22,7 @@ from basstler.plan.exceptions import (
     UnknownManifestValue,
 )
 from basstler.exit_codes import ManifestToolsExitCode
+from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.locations import PlanPluginLocation
@@ -32,6 +33,7 @@ from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.merge import PlanVersion
 import basstler.github
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
+from basstler.plan.save_subject import PlanSaveSubject
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site import build_start
 from basstler.plan_site.hub import HubFileKey, PlanHub, SiteAddress
@@ -272,6 +274,23 @@ def test_saves_a_plan_to_notes_in_a_separate_repository(
         saved_plan_directory(save_plan_repository, DatasetPlan.IDENTIFIER)
         / PlanDocument.MANIFEST
     ).exists()
+
+
+def test_a_save_is_known_by_its_commit(save_plan_repository: ScratchRepository):
+    """
+    A plan removed by such a commit has ended, so its issue may be closed.
+    """
+    assert save_dataset_plan(save_plan_repository).returncode == 0
+
+    checkout = save_plan_repository.clone_notes_branch(
+        destination=save_plan_repository.project_root.parent / "verify"
+    )
+    subject = GitCommandRunner(working_directory=checkout).run(
+        "log", "-1", "--format=%s"
+    )
+    assert subject == PlanSaveSubject.UPDATED.format(
+        plan_identifier=DatasetPlan.IDENTIFIER
+    )
 
 
 def test_refuses_to_save_to_a_notes_repository_this_session_cannot_reach(

@@ -15,6 +15,7 @@ from functools import cache
 from basstler.class_property import classproperty
 from basstler.plan.plan_check.faults import FaultFinder
 from basstler.plan.plan_check.finding import (
+    Certainty,
     Evidence,
     FaultKind,
     Outcome,
@@ -191,8 +192,8 @@ class WrittenDate:
 @dataclass(frozen=True, kw_only=True)
 class PassedDateFinder(FaultFinder):
     """
-    Finds texts naming a day that was ahead when they were written and has passed, while
-    an item they are about is open.
+    Finds the days that passed while an item they are about is open: for certain where a
+    field says when it is due, for a reader where a text names a day once ahead.
     """
 
     moment: datetime
@@ -212,6 +213,13 @@ class PassedDateFinder(FaultFinder):
         for plan_part in plans.parts:
             if not plan_part.open_items:
                 continue
+            due_day = plan_part.due_day
+            if due_day is not None and due_day.day < self.moment.date():
+                yield self.finding(
+                    part=plan_part.reference_text,
+                    evidence=(Evidence(quote=due_day.text),),
+                    certainty=Certainty.CERTAIN,
+                )
             passed = [
                 written
                 for text in plan_part.texts

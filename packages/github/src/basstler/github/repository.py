@@ -411,6 +411,13 @@ class Repository(GitRepository):
         """
         return f"{self.issue_path(number=number)}/labels"
 
+    def issue_events_path(self, *, number: int) -> str:
+        """
+        :param number: An issue's number.
+        :return: The REST path listing what happened to it, oldest first.
+        """
+        return f"{self.issue_path(number=number)}/events"
+
     def issue_comments_path(self, *, number: int) -> str:
         """
         :param number: The issue's number.

@@ -138,6 +138,15 @@ def test_dependency_reference_is_malformed_with_an_empty_half(text: str):
     assert DependencyReference.from_text(text=text).is_well_formed is False
 
 
+def test_prose_is_no_dependency_reference():
+    """
+    No id holds a space.
+    """
+    assert (
+        DependencyReference.from_text(text="the owner's word").is_well_formed is False
+    )
+
+
 # %% cross-plan references - the plans directory
 
 

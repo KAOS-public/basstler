@@ -5,10 +5,12 @@ this plan or, through a plans directory, in another - and its readiness.
 
 from __future__ import annotations
 
+import re
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
-from functools import cached_property
+from enum import StrEnum
+from functools import cache, cached_property
 from pathlib import Path
 
 from basstler.class_property import classproperty
@@ -23,6 +25,52 @@ from basstler.plan.model import (
     SetAside,
 )
 from basstler.plan.structure import Item, Plan, PlannedWork
+from basstler.regular_expression import CharacterClass, RegularExpression
+
+# %% pull requests
+
+
+class EntryGroup(StrEnum):
+    """
+    The group of the pattern of a pull request's entry.
+    """
+
+    NUMBER = "number"
+    """
+    The pull request's number.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class AwaitedPullRequest:
+    """
+    A ``waits_for`` entry naming a pull request or an issue of the item's repository.
+    """
+
+    number: int
+    """
+    Its number.
+    """
+
+    @staticmethod
+    @cache
+    def pattern() -> re.Pattern[str]:
+        """
+        :return: The pattern of such an entry, whose only group is the number.
+        """
+        return RegularExpression.sequence(
+            "#", CharacterClass.DIGIT.one_or_more().captured_as(group=EntryGroup.NUMBER)
+        ).compiled()
+
+    @classmethod
+    def from_text(cls, *, text: str) -> AwaitedPullRequest | None:
+        """
+        :param text: An entry as written in the manifest.
+        :return: The pull request, ``None`` for an entry naming something else.
+        """
+        match = cls.pattern().fullmatch(text)
+        return None if match is None else cls(number=int(match[EntryGroup.NUMBER]))
+
 
 # %% references
 
@@ -173,10 +221,11 @@ class DependencyReference(ABC):
     def is_well_formed(self) -> bool:
         """
         Whether every part is present and none carries a further separator - a third
-        segment would have to name a plan inside a plan, which means nothing.
+        segment would have to name a plan inside a plan, which means nothing - or a
+        space, as prose does.
         """
         return all(
-            part
+            len(part.split()) == 1
             and self.separator not in part
             and self.repository_separator not in part
             for part in self.named_parts

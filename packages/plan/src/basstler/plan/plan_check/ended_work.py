@@ -16,7 +16,9 @@ from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import PullRequestReference
 from basstler.plan.dependencies import (
+    AwaitedPullRequest,
     DependencyReference,
+    ItemReference,
     PlanReference,
 )
 from basstler.plan.plan_check.default_branch import DefaultBranch
@@ -30,7 +32,7 @@ from basstler.plan.plan_check.finding import (
     NotCheckedReason,
     Outcome,
 )
-from basstler.plan.plan_check.plan_history import PlanHistory
+from basstler.plan.plan_check.plan_history import PlanHistory, RemovedItem
 from basstler.plan.plan_check.pull_request_mentions import (
     HoldingWord,
     PullRequestMention,
@@ -137,6 +139,13 @@ class EndedWork:
         Whether whoever looks for it finds nothing.
         """
         return self.endings == (WorkEnding.GONE,)
+
+    @property
+    def has_landed(self) -> bool:
+        """
+        Whether all of it is finished and kept, so nothing has to wait for it any more.
+        """
+        return set(self.endings) <= {WorkEnding.MERGED, WorkEnding.DONE}
 
     @property
     def evidence(self) -> Evidence:
@@ -270,11 +279,53 @@ class WorkStates:
                 address=self.default_branch.repository.commit_url(commit=merge.commit),
                 is_only_meaning=False,
             )
+        if plan_identifier:
+            return self.of_unlisted(
+                reference=ItemReference(
+                    plan_id=plan_identifier, item_identifier=identifier
+                ),
+                name=name,
+            )
         if identifier in self.plans.written.listed_identifiers:
             return None
         if any(identifier in plan.text for plan in self.plans.written.unreadable):
             return NotChecked(subject=name, reason=NotCheckedReason.UNREADABLE_PLAN)
-        return self.of_removed_item(identifier=identifier, name=name)
+        removed = self.history.removed_item(identifier=identifier)
+        return None if removed is None else self.of_removed(item=removed, name=name)
+
+    def of_unlisted(self, *, reference: ItemReference, name: str) -> WorkState:
+        """
+        :param reference: An item its plan does not list.
+        :param name: What a text calls it.
+        :return: How it ended by what its own plan held before, ``None`` where these
+            notes hold no such plan and never held the item.
+        """
+        plans = self.plans.written
+        if reference.plan_id in {plan.identifier for plan in plans.unreadable}:
+            return NotChecked(subject=name, reason=NotCheckedReason.UNREADABLE_PLAN)
+        removed = self.history.removed_item(
+            identifier=reference.item_identifier, plan_identifier=reference.plan_id
+        )
+        if removed is not None:
+            return self.of_removed(item=removed, name=name)
+        if reference.plan_id in {plan.manifest.identifier for plan in plans.plans}:
+            return self.gone(name=name)
+        return None
+
+    def gone(self, *, name: str) -> EndedWork:
+        """
+        :param name: What a text calls work the plan it means does not hold.
+        :return: That whoever looks for it there finds nothing.
+        """
+        identifier = name.rpartition("/")[2]
+        holder = "no plan holds"
+        if identifier in self.plans.written.listed_identifiers:
+            holder = "only another plan holds"
+        elif identifier in self.history.listed_identifiers:
+            holder = "no plan holds any more"
+        return EndedWork(
+            name=name, endings=(WorkEnding.GONE,), description=f"which {holder}"
+        )
 
     @staticmethod
     def of_items(*, items: Sequence[WrittenItem], name: str) -> EndedWork | None:
@@ -294,41 +345,38 @@ class WorkStates:
             is_only_meaning=len(items) == 1,
         )
 
-    def of_removed_item(self, *, identifier: str, name: str) -> WorkState:
+    def of_removed(self, *, item: RemovedItem, name: str) -> WorkState:
         """
-        :param identifier: A word that no plan lists as an id.
+        :param item: An item no plan lists any more.
         :param name: What a text calls it.
-        :return: How the item that had the id ended, ``None`` where none did.
+        :return: How it ended.
         """
-        removed = self.history.removed_item(identifier=identifier)
-        if removed is None:
-            return None
-        if (
-            removed.was_done
-            or removed.item.branch in self.default_branch.merges_by_branch
+        pull_request = item.pull_request
+        is_ours = (
+            pull_request is not None
+            and pull_request.repository == self.default_branch.repository
+        )
+        if is_ours and self.default_branch.reverted_pull_request(
+            number=pull_request.number
         ):
+            return self.of_number(number=pull_request.number, name=name)
+        if item.was_done or item.item.branch in self.default_branch.merges_by_branch:
             return EndedWork(
                 name=name,
                 endings=(WorkEnding.DONE,),
                 description=f"which is {WorkEnding.DONE}",
             )
-        gone = EndedWork(
-            name=name,
-            endings=(WorkEnding.GONE,),
-            description="which no plan holds any more",
-        )
-        pull_request = removed.pull_request
         if pull_request is None:
-            return gone
+            return self.gone(name=name)
         subject = f"{pull_request.repository}#{pull_request.number} of {name}"
-        if pull_request.repository != self.default_branch.repository:
+        if not is_ours:
             return NotChecked(subject=subject, reason=NotCheckedReason.OTHER_REPOSITORY)
         record = self.pull_request_source.pull_request(reference=pull_request)
         if record is None:
             return NotChecked(subject=subject, reason=NotCheckedReason.UNKNOWN_NUMBER)
         if record.was_merged:
             return self.of_number(number=pull_request.number, name=name)
-        return gone
+        return self.gone(name=name)
 
     def of_dependency(self, *, entry: str, plan_identifier: str) -> WorkState:
         """
@@ -341,10 +389,6 @@ class WorkStates:
         )
         if reference.names_another_repository:
             return NotChecked(subject=entry, reason=NotCheckedReason.OTHER_NOTES)
-        if reference.plan_id in {
-            plan.identifier for plan in self.plans.written.unreadable
-        }:
-            return NotChecked(subject=entry, reason=NotCheckedReason.UNREADABLE_PLAN)
         named = [
             item
             for plan in self.plans.written.plans
@@ -355,11 +399,26 @@ class WorkStates:
         ]
         if named:
             return self.of_items(items=named, name=entry)
-        return EndedWork(
-            name=entry,
-            endings=(WorkEnding.GONE,),
-            description="which no plan holds",
+        if isinstance(reference, PlanReference):
+            return self.gone(name=entry)
+        return self.of_unlisted(reference=reference, name=entry) or self.gone(
+            name=entry
         )
+
+    def of_awaited(self, *, entry: str, item: WrittenItem) -> WorkState:
+        """
+        :param entry: What an item waits for or was folded into, as it records it.
+        :param item: The item.
+        :return: How that ended.
+        """
+        pull_request = AwaitedPullRequest.from_text(text=entry)
+        if pull_request is not None:
+            if item.repository != self.default_branch.repository:
+                return NotChecked(
+                    subject=entry, reason=NotCheckedReason.OTHER_REPOSITORY
+                )
+            return self.of_number(number=pull_request.number, name=entry)
+        return self.of_dependency(entry=entry, plan_identifier=item.manifest.identifier)
 
 
 # %% where the plans name it
@@ -381,7 +440,7 @@ class WorkNameGroup(StrEnum):
     """
 
 
-class Article(StrEnum):
+class Determiner(StrEnum):
     """
     The words that make the next one a thing's, as in *an item's notes*.
     """
@@ -399,6 +458,37 @@ class Article(StrEnum):
     THE = "the"
     """
     Before a thing told already.
+    """
+
+    THAT = "that"
+    """
+    Before a thing pointed at.
+    """
+
+    EACH = "each"
+    """
+    Before every one of several things.
+    """
+
+    EVERY = "every"
+    """
+    Before all things of a kind.
+    """
+
+
+class DayWord(StrEnum):
+    """
+    The days notes are named by, as in *today's notes*.
+    """
+
+    TODAY = "today"
+    """
+    The day of writing.
+    """
+
+    YESTERDAY = "yesterday"
+    """
+    The day before it.
     """
 
 
@@ -463,25 +553,32 @@ class EndedWorkFinder(FaultFinder):
         :return: The pattern by which a sentence says that someone's notes hold what it
             names. Those who write of their own notes do not name themselves.
         """
-        return RegularExpression.sequence(
+        pattern = RegularExpression.sequence(
             *(
                 RegularExpression.negative_lookbehind(
                     piece=RegularExpression.sequence(
-                        Anchor.WORD_BOUNDARY, article, Separator.SPACE
+                        Anchor.WORD_BOUNDARY, determiner, Separator.SPACE
                     )
                 )
-                for article in Article
+                for determiner in Determiner
             ),
             Anchor.WORD_BOUNDARY,
+            RegularExpression.negative_lookahead(
+                piece=RegularExpression.sequence(
+                    RegularExpression.either(*DayWord), Anchor.WORD_BOUNDARY
+                )
+            ),
             CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "-")
             .one_or_more()
             .captured_as(group=WorkNameGroup.PERSON),
-            "'s notes",
-        ).compiled()
+            CharacterSet.any_of("'\N{RIGHT SINGLE QUOTATION MARK}"),
+            "s notes",
+        )
+        return pattern.case_insensitive().compiled()
 
     def find(self, *, plans: OpenPlans) -> Iterator[Outcome]:
-        for item in plans.active_items:
-            yield from self.found_in_dependencies(item=item)
+        for item in plans.items:
+            yield from self.found_in_fields(item=item)
         for part in plans.parts:
             for text in part.texts:
                 for sentence in text.sentences:
@@ -489,21 +586,37 @@ class EndedWorkFinder(FaultFinder):
                         part=part, text=text, sentence=sentence
                     )
 
-    def found_in_dependencies(self, *, item: WrittenItem) -> Iterator[Outcome]:
+    def found_in_fields(self, *, item: WrittenItem) -> Iterator[Outcome]:
         """
         :param item: An item.
-        :return: Each of its dependencies that ended, or was not checked.
+        :return: Each work its fields name that ended, or was not checked.
         """
-        for entry in item.item.dependencies:
-            state = self.states.of_dependency(
-                entry=entry, plan_identifier=item.manifest.identifier
-            )
+        named = []
+        if item.open_items:
+            named += [
+                (
+                    f"Depends on {entry}",
+                    self.states.of_dependency(
+                        entry=entry, plan_identifier=item.manifest.identifier
+                    ),
+                )
+                for entry in item.item.dependencies
+            ]
+            named += [
+                (f"Waits for {entry}", self.states.of_awaited(entry=entry, item=item))
+                for entry in item.item.awaited_work
+            ]
+        successor = item.item.successor
+        if successor is not None:
+            state = self.states.of_awaited(entry=successor, item=item)
+            named.append((f"Folded into {successor}", state))
+        for quote, state in named:
             if isinstance(state, NotChecked):
                 yield state.named_in(part=item.reference_text)
             elif state is not None:
                 yield self.finding(
                     part=item.reference_text,
-                    evidence=(Evidence(quote=f"Depends on {entry}"), state.evidence),
+                    evidence=(Evidence(quote=quote), state.evidence),
                     certainty=Certainty.CERTAIN,
                 )
 

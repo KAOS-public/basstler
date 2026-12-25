@@ -14,6 +14,7 @@ from basstler.plan.exceptions import (
     InvalidExternalDependencies,
     InvalidFocus,
     InvalidSources,
+    InvalidWaitsFor,
     ItemServesSeveralAreas,
     MalformedExperiment,
     MissingDifficulty,
@@ -25,8 +26,14 @@ from basstler.plan.exceptions import (
     ValidationProblem,
     VerdictWithoutExperiment,
 )
+from basstler.plan.dependencies import (
+    AwaitedPullRequest,
+    DependencyReference,
+    ItemReference,
+)
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import (
+    DueDay,
     ExternalDependency,
     ItemStatus,
     ManifestKey,
@@ -242,6 +249,96 @@ class DependsOnCheck(ItemCheck):
                 )
             )
             is not None
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class WaitsForCheck(ItemCheck):
+    """
+    An item's ``waits_for`` is a list of references.
+
+    What they name may have landed and left its plan, so it need not be there.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        waits_for = item.get(ManifestKey.WAITS_FOR.key)
+        if waits_for is not None and not isinstance(waits_for, list):
+            return [InvalidWaitsFor(item_identifier=item_identifier, value=waits_for)]
+        return [
+            InvalidWaitsFor(item_identifier=item_identifier, value=entry)
+            for entry in waits_for or []
+            if not self.is_reference(entry=entry)
+        ]
+
+    @staticmethod
+    def is_reference(*, entry: Any) -> bool:
+        """
+        :param entry: An entry, as loaded.
+        :return: Whether it names a pull request, an issue, an item or a plan.
+        """
+        if not isinstance(entry, str):
+            return False
+        if entry.startswith("#"):
+            return AwaitedPullRequest.from_text(text=entry) is not None
+        return DependencyReference.from_text(text=entry).is_well_formed
+
+
+@dataclass(frozen=True, kw_only=True)
+class FoldedIntoCheck(ItemCheck):
+    """
+    An item's ``folded_into``, when it has one, names one item.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        successor = item.get(ManifestKey.FOLDED_INTO.key)
+        if successor is None:
+            return []
+        if isinstance(successor, str):
+            reference = DependencyReference.from_text(text=successor)
+            if isinstance(reference, ItemReference) and reference.is_well_formed:
+                return []
+        return [
+            UnknownManifestValue(
+                key=ManifestKey.FOLDED_INTO,
+                value=successor,
+                item_identifier=item_identifier,
+            )
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class DueDayCheck(ItemCheck):
+    """
+    An item's ``due``, when it has one, is a day.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        return self.due_day_problems(content=item, item_identifier=item_identifier)
+
+    @staticmethod
+    def due_day_problems(
+        *, content: dict[str, Any], item_identifier: str | None
+    ) -> list[ValidationProblem]:
+        """
+        :param content: An item, a wave or the plan, as loaded.
+        :param item_identifier: The item's effective id, ``None`` for another.
+        :return: The problem of its day, if it has one.
+        """
+        wrong_key = DueDay.wrong_key(content=content)
+        if wrong_key is None:
+            return []
+        return [
+            UnknownManifestValue(
+                key=wrong_key,
+                value=content[wrong_key.key],
+                item_identifier=item_identifier,
+            )
         ]
 
 

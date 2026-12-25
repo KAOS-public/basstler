@@ -4,6 +4,7 @@ Tests for :mod:`basstler.plan.validation`: every schema rule a plan.yaml must sa
 
 from __future__ import annotations
 
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,7 @@ from basstler.plan.exceptions import (
     InvalidManifestRoot,
     InvalidSchemaVersion,
     InvalidSources,
+    InvalidWaitsFor,
     EmptyExperimentQuestion,
     ExperimentNotAList,
     ExperimentQuestionNotText,
@@ -1357,3 +1359,107 @@ def test_validation_tells_a_plan_of_another_repository_from_one_of_its_own(
             tmp_path / "remotes", tmp_path / "scratch"
         ),
     ).validate()
+
+
+# %% what a plan waits for and is due for
+
+
+@pytest.mark.parametrize(
+    ("entry", "is_accepted"),
+    [
+        ("#7", True),
+        ("item-of-this-plan", True),
+        ("other-plan/item", True),
+        ("other-plan/*", True),
+        ("owner/repository:plan/item", True),
+        ("the owner's word", False),
+        ("#seven", False),
+        ("", False),
+        ("a/b/c", False),
+        # What YAML reads `- #7` as.
+        (None, False),
+        (7, False),
+    ],
+)
+def test_an_item_waits_for_a_number_or_an_item(entry: Any, is_accepted: bool):
+    """
+    What it waits for need not be listed any more, but has to be a reference.
+    """
+    items = [manifest_item("a", waits_for=["#7", entry])]
+    problem = InvalidWaitsFor(item_identifier="a", value=entry)
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == (
+        [] if is_accepted else [problem]
+    )
+
+
+def test_validation_rejects_waits_for_that_is_not_a_list():
+    """
+    One reference on its own would be read letter by letter.
+    """
+    items = [manifest_item("a", waits_for="#7")]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == [
+        InvalidWaitsFor(item_identifier="a", value="#7")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("target", "is_accepted"),
+    [
+        ("item-of-this-plan", True),
+        ("other-plan/item", True),
+        ("other-plan/*", False),
+        ("the other plan", False),
+        (["other-plan/item"], False),
+    ],
+)
+def test_an_item_is_folded_into_one_item(target: Any, is_accepted: bool):
+    """
+    The entry leaves with its target, which has to be one item.
+    """
+    items = [manifest_item("a", folded_into=target)]
+    problem = UnknownManifestValue(
+        key=ManifestKey.FOLDED_INTO, value=target, item_identifier="a"
+    )
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == (
+        [] if is_accepted else [problem]
+    )
+
+
+@pytest.mark.parametrize(
+    ("fields", "wrong_key"),
+    [
+        ({"due": date(2030, 6, 1)}, None),
+        ({"due": date(2030, 6, 1), "due_for": "The fair"}, None),
+        ({"due": "in June"}, ManifestKey.DUE),
+        ({"due": datetime(2030, 6, 1, 12)}, ManifestKey.DUE),
+        ({"due_for": "The fair"}, ManifestKey.DUE_FOR),
+        ({"due": date(2030, 6, 1), "due_for": 7}, ManifestKey.DUE_FOR),
+    ],
+)
+def test_a_due_day_is_a_date_on_a_plan_a_wave_or_an_item(
+    fields: dict[str, Any], wrong_key: ManifestKey | None
+):
+    """
+    What it is due for says nothing without the day.
+    """
+    plan = minimal_plan(items=[manifest_item("a", **fields)])
+    plan.update(fields)
+    plan["waves"] = [{**wave, **fields} for wave in plan["waves"]]
+
+    problems = PlanValidator(manifest=plan).problems
+
+    assert problems == (
+        []
+        if wrong_key is None
+        else [
+            UnknownManifestValue(
+                key=wrong_key,
+                value=fields[wrong_key.key],
+                item_identifier=item_identifier,
+            )
+            for item_identifier in (None, *(None for _ in plan["waves"]), "a")
+        ]
+    )

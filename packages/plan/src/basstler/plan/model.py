@@ -15,6 +15,7 @@ import textwrap
 from abc import abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import date
 from enum import Enum, StrEnum
 from pathlib import Path, PurePath
 from typing import Annotated, Any
@@ -26,7 +27,7 @@ from krrood.patterns.mixin import Mixin
 from pydantic import TypeAdapter
 
 from basstler.class_property import classproperty
-from basstler.github.repository import Repository
+from basstler.github.repository import IssueReference, Repository
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ProjectLocation
 from basstler.plan.citation_type import CitationType
@@ -407,6 +408,27 @@ class ManifestKey(KeySpecification, Enum):
     The items this one stacks on, by id.
     """
 
+    WAITS_FOR = ("waits_for", ValueStyle.SEQUENCE)
+    """
+    What has to be finished before the item starts and is no code it stacks on, each a
+    pull request as ``#<number>`` or an item; an entry is taken out once it landed.
+    """
+
+    FOLDED_INTO = ("folded_into",)
+    """
+    The item that took over a deferred item's work, which leaves the plan with it.
+    """
+
+    DUE = ("due",)
+    """
+    The day a plan, a wave or an item has to be done by.
+    """
+
+    DUE_FOR = ("due_for",)
+    """
+    What has to be done by the :attr:`DUE` day, such as a conference's deadline.
+    """
+
     EXTERNAL_DEPENDENCIES = ("external_dependencies", ValueStyle.SEQUENCE)
     """
     The items of plans not kept alongside this one that it stacked on, by
@@ -684,6 +706,58 @@ class HasGuidance(Mixin):
         """
         What whoever works an item holding such entries is told to do with them.
         """
+
+
+@dataclass(frozen=True, kw_only=True)
+class DueDay:
+    """
+    The day a plan, a wave or an item has to be done by.
+    """
+
+    day: date
+    """
+    The day.
+    """
+
+    purpose: str | None
+    """
+    What it has to be done for, ``None`` where that is not written.
+    """
+
+    @staticmethod
+    def wrong_key(*, content: Mapping[str, Any]) -> ManifestKey | None:
+        """
+        :param content: A plan, a wave or an item, as parsed.
+        :return: The key by which :meth:`from_content` cannot read its day, ``None``
+            where it can or there is none.
+        """
+        day = content.get(ManifestKey.DUE.key)
+        purpose = content.get(ManifestKey.DUE_FOR.key)
+        # A moment is a date too, but a plan is not due by the hour.
+        if day is not None and type(day) is not date:
+            return ManifestKey.DUE
+        if purpose is not None and (day is None or not isinstance(purpose, str)):
+            return ManifestKey.DUE_FOR
+        return None
+
+    @classmethod
+    def from_content(cls, *, content: Mapping[str, Any]) -> DueDay | None:
+        """
+        :param content: A plan, a wave or an item, as parsed.
+        :return: Its day, ``None`` where it has none that can be read.
+        """
+        day = content.get(ManifestKey.DUE.key)
+        if day is None or cls.wrong_key(content=content) is not None:
+            return None
+        return cls(day=day, purpose=content.get(ManifestKey.DUE_FOR.key))
+
+    @property
+    def text(self) -> str:
+        """
+        How a person is told it.
+        """
+        purpose = "" if self.purpose is None else f" for {self.purpose}"
+        return f"Due {self.day.isoformat()}{purpose}"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1068,6 +1142,21 @@ class PlanItem:
         ]
 
     @property
+    def awaited_work(self) -> list[str]:
+        """
+        :return: What has to be finished before this item starts, beside
+            :attr:`dependencies`.
+        """
+        return list(self.content.get(ManifestKey.WAITS_FOR.key) or [])
+
+    @property
+    def successor(self) -> str | None:
+        """
+        :return: The item that took over this one's work, ``None`` where none did.
+        """
+        return self.content.get(ManifestKey.FOLDED_INTO.key)
+
+    @property
     def external_dependencies(self) -> list[ExternalDependency]:
         """
         :return: The items of plans not kept alongside this one that it stacked on.
@@ -1197,6 +1286,17 @@ class PlanManifest:
         :return: The repository every item's pull request is on unless it names its own.
         """
         return Repository.parse(text=self.content[ManifestKey.DEFAULT_REPOSITORY.key])
+
+    @property
+    def tracking_issue(self) -> IssueReference | None:
+        """
+        :return: The issue changes to the plan are recorded on, ``None`` where it
+            records none.
+        """
+        number = self.content.get(ManifestKey.TRACKING_ISSUE.key)
+        if number is None:
+            return None
+        return IssueReference(repository=self.default_repository, number=number)
 
     def repository_of(self, *, item: PlanItem) -> Repository:
         """
@@ -1353,6 +1453,32 @@ class PlanManifest:
                     (
                         {**item.content, ManifestKey.STATUS.key: ItemStatus.DONE.value}
                         if item.identifier in identifiers
+                        else item.content
+                    )
+                    for item in self.items
+                ],
+            }
+        )
+
+    def without_awaited_work(self, *, item_identifier: str, entry: str) -> PlanManifest:
+        """
+        :param item_identifier: An item's id.
+        :param entry: A ``waits_for`` entry.
+        :return: This manifest with that item not waiting for it.
+        """
+        return PlanManifest(
+            content={
+                **self.content,
+                ManifestKey.ITEMS.key: [
+                    (
+                        {
+                            **item.content,
+                            ManifestKey.WAITS_FOR.key: [
+                                work for work in item.awaited_work if work != entry
+                            ],
+                        }
+                        if item.identifier == item_identifier
+                        and entry in item.awaited_work
                         else item.content
                     )
                     for item in self.items

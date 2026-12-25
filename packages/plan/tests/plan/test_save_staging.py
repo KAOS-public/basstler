@@ -119,6 +119,33 @@ def test_a_save_writes_the_plan_without_its_landed_items(
     )
 
 
+def test_a_save_names_the_field_for_a_wait_it_adds_as_prose(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    The save goes on: what a sentence means is the writer's to say.
+    """
+    first, *others = plan.manifest.without_landed_items().items
+    sentence = "Starts after #7 merges."
+    changed = PlanManifest(
+        content={
+            **plan.manifest.content,
+            ManifestKey.ITEMS.key: [
+                {**first.content, ManifestKey.NOTES.key: sentence},
+                *(item.content for item in others),
+            ],
+        }
+    )
+    save = save_of(changed, tmp_path, RecordedPullRequestSource())
+
+    assert save.stage() == StagedPlan.SAVED
+    assert [
+        (advice.item_identifier, advice.sentence, advice.manifest_key)
+        for advice in save.field_advice
+        if advice.sentence == sentence
+    ] == [(first.identifier, sentence, ManifestKey.WAITS_FOR)]
+
+
 def test_a_save_rewrites_the_branch_index(plan: LandedItemsPlan, tmp_path: Path):
     """
     A save rewrites the branch index from the plans the checkout holds after it.

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -32,10 +33,10 @@ from basstler.plan.merge import PlanMerge, PlanVersion
 from basstler.plan.merged_items.plan_items import MergedItems
 from basstler.plan.model import PlanDocument
 from basstler.plan.other_repository_plans import NotesBranchPlansReader
+from basstler.plan.plan_check.field_advice import FieldAdvice, FieldAdvisor
 from basstler.plan.size_limits import PlanFiles, StagedPlan
 from basstler.plan.structure import Plan
 from basstler.standard_streams import StandardStreamHandler
-from basstler.text_file import TextFile
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -136,7 +137,7 @@ class PlanSave:
             if not staged_plan.without_landed_items().items:
                 self.check_removal_loses_no_edit()
             staged = merged.stage(destination=self.destination)
-        self.rewrite_branch_index()
+        BranchIndex.rewrite_in(notes_checkout=self.notes_checkout)
         return staged
 
     def merge_into(self, *, directory: Path) -> None:
@@ -220,6 +221,18 @@ class PlanSave:
             plan_directory=self.plans_reading_other_repositories(),
         )
 
+    @property
+    def field_advice(self) -> tuple[FieldAdvice, ...]:
+        """
+        The sentences the session added that a field would let a program act on.
+        """
+        versions = self.merge
+        return FieldAdvisor(
+            read=model.PlanManifest(content=versions.read.manifest_content),
+            written=model.PlanManifest(content=versions.session.manifest_content),
+            moment=datetime.now(tz=UTC),
+        ).advice
+
     def plans_reading_other_repositories(self) -> PlanDirectory:
         """
         :return: The plans of :attr:`notes_checkout` as they stand now, reading another
@@ -229,20 +242,6 @@ class PlanSave:
             plans=self.plans_directory,
             project_root=self.notes_checkout,
             scratch=Path(self.other_notes.name),
-        )
-
-    def rewrite_branch_index(self) -> None:
-        """
-        Rewrite the branch index of :attr:`notes_checkout` from the plans it holds.
-        """
-        branch_index = self.notes_checkout / ProjectLocation.PLAN_BRANCH_INDEX
-        branch_index.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=branch_index).write(
-            text=BranchIndex(
-                scratch_directory=self.notes_checkout,
-                plans_directory=ProjectLocation.PLANS,
-                manifest_filename=PlanDocument.MANIFEST,
-            ).render()
         )
 
 
@@ -311,7 +310,10 @@ def stage_plan_save(
             reads_check_states=False
         ),
     )
-    if save.stage() is StagedPlan.REMOVED:
+    staged = save.stage()
+    for advice in save.field_advice:
+        logger.warning(advice.text)
+    if staged is StagedPlan.REMOVED:
         return ManifestToolsExitCode.SUCCESS
     report = save.deferred_dependency_report
     if report.deferred_dependencies:

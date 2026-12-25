@@ -481,6 +481,7 @@ class Item(PlannedWork):
                     for blocker in data.get(ManifestKey.BLOCKERS.key) or []
                     if str(blocker or "").strip()
                 ),
+                *(f"Waits for {work}" for work in PlanItem(content=data).awaited_work),
                 *(
                     []
                     if experiment_problem is None

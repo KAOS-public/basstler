@@ -32,7 +32,9 @@ from basstler.plan.plan_check.exceptions import (
     PlanCheckExitCode,
     UnknownReportError,
 )
+from basstler.plan.plan_check.finding import FailedRead, NotChecked
 from basstler.plan.plan_check.plan_check import PlanCheck, PlanCheckReport
+from basstler.plan.plan_check.plan_fixing import PlanFixing
 from basstler.plan.plan_check.written_plans import WrittenPlans
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.standard_streams import StandardStreamHandler
@@ -54,6 +56,11 @@ class PlanCheckCommand(BasstlerCommand):
     def group(cls) -> str:
         """:return: The word invoking the command group."""
         return "plan-check"
+
+    FIX = "fix"
+    """
+    Make the corrections that need no one's word.
+    """
 
     DISMISS = "dismiss"
     """
@@ -202,6 +209,45 @@ def check_plans(
         for mention in report.mentions:
             logger.info(mention.text)
     if report.failed_reads:
+        return PlanCheckExitCode.NOT_EVERYTHING_READ
+    return PlanCheckExitCode.SUCCESS
+
+
+@plan_check_app.command(name=PlanCheckCommand.FIX)
+def fix_plans(
+    *,
+    write: Annotated[bool, Parameter(negative="--dry-run")] = False,
+    notes_commit: str | None = None,
+    default_branch_commit: str | None = None,
+) -> PlanCheckExitCode:
+    """
+    Print the corrections of plans and tracking issues that need no one's word, and make
+    them where asked to: one commit for each plan, which ``git revert`` takes back.
+
+    :param write: Make them. A dry run, the default, prints exactly what this writes.
+    :param notes_commit: The notes to correct, the latest when not given.
+    :param default_branch_commit: The commit to compare with, the default branch's
+        latest when not given.
+    """
+    run = PlanCheckInClone.from_working_directory(
+        reading_list_length=None,
+        notes_commit=notes_commit,
+        default_branch_commit=default_branch_commit,
+    )
+    fixing = PlanFixing(check=run.check, client=GitHubRestClient())
+    unchecked = [each for each in fixing.outcomes if isinstance(each, NotChecked)]
+    for each in dict.fromkeys(unchecked):
+        logger.info(f"Not checked, {each.reason}: {each.subject}")
+    for text in fixing.preview:
+        logger.info(text)
+    if write:
+        fixing.write(writer=NotesBranchWriter(branch=run.notes_branch, push_attempts=3))
+    plans, issues = fixing.corrected_plans, fixing.issue_fixes
+    logger.info(
+        f"{sum(len(plan.fixes) for plan in plans)} corrections of {len(plans)} plans, "
+        f"{len(issues)} of issues: {'made' if write else 'none made, as --write says to'}"
+    )
+    if any(isinstance(each, FailedRead) for each in unchecked):
         return PlanCheckExitCode.NOT_EVERYTHING_READ
     return PlanCheckExitCode.SUCCESS
 

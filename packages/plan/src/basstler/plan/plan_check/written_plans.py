@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -22,9 +22,15 @@ from basstler.git.commit import GitCommit
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.dependencies import ItemReference
-from basstler.plan.exceptions import InvalidManifestRoot, UnknownStatus
+from basstler.plan.exceptions import (
+    InvalidManifestRoot,
+    InvalidWaitsFor,
+    UnknownManifestValue,
+    UnknownStatus,
+)
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.model import (
+    DueDay,
     ItemStatus,
     ManifestKey,
     PlanDocument,
@@ -138,6 +144,13 @@ class WrittenPart(ABC):
 
     @property
     @abstractmethod
+    def due_day(self) -> DueDay | None:
+        """
+        When it has to be done, ``None`` where its fields do not say.
+        """
+
+    @property
+    @abstractmethod
     def repository(self) -> Repository:
         """
         The repository its work lands in.
@@ -203,10 +216,21 @@ class WrittenItem(WrittenPart):
     """
 
     @property
-    def reference_text(self) -> str:
+    def reference(self) -> ItemReference:
+        """
+        What names the item among all plans.
+        """
         return ItemReference(
             plan_id=self.manifest.identifier, item_identifier=self.item.identifier
-        ).text
+        )
+
+    @property
+    def reference_text(self) -> str:
+        return self.reference.text
+
+    @property
+    def due_day(self) -> DueDay | None:
+        return DueDay.from_content(content=self.item.content)
 
     @property
     def repository(self) -> Repository:
@@ -288,6 +312,11 @@ class WrittenSection(WrittenPart):
     identifier: str | None = None
     """
     The wave's or track's id, ``None`` for another part.
+    """
+
+    due_day: DueDay | None = None
+    """
+    :attr:`WrittenPart.due_day`, which a roadmap entry never has.
     """
 
     @property
@@ -437,6 +466,7 @@ class DatedManifest:
         yield from self._section(
             section=PlanSection.DESCRIPTION,
             mapping=root,
+            content=self.manifest.content,
             keys=(ManifestKey.DESCRIPTION,),
             items=tuple(self.manifest.items),
         )
@@ -449,13 +479,16 @@ class DatedManifest:
             (PlanSection.TRACK, ManifestKey.TRACKS),
         ):
             listed = self.written.value_node(mapping=root, manifest_key=key)
-            for node in () if listed is None else listed.value:
+            contents = self.manifest.content.get(key.key) or ()
+            nodes = listed.value if contents else ()
+            for node, content in zip(nodes, contents, strict=True):
                 identifier = self.written.value_node(
                     mapping=node, manifest_key=ManifestKey.IDENTIFIER
                 ).value
                 yield from self._section(
                     section=section,
                     mapping=node,
+                    content=content,
                     keys=(ManifestKey.NAME, ManifestKey.DESCRIPTION),
                     items=tuple(
                         item
@@ -474,6 +507,7 @@ class DatedManifest:
         *,
         section: PlanSection,
         mapping: yaml.Node,
+        content: Mapping[str, Any],
         keys: tuple[ManifestKey, ...],
         items: tuple[PlanItem, ...],
         identifier: str | None = None,
@@ -481,19 +515,22 @@ class DatedManifest:
         """
         :param section: A part of the plan.
         :param mapping: The part as written.
+        :param content: The part as parsed.
         :param keys: Where its texts are.
         :param items: The items it is about.
         :param identifier: Its id, if it has one.
-        :return: The part, nothing where it has no text.
+        :return: The part, nothing where it has neither a text nor a day to be done by.
         """
         texts = self.dated_values(mapping=mapping, keys=keys)
-        if texts:
+        due_day = DueDay.from_content(content=content)
+        if texts or due_day is not None:
             yield WrittenSection(
                 manifest=self.manifest,
                 section=section,
                 dated_texts=texts,
                 described_items=items,
                 identifier=identifier,
+                due_day=due_day,
             )
 
 
@@ -537,7 +574,11 @@ class StoredManifest:
         problems = tuple(
             problem.error_message()
             for problem in PlanValidator(manifest=self.content).problems
-            if isinstance(problem, (InvalidManifestRoot, UnknownStatus))
+            if isinstance(
+                problem, (InvalidManifestRoot, UnknownStatus, InvalidWaitsFor)
+            )
+            or isinstance(problem, UnknownManifestValue)
+            and problem.key in (ManifestKey.FOLDED_INTO, ManifestKey.DUE)
         )
         if not isinstance(self.content, dict):
             return problems

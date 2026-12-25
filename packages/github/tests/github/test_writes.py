@@ -9,18 +9,22 @@ from typing import Any
 
 import pytest
 
-from basstler.github.client import GitHubWrite
+from basstler.github.client import GitHubWrite, HttpMethod
 from basstler.github.issue import (
     ClosingReason,
     IssueClosing,
     IssueComment,
     IssueCommentEdit,
+    IssueEvent,
+    IssueEventKind,
+    IssueReopening,
     IssueState,
     NewIssue,
 )
 from basstler.github.label import LabelReplacement, NewLabel, RepositoryLabel
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
 from basstler.git.branch import Branch
+from basstler.git.commit import GitCommit
 from basstler.github.file_proposal import NewBranch
 from basstler.github.fork_sync import ForkFastForward
 from basstler.github.repository import Repository
@@ -64,6 +68,7 @@ WRITTEN_BODIES: list[tuple[GitHubWrite, dict[str, Any]]] = [
         IssueClosing(repository=REPOSITORY, number=1),
         {"state": IssueState.CLOSED, "state_reason": None},
     ),
+    (IssueReopening(repository=REPOSITORY, number=1), {"state": IssueState.OPEN}),
     (NewLabel(repository=REPOSITORY, label=LABEL), LABEL.to_json()),
     (
         LabelReplacement(repository=REPOSITORY, number=1, labels=["bug"]),
@@ -144,3 +149,32 @@ def test_a_write_sends_its_own_fields_without_its_target(
     A write sends its own fields without its target.
     """
     assert write.to_json() == body
+
+
+# %% what happened to an issue
+
+
+@pytest.mark.parametrize("commit", [None, GitCommit(object_hash="a" * 40)])
+def test_an_event_names_the_commit_that_caused_it(commit: GitCommit | None):
+    """
+    GitHub names none where a person acted.
+    """
+    object_hash = None if commit is None else commit.object_hash
+
+    event = IssueEvent.from_json(data={"event": "closed", "commit_id": object_hash})
+
+    assert event == IssueEvent(kind=IssueEventKind.CLOSED, commit=commit)
+
+
+def test_the_state_of_an_issue_is_changed_at_the_issue():
+    """
+    Closing and opening it again are changes of the same resource.
+    """
+    for write in (
+        IssueClosing(repository=REPOSITORY, number=1),
+        IssueReopening(repository=REPOSITORY, number=1),
+    ):
+        assert (write.method, write.path) == (
+            HttpMethod.PATCH,
+            REPOSITORY.issue_path(number=1),
+        )

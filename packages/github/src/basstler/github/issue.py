@@ -15,12 +15,14 @@ from urllib.parse import urlencode
 from pydantic import Field
 
 from basstler.class_property import classproperty
+from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubReader, HttpMethod, RepositoryWrite
 from basstler.github.post import GitHubPost, PostMarkdown
 from basstler.github.repository import PullRequestReference
 from basstler.github.review_models import Author
 from basstler.github.web_url import HasWebUrl
+from basstler.github.wire_form import CommitObjectHash
 from basstler.json_model import JSONModel, ValidatedJSONModel
 
 MAXIMUM_ISSUES_PER_PAGE = 100
@@ -109,6 +111,43 @@ class AuthoredIssue(Issue):
         :return: Whether the issue has assignees and that account is none of them.
         """
         return bool(self.assignees) and account not in self.assignees
+
+
+# %% what happened to an issue
+
+
+class IssueEventKind(StrEnum):
+    """
+    The events that change whether an issue is open.
+    """
+
+    CLOSED = "closed"
+    """
+    The issue was closed.
+    """
+
+    REOPENED = "reopened"
+    """
+    It was opened again.
+    """
+
+
+class IssueEvent(ValidatedJSONModel):
+    """
+    One thing that happened to an issue.
+    """
+
+    kind: Annotated[str, Field(alias="event")]
+    """
+    What happened, an :class:`IssueEventKind` where that is one of those.
+    """
+
+    commit: Annotated[
+        GitCommit | None, Field(alias="commit_id"), CommitObjectHash()
+    ] = None
+    """
+    The commit whose message made it happen, ``None`` where a person did.
+    """
 
 
 # %% what is sent to GitHub
@@ -283,7 +322,32 @@ class PostedIssueComment(JSONModel):
         return f"[{self.author_login} @ {self.created_at}]\n{self.body}"
 
 
-class IssueClosing(IssueWrite):
+class IssueStateChange(IssueWrite, ABC):
+    """
+    The closing or opening again of an issue.
+    """
+
+    @classproperty
+    def method(cls) -> HttpMethod:
+        return HttpMethod.PATCH
+
+    @property
+    def path(self) -> str:
+        return self.repository.issue_path(number=self.number)
+
+
+class IssueReopening(IssueStateChange):
+    """
+    The opening again of a closed issue.
+    """
+
+    state: Literal[IssueState.OPEN] = IssueState.OPEN
+    """
+    The state the issue is set to.
+    """
+
+
+class IssueClosing(IssueStateChange):
     """
     The closing of an issue.
     """
@@ -297,14 +361,6 @@ class IssueClosing(IssueWrite):
     """
     The state the issue is set to.
     """
-
-    @classproperty
-    def method(cls) -> HttpMethod:
-        return HttpMethod.PATCH
-
-    @property
-    def path(self) -> str:
-        return self.repository.issue_path(number=self.number)
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -160,6 +160,11 @@ class HoldingWord(StrEnum):
     Something is done then.
     """
 
+    EXISTS_ONLY_ON = "exists only on"
+    """
+    What the item builds on has not landed anywhere else.
+    """
+
     FOLDED = "folded"
     """
     The other work holds this, as in *folded into*.
