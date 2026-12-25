@@ -587,9 +587,26 @@ notes_lines() {
   LC_ALL=C awk '{ sub(/\r$/, ""); print }'
 }
 
-# saved_notes_text <commit>:<path>: prints the lines of that file of the notes branch.
+# holds_nul_byte <file>: whether a NUL byte is in it, where some awks end the line, so what
+# stands after one could be lost unseen. Also true of a file that cannot be read.
+holds_nul_byte() {
+  ! LC_ALL=C tr -d '\000' < "$1" | cmp -s - "$1"
+}
+
+# check_text_can_be_saved <file>: says why nothing is saved, and returns 1, where the text
+# tools would not read all of it.
+check_text_can_be_saved() {
+  if [ -r "$1" ] && holds_nul_byte "$1"; then
+    echo "Nothing was saved: '$1' holds a NUL byte, which not every tool reads past." >&2
+    echo "Remove it, then save again." >&2
+    return 1
+  fi
+}
+
+# saved_notes_text <commit>:<path>: prints the lines of that file of the notes branch,
+# without NUL bytes, where some awks end the line.
 saved_notes_text() {
-  git cat-file blob "$1" | notes_lines
+  git cat-file blob "$1" | LC_ALL=C tr -d '\000' | notes_lines
 }
 
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes

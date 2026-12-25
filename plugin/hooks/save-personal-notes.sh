@@ -48,6 +48,7 @@ if [ ! -f "${CLAUDE_LOCAL_MD}" ]; then
   echo "No CLAUDE.local.md at the project root (${CLAUDE_LOCAL_MD}) - nothing to save." >&2
   exit 1
 fi
+check_text_can_be_saved "${CLAUDE_LOCAL_MD}"
 
 fetch_notes_to_save || exit 1
 

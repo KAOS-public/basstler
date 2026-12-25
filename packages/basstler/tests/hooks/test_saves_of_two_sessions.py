@@ -411,6 +411,58 @@ def test_notes_that_are_no_utf_8_are_saved_and_merged(
     assert both.read_bytes() in path.read_bytes()
 
 
+# %% a text holding a NUL byte
+
+
+@either_section
+def test_a_text_holding_a_nul_byte_is_not_saved(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    Some tools end the line there, so the rest of it would be lost unseen.
+    """
+    document.save_from_another_session(two_session_repository, FIRST)
+    document.start_session(two_session_repository)
+    document.edit(two_session_repository, "- First.\0 Ours.\n")
+    unsaved = document.local_instructions(two_session_repository).read()
+
+    saving = document.save(two_session_repository)
+
+    assert saving.returncode == 1
+    assert saving.stderr.startswith("Nothing was saved")
+    assert document.saved(two_session_repository) == FIRST
+    assert document.local_instructions(two_session_repository).read() == unsaved
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_a_line_with_a_nul_byte_on_the_branch_is_kept_by_a_merge(
+    two_session_repository: ScratchRepository, stub_bin: ExecutableStubDirectory
+):
+    """
+    Only the byte itself is left out, which some versions of awk end the line at.
+    """
+    NOTES.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    NOTES.start_session(two_session_repository)
+    NOTES.save_from_another_session(
+        two_session_repository, "- Theirs\0 to its end.\n" + MIDDLE + LAST
+    )
+    NOTES.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    stub_bin.install(executable_name="awk", stub_name="awk_cutting_at_nul")
+
+    saving = NOTES.save(
+        two_session_repository,
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+        },
+    )
+
+    assert saving.returncode == 0, saving.stderr
+    assert (
+        NOTES.saved(two_session_repository)
+        == "- Theirs to its end.\n" + MIDDLE + "- Ours.\n"
+    )
+
+
 # %% notes written without the section
 
 
