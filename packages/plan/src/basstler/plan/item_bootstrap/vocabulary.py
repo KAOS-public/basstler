@@ -162,6 +162,11 @@ class PlanItemBootstrapExitCode(ExitCode):
     GitHub rejected the creation; its own message says why.
     """
 
+    PULL_REQUEST_UNCONFIRMED = 14
+    """
+    GitHub did not answer the creation, so the pull request may or may not exist.
+    """
+
     PLAN_SAVE_REFUSED = 9
     """
     The plan save rejected the edited manifest or roadmap; its own message says why.
@@ -236,6 +241,11 @@ class ReportKey(StrEnum):
     PULL_REQUEST_URL = "pull_request_url"
     """
     Where an opened pull request lives.
+    """
+
+    BLOCKER_COUNT = "blocker_count"
+    """
+    How many blockers the item carries once they are written.
     """
 
     NOTE_PARAGRAPHS = "note_paragraphs"

@@ -5,6 +5,7 @@ branch.
 
 from __future__ import annotations
 
+import json
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -19,6 +20,8 @@ from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.model import PlanDocument
 from basstler.plan_site.exceptions import (
+    MalformedHubEntryError,
+    MalformedHubListError,
     MissingHubFileKeyError,
     RegistryUnreadableError,
 )
@@ -36,6 +39,7 @@ from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
 from basstler_testing.fixture_plans import ForeignItemId
 from basstler_testing.plan_site.notes_remote import publish_notes
@@ -354,6 +358,31 @@ def test_a_plan_is_dated_by_its_first_and_latest_commit(tmp_path: Path):
     )
 
 
+def test_a_plan_s_history_is_read_where_git_shows_signatures(
+    tmp_path: Path, signed_commits_shown: None
+):
+    """
+    Only the dates of the commits are read, not what git says about their signatures.
+    """
+    committed_at = "2026-10-01T09:00:00+00:00"
+    publish_notes(tmp_path, REGISTRY, {})
+    commit_plan_change(
+        tmp_path, REGISTRY, Path(SitePlan.FIRST) / PlanDocument.MANIFEST, committed_at
+    )
+
+    notes = NotesBranch.fetch(
+        repository=REGISTRY,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=str(tmp_path),
+        scratch=tmp_path / "scratch",
+    )
+
+    assert notes.history_of(plan_directory_name=SitePlan.FIRST) == PlanHistory(
+        created_at=datetime.fromisoformat(committed_at),
+        modified_at=datetime.fromisoformat(committed_at),
+    )
+
+
 def test_a_plan_the_branch_never_held_has_no_history(tmp_path: Path):
     """
     A plan the branch never held has no history.
@@ -554,6 +583,230 @@ def test_the_page_url_command_fails_when_the_hub_names_no_site(
 
     assert status != 0
     assert capsys.readouterr().out == ""
+
+
+# %% the command listing a repository
+
+HUB_TEXT = PlanHub(
+    registry=REGISTRY.full_name, repositories=[REGISTRY.full_name]
+).to_text()
+"""
+A hub file listing :data:`REGISTRY`, as this release writes it.
+"""
+
+
+def run_register(monkeypatch: pytest.MonkeyPatch, hub_path: Path) -> None:
+    """
+    Run the hub command's listing subcommand in process, writing the hub file it reads.
+
+    :param hub_path: The hub file, listing :data:`REGISTRY` or not.
+    """
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "hub",
+            HubCommand.REGISTER,
+            f"--hub={hub_path}",
+            f"--repository={REGISTRY}",
+            f"--output={hub_path}",
+        ],
+    )
+    main()
+
+
+@pytest.mark.parametrize(
+    ("listed", "is_changed"),
+    [
+        ([REGISTRY.full_name], False),
+        ([], True),
+        ([REGISTRY.full_name, REGISTRY.full_name.upper()], True),
+    ],
+)
+def test_the_register_command_says_whether_the_hub_file_changed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+    listed: list[str],
+    is_changed: bool,
+):
+    """
+    Dropping the second spelling of a listed repository is a change too.
+    """
+    hub_path = tmp_path / SiteProjectLocation.PLAN_HUB.name
+    TextFile(path=hub_path).write(
+        text=PlanHub(registry=REGISTRY.full_name, repositories=listed).to_text()
+    )
+
+    run_register(monkeypatch, hub_path)
+
+    assert json.loads(capsys.readouterr().out) == {"changed": is_changed}
+    assert PlanHub.load(path=hub_path).repositories == [REGISTRY.full_name]
+
+
+def test_the_register_command_says_a_hub_file_it_creates_changed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+):
+    """
+    A file that did not exist is written, so it is one to save.
+    """
+    hub_path = tmp_path / SiteProjectLocation.PLAN_HUB.name
+
+    run_register(monkeypatch, hub_path)
+
+    assert json.loads(capsys.readouterr().out) == {"changed": True}
+
+
+@pytest.mark.parametrize(
+    "written_differently",
+    [
+        HUB_TEXT.removeprefix(PlanHub.file_header),
+        yaml.safe_dump(yaml.safe_load(HUB_TEXT), default_flow_style=True),
+    ],
+    ids=["without its comment", "in flow style"],
+)
+def test_the_register_command_says_a_hub_file_it_lays_out_anew_changed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+    written_differently: str,
+):
+    """
+    The file is written as this release writes one, though it lists the same.
+    """
+    hub_path = tmp_path / SiteProjectLocation.PLAN_HUB.name
+    TextFile(path=hub_path).write(text=written_differently)
+
+    run_register(monkeypatch, hub_path)
+
+    assert json.loads(capsys.readouterr().out) == {"changed": True}
+    assert TextFile(path=hub_path).read() == HUB_TEXT
+
+
+# %% a hub file with an entry that names no repository
+
+MALFORMED_ENTRY = "oops"
+"""
+An entry a hand edited hub file may hold, which is no ``owner/repo``.
+"""
+
+
+def test_an_entry_that_names_no_repository_stops_only_what_reads_every_repository():
+    """
+    A page address and a further listing need no other entry, and the entry stays in the
+    file for its writer to correct.
+    """
+    hub = PlanHub.from_yaml(
+        text=PlanHub(
+            registry=REGISTRY.full_name,
+            repositories=[MALFORMED_ENTRY],
+            site_url=SiteSampleText.SITE_URL.value,
+        ).to_text()
+    )
+
+    assert hub.register(repository=REGISTRY.full_name)
+    assert hub.repositories == [MALFORMED_ENTRY, REGISTRY.full_name]
+    assert hub.site_address.repository_url(repository=REGISTRY) == SITE.repository_url(
+        repository=REGISTRY
+    )
+
+
+def test_an_entry_that_names_no_repository_is_named_with_its_file():
+    """
+    The reader is told which file to correct, and which entry.
+    """
+    hub = PlanHub(registry=REGISTRY.full_name, repositories=[MALFORMED_ENTRY])
+
+    with pytest.raises(MalformedHubEntryError) as raised:
+        assert hub.listed_repositories
+
+    assert raised.value == MalformedHubEntryError(
+        hub_path=SiteProjectLocation.PLAN_HUB, entry=MALFORMED_ENTRY
+    )
+    assert SiteProjectLocation.PLAN_HUB.as_posix() in str(raised.value)
+    assert MALFORMED_ENTRY in str(raised.value)
+
+
+ENTRIES_THAT_ARE_NO_TEXT = (
+    DatasetLocation.HUB_FILES.value / "entries-that-are-no-text.yaml"
+)
+"""
+A hub file listing a number, nothing and a mapping beside one repository.
+"""
+
+
+def test_an_entry_that_is_no_text_is_named_with_its_file():
+    """
+    A dash with a number behind it is one more entry to correct.
+    """
+    hub = PlanHub.load(path=ENTRIES_THAT_ARE_NO_TEXT)
+
+    with pytest.raises(MalformedHubEntryError) as raised:
+        assert hub.listed_repositories
+
+    assert raised.value == MalformedHubEntryError(
+        hub_path=SiteProjectLocation.PLAN_HUB, entry=hub.repositories[0]
+    )
+
+
+def test_a_page_address_needs_no_entry_that_is_no_text(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+):
+    """
+    The page of another repository is where it was.
+    """
+    status = run_page_url(monkeypatch, ENTRIES_THAT_ARE_NO_TEXT)
+
+    site_url = PlanHub.load(path=ENTRIES_THAT_ARE_NO_TEXT).site_url
+    assert (status, capsys.readouterr().out.strip()) == (
+        0,
+        SiteAddress(site_url=site_url).repository_url(repository=REGISTRY),
+    )
+
+
+def test_registering_keeps_every_entry_that_is_no_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    What a person wrote stays in the file for them to correct.
+    """
+    hub_path = tmp_path / SiteProjectLocation.PLAN_HUB.name
+    written = TextFile(path=ENTRIES_THAT_ARE_NO_TEXT).read()
+    TextFile(path=hub_path).write(text=written)
+
+    run_register(monkeypatch, hub_path)
+
+    assert yaml.safe_load(TextFile(path=hub_path).read())[HubFileKey.REPOSITORIES] == [
+        *yaml.safe_load(written)[HubFileKey.REPOSITORIES],
+        REGISTRY.full_name,
+    ]
+
+
+# %% a hub file whose repositories are no list
+
+
+@pytest.mark.parametrize(
+    "file_name", ["repository-without-a-dash.yaml", "repositories-as-keys.yaml"]
+)
+def test_registering_leaves_a_hub_file_without_a_list_of_repositories_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, file_name: str
+):
+    """
+    A forgotten dash is the writer's to add, never read as something else.
+    """
+    hub_path = tmp_path / SiteProjectLocation.PLAN_HUB.name
+    written = TextFile(path=DatasetLocation.HUB_FILES.value / file_name).read()
+    TextFile(path=hub_path).write(text=written)
+
+    with pytest.raises(MalformedHubListError) as raised:
+        run_register(monkeypatch, hub_path)
+
+    assert raised.value == MalformedHubListError(
+        hub_path=SiteProjectLocation.PLAN_HUB,
+        listed=yaml.safe_load(written)[HubFileKey.REPOSITORIES],
+    )
+    assert SiteProjectLocation.PLAN_HUB.as_posix() in str(raised.value)
+    assert TextFile(path=hub_path).read() == written
 
 
 # %% a hub file that says too little

@@ -19,6 +19,8 @@ from basstler.maintenance.session_start_steps import DefaultBranchCatchUp
 from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.session_start import SessionStart, SummaryRow
+from basstler.shell_configuration import FetchedBranchReference
+from basstler.stack.checkout import GitArgument
 from basstler.stack.contribution import StackContribution
 from basstler_testing.github.visibility_client import visibility_client
 from basstler_testing.maintenance.forked_scratch_repository import (
@@ -78,6 +80,22 @@ def test_the_row_says_what_the_catching_up_s_own_report_says(
     )
 
 
+def test_the_catching_up_asks_no_remote_for_the_notes(
+    forked: ForkedScratchRepository, git_calls: list[tuple[str, ...]]
+):
+    """
+    The session start fetched them just before, so only the base is fetched.
+    """
+    DefaultBranchCatchUp().run(project_root=forked.repository.project_root)
+
+    assert not [
+        call
+        for call in git_calls
+        if any(FetchedBranchReference.PERSONAL_NOTES in argument for argument in call)
+        and call[0] == GitArgument.FETCH
+    ]
+
+
 # %% a deadline that passes on the way
 
 FILTER_SECONDS = 12
@@ -134,8 +152,10 @@ def test_a_merge_not_begun_by_the_deadline_never_begins(
         project_root=forked.repository.project_root, deadline_seconds=0.01
     )
 
+    # A thread not started yet cannot be joined; the step's thread starting it waits for it.
     for left_behind in set(threading.enumerate()) - threads_before:
-        left_behind.join()
+        if left_behind.is_alive():
+            left_behind.join()
     assert row == SummaryRow.from_lateness(
         summary_label="default branch", deadline_seconds=0.01
     )

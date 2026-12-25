@@ -25,7 +25,7 @@ from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.personal_notes.locations import PersonalNotesProjectLocation
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 

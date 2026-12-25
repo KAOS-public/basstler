@@ -66,16 +66,6 @@ class GitArgument(StrEnum):
     Merges two commits without touching the work tree.
     """
 
-    CAT_FILE = "cat-file"
-    """
-    Reads an object out of the repository.
-    """
-
-    SHOW = "show"
-    """
-    Prints an object's content.
-    """
-
     BRANCH = "branch"
     """
     Reports on local branches.
@@ -201,7 +191,7 @@ class CurrentCheckout:
             git=git, remote=configuration.fork_remote, branches=branches
         )
         if published:
-            git.fetch(*published, remote=configuration.fork_remote)
+            git.fetch_tracked_branches(*published, remote=configuration.fork_remote)
         return ForkRefresh(
             missing_branches=tuple(
                 branch for branch in branches if branch not in published
@@ -225,6 +215,7 @@ class CurrentCheckout:
             git.attempt(
                 GitArgument.LIST_REMOTE,
                 GitOption.HEADS,
+                GitOption.END_OF_OPTIONS,
                 remote,
                 *(f"{GitArgument.BRANCH_REFERENCES}/{branch}" for branch in branches),
             )
@@ -287,6 +278,23 @@ class CurrentCheckout:
         return is_contained_by
 
     @classmethod
+    def missing_references(cls, *references: str) -> list[str]:
+        """
+        :param references: References to look up.
+        :return: The ones that name no commit here, in the order given.
+        """
+        return [
+            reference
+            for reference in references
+            if not cls.succeeds(
+                GitArgument.REVISION_PARSE,
+                GitOption.VERIFY,
+                GitOption.QUIET,
+                f"{reference}^{{commit}}",
+            )
+        ]
+
+    @classmethod
     def resolved_on_fork(cls, *, configuration: Configuration, branch: str) -> str:
         """
         :param configuration: The resolved configuration naming the fork remote.
@@ -295,12 +303,7 @@ class CurrentCheckout:
         :raises UnresolvableReferenceError: If it names none here.
         """
         reference = configuration.reference_on_fork(name=branch)
-        if not cls.succeeds(
-            GitArgument.REVISION_PARSE,
-            GitOption.VERIFY,
-            GitOption.QUIET,
-            f"{reference}^{{commit}}",
-        ):
+        if cls.missing_references(reference):
             raise UnresolvableReferenceError(reference=reference)
         return reference
 

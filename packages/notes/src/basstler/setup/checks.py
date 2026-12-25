@@ -1,5 +1,5 @@
 """
-The setup checks this process answers itself, each reading only this computer.
+The base of the setup checks, and those that read only this computer.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from basstler.setup.report import (
     InspectedClone,
     SetupCheckName,
 )
+from basstler.shell_configuration import ShellConfigurationFunction
 from basstler.text_file import TextFile
 
 NOT_IGNORED_STATUS = 1
@@ -38,8 +39,6 @@ What ``git check-ignore`` exits with where it ignores none of the files it is gi
 class SetupCheck(PlaybookComponent, ABC):
     """
     One thing a set up clone has.
-
-    A check of check-setup.sh without such a class is answered by the script.
     """
 
     @classproperty
@@ -57,10 +56,10 @@ class SetupCheck(PlaybookComponent, ABC):
         return CheckStatus.UNVERIFIED
 
     @abstractmethod
-    def result(self, *, clone: InspectedClone) -> CheckResult | None:
+    def result(self, *, clone: InspectedClone) -> CheckResult:
         """
         :param clone: The clone to check.
-        :return: What the check finds, ``None`` where only check-setup.sh can say.
+        :return: What the check finds.
         """
 
 
@@ -194,15 +193,15 @@ class PackageDependenciesCheck(SetupCheck):
     """
     Everything the package requires is installed for the interpreter running it.
 
-    While any install is locked, or a requirement is missing, check-setup.sh answers: it
-    knows whose install is still running and how to run one.
+    While any install is locked, or a requirement is missing, the shell configuration
+    answers: it knows whose install is still running and how to run one.
     """
 
     @classproperty
     def check_name(cls) -> SetupCheckName:
         return SetupCheckName.PACKAGE_DEPENDENCIES
 
-    def result(self, *, clone: InspectedClone) -> CheckResult | None:
+    def result(self, *, clone: InspectedClone) -> CheckResult:
         install_locks = (
             BasstlerHome.from_current_user().directory / BasstlerHomeFile.INSTALL_LOCKS
         )
@@ -210,7 +209,11 @@ class PackageDependenciesCheck(SetupCheck):
             any(install_locks.glob("*"))
             or RequirementSource.from_this_package().missing()
         ):
-            return None
+            report = ShellConfigurationFunction.PACKAGE_DEPENDENCIES_REPORT.run(
+                project_root=clone.project_root
+            )
+            report.check_returncode()
+            return CheckResult.from_fields(fields=report.stdout.strip())
         return CheckResult(
             status=CheckStatus.OK,
             detail="the basstler package and every requirement it declares are "

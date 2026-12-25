@@ -13,7 +13,7 @@ import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
@@ -26,6 +26,7 @@ from basstler.exit_codes import CommandFailure
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.github.login_lending import GitHubLoginLendingRunner
+from basstler.github.actions_settings import ActionsSecretRead
 from basstler.github.remote import GitHubRemote
 from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.client import (
@@ -193,9 +194,12 @@ class PublicationReport:
 
     @property
     def complete(self) -> bool:
-        """:return: Whether nothing is left to the user."""
-        return not self.pending and not (
-            self.mark_viewed is not None and self.mark_viewed.user_steps
+        """
+        :return: Whether nothing is left to the user and every step of marking files
+            viewed that was asked for is in place.
+        """
+        return not self.pending and (
+            self.mark_viewed is None or self.mark_viewed.is_complete
         )
 
     def render(self) -> str:
@@ -314,6 +318,7 @@ class PlanSitePublication:
         listed = self.git.run(
             "ls-remote",
             GitOption.SYMBOLIC_REFERENCES,
+            GitOption.END_OF_OPTIONS,
             remote,
             SymbolicReferenceListing.HEAD,
         )
@@ -431,13 +436,14 @@ class PlanSitePublication:
         )
         if access is not None:
             report.pending.append(access.pending)
-        if not site_runs.succeeded(workflow=SiteWorkflow.location):
-            report.pending.append(
-                user_steps.pending(
-                    step=UserStep.TURN_ON_PAGES,
-                    latest_run=site_runs.latest(workflow=SiteWorkflow.location),
-                )
+        report.pending.extend(
+            user_steps.pending_until_success(
+                steps=[UserStep.TURN_ON_PAGES],
+                runs=site_runs,
+                workflow=SiteWorkflow.location,
+                repository=site.repository,
             )
+        )
         token_in_viewed_steps = (
             viewed is not None
             and viewed.token_left
@@ -448,17 +454,34 @@ class PlanSitePublication:
                 "the plan site's token steps, because one token starts the build and "
                 "marks files viewed: its steps are in the mark-viewed part below"
             )
-        if not token_in_viewed_steps and not notes_runs.succeeded(
-            workflow=DispatchWorkflow.location
-        ):
-            latest_dispatch = notes_runs.latest(workflow=DispatchWorkflow.location)
+        else:
             report.pending.extend(
-                user_steps.pending(step=step, latest_run=latest_dispatch)
-                for step in (UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN)
+                user_steps.pending_until_success(
+                    steps=[UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN],
+                    runs=notes_runs,
+                    workflow=DispatchWorkflow.location,
+                    repository=notes_repository,
+                    not_before=self.token_updated_at(runs=notes_runs),
+                )
             )
         if removal is not None:
             report.pending.append(removal)
         return report
+
+    def token_updated_at(self, *, runs: RunListing) -> datetime | None:
+        """
+        :param runs: The notes branch's runs.
+        :return: When the token that starts the build was last stored; ``None`` when the
+            latest run decides whatever token it used, or GitHub does not say.
+        """
+        workflow = DispatchWorkflow.location
+        if runs.deciding_run(workflow=workflow) == runs.latest(workflow=workflow):
+            return None
+        stored = ActionsSecretRead(
+            repository=self.dispatch_workflow.notes_repository,
+            secret=PlanSiteSecret.TOKEN,
+        ).attempt(client=self.github)
+        return None if stored.resource is None else stored.resource.updated_at
 
     def set_up_mark_viewed(
         self,
@@ -482,11 +505,7 @@ class PlanSitePublication:
         setup = MarkViewedSetup(
             workflow_repository=self.dispatch_workflow.notes_repository,
             pull_request_repository=self.mark_viewed_on,
-            shared_uses=(
-                site.token_use(
-                    stored_on=[Repository.parse(text=name) for name in hub.repositories]
-                ),
-            ),
+            shared_uses=(site.token_use(stored_on=list(hub.listed_repositories)),),
         )
         report.mark_viewed = setup
         report.mark_viewed_report = setup.run(client=self.github)
@@ -515,8 +534,9 @@ class PlanSitePublication:
         """
         Publish and print what was written and what is left.
 
-        :return: 0 when nothing is left to the user, 1 otherwise, and a failure's own
-            exit status when GitHub or the credential stopped the publication.
+        :return: 0 when the report is :attr:`PublicationReport.complete`, 1 otherwise,
+            and a failure's own exit status when GitHub or the credential stopped the
+            publication.
         """
         try:
             report = self.publish()
@@ -600,10 +620,7 @@ class PlanSitePublication:
             for repository in dict.fromkeys(
                 [
                     registry,
-                    *(
-                        Repository.parse(text=text)
-                        for text in (hub.repositories if hub else [])
-                    ),
+                    *(hub.listed_repositories if hub else ()),
                 ]
             )
             if repository != self.dispatch_workflow.notes_repository

@@ -1,0 +1,6 @@
+import os
+from json import loads
+
+separator = 1
+
+print(os.sep, loads, separator)

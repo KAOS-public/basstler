@@ -127,7 +127,7 @@ class PullRequestStackReader:
             landed_bases.append(landed)
             branch = landed.base
         return StackedPullRequest(
-            role_taker=pull_request, landed_bases=tuple(landed_bases)
+            associated_object=pull_request, landed_bases=tuple(landed_bases)
         )
 
     def _building_on(
@@ -210,11 +210,11 @@ class PullRequestStackReader:
     def _listing(self, *, path: str) -> list[RestPullRequestSummary]:
         """
         :param path: A REST path listing pull requests.
-        :return: The pull requests it lists.
+        :return: The pull requests it lists, leaving out each whose head's repository
+            was deleted.
         """
         if path not in self.listings:
-            self.listings[path] = [
-                RestPullRequestSummary.from_json(data=entry)
-                for entry in self.client.get_entries(path=path)
-            ]
+            self.listings[path] = RestPullRequestSummary.from_listing(
+                entries=self.client.get_entries(path=path)
+            )
         return self.listings[path]

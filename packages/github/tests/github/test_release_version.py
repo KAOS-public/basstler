@@ -29,14 +29,20 @@ from basstler.github.release_version import (
     ReleaseVersion,
     VersionPart,
 )
+from basstler.github.repository import Repository
 from basstler.github.workflows import ActivityType, Trigger, TriggerEvent, WorkflowKey
 from basstler.github.workflows import Workflow as DeclaredWorkflow
 from basstler.locations import PathEnumeration, BasstlerRepositoryLocation
 from basstler.github.environment import GitHubActionsOutputVariable
 from basstler.github.locations import ReleaseRepositoryLocation
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import SearchPathVariable
 from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.executable_stubs import (
+    NEEDS_SCRIPT_AS_EXECUTABLE,
+    ExecutableStubDirectory,
+)
 from basstler_testing.release_workflow import (
     ReleaseWorkflowVariable,
     plugin_release_branch,
@@ -117,12 +123,17 @@ class ReleaseSampleLabel(StrEnum):
 
 class ReleaseStepCommand(StrEnum):
     """
-    The commands that pick out the release workflow's tag step.
+    The commands that pick out one step of the release workflow each.
     """
 
     PUSH = "git push"
     """
     Only the tag step pushes.
+    """
+
+    READ_PULL_REQUESTS = "gh api"
+    """
+    Only the step reading the merged pull requests asks GitHub's REST interface.
     """
 
 
@@ -240,6 +251,19 @@ def test_the_latest_release_is_the_highest_tag_the_commit_contains(released_chec
     assert release_of(released_checkout).latest_release() == version(
         ReleaseSampleVersion.RELEASED
     )
+
+
+def test_releases_are_read_though_git_lists_tags_in_columns(released_checkout):
+    """
+    Git then prints several tags on one line, also into a pipe.
+    """
+    latest = version(ReleaseSampleVersion.UNMERGED)
+    released_checkout.git.run("tag", latest.tag)
+    released_checkout.git.run("config", "column.ui", "always")
+
+    release = release_of(released_checkout)
+
+    assert (release.latest_release(), release.is_released()) == (latest, True)
 
 
 def test_there_is_no_latest_release_before_the_first(tmp_path):
@@ -492,15 +516,16 @@ def test_a_push_runs_the_tests_whatever_the_budget():
 # %% the workflow's tag step
 
 
-def release_step_script() -> str:
+def release_step_script(
+    *, running: ReleaseStepCommand = ReleaseStepCommand.PUSH
+) -> str:
     """
-    :return: The shell the release workflow runs to tag and push a release.
+    :param running: The command only the wanted step runs.
+    :return: The shell that step of the release workflow runs.
     """
     (job,) = Workflow.read(path=RepositoryLocation.RELEASE_WORKFLOW).jobs.values()
     return next(
-        step.command
-        for step in job.steps
-        if step.command and ReleaseStepCommand.PUSH in step.command
+        step.command for step in job.steps if step.command and running in step.command
     )
 
 
@@ -765,6 +790,283 @@ def test_the_release_step_does_nothing_when_nothing_changed(
     assert not release_step_files.output.exists()
 
 
+# %% the workflow's step reading the merged pull requests
+
+
+class ReadStepVariable(StrEnum):
+    """
+    The variables the step reading the merged pull requests runs with.
+    """
+
+    REPOSITORY = "GITHUB_REPOSITORY"
+    """
+    The repository the workflow runs in, as ``owner/name``.
+    """
+
+    ANSWERS = "STUB_GH_ANSWERS"
+    """
+    The directory ``dataset/stubs/gh_answers_from_files.sh`` answers from.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class MergedBranch:
+    """
+    A pull request GitHub reports merged into ``main``.
+    """
+
+    number: int
+    """
+    Its number.
+    """
+
+    name: str
+    """
+    The branch it merged.
+    """
+
+    head: str
+    """
+    The commit its branch ended at.
+    """
+
+    merge_commit: str
+    """
+    The commit that merged it.
+    """
+
+    labels: tuple[str, ...] = ()
+    """
+    The names of its labels.
+    """
+
+    @property
+    def answer(self) -> dict[str, Any]:
+        """:return: The pull request as GitHub's REST interface returns one."""
+        return {
+            **pull_request_json(self.number, *self.labels),
+            "state": "closed",
+            "merged_at": "2026-12-23T10:57:53Z",
+            "merge_commit_sha": self.merge_commit,
+            "head": {"ref": self.name, "sha": self.head},
+            "base": {"ref": ReleaseGate.BRANCH},
+        }
+
+
+@dataclass(frozen=True, kw_only=True)
+class GitHubAnswers:
+    """
+    What GitHub answers about one repository, kept as files for a stubbed ``gh``.
+    """
+
+    directory: Path
+    """
+    The directory holding each answer at its REST path.
+    """
+
+    repository: Repository
+    """
+    The repository asked about.
+    """
+
+    def keep(self, *, path: str, answer: Any) -> None:
+        """
+        :param path: The REST path asked.
+        :param answer: What GitHub answers.
+        """
+        file = self.directory / f"{path}.json"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=file).write(text=json.dumps(answer))
+
+    def keep_merged(self, *branches: MergedBranch) -> None:
+        """
+        Answer for the merged pull requests themselves, alone and listed.
+
+        :param branches: Every pull request merged since the latest release.
+        """
+        for branch in branches:
+            self.keep(
+                path=self.repository.pull_request_path(number=branch.number),
+                answer=branch.answer,
+            )
+        self.keep(
+            path=self.repository.pull_requests_path,
+            answer=[branch.answer for branch in branches],
+        )
+
+    def keep_pull_request_of_commits(
+        self, *, commits: list[str], branch: MergedBranch
+    ) -> None:
+        """
+        :param commits: Commits of the default branch.
+        :param branch: The one pull request GitHub associates with each of them.
+        """
+        for commit in commits:
+            self.keep(
+                path=f"{self.repository.api_path}/commits/{commit}/pulls",
+                answer=[branch.answer],
+            )
+
+
+def merge_pull_request(
+    repository: ScratchRepository, *, number: int, name: str, labels: tuple[str, ...]
+) -> MergedBranch:
+    """
+    Merge a branch into the checked-out one, with the message GitHub gives a merge.
+
+    :param repository: The scratch checkout.
+    :param number: The pull request's number.
+    :param name: The branch it merges.
+    :param labels: The names of its labels.
+    :return: The merged pull request.
+    """
+    repository.git.run(
+        "merge",
+        "--quiet",
+        "--no-ff",
+        "-m",
+        f"Merge pull request #{number} from owner/{name}",
+        name,
+    )
+    return MergedBranch(
+        number=number,
+        name=name,
+        head=repository.git.commit_at(reference=name),
+        merge_commit=repository.git.commit_at(reference="HEAD"),
+        labels=labels,
+    )
+
+
+@dataclass(frozen=True, kw_only=True)
+class PullRequestReading:
+    """
+    The step reading the merged pull requests, run on a scratch checkout with a stubbed
+    ``gh``.
+    """
+
+    checkout: ScratchRepository
+    """
+    The checkout it reads the unreleased commits of.
+    """
+
+    answers: GitHubAnswers
+    """
+    What GitHub answers.
+    """
+
+    files: ReleaseStepFiles
+    """
+    The files the step hands to the next one.
+    """
+
+    stub_bin: ExecutableStubDirectory
+    """
+    The directory holding the stubbed ``gh``.
+    """
+
+    def planned_release(self) -> PlannedRelease | None:
+        """:return: The release planned from the pull requests the step read."""
+        self.stub_bin.install(executable_name="gh", stub_name="gh_answers_from_files")
+        result = BashCommandRunner(
+            project_root=self.checkout.project_root,
+            script=release_step_script(running=ReleaseStepCommand.READ_PULL_REQUESTS),
+        ).run(
+            **{
+                SearchPathVariable.EXECUTABLE_SEARCH_PATH: self.stub_bin.ahead_of(
+                    search_path=os.pathsep.join(
+                        [
+                            Path(sys.executable).parent.as_posix(),
+                            os.environ[SearchPathVariable.EXECUTABLE_SEARCH_PATH],
+                        ]
+                    )
+                ),
+                GitHubActionsVariable.RUNNER_TEMPORARY_DIRECTORY: str(
+                    self.files.directory
+                ),
+                ReadStepVariable.REPOSITORY: str(self.answers.repository),
+                ReadStepVariable.ANSWERS: str(self.answers.directory),
+            }
+        )
+        assert result.returncode == 0, result.stderr
+        return release_of(self.checkout).plan(
+            merged=MergedPullRequest.read_all(path=self.files.pull_requests)
+        )
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_labelled_pull_request_landed_in_a_batch_releases_its_part(
+    released_checkout: ScratchRepository,
+    release_step_files: ReleaseStepFiles,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    A batch merges several pull requests' branches and lands them with one merge. GitHub
+    marks each merged, and answers for every commit of the batch with the batch alone.
+
+    It also lists the pull requests of earlier releases, whose labels count no more.
+    """
+    git = released_checkout.git
+    released_tag = version(ReleaseSampleVersion.RELEASED).tag
+    released_commit = git.commit_at(reference=released_tag)
+    released = MergedBranch(
+        number=3,
+        name="released",
+        head=released_commit,
+        merge_commit=released_commit,
+        labels=(VersionPart.MAJOR.label,),
+    )
+    git.run("checkout", "--quiet", "-b", "feature")
+    change_and_commit(released_checkout, ReleaseSampleFile.PACKAGE_MODULE)
+    git.run("checkout", "--quiet", "-b", "batch", released_tag)
+    feature = merge_pull_request(
+        released_checkout, number=1, name="feature", labels=(VersionPart.MINOR.label,)
+    )
+    git.run("checkout", "--quiet", "--detach", released_tag)
+    batch = merge_pull_request(released_checkout, number=2, name="batch", labels=())
+    answers = GitHubAnswers(
+        directory=tmp_path / "answers", repository=Repository.parse(text="owner/name")
+    )
+    answers.keep_merged(feature, batch, released)
+    answers.keep_pull_request_of_commits(
+        commits=[feature.head, feature.merge_commit, batch.merge_commit], branch=batch
+    )
+
+    planned = PullRequestReading(
+        checkout=released_checkout,
+        answers=answers,
+        files=release_step_files,
+        stub_bin=stub_bin,
+    ).planned_release()
+
+    assert planned == PlannedRelease(version=version(ReleaseSampleVersion.NEXT_MINOR))
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_repository_without_a_release_yet_releases_its_first_version(
+    release_step_files: ReleaseStepFiles,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """Its first commit is unreleased too, and has no parent."""
+    repository = ScratchRepository.create(parent_directory=tmp_path)
+    repository.write(relative_path=ReleaseSampleFile.PACKAGE_MODULE, content="")
+    repository.commit_everything(message="First")
+    answers = GitHubAnswers(
+        directory=tmp_path / "answers", repository=Repository.parse(text="owner/name")
+    )
+    answers.keep_merged()
+
+    planned = PullRequestReading(
+        checkout=repository,
+        answers=answers,
+        files=release_step_files,
+        stub_bin=stub_bin,
+    ).planned_release()
+
+    assert planned == PlannedRelease(version=version(ReleaseSampleVersion.FIRST))
+
+
 # %% versions
 
 
@@ -789,4 +1091,4 @@ def test_a_version_that_is_not_three_numbers_is_refused_with_a_correction():
 
 def test_a_release_runs_git_without_a_network_limit(tmp_path):
     """A release runs git without a network limit."""
-    assert Release(checkout=tmp_path).git.network_timeout is None
+    assert Release(checkout=tmp_path).git.silence_limit is None

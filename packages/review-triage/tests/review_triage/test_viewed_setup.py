@@ -448,6 +448,21 @@ def test_a_refused_proposal_leaves_no_file_to_commit_by_hand():
     assert setup.user_steps == []
 
 
+def test_a_workflow_whose_state_cannot_be_read_is_not_reported_as_in_place():
+    """
+    Nothing is left to the user, yet the report does not end as a finished setup's does.
+    """
+    finished = MarkViewedSetup(workflow_repository=FORK)
+    unread = MarkViewedSetup(workflow_repository=FORK)
+    finished_ending = finished.run(client=answers()).split("\n\n")[-1].strip()
+
+    report = unread.run(client=answers(WORKFLOW=None))
+
+    assert unread.user_steps == []
+    assert (finished.is_complete, unread.is_complete) == (True, False)
+    assert finished_ending not in report
+
+
 def test_actions_turned_off_are_turned_on():
     """Actions turned off are turned on."""
     client = answers(ACTIONS={"enabled": False})
@@ -746,6 +761,22 @@ def test_a_pull_request_carrying_another_version_is_not_taken_for_it():
     """A pull request carrying another version is not taken for it."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     client = carried_workflow(setup, STAND_IN_DEFAULT_BRANCH.name, "another workflow\n")
+    setup.run(client=client)
+    assert len(sent_of(client, NewPullRequest)) == 1
+
+
+def test_a_pull_request_whose_fork_was_deleted_is_not_taken_for_it():
+    """A pull request whose fork was deleted is not taken for it."""
+    setup = MarkViewedSetup(workflow_repository=FORK)
+    client = unforked_answers()
+    proposal = setup.workflow_proposal(
+        details=RepositoryDetailsRead(repository=FORK).parse(
+            body=fork_details(is_fork=False)
+        )
+    )
+    of_deleted_fork = carrying_pull_request(STAND_IN_DEFAULT_BRANCH.name)
+    of_deleted_fork["head"]["repo"] = None
+    client.answers[proposal.open_pull_requests_path] = [of_deleted_fork]
     setup.run(client=client)
     assert len(sent_of(client, NewPullRequest)) == 1
 

@@ -27,6 +27,7 @@ from basstler_testing.constants.paths import (
 )
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
+    PLAN_UNDER_TEST_REPOSITORY,
     FixturePlanId,
     ForeignItemId,
     fixture_pull_request_number,
@@ -137,13 +138,13 @@ def a_renderer_carding_one_item(record: PullRequestRecord) -> PlanPage:
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(
-            pull_requests_by_repository={"owner/repo": {"1": record}}
+            pull_requests_by_repository={PLAN_UNDER_TEST_REPOSITORY: {"1": record}}
         ),
     )
 
 
 FOREIGN_PULL_REQUESTS: PullRequestsByRepository = {
-    fixture_repository(FixturePlanId.OTHER): {
+    Repository.parse(text=fixture_repository(FixturePlanId.OTHER)): {
         fixture_pull_request_number(
             FixturePlanId.OTHER, ForeignItemId.READY
         ): PullRequestRecord(state=RestPullRequestState.OPEN, draft=False),

@@ -13,6 +13,7 @@ from typing import override
 import pytest
 
 from basstler.class_property import classproperty
+from basstler.code_rules import rules
 from basstler.code_rules.checker import (
     CheckedFile,
     CodeRuleChecker,
@@ -20,10 +21,27 @@ from basstler.code_rules.checker import (
     CodeRuleViolation,
     StagedLines,
 )
+from basstler.code_rules.bash_by_name import BashByNameChecker
+from basstler.code_rules.file_uri import FileUriChecker
+from basstler.code_rules.github_command_line_post import GitHubCommandLinePostChecker
+from basstler.code_rules.home_variable import HomeVariableChecker
+from basstler.code_rules.locale_encoding import LocaleEncodingChecker
+from basstler.code_rules.pattern_examples import PatternExampleChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
+from basstler.code_rules.rule_module import RuleModule
+from basstler.code_rules.tree_removal import DirectoryTreeRemovalChecker
 from basstler.git.commands import GitCommandRunner
+from basstler.python_source_file import PythonSourceFile
+from basstler.text_file import TextFile
 
-from basstler_testing.constants.paths import DownstreamRequirementSnippet, ProseSnippet
+from basstler_testing.constants.paths import (
+    DatasetLocation,
+    DownstreamRequirementSnippet,
+    HiddenViolationSnippet,
+    OneViolationSnippet,
+    ProseSnippet,
+    RuleSectionsFile,
+)
 
 from .new_repository_file import NewRepositoryFile
 
@@ -63,6 +81,66 @@ def test_only_code_the_staged_change_touches_is_reported(repository):
     assert [violation.first_line > committed_lines for violation in violations] == [
         True
     ]
+
+
+@pytest.mark.parametrize(
+    ("setting", "value"),
+    [
+        ("diff.noprefix", "true"),
+        ("diff.mnemonicPrefix", "true"),
+        ("diff.external", "true"),
+    ],
+)
+def test_the_staged_change_is_read_however_git_shows_a_diff(
+    tmp_path: Path, setting: str, value: str
+):
+    """
+    A person's settings for the diffs they read do not hide a staged file from the
+    check.
+    """
+    path = NewRepositoryFile(source=ProseSnippet.OVERLONG_MODULE_DOCSTRING).stage_into(
+        directory=tmp_path
+    )
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("config", setting, value)
+
+    assert StagedLines(git=git).files == [path.resolve()]
+
+
+def test_the_lines_of_a_file_whose_name_is_not_ascii_are_its_own(repository):
+    """
+    They are neither missed nor counted as lines of the file listed before it.
+    """
+    path = repository / "überblick.py"
+    TextFile(path=path).write(text="first = 1\nsecond = 2\n")
+    git = GitCommandRunner(working_directory=repository)
+    git.run("add", path.name)
+
+    assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 2}}
+
+
+@pytest.mark.parametrize(
+    ("setting", "value"),
+    [("diff.interHunkContext", "5"), ("diff.shortened.textconv", "head -n 1")],
+)
+def test_only_the_changed_lines_are_read_however_git_shows_a_diff(
+    repository: Path, setting: str, value: str
+):
+    """
+    Lines between two changes are not counted as changed, and lines are counted in the
+    file itself, not in the text a person has git show for it.
+    """
+    TextFile(path=repository / ".gitattributes").write(text="*.py diff=shortened\n")
+    path = repository / "counted.py"
+    git = GitCommandRunner(working_directory=repository)
+    TextFile(path=path).write(text="first = 1\nsecond = 2\nthird = 3\n")
+    git.run("add", path.name)
+    git.run("commit", "--quiet", "--message", "Add the counted module")
+    TextFile(path=path).write(text="first = 10\nsecond = 2\nthird = 30\n")
+    git.run("add", path.name)
+    git.run("config", setting, value)
+
+    assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 3}}
 
 
 def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):
@@ -128,3 +206,93 @@ def test_each_file_is_given_only_to_the_checkers_reading_its_kind():
     }
 
     assert given == {python_checker: [python_source], metadata_checker: [metadata]}
+
+
+# %% the files a checker need not parse
+
+
+@pytest.fixture(
+    params=[
+        checker
+        for checker in RuleModule(module=rules).checkers
+        if checker.required_texts
+    ],
+    ids=lambda checker: type(checker).__name__,
+)
+def skipping_checker(request) -> CodeRuleChecker:
+    """
+    :return: Each checker that parses only the files its required texts tell.
+    """
+    return request.param
+
+
+def test_a_file_without_a_text_every_violation_holds_cannot_break_the_rule(
+    skipping_checker,
+):
+    """
+    Neither its source nor what its strings evaluate to holds one of the texts.
+    """
+    source_file = PythonSourceFile(path=DatasetLocation.STRINGS_WRITTEN_IN_PARTS.value)
+
+    assert not skipping_checker.may_be_broken_in(source_file=source_file)
+
+
+def test_a_file_that_is_not_python_is_an_error_also_without_the_texts(skipping_checker):
+    """
+    A file no checker can read is never passed as one without violations.
+    """
+    path = RuleSectionsFile.EXPECTED_TEXT.value
+
+    with pytest.raises(SyntaxError) as error:
+        list(skipping_checker.violations(path=path))
+
+    assert error.value.filename == path.as_posix()
+
+
+@pytest.mark.parametrize(
+    ("snippet", "checker"),
+    [
+        (OneViolationSnippet.HOME_VARIABLE, HomeVariableChecker()),
+        (OneViolationSnippet.ISSUE_COMMENT, GitHubCommandLinePostChecker()),
+        (OneViolationSnippet.ISSUE_CREATION, GitHubCommandLinePostChecker()),
+        (OneViolationSnippet.PULL_REQUEST_REVIEW, GitHubCommandLinePostChecker()),
+        (OneViolationSnippet.FILE_URI, FileUriChecker()),
+        (OneViolationSnippet.BASH_BY_NAME, BashByNameChecker()),
+        (OneViolationSnippet.TREE_REMOVAL, DirectoryTreeRemovalChecker()),
+        (OneViolationSnippet.PATTERN_WITHOUT_EXAMPLE, PatternExampleChecker()),
+        (OneViolationSnippet.TEXT_READ, LocaleEncodingChecker()),
+        (OneViolationSnippet.TEXT_WRITTEN, LocaleEncodingChecker()),
+        (OneViolationSnippet.TEXT_OPENED, LocaleEncodingChecker()),
+        (OneViolationSnippet.TEXT_OUTPUT, LocaleEncodingChecker()),
+    ],
+)
+def test_a_checker_that_skips_files_reads_each_that_breaks_its_rule(
+    snippet: OneViolationSnippet, checker: CodeRuleChecker
+):
+    """
+    The texts a checker requires hold for every way of breaking its rule, also where a
+    file has nothing else the checker looks for.
+    """
+    assert checker.required_texts
+    assert len(list(checker.violations(path=snippet))) == 1
+
+
+@pytest.mark.parametrize(
+    ("snippet", "checker"),
+    [
+        (HiddenViolationSnippet.BASH_BY_NAME, BashByNameChecker()),
+        (HiddenViolationSnippet.FILE_URI, FileUriChecker()),
+        (HiddenViolationSnippet.PULL_REQUEST_REVIEW, GitHubCommandLinePostChecker()),
+        (HiddenViolationSnippet.HOME_VARIABLE, HomeVariableChecker()),
+    ],
+)
+def test_a_text_split_over_strings_or_escaped_is_found(
+    snippet: HiddenViolationSnippet, checker: CodeRuleChecker
+):
+    """
+    What a string evaluates to breaks the rule, however the source writes it.
+    """
+    source = TextFile(path=snippet).read()
+
+    assert not checker.holds_required_text(written=source)
+    assert len(list(checker.violations(path=snippet))) == 1
