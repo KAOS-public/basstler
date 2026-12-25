@@ -22,7 +22,8 @@ from basstler.session_tool import CloudSessionTool
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ClaudeCodeVariable
 from basstler.personal_notes.access import NotesRepositoryAccess
-from basstler.plan_site.build_start import recorded_site
+from basstler.plan_site.build_start import recorded_notes_branch
+from basstler.plan_site.site_repository import SiteRepository
 from basstler.playbook.tool_call import ToolCallAnswer
 
 # %% what Claude Code sends
@@ -91,9 +92,12 @@ class PlanRepositories:
     def from_clone(cls, *, project_root: Path) -> PlanRepositories:
         """
         :param project_root: The clone whose settings and notes branch to read.
-        :return: The repositories its notes record.
+        :return: The repositories its notes record, without the site where the notes
+            cannot be read.
         """
-        site = recorded_site()
+        site = SiteRepository.attempt_recorded_on(
+            notes_branch=recorded_notes_branch()
+        ).site
         notes = NotesRepositoryAccess.from_clone(
             project_root=project_root, environment=os.environ
         )

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from basstler.git.commands import GitCommandResult
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github import token_form
 from basstler.github.permission_level import PermissionLevel
@@ -84,9 +85,33 @@ class SiteRepository(HasRepository):
         :param notes_branch: The notes branch.
         :return: The site repository its dispatch workflow starts the build in, else the
             one serving the site its hub file names, ``None`` when it records neither.
+        :raises GitCommandFailed: If the notes branch cannot be read.
         """
-        return cls.recorded_in(
-            read_file=lambda path: notes_branch.read_latest(path=path)
+        read = cls.attempt_recorded_on(notes_branch=notes_branch)
+        if read.failure is not None:
+            read.failure.raise_if_failed()
+        return read.site
+
+    @classmethod
+    def attempt_recorded_on(cls, *, notes_branch: RemoteBranch) -> RecordedSiteRead:
+        """
+        :meth:`recorded_on`, with a remote that cannot be read answered instead of
+        raised.
+
+        A clone without a remote of the name its notes are set to records none.
+        """
+        remote = notes_branch.repository
+        if remote.git.is_unknown_remote_name(remote=remote.location):
+            return RecordedSiteRead()
+        tip = notes_branch.attempt_read_tip()
+        if tip.commit is None:
+            return RecordedSiteRead(failure=tip.failure)
+        return RecordedSiteRead(
+            site=cls.recorded_in(
+                read_file=lambda path: remote.git.read_file_at(
+                    commit=tip.commit, path=path
+                )
+            )
         )
 
     @classmethod
@@ -146,3 +171,24 @@ class SiteRepository(HasRepository):
         if self.repository.name.lower() == host:
             return f"https://{host}/"
         return f"https://{host}/{self.repository.name}/"
+
+
+# %% reading the recorded one
+
+
+@dataclass(frozen=True, kw_only=True)
+class RecordedSiteRead:
+    """
+    What reading the site repository a notes branch records came to.
+    """
+
+    site: SiteRepository | None = None
+    """
+    The site repository, ``None`` when the notes record none or the read failed.
+    """
+
+    failure: GitCommandResult | None = None
+    """
+    The failed command that leaves unknown what the notes record, ``None`` when they
+    were read.
+    """

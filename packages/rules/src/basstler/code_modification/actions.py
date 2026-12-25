@@ -15,6 +15,7 @@ import libcst
 from libcst.codemod import CodemodContext
 from libcst.codemod.visitors import AddImportsVisitor
 from libcst.metadata import CodeRange
+from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
 
 from basstler.code_modification.exceptions import ActionTargetMissingError
 from basstler.code_modification.positions import PositionedModule
@@ -208,3 +209,16 @@ class ActionPlan[Target](Action[Target]):
         return AppliedAction(
             result=target, inverse=ActionPlan(actions=tuple(reversed(inverses)))
         )
+
+
+class PlanBuilder[Target](SubClassSafeGeneric, ABC):
+    """
+    Builds the action that changes a target, from the target itself.
+    """
+
+    @abstractmethod
+    def build(self, *, target: Target) -> Action[Target]:
+        """
+        :param target: What the action is to change.
+        :return: The action, to be applied to *target*.
+        """

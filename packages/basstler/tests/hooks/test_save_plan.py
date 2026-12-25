@@ -493,18 +493,26 @@ def test_saves_the_manifest_and_roadmap_extracted_from_claude_local_md_markers(
     assert branch_index == f"item-a-branch\t{DatasetPlan.IDENTIFIER}\n"
 
 
-def write_plan_sections(repository: ScratchRepository) -> None:
+def write_plan_sections(
+    repository: ScratchRepository,
+    manifest: Path = DatasetLocation.PLAN.value,
+    roadmap: Path = DatasetLocation.ROADMAP.value,
+) -> None:
     """
-    Write the dataset plan's manifest and roadmap sections into the project's
-    ``CLAUDE.local.md``.
+    Write a plan's manifest and roadmap sections into the project's ``CLAUDE.local.md``.
+
+    :param repository: A fixture-built scratch repository.
+    :param manifest: The file holding the plan's manifest.
+    :param roadmap: The file holding its roadmap.
     """
+    plan_identifier = PlanManifest.from_file(path=manifest).identifier
     repository.write(
         relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS.value,
-        content=f"<!-- BEGIN-PLAN-MANIFEST: {DatasetPlan.IDENTIFIER} -->\n"
-        f"{TextFile(path=DatasetLocation.PLAN.value).read()}"
+        content=f"<!-- BEGIN-PLAN-MANIFEST: {plan_identifier} -->\n"
+        f"{TextFile(path=manifest).read()}"
         "<!-- END-PLAN-MANIFEST -->\n"
-        f"<!-- BEGIN-PLAN-ROADMAP: {DatasetPlan.IDENTIFIER} -->\n"
-        f"{TextFile(path=DatasetLocation.ROADMAP.value).read()}"
+        f"<!-- BEGIN-PLAN-ROADMAP: {plan_identifier} -->\n"
+        f"{TextFile(path=roadmap).read()}"
         "<!-- END-PLAN-ROADMAP -->\n",
     )
 
@@ -598,6 +606,29 @@ def test_a_save_drops_the_landed_items(save_plan_repository: ScratchRepository):
     assert saved == manifest.without_landed_items()
 
 
+def test_saving_the_same_plan_again_counts_its_landed_items_once(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    The items landed once, however often the session saves the files that hold them.
+    """
+    files = (
+        DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+    first = save_from_files(save_plan_repository, *files)
+
+    again = save_from_files(save_plan_repository, *files)
+
+    assert (first.returncode, again.returncode) == (0, 0), first.stderr + again.stderr
+    manifest = PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_LANDED_ITEMS)
+    saved = PlanManifest.from_file(
+        path=saved_plan_directory(save_plan_repository, manifest.identifier)
+        / PlanDocument.MANIFEST
+    )
+    assert saved == manifest.without_landed_items()
+
+
 def test_a_save_drops_an_item_github_reports_merged(
     save_plan_repository: ScratchRepository,
 ):
@@ -619,6 +650,44 @@ def test_a_save_drops_an_item_github_reports_merged(
     )
 
     assert result.returncode == 0, result.stderr
+    saved = PlanManifest.from_file(
+        path=saved_plan_directory(save_plan_repository, plan.manifest.identifier)
+        / PlanDocument.MANIFEST
+    )
+    assert (
+        saved
+        == plan.manifest.mark_items_done(
+            identifiers={in_progress.identifier}
+        ).without_landed_items()
+    )
+
+
+def test_saves_of_the_same_plan_sections_count_a_merged_item_once(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    A session's ``CLAUDE.local.md`` goes on holding the items its first save dropped.
+    """
+    plan = LandedItemsPlan.read()
+    in_progress = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
+    write_plan_sections(
+        save_plan_repository,
+        manifest=DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+
+    saves = [
+        save_plan_repository.run_hook_script(
+            plan.manifest.identifier,
+            **{
+                PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
+            },
+            script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
+        )
+        for _ in range(3)
+    ]
+
+    assert [save.returncode for save in saves] == [0, 0, 0], saves[-1].stderr
     saved = PlanManifest.from_file(
         path=saved_plan_directory(save_plan_repository, plan.manifest.identifier)
         / PlanDocument.MANIFEST
@@ -736,6 +805,33 @@ def test_a_save_starts_the_plan_site_build(save_plan_repository: ScratchReposito
 
     assert result.returncode == 0, result.stderr
     assert build_start.__name__ in result.stdout.splitlines()
+
+
+def test_a_save_names_the_command_that_starts_a_build_that_failed(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    Saving again starts no build, as it has no changes, so the save names what does.
+    """
+    save_plan_repository.replace_package_module(
+        module=build_start, stand_in=DatasetLocation.FAILING_BUILD_START_STUB
+    )
+    save_plan_repository.update_notes_branch_file(
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=PlanHub(
+            registry=str(SiteRepository.NOTES.value),
+            site_url=SiteSampleText.SITE_URL.value,
+        ).to_text(),
+    )
+
+    result = save_from_files(
+        save_plan_repository,
+        DatasetLocation.PLAN,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert build_start.BUILD_START_COMMAND in result.stdout
 
 
 def test_a_save_reports_a_failed_page_lookup_as_a_failure_not_as_no_site(
@@ -1124,6 +1220,37 @@ def test_a_rejected_push_is_retried_onto_the_other_writer_s_save(
 
     assert result.returncode == 0, result.stderr
     assert published_version(save_plan_repository) == blocked(latest, FIRST_ITEM)
+
+
+def test_a_retried_save_counts_an_item_dropped_before_only_once(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    Neither attempt counts the item an earlier save already dropped and counted.
+    """
+    files = (
+        DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+    first = save_from_files(save_plan_repository, *files)
+    writer = prepare_concurrent_writer(save_plan_repository, writes=1)
+
+    retried = save_plan_repository.run_hook_script(
+        *save_from_files_arguments(
+            DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+            DatasetLocation.BRIEF_ROADMAP,
+        ),
+        **{ConcurrentWriterVariable.CHECKOUT: writer},
+        script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
+    )
+
+    assert (first.returncode, retried.returncode) == (0, 0), retried.stderr
+    manifest = PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_LANDED_ITEMS)
+    saved = PlanManifest.from_file(
+        path=saved_plan_directory(save_plan_repository, manifest.identifier)
+        / PlanDocument.MANIFEST
+    )
+    assert saved == manifest.without_landed_items()
 
 
 def test_a_save_without_its_read_point_still_retries_a_rejected_push(

@@ -18,7 +18,7 @@ from basstler.github.stack_configuration import (
     StackSetting,
 )
 from basstler.git.commands import GitCommandRunner
-from basstler.locations import PackageLocation, ProjectLocation
+from basstler.locations import PackageLocation, PluginLocation, ProjectLocation
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.stack.checkout import CurrentCheckout
@@ -87,13 +87,24 @@ class LayeredStackSettings:
         """
         :return: The parsed contents of
             :attr:`ProjectLocation.PERSONAL_STACK_CONFIGURATION` on the personal-notes
-            branch, empty where the branch cannot be fetched or holds no such file.
+            branch, empty where there is no such file. Notes that cannot be read are
+            warned about.
         """
         branch = PersonalNotesBranch.from_clone(
             git=GitCommandRunner(working_directory=Path.cwd()), environment=os.environ
         )
-        if not self.has_fetched_notes and branch.fetch_if_present() is None:
-            return {}
+        if not self.has_fetched_notes:
+            fetch = branch.fetch_from_candidates()
+            if fetch.failure is not None:
+                logger.warning(
+                    "The personal notes could not be read, so the stack settings kept "
+                    "there are not applied. Run "
+                    f"{PluginLocation.SESSION_START_SCRIPT.path_under_exported_root}, which "
+                    "reads the notes or says how to reach them, then run this command "
+                    f"again. Git's answer: {fetch.failure.error_output}"
+                )
+            if fetch.remote is None:
+                return {}
         return tomllib.loads(
             branch.text_of(path=ProjectLocation.PERSONAL_STACK_CONFIGURATION) or ""
         )

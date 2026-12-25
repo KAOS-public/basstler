@@ -80,6 +80,11 @@ class FinishSummaryHeading(StrEnum):
     The branches the pass could not publish and told nobody about.
     """
 
+    UNMOVED_LOCAL_COPIES = "Published, but this repository's own copy left as it was"
+    """
+    The branches whose copy here was not moved to what the pass published.
+    """
+
     WITHHELD = "Withheld"
     """
     The branches still conflicted from an earlier pass, left untouched.
@@ -268,6 +273,9 @@ class FinishSummary:
             FinishSummaryHeading.LANDED: self.capped(entries=self.landed()),
             FinishSummaryHeading.RESTACKED: self.restacked(),
             FinishSummaryHeading.UNPUBLISHED: self.capped(entries=self.unpublished()),
+            FinishSummaryHeading.UNMOVED_LOCAL_COPIES: self.capped(
+                entries=self.unmoved_local_copies()
+            ),
             FinishSummaryHeading.WITHHELD: self.branch_list(
                 outcome=RestackOutcome.WITHHELD
             ),
@@ -449,6 +457,17 @@ class FinishSummary:
             for outcome in self.report.branches_left_unpublished
             if outcome.reported_at is None
             and outcome.outcome is not RestackOutcome.WITHHELD
+        ]
+
+    def unmoved_local_copies(self) -> list[str]:
+        """
+        :return: One entry per published branch whose copy here was left, with why and
+            the command that moves it.
+        """
+        return [
+            f"- `{outcome.branch}`: {outcome.unmoved_local_copy.explanation}"
+            for outcome in self.report.restacked
+            if outcome.unmoved_local_copy is not None
         ]
 
     def outcome_detail(self, *, outcome: BranchOutcome) -> str:

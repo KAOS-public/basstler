@@ -422,7 +422,7 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
     OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")" || OLD_HASH="unknown"
     if [ "${OLD_HASH}" != "${NEW_HASH}" ] \
         && [ "${OLD_HASH}" != "$(cat "${WRITTEN_HASH_FILE}" 2>/dev/null)" ]; then
-      UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
+      UNSAVED_COPIES="$(unsaved_copies_directory)"
       UNSAVED_COPY="${UNSAVED_COPIES}/$(date -u +%Y%m%dT%H%M%SZ)-${OLD_HASH:0:12}.md"
       if mkdir -p "${UNSAVED_COPIES}" && cp "${CLAUDE_LOCAL_MD}" "${UNSAVED_COPY}"; then
         SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_copied "${UNSAVED_COPY}")"
@@ -446,6 +446,9 @@ fi
 
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
+  # Named by its temporary file, whose name no other session start has.
+  git update-ref "${SESSION_START_REFERENCE}" \
+    "$(printf '%s' "${OUTPUT_FILE}" | git hash-object -w --stdin)" || true
   # What this session read, which a save compares with what another session saved since.
   SHOWN_NOTES_REMOTE="${NOTES_READ_FROM}"
   if local_instructions_have_section PERSONAL-NOTES; then

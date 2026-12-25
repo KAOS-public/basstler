@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.environment import GitCheckoutVariable
 from basstler.locations import WorkspaceLocation
 from basstler.program_call import ProgramCall
 from basstler.suite_reads import DeclaredReads, ReadTracer, SuiteReads, SuiteRecord
@@ -166,6 +167,20 @@ def test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it(
     root = PurePosixPath(repository.as_posix())
     reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= {root / "README.md", root / "two\nlines.log"}
+
+    assert reads.repository_paths() == [PurePosixPath("README.md")]
+
+
+def test_the_repository_paths_leave_out_what_the_named_repository_ignores(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Another repository named by git's environment is not asked.
+    """
+    monkeypatch.setenv(GitCheckoutVariable.DIRECTORY, str(repository / "another"))
+    root = PurePosixPath(repository.as_posix())
+    reads = SuiteReads(root=root, start_directory=root)
+    reads.paths |= {root / "README.md", root / "run.log"}
 
     assert reads.repository_paths() == [PurePosixPath("README.md")]
 

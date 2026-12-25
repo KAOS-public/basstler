@@ -152,6 +152,11 @@ class PlanItemBootstrapExitCode(ExitCode):
     The branch is already on the remote, so opening the work would adopt someone's.
     """
 
+    UNKNOWN_BASE_BRANCH = 15
+    """
+    This clone has no branch of the base's name to create the work's branch from.
+    """
+
     PULL_REQUEST_DETAILS_MISSING = 7
     """
     Neither an existing pull request number nor the title and body to create one.

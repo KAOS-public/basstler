@@ -34,6 +34,25 @@ What a file is written from: its text, or a JSON object or a value written as on
 
 
 @dataclass(frozen=True, kw_only=True)
+class BranchTipRead:
+    """
+    What reading the tip of a remote's branch came to.
+    """
+
+    commit: str | None = None
+    """
+    The branch's tip commit, ``None`` when the remote has no such branch or the read
+    failed.
+    """
+
+    failure: GitCommandResult | None = None
+    """
+    The failed command that leaves unknown what the branch holds, ``None`` when the
+    remote answered.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
     """
     One branch of one remote, read and written without touching the working tree.
@@ -89,9 +108,26 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         :return: The branch's tip commit, or ``None`` when the remote has no such branch.
         :raises GitCommandFailed: If the remote cannot be read.
         """
-        if not self.listing_attempt().raise_if_failed().output:
-            return None
-        return self.fetch_listed()
+        read = self.attempt_read_tip()
+        if read.failure is not None:
+            read.failure.raise_if_failed()
+        return read.commit
+
+    def attempt_read_tip(self) -> BranchTipRead:
+        """
+        :meth:`read_tip`, with the failure answered instead of raised.
+        """
+        listing = self.listing_attempt()
+        if not listing.succeeded:
+            return BranchTipRead(failure=listing)
+        if not listing.output:
+            return BranchTipRead()
+        fetched = self.fetch_attempt()
+        if not fetched.succeeded:
+            return BranchTipRead(failure=fetched)
+        return BranchTipRead(
+            commit=self.repository.git.commit_at(reference=self.local_reference)
+        )
 
     def fetch_listed(self) -> str:
         """
@@ -145,6 +181,18 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         tip = self.fetch()
         return self.repository.git.file_at(commit=tip, path=path) if tip else None
 
+    def read_file(self, *, path: str | Path) -> str | None:
+        """
+        :meth:`read_latest`, except that a remote or a file that cannot be read is an
+        error.
+
+        :raises GitCommandFailed: If the remote or the file cannot be read.
+        """
+        tip = self.read_tip()
+        if tip is None:
+            return None
+        return self.repository.git.read_file_at(commit=tip, path=path)
+
     def read_every_latest(self, *, directory: str | Path, file_name: str) -> list[str]:
         """
         :param directory: A directory from the branch's root.
@@ -152,8 +200,9 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         :return: The text of every file of that name anywhere under the directory at
             the branch's current tip, in path order; empty when the remote has no such
             branch.
+        :raises GitCommandFailed: If the remote cannot be read.
         """
-        tip = self.fetch()
+        tip = self.read_tip()
         if tip is None:
             return []
         return [

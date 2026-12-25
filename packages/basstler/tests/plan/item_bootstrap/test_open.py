@@ -23,6 +23,7 @@ from basstler.plan.item_bootstrap.exceptions import (
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
     PullRequestUnconfirmedError,
+    UnknownBaseBranchError,
     UnknownItemError,
 )
 from basstler.plan.item_bootstrap.opening import (
@@ -152,6 +153,51 @@ def test_opening_an_already_published_branch_is_refused(
         )
     assert refusal.value.branch == NEW_BRANCH
     assert len(opener.requests) == 1
+
+
+def test_opening_publishes_the_branch_where_a_tag_has_its_name(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A tag and a branch may share a name, and only the branch is published.
+    """
+    bootstrap_repository.run_git("tag", NEW_BRANCH)
+
+    WorkOpener(project_root=bootstrap_repository.project_root).open(
+        request=open_request(),
+        pull_request_opener=RecordingPullRequestOpener(),
+    )
+
+    branch = bootstrap_repository.git.local_commit(branch=NEW_BRANCH)
+    listed = bootstrap_repository.run_git(
+        "ls-remote", str(bootstrap_repository.work_remote_path), f"*/{NEW_BRANCH}"
+    )
+    assert listed.stdout == f"{branch}\trefs/heads/{NEW_BRANCH}\n"
+
+
+@pytest.mark.parametrize("base", ["a-tag", f"{ScratchBranch.WORK}~0"])
+def test_opening_from_a_base_that_is_no_branch_publishes_nothing(
+    bootstrap_repository: ScratchRepository, base: str
+):
+    """
+    A pull request can only be opened against a branch, so any other name of a commit is
+    refused before the item's branch exists.
+    """
+    bootstrap_repository.run_git("tag", "a-tag")
+    remote_url = str(bootstrap_repository.work_remote_path)
+    branches_before = bootstrap_repository.run_git("ls-remote", remote_url).stdout
+
+    with pytest.raises(UnknownBaseBranchError) as refusal:
+        WorkOpener(project_root=bootstrap_repository.project_root).open(
+            request=open_request(base_branch=base),
+            pull_request_opener=RecordingPullRequestOpener(),
+        )
+
+    assert refusal.value.base_branch == base
+    assert bootstrap_repository.git.local_commit(branch=NEW_BRANCH) is None
+    assert (
+        bootstrap_repository.run_git("ls-remote", remote_url).stdout == branches_before
+    )
 
 
 def test_opening_an_unknown_item_is_refused_before_anything_is_created(

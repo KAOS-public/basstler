@@ -111,6 +111,16 @@ class ConfigurationVariable(StrEnum):
     How long a caller waits for an install another process holds the lock for.
     """
 
+    PUSH_WAIT_SECONDS = "BASSTLER_PUSH_WAIT_SECONDS"
+    """
+    How long a save waits before it repeats a push refused by an unmoved notes branch.
+    """
+
+    SAVE_ATTEMPTS = "SAVE_ATTEMPTS"
+    """
+    How many pushes a save makes before it gives up.
+    """
+
     PYTHON_REQUIREMENT = "BASSTLER_PYTHON_REQUIREMENT"
     """
     The interpreters the package supports.
@@ -284,6 +294,22 @@ class MeanwhileHookVariable(StrEnum):
     COMMAND = "MEANWHILE_COMMAND"
     """
     The git command it runs, its words separated by spaces.
+    """
+
+
+class ScriptRunningHookVariable(StrEnum):
+    """
+    The variables ``dataset/script-running-hook.sh`` reads.
+    """
+
+    SCRIPT = "SCRIPT_THE_HOOK_RUNS"
+    """
+    The script it runs.
+    """
+
+    ARGUMENTS = "ARGUMENTS_OF_THE_SCRIPT"
+    """
+    What it gives the script, one argument on each line.
     """
 
 

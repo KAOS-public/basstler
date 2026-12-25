@@ -149,6 +149,36 @@ class SharedHistoryIncomplete(StackError, RuntimeError):
         return "Fetch both branches from a repository that holds their whole history."
 
 
+@dataclass(kw_only=True)
+class HistoryCutOff(StackError, RuntimeError):
+    """
+    Raised when a shallow clone lacks the history that would tell what a reference
+    contains.
+    """
+
+    @classproperty
+    def exit_code(cls) -> StackExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return StackExitCode.HISTORY_INCOMPLETE
+
+    references: tuple[str, ...]
+    """
+    The references whose history is cut off.
+    """
+
+    def error_message(self) -> str:
+        return (
+            "this clone holds only the latest part of the history of "
+            f"{', '.join(self.references)}, so whether it contains another branch is not known"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Get the rest with 'git fetch --unshallow <remote> <branch>' from a "
+            "repository that holds the whole history."
+        )
+
+
 # %% the board
 
 

@@ -10,13 +10,24 @@ from pathlib import Path
 
 import pytest
 
+from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.local_repository import LocalRepository
-from basstler.git.worktree import DetachedCheckout, ScratchWorktree
+from basstler.git.worktree import (
+    BranchInUse,
+    DetachedCheckout,
+    ScratchWorktree,
+)
+from basstler.locations import WorkspaceLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
+from basstler_testing.started_by_git import (
+    CheckoutState,
+    GitStart,
+    add_linked_worktree,
+)
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.scratch_repository import ScratchRepository
 
@@ -203,3 +214,98 @@ def test_a_scratch_worktree_whose_checkout_hook_fails_is_removed(
 
     listed = scratch_repository.run_git("worktree", "list", "--porcelain").stdout
     assert (list(temporary_directory.iterdir()), listed) == ([], listed_before)
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+@pytest.mark.parametrize("is_linked", [True, False])
+def test_a_scratch_worktree_works_in_its_own_repository(
+    fork_checkout: ForkCheckout, start: GitStart, is_linked: bool
+):
+    """
+    A commit made in it is on no branch, whatever git's environment names.
+    """
+    checkout = fork_checkout.project_root
+    if is_linked:
+        checkout = add_linked_worktree(checkout=checkout, branch="linked")
+    (checkout / "staged-file").touch()
+    git = GitCommandRunner(working_directory=checkout)
+    git.run("add", "staged-file")
+    before = CheckoutState.read(checkout=checkout)
+
+    with (
+        start.start_this_process(checkout=checkout),
+        ScratchWorktree.added_to(git=git) as worktree,
+    ):
+        (worktree.working_directory / "another-file").touch()
+        worktree.run("add", "another-file")
+        worktree.run("commit", "--quiet", "-m", "a commit of its own")
+        parent = worktree.commit_at(reference="HEAD~1")
+
+    assert parent == before.commit
+    assert CheckoutState.read(checkout=checkout) == before
+
+
+# %% a branch a worktree uses
+
+
+def test_a_branch_in_use_names_how_to_free_it_from_a_directory_that_is_gone(
+    fork_checkout: ForkCheckout,
+):
+    """
+    Whether the directory comes back is the reader's to know.
+    """
+    worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    DirectoryTree(root=worktree).remove()
+
+    path = worktree.resolve().as_posix()
+    assert BranchInUse(
+        worktrees=fork_checkout.git.worktrees_using(branch="linked")
+    ).explanation == (
+        f"is checked out, rebased or bisected in '{path}'; only if '{path}' is gone for "
+        f"good, free the branch with `git worktree remove --force --force {path}`"
+    )
+
+
+@pytest.mark.parametrize("keeps_its_git_file", [False, True])
+def test_a_branch_in_use_names_no_command_where_the_directory_is_there(
+    fork_checkout: ForkCheckout, keeps_its_git_file: bool
+):
+    """
+    Git frees no branch from a directory that is still there, and its files are kept.
+    """
+    worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    if not keeps_its_git_file:
+        (worktree / WorkspaceLocation.GIT_DIRECTORY).unlink()
+
+    assert BranchInUse(
+        worktrees=fork_checkout.git.worktrees_using(branch="linked")
+    ).explanation == (
+        f"is checked out, rebased or bisected in '{worktree.resolve().as_posix()}'"
+    )
+
+
+@pytest.mark.parametrize("locked", [False, True])
+def test_the_freeing_command_forgets_the_named_worktree_alone(
+    fork_checkout: ForkCheckout, tmp_path: Path, locked: bool
+):
+    """
+    Another one that is out of reach is as it was once it is back.
+    """
+    worktree = add_linked_worktree(checkout=fork_checkout.project_root, branch="linked")
+    another = tmp_path / "another"
+    fork_checkout.run_git("worktree", "add", "--quiet", "--detach", another.as_posix())
+    (another / "staged-file").touch()
+    GitCommandRunner(working_directory=another).run("add", "staged-file")
+    before = CheckoutState.read(checkout=another)
+    if locked:
+        fork_checkout.run_git("worktree", "lock", worktree.as_posix())
+    DirectoryTree(root=worktree).remove()
+    out_of_reach = another.rename(tmp_path / "out-of-reach")
+
+    fork_checkout.run_git(*BranchInUse.freeing_command(worktree=worktree.resolve())[1:])
+
+    assert fork_checkout.git.worktrees_using(branch="linked") == ()
+    assert CheckoutState.read(checkout=out_of_reach.rename(another)) == before

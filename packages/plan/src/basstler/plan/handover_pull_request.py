@@ -165,17 +165,17 @@ class HandoverOffer:
         """
         Commit the handover's files onto the base branch as it is now.
 
-        :raises GitCommandFailed: If the receiver's repository has no base branch.
+        :raises GitCommandFailed: If the receiver's repository cannot be read or has no
+            base branch.
         :return: The commit.
         """
         base = RemoteBranch(
             repository=Remote(git=self.git, location=self.base.repository.clone_url),
             name=self.base.name,
         )
-        base.fetch()
         directory = PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY)
         return self.git.commit_files(
-            parent=self.git.commit_at(reference=base.local_reference),
+            parent=base.fetch_listed(),
             files={
                 (directory / path).as_posix(): text.removesuffix("\n")
                 for path, text in self.handover.files.items()

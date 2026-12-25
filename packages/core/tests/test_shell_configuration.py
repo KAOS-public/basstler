@@ -29,6 +29,7 @@ from basstler_testing.constants.notes import (
 )
 from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 FORK_REMOTE_URL = "https://github.com/some-user/some-repository.git"
 """
@@ -117,6 +118,33 @@ def test_a_value_git_does_answer_comes_back_trimmed(
     assert git_value(root, "remote", "get-url", "origin") == FORK_REMOTE_URL
 
 
+@pytest.mark.parametrize("start", GitStart)
+def test_a_value_is_the_named_clone_s_whatever_git_s_environment_names(
+    clone_with_fork_remote: Path,
+    tmp_path_factory: pytest.TempPathFactory,
+    start: GitStart,
+) -> None:
+    """
+    A command git starts in one repository can be about another.
+    """
+    root = clone_with_fork_remote
+    another = tmp_path_factory.mktemp("another") / "clone"
+    another.mkdir()
+    run_git(another, "init", "--quiet")
+    run_git(another, "remote", "add", "origin", SEPARATE_NOTES_REPOSITORY_URL)
+    identity = ("-c", "user.name=a", "-c", "user.email=a@b")
+    run_git(another, *identity, "commit", "--quiet", "--allow-empty", "-m", "first")
+    worktree = add_linked_worktree(checkout=another, branch="linked")
+
+    with start.start_this_process(checkout=worktree):
+        read = [
+            git_value(clone, "remote", "get-url", "origin")
+            for clone in (root, worktree)
+        ]
+
+    assert read == [FORK_REMOTE_URL, SEPARATE_NOTES_REPOSITORY_URL]
+
+
 @pytest.fixture
 def clone_that_followed_a_pointer(clone: Path) -> Path:
     """
@@ -202,6 +230,22 @@ def test_git_config_outranks_the_environment(
         },
     )
     assert resolved == "configured/notes.md"
+
+
+@pytest.mark.parametrize("setting", PersonalNotesSetting)
+def test_a_setting_may_hold_bytes_that_are_no_utf_8(
+    clone: Path, setting: PersonalNotesSetting
+) -> None:
+    """
+    Git takes any bytes, as in the path of a repository; each is kept.
+    """
+    section, _, key = setting.git_config_key.partition(".")
+    with (clone / ".git" / "config").open("ab") as configuration:
+        configuration.write(f"[{section}]\n{key} = ".encode() + b"caf\xe9\n")
+
+    resolved = setting.resolve(project_root=clone, environment={})
+
+    assert resolved == "caf\udce9"
 
 
 def test_the_settings_are_the_ones_the_hooks_resolve() -> None:

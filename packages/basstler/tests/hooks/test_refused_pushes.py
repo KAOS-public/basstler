@@ -7,14 +7,20 @@ clone does not stop it.
 from __future__ import annotations
 
 import shutil
+import subprocess
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
 import basstler.github
 from basstler.locations import PluginLocation, ProjectLocation
+from basstler.plan.item_bootstrap.vocabulary import PlanSavingOption
 from basstler.plan.locations import PlanPluginLocation
+from basstler_testing.constants.environment import (
+    ConfigurationVariable,
+    MeanwhileHookVariable,
+)
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import (
     DatasetLocation,
@@ -22,7 +28,12 @@ from basstler_testing.constants.paths import (
     RepositoryLocation,
 )
 from basstler_testing.fixture_plans import dataset_plan_repository
-from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.saves_during_a_push import SaveDuringPush
+from basstler_testing.scratch_repository import (
+    GitHook,
+    ScratchRepository,
+    write_scratch_git_settings,
+)
 
 from .test_save_plan import DatasetPlan
 from basstler.text_file import TextFile
@@ -160,6 +171,293 @@ def test_a_refused_push_fails_the_script_and_is_shown_without_a_credential(
     assert result.returncode == 1
     assert f"refused by 'https://***@{ADDRESS}'" in result.stderr
     assert TOKEN not in result.stdout + result.stderr
+
+
+# %% pushes another writer got ahead of
+
+
+def run_while(
+    repository: ScratchRepository,
+    *arguments: str,
+    script_name: str,
+    worktree: Path,
+    command: str,
+) -> subprocess.CompletedProcess[str]:
+    """
+    Run a saving script while git runs a command between its fetch and its first push.
+    The saves after it run without that command.
+
+    :param repository: The repository the script saves from.
+    :param arguments: The script's arguments.
+    :param script_name: The script's file name.
+    :param worktree: Where git runs the command.
+    :param command: The git command.
+    :return: The finished script.
+    """
+    repository.install_git_hook(
+        hook=GitHook.PRE_PUSH, script=DatasetLocation.MEANWHILE_HOOK
+    )
+    return repository.run_hook_script(
+        *arguments,
+        script_name=script_name,
+        **{
+            MeanwhileHookVariable.WORKTREE: worktree.as_posix(),
+            MeanwhileHookVariable.COMMAND: command,
+        },
+    )
+
+
+def run_while_another_writer_saves(
+    repository: ScratchRepository,
+    *arguments: str,
+    script_name: str,
+    saved_path: PurePosixPath,
+    content: str | None,
+) -> subprocess.CompletedProcess[str]:
+    """
+    Run a saving script while another writer pushes between its fetch and its push.
+
+    :param repository: The repository the script saves from.
+    :param arguments: The script's arguments.
+    :param script_name: The script's file name.
+    :param saved_path: The file of the notes branch the other writer changes.
+    :param content: What it writes there, nothing where it removes the file.
+    :return: The finished script.
+    """
+    writer = repository.clone_notes_branch(
+        destination=repository.project_root.parent / "writer"
+    )
+    write_scratch_git_settings(writer)
+    file = writer / saved_path
+    if content is None:
+        file.unlink()
+    else:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=file).write(text=content)
+    repository.run_git("add", "--all", "--force", cwd=writer)
+    repository.run_git("commit", "--quiet", "-m", "Save meanwhile", cwd=writer)
+    return run_while(
+        repository,
+        *arguments,
+        script_name=script_name,
+        worktree=writer,
+        command="push --quiet origin HEAD",
+    )
+
+
+SAVING_SCRIPTS = pytest.mark.parametrize(
+    "script",
+    [script for script in PUSHING_SCRIPTS if not script.creates_the_branch],
+    ids=lambda script: script.script_name,
+)
+"""
+Runs a test for every script that saves to a notes branch there is.
+"""
+
+
+@pytest.fixture
+def saving_repository(pushing_repository: ScratchRepository) -> ScratchRepository:
+    """
+    A pushing repository whose notes branch exists.
+    """
+    pushing_repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+    )
+    pushing_repository.resolve_notes_remote_to()
+    return pushing_repository
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        script
+        for script in PUSHING_SCRIPTS
+        if script.location
+        in (
+            PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT,
+            PlanPluginLocation.PLAN_SAVING_SCRIPT,
+        )
+    ],
+    ids=lambda script: script.script_name,
+)
+def test_a_save_goes_onto_what_another_writer_pushed_meanwhile(
+    saving_repository: ScratchRepository, script: PushingScript
+):
+    """
+    A save is made again onto another writer's save of another file.
+    """
+    their_file = PurePosixPath("their-file")
+    before = published_paths(saving_repository)
+
+    result = run_while_another_writer_saves(
+        saving_repository,
+        *script.arguments,
+        script_name=script.script_name,
+        saved_path=their_file,
+        content="theirs\n",
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert before | {str(their_file)} < published_paths(saving_repository)
+
+
+@SAVING_SCRIPTS
+def test_a_push_that_went_through_without_an_answer_is_a_save(
+    saving_repository: ScratchRepository, script: PushingScript
+):
+    """
+    The push fails for git, though the notes branch holds what it pushed.
+    """
+    before = published_paths(saving_repository)
+
+    result = run_while(
+        saving_repository,
+        *script.arguments,
+        script_name=script.script_name,
+        worktree=Path(),
+        command="push --quiet --no-verify "
+        f"{saving_repository.notes_remote_path.as_posix()} "
+        f"HEAD:{ScratchBranch.PERSONAL_NOTES}",
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "No changes" not in result.stdout
+    assert before < published_paths(saving_repository)
+
+
+@pytest.mark.parametrize("meanwhile", SaveDuringPush)
+@SAVING_SCRIPTS
+def test_a_save_the_branch_holds_says_whether_its_own_push_brought_it(
+    saving_repository: ScratchRepository,
+    script: PushingScript,
+    meanwhile: SaveDuringPush,
+):
+    """
+    Another writer's save on top of it, or of the same content, is never taken for a
+    version that keeps this one out.
+    """
+    result = run_while(
+        saving_repository,
+        *script.arguments,
+        script_name=script.script_name,
+        worktree=Path(),
+        command=meanwhile.command_pushing_it(repository=saving_repository),
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "Nothing was saved" not in result.stderr
+    assert ("The push went through all the same" in result.stderr) == (
+        meanwhile is not SaveDuringPush.THE_SAME_CONTENT
+    )
+
+
+@pytest.mark.parametrize("meanwhile", SaveDuringPush)
+def test_a_save_the_branch_holds_is_not_given_up_at_the_last_attempt(
+    saving_repository: ScratchRepository, meanwhile: SaveDuringPush
+):
+    """
+    The branch is looked at before the attempts are.
+    """
+    (script,) = [
+        script
+        for script in PUSHING_SCRIPTS
+        if script.location is PlanPluginLocation.PLAN_SAVING_SCRIPT
+    ]
+
+    result = run_while(
+        saving_repository,
+        *script.arguments,
+        PlanSavingOption.ATTEMPTS,
+        "1",
+        script_name=script.script_name,
+        worktree=Path(),
+        command=meanwhile.command_pushing_it(repository=saving_repository),
+    )
+
+    assert result.returncode == 0, result.stderr
+
+
+@SAVING_SCRIPTS
+def test_a_save_cut_off_from_the_notes_repository_does_not_say_nothing_was_saved(
+    saving_repository: ScratchRepository, script: PushingScript
+):
+    """
+    The push may have arrived, and nobody can look.
+    """
+    remote = saving_repository.notes_remote_path
+
+    result = run_while(
+        saving_repository,
+        *script.arguments,
+        script_name=script.script_name,
+        worktree=remote,
+        command="config core.repositoryFormatVersion 99",
+    )
+
+    assert result.returncode == 1
+    assert "Nothing was saved" not in result.stderr
+
+
+# %% pushes refused although nobody got ahead
+
+
+def refuse_first_pushes(repository: ScratchRepository, *, refusals: int) -> None:
+    """
+    :param repository: The repository whose notes remote is to refuse pushes.
+    :param refusals: How many it refuses before it takes one.
+    """
+    remote = repository.notes_remote_path
+    shutil.copy(DatasetLocation.PASSING_REFUSAL_HOOK, remote / "hooks" / "pre-receive")
+    repository.run_git("config", "refusal.remaining", str(refusals), cwd=remote)
+
+
+def save_attempts(repository: ScratchRepository) -> int:
+    """
+    :return: How many pushes a save makes before it gives up.
+    """
+    return int(
+        repository.configuration_value(
+            variable_name=ConfigurationVariable.SAVE_ATTEMPTS
+        )
+    )
+
+
+@SAVING_SCRIPTS
+def test_a_save_outlasts_a_refusal_that_passes(
+    saving_repository: ScratchRepository, script: PushingScript
+):
+    """
+    A push refused until the last attempt is saved with that attempt.
+    """
+    before = published_paths(saving_repository)
+    refuse_first_pushes(
+        saving_repository, refusals=save_attempts(saving_repository) - 1
+    )
+
+    result = saving_repository.run_hook_script(
+        *script.arguments, script_name=script.script_name
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert before < published_paths(saving_repository)
+
+
+@SAVING_SCRIPTS
+def test_a_save_ends_at_a_refusal_that_lasts(
+    saving_repository: ScratchRepository, script: PushingScript
+):
+    """
+    A save stops after its attempts, and saves nothing.
+    """
+    before = published_paths(saving_repository)
+    refuse_first_pushes(saving_repository, refusals=save_attempts(saving_repository))
+
+    result = saving_repository.run_hook_script(
+        *script.arguments, script_name=script.script_name
+    )
+
+    assert result.returncode == 1
+    assert published_paths(saving_repository) == before
 
 
 # %% files the clone ignores

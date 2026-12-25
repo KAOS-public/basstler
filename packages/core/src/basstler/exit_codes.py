@@ -122,8 +122,8 @@ class StackExitCode(ExitCode):
 
     HISTORY_INCOMPLETE = 14
     """
-    The clone and the remote may both lack the last commit the two branches share, so
-    whether they conflict is not known.
+    The clone, and the remote where it was asked, may lack history without which it is
+    not known whether two branches conflict or one contains the other.
     """
 
     @property
