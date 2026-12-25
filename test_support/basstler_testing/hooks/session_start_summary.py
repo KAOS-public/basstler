@@ -169,6 +169,11 @@ class SummaryMessage(StrEnum):
     The URL in origin's pointer holds a credential.
     """
 
+    NOTES_REPOSITORY_POINTER_NOT_CHECKED = "notes_repository_line_not_checked"
+    """
+    Origin stayed silent, so neither its notes nor its pointer was read.
+    """
+
     PLAN_NOT_APPLICABLE = "plan_line_not_applicable"
     """
     The branch is one no plan item could ever track.
@@ -243,6 +248,16 @@ class SummaryMessage(StrEnum):
     NOTES_NOT_REACHED = "notes_line_not_reached"
     """
     The notes branch could not be fetched from a repository this session cannot reach.
+    """
+
+    NOTES_NO_ANSWER = "notes_line_no_answer"
+    """
+    The notes' remote stayed silent, and no session start had read the notes before.
+    """
+
+    NOTES_NO_ANSWER_EARLIER_NOTES = "notes_line_no_answer_earlier_notes"
+    """
+    The notes' remote stayed silent, and the notes an earlier session start read stay.
     """
 
     LOCAL_INSTRUCTIONS_COPIED = "unsaved_edits_line_copied"

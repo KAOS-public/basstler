@@ -274,10 +274,10 @@ The command, which takes no arguments.
 
 
 def recorded_site(
-    network_timeout: timedelta | None = NETWORK_TIMEOUT,
+    silence_limit: timedelta | None = NETWORK_TIMEOUT,
 ) -> SiteRepository | None:
     """
-    :param network_timeout: How long the notes branch's remote may stay silent,
+    :param silence_limit: How long the notes branch's remote may stay silent,
         ``None`` for no limit.
     :return: The site repository this clone's notes branch records, ``None`` when no
         plan site lists this repository.
@@ -295,7 +295,7 @@ def recorded_site(
                     GitCommandRunner.build_with_network_timeout(
                         working_directory=project_root
                     ),
-                    network_timeout=network_timeout,
+                    silence_limit=silence_limit,
                 ),
                 location=location.remote,
             ),
@@ -310,7 +310,7 @@ def start_recorded_build() -> str | None:
 
     :return: What happened, ``None`` when no plan site lists this repository.
     """
-    site = recorded_site(network_timeout=None)
+    site = recorded_site(silence_limit=None)
     if site is None:
         return None
     attempt = BuildStart.attempt(site=site, client=GitHubRestClient())

@@ -193,12 +193,30 @@ class PersonalNotesBranch:
         ):
             return self.fetch_attempt(remote=remote)
         if fetched.succeeded:
-            self.git.attempt(
-                "update-ref",
-                self.source_reference(remote=remote),
-                FetchedBranchReference.PERSONAL_NOTES,
-            )
+            self._keep_source(remote=remote)
         return fetched
+
+    def take(self, *, reference: str, remote: str) -> None:
+        """
+        Make a copy of the branch fetched elsewhere the last one fetched, as
+        :meth:`fetch_attempt` leaves it.
+
+        :param reference: Where that copy is kept.
+        :param remote: The candidate it was fetched from.
+        """
+        self.git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES, reference)
+        self._keep_source(remote=remote)
+
+    def _keep_source(self, *, remote: str) -> None:
+        """
+        :param remote: The candidate that served the notes just fetched, kept in its
+            :meth:`source_reference` where that can be written.
+        """
+        self.git.attempt(
+            "update-ref",
+            self.source_reference(remote=remote),
+            FetchedBranchReference.PERSONAL_NOTES,
+        )
 
     def fetch(self) -> str:
         """
