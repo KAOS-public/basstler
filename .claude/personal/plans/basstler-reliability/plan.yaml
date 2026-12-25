@@ -86,38 +86,6 @@ items:
     a fresh shell with no variables, mergeable_state unknown on a conflicting branch, plan_site
     failing with stack_upstream ok, a save claiming green without a stamp. Skill evals with
     budgets stay basstler-v3/short-skills.'
-- id: hook-enforcement
-  size: L
-  title: Claude Code hooks enforce the session rules as code
-  branch: null
-  pull_request_number: null
-  track: guards
-  difficulty: intricate
-  depends_on:
-  - interaction-model/attempts
-  status: deferred
-  recommended_model: haiku
-  kind: feature
-  notes: 'Folded into rule-enforcement/action-guard and rule-enforcement/ported-rules (2026-11-09,
-    owner''s decision). Was: the plugin''s hooks.json registers a PreToolUse hook on Bash
-    that denies a command using a configuration name it does not source, or run outside the
-    project, and one on the record commands that denies a claim the ledger does not back.
-    Each denial says what to run instead.'
-- id: locked-install
-  size: L
-  title: Every session installs identical dependencies from uv.lock
-  branch: null
-  pull_request_number: null
-  track: guards
-  difficulty: routine
-  depends_on: []
-  status: deferred
-  recommended_model: haiku
-  kind: feature
-  notes: 'Folded into basstler-packages/uv-workspace (2026-11-07): that item commits uv.lock
-    and makes the session start install with uv sync --frozen. uv approved by the owner 2026-11-03.
-    basstler-v3/plugin-bin-probe (PR 133) found no bin/ allowed, and CLAUDE_PLUGIN_DATA reaches
-    hooks and MCP servers, not Bash commands.'
 - id: repeat-run-evals
   size: L
   title: Evals run each case several times and fail on differing verdicts
@@ -181,8 +149,7 @@ items:
   branch: null
   track: guards
   difficulty: mechanical
-  notes: 'Also convert the nested RecordedJobLog (upstream_reviews/helper/recording.py) and
-    UpstreamPullRequests (maintenance/board.py), with their key enums. Each model then is
+  notes: 'Also convert UpstreamPullRequests (upstream_reviews/action/open_pull_requests.py), with its key enum. Each model then is
     a JSONSerializable through ValidatedJSONModel, and branch writes pass it directly.
 
     '
@@ -190,6 +157,6 @@ items:
   status: not started
   recommended_model: sonnet
   kind: maintenance
-landed_item_count: 3
+landed_item_count: 4
 
 focus: [tooling, startup]
