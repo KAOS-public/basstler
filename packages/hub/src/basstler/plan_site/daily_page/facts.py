@@ -1,0 +1,206 @@
+"""
+What a morning's documents of the owner's page are made from, and what every
+collection's documents have in common.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from functools import cached_property
+from typing import Any
+from urllib.parse import urlsplit
+
+from basstler.class_property import classproperty
+from basstler.json_model import ValidatedJSONModel
+from basstler.plan_site.daily_list import DailyList
+from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
+from basstler.recommender.page_document import PageCollection, PageDocumentPath
+from basstler.recommender.page_export import PageExport
+from basstler.recommender.page_words import AreaWords
+from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.weekly_ledger import WeeklyLedger, WeeklyRhythm
+from basstler.recommender.work_findings import WorkFindings
+from basstler.recommender.work_reference import WorkReference, WorkReferenceText
+
+
+@dataclass(frozen=True, kw_only=True)
+class PageFacts:
+    """
+    Everything one morning knows.
+    """
+
+    daily_list: DailyList
+    """
+    The day's list.
+    """
+
+    knowledge: OwnerKnowledge
+    """
+    The owner's private inputs.
+    """
+
+    findings: WorkFindings
+    """
+    What was noticed about how they work.
+    """
+
+    policy: PriorityPolicy
+    """
+    The policy as written, before their settings.
+    """
+
+    tasks: tuple[AssessedTask, ...]
+    """
+    What they could do, extra work included, listed or not.
+    """
+
+    ranked_at: datetime
+    """
+    When the plans were last read.
+    """
+
+    made_at: datetime
+    """
+    When the documents are made.
+    """
+
+    export: PageExport | None = None
+    """
+    The page as it is, ``None`` when nothing says.
+    """
+
+    @property
+    def day(self) -> date:
+        """
+        The day of the list.
+        """
+        return self.daily_list.day
+
+    @property
+    def monday(self) -> date:
+        """
+        The first day of its week.
+        """
+        return self.day - timedelta(days=self.day.weekday())
+
+    @cached_property
+    def settled_policy(self) -> PriorityPolicy:
+        """
+        The policy with the owner's settings.
+        """
+        return self.knowledge.settings.applied_to(policy=self.policy)
+
+    @property
+    def areas(self) -> AreaWords:
+        """
+        The page's words for the areas.
+        """
+        return AreaWords(policy=self.settled_policy)
+
+    @cached_property
+    def ledger(self) -> WeeklyLedger:
+        """
+        The work done, seen from :attr:`day`.
+        """
+        return WeeklyLedger(
+            policy=self.settled_policy,
+            day=self.day,
+            work_done=self.knowledge.work_log.work_done,
+            rhythm=WeeklyRhythm(),
+        )
+
+    @cached_property
+    def _task_by_work_name(self) -> dict[str, AssessedTask]:
+        """
+        Each of :attr:`tasks` by the name the private files know its work by.
+        """
+        return {
+            WorkReferenceText().caseless_name_of(reference=task.work_reference): task
+            for task in self.tasks
+        }
+
+    def task_of(self, *, work: WorkReference) -> AssessedTask | None:
+        """
+        :param work: A piece of work.
+        :return: What is known of it, ``None`` when it is none of :attr:`tasks`.
+        """
+        return self._task_by_work_name.get(
+            WorkReferenceText().caseless_name_of(reference=work)
+        )
+
+    def exported_in(
+        self, *, collection: PageCollection
+    ) -> dict[PageDocumentPath, dict[str, Any]]:
+        """
+        :param collection: A collection.
+        :return: Its documents on the page, none when nothing says; one that was claimed
+            and never written is left out.
+        """
+        if self.export is None:
+            return {}
+        return {
+            path: content
+            for path, content in self.export.documents_in(collection=collection).items()
+            if content
+        }
+
+
+@dataclass(frozen=True, kw_only=True)
+class PageSection(ABC):
+    """
+    The documents of one collection.
+    """
+
+    facts: PageFacts
+    """
+    What they are made from.
+    """
+
+    @classproperty
+    @abstractmethod
+    def collection(cls) -> PageCollection:
+        """
+        The collection.
+        """
+
+    @abstractmethod
+    def made_documents(self) -> Iterator[tuple[PageDocumentPath, ValidatedJSONModel]]:
+        """
+        :return: Each document made anew.
+        """
+
+    def kept_documents(self) -> dict[PageDocumentPath, dict[str, Any]]:
+        """
+        What the page already shows and goes on showing, none by default; the page's
+        other documents of the collection are to be deleted.
+        """
+        return {}
+
+    def contents(self) -> dict[PageDocumentPath, dict[str, Any]]:
+        """
+        :return: What every document of the collection is to hold.
+        """
+        return {
+            **self.kept_documents(),
+            **{path: document.to_json() for path, document in self.made_documents()},
+        }
+
+    def _path_of(self, *, identifier: str) -> PageDocumentPath:
+        """
+        :param identifier: A document's name.
+        :return: The document.
+        """
+        return PageDocumentPath(collection=self.collection, identifier=identifier)
+
+    @staticmethod
+    def shown_url(*, url: str | None) -> str | None:
+        """
+        :param url: An address, ``None`` without one.
+        :return: The address if the page can open it.
+        """
+        if url is None or urlsplit(url).scheme != "https":
+            return None
+        return url
