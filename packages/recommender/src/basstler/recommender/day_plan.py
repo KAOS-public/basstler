@@ -93,6 +93,7 @@ class ShareShortfallReason(StrEnum):
     OTHER_AREA_FIRST = "an area that waits longer or is further behind comes first"
     NO_ROOM_LEFT = "none of it fits what is left of the day"
     AREA_AT_MOST_SHARE = "each of it would take the area past its most share"
+    LIST_FULL = "the list already holds its most tasks"
 
 
 class FindOutQuestion(StrEnum):
@@ -276,7 +277,8 @@ class DayPlanDraft:
         """
         :param area_name: An area with work in :attr:`unlisted`.
         :return: What keeps the smallest of its work off the list: the first entry after
-            which it no longer fits, or the last one when no more are listed.
+            which it no longer fits, else the number of tasks listed, for which dated
+            work of other areas is named first.
         """
         within_share = [
             task
@@ -296,13 +298,30 @@ class DayPlanDraft:
                     task=smallest
                 )
             ),
-            self.entries[-1],
+            None,
         )
+        if decisive_entry is None:
+            return self._reason_of_full_list(area_name=area_name)
         if decisive_entry.task.focus_area_name == area_name:
             return ShareShortfallReason.NO_ROOM_LEFT
         if decisive_entry.listed_because is ListingReason.NEAR_DEADLINE:
             return ShareShortfallReason.DATED_WORK_FIRST
         return ShareShortfallReason.OTHER_AREA_FIRST
+
+    def _reason_of_full_list(self, *, area_name: str) -> ShareShortfallReason:
+        """
+        :param area_name: An area whose work still fits the points left.
+        :return: Whether dated work of other areas took places on the list, or it just
+            holds its most tasks.
+        """
+        dated_work_took_places = any(
+            entry.listed_because is ListingReason.NEAR_DEADLINE
+            and entry.task.focus_area_name != area_name
+            for entry in self.entries
+        )
+        if dated_work_took_places:
+            return ShareShortfallReason.DATED_WORK_FIRST
+        return ShareShortfallReason.LIST_FULL
 
     def add_next(self, *, order: WorkOrder) -> bool:
         """

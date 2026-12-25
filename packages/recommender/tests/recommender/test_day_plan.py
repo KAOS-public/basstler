@@ -598,8 +598,10 @@ def test_the_question_fits_what_is_known_of_the_work(
 
 def test_an_area_whose_share_is_out_of_reach_is_asked_about_and_named():
     """
-    The thesis has two items nobody judged and one that helps nobody, and tooling
-    something useful.
+    The thesis has two items nobody judged and one that helps nobody.
+
+    Tooling has a useful one of middling size, two of the three points it misses, and
+    the started one.
     """
     plan = plan_day(
         *open_tasks(
@@ -618,14 +620,20 @@ def test_an_area_whose_share_is_out_of_reach_is_asked_about_and_named():
     )
 
     assert listed(plan) == ["build", "unjudged"]
-    assert findings_of(plan, LeastShareOutOfReach)[0] == LeastShareOutOfReach(
-        focus_area_name="thesis",
-        missing_points=15,
-        ready_points=0,
-        unjudged_task_count=2,
-        waiting_task_count=0,
-        waiting_without_area_count=0,
-        set_aside_task_count=0,
+    assert findings_of(plan, LeastShareOutOfReach) == tuple(
+        LeastShareOutOfReach(
+            focus_area_name=area_name,
+            missing_points=missing_points,
+            ready_points=ready_points,
+            unjudged_task_count=unjudged_task_count,
+            waiting_task_count=0,
+            waiting_without_area_count=0,
+            set_aside_task_count=0,
+        )
+        for area_name, missing_points, ready_points, unjudged_task_count in (
+            ("thesis", 15, 0, 2),
+            ("tooling", 3, 2, 1),
+        )
     )
 
 
@@ -857,6 +865,53 @@ def test_work_too_large_for_what_the_logged_work_left_is_named():
     assert shortfall_reasons(plan) == {"thesis": ShareShortfallReason.NO_ROOM_LEFT}
 
 
+@pytest.mark.parametrize(
+    ("dated_count", "listed_points", "reason"),
+    [
+        (0, 5, ShareShortfallReason.LIST_FULL),
+        (4, 1, ShareShortfallReason.DATED_WORK_FIRST),
+    ],
+    ids=("the thesis alone", "after dated work"),
+)
+def test_a_list_ended_by_its_number_of_tasks_is_not_said_to_lack_points(
+    dated_count: int, listed_points: int, reason: ShareShortfallReason
+):
+    """
+    Five small tasks leave seven of twelve points, and more small thesis work is ready.
+    """
+    policy = daily_list_policy()
+    dated = [f"form-{number}" for number in range(dated_count)]
+    chapters = [f"chapter-{number}" for number in range(6)]
+    plan = DayPlanner(
+        policy=replace(
+            policy,
+            daily_queue=replace(
+                policy.daily_queue, maximum_point_budget_for_the_day=12
+            ),
+        ),
+        knowledge=due(
+            judged(*map(benefit, (*dated, *chapters))), **dict.fromkeys(dated, 3)
+        ),
+        benefit_order=BENEFIT_ORDER,
+        orders=(BENEFIT_ORDER,),
+    ).plan(
+        tasks=open_tasks(
+            *(item(name, area="teaching", size="S") for name in dated),
+            *(item(name, area="thesis", size="S") for name in chapters),
+        )
+    )
+
+    assert findings_of(plan, LeastShareNotServed) == (
+        LeastShareNotServed(
+            focus_area_name="thesis",
+            missing_points=30,
+            listed_points=listed_points,
+            ready_points=len(chapters) - listed_points,
+            reason=reason,
+        ),
+    )
+
+
 def test_an_area_served_first_because_it_waited_is_named():
     """
     Teaching waited thirteen days, and its item leaves too little for the chapter.
@@ -1030,6 +1085,30 @@ def test_work_judged_to_help_only_some_not_at_all_is_asked_about():
             reason=HiddenReason.BENEFIT_UNKNOWN,
         ),
     )
+
+
+@pytest.mark.parametrize("unjudged", Beneficiary)
+def test_work_that_may_still_help_one_beneficiary_is_asked_about(
+    unjudged: Beneficiary,
+):
+    """
+    It is judged not to help each of the other three.
+    """
+    plan = plan_day(
+        *open_tasks(item("sweep", area="teaching")),
+        knowledge=judged(
+            *(
+                judgement
+                for judgement in helping_nobody("sweep")
+                if judgement.beneficiary is not unjudged
+            )
+        ),
+    )
+
+    assert [(entry.task.title, entry.listed_because) for entry in plan.entries] == [
+        ("sweep", ListingReason.FIND_OUT)
+    ]
+    assert plan.hidden_counts == {}
 
 
 @pytest.mark.parametrize("reason", SetAsideReason)

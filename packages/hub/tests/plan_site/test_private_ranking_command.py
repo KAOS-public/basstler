@@ -44,6 +44,7 @@ from basstler.recommender.exceptions import (
 )
 from basstler.recommender.order_comparison import (
     DrawnPair,
+    OrderContest,
     PairOrigin,
     PairQuestions,
     QuestionKey,
@@ -512,7 +513,8 @@ def test_the_score_counts_every_answered_question_after_its_work_has_left(
 ):
     """
     Every question is answered as the benefit order would, which cannot tell one random
-    pair apart. Then all judged work leaves the ranking, and the folder forgets it.
+    pair apart. Then all judged work leaves the ranking, and the folder forgets it. Six
+    answers of six for one order are one of the two most one-sided of 64 outcomes.
     """
     answers = [choice_of(OrderStrategy.BENEFIT, drawn=drawn) for drawn in drawn_pairs]
     answer(*answers, folder=private_folder)
@@ -527,9 +529,19 @@ def test_the_score_counts_every_answered_question_after_its_work_has_left(
     score_orders(replace(open_work, work_file=emptied))
     after = capsys.readouterr().out.splitlines()
 
-    [contest] = [line for line in before if line.startswith("benefit against today")]
-    assert contest.startswith(f"benefit against today: {len(drawn_pairs) - 5} to 0, ")
-    assert contest in after
+    contest = OrderContest.from_answers(
+        first_strategy=OrderStrategy.BENEFIT,
+        second_strategy=OrderStrategy.TODAY,
+        drawn_pairs=drawn_pairs,
+        comparisons=WorkComparisons(comparisons=tuple(answers)),
+    )
+    contest_line = (
+        "benefit against today: 6 to 0, p = "
+        f"{contest.estimate_chance_of_random_orders():.3f} against random orders of the "
+        f"work, {2 / 64:.3f} by the sign test, which takes every answer as independent"
+    )
+    assert contest_line in before
+    assert contest_line in after
     agreements = [line for line in before if line.startswith(("benefit: ", "today: "))]
     assert agreements[0] == (
         "benefit: agrees with 4, disagrees with 0, undecided 1, not compared 0"
