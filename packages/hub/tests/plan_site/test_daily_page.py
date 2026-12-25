@@ -54,6 +54,7 @@ from basstler.recommender.page_words import PHD_WORD
 from basstler.recommender.phd_problem import PhdProblem, ServedParts
 from basstler.recommender.private_inputs import (
     BenefitJudgements,
+    Corrections,
     EvidenceBasis,
     NeedStrength,
     OccurrenceOrigin,
@@ -240,7 +241,7 @@ def test_the_counts_of_the_list_add_up(making: PageMaking):
     """
     What is shown, what had no place today, and what could not be listed.
     """
-    without_place = making.daily_list.hidden[HiddenReason.RANKED_LOWER]
+    without_place = making.daily_list.hidden.get(HiddenReason.RANKED_LOWER, 0)
     hidden = sum(counted.count for counted in making.today.hidden)
 
     assert making.today.total == making.today.shown + without_place + hidden
@@ -435,7 +436,7 @@ def test_a_new_idea_says_whom_it_helps_most_and_what_nobody_knows(making: PageMa
         in [reason.text for reason in idea.reasons]
     )
     assert (
-        "Nobody knows yet whether it helps your PhD or your research or your own tools."
+        "Nobody knows whether it helps your PhD or other people's research or your tools."
         in idea.details
     )
 
@@ -516,6 +517,7 @@ def test_nothing_aimed_at_leaves_no_weeks(making: PageMaking):
     exported = making.export()
     Goals().write_to(folder=making.private)
     Commitments().write_to(folder=making.private)
+    Corrections().write_to(folder=making.private)
 
     manifest = making.make(exported=exported)
 

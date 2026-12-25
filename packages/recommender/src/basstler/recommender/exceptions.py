@@ -1257,11 +1257,27 @@ class GoalPiecesNotFound(GoalFinding):
     """
 
     def error_message(self) -> str:
-        pieces = "1 piece" if self.piece_count == 1 else f"{self.piece_count} pieces"
+        pieces = CountedNoun(count=self.piece_count, singular="piece").text
         return f"{pieces} of {self.title} could not be found"
 
     def suggest_correction(self) -> str:
         return "correct their names in the goal, or gather the state of the work again"
+
+
+@dataclass(kw_only=True)
+class IdeasFillDay(DataclassException):
+    """
+    The day is given to new ideas because nothing else can be done.
+    """
+
+    def error_message(self) -> str:
+        return (
+            "nothing you aim at and nothing you began can be done today, so the list "
+            "holds new ideas"
+        )
+
+    def suggest_correction(self) -> str:
+        return "aim one of them at a result and a day, or see what your begun work waits for"
 
 
 # %% the private folder

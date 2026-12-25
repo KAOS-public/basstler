@@ -159,8 +159,8 @@ def test_an_area_is_named_in_the_pages_words(words: FindingWords):
                 open_points=40,
                 points_that_fit=31,
             ),
-            "\u201cthe defence\u201d does not fit any more: 40 points are open, and "
-            "about 31 fit before its last day.",
+            "\u201cthe defence\u201d no longer fits before 29 March 2030: 40 points are "
+            "open and about 31 fit.",
         ),
         (
             GoalFitsPlannedPaceOnly(
@@ -169,8 +169,8 @@ def test_an_area_is_named_in_the_pages_words(words: FindingWords):
                 planned_pace=1.8,
                 real_pace=0.94,
             ),
-            "\u201cthe defence\u201d is ready in time only with 1.8 points a day; the "
-            "last weeks had 0.9.",
+            "\u201cthe defence\u201d fits only at the planned 1.8 points a day; your last "
+            "weeks had 0.9.",
         ),
         (
             GoalWaitsForOtherWork(title="the defence"),
@@ -178,8 +178,7 @@ def test_an_area_is_named_in_the_pages_words(words: FindingWords):
         ),
         (
             GoalPiecesNotFound(title="the defence", piece_count=2),
-            "2 pieces of \u201cthe defence\u201d could not be found, so nobody knows "
-            "whether it fits.",
+            "2 pieces of \u201cthe defence\u201d could not be found.",
         ),
     ],
 )

@@ -78,7 +78,7 @@ class WeeksSection(PageSection):
         ledger = self.facts.ledger
         outlooks = self.facts.goal_review.outlooks
         points_a_week = {
-            outlook.aim.focus_area_name: outlook.planned_pace
+            outlook.aim.focus_area_name: outlook.pace.planned
             * ledger.rhythm.working_days_per_week
             for outlook in outlooks
         }

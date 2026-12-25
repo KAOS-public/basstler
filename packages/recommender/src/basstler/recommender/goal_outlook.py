@@ -6,7 +6,7 @@ steps that can start, and the last day to begin.
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from functools import cached_property
 from math import ceil
@@ -14,6 +14,7 @@ from math import ceil
 from krrood.exceptions import DataclassException
 
 from basstler.plan.dependencies import ItemReference
+from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.exceptions import (
     GoalFitsPlannedPaceOnly,
@@ -26,6 +27,7 @@ from basstler.recommender.priority_policy import SizeBucket
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.weekly_ledger import WeeklyLedger
 from basstler.recommender.work_reference import WorkReference
+from basstler.recommender.work_state import WorkState
 
 # %% what is aimed at
 
@@ -33,7 +35,7 @@ from basstler.recommender.work_reference import WorkReference
 @dataclass(frozen=True, kw_only=True)
 class Aim:
     """
-    A result wanted by a day: a goal, or a commitment about one piece of work.
+    A result wanted by a day: a goal, or one piece of work with a day of its own.
     """
 
     title: str
@@ -68,7 +70,7 @@ class Aim:
 
     goal: Goal | None
     """
-    The goal, ``None`` for a commitment.
+    The goal, ``None`` for one piece of work.
     """
 
     @classmethod
@@ -88,18 +90,23 @@ class Aim:
         )
 
     @classmethod
-    def from_committed_task(cls, *, task: AssessedTask) -> Aim:
+    def from_task(cls, *, task: AssessedTask) -> Aim:
         """
-        :param task: A task with a :attr:`~AssessedTask.commitment`.
-        :return: What the owner wants of it.
+        :param task: A task with a deadline of its own.
+        :return: What the owner wants of it: the result they gave it a day for, else
+            that it is done.
         """
         commitment = task.commitment
         return cls(
-            title=commitment.result_text or task.plain_title,
+            title=(
+                task.plain_title
+                if commitment is None
+                else commitment.result_text or task.plain_title
+            ),
             focus_area_name=task.focus_area_name,
-            deadline=commitment.day,
+            deadline=task.own_deadline,
             reserve_days=0,
-            result=commitment.result,
+            result=None if commitment is None else commitment.result,
             work_names=(task.work_name,),
             goal=None,
         )
@@ -135,6 +142,88 @@ class AimedPiece:
     """
 
 
+# %% how fast it goes
+
+
+@dataclass(frozen=True, kw_only=True)
+class AreaPace:
+    """
+    How many points a day an area takes, as planned and as it really was.
+    """
+
+    ledger: WeeklyLedger
+    """
+    The shares and the work done, up to the day it is looked at.
+    """
+
+    focus_area_name: str | None
+    """
+    The area, ``None`` for work serving none.
+    """
+
+    counted_days: int = 28
+    """
+    The last days whose log says how much of the area's work really gets done.
+    """
+
+    least_logged_working_days: int = 5
+    """
+    The fewest working days the log has to cover before it says so.
+    """
+
+    @property
+    def planned(self) -> float:
+        """
+        The points a day the week plans for the area: its least share, else its most
+        share, else what the other areas' least shares leave, all when that is nothing.
+        """
+        week_points = (
+            self.ledger.least_points_of(area_name=self.focus_area_name)
+            or self.ledger.most_points_of(area_name=self.focus_area_name)
+            or self.ledger.planned_points_of_the_week
+            - sum(
+                self.ledger.least_points_of(area_name=target.focus_area_name)
+                for target in self.ledger.policy.weekly_targets
+            )
+            or self.ledger.planned_points_of_the_week
+        )
+        return week_points / self.ledger.rhythm.working_days_per_week
+
+    @property
+    def measured(self) -> float | None:
+        """
+        The points a day the area really took lately, ``None`` while the log covers too
+        few working days to say.
+        """
+        yesterday = self.ledger.day - timedelta(days=1)
+        first_logged = min(
+            (work.day for work in self.ledger.work_done), default=self.ledger.day
+        )
+        first_day = max(
+            first_logged, self.ledger.day - timedelta(days=self.counted_days)
+        )
+        working_days = self.ledger.rhythm.count_working_days(
+            after=first_day - timedelta(days=1), until=yesterday
+        )
+        if working_days < self.least_logged_working_days:
+            return None
+        points = self.ledger.points_by_area(first_day=first_day, last_day=yesterday)
+        return points[self.focus_area_name] / working_days
+
+    def last_day_to_start(self, *, working_days: int, deadline: date) -> date:
+        """
+        :param working_days: The working days needed before the deadline is over.
+        :param deadline: The last day.
+        :return: The last day to begin, the one after the deadline when nothing is
+            needed.
+        """
+        day = deadline + timedelta(days=1)
+        while working_days > 0:
+            day -= timedelta(days=1)
+            working_days -= day.weekday() < self.ledger.rhythm.working_days_per_week
+        return day
+
+
 # %% whether it fits
 
 
@@ -162,16 +251,6 @@ class GoalOutlook:
     ledger: WeeklyLedger
     """
     The shares and the work done, up to the day it is looked at.
-    """
-
-    real_pace_days: int = 28
-    """
-    The last days whose log says how much of the area's work really gets done.
-    """
-
-    least_logged_working_days: int = 5
-    """
-    The fewest working days the log has to cover before it says so.
     """
 
     @property
@@ -205,45 +284,11 @@ class GoalOutlook:
     # %% the time
 
     @property
-    def planned_pace(self) -> float:
+    def pace(self) -> AreaPace:
         """
-        The points a day the week plans for its area: the area's least share, else its
-        most share, else what the other areas' least shares leave, all when that is
-        nothing.
+        The pace of its area.
         """
-        area_name = self.aim.focus_area_name
-        week_points = (
-            self.ledger.least_points_of(area_name=area_name)
-            or self.ledger.most_points_of(area_name=area_name)
-            or self.ledger.planned_points_of_the_week
-            - sum(
-                self.ledger.least_points_of(area_name=target.focus_area_name)
-                for target in self.ledger.policy.weekly_targets
-            )
-            or self.ledger.planned_points_of_the_week
-        )
-        return week_points / self.ledger.rhythm.working_days_per_week
-
-    @property
-    def real_pace(self) -> float | None:
-        """
-        The points a day the area really took lately, ``None`` while the log covers too
-        few working days to say.
-        """
-        yesterday = self.ledger.day - timedelta(days=1)
-        first_logged = min(
-            (work.day for work in self.ledger.work_done), default=self.ledger.day
-        )
-        first_day = max(
-            first_logged, self.ledger.day - timedelta(days=self.real_pace_days)
-        )
-        working_days = self.ledger.rhythm.count_working_days(
-            after=first_day - timedelta(days=1), until=yesterday
-        )
-        if working_days < self.least_logged_working_days:
-            return None
-        points = self.ledger.points_by_area(first_day=first_day, last_day=yesterday)
-        return points[self.aim.focus_area_name] / working_days
+        return AreaPace(ledger=self.ledger, focus_area_name=self.aim.focus_area_name)
 
     @property
     def working_days_left(self) -> int:
@@ -263,7 +308,7 @@ class GoalOutlook:
         earlier.
         """
         return ceil(
-            round((self.points_due_earlier + self.open_points) / self.planned_pace, 6)
+            round((self.points_due_earlier + self.open_points) / self.pace.planned, 6)
         )
 
     @property
@@ -282,12 +327,10 @@ class GoalOutlook:
         """
         if self.open_points == 0:
             return None
-        working_days = self._days_needed + self.aim.reserve_days
-        day = self.aim.deadline + timedelta(days=1)
-        while working_days > 0:
-            day -= timedelta(days=1)
-            working_days -= day.weekday() < self.ledger.rhythm.working_days_per_week
-        return day
+        return self.pace.last_day_to_start(
+            working_days=self._days_needed + self.aim.reserve_days,
+            deadline=self.aim.deadline,
+        )
 
     @property
     def fits(self) -> GoalFit | None:
@@ -301,9 +344,9 @@ class GoalOutlook:
             return None
         points = self.points_due_earlier + self.open_points
         if (
-            self.real_pace is not None
+            self.pace.measured is not None
             and self.open_points > 0
-            and self.real_pace * self.working_days_left < points
+            and self.pace.measured * self.working_days_left < points
         ):
             return GoalFit.TIGHT
         return GoalFit.YES
@@ -320,7 +363,7 @@ class GoalOutlook:
                 open_points=self.open_points,
                 points_that_fit=max(
                     0,
-                    int(self.working_days_left * self.planned_pace)
+                    int(self.working_days_left * self.pace.planned)
                     - self.points_due_earlier,
                 ),
             )
@@ -328,8 +371,8 @@ class GoalOutlook:
             yield GoalFitsPlannedPaceOnly(
                 title=self.aim.title,
                 deadline=self.aim.deadline,
-                planned_pace=self.planned_pace,
-                real_pace=self.real_pace,
+                planned_pace=self.pace.planned,
+                real_pace=self.pace.measured,
             )
         if self.open_points > 0 and not any(piece.is_ready for piece in self.pieces):
             yield GoalWaitsForOtherWork(title=self.aim.title)
@@ -363,6 +406,62 @@ class GoalReview:
     The shares and the work done, up to the day.
     """
 
+    @classmethod
+    def from_assessed(
+        cls,
+        *,
+        knowledge: OwnerKnowledge,
+        tasks: Iterable[AssessedTask],
+        ledger: WeeklyLedger,
+        longest_lead_days: int = 14,
+    ) -> GoalReview:
+        """
+        :param knowledge: What the owner's private inputs say.
+        :param tasks: Everything the owner can do now.
+        :param ledger: The shares and the work done, up to the day.
+        :param longest_lead_days: How many days ahead the last day to start an idea with
+            a deadline is close enough to aim at it.
+        :return: The review, in which such ideas are aimed.
+        """
+        last_close_day = ledger.day + timedelta(days=longest_lead_days)
+        return cls(
+            knowledge=knowledge,
+            tasks=tuple(
+                replace(task, state=WorkState.AIMED)
+                if (start_by := cls._last_day_to_start_idea(task=task, ledger=ledger))
+                is not None
+                and start_by <= last_close_day
+                else task
+                for task in tasks
+            ),
+            ledger=ledger,
+        )
+
+    @staticmethod
+    def _last_day_to_start_idea(
+        *, task: AssessedTask, ledger: WeeklyLedger
+    ) -> date | None:
+        """
+        :param task: A task.
+        :param ledger: The shares and the work done, up to the day.
+        :return: The last day to begin it at the measured pace of its area, the planned
+            one where none is known; ``None`` when it is no idea with a day to come.
+        """
+        deadline = task.own_deadline
+        if (
+            task.state is not WorkState.IDEA
+            or deadline is None
+            or deadline < ledger.day
+        ):
+            return None
+        pace = AreaPace(ledger=ledger, focus_area_name=task.focus_area_name)
+        return pace.last_day_to_start(
+            working_days=ceil(
+                round(task.ledger_points / (pace.measured or pace.planned), 6)
+            ),
+            deadline=deadline,
+        )
+
     @cached_property
     def _assumed_size_bucket(self) -> SizeBucket:
         """
@@ -385,7 +484,7 @@ class GoalReview:
     @cached_property
     def outlooks(self) -> tuple[GoalOutlook, ...]:
         """
-        The outlook of each active goal and each commitment, the earliest deadline
+        The outlook of each active goal and each piece aimed at by itself, the earliest deadline
         first.
         """
         aims = (
@@ -395,9 +494,11 @@ class GoalReview:
                 if goal.state is GoalState.ACTIVE
             ),
             *(
-                Aim.from_committed_task(task=task)
+                Aim.from_task(task=task)
                 for task in self.tasks
-                if task.commitment is not None and not task.is_never_listed
+                if task.state is WorkState.AIMED
+                and (task.commitment is not None or not task.goals)
+                and not task.is_never_listed
             ),
         )
         outlooks: list[GoalOutlook] = []
@@ -466,6 +567,8 @@ class GoalReview:
         if self._is_over(work_name=work_name):
             return AimedPiece(work_name=work_name, points=0)
         task = self._task_by_work_name.get(work_name)
+        if task is not None and task.absence_reason is AbsenceReason.LAPSED:
+            return AimedPiece(work_name=work_name, points=0)
         if task is not None:
             return AimedPiece(
                 work_name=work_name,

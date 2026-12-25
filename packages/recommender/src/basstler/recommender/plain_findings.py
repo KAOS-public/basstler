@@ -19,6 +19,7 @@ from basstler.recommender.exceptions import (
     GoalNoLongerFits,
     GoalPiecesNotFound,
     GoalWaitsForOtherWork,
+    IdeasFillDay,
     LeastShareMissedLastWeek,
     LeastShareNotServed,
     LeastShareOutOfReach,
@@ -36,7 +37,7 @@ from basstler.recommender.exceptions import (
 from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.page_documents import PlainFinding
 from basstler.recommender.page_words import AreaWords
-from basstler.recommender.wording import CountedNoun, PlainDay
+from basstler.recommender.wording import CountedNoun, FullDay, PlainDay
 
 LOG_BY_BUTTON = "Press \u201cI did it\u201d under each entry you finish."
 """
@@ -48,6 +49,7 @@ URGENCY: tuple[type[DataclassException], ...] = (
     GoalNoLongerFits,
     DatedWorkNotListed,
     DatedWorkNotReady,
+    IdeasFillDay,
     GoalWaitsForOtherWork,
     GoalFitsPlannedPaceOnly,
     GoalPiecesNotFound,
@@ -140,13 +142,13 @@ class FindingWords:
     @words_of.register
     def _(self, finding: GoalNoLongerFits) -> PlainFinding:
         """
-        More work than time.
+        More to do than there is time for.
         """
         return PlainFinding(
             text=(
-                f"\u201c{finding.title}\u201d does not fit any more: "
-                f"{finding.open_points} points are open, and about "
-                f"{finding.points_that_fit} fit before its last day."
+                f"\u201c{finding.title}\u201d no longer fits before "
+                f"{FullDay(day=finding.deadline).text}: {finding.open_points} points are open "
+                f"and about {finding.points_that_fit} fit."
             ),
             fix="Take work out of it, or move its last day.",
         )
@@ -154,12 +156,12 @@ class FindingWords:
     @words_of.register
     def _(self, finding: GoalFitsPlannedPaceOnly) -> PlainFinding:
         """
-        Enough time only on paper.
+        A goal the last weeks were too slow for.
         """
         return PlainFinding(
             text=(
-                f"\u201c{finding.title}\u201d is ready in time only with "
-                f"{finding.planned_pace:.1f} points a day; the last weeks had "
+                f"\u201c{finding.title}\u201d fits only at the planned "
+                f"{finding.planned_pace:.1f} points a day; your last weeks had "
                 f"{finding.real_pace:.1f}."
             ),
             fix="Give it more of the coming weeks, or take work out of it.",
@@ -168,24 +170,33 @@ class FindingWords:
     @words_of.register
     def _(self, finding: GoalWaitsForOtherWork) -> PlainFinding:
         """
-        Nothing to do today.
+        A goal nothing can be done for today.
         """
         return PlainFinding(
-            text=f"No step of \u201c{finding.title}\u201d can be done today.",
-            fix="See in the plan what it waits for.",
+            text=f"No step of \u201c{finding.title}\u201d can be done today."
         )
 
     @words_of.register
     def _(self, finding: GoalPiecesNotFound) -> PlainFinding:
         """
-        Work under a name nothing has.
+        A goal that may be larger than it looks.
         """
         pieces = CountedNoun(count=finding.piece_count, singular="piece").text
         return PlainFinding(
+            text=f"{pieces} of \u201c{finding.title}\u201d could not be found."
+        )
+
+    @words_of.register
+    def _(self, finding: IdeasFillDay) -> PlainFinding:
+        """
+        A day of new ideas.
+        """
+        return PlainFinding(
             text=(
-                f"{pieces} of \u201c{finding.title}\u201d could not be found, so "
-                "nobody knows whether it fits."
-            )
+                "Nothing you aim at and nothing you began can be done today, so the list "
+                "holds new ideas."
+            ),
+            fix="Give one of them a result and a day.",
         )
 
     @words_of.register

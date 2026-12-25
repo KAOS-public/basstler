@@ -16,6 +16,7 @@ from basstler.plan_site.daily_page.entry_reasons import EntryReasons
 from basstler.plan_site.daily_page.facts import PageSection
 from basstler.plan_site.daily_page.knowledge_sections import SettingsSection
 from basstler.recommender.day_plan import HiddenReason
+from basstler.recommender.new_ideas import BENEFICIARY_WORDS
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
     AreaShare,
@@ -28,13 +29,9 @@ from basstler.recommender.page_documents import (
     TodayDocument,
 )
 from basstler.recommender.page_export import LIST_DOCUMENT
-from basstler.recommender.page_words import (
-    PLAIN_BENEFICIARIES,
-    WORDS_BY_LEFT_OUT_REASON,
-)
+from basstler.recommender.page_words import WORDS_BY_LEFT_OUT_REASON
 from basstler.recommender.private_inputs import Beneficiary
 from basstler.recommender.wording import PlainDay
-from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_state import WorkState
 
 HELP_BY_BENEFICIARY: dict[Beneficiary, str] = {
@@ -126,22 +123,19 @@ class RecommendationsSection(PageSection):
             points_by_area=entry.points_by_area,
         )
 
-    def _goal_of(self, *, entry: DailyListEntry) -> ShownGoal | None:
+    @staticmethod
+    def _goal_of(*, entry: DailyListEntry) -> ShownGoal | None:
         """
         :param entry: An entry of the list.
-        :return: What it is a step of, the most pressing when of several; ``None`` when
-            the owner aims at nothing with it.
+        :return: What it is a step of, ``None`` when the owner aims at nothing with it.
         """
-        outlook = self.facts.goal_review.outlook_by_work_name.get(
-            WorkReferenceText().caseless_name_of(reference=entry.work)
-        )
-        if outlook is None:
+        if entry.goal is None:
             return None
         return ShownGoal(
-            title=outlook.aim.title,
-            deadline=outlook.aim.deadline,
-            days_left=(outlook.aim.deadline - self.facts.day).days,
-            fits=outlook.fits,
+            title=entry.goal.title,
+            deadline=entry.goal.deadline,
+            days_left=entry.goal.days_left,
+            fits=entry.goal.fits,
         )
 
     def _area_text_of(self, *, entry: DailyListEntry) -> str:
@@ -187,16 +181,14 @@ class RecommendationsSection(PageSection):
         task = self.facts.task_of(work=entry.work)
         if task is not None and task.observed_end is not None:
             details.append(f"It may be over already: {task.observed_end.proof_text}")
-        if task is not None and task.state is WorkState.IDEA:
+        if entry.state is WorkState.IDEA:
             unknown = [
-                PLAIN_BENEFICIARIES[beneficiary]
+                BENEFICIARY_WORDS[beneficiary]
                 for beneficiary, size in entry.helps.items()
                 if size == UnjudgedBenefit.UNKNOWN
             ]
             if unknown:
-                details.append(
-                    f"Nobody knows yet whether it helps {' or '.join(unknown)}."
-                )
+                details.append(f"Nobody knows whether it helps {' or '.join(unknown)}.")
         return " ".join(dict.fromkeys(details)) or None
 
 

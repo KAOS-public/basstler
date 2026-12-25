@@ -118,7 +118,7 @@ class PageFacts:
         """
         What the owner aims at, seen from :attr:`day`.
         """
-        return GoalReview(
+        return GoalReview.from_assessed(
             knowledge=self.knowledge, tasks=self.tasks, ledger=self.ledger
         )
 

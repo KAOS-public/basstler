@@ -67,6 +67,8 @@ class QuestionKind(StrEnum):
     FINISHED = "finished"
     DECISION = "decision"
     WRONG_AREA = "wrong_area"
+    FINISH_OR_CLOSE = "finish_or_close"
+    REAL_DATE = "real_date"
 
 
 class StillWantedOption(StrEnum):

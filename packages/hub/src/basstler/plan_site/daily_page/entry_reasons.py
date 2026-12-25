@@ -14,8 +14,9 @@ from basstler.plan_site.daily_page.facts import PageFacts, PageSection
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.benefit_order import WorkFeature
 from basstler.recommender.day_plan import ListingReason
+from basstler.recommender.new_ideas import BENEFICIARY_WORDS, IdeaAdmission
 from basstler.recommender.page_documents import ShownReason
-from basstler.recommender.page_words import PLAIN_BENEFICIARIES, PLAIN_SIZES
+from basstler.recommender.page_words import PLAIN_SIZES
 from basstler.recommender.private_inputs import (
     Beneficiary,
     BenefitSize,
@@ -35,6 +36,16 @@ class UnknownBasis(StrEnum):
     """
     The page then says that nobody knows how sure it is.
     """
+
+
+TEXT_BY_LISTING_REASON: dict[ListingReason, str] = {
+    ListingReason.HALF_FINISHED: "You began it, and this brings it closer to its end.",
+    ListingReason.IDEA_ADMITTED: IdeaAdmission.PIECE_ENDED,
+    ListingReason.IDEAS_ONLY: IdeaAdmission.DAY_IS_EMPTY,
+}
+"""
+Why the list took an entry, where the reason needs no number.
+"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -139,7 +150,7 @@ class EntryReasons:
         :return: What was judged of its use, the greatest first and naming whom it helps
             when the work is a new idea.
         """
-        is_idea = self._task is not None and self._task.state is WorkState.IDEA
+        is_idea = self.entry.state is WorkState.IDEA
         benefits = [
             reason
             for reason in self.entry.reasons
@@ -151,7 +162,7 @@ class EntryReasons:
             if is_idea and place == 0:
                 introduction = (
                     "A new idea, chosen because it helps "
-                    f"{PLAIN_BENEFICIARIES[reason.feature]} "
+                    f"{BENEFICIARY_WORDS[reason.feature]} "
                     f"{PLAIN_SIZES[self.entry.helps[reason.feature]]}. "
                 )
             yield ShownReason(
@@ -198,7 +209,7 @@ class EntryReasons:
         area_name = self.entry.focus_area_name
         ledger = self.facts.ledger
         word = self.facts.areas.word_of(area_name=area_name)
-        text = None
+        text = TEXT_BY_LISTING_REASON.get(self.entry.listed_because)
         if self.entry.listed_because is ListingReason.AREA_BEHIND_LEAST_SHARE:
             text = (
                 f"{word} has {ledger.points_of(area_name=area_name):g} of the "

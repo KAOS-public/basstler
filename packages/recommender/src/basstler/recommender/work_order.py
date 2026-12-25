@@ -56,6 +56,7 @@ class PlacingReason(StrEnum):
     PUBLISHED_FIRST = (
         "the order cannot tell it from the next, which the site ranks lower"
     )
+    NEXT_STEP = "it is the next step of the goal with the least time to spare"
     ONLY_CHOICE = "there was no other work to choose from"
 
 

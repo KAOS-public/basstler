@@ -9,11 +9,7 @@ from dataclasses import dataclass
 from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.day_plan import HiddenReason, LeftOutReason
 from basstler.recommender.priority_policy import PriorityPolicy
-from basstler.recommender.private_inputs import (
-    Beneficiary,
-    BenefitSize,
-    SetAsideReason,
-)
+from basstler.recommender.private_inputs import BenefitSize, SetAsideReason
 from basstler.recommender.work_task import WaitingReason
 
 # %% areas
@@ -78,16 +74,6 @@ class AreaWords:
 
 # %% whom work helps
 
-PLAIN_BENEFICIARIES: dict[Beneficiary, str] = {
-    Beneficiary.DAILY_WORK: "your daily work",
-    Beneficiary.PHD: "your PhD",
-    Beneficiary.RESEARCH: "your research",
-    Beneficiary.TOOLS: "your own tools",
-}
-"""
-How a sentence names each beneficiary.
-"""
-
 PLAIN_SIZES: dict[BenefitSize, str] = {
     BenefitSize.LOT: "a lot",
     BenefitSize.SOME: "somewhat",
@@ -127,6 +113,7 @@ WORDS_BY_LEFT_OUT_REASON: dict[LeftOutReason, str] = {
     HiddenReason.TRACKS_PLAN: "notes that only announce changes to a plan",
     HiddenReason.BENEFIT_UNKNOWN: "of unknown use, asked about one a day",
     HiddenReason.AREA_AT_MOST_SHARE: "in an area that has its most for this week",
+    HiddenReason.IDEA_KEPT: "new ideas, kept until you bring something to an end",
     HiddenReason.HELPS_NOBODY: "judged to help nobody",
 }
 """
