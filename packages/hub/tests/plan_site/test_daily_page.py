@@ -350,7 +350,7 @@ def test_a_size_is_shown_as_the_guess_it_is(making: PageMaking):
     [shown] = [entry for entry in making.entries if entry.title == figures.title]
 
     assert figures.effort.points == 1
-    assert shown.effort == "about 1 of a day's 12 points"
+    assert shown.effort == "about 1 of a day's 6 points"
 
 
 def test_an_area_only_a_plan_gives_is_said_to_be_its_label(making: PageMaking):
