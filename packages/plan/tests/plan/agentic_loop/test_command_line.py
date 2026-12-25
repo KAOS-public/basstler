@@ -9,6 +9,7 @@ from __future__ import annotations
 import shlex
 
 import pytest
+from cyclopts import MissingArgumentError
 
 from basstler.environment import EnvironmentFlag
 from basstler.locations import ClaudeCodeVariable
@@ -98,7 +99,7 @@ def test_a_kickoff_with_the_loop_on_records_the_first_review(
     The first review of the checked-out pull request waits for the turn's end.
     """
     turn_on()
-    finish_changes(pull_request_number=LOOP_PULL_REQUEST.number)
+    finish_changes(pull_request_number=LOOP_PULL_REQUEST.number, review_round=0)
     assert pending_session(entered_checkout) == session_on_pull_request(
         LoopStage.REVIEW, 1
     )
@@ -130,7 +131,23 @@ def test_a_kickoff_with_the_loop_off_records_nothing(
     """
     With no setting, the loop is off and no session waits.
     """
-    finish_changes(pull_request_number=LOOP_PULL_REQUEST.number)
+    finish_changes(pull_request_number=LOOP_PULL_REQUEST.number, review_round=0)
+    assert pending_session(entered_checkout) is None
+
+
+def test_a_resolve_that_does_not_say_its_round_is_refused(
+    entered_checkout: ScratchRepository,
+):
+    """
+    Without its round, the loop would count from the first review again and never end.
+    """
+    turn_on()
+    with pytest.raises(MissingArgumentError):
+        agentic_loop_app(
+            ["finish-changes", "--pull-request-number", str(LOOP_PULL_REQUEST.number)],
+            exit_on_error=False,
+            print_error=False,
+        )
     assert pending_session(entered_checkout) is None
 
 

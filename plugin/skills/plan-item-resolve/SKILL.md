@@ -45,6 +45,7 @@ resolves are those the review of round `<n>` posted, for `round=<n>`.
 ## At step 4: handing over to the loop
 
 Last, hand over as [`agentic-loop.md`](../plan-item-loop/agentic-loop.md) says, with
-`finish-changes`, passing `--review-round <n>` when the invocation said `round=<n>` and
-`--loop` or `--no-loop` when it said `loop=on` or `loop=off`. This holds for a pull
-request no plan tracks too.
+`finish-changes --review-round <n>`: the `<n>` of the invocation's `round=<n>`, or 0 when
+it named none. Pass `--loop` or `--no-loop` when it said `loop=on` or `loop=off`. This
+holds for a pull request no plan tracks too. A resolve that pushed nothing hands nothing
+over: the next review would read the same pull request again.

@@ -29,9 +29,9 @@ pushed, with `--loop` or `--no-loop` only when the invocation said `loop=on` or
 `loop=off`:
 
 ```bash
-# after a kickoff (no round) or a resolve of round <n>:
+# after a kickoff (round 0) or a resolve of round <n>:
 "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.agentic_loop finish-changes \
-  --pull-request-number <number> [--review-round <n>] [--loop|--no-loop]
+  --pull-request-number <number> --review-round <n> [--loop|--no-loop]
 # after a review of round <n> that posted <k> findings:
 "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.agentic_loop finish-review \
   --pull-request-number <number> --review-round <n> --findings <k> [--loop|--no-loop]

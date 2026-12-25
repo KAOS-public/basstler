@@ -128,7 +128,7 @@ def record_successor(*, completion: StageCompletion, requested: bool | None) -> 
 
 @agentic_loop_app.command(name="finish-changes")
 def finish_changes(
-    *, pull_request_number: int, review_round: int = 0, loop: LoopRequest = None
+    *, pull_request_number: int, review_round: int, loop: LoopRequest = None
 ) -> AgenticLoopExitCode:
     """
     Record that a kickoff or resolve pushed its changes, so the next review starts when
