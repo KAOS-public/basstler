@@ -85,6 +85,17 @@ class ChangeIdentity:
     """
 
 
+REVERT_ANNOUNCEMENT = "This reverts commit "
+"""
+What git writes before the hash of the commit a revert takes back.
+"""
+
+REVERT_TITLE_START = 'Revert "'
+"""
+What git and GitHub write before the title of what a revert takes back.
+"""
+
+
 @dataclass(frozen=True, kw_only=True)
 class ListedCommit(GitCommit):
     """
@@ -124,6 +135,15 @@ class ListedCommit(GitCommit):
         Whether a GitHub app wrote it, whose names all end the same way.
         """
         return self.change.author_name.endswith("[bot]")
+
+    @property
+    def reverted_hash(self) -> str | None:
+        """
+        The object hash of the commit its message says it reverts, ``None`` when it says
+        of none.
+        """
+        _, _, named = self.body.partition(REVERT_ANNOUNCEMENT)
+        return named[: len(self.object_hash)] or None
 
     @property
     def landed_title(self) -> str:
@@ -238,19 +258,101 @@ class CommitHistory:
     def landed_hash_by_change(self) -> dict[ChangeIdentity, str]:
         """
         Every change on the default branch but the merges, by what it is, with its
-        commit there.
+        commit there, one that was not reverted before one that was.
         """
-        landed: dict[ChangeIdentity, str] = {}
-        waiting = [self.default_tip]
-        seen = set(waiting)
+        return {
+            commit.change: commit.object_hash
+            for commit in sorted(
+                self._landed_commits,
+                key=lambda commit: commit.object_hash not in self.reverted_hashes,
+            )
+            if not commit.is_merge
+        }
+
+    @cached_property
+    def _landed_hashes(self) -> frozenset[str]:
+        """
+        The object hash of every commit on the default branch.
+        """
+        return self._hashes_reached_from(tips=(self.default_tip,), without=frozenset())
+
+    def _hashes_reached_from(
+        self, *, tips: tuple[str, ...], without: frozenset[str]
+    ) -> frozenset[str]:
+        """
+        :param tips: Object hashes of commits.
+        :param without: Object hashes to stop before.
+        :return: The commits and everything before them.
+        """
+        reached: set[str] = set()
+        waiting = list(tips)
         while waiting:
-            commit = self.commit_by_hash[waiting.pop()]
-            if not commit.is_merge:
-                landed[commit.change] = commit.object_hash
-            unseen = [name for name in commit.parent_hashes if name not in seen]
-            seen.update(unseen)
-            waiting.extend(unseen)
-        return landed
+            name = waiting.pop()
+            if name in reached or name in without:
+                continue
+            reached.add(name)
+            waiting.extend(self.commit_by_hash[name].parent_hashes)
+        return frozenset(reached)
+
+    @cached_property
+    def reverted_hashes(self) -> frozenset[str]:
+        """
+        The commits of the default branch a later one took back, unless that one was
+        taken back itself; a merge stands for the commits it brought.
+        """
+        reverted: set[str] = set()
+        for commit in self._landed_commits:
+            if commit.object_hash in reverted:
+                continue
+            target = commit.reverted_hash or self._hash_reverted_by_title(commit=commit)
+            if target in self._landed_hashes:
+                reverted |= self._hashes_brought_by(object_hash=target)
+        return frozenset(reverted)
+
+    @cached_property
+    def _landed_commits(self) -> tuple[ListedCommit, ...]:
+        """
+        Every commit on the default branch, the latest first.
+        """
+        return tuple(
+            commit
+            for commit in self.commit_by_hash.values()
+            if commit.object_hash in self._landed_hashes
+        )
+
+    def _hash_reverted_by_title(self, *, commit: ListedCommit) -> str | None:
+        """
+        :param commit: A commit of the default branch naming no hash it reverts.
+        :return: The latest commit before it with the title it says it reverts, ``None``
+            when it says of none.
+        """
+        title = commit.landed_title
+        if not title.startswith(REVERT_TITLE_START):
+            return None
+        reverted_title = title.removeprefix(REVERT_TITLE_START).removesuffix('"')
+        position = self._landed_commits.index(commit)
+        return next(
+            (
+                earlier.object_hash
+                for earlier in self._landed_commits[position + 1 :]
+                if reverted_title in (earlier.change.subject, earlier.landed_title)
+            ),
+            None,
+        )
+
+    def _hashes_brought_by(self, *, object_hash: str) -> frozenset[str]:
+        """
+        :param object_hash: A commit.
+        :return: The commit, and for a merge every commit it joined to its first parent.
+        """
+        first_parent, joined = (
+            self.commit_by_hash[object_hash].parent_hashes[:1],
+            self.commit_by_hash[object_hash].parent_hashes[1:],
+        )
+        if not joined:
+            return frozenset({object_hash})
+        before = self._hashes_reached_from(tips=first_parent, without=frozenset())
+        return self._hashes_reached_from(tips=joined, without=before) | {object_hash}
 
     def shares_start_with(self, *, other: CommitHistory) -> bool:
         """

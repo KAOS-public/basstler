@@ -62,6 +62,7 @@ from basstler.recommender.private_inputs import (
 )
 from basstler.recommender.snoozed_work import SnoozedWorks
 from basstler.recommender.work_ranker import JudgedTask
+from basstler.recommender.work_renames import WorkRenames
 from basstler.recommender.work_reference import (
     PlanReferenceText,
     WorkReference,
@@ -544,12 +545,13 @@ class OwnerKnowledge:
         :param folder: The private folder.
         :raises PrivateFolderMissing: If there is no such folder.
         :raises pydantic.ValidationError: If one of its files is broken.
-        :return: What the folder's files hold.
+        :return: What the folder's files hold, renamed items under their names of today.
         """
         if not folder.is_dir():
             raise PrivateFolderMissing(folder=folder)
         page_answers = PageAnswers.read_from(folder=folder)
-        return cls(
+        observations = Observations.read_from(folder=folder)
+        stated = cls(
             problems=Problems.read_from(folder=folder),
             benefits=BenefitJudgements.read_from(folder=folder),
             corrections=Corrections.read_from(folder=folder),
@@ -560,7 +562,6 @@ class OwnerKnowledge:
             snoozed=SnoozedWorks.read_from(folder=folder),
             page_answers=page_answers,
             settings=OwnerSettings.read_from(folder=folder),
-            observations=Observations.read_from(folder=folder),
             goals=Goals.read_from(folder=folder).decided_by(answers=page_answers),
             commitments=Commitments.read_from(folder=folder),
             verdicts=Verdicts.read_from(folder=folder),
@@ -576,6 +577,8 @@ class OwnerKnowledge:
                 )
             ),
         )
+        renames = WorkRenames.seen_in(observations=observations)
+        return replace(renames.applied_to(value=stated), observations=observations)
 
     @cached_property
     def aims(self) -> WorkAims:

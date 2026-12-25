@@ -179,4 +179,4 @@ class PageEdition:
         """
         file.parent.mkdir(parents=True, exist_ok=True)
         text = json.dumps(content, indent=2, ensure_ascii=False)
-        TextFile(path=file).write(text=f"{text}\n")
+        TextFile(path=file).write_whole(text=f"{text}\n")

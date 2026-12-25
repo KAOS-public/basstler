@@ -4,19 +4,18 @@ A fork whose notes hold plans, and the repository its work ends up in.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
 
+from basstler.git.commit import GitCommit
 from basstler.github.repository import Repository
 from basstler.plan.dependencies import ItemReference
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.work_observation.state_gathering import StateGathering
 from basstler.recommender.observations import Observations, ObservedWork
-from basstler.text_file import TextFile
 from basstler_testing.manifest_builders import PLAN_UNDER_TEST_ID
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
@@ -87,6 +86,11 @@ class ObservedWorld:
     The repositories named as the end of other repositories' work.
     """
 
+    skipped_plan_commits: frozenset[GitCommit] = frozenset()
+    """
+    The commits whose saved plans are left out.
+    """
+
     def look(self, *, made_at: datetime = LOOK) -> Observations:
         """
         :param made_at: When the look is.
@@ -99,10 +103,10 @@ class ObservedWorld:
             registry=self.notes.dated_repository.repository,
             landing_repositories=self.landing_repositories,
             pull_requests=self.pull_requests,
+            previous=Observations.read_from(folder=self.private_folder),
+            skipped_plan_commits=self.skipped_plan_commits,
         ).observations()
-        TextFile(path=self.private_folder / observations.file_name).write(
-            text=json.dumps(observations.to_json())
-        )
+        observations.write_to(folder=self.private_folder)
         return observations
 
     def reference_of(

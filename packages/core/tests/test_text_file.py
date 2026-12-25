@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from basstler.text_file import UTF_8, TextFile
 
 from basstler_testing.constants.paths import TextFileSnippet
@@ -67,3 +69,31 @@ def test_writing_keeps_every_line_ending_as_given(tmp_path: Path):
     TextFile(path=written).write(text=CRLF_TEXT)
 
     assert written.read_bytes() == CRLF_TEXT.encode(UTF_8)
+
+
+# %% a write cut short
+
+
+def test_a_write_cut_short_leaves_the_file_as_it_was(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A reader never finds half a file, whatever stopped the writer.
+    """
+    file = TextFile(path=tmp_path / "list.json")
+    file.write_whole(text="before")
+    write_bytes = Path.write_bytes
+
+    def write_half(self: Path, data: bytes) -> None:
+        """
+        :param self: A file.
+        :param data: What to write to it, of which only half is.
+        """
+        write_bytes(self, data[: len(data) // 2])
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(Path, "write_bytes", write_half)
+    with pytest.raises(KeyboardInterrupt):
+        file.write_whole(text="after it all")
+
+    assert file.read() == "before"

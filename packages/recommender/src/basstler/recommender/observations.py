@@ -147,15 +147,22 @@ class ObservedWork(NamedPolicyEntry, HasWorkReference):
     The area its plan labels it with, ``None`` without a label.
     """
 
+    earlier_names: Annotated[
+        tuple[WorkNamedInFile, ...], Field(exclude_if=lambda given: not given)
+    ] = ()
+    """
+    What it was called before its plan or its item was renamed.
+    """
+
     is_started: Annotated[bool, Field(exclude_if=lambda given: not given)] = False
     """
-    Whether somebody began it: it has a commit of its own, a pull request or a status
-    past not started.
+    Whether the owner's work on it began: it has a branch, a commit or a pull request.
     """
 
     started_on: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None
     """
-    The day of its first commit, ``None`` when nothing says.
+    The day of its first commit or of its plan's first record that it began, whichever
+    is earlier, ``None`` when nothing says.
     """
 
     last_real_change: Annotated[date | None, CalendarDayText(), UNSET_LEFT_OUT] = None

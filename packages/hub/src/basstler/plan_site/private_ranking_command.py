@@ -237,7 +237,7 @@ def write_daily_list(
     daily_list = DailyList.from_day_plan(
         plan=plan, words=FindingWords(areas=AreaWords(policy=policy))
     )
-    TextFile(path=output).write(
+    TextFile(path=output).write_whole(
         text=f"{json.dumps(daily_list.to_json(), indent=2, ensure_ascii=False)}\n"
     )
     logger.info(

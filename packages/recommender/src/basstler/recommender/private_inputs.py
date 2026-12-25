@@ -84,7 +84,7 @@ class PrivateInputs(PolicySection, ABC):
         :param folder: The private folder.
         """
         text = json.dumps(self.to_json(), indent=2, ensure_ascii=False)
-        TextFile(path=folder / self.file_name).write(text=f"{text}\n")
+        TextFile(path=folder / self.file_name).write_whole(text=f"{text}\n")
 
 
 class CalendarDayText(WireForm[date]):

@@ -204,7 +204,7 @@ class QuestionKey(
                 raise QuestionsAlreadyDrawn(file=file)
         for file, inputs in inputs_by_file.items():
             text = json.dumps(inputs.to_json(), indent=2, ensure_ascii=False)
-            TextFile(path=file).write(text=f"{text}\n")
+            TextFile(path=file).write_whole(text=f"{text}\n")
 
 
 # %% two orders

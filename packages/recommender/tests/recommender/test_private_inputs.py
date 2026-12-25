@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pydantic
@@ -17,7 +17,7 @@ from basstler.github.repository import IssueReference, Repository
 from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.assessed_task import OwnerKnowledge
-from basstler.recommender.commitments import Commitments, Verdicts
+from basstler.recommender.commitments import Commitments, Verdict, Verdicts
 from basstler.recommender.exceptions import (
     MalformedWorkReference,
     PolicyViolation,
@@ -28,7 +28,7 @@ from basstler.recommender.exceptions import (
 )
 from basstler.recommender.goals import Goals
 from basstler.recommender.locations import PrivateInputFile
-from basstler.recommender.observations import Observations
+from basstler.recommender.observations import Observations, ObservedWork
 from basstler.recommender.phd_problem import PhdProblem
 from basstler.recommender.private_inputs import (
     BenefitJudgements,
@@ -364,3 +364,44 @@ def test_an_issue_is_a_bug_or_a_plans_mailbox_only_when_marked_so(
     issue = issues.by_url[REPOSITORY.issue_url(number=number)]
 
     assert (issue.is_bug, issue.tracks_plan) == (is_bug, tracks_plan)
+
+
+def test_what_was_said_of_renamed_work_is_read_under_its_name_of_today(
+    tmp_path: Path,
+):
+    """
+    A verdict given under today's name stays the one that counts.
+    """
+    earlier, today = (
+        [
+            ItemReference(
+                notes_repository=Repository(owner="someone", name="notes"),
+                plan_id=plan_id,
+                item_identifier=item_identifier,
+            )
+            for item_identifier in ("paint-door", "mow-lawn")
+        ]
+        for plan_id in ("house", "home")
+    )
+    verdicts = tuple(
+        Verdict(work=work, text=sentence, given_at=datetime(2030, 1, 7, tzinfo=UTC))
+        for work, sentence in (
+            (earlier[0], "It dries slowly."),
+            (earlier[1], "Too early."),
+            (today[1], "Done well."),
+        )
+    )
+    Verdicts(works=verdicts).write_to(folder=tmp_path)
+    Observations(
+        works=tuple(
+            ObservedWork(work=now, earlier_names=(before,))
+            for before, now in zip(earlier, today, strict=True)
+        )
+    ).write_to(folder=tmp_path)
+
+    knowledge = OwnerKnowledge.read_from(folder=tmp_path)
+
+    assert [(verdict.work, verdict.text) for verdict in knowledge.verdicts.works] == [
+        (today[0], "It dries slowly."),
+        (today[1], "Done well."),
+    ]

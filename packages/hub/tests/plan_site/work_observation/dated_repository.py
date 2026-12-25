@@ -13,7 +13,9 @@ from typing import Any, Self
 
 import yaml
 
+from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.github.repository import HasRepository, Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.model import PlanDocument
@@ -106,6 +108,19 @@ class DatedRepository(HasRepository):
             },
         )
 
+    def merge(self, *, branch_name: str, day: date) -> None:
+        """
+        Join a branch to the branch checked out with a merge commit.
+
+        :param branch_name: The branch.
+        :param day: The day it is merged on.
+        """
+        self.git.run(
+            *("-c", "user.name=Merger", "-c", "user.email=merger@example.com"),
+            *("merge", "--quiet", "--no-ff", "--message", "Join", branch_name),
+            environment=self._dated(day=day),
+        )
+
     def start_branch(self, *, branch_name: str) -> None:
         """
         Check out a new branch at the commit checked out.
@@ -180,3 +195,32 @@ class DatedNotes:
                 for plan in plans
             },
         )
+
+    def save_manifest_text(self, *, plan_id: str, text: str, day: date) -> GitCommit:
+        """
+        Save a plan's file with any text, such as a broken one.
+
+        :param plan_id: The plan.
+        :param text: The file's text.
+        :param day: The day it is saved on.
+        :return: The commit saving it.
+        """
+        self.dated_repository.commit(
+            subject="Save a plan",
+            day=day,
+            files={ProjectLocation.PLANS / plan_id / PlanDocument.MANIFEST: text},
+        )
+        return GitCommit(
+            object_hash=self.dated_repository.git.commit_at(reference="HEAD")
+        )
+
+    def remove_plan(self, *, plan_id: str, day: date) -> None:
+        """
+        Remove a plan.
+
+        :param plan_id: The plan.
+        :param day: The day it is removed on.
+        """
+        plans = self.dated_repository.git.working_directory / ProjectLocation.PLANS
+        DirectoryTree(root=plans / plan_id).remove()
+        self.dated_repository.commit(subject="Remove a plan", day=day)

@@ -37,11 +37,15 @@ class Landing(HasRepository):
     @cached_property
     def commits_by_title(self) -> dict[str, ListedCommit]:
         """
-        The latest commit of the default branch that landed each title, by the title in
-        lower case.
+        The latest commit of the default branch that landed each title and was not
+        reverted, by the title in lower case.
         """
         earliest_first = reversed(self.history.default_line.values())
-        return {commit.landed_title.casefold(): commit for commit in earliest_first}
+        return {
+            commit.landed_title.casefold(): commit
+            for commit in earliest_first
+            if commit.object_hash not in self.history.reverted_hashes
+        }
 
 
 # %% the work of one repository
@@ -125,8 +129,9 @@ class BranchWork(HasRepository):
         """
         :param branch_name: A branch.
         :param day: The day it is looked at.
-        :return: For each landing holding every commit made on the branch, that it does;
-            nothing for a branch without commits of its own.
+        :return: For each landing holding commits made on the branch, that it does: for
+            certain when it holds them all and reverted none; nothing for a branch
+            without commits of its own.
         """
         commits = self.ownership.commits_of(branch_name=branch_name)
         if not commits or not self.ownership.is_only_branch_at_tip(
@@ -135,15 +140,31 @@ class BranchWork(HasRepository):
             return
         for landing in self.landings:
             landed = landing.history.landed_hash_by_change
-            if any(commit.change not in landed for commit in commits):
+            held = [commit for commit in commits if commit.change in landed]
+            if not held:
                 continue
-            latest = commits[0]
+            reverted_count = sum(
+                landed[commit.change] in landing.history.reverted_hashes
+                for commit in held
+            )
+            latest = held[0]
             commit_count = CountedNoun(count=len(commits), singular="commit").text
+            if reverted_count:
+                extent = f"merged its branch, {commit_count}, and reverted some of it"
+            elif len(held) < len(commits):
+                extent = f"holds {len(held)} of its branch's {commit_count}"
+            else:
+                extent = f"holds all of its branch, {commit_count}"
+            is_whole = len(held) == len(commits) and not reverted_count
             yield ObservedEnd(
                 state=SetAsideReason.DONE_ELSEWHERE,
-                certainty=ObservationCertainty.CERTAIN,
+                certainty=(
+                    ObservationCertainty.CERTAIN
+                    if is_whole
+                    else ObservationCertainty.LIKELY
+                ),
                 proof_text=(
-                    f"{landing.repository} holds all of its branch, {commit_count}, "
+                    f"{landing.repository} {extent}, "
                     f"the last one of {latest.change.authored_at.date()}: "
                     f"{latest.change.subject}"
                 ),

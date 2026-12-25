@@ -12,6 +12,7 @@ from functools import cached_property
 from itertools import chain
 from pathlib import Path
 
+from basstler.git.commit import GitCommit
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.pull_request_state import LivePullRequests
 from basstler.github.repository import PullRequestReference, Repository
@@ -34,6 +35,7 @@ from basstler.plan_site.work_observation.landed_work import (
     LandingMap,
 )
 from basstler.plan_site.work_observation.plan_past import (
+    BEGUN_STATUSES,
     ItemPast,
     NotesHistory,
     PlansPast,
@@ -228,6 +230,11 @@ class StateGathering:
     Reads the pull requests.
     """
 
+    skipped_plan_commits: frozenset[GitCommit] = frozenset()
+    """
+    The commits whose saved plans are left out.
+    """
+
     @classmethod
     def open_in(
         cls,
@@ -238,6 +245,8 @@ class StateGathering:
         registry: Repository,
         landing_repositories: tuple[Repository, ...],
         pull_requests: PullRequestSource,
+        previous: Observations,
+        skipped_plan_commits: frozenset[GitCommit] = frozenset(),
     ) -> StateGathering:
         """
         :param private_folder: The owner's private folder.
@@ -246,7 +255,8 @@ class StateGathering:
         :param registry: See :attr:`registry`.
         :param landing_repositories: See :attr:`landing_repositories`.
         :param pull_requests: See :attr:`pull_requests`.
-        :raises pydantic.ValidationError: If the earlier observations are broken.
+        :param previous: What the look before saw.
+        :param skipped_plan_commits: See :attr:`skipped_plan_commits`.
         :return: The look, not taken yet.
         """
         return cls(
@@ -254,11 +264,12 @@ class StateGathering:
                 folder=private_folder / PrivateFolderLocation.FETCHED_REPOSITORIES,
                 remote_root=remote_root,
                 made_at=made_at,
-                previous=Observations.read_from(folder=private_folder),
+                previous=previous,
             ),
             registry=registry,
             landing_repositories=landing_repositories,
             pull_requests=pull_requests,
+            skipped_plan_commits=skipped_plan_commits,
         )
 
     def observations(self) -> Observations:
@@ -326,6 +337,8 @@ class StateGathering:
     def past(self) -> PlansPast:
         """
         What the history of every plan that can be read says.
+
+        :raises yaml.YAMLError: If a saved plan that is not skipped is no YAML.
         """
         histories = []
         for repository in self.hub.listed_repositories:
@@ -343,8 +356,13 @@ class StateGathering:
                     repository=repository,
                     git=copy.git,
                     branch_name=self.hub.notes_branch,
+                    skipped_commits=self.skipped_plan_commits,
                 )
             )
+        for version in chain.from_iterable(
+            history.skipped_versions for history in histories
+        ):
+            self.look.record(name=version.name, problem=version.reason)
         return PlansPast.from_histories(histories=histories)
 
     @cached_property
@@ -462,7 +480,7 @@ class StateGathering:
     @cached_property
     def live_pull_requests(self) -> LivePullRequests:
         """
-        The pull requests of the repositories whose work ends where it is merged.
+        The pull requests of the plans' work.
         """
         live = self.pull_requests.live_pull_requests_of(
             references=[
@@ -471,7 +489,6 @@ class StateGathering:
                 if piece.pull_request is not None
                 and self.look.is_read_now(repository=piece.repository)
                 and piece.repository in self.branch_work_by_repository
-                and self.branch_work_by_repository[piece.repository].lands_in_itself
             ]
         )
         for repository in dict.fromkeys(
@@ -522,14 +539,28 @@ class StateGathering:
         )
         return ObservedWork(
             work=reference,
-            focus_area_name=past.dropped.area_name_in(plan_today=plan_today),
-            size=past.dropped.size,
+            earlier_names=self._earlier_names_of(past=past),
+            focus_area_name=past.last_record.area_name_in(plan_today=plan_today),
+            is_started=past.started_on is not None,
+            started_on=past.started_on,
+            size=past.last_record.size,
             changed_line_count=self._changed_line_count_of(
                 reference=reference,
-                pull_request=past.dropped.pull_request_in(plan_today=plan_today),
+                pull_request=past.last_record.pull_request_in(plan_today=plan_today),
             ),
             last_real_change=past.last_content_change,
             end=self._finished_end(reference=reference),
+        )
+
+    def _earlier_names_of(self, *, past: ItemPast) -> tuple[ItemReference, ...]:
+        """
+        :param past: What the history says about an item.
+        :return: What it was called before, without names other work has now.
+        """
+        return tuple(
+            name
+            for name in dict.fromkeys(past.earlier_names)
+            if name not in self.past.past_by_item
         )
 
     def _changed_line_count_of(
@@ -565,18 +596,33 @@ class StateGathering:
             else branch_work.days_worked_on(branch_name=piece.item.branch)
         )
         planned = self.past.past_by_item[piece.reference]
+        is_started = (
+            bool(days_worked_on)
+            or piece.item.pull_request_number is not None
+            or (
+                piece.item.branch is not None
+                and (
+                    piece.item.status in BEGUN_STATUSES
+                    or (
+                        branch_work is not None
+                        and piece.item.branch in branch_work.history.tip_by_branch_name
+                    )
+                )
+            )
+        )
         page_url = self._page_url_of(piece=piece)
         end = next(self._ends_of(piece=piece), None)
         return ObservedWork(
             work=piece.reference,
             title=piece.item.title,
             focus_area_name=next(iter(piece.item.focus), None),
-            is_started=(
-                bool(days_worked_on)
-                or piece.item.pull_request_number is not None
-                or piece.item.is_started
-            ),
-            started_on=next(iter(days_worked_on), None),
+            earlier_names=self._earlier_names_of(past=planned),
+            is_started=is_started,
+            started_on=min(
+                filter(None, (*days_worked_on[:1], planned.started_on)), default=None
+            )
+            if is_started
+            else None,
             last_real_change=max((planned.last_content_change, *days_worked_on)),
             waits_for=tuple(dict.fromkeys(self._items_waited_for_by(piece=piece))),
             size=piece.item.size_estimate,
@@ -689,7 +735,10 @@ class StateGathering:
             state = SetAsideReason.SUPERSEDED
             certainty = ObservationCertainty.LIKELY
             outcome = "closed without being merged"
-        elif record.merges_into_default_branch:
+        elif (
+            record.merges_into_default_branch
+            and self.branch_work_by_repository[reference.repository].lands_in_itself
+        ):
             state = SetAsideReason.FINISHED
             certainty = ObservationCertainty.CERTAIN
             outcome = "merged"

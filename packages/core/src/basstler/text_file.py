@@ -6,6 +6,7 @@ locale encoding and newline are.
 from __future__ import annotations
 
 import io
+import os
 from dataclasses import dataclass
 from pathlib import Path, PurePath
 
@@ -40,6 +41,14 @@ class TextFile:
         is written the same bytes on every platform.
         """
         self.path.write_bytes(text.encode(UTF_8))
+
+    def write_whole(self, *, text: str) -> None:
+        """
+        :meth:`write`, except that a write cut short leaves the file as it was.
+        """
+        unfinished = self.path.with_name(f".{self.path.name}.unfinished")
+        TextFile(path=unfinished).write(text=text)
+        os.replace(unfinished, self.path)
 
 
 # %% text read from elsewhere than the file system

@@ -5,7 +5,6 @@ against it.
 
 from __future__ import annotations
 
-import json
 import tempfile
 from collections import Counter
 from dataclasses import dataclass
@@ -16,6 +15,7 @@ import yaml
 from cyclopts import App
 
 from basstler.exit_codes import ExitCode
+from basstler.git.commit import GitCommit
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.github.repository_option import RepositoryArguments, RepositoryOption
 from basstler.plan.dependencies import PlanDirectory
@@ -33,6 +33,7 @@ from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.plan_site.work_observation.state_gathering import StateGathering
 from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.locations import RecommenderProjectLocation
+from basstler.recommender.observations import Observations
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.wording import CountedNoun
 from basstler.standard_streams import StandardStreamHandler
@@ -294,6 +295,8 @@ def gather_state(
     registry: RepositoryOption = None,
     landing_repository: RepositoryArguments = (),
     remote_root: str = GitHubAddress.WEB.value,
+    skipped_plan_version: tuple[str, ...] = (),
+    rebuild: bool = False,
 ) -> None:
     """
     Look at every plan of the hub, its history, the merged code and the pull requests,
@@ -309,7 +312,14 @@ def gather_state(
         repositories' work ends up on their own default branch.
     :param remote_root: Where repositories are fetched from: GitHub, or a directory
         standing in for it.
+    :param skipped_plan_version: Each commit, by its full hash, whose saved plans are
+        left out, such as one that saved a broken file.
+    :param rebuild: Whether to leave the observations written before unread, such as
+        when their file is broken.
     :raises PrivateFolderMissing: If there is no private folder.
+    :raises pydantic.ValidationError: If the observations written before are broken and
+        *rebuild* is not given.
+    :raises yaml.YAMLError: If a saved plan that is not skipped is no YAML.
     :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
     :raises RegistryUnreadableError: If the registry was never read.
     :raises RegistryFileMissing: If the registry's notes lack the hub file.
@@ -325,11 +335,15 @@ def gather_state(
         pull_requests=GitHubPullRequestSource.from_environment(
             reads_check_states=False, reads_upstream_pull_requests=False
         ),
+        skipped_plan_commits=frozenset(
+            GitCommit(object_hash=name) for name in skipped_plan_version
+        ),
+        previous=(
+            Observations() if rebuild else Observations.read_from(folder=private_folder)
+        ),
     ).observations()
     output = private_folder / observations.file_name
-    TextFile(path=output).write(
-        text=f"{json.dumps(observations.to_json(), indent=2, ensure_ascii=False)}\n"
-    )
+    observations.write_to(folder=private_folder)
     for source in observations.sources:
         if source.problem is not None:
             logger.warning(f"{source.name} could not be read: {source.problem}")

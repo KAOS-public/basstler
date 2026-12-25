@@ -10,8 +10,11 @@ from datetime import date, timedelta
 from typing import Any
 
 import pytest
+import yaml
+from pydantic import ValidationError
 
 from basstler.directory_tree import DirectoryTree
+from basstler.github.exceptions import GitHubUnreachableError
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import PullRequestReference, Repository
@@ -25,6 +28,7 @@ from basstler.recommender.observations import (
     ObservedEnd,
 )
 from basstler.recommender.private_inputs import SetAsideReason
+from basstler.text_file import TextFile
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.recorded_pull_requests import MERGED, OPEN
 
@@ -223,6 +227,199 @@ def test_finished_work_keeps_the_size_and_area_its_plan_last_gave_it(
     assert (work.size, work.focus_area_name) == ("L", "tooling")
 
 
+# %% work under a new name
+
+RENAMED = "door-painting"
+"""
+The id the work under test gets when it is renamed.
+"""
+
+
+@pytest.mark.parametrize(
+    "renamed",
+    [
+        manifest_item(RENAMED, title="Paint the door"),
+        manifest_item(RENAMED, branch="paint-door"),
+    ],
+    ids=["same title", "same branch"],
+)
+def test_an_item_renamed_while_another_lands_is_not_finished(
+    renamed: dict[str, Any], observed_world: ObservedWorld
+):
+    """
+    It goes on under its new name, with its age.
+    """
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7), manifest_item("mow-lawn")),
+        day=PLANNED_DAY,
+    )
+    observed_world.notes.save_plans(
+        plan_of(renamed, landed_item_count=1), day=LATER_DAY
+    )
+
+    works = {work.work.item_identifier: work for work in observed_world.look().works}
+
+    assert {name: work.end and work.end.state for name, work in works.items()} == {
+        RENAMED: None,
+        "mow-lawn": SetAsideReason.FINISHED,
+    }
+    assert works[RENAMED].earlier_names == (
+        observed_world.reference_of(item_identifier="paint-door"),
+    )
+
+
+def test_a_renamed_plan_finishes_nothing_again(observed_world: ObservedWorld):
+    """
+    Its finished work keeps its day and its begun work its start, whichever save takes
+    the old plan away.
+    """
+    items = (
+        finishing(status=ItemStatus.IN_PROGRESS.value),
+        manifest_item("mow-lawn", status=ItemStatus.DONE.value),
+    )
+    observed_world.notes.save_plans(plan_of(*items), day=PLANNED_DAY)
+    observed_world.notes.save_plans(plan_of(*items, id="house"), day=LATER_DAY)
+    observed_world.notes.remove_plan(
+        plan_id=plan_of()["id"], day=LATER_DAY + timedelta(days=1)
+    )
+
+    works = {work.work: work for work in observed_world.look().works}
+
+    begun = works[
+        observed_world.reference_of(item_identifier="paint-door", plan_id="house")
+    ]
+    finished = works[
+        observed_world.reference_of(item_identifier="mow-lawn", plan_id="house")
+    ]
+    assert len(works) == 2
+    assert begun.started_on == PLANNED_DAY
+    assert finished.end.seen_at == PLANNED_DAY
+
+
+def test_an_item_taken_back_into_its_plan_is_not_finished(
+    observed_world: ObservedWorld,
+):
+    """
+    It is open again, and as old as it was.
+    """
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7)), day=PLANNED_DAY
+    )
+    observed_world.notes.save_plans(plan_of(landed_item_count=1), day=LATER_DAY)
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7), landed_item_count=1),
+        day=LATER_DAY + timedelta(days=1),
+    )
+
+    work = observed_world.observed(item_identifier="paint-door")
+
+    assert (work.end, work.started_on) == (None, PLANNED_DAY)
+
+
+def test_other_work_with_the_title_of_finished_work_is_its_own(
+    observed_world: ObservedWorld,
+):
+    """
+    A door painted once can be painted again.
+    """
+    observed_world.notes.save_plans(plan_of(finishing()), day=PLANNED_DAY)
+    observed_world.notes.save_plans(plan_of(landed_item_count=1), day=LATER_DAY)
+    observed_world.notes.save_plans(
+        plan_of(manifest_item(RENAMED, title="Paint the door"), landed_item_count=1),
+        day=LATER_DAY + timedelta(days=1),
+    )
+
+    assert {
+        work.work.item_identifier: work.end and work.end.state
+        for work in observed_world.look().works
+    } == {"paint-door": SetAsideReason.FINISHED, RENAMED: None}
+
+
+# %% a save that broke a plan
+
+
+def test_a_save_that_is_no_yaml_is_named_with_the_way_out(
+    observed_world: ObservedWorld,
+):
+    """
+    The error says which commit broke which file, and how to leave it out.
+    """
+    observed_world.notes.save_plans(plan_of(finishing()), day=PLANNED_DAY)
+    broken = observed_world.notes.save_manifest_text(
+        plan_id=plan_of()["id"], text="items: [\n a: b: c", day=LATER_DAY
+    )
+
+    with pytest.raises(yaml.YAMLError) as raised:
+        observed_world.look()
+
+    assert f"--skipped-plan-version {broken.object_hash}" in str(raised.value)
+
+
+@pytest.mark.parametrize("text", ["items: [\n a: b: c", "gone wrong", "items: 3"])
+def test_a_skipped_save_changes_nothing_and_is_named(
+    text: str, observed_world: ObservedWorld
+):
+    """
+    The plan is read from the save before and the save after it.
+    """
+    observed_world.notes.save_plans(plan_of(finishing()), day=PLANNED_DAY)
+    broken = observed_world.notes.save_manifest_text(
+        plan_id=plan_of()["id"], text=text, day=LATER_DAY
+    )
+    observed_world.notes.save_plans(
+        plan_of(finishing(status=ItemStatus.BLOCKED.value)),
+        day=LATER_DAY + timedelta(days=1),
+    )
+    observed_world.skipped_plan_commits = frozenset({broken})
+
+    observations = observed_world.look()
+
+    [work] = observations.works
+    problems = [source.name for source in observations.sources if source.problem]
+    assert (work.last_real_change, work.end) == (PLANNED_DAY, None)
+    assert len(problems) == 1
+    assert problems[0].endswith(broken.object_hash)
+
+
+def test_a_save_that_holds_no_plan_is_left_out_unasked(observed_world: ObservedWorld):
+    """
+    What reads as YAML but is no plan takes no item out of the plan.
+    """
+    observed_world.notes.save_plans(plan_of(finishing()), day=PLANNED_DAY)
+    broken = observed_world.notes.save_manifest_text(
+        plan_id=plan_of()["id"], text="gone wrong", day=LATER_DAY
+    )
+
+    observations = observed_world.look()
+
+    [work] = observations.works
+    assert work.work.item_identifier == "paint-door"
+    assert [
+        source.name.endswith(broken.object_hash)
+        for source in observations.sources
+        if source.problem
+    ] == [True]
+
+
+def test_a_plan_whose_repository_is_no_text_stops_nothing(
+    observed_world: ObservedWorld,
+):
+    """
+    What was finished under it is still known.
+    """
+    finished = finishing(pull_request_number=7, status=ItemStatus.DONE.value)
+    observed_world.notes.save_plans(
+        {**plan_of(finished, 3), "default_repository": 3}, day=PLANNED_DAY
+    )
+    observed_world.notes.save_plans(
+        {**plan_of(), "default_repository": 3}, day=LATER_DAY
+    )
+
+    end = observed_world.observed(item_identifier="paint-door").end
+
+    assert (end.state, end.seen_at) == (SetAsideReason.FINISHED, PLANNED_DAY)
+
+
 # %% the code
 
 
@@ -262,6 +459,96 @@ def test_a_branch_carried_upstream_is_done_there_for_certain(
         ObservationCertainty.CERTAIN,
     )
     assert end.proof_url == f"{UPSTREAM.url}/commit/{landed}"
+
+
+def carry_upstream(*, world: ObservedWorld, day: date) -> None:
+    """
+    Carry the last commit of the work's branch to the upstream's default branch.
+
+    :param world: A world whose fork has the branch.
+    :param day: The day it is carried on.
+    """
+    world.upstream.git.run(
+        "fetch",
+        "--quiet",
+        world.fork.git.working_directory.as_posix(),
+        "paint-door:carried",
+    )
+    world.upstream.carry(branch_name="carried", day=day)
+    world.upstream.git.run("branch", "--quiet", "-D", "carried")
+
+
+@pytest.mark.parametrize(
+    ("reverts", "certainty"),
+    [
+        (['Revert "Paint it red"'], ObservationCertainty.LIKELY),
+        (
+            ['Revert "Paint it red"', 'Revert "Revert "Paint it red""'],
+            ObservationCertainty.CERTAIN,
+        ),
+    ],
+    ids=["reverted", "revert reverted"],
+)
+def test_a_branch_reverted_upstream_is_asked_about(
+    reverts: list[str], certainty: ObservationCertainty, observed_world: ObservedWorld
+):
+    """
+    Work taken back is not done for certain, unless that was taken back too.
+    """
+    paint_on_branch(world=observed_world)
+    carry_upstream(world=observed_world, day=LATER_DAY)
+    for days, subject in enumerate(reverts, start=1):
+        observed_world.upstream.commit(
+            subject=subject, day=LATER_DAY + timedelta(days=days)
+        )
+
+    end = observed_world.observed(item_identifier="paint-door").end
+
+    assert state_and_certainty(end=end) == (SetAsideReason.DONE_ELSEWHERE, certainty)
+
+
+def test_a_reverted_merge_takes_back_what_it_brought(observed_world: ObservedWorld):
+    """
+    Git names the merge by its hash, not the commits it joined.
+    """
+    paint_on_branch(world=observed_world)
+    upstream = observed_world.upstream
+    upstream.start_branch(branch_name="incoming")
+    carry_upstream(world=observed_world, day=LATER_DAY)
+    upstream.return_to_default_branch()
+    upstream.merge(branch_name="incoming", day=LATER_DAY + timedelta(days=1))
+    merge = upstream.git.commit_at(reference="HEAD")
+    upstream.commit(
+        subject=f"Take it back\n\nThis reverts commit {merge}, reversing",
+        day=LATER_DAY + timedelta(days=2),
+    )
+
+    end = observed_world.observed(item_identifier="paint-door").end
+
+    assert state_and_certainty(end=end) == (
+        SetAsideReason.DONE_ELSEWHERE,
+        ObservationCertainty.LIKELY,
+    )
+
+
+def test_a_branch_of_which_a_part_landed_is_asked_about(
+    observed_world: ObservedWorld,
+):
+    """
+    One of its two commits upstream is no end for certain.
+    """
+    paint_on_branch(world=observed_world)
+    carry_upstream(world=observed_world, day=LATER_DAY)
+    observed_world.fork.git.run("switch", "--quiet", "paint-door")
+    observed_world.fork.commit(subject="Paint the frame", day=LATER_DAY)
+    observed_world.fork.return_to_default_branch()
+
+    end = observed_world.observed(item_identifier="paint-door").end
+
+    assert state_and_certainty(end=end) == (
+        SetAsideReason.DONE_ELSEWHERE,
+        ObservationCertainty.LIKELY,
+    )
 
 
 def test_a_branch_with_a_commit_upstream_lacks_is_not_done(
@@ -447,6 +734,45 @@ def test_a_pull_request_merged_in_a_fork_does_not_end_its_work(
     assert observed_world.observed(item_identifier="paint-door").end is None
 
 
+def test_a_pull_request_closed_in_a_fork_is_a_likely_end(
+    observed_world: ObservedWorld,
+):
+    """
+    Given up there, the work may be over.
+    """
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7)), day=PLANNED_DAY
+    )
+    observed_world.pull_requests.records[
+        PullRequestReference(repository=FORK, number=7)
+    ] = PullRequestRecord(state=RestPullRequestState.CLOSED)
+
+    end = observed_world.observed(item_identifier="paint-door").end
+
+    assert state_and_certainty(end=end) == (
+        SetAsideReason.SUPERSEDED,
+        ObservationCertainty.LIKELY,
+    )
+
+
+def test_a_fork_whose_pull_requests_cannot_be_read_is_named(
+    observed_world: ObservedWorld,
+):
+    """
+    So that nobody takes the missing signs for open work.
+    """
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7)), day=PLANNED_DAY
+    )
+    observed_world.pull_requests.read_failures[FORK] = GitHubUnreachableError(
+        method="GET", path="pulls/7", reason="gone"
+    )
+
+    sources = observed_world.look().source_by_name
+
+    assert sources[f"pull requests of {FORK}"].problem is not None
+
+
 # %% the last real change
 
 
@@ -578,20 +904,53 @@ def test_work_with_a_commit_of_its_own_is_started(observed_world: ObservedWorld)
     [
         ({}, False),
         ({"status": ItemStatus.IN_PROGRESS.value}, True),
+        ({"status": ItemStatus.IN_PROGRESS.value, "branch": None}, False),
+        ({"status": ItemStatus.BLOCKED.value}, False),
         ({"pull_request_number": 7}, True),
     ],
 )
-def test_work_without_a_commit_is_started_by_its_plan_or_its_pull_request(
+def test_work_without_a_commit_is_started_by_its_branch_or_its_pull_request(
     item: dict[str, Any], is_started: bool, observed_world: ObservedWorld
 ):
     """
-    No day is known then.
+    On the day its plan first said so; a status without a branch may be about someone
+    else's work, and a blocked item may only wait.
     """
     observed_world.notes.save_plans(plan_of(finishing(**item)), day=PLANNED_DAY)
 
     work = observed_world.observed(item_identifier="paint-door")
 
-    assert (work.is_started, work.started_on) == (is_started, None)
+    assert (work.is_started, work.started_on) == (
+        is_started,
+        PLANNED_DAY if is_started else None,
+    )
+
+
+def test_a_branch_in_the_repository_starts_the_work(observed_world: ObservedWorld):
+    """
+    Although nothing was committed to it and the plan says nothing.
+    """
+    observed_world.notes.save_plans(plan_of(finishing()), day=PLANNED_DAY)
+    observed_world.fork.start_branch(branch_name="paint-door")
+    observed_world.fork.return_to_default_branch()
+
+    assert observed_world.observed(item_identifier="paint-door").is_started
+
+
+def test_a_plan_recording_the_start_before_the_first_commit_dates_it(
+    observed_world: ObservedWorld,
+):
+    """
+    Work is never younger than its plan says it is.
+    """
+    paint_on_branch(world=observed_world)
+    observed_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=7)), day=PLANNED_DAY
+    )
+
+    assert observed_world.observed(item_identifier="paint-door").started_on == (
+        PLANNED_DAY
+    )
 
 
 # %% what the work waits for
@@ -756,6 +1115,32 @@ def test_a_sign_that_is_gone_is_forgotten_although_an_unrelated_source_fails(
 # %% the command
 
 
+def gather_state(
+    *options: str, world: ObservedWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Run the command.
+
+    :param options: Its further options.
+    :param world: What it looks at.
+    :param monkeypatch: Puts the world's pull requests in place of GitHub's.
+    """
+    monkeypatch.setattr(
+        GitHubPullRequestSource, "from_environment", lambda **_: world.pull_requests
+    )
+    recommender_app(
+        [
+            "gather-state",
+            *("--private-folder", world.private_folder.as_posix()),
+            *("--registry", str(world.notes.dated_repository.repository)),
+            *("--landing-repository", str(UPSTREAM)),
+            *("--remote-root", world.remote_root.as_posix()),
+            *options,
+        ],
+        result_action="return_value",
+    )
+
+
 def test_the_command_writes_what_the_look_sees(
     observed_world: ObservedWorld,
     monkeypatch: pytest.MonkeyPatch,
@@ -768,23 +1153,12 @@ def test_the_command_writes_what_the_look_sees(
     observed_world.notes.save_plans(
         plan_of(finishing(status=ItemStatus.DEFERRED.value)), day=PLANNED_DAY
     )
-    monkeypatch.setattr(
-        GitHubPullRequestSource,
-        "from_environment",
-        lambda **_: observed_world.pull_requests,
-    )
     missing = Repository(owner="team", name="gone")
 
-    recommender_app(
-        [
-            "gather-state",
-            *("--private-folder", observed_world.private_folder.as_posix()),
-            *("--registry", str(observed_world.notes.dated_repository.repository)),
-            *("--landing-repository", str(UPSTREAM)),
-            *("--landing-repository", str(missing)),
-            *("--remote-root", observed_world.remote_root.as_posix()),
-        ],
-        result_action="return_value",
+    gather_state(
+        *("--landing-repository", str(missing)),
+        world=observed_world,
+        monkeypatch=monkeypatch,
     )
 
     written = Observations.read_from(folder=observed_world.private_folder)
@@ -794,3 +1168,42 @@ def test_the_command_writes_what_the_look_sees(
     assert work.certain_end.state is SetAsideReason.DEFERRED
     assert written.source_by_name[missing.full_name].problem is not None
     assert f"{missing} could not be read" in capsys.readouterr().err
+
+
+def test_the_command_rebuilds_a_broken_observations_file_only_when_asked(
+    observed_world: ObservedWorld, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Until then the error names the file.
+    """
+    observed_world.notes.save_plans(plan_of(finishing()), day=PLANNED_DAY)
+    broken = TextFile(path=observed_world.private_folder / Observations.file_name)
+    broken.write(text='{"works": [')
+
+    with pytest.raises(ValidationError, match=Observations.file_name):
+        gather_state(world=observed_world, monkeypatch=monkeypatch)
+    gather_state("--rebuild", world=observed_world, monkeypatch=monkeypatch)
+
+    rebuilt = Observations.read_from(folder=observed_world.private_folder)
+    assert [work.work.item_identifier for work in rebuilt.works] == ["paint-door"]
+
+
+def test_the_command_leaves_out_the_saves_it_is_given(
+    observed_world: ObservedWorld, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    By the full hash the error names.
+    """
+    observed_world.notes.save_plans(plan_of(finishing()), day=PLANNED_DAY)
+    broken = observed_world.notes.save_manifest_text(
+        plan_id=plan_of()["id"], text="items: [", day=LATER_DAY
+    )
+
+    gather_state(
+        *("--skipped-plan-version", broken.object_hash),
+        world=observed_world,
+        monkeypatch=monkeypatch,
+    )
+
+    written = Observations.read_from(folder=observed_world.private_folder)
+    assert [work.work.item_identifier for work in written.works] == ["paint-door"]
