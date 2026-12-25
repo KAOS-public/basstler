@@ -15,6 +15,7 @@ from basstler.exit_codes import CommandFailure
 from basstler.locations import PluginLocation
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 from basstler.plan.model import (
+    HandoverRecord,
     ManifestKey,
     PlanDocument,
 )
@@ -332,6 +333,121 @@ class PlanNotWrittenError(BootstrapError):
             "Read the plan off the notes branch before editing it again - another write "
             "may have landed in between."
         )
+
+
+# %% refused moves
+
+
+@dataclass(kw_only=True)
+class PlanLeftWithoutItemsError(BootstrapError):
+    """
+    Raised when moving an item would leave its plan without items, which removes the
+    plan.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.PLAN_LEFT_WITHOUT_ITEMS
+
+    plan_identifier: str
+    """
+    The plan the item would leave.
+    """
+
+    item_identifier: str
+    """
+    The item that was to be moved.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.item_identifier!r} is the last unfinished item of plan "
+            f"{self.plan_identifier!r}, so moving it would remove that plan and its "
+            "roadmap; nothing was changed"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Record another item in that plan first. To give the plan up, copy what "
+            "you keep of its roadmap, move the item, then save the plan with "
+            f"'{ManifestKey.ITEMS.key}: []'."
+        )
+
+
+@dataclass(kw_only=True)
+class MovedItemLandedError(BootstrapError):
+    """
+    Raised when the item to move is finished, so a save drops it instead of moving it.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.MOVED_ITEM_LANDED
+
+    plan_identifier: str
+    """
+    The plan holding the item.
+    """
+
+    item_identifier: str
+    """
+    The finished item.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} of plan {self.plan_identifier!r} is done or "
+            "its pull request merged, so there is nothing left to move; nothing was "
+            "changed"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Leave it where it is: the next save or session start drops it from its "
+            "plan, with every reference to it."
+        )
+
+
+@dataclass(kw_only=True)
+class PlanHandedOverError(BootstrapError):
+    """
+    Raised when an item would leave or join a plan that was handed over, whose receiver
+    works on it in notes of their own.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.PLAN_HANDED_OVER
+
+    plan_identifier: str
+    """
+    The handed-over plan.
+    """
+
+    record: HandoverRecord
+    """
+    To whom it was handed over.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"plan {self.plan_identifier!r} was handed over to "
+            f"{self.record.receiver_login}, whose copy of it a move does not change; "
+            "nothing was changed"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            f"Ask {self.record.receiver_login} to change it, or, once they gave the "
+            f"plan back, remove {ManifestKey.HANDED_OVER.key} from its plan.yaml, save "
+            "it and run the command again."
+        )
+
+
+# %% the notes branch and its documents
 
 
 @dataclass(kw_only=True)

@@ -9,9 +9,9 @@ import os
 import sys
 from pathlib import Path
 
+from basstler.exit_codes import CommandFailure
 from basstler.locations import ClaudeCodeVariable
 from basstler.plan.item_bootstrap.commands import BootstrapCommand
-from basstler.plan.item_bootstrap.exceptions import BootstrapError
 from basstler.standard_streams import StandardStreamHandler
 
 # %% command line
@@ -41,7 +41,7 @@ def main() -> int:
     )
     try:
         report = command.run(arguments=arguments, project_root=project_root)
-    except BootstrapError as error:
+    except CommandFailure as error:
         logger.error(f"{error.exit_code.name_for_a_caller}: {error}")
         return int(error.exit_code)
 

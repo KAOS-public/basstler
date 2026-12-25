@@ -5,6 +5,7 @@ The item-bootstrap commands, one per operation.
 from __future__ import annotations
 
 import argparse
+import os
 from abc import abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,10 +13,14 @@ from typing import Any
 
 from basstler.class_property import classproperty
 from basstler.command_line import Command
+from basstler.git.commands import GitCommandRunner
+from basstler.github.pull_request_source import GitHubPullRequestSource
+from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.plan.dependencies import DependencyReference
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.item_bootstrap.blockers import BranchReport, OwnedBlocker
 from basstler.plan.item_bootstrap.check import ItemCheckRequest, StalenessReport
+from basstler.plan.item_bootstrap.move import ItemMove
 from basstler.plan.item_bootstrap.opening import WorkOpener, WorkOpenRequest
 from basstler.plan.item_bootstrap.record import ItemRecordRequest
 from basstler.plan.item_bootstrap.report import BootstrapReport, OperationReport
@@ -291,6 +296,50 @@ class UpdateCommand(BootstrapCommand):
             ),
             sources_to_add=arguments.sources,
         ).update(project_root=project_root)
+
+
+@dataclass(frozen=True, kw_only=True)
+class MoveCommand(BootstrapCommand):
+    """
+    Moves an item into another plan, with every reference to it.
+    """
+
+    @classproperty
+    def description(cls) -> str:
+        return "Move an item into another plan, with every reference to it"
+
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the item, the plan it leaves, and the plan
+        and track it joins.
+        """
+        parser.add_argument("--plan", required=True)
+        parser.add_argument("--item", required=True)
+        parser.add_argument("--to-plan", required=True)
+        parser.add_argument(
+            "--track", required=True, help="A track of the plan the item joins"
+        )
+
+    def run(
+        self, *, arguments: argparse.Namespace, project_root: Path
+    ) -> BootstrapReport:
+        access = NotesRepositoryAccess.from_clone(
+            project_root=project_root, environment=os.environ
+        )
+        return ItemMove(
+            plan_identifier=arguments.plan,
+            item_identifier=arguments.item,
+            destination_plan_identifier=arguments.to_plan,
+            track=arguments.track,
+            origin_url=GitCommandRunner(
+                working_directory=project_root
+            ).configured_remote_url(remote="origin")
+            or "",
+            notes_repository=None if access is None else access.notes_repository,
+            pull_request_source=GitHubPullRequestSource.from_environment(
+                reads_check_states=False
+            ),
+        ).push(project_root=project_root)
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -451,8 +451,9 @@ class RemovedItemStillNamed(ValidationProblem):
         item.
         """
         return (
-            "point each of them at the item's new <plan-id>/<item-id>, or drop it "
-            "there, and save them before removing it; mark a finished item done instead"
+            "move it into another plan with basstler.plan.item_bootstrap's move, or "
+            "drop it from each of them and save them before removing it; mark a "
+            "finished item done instead"
         )
 
 

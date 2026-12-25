@@ -196,6 +196,21 @@ class PlanItemBootstrapExitCode(ExitCode):
     which no edit reaches into.
     """
 
+    PLAN_LEFT_WITHOUT_ITEMS = 15
+    """
+    Moving the item would leave its plan without items, which removes the plan.
+    """
+
+    MOVED_ITEM_LANDED = 16
+    """
+    The item to move is finished, so there is nothing left to move.
+    """
+
+    PLAN_HANDED_OVER = 17
+    """
+    The item would leave or join a plan somebody else was given to work on.
+    """
+
 
 class ReportKey(StrEnum):
     """

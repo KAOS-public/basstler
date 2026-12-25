@@ -192,10 +192,20 @@ Four rules, each rejected outright rather than passed over:
   manifest carrying one is refused when the tooling was given no directory
   (`--plans-dir`, see [`SKILL.md`](./SKILL.md)).
 
-A save also refuses removing an item that another plan's item still names. To
-move items into another plan, save them there first, then every plan that names
-them with their new `<plan-id>/<item-id>`, and only then the plan they leave. A
-finished item is marked done instead of removed.
+A save also refuses removing an item that another plan's item still names. A
+finished item is marked done instead of removed. To move an item into another
+plan, never edit the plans by hand: one command moves it and every `depends_on`
+naming it, another builds the plan site:
+
+```bash
+"${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap move --plan <plan-id> \
+  --item <item-id> --to-plan <plan-id> --track <track-id of the plan it joins>
+"${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan_site.build_start
+```
+
+Moving a plan's last unfinished item is refused, as it would remove the plan. Ask
+first and comment on both tracking issues: it is a structural change. It leaves to you
+the roadmap rules it needs, `<plan-id>/*` entries and other repositories' notes.
 
 The cycle check runs over the resulting union graph, so a loop that closes
 through another plan is caught even though neither manifest can see it alone.
