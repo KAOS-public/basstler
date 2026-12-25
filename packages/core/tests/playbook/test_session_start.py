@@ -903,6 +903,9 @@ class LocalInstructionsCommand:
             env={
                 **os.environ,
                 ClaudeCodeVariable.PROJECT_DIRECTORY: self.project_root.as_posix(),
+                PythonVariable.IMPORT_PATH: Path(
+                    basstler_testing.__file__
+                ).parent.parent.as_posix(),
             },
         )
         assert result.returncode == 0, result.stderr
