@@ -21,10 +21,14 @@ from basstler.shell_configuration import (
 )
 from basstler.text_file import TextFile
 from basstler_testing.constants.environment import (
+    ConfigurationVariable,
+    LingeringRemoteStubVariable,
     SearchPathVariable,
     SilentRemoteStubVariable,
 )
 from basstler_testing.constants.paths import PersonalNotesPath
+from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.empty_web_server import empty_web_server
 from basstler_testing.executable_stubs import ExecutableStubDirectory
 from basstler_testing.hooks.session_start_summary import (
     SummaryLine,
@@ -34,6 +38,7 @@ from basstler_testing.hooks.session_start_summary import (
 )
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.silent_server import (
+    SilentServer,
     silent_server,
     silent_server_counting_connections,
 )
@@ -87,6 +92,33 @@ def configure_notes_remote(repository: ScratchRepository, *, address: str) -> No
     :param address: The remote they are fetched from.
     """
     repository.run_git("config", PersonalNotesSetting.REMOTE.git_config_key, address)
+
+
+def ask_silent_origin_first(
+    repository: ScratchRepository,
+    *,
+    server: SilentServer,
+    notes_repository: str | None = None,
+) -> None:
+    """
+    Make ``origin`` a silent web server, and let nothing but its pointer name where the
+    notes are.
+
+    :param repository: The clone a session starts in.
+    :param server: The silent server.
+    :param notes_repository: The repository an earlier session start read the pointer to
+        name.
+    """
+    repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
+    repository.add_remote(name="origin", url=f"http://127.0.0.1:{server.port}/notes")
+    if notes_repository is not None:
+        record = Path(
+            repository.configuration_value(
+                variable_name=ConfigurationVariable.NOTES_REPOSITORY_RECORD
+            )
+        )
+        record.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=record).write(text=f"{notes_repository}\n")
 
 
 # %% a remote that never answers
@@ -257,11 +289,147 @@ def test_a_session_start_does_not_ask_again_where_no_connection_came_about(
     )
     most_seconds_waited = int(monotonic() - started) + 1
 
-    assert calls.read() == "asked\n"
+    assert calls.read() == f"{SECONDS_WAITED}\n"
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) in [
         summary_message(SummaryMessage.NOTES_NO_ANSWER, str(seconds))
         for seconds in range(most_seconds_waited + 1)
     ]
+
+
+def test_a_session_start_waits_for_each_of_two_silent_remotes_once(
+    published_notes: ScratchRepository,
+):
+    """
+    For origin, which is asked for the pointer and as the branch's upstream, and for the
+    notes repository an earlier session start recorded.
+    """
+    with silent_server_counting_connections() as server:
+        ask_silent_origin_first(
+            published_notes,
+            server=server,
+            notes_repository=f"http://127.0.0.1:{server.port}/other",
+        )
+        published_notes.run_git("update-ref", "refs/remotes/origin/feature", "HEAD")
+        published_notes.run_git(
+            "branch", "--quiet", "--set-upstream-to", "origin/feature"
+        )
+
+        result = published_notes.run_hook_script(
+            script_name=PluginLocation.SESSION_START_SCRIPT.name
+        )
+        connections = server.count_new_connections()
+
+    assert result.returncode == 0, result.stderr
+    assert connections == 2
+    assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
+        SummaryMessage.NOTES_NO_ANSWER, SECONDS_WAITED
+    )
+    assert summary_value(
+        result.stdout, SummaryLine.NOTES_REPOSITORY
+    ) == summary_message(
+        SummaryMessage.NOTES_REPOSITORY_POINTER_NOT_CHECKED, SECONDS_WAITED
+    )
+
+
+def test_one_silent_repository_under_two_names_is_waited_for_once(
+    published_notes: ScratchRepository,
+):
+    """
+    By its address in a setting, and by the name of the remote the branch tracks.
+    """
+    with silent_server_counting_connections() as server:
+        address = f"http://127.0.0.1:{server.port}/notes"
+        published_notes.track_notes_on_fork()
+        published_notes.run_git("remote", "set-url", "fork", address)
+        configure_notes_remote(published_notes, address=address)
+
+        result = published_notes.run_hook_script(
+            script_name=PluginLocation.SESSION_START_SCRIPT.name
+        )
+        connections = server.count_new_connections()
+
+    assert result.returncode == 0, result.stderr
+    assert connections == 1
+
+
+def test_a_session_start_says_origin_was_silent_where_a_fork_served_the_notes(
+    published_notes: ScratchRepository,
+):
+    """
+    Origin's notes could be newer, and its pointer was not read.
+    """
+    published_notes.track_notes_on_fork()
+    with silent_server_counting_connections() as server:
+        ask_silent_origin_first(published_notes, server=server)
+
+        result = published_notes.run_hook_script(
+            script_name=PluginLocation.SESSION_START_SCRIPT.name
+        )
+
+    assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES).endswith(
+        "on 'fork'"
+    )
+    assert summary_value(
+        result.stdout, SummaryLine.NOTES_REPOSITORY
+    ) == summary_message(
+        SummaryMessage.NOTES_REPOSITORY_POINTER_NOT_CHECKED, SECONDS_WAITED
+    )
+
+
+def test_a_notes_repository_that_is_not_found_is_not_called_silent(
+    published_notes: ScratchRepository,
+):
+    """
+    Where origin was the silent one.
+    """
+    with (
+        silent_server_counting_connections() as server,
+        empty_web_server() as notes_repository,
+    ):
+        ask_silent_origin_first(
+            published_notes, server=server, notes_repository=notes_repository
+        )
+
+        result = published_notes.run_hook_script(
+            script_name=PluginLocation.SESSION_START_SCRIPT.name
+        )
+
+    assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
+        SummaryMessage.NOTES_NOT_REACHED
+    )
+    assert summary_value(
+        result.stdout, SummaryLine.NOTES_REPOSITORY
+    ) == summary_message(
+        SummaryMessage.NOTES_REPOSITORY_POINTER_NOT_CHECKED, SECONDS_WAITED
+    )
+
+
+def test_a_silent_fork_is_named_silent_where_origin_has_no_notes(
+    published_notes: ScratchRepository,
+):
+    """
+    The notes may be on the fork.
+    """
+    published_notes.publish_origin_notes_branch(files={"README.md": "none\n"})
+    published_notes.run_git(
+        *("push", "--quiet", "origin", "--delete", ScratchBranch.PERSONAL_NOTES)
+    )
+    published_notes.run_git(
+        "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
+    )
+    published_notes.track_notes_on_fork()
+    with silent_server() as port:
+        published_notes.run_git(
+            "remote", "set-url", "fork", f"http://127.0.0.1:{port}/notes"
+        )
+
+        result = published_notes.run_hook_script(
+            script_name=PluginLocation.SESSION_START_SCRIPT.name
+        )
+
+    assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
+        SummaryMessage.NOTES_NO_ANSWER, SECONDS_WAITED
+    )
 
 
 def test_a_session_start_names_the_notes_it_could_not_check_as_earlier_ones(
@@ -291,6 +459,60 @@ def test_a_session_start_names_the_notes_it_could_not_check_as_earlier_ones(
         SummaryMessage.NOTES_NO_ANSWER_EARLIER_NOTES, SECONDS_WAITED
     )
     assert local_instructions.read() == instructions_before
+
+
+# %% scripts a person runs
+
+
+def test_only_a_session_start_limits_the_wait(
+    published_notes: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    Any other script, which only sources the configuration, sets git no limit.
+    """
+    configure_notes_remote(published_notes, address="silent::https://host.invalid/n")
+    stub_bin.install(executable_name="git-remote-silent")
+    calls = TextFile(path=tmp_path / "calls")
+
+    published_notes.configuration_output(
+        command=f"{{ {ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} || true; }}",
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            SilentRemoteStubVariable.CALL_LOG: calls.path.as_posix(),
+            SilentRemoteStubVariable.REASON: "Operation too slow",
+        },
+    )
+
+    assert calls.read() == "without a limit\n"
+
+
+# %% a process the remote's program leaves behind
+
+
+def test_a_process_left_behind_is_not_waited_for(
+    published_notes: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    Though it keeps git's error output open, as one ``ssh`` started can.
+    """
+    configure_notes_remote(published_notes, address="lingering::host.invalid")
+    stub_bin.install(executable_name="git-remote-lingering")
+    process_ended = tmp_path / "ended"
+
+    outcome = published_notes.configuration_output(
+        command=LIMITED_FETCH_OUTCOME,
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            LingeringRemoteStubVariable.PROCESS_ENDED: process_ended.as_posix(),
+        },
+    )
+
+    assert outcome == "missed\n"
+    assert not process_ended.exists()
 
 
 # %% a remote that is slow
