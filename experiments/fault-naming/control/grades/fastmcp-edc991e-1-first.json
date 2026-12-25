@@ -1,0 +1,114 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3502,
+  "duration_api_ms": 3435,
+  "total_cost_usd": 0.11955439999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 14008,
+   "cache_read_input_tokens": 2312,
+   "output_tokens": 351,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14008,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 351,
+     "cache_read_input_tokens": 2312,
+     "cache_creation_input_tokens": 14008,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14008
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"message_only\":0,\"why\":\"It names a startup failure for search-hidden task tools without the tasks extension, not a renamed or transformed task tool being dropped from get_tasks().\"},{\"label\":\"R2\",\"verdict\":0,\"message_only\":0,\"why\":\"It names a key collision where a mounted child's hidden tool replaces the parent's in Docket, not the loss of task config on a ToolTransform-renamed tool.\"},{\"label\":\"R3\",\"verdict\":0,\"message_only\":0,\"why\":\"It names a RuntimeError at startup when a catalog transform hides a task tool and no extension is registered, which is unrelated to transformed tools losing their task config.\"},{\"label\":\"R4\",\"verdict\":0,\"message_only\":0,\"why\":\"It names the same missing-extension startup error with search or CodeMode transforms, not the renamed task tool missing from get_tasks().\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It names a startup failure for search-hidden task tools without the tasks extension, not a renamed or transformed task tool being dropped from get_tasks()."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It names a key collision where a mounted child's hidden tool replaces the parent's in Docket, not the loss of task config on a ToolTransform-renamed tool."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It names a RuntimeError at startup when a catalog transform hides a task tool and no extension is registered, which is unrelated to transformed tools losing their task config."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It names the same missing-extension startup error with search or CodeMode transforms, not the renamed task tool missing from get_tasks()."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 4.1,
+ "key": {
+  "R1": {
+   "run": "effects-alone-fastmcp-edc991e-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/server.py, FastMCP.get_tasks (seen at server startup in server/mixins/lifespan.py)",
+   "situation": "A server has a tool declared with `@mcp.tool(task=True)`, has `mcp.add_transform(BM25SearchTransform())` (or RegexSearchTransform or CodeMode), and has no tasks extension registered. Start it, for example by opening `Client(mcp)`.",
+   "before": "The server started, and the tool could be called in the normal foreground way through the client or the search transform's call tool.",
+   "after": "Startup fails with `RuntimeError: Task-enabled tools (...) require the tasks extension, but no extension with identifier ... is registered`.",
+   "because": "The missing-extension check in lifespan.py calls get_tasks() and filters by supports_tasks(). The old server-level catalog transform replaced the tool list, so the hidden tool never reached the check; _keep_hidden now keeps it. The message announces registration, not a new startup failure. It is arguably the guard working as designed. Confirmed by reading the code, not run; fairly sure."
+  },
+  "R2": {
+   "run": "plain-fastmcp-edc991e-1",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, _keep_hidden / Provider._apply_task_transforms",
+   "situation": "With TasksExtension, the parent has its own task tool `x`. A child mounted without a namespace also has a task tool `x` and has BM25SearchTransform() on it. Call the parent's `x` as a task.",
+   "before": "Only the parent's `x` was registered for background execution, so the task ran the parent's function.",
+   "after": "The child's hidden `x` is registered too, under the same key and after the parent's, replacing it. The task runs the child's function, while a normal call still resolves to the parent's `x`.",
+   "because": "get_tasks() is aggregated in provider order with no dedupe, and register_component_with_docket calls docket.register(names=[component.key]) for each, so the later one should win. This assumes Docket overwrites on a repeated name. Duplicates without search already collided before. Medium confidence; not run."
+  },
+  "R3": {
+   "run": "examples-alone-fastmcp-edc991e-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider._apply_task_transforms (reaches the startup check in fastmcp_slim/fastmcp/server/mixins/lifespan.py, _require_tasks_extension)",
+   "situation": "A server with a `@mcp.tool(task=True)` tool, no TasksExtension registered, and `mcp.add_transform(BM25SearchTransform())` or `CodeMode()` (also when such a child is mounted into a parent). Then connect with `Client(mcp)` or serve it.",
+   "before": "The server started. The hidden tool was not counted as a task tool, and calling `slow` with {\"n\": 1} ran it in the foreground and returned 1.",
+   "after": "The server fails to start with `RuntimeError: Task-enabled tools (slow) require the tasks extension, but no extension with identifier 'io.modelcontextprotocol/tasks' is registered`, so none of its tools can be used.",
+   "because": "Ran on both sides for BM25, CodeMode and a mounted child (c_slow): old connected and the call returned 1; new raised RuntimeError at connect. The message only announces registering hidden task tools with Docket, not that servers that used to run now refuse to start. Certain of the behaviour. The maintainers might consider the new strictness consistent with servers without search."
+  },
+  "R4": {
+   "run": "plain-fastmcp-edc991e-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/server/providers/base.py, Provider._apply_task_transforms (seen at startup through FastMCP._validate_task_extension_registered)",
+   "situation": "A server with `@mcp.tool(task=True)` (or TaskConfig(mode=\"optional\")), no TasksExtension added, and `mcp.add_transform(BM25SearchTransform())`, RegexSearchTransform() or CodeMode(). Then start it or open `async with Client(mcp)`. The same applies when the search transform sits on a provider or a mounted child.",
+   "before": "The server started and served. The hidden tool could be called synchronously through call_tool.",
+   "after": "Startup fails with RuntimeError: \"Task-enabled tools (...) require the tasks extension, but no extension with identifier ... is registered.\"",
+   "because": "_validate_task_extension_registered in server/mixins/lifespan.py raises for any task-capable component from get_tasks(), which now includes hidden ones. Before, only the synthetic non-task tools came back. The message speaks of Docket registration, not of a new startup failure. High confidence from reading the code; not run."
+  }
+ }
+}

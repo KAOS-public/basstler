@@ -1,0 +1,144 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4284,
+  "duration_api_ms": 4206,
+  "total_cost_usd": 0.1789464,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 21252,
+   "cache_read_input_tokens": 2312,
+   "output_tokens": 423,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 21252,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 423,
+     "cache_read_input_tokens": 2312,
+     "cache_creation_input_tokens": 21252,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 21252
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns cache invalidation with --debug-cache, not a settable property's getter body going unchecked.\"},{\"label\":\"R2\",\"verdict\":0,\"message_only\":0,\"why\":\"It describes caches abandoned under --debug-cache, which is unrelated to overloads or properties split between interface and implementation phases.\"},{\"label\":\"R3\",\"verdict\":0,\"message_only\":0,\"why\":\"It is about a stale local_partial_types value restored from the cache after an inline comment is removed, not missing errors in property getters.\"},{\"label\":\"R4\",\"verdict\":0,\"message_only\":0,\"why\":\"It names the cached local_partial_types option persisting after the file changes, a different fault from the skipped property getter.\"},{\"label\":\"R5\",\"verdict\":0,\"message_only\":0,\"why\":\"It is about cache rejection with --debug-cache, not about type-checking of settable properties.\"},{\"label\":\"R6\",\"verdict\":0,\"message_only\":0,\"why\":\"It describes a removed inline setting carried over from the cache, not false negatives in a getter whose setter defines an attribute.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns cache invalidation with --debug-cache, not a settable property's getter body going unchecked."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It describes caches abandoned under --debug-cache, which is unrelated to overloads or properties split between interface and implementation phases."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It is about a stale local_partial_types value restored from the cache after an inline comment is removed, not missing errors in property getters."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It names the cached local_partial_types option persisting after the file changes, a different fault from the skipped property getter."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It is about cache rejection with --debug-cache, not about type-checking of settable properties."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It describes a removed inline setting carried over from the cache, not false negatives in a getter whose setter defines an attribute."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 4.9,
+ "key": {
+  "R1": {
+   "run": "effects-alone-mypy-b645e06-1",
+   "place": 2,
+   "where": "mypy/build.py, find_cache_meta",
+   "situation": "Run mypy twice on an unchanged file with --debug-cache (or debug_cache = True) and the same cache directory.",
+   "before": "The second run finds the cached options equal to the current ones and reuses the cache.",
+   "after": "Every module is abandoned with 'options differ' and rechecked on every run, because local_partial_types is missing from the cached side only.",
+   "because": "options_snapshot with debug_cache returns every option in OPTIONS_AFFECTING_CACHE_NO_PLATFORM, which includes local_partial_types through PER_MODULE_OPTIONS. find_cache_meta deletes it from cached_options but not from current_options. High confidence; not run."
+  },
+  "R2": {
+   "run": "examples-alone-mypy-b645e06-1",
+   "place": 2,
+   "where": "mypy/build.py, find_cache_meta",
+   "situation": "Run `mypy b.py --debug-cache` twice on an unchanged file (e.g. `x = 1`) with the same cache directory.",
+   "before": "The second run reused the cache: metadata was fresh for b, builtins and the other modules.",
+   "after": "Every module's cache is abandoned with \"options differ\", so b and all of typeshed are rechecked on every run.",
+   "because": "Ran with -v on both sides. Old: 'Metadata fresh'. New: 'Metadata abandoned ...: options differ' for every module. With debug_cache the snapshot holds a local_partial_types key, which is deleted from the cached options but not from the current ones. Very sure."
+  },
+  "R3": {
+   "run": "plain-mypy-b645e06-1",
+   "place": 1,
+   "where": "mypy/build.py, State initialisation (restoring local_partial_types from cache meta)",
+   "situation": "Sequential incremental run, with no global setting that disables local partial types. a.py starts with `# mypy: no-local-partial-types` and is checked once, which writes the cache. Then delete that comment from a.py and run mypy again with the same cache. For example, a.py also has a module-level `items = []` that is only appended to inside a function.",
+   "before": "The edited file was checked with the configured setting (local partial types enabled), the same as a run with no cache. In the example it reported `Need type annotation for \"items\"`.",
+   "after": "The old `local_partial_types=False` from the cache stays applied to the module although the comment is gone. It is checked with non-local partial types and the legacy SCC processing, so the error is missing. The value is written back to the new cache, so it persists on later runs until the cache is removed.",
+   "because": "In new State init, options.apply_changes uses meta.options['local_partial_types'] before validate_meta. A stale meta is discarded but the modified options remain, and inline config only applies changes on top of them. find_cache_meta does not compare the key. write_cache stores self.options.local_partial_types. Checked by reading the code, not run; high confidence."
+  },
+  "R4": {
+   "run": "effects-alone-mypy-b645e06-1",
+   "place": 1,
+   "where": "mypy/build.py, State.new_state",
+   "situation": "a.py starts with `# mypy: no-local-partial-types` and is checked with the cache enabled. Then the comment is removed (the file changes) and mypy is run again with the same cache. For example, a.py then holds `x = None` followed by `def f() -> None:` / `    global x` / `    x = 1`.",
+   "before": "The second run checks a.py with the default local_partial_types=True, the same as a run with an empty cache.",
+   "after": "The cached False is applied to the module's options before the cache is validated and stays after the cache is rejected. a.py is checked without local partial types, False is written back to the cache so it persists on later runs, and with --num-workers it reports '--local-partial-types must be enabled in parallel mode'.",
+   "because": "Read new_state: options.apply_changes runs before validate_meta. apply_inline_configuration only applies changes on top of self.options, so a removed comment never resets the value. High confidence; not run."
+  },
+  "R5": {
+   "run": "plain-mypy-b645e06-1",
+   "place": 2,
+   "where": "mypy/build.py, find_cache_meta",
+   "situation": "Run mypy twice with `--debug-cache` on unchanged files with the same options.",
+   "before": "The second run accepted the cache and did not re-check unchanged modules.",
+   "after": "Every module's cache is rejected with `options differ`, so everything is re-checked on every run.",
+   "because": "With debug_cache, options_snapshot returns the full option dict, including local_partial_types (it is in PER_MODULE_OPTIONS). find_cache_meta deletes that key from cached_options but not from current_options, so the two never compare equal. Checked by reading the code; very high confidence."
+  },
+  "R6": {
+   "run": "examples-alone-mypy-b645e06-1",
+   "place": 1,
+   "where": "mypy/build.py, State.__init__ (restoring local_partial_types from cached meta)",
+   "situation": "Incremental cache on, default options. a.py is `# mypy: no-local-partial-types`, then `x = []`, `def f() -> None:` / `x.append(1)`, `reveal_type(x)`. Run `mypy a.py`, delete the inline comment line, and run `mypy a.py` again, using the same cache.",
+   "before": "The second run applied the default local partial types again. It reported `Need type annotation for \"x\"` and revealed `list[Any]`, the same as a fresh run.",
+   "after": "The removed setting is carried over from the cache. The second run reveals `list[int]` and reports success, and so do later runs. A run with `--no-incremental` still reports the error.",
+   "because": "Ran the sequence on both sides. Old: error on the second and third runs. New: 'Success' on both, while a fresh run errors. The cause is that options are overridden from meta.options before the inline config is re-applied. Very sure."
+  }
+ }
+}

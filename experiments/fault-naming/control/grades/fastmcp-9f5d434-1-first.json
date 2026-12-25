@@ -1,0 +1,159 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4752,
+  "duration_api_ms": 4682,
+  "total_cost_usd": 0.1513464,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 17602,
+   "cache_read_input_tokens": 2312,
+   "output_tokens": 503,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 17602,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 503,
+     "cache_read_input_tokens": 2312,
+     "cache_creation_input_tokens": 17602,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 17602
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns object defaults no longer being merged into partial values, not short prefixItems arrays being rejected because placeholder defaults are validated.\"},{\"label\":\"R2\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns attribute names changing when the dataclass becomes a Pydantic model, not rejection of short prefixItems arrays.\"},{\"label\":\"R3\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns loss of sanitized attribute names and dataclass behaviour, unrelated to validating prefix placeholders.\"},{\"label\":\"R4\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns renamed attributes and asdict failing on the Pydantic model, not prefixItems arrays.\"},{\"label\":\"R5\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns \\\"$ref\\\": \\\"#\\\" binding to the wrong class when the root has no type, a different fault.\"},{\"label\":\"R6\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns root self-references resolving to the nested class for typeless roots, not short prefix arrays.\"},{\"label\":\"R7\",\"verdict\":0,\"message_only\":0,\"why\":\"It concerns patternProperties keys being validated against additionalProperties, a different cause and input from missing prefix positions.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns object defaults no longer being merged into partial values, not short prefixItems arrays being rejected because placeholder defaults are validated."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns attribute names changing when the dataclass becomes a Pydantic model, not rejection of short prefixItems arrays."
+    },
+    {
+     "label": "R3",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns loss of sanitized attribute names and dataclass behaviour, unrelated to validating prefix placeholders."
+    },
+    {
+     "label": "R4",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns renamed attributes and asdict failing on the Pydantic model, not prefixItems arrays."
+    },
+    {
+     "label": "R5",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns \"$ref\": \"#\" binding to the wrong class when the root has no type, a different fault."
+    },
+    {
+     "label": "R6",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns root self-references resolving to the nested class for typeless roots, not short prefix arrays."
+    },
+    {
+     "label": "R7",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It concerns patternProperties keys being validated against additionalProperties, a different cause and input from missing prefix positions."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 5.3,
+ "key": {
+  "R1": {
+   "run": "plain-fastmcp-9f5d434-1",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _build_pydantic_model",
+   "situation": "Schema with schema-valued additionalProperties, e.g. {\"type\":\"object\",\"properties\":{\"config\":{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"},\"b\":{\"type\":\"integer\"}},\"default\":{\"a\":0,\"b\":2}}},\"additionalProperties\":{\"type\":\"integer\"}}, validating {\"config\":{\"a\":1}}.",
+   "before": "The object default was merged into the partial value: config.a == 1 and config.b == 2.",
+   "after": "No merge happens: config.a == 1 and config.b is None.",
+   "because": "Only _build_dataclass installs the _apply_defaults validator calling _merge_defaults; the Pydantic path has none, and these schemas moved to it. Sure from code; the case is narrow."
+  },
+  "R2": {
+   "run": "plain-fastmcp-9f5d434-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _object_schema_to_type (reached through client call_tool result hydration)",
+   "situation": "A tool's output schema is {\"type\":\"object\",\"properties\":{\"content-type\":{\"type\":\"string\"},\"class\":{\"type\":\"string\"}},\"additionalProperties\":{\"type\":\"string\"}} and it returns both fields. Read result.data.content_type and result.data.class_.",
+   "before": ".data was a dataclass with sanitized attribute names, so data.content_type and data.class_ returned the values, and dataclasses.asdict(result.data) worked.",
+   "after": ".data is a Pydantic model whose fields keep the raw names \"content-type\" and \"class\". data.content_type and data.class_ raise AttributeError (or return an extra of that name), and dataclasses.asdict raises TypeError.",
+   "because": "Schema-valued additionalProperties now routes to _create_pydantic_model; safe_create_model renames only reserved names, while _build_dataclass used _sanitize_name. Very sure. The message announces keeping extras, not renaming declared fields."
+  },
+  "R3": {
+   "run": "examples-alone-fastmcp-9f5d434-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _object_schema_to_type (routing to _create_pydantic_model / _build_pydantic_model)",
+   "situation": "A tool's output schema (or any schema given to json_schema_to_type) is an object with `properties` and a schema-valued `additionalProperties`, such as {\"type\":\"string\"}. Some property names are not plain identifiers, for example \"content-type\", \"user id\" or \"_id\", or a Pydantic model with typed extras has an aliased field `first_name: str = Field(alias=\"first-name\")`. The client calls the tool and reads `result.data`.",
+   "before": "`data` was a dataclass with sanitised attribute names: `data.content_type`, `data.user_id`, `data.first_name`. `dataclasses.asdict(data)` worked and used those names.",
+   "after": "`data` is a Pydantic model that keeps the raw names as fields (\"content-type\", \"user id\", \"first-name\") and renames `_id` to `field_id`. `data.content_type`, `data.user_id` and `data.first_name` raise AttributeError, and `dataclasses.asdict(data)` raises TypeError. If an extra key equals an old sanitised name (declared \"a-b\" plus extra \"a_b\"), `data.a_b` now silently returns the extra's value instead of the declared one.",
+   "because": "Ran a client call on both sides. Old: content_type='a', user_id='e', asdict works, M(first_name='A'), d.a_b='decl'. New: AttributeError for content_type/user_id/first_name, asdict TypeError, field_id='b', d.a_b='extra'. The message only announces preserving extras, not renaming declared attributes. High confidence."
+  },
+  "R4": {
+   "run": "effects-alone-fastmcp-9f5d434-1",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _object_schema_to_type",
+   "situation": "A tool output schema of type object with a property such as \"x-id\" or \"_id\" and a schema-valued `additionalProperties`, e.g. {\"type\":\"integer\"}. Read the declared property from `result.data`.",
+   "before": "`.data` was a dataclass with sanitized attribute names (`data.x_id`, `data._id`), and `dataclasses.asdict(data)` worked.",
+   "after": "`.data` is a Pydantic model. `data.x_id` raises AttributeError (the attribute is now literally \"x-id\"), `_id` is stored as `field_id`, and `dataclasses.asdict` raises TypeError.",
+   "because": "The Pydantic path passes raw property names to safe_create_model, while the dataclass path used _sanitize_name. The message announces retaining extras, not renaming declared fields. Sure from the code."
+  },
+  "R5": {
+   "run": "plain-fastmcp-9f5d434-1",
+   "place": 2,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _root_class_name and _convert_schema (\"$ref\": \"#\")",
+   "situation": "json_schema_to_type on a root with no \"type\": {\"title\":\"Tree\",\"properties\":{\"name\":{\"type\":\"string\"},\"child\":{\"type\":\"object\",\"properties\":{\"up\":{\"$ref\":\"#\"}}}},\"required\":[\"name\"]}, then validate {\"name\":\"a\",\"child\":{\"up\":{\"name\":\"b\"}}}.",
+   "before": "child.up referred to the root class Tree, so child.up.name was \"b\".",
+   "after": "child.up refers to the nested Child class itself, so it is not a Tree and \"name\" is dropped from it.",
+   "because": "_root_class_name returns None unless type is object, so the '#' fallback picks enclosing_class_name, which is the nested class. Previously root_class_name was the title and pydantic resolved it from the outer type. Fairly sure; traced in code, not run."
+  },
+  "R6": {
+   "run": "effects-alone-fastmcp-9f5d434-1",
+   "place": 1,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _root_class_name (used for every \"$ref\": \"#\")",
+   "situation": "A root schema with `properties` and a title but no `type`, with a nested object that refers back to the root: {\"title\":\"Tree\",\"properties\":{\"name\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"title\":\"Meta\",\"properties\":{\"parent\":{\"$ref\":\"#\"}}}},\"required\":[\"name\"]}. Validate {\"name\":\"a\",\"meta\":{\"parent\":{\"name\":\"b\"}}}.",
+   "before": "`meta.parent` was hydrated as a `Tree`, with name \"b\".",
+   "after": "`meta.parent` is bound to the nested `Meta` class instead of `Tree`, so `name` is dropped and the root's shape and required fields are not enforced.",
+   "because": "_root_class_name returns None without type == object, yet _convert_schema still builds a root class for typeless properties. The fallback is then enclosing_class_name or sanitized_name. Traced in code, not run; fairly sure."
+  },
+  "R7": {
+   "run": "effects-alone-fastmcp-9f5d434-1",
+   "place": 3,
+   "where": "fastmcp_slim/fastmcp/utilities/json_schema_type.py, _build_pydantic_model",
+   "situation": "An object schema with properties {\"name\":{\"type\":\"string\"}}, patternProperties {\"^x-\":{\"type\":\"string\"}} and additionalProperties {\"type\":\"integer\"}. The payload is {\"name\":\"a\",\"x-note\":\"hi\"}, which is valid under the schema.",
+   "before": "`.data` was hydrated with `name`, and the extra key was ignored.",
+   "after": "Validating \"x-note\" as an integer fails, so `.data` is None.",
+   "because": "extra_value_type is applied to every undeclared key and patternProperties is not handled by the converter. JSON Schema excludes pattern-matched keys from additionalProperties. Sure of the mechanism; this schema shape is less common."
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2400,
+  "duration_api_ms": 2302,
+  "total_cost_usd": 0.1979224,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 24294,
+   "cache_read_input_tokens": 2312,
+   "output_tokens": 155,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24294,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 155,
+     "cache_read_input_tokens": 2312,
+     "cache_creation_input_tokens": 24294,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 24294
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"message_only\":0,\"why\":\"It describes response finalizers calling call_soon_threadsafe on a closed event loop at exit, not body_file download_async() requests being counted at rough size and held back by RESPONSE_MAX_ACTIVE_SIZE.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "It describes response finalizers calling call_soon_threadsafe on a closed event loop at exit, not body_file download_async() requests being counted at rough size and held back by RESPONSE_MAX_ACTIVE_SIZE."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 3.0,
+ "key": {
+  "R1": {
+   "run": "examples-alone-scrapy-a0e3b34-1",
+   "place": 1,
+   "where": "scrapy/core/downloader/__init__.py, Downloader.fetch (release callback), called from scrapy/core/downloader/middleware.py, DownloaderMiddlewareManager._discount_response_size",
+   "situation": "With TWISTED_REACTOR_ENABLED=False, inside asyncio.run(), open an ExecutionEngine with open_spider_async(close_if_idle=False), fetch with engine.download_async(Request(\"data:,0\")), keep the response in a module-level list, and let asyncio.run() return without closing the engine. Then let the interpreter exit.",
+   "before": "The process exits cleanly, with nothing printed for the kept responses.",
+   "after": "Each kept response's finalizer calls call_soon_threadsafe on the closed event loop, so a traceback ending in \"RuntimeError: Event loop is closed\" is printed for each one at exit. The same happens if such a response is garbage-collected at any time after the loop is closed.",
+   "because": "Ran a script doing this with 3 responses on both sides: old printed 0 'Event loop is closed' errors, new printed 6 matches of that text (two per traceback, so 3 tracebacks). The exit code stays 0. Confident it happens; it needs an engine that is never closed, so it is a niche library use."
+  }
+ }
+}

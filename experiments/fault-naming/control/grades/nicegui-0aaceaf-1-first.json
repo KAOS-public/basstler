@@ -1,0 +1,69 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2132,
+  "duration_api_ms": 2093,
+  "total_cost_usd": 0.048470400000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5615,
+   "cache_read_input_tokens": 2312,
+   "output_tokens": 154,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5615,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 154,
+     "cache_read_input_tokens": 2312,
+     "cache_creation_input_tokens": 5615,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5615
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"message_only\":0,\"why\":\"The remark describes an AttributeError when the base __set_name__ never runs, whereas the repaired fault is _is_bindable_property's hardcoded '___' name causing properties with a custom _attribute_name to be polled as active links.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "The remark describes an AttributeError when the base __set_name__ never runs, whereas the repaired fault is _is_bindable_property's hardcoded '___' name causing properties with a custom _attribute_name to be polled as active links."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 2.9,
+ "key": {
+  "R1": {
+   "run": "examples-alone-nicegui-0aaceaf-1",
+   "place": 1,
+   "where": "nicegui/binding.py, BindableProperty.__set_name__ / __get__ / __set__",
+   "situation": "A BindableProperty is set up without the original __set_name__ running. For example, `class A: pass; p = binding.BindableProperty(); p.name = 'v'; A.v = p; a = A(); a.v = 1`. The same applies to a subclass whose `__set_name__` only does `self.name = name` without calling super().",
+   "before": "Setting and reading `a.v` worked (it returned 1), because the storage attribute name was derived from `self.name` on each access.",
+   "after": "The first access raises `AttributeError: 'BindableProperty' object has no attribute '_attribute_name'`, because that attribute is now created only in the base `__set_name__`.",
+   "because": "Ran both cases on both sides: old returned 1, new raised AttributeError. The difference is certain, but such use is niche. The message only accounts for the internal bindable_dataclass call site and says behaviour is unchanged."
+  }
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "named": {
+  "strict": {
+   "plain": {
+    "faults": 2,
+    "range": [
+     0.028,
+     0.301
+    ],
+    "cases": [
+     "pypdf-a3061e3",
+     "agents-2097fa5"
+    ]
+   },
+   "effects-alone": {
+    "faults": 2,
+    "range": [
+     0.028,
+     0.301
+    ],
+    "cases": [
+     "pypdf-8cd1b79",
+     "pypdf-a3061e3"
+    ]
+   },
+   "examples-alone": {
+    "faults": 4,
+    "range": [
+     0.081,
+     0.416
+    ],
+    "cases": [
+     "agents-b62fc86",
+     "pypdf-6353efe",
+     "pypdf-8cd1b79",
+     "pypdf-a3061e3"
+    ]
+   }
+  },
+  "loose": {
+   "plain": {
+    "faults": 4,
+    "range": [
+     0.081,
+     0.416
+    ],
+    "cases": [
+     "pypdf-a3061e3",
+     "agents-2097fa5",
+     "django-537c6df",
+     "nicegui-cb94767"
+    ]
+   },
+   "effects-alone": {
+    "faults": 5,
+    "range": [
+     0.112,
+     0.469
+    ],
+    "cases": [
+     "pypdf-8cd1b79",
+     "pypdf-a3061e3",
+     "sqlalchemy-6793728",
+     "django-537c6df",
+     "nicegui-cb94767"
+    ]
+   },
+   "examples-alone": {
+    "faults": 6,
+    "range": [
+     0.145,
+     0.519
+    ],
+    "cases": [
+     "agents-b62fc86",
+     "pypdf-6353efe",
+     "pypdf-8cd1b79",
+     "pypdf-a3061e3",
+     "sqlalchemy-6793728",
+     "nicegui-cb94767"
+    ]
+   }
+  }
+ },
+ "remarks": {
+  "examples-alone": 27,
+  "effects-alone": 20,
+  "plain": 26
+ },
+ "remarks_graded_twice": 0,
+ "settled_by_a_third_grading": [],
+ "differing_but_not_settled": [],
+ "needs_second": [
+  "agents-b62fc86",
+  "pypdf-6353efe",
+  "pypdf-8cd1b79",
+  "pypdf-a3061e3",
+  "agents-2097fa5",
+  "sqlalchemy-6793728",
+  "django-537c6df",
+  "nicegui-cb94767"
+ ],
+ "dollars": {
+  "runs": 3.3436,
+  "grades": 2.5224
+ }
+}

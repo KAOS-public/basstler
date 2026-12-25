@@ -1,0 +1,69 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2328,
+  "duration_api_ms": 2267,
+  "total_cost_usd": 0.0838984,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10051,
+   "cache_read_input_tokens": 2312,
+   "output_tokens": 151,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10051,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 151,
+     "cache_read_input_tokens": 2312,
+     "cache_creation_input_tokens": 10051,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10051
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"message_only\":0,\"why\":\"The remark concerns a skill keyed \\\".\\\" being silently dropped by path validation, whereas the repaired fault is that checking a declared skill's availability downloads the whole SKILL.md through session.read instead of probing access.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "message_only": 0,
+     "why": "The remark concerns a skill keyed \".\" being silently dropped by path validation, whereas the repaired fault is that checking a declared skill's availability downloads the whole SKILL.md through session.read instead of probing access."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 2.9,
+ "key": {
+  "R1": {
+   "run": "examples-alone-agents-6d1e385-1",
+   "place": 1,
+   "where": "src/agents/sandbox/capabilities/skills.py, Skills._skill_metadata",
+   "situation": "An eager source that puts a single skill directly at the skills root, under the key \".\": Skills(from_=Dir(children={\".\": Dir(description=\"d\", children={\"SKILL.md\": File(content=b\"# d\")})})). Call process_manifest, then instructions, either unbound or bound to a started local session.",
+   "before": "The instructions listed the skill as \"- .: d (file: .agents)\", pointing at the SKILL.md that is materialized at .agents/SKILL.md.",
+   "after": "instructions returns None. The skill is materialized but no longer advertised, and no warning is logged.",
+   "because": "Ran both sides, unbound and with a UnixLocal session: old printed the '- .: d (file: .agents)' line, new printed None. The new code passes each key through _validate_relative_path and silently skips on SkillsConfigError. Sure of the difference; the configuration is unusual, so its practical weight is low. Plain, nested and split-entry keys behaved the same on both sides."
+  }
+ }
+}

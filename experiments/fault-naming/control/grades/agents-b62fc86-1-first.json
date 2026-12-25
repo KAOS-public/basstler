@@ -1,0 +1,69 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2376,
+  "duration_api_ms": 2325,
+  "total_cost_usd": 0.087492,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10518,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 167,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10518,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 167,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 10518,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10518
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":1,\"message_only\":0,\"why\":\"It says pop_item() on a SQLite-backed session with a non-ASCII string payload now silently deletes the unauthenticated row and returns the older item instead of raising InvalidToken and preserving the row, which is exactly what the non-ascii test checks and how it failed.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 1,
+     "message_only": 0,
+     "why": "It says pop_item() on a SQLite-backed session with a non-ASCII string payload now silently deletes the unauthenticated row and returns the older item instead of raising InvalidToken and preserving the row, which is exactly what the non-ascii test checks and how it failed."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [],
+ "seconds": 3.0,
+ "key": {
+  "R1": {
+   "run": "examples-alone-agents-b62fc86-1",
+   "place": 1,
+   "where": "src/agents/extensions/memory/encrypt_session.py: _is_encrypted_envelope, as used by the authenticate check in EncryptedSession.pop_item",
+   "situation": "An EncryptedSession over a native SQLiteSession holds an older valid item, and the newest row is an envelope with `__enc__`, `v` and `kid` whose payload is damaged with a non-ASCII character (for example a real token with \"\u00e9\" appended). The application calls `pop_item()`.",
+   "before": "`pop_item()` raised InvalidToken and left both rows in the store, so the damaged ciphertext could still be inspected or repaired.",
+   "after": "`pop_item()` permanently deletes the damaged row without authenticating it, then goes on to pop and return the older valid item, leaving the store empty. No error is raised. ASCII-only corruption still raises InvalidToken and is preserved. Non-string payloads are now deleted the same way, where they previously raised AttributeError and were kept.",
+   "because": "Ran on both sides: for trailing \u00e9, embedded NBSP, leading BOM and 'zz\u00e9', old pop gave InvalidToken with 2 rows left; new returned 'older' with 0 rows left. ASCII garbage raised InvalidToken on both. int/None: old AttributeError with 2 rows, new 0 rows. It contradicts the pop_item docstring promise that unauthenticated items are left unchanged on native SQLite. The new test expects pop to get past such rows but never says or checks that they are deleted. Confident of the behaviour; moderately confident it counts as unannounced."
+  }
+ }
+}
