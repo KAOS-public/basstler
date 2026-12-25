@@ -24,6 +24,8 @@ from unittest.mock import Mock
 import pytest
 import yaml
 
+import basstler.plan_site.publication
+
 from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.bash import Bash
 from basstler.git.branch import Branch
@@ -65,6 +67,7 @@ from basstler.github.states import CheckOutcome
 from basstler.github.workflows import Workflow
 from basstler.github.release_version import PublishedReleases, ReleaseVersion
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
+from basstler.personal_notes.exceptions import PointerNotFollowedError
 from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.plan.model import PlanDocument
@@ -87,6 +90,7 @@ from basstler.plan_site.publication import (
     PublicationOption,
     PublicationReport,
     clone_publication,
+    publish,
 )
 from basstler.plan_site.publication import app as publication_app
 from basstler.plan_site.site_read import (
@@ -130,6 +134,7 @@ from basstler.playbook.session_start import (
     SessionStart,
     SummaryRow,
 )
+from basstler.setup.steps import Host
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
 from basstler.upstream_reviews.action.branch import BasstlerSource
@@ -138,6 +143,7 @@ from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
+from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.upstream_reviews.replay import ReplayingRestClient
 
 from basstler_testing.waiting import PATIENCE_SECONDS, wait_until
@@ -1004,6 +1010,47 @@ def test_publishing_takes_no_other_site_when_the_recorded_one_cannot_be_read(
 
     with pytest.raises(GitCommandFailed):
         clone_publication(BRANCH_OR_TAG)
+
+
+def test_publishing_goes_only_to_the_notes_repository_that_is_named(
+    fork_checkout, tmp_path, monkeypatch
+):
+    """
+    Publishing goes only to the notes repository that is named.
+    """
+    publishing = Publishing(checkout=fork_checkout, root=tmp_path / Host.GITHUB)
+    project = Repository(owner="an-owner", name="a-project")
+    publishing.create(repository=project, branch=UPSTREAM_BASE)
+    fork_checkout.run_git(
+        "remote",
+        "set-url",
+        RemoteName.ORIGIN,
+        publishing.path_of(repository=project).as_uri(),
+    )
+    publishing.create(repository=publishing.site.repository)
+    fork_checkout.run_git(
+        "config",
+        ScratchRepository.url_rewriting_key(replacement=f"{publishing.root.as_uri()}/"),
+        f"https://{Host.GITHUB}/",
+    )
+    monkeypatch.setenv(
+        ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
+    )
+    client = publishing.runs_none()
+    monkeypatch.setattr(
+        basstler.plan_site.publication, "GitHubRestClient", lambda **keywords: client
+    )
+    notes_branch = notes_branch_of(fork_checkout)
+    pointer = TextFile(path=DatasetLocation.NOTES_REPOSITORY_POINTER).read()
+    pointing = notes_branch.write(
+        files={ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix(): pointer},
+        message="Point to the notes repository",
+    )
+
+    with pytest.raises(PointerNotFollowedError):
+        publish()
+
+    assert notes_branch.read_tip() == pointing
 
 
 # %% the hub file

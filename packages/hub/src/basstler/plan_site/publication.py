@@ -40,6 +40,8 @@ from basstler.locations import (
     ClaudeCodeVariable,
     ProjectLocation,
 )
+from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.personal_notes.branch import NotesToSave
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan.model import PlanDocument, PlanManifest
@@ -74,7 +76,10 @@ from basstler.regular_expression import (
     Separator,
 )
 from basstler.setup.steps import resolve_repository
-from basstler.shell_configuration import PersonalNotesSetting
+from basstler.shell_configuration import (
+    PersonalNotesSetting,
+    PersonalNotesSettingSource,
+)
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
 from basstler.git.command_options import GitOption
@@ -1008,8 +1013,15 @@ def publish(
         the build where the owners match.
     :return: The status :meth:`PlanSitePublication.run` ends with.
     :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
+    :raises PointerNotFollowedError: If the notes branch points to a notes repository
+        this clone does not follow yet.
+    :raises PointerToNoOtherRepositoryError: If its pointer names none.
     """
-    return clone_publication(branch_or_tag, site_repository, mark_viewed_on).run()
+    publication = clone_publication(branch_or_tag, site_repository, mark_viewed_on)
+    notes = PersonalNotesBranch.from_clone(git=publication.git, environment=os.environ)
+    if notes.location.remote_source == PersonalNotesSettingSource.DEFAULT:
+        NotesToSave(branch=notes).fetch_without_pointer(remote=notes.location.remote)
+    return publication.run()
 
 
 if __name__ == "__main__":
