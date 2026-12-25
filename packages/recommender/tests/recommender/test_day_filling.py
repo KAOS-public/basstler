@@ -7,11 +7,13 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from basstler.github.states import CombinedCheckState, RestPullRequestState
+from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.benefit_order import BenefitOrder
 from basstler.recommender.commitments import (
@@ -29,11 +31,13 @@ from basstler.recommender.day_plan import (
 )
 from basstler.recommender.exceptions import (
     GoalNoLongerFits,
+    HeldGoalNotFound,
     IdeasFillDay,
     LeastShareNotServed,
 )
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks, ExtraWorkBenefit
 from basstler.recommender.goals import Goal, Goals, GoalState, WorkResult
+from basstler.recommender.held_work import HeldWork, HeldWorks
 from basstler.recommender.new_ideas import IdeaAdmission, NewIdeaAllowance
 from basstler.recommender.observations import (
     DateMeaning,
@@ -463,6 +467,69 @@ def test_a_goal_whose_last_day_passed_aims_at_nothing():
     assert [
         (question.kind, question.goal_identifier) for question in plan.questions
     ] == [(QuestionKind.GOAL_PASSED, "passed")]
+
+
+def held_until_answered(*works: str, **fields: Any) -> HeldWork:
+    """
+    :param works: The items held.
+    :param fields: What else is said of it.
+    :return: That it waits for an answer asked for on another page.
+    """
+    return HeldWork(
+        works=tuple(item_reference(work) for work in works),
+        until="you answer whether the course moves",
+        asked_at="https://example.org/questions",
+        **fields,
+    )
+
+
+def test_what_waits_for_an_answer_given_elsewhere_is_not_listed(tmp_path: Path):
+    """
+    One piece by its name and all of a goal, but for the piece another goal takes too;
+    no question about the held goal is asked here.
+    """
+    knowledge = knowing(
+        "alone",
+        "held-step",
+        "shared-step",
+        goals=Goals(
+            goals=(
+                goal("held-step", "shared-step", identifier="course"),
+                goal("shared-step", identifier="defence"),
+            )
+        ),
+        held=HeldWorks(
+            held=(
+                held_until_answered("alone"),
+                held_until_answered(goal_identifier="course"),
+            )
+        ),
+    )
+    for given in (knowledge.benefits, knowledge.goals, knowledge.held):
+        given.write_to(folder=tmp_path)
+    plan = plan_day(
+        *(item(name) for name in ("alone", "held-step", "shared-step")),
+        knowledge=OwnerKnowledge.read_from(folder=tmp_path),
+    )
+
+    assert listed(plan) == [("shared-step", ListingReason.GOAL_STEP)]
+    assert plan.hidden_counts == {AbsenceReason.ANSWER_OWED: 2}
+    assert [outlook.aim.title for outlook in plan.outlooks] == ["defence"]
+    assert plan.questions == ()
+
+
+def test_a_held_goal_nobody_has_is_refused(tmp_path: Path):
+    """
+    Its work would otherwise be listed although the file says to hold it.
+    """
+    Goals(goals=(goal(identifier="defence"),)).write_to(folder=tmp_path)
+    HeldWorks(held=(held_until_answered(goal_identifier="course"),)).write_to(
+        folder=tmp_path
+    )
+
+    with pytest.raises(HeldGoalNotFound) as refusal:
+        OwnerKnowledge.read_from(folder=tmp_path)
+    assert refusal.value.goal_identifiers == ("course",)
 
 
 def test_goals_without_time_to_spare_are_named():

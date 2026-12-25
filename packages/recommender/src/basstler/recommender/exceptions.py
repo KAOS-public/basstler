@@ -306,6 +306,43 @@ class PreferenceMatchesNothing(PolicyViolation):
 
 
 @dataclass(kw_only=True)
+class HoldsNothing(PolicyViolation):
+    """
+    Raised when an answer owed elsewhere holds no goal and no work.
+    """
+
+    until: str
+    """
+    What the work would wait for.
+    """
+
+    def error_message(self) -> str:
+        return f"nothing is named that is held until {self.until}"
+
+    def suggest_correction(self) -> str:
+        return "name a goal under goal or pieces of work under works"
+
+
+@dataclass(kw_only=True)
+class HeldGoalNotFound(DataclassException, LookupError):
+    """
+    Raised when a goal is to be held that no file has, so its work would still be
+    listed.
+    """
+
+    goal_identifiers: tuple[str, ...]
+    """
+    The goals named.
+    """
+
+    def error_message(self) -> str:
+        return f"held, but no goal: {', '.join(self.goal_identifiers)}"
+
+    def suggest_correction(self) -> str:
+        return "name each goal by its id in goals.json"
+
+
+@dataclass(kw_only=True)
 class UndeclaredSizeBucket(PolicyViolation, ABC):
     """
     Raised when something puts work in a size bucket the policy does not have.
@@ -730,7 +767,7 @@ class NoWorkLogged(DataclassException):
         )
 
     def suggest_correction(self) -> str:
-        return "log each day's points for each focus area"
+        return 'press "I did it" on the page when work of the list is over'
 
 
 @dataclass(kw_only=True)
@@ -762,7 +799,7 @@ class WorkLogOutdated(DataclassException):
         )
 
     def suggest_correction(self) -> str:
-        return "log what was done since"
+        return 'press "I did it" on the page for what was done since'
 
 
 @dataclass(kw_only=True)

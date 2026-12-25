@@ -111,6 +111,7 @@ WORDS_BY_LEFT_OUT_REASON: dict[LeftOutReason, str] = {
     AbsenceReason.LAPSED: "past the last day of any use",
     AbsenceReason.CLOSED_WITH_VERDICT: "closed by you with what you learned",
     AbsenceReason.GOAL_UNDECIDED: "kept until you decide about a goal",
+    AbsenceReason.ANSWER_OWED: "waiting for an answer you owe on another page",
     AbsenceReason.GOAL_DROPPED: "part of a goal you dropped",
     HiddenReason.TRACKS_PLAN: "only announcing changes to a plan",
     HiddenReason.BENEFIT_UNKNOWN: "of unknown use, asked about one a day",

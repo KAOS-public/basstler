@@ -1,0 +1,9 @@
+{
+  "held": [
+    {
+      "works": ["owner/repo:thesis/ethics-form"],
+      "until": "you answer whether the study goes on",
+      "asked_at": "https://example.org/questions/study"
+    }
+  ]
+}

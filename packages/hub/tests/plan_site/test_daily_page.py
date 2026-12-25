@@ -63,6 +63,7 @@ from basstler.recommender.page_answers import (
     StillWantedOption,
     WaitsForOption,
 )
+from basstler.recommender.held_work import HeldWork, HeldWorks
 from basstler.recommender.noted_work import CountOrigin
 from basstler.recommender.outside_work import OutsideWaits
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
@@ -303,6 +304,32 @@ def test_the_counts_of_the_list_add_up(making: PageMaking):
 
     assert making.today.total == making.today.shown + without_place + hidden
     assert making.today.shown == len(making.entries)
+
+
+def test_work_held_for_an_answer_says_which_and_where_it_is_asked(making: PageMaking):
+    """
+    Two entries of the list are held for one answer; the page that asks for it is the
+    first link, then the work.
+    """
+    shown = making.entries[:2]
+    works = tuple(entry.work for entry in shown)
+    held = HeldWork(
+        works=works,
+        until="you answer whether the course moves",
+        asked_at="https://example.org/questions",
+    )
+    HeldWorks(held=(held,)).write_to(folder=making.private)
+    making.make()
+    [counted] = [
+        counted for counted in making.today.hidden if held.until in counted.reason
+    ]
+
+    assert counted.reason == f"held until {held.until}"
+    assert counted.count == len(works)
+    asked_at, *held_work = counted.links
+    assert (asked_at.kind, asked_at.url) == (LinkKind.PAGE, held.asked_at)
+    assert held_work == [entry.links[0] for entry in shown if entry.links]
+    assert not set(works) & {entry.work for entry in making.entries}
 
 
 def test_the_week_is_shown_counted_both_ways(making: PageMaking):

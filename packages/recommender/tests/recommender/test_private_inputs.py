@@ -19,6 +19,7 @@ from basstler.plan.work_classification import WorkKind
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.commitments import Commitments, Verdict, Verdicts
 from basstler.recommender.exceptions import (
+    HoldsNothing,
     MalformedWorkReference,
     PolicyViolation,
     PreferenceMatchesNothing,
@@ -27,6 +28,7 @@ from basstler.recommender.exceptions import (
     WorkComparedWithItself,
 )
 from basstler.recommender.goals import Goals
+from basstler.recommender.held_work import HeldWorks
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.observations import Observations, ObservedWork
 from basstler.recommender.phd_problem import PhdProblem
@@ -59,6 +61,7 @@ INPUT_KINDS = (
     DescribedIssues,
     Observations,
     Goals,
+    HeldWorks,
     Commitments,
     Verdicts,
     PhdProblem,
@@ -165,14 +168,15 @@ def test_a_broken_file_is_refused_by_its_name_and_the_place_it_breaks(
         (Preferences, PreferenceMatchesNothing),
         (Corrections, RepeatedName),
         (WorkComparisons, MalformedWorkReference),
+        (HeldWorks, HoldsNothing),
     ],
 )
 def test_an_input_breaking_a_rule_is_refused_for_that_rule(
     input_kind: type[PrivateInputs], violation: type[PolicyViolation]
 ):
     """
-    A preference about nothing, one issue corrected twice in two spellings, and an item
-    named without its repository.
+    A preference about nothing, one issue corrected twice in two spellings, an item
+    named without its repository, and an answer owed that holds nothing.
     """
     with pytest.raises(pydantic.ValidationError) as refused:
         input_kind.read_from(folder=DailyListDataset.BROKEN_PRIVATE_FOLDER.value)

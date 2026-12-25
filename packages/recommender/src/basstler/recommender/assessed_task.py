@@ -31,6 +31,7 @@ from basstler.recommender.exceptions import (
 from basstler.recommender.commitments import Commitment, Commitments, Verdicts
 from basstler.recommender.extra_work import ExtraWork, ExtraWorks, ExtraWorkTask
 from basstler.recommender.goals import Goal, Goals
+from basstler.recommender.held_work import HeldWork, HeldWorks
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.noted_work import UnplannedWork, WorkNotes
 from basstler.recommender.observations import (
@@ -677,6 +678,11 @@ class OwnerKnowledge:
     What the owner wants done by a day.
     """
 
+    held: HeldWorks = HeldWorks()
+    """
+    What waits for an answer they are asked for on another page.
+    """
+
     commitments: Commitments = Commitments()
     """
     The single pieces of work they want a result of.
@@ -709,6 +715,7 @@ class OwnerKnowledge:
             raise PrivateFolderMissing(folder=folder)
         page_answers = PageAnswers.read_from(folder=folder)
         observations = Observations.read_from(folder=folder)
+        held = HeldWorks.read_from(folder=folder)
         stated = cls(
             problems=Problems.read_from(folder=folder),
             benefits=BenefitJudgements.read_from(folder=folder),
@@ -725,7 +732,10 @@ class OwnerKnowledge:
             snoozed=SnoozedWorks.read_from(folder=folder),
             page_answers=page_answers,
             settings=OwnerSettings.read_from(folder=folder),
-            goals=Goals.read_from(folder=folder).decided_by(answers=page_answers),
+            goals=Goals.read_from(folder=folder)
+            .decided_by(answers=page_answers)
+            .held_by(held=held),
+            held=held,
             commitments=Commitments.read_from(folder=folder),
             verdicts=Verdicts.read_from(folder=folder),
             phd_problem=PhdProblem.read_from(folder=folder),
@@ -992,6 +1002,8 @@ class OwnerKnowledge:
             return AbsenceReason.CLOSED_WITH_VERDICT
         if work_name in self.done_day_by_work_name:
             return AbsenceReason.DONE
+        if any(work_name in held.work_names for held in self.held.held):
+            return AbsenceReason.ANSWER_OWED
         if work_name in self._names_waiting_for_owner(day=day):
             return AbsenceReason.WAITS_FOR_OWNER
         if work_name in self.not_needed_by_work_name:
@@ -1011,6 +1023,19 @@ class OwnerKnowledge:
         if days_put_off > self.most_days_put_off:
             return AbsenceReason.ASKED_ABOUT
         return self.aims.held_reason_of(work_name=work_name)
+
+    def answer_owed_about(self, *, work_name: str) -> HeldWork | None:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: The answer given elsewhere that decides about it, ``None`` without one.
+        """
+        return self.held.entry_about(
+            work_name=work_name,
+            goal_identifiers=frozenset(
+                goal.identifier
+                for goal in self.aims.goals_by_work_name.get(work_name, ())
+            ),
+        )
 
     def is_over(self, *, work_name: str) -> bool:
         """

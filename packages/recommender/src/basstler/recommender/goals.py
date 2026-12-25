@@ -13,6 +13,8 @@ from typing import Annotated
 import pydantic
 from pydantic import AfterValidator, ConfigDict, Field
 
+from basstler.recommender.exceptions import HeldGoalNotFound
+from basstler.recommender.held_work import HeldWorks
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.page_answers import (
     DecisionOption,
@@ -70,6 +72,11 @@ class GoalState(StrEnum):
     DROPPED = "dropped"
     """
     Its work is held for good.
+    """
+
+    HELD = "held"
+    """
+    Its work is held until the owner answers a question about it on another page.
     """
 
     ENDED = "ended"
@@ -190,6 +197,18 @@ class Goal(NamedPolicyEntry):
             state=STATE_ONCE_PASSED.get(answer.option, self.state),
         )
 
+    def held_by(self, *, held: HeldWorks) -> Goal:
+        """
+        :param held: What waits for an answer asked for elsewhere.
+        :return: The goal, held when an active one is among that.
+        """
+        if (
+            self.state is not GoalState.ACTIVE
+            or self.identifier not in held.goal_identifiers
+        ):
+            return self
+        return replace(self, state=GoalState.HELD)
+
 
 # %% the file
 
@@ -225,3 +244,14 @@ class Goals(PrivateInputs, config=ConfigDict(title=PrivateInputFile.GOALS.name))
                 for goal in self.goals
             )
         )
+
+    def held_by(self, *, held: HeldWorks) -> Goals:
+        """
+        :param held: What waits for an answer asked for elsewhere.
+        :raises HeldGoalNotFound: If it names a goal that is not here.
+        :return: The goals, those among it held.
+        """
+        unknown = held.goal_identifiers - {goal.identifier for goal in self.goals}
+        if unknown:
+            raise HeldGoalNotFound(goal_identifiers=tuple(sorted(unknown)))
+        return Goals(goals=tuple(goal.held_by(held=held) for goal in self.goals))

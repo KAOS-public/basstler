@@ -172,6 +172,11 @@ class PrivateInputFile(PathEnumeration):
     What the owner wants done by a day, and the work it takes.
     """
 
+    HELD = Path("held.json")
+    """
+    The work that waits for an answer the owner is asked for on another page.
+    """
+
     COMMITMENTS = Path("commitments.json")
     """
     The work the owner gave a result and a day.

@@ -207,6 +207,8 @@ class WorkAims:
         goal_states = {
             goal.state for goal in self.goals_by_work_name.get(work_name, ())
         }
+        if GoalState.HELD in goal_states:
+            return AbsenceReason.ANSWER_OWED
         if GoalState.UNDECIDED in goal_states:
             return AbsenceReason.GOAL_UNDECIDED
         if GoalState.DROPPED in goal_states:

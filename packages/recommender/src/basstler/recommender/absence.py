@@ -62,6 +62,12 @@ class AbsenceReason(StrEnum):
     It comes back when the goal is active.
     """
 
+    ANSWER_OWED = "it waits for an answer you are asked for on another page"
+    """
+    It comes back once :class:`~basstler.recommender.held_work.HeldWorks` holds it no
+    more.
+    """
+
     GOAL_DROPPED = "you dropped its goal"
     """
     It comes back when another goal or a commitment aims it.

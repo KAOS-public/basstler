@@ -5,7 +5,7 @@ for the list as a whole.
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import date
@@ -17,10 +17,12 @@ from basstler.plan_site.daily_page.entry_reasons import EntryReasons
 from basstler.plan_site.daily_page.facts import PageSection
 from basstler.plan_site.daily_page.knowledge_sections import SettingsSection
 from basstler.plan_site.daily_page.work_links import WorkLinks
+from basstler.recommender.absence import AbsenceReason
 from basstler.recommender.counted_needs import ReviewedWork
 from basstler.recommender.counted_work import CountedWork
 from basstler.recommender.day_plan import HiddenReason, LeftOutReason, ListingReason
 from basstler.recommender.owner_settings import SettingIdentifier, ShareCounts
+from basstler.recommender.held_work import HeldWork
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS
 from basstler.recommender.noted_work import CountOrigin, CountedPiece
 from basstler.recommender.open_work import OpenWork
@@ -32,6 +34,7 @@ from basstler.recommender.page_documents import (
     FactSource,
     FeedbackDocument,
     HeldBackPreference,
+    LinkKind,
     NamedInReview,
     NamedWork,
     PageLink,
@@ -49,7 +52,7 @@ from basstler.recommender.page_words import (
 from basstler.recommender.phd_work import NeededFirst
 from basstler.recommender.private_inputs import Beneficiary, PreferenceDirection
 from basstler.recommender.wording import PlainDay
-from basstler.recommender.work_reference import WorkReferenceText
+from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.recommender.work_state import WorkState
 
 HELP_BY_BENEFICIARY: dict[Beneficiary, str] = {
@@ -342,9 +345,35 @@ class TodaySection(PageSection):
                 links=self._links_of_left_out(reason=reason),
             )
             for reason, count in self.facts.daily_list.hidden.items()
-            if reason is not HiddenReason.RANKED_LOWER
+            if reason not in (HiddenReason.RANKED_LOWER, AbsenceReason.ANSWER_OWED)
         ]
+        hidden.extend(self._held_for_answers())
         return tuple(sorted(hidden, key=lambda counted: counted.count, reverse=True))
+
+    def _held_for_answers(self) -> Iterator[CountedReason]:
+        """
+        :return: The work each answer owed on another page holds, which links that page
+            before the work.
+        """
+        works_by_answer: defaultdict[HeldWork, list[WorkReference]] = defaultdict(list)
+        for task in self.facts.tasks:
+            if task.left_out_reason is AbsenceReason.ANSWER_OWED:
+                owed = self.facts.knowledge.answer_owed_about(work_name=task.work_name)
+                works_by_answer[owed].append(task.work_reference)
+        for owed, works in works_by_answer.items():
+            asked_at = PageLink(
+                kind=LinkKind.PAGE, title="Where you are asked", url=owed.asked_at
+            )
+            yield CountedReason(
+                reason=f"held until {owed.until}",
+                count=len(works),
+                links=(
+                    asked_at,
+                    *WorkLinks(facts=self.facts).links_of_all(
+                        works=works, most=self.most_left_out_links
+                    ),
+                ),
+            )
 
     def _links_of_left_out(self, *, reason: LeftOutReason) -> tuple[PageLink, ...]:
         """
