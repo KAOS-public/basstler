@@ -558,7 +558,8 @@ SHELL_WRITES_INSTRUCTIONS=""
 case "${NOTES_ROWS}${RULES_ROW}" in
   *"not checked - "*) SHELL_WRITES_INSTRUCTIONS=1 ;;
 esac
-if [ -n "${STEPS_RUN_FAILED}" ] && [ ! -s "${WRITTEN_INSTRUCTIONS}" ]; then
+# A package older than the steps, which an install that failed left in place, has no row.
+if [ -z "${NOTES_ROWS}" ]; then
   SHELL_WRITES_INSTRUCTIONS=1
 fi
 if [ -n "${SHELL_WRITES_INSTRUCTIONS}" ]; then

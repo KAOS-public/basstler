@@ -203,18 +203,19 @@ def test_a_copy_is_kept_also_where_the_shell_writes_the_file(
     )
 
 
-def test_the_notes_are_loaded_where_their_step_fails(
-    session_repository: ScratchRepository,
+@pytest.mark.parametrize(
+    "playbook", [PlaybookSnippet.SESSION_NOTES_FAILING, PlaybookSnippet.EMPTY]
+)
+def test_the_notes_are_loaded_where_no_step_loads_them(
+    session_repository: ScratchRepository, playbook: Path
 ):
     """
-    The shell then writes the file, so it holds what a working step gives it, but for
-    the header above the notes.
+    The step may fail, or the package an install that failed left in place be older than
+    it.
+
+    The file then holds what the step gives it, but for the header above the notes.
     """
-    shutil.copytree(
-        PlaybookSnippet.SESSION_NOTES_FAILING,
-        session_repository.project_root,
-        dirs_exist_ok=True,
-    )
+    shutil.copytree(playbook, session_repository.project_root, dirs_exist_ok=True)
 
     output = start_session(session_repository)
 
