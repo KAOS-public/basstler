@@ -11,7 +11,10 @@ from typing import Any
 
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
+from basstler.review_triage.definitions import DefinitionIndex, SourceDefinitions
 from basstler.text_file import TextFile
+
+from basstler.locations import FileSuffix, PathEnumeration
 
 from basstler_testing.constants.paths import DatasetLocation
 
@@ -28,6 +31,7 @@ class FileSample(StrEnum):
     CONDITIONAL_IMPORT_MOVED = "conditional-import-moved"
     DOCSTRING_REFLOWED = "docstring-reflowed"
     DOCSTRING_REWORDED = "docstring-reworded"
+    DOCUMENTATION_IMPORT_MOVED = "documentation-import-moved"
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
     DOCUMENTATION_RENAMED = "documentation-renamed"
     EXPORTED_IMPORT_REMOVED = "exported-import-removed"
@@ -51,7 +55,10 @@ class FileSample(StrEnum):
     IMPORT_REPLACING_ASSIGNMENT_REMOVED = "import-replacing-assignment-removed"
     IMPORT_SOURCE_CHANGED = "import-source-changed"
     IMPORTS_REORDERED = "imports-reordered"
+    MODULE_DOCUMENTATION_AND_CODE_CHANGED = "module-documentation-and-code-changed"
+    MODULE_DOCUMENTATION_REWORDED = "module-documentation-reworded"
     REEXPORT_REMOVED = "reexport-removed"
+    RELATIVE_IMPORT_MOVED = "relative-import-moved"
     REPEATED_IMPORT_ADDED_ABOVE_CALL = "repeated-import-added-above-call"
     REPEATED_IMPORT_ADDED_ABOVE_USE = "repeated-import-added-above-use"
     REPEATED_IMPORT_MOVED_ABOVE_USE = "repeated-import-moved-above-use"
@@ -67,6 +74,7 @@ class FileSample(StrEnum):
     SUBMODULE_IMPORTS_REORDERED = "submodule-imports-reordered"
     SUBMODULE_IMPORT_ALIASED = "submodule-import-aliased"
     SUPPRESSED_IMPORT_MOVED_OUT = "suppressed-import-moved-out"
+    TEMPLATE_RENAMED = "template-renamed"
     UNREAD_IMPORT_MOVED_OUT_OF_CONDITION = "unread-import-moved-out-of-condition"
     UNREAD_IMPORT_MOVED_OUT_OF_ELSE = "unread-import-moved-out-of-else"
     UNREAD_IMPORT_MOVED_OUT_OF_FINALLY_TRY = "unread-import-moved-out-of-finally-try"
@@ -84,14 +92,25 @@ class FileSample(StrEnum):
     def change(self) -> FileVersions:
         """
         :return: The change from the base to the head version, at a path with their
-            first suffix: a Python file ruff would refuse ends in ``.py.txt``.
+            suffix, ``.txt`` aside: a Python file ruff would refuse ends in ``.py.txt``.
         """
         base = next(self.directory.glob("base.*"))
         head = next(self.directory.glob("head.*"))
         return FileVersions(
-            path=PurePosixPath(f"sample{base.suffixes[0]}"),
+            path=PurePosixPath(
+                f"sample{PurePosixPath(base.name.removesuffix(FileSuffix.TEXT)).suffix}"
+            ),
             base_text=TextFile(path=base).read(),
             head_text=TextFile(path=head).read(),
+        )
+
+    def base_definitions(self) -> DefinitionIndex:
+        """
+        :return: What the base version defines, as the base commit's definitions.
+        """
+        base = next(self.directory.glob("base.*"))
+        return DefinitionIndex(
+            search=SourceDefinitions(texts=(TextFile(path=base).read(),))
         )
 
 
@@ -111,7 +130,7 @@ class DescriptionSample(StrEnum):
         """
         :return: The description.
         """
-        return (DatasetLocation.REVIEW_TRIAGE / self).read_text(encoding="utf-8")
+        return TextFile(path=DatasetLocation.REVIEW_TRIAGE / self).read()
 
 
 # %% the pull request
@@ -169,6 +188,12 @@ class SampleTrees(StrEnum):
             if file.is_file()
         }
 
+    def payload(self) -> Any:
+        """
+        :return: The part's JSON, parsed.
+        """
+        return json.loads(TextFile(path=self.path).read())
+
 
 class PullRequestSample(SampleTrees):
     """
@@ -184,12 +209,6 @@ class PullRequestSample(SampleTrees):
     @classproperty
     def directory_name(cls) -> str:
         return "pull-request"
-
-    def payload(self) -> dict[str, Any]:
-        """
-        :return: The REST payload, parsed.
-        """
-        return json.loads(TextFile(path=self.path).read())
 
 
 # %% an import respelled to another module that still exists
@@ -207,3 +226,116 @@ class ModuleNameKeptSample(SampleTrees):
     @classproperty
     def directory_name(cls) -> str:
         return "module-name-kept"
+
+
+# %% the module move
+
+
+class ModuleMoveSample(SampleTrees):
+    """
+    A pull request moving a module into a subpackage and importing it from there.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "module-move"
+
+
+# %% the definition move
+
+
+class DefinitionMoveSample(SampleTrees):
+    """
+    A pull request moving classes out of a module that stays, into one that exists and
+    one it adds, and importing them from there.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move"
+
+
+class DefinitionMoveSameModulePathSample(SampleTrees):
+    """
+    A pull request moving a module's function into a module of the same dotted path that
+    it adds in a package kept under ``packages/``.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-same-module-path"
+
+
+class DocumentedConstantMoveSample(SampleTrees):
+    """
+    A pull request moving a constant and the docstring below it into a module it adds.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "documented-constant-move"
+
+
+class DefinitionMoveFromMovedModuleSample(SampleTrees):
+    """
+    A pull request moving a module and, out of it, one class into a module it adds.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-from-moved-module"
+
+
+class SubclassSubstitutionSample(SampleTrees):
+    """
+    A pull request moving a property of a class down into a new subclass, one caller
+    switching to the subclass and another keeping the class.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "subclass-substitution"
+
+
+# %% the dataset's other files
+
+
+class ReviewTriageDataset(PathEnumeration):
+    """
+    The files and directories of the review triage dataset that are no sample's trees.
+    """
+
+    SECTIONED_BOARD = DatasetLocation.REVIEW_TRIAGE / "definition-move-sectioned"
+    """
+    Versions of the definition-move sample's board module that hold section headers.
+    """
+
+    TEMPLATE_REINDENTED = (
+        DatasetLocation.REVIEW_TRIAGE / "template-renamed" / "reindented.py.jinja"
+    )
+    """
+    The renamed template's head version, its renamed line also indented.
+    """
+
+    RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
+    """
+    The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.
+    """

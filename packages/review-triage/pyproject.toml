@@ -39,6 +39,7 @@ dependencies = [
     "basstler-core",
     "basstler-git",
     "basstler-github",
+    "basstler-rules",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -65,4 +66,5 @@ dev = [
     "basstler-core",
     "basstler-git",
     "basstler-github",
+    "basstler-rules",
 ]

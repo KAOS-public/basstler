@@ -9,6 +9,7 @@ import json
 from dataclasses import dataclass, field
 from http import HTTPStatus
 from pathlib import PurePosixPath
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -21,29 +22,36 @@ from basstler.github.client import (
     GitHubWriter,
     HttpMethod,
 )
+from basstler.git.commit import GitCommit
+from basstler.git.commit_range import CommitRange
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
 from basstler.github.pull_request_changes import (
     PullRequestChanges,
     MergeBaseStart,
     PullRequestChangesReader,
+    RestPullRequest,
+    StartCommit,
+    StartReason,
 )
 from basstler.github.repository import Repository
 from basstler.github.review_models import PageInfo
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.detection import RenameDetection
+from basstler.review_triage.outputs import ViewedFile
 from basstler.review_triage.outputs import (
     FilesPageRequest,
     ListedFile,
     ListedFilesAnswer,
     ListedFilesPage,
     ListedPullRequest,
-    ViewedFile,
 )
 from basstler.review_triage.renames import Rename, RenameMap
 from basstler.review_triage.triage import TriageOutcome
+
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.path_answering_client import refusal
 from basstler_testing.scratch_repository import ScratchRepository
+from basstler.text_file import TextFile
 
 from .samples import DescriptionSample, PullRequestSample, SampleTrees
 
@@ -120,6 +128,14 @@ class FileListingWriter(GitHubWriter):
     """
 
     @property
+    def markings(self) -> list[GraphQLRequest]:
+        """
+        Every request sent other than the queries for the listing, oldest first.
+        """
+        listing = TextFile(path=ReviewTriageLocation.PULL_REQUEST_FILES).read()
+        return [request for request in self.sent if request.query != listing]
+
+    @property
     def marked_paths(self) -> list[PurePosixPath]:
         """
         The path of every file a mutation marked viewed, in the order they were sent.
@@ -173,6 +189,36 @@ class RefusingWriter(GitHubWriter):
 
     def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         return refusal(self.status, write.method, write.path)
+
+
+@dataclass(kw_only=True)
+class FlakyWriter(FileListingWriter):
+    """
+    Lists the pull request's files, and answers the first markings with a server error.
+    """
+
+    failures: int = 0
+    """
+    How many of the first markings are answered with a server error.
+    """
+
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
+        answer = super().attempt_send(write=write)
+        if write in self.markings and len(self.markings) <= self.failures:
+            return refusal(HTTPStatus.BAD_GATEWAY, write.method, write.path)
+        return answer
+
+
+def flaky_listing_of(triage: TriageOutcome, failures: int) -> FlakyWriter:
+    """
+    :param triage: A triaged pull request.
+    :param failures: How many of the first markings fail.
+    :return: A listing of every file it changes that fails the first markings.
+    """
+    listing = listing_of(triage)
+    return FlakyWriter(
+        head_commit=listing.head_commit, pages=listing.pages, failures=failures
+    )
 
 
 WORKFLOW_REPOSITORY_DETAILS: dict[str, Any] = json.loads(
@@ -229,6 +275,72 @@ def old_name_renamed() -> RenameMap:
     )
 
 
+def commit_trees(
+    scratch_repository: ScratchRepository,
+    base_files: dict[Path, str],
+    head_files: dict[Path, str],
+    head_message: str = "head",
+) -> CommitRange:
+    """
+    Commit a base tree, then a head tree replacing it.
+
+    :param scratch_repository: The repository to commit in.
+    :param base_files: The base tree's files, by path.
+    :param head_files: The head tree's files, by path.
+    :param head_message: The head commit's message.
+    :return: The two commits.
+    """
+    for path, text in base_files.items():
+        scratch_repository.write(relative_path=path, content=text)
+    scratch_repository.commit_everything(message="base")
+    base_commit = scratch_repository.git.commit_at(reference="HEAD")
+    scratch_repository.run_git("rm", "-r", "--quiet", ".")
+    for path, text in head_files.items():
+        scratch_repository.write(relative_path=path, content=text)
+    scratch_repository.commit_everything(message=head_message)
+    return CommitRange(
+        git=scratch_repository.git,
+        base_commit=GitCommit(object_hash=base_commit),
+        head_commit=GitCommit(
+            object_hash=scratch_repository.git.commit_at(reference="HEAD")
+        ),
+    )
+
+
+def committed_pull_request(
+    scratch_repository: ScratchRepository,
+    base: SampleTrees,
+    head: SampleTrees,
+    head_message: str = "head",
+) -> PullRequestChanges:
+    """
+    :param scratch_repository: The repository to commit in.
+    :param base: The sample's base tree.
+    :param head: The sample's head tree.
+    :param head_message: The head commit's message.
+    :return: The sample pull request between the two trees, once committed.
+    """
+    return pull_request_between(
+        commit_trees(scratch_repository, base.files(), head.files(), head_message)
+    )
+
+
+def pull_request_between(commits: CommitRange) -> PullRequestChanges:
+    """
+    :param commits: A base and a head commit.
+    :return: The sample pull request between them.
+    """
+    payload = PullRequestSample.PAYLOAD.payload()
+    payload["base"]["sha"] = commits.base_commit.object_hash
+    payload["head"]["sha"] = commits.head_commit.object_hash
+    return PullRequestChanges(
+        pull_request=RestPullRequest.from_json(data=payload),
+        commits=commits,
+        files=commits.file_versions(),
+        start=StartCommit(commit=commits.base_commit, reason=StartReason.MERGE_BASE),
+    )
+
+
 def committed_payload(
     scratch_repository: ScratchRepository, sample: type[SampleTrees]
 ) -> dict[str, Any]:
@@ -239,17 +351,12 @@ def committed_payload(
     :param sample: The sample whose trees are committed.
     :return: The sample pull request's payload, naming the two commits.
     """
-    for path, text in sample.base_tree.files().items():
-        scratch_repository.write(relative_path=path, content=text)
-    scratch_repository.commit_everything(message="base")
-    base_commit = scratch_repository.git.commit_at(reference="HEAD")
-    scratch_repository.run_git("rm", "-r", "--quiet", ".")
-    for path, text in sample.head_tree.files().items():
-        scratch_repository.write(relative_path=path, content=text)
-    scratch_repository.commit_everything(message="head")
+    commits = commit_trees(
+        scratch_repository, sample.base_tree.files(), sample.head_tree.files()
+    )
     payload = PullRequestSample.PAYLOAD.payload()
-    payload["base"]["sha"] = base_commit
-    payload["head"]["sha"] = scratch_repository.git.commit_at(reference="HEAD")
+    payload["base"]["sha"] = commits.base_commit.object_hash
+    payload["head"]["sha"] = commits.head_commit.object_hash
     return payload
 
 

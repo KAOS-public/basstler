@@ -105,6 +105,37 @@ class GitFileMode(StrEnum):
 # %% running git
 
 
+class GitSubcommand(StrEnum):
+    """
+    The git subcommands that read a repository without talking to a remote.
+    """
+
+    GREP = "grep"
+    """
+    Searches the files of a commit for a pattern.
+    """
+
+    LOG = "log"
+    """
+    Lists commits.
+    """
+
+    LIST_TREE = "ls-tree"
+    """
+    Lists the files of a commit.
+    """
+
+    REVISION_PARSE = "rev-parse"
+    """
+    Resolves a reference, or reports where the repository is.
+    """
+
+    SHOW = "show"
+    """
+    Prints an object, such as a file at a commit.
+    """
+
+
 class RemoteSubcommand(StrEnum):
     """
     The git subcommands that talk to a remote, whose failure may be the remote's.

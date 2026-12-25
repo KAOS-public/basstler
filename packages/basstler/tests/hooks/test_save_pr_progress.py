@@ -168,6 +168,31 @@ def test_a_named_branch_takes_the_progress_section_without_a_source(
     assert saved_progress(progress_repository, ProgressBranch.OPEN) == progress
 
 
+def test_a_note_that_quotes_the_section_s_comment_names_no_branch(
+    progress_repository: ScratchRepository,
+):
+    """
+    Only the comment directly above the progress section says whose progress it is, and
+    a section without one is saved for the branch checked out.
+    """
+    quoted = (
+        f"<!--\nPR progress for branch '{ProgressBranch.OPEN}', from 'notes'\n-->\n"
+    )
+    progress = "- Next: write the tests.\n"
+    progress_repository.write(
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS,
+        content=ClaudeLocalSection.PERSONAL_NOTES.around(content=quoted)
+        + ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(content=progress),
+    )
+
+    result = progress_repository.run_hook_script(
+        script_name=HookFile.SAVE_PULL_REQUEST_PROGRESS
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert saved_progress(progress_repository) == progress
+
+
 def test_the_personal_notes_branch_is_refused_as_a_named_branch(
     progress_repository: ScratchRepository, tmp_path
 ):
