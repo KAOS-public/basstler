@@ -25,6 +25,13 @@ from typing import BinaryIO
 from basstler.git.commands import GitCommandRunner
 from basstler.git.environment import GitVariable
 
+SILENCE_PATIENCE = timedelta(seconds=90)
+"""
+How long a silent server of the tests lets a program wait before it hangs up: longer
+than anything tested waits, so a program that would wait for ever fails its test
+instead.
+"""
+
 # %% what the remote sends
 
 
@@ -96,6 +103,11 @@ class SlowHTTPRequestHandler(BaseHTTPRequestHandler):
     server: SlowHTTPServer
     """
     The server that received the request.
+    """
+
+    timeout = SILENCE_PATIENCE.total_seconds()
+    """
+    How long a silent remote lets git wait, in seconds, before it hangs up.
     """
 
     def do_GET(self) -> None:
@@ -217,4 +229,4 @@ if __name__ == "__main__":
         bytes_before_silence=int(sys.argv[1]),
     )
     if slow.falls_silent(request=sys.stdin.buffer, answer=sys.stdout.buffer):
-        time.sleep(60)
+        time.sleep(SILENCE_PATIENCE.total_seconds())

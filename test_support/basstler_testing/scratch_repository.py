@@ -25,7 +25,7 @@ from basstler.directory_tree import DirectoryTree
 from basstler.environment import UserDirectoryVariable
 from basstler.bash import Bash
 from basstler.git.commands import GitCommandRunner
-from basstler.locations import PackageLocation, PluginLocation
+from basstler.locations import ProjectLocation, PackageLocation, PluginLocation
 from basstler.package_map import Distribution
 from basstler.shell_configuration import (
     FetchedBranchReference,
@@ -174,7 +174,7 @@ class SetupPrerequisiteFile(StrEnum):
     The plugin's manifest, which names a version only once the plugin is released.
     """
 
-    PLAN_SCHEMA = str(SkillDirectory.PLAN_CREATE / "plan-schema.md")
+    PLAN_SCHEMA = (SkillDirectory.PLAN_CREATE / "plan-schema.md").as_posix()
     """
     The manifest field reference.
     """
@@ -554,10 +554,9 @@ class ScratchRepository(ScratchClone):
             package with, as a hint names it.
         """
         return self.configuration_output(
-            command=f"{ShellConfigurationFunction.BASSTLER_INSTALL_COMMAND}; "
-            f'printf "%s" "${{{ConfigurationVariable.INSTALL_COMMAND}[*]}}"',
+            command=ShellConfigurationFunction.PRINT_BASSTLER_INSTALL_COMMAND,
             **overrides,
-        )
+        ).strip()
 
     def configuration_value(self, *, variable_name: str) -> str:
         """
@@ -927,6 +926,20 @@ class ScratchRepository(ScratchClone):
             cwd=checkout,
         )
         DirectoryTree(root=checkout).remove()
+
+    def point_origin_at(self, *, notes_repository: str) -> None:
+        """
+        Make ``origin``'s notes branch hold nothing but a pointer.
+
+        :param notes_repository: The repository the pointer is to name.
+        """
+        self.publish_origin_notes_branch(
+            files={
+                ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                    self.notes_repository_pointer(repository=notes_repository)
+                )
+            }
+        )
 
     def notes_repository_pointer(self, *, repository: str) -> str:
         """

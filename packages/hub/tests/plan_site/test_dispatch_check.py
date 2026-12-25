@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import sys
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from http import HTTPStatus
 from pathlib import Path
 
@@ -225,6 +225,108 @@ def test_a_run_failing_after_an_earlier_success_is_told_apart():
     )
 
     assert dispatch.state is DispatchState.STOPPED_STARTING_BUILD
+
+
+def test_a_run_that_has_not_ended_leaves_the_verdict_to_the_last_result():
+    """
+    A queued run says nothing of the token: the run that succeeded before it decides.
+    """
+    dispatch = dispatch_of(
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING, TOKEN_BEFORE_FAILURE
+    )
+
+    assert dispatch.state is DispatchState.STARTS_BUILD
+
+
+@pytest.mark.parametrize(
+    ("listing", "secret"),
+    [
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE,
+        ),
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE,
+        ),
+        (
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_RETRIED,
+            DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE,
+        ),
+    ],
+    ids=["cancelled since", "token replaced since", "token replaced since a failure"],
+)
+def test_a_result_that_no_longer_tells_leaves_the_run_to_wait_for(listing, secret):
+    """
+    A run cancelled since, which may have run out of time, or a token stored since
+    leaves only the queued run to tell whether the build starts.
+    """
+    assert dispatch_of(listing, stored(secret)).state is DispatchState.NO_RESULT_YET
+
+
+def test_a_verdict_by_an_older_run_names_the_latest_and_how_it_stands():
+    """
+    A build that starts, as of an older run, still names the run that has not ended.
+    """
+    dispatch = dispatch_of(
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING, TOKEN_BEFORE_FAILURE
+    )
+
+    assert dispatch.describe().endswith(
+        f"started 2026-10-03 11:00 UTC, is {CheckOutcome.PENDING} "
+        f"({dispatch.latest_run.web_url})"
+    )
+
+
+@pytest.mark.parametrize(
+    ("kept_runs", "expected"),
+    [
+        (slice(1, None), DispatchState.STOPPED_STARTING_BUILD),
+        (slice(1, 2), DispatchState.RUN_FAILED),
+    ],
+    ids=["after a success", "alone"],
+)
+def test_a_cancelled_run_that_nothing_replaced_is_a_failure(kept_runs, expected):
+    """
+    GitHub cancels a run that exceeds its time limit, so a latest run that is cancelled
+    did not start the build.
+    """
+    dispatch = dispatch_of(
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_REPLACED, TOKEN_BEFORE_FAILURE
+    )
+
+    unreplaced = replace(
+        dispatch, runs=RunListing(workflow_runs=dispatch.runs.workflow_runs[kept_runs])
+    )
+
+    assert unreplaced.state is expected
+
+
+def test_a_first_run_that_has_not_ended_is_not_a_failure():
+    """
+    While the only run is still running, the dispatch is unverified.
+    """
+    dispatch = dispatch_of(
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING, TOKEN_BEFORE_FAILURE
+    )
+
+    assert dispatch.state is DispatchState.NO_RESULT_YET
+    assert dispatch.status is CheckStatus.UNVERIFIED
+
+
+def test_a_failure_before_a_run_that_has_not_ended_is_not_called_the_latest():
+    """
+    The failed run decides, and is told apart from the latest one.
+    """
+    dispatch = dispatch_of(
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_RETRIED, TOKEN_BEFORE_FAILURE
+    )
+
+    assert dispatch.state is DispatchState.STOPPED_STARTING_BUILD
+    assert (
+        f"latest dispatch run with a result is {CheckOutcome.FAILURE} "
+        f"({dispatch.deciding_run.web_url})"
+    ) in dispatch.describe()
 
 
 def test_a_run_failing_after_an_earlier_success_names_every_cause_to_look_for():

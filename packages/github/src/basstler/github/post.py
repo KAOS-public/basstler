@@ -23,6 +23,11 @@ from basstler.github.wire_form import WireForm
 from basstler.json_model import ValidatedJSONModel
 from basstler.render_common import TemplatePage
 
+MAXIMUM_BODY_LENGTH = 65_536
+"""
+The most characters GitHub accepts in the body of an issue or a comment.
+"""
+
 # %% markers
 
 

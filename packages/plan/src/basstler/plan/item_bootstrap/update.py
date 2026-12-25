@@ -130,6 +130,7 @@ class ItemUpdateRequest(HasSourcesToAdd):
             saved=saved, item_identifier=self.item_identifier
         )
         written_note = values_by_key.get(ManifestKey.NOTES)
+        saved_item = saved.items_by_identifier.get(self.item_identifier)
         return BootstrapReport(
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
@@ -139,4 +140,9 @@ class ItemUpdateRequest(HasSourcesToAdd):
                 else None
             ),
             removal=removal,
+            blocker_count=(
+                len(PlanItem(content=saved_item).blockers)
+                if ManifestKey.BLOCKERS in values_by_key and saved_item is not None
+                else None
+            ),
         )

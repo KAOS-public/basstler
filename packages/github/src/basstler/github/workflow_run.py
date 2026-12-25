@@ -69,12 +69,18 @@ class RunJob(JSONModel):
     The job's own number, which is also its check run's.
     """
 
+    step_names: tuple[str, ...] = ()
+    """
+    The names of its steps, in the order they run.
+    """
+
     @classmethod
     def from_json(cls, *, data: dict[str, Any]) -> RunJob:
         return cls(
             name=data["name"],
             outcome=CheckOutcome.from_conclusion(conclusion=data["conclusion"]),
             identifier=data["id"],
+            step_names=tuple(step["name"] for step in data.get("steps", ())),
         )
 
 

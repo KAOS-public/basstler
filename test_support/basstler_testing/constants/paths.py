@@ -25,11 +25,6 @@ class RepositoryLocation(PathEnumeration):
     The repository root.
     """
 
-    TESTS = ROOT / "tests"
-    """
-    This test suite.
-    """
-
     SCRIPTS = ROOT / "scripts"
     """
     The development scripts, such as the docstring formatter the pre-commit hook runs.
@@ -271,6 +266,12 @@ class DatasetLocation(PathEnumeration):
     somebody working there does.
     """
 
+    RECORDING_PYTHON = DIRECTORY / "recording-python.sh"
+    """
+    A stand-in for ``python`` that records its arguments, one per line; the names it
+    writes to and ends with are filled in by the test.
+    """
+
     REJECTING_PRE_COMMIT_HOOK = DIRECTORY / "rejecting-pre-commit.sh"
     """
     A pre-commit hook that rejects every commit, as a project's checks do on a branch
@@ -340,6 +341,39 @@ class DatasetLocation(PathEnumeration):
     )
     """
     A notes repository's run listing in which no dispatch run succeeded.
+    """
+
+    PLAN_SITE_DISPATCH_RUNS_REPLACED = (
+        DIRECTORY / "plan-site-dispatch-runs-replaced.json"
+    )
+    """
+    A notes repository's run listing whose latest dispatch run is queued, after one a
+    later push cancelled and an earlier one that succeeded.
+    """
+
+    PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING = (
+        DIRECTORY / "plan-site-dispatch-runs-first-running.json"
+    )
+    """
+    A notes repository's run listing whose only dispatch run is still running.
+    """
+
+    PLAN_SITE_DISPATCH_RUNS_RETRIED = DIRECTORY / "plan-site-dispatch-runs-retried.json"
+    """
+    A notes repository's run listing whose latest dispatch run is queued, after a failed
+    one and an earlier one that succeeded.
+    """
+
+    PLAN_SITE_DISPATCH_RUNS_WAITING = DIRECTORY / "plan-site-dispatch-runs-waiting.json"
+    """
+    A notes repository's run listing whose latest dispatch run is queued, after one that
+    succeeded.
+    """
+
+    PLAN_SITE_RUNS_WAITING = DIRECTORY / "plan-site-runs-waiting.json"
+    """
+    A site repository's run listing whose latest plan-site run is running, after one
+    that succeeded.
     """
 
     PLAN_SITE_TOKEN_STORED_BEFORE_FAILURE = (
@@ -567,6 +601,16 @@ class DatasetLocation(PathEnumeration):
     Prints a path as the bash running it writes it.
     """
 
+    ARGUMENT_PRINTING_SCRIPT = DIRECTORY / "printing-its-arguments.sh"
+    """
+    Prints each argument on a line of its own.
+    """
+
+    SELF_NAMING_SCRIPT = DIRECTORY / "naming-itself.sh"
+    """
+    Prints the path it was started by.
+    """
+
     STUBS = DIRECTORY / "stubs"
     """
     Executables copied onto a scratch ``PATH`` to stand in for a real ``gh``, ``curl`` or
@@ -626,6 +670,13 @@ class DatasetLocation(PathEnumeration):
     MODULE_FAILING_TO_IMPORT_STUB = STUBS / "module_failing_to_import.py"
     """
     A module that cannot be imported, as one of a package only half installed.
+    """
+
+    MODULE_FAILING_AFTER_ITS_FIRST_ROW_STUB = (
+        STUBS / "module_failing_after_its_first_row.py"
+    )
+    """
+    The module that fetches a session's notes, failing before it has printed every row.
     """
 
     INTERPRETER_LOGGING_ITS_RUNS_STUB = STUBS / "interpreter_logging_its_runs.sh"
@@ -803,6 +854,11 @@ class DatasetLocation(PathEnumeration):
     A rules file in which two rules share an id.
     """
 
+    HUB_FILES = DIRECTORY / "hub-files"
+    """
+    Hub files a person wrote by hand, each with a slip in its list of repositories.
+    """
+
     SITE_PLANS = DIRECTORY / "site-plans"
     """
     A ``plans`` directory as the notes branch carries it: two valid plans, one whose
@@ -834,6 +890,11 @@ class DatasetLocation(PathEnumeration):
     """
     A directory that reads as installed distributions once it is on ``sys.path``, holding one
     whose name is spelled with every separator a distribution name may use.
+    """
+
+    STRINGS_WRITTEN_IN_PARTS = DIRECTORY / "strings_written_in_parts.py"
+    """
+    A module holding strings written plainly, with escapes and in several parts.
     """
 
     MODULE_MISSING_A_DEPENDENCY = DIRECTORY / "module_missing_a_dependency.py"
@@ -958,6 +1019,73 @@ class RecordedCommitChecks(PathEnumeration):
     ONE_STATUS_ERRORING = DIRECTORY / "status-one-erroring.json"
     """
     Two statuses: ``legacy-ci`` errored and ``coverage`` succeeded.
+    """
+
+
+class RecordedInstallerOutput(PathEnumeration):
+    """
+    What uv, git or pip printed when an install failed, each case a directory holding
+    that as ``printed.txt`` and the line to show for it as ``line.txt``.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "installer-output"
+    """
+    The directory holding the cases.
+    """
+
+    UNKNOWN_PYTHON = DIRECTORY / "unknown-python"
+    """
+    No Python fits, with a hint naming no option.
+    """
+
+    UNTRUSTED_CERTIFICATE = DIRECTORY / "untrusted-certificate"
+    """
+    The index's certificate is refused, with a hint naming the option that helps.
+    """
+
+    PYTHON_DOWNLOAD_REFUSED = DIRECTORY / "python-download-refused"
+    """
+    The connection of a Python download is refused, five causes deep.
+    """
+
+    INDEX_REFUSED_WITH_QUERY = DIRECTORY / "index-refused-with-query"
+    """
+    An index whose address has a query refuses the connection.
+    """
+
+    NO_SOLUTION = DIRECTORY / "no-solution"
+    """
+    No set of releases fits, explained over wrapped lines.
+    """
+
+    DIRECT_URL_REFUSED = DIRECTORY / "direct-url-refused"
+    """
+    The connection for a package named by its address is refused.
+    """
+
+    GIT_DEPENDENCY_REFUSED = DIRECTORY / "git-dependency-refused"
+    """
+    git cannot connect while uv fetches a dependency.
+    """
+
+    BUILD_FAILURE = DIRECTORY / "build-failure"
+    """
+    A package fails to build, the reason at the end of a traceback.
+    """
+
+    GIT_CLONE_REFUSED = DIRECTORY / "git-clone-refused"
+    """
+    git cannot connect to clone.
+    """
+
+    HINT_BEFORE_ERROR = DIRECTORY / "hint-before-error"
+    """
+    git gives a hint on the line before its error; put together, not recorded.
+    """
+
+    PIP_NO_DISTRIBUTION = DIRECTORY / "pip-no-distribution"
+    """
+    pip finds no release, marking no line as uv and git do.
     """
 
 
@@ -1270,6 +1398,110 @@ class DocstringSnippet(PathEnumeration):
     """
 
 
+class OneViolationSnippet(PathEnumeration):
+    """
+    Source files that each break one rule in one place, holding of the texts its checker
+    requires only the one that place is about.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "one-violation"
+    """
+    The directory holding them.
+    """
+
+    HOME_VARIABLE = DIRECTORY / "home-variable.py"
+    """
+    ``HOME`` set by the enumeration naming it.
+    """
+
+    ISSUE_COMMENT = DIRECTORY / "issue-comment.py"
+    """
+    A comment posted through GitHub's command line.
+    """
+
+    ISSUE_CREATION = DIRECTORY / "issue-creation.py"
+    """
+    An issue posted through GitHub's command line.
+    """
+
+    PULL_REQUEST_REVIEW = DIRECTORY / "pull-request-review.py"
+    """
+    A review posted through GitHub's command line.
+    """
+
+    FILE_URI = DIRECTORY / "file-uri.py"
+    """
+    A file URL built from a path.
+    """
+
+    BASH_BY_NAME = DIRECTORY / "bash-by-name.py"
+    """
+    A script started with bash by its name.
+    """
+
+    TREE_REMOVAL = DIRECTORY / "tree-removal.py"
+    """
+    A directory removed with :func:`shutil.rmtree`.
+    """
+
+    PATTERN_WITHOUT_EXAMPLE = DIRECTORY / "pattern-without-example.py"
+    """
+    A pattern whose docstring shows no code.
+    """
+
+    TEXT_READ = DIRECTORY / "text-read.py"
+    """
+    A file read in the locale encoding.
+    """
+
+    TEXT_WRITTEN = DIRECTORY / "text-written.py"
+    """
+    A file written in the locale encoding.
+    """
+
+    TEXT_OPENED = DIRECTORY / "text-opened.py"
+    """
+    A file whose text is read in the locale encoding once opened.
+    """
+
+    TEXT_OUTPUT = DIRECTORY / "text-output.py"
+    """
+    A command's output decoded in the locale encoding.
+    """
+
+
+class HiddenViolationSnippet(PathEnumeration):
+    """
+    Source files that each break one rule in one place, whose text is in none of their
+    lines, but in what a string evaluates to.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "hidden-violation"
+    """
+    The directory holding them.
+    """
+
+    BASH_BY_NAME = DIRECTORY / "bash-by-name.py"
+    """
+    A script started with bash by its name, split over two strings.
+    """
+
+    FILE_URI = DIRECTORY / "file-uri.py"
+    """
+    A file URL built from a path after a scheme split over two strings.
+    """
+
+    PULL_REQUEST_REVIEW = DIRECTORY / "pull-request-review.py"
+    """
+    A review posted by a command line split over two f-strings.
+    """
+
+    HOME_VARIABLE = DIRECTORY / "home-variable.py"
+    """
+    ``HOME`` set by its name, one letter of it written as an escape.
+    """
+
+
 class RuleSectionsFile(PathEnumeration):
     """
     The sections the ``AGENTS.md`` generation tests render, and what they render to.
@@ -1306,6 +1538,12 @@ class GitHubCommandLinePostSnippet(PathEnumeration):
     """
     Such command lines written as one string or with options between the words, marked
     as violations, beside others that post nothing.
+    """
+
+    SPLIT_COMMAND = DIRECTORY / "split-command.py"
+    """
+    A command line written as a string of two parts, the first of which alone posts too,
+    marked as one violation.
     """
 
     READING_COMMANDS = DIRECTORY / "reading-commands.py"
@@ -1352,6 +1590,11 @@ class BashByNameSnippet(PathEnumeration):
     """
     A call building its environment in place and one unpacking its options, marked as
     violations the fix leaves.
+    """
+
+    FINISHED_RUN = DIRECTORY / "finished-run.py"
+    """
+    Two records of finished runs of bash and the error of one, none of which starts it.
     """
 
 
@@ -1875,6 +2118,17 @@ class LocaleEncodingSnippet(PathEnumeration):
     """
     Compressed files opened for text and for bytes, those in the locale encoding marked
     as violations.
+    """
+
+    LZMA_FILES = DIRECTORY / "lzma-files.py"
+    """
+    The same with :mod:`lzma`.
+    """
+
+    REBOUND_FUNCTIONS = DIRECTORY / "rebound-functions.py"
+    """
+    Calls of functions of :mod:`subprocess` whose names the class around them binds
+    again, marked as violations.
     """
 
 

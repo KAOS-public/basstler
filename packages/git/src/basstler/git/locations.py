@@ -10,6 +10,19 @@ from pathlib import Path
 from basstler.locations import PathEnumeration
 
 
+class CommonDirectoryFile(PathEnumeration):
+    """
+    The files git keeps in the directory every worktree of a repository shares, relative
+    to it.
+    """
+
+    SHALLOW = Path("shallow")
+    """
+    The commits a shallow clone's history is cut off at, whose parents it lacks, one
+    hash per line; missing where nothing is cut off.
+    """
+
+
 class CommitScratchFile(PathEnumeration):
     """
     The files a commit built outside the working tree is staged through, relative to a

@@ -243,6 +243,11 @@ class ReportKey(StrEnum):
     Where an opened pull request lives.
     """
 
+    BLOCKER_COUNT = "blocker_count"
+    """
+    How many blockers the item carries once they are written.
+    """
+
     NOTE_PARAGRAPHS = "note_paragraphs"
     """
     How many paragraphs the item's note reads as once written.

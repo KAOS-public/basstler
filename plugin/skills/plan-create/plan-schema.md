@@ -70,7 +70,8 @@ tracks:                        # a parallel line of work within a wave
 items:                         # the actual trackable units of work - flat,
                                 # not nested under wave/track, so any item can
                                 # depend_on any other regardless of nesting
-  - id: <item-id>               # defaults to `branch` if omitted; must be
+  - id: <item-id>               # defaults to `branch` if omitted or empty -
+                                 # an item needs one of the two; must be
                                  # unique. Prefer the real branch name unless
                                  # it's an auto-generated session slug, in
                                  # which case a readable id is worth the
@@ -98,7 +99,8 @@ items:                         # the actual trackable units of work - flat,
     size: <bucket>  # optional: a policy size bucket
     session: <url or omitted>
     notes: "short, freeform"
-    blockers: ["freeform reasons", ...]   # optional, defaults to []
+    blockers: ["freeform reasons", ...]   # optional, defaults to []; a not-started item
+                                          # with one is not offered to start
     sources:                     # optional CSL items, see "Sources"
       - id: <citation-key>
         type: webpage            # a CSL type

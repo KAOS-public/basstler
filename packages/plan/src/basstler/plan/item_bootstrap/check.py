@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
+from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.item_bootstrap.report import OperationReport
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode, ReportKey
 from basstler.plan.model import (
@@ -120,13 +121,17 @@ class ItemCheckRequest:
         :param project_root: The repository to run within.
         :raises UnknownPlanError: If the plan has no manifest on the notes branch.
         :raises UnknownItemError: If the plan tracks no item of that id.
+        :raises ItemInBracketsError: If the item is not written over lines of its own,
+            so nothing could be recorded on it.
         :return: What is stale, if anything.
         """
-        item = PlanItem(
-            content=PlanDocuments.load(
-                plan_identifier=self.plan_identifier, project_root=project_root
-            ).item(item_identifier=self.item_identifier)
+        documents = PlanDocuments.load(
+            plan_identifier=self.plan_identifier, project_root=project_root
         )
+        ManifestText.from_text(manifest_text=documents.manifest_text).locate_item_block(
+            plan_identifier=self.plan_identifier, item_identifier=self.item_identifier
+        )
+        item = PlanItem(content=documents.item(item_identifier=self.item_identifier))
         recorded_branch = item.branch
         if not recorded_branch:
             findings: tuple[StalenessFinding, ...] = ()
@@ -147,7 +152,26 @@ class ItemCheckRequest:
         return StalenessReport(
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
-            findings=findings,
+            findings=self.misspelt_status(item=item) + findings,
+        )
+
+    @staticmethod
+    def misspelt_status(*, item: PlanItem) -> tuple[StalenessFinding, ...]:
+        """
+        :param item: The item's parsed manifest mapping.
+        :return: The finding that its status is none a plan has, if that is so.
+        """
+        recorded_status = item.content.get(ManifestKey.STATUS.key)
+        if recorded_status is None or recorded_status in (
+            ItemStatus.accepted_spellings()
+        ):
+            return ()
+        return (
+            StalenessFinding(
+                manifest_key=ManifestKey.STATUS,
+                recorded=recorded_status,
+                observed="no status of that name",
+            ),
         )
 
     @staticmethod
@@ -170,7 +194,7 @@ class ItemCheckRequest:
                     observed=observed,
                 ),
             )
-            if recorded_status is not None
+            if recorded_status in ItemStatus.accepted_spellings()
             and ItemStatus(recorded_status) is ItemStatus.NOT_STARTED
             else ()
         )

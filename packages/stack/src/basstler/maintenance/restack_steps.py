@@ -12,6 +12,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
+from functools import cached_property
 from typing import Any
 
 from basstler.git.commands import (
@@ -21,6 +22,7 @@ from basstler.git.commands import (
     IntegrationStrategy,
     ProposedPush,
 )
+from basstler.git.commit import GitCommit
 from basstler.github.constants import MaintenanceText, MergeableState
 from basstler.github.pull_request_record import (
     PullRequestField,
@@ -349,8 +351,18 @@ class BranchUnderRestack:
 
     @property
     def branch_reference(self) -> str:
-        """:return: The fork's copy of this branch, which every step starts from."""
+        """:return: Where this checkout keeps the fork's copy of this branch."""
         return self.configuration.reference_on_fork(name=self.branch.name)
+
+    @cached_property
+    def published_commit(self) -> GitCommit:
+        """
+        The commit the fork had this branch at when the restack first asked, which every
+        step starts from and the only one the push may replace.
+        """
+        return GitCommit(
+            object_hash=self.git.commit_at(reference=self.branch_reference)
+        )
 
     @property
     def parent_reference(self) -> str:
@@ -631,7 +643,7 @@ class SkipBranchAlreadyCurrent(RestackStep):
         :return: An up-to-date outcome when nothing has to move, otherwise ``None``."""
         if restacking.git.contains(
             candidate=restacking.parent_reference,
-            descendant=restacking.branch_reference,
+            descendant=restacking.published_commit.object_hash,
         ):
             return restacking.concluded(outcome=RestackOutcome.UP_TO_DATE)
         return None
@@ -654,7 +666,7 @@ class LeaveUnpublishedLocalCommits(RestackStep):
         git = restacking.git
         local = git.local_commit(branch=restacking.branch.name)
         if local is None or git.contains(
-            candidate=local, descendant=restacking.branch_reference
+            candidate=local, descendant=restacking.published_commit.object_hash
         ):
             return None
         return restacking.concluded(
@@ -662,6 +674,45 @@ class LeaveUnpublishedLocalCommits(RestackStep):
             explanation=f"this checkout holds commits on it the fork lacks (at {local})"
             "; publish or discard them, then run the pass again",
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class RefuseWithoutTheSharedHistory(RestackStep):
+    """
+    Leaves a branch alone where this clone does not hold the history telling the parent's
+    commits from the branch's own: restacked without it, a branch may bring back what the
+    parent has since deleted.
+    """
+
+    def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
+        """:param restacking: The branch being restacked.
+        :return: A failure outcome saying how to get the missing history, ``None`` when
+            none is missing or git itself refuses the merge without a common commit."""
+        git = restacking.git
+        parent = restacking.parent_reference
+        published = restacking.published_commit.object_hash
+        remote = restacking.configuration.fork_remote
+        rebases = restacking.strategy is IntegrationStrategy.REBASE
+        # A rebase replays each commit the clone does not see in the parent.
+        lacks_history = (
+            bool(git.cut_off_commits(parent, published))
+            if rebases
+            else git.may_miss_a_common_commit(first=parent, second=published)
+        )
+        if lacks_history:
+            return restacking.concluded(
+                outcome=RestackOutcome.INTEGRATION_FAILED,
+                explanation="this clone holds only the latest part of the history, too "
+                f"little to tell what '{restacking.parent}' already has; get the rest "
+                f"with 'git fetch --unshallow {remote}', then run the pass again - if it "
+                f"says the same, '{remote}' lacks that history too",
+            )
+        if rebases and not git.share_history(first=parent, second=published):
+            return restacking.concluded(
+                outcome=RestackOutcome.INTEGRATION_FAILED,
+                explanation=f"it and '{restacking.parent}' share no commit",
+            )
+        return None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -711,13 +762,17 @@ class IntegrateParent(RestackStep):
         :return: The integration that stands - the deepest merge replacing superseded
             merges that succeeded, otherwise the one onto the published tip.
         """
-        tip = restacking.branch_reference
+        tip = restacking.published_commit.object_hash
         if restacking.strategy is IntegrationStrategy.REBASE:
             return cls._integrate_onto(restacking=restacking, start_point=tip)
         superseded = SupersededMerges(
             git=restacking.git, parent_reference=restacking.parent_reference
         )
         for start_point in superseded.replacement_start_points(tip=tip):
+            if restacking.git.may_miss_a_common_commit(
+                first=restacking.parent_reference, second=start_point
+            ):
+                continue
             replacing = cls._integrate_onto(
                 restacking=restacking, start_point=start_point
             )
@@ -795,15 +850,19 @@ class PublishBranch(RestackStep):
                 branch=restacking.branch.name,
                 strategy=restacking.strategy,
                 replaces_superseded_merges=not git.contains(
-                    candidate=restacking.branch_reference, descendant="HEAD"
+                    candidate=restacking.published_commit.object_hash,
+                    descendant="HEAD",
                 ),
+                published_commit=restacking.published_commit,
             )
         )
         if not push.succeeded:
             return restacking.concluded(
                 outcome=RestackOutcome.PUSH_REJECTED, explanation=push.error_output
             )
-        git.fetch(restacking.branch.name, remote=restacking.configuration.fork_remote)
+        git.fetch_tracked_branches(
+            restacking.branch.name, remote=restacking.configuration.fork_remote
+        )
         return restacking.concluded(
             outcome=RestackOutcome.PUSHED, pushed_commit=git.commit_at(reference="HEAD")
         )

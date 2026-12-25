@@ -4,6 +4,16 @@
 # remote) the pointer on origin's notes branch session start followed > the
 # zero-config default. See ./README.md.
 
+# path_for_every_program <path>: prints the path. Git Bash translates /c/... for a Windows
+# program unless it holds one of these characters; such a path is printed as Windows
+# spells it, which bash reads too.
+path_for_every_program() {
+  case "${OSTYPE}:$1" in
+    msys*:*[\'\`\[\]]* | cygwin*:*[\'\`\[\]]*) cygpath --mixed -- "$1" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
 # HOOKS_DIR / PLUGIN_ROOT: where this plugin's own files are - derived from this
 # file's own location on disk (${BASH_SOURCE[0]}, which - inside a sourced file -
 # is that file's own path, not the sourcing script's), so every script and
@@ -14,7 +24,7 @@
 # rather than dirname, basename and cut, and asks git once where one answer serves twice.
 # A Windows path separates its parts with either slash; a bare file name has none.
 HOOKS_DIR="${BASH_SOURCE[0]%"${BASH_SOURCE[0]##*[/\\]}"}"
-HOOKS_DIR="$(cd "${HOOKS_DIR:-.}" && pwd)"
+HOOKS_DIR="$(cd "${HOOKS_DIR:-.}" && path_for_every_program "${PWD}")"
 PLUGIN_ROOT="${HOOKS_DIR%/*}"
 PLUGIN_ROOT="${PLUGIN_ROOT:-/}"
 # Exported so a module of the package run from here finds the plugin's scripts
@@ -31,7 +41,7 @@ export MSYS2_ARG_CONV_EXCL="refs/;+refs/"
 # runs in, for a script run by hand. Never derived from this file's location: the
 # plugin lives outside the project it serves.
 PROJECT_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
-PROJECT_ROOT="$(cd "${PROJECT_ROOT}" && pwd)"
+PROJECT_ROOT="$(cd "${PROJECT_ROOT}" && path_for_every_program "${PWD}")"
 # Every answer below is about a git repository, so anywhere else fails closed rather
 # than reporting plausible rows about nothing. The status is
 # basstler.exit_codes.ShellConfigurationExitCode.NOT_IN_REPOSITORY. A hook, which sets
@@ -171,6 +181,66 @@ resolve_notes_remote() {
 }
 resolve_notes_remote
 
+# NETWORK_LIMIT_SECONDS: how long a web server may send nothing while it is asked for the
+# notes, empty for no limit. Git counts only once the connection stands: a server silent
+# before that, while an https connection is set up, is waited for 300 s.
+NETWORK_LIMIT_SECONDS=""
+# SILENT_NOTES_REMOTES: the remotes given up on, which are not asked again: a line each,
+# holding how many seconds it was waited for and its address.
+SILENT_NOTES_REMOTES=""
+
+# remember_silent_remote <remote> <seconds>: adds one that was waited for that long.
+remember_silent_remote() {
+  SILENT_NOTES_REMOTES+="$2 $(remote_url "$1")"$'\n'
+}
+
+# seconds_without_answer <remote>: prints how long <remote>, given up on, was waited for;
+# nothing for any other.
+seconds_without_answer() {
+  local address silent seconds
+  address="$(remote_url "$1")"
+  while read -r seconds silent; do
+    [ -z "${seconds}" ] || [ "${silent}" != "${address}" ] || printf '%s\n' "${seconds}"
+  done <<< "${SILENT_NOTES_REMOTES}"
+}
+
+# ask_remote <remote> <git arguments...>: runs a git command that reaches <remote>. Under a
+# limit git itself gives up, so nothing it started stays. What it had received by then can
+# stay as .git/objects/pack/tmp_pack_*, until git cleans up.
+ask_remote() {
+  local remote="$1" started="${SECONDS}" errors reason seconds
+  shift
+  if [ -z "${NETWORK_LIMIT_SECONDS}" ]; then
+    git "$@" 2>/dev/null
+    return
+  fi
+  [ -z "$(seconds_without_answer "${remote}")" ] || return 1
+  # A file, as a pipe would wait for every process that git's ssh leaves behind. Without
+  # one, git still gives up, and which remote was silent stays unknown.
+  errors="$(mktemp 2>/dev/null)" || errors=""
+  # Set as variables, as only those go before a personal limit for one address.
+  if LC_ALL=C GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME="${NETWORK_LIMIT_SECONDS}" \
+      git "$@" 2> "${errors:-/dev/null}"; then
+    rm -f "${errors}" || true
+    return 0
+  fi
+  reason="$(cat "${errors:-/dev/null}")"
+  rm -f "${errors}" || true
+  case "${reason}" in
+    *"Operation too slow"*) seconds="${NETWORK_LIMIT_SECONDS}" ;;
+    *"connection timeout"* | *"due to timeout"* | *"Timeout was reached"* | *"timed out"*)
+      seconds="$((SECONDS - started))" ;;
+    *) return 1 ;;
+  esac
+  remember_silent_remote "${remote}" "${seconds}"
+  return 1
+}
+
+# fetch_quietly <remote> <refspec>: fetches, leaving FETCH_HEAD to whoever else fetches.
+fetch_quietly() {
+  ask_remote "$1" fetch --quiet --no-write-fetch-head -- "$@"
+}
+
 # follow_notes_repository_pointer: reads the pointer on origin's notes branch, records
 # the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
@@ -187,8 +257,8 @@ follow_notes_repository_pointer() {
     NOTES_REPOSITORY_POINTER_STATE="overridden"
     return 0
   fi
-  if ! git fetch --quiet --no-write-fetch-head origin \
-      "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}" 2>/dev/null; then
+  if ! fetch_quietly origin \
+      "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}"; then
     NOTES_REPOSITORY_POINTER_STATE="not-read"
     return 0
   fi
@@ -291,16 +361,16 @@ CONFIGURED_NOTES_SOURCE="refs/basstler/personal-notes-source/configured"
 UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
 
 # fetch_personal_notes_branch_from: fetches NOTES_BRANCH from the remote $1 into
-# PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches, then keeps the
-# commit in that remote's own ref $2. The notes are read even where that ref cannot be
-# written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
+# PERSONAL_NOTES_REFERENCE, then keeps the commit in that remote's own ref $2. The notes
+# are read even where that ref cannot be written; it then differs from
+# PERSONAL_NOTES_REFERENCE and does not count.
 # Git refuses to move a reference another session of the clone moved meanwhile, so the
 # branch is then fetched again.
 fetch_personal_notes_branch_from() {
   local before after
   before="$(git rev-parse --verify --quiet "${PERSONAL_NOTES_REFERENCE}" || true)"
-  until git fetch --quiet --no-write-fetch-head -- "$1" \
-      "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null; do
+  until fetch_quietly "$1" \
+      "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}"; do
     after="$(git rev-parse --verify --quiet "${PERSONAL_NOTES_REFERENCE}" || true)"
     [ "${after}" != "${before}" ] || return 1
     before="${after}"
@@ -371,7 +441,7 @@ notes_repository_access() {
 
 # notes_repository_is_reachable: whether git can read NOTES_REMOTE.
 notes_repository_is_reachable() {
-  git ls-remote -- "${NOTES_REMOTE}" > /dev/null 2>&1
+  ask_remote "${NOTES_REMOTE}" ls-remote -- "${NOTES_REMOTE}" > /dev/null
 }
 
 # notes_not_served_line: prints why the named NOTES_REMOTE did not serve the notes
@@ -409,12 +479,12 @@ fetch_notes_commit() {
 # answers_without_notes <remote>: whether <remote> can be read and has no NOTES_BRANCH.
 answers_without_notes() {
   local found
-  found="$(git ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" && [ -z "${found}" ]
+  found="$(ask_remote "$1" ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}")" && [ -z "${found}" ]
 }
 
 # serves_notes <remote>: whether <remote> can be read and has NOTES_BRANCH.
 serves_notes() {
-  [ -n "$(git ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}" 2>/dev/null)" ]
+  [ -n "$(ask_remote "$1" ls-remote -- "$1" "refs/heads/${NOTES_BRANCH}")" ]
 }
 
 # notes_not_stored_line <remote>: prints that <remote> has the notes branch and this clone
@@ -837,12 +907,13 @@ PLAN_SITE_DISPATCH_WORKFLOW_PATH=".github/workflows/plan-site-dispatch.yml"
 # basstler_package_source below).
 BASSTLER_CHECKOUT=""
 if [ -f "${PLUGIN_ROOT}/../uv.lock" ] && [ -d "${PLUGIN_ROOT}/../packages" ]; then
-  BASSTLER_CHECKOUT="$(cd "${PLUGIN_ROOT}/.." && pwd)"
+  BASSTLER_CHECKOUT="$(cd "${PLUGIN_ROOT}/.." && path_for_every_program "${PWD}")"
   # Every distribution's source, exported so every module a caller runs is that
   # checkout's own, whichever interpreter runs it, and whatever an install
   # elsewhere would resolve to.
+  case "${BASSTLER_CHECKOUT}" in ?:/*) SEARCH_PATH_SEPARATOR=";" ;; *) SEARCH_PATH_SEPARATOR=":" ;; esac
   for BASSTLER_DISTRIBUTION_SOURCE in "${BASSTLER_CHECKOUT}"/packages/*/src; do
-    PYTHONPATH="${BASSTLER_DISTRIBUTION_SOURCE}${PYTHONPATH:+:${PYTHONPATH}}"
+    PYTHONPATH="${BASSTLER_DISTRIBUTION_SOURCE}${PYTHONPATH:+${SEARCH_PATH_SEPARATOR}${PYTHONPATH}}"
   done
   export PYTHONPATH
 fi
@@ -860,6 +931,9 @@ PLAN_SITE_BUILD_START_MODULE="basstler.plan_site.build_start"
 # basstler.personal_notes.access: in a cloud session, prints how to attach a notes
 # repository other than the checkout's own when the session cannot reach it.
 NOTES_ACCESS_MODULE="basstler.personal_notes.access"
+# basstler.personal_notes.session_notes: follows origin's pointer and fetches the notes a
+# session starts with, printing a row for each thing session-start.sh says about them.
+SESSION_NOTES_MODULE="basstler.personal_notes.session_notes"
 # basstler.personal_notes.git_identity: prints where the notes branch records the
 # git identity of the account this session works as.
 GIT_IDENTITY_MODULE="basstler.personal_notes.git_identity"
@@ -1012,11 +1086,14 @@ GITHUB_PULL_REQUEST_READ_TOOL="mcp__github__pull_request_read"
 # already has (see the module docstring: session-start.sh must not gain a
 # hard dependency on python3/PyYAML just to check whether the current
 # branch belongs to a plan).
+#
+# The empty text joined to each side makes awk compare them as text: it compares two
+# names that both read as numbers by value, so 7.3 would be 7.30.
 plan_id_for_branch() {
   local branch="$1"
   git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLAN_BRANCH_INDEX_PATH}" 2>/dev/null || return 1
   git show "${PERSONAL_NOTES_REFERENCE}:${PLAN_BRANCH_INDEX_PATH}" 2>/dev/null \
-    | awk -F'\t' -v branch="${branch}" '$1 == branch { print $2; exit }'
+    | awk -F'\t' -v branch="${branch}" '$1 "" == branch "" { print $2; exit }'
 }
 
 # recorded_site_url: the plan site's address from the fetched hub file. Fails
@@ -1164,7 +1241,8 @@ tracked_plan_count() {
 
 # BASSTLER_HOME: where the package's environments and anything installed for
 # them live - one per user rather than one per clone.
-BASSTLER_HOME="${BASSTLER_HOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/basstler}"
+BASSTLER_HOME="$(path_for_every_program \
+  "${BASSTLER_HOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/basstler}")"
 # BASSTLER_ENVIRONMENTS_DIRECTORY: holds one package environment per project,
 # so projects on different plugin releases never install over each other.
 BASSTLER_ENVIRONMENTS_DIRECTORY="${BASSTLER_HOME}/environments"
@@ -1310,10 +1388,12 @@ basstler_install_command() {
 }
 
 # print_basstler_install_command: prints basstler_install_command's command on
-# one line, for a reader to run.
+# one line, for a reader to run: each word is quoted where a shell needs it.
 print_basstler_install_command() {
   basstler_install_command || return 1
-  printf '%s\n' "${BASSTLER_INSTALL_COMMAND[*]}"
+  local quoted
+  quoted="$(printf ' %q' "${BASSTLER_INSTALL_COMMAND[@]}")"
+  printf '%s\n' "${quoted# }"
 }
 
 # clone_basstler_release: clones the plugin's release into BASSTLER_WORKSPACE,
@@ -1678,16 +1758,23 @@ record_basstler_project() {
   basstler_project_directory > "${BASSTLER_PROJECT_FILE}"
 }
 
-# basstler_install_error: prints, on one line, the error in
-# BASSTLER_INSTALL_OUTPUT and the line after it, which names the cause where uv
-# knows one. The last line where none is marked as an error.
-basstler_install_error() {
+# installer_error: prints, on one line, the error in $1, what git or uv printed: its
+# first two lines, its last four, where the innermost cause is, and a hint naming an
+# option. The last line where none is marked as an error. Leaves out every URL's query.
+installer_error() {
   local error
-  error="$(printf '%s\n' "${BASSTLER_INSTALL_OUTPUT}" \
-    | grep -m 1 -A 1 -E '^ *(error:|fatal:|×)' | tr -s ' \n' ' ')" || true
-  [ -n "${error}" ] || error="$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)"
+  error="$(printf '%s\n' "$1" | LC_ALL=C awk '
+    /^ *(hint|help):/ { hinting = 1; if (/`--/) remedy = $0 }
+    !NF { hinting = 0; next }
+    /^ *(error:|fatal:|×)/ { found = 1; hinting = 0 }
+    found && !hinting { line[++count] = $0 }
+    END {
+      for (i = 1; i <= count; i++) if (i <= 2 || i > count - 4) print line[i]; else if (i == 3) print "..."
+      print remedy
+    }' | tr -s ' \r\n' ' ')"
+  [ -n "${error// }" ] || error="$(printf '%s' "$1" | tail -1)"
   error="${error# }"
-  printf '%s' "${error% }"
+  printf '%s' "${error% }" | sed -E 's#(://[^?[:space:]]*\?)[^[:space:]]+#\1***#g'
 }
 
 # basstler_package_failure_line: prints, on one line, why the package cannot be
@@ -1706,18 +1793,17 @@ basstler_package_failure_line() {
     environment-failed)
       printf 'could not create basstler'"'"'s environment at %s: %s\n' \
         "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
-        "$(printf '%s' "${BASSTLER_ENVIRONMENT_OUTPUT}" | tail -1)" ;;
+        "$(installer_error "${BASSTLER_ENVIRONMENT_OUTPUT}")" ;;
     install-failed)
       printf 'could not install %s: %s - run: %s\n' "${BASSTLER_PACKAGE_REQUIREMENTS}" \
-        "$(basstler_install_error)" \
-        "${BASSTLER_INSTALL_COMMAND[*]}" ;;
+        "$(installer_error "${BASSTLER_INSTALL_OUTPUT}")" \
+        "$(print_basstler_install_command)" ;;
     release-not-named)
       printf 'the plugin at %s names no release in its plugin.json, so there is no basstler package of its release to run - reinstall the plugin from the marketplace\n' \
         "${PLUGIN_ROOT}" ;;
     *)
-      basstler_install_command
       printf 'could not read what the basstler package requires for %s - run: %s\n' \
-        "${BASSTLER_PYTHON}" "${BASSTLER_INSTALL_COMMAND[*]}" ;;
+        "${BASSTLER_PYTHON}" "$(print_basstler_install_command)" ;;
   esac
 }
 
@@ -1808,8 +1894,7 @@ require_basstler_python() {
   fi
   if [ -n "${missing}" ]; then
     echo "The basstler package's requirements are not installed for ${BASSTLER_PYTHON}: ${missing}" >&2
-    basstler_install_command
-    echo "Start a new session, or run: ${BASSTLER_INSTALL_COMMAND[*]}" >&2
+    echo "Start a new session, or run: $(print_basstler_install_command)" >&2
     exit 1
   fi
 }
@@ -1870,7 +1955,7 @@ available_uv() {
 # requirement, which is not the package's.
 create_basstler_environment_with() {
   local uv="$1"
-  BASSTLER_ENVIRONMENT_OUTPUT="$("${uv}" venv --no-project \
+  BASSTLER_ENVIRONMENT_OUTPUT="$(NO_COLOR=1 "${uv}" venv --no-project \
     --python "${BASSTLER_PYTHON_REQUIREMENT}" \
     "${BASSTLER_ENVIRONMENT_DIRECTORY}" 2>&1)"
 }
@@ -1913,7 +1998,7 @@ install_basstler_from_pypi() {
   local release uv
   release="$(plugin_release)" || return 1
   uv="$(available_uv)" || return 1
-  BASSTLER_INSTALL_OUTPUT="$("${uv}" pip install --python \
+  BASSTLER_INSTALL_OUTPUT="$(NO_COLOR=1 "${uv}" pip install --python \
     "${BASSTLER_ENVIRONMENT_INTERPRETER}" "basstler==${release#v}" 2>&1)" || return
   "${BASSTLER_ENVIRONMENT_INTERPRETER}" -m basstler --help > /dev/null 2>&1
 }
@@ -1934,7 +2019,7 @@ install_basstler_into_environment() {
   fi
   if ! install_basstler_from_pypi; then
     clone_basstler_release || return
-    BASSTLER_INSTALL_OUTPUT="$("${BASSTLER_INSTALL_COMMAND[@]}" 2>&1)" || return
+    BASSTLER_INSTALL_OUTPUT="$(NO_COLOR=1 "${BASSTLER_INSTALL_COMMAND[@]}" 2>&1)" || return
   fi
   printf '%s\n' "${source}" > "${BASSTLER_INSTALLED_SOURCE_FILE}"
   plugin_content_digest > "${BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE}"

@@ -115,8 +115,8 @@ class PlanSave:
 
     def stage(self) -> StagedPlan:
         """
-        Merge the session's edit onto the plan in :attr:`notes_checkout`, record its
-        merged items done, check it and write it there without its landed items, then
+        Merge the session's edit onto the plan in :attr:`notes_checkout`, check it,
+        record its merged items done and write it there without its landed items, then
         rewrite the branch index.
 
         :raises CommandFailure: If the edit cannot be merged, the merged plan breaks a
@@ -130,8 +130,8 @@ class PlanSave:
                 roadmap=Path(merged_directory) / PlanDocument.ROADMAP,
             )
             self.merge_into(directory=Path(merged_directory))
-            self.record_merged_items(manifest=merged.manifest)
             self.validate(manifest=merged.manifest)
+            self.record_merged_items(manifest=merged.manifest)
             staged_plan = model.PlanManifest.from_file(path=merged.manifest)
             if not staged_plan.without_landed_items().items:
                 self.check_removal_loses_no_edit()

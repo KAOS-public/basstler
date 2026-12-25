@@ -34,6 +34,7 @@ from .bootstrap_scenario import (
     INDENTLESS_PLAN_MANIFEST,
     PLAN_IDENTIFIER,
     PLAN_MANIFEST,
+    PLAN_MANIFEST_WITH_AN_ITEM_IN_BRACES,
     PLAN_ROADMAP,
     SECOND_ITEM,
     item_named,
@@ -85,6 +86,18 @@ def bootstrap_repository(scratch_repository: ScratchRepository) -> ScratchReposi
     :return: A scratch repository with the fixture plan published.
     """
     return repository_publishing(scratch_repository, PLAN_MANIFEST)
+
+
+@pytest.fixture
+def repository_with_an_item_in_braces(
+    scratch_repository: ScratchRepository,
+) -> ScratchRepository:
+    """
+    :return: A scratch repository whose published plan writes an item in braces.
+    """
+    return repository_publishing(
+        scratch_repository, PLAN_MANIFEST_WITH_AN_ITEM_IN_BRACES
+    )
 
 
 @pytest.fixture

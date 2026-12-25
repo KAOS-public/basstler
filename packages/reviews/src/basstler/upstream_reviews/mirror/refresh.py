@@ -74,16 +74,22 @@ class MirrorRefreshes:
 
     def installed_commit(self) -> str | None:
         """
-        :return: The Action branch's commit, ``None`` when the fork has no Action branch,
-            it cannot be fetched, or it carries no mirror workflow.
+        :return: The Action branch's commit, ``None`` when the fork has no Action branch
+            or it carries no mirror workflow.
+        :raises GitCommandFailed: If the fork cannot be read.
         """
-        installed = self.action_branch.fetch_if_reachable()
-        if installed is None:
+        tip = self.action_branch.read_tip()
+        if tip is None or not self.carries_mirror(commit=tip):
             return None
+        return tip
+
+    def carries_mirror(self, *, commit: str) -> bool:
+        """
+        :param commit: A fetched commit of the Action branch.
+        :return: Whether it holds the mirror's workflow.
+        """
         git = self.action_branch.repository.git
-        if git.file_at(commit=installed, path=ActionFile.MIRROR_WORKFLOW) is None:
-            return None
-        return installed
+        return git.file_at(commit=commit, path=ActionFile.MIRROR_WORKFLOW) is not None
 
     def send(
         self, *, fork_pull_requests: Iterable[PullRequestReference]
@@ -95,13 +101,13 @@ class MirrorRefreshes:
         :param fork_pull_requests: The fork pull requests whose upstream review to
             mirror.
         :return: Each pushed refresh commit by its fork pull request; none when the
-            mirror is not installed.
+            mirror is not installed or the fork cannot be reached.
         """
         pull_requests = list(dict.fromkeys(fork_pull_requests))
         if not pull_requests:
             return {}
-        installed = self.installed_commit()
-        if installed is None:
+        installed = self.action_branch.fetch_if_reachable()
+        if installed is None or not self.carries_mirror(commit=installed):
             return {}
         pushed: dict[PullRequestReference, str] = {}
         for pull_request in pull_requests:

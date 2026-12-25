@@ -403,7 +403,8 @@ class PlanDocuments:
         :param project_root: The repository to read within.
         :raises PlanNotWrittenError: If the branch lacks a change the save made, also
             when it lacks the plan, removed with its last item.
-        :return: The plan as the branch carries it.
+        :return: The plan as the branch carries it, absent once a save removed it with
+            its last item.
         """
         stored = self.stored_version(project_root=project_root)
         saved = PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))

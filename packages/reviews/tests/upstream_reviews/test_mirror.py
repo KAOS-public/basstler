@@ -16,6 +16,7 @@ from typing import Any
 import pytest
 
 import basstler.upstream_reviews.mirror.refresh
+from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.environment import GitVariable
 from basstler.github.issue import IssueComment, IssueCommentEdit
@@ -568,3 +569,29 @@ def test_refreshing_a_fork_without_the_mirror_says_how_to_install_it(fork, capsy
 
     assert status is MirrorExitCode.ACTION_UNAVAILABLE
     assert ActionBranch.install_command in capsys.readouterr().err
+
+
+def test_refreshing_a_fork_that_cannot_be_reached_does_not_say_to_install_the_mirror(
+    fork, capsys
+):
+    """
+    Whether an unreachable fork has the mirror is not known, so git's failure is told.
+    """
+    DirectoryTree(root=fork.remote).remove()
+
+    status = main(
+        [
+            "refresh",
+            "--fork",
+            str(FORK),
+            "--upstream",
+            str(UPSTREAM),
+            "--pull-request",
+            str(FORK_PULL_REQUEST.number),
+            "--project-root",
+            str(fork.clone),
+        ]
+    )
+
+    assert status is MirrorExitCode.GIT_COMMAND_FAILED
+    assert ActionBranch.install_command not in capsys.readouterr().err
