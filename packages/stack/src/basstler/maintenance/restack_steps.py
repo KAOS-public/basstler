@@ -691,17 +691,21 @@ class RefuseWithoutTheSharedHistory(RestackStep):
         git = restacking.git
         parent = restacking.parent_reference
         published = restacking.published_commit.object_hash
+        remote = restacking.configuration.fork_remote
         rebases = restacking.strategy is IntegrationStrategy.REBASE
         # A rebase replays each commit the clone does not see in the parent.
-        if (rebases and git.is_shallow()) or git.may_miss_a_common_commit(
-            first=parent, second=published
-        ):
+        lacks_history = (
+            bool(git.cut_off_commits(parent, published))
+            if rebases
+            else git.may_miss_a_common_commit(first=parent, second=published)
+        )
+        if lacks_history:
             return restacking.concluded(
                 outcome=RestackOutcome.INTEGRATION_FAILED,
                 explanation="this clone holds only the latest part of the history, too "
                 f"little to tell what '{restacking.parent}' already has; get the rest "
-                f"with 'git fetch --unshallow {restacking.configuration.fork_remote}', "
-                "then run the pass again",
+                f"with 'git fetch --unshallow {remote}', then run the pass again - if it "
+                f"says the same, '{remote}' lacks that history too",
             )
         if rebases and not git.share_history(first=parent, second=published):
             return restacking.concluded(
