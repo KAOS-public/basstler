@@ -111,6 +111,24 @@ def test_an_order_never_disagrees_with_itself():
     assert pairing.disagreements == ()
 
 
+def test_a_pair_an_order_cannot_tell_apart_is_no_disagreement():
+    """
+    Two items of one kind that nothing sizes are equal in today's order, so an order
+    putting one first contradicts nothing.
+    """
+    tasks = assessed(manifest_item("a"), manifest_item("b"))
+    pairings = [
+        OrderPairing(first_order=first, second_order=second, tasks=tasks)
+        for seed in range(5)
+        for first, second in (
+            (TODAY, RandomOrder(seed=seed)),
+            (RandomOrder(seed=seed), TODAY),
+        )
+    ]
+
+    assert {pairing.disagreements for pairing in pairings} == {()}
+
+
 # %% drawing questions
 
 
@@ -141,8 +159,10 @@ def test_each_orders_choice_is_as_often_left_as_right(origin: PairOrigin):
         )
         if question.origin is origin
     ]
+    arranged = list(MANY_TASKS_PAIRING.first_places)
     left_count = sum(
-        SMALLEST_FIRST.strategy in question.left_first_by for question in questions
+        arranged.index(question.left) < arranged.index(question.right)
+        for question in questions
     )
 
     assert (left_count, len(questions)) == (10, 20)
@@ -297,5 +317,25 @@ def test_an_order_is_scored_by_the_comparisons_it_agrees_with(
         strategy=order.strategy,
         agreed_count=agreed_count,
         disagreed_count=disagreed_count,
+        undecided_count=0,
         not_compared_count=1,
     )
+
+
+def test_a_comparison_of_work_an_order_cannot_tell_apart_is_undecided():
+    """
+    Nothing sizes either, so smallest first says nothing about them.
+    """
+    scorer = OrderScorer(
+        tasks=assessed(manifest_item("a"), manifest_item("b")),
+        comparisons=(
+            WorkComparison(preferred=item_reference("b"), other=item_reference("a")),
+        ),
+    )
+    agreement = scorer.score(order=SMALLEST_FIRST)
+
+    assert (
+        agreement.agreed_count,
+        agreement.disagreed_count,
+        agreement.undecided_count,
+    ) == (0, 0, 1)

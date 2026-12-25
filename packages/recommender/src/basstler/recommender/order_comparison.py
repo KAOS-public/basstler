@@ -180,24 +180,45 @@ class OrderPairing:
     @property
     def pairs(self) -> tuple[tuple[WorkReference, WorkReference], ...]:
         """
-        Every pair of work, the one :attr:`first_order` puts first leading.
+        Every pair of work, the one :attr:`first_order` does not put later leading.
         """
         return tuple(combinations(self.first_places, 2))
 
     @property
     def disagreements(self) -> tuple[tuple[WorkReference, WorkReference], ...]:
         """
-        The :attr:`pairs` that :attr:`second_order` puts the other way round.
+        The :attr:`pairs` the two orders put opposite ways round; one an order cannot
+        tell apart is none.
         """
         return tuple(pair for pair in self.pairs if self.disagree_on(pair=pair))
 
     def disagree_on(self, *, pair: tuple[WorkReference, WorkReference]) -> bool:
         """
         :param pair: One of :attr:`pairs`.
-        :return: Whether :attr:`second_order` puts it the other way round.
+        :return: Whether the two orders put it opposite ways round.
         """
         first, second = pair
-        return self.second_places[first] > self.second_places[second]
+        return (
+            self.first_places[first] < self.first_places[second]
+            and self.second_places[first] > self.second_places[second]
+        )
+
+    def strategies_putting_first(
+        self, *, work: WorkReference, other: WorkReference
+    ) -> tuple[OrderStrategy, ...]:
+        """
+        :param work: A piece of the work.
+        :param other: Another.
+        :return: The strategies of the orders that put *work* before *other*.
+        """
+        return tuple(
+            order.strategy
+            for order, places in (
+                (self.first_order, self.first_places),
+                (self.second_order, self.second_places),
+            )
+            if places[work] < places[other]
+        )
 
     def draw_questions(
         self, *, disagreement_count: int, random_count: int, seed: int
@@ -243,13 +264,14 @@ class OrderPairing:
         :param first_choice_is_left: Whether the first order's choice is on the left.
         :return: The question.
         """
-        choice, other = pair
-        first, second = self.first_order.strategy, self.second_order.strategy
-        choosing = (first,) if self.disagree_on(pair=pair) else (first, second)
-        opposing = (second,) if self.disagree_on(pair=pair) else ()
-        if first_choice_is_left:
-            return PairQuestion(choice, other, origin, choosing, opposing)
-        return PairQuestion(other, choice, origin, opposing, choosing)
+        left, right = pair if first_choice_is_left else reversed(pair)
+        return PairQuestion(
+            left=left,
+            right=right,
+            origin=origin,
+            left_first_by=self.strategies_putting_first(work=left, other=right),
+            right_first_by=self.strategies_putting_first(work=right, other=left),
+        )
 
 
 # %% what the answers show
@@ -350,6 +372,11 @@ class ComparisonOutcome(Enum):
     It puts the other work first.
     """
 
+    UNDECIDED = "undecided"
+    """
+    It cannot tell the two apart.
+    """
+
     NOT_COMPARED = "not compared"
     """
     It was not given both.
@@ -375,6 +402,11 @@ class OrderAgreement:
     disagreed_count: int
     """
     How many it contradicts.
+    """
+
+    undecided_count: int
+    """
+    How many are about work it cannot tell apart.
     """
 
     not_compared_count: int
@@ -416,6 +448,7 @@ class OrderScorer:
             strategy=order.strategy,
             agreed_count=outcomes[ComparisonOutcome.AGREED],
             disagreed_count=outcomes[ComparisonOutcome.DISAGREED],
+            undecided_count=outcomes[ComparisonOutcome.UNDECIDED],
             not_compared_count=outcomes[ComparisonOutcome.NOT_COMPARED],
         )
 
@@ -430,6 +463,8 @@ class OrderScorer:
         """
         if comparison.preferred not in places or comparison.other not in places:
             return ComparisonOutcome.NOT_COMPARED
+        if places[comparison.preferred] == places[comparison.other]:
+            return ComparisonOutcome.UNDECIDED
         if places[comparison.preferred] < places[comparison.other]:
             return ComparisonOutcome.AGREED
         return ComparisonOutcome.DISAGREED

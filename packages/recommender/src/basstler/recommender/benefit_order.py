@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
@@ -234,14 +234,8 @@ class WeightedSumOrder(WorkOrder, ABC):
         What each feature counts.
         """
 
-    def arrange(self, *, tasks: Iterable[AssessedTask]) -> tuple[AssessedTask, ...]:
-        return tuple(
-            sorted(
-                tasks,
-                key=lambda task: (self.score_of(task=task), task.leverage),
-                reverse=True,
-            )
-        )
+    def position_of(self, *, task: AssessedTask) -> tuple[float, int]:
+        return -self.score_of(task=task), -task.leverage
 
     def score_of(self, *, task: AssessedTask) -> float:
         """
