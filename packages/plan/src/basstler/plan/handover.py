@@ -567,7 +567,9 @@ class PlanHandover:
             change=lambda rules: rules.add_rules(rules=self.repository_rules)
         )
         NotesBranchWriter(branch=store.branch).write(
-            edit=NotesEditSequence(edits=(progress, rules)),
+            edit=NotesEditSequence(
+                edits=(progress, rules) if self.repository_rules.rules else (progress,)
+            ),
             message="Import the progress notes and rules of handed-over plans "
             f"{', '.join(plan.identifier for plan in self.plans)}",
         )

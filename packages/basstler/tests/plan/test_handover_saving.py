@@ -5,6 +5,7 @@ through the plugin's plan saving.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -292,6 +293,37 @@ def test_an_import_replaces_no_rules_it_could_not_read(
             text=receiving_repository.origin_notes_file(path=ProjectLocation.PLAN_RULES)
         )
         == held
+    )
+
+
+def test_an_import_without_rules_does_not_read_the_receivers(
+    receiving_repository: ScratchRepository,
+    dataset_handover: PlanHandover,
+    tmp_path: Path,
+):
+    """
+    Rules the receiver has written wrongly keep no progress note from being saved.
+    """
+    unreadable_rules = "no: rules\n"
+    receiving_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PLAN_RULES, content=unreadable_rules
+    )
+
+    replace(
+        dataset_handover, repository_rules=RepositoryRules(rules=[])
+    ).save_to_notes_branch(project_root=receiving_repository.project_root)
+
+    checkout = receiving_repository.clone_notes_branch(destination=tmp_path / "notes")
+    assert {
+        branch: TextFile(
+            path=checkout
+            / PlanProjectLocation.PULL_REQUEST_PROGRESS
+            / PlanHandover.progress_note_path(branch=branch)
+        ).read()
+        for branch in dataset_handover.progress_notes
+    } == dataset_handover.progress_notes
+    assert (
+        TextFile(path=checkout / ProjectLocation.PLAN_RULES).read() == unreadable_rules
     )
 
 
