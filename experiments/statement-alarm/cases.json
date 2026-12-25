@@ -1,0 +1,1405 @@
+[
+ {
+  "project": "fastmcp",
+  "change": "f6cfbf7893ba5f9b8580c9d6881edb8627697023",
+  "date": "2026-10-08",
+  "title": "fix(docstrings): don't leak Returns/Raises into description for parameterless functions (#5067)",
+  "message": "fix(docstrings): don't leak Returns/Raises into description for parameterless functions (#5067)\n\nStop `Returns:`/`Raises:` and other recognized sections from leaking into the description of parameterless functions.",
+  "size": 20,
+  "files": [
+   "fastmcp_slim/fastmcp/utilities/docstring_parsing.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "c39aa6f5392fb2fb6d36ba0044a1cf27cff0801f",
+    "date": "2026-11-09",
+    "tests": [
+     "tests/utilities/test_docstring_parsing.py::TestEdgeCases::test_colon_line_in_prose_is_not_a_section",
+     "tests/utilities/test_docstring_parsing.py::TestEdgeCases::test_custom_heading_in_prose_is_not_a_section",
+     "tests/utilities/test_docstring_parsing.py::TestParsedFunctionIntegration::test_colon_line_in_prose_reaches_tool_listing"
+    ],
+    "failure": "AssertionError: assert 'Choose an execution mode.' == 'Choose an ex...al privileges'\n  \n  - Choose an execution mode.\n  ?                          -\n  + Choose an execution mode.\n  - \n  - if bSudoMode:\n  -     Elevated privileges\n  - else:\n  -     Normal privileges",
+    "title": "Keep colon-terminated prose lines in docstring tool descriptions (#6372)",
+    "message": "Keep colon-terminated prose lines in docstring tool descriptions (#6372)"
+   }
+  ],
+  "key": "fastmcp-f6cfbf7",
+  "order": 1
+ },
+ {
+  "project": "narwhals",
+  "change": "7dc193c391bd12c7b41ee42670bc93081724cc2b",
+  "date": "2026-11-11",
+  "title": "fix: support scalar values in `Series.scatter` for `pandas` and `pyarrow` (#4138)",
+  "message": "fix: support scalar values in `Series.scatter` for `pandas` and `pyarrow` (#4138)",
+  "size": 26,
+  "files": [
+   "src/narwhals/_arrow/series.py",
+   "src/narwhals/_pandas_like/series.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "79e32c8fef08844e7f9634391e128371d2e09fda",
+    "date": "2026-11-17",
+    "tests": [
+     "tests/series_only/scatter_test.py::test_scatter_out_of_bounds[pyarrow-indices2]"
+    ],
+    "failure": "Failed: DID NOT RAISE Exception",
+    "title": "fix: handle negative, duplicate and out-of-bounds indices in `Series.\u2026 (#4164)",
+    "message": "fix: handle negative, duplicate and out-of-bounds indices in `Series.\u2026 (#4164)\n\n* fix: handle negative, duplicate and out-of-bounds indices in `Series.scatter`\n\n- pyarrow: negative indices were ignored or wrote values to the wrong\n  positions, duplicate indices shifted subsequent values, and out-of-bounds\n  indices were silently ignored. Now negative indices wrap, the last value\n  wins for duplicates (matching Polars), and out-of-bounds raises IndexError.\n- pandas-like: pyarrow-backed dtypes kept the first value for duplicate\n  indices; now the last one wins, consistent with NumPy-backed dtypes.\n- polars: raise ShapeError on a values/indices length mismatch instead of\n  silently ignoring extra values (pola-rs/polars#30713).\n\n* fix: widen index dtype before modulo in pandas-like `scatter`\n\nNumPy 2 keeps the array dtype for `arr % python_int`, so an `int8` index\nSeries scattered into a Series longer than 127 raised `OverflowError`."
+   }
+  ],
+  "key": "narwhals-7dc193c",
+  "order": 2
+ },
+ {
+  "project": "agents",
+  "change": "b62fc86afc2ef1d96f1307cb685c5f2cea64dc86",
+  "date": "2026-12-02",
+  "title": "fix(memory): handle malformed encrypted session records (#6329)",
+  "message": "fix(memory): handle malformed encrypted session records (#6329)",
+  "size": 5,
+  "files": [
+   "src/agents/extensions/memory/encrypt_session.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "d5a7db6e8aa9d8850c646633fcfaba17a102e5f8",
+    "date": "2026-12-02",
+    "tests": [
+     "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[non-ascii]"
+    ],
+    "failure": "Failed: DID NOT RAISE InvalidToken",
+    "title": "fix(memory): preserve readable encrypted history on SQLite pop (#6350)",
+    "message": "fix(memory): preserve readable encrypted history on SQLite pop (#6350)"
+   }
+  ],
+  "key": "agents-b62fc86",
+  "order": 3
+ },
+ {
+  "project": "pypdf",
+  "change": "6353efee8f37fe7344096cc4b265ff64fa651942",
+  "date": "2026-11-18",
+  "title": "PI: Look up PageObject.page_number in constant time (#4439)",
+  "message": "PI: Look up PageObject.page_number in constant time (#4439)\n\n* PI: Look up PageObject.page_number in constant time\n\nCode that asks for the page number of many pages, such as patching the\nnamed destinations when a page is merged, got slow for long documents.\nA single page.page_number call took O(n) time in the worst case and now\ntakes O(1), plus one O(n) rebuild after the pages changed; asking for\nthe number of every page went from O(n\u00b2) to O(n), n = number of pages.\n\n## Problem\n\npage.page_number compared the indirect references of the pages of the\ndocument, starting with the first page, until it found its own. A call\nfor the page at position k took O(k) time, so asking for the number of\nevery page took O(n\u00b2) time. Everything that asks for page_number once\nper page or once per destination paid this, for example\nNamedReferenceLink.patch_reference().\n\n## Solution\n\npage.page_number now asks the document, which keeps a dictionary from\nobject number to page number, O(n) memory. PdfReader already had one;\nPdfWriter now keeps one as well. As pages can be added, inserted and\nremoved, an entry is only used after checking that the page at that\nposition still has that object number. Otherwise the dictionary is\nrebuilt, which takes O(n) time once after the pages changed.\n\n## Benchmark\n\npage_number of every page, CPU time in ms, best of 3, Python 3.13:\n\n| Scenario                     |  Pages |      main |   PR | Speedup |\n|------------------------------|-------:|----------:|-----:|--------:|\n| PdfWriter, blank pages       |  1,000 |     658.9 |  2.0 |    329\u00d7 |\n| PdfWriter, blank pages       | 10,000 |  81,986.1 | 21.6 |  3,796\u00d7 |\n| irbookonlinereading, writer  |    581 |     277.0 |  1.0 |    277\u00d7 |\n| irbookonlinereading, reader  |    581 |     282.2 |  3.5 |     81\u00d7 |\n| GeoTopo-book, writer         |    117 |       9.5 |  0.2 |     48\u00d7 |\n| GeoTopo-book, reader         |    117 |      11.0 |  0.7 |     16\u00d7 |\n\nCreated via:\n\n    import time\n    from pypdf import PdfReader, PdfWriter\n\n    def best_of_3(make_pages):\n        times = []\n        for _ in range(3):\n            pages = make_pages()\n            start = time.process_time()\n            [page.page_number for page in pages]\n            times.append(time.process_time() - start)\n        return min(times) * 1000  # ms\n\n    def blank_writer(n):\n        writer = PdfWriter()\n        for _ in range(n):\n            writer.add_blank_page(100, 100)\n        return list(writer.pages)\n\n    print(best_of_3(lambda: blank_writer(10_000)))\n    print(best_of_3(lambda: list(PdfWriter(clone_from=\"GeoTopo-book.pdf\").pages)))\n    print(best_of_3(lambda: list(PdfReader(\"GeoTopo-book.pdf\").pages)))\n\n## Behavior\n\nWhat stays the same:\n\n- page.page_number returns the same values as on main.\n- A page that is not in the document still gives None. That lookup\n  still takes O(n) time, as it rebuilds the dictionary.\n\nWhat changed:\n\n- PdfReader.get_page_number() follows reader.remove_page(). On main it\n  kept the numbers from before the removal: after removing the first of\n  four pages, the remaining pages gave 1, 2, 3 instead of 0, 1, 2, and\n  the removed page gave 0 instead of None.\n- PdfWriter.get_page_number() gives None for a page of another\n  document. On main, a page of another writer gave its page number in\n  that writer.\n\n* Annotate the result of _get_page_number_by_indirect() in page_number\n\nIndirectObject.pdf is typed Any, so mypy reported \"Returning Any from\nfunction declared to return int | None\" for PageObject.page_number.\n\n---------",
+  "size": 65,
+  "files": [
+   "pypdf/_page.py",
+   "pypdf/_reader.py",
+   "pypdf/_writer.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "c4fbb8eb95c325ce1d3e98a1a6a60bd73a40dfd5",
+    "date": "2026-11-30",
+    "tests": [
+     "tests/test_doc_common.py::test_get_destination_page_number__page_given_as_object[direct-page-dictionary-writer]",
+     "tests/test_doc_common.py::test_get_destination_page_number__page_given_as_object[page-object-writer]"
+    ],
+    "failure": "TypeError: unhashable type: 'DictionaryObject'",
+    "title": "BUG: Store the reference of a page object given to Destination (#4555)",
+    "message": "BUG: Store the reference of a page object given to Destination (#4555)\n\nCloses #3233.\n\nProblem:\nDestination.page was typed `IndirectObject | None`. #3298 corrected the\noriginal `Optional[int]`, but the property returns the first element of the\ndestination array as it is, which can also be:\n\n* a NullObject: an invalid destination, e.g. section.6 of\n  resources/outlines-with-invalid-destinations.pdf,\n* a NumberObject: a page number, e.g. the named destinations of central.pdf\n  (#471), and the writer for a page that is added later (#2450),\n* a page dictionary, as Destination() accepts one.\n\nA page dictionary is never a valid page entry: ISO 32000-2:2020, 12.3.2.2,\nrequires an indirect reference to the page object, or a page number in a\nremote or embedded go-to action (12.6.4.3, 12.6.4.4). Destination() stored\nit as given, so pypdf wrote the whole page inline and the destination lost\nits page:\n\n    writer.open_destination = Destination(\"t\", writer.pages[1], Fit.fit())\n    # written: /OpenAction [ << /Type /Page ... /Parent 2 0 R >> /Fit ]\n    # read back: get_destination_page_number() is None instead of 1\n\nand get_destination_page_number() of such a destination raised\nAssertionError (PdfReader) or TypeError: unhashable type (PdfWriter), as did\nPdfWriter._resolve_links() for a named link to it.\n\nSolution:\n* Destination() replaces a page dictionary by its indirect reference, and a\n  dictionary without one by null, with a warning.\n* Destination.page is typed `NumberObject | IndirectObject | NullObject | None`;\n  the docstring names the cases.\n* NamedReferenceLink.find_referenced_page() returns None for a page number or\n  null, as its type says; neither can be a page merged into the writer.\n\nBehavior:\n* Same: destinations holding a page reference, null or a page number, which\n  is everything the reader builds from conforming files.\n* Changed: a destination built with a PageObject refers to the page; it is\n  written as a reference and its page number is found.\n* Changed: a destination built with a dictionary that is no indirect object\n  points to null and logs a warning, also when a file has such a dictionary\n  in a destination array (none of 460 local PDFs has one).\n* Changed: find_referenced_page() returns None instead of a NumberObject or\n  NullObject; _resolve_links() skipped those links before as well."
+   }
+  ],
+  "key": "pypdf-6353efe",
+  "order": 4
+ },
+ {
+  "project": "fastmcp",
+  "change": "c2718fdb9824406bb3113659795facc5c42ffa9d",
+  "date": "2026-11-10",
+  "title": "fix(client): stop validating version-pinned call_tool results against the highest version's schema (#5725)",
+  "message": "fix(client): stop validating version-pinned call_tool results against the highest version's schema (#5725)\n\nFixes #5721.",
+  "size": 167,
+  "files": [
+   "fastmcp_slim/fastmcp/client/mixins/tools.py",
+   "fastmcp_slim/fastmcp/client/transports/base.py",
+   "fastmcp_tasks/fastmcp_tasks/client.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "94df8adadc773078e3dbeae56c25aca2049123b2",
+    "date": "2026-12-15",
+    "tests": [
+     "tests/client/test_versioned_call_tool_validation.py::test_pinned_equivalent_version_spelling_hydrates",
+     "tests/client/test_versioned_call_tool_validation.py::test_pinned_equivalent_version_spelling_still_validates"
+    ],
+    "failure": "AttributeError: 'dict' object has no attribute 'x'",
+    "title": "Compare pinned tool versions against the listed version PEP 440-normalized (#7407)",
+    "message": "Compare pinned tool versions against the listed version PEP 440-normalized (#7407)"
+   }
+  ],
+  "key": "fastmcp-c2718fd",
+  "order": 5
+ },
+ {
+  "project": "pypdf",
+  "change": "c7d391c2d70d76f899f12dd1b8b320d62773d5fc",
+  "date": "2026-10-28",
+  "title": "PI: Speed up transformation matrix handling for layout mode text extraction (#4282)",
+  "message": "PI: Speed up transformation matrix handling for layout mode text extraction (#4282)",
+  "size": 30,
+  "files": [
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "694aa59cdaa413453361f1483a0f4fb50b70601b",
+    "date": "2026-10-31",
+    "tests": [
+     "tests/text_extraction/test_layout_mode.py::test_extra_operands_before_cm_are_tolerated"
+    ],
+    "failure": "TypeError: TextStateManager.new_transform() takes from 0 to 6 positional arguments but 8 were given",
+    "title": "ROB: Tolerate extra operands before Tm/cm in layout mode (#4284)",
+    "message": "ROB: Tolerate extra operands before Tm/cm in layout mode (#4284)\n\n* ROB: Tolerate extra operands before Tm/cm in layout mode\n\nA matrix operator consumes the 6 operands nearest to it; values\nleft on the operand stack before those (malformed content streams)\noverflowed TextStateManager.new_transform() and raised TypeError\nin layout mode text extraction.\n\nComplete the matrix with only the last 6 operands in\n_complete_matrix and add_cm, mirroring the tolerance already in\nplace for missing/non-numeric TD and Tz operands (#4232, #4233).\n\nFixes #4283\n\n* Add layout-mode tests for extra operands before Tm/cm\n\n---------"
+   }
+  ],
+  "key": "pypdf-c7d391c",
+  "order": 6
+ },
+ {
+  "project": "pypdf",
+  "change": "8cd1b7948f479a85a1483f2f4f1996dbdce776a3",
+  "date": "2026-11-06",
+  "title": "SEC: Make file identifiers non-deterministic (#4366)",
+  "message": "SEC: Make file identifiers non-deterministic (#4366)\n\nPreviously, the file identifiers were generated as MD5 hash from the\nfile content. This has multiple side effects:\n\n  * For large files, this requires calculation overhead.\n  * MD5 is regularly flagged as being insecure, while recommended in the\n    specification.\n  * Templated low entropy PDF files allow retrieving secrets from\n    encrypted files based on the identifiers, given one document with\n    the same template.\n\nFor this reason, switch to a completely random string, as this\n\"attempt[s] to ensure the uniqueness of file identifiers\" as well, while\nallowing no insights into the actual document.\n\nThis closes #2003 as well, which has been open/stale for a few years,\ngiven no explicit reason for the change. With the above bullet points,\nthis has changed now.",
+  "size": 19,
+  "files": [
+   "pypdf/_writer.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "06317683225c0aef9991e1958952e1e1de04821f",
+    "date": "2026-11-25",
+    "tests": [
+     "tests/test_encryption.py::test_encrypt_keeps_merged_page_content[AES-256-False]",
+     "tests/test_encryption.py::test_encrypt_keeps_merged_page_content[None-False]"
+    ],
+    "failure": "AssertionError: assert b'Do' in [b'q', b'q', b'cm', b'BT', b'Tf', b'Td', ...]",
+    "title": "BUG: Preserve merged content streams during encryption (#4477)",
+    "message": "BUG: Preserve merged content streams during encryption (#4477)\n\nSerialize ContentStream operations before encrypting their bytes, while preserving the encoded data of other streams. Add regression coverage for merged watermarks and compressed streams with RC4 and AES.\n\nFixes #4476. The watermark regression test is based on MartinThoma\u2019s reproducer in that issue.\n\nDeveloped with assistance from OpenAI Codex (GPT-6)."
+   }
+  ],
+  "key": "pypdf-8cd1b79",
+  "order": 7
+ },
+ {
+  "project": "pypdf",
+  "change": "a3061e34b169d34478d520f5f049c53cfb1482b2",
+  "date": "2026-10-21",
+  "title": "SEC: Limit size of standard xref table (#4239)",
+  "message": "SEC: Limit size of standard xref table (#4239)\n\nThe baseline is the actual file size.",
+  "size": 40,
+  "files": [
+   "pypdf/_reader.py",
+   "pypdf/_utils.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "b758a0e14b0509c389f53b86e9e51d0c850f6260",
+    "date": "2026-11-26",
+    "tests": [
+     "tests/test_reader.py::test_reader_does_not_copy_the_stream"
+    ],
+    "failure": "AssertionError: assert (102817 - 0) < (100446 // 2)\n +  where 100446 = len(b'%PDF-1.3\\n%\\xe2\\xe3\\xcf\\xd3\\n1 0 obj\\n<<\\n/Producer (pypdf)\\n/Padding (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...00100125 00000 n \\n0000100174 00000 n \\ntrailer\\n<<\\n/Size 5\\n/Root 3 0 R\\n/Info 1 0 R\\n>>\\nstartxref\\n100268\\n%%EOF\\n')",
+    "title": "PI: Avoid copying the stream in get_stream_size() and get_stream_data() (#4378)",
+    "message": "PI: Avoid copying the stream in get_stream_size() and get_stream_data() (#4378)\n\n* PI: Avoid copying the stream in get_stream_size() and get_stream_data()\n\nget_stream_size() used getbuffer() for streams providing it. For a BytesIO\ncreated from bytes, getbuffer() materializes the whole buffer, copying the\ncomplete file and keeping the copy alive as long as the stream exists.\nPdfReader measures every xref table this way, so opening a 10 MB BytesIO\nretained another 10 MB. Seeking to the end and restoring the position\nreturns the same size without allocating.\n\nget_stream_data() had the same getbuffer() branch and thus copied the\nbuffer twice: once to materialize it and once for the returned bytes.\nReading with read() returns the same data with a single copy.\n\nCloses #4369\n\n* TST: Run the stream copy regression test only where tracemalloc exists\n\nPyPy does not provide the tracemalloc module, so importing it at module\nlevel broke the collection of tests/test_reader.py and tests/test_utils.py\nthere. The two helper tests now use a BytesIO whose getbuffer() raises\ninstead of measuring allocations, and the PdfReader test skips when\ntracemalloc is unavailable.\n\n* TST: Remove the getbuffer() implementation-detail tests\n\nThe two helper tests subclassed BytesIO with a getbuffer() that raises, so\nthey asserted that no arbitrary method is called instead of the memory\nbehaviour the change is about. The PdfReader test in tests/test_reader.py\nalready fails without the change and covers the overhead, and the existing\ntest_get_stream_size() and test_get_stream_data() tests keep covering the\nreturned values and the restored stream position.\n\n* TST: Explain why the tracemalloc regression test is skipped on PyPy\n\n* TST: shrink payload and warm up PdfReader in stream copy test"
+   }
+  ],
+  "key": "pypdf-a3061e3",
+  "order": 8
+ },
+ {
+  "project": "fastmcp",
+  "change": "ca0bb3a7723c2a503185672e8f77c18ae1ebb310",
+  "date": "2026-12-15",
+  "title": "Return non-JSON OpenAPI tool responses as text or binary content (#7405)",
+  "message": "Return non-JSON OpenAPI tool responses as text or binary content (#7405)",
+  "size": 271,
+  "files": [
+   "fastmcp_slim/fastmcp/server/providers/openapi/components.py",
+   "fastmcp_slim/fastmcp/utilities/openapi/parser.py",
+   "fastmcp_slim/fastmcp/utilities/openapi/schemas.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "77269b7251d92e42939059ad3f434563a71cf020",
+    "date": "2026-12-17",
+    "tests": [
+     "tests/server/providers/openapi/test_non_json_responses.py::test_bodiless_success_is_not_returned_as_a_blob"
+    ],
+    "failure": "AssertionError: assert not [EmbeddedResource(type='resource', resource=BlobResourceContents(uri='http://fastapi/items/1', mime_type='application/json', meta=None, blob=''), annotations=None, meta=None)]",
+    "title": "Do not return an empty OpenAPI response body as a blob (#7488)",
+    "message": "Do not return an empty OpenAPI response body as a blob (#7488)"
+   }
+  ],
+  "key": "fastmcp-ca0bb3a",
+  "order": 9
+ },
+ {
+  "project": "astropy",
+  "change": "9d09fecbd9650d306383658359030167546baee8",
+  "date": "2026-11-17",
+  "title": "Merge pull request #20854 from larrybradley/sigma-clip-fast-axis-none",
+  "message": "Use the fast C implementation for sigma clipping with axis=None\n\nMove the masked=False note out of the perf changelog and add an api entry for the TypeError change\n\nUse a callable cenfunc in the noaxis thread-safety fixture so it still tests the Python code path",
+  "size": 29,
+  "files": [
+   "astropy/stats/sigma_clipping.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "910cdbf17efb693ad9aba9b880524316fdb5b678",
+    "date": "2026-11-19",
+    "tests": [
+     "astropy/stats/tests/test_sigma_clipping.py::test_sigma_clip_quantity_masked_output[median-None]"
+    ],
+    "failure": "assert False\n +  where False = isinstance(<Quantity [  1.,   1.,   1.,   1.,   1.,   1.,   1.,   1.,   1., 100.] Jy>, Masked)",
+    "title": "Merge pull request #20913 from larrybradley/sigma-clip-quantity-mask",
+    "message": "Fix sigma_clip dropping the mask for Quantity input in the fast C implementation"
+   }
+  ],
+  "key": "astropy-9d09fec",
+  "order": 10
+ },
+ {
+  "project": "fastmcp",
+  "change": "771b6268c8ec5e7a2877dacdf9f09733ebf2d93b",
+  "date": "2026-12-15",
+  "title": "Handle allOf and oneOf in json_schema_to_type (#3840)",
+  "message": "Handle allOf and oneOf in json_schema_to_type (#3840)",
+  "size": 367,
+  "files": [
+   "fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "0ab05c910f999762d4f8a524273ab84fea8e7386",
+    "date": "2026-12-22",
+    "tests": [
+     "tests/utilities/json_schema_type/test_root_references.py::test_other_root_shapes_never_call_a_module_function[union_with_properties]"
+    ],
+    "failure": "assert [1, 1] == []\n  \n  Left contains 2 more items, first extra item: 1\n  Use -v to get more diff",
+    "title": "Resolve root schema references to the generated class (#7613)",
+    "message": "Resolve root schema references to the generated class (#7613)"
+   }
+  ],
+  "key": "fastmcp-771b626",
+  "order": 11
+ },
+ {
+  "project": "fastmcp",
+  "change": "edc991e4ffb07ba0f83bfe88771a62c1c8aa78f1",
+  "date": "2026-09-24",
+  "title": "tasks: register task tools hidden by search and CodeMode (#5262)",
+  "message": "tasks: register task tools hidden by search and CodeMode (#5262)\n\n* tasks: keep catalog-hidden task tools registered with Docket\n\n* tasks: keep task tools a catalog transform adds\n\n---------",
+  "size": 161,
+  "files": [
+   "fastmcp_slim/fastmcp/server/providers/base.py",
+   "fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+   "fastmcp_slim/fastmcp/server/providers/local_provider/local_provider.py",
+   "fastmcp_slim/fastmcp/server/providers/wrapped_provider.py",
+   "fastmcp_slim/fastmcp/server/server.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "b4c48a284b9ffc430590715e10cbb65ada8334a1",
+    "date": "2026-11-10",
+    "tests": [
+     "tests/tools/tool_transform/test_task_config.py::test_server_transform_keeps_task_tool_registered"
+    ],
+    "failure": "AssertionError: assert [] == ['slow_v2']\n  \n  Right contains one more item: 'slow_v2'\n  Use -v to get more diff",
+    "title": "Keep task config and execution on transformed tools (#5793)",
+    "message": "Keep task config and execution on transformed tools (#5793)\n\nFixes #5780."
+   }
+  ],
+  "key": "fastmcp-edc991e",
+  "order": 12
+ },
+ {
+  "project": "sympy",
+  "change": "9d5db70792609f33beccf7342322f696f8ae0715",
+  "date": "2026-12-09",
+  "title": "functions: compute B-splines directly with polynomial arithmetic (#31618)",
+  "message": "functions: compute B-splines directly with polynomial arithmetic (#31618)",
+  "size": 38,
+  "files": [
+   "sympy/functions/special/bsplines.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "4cecfa416776f7423c6f79f480154133ec9c441e",
+    "date": "2026-12-09",
+    "tests": [
+     "sympy/functions/special/tests/test_bsplines.py::test_mixed_precision_knots"
+    ],
+    "failure": "assert 0 == 1/2\n +  where 0 = subs(x, ((1 + 100000000000000000001/100000000000000000000) / 2))\n +    where subs = Piecewise((2.0 - 1.0*x, (x <= 2.0) & (x >= 100000000000000000001/100000000000000000000)), (0, True)).subs\n +  and   1/2 = S.Half",
+    "title": "avoid precision loss in B-spline construction (#31642)",
+    "message": "avoid precision loss in B-spline construction (#31642)"
+   }
+  ],
+  "key": "sympy-9d5db70",
+  "order": 13
+ },
+ {
+  "project": "agents",
+  "change": "2e66aa013ca738e06b1cd4d4890a0511de687065",
+  "date": "2026-12-19",
+  "title": "fix: accept advertised argument names for strict tools with AliasPath (#6823)",
+  "message": "fix: accept advertised argument names for strict tools with AliasPath (#6823)",
+  "size": 15,
+  "files": [
+   "src/agents/function_schema.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "3907a0ebe7a7514f9ae33fd2931d443754560ca5",
+    "date": "2026-12-20",
+    "tests": [
+     "tests/test_function_tool_approval_arguments.py::test_alias_path_uses_checked_sibling_even_after_approval[False]",
+     "tests/test_function_tool_approval_arguments.py::test_alias_path_uses_checked_sibling_even_after_approval[True]",
+     "tests/test_function_tool_approval_arguments.py::test_missing_sibling_item_cannot_be_supplied_by_name",
+     "tests/test_function_tool_approval_arguments.py::test_new_flat_name_cannot_supply_a_sibling_path",
+     "tests/test_function_tool_approval_arguments.py::test_overlapping_alias_paths_keep_both_bindings",
+     "tests/test_function_tool_approval_arguments.py::test_overlapping_list_indices_keep_the_default_after_approval"
+    ],
+    "failure": "AssertionError: assert ['Paris'] == ['Rome']\n  \n  At index 0 diff: 'Paris' != 'Rome'\n  Use -v to get more diff",
+    "title": "fix: preserve shared input paths in strict function tools (#6836)",
+    "message": "fix: preserve shared input paths in strict function tools (#6836)"
+   }
+  ],
+  "key": "agents-2e66aa0",
+  "order": 14
+ },
+ {
+  "project": "fastmcp",
+  "change": "b5c9b56fda3c72ba17e11107fa7fe6c8258a2a8c",
+  "date": "2026-10-04",
+  "title": "fix!: Resolve skill files within their configured directories (#5459)",
+  "message": "fix!: Resolve skill files within their configured directories (#5459)",
+  "size": 18,
+  "files": [
+   "fastmcp_slim/fastmcp/server/providers/skills/directory_provider.py",
+   "fastmcp_slim/fastmcp/server/providers/skills/skill_provider.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "564d8b626d3a42431df9acc7fa9e1d08f4bcd447",
+    "date": "2026-10-16",
+    "tests": [
+     "tests/server/providers/test_skill_main_files.py::test_directory_discovers_skill_folders_linked_from_elsewhere"
+    ],
+    "failure": "AssertionError: assert set() == {'checkout/SK...ut/_manifest'}\n  \n  Extra items in the right set:\n  'checkout/SKILL.md'\n  'checkout/_manifest'\n  Use -v to get more diff",
+    "title": "Keep linked skill folders discoverable (#5766)",
+    "message": "Keep linked skill folders discoverable (#5766)"
+   }
+  ],
+  "key": "fastmcp-b5c9b56",
+  "order": 15
+ },
+ {
+  "project": "agents",
+  "change": "d33794a947e71864d86e3914db363f558c8639b6",
+  "date": "2026-11-30",
+  "title": "Stop pending Realtime connections during session close (#6229)",
+  "message": "Stop pending Realtime connections during session close (#6229)\n\n* Stop pending Realtime connections during session close\n\n* Release Realtime connections when cancellation interrupts context entry\n\n* Explain repeated cancellation while waiting for Realtime cleanup",
+  "size": 79,
+  "files": [
+   "src/agents/realtime/session.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "57b0c6189b184ba87cc22d12dab3c574ca77f47e",
+    "date": "2026-12-11",
+    "tests": [
+     "tests/realtime/test_session_connection_ownership.py::test_failed_entry_releases_listener_before_next_connection_emits"
+    ],
+    "failure": "AssertionError: assert False\n +  where False = empty()\n +    where empty = <Queue at 0x7f52b90b8920 maxsize=0 _queue=[RealtimeRawModelEvent(data=RealtimeModelOtherEvent(data='second startup', t...tokens=0, request_usage_entries=[]), turn_input=[], _approvals={}, tool_input=None)), type='raw_model_event')] tasks=1>.empty\n[+1 more line; full report in element text]",
+    "title": "fix(realtime): check connection availability before adding session listeners (#6651)",
+    "message": "fix(realtime): check connection availability before adding session listeners (#6651)\n\n* fix(realtime): check connection availability before adding session listeners\n\n* test(realtime): accept positional connection arguments in the fake\n\n* fix(realtime): Preserve custom models and SIP behavior during session setup\n\n* fix(realtime): Preserve active tools when a connection attempt is rejected"
+   }
+  ],
+  "key": "agents-d33794a",
+  "order": 16
+ },
+ {
+  "project": "fastmcp",
+  "change": "9f5d434a853c43ba35a05643315af348c761fdbe",
+  "date": "2026-11-10",
+  "title": "Preserve typed additional properties in hydrated tool results (#5779)",
+  "message": "Preserve typed additional properties in hydrated tool results (#5779)\n\nFixes #5655.",
+  "size": 105,
+  "files": [
+   "fastmcp_slim/fastmcp/utilities/json_schema_type.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "cb7a4c6e64392eac2a498903799ce9bd6d3dc257",
+    "date": "2026-11-19",
+    "tests": [
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair0-inline]",
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair0-ref]",
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair1-inline]",
+     "tests/utilities/json_schema_type/test_prefix_items.py::test_short_arrays_under_typed_additional_properties[pair1-ref]"
+    ],
+    "failure": "pydantic_core._pydantic_core.ValidationError: 1 validation error for Root\nx.pair.0\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+    "title": "Never validate placeholders for missing prefix positions (#6572)",
+    "message": "Never validate placeholders for missing prefix positions (#6572)\n\nAn unpinned prefixItems array pads missing positions with None defaults\nand slices them off after validation. The placeholders inherited\nvalidate_default from the enclosing model, which is on for objects with\ntyped additionalProperties, so [] and short arrays were rejected there."
+   }
+  ],
+  "key": "fastmcp-9f5d434",
+  "order": 17
+ },
+ {
+  "project": "fastmcp",
+  "change": "21dc2a038e8583826345afdc54515a949f441ad3",
+  "date": "2026-10-04",
+  "title": "Apply transforms, enabled state, and auth to hashed tool lookups (#5415)",
+  "message": "Apply transforms, enabled state, and auth to hashed tool lookups (#5415)\n\nFastMCPApp UIs call backend tools by a hashed name (`<hash>_<local_name>`) that survives renames, namespaces and proxies. This change makes those calls resolve through the same public `get_tool` lookup as a call by name, at every layer of composition. Transforms, `get_tool` overrides, session transforms, enabled filtering (including the fallback past a disabled highest version), version filters and auth now behave identically for both kinds of call. A hashed name resolves to the tool it identifies.\n\nRenames from namespaces, `ToolTransform` and `mount(tool_names=...)` still resolve. Tool search and code mode, which replace the tool listing but pass name lookups through, still reach app tools by hash. The apps architecture docs describe the lookup.",
+  "size": 304,
+  "files": [
+   "fastmcp_remote/fastmcp_remote/cli.py",
+   "fastmcp_slim/fastmcp/server/providers/addressing.py",
+   "fastmcp_slim/fastmcp/server/providers/aggregate.py",
+   "fastmcp_slim/fastmcp/server/providers/base.py",
+   "fastmcp_slim/fastmcp/server/providers/fastmcp_provider.py",
+   "fastmcp_slim/fastmcp/server/providers/proxy.py",
+   "fastmcp_slim/fastmcp/server/providers/wrapped_provider.py",
+   "fastmcp_slim/fastmcp/server/server.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "1481a96693e50900075643d0c13ed3652f29c472",
+    "date": "2026-10-04",
+    "tests": [
+     "tests/server/providers/test_catalog_tool_names.py::test_catalog_names_work_for_name_and_app_calls[False]",
+     "tests/server/providers/test_catalog_tool_names.py::test_catalog_names_work_for_name_and_app_calls[True]"
+    ],
+    "failure": "fastmcp.exceptions.NotFoundError: Unknown tool: '10c0803009ff_save'",
+    "title": "Resolve app tool names against the transformed catalog (#5464)",
+    "message": "Resolve app tool names against the transformed catalog (#5464)"
+   }
+  ],
+  "key": "fastmcp-21dc2a0",
+  "order": 18
+ },
+ {
+  "project": "agents",
+  "change": "6d1e385d7010dec25cbbbbf5ab8ee4a80dcc9091",
+  "date": "2026-11-30",
+  "title": "Omit missing eager skills from sandbox instructions (#6278)",
+  "message": "Omit missing eager skills from sandbox instructions (#6278)\n\nfix(sandbox): omit unmaterialized eager skills when manifest owns skills path (#6146)\n\nIn Skills._skill_metadata(), avoid falling back to self.from_.children when a sandbox session is bound or when the manifest already owns skills_path with a different entry (such as a predeclared empty .agents Dir). Log a warning when declared skills from from_ were not materialized so model instructions never advertise missing SKILL.md files.",
+  "size": 62,
+  "files": [
+   "src/agents/sandbox/capabilities/skills.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "cd86644cf35a83cc5078120ff17f8d63c922eb94",
+    "date": "2026-12-02",
+    "tests": [
+     "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_declared_skill_stays_available_when_listing_misses_it[failed-listing]",
+     "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_declared_skill_stays_available_when_listing_misses_it[shallow-listing]"
+    ],
+    "failure": "assert 6 == 0\n +  where 6 = <test_skills_capability._SkillsSession object at 0x7f828c68bf50>.bytes_read",
+    "title": "fix(sandbox): check declared skill availability without downloading files (#6318)",
+    "message": "fix(sandbox): check declared skill availability without downloading files (#6318)"
+   }
+  ],
+  "key": "agents-6d1e385",
+  "order": 19
+ },
+ {
+  "project": "scrapy",
+  "change": "a0e3b34479d272129b1710f6aabe0652ddb9939c",
+  "date": "2026-11-05",
+  "title": "Limit memory used by media pipeline and other download_async() requests (#8417)",
+  "message": "Limit memory used by media pipeline and other download_async() requests (#8417)\n\n* Apply RESPONSE_MAX_ACTIVE_SIZE to download_async() requests\n\n* Rename the bypass stat, unblock scheduled requests and fix thread safety\n\n* Keep due bypasses, skip rescans while over the limit, discount on loop\n\n* Skip queue scans when a slot holds no scheduled requests\n\n* Mention awaited requests in the size limit docs and make a test robust\n\n* Set the response release hook on the first download\n\n* Say \"at least\" in the size limit bypass log message\n\n* Keep download_async() working with custom downloaders\n\n* Minor docs refactoring\n\n* Cover scheduled requests at the head of a size-limited slot queue\n\n* Add a release notes entry for CVE-2017-14158\n\n* Extend the size limit bypass to scheduled requests, after gc.collect()\n\n* Run the size-limit stall timer only while requests are scheduled\n\n* Skip the size-limit stall bypass while scraping, deflake an order test\n\n* Assert download order, not callback order, in a size-limit test",
+  "size": 286,
+  "files": [
+   "scrapy/commands/shell.py",
+   "scrapy/core/downloader/__init__.py",
+   "scrapy/core/downloader/middleware.py",
+   "scrapy/core/engine.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "9ddd3a70c76d733bf0803f00c87ab132d95d35ba",
+    "date": "2026-11-06",
+    "tests": [
+     "tests/test_downloader.py::TestResponseRoughSize::test_body_file_download_async"
+    ],
+    "failure": "assert 1 == 2",
+    "title": "Do not count body_file requests toward RESPONSE_MAX_ACTIVE_SIZE (#8466)",
+    "message": "Do not count body_file requests toward RESPONSE_MAX_ACTIVE_SIZE (#8466)"
+   }
+  ],
+  "key": "scrapy-a0e3b34",
+  "order": 20
+ },
+ {
+  "project": "mypy",
+  "change": "b645e069c1e7f907205e6cc0eabea5d2b5beeefc",
+  "date": "2026-09-22",
+  "title": "Use two-phase type checking in sequential mode (#21973)",
+  "message": "Use two-phase type checking in sequential mode (#21973)\n\nFixes https://github.com/python/mypy/issues/21348\n\nThis means that (unless local partial types are disabled) we should have\nidentical semantics for all three: sequential (in-process)\ntype-checking, parallel type-checking, and in the daemon.\n\nWhen reading the relevant code I noticed a bug, when using `-c` in\nparallel mode we do not check implementations in the code passed with\n`-c`, fix is quite simple (just reorder writing cache and flushing the\nerrors), so I simply add it here.\n\n---------",
+  "size": 202,
+  "files": [
+   "mypy/build.py",
+   "mypy/semanal.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "45992fc6124f786ca24c0ed7a5436d3ef59da74c",
+    "date": "2026-10-20",
+    "tests": [
+     "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testSettablePropertyGetterCheckedWhenPartOfInterface"
+    ],
+    "failure": "data: <work>/trees/mypy/test-data/unit/check-classes.test:9793:\n",
+    "title": "Process overloads as a whole in two-phase type-checking (#22231)",
+    "message": "Process overloads as a whole in two-phase type-checking (#22231)\n\nFixes https://github.com/python/mypy/issues/22229\n\nThis fixes a regression that can (often) cause false negatives in\nsettable properties.\n\nThe problem is that we currently may have some part of an overloaded\nfunction to be scheduled for processing as part of interface, and other\nparts to be processed as parts of implementation. This is especially\nproblematic for properties (which are internally stored as overloads). I\npropose to always keep overloads as a whole. It may be marginally slower\nin parallel mode, but much simpler to reason about."
+   }
+  ],
+  "key": "mypy-b645e06",
+  "order": 21
+ },
+ {
+  "project": "nicegui",
+  "change": "0aaceaf0c8e395fe6d7fbe1f7ff67f5b06b1b68d",
+  "date": "2026-11-30",
+  "title": "Speed up enqueuing element updates and bindable property access (#6533)",
+  "message": "Speed up enqueuing element updates and bindable property access (#6533)\n\n### Motivation\n\nAfter #6527 and #6528, profiling `label.text = ...` and page\nconstruction showed two remaining hot spots in the update path:\n\n- `Outbox.enqueue_update` stores the element in a\n`weakref.WeakValueDictionary`. Each assignment creates a new `KeyedRef`,\nand during construction every element is enqueued several times (once\nfor itself, once by every child, once per prop change), e.g. 20,000\ntimes for 6,000 elements.\n- `BindableProperty.__get__` and `__set__` build the attribute name\n`'___' + self.name` on every access, up to three times per assignment.\n\n### Implementation\n\n- `Outbox.updates` is a plain `dict`. It became a `WeakValueDictionary`\nin #4938, which removed reference cycles between clients and elements.\nThe weak values do not add anything, though: an element in `updates` is\neither still registered in `client.elements`, or it was removed via\n`Client.remove_elements` or the rollback of a failed constructor, which\nboth call `enqueue_delete` and replace the entry with the `deleted`\nsentinel. The outbox clears `updates` after each flush, and\n`build_response` clears it for the initial page.\n`test_no_cyclic_references_when_deleting_elements` and `..._clients`\nfrom #4938 still pass.\n- `BindableProperty` computes the attribute name once in `__set_name__`.\nThe one place that creates a `BindableProperty` outside a class body\n(`bindable_dataclass`) calls `__set_name__` explicitly, so it gets the\nattribute name as well.\n\nMeasured in-process on main vs. this branch:\n\n| | main | this PR |\n|---|---|---|\n| `label.set_text(...)` | 1.35 \u00b5s | 0.88 \u00b5s |\n| `input.set_value(...)` | 4.67 \u00b5s | 3.92 \u00b5s |\n| setting the text of 100 labels in one outbox tick | 126 \u00b5s | 88 \u00b5s |\n| building 5000 labels | 34.5 ms | 29.6 ms |\n| building 6000 mixed elements | 128.6 ms | 112.0 ms |\n\nNo new tests: the behavior is unchanged, and the reference tests from\n#4938 cover that deleted elements are still freed without the garbage\ncollector.\n\n### Progress\n\n- [x] The PR title is a short phrase starting with a verb like \"Add\n...\", \"Fix ...\", \"Update ...\", \"Remove ...\", etc.\n- [x] The implementation is complete.\n- [x] This PR does not address a security issue.\n- [x] Pytests are not necessary (see **Implementation**).\n- [x] Documentation is not necessary.\n- [x] No breaking changes to the public API.\n\n\n\n\nmeasurements and wording by the model, scope chosen by the author.\")\n\n---------",
+  "size": 15,
+  "files": [
+   "nicegui/binding.py",
+   "nicegui/element.py",
+   "nicegui/outbox.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "3e100ba7b92197d803ab3df95d537752c41b83e7",
+    "date": "2026-12-16",
+    "tests": [
+     "tests/test_binding.py::test_bindable_property_with_custom_attribute_name"
+    ],
+    "failure": "AssertionError: assert 1 == 0\n +  where 1 = len([(<tests.test_binding.test_bindable_property_with_custom_attribute_name.<locals>.Model object at 0x7f7ae7943080>, ('va...binding.test_bindable_property_with_custom_attribute_name.<locals>.Target object at 0x7f7ae7941940>, ('value',), None)])\n[+1 more line; full report in element text]",
+    "title": "Remove hardcoded check of BindableProperty attribute name in _is_bindable_property() (#6600)",
+    "message": "Remove hardcoded check of BindableProperty attribute name in _is_bindable_property() (#6600)\n\n### Motivation\n\nClasses derived from `BindableProperty` might need to store their value\nunder a different attribute name. For example, a custom class that\nderives from both `BindableProperty` and SQLAlchemy's\n`InstrumentedAttribute` needs to let `InstrumentedAttribute` store and\nload the value, which requires the original attribute name. So far,\nbindings from such properties were always polled, even though the\nproperty propagates its changes itself.\n\n### Implementation\n\n`_is_bindable_property()` checks whether the value is stored in the\nobject's `__dict__`, but it used the hardcoded name `'___' + name[0]`.\nIt now uses `BindableProperty._attribute_name`, the name `__set__` uses\nto store the value, so subclasses with a custom name are recognized as\nwell. Nothing changes for standard bindable properties.\n\nAs before, the value must be set on the object before binding. Otherwise\nthe binding is polled.\n\n### Progress\n\n- [x] The PR title is a short phrase starting with a verb like \"Add\n...\", \"Fix ...\", \"Update ...\", \"Remove ...\", etc.\n- [x] The implementation is complete.\n- [x] This PR does not address a security issue.\n- [x] Pytests: added/updated\n- [x] Documentation: not necessary\n- [x] Public API: no breaking changes\n\n\n\n\nshortened and clarified by the model after the maintainer's review\ndecision.\")\n\n---------"
+   }
+  ],
+  "key": "nicegui-0aaceaf",
+  "order": 22
+ },
+ {
+  "project": "agents",
+  "change": "2097fa54c130a44a57e508289185424e2c27efe3",
+  "date": "2026-12-10",
+  "title": "fix: remove temporary WebSocket handshake data from error tracebacks (#6647)",
+  "message": "fix: remove temporary WebSocket handshake data from error tracebacks (#6647)",
+  "size": 205,
+  "files": [
+   "src/agents/models/_openai_websocket.py",
+   "src/agents/models/openai_responses.py",
+   "src/agents/realtime/openai_realtime.py",
+   "src/agents/voice/models/openai_stt.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "0eae9071f0eb2481bc99902bc6044896d859e10d",
+    "date": "2026-12-12",
+    "tests": [
+     "tests/models/test_openai_responses.py::test_websocket_terminal_failure_cleanup_preserves_primary_outcome[close-error]"
+    ],
+    "failure": "TimeoutError",
+    "title": "fix(responses): keep credentials out of WebSocket failures (#6691)",
+    "message": "fix(responses): keep credentials out of WebSocket failures (#6691)\n\n* fix(responses): keep credentials out of WebSocket failures\n\n* test(responses): cover both WebSocket URI parser behaviors"
+   }
+  ],
+  "key": "agents-2097fa5",
+  "order": 23
+ },
+ {
+  "project": "sqlalchemy",
+  "change": "679372836fe7343683248467d276036a6d6f1673",
+  "date": "2026-11-02",
+  "title": "Merge \"flush dataclass defaults for use_existing_column\" into main",
+  "message": "flush dataclass defaults for use_existing_column\n\nFixed regression caused by #12168 where a mapped_column() using\nuse_existing_column along with default in an ORM mapped dataclass\nwould not persist the given default value.  As the existing Column\nfrom the superclass table is mapped in this case, the default value\nwould not take effect for INSERT, and the default from the superclass\ncolumn, if any, would be used instead.  The unit of work now delivers\nthe dataclass default of an attribute that was never set to the\nINSERT statement in those cases where the mapped Column does not\nsupply that same default, while the attribute continues to remain\nun-set until the object is flushed, so that the behaviors established\nby #12168 are maintained.\n\nThis includes a behavioral change for an attribute that is set to None\nexplicitly, which the ORM treats as the default case for a column that\nhas a default.  Such an attribute now receives the dataclass default of\nthe subclass, consistent with an attribute that was never set, where\npreviously the default of the superclass column would take effect.\n\nClarifies in the inheritance documentation that use_existing_column\nmaps the existing Column as is, and does not apply the arguments given\nto mapped_column() to it.\n\nAdds ColumnDefault.compare() and ColumnDefault.compare_argument() to\ncompare column defaults to each other and to a given default\nargument.\n\nFixes: #13748\nChange-Id: Ic26baefa29be91e81d3374be109545292e1b1469",
+  "size": 145,
+  "files": [
+   "lib/sqlalchemy/orm/mapper.py",
+   "lib/sqlalchemy/orm/persistence.py",
+   "lib/sqlalchemy/sql/schema.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "5fb557889df5ab52c0c0feb31ce32af998987b53",
+    "date": "2026-11-13",
+    "tests": [
+     "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_orm_insert_sentinel[True]",
+     "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_orm_insert_sentinel[True]"
+    ],
+    "failure": "sqlalchemy.exc.ProgrammingError: (sqlite3.ProgrammingError) Error binding parameter 2: type '_InsertSentinelColumnDefault' is not supported\n[SQL: INSERT INTO a (data, _sentinel) VALUES (?, ?), (?, ?) RETURNING id, _sentinel]\n[parameters: ('d1', _InsertSentinelColumnDefault(None), 'd2', _InsertSentinelColumnDefault(None))]\n(Background on this error at: https://sqlalche.me/e/21/f405)",
+    "title": "Merge \"don't use DefaultGenerator as dataclass scalar default\" into main",
+    "message": "don't use DefaultGenerator as dataclass scalar default\n\nFixed regression caused by #13748 where an ORM mapped dataclass that\nincluded a column using orm_insert_sentinel(), or a mapped_column()\ngiven a ColumnDefault or Sequence object for mapped_column.default,\nwould fail to flush, as the default object itself would be delivered\nto the INSERT statement as a parameter value.  These objects now apply\nto the Column only, and are no longer used as the Python-side default\nvalue of the attribute, which now remains None until the object is\nflushed.\n\nFixes: #13788\nChange-Id: I5992bd35af1ced2feaf255bd17c944a37fb96225"
+   }
+  ],
+  "key": "sqlalchemy-6793728",
+  "order": 24
+ },
+ {
+  "project": "django",
+  "change": "7e9885f99cee771b51692fadc5592bdbf19641aa",
+  "date": "2026-04-07",
+  "title": "Fixed CVE-2026-33033 -- Mitigated potential DoS in MultiPartParser.",
+  "message": "Fixed CVE-2026-33033 -- Mitigated potential DoS in MultiPartParser.\n\nWhen a multipart file part used `Content-Transfer-Encoding: base64` and\nthe non-whitespace base64 bytes did not align to a multiple of 4 within\na chunk, the parser entered a loop calling `field_stream.read(1-3)` once\nper whitespace byte. Each such call fetched the entire internal buffer,\nsliced off 1-3 bytes, and pushed the remainder back via unget(), doing\nan O(n) memory copy per call. A 2.5 MB payload of mostly whitespace\nproduced CPU amplification relative to a normal upload of the same size.\n\nThe alignment loop now reads `self._chunk_size` bytes at a time, and\naccumulates stripped parts in a list joined once at the end.\n\nThanks to Seokchan Yoon for the report and the fixing patch.",
+  "size": 15,
+  "files": [
+   "django/http/multipartparser.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "5d95d9236fa4ededfb1931c60a65432385ece85f",
+    "date": "2026-11-03",
+    "tests": [
+     "django::requests_tests.tests.RequestsTests.test_multipart_file_upload_base64_streamed_in_chunks"
+    ],
+    "failure": "AssertionError: 1 not greater than 1",
+    "title": "Fixed CVE-2026-108147 -- Bounded memory use of base64 file uploads in MultiPartParser.",
+    "message": "Fixed CVE-2026-108147 -- Bounded memory use of base64 file uploads in MultiPartParser.\n\nThe mitigation for CVE-2026-33033 aligned base64 data to a multiple of\n4 by reading whole chunks. As the chunk size is itself a multiple of 4,\nthose reads never restored the alignment, so a misaligned upload was\nread and decoded in full before reaching upload handlers.\n\nTrailing undecoded bytes are now carried over to the next chunk, so no\nextra reads are needed and memory use stays bounded by the chunk size.\n\nThanks to Ignacy Kujawa for the report, and Jake Howard for the review."
+   }
+  ],
+  "key": "django-7e9885f",
+  "order": 25
+ },
+ {
+  "project": "pypdf",
+  "change": "da93da31859584ee995b45cfcdf4f46a760b5f7a",
+  "date": "2026-11-26",
+  "title": "SEC: Limit size of indexed color space lookup tables (#4532)",
+  "message": "SEC: Limit size of indexed color space lookup tables (#4532)\n\nThis includes some internal refactoring as well to reduce the size of the existing handler function.",
+  "size": 180,
+  "files": [
+   "pypdf/generic/_image_xobject.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "13df9dd2d302399662c00d0c87eed9f5b7b7f742",
+    "date": "2026-11-30",
+    "tests": [
+     "tests/test_images.py::test_handle_flate__indexed_cmyk_palette"
+    ],
+    "failure": "AssertionError: assert 'TIFF' == 'PNG'\n  \n  - PNG\n  + TIFF",
+    "title": "BUG: Keep /Indexed images with a CMYK base as PNG (#4550)",
+    "message": "BUG: Keep /Indexed images with a CMYK base as PNG (#4550)\n\n#4532 moved the palette conversion of an /Indexed image into\n__handle_flate__valid_mode(), and its local `mode = \"RGB\"` no longer\nreached _handle_flate(). The caller still saw the base color space mode\n(CMYK) and reported the image as an uncompressed TIFF, although the\nconversion had produced RGB pixels. Before #4532 the same conversion ran\nin _handle_flate() itself and the image was a PNG.\n\nReturn the resulting mode from the helper and use it for the container\nchoice. Invalid lookup tables, 1-bit images and unknown base color spaces\nkeep the previous mode and format."
+   }
+  ],
+  "key": "pypdf-da93da3",
+  "order": 26
+ },
+ {
+  "project": "agents",
+  "change": "28d9e749cb4e515aa566e3a273af2805318ab6e6",
+  "date": "2026-12-14",
+  "title": "feat: identify model and guardrail failures in streamed runs (#6727)",
+  "message": "feat: identify model and guardrail failures in streamed runs (#6727)",
+  "size": 100,
+  "files": [
+   "src/agents/result.py",
+   "src/agents/run.py",
+   "src/agents/run_internal/guardrails.py",
+   "src/agents/run_internal/model_retry.py",
+   "src/agents/run_internal/run_loop.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "27255a638b5075005cc2ce20d6256202713b693a",
+    "date": "2026-12-15",
+    "tests": [
+     "tests/test_handoff_input_guardrails.py::test_stream_distinguishes_cancelled_guard_from_caller_cancellation[hybrid]"
+    ],
+    "failure": "Failed: DID NOT RAISE CancelledError",
+    "title": "fix(handoff): Surface cancelled input checks in streamed runs (#6738)",
+    "message": "fix(handoff): Surface cancelled input checks in streamed runs (#6738)"
+   }
+  ],
+  "key": "agents-28d9e74",
+  "order": 27
+ },
+ {
+  "project": "sqlfluff",
+  "change": "8046b3e949058c56f9b2e8ee90663f29d090f4f1",
+  "date": "2026-11-28",
+  "title": "Postgres: support SET STATISTICS DEFAULT and negative targets (#9326)",
+  "message": "Postgres: support SET STATISTICS DEFAULT and negative targets (#9326)",
+  "size": 26,
+  "files": [
+   "src/sqlfluff/dialects/dialect_postgres.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "e9d0f73036d345e033921634269ad79e633d9bee",
+    "date": "2026-11-29",
+    "tests": [
+     "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[0b1_0-True]",
+     "test/dialects/postgres_test.py::test_set_statistics_target_is_an_integer[0x64-True]"
+    ],
+    "failure": "assert True is not True",
+    "title": "Postgres: allow hex, octal and binary integers in SET STATISTICS (#9359)",
+    "message": "Postgres: allow hex, octal and binary integers in SET STATISTICS (#9359)"
+   }
+  ],
+  "key": "sqlfluff-8046b3e",
+  "order": 28
+ },
+ {
+  "project": "pytest",
+  "change": "2a9e201ee0ad4e593ff9ead05e4d1ef108324863",
+  "date": "2026-08-18",
+  "title": "Merge pull request #14884 from RonnyPfannschmidt/cache-key-containment",
+  "message": "cache: keep cache keys within the cache directory\n\nKeys were joined onto the cache directory without normalization, so an\nabsolute or \"..\"-containing key resolved somewhere else entirely, and\n``set()`` created the missing parents there. Normalize the joined path\nand check containment instead.\n\n``mkdir()`` only rejected path separators, which \"..\" passes as a single\npart, and ``--cache-show`` globbed with the same lack of normalization.",
+  "size": 48,
+  "files": [
+   "src/_pytest/cacheprovider.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "0a323d2d6a3e528c57919747cb2332417612b4d8",
+    "date": "2026-12-22",
+    "tests": [
+     "testing/test_cacheprovider.py::test_cache_dir_with_dotdot",
+     "testing/test_cacheprovider.py::test_tox_env_dir_with_dotdot"
+    ],
+    "failure": "ValueError: Pytest terminal summary report not found. Plugins that modify pytest's terminal output can break outcome parsing. Disable the plugin for the test run, for example with `-p no:<plugin>`, or disable plugin autoloading with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`.",
+    "title": "Merge pull request #15404 from RonnyPfannschmidt/fix/cache-dir-resolve-15295",
+    "message": "cacheprovider: tag an existing empty cache dir so it can be cleared\n\npytest only wrote CACHEDIR.TAG when it created the cache dir itself, so\nwith the new --cache-clear guard a pre-created empty one, such as a\ncontainer volume, could never be cleared. Write only the tag there, not\n.gitignore or the README. A non-empty directory is still left alone.\n\ncacheprovider: address review on --cache-clear guard and its tests\n\nReword the untagged-dir warning to say the directory may not be pytest's,\ndocument the --cache-clear side effect of Cache.for_config, fix the\npytest_report_header docstring, cover the resolved rootpath in the\ncachedir header with a symlinked-rootdir test, and make both\n--cache-clear tests check d/ as well as v/.\n\nfix: resolve cache_dir and guard --cache-clear (#15295)\n\n#14884 normalized cache keys lexically but not the cache dir, so any\ncache_dir containing \"..\" (including the $TOX_ENV_DIR default under\ntoxworkdir = ../.tox) made every key look like an escape and crashed\nthe run with an INTERNALERROR. Resolve the cache dir instead;\nresolve() also follows symlinks the way the OS does, which normpath()\ngets wrong for \"link/..\" on POSIX (Windows collapses \"..\" lexically,\nand resolve() matches that too).\n\n--cache-clear removed v/ and d/ from whatever directory cache_dir\nnamed, before any key check, so cache_dir = . or .. deleted user\ndirectories. Skip the clear with a PytestCacheWarning when the\ndirectory has no CACHEDIR.TAG, which pytest writes into every cache\ndir it creates."
+   }
+  ],
+  "key": "pytest-2a9e201",
+  "order": 29
+ },
+ {
+  "project": "sqlglot",
+  "change": "0e534d4e74a8f2a7ff53870183609fae43649b58",
+  "date": "2026-11-13",
+  "title": "fix(parser): gate multi-part interval addition behind dialect setting (#9057)",
+  "message": "fix(parser): gate multi-part interval addition behind dialect setting (#9057)\n\nIn queries like SELECT INTERVAL '1 day' + '2' days in PostgreSQL, 'days'\nis an output column alias rather than an interval unit for '2'. Previously,\n_parse_interval eagerly matched '+' and consumed following tokens as an\ninterval continuation if the token matched VALID_INTERVAL_UNITS.\n\nThis change adds SUPPORTS_MULTI_PART_INTERVAL_ADD (enabled for Spark and\nDatabricks) so that '+' continuation without an explicit INTERVAL keyword\nis only parsed in dialects that support this syntax.",
+  "size": 8,
+  "files": [
+   "sqlglot/parser.py",
+   "sqlglot/parsers/spark2.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "f3dcc52c6dfd0045975b5797c5f4ff5725b6b2e0",
+    "date": "2026-11-13",
+    "tests": [
+     "tests/dialects/test_hive.py::TestHive::test_interval"
+    ],
+    "failure": "sqlglot.errors.ParseError: Invalid expression / Unexpected token. Line 1, Col: 38.\n  SELECT INTERVAL 23 HOUR + 59 MINUTE #x1B[4mAS#x1B[0m result",
+    "title": "cleanup",
+    "message": "cleanup"
+   }
+  ],
+  "key": "sqlglot-0e534d4",
+  "order": 30
+ },
+ {
+  "project": "django",
+  "change": "537c6df3e641ebc21e9da76c86aea4d36e6a32e2",
+  "date": "2026-07-16",
+  "title": "Fixed #32915 -- Suppressed fewer ImportErrors in management commands.",
+  "message": "Fixed #32915 -- Suppressed fewer ImportErrors in management commands.\n\nBefore, exceptions during settings loading were swallowed by management\ncommands. Now, if the new command attribute settings_required is True\n(default), the error will be printed to stderr, and the command will\nexit non-zero. makemessages, runserver, shell, and startproject continue\nto tolerate missing settings (via settings_required=False).\n\nRegression in c6864a01b25591d3a709da8071413b69c9e35341, which added\nsupport for some commands (e.g. startproject) to cope with missing settings.\n\nThanks Mariusz Felisiak, Sarah Boyce, Jacob Walls, Mike Edmunds,\nand Brian Helba for reviews.",
+  "size": 39,
+  "files": [
+   "django/conf/__init__.py",
+   "django/core/management/__init__.py",
+   "django/core/management/base.py",
+   "django/core/management/commands/makemessages.py",
+   "django/core/management/commands/shell.py",
+   "django/core/management/commands/startapp.py",
+   "django/core/management/commands/startproject.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "1d2ebc1a6649140abc35c23ed390010f7fe76779",
+    "date": "2026-12-10",
+    "tests": [
+     "django::settings_tests.tests.SettingsTests.test_import_error_from_existing_settings_module"
+    ],
+    "failure": "ImportError: cannot import name 'x' from 'fake_settings_module'\nThe above exception was the direct cause of the following exception:\ndjango.core.exceptions.ImproperlyConfigured: No module named 'fake_settings_module'.",
+    "title": "Fixed #37574 -- Handled a missing package in DJANGO_SETTINGS_MODULE.",
+    "message": "Fixed #37574 -- Handled a missing package in DJANGO_SETTINGS_MODULE.\n\nSettings converted an ImportError into ImproperlyConfigured only when\nits name was the settings module. When one of the module's parent\npackages was missing, e.g. DJANGO_SETTINGS_MODULE=nosuchpkg.settings,\nthe ModuleNotFoundError escaped ManagementUtility.execute(), so\ncommands with requires_settings = False, such as startproject, crashed.\n\nNow only a ModuleNotFoundError for the settings module or one of its\nparent packages is treated as a missing settings module. Other\nImportErrors, such as \"cannot import name\" from a parent package or a\ncircular import in the settings module, are re-raised.\n\nBug in 537c6df3e641ebc21e9da76c86aea4d36e6a32e2."
+   }
+  ],
+  "key": "django-537c6df",
+  "order": 31
+ },
+ {
+  "project": "django",
+  "change": "bdbda29c3e126754c3ae04ceb5c5d35d49aae01c",
+  "date": "2026-07-13",
+  "title": "Fixed #29303 -- Avoided mutating original view in non_atomic_requests().",
+  "message": "Fixed #29303 -- Avoided mutating original view in non_atomic_requests().\n\nPreviously non_atomic_requests() mutated the _non_atomic_requests\nattribute of the original view function instead of returning a new wrapper.",
+  "size": 13,
+  "files": [
+   "django/db/transaction.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "93d7e82b6a67aa56a2d9dababfefb8bda543786e",
+    "date": "2026-10-09",
+    "tests": [
+     "django::handlers.tests.TransactionsPerRequestTests.test_no_auto_transaction_async"
+    ],
+    "failure": "ValueError: The view handlers.views.not_in_transaction_async didn't return an HttpResponse object. It returned an unawaited coroutine instead. You may need to add an 'await' into your view.",
+    "title": "Fixed #37382, Refs #29303 -- Made @non_atomic_requests recognize async views.",
+    "message": "Fixed #37382, Refs #29303 -- Made @non_atomic_requests recognize async views.\n\nRegression in bdbda29c3e126754c3ae04ceb5c5d35d49aae01c."
+   }
+  ],
+  "key": "django-bdbda29",
+  "order": 32
+ },
+ {
+  "project": "agents",
+  "change": "0f87da2bf16b6b1fbc8dd3d8f36f57d298475a5d",
+  "date": "2026-09-25",
+  "title": "fix(memory): preserve encrypted SQLite history on wrong-key pops (#5083)",
+  "message": "fix(memory): preserve encrypted SQLite history on wrong-key pops (#5083)\n\n* fix(memory): authenticate encrypted history before destructive pop (fixes #5005)\n\n* fix(memory): eliminate TOCTOU race in encrypted pop and restore unauthenticated items\n\n* fix(memory): authenticate encrypted SQLite pops atomically\n\n* fix(memory): preserve encrypted SQLite history and backend compatibility\n\n---------",
+  "size": 87,
+  "files": [
+   "src/agents/extensions/memory/encrypt_session.py",
+   "src/agents/memory/sqlite_session.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "b62fc86afc2ef1d96f1307cb685c5f2cea64dc86",
+    "date": "2026-12-02",
+    "tests": [
+     "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[non-ascii]"
+    ],
+    "failure": "cryptography.fernet.InvalidToken",
+    "title": "fix(memory): handle malformed encrypted session records (#6329)",
+    "message": "fix(memory): handle malformed encrypted session records (#6329)"
+   }
+  ],
+  "key": "agents-0f87da2",
+  "order": 33
+ },
+ {
+  "project": "django",
+  "change": "856c915326768962806705ca7733e4abbb8f794f",
+  "date": "2026-04-01",
+  "title": "Fixed #37004 -- Used QuerySet.totally_ordered in BaseModelFormSet.get_queryset() for stable ordering.",
+  "message": "Fixed #37004 -- Used QuerySet.totally_ordered in BaseModelFormSet.get_queryset() for stable ordering.",
+  "size": 5,
+  "files": [
+   "django/forms/models.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "f0e7bd90884b5da0a7418f3c78d1fd309c905014",
+    "date": "2026-11-26",
+    "tests": [
+     "django::model_formsets.tests.ModelFormsetTest.test_ordered_sliced_queryset"
+    ],
+    "failure": "TypeError: Cannot reorder a query once a slice has been taken.",
+    "title": "Fixed #37531, Refs #37004 -- Preserved ordering of sliced querysets in model formsets.",
+    "message": "Fixed #37531, Refs #37004 -- Preserved ordering of sliced querysets in model formsets.\n\nRegression in 856c915326768962806705ca7733e4abbb8f794f."
+   }
+  ],
+  "key": "django-856c915",
+  "order": 34
+ },
+ {
+  "project": "nicegui",
+  "change": "cb94767251c9b342acb6f6acc53d2c2b06179295",
+  "date": "2026-12-07",
+  "title": "Keep ui.range's value inside its bounds (#6569)",
+  "message": "Keep ui.range's value inside its bounds (#6569)\n\n### Motivation\n\n#6559 made the `min` and `max` setters of `ui.range` clamp the value,\nbut only when the bounds change. The constructor still accepts an\nout-of-range value:\n\n```py\nr = ui.range(min=0, max=100, value={'min': -20, 'max': 200})\nr.value  # {'min': -20, 'max': 200}, while the browser clamps the thumbs to 0 and 100\n```\n\nThe value in Python and the value on screen disagree from the first\nrender, and no `on_change` fires to correct it, so application code\nreads endpoints the user never sees.\n\n### Implementation\n\nThe clamping arithmetic moves into a static helper `_clamped(value,\nlower, upper)`, which returns the value with each endpoint pulled onto\nthe nearest bound; endpoints inside the bounds are untouched, and `None`\nendpoints stay `None`. The constructor applies it to the value it hands\nto `super().__init__()`, so the value is already inside the bounds when\n`ValueElement` stores it. Clamping after construction (through\n`self.value = ...`) would fire `on_change` while the element is still\nbeing built, because the handler is registered by then; `ValueElement`\nitself never reports the initial value, and a handler that refers to an\nelement created further down the page would fail at that point.\n\nThe review extended the rule to the third entry point, assigning the\nvalue after construction (`r.value = ...`, `set_value()`, bindings),\nwhich kept out-of-range endpoints in Python just like the constructor\ndid. Unlike `ui.number`, whose field shows an out-of-range value as\ntyped and sanitizes it on blur, QRange can never show one, so `ui.range`\nnow clamps in its value property before the value is stored. The raw\nvalue never reaches the stored attribute, bindings and `on_change`\nhandlers see only the clamped value, and `previous_value` stays the\nvalue the element actually had. The `min` and `max` setters re-assign\nthe value to run it through the same clamp, and the constructor keeps\nclamping ahead, because the bounds are not stored yet while\n`ValueElement.__init__()` sets the value.\n\nThe tests extend the existing clamping tests in `tests/test_range.py`,\nusing the `User` fixture like their sibling\n`test_changing_the_bounds_clamps_the_value`. One parametrized test\ncovers a value below the lower bound, above the upper bound, inside the\nbounds, and with a `None` endpoint, each passed to the constructor and\nassigned afterwards. A second test asserts that clamping the initial\nvalue does not call `on_change`, while an assignment reports the clamped\nvalue with the correct previous value.\n\n**Breaking change:** Assigning an out-of-range value to `ui.range` now\nstores the clamped value, so code that reads the value back gets the\nclamped endpoints, an `on_change` handler sees the clamped value, and a\ntwo-way binding writes the clamped value back into its source. On screen\nnothing changes, the thumbs were clamped all along. Together with #6559\nthis makes the value of `ui.range` always lie inside its bounds; code\nthat moves the bounds should set the value afterwards.\n\n### Progress\n\n- [x] The PR title is a short phrase starting with a verb like \"Add\n...\", \"Fix ...\", \"Update ...\", \"Remove ...\", etc.\n- [x] The implementation is complete. (Otherwise, open a [draft\nPR](https://github.blog/news-insights/product-news/introducing-draft-pull-requests/).)\n- [x] This PR does not address a security issue. (Security fixes must be\ncoordinated via the [security\nadvisory](https://github.com/zauberzeug/nicegui/security/advisories/new)\nprocess before opening a PR.)\n- [x] Pytests: added\n- [x] Documentation: added (an *Updated in version 4.2.0* note in the\ndocstring)\n- [x] Public API: breaking changes with migration steps described above\n\n\n\n\nby the maintainer after extending the fix to value assignments, wording\nfrom the model; the motivation is the author's.\")\n\n---------",
+  "size": 42,
+  "files": [
+   "nicegui/elements/range.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "b6ce29217b10f8375abd92b4507dd99fbff4416f",
+    "date": "2026-12-10",
+    "tests": [
+     "tests/test_range.py::test_default_props_of_the_bounds_do_not_leak_into_the_initial_value"
+    ],
+    "failure": "KeyError: 'min'",
+    "title": "Clamp element values through a single hook in ValueElement (#6578)",
+    "message": "Clamp element values through a single hook in ValueElement (#6578)\n\n### Motivation\n\nSix elements keep their value inside bounds, and each one carried its\nown copy of the same machinery: a nested `_ClampedValueProperty`, a\n`TYPE_CHECKING` redeclaration of `value` and a constructor that clamps\nbefore `super().__init__`. `ui.slider` and `ui.knob` had the gap as\nwell, and `ui.range`'s guard (`'max' in owner._props`) is wrong because\n`_props` starts out with the class's `default_props`:\n\n```py\nui.range.default_props('max=50')\nui.range(min=0, max=100, value={'min': 10, 'max': 80})  # KeyError: 'min' on main\n```\n\n### Implementation\n\n`ValueElement` now offers the extension point `ChoiceElement` already\nused: `_ValueProperty.__set__` calls `_to_valid_value(value)` for\nassignments, `set_value()`, bindings and client updates, and skips the\nfirst assignment (the same `hasattr(owner, self._attribute_name)`\ncondition `BindableProperty` uses), so the constructor keeps clamping\nwith its own arguments. `ChoiceElement` drops `_ChoiceValue` and keeps\nits `_to_valid_value`.\n\nThe six elements share the clamping through the new mixin\n`BoundedValueElement(ValueElement[ValueT], Generic[ValueT, BoundT])`.\nIts constructor takes `min` and `max`, clamps the initial value and\nstores the bounds; it implements `_to_valid_value` and offers `min` and\n`max` as properties whose setters re-clamp the current value. The bounds\nare read and written through the `_bounds` property, which defaults to\nthe props `min` and `max`:\n\n- `ui.slider`, `ui.knob` and `ui.pagination` only pass `min` and `max`\nthrough.\n- `ui.range` overrides `_clamp` to clamp both endpoints of its\ndictionary value.\n- `ui.splitter` maps `_bounds` to its `limits` prop, so `limits` stays\nthe constructor parameter and `min`/`max` become properties; without\nlimits the bounds are open and QSplitter applies its own defaults. A\nsingle bound set to `None` is filled with QSplitter's default for it\n(10/90 for the percent unit, 50 for the lower pixel bound), since\nQSplitter needs two numbers and treats `null` as 0, which would reset\nthe value. An open upper pixel bound becomes `2**53 - 1`, the largest\ninteger JavaScript represents exactly, because JSON cannot carry\nQSplitter's default of infinity.\n- `ui.rating` passes `min=0`, writes only `max` and overrides `min` as a\nread-only property, since QRating has no minimum and 0 means \"no\nrating\".\n\nThe clamping itself is `BoundedValueElement._clamp`: `None` passes\nthrough, a `None` bound is open, and bounds and values arriving as\nstrings (`props('max=3')`, `default_props('max=3')`,\n`default_props('model-value=3')`) are converted with `float(...)`, while\nnumeric bounds keep their type, so an integer bound yields an integer\nvalue. Two regressions are covered by tests: the `default_props` case\nabove, and\n\n```py\nui.rating.default_props('max=3')\nui.rating(value=10)  # 3, not TypeError\n```\n\n**Breaking change:** values outside the bounds are now clamped instead\nof stored as given, from the constructor, an assignment, a binding or a\nchange of the bounds, in `ui.range`, `ui.rating`, `ui.splitter`,\n`ui.pagination`, `ui.knob` and `ui.slider`. All six offer `min` and\n`max` properties (`ui.rating.min` is read-only). The docstrings note it\nas *Updated in version 4.2.0*.\n\nThis is the consolidated version of #6572 (pagination) and #6576\n(splitter), which are closed with a pointer to this PR.\n\n### Progress\n\n- [x] The PR title is a short phrase starting with a verb like \"Add\n...\", \"Fix ...\", \"Update ...\", \"Remove ...\", etc.\n- [x] The implementation is complete. (Otherwise, open a [draft\nPR](https://github.blog/news-insights/product-news/introducing-draft-pull-requests/).)\n- [x] This PR does not address a security issue. (Security fixes must be\ncoordinated via the [security\nadvisory](https://github.com/zauberzeug/nicegui/security/advisories/new)\nprocess before opening a PR.)\n- [x] Pytests: added for every element, for both regressions, for string\nbounds and values from `default_props` and for a change of the bounds\n- [x] Documentation: docstrings updated with the clamping behaviour, the\nversion note and the `min`/`max` properties\n- [x] Public API: breaking change described above (out-of-range values\nare clamped, `min`/`max` properties added)\n\n\n\n\nimplementation section was rewritten by the model after the maintainer\nmoved the clamping into a mixin, and updated again for the splitter's\ndefault limits and the string values from default_props.\")\n\n---------"
+   }
+  ],
+  "key": "nicegui-cb94767",
+  "order": 35
+ },
+ {
+  "project": "pylint",
+  "change": "dd073057ea000581f170cd1b3677c8f677b6b540",
+  "date": "2026-06-02",
+  "title": "Speed up duplicate-code checker with rolling hash and caching",
+  "message": "Speed up duplicate-code checker with rolling hash and caching\n\nThree optimizations to the symilar checker:\n\n- Rolling hash: compute the window hash incrementally (subtract the\n  leaving line hash, add the entering one) instead of re-summing all\n  k line hashes for every position.\n\n- Cache hash_lineset results per lineset in _iter_sims: each file was\n  being hashed once per pair (N-1 times) instead of once total.\n\n- Remove the LinesChunk wrapper class and use plain int dict keys,\n  so frozenset intersection and dict lookups use C-level hash/eq.\n\n~=25% faster on astroid (17,5s => 12,5s, 25k SLOC)\n~=70% faster on django (273s => 77s, 130k SLOC)",
+  "size": 142,
+  "files": [
+   "pylint/checkers/symilar.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "24eb2a9cb4a6abc475e9e03be9739a5d6fff17d8",
+    "date": "2026-10-10",
+    "tests": [
+     "tests/test_similar.py::TestSymilarCodeChecker::test_min_similarity_lines_zero_disables_checker"
+    ],
+    "failure": "IndexError: list index out of range",
+    "title": "Fix duplicate-code crash when min-similarity-lines is 0 (#11626)",
+    "message": "Fix duplicate-code crash when min-similarity-lines is 0 (#11626)\n\nThe rolling hash introduced in 4.1 indexes past the end of the stripped\nlines when the window size is 0. The 0 = disabled behavior only worked\nbefore because the old hashing produced nothing by accident. Skip\ncollecting lines entirely when the option is 0.\n\nCloses #11625"
+   }
+  ],
+  "key": "pylint-dd07305",
+  "order": 36
+ },
+ {
+  "project": "pytest",
+  "change": "aaa3e7ec82875eac1edd6885a5b33c3f6911baad",
+  "date": "2026-10-09",
+  "title": "Merge pull request #14463 from RonnyPfannschmidt/fix/14461-mapping-assertrepr",
+  "message": "Compare mapping keys through their key views\n\n``_compare_eq_mapping`` built plain sets from the compared mappings' keys,\nwhich discards any key equivalence the mappings define for themselves. A\ncase-insensitive header mapping with the same content on both sides was\nreported as two disjoint sets of extra keys.\n\nThe key views' set operations resolve membership through the mappings, so\ngoing through them keeps each mapping's own key semantics -- and stays the\nsame fast C-level operation for plain dicts.",
+  "size": 14,
+  "files": [
+   "src/_pytest/assertion/_compare_mapping.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "ac98dd5dc43034f7d5f7f19519e2ef3e51a20fd7",
+    "date": "2026-12-22",
+    "tests": [
+     "testing/test_assertion.py::TestAssert_reprcompare::test_mapping_with_list_keys"
+    ],
+    "failure": "assert [\"(pytest_ass...y __repr__.)'] == ['Omitting 1 ...et more diff']\n  \n\n  Right contains 4 more items, first extra item: \"{'a': 0} != {'a': 1}\"\n  Use -v to get more diff",
+    "title": "Merge pull request #15310 from arieleven/fix/mapping-compare-list-keys",
+    "message": "Add changelog entry for the mapping diff fix\n\nAdd Ariel Even to AUTHORS\n\nFix mapping assertion diff when keys() returns a list\n\nSince the mapping comparison started using the key views' set\noperations, two mappings whose keys() returns a plain list (for example\nstarlette.datastructures.Headers) made the assertion explanation fail\nwith \"TypeError: unsupported operand type(s) for &: 'list' and 'list'\".\n\nWrap such keys in a collections.abc.KeysView, which keeps resolving\nmembership through the mapping, so case-insensitive mappings still\nmatch up their keys."
+   }
+  ],
+  "key": "pytest-aaa3e7e",
+  "order": 37
+ },
+ {
+  "project": "optuna",
+  "change": "0d05a967362d22414d759b3e3f382f2d883d948b",
+  "date": "2026-09-25",
+  "title": "Merge pull request #6819 from yen-0/feature/nsgaii-speadup",
+  "message": "Use incremental indexing for GA generation tracking\n\ncombined cache reset conditions.\n\nruff format\n\n Simplify BaseGASampler incremental indexing cache\n\nre-trigger rtd\n\nchange name from ```_sync_incremental_cache``` to ```_sync_generational_cache```\n\ntwo loops\n\nadd thread lock\n\nTrigger checks\n\nApply suggestion from @gen740\nApply suggestion from @gen740\nFix generation cache state initialization\n\nKeep only the latest GA generation in cache",
+  "size": 83,
+  "files": [
+   "optuna/samplers/_ga/_base.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "e583059181589cc5141996c9eb1ff4aca2fb9a31",
+    "date": "2026-11-13",
+    "tests": [
+     "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIIISampler-0]",
+     "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIIISampler-169208]",
+     "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIISampler-0]",
+     "tests/samplers_tests/test_samplers.py::test_pickle_sampler[NSGAIISampler-169208]"
+    ],
+    "failure": "TypeError: cannot pickle '_thread.lock' object",
+    "title": "Merge pull request #6933 from AryanRG/fix/ga-sampler-pickle-state",
+    "message": "Keep only the shared sampler pickle regression\n\nConsolidate sampler-only pickle regression tests\n\nFix pickling of GA samplers"
+   }
+  ],
+  "key": "optuna-0d05a96",
+  "order": 38
+ },
+ {
+  "project": "sqlalchemy",
+  "change": "5a7032b5b0b0e4e59e878144f28644785fe30fe2",
+  "date": "2026-11-10",
+  "title": "Merge \"use cached options for subqueryload\" into main",
+  "message": "use cached options for subqueryload\n\nFixed issue where loader options nested beneath a subqueryload() option\nagainst an aliased entity, such as subqueryload(A.bs.of_type(aliased(B))),\nwould be silently skipped when the statement was served from the\ncompiled cache and was constructed using a new aliased() or\nwith_polymorphic() object, as is typical when the statement is built\nwithin a function.  Nested options such as load_only(), undefer() and\nselectinload() took effect only the first time the statement was run.\nThe subquery loader now uses options from the cached statement in the\nsame way as the selectin relationship loader.\n\nFixes: #13779\nChange-Id: I1396fc9b821ce0257dff11faa99731a78f068b7c",
+  "size": 55,
+  "files": [
+   "lib/sqlalchemy/orm/strategies.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "3d52fd4501222eb471630c4f3766477076a9f8d2",
+    "date": "2026-11-19",
+    "tests": [
+     "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[subqueryload-subqueryload]"
+    ],
+    "failure": "AssertionError: ([2], [[4]]) != ([2], [[4, 5]])\nassert ([2], [[4]]) == ([2], [[4, 5]])\n  \n  At index 1 diff: [[4]] != [[4, 5]]\n  Use -v to get more diff",
+    "title": "Merge \"limit relationship and_() criteria to the level it refers to\" into main",
+    "message": "limit relationship and_() criteria to the level it refers to\n\nFixed issue where criteria added to a relationship using\nPropComparator.and_() within lazyload(), selectinload() or\nsubqueryload() would also be applied to further relationship loads of\nthe same entity beneath that relationship, such as the next level of a\nself-referential relationship, filtering the collections at those\nlevels as well.  The criteria now applies only to the relationship that\nthe loader option refers to, as was already the case for joinedload(),\nso that additional rows may be loaded at deeper levels.  To apply the\ncriteria to subsequent levels, PropComparator.and_() may be added to\nthe loader option for each level, or in the case of selectinload(),\nselectinload.recursion_depth may be used, where the criteria continues\nto apply to each level loaded by that recursion.\n\nFixes: #13799\nChange-Id: I3c8ebcb6f99ff234b9df024d15b001a476f73a8c"
+   }
+  ],
+  "key": "sqlalchemy-5a7032b",
+  "order": 39
+ },
+ {
+  "project": "django",
+  "change": "1a9fba7a6c2a0acead19bbb45c25ceb0fdcca7c8",
+  "date": "2026-10-13",
+  "title": "Fixed #23424 -- Corrected tokenization of verbatim blocks.",
+  "message": "Fixed #23424 -- Corrected tokenization of verbatim blocks.",
+  "size": 125,
+  "files": [
+   "django/template/base.py"
+  ],
+  "kind": "faulty",
+  "faults": [
+   {
+    "fix": "45fe4636d8d147b87040170a6cee4ab036ed2324",
+    "date": "2026-10-26",
+    "tests": [
+     "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_tags_without_spaces"
+    ],
+    "failure": "django.template.exceptions.TemplateSyntaxError: Template: no_spaces_in_closing_tag, Unclosed tag on line 1: 'verbatim'. Looking for one of: endverbatim.",
+    "title": "Fixed #37450 -- Fixed parsing of comment and verbatim tags without spaces.",
+    "message": "Fixed #37450 -- Fixed parsing of comment and verbatim tags without spaces.\n\nRegression in 1a9fba7a6c2a0acead19bbb45c25ceb0fdcca7c8."
+   }
+  ],
+  "key": "django-1a9fba7",
+  "order": 40
+ },
+ {
+  "project": "sqlalchemy",
+  "change": "f1693787ade67c1dbb62b2295122814c3abe3ae9",
+  "date": "2026-10-02",
+  "title": "honor extra primaryjoin criteria for m2m selectinload",
+  "message": "honor extra primaryjoin criteria for m2m selectinload\n\nFixed regression caused by :ticket:`5987` where the :func:`.selectinload`\nloader strategy would ignore additional criteria present in the\n:paramref:`_orm.relationship.primaryjoin` of a many-to-many relationship,\nsuch as a comparison against a column on the association table or on the\nparent table, loading related rows that should have been excluded.  The\n``omit_join`` optimization for many-to-many relationships is now only used\nwhen the primaryjoin consists solely of comparisons between the parent's\nprimary key columns and the association table.\n\nA new loader-agnostic test suite is added which runs a matrix of\nrelationships with extra primaryjoin / secondaryjoin criteria against\nthe lazy, immediate, joined, subquery and selectin loaders, asserting\nboth loaded results and number of statements emitted.\n\nFixes: #13626\nChange-Id: I4b88ba851b57b88b5907aa198e78ab5896177e46",
+  "size": 45,
+  "files": [
+   "lib/sqlalchemy/orm/relationships.py",
+   "lib/sqlalchemy/orm/strategies.py"
+  ],
+  "kind": "harmless",
+  "partner of": "5a7032b5b0b0e4e59e878144f28644785fe30fe2",
+  "key": "sqlalchemy-f169378"
+ },
+ {
+  "project": "django",
+  "change": "4e7c04fdfa7651d0cda59fb4d8020fb644d1a401",
+  "date": "2026-10-21",
+  "title": "Refs #37419 -- Moved CSP nonce detection helper to django.utils.csp for middleware reuse.",
+  "message": "Refs #37419 -- Moved CSP nonce detection helper to django.utils.csp for middleware reuse.",
+  "size": 30,
+  "files": [
+   "django/core/checks/security/base.py",
+   "django/utils/csp.py"
+  ],
+  "kind": "harmless",
+  "partner of": "1a9fba7a6c2a0acead19bbb45c25ceb0fdcca7c8",
+  "key": "django-4e7c04f"
+ },
+ {
+  "project": "agents",
+  "change": "08e5c431eb85d243b62d904f21bc57b6db1682a1",
+  "date": "2026-09-27",
+  "title": "fix(sandbox): normalize UnixLocal snapshot special files and symlinks (#4831)",
+  "message": "fix(sandbox): normalize UnixLocal snapshot special files and symlinks (#4831)\n\n* fix(sandbox): make UnixLocal persist_workspace archives restorable\n\nUnixLocalSandboxSession.persist_workspace() archived the workspace\nwith tarfile.add() unchanged, while hydrate_workspace() extracts with\nthe strict policy that refuses hardlink members, FIFOs/device nodes and\nabsolute symlink targets. Ordinary workspaces hit all three: uv and\npnpm hardlink installed packages, dev servers leave FIFOs behind, and\n`ln -s \"$PWD/file\" link` writes an absolute target. The snapshot was\ntaken successfully and then could never be restored\n(\"hardlink member not allowed\", \"unsupported member type\",\n\"absolute symlink target not allowed: /tmp/sandbox-local-.../file\").\n\nRewrite members while archiving: store hardlinks as regular files,\ndrop FIFOs and device nodes, and turn an absolute symlink target that\nstays under the workspace root into a relative one so it also survives\nthe root moving between sessions. Absolute targets outside the\nworkspace are left unchanged; hydrate keeps rejecting them by design.\n\n* fix(sandbox): relativize in-workspace symlink targets that start with a double slash\n\nos.path.normpath keeps two leading slashes, so //<root>/a.txt was not\nrecognized as under the workspace root and stayed absolute; Linux\nresolves // as /, so collapse it before the containment check.\n\n* fix(sandbox): rebase absolute symlink targets without collapsing their components\n\nReplacing the workspace-root prefix of an absolute symlink target went\nthrough normpath(), which collapses `..` lexically. The kernel resolves\n`..` after a symlink component against the link target, so\n`<root>/current/../config` with `current -> releases/v1` names\n`releases/config`, and the normalized `config` silently retargeted the\nrestored link. Keep the target's components verbatim and only climb out\nof the link's own archive directory.\n\n* fix(sandbox): consume the whole separator run after the workspace root when rebasing symlinks\n\n* fix(sandbox): only rebase absolute symlinks that provably stay under the workspace\n\nThe rebase keeps the components after the root verbatim, so `a/link/../tmp`\nis only inside the workspace if `a/link` resolves there. With `a/link -> ..`\nit names `/tmp` once restored, while the strict extractor's lexical check\naccepts the relative form: an absolute target hydrate would have refused\nbecame one it lets through. Before rewriting, walk the target through the\nworkspace's own relative links, applying `..` to a link's target the way the\nkernel does. Leaving the root, a hop through a link whose target is absolute\n(which proves nothing about the restored tree even when the live tree leads\nback inside), or exceeding the ELOOP budget keeps the target absolute, so\nhydrate refuses it exactly as before this change.\n\n* style(sandbox): ruff format the containment walk and its test\n\n* fix(sandbox): only rebase symlinks whose every component the snapshot establishes\n\nhydrate_workspace() extracts into an existing root, so a component the\nsnapshot does not create may already be a symlink in the destination: a\npersisted `victim -> <root>/alias/../secret` rebased to `alias/../secret`\nresolves elsewhere when the destination holds `alias -> /tmp/sub`. The\ncontainment walk now requires each component to be established by the\nsnapshot itself: present in the workspace, not excluded by the persist skip\nlist, a directory unless it is the leaf, and the leaf a regular file or\ndirectory. Those are the paths the extractor guards against pre-existing\ndestination symlinks. Relative links are still followed and `..` applied to\ntheir targets; anything else keeps its absolute form for hydrate to refuse as\nbefore.\n\n* fix(sandbox): prove symlink rebases against captured archive metadata\n\n---------",
+  "size": 120,
+  "files": [
+   "src/agents/sandbox/sandboxes/unix_local.py"
+  ],
+  "kind": "harmless",
+  "partner of": "0f87da2bf16b6b1fbc8dd3d8f36f57d298475a5d",
+  "key": "agents-08e5c43"
+ },
+ {
+  "project": "fastmcp",
+  "change": "633065580996055cf63201a8ec5dc2c9ae089893",
+  "date": "2026-10-04",
+  "title": "Apply Host/Origin protection settings to the SSE transport (#5427)",
+  "message": "Apply Host/Origin protection settings to the SSE transport (#5427)\n\n`host_origin_protection`, `allowed_hosts`, and `allowed_origins` (and their `FASTMCP_HTTP_*` settings) now configure the legacy SSE transport the same way they configure Streamable HTTP. `create_sse_app()` accepts the three options, `http_app(transport=\"sse\")` and `run(transport=\"sse\")` forward them, and the request guard covers both the SSE connection endpoint and the message endpoint. `True`, `False`, and `\"auto\"` mean the same thing on both transports, so a server's Host/Origin policy is the same on either one.\n\nBoth app factories now build the guard through one shared helper, and the SSE transport passes explicit SDK security settings that leave Host/Origin validation to FastMCP, matching Streamable HTTP. The default stays `False`, so servers that don't opt in see no change. The deployment and settings docs now say the options apply to both transports.\n\n```python\nfrom fastmcp import FastMCP\n\nmcp = FastMCP(\"My Server\")\n\napp = mcp.http_app(\n    transport=\"sse\",\n    host_origin_protection=True,\n    allowed_hosts=[\"mcp.example.com\"],\n)\n```",
+  "size": 93,
+  "files": [
+   "fastmcp_slim/fastmcp/server/http.py",
+   "fastmcp_slim/fastmcp/server/mixins/transport.py"
+  ],
+  "kind": "harmless",
+  "partner of": "9f5d434a853c43ba35a05643315af348c761fdbe",
+  "key": "fastmcp-6330655"
+ },
+ {
+  "project": "narwhals",
+  "change": "4589b4d3ecbe4505572764004db758c893389795",
+  "date": "2026-11-20",
+  "title": "fix: Return null instead of NaN from `mean_horizontal` for all-null rows across backends (#4160)",
+  "message": "fix: Return null instead of NaN from `mean_horizontal` for all-null rows across backends (#4160)",
+  "size": 28,
+  "files": [
+   "src/narwhals/_arrow/namespace.py",
+   "src/narwhals/_duckdb/namespace.py",
+   "src/narwhals/_ibis/namespace.py",
+   "src/narwhals/_pandas_like/namespace.py",
+   "src/narwhals/_polars/namespace.py",
+   "src/narwhals/_spark_like/namespace.py",
+   "src/narwhals/functions.py",
+   "src/narwhals/stable/v2/__init__.py"
+  ],
+  "kind": "harmless",
+  "partner of": "7dc193c391bd12c7b41ee42670bc93081724cc2b",
+  "key": "narwhals-4589b4d"
+ },
+ {
+  "project": "agents",
+  "change": "7d4a0445f8141bca867299f5857d14a62e5e7db6",
+  "date": "2026-12-02",
+  "title": "fix(sandbox): restore checksum-verified GCSFuse setup (#6345)",
+  "message": "fix(sandbox): restore checksum-verified GCSFuse setup (#6345)\n\n* fix(sandbox): restore checksum-verified GCSFuse setup\n\n* fix(sandbox): preserve verified GCSFuse installs and upgrades\n\n* fix(sandbox): make GCSFuse installer string joins explicit\n\n* fix(sandbox): let APT fetch and reinstall the verified GCSFuse package",
+  "size": 117,
+  "files": [
+   "src/agents/extensions/sandbox/blaxel/mounts.py"
+  ],
+  "kind": "harmless",
+  "partner of": "28d9e749cb4e515aa566e3a273af2805318ab6e6",
+  "key": "agents-7d4a044"
+ },
+ {
+  "project": "fastmcp",
+  "change": "57fb604cd27f119e0ce48a5be812c7e613ec66e3",
+  "date": "2026-09-25",
+  "title": "tasks: run tools called from another tool in the foreground (#5275)",
+  "message": "tasks: run tools called from another tool in the foreground (#5275)\n\n* tasks: run tools called from another tool in the foreground\n\n* tasks: scope the opt-in to the client's own tools/call\n\n* tasks: claim the client's tools/call before middleware runs\n\n---------",
+  "size": 109,
+  "files": [
+   "fastmcp_slim/fastmcp/server/dependencies.py",
+   "fastmcp_slim/fastmcp/server/mixins/mcp_operations.py",
+   "fastmcp_slim/fastmcp/server/server.py",
+   "fastmcp_tasks/fastmcp_tasks/extension.py"
+  ],
+  "kind": "harmless",
+  "partner of": "edc991e4ffb07ba0f83bfe88771a62c1c8aa78f1",
+  "key": "fastmcp-57fb604"
+ },
+ {
+  "project": "fastmcp",
+  "change": "58d903c84b0a3fe7596a15f9810ac138bda713dd",
+  "date": "2026-09-11",
+  "title": "Parse skills frontmatter with yaml.safe_load, falling back to the line parser (#4701)",
+  "message": "Parse skills frontmatter with yaml.safe_load, falling back to the line parser (#4701)\n\n* Parse skills frontmatter with yaml.safe_load, falling back to the line parser\n\n\ud83e\udd16 Generated with Claude Code\n\n* chore: re-trigger CI\n\nThe static_analysis job timed out during uv setup (2m job cap; the job\nnormally completes in ~25s) so the lint hooks never ran. No code change.\n\n* Fix skills frontmatter descriptions being YAML-typed instead of preserved\n\nyaml.safe_load uses YAML 1.1, where bare words like `yes`/`no`/`on`/`off`\nand numeric-looking scalars resolve to non-str Python values. Stringifying\nthat coerced value (e.g. `description: yes` -> \"True\") lost the author's\noriginal text. Recover it via the existing line-based parser instead.\n\n* Switch skills frontmatter parsing to yaml.BaseLoader\n\nsafe_load's implicit scalar typing on the public SkillInfo.frontmatter\nmapping was backwards-incompatible (version: 1.10 -> 1.1, enabled: yes\n-> True, dates -> datetime.date). BaseLoader keeps block-scalar support\nwithout coercing scalars, so the description-only recovery branch is\nno longer needed.\n\n\ud83e\udd16 Generated with Claude Code\n\n---------",
+  "size": 79,
+  "files": [
+   "fastmcp_slim/fastmcp/server/providers/skills/_common.py"
+  ],
+  "kind": "harmless",
+  "partner of": "21dc2a038e8583826345afdc54515a949f441ad3",
+  "key": "fastmcp-58d903c"
+ },
+ {
+  "project": "agents",
+  "change": "e272023f0953a9adb63085f1dde6c3d62eb966de",
+  "date": "2026-12-02",
+  "title": "fix(sandbox): enforce ZIP member limits while reading the directory index (#6365)",
+  "message": "fix(sandbox): enforce ZIP member limits while reading the directory index (#6365)\n\nfix(sandbox): bound ZIP indexing by extractable member limits",
+  "size": 106,
+  "files": [
+   "src/agents/sandbox/session/archive_extraction.py"
+  ],
+  "kind": "harmless",
+  "partner of": "2097fa54c130a44a57e508289185424e2c27efe3",
+  "key": "agents-e272023"
+ },
+ {
+  "project": "pytest",
+  "change": "ad958066c17c62e7df9be82c73aab8a26fcd7a71",
+  "date": "2026-11-19",
+  "title": "Merge pull request #15039 from SemTiOne/fix/2353-preregister-assert-rewrite",
+  "message": "Pre-mark pytest_plugins for assertion rewrite",
+  "size": 19,
+  "files": [
+   "src/_pytest/config/__init__.py"
+  ],
+  "kind": "harmless",
+  "partner of": "aaa3e7ec82875eac1edd6885a5b33c3f6911baad",
+  "key": "pytest-ad95806"
+ },
+ {
+  "project": "agents",
+  "change": "14d13f468b0da7e6b721379200bd150cea60add1",
+  "date": "2026-11-23",
+  "title": "Apply the Docker removal CPU limit to path inspection (#6177)",
+  "message": "Apply the Docker removal CPU limit to path inspection (#6177)\n\nfix: apply the Docker removal CPU limit to path inspection",
+  "size": 54,
+  "files": [
+   "src/agents/sandbox/sandboxes/_docker_removal_worker.py",
+   "src/agents/sandbox/sandboxes/docker_removal.py"
+  ],
+  "kind": "harmless",
+  "partner of": "6d1e385d7010dec25cbbbbf5ab8ee4a80dcc9091",
+  "key": "agents-14d13f4"
+ },
+ {
+  "project": "pylint",
+  "change": "3d7ac126f7971119a5b19393cdba230b2c76e4ca",
+  "date": "2026-05-18",
+  "title": "Fix false negative dangerous-default-value for typing.NamedTuple (#3716) (#10989)",
+  "message": "Fix false negative dangerous-default-value for typing.NamedTuple (#3716) (#10989)",
+  "size": 110,
+  "files": [
+   "pylint/checkers/base/basic_checker.py",
+   "pylint/checkers/refactoring/refactoring_checker.py",
+   "pylint/message/_deleted_message_ids.py",
+   "pylint/message/message_id_store.py"
+  ],
+  "kind": "harmless",
+  "partner of": "dd073057ea000581f170cd1b3677c8f677b6b540",
+  "key": "pylint-3d7ac12"
+ },
+ {
+  "project": "fastmcp",
+  "change": "5a348df60b08474ad7c5787470b4ebcbe8154c74",
+  "date": "2026-10-19",
+  "title": "Escape server metadata in the fastmcp inspect text summary (#5701)",
+  "message": "Escape server metadata in the fastmcp inspect text summary (#5701)\n\nFixes #5686",
+  "size": 17,
+  "files": [
+   "fastmcp_slim/fastmcp/cli/cli.py"
+  ],
+  "kind": "harmless",
+  "partner of": "f6cfbf7893ba5f9b8580c9d6881edb8627697023",
+  "key": "fastmcp-5a348df"
+ },
+ {
+  "project": "agents",
+  "change": "a6ed84f38ed374585fb3969a8177a76755d58d94",
+  "date": "2026-10-26",
+  "title": "fix: add opt-in handoff error recovery (#5418)",
+  "message": "fix: add opt-in handoff error recovery (#5418)",
+  "size": 57,
+  "files": [
+   "src/agents/handoffs/__init__.py",
+   "src/agents/run_internal/turn_resolution.py"
+  ],
+  "kind": "harmless",
+  "partner of": "d33794a947e71864d86e3914db363f558c8639b6",
+  "key": "agents-a6ed84f"
+ },
+ {
+  "project": "pypdf",
+  "change": "c75761fac7b64e464ae8c1bee25d9b8cd12ea7f6",
+  "date": "2026-11-22",
+  "title": "ROB: Resolve page label entry values stored as indirect objects (#4453)",
+  "message": "ROB: Resolve page label entry values stored as indirect objects (#4453)\n\n`_get_label` read /St, /P and /S with `dict.get`, which returns an indirect\nreference as-is instead of resolving it the way `DictionaryObject.__getitem__`\nwould. Any of the three may legally be written indirectly, and then the label\ncannot be built from it: an indirect /St or /P makes the arithmetic or the\nconcatenation raise TypeError, and an indirect /S misses `_NUMBERING_STYLES`\nand is reported as an unknown numbering style. Each case falls back to the\npage position, so a document whose labels are \"A-5\" through \"A-10\" reads back\nas \"1\" through \"6\" with a warning.\n\nThe two /Limits reads in this module already call `.get_object()` after\n`dict.get` for the same reason; these three did not.\n\n* BUG: Build the page label fallbacks as PdfObjects\n\nThe three /Nums entry values now share one read: take the value, default to\na PdfObject, resolve it. That drops the isinstance dance of the previous\nrevision. /S falls back to a null object, and a null /S is treated as an\nomitted one, which is what ISO 32000-1 7.3.9 asks for; before this it was\nreported as an unknown numbering style.",
+  "size": 17,
+  "files": [
+   "pypdf/_page_labels.py"
+  ],
+  "kind": "harmless",
+  "partner of": "8cd1b7948f479a85a1483f2f4f1996dbdce776a3",
+  "key": "pypdf-c75761f"
+ },
+ {
+  "project": "nicegui",
+  "change": "bb97d545024f34d714251120422307bbe6baa625",
+  "date": "2026-11-06",
+  "title": "Fix ETag header of media files (#6474)",
+  "message": "Fix ETag header of media files (#6474)\n\n### Motivation\n\n`get_range_response`, which serves `app.add_media_file` and\n`app.add_media_files`, sends the header `E-Tag`. The correct name is\n`ETag`, so browsers ignore it, never send `If-None-Match`, and download\nthe whole file again whenever they revalidate. The server also ignores\n`If-Modified-Since`, so a browser never gets a 304 from these routes.\n\n### Implementation\n\n- Rename the header to `ETag` and quote its value, as an entity tag must\nbe a quoted string.\n- Match `If-None-Match` the way Starlette's `StaticFiles` does, so lists\nand weak tags (`W/\"...\"`) work.\n- Send `ETag` and `Last-Modified` with the 304 response as well.\nSingle-use media files keep their `Cache-Control: no-store`, because\n`add_media_file` sets it on whatever response comes back.\n\n`If-Modified-Since` remains unsupported because the ETag is sufficient.\n\n`If-Range` remains unevaluated. Browsers now send it with the ETag, and\nthey already did with `Last-Modified` before. If a file changes between\ntwo range requests, the second one still returns bytes of the new file\ninstead of the full response. This is not new, so it is left out of this\nPR.\n\nI checked the change in Chromium with a real WebM video: seeking back\nand forth, playing and reloading worked. A forced revalidation returned\n304 with the unchanged file. After touching the file, the same request\nreturned the content with a new ETag.\n\n### Progress\n\n- [x] The PR title is a short phrase starting with a verb like \"Add\n...\", \"Fix ...\", \"Update ...\", \"Remove ...\", etc.\n- [x] The implementation is complete.\n- [x] This PR does not address a security issue.\n- [x] Pytests have been added/updated.\n- [x] Documentation is not necessary.\n- [x] No breaking changes to the public API.\n\n\n\n\nand direction from the maintainer.\")\n\n---------",
+  "size": 12,
+  "files": [
+   "nicegui/app/range_response.py"
+  ],
+  "kind": "harmless",
+  "partner of": "0aaceaf0c8e395fe6d7fbe1f7ff67f5b06b1b68d",
+  "key": "nicegui-bb97d54"
+ },
+ {
+  "project": "pytest",
+  "change": "ef052d0bc481af97afb3fbd2aae24d8abce08604",
+  "date": "2026-07-24",
+  "title": "Merge pull request #14694 from breidenbach0/fix/doctest-namespace-not-loaded-outside-rootdir",
+  "message": "Fix rootdir conftest fixtures not visible outside rootdir (#14683)\n\nA conftest located in the rootdir used to get an empty baseid (matching\nevery collected item), so its fixtures were visible session-wide. The\nnode-based scoping introduced in 46478fad5 (#14098, pytest 9.1) scoped it\nto its own Directory node instead. When --rootdir points to a subdirectory\nand tests/doctests are collected from a parent directory, that Directory is\nnot an ancestor of the collected items, so the conftest fixtures --\nincluding doctest_namespace injections -- became invisible (NameError in\ndoctests).\n\nRestore the pre-9.1 behavior by attaching the rootdir conftest to the\nSession node, in both places a conftest is parsed: the initial-conftest\nflush and the Directory collect report.\n\nThis is behavior-identical for normal layouts (the Session is an ancestor\nof all items under the rootdir), preserves the #14004 sibling-leak fix,\nand keeps fixture overrides working (a subdir conftest is still more\nspecific than the Session).",
+  "size": 36,
+  "files": [
+   "src/_pytest/fixtures.py"
+  ],
+  "kind": "harmless",
+  "partner of": "2a9e201ee0ad4e593ff9ead05e4d1ef108324863",
+  "key": "pytest-ef052d0"
+ },
+ {
+  "project": "sqlfluff",
+  "change": "2435b290e9d0ddce38da983b5bc53bfc3aca70cb",
+  "date": "2026-11-11",
+  "title": "fix(config): report invalid INI config as a user error (#9068)",
+  "message": "fix(config): report invalid INI config as a user error (#9068)",
+  "size": 29,
+  "files": [
+   "src/sqlfluff/core/config/file.py",
+   "src/sqlfluff/core/config/ini.py"
+  ],
+  "kind": "harmless",
+  "partner of": "8046b3e949058c56f9b2e8ee90663f29d090f4f1",
+  "key": "sqlfluff-2435b29"
+ },
+ {
+  "project": "sqlalchemy",
+  "change": "d5d268db229811510393efe5babf3dffd2d009dd",
+  "date": "2026-11-16",
+  "title": "Merge \"copy CTEs from all FROM locations when cloning select()\" into main",
+  "message": "copy CTEs from all FROM locations when cloning select()\n\nFixed issue where a :func:`_sql.select` that refers to a :class:`.CTE`\nonly within :meth:`_sql.Select.select_from`, as the left side of\n:meth:`_sql.Select.join_from`, or within a join that was followed by\n:meth:`_sql.Select.with_only_columns`, would not be copied correctly by\n:meth:`_sql.Select.params` or :func:`.visitors.cloned_traverse`, such\nthat the new parameter values could be ignored when the statement was\ninvoked using the compiled cache, with the original values used instead.\n\nAlso fixed a related issue where, if a traversal such as\n:func:`.visitors.replacement_traverse` replaced the target of\n:meth:`_sql.Select.join` or :meth:`_sql.Select.join_from` with a\n:class:`.Join`, that join would render twice in the FROM clause of the\nresulting statement.\n\nFixes: #13791\nChange-Id: I1fa97a6201a8b2781d7cd350249d47f913538237",
+  "size": 80,
+  "files": [
+   "lib/sqlalchemy/sql/selectable.py"
+  ],
+  "kind": "harmless",
+  "partner of": "679372836fe7343683248467d276036a6d6f1673",
+  "key": "sqlalchemy-d5d268d"
+ },
+ {
+  "project": "fastmcp",
+  "change": "c15826ad8626726da7068baf0b07b07122292106",
+  "date": "2026-11-10",
+  "title": "fix(openapi): JSON-encode object form fields in urlencoded request bodies (#5851)",
+  "message": "fix(openapi): JSON-encode object form fields in urlencoded request bodies (#5851)\n\nFixes #5850.",
+  "size": 192,
+  "files": [
+   "fastmcp_slim/fastmcp/utilities/openapi/director.py"
+  ],
+  "kind": "harmless",
+  "partner of": "771b6268c8ec5e7a2877dacdf9f09733ebf2d93b",
+  "key": "fastmcp-c15826a"
+ }
+]

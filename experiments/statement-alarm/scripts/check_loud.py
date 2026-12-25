@@ -17,4 +17,4 @@ for case in json.load(open(cases)):
     names = [n for f in case["faults"] for n in f["tests"]]
     files = sorted({n.split("::")[0] for n in names}) if case["project"] != "django" else sorted({f"tests/{n.split('::')[1].split('.')[0]}/tests.py" for n in names})
     own = tools["results"](case["change"], case["change"], files[:0], names if case["project"] == "django" else files)
-    print(case["key"], "LOUD" if any(own.get(n, {}).get("outcome") == "failed" for n in names) else "silent", sum(n in own for n in names), "of", len(names), "tests existed", flush=True)
+    print(case["key"], "LOUD" if any(own.get(n, {}).get("outcome") == "failed" for n in names) else "silent", sum(n in own for n in names), "of", len(names), "tests existed;", len(own), "ran", flush=True)

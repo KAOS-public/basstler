@@ -3,5 +3,9 @@
  "pypdf-d062011": "the change cannot reach the failing test, which has a time limit",
  "beets-2c9937e": "the failure comes from the setup of the tests",
  "pytest-aa0096a": "the message announces the behaviour the test calls wrong",
- "scrapy-e63a574": "loud: 28 tests the project already had fail at the change"
+ "scrapy-e63a574": "loud: 28 tests the project already had fail at the change",
+ "networkx-2fbfa14": "the change cannot reach the failing test, which draws at random without a seed",
+ "networkx-6855cd5": "the change cannot reach the failing test, whose outcome depends on the order of a set",
+ "fastmcp-f3b160b": "the change cannot reach the failing test, which lost the connection to a process it started",
+ "mypy-c39fc6d": "loud: a missing import in the change's own test file, so that file could not be loaded"
 }

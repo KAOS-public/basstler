@@ -1720,5 +1720,46 @@
   "ran": 39,
   "probed": {},
   "repaired": []
+ },
+ "ddd3056b9abbb3f5d37b26f9da5f5fd0f3133fad": {
+  "date": "2026-11-10",
+  "title": "Ignore interrupts until the kernel installs its handler (#11805)",
+  "tests": [
+   "tests/_ipc/test_kernel_communication.py",
+   "tests/_server/test_sessions.py"
+  ],
+  "regressions": {},
+  "ran": 44,
+  "probed": {
+   "2026-11-10": "failed",
+   "2026-11-09": "failed",
+   "2026-11-05": "failed",
+   "2026-10-28": "failed",
+   "2026-09-25": "did not run",
+   "2026-06-12": "did not run"
+  },
+  "repaired": [
+   "tests/_ipc/test_kernel_communication.py::test_ipc_readiness_is_protected_until_runtime_handlers_are_installed",
+   "tests/_server/test_sessions.py::test_an_interrupt_during_startup_leaves_the_kernel_running"
+  ]
+ },
+ "bcecbb7cf25508ae0a389bfe72d5c37af4e7ed31": {
+  "date": "2026-11-10",
+  "title": "Remove the kernel run endpoint (#11804)",
+  "tests": [
+   "tests/_messaging/test_tracebacks.py",
+   "tests/_server/api/endpoints/test_execution.py",
+   "tests/_server/api/endpoints/test_export.py",
+   "tests/_server/api/endpoints/test_files.py",
+   "tests/_server/api/endpoints/test_kiosk.py",
+   "tests/_server/api/test_auth.py",
+   "tests/_server/host/test_editor_websocket.py",
+   "tests/_server/test_errors.py",
+   "tests/_server/test_scratchpad_integration.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
  }
 }

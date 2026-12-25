@@ -1005,5 +1005,151 @@
    "tests/dialects/test_duckdb.py::TestDuckDB::test_array_remove",
    "tests/dialects/test_trino.py::TestTrino::test_array_remove"
   ]
+ },
+ "b503505dc36e9ba9c3baad7425428d94eabc0c97": {
+  "date": "2026-11-23",
+  "title": "fix(sqlite): flag ambiguous calendar interval arithmetic (#9317)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 56,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-18": "failed",
+   "2026-11-11": "failed",
+   "2026-10-16": "failed",
+   "2026-07-20": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_interval_arithmetic_text_column",
+   "tests/dialects/test_sqlite.py::TestSQLite::test_interval_arithmetic_unknown_type"
+  ]
+ },
+ "9d192fa79446d968d5f0fdd5cae19a31217687aa": {
+  "date": "2026-11-23",
+  "title": "fix(spark): map ISODOW to DOW_ISO in EXTRACT (#9321)",
+  "tests": [
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-11": "failed",
+   "2026-10-16": "failed",
+   "2026-07-20": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_extract_date_parts"
+  ]
+ },
+ "ffcb648293db4fce5cfabf42faded3ef0da72768": {
+  "date": "2026-11-23",
+  "title": "fix(parser): reject commas after TOP clauses (#9315)",
+  "tests": [
+   "tests/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 83,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-11": "failed",
+   "2026-10-15": "failed",
+   "2026-07-20": "failed"
+  },
+  "repaired": [
+   "tests/test_parser.py::TestParser::test_top_with_comma"
+  ]
+ },
+ "68ef75b2b6e6d1223115f16c9ff257fea662ab5c": {
+  "date": "2026-11-20",
+  "title": "fix(sqlite): support conflict resolution in UPDATE statements (#9296)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 52,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-10": "failed",
+   "2026-10-14": "failed",
+   "2026-07-20": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_update_or"
+  ]
+ },
+ "ca0d9539429c0e5e94aad1dbaa2a8138604951c7": {
+  "date": "2026-11-20",
+  "title": "fix(postgres): preserve DATE_PART semantics and EXTRACT result types (#9288)",
+  "tests": [
+   "tests/dialects/test_postgres.py",
+   "tests/dialects/test_redshift.py"
+  ],
+  "regressions": {},
+  "ran": 73,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-10": "failed",
+   "2026-10-14": "failed",
+   "2026-07-17": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_postgres.py::TestPostgres::test_postgres",
+   "tests/dialects/test_redshift.py::TestRedshift::test_date_part_column",
+   "tests/dialects/test_redshift.py::TestRedshift::test_identity",
+   "tests/dialects/test_redshift.py::TestRedshift::test_quoted_date_part",
+   "tests/dialects/test_redshift.py::TestRedshift::test_redshift"
+  ]
+ },
+ "271fc0b60a24b638b7312f35a6a49a33d5121557": {
+  "date": "2026-11-20",
+  "title": "fix(optimizer): compare date literals at midnight with timestamps [CODEX] (#9263)",
+  "tests": [
+   "tests/dialects/test_bigquery.py",
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 246,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-17": "failed",
+   "2026-11-10": "failed",
+   "2026-10-13": "did not run",
+   "2026-07-17": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_bigquery.py::TestBigQuery::test_annotate_datetime_arithmetic",
+   "tests/test_optimizer.py::TestOptimizer::test_simplify",
+   "tests/test_optimizer.py::TestOptimizer::test_simplify_temporal_comparison_without_types"
+  ]
+ },
+ "c6707fb4564140f587e7361c3e7dadebd54b189a": {
+  "date": "2026-11-19",
+  "title": "fix(snowflake): simplify unquoted stage path tokenization (#9257)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 117,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-16": "failed",
+   "2026-11-09": "failed",
+   "2026-10-12": "failed",
+   "2026-07-16": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_stage_path_tokenization"
+  ]
  }
 }

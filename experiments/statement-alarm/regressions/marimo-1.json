@@ -69,5 +69,205 @@
   "repaired": [
    "tests/_config/test_manager.py::test_script_config_manager_sanitizes_snippet_paths"
   ]
+ },
+ "d5a6f1db0112de8b2e635cc37ad3fe0aab06f0aa": {
+  "date": "2026-12-22",
+  "title": "fix: honor Ignore for lazy Polars column conversions (#12530)",
+  "tests": [
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py"
+  ],
+  "regressions": {},
+  "ran": 707,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-10": "failed",
+   "2026-11-30": "failed",
+   "2026-11-06": "failed",
+   "2026-09-03": "failed"
+  },
+  "repaired": [
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[*-bool-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[*-bool-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[*-bool-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[*-bool-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[*-int64-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[*-int64-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[*-int64-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[*-int64-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[^count$-bool-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[^count$-bool-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[^count$-bool-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[^count$-bool-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[^count$-int64-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[^count$-int64-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[^count$-int64-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_after_changed_rename[^count$-int64-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-*-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-*-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-^other$-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-^other$-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-^other$-other-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-^other$-other-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event \"time\"-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event \"time\"-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\ntime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\ntime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\ntime-event time-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\ntime-event time-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\rtime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\rtime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\rtime-event time-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\rtime-event time-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\x00time-eventtime-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\x00time-eventtime-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\x00time-eventtime-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-1-None-event\\x00time-eventtime-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-*-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-*-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-^other$-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-^other$-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-^other$-other-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-^other$-other-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event \"time\"-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event \"time\"-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\ntime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\ntime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\ntime-event time-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\ntime-event time-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\rtime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\rtime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\rtime-event time-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\rtime-event time-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\x00time-eventtime-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\x00time-eventtime-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\x00time-eventtime-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[bool-valid3-None-event\\x00time-eventtime-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-*-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-*-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-^other$-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-^other$-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-^other$-other-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-^other$-other-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event \"time\"-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event \"time\"-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\ntime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\ntime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\ntime-event time-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\ntime-event time-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\rtime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\rtime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\rtime-event time-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\rtime-event time-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\x00time-eventtime-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\x00time-eventtime-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\x00time-eventtime-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[float64-3.5-3.5-event\\x00time-eventtime-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-*-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-*-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-^other$-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-^other$-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-^other$-other-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-^other$-other-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event \"time\"-other-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event \"time\"-other-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\ntime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\ntime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\ntime-event time-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\ntime-event time-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\rtime-event time-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\rtime-event time-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\rtime-event time-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\rtime-event time-raise-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\x00time-eventtime-ignore-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\x00time-eventtime-ignore-True]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\x00time-eventtime-raise-False]",
+   "tests/_plugins/ui/_impl/dataframes/test_print_code.py::test_polars_column_conversion_invalid_values[int64-3-3-event\\x00time-eventtime-raise-True]"
+  ]
+ },
+ "19d29af30bf37cab881a34c10cb5ee5321bbc8a0": {
+  "date": "2026-12-21",
+  "title": "fix: suppress logging tracebacks for WinError 1 on stderr (#12529)",
+  "tests": [
+   "tests/test_loggers.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-18": "failed",
+   "2026-12-10": "failed",
+   "2026-11-30": "failed",
+   "2026-11-06": "failed",
+   "2026-09-03": "failed"
+  },
+  "repaired": [
+   "tests/test_loggers.py::test_broken_windows_stderr[flush]",
+   "tests/test_loggers.py::test_broken_windows_stderr[write]"
+  ]
+ },
+ "aa53296b70f333eaab4c01fa9a99283b24406db7": {
+  "date": "2026-12-21",
+  "title": "fix: preserve upstream cancellations across kernel requests (#12519)",
+  "tests": [
+   "tests/_runtime/runner/test_cell_runner.py",
+   "tests/_runtime/test_dataflow_perf.py",
+   "tests/_runtime/test_scheduler.py"
+  ],
+  "regressions": {},
+  "ran": 63,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-17": "failed",
+   "2026-12-09": "failed",
+   "2026-11-30": "did not run",
+   "2026-11-06": "did not run",
+   "2026-09-03": "did not run"
+  },
+  "repaired": [
+   "tests/_runtime/runner/test_cell_runner.py::test_cancelled_dependency_in_later_request[gate3-MyError]",
+   "tests/_runtime/runner/test_cell_runner.py::test_cancelled_dependency_in_later_request[mo.stop(True); ready = True-None]",
+   "tests/_runtime/runner/test_cell_runner.py::test_cancelled_dependency_in_later_request[raise ValueError(); ready = True-ValueError]",
+   "tests/_runtime/runner/test_cell_runner.py::test_cancelled_dependency_in_later_request[ready = x-MarimoExceptionRaisedError]",
+   "tests/_runtime/runner/test_cell_runner.py::test_distinct_cancellations_reach_shared_descendant",
+   "tests/_runtime/test_dataflow_perf.py::test_cancelled_chain_walks_descendants_once",
+   "tests/_runtime/test_scheduler.py::test_cancel_marks_cancelled"
+  ]
+ },
+ "789efe1a389c956f0fea256acbc0949dea2273e3": {
+  "date": "2026-12-21",
+  "title": "fix: resolve SQL dependencies consistently in both registration orders (#12522)",
+  "tests": [
+   "tests/_ast/test_sql_visitor.py",
+   "tests/_runtime/test_bindings.py",
+   "tests/_runtime/test_dataflow.py",
+   "tests/_runtime/test_dataflow_cases.py"
+  ],
+  "regressions": {},
+  "ran": 418,
+  "probed": {},
+  "repaired": []
+ },
+ "a0c81ab7b6ab8c7bd71d90bc946b005c2c8edbde": {
+  "date": "2026-12-21",
+  "title": "fix: recover file logging after cache directory deletion (#12515)",
+  "tests": [
+   "tests/test_loggers.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-16": "failed",
+   "2026-12-08": "failed",
+   "2026-11-28": "failed",
+   "2026-11-05": "failed",
+   "2026-09-01": "failed"
+  },
+  "repaired": [
+   "tests/test_loggers.py::test_recreate_deleted_log_directory[False]",
+   "tests/test_loggers.py::test_recreate_deleted_log_directory[True]",
+   "tests/test_loggers.py::test_retry_after_reopen_denied",
+   "tests/test_loggers.py::test_retry_rollover_after_permission_error"
+  ]
  }
 }

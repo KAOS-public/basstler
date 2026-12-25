@@ -622,5 +622,330 @@
    "sympy/integrals/tests/test_heurisch.py::test_heurisch_function_derivative",
    "sympy/integrals/tests/test_heurisch.py::test_heurisch_function_products"
   ]
+ },
+ "65ee0389b4d208d6c7abd3545b982ae4ae9ee05f": {
+  "date": "2026-12-11",
+  "title": "Use exact integer arithmetic for discrete bounds (#31626)",
+  "tests": [
+   "sympy/combinatorics/tests/test_schur_number.py",
+   "sympy/core/tests/test_numbers.py",
+   "sympy/polys/tests/test_polyroots.py",
+   "sympy/polys/tests/test_rootisolation.py"
+  ],
+  "regressions": {},
+  "ran": 175,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-08": "failed",
+   "2026-12-04": "failed",
+   "2026-11-15": "did not run",
+   "2026-07-30": "failed"
+  },
+  "repaired": [
+   "sympy/combinatorics/tests/test_schur_number.py::test_schur_subsets_number",
+   "sympy/polys/tests/test_polyroots.py::test_inv_totient_estimate",
+   "sympy/polys/tests/test_rootisolation.py::test_dup_root_upper_bound"
+  ]
+ },
+ "6d2ab1118ed1a21da8221c2f491b885bb1b3ae10": {
+  "date": "2026-12-11",
+  "title": "functions: improve efficiency of B-spline basis generation (#31644)",
+  "tests": [
+   "sympy/functions/special/tests/test_bsplines.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {},
+  "repaired": []
+ },
+ "d50ee3a3b83019a23b043782cc64f999e0951169": {
+  "date": "2026-12-11",
+  "title": "fix diophantine() KeyError (#29272)",
+  "tests": [
+   "sympy/solvers/diophantine/tests/test_diophantine.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-08": "failed",
+   "2026-12-04": "failed",
+   "2026-11-14": "did not run",
+   "2026-07-25": "failed"
+  },
+  "repaired": [
+   "sympy/solvers/diophantine/tests/test_diophantine.py::test_issue_29269"
+  ]
+ },
+ "f812afd96eeb0225d89233deb42e45dacacb0865": {
+  "date": "2026-12-10",
+  "title": "Group primed symbols before raising them to powers in LaTeX (#31688)",
+  "tests": [
+   "sympy/printing/tests/test_latex.py"
+  ],
+  "regressions": {},
+  "ran": 183,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-08": "failed",
+   "2026-12-04": "failed",
+   "2026-11-14": "did not run",
+   "2026-07-25": "did not run"
+  },
+  "repaired": [
+   "sympy/printing/tests/test_latex.py::test_latex_basic"
+  ]
+ },
+ "ec031db45b83b55e43830884259ce16d8e9e092b": {
+  "date": "2026-12-10",
+  "title": "Preserve factor order when splitting unevaluated products with args_cnc() (#31682)",
+  "tests": [
+   "sympy/core/tests/test_expr.py"
+  ],
+  "regressions": {},
+  "ran": 115,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-08": "failed",
+   "2026-12-04": "failed",
+   "2026-11-14": "did not run",
+   "2026-07-24": "failed"
+  },
+  "repaired": [
+   "sympy/core/tests/test_expr.py::test_args_cnc"
+  ]
+ },
+ "172f5bfd1589ce5c136f13471aca3ea8e9b418b6": {
+  "date": "2026-12-10",
+  "title": "Compute Golomb Egyptian fractions iteratively (#31675)",
+  "tests": [
+   "sympy/ntheory/tests/test_egyptian_fraction.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-08": "failed",
+   "2026-12-04": "failed",
+   "2026-11-14": "did not run",
+   "2026-07-23": "failed"
+  },
+  "repaired": [
+   "sympy/ntheory/tests/test_egyptian_fraction.py::test_long_golomb_expansion"
+  ]
+ },
+ "b806757d7add7336e0b57b8fbfc6a0a792f3c55a": {
+  "date": "2026-12-10",
+  "title": "Correct triangle circle properties and convex polygon boundary distances (#31672)",
+  "tests": [
+   "sympy/geometry/tests/test_polygon.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-07": "failed",
+   "2026-12-04": "failed",
+   "2026-11-14": "did not run",
+   "2026-07-23": "failed"
+  },
+  "repaired": [
+   "sympy/geometry/tests/test_polygon.py::test_excenters",
+   "sympy/geometry/tests/test_polygon.py::test_rectangle_boundary_distance",
+   "sympy/geometry/tests/test_polygon.py::test_triangle_radii_orientation"
+  ]
+ },
+ "1bfc2cb88f502d2f9544d38ec4a609a36ff7ba5e": {
+  "date": "2026-12-10",
+  "title": "Recognize integer-valued floats when simplifying constancy checks (#31679)",
+  "tests": [
+   "sympy/core/tests/test_expr.py"
+  ],
+  "regressions": {},
+  "ran": 115,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-07": "failed",
+   "2026-12-03": "failed",
+   "2026-11-14": "did not run",
+   "2026-07-23": "failed"
+  },
+  "repaired": [
+   "sympy/core/tests/test_expr.py::test_is_constant"
+  ]
+ },
+ "d3ba1dfb68af97c344ae1f8bfe2ed6503cfe4c2c": {
+  "date": "2026-12-10",
+  "title": "Allow normalized parameters in Curve.arbitrary_point (#31212)",
+  "tests": [
+   "sympy/geometry/tests/test_curve.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-07": "failed",
+   "2026-12-03": "failed",
+   "2026-11-14": "did not run",
+   "2026-07-23": "failed"
+  },
+  "repaired": [
+   "sympy/geometry/tests/test_curve.py::test_curve_normalized"
+  ]
+ },
+ "fba5790de5ddafe3085798f2b27ad051687b9736": {
+  "date": "2026-12-10",
+  "title": "functions: closed form for `exp(a*x + b).diff((x, n))` when the slope is provably nonzero (#31071)",
+  "tests": [
+   "sympy/functions/elementary/tests/test_exponential.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-07": "failed",
+   "2026-12-03": "failed",
+   "2026-11-13": "did not run",
+   "2026-07-22": "failed"
+  },
+  "repaired": [
+   "sympy/functions/elementary/tests/test_exponential.py::test_exp_derivative_n_times"
+  ]
+ },
+ "0252c8e487667fbdb0b7c2e02d0288508a56fd8e": {
+  "date": "2026-12-10",
+  "title": "solvers: try every monic divisor in rsolve_hyper (#31190)",
+  "tests": [
+   "sympy/solvers/tests/test_recurr.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-07": "failed",
+   "2026-12-02": "failed",
+   "2026-11-13": "did not run",
+   "2026-07-20": "failed"
+  },
+  "repaired": [
+   "sympy/solvers/tests/test_recurr.py::test_rsolve_hyper_nonlinear_divisors"
+  ]
+ },
+ "ef7f793c121a06e76c1db29ff99aa6f07f83e152": {
+  "date": "2026-12-09",
+  "title": "ntheory: accept supportsindex for prec in pi_hex_digits (#31649)",
+  "tests": [
+   "sympy/ntheory/tests/test_bbp_pi.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "173c2afa744ba40644d52784e5d1d5412e01531d": {
+  "date": "2026-12-10",
+  "title": "Merge pull request #31647 from raman118/minpoly-reciprocal-trig",
+  "tests": [
+   "sympy/polys/numberfields/tests/test_minpoly.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-07": "failed",
+   "2026-12-02": "failed",
+   "2026-11-13": "did not run",
+   "2026-07-18": "failed"
+  },
+  "repaired": [
+   "sympy/polys/numberfields/tests/test_minpoly.py::test_minpoly_reciprocal_trig"
+  ]
+ },
+ "56ebcc5fe1d6cc05d716df04b12390a305d1cda3": {
+  "date": "2026-12-10",
+  "title": "Merge pull request #31609 from arnavarya001/fix-orthogonal-not-positive-definite-30900",
+  "tests": [
+   "sympy/assumptions/tests/test_matrices.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-07": "failed",
+   "2026-12-03": "failed",
+   "2026-11-13": "did not run",
+   "2026-07-18": "failed"
+  },
+  "repaired": [
+   "sympy/assumptions/tests/test_matrices.py::test_positive_definite"
+  ]
+ },
+ "4cecfa416776f7423c6f79f480154133ec9c441e": {
+  "date": "2026-12-09",
+  "title": "avoid precision loss in B-spline construction (#31642)",
+  "tests": [
+   "sympy/functions/special/tests/test_bsplines.py"
+  ],
+  "regressions": {
+   "9d5db70792609f33beccf7342322f696f8ae0715": {
+    "date": "2026-12-09",
+    "title": "functions: compute B-splines directly with polynomial arithmetic (#31618)",
+    "tests": [
+     "sympy/functions/special/tests/test_bsplines.py::test_mixed_precision_knots"
+    ],
+    "same failure": true,
+    "message": "assert 0 == 1/2\n +  where 0 = subs(x, ((1 + 100000000000000000001/100000000000000000000) / 2))\n +    where subs = Piecewise((2.0 - 1.0*x, (x <= 2.0) & (x >= 100000000000000000001/100000000000000000000)), (0, True)).subs\n +  and   1/2 = S.Half",
+    "message at the change": "assert 0 == 1/2\n +  where 0 = subs(x, ((1 + 100000000000000000001/100000000000000000000) / 2))\n +    where subs = Piecewise((2.0 - 1.0*x, (x <= 2.0) & (x >= 100000000000000000001/100000000000000000000)), (0, True)).subs\n +  and   1/2 = S.Half"
+   }
+  },
+  "ran": 12,
+  "probed": {
+   "2026-12-08": "passed"
+  },
+  "repaired": [
+   "sympy/functions/special/tests/test_bsplines.py::test_mixed_precision_knots"
+  ]
+ },
+ "483669ce6221324dcc1b393517b05e3068eaa259": {
+  "date": "2026-12-09",
+  "title": "Improve runtime performance of `Mul.flatten`  (#31343)",
+  "tests": [
+   "sympy/core/tests/test_arit.py"
+  ],
+  "regressions": {},
+  "ran": 108,
+  "probed": {},
+  "repaired": []
+ },
+ "9d5db70792609f33beccf7342322f696f8ae0715": {
+  "date": "2026-12-09",
+  "title": "functions: compute B-splines directly with polynomial arithmetic (#31618)",
+  "tests": [
+   "sympy/functions/special/tests/test_bsplines.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {},
+  "repaired": []
+ },
+ "3cce01081d5cce5fe0352e960f21b2ead2fb9436": {
+  "date": "2026-12-09",
+  "title": "polys: apply roots filter and predicate after restoring symbolic coefficients (#31622)",
+  "tests": [
+   "sympy/polys/tests/test_polyroots.py"
+  ],
+  "regressions": {},
+  "ran": 32,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-05": "failed",
+   "2026-12-01": "failed",
+   "2026-11-13": "did not run",
+   "2026-07-15": "failed"
+  },
+  "repaired": [
+   "sympy/polys/tests/test_polyroots.py::test_roots_filter",
+   "sympy/polys/tests/test_polyroots.py::test_roots_strict"
+  ]
  }
 }

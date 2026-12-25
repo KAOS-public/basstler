@@ -2433,5 +2433,318 @@
    "tests/dialects/test_dialect.py::TestDialect::test_values_with_pivot",
    "tests/dialects/test_redshift.py::TestRedshift::test_values"
   ]
+ },
+ "6de2df31b0ae8b21155828f575a14dc8903c1b9b": {
+  "date": "2026-10-31",
+  "title": "fix(sqlite)!: parse IS / IS NOT with a non-trivial right side as a null-safe comparison (#8856)",
+  "tests": [
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {
+   "2026-10-30": "failed",
+   "2026-10-29": "failed",
+   "2026-10-26": "failed",
+   "2026-10-12": "failed",
+   "2026-08-21": "failed",
+   "2026-05-05": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_sqlite.py::TestSQLite::test_is_operator_null_safe_comparison",
+   "tests/dialects/test_sqlite.py::TestSQLite::test_sqlite"
+  ]
+ },
+ "98782638dd6dbdedebad0e6ff6edc6e69598b81e": {
+  "date": "2026-10-30",
+  "title": "feat: add REF data type for named references (#8847)",
+  "tests": [
+   "tests/test_expressions.py",
+   "tests/test_parser.py",
+   "tests/test_schema.py"
+  ],
+  "regressions": {},
+  "ran": 162,
+  "probed": {
+   "2026-10-30": "failed",
+   "2026-10-27": "failed",
+   "2026-10-26": "failed",
+   "2026-10-12": "failed",
+   "2026-08-21": "failed",
+   "2026-05-05": "failed"
+  },
+  "repaired": [
+   "tests/test_expressions.py::TestExprs::test_ref_type_builder",
+   "tests/test_parser.py::TestParser::test_ref_type",
+   "tests/test_schema.py::TestSchema::test_ref_type"
+  ]
+ },
+ "6f90b498078d65515bf57cf71c94332daf282009": {
+  "date": "2026-10-30",
+  "title": "refactor(diff): keep the edit script in a stable order (#8844)",
+  "tests": [
+   "tests/test_diff.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-10-29": "failed",
+   "2026-10-27": "failed",
+   "2026-10-23": "failed",
+   "2026-10-12": "failed",
+   "2026-08-20": "failed",
+   "2026-05-05": "failed"
+  },
+  "repaired": [
+   "tests/test_diff.py::TestDiff::test_edit_script_is_deterministic"
+  ]
+ },
+ "04f4a4405b80dde33a05da0f4271a6ea2ac38938": {
+  "date": "2026-10-29",
+  "title": "fix(parser): allow IN as identifier (#8837)",
+  "tests": [
+   "tests/dialects/test_dialect.py"
+  ],
+  "regressions": {},
+  "ran": 109,
+  "probed": {
+   "2026-10-29": "failed",
+   "2026-10-27": "failed",
+   "2026-10-23": "failed",
+   "2026-10-12": "failed",
+   "2026-08-17": "did not run",
+   "2026-05-04": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_reserved_keywords"
+  ]
+ },
+ "70c2a84001863cfb5ddf6c62ee71bc2086507e2d": {
+  "date": "2026-10-29",
+  "title": "fix(snowflake)!: handle time format elements case-insensitively [CODEX] (#8832)",
+  "tests": [
+   "tests/dialects/test_mysql.py",
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 176,
+  "probed": {
+   "2026-10-27": "failed",
+   "2026-10-26": "failed",
+   "2026-10-23": "failed",
+   "2026-10-12": "failed",
+   "2026-08-17": "failed",
+   "2026-05-04": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_ddl",
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_time_format_case"
+  ]
+ },
+ "ab043477f777af312efc29b419eb14f0c385fef7": {
+  "date": "2026-10-29",
+  "title": "fix(spark): parse LISTAGG through _parse_string_agg (#8829)",
+  "tests": [
+   "tests/dialects/test_spark.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "probed": {
+   "2026-10-27": "failed",
+   "2026-10-26": "failed",
+   "2026-10-22": "failed",
+   "2026-10-10": "failed",
+   "2026-08-17": "failed",
+   "2026-04-30": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_spark.py::TestSpark::test_spark"
+  ]
+ },
+ "13a570c6f790a6140c9c9ae004914b081beb7ae6": {
+  "date": "2026-10-28",
+  "title": "fix(oracle): preserve end of month in ADD_MONTHS closes #8824 [CLAUDE] (#8825)",
+  "tests": [
+   "tests/dialects/test_oracle.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "probed": {
+   "2026-10-27": "failed",
+   "2026-10-26": "failed",
+   "2026-10-22": "failed",
+   "2026-10-09": "failed",
+   "2026-08-17": "failed",
+   "2026-04-29": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_oracle.py::TestOracle::test_add_months"
+  ]
+ },
+ "3cca3ea47592c84b23636aff196ca0bbaf4f1905": {
+  "date": "2026-10-27",
+  "title": "fix: preserve timestamp arithmetic semantics (#8815)",
+  "tests": [
+   "tests/dialects/test_duckdb.py",
+   "tests/dialects/test_mysql.py",
+   "tests/dialects/test_postgres.py"
+  ],
+  "regressions": {},
+  "ran": 163,
+  "probed": {
+   "2026-10-27": "failed",
+   "2026-10-26": "failed",
+   "2026-10-22": "failed",
+   "2026-10-09": "failed",
+   "2026-08-16": "failed",
+   "2026-04-28": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_time",
+   "tests/dialects/test_mysql.py::TestMySQL::test_mysql",
+   "tests/dialects/test_mysql.py::TestMySQL::test_timestampadd",
+   "tests/dialects/test_postgres.py::TestPostgres::test_datetime_arithmetic"
+  ]
+ },
+ "2d4b5a5b0aea46e7f5a4fbe09c1d60fcafad76b3": {
+  "date": "2026-10-27",
+  "title": "fix(mysql): map TIMESTAMPADD and support transpilation (#8809)",
+  "tests": [
+   "tests/dialects/test_mysql.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "probed": {
+   "2026-10-26": "failed",
+   "2026-10-21": "failed",
+   "2026-10-09": "failed",
+   "2026-08-14": "failed",
+   "2026-04-27": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_mysql.py::TestMySQL::test_mysql"
+  ]
+ },
+ "991d6ce5ef300c32da83c2774fd88526d0ab667a": {
+  "date": "2026-10-27",
+  "title": "fix(duckdb): mark DATE_DIFF as counting unit boundaries [CLAUDE] (#8810)",
+  "tests": [
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "probed": {
+   "2026-10-26": "failed",
+   "2026-10-21": "failed",
+   "2026-10-08": "failed",
+   "2026-08-14": "failed",
+   "2026-04-27": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_duckdb"
+  ]
+ },
+ "8709510f9a097d937e3058b82ededfe703625801": {
+  "date": "2026-10-26",
+  "title": "fix(postgres): count unit boundaries for DATEDIFF from boundary dialects [CLAUDE] (#8802)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 108,
+  "probed": {
+   "2026-10-26": "failed",
+   "2026-10-21": "failed",
+   "2026-10-08": "failed",
+   "2026-08-13": "failed",
+   "2026-04-24": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_timestamps"
+  ]
+ },
+ "9d2966ed3f8a7f0d370846dbae1579b40ddc2924": {
+  "date": "2026-10-26",
+  "title": "refactor(optimizer)!: defer scope annotation until qualification is complete (#8696)",
+  "tests": [
+   "tests/test_optimizer.py"
+  ],
+  "regressions": {},
+  "ran": 131,
+  "probed": {
+   "2026-10-26": "failed",
+   "2026-10-23": "failed",
+   "2026-10-21": "failed",
+   "2026-10-07": "failed",
+   "2026-08-13": "failed",
+   "2026-04-23": "did not run"
+  },
+  "repaired": [
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_star_replace_types",
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_struct_star_long_cte_chain",
+   "tests/test_optimizer.py::TestOptimizer::test_qualify_struct_star_source_types"
+  ]
+ },
+ "c5fe5404f379d84798610ab23fb94980f26d2ff2": {
+  "date": "2026-10-26",
+  "title": "fix(snowflake): support MERGE ALL BY NAME (#8797)",
+  "tests": [
+   "tests/dialects/test_snowflake.py"
+  ],
+  "regressions": {},
+  "ran": 108,
+  "probed": {
+   "2026-10-26": "failed",
+   "2026-10-23": "failed",
+   "2026-10-21": "failed",
+   "2026-10-07": "failed",
+   "2026-08-13": "failed",
+   "2026-04-23": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_snowflake.py::TestSnowflake::test_merge_all_by_name"
+  ]
+ },
+ "8cf42771eb4c639a3185e71432250feb8dc8eee4": {
+  "date": "2026-10-26",
+  "title": "cleanup",
+  "tests": [
+   "tests/dialects/test_duckdb.py"
+  ],
+  "regressions": {},
+  "ran": 59,
+  "probed": {
+   "2026-10-26": "failed",
+   "2026-10-23": "failed",
+   "2026-10-20": "failed",
+   "2026-10-07": "failed",
+   "2026-08-12": "failed",
+   "2026-04-23": "failed"
+  },
+  "repaired": [
+   "tests/dialects/test_duckdb.py::TestDuckDB::test_duckdb"
+  ]
+ },
+ "634edd93bedaa5cb624098bb66fb99e07706f4ce": {
+  "date": "2026-10-26",
+  "title": "fix(sqlite): generate functions for temporal casts (#8793)",
+  "tests": [
+   "tests/dialects/test_dialect.py",
+   "tests/dialects/test_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 125,
+  "probed": {
+   "2026-10-26": "failed",
+   "2026-10-23": "failed",
+   "2026-10-20": "failed",
+   "2026-10-07": "failed",
+   "2026-08-12": "did not run",
+   "2026-04-22": "did not run"
+  },
+  "repaired": [
+   "tests/dialects/test_dialect.py::TestDialect::test_cast",
+   "tests/dialects/test_sqlite.py::TestSQLite::test_cast"
+  ]
  }
 }

@@ -1569,5 +1569,297 @@
    "xarray/tests/test_coding_times.py::test_encode_cf_datetime_units_finer_than_data",
    "xarray/tests/test_coding_times.py::test_encode_cf_timedelta_units_finer_than_data"
   ]
+ },
+ "f0263c56203335161d35ecad84094c008870a8cf": {
+  "date": "2026-11-18",
+  "title": "Fix negative indices in rolling argmin/argmax at array edges (#11900)",
+  "tests": [
+   "xarray/tests/test_rolling.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "9764ab129d344330c87940d0761fa7c3554e521a": {
+  "date": "2026-11-18",
+  "title": "Mask floating fill values at the stored precision (#11824)",
+  "tests": [
+   "xarray/tests/test_coding.py"
+  ],
+  "regressions": {},
+  "ran": 72,
+  "probed": {
+   "2026-11-18": "failed",
+   "2026-11-05": "failed",
+   "2026-10-22": "failed",
+   "2026-09-29": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_coding.py::test_decode_cf_floating_fill_value[dask-_FillValue-float16]",
+   "xarray/tests/test_coding.py::test_decode_cf_floating_fill_value[dask-_FillValue-float32]",
+   "xarray/tests/test_coding.py::test_decode_cf_floating_fill_value[dask-missing_value-float16]",
+   "xarray/tests/test_coding.py::test_decode_cf_floating_fill_value[dask-missing_value-float32]",
+   "xarray/tests/test_coding.py::test_decode_cf_floating_fill_value[numpy-_FillValue-float16]",
+   "xarray/tests/test_coding.py::test_decode_cf_floating_fill_value[numpy-_FillValue-float32]",
+   "xarray/tests/test_coding.py::test_decode_cf_floating_fill_value[numpy-missing_value-float16]",
+   "xarray/tests/test_coding.py::test_decode_cf_floating_fill_value[numpy-missing_value-float32]",
+   "xarray/tests/test_coding.py::test_decode_cf_multiple_floating_fill_values"
+  ]
+ },
+ "f12ea29d55a6e3a8851a9490918c43d455e201cb": {
+  "date": "2026-11-18",
+  "title": "Promote bool and small int dtypes in weighted reductions (#11868)",
+  "tests": [
+   "xarray/tests/test_weighted.py"
+  ],
+  "regressions": {},
+  "ran": 592,
+  "probed": {
+   "2026-11-18": "failed",
+   "2026-11-05": "failed",
+   "2026-10-22": "failed",
+   "2026-09-29": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_weighted.py::test_weighted_small_int_data_no_overflow[dask]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_data_no_overflow[numpy]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_weights_no_overflow[dask-255-int8]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_weights_no_overflow[dask-256-int8]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_weights_no_overflow[dask-256-uint8]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_weights_no_overflow[dask-300-int8]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_weights_no_overflow[dask-300-uint8]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_weights_no_overflow[numpy-255-int8]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_weights_no_overflow[numpy-256-int8]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_weights_no_overflow[numpy-256-uint8]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_weights_no_overflow[numpy-300-int8]",
+   "xarray/tests/test_weighted.py::test_weighted_small_int_weights_no_overflow[numpy-300-uint8]"
+  ]
+ },
+ "df42b1b1680365488b690099aeea906580f8c1cc": {
+  "date": "2026-11-18",
+  "title": "Allow non-string names for indexed coordinates (#11876)",
+  "tests": [
+   "xarray/tests/test_dataarray.py",
+   "xarray/tests/test_formatting_html.py",
+   "xarray/tests/test_nd_point_index.py"
+  ],
+  "regressions": {},
+  "ran": 743,
+  "probed": {
+   "2026-11-14": "failed",
+   "2026-11-03": "failed",
+   "2026-10-21": "failed",
+   "2026-09-29": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_dataarray.py::TestDataArray::test_indexed_coords_non_string",
+   "xarray/tests/test_formatting_html.py::test_repr_of_nonstr_names[DataArray]",
+   "xarray/tests/test_formatting_html.py::test_repr_of_nonstr_names[DataTree]",
+   "xarray/tests/test_formatting_html.py::test_repr_of_nonstr_names[Dataset]",
+   "xarray/tests/test_formatting_html.py::test_repr_of_nonstr_names[Variable]",
+   "xarray/tests/test_nd_point_index.py::test_tree_index_non_str_coord_names"
+  ]
+ },
+ "d0597e9a5d11be43594bac6b689f7de1f6eaad35": {
+  "date": "2026-11-18",
+  "title": "Clarify the plotting error for unsupported coordinate types and intervals (#11891)",
+  "tests": [
+   "xarray/tests/test_plot.py"
+  ],
+  "regressions": {},
+  "ran": 614,
+  "probed": {},
+  "repaired": []
+ },
+ "10be0ca8000ad6843d5cf726a05a2a3b1e920863": {
+  "date": "2026-11-18",
+  "title": "Fix apply_ufunc and Dataset arithmetic for a DataArray with a coordinate or attribute named 'keys' (#11908)",
+  "tests": [
+   "xarray/tests/test_computation.py"
+  ],
+  "regressions": {},
+  "ran": 323,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-10-31": "failed",
+   "2026-10-21": "failed",
+   "2026-09-28": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_computation.py::test_apply_dataarray_with_keys_coordinate_or_attribute"
+  ]
+ },
+ "6f4a21cfc73c0a95a5e77c1d1b61a0ed495ef65a": {
+  "date": "2026-11-15",
+  "title": "Use zarr.Array.async_array with fallback to _async_array (#11684)",
+  "tests": [
+   "xarray/tests/backends/test_zarr.py"
+  ],
+  "regressions": {},
+  "ran": 895,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-10-30": "failed",
+   "2026-10-21": "failed",
+   "2026-09-28": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/backends/test_zarr.py::test_zarr_array_wrapper_async_array[_async_array]",
+   "xarray/tests/backends/test_zarr.py::test_zarr_array_wrapper_async_array[async_array]"
+  ]
+ },
+ "90a8730930454023d79a260732d0647022782828": {
+  "date": "2026-11-14",
+  "title": "Fix object array infer string perf 11470 (#11484)",
+  "tests": [
+   "xarray/tests/test_variable.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "76ebde321cbc442344b332418efeb65a05bf44bb": {
+  "date": "2026-11-14",
+  "title": "Fix Store tokenization including file manager's random id (#11831)",
+  "tests": [
+   "xarray/tests/backends/test_api.py",
+   "xarray/tests/backends/test_file_manager.py"
+  ],
+  "regressions": {},
+  "ran": 465,
+  "probed": {
+   "2026-11-12": "failed",
+   "2026-10-30": "failed",
+   "2026-10-21": "failed",
+   "2026-09-28": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/backends/test_api.py::test_open_dataset_from_path_names",
+   "xarray/tests/backends/test_api.py::test_open_dataset_from_store_deterministic_names[netcdf4]",
+   "xarray/tests/backends/test_api.py::test_open_dataset_from_store_deterministic_names[scipy]",
+   "xarray/tests/backends/test_file_manager.py::test_file_manager_dask_tokenize",
+   "xarray/tests/backends/test_file_manager.py::test_file_manager_dask_tokenize_random[append]",
+   "xarray/tests/backends/test_file_manager.py::test_file_manager_dask_tokenize_random[no-mode]",
+   "xarray/tests/backends/test_file_manager.py::test_file_manager_dask_tokenize_random[write]"
+  ]
+ },
+ "71d49d787beb1ab6d41103b0d72bf8120ac81393": {
+  "date": "2026-11-14",
+  "title": "Fix HTML repr of Dataset with non-string dimension names (#11855)",
+  "tests": [
+   "xarray/tests/test_formatting_html.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "probed": {
+   "2026-11-09": "failed",
+   "2026-10-29": "failed",
+   "2026-10-20": "failed",
+   "2026-09-28": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_formatting_html.py::test_repr_of_dataset_with_nonstr_dims"
+  ]
+ },
+ "e64167cd2b6143898408950e3a30cea279b976d8": {
+  "date": "2026-11-12",
+  "title": "Static typing for popular accessors (#11087)",
+  "tests": [
+   "xarray/tests/test_accessors.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {},
+  "repaired": []
+ },
+ "819c63708617f47cc271229a45a753dbe43c0451": {
+  "date": "2026-11-12",
+  "title": "Share read-only HDF5 file handles while datasets are open (#11809)",
+  "tests": [
+   "xarray/tests/backends/test_file_manager.py"
+  ],
+  "regressions": {},
+  "ran": 52,
+  "probed": {
+   "2026-11-02": "failed",
+   "2026-10-27": "failed",
+   "2026-10-19": "failed",
+   "2026-09-25": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/backends/test_file_manager.py::test_netcdf4_hdf5_read_only_groups_share_file",
+   "xarray/tests/backends/test_file_manager.py::test_shared_read_file_manager_autoclose[False]",
+   "xarray/tests/backends/test_file_manager.py::test_shared_read_file_manager_autoclose[True]",
+   "xarray/tests/backends/test_file_manager.py::test_shared_read_file_manager_autoclose_while_locked",
+   "xarray/tests/backends/test_file_manager.py::test_shared_read_file_manager_close_while_locked",
+   "xarray/tests/backends/test_file_manager.py::test_shared_read_file_manager_distinct_options",
+   "xarray/tests/backends/test_file_manager.py::test_shared_read_file_manager_lifetime",
+   "xarray/tests/backends/test_file_manager.py::test_shared_read_file_manager_pickle",
+   "xarray/tests/backends/test_file_manager.py::test_shared_read_file_manager_pickle_combined_lock",
+   "xarray/tests/backends/test_file_manager.py::test_shared_read_file_manager_reopen"
+  ]
+ },
+ "e818aa809abd5d0d1222bcff78bae13d05970d9b": {
+  "date": "2026-11-11",
+  "title": "Return NaN from dt.decimal_year for NaT (#11860)",
+  "tests": [
+   "xarray/tests/test_accessor_dt.py"
+  ],
+  "regressions": {},
+  "ran": 357,
+  "probed": {
+   "2026-10-31": "failed",
+   "2026-10-27": "failed",
+   "2026-10-19": "failed",
+   "2026-09-25": "did not run"
+  },
+  "repaired": [
+   "xarray/tests/test_accessor_dt.py::test_decimal_year_all_nat",
+   "xarray/tests/test_accessor_dt.py::test_decimal_year_nat[dask]",
+   "xarray/tests/test_accessor_dt.py::test_decimal_year_nat[numpy]"
+  ]
+ },
+ "9577645421cc4896f8a9e553b3cd0ebc395e1dde": {
+  "date": "2026-11-09",
+  "title": "Raise a clear error when reducing a groupby over a missing dimension (#11863)",
+  "tests": [
+   "xarray/tests/test_groupby.py"
+  ],
+  "regressions": {},
+  "ran": 496,
+  "probed": {
+   "2026-10-31": "failed",
+   "2026-10-27": "failed",
+   "2026-10-19": "failed",
+   "2026-09-11": "failed"
+  },
+  "repaired": [
+   "xarray/tests/test_groupby.py::test_dataset_groupby_reduce_dimension_error[False]",
+   "xarray/tests/test_groupby.py::test_groupby_reduce_dimension_error[False]"
+  ]
+ },
+ "5c54b9fd1db952142595c68af89eb6e8fca77c8e": {
+  "date": "2026-11-05",
+  "title": "Validate col_wrap in plotting methods and FacetGrid (#11856)",
+  "tests": [
+   "xarray/tests/test_plot.py"
+  ],
+  "regressions": {},
+  "ran": 612,
+  "probed": {},
+  "repaired": []
+ },
+ "b5b5e7afdab150d0b22928f6007109bd0eb715ec": {
+  "date": "2026-11-05",
+  "title": "Use Array API permute_dims instead of transpose in duck_array_ops (#11859)",
+  "tests": [
+   "xarray/tests/test_sparse.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
  }
 }
