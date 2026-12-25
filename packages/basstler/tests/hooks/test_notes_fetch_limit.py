@@ -33,7 +33,10 @@ from basstler_testing.hooks.session_start_summary import (
     summary_value,
 )
 from basstler_testing.scratch_repository import ScratchRepository
-from basstler_testing.silent_server import silent_server
+from basstler_testing.silent_server import (
+    silent_server,
+    silent_server_counting_connections,
+)
 from basstler_testing.slow_remote import (
     SILENCE_PATIENCE,
     SlowTransport,
@@ -178,17 +181,18 @@ def test_a_session_start_waits_for_a_silent_origin_once(
     published_notes.run_git(
         "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
     )
-    with silent_server() as port:
-        published_notes.add_remote(name="origin", url=f"http://127.0.0.1:{port}/notes")
-        started = monotonic()
+    with silent_server_counting_connections() as server:
+        published_notes.add_remote(
+            name="origin", url=f"http://127.0.0.1:{server.port}/notes"
+        )
 
         result = published_notes.run_hook_script(
             script_name=PluginLocation.SESSION_START_SCRIPT.name
         )
-        waited = monotonic() - started
+        connections = server.count_new_connections()
 
     assert result.returncode == 0, result.stderr
-    assert NETWORK_TIMEOUT.seconds <= waited < 2 * NETWORK_TIMEOUT.seconds
+    assert connections == 1
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
         SummaryMessage.NOTES_NO_ANSWER, SECONDS_WAITED
     )
@@ -200,19 +204,18 @@ def test_a_session_start_waits_for_a_silent_notes_repository_once(
     """
     The repository a setting names is not asked again why it did not serve the notes.
     """
-    with silent_server() as port:
+    with silent_server_counting_connections() as server:
         configure_notes_remote(
-            published_notes, address=f"http://127.0.0.1:{port}/notes"
+            published_notes, address=f"http://127.0.0.1:{server.port}/notes"
         )
-        started = monotonic()
 
         result = published_notes.run_hook_script(
             script_name=PluginLocation.SESSION_START_SCRIPT.name
         )
-        waited = monotonic() - started
+        connections = server.count_new_connections()
 
     assert result.returncode == 0, result.stderr
-    assert NETWORK_TIMEOUT.seconds <= waited < 2 * NETWORK_TIMEOUT.seconds
+    assert connections == 1
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) == summary_message(
         SummaryMessage.NOTES_NO_ANSWER, SECONDS_WAITED
     )
