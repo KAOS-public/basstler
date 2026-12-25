@@ -13,8 +13,10 @@ from basstler.plan.model import ItemStatus
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
 from basstler.recommender.order_catalogue import OrderCatalogue
+from basstler.recommender.private_inputs import Correction, Corrections
 from basstler.recommender.work_order import (
     OrderStrategy,
+    PlacingReason,
     RandomOrder,
     SmallestFirstOrder,
     TodayOrder,
@@ -27,6 +29,7 @@ from basstler_testing.manifest_builders import manifest_item
 from .ranked_work_builders import (
     PULL_REQUEST_NUMBER,
     RecordedIssues,
+    item_reference,
     open_pull_request_on,
     open_tasks,
     ranking_policy,
@@ -123,6 +126,87 @@ def test_todays_order_is_the_published_ranking():
     assert [
         task.title for task in TodayOrder(policy=ranking_policy()).arrange(tasks=tasks)
     ] == [task.title for task in ranked.tasks]
+
+
+def test_no_correction_moves_todays_order():
+    """
+    The site ranks without them, whatever kind and size they name.
+    """
+    corrections = Corrections(
+        corrections=(
+            Correction(
+                work=item_reference("middling-feature"),
+                kind=WorkKind.BUG,
+                size_bucket_name="S",
+            ),
+        )
+    )
+    corrected = OwnerKnowledge(corrections=corrections).assess(
+        tasks=open_tasks(*ITEMS), policy=ranking_policy(), day=DAY
+    )
+    today = TodayOrder(policy=ranking_policy())
+
+    assert today.places_of(tasks=corrected) == today.places_of(tasks=assessed(*ITEMS))
+
+
+@pytest.mark.parametrize(
+    ("order", "first", "second", "reason"),
+    [
+        (OrderStrategy.TODAY, {"kind": "bug"}, {"size": "S"}, PlacingReason.KIND),
+        (OrderStrategy.TODAY, {"size": "S"}, {"size": "M"}, PlacingReason.SMALLER),
+        (OrderStrategy.TODAY, {}, {}, PlacingReason.PUBLISHED_FIRST),
+        (
+            OrderStrategy.BENEFIT,
+            {"size": "S"},
+            {"size": "M"},
+            PlacingReason.HIGHER_SUM,
+        ),
+        (OrderStrategy.BENEFIT, {}, {}, PlacingReason.PUBLISHED_FIRST),
+        (OrderStrategy.SMALLEST_FIRST, {"size": "L"}, {}, PlacingReason.SIZED),
+    ],
+)
+def test_an_order_names_what_puts_a_task_before_the_next(
+    order: OrderStrategy, first: dict, second: dict, reason: PlacingReason
+):
+    """
+    The first criterion the two differ by.
+    """
+    task, other = assessed(
+        manifest_item("first", **first), manifest_item("second", **second)
+    )
+
+    assert (
+        ORDER_BY_STRATEGY[order].placing_reason_of(task=task, others=(other,)) is reason
+    )
+
+
+@pytest.mark.parametrize("strategy", [OrderStrategy.BENEFIT, OrderStrategy.TODAY])
+def test_work_waiting_on_a_task_is_named_when_it_decides(strategy: OrderStrategy):
+    """
+    Nothing else tells the two apart.
+    """
+    task, other = assessed(
+        manifest_item("waited-on"),
+        manifest_item("alone"),
+        manifest_item("later", depends_on=["waited-on"]),
+    )
+
+    assert (
+        ORDER_BY_STRATEGY[strategy].placing_reason_of(task=task, others=(other,))
+        is PlacingReason.MORE_WAITING
+    )
+
+
+def test_a_task_without_another_is_the_only_choice():
+    """
+    Whatever the order.
+    """
+    [task] = assessed(manifest_item("alone"))
+
+    assert {
+        order.placing_reason_of(task=task, others=())
+        for order in ORDER_BY_STRATEGY.values()
+    } == {PlacingReason.ONLY_CHOICE}
 
 
 def test_smallest_first_puts_work_of_unknown_effort_last():

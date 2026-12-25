@@ -142,6 +142,18 @@ def test_every_published_task_names_the_work_its_page_shows():
     )
 
 
+def test_a_published_task_keeps_what_its_ranking_says_of_it():
+    """
+    Today's order reads whether one was reviewed and how many items wait on it.
+    """
+    tasks = PublishedTask.every_task_of(recommendations=RANKING)
+
+    assert [(task.was_reviewed, task.leverage) for task in tasks] == [
+        (published.was_reviewed, published.leverage) for published in RANKING.tasks
+    ]
+    assert any(task.was_reviewed for task in tasks)
+
+
 def test_todays_order_of_a_published_ranking_is_the_ranking(
     settings: PrivateRankingSettings,
 ):
@@ -165,24 +177,24 @@ def test_todays_order_of_a_published_ranking_is_the_ranking(
 # %% the day's list
 
 
-def test_the_list_serves_the_areas_the_week_needs_and_asks_one_question(
+def test_the_list_takes_dated_work_then_serves_the_areas_the_week_needs(
     daily_list: DailyList,
 ):
     """
-    Teaching waited seventeen days, the thesis is behind its half of the week, and the
-    day's six points are full after three.
+    The chapter is due within two weeks, teaching waited seventeen days, the thesis is
+    behind its half of the week, and the day's six points are full after three.
     """
     assert [
         (entry.order, entry.title, entry.focus_area_name, entry.listed_because)
         for entry in daily_list.entries
     ] == [
+        (1, EVALUATION_CHAPTER, "thesis", ListingReason.NEAR_DEADLINE),
         (
-            1,
+            2,
             "Exercise sheet on planning",
             "teaching",
             ListingReason.AREA_WAITED_LONGEST,
         ),
-        (2, EVALUATION_CHAPTER, "thesis", ListingReason.AREA_BEHIND_LEAST_SHARE),
         (
             3,
             "Draw every figure from its data",
@@ -204,14 +216,14 @@ def test_the_list_counts_what_it_hides_by_reason(daily_list: DailyList):
         HiddenReason.RANKED_LOWER: 3,
         HiddenReason.BENEFIT_UNKNOWN: 1,
     }
-    assert (daily_list.shown, daily_list.total) == (4, 12)
+    assert (daily_list.shown, daily_list.ready_or_waiting) == (4, 12)
 
 
 def test_an_entry_says_whom_it_helps_and_who_was_never_judged(daily_list: DailyList):
     """
     An unknown benefit is written as unknown, not as none.
     """
-    chapter = daily_list.entries[1]
+    chapter = daily_list.entries[0]
 
     assert chapter.helps == {
         **dict.fromkeys(Beneficiary, UnjudgedBenefit.UNKNOWN),
@@ -258,7 +270,7 @@ def test_an_entry_gives_the_published_command_and_page(daily_list: DailyList):
     As the site offers them.
     """
     [published] = [task for task in RANKING.tasks if task.title == EVALUATION_CHAPTER]
-    chapter = daily_list.entries[1]
+    chapter = daily_list.entries[0]
 
     assert (chapter.start_command, chapter.page_url) == (
         published.command,

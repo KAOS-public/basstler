@@ -23,7 +23,7 @@ from basstler.recommender.private_inputs import (
     BenefitSize,
     EvidenceBasis,
 )
-from basstler.recommender.work_order import OrderStrategy
+from basstler.recommender.work_order import OrderStrategy, PlacingReason
 
 
 class UnjudgedBenefit(StrEnum):
@@ -110,7 +110,8 @@ class EntryEffort(ValidatedJSONModel):
 
     points: int | None
     """
-    The points it takes, 0 for one click, ``None`` when unknown.
+    The points it takes, 0 for one click, ``None`` when unknown; the reasons then say
+    what it counts as.
     """
 
 
@@ -147,7 +148,7 @@ class DailyListEntry(ValidatedJSONModel):
 
     reasons: tuple[EntryReason, ...]
     """
-    What moves it in the benefit order, furthest first.
+    What moves it in the benefit order, furthest first, whichever order proposed it.
     """
 
     helps: dict[Beneficiary, BenefitSize | UnjudgedBenefit]
@@ -163,6 +164,12 @@ class DailyListEntry(ValidatedJSONModel):
     listed_because: ListingReason
     """
     Why the list took it.
+    """
+
+    placed_because: PlacingReason
+    """
+    What put it before the next work the list could have taken, by the order that
+    :attr:`proposed_by` names.
     """
 
     question: FindOutQuestion | None
@@ -202,9 +209,11 @@ class DailyListEntry(ValidatedJSONModel):
             kind=task.known_kind,
             effort=EntryEffort(
                 size_bucket_name=(
-                    None if task.size_bucket is None else task.size_bucket.name
+                    None
+                    if task.known_size_bucket is None
+                    else task.known_size_bucket.name
                 ),
-                points=task.points if task.is_effort_known else None,
+                points=task.ledger_points if task.is_effort_known else None,
             ),
             reasons=tuple(
                 EntryReason.from_contribution(contribution=contribution, task=task)
@@ -216,6 +225,7 @@ class DailyListEntry(ValidatedJSONModel):
             },
             actionable_because=task.actionable_because,
             listed_because=entry.listed_because,
+            placed_because=entry.placed_because,
             question=entry.question,
             start_command=published.command,
             page_url=published.page_url,
@@ -243,14 +253,17 @@ class DailyList(ValidatedJSONModel):
     How many entries it holds.
     """
 
-    total: int
+    ready_or_waiting: int
     """
-    How much open work there is.
+    How much work the ranking holds: what is ready, and what waits on someone else.
+
+    Work that is deferred, handed over or waits on the owner's own work is in no
+    ranking.
     """
 
     hidden: dict[str, int]
     """
-    How much open work is not on the list, by why.
+    How much of :attr:`ready_or_waiting` is not on the list, by why.
     """
 
     entries: tuple[DailyListEntry, ...]
@@ -271,7 +284,7 @@ class DailyList(ValidatedJSONModel):
                 for finding in plan.findings
             ),
             shown=len(plan.entries),
-            total=plan.total,
+            ready_or_waiting=plan.ready_or_waiting_count,
             hidden={
                 reason.value: count for reason, count in plan.hidden_counts.items()
             },

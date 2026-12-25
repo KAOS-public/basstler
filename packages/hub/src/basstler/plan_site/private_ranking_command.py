@@ -187,11 +187,13 @@ def write_daily_list(
     Write the day's short list as JSON.
 
     :param recommendations: The ranking a site build wrote, ``recommendations.json``.
-    :param output: The file to write. It holds private judgements.
+    :param output: The file to write, which holds private judgements. An earlier one is
+        gone even when no list is written.
     :param strategy: Each order proposing entries; several take turns.
     :raises PrivateFolderMissing: If there is no private folder.
     :raises pydantic.ValidationError: If a file read is broken.
     """
+    output.unlink(missing_ok=True)
     knowledge = OwnerKnowledge.read_from(folder=settings.private_folder)
     ranking = Recommendations.read_from(file=recommendations)
     catalogue = settings.order_catalogue()
@@ -203,13 +205,15 @@ def write_daily_list(
     ).plan(
         tasks=PublishedTask.every_task_of(recommendations=ranking),
         waiting=ranking.waiting,
+        built_on=ranking.built_at.date(),
     )
     daily_list = DailyList.from_day_plan(plan=plan)
     TextFile(path=output).write(
         text=f"{json.dumps(daily_list.to_json(), indent=2, ensure_ascii=False)}\n"
     )
     logger.info(
-        f"{daily_list.shown} of {daily_list.total} listed in {output.as_posix()}"
+        f"{daily_list.shown} listed of {daily_list.ready_or_waiting} ready or waiting, "
+        f"in {output.as_posix()}"
     )
 
 

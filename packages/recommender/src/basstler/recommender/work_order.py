@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import astuple, dataclass
 from enum import StrEnum
 from itertools import groupby
 from random import Random
@@ -14,12 +14,12 @@ from random import Random
 from basstler.class_property import classproperty
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.priority_policy import PriorityPolicy
-from basstler.recommender.work_ranker import RankingCriteria, WorkRanker
+from basstler.recommender.work_ranker import WorkRanker
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 
-type OrderPosition = RankingCriteria | tuple[float, int] | float
+type OrderPosition = tuple[float, ...]
 """
-What an order compares tasks by, of one type for each order.
+What an order compares tasks by, the criterion compared first leading.
 """
 
 # %% the orders
@@ -35,6 +35,26 @@ class OrderStrategy(StrEnum):
     TODAY = "today"
     SMALLEST_FIRST = "smallest-first"
     RANDOM = "random"
+
+
+class PlacingReason(StrEnum):
+    """
+    What put a task before the next one an order could have taken.
+    """
+
+    HIGHER_SUM = "what counts for it adds up to more"
+    MORE_WAITING = "more other items wait on it"
+    TAKES_NO_EFFORT = "it only needs merging"
+    KIND = "its kind comes first in the policy"
+    STARTED = "it is already started"
+    REVIEWED = "it was already reviewed"
+    SIZED = "it is known how large it is"
+    SMALLER = "it is smaller"
+    DRAWN = "it was drawn at random"
+    PUBLISHED_FIRST = (
+        "the order cannot tell it from the next, which the site ranks lower"
+    )
+    ONLY_CHOICE = "there was no other work to choose from"
 
 
 class WorkOrder(ABC):
@@ -56,6 +76,38 @@ class WorkOrder(ABC):
         :return: What the order compares it by: the smaller goes first, and nothing it
             knows tells equal ones apart.
         """
+
+    @classproperty
+    @abstractmethod
+    def criteria(cls) -> tuple[PlacingReason, ...]:
+        """
+        What each part of :meth:`position_of` says of the task it puts first.
+        """
+
+    def placing_reason_of(
+        self, *, task: AssessedTask, others: Iterable[AssessedTask]
+    ) -> PlacingReason:
+        """
+        :param task: The task the order puts first.
+        :param others: The tasks it was chosen from, itself left out.
+        :return: The first criterion that puts it before the best of the others.
+        """
+        ranked = self.arrange(tasks=others)
+        if not ranked:
+            return PlacingReason.ONLY_CHOICE
+        return next(
+            (
+                criterion
+                for criterion, own, next_best in zip(
+                    self.criteria,
+                    self.position_of(task=task),
+                    self.position_of(task=ranked[0]),
+                    strict=True,
+                )
+                if own != next_best
+            ),
+            PlacingReason.PUBLISHED_FIRST,
+        )
 
     def arrange(self, *, tasks: Iterable[AssessedTask]) -> tuple[AssessedTask, ...]:
         """
@@ -96,8 +148,22 @@ class TodayOrder(WorkOrder):
     def strategy(cls) -> OrderStrategy:
         return OrderStrategy.TODAY
 
-    def position_of(self, *, task: AssessedTask) -> RankingCriteria:
-        return WorkRanker(policy=self.policy).criteria_of(judged=task.associated_object)
+    @classproperty
+    def criteria(cls) -> tuple[PlacingReason, ...]:
+        return (
+            PlacingReason.TAKES_NO_EFFORT,
+            PlacingReason.KIND,
+            PlacingReason.STARTED,
+            PlacingReason.REVIEWED,
+            PlacingReason.MORE_WAITING,
+            PlacingReason.SMALLER,
+        )
+
+    def position_of(self, *, task: AssessedTask) -> OrderPosition:
+        # The judged task alone, so that no private correction moves the site's order.
+        return astuple(
+            WorkRanker(policy=self.policy).criteria_of(judged=task.associated_object)
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -110,8 +176,12 @@ class SmallestFirstOrder(WorkOrder):
     def strategy(cls) -> OrderStrategy:
         return OrderStrategy.SMALLEST_FIRST
 
-    def position_of(self, *, task: AssessedTask) -> tuple[bool, int]:
-        return not task.is_effort_known, task.points
+    @classproperty
+    def criteria(cls) -> tuple[PlacingReason, ...]:
+        return PlacingReason.SIZED, PlacingReason.SMALLER
+
+    def position_of(self, *, task: AssessedTask) -> OrderPosition:
+        return not task.is_effort_known, task.ledger_points
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -130,6 +200,10 @@ class RandomOrder(WorkOrder):
     def strategy(cls) -> OrderStrategy:
         return OrderStrategy.RANDOM
 
-    def position_of(self, *, task: AssessedTask) -> float:
+    @classproperty
+    def criteria(cls) -> tuple[PlacingReason, ...]:
+        return (PlacingReason.DRAWN,)
+
+    def position_of(self, *, task: AssessedTask) -> OrderPosition:
         work_name = WorkReferenceText().write(owned=task.work_reference)
-        return Random(f"{self.seed} {work_name}").random()
+        return (Random(f"{self.seed} {work_name}").random(),)

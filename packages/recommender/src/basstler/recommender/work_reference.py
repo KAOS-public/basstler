@@ -5,6 +5,7 @@ issue, each by the repository holding it.
 
 from __future__ import annotations
 
+from abc import ABC
 from enum import StrEnum
 from typing import Any
 
@@ -36,7 +37,22 @@ class IssueReferenceSyntax(StrEnum):
     """
 
 
-class PlanReferenceText(WireForm[PlanReference]):
+class ReferenceText[Reference: (PlanReference, WorkReference)](
+    WireForm[Reference], ABC
+):
+    """
+    How a private input names a plan or a piece of work.
+    """
+
+    def caseless_name_of(self, *, reference: Reference) -> str:
+        """
+        :param reference: A plan or a piece of work.
+        :return: Its name, the same whichever letter case it is written in.
+        """
+        return self.write(owned=reference).casefold()
+
+
+class PlanReferenceText(ReferenceText[PlanReference]):
     """
     A whole plan written as a plan's dependency on it is, ``owner/name:plan``.
     """
@@ -57,8 +73,19 @@ class PlanReferenceText(WireForm[PlanReference]):
     def write(self, *, owned: PlanReference) -> str:
         return owned.text
 
+    def caseless_name_holding(self, *, item: ItemReference) -> str:
+        """
+        :param item: A plan item, its plan and notes named.
+        :return: The :meth:`caseless_name_of` the plan holding it.
+        """
+        return self.caseless_name_of(
+            reference=PlanReference(
+                plan_id=item.plan_id, notes_repository=item.notes_repository
+            )
+        )
 
-class WorkReferenceText(WireForm[ItemReference | IssueReference]):
+
+class WorkReferenceText(ReferenceText[ItemReference | IssueReference]):
     """
     A plan item written as another repository's plan depends on it,
     ``owner/name:plan/item``, or an issue written ``owner/name#12``.

@@ -11,6 +11,7 @@ import pydantic
 import pytest
 
 from basstler.github.issue import AuthoredIssue
+from basstler.plan.dependencies import PlanReference
 from basstler.plan.model import ItemStatus
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
@@ -36,7 +37,7 @@ from basstler.recommender.private_inputs import (
 )
 
 from basstler_testing.constants.paths import DailyListDataset
-from basstler_testing.manifest_builders import manifest_item
+from basstler_testing.manifest_builders import PLAN_UNDER_TEST_ID, manifest_item
 
 from .ranked_work_builders import (
     PULL_REQUEST_NUMBER,
@@ -83,15 +84,17 @@ def assessed(*items: dict, **inputs) -> tuple[AssessedTask, ...]:
     )
 
 
-def amounts(task: AssessedTask) -> dict[Beneficiary | WorkFeature, float]:
+def amount_of(feature: Beneficiary | WorkFeature, *, task: AssessedTask) -> float:
     """
+    :param feature: What may move a task.
     :param task: A task.
-    :return: What each feature moving it adds.
+    :return: What the feature adds to it, 0 when it does not move it.
     """
-    return {
-        contribution.feature: pytest.approx(contribution.amount)
+    return sum(
+        contribution.amount
         for contribution in ORDER.explain(task=task)
-    }
+        if contribution.feature is feature
+    )
 
 
 # %% features
@@ -107,13 +110,11 @@ def test_a_benefit_counts_by_what_its_judgement_rests_on(basis: EvidenceBasis):
     )
     [task] = assessed(manifest_item("a"), benefits=benefits)
 
-    assert amounts(task) == {
-        Beneficiary.RESEARCH: (
-            WEIGHTS.feature_weights[Beneficiary.RESEARCH]
-            * WEIGHTS.benefit_values[BenefitSize.LOT]
-            * WEIGHTS.basis_trust[basis]
-        )
-    }
+    assert amount_of(Beneficiary.RESEARCH, task=task) == pytest.approx(
+        WEIGHTS.feature_weights[Beneficiary.RESEARCH]
+        * WEIGHTS.benefit_values[BenefitSize.LOT]
+        * WEIGHTS.basis_trust[basis]
+    )
 
 
 def test_a_beneficiary_nobody_judged_is_carried_as_unknown():
@@ -176,22 +177,61 @@ def test_a_benefit_links_the_latest_record_of_the_problems_it_solves():
     [task] = assessed(
         manifest_item("a"), benefits=benefits, problems=Problems(problems=(SLOW_BUILD,))
     )
-    [contribution] = ORDER.explain(task=task)
+    [contribution] = [
+        contribution
+        for contribution in ORDER.explain(task=task)
+        if contribution.feature is Beneficiary.RESEARCH
+    ]
 
     assert contribution.evidence_url == SLOW_BUILD.occurrences[2].evidence_url
 
 
-def test_known_effort_counts_against_work_and_unknown_effort_does_not():
+@pytest.mark.parametrize(
+    ("sizes", "middle_size"),
+    [
+        (("S", "S", "L"), "S"),
+        (("S", "M", "L", "L"), "L"),
+        ((), "M"),
+    ],
+    ids=("an odd number", "an even number", "nothing sized"),
+)
+def test_work_nothing_sizes_counts_as_the_middle_of_the_sized_work(
+    sizes: tuple[str, ...], middle_size: str
+):
     """
-    An M takes half of what the largest bucket does; an unsized item is not moved by a
-    guess.
+    The larger of two middle sizes, and the policy's own middle one when nothing is
+    sized: unknown effort is never a head start.
     """
-    sized, unsized = assessed(manifest_item("a", size="M"), manifest_item("b"))
-
-    assert (amounts(sized), amounts(unsized)) == (
-        {WorkFeature.EFFORT: 0.5 * WEIGHTS.feature_weights[WorkFeature.EFFORT]},
-        {},
+    unsized, *_ = assessed(
+        manifest_item("unsized"),
+        *(
+            manifest_item(f"sized-{number}", size=size)
+            for number, size in enumerate(sizes)
+        ),
     )
+    policy = daily_list_policy()
+    middle = policy.size_bucket_named(bucket_name=middle_size)
+
+    assert unsized.ledger_points == middle.points
+    assert not unsized.is_effort_known
+    assert amount_of(WorkFeature.EFFORT, task=unsized) == pytest.approx(
+        WEIGHTS.feature_weights[WorkFeature.EFFORT]
+        * middle.points
+        / policy.size_buckets[-1].points
+    )
+
+
+def test_a_corrected_size_counts_as_a_known_one():
+    """
+    An L corrected to an S.
+    """
+    corrections = Corrections(
+        corrections=(Correction(work=item_reference("a"), size_bucket_name="S"),)
+    )
+    [task] = assessed(manifest_item("a", size="L"), corrections=corrections)
+
+    assert task.is_effort_known
+    assert task.ledger_points == daily_list_policy().size_buckets[0].points
 
 
 @pytest.mark.parametrize(
@@ -211,7 +251,7 @@ def test_a_deadline_counts_more_the_nearer_it_is(days_left: int, nearness: float
     )
     [task] = assessed(manifest_item("a"), corrections=corrections)
 
-    assert ORDER.score_of(task=task) == pytest.approx(
+    assert amount_of(WorkFeature.NEAR_DEADLINE, task=task) == pytest.approx(
         nearness * WEIGHTS.feature_weights[WorkFeature.NEAR_DEADLINE]
     )
 
@@ -248,7 +288,45 @@ def test_a_preference_moves_the_work_of_its_area_until_it_ends(
     )
 
     moved = pytest.approx(sign * WEIGHTS.feature_weights[WorkFeature.PREFERENCE])
-    assert [ORDER.score_of(task=task) for task in tasks] == [moved, moved, 0]
+    assert [amount_of(WorkFeature.PREFERENCE, task=task) for task in tasks] == [
+        moved,
+        moved,
+        0,
+    ]
+
+
+def test_two_preferences_for_the_same_work_count_once():
+    """
+    Its area is wanted more of, and so is its plan.
+    """
+    by_area, by_plan = (
+        Preference(
+            text="For now",
+            direction=PreferenceDirection.MORE,
+            last_day=DAY,
+            **matching,
+        )
+        for matching in (
+            {"focus_area_names": ("thesis",)},
+            {
+                "plans": (
+                    PlanReference(
+                        plan_id=PLAN_UNDER_TEST_ID, notes_repository=REPOSITORY
+                    ),
+                )
+            },
+        )
+    )
+    [task] = assessed(
+        manifest_item("a", focus="thesis"),
+        preferences=Preferences(preferences=(by_area, by_plan)),
+    )
+
+    assert task.matching_preferences == (by_area, by_plan)
+    assert (
+        amount_of(WorkFeature.PREFERENCE, task=task)
+        == WEIGHTS.feature_weights[WorkFeature.PREFERENCE]
+    )
 
 
 def test_started_work_counts_for_being_started():
@@ -264,23 +342,93 @@ def test_started_work_counts_for_being_started():
         manifest_item("b"),
     )
 
-    assert (amounts(started), amounts(new)) == (
-        {WorkFeature.STARTED: WEIGHTS.feature_weights[WorkFeature.STARTED]},
-        {},
+    assert [amount_of(WorkFeature.STARTED, task=task) for task in (started, new)] == [
+        WEIGHTS.feature_weights[WorkFeature.STARTED],
+        0,
+    ]
+
+
+def test_a_judgement_of_no_help_is_told_though_it_adds_nothing():
+    """
+    So a known lack of benefit is told apart from an unknown one.
+    """
+    benefits = BenefitJudgements(
+        judgements=(benefit("a", beneficiary=Beneficiary.PHD, size=BenefitSize.NONE),)
     )
+    [task] = assessed(manifest_item("a"), benefits=benefits)
+
+    assert [
+        contribution.amount
+        for contribution in ORDER.explain(task=task)
+        if contribution.feature is Beneficiary.PHD
+    ] == [0]
+
+
+@pytest.mark.parametrize("written_name", ["a", "A"])
+def test_an_input_is_about_its_work_whichever_letter_case_names_it(written_name: str):
+    """
+    The judgement and the correction of the item both count.
+    """
+    judgement = benefit(written_name)
+    correction = Correction(work=item_reference(written_name), focus_area_name="thesis")
+    [task] = assessed(
+        manifest_item("a"),
+        benefits=BenefitJudgements(judgements=(judgement,)),
+        corrections=Corrections(corrections=(correction,)),
+    )
+
+    assert (task.benefits, task.correction) == ((judgement,), correction)
 
 
 # %% the order
 
 
-def test_the_default_weights_are_equal_in_agreed_directions():
+def test_by_default_effort_and_being_started_only_part_near_equal_work():
+    """
+    Even together they weigh less than the smallest benefit by opinion.
+    """
+    smallest_benefit = (
+        WEIGHTS.benefit_values[BenefitSize.LITTLE]
+        * WEIGHTS.basis_trust[EvidenceBasis.OPINION]
+    )
+
+    assert (
+        WEIGHTS.feature_weights[WorkFeature.STARTED]
+        - WEIGHTS.feature_weights[WorkFeature.EFFORT]
+        < smallest_benefit
+    )
+    assert WEIGHTS.feature_weights == {
+        **dict.fromkeys(Beneficiary, 1),
+        WorkFeature.NEAR_DEADLINE: 1,
+        WorkFeature.PREFERENCE: 1,
+        WorkFeature.STARTED: 0.02,
+        WorkFeature.EFFORT: -0.02,
+        WorkFeature.BLOCKED_DAYS: 0,
+    }
+    assert WEIGHTS.basis_trust == {
+        EvidenceBasis.MEASURED: 1,
+        EvidenceBasis.REPEATED: 0.9,
+        EvidenceBasis.ONCE: 0.8,
+        EvidenceBasis.OPINION: 0.7,
+    }
+
+
+def test_the_equal_weights_are_equal_in_agreed_directions():
     """
     Everything counts one for the work, effort one against it and blocked days nothing.
     """
-    assert WEIGHTS.feature_weights == {
+    weights = EqualWeightsOrder(day=DAY).weights
+
+    assert weights.feature_weights == {
         **dict.fromkeys((*Beneficiary, *WorkFeature), 1),
         WorkFeature.EFFORT: -1,
         WorkFeature.BLOCKED_DAYS: 0,
+    }
+    assert weights.basis_trust == {
+        EvidenceBasis.MEASURED: 1,
+        EvidenceBasis.REPEATED: 0.8,
+        EvidenceBasis.ONCE: 0.5,
+        EvidenceBasis.OPINION: 0.2,
     }
 
 
@@ -334,7 +482,7 @@ def test_how_many_items_wait_decides_only_between_equal_sums():
 
 def test_the_features_that_moved_a_task_are_named_furthest_first():
     """
-    A large benefit, then the effort against it, then a small benefit by opinion.
+    A large benefit, then a small one by opinion, then the effort against it.
     """
     benefits = BenefitJudgements(
         judgements=(
@@ -354,8 +502,8 @@ def test_the_features_that_moved_a_task_are_named_furthest_first():
         for contribution in ORDER.explain(task=task)
     ] == [
         (Beneficiary.PHD, EvidenceBasis.MEASURED),
-        (WorkFeature.EFFORT, None),
         (Beneficiary.TOOLS, EvidenceBasis.OPINION),
+        (WorkFeature.EFFORT, None),
     ]
 
 

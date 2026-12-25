@@ -12,7 +12,9 @@ from itertools import pairwise
 from typing import Any
 
 import pytest
+from krrood.exceptions import DataclassException
 
+from basstler.plan.dependencies import PlanReference
 from basstler.plan.model import ItemStatus
 from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.recommender.assessed_task import OwnerKnowledge
@@ -30,20 +32,32 @@ from basstler.recommender.day_plan import (
 )
 from basstler.recommender.exceptions import (
     CorrectionNamesNoSizeBucket,
+    DatedWorkNotListed,
+    DatedWorkNotReady,
     DeadlinePassed,
+    LeastShareOutOfReach,
+    NoWorkLogged,
     OnlyCappedAreasReady,
     ProblemsNotDescribed,
+    RankingOutdated,
+    ReferencesNotReady,
     TaskExceedsMostShare,
     UndeclaredFocusArea,
+    UnknownPrivateFiles,
     WeekBelowPlan,
     WorkWithoutFocusArea,
 )
+from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.private_inputs import (
+    Beneficiary,
     BenefitJudgements,
     BenefitSize,
     Correction,
     Corrections,
     EvidenceBasis,
+    Preference,
+    PreferenceDirection,
+    Preferences,
     SetAsideReason,
     SettingAside,
     WorkDone,
@@ -51,15 +65,17 @@ from basstler.recommender.private_inputs import (
 )
 from basstler.recommender.work_order import (
     OrderStrategy,
+    PlacingReason,
     SmallestFirstOrder,
     WorkOrder,
 )
 from basstler.recommender.work_task import WaitingReason, WaitingWork, WorkTask
 
-from basstler_testing.manifest_builders import manifest_item
+from basstler_testing.manifest_builders import PLAN_UNDER_TEST_ID, manifest_item
 
 from .ranked_work_builders import (
     PULL_REQUEST_NUMBER,
+    REPOSITORY,
     RecordedIssues,
     benefit,
     daily_list_policy,
@@ -70,6 +86,11 @@ from .ranked_work_builders import (
 MONDAY = date(2030, 1, 21)
 """
 The day being planned, the first of its week.
+"""
+
+TUESDAY = MONDAY + timedelta(days=1)
+"""
+The day after it, on which Monday's work is done.
 """
 
 BENEFIT_ORDER = BenefitOrder(day=MONDAY)
@@ -127,20 +148,24 @@ def plan_day(
     knowledge: OwnerKnowledge,
     orders: tuple[WorkOrder, ...] = (BENEFIT_ORDER,),
     waiting: tuple[WaitingWork, ...] = (),
+    day: date = MONDAY,
+    built_on: date | None = None,
 ) -> DayPlan:
     """
     :param tasks: What the owner can do now.
     :param knowledge: What they know of it.
     :param orders: The orders proposing the entries.
     :param waiting: The work that waits on someone else.
-    :return: The list of :data:`MONDAY`, a day of six points.
+    :param day: The day to plan.
+    :param built_on: The day the tasks were found.
+    :return: The list of that day, a day of six points.
     """
     return DayPlanner(
         policy=daily_list_policy(),
         knowledge=knowledge,
-        benefit_order=BENEFIT_ORDER,
+        benefit_order=replace(BENEFIT_ORDER, day=day),
         orders=orders,
-    ).plan(tasks=tasks, waiting=waiting)
+    ).plan(tasks=tasks, waiting=waiting, built_on=built_on)
 
 
 def listed(plan: DayPlan) -> list[str]:
@@ -149,6 +174,17 @@ def listed(plan: DayPlan) -> list[str]:
     :return: The title of each entry.
     """
     return [entry.task.title for entry in plan.entries]
+
+
+def findings_of[Finding: DataclassException](
+    plan: DayPlan, *kinds: type[Finding]
+) -> tuple[Finding, ...]:
+    """
+    :param plan: A day's list.
+    :param kinds: The kinds of finding a test is about.
+    :return: Its findings of those kinds, in order.
+    """
+    return tuple(finding for finding in plan.findings if isinstance(finding, kinds))
 
 
 def item(identifier: str, *, area: str | None = None, **entries: Any) -> dict:
@@ -224,7 +260,7 @@ def test_the_day_passes_over_a_task_that_does_not_fit_its_points():
         knowledge=judged(
             benefit("first", size=BenefitSize.LOT),
             benefit("second", size=BenefitSize.LOT),
-            benefit("small", size=BenefitSize.NONE),
+            benefit("small", size=BenefitSize.LITTLE),
         ),
         orders=(WORTH_FIRST,),
     )
@@ -257,7 +293,7 @@ def test_orders_take_turns_and_each_entry_names_the_one_that_proposed_it():
         ),
         knowledge=judged(
             benefit("helpful", size=BenefitSize.LOT),
-            benefit("tiny", size=BenefitSize.NONE),
+            benefit("tiny", size=BenefitSize.LITTLE),
         ),
         orders=(SmallestFirstOrder(), BENEFIT_ORDER),
     )
@@ -266,6 +302,212 @@ def test_orders_take_turns_and_each_entry_names_the_one_that_proposed_it():
         ("tiny", OrderStrategy.SMALLEST_FIRST),
         ("helpful", OrderStrategy.BENEFIT),
     ]
+
+
+def test_work_nothing_sizes_takes_the_days_points_of_middling_work():
+    """
+    Two M set the middle, so the unsized item takes the last two of the six points.
+    """
+    names = ("first", "second", "unsized", "left-over")
+    sizes = ({"size": "M"}, {"size": "M"}, {}, {"size": "S"})
+    plan = plan_day(
+        *open_tasks(
+            *(
+                item(name, area="teaching", **size)
+                for name, size in zip(names, sizes, strict=True)
+            )
+        ),
+        knowledge=judged(
+            *(benefit(name, size=BenefitSize.LOT) for name in names[:3]),
+            benefit("left-over", size=BenefitSize.LITTLE),
+        ),
+    )
+
+    assert listed(plan) == ["first", "second", "unsized"]
+
+
+@pytest.mark.parametrize(
+    ("logged_points", "identifiers"),
+    [(0, ["large"]), (3, ["small"]), (6, [])],
+)
+def test_work_already_logged_for_the_day_takes_its_points(
+    logged_points: int, identifiers: list[str]
+):
+    """
+    Of six points; the first work of a day may be larger than what is left.
+    """
+    knowledge = logged(
+        judged(
+            benefit("large", size=BenefitSize.LOT),
+            benefit("small", size=BenefitSize.LITTLE),
+        ),
+        WorkDone(focus_area_name="household", day=MONDAY, points=logged_points),
+    )
+    policy = daily_list_policy()
+    six_points_large = replace(policy.size_buckets[-1], points=6)
+    plan = DayPlanner(
+        policy=replace(
+            policy, size_buckets=(*policy.size_buckets[:-1], six_points_large)
+        ),
+        knowledge=knowledge,
+        benefit_order=BENEFIT_ORDER,
+        orders=(BENEFIT_ORDER,),
+    ).plan(
+        tasks=open_tasks(
+            item("large", area="teaching", size="L"),
+            item("small", area="teaching", size="M"),
+        )
+    )
+
+    assert listed(plan) == identifiers
+
+
+def test_an_entry_names_what_put_it_there_by_the_order_that_proposed_it():
+    """
+    Smallest first takes the small one for its size, and then nothing else is left.
+    """
+    plan = plan_day(
+        *open_tasks(
+            item("helpful", area="teaching", size="L"),
+            item("tiny", area="teaching", size="S"),
+        ),
+        knowledge=judged(benefit("helpful", size=BenefitSize.LOT), benefit("tiny")),
+        orders=(SmallestFirstOrder(),),
+    )
+
+    assert [entry.placed_because for entry in plan.entries] == [
+        PlacingReason.SMALLER,
+        PlacingReason.ONLY_CHOICE,
+    ]
+
+
+# %% work with a deadline
+
+
+def due(knowledge: OwnerKnowledge, **days_left: int) -> OwnerKnowledge:
+    """
+    :param knowledge: What the owner knows otherwise.
+    :param days_left: How long after :data:`MONDAY` each item is due.
+    :return: The knowledge with those deadlines.
+    """
+    for identifier, days in days_left.items():
+        knowledge = corrected(
+            identifier, knowledge=knowledge, deadline=MONDAY + timedelta(days=days)
+        )
+    return knowledge
+
+
+def test_work_due_soon_comes_before_every_share_the_nearest_first():
+    """
+    The thesis is furthest behind, and its work is worth the most.
+    """
+    knowledge = judged(
+        benefit("thesis", size=BenefitSize.LOT),
+        benefit("later", size=BenefitSize.SOME),
+        benefit("sooner", size=BenefitSize.LITTLE, basis=EvidenceBasis.OPINION),
+    )
+    plan = plan_day(
+        *open_tasks(
+            item("thesis", area="thesis", size="S"),
+            item("later", area="teaching", size="S"),
+            item("sooner", area="teaching", size="S"),
+        ),
+        knowledge=due(knowledge, later=5, sooner=0),
+    )
+
+    assert [(entry.task.title, entry.listed_because) for entry in plan.entries] == [
+        ("sooner", ListingReason.NEAR_DEADLINE),
+        ("later", ListingReason.NEAR_DEADLINE),
+        ("thesis", ListingReason.AREA_BEHIND_LEAST_SHARE),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("days_left", "first"), [(-1, "write"), (14, "teach"), (15, "write")]
+)
+def test_only_a_near_deadline_comes_before_the_shares(days_left: int, first: str):
+    """
+    Two weeks ahead at most; a passed one is reported instead.
+    """
+    plan = plan_day(
+        *open_tasks(
+            item("write", area="thesis", size="S"),
+            item("teach", area="teaching", size="S"),
+        ),
+        knowledge=due(judged(benefit("write"), benefit("teach")), teach=days_left),
+    )
+
+    assert plan.entries[0].task.title == first
+
+
+def test_a_deadline_does_not_lift_a_cap_and_says_so():
+    """
+    Tooling has one point left this week.
+    """
+    knowledge = logged(
+        due(judged(benefit("build"), benefit("teach")), build=2),
+        WorkDone(focus_area_name="tooling", day=MONDAY, points=8),
+    )
+    plan = plan_day(
+        *open_tasks(
+            item("build", area="tooling", size="M"),
+            item("teach", area="teaching", size="S"),
+        ),
+        knowledge=knowledge,
+        day=TUESDAY,
+    )
+
+    assert listed(plan) == ["teach"]
+    assert findings_of(plan, DatedWorkNotListed) == (
+        DatedWorkNotListed(
+            title="build",
+            deadline=MONDAY + timedelta(days=2),
+            day=TUESDAY,
+            reason=HiddenReason.AREA_AT_MOST_SHARE,
+        ),
+    )
+
+
+def test_dated_work_the_day_has_no_points_for_says_so():
+    """
+    Two large ones do not fit six points.
+    """
+    names = ("today", "tomorrow")
+    plan = plan_day(
+        *open_tasks(*(item(name, area="teaching", size="L") for name in names)),
+        knowledge=due(judged(*map(benefit, names)), today=0, tomorrow=1),
+    )
+
+    assert listed(plan) == ["today"]
+    assert [
+        (finding.title, finding.reason)
+        for finding in findings_of(plan, DatedWorkNotListed)
+    ] == [("tomorrow", HiddenReason.RANKED_LOWER)]
+
+
+def test_dated_work_of_unknown_benefit_is_asked_about_first():
+    """
+    The nearest one, before one already started; the next is named with its date.
+    """
+    plan = plan_day(
+        *open_tasks(
+            item(
+                "started",
+                area="teaching",
+                status=ItemStatus.IN_PROGRESS.value,
+                pull_request_number=PULL_REQUEST_NUMBER,
+            ),
+            item("later", area="teaching"),
+            item("sooner", area="teaching"),
+        ),
+        knowledge=due(judged(), later=3, sooner=1),
+    )
+
+    assert listed(plan) == ["sooner"]
+    assert [
+        (finding.title, finding.reason)
+        for finding in findings_of(plan, DatedWorkNotListed)
+    ] == [("later", HiddenReason.BENEFIT_UNKNOWN)]
 
 
 # %% what is asked
@@ -323,7 +565,86 @@ def test_the_question_fits_what_is_known_of_the_work(
     assert entry.question is question
 
 
+def test_an_area_whose_share_is_out_of_reach_is_asked_about_and_named():
+    """
+    The thesis has two items nobody judged and one that helps nobody, and tooling
+    something useful.
+    """
+    plan = plan_day(
+        *open_tasks(
+            item(
+                "started",
+                area="tooling",
+                status=ItemStatus.IN_PROGRESS.value,
+                pull_request_number=PULL_REQUEST_NUMBER,
+            ),
+            item("build", area="tooling"),
+            item("useless", area="thesis"),
+            item("unjudged", area="thesis"),
+            item("unjudged-too", area="thesis"),
+        ),
+        knowledge=judged(benefit("build"), benefit("useless", size=BenefitSize.NONE)),
+    )
+
+    assert listed(plan) == ["build", "unjudged"]
+    assert findings_of(plan, LeastShareOutOfReach) == (
+        LeastShareOutOfReach(
+            focus_area_name="thesis", missing_points=15, unjudged_task_count=2
+        ),
+    )
+
+
+def test_nothing_is_asked_about_an_area_that_is_full():
+    """
+    Tooling took its nine points, so its started item gives way to teaching's.
+    """
+    knowledge = logged(
+        judged(), WorkDone(focus_area_name="tooling", day=MONDAY, points=9)
+    )
+    plan = plan_day(
+        *open_tasks(
+            item(
+                "started",
+                area="tooling",
+                status=ItemStatus.IN_PROGRESS.value,
+                pull_request_number=PULL_REQUEST_NUMBER,
+            ),
+            item("teach", area="teaching"),
+        ),
+        knowledge=knowledge,
+    )
+
+    assert listed(plan) == ["teach"]
+
+
 # %% what is never listed
+
+
+def test_work_that_helps_nobody_is_hidden_even_when_started():
+    """
+    One judgement of some help is enough to be listed.
+    """
+    knowledge = judged(
+        benefit("useless", beneficiary=Beneficiary.PHD, size=BenefitSize.NONE),
+        benefit("useless", beneficiary=Beneficiary.TOOLS, size=BenefitSize.NONE),
+        benefit("useful", beneficiary=Beneficiary.PHD, size=BenefitSize.NONE),
+        benefit("useful", beneficiary=Beneficiary.TOOLS, size=BenefitSize.LITTLE),
+    )
+    plan = plan_day(
+        *open_tasks(
+            item(
+                "useless",
+                area="teaching",
+                status=ItemStatus.IN_PROGRESS.value,
+                pull_request_number=PULL_REQUEST_NUMBER,
+            ),
+            item("useful", area="teaching"),
+        ),
+        knowledge=knowledge,
+    )
+
+    assert listed(plan) == ["useful"]
+    assert plan.hidden_counts == {HiddenReason.HELPS_NOBODY: 1}
 
 
 @pytest.mark.parametrize("reason", SetAsideReason)
@@ -354,7 +675,7 @@ def test_an_issue_a_plan_is_tracked_in_is_no_work():
     assert (plan.entries, plan.hidden_counts) == ((), {HiddenReason.TRACKS_PLAN: 1})
 
 
-def test_the_total_counts_everything_listed_hidden_and_waiting():
+def test_the_count_holds_everything_listed_hidden_and_waiting():
     """
     One entry, one question, one waiting.
     """
@@ -371,7 +692,7 @@ def test_the_total_counts_everything_listed_hidden_and_waiting():
     )
 
     assert plan.hidden_counts == {WaitingReason.REVIEW: 1}
-    assert plan.total == 3
+    assert plan.ready_or_waiting_count == 3
 
 
 # %% findings
@@ -389,10 +710,23 @@ def test_passed_deadlines_lead_the_findings_the_longest_passed_first():
         )
     plan = plan_day(*open_tasks(*(item(name) for name in names)), knowledge=knowledge)
 
-    assert plan.findings == (
+    assert plan.findings[:2] == (
         DeadlinePassed(title="late", deadline=MONDAY - timedelta(days=3), day=MONDAY),
         DeadlinePassed(title="later", deadline=MONDAY - timedelta(days=1), day=MONDAY),
-        WorkWithoutFocusArea(task_count=3),
+    )
+    assert findings_of(plan, DeadlinePassed) == plan.findings[:2]
+
+
+def test_work_without_an_area_is_counted():
+    """
+    One item names an area and two do not.
+    """
+    plan = plan_day(
+        *open_tasks(item("a", area="thesis"), item("b"), item("c")), knowledge=judged()
+    )
+
+    assert findings_of(plan, WorkWithoutFocusArea) == (
+        WorkWithoutFocusArea(task_count=2),
     )
 
 
@@ -402,14 +736,18 @@ def test_a_day_with_work_only_in_capped_areas_says_so_and_keeps_the_cap():
     """
     knowledge = logged(
         judged(benefit("build", size=BenefitSize.LOT)),
-        WorkDone(focus_area_name="tooling", day=MONDAY, points=9),
+        WorkDone(focus_area_name="tooling", day=TUESDAY - timedelta(days=1), points=9),
     )
     plan = plan_day(
-        *open_tasks(item("build", area="tooling", size="S")), knowledge=knowledge
+        *open_tasks(item("build", area="tooling", size="S")),
+        knowledge=knowledge,
+        day=TUESDAY,
     )
 
     assert plan.entries == ()
-    assert plan.findings == (OnlyCappedAreasReady(focus_area_names=("tooling",)),)
+    assert findings_of(plan, OnlyCappedAreasReady, TaskExceedsMostShare) == (
+        OnlyCappedAreasReady(focus_area_names=("tooling",)),
+    )
     assert plan.hidden_counts == {HiddenReason.AREA_AT_MOST_SHARE: 1}
 
 
@@ -429,7 +767,7 @@ def test_a_task_larger_than_its_areas_most_share_is_named():
         orders=(BENEFIT_ORDER,),
     ).plan(tasks=open_tasks(item("rebuild", area="tooling", size="L")))
 
-    assert plan.findings == (
+    assert findings_of(plan, OnlyCappedAreasReady, TaskExceedsMostShare) == (
         OnlyCappedAreasReady(focus_area_names=("tooling",)),
         TaskExceedsMostShare(title="rebuild", points=4, most_points=3),
     )
@@ -445,7 +783,9 @@ def test_a_judgement_naming_an_undescribed_problem_is_a_finding():
     )
 
     assert listed(plan) == ["fix"]
-    assert plan.findings == (ProblemsNotDescribed(problem_ids=("unheard-of",)),)
+    assert findings_of(plan, ProblemsNotDescribed) == (
+        ProblemsNotDescribed(problem_ids=("unheard-of",)),
+    )
 
 
 def test_a_finished_week_below_its_plan_is_a_finding():
@@ -457,11 +797,139 @@ def test_a_finished_week_below_its_plan_is_a_finding():
         WorkDone(focus_area_name="thesis", day=MONDAY - timedelta(days=4), points=4),
     )
 
-    assert plan_day(knowledge=knowledge).findings == (
+    assert findings_of(plan_day(knowledge=knowledge), WeekBelowPlan) == (
         WeekBelowPlan(
             monday=MONDAY - timedelta(weeks=1),
             points_by_area={"thesis": 4},
             planned_points=30,
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("work_done", "is_named"),
+    [
+        ((), True),
+        ((WorkDone(focus_area_name="thesis", day=TUESDAY, points=1),), True),
+        ((WorkDone(focus_area_name="thesis", day=MONDAY, points=1),), False),
+    ],
+    ids=("nothing", "only work of a later day", "work of the day"),
+)
+def test_an_empty_work_log_is_a_finding(
+    work_done: tuple[WorkDone, ...], is_named: bool
+):
+    """
+    Without one every day looks like the week's first.
+    """
+    plan = plan_day(knowledge=logged(judged(), *work_done))
+
+    assert findings_of(plan, NoWorkLogged) == (
+        (NoWorkLogged(file_name=WorkLog.file_name),) if is_named else ()
+    )
+
+
+@pytest.mark.parametrize(("days_old", "is_named"), [(0, False), (3, False), (4, True)])
+def test_a_ranking_older_than_a_weekend_is_a_finding(days_old: int, is_named: bool):
+    """
+    Work ends and becomes ready meanwhile.
+    """
+    built_on = MONDAY - timedelta(days=days_old)
+    plan = plan_day(knowledge=judged(), built_on=built_on)
+
+    assert findings_of(plan, RankingOutdated) == (
+        (RankingOutdated(built_on=built_on, day=MONDAY),) if is_named else ()
+    )
+
+
+# %% inputs about nothing on hand
+
+
+def test_a_dated_correction_of_work_that_is_not_ready_is_named_with_its_date():
+    """
+    The nearest first, a passed one included; one set aside is dated in vain.
+    """
+    knowledge = due(judged(), final=2, ready=2, overdue=-1)
+    knowledge = corrected(
+        "given-up",
+        knowledge=knowledge,
+        deadline=MONDAY,
+        set_aside=SettingAside(reason=SetAsideReason.DEFERRED, explanation="Later."),
+    )
+    plan = plan_day(*open_tasks(item("ready")), knowledge=knowledge)
+
+    assert findings_of(plan, DatedWorkNotReady, ReferencesNotReady) == (
+        *(
+            DatedWorkNotReady(
+                work_name=item_reference(identifier).text,
+                deadline=MONDAY + timedelta(days=days_left),
+                day=MONDAY,
+            )
+            for identifier, days_left in (("overdue", -1), ("final", 2))
+        ),
+        ReferencesNotReady(
+            file_name=Corrections.file_name, names=(item_reference("given-up").text,)
+        ),
+    )
+
+
+def test_names_of_nothing_ready_are_a_finding_for_each_file():
+    """
+    A misspelt item judged twice, a corrected one and a plan; an ended preference has no
+    effect to lose, and letter case is no difference.
+    """
+    [ready_plan, *other_plans] = (
+        PlanReference(plan_id=plan_id, notes_repository=REPOSITORY)
+        for plan_id in (PLAN_UNDER_TEST_ID.upper(), "no-such-plan", "ended")
+    )
+    knowledge = replace(
+        corrected(
+            "elsewhere",
+            knowledge=judged(
+                benefit("Ready"),
+                benefit("typo", beneficiary=Beneficiary.PHD),
+                benefit("typo", beneficiary=Beneficiary.TOOLS),
+            ),
+            focus_area_name="thesis",
+        ),
+        preferences=Preferences(
+            preferences=tuple(
+                Preference(
+                    text="For now",
+                    direction=PreferenceDirection.MORE,
+                    last_day=MONDAY - timedelta(days=days_ended),
+                    plans=(plan,),
+                )
+                for plan, days_ended in zip(
+                    (ready_plan, *other_plans), (0, 0, 1), strict=True
+                )
+            )
+        ),
+    )
+    plan = plan_day(*open_tasks(item("ready")), knowledge=knowledge)
+
+    assert findings_of(plan, ReferencesNotReady) == (
+        ReferencesNotReady(
+            file_name=BenefitJudgements.file_name, names=(item_reference("typo").text,)
+        ),
+        ReferencesNotReady(
+            file_name=Corrections.file_name, names=(item_reference("elsewhere").text,)
+        ),
+        ReferencesNotReady(
+            file_name=Preferences.file_name, names=(other_plans[0].text,)
+        ),
+    )
+
+
+def test_files_nothing_reads_are_a_finding():
+    """
+    Beside the names that are read.
+    """
+    knowledge = replace(judged(), unknown_file_names=("benefit.json",))
+
+    assert findings_of(plan_day(knowledge=knowledge), UnknownPrivateFiles) == (
+        UnknownPrivateFiles(
+            file_names=("benefit.json",),
+            known_file_names=tuple(file.name for file in PrivateInputFile),
         ),
     )
 

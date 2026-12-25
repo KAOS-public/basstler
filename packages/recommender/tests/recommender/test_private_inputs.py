@@ -5,6 +5,7 @@ refusing a file that is broken.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -25,6 +26,8 @@ from basstler.recommender.private_inputs import (
     BenefitJudgements,
     Corrections,
     DescribedIssues,
+    EvidenceBasis,
+    JudgedText,
     Preferences,
     PrivateInputs,
     Problems,
@@ -157,7 +160,61 @@ def test_an_input_breaking_a_rule_is_refused_for_that_rule(
     ]
 
 
+def test_a_number_is_no_day():
+    """
+    Though it could be read as seconds since 1970.
+    """
+    correction = {"work": "owner/repo#4", "deadline": 86400}
+
+    with pytest.raises(pydantic.ValidationError) as refused:
+        Corrections.from_json(data={"corrections": [correction]})
+
+    assert [error["loc"] for error in refused.value.errors()] == [
+        ("corrections", 0, "deadline")
+    ]
+
+
+def test_a_file_of_no_known_name_is_kept_to_be_named(tmp_path: Path):
+    """
+    A misnamed file would otherwise read as knowing nothing; a hidden file and a folder
+    are the owner's own.
+    """
+    (tmp_path / "benefit.json").touch()
+    (tmp_path / BenefitJudgements.file_name).write_bytes(b"{}")
+    (tmp_path / ".hidden").touch()
+    (tmp_path / "notes").mkdir()
+
+    knowledge = OwnerKnowledge.read_from(folder=tmp_path)
+
+    assert knowledge.unknown_file_names == ("benefit.json",)
+
+
 # %% what an input says
+
+
+@pytest.mark.parametrize(
+    ("basis", "judged_from", "may_know_outcome"),
+    [
+        (EvidenceBasis.MEASURED, None, True),
+        (EvidenceBasis.REPEATED, None, False),
+        (EvidenceBasis.MEASURED, JudgedText.BEFORE_START, False),
+        (EvidenceBasis.OPINION, JudgedText.AFTER_START, True),
+    ],
+)
+def test_a_judgement_may_know_how_the_work_went_unless_it_says_otherwise(
+    basis: EvidenceBasis, judged_from: JudgedText | None, may_know_outcome: bool
+):
+    """
+    What a judgement is said to be made from decides, else whether it was measured.
+    """
+    judgement, *_ = BenefitJudgements.read_from(
+        folder=DailyListDataset.PRIVATE_FOLDER.value
+    ).judgements
+
+    assert (
+        replace(judgement, basis=basis, judged_from=judged_from).may_know_outcome
+        is may_know_outcome
+    )
 
 
 @pytest.mark.parametrize(

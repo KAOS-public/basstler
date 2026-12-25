@@ -7,9 +7,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from enum import StrEnum
 from typing import Annotated
 
@@ -26,7 +26,13 @@ from basstler.recommender.private_inputs import (
     PreferenceDirection,
     PrivateInputs,
 )
-from basstler.recommender.work_order import OrderStrategy, WorkOrder
+from basstler.recommender.wording import CountedNoun, DueDay
+from basstler.recommender.work_order import (
+    OrderPosition,
+    OrderStrategy,
+    PlacingReason,
+    WorkOrder,
+)
 
 # %% features
 
@@ -45,7 +51,8 @@ class WorkFeature(StrEnum):
 
     EFFORT = "effort"
     """
-    What it takes, 1 for the largest size bucket; unknown effort moves nothing.
+    What it takes, 1 for the largest size bucket; work nothing sizes counts as
+    :attr:`~basstler.recommender.assessed_task.AssessedTask.assumed_size_bucket`.
     """
 
     NEAR_DEADLINE = "near_deadline"
@@ -136,8 +143,9 @@ class BenefitWeights(
     """
     What each feature counts in the benefit order.
 
-    By default every feature counts the same, for or against the work as the owner agreed,
-    except the blocked days, which count nothing.
+    By default whom the work helps, a near deadline and the owner's preferences decide;
+    effort and being started only part otherwise near equal work, and blocked days count
+    nothing.
     """
 
     feature_weights: Annotated[
@@ -147,10 +155,10 @@ class BenefitWeights(
                 defaults={
                     **dict.fromkeys(Beneficiary, 1.0),
                     WorkFeature.BLOCKED_DAYS: 0.0,
-                    WorkFeature.EFFORT: -1.0,
+                    WorkFeature.EFFORT: -0.02,
                     WorkFeature.NEAR_DEADLINE: 1.0,
                     WorkFeature.PREFERENCE: 1.0,
-                    WorkFeature.STARTED: 1.0,
+                    WorkFeature.STARTED: 0.02,
                 }
             )
         ),
@@ -184,9 +192,9 @@ class BenefitWeights(
             FilledFrom(
                 defaults={
                     EvidenceBasis.MEASURED: 1.0,
-                    EvidenceBasis.REPEATED: 0.8,
-                    EvidenceBasis.ONCE: 0.5,
-                    EvidenceBasis.OPINION: 0.2,
+                    EvidenceBasis.REPEATED: 0.9,
+                    EvidenceBasis.ONCE: 0.8,
+                    EvidenceBasis.OPINION: 0.7,
                 }
             )
         ),
@@ -203,7 +211,7 @@ class BenefitWeights(
 
     near_deadline_days: pydantic.PositiveInt = 14
     """
-    How many days ahead a deadline starts to count.
+    How many days ahead a deadline is near.
     """
 
 
@@ -234,8 +242,30 @@ class WeightedSumOrder(WorkOrder, ABC):
         What each feature counts.
         """
 
-    def position_of(self, *, task: AssessedTask) -> tuple[float, int]:
+    @classproperty
+    def criteria(cls) -> tuple[PlacingReason, ...]:
+        return PlacingReason.HIGHER_SUM, PlacingReason.MORE_WAITING
+
+    def position_of(self, *, task: AssessedTask) -> OrderPosition:
         return -self.score_of(task=task), -task.leverage
+
+    def is_due_soon(self, *, task: AssessedTask) -> bool:
+        """
+        :param task: A task.
+        :return: Whether its deadline is near and has not passed.
+        """
+        deadline = task.correction.deadline
+        last_near_day = self.day + timedelta(days=self.weights.near_deadline_days)
+        return deadline is not None and self.day <= deadline <= last_near_day
+
+    def nearest_due(self, *, tasks: Iterable[AssessedTask]) -> list[AssessedTask]:
+        """
+        :param tasks: Some tasks.
+        :return: Those of them due soon that share the nearest deadline.
+        """
+        due_soon = [task for task in tasks if self.is_due_soon(task=task)]
+        nearest = min((task.correction.deadline for task in due_soon), default=None)
+        return [task for task in due_soon if task.correction.deadline == nearest]
 
     def score_of(self, *, task: AssessedTask) -> float:
         """
@@ -251,7 +281,8 @@ class WeightedSumOrder(WorkOrder, ABC):
     def explain(self, *, task: AssessedTask) -> tuple[FeatureContribution, ...]:
         """
         :param task: A task.
-        :return: The features that move it, the one moving it furthest first.
+        :return: The features that move it, the one moving it furthest first, then the
+            judgements that it does not help someone.
         """
         contributions = (
             *self._benefit_contributions(task=task),
@@ -263,7 +294,11 @@ class WeightedSumOrder(WorkOrder, ABC):
         )
         return tuple(
             sorted(
-                (moving for moving in contributions if moving.amount != 0),
+                (
+                    contribution
+                    for contribution in contributions
+                    if contribution.amount != 0 or contribution.basis is not None
+                ),
                 key=lambda contribution: abs(contribution.amount),
                 reverse=True,
             )
@@ -302,6 +337,7 @@ class WeightedSumOrder(WorkOrder, ABC):
         if not blocked_days:
             return ()
         latest_day, latest_occurrence = next(iter(blocked_days.items()))
+        blocked_time = CountedNoun(count=len(blocked_days), singular="day").text
         return (
             FeatureContribution(
                 feature=WorkFeature.BLOCKED_DAYS,
@@ -310,8 +346,7 @@ class WeightedSumOrder(WorkOrder, ABC):
                 ),
                 weight=self.weights.feature_weights[WorkFeature.BLOCKED_DAYS],
                 explanation=(
-                    f"What it solves blocked you on {len(blocked_days)} days, last on "
-                    f"{latest_day}."
+                    f"What it solves blocked you on {blocked_time}, last on {latest_day}."
                 ),
                 evidence_url=latest_occurrence.evidence_url,
             ),
@@ -322,19 +357,25 @@ class WeightedSumOrder(WorkOrder, ABC):
     ) -> tuple[FeatureContribution, ...]:
         """
         :param task: A task.
-        :return: What its effort takes away, none when it is unknown.
+        :return: What its effort takes away.
         """
-        if task.effort is None:
-            return ()
+        largest_points = task.size_buckets[-1].points
+        explanation = (
+            f"It counts {task.ledger_points} of the {largest_points} points of the "
+            "largest work."
+        )
+        if not task.is_effort_known:
+            explanation = (
+                "Nobody said how large it is, so it counts "
+                f"{task.ledger_points} of the {largest_points} points of the largest "
+                "work, as the middle of the sized work does."
+            )
         return (
             FeatureContribution(
                 feature=WorkFeature.EFFORT,
                 value=task.effort,
                 weight=self.weights.feature_weights[WorkFeature.EFFORT],
-                explanation=(
-                    f"It counts {task.points} of the {task.size_buckets[-1].points} "
-                    "points of the largest work."
-                ),
+                explanation=explanation,
             ),
         )
 
@@ -345,19 +386,16 @@ class WeightedSumOrder(WorkOrder, ABC):
         :param task: A task.
         :return: What a near deadline adds, none when it is far, passed or not set.
         """
+        if not self.is_due_soon(task=task):
+            return ()
         deadline = task.correction.deadline
-        if deadline is None:
-            return ()
         days_left = (deadline - self.day).days
-        near_days = self.weights.near_deadline_days
-        if not 0 <= days_left < near_days:
-            return ()
         return (
             FeatureContribution(
                 feature=WorkFeature.NEAR_DEADLINE,
-                value=1 - days_left / near_days,
+                value=1 - days_left / self.weights.near_deadline_days,
                 weight=self.weights.feature_weights[WorkFeature.NEAR_DEADLINE],
-                explanation=f"It is due on {deadline}, in {days_left} days.",
+                explanation=f"It {DueDay(deadline=deadline, day=self.day).text}.",
             ),
         )
 
@@ -419,7 +457,7 @@ class BenefitOrder(WeightedSumOrder):
 
     weights: BenefitWeights = BenefitWeights()
     """
-    What each feature counts, equal weights until the owner's file adjusts them.
+    What each feature counts, the default weights until the owner's file adjusts them.
     """
 
     @classproperty
@@ -430,13 +468,34 @@ class BenefitOrder(WeightedSumOrder):
 @dataclass(frozen=True, kw_only=True)
 class EqualWeightsOrder(WeightedSumOrder):
     """
-    The weighted sum by the default weights whatever the owner's file says: the order
-    any adjusted weights have to beat.
+    The weighted sum in which every feature counts the same, for or against the work,
+    and blocked days nothing: the baseline any other weights have to beat, whatever the
+    owner's file or the defaults say.
     """
 
     @property
     def weights(self) -> BenefitWeights:
-        return BenefitWeights()
+        return BenefitWeights(
+            feature_weights={
+                **dict.fromkeys((*Beneficiary, *WorkFeature), 1.0),
+                WorkFeature.EFFORT: -1.0,
+                WorkFeature.BLOCKED_DAYS: 0.0,
+            },
+            benefit_values={
+                BenefitSize.LOT: 1.0,
+                BenefitSize.SOME: 0.5,
+                BenefitSize.LITTLE: 0.2,
+                BenefitSize.NONE: 0.0,
+            },
+            basis_trust={
+                EvidenceBasis.MEASURED: 1.0,
+                EvidenceBasis.REPEATED: 0.8,
+                EvidenceBasis.ONCE: 0.5,
+                EvidenceBasis.OPINION: 0.2,
+            },
+            most_counted_blocked_days=5,
+            near_deadline_days=14,
+        )
 
     @classproperty
     def strategy(cls) -> OrderStrategy:

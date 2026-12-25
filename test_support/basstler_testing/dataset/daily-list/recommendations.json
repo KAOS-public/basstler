@@ -124,9 +124,9 @@
       "rank": 7,
       "task_source_name": "pull-request-stage",
       "kind": "feature",
-      "actionable_because": "pull request #41 needs you to review it yourself and mark it ready",
+      "actionable_because": "pull request #41 needs you to answer its review",
       "starts_new_work": false,
-      "was_reviewed": false,
+      "was_reviewed": true,
       "leverage": 0,
       "size_bucket": {
         "name": "S",

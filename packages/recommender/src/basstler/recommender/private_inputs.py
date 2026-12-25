@@ -10,7 +10,7 @@ from datetime import date
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
-from typing import Annotated, Self
+from typing import Annotated, Any, Self
 
 import pydantic
 from pydantic import AfterValidator, ConfigDict, Field, TypeAdapter
@@ -20,8 +20,9 @@ from basstler.github.issue import Issue
 from basstler.github.label import RepositoryLabel
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.github.web_url import AbsentAsEmpty
+from basstler.github.wire_form import WireForm
 from basstler.plan.dependencies import ItemReference, PlanReference
-from basstler.github.repository import IssueReference
+from basstler.github.repository import HasRepository, IssueReference
 from basstler.plan.tracking_issue import NewPlanTrackingIssue, PlanTrackingPost
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import PreferenceMatchesNothing
@@ -69,6 +70,21 @@ class PrivateInputs(PolicySection, ABC):
         return TypeAdapter(cls).validate_json(TextFile(path=file).read())
 
 
+class CalendarDayText(WireForm[date]):
+    """
+    A day written as ``2030-01-21``, so that no number is read as one.
+    """
+
+    def read(self, *, value: Any, read: HasRepository | None) -> date:
+        """
+        :raises ValueError: If the text names no day.
+        """
+        return date.fromisoformat(str(value))
+
+    def write(self, *, owned: date) -> str:
+        return owned.isoformat()
+
+
 class HasWorkReference(PolicySection):
     """
     An input about one piece of work.
@@ -80,11 +96,18 @@ class HasWorkReference(PolicySection):
     """
 
     @property
+    def written_name(self) -> str:
+        """
+        The work as a file names it.
+        """
+        return WorkReferenceText().write(owned=self.work)
+
+    @property
     def work_name(self) -> str:
         """
-        The work as a file names it, the same for every spelling of its repository.
+        :attr:`written_name`, the same whichever letter case it is written in.
         """
-        return WorkReferenceText().write(owned=self.work).casefold()
+        return WorkReferenceText().caseless_name_of(reference=self.work)
 
 
 # %% problems
@@ -98,17 +121,6 @@ class NeedStrength(StrEnum):
     BLOCKED = "blocked"
     WOULD_HAVE_HELPED = "would_have_helped"
     WAS_THERE = "was_there"
-    NOT_STATED = "not_stated"
-
-
-class OccurrenceCost(StrEnum):
-    """
-    How much time a problem took when it occurred.
-    """
-
-    MINUTES = "minutes"
-    HOURS = "hours"
-    DAY_OR_MORE = "day_or_more"
     NOT_STATED = "not_stated"
 
 
@@ -133,7 +145,7 @@ class ProblemOccurrence(PolicySection):
     One time a problem was met.
     """
 
-    day: date
+    day: Annotated[date, CalendarDayText()]
     """
     When it was met.
     """
@@ -141,11 +153,6 @@ class ProblemOccurrence(PolicySection):
     strength: NeedStrength
     """
     How much it was needed solved.
-    """
-
-    cost: OccurrenceCost
-    """
-    How much time it took.
     """
 
     origin: OccurrenceOrigin
@@ -254,6 +261,22 @@ class EvidenceBasis(StrEnum):
     OPINION = "opinion"
 
 
+class JudgedText(StrEnum):
+    """
+    Which text of the work a benefit judgement was made from.
+    """
+
+    BEFORE_START = "before_start"
+    """
+    Only what was written before the work began.
+    """
+
+    AFTER_START = "after_start"
+    """
+    Something written once it had begun, which may say how it went.
+    """
+
+
 class BenefitJudgement(NamedPolicyEntry, HasWorkReference):
     """
     How much one piece of work helps one beneficiary, and why it may not.
@@ -289,9 +312,23 @@ class BenefitJudgement(NamedPolicyEntry, HasWorkReference):
     The :attr:`Problem.identifier` of each problem it solves for the beneficiary.
     """
 
+    judged_from: JudgedText | None = None
+    """
+    The text it was made from, ``None`` when nothing says.
+    """
+
     @property
     def distinguishing_name(self) -> str:
         return f"{self.work_name} for {self.beneficiary.value}"
+
+    @property
+    def may_know_outcome(self) -> bool:
+        """
+        Whether how the work went may have entered the judgement of finished work.
+        """
+        if self.judged_from is None:
+            return self.basis is EvidenceBasis.MEASURED
+        return self.judged_from is JudgedText.AFTER_START
 
 
 class BenefitJudgements(
@@ -356,7 +393,7 @@ class Correction(NamedPolicyEntry, HasWorkReference):
     Why the work is never listed, ``None`` for work that may be.
     """
 
-    deadline: date | None = None
+    deadline: Annotated[date | None, CalendarDayText()] = None
     """
     The last day the work is of use.
     """
@@ -418,7 +455,7 @@ class Preference(PolicySection):
     Whether matching work moves up or down.
     """
 
-    last_day: date
+    last_day: Annotated[date, CalendarDayText()]
     """
     The last day the preference has an effect.
     """
@@ -443,6 +480,16 @@ class Preference(PolicySection):
             return self
         raise PreferenceMatchesNothing(text=self.text)
 
+    @cached_property
+    def plan_names(self) -> frozenset[str]:
+        """
+        Each of :attr:`plans` as a file names it, whichever letter case it is written
+        in.
+        """
+        return frozenset(
+            PlanReferenceText().caseless_name_of(reference=plan) for plan in self.plans
+        )
+
     def matches(
         self, *, work: ItemReference | IssueReference, focus_area_name: str | None
     ) -> bool:
@@ -453,11 +500,9 @@ class Preference(PolicySection):
         """
         if focus_area_name in self.focus_area_names:
             return True
-        return isinstance(work, ItemReference) and any(
-            (plan.notes_repository, plan.plan_id)
-            == (work.notes_repository, work.plan_id)
-            for plan in self.plans
-        )
+        if not isinstance(work, ItemReference):
+            return False
+        return PlanReferenceText().caseless_name_holding(item=work) in self.plan_names
 
 
 class Preferences(
@@ -490,7 +535,7 @@ class WorkDone(HasFocusAreaName):
     Work the owner finished on one day for one focus area.
     """
 
-    day: date
+    day: Annotated[date, CalendarDayText()]
     """
     When it was done.
     """
@@ -510,6 +555,13 @@ class WorkLog(PrivateInputs, config=ConfigDict(title=PrivateInputFile.WORK_LOG.n
     """
     Each day's work for each area.
     """
+
+    def holds_nothing_until(self, *, day: date) -> bool:
+        """
+        :param day: A day.
+        :return: Whether no work done by its end is known.
+        """
+        return all(work.day > day for work in self.work_done)
 
 
 # %% comparisons

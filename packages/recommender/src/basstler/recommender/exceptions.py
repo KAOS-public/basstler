@@ -7,12 +7,14 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass
 from datetime import date
+from enum import StrEnum
 from pathlib import Path
 
 from krrood.exceptions import DataclassException
 
 from basstler.plan.model import ManifestKey
 from basstler.plan.work_classification import WorkKind
+from basstler.recommender.wording import CountedNoun, DueDay
 
 # %% the violations
 
@@ -414,7 +416,31 @@ class TaskExceedsPointBudgetOfTheDay(DataclassException):
 
 
 @dataclass(kw_only=True)
-class DeadlinePassed(DataclassException):
+class HasDeadline(DataclassException, ABC):
+    """
+    A finding about work with a deadline.
+    """
+
+    deadline: date
+    """
+    The last day the work is of use.
+    """
+
+    day: date
+    """
+    The day it was found on.
+    """
+
+    @property
+    def due_text(self) -> str:
+        """
+        When the work is due, as seen from :attr:`day`.
+        """
+        return DueDay(deadline=self.deadline, day=self.day).text
+
+
+@dataclass(kw_only=True)
+class DeadlinePassed(HasDeadline):
     """
     Raised as a finding when work that may be listed is past its deadline.
     """
@@ -424,24 +450,56 @@ class DeadlinePassed(DataclassException):
     The work's title.
     """
 
-    deadline: date
-    """
-    The last day the work was of use.
-    """
-
-    day: date
-    """
-    The day it was found on.
-    """
-
     def error_message(self) -> str:
-        return (
-            f"{self.title!r} was due on {self.deadline}, "
-            f"{(self.day - self.deadline).days} days ago"
-        )
+        return f"{self.title!r} {self.due_text}"
 
     def suggest_correction(self) -> str:
         return "correct its deadline, or set it aside if it is of no use any more"
+
+
+@dataclass(kw_only=True)
+class DatedWorkNotListed(HasDeadline):
+    """
+    Raised as a finding when work whose deadline is near is ready and not on the list.
+    """
+
+    title: str
+    """
+    The work's title.
+    """
+
+    reason: StrEnum
+    """
+    Why it is not on the list.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.title!r} {self.due_text}, and is not listed: {self.reason}"
+
+    def suggest_correction(self) -> str:
+        return "do it before what is listed, move its deadline, or set it aside"
+
+
+@dataclass(kw_only=True)
+class DatedWorkNotReady(HasDeadline):
+    """
+    Raised as a finding when a correction gives a deadline to work that is not among
+    what can be done now.
+    """
+
+    work_name: str
+    """
+    The work as the corrections name it.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.work_name} {self.due_text}, and is not ready"
+
+    def suggest_correction(self) -> str:
+        return (
+            "do first what it waits for; correct its name if it is misspelt, or remove "
+            "the correction if it is done"
+        )
 
 
 @dataclass(kw_only=True)
@@ -513,9 +571,10 @@ class WorkWithoutFocusArea(DataclassException):
     """
 
     def error_message(self) -> str:
+        counted_tasks = CountedNoun(count=self.task_count, singular="task").text
         return (
-            f"{self.task_count} tasks count for no focus area, so no weekly share "
-            "holds them back or brings them forward"
+            f"{counted_tasks} without a focus area: no most share holds such work "
+            "back, whatever it is about, and no least share brings it forward"
         )
 
     def suggest_correction(self) -> str:
@@ -581,6 +640,148 @@ class WeekBelowPlan(DataclassException):
             "plan fewer working days or a smaller budget if weeks keep holding less "
             "than planned"
         )
+
+
+@dataclass(kw_only=True)
+class NoWorkLogged(DataclassException):
+    """
+    Raised as a finding when no work done is known, so no weekly rule holds.
+    """
+
+    file_name: str
+    """
+    The file work done is logged in.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.file_name} holds no work done so far, so every day counts as the "
+            "week's first: no share holds over the week and no area is seen to wait"
+        )
+
+    def suggest_correction(self) -> str:
+        return "log each day's points for each focus area"
+
+
+@dataclass(kw_only=True)
+class LeastShareOutOfReach(DataclassException):
+    """
+    Raised as a finding when an area is behind its least share of the week and nothing
+    judged useful is ready for it.
+    """
+
+    focus_area_name: str
+    """
+    The area.
+    """
+
+    missing_points: float
+    """
+    The points it still misses this week.
+    """
+
+    unjudged_task_count: int
+    """
+    How many tasks are ready for it whose benefit nobody judged.
+    """
+
+    def error_message(self) -> str:
+        unjudged = CountedNoun(
+            count=self.unjudged_task_count, singular="unjudged task"
+        ).text
+        return (
+            f"{self.focus_area_name} misses {self.missing_points:g} points of its least "
+            "share of the week, and nothing judged useful is ready for it; it has "
+            f"{unjudged}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "judge whom its ready work helps, or make useful work of it ready"
+
+
+# %% inputs about nothing on hand
+
+
+@dataclass(kw_only=True)
+class ReferencesNotReady(DataclassException):
+    """
+    Raised as a finding when a private file names work or plans that nothing ready
+    belongs to, so what it says of them counts for nothing.
+    """
+
+    file_name: str
+    """
+    The file.
+    """
+
+    names: tuple[str, ...]
+    """
+    The names, as the file writes them.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.file_name} names what is not in the ranking: "
+            f"{', '.join(self.names)}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "correct a name that is misspelt; the others are done or not ready yet"
+
+
+@dataclass(kw_only=True)
+class UnknownPrivateFiles(DataclassException):
+    """
+    Raised as a finding when the private folder holds files nothing reads, such as one
+    whose name is misspelt.
+    """
+
+    file_names: tuple[str, ...]
+    """
+    The files.
+    """
+
+    known_file_names: tuple[str, ...]
+    """
+    The files that are read.
+    """
+
+    def error_message(self) -> str:
+        return f"nothing reads {', '.join(self.file_names)} in the private folder"
+
+    def suggest_correction(self) -> str:
+        return (
+            f"name an input one of {', '.join(self.known_file_names)}, and keep "
+            "anything else in another folder"
+        )
+
+
+@dataclass(kw_only=True)
+class RankingOutdated(DataclassException):
+    """
+    Raised as a finding when the ranking a list is made from is older than the longest
+    time between two lists.
+    """
+
+    built_on: date
+    """
+    The day the ranking was built.
+    """
+
+    day: date
+    """
+    The day the list is for.
+    """
+
+    def error_message(self) -> str:
+        age = CountedNoun(count=(self.day - self.built_on).days, singular="day").text
+        return (
+            f"the ranking was built on {self.built_on}, {age} before the day listed, "
+            "so work may have ended or become ready since"
+        )
+
+    def suggest_correction(self) -> str:
+        return "use the ranking of the newest site build"
 
 
 # %% the private folder
