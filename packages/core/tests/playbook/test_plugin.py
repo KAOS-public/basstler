@@ -9,9 +9,10 @@ import shutil
 
 import pytest
 from basstler_testing.constants.paths import PlaybookSnippet
+from basstler_testing.self_naming_plugin import SelfNamingPlugin
 
 import basstler.playbook.skills_command
-from basstler.locations import PluginLocation
+from basstler.locations import ClaudeCodeVariable, PluginLocation
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.plugin import (
     HookRegistrations,
@@ -139,6 +140,31 @@ def test_writing_a_generated_file_makes_it_current(plugin_copy):
     registrations.write()
 
     assert registrations.is_current()
+
+
+# %% hook commands
+
+
+@pytest.mark.parametrize(
+    ("hook", "script"),
+    [
+        (SESSION_START_HOOK, PluginLocation.SESSION_START_SCRIPT),
+        (SHELL_TOOL_HOOK, PluginLocation.ENTRY_POINT_SCRIPT),
+    ],
+    ids=["plugin script", "package module"],
+)
+def test_a_hook_runs_from_a_plugin_folder_with_a_space(tmp_path, hook, script):
+    """
+    A hook's script is found in a plugin installed under a folder with a space.
+    """
+    plugin = SelfNamingPlugin.install_in(tmp_path / "First Last" / "plugin")
+
+    assert (
+        plugin.path_started_by(
+            hook.command.command_line, root_variable=ClaudeCodeVariable.PLUGIN_ROOT
+        )
+        == plugin.root / script
+    )
 
 
 # %% skills
