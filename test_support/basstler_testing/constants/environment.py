@@ -200,6 +200,17 @@ class TemporaryDirectoryVariable(EnvironmentVariable):
     """
 
 
+class ColourVariable(EnvironmentVariable):
+    """
+    The variables that make a program colour what it prints.
+    """
+
+    FORCE_COLOUR = "FORCE_COLOR"
+    """
+    Colours it even where no terminal reads it.
+    """
+
+
 class SearchPathVariable(EnvironmentVariable):
     """
     The search-path variables a test sets or reads for a subprocess.

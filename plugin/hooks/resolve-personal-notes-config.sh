@@ -1062,11 +1062,11 @@ personal_notes_remote() {
 ' "${NOTES_REMOTE}"
 }
 
-# text_without_credentials: standard input with no URL's user name and password, but for
+# text_without_credentials: standard input with no URL's user name, password or query, but for
 # the user every SSH address of GitHub's names, alone before the host. Mirrors
 # basstler.credential_redaction.
 text_without_credentials() {
-  sed -E 's#://git@([^@/[:space:]]*)([/[:space:]]|$)#:git@//\1\2#g; s#://[^/[:space:]]+@#://***@#g; s#:git@//#://git@#g'
+  sed -E 's#://git@([^@/[:space:]]*)([/[:space:]]|$)#:git@//\1\2#g; s#://[^/[:space:]]+@#://***@#g; s#:git@//#://git@#g; s#(://[^?[:space:]]*\?)[^[:space:])`]+#\1***#g'
 }
 
 # remote_without_credentials: remote $1 (a name or a URL) as it may be shown.
@@ -1678,14 +1678,21 @@ record_basstler_project() {
   basstler_project_directory > "${BASSTLER_PROJECT_FILE}"
 }
 
-# basstler_install_error: prints, on one line, the error in
-# BASSTLER_INSTALL_OUTPUT and the line after it, which names the cause where uv
-# knows one. The last line where none is marked as an error.
-basstler_install_error() {
+# installer_error: prints, on one line, the error in $1, what git or uv printed: its
+# first two lines, its last four, where the innermost cause is, and a hint naming an
+# option. The last line where none is marked as an error.
+installer_error() {
   local error
-  error="$(printf '%s\n' "${BASSTLER_INSTALL_OUTPUT}" \
-    | grep -m 1 -A 1 -E '^ *(error:|fatal:|×)' | tr -s ' \n' ' ')" || true
-  [ -n "${error}" ] || error="$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)"
+  error="$(printf '%s\n' "$1" | LC_ALL=C awk '
+    /^ *(hint|help):/ { hinting = 1; if (/`--/) remedy = $0 }
+    !NF { hinting = 0; next }
+    /^ *(error:|fatal:|×)/ { found = 1 }
+    found && !hinting { line[++count] = $0 }
+    END {
+      for (i = 1; i <= count; i++) if (i <= 2 || i > count - 4) print line[i]; else if (i == 3) print "..."
+      print remedy
+    }' | tr -s ' \r\n' ' ')"
+  [ -n "${error// }" ] || error="$(printf '%s' "$1" | tail -1)"
   error="${error# }"
   printf '%s' "${error% }"
 }
@@ -1706,10 +1713,10 @@ basstler_package_failure_line() {
     environment-failed)
       printf 'could not create basstler'"'"'s environment at %s: %s\n' \
         "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
-        "$(printf '%s' "${BASSTLER_ENVIRONMENT_OUTPUT}" | tail -1)" ;;
+        "$(installer_error "${BASSTLER_ENVIRONMENT_OUTPUT}")" ;;
     install-failed)
       printf 'could not install %s: %s - run: %s\n' "${BASSTLER_PACKAGE_REQUIREMENTS}" \
-        "$(basstler_install_error)" \
+        "$(installer_error "${BASSTLER_INSTALL_OUTPUT}")" \
         "${BASSTLER_INSTALL_COMMAND[*]}" ;;
     release-not-named)
       printf 'the plugin at %s names no release in its plugin.json, so there is no basstler package of its release to run - reinstall the plugin from the marketplace\n' \
@@ -1870,7 +1877,7 @@ available_uv() {
 # requirement, which is not the package's.
 create_basstler_environment_with() {
   local uv="$1"
-  BASSTLER_ENVIRONMENT_OUTPUT="$("${uv}" venv --no-project \
+  BASSTLER_ENVIRONMENT_OUTPUT="$(NO_COLOR=1 "${uv}" venv --no-project \
     --python "${BASSTLER_PYTHON_REQUIREMENT}" \
     "${BASSTLER_ENVIRONMENT_DIRECTORY}" 2>&1)"
 }
@@ -1913,7 +1920,7 @@ install_basstler_from_pypi() {
   local release uv
   release="$(plugin_release)" || return 1
   uv="$(available_uv)" || return 1
-  BASSTLER_INSTALL_OUTPUT="$("${uv}" pip install --python \
+  BASSTLER_INSTALL_OUTPUT="$(NO_COLOR=1 "${uv}" pip install --python \
     "${BASSTLER_ENVIRONMENT_INTERPRETER}" "basstler==${release#v}" 2>&1)" || return
   "${BASSTLER_ENVIRONMENT_INTERPRETER}" -m basstler --help > /dev/null 2>&1
 }
@@ -1934,7 +1941,7 @@ install_basstler_into_environment() {
   fi
   if ! install_basstler_from_pypi; then
     clone_basstler_release || return
-    BASSTLER_INSTALL_OUTPUT="$("${BASSTLER_INSTALL_COMMAND[@]}" 2>&1)" || return
+    BASSTLER_INSTALL_OUTPUT="$(NO_COLOR=1 "${BASSTLER_INSTALL_COMMAND[@]}" 2>&1)" || return
   fi
   printf '%s\n' "${source}" > "${BASSTLER_INSTALLED_SOURCE_FILE}"
   plugin_content_digest > "${BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE}"
