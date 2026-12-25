@@ -322,7 +322,10 @@ class ServeSettings:
         if not listing.succeeded:
             logger.warning(
                 "The personal notes could not be read, so the site is built without "
-                f"the repositories their hub file lists: {listing.error_output}"
+                "the repositories their hub file lists and without the ranking of what "
+                "to work on next. Start this command again once the notes can be read, "
+                f"or name the registry with {ServeOption.REGISTRY}. Git's answer: "
+                f"{listing.error_output}"
             )
             return self
         return self.add_checkout_registry()

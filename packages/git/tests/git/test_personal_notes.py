@@ -13,7 +13,11 @@ import pytest
 
 from basstler.git.commands import GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
-from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
+from basstler.git.personal_notes import (
+    NotesBranchFetch,
+    PersonalNotesBranch,
+    PersonalNotesLocation,
+)
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.locations import ProjectLocation
@@ -133,6 +137,51 @@ def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
     )
 
     assert notes_branch(notes_repository).fetch() == "fork"
+
+
+def test_an_unreadable_configured_remote_is_told_though_the_upstream_serves(
+    notes_repository,
+):
+    """
+    Whoever needs what only the configured remote holds learns that it was not read.
+    """
+    notes_repository.track_notes_on_fork()
+    unreachable = notes_repository.project_root.parent / "gone.git"
+    notes_repository.resolve_notes_remote_to(remote=unreachable)
+
+    fetch = notes_branch(notes_repository).fetch_from_candidates()
+
+    assert fetch.remote == "fork"
+    assert str(unreachable) in fetch.failure.arguments
+
+
+def test_a_configured_remote_without_the_branch_is_no_failure(notes_repository):
+    """
+    It answered, so nothing is left unknown.
+    """
+    notes_repository.track_notes_on_fork()
+    notes_repository.resolve_notes_remote_to(
+        remote=initialize_bare_repository(
+            notes_repository.project_root.parent / "empty.git"
+        )
+    )
+
+    fetch = notes_branch(notes_repository).fetch_from_candidates()
+
+    assert fetch == NotesBranchFetch(remote="fork")
+
+
+def test_the_upstream_stands_in_for_an_unreadable_configured_remote(notes_repository):
+    """
+    :meth:`PersonalNotesBranch.fetch_unless_absent` raises only where no remote served
+    the branch.
+    """
+    notes_repository.track_notes_on_fork()
+    notes_repository.resolve_notes_remote_to(
+        remote=notes_repository.project_root.parent / "gone.git"
+    )
+
+    assert notes_branch(notes_repository).fetch_unless_absent() == "fork"
 
 
 @pytest.mark.parametrize("configured_has_the_branch", [True, False])

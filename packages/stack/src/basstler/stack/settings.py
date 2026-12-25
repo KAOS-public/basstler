@@ -18,7 +18,7 @@ from basstler.github.stack_configuration import (
     StackSetting,
 )
 from basstler.git.commands import GitCommandRunner
-from basstler.locations import PackageLocation, ProjectLocation
+from basstler.locations import PackageLocation, PluginLocation, ProjectLocation
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.stack.checkout import CurrentCheckout
@@ -98,7 +98,10 @@ class LayeredStackSettings:
             if fetch.failure is not None:
                 logger.warning(
                     "The personal notes could not be read, so the stack settings kept "
-                    f"there are not applied: {fetch.failure.error_output}"
+                    "there are not applied. Run "
+                    f"{PluginLocation.SESSION_START_SCRIPT.path_under_exported_root}, which "
+                    "reads the notes or says how to reach them, then run this command "
+                    f"again. Git's answer: {fetch.failure.error_output}"
                 )
             if fetch.remote is None:
                 return {}

@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from basstler.github.repository import Repository
-from basstler.locations import PackageLocation, ProjectLocation
+from basstler.locations import PackageLocation, PluginLocation, ProjectLocation
 from basstler.github.stack_configuration import StackSetting
 from basstler.stack.checkout import GitArgument
 from basstler.stack.exceptions import (
@@ -23,6 +23,7 @@ from basstler.stack.exceptions import (
 )
 from basstler.stack.settings import (
     Configuration,
+    LayeredStackSettings,
     PrintedConfiguration,
     Remote,
     RemoteResolution,
@@ -208,6 +209,28 @@ def test_notes_that_cannot_be_reached_leave_the_defaults_with_a_warning(
     assert unreachable.as_posix() in warning
 
 
+def test_the_warning_about_unread_settings_names_the_way_to_read_them(
+    scratch_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The session start reads the notes or says how to reach them.
+    """
+    _committed_configuration_path(scratch_repository)
+    scratch_repository.resolve_notes_remote_to(
+        remote=scratch_repository.project_root / "gone.git"
+    )
+    monkeypatch.chdir(scratch_repository.project_root)
+
+    LayeredStackSettings().values()
+
+    assert (
+        PluginLocation.SESSION_START_SCRIPT.path_under_exported_root
+        in capsys.readouterr().err
+    )
+
+
 def test_a_reachable_remote_without_notes_is_no_warning(
     scratch_repository: ScratchRepository,
     monkeypatch: pytest.MonkeyPatch,
@@ -221,6 +244,59 @@ def test_a_reachable_remote_without_notes_is_no_warning(
     monkeypatch.chdir(scratch_repository.project_root)
 
     Configuration.load(path=configuration_path)
+
+    assert capsys.readouterr().err == ""
+
+
+@pytest.fixture
+def checkout_tracking_a_notes_pointer(
+    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+) -> ScratchRepository:
+    """
+    Run in a checkout whose notes are kept in a separate repository, on a branch
+    tracking ``origin``, whose own notes branch holds only the pointer to it.
+    """
+    _committed_configuration_path(scratch_repository)
+    scratch_repository.write(
+        relative_path=StackSampleText.UNRELATED_FILE,
+        content=StackSampleText.UNRELATED_CONTENT,
+    )
+    scratch_repository.commit_everything(message="Start the project")
+    scratch_repository.point_origin_at(
+        notes_repository=str(scratch_repository.notes_remote_path)
+    )
+    scratch_repository.run_git(
+        "push", "--quiet", "--set-upstream", RemoteName.ORIGIN, "HEAD"
+    )
+    scratch_repository.resolve_notes_remote_to()
+    monkeypatch.chdir(scratch_repository.project_root)
+    return scratch_repository
+
+
+def test_separate_notes_that_cannot_be_reached_are_warned_about(
+    checkout_tracking_a_notes_pointer: ScratchRepository,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The notes branch of the tracked remote does not stand in for them unsaid.
+    """
+    unreachable = checkout_tracking_a_notes_pointer.project_root / "gone.git"
+    checkout_tracking_a_notes_pointer.resolve_notes_remote_to(remote=unreachable)
+
+    LayeredStackSettings().values()
+
+    warning, *_ = capsys.readouterr().err.splitlines()
+    assert unreachable.as_posix() in warning
+
+
+def test_separate_notes_repository_without_the_branch_is_no_warning(
+    checkout_tracking_a_notes_pointer: ScratchRepository,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    It answered, so no setting kept there is missed.
+    """
+    LayeredStackSettings().values()
 
     assert capsys.readouterr().err == ""
 

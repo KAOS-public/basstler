@@ -161,6 +161,17 @@ def test_serving_without_the_registry_it_could_not_read_says_so(
     assert checkout_with_unreachable_notes.as_posix() in warning
 
 
+def test_serving_without_the_registry_names_the_option_that_gives_it(
+    checkout_with_unreachable_notes: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    Naming the registry needs no notes.
+    """
+    ServeSettings().add_reachable_checkout_registry()
+
+    assert ServeOption.REGISTRY in capsys.readouterr().err
+
+
 # %% where builds are kept
 
 
